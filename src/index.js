@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import App from './App';
+import AppView from './app/AppView';
 import reportWebVitals from './reportWebVitals';
 import { HvProvider } from "@hitachivantara/uikit-react-core";
 import { defaultAppTheme } from "./core/themes/defaultTheme";
@@ -13,7 +13,7 @@ ReactDOM.render(
   <React.StrictMode>
     <I18nextProvider i18n={i18n}>
       <HvProvider theme={defaultTheme}>
-        <App />
+        <AppView />
       </HvProvider>
     </I18nextProvider>
   </React.StrictMode>,
