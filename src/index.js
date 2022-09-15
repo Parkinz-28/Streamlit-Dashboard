@@ -1,30 +1,23 @@
 import React from 'react';
-import ReactDOM from 'react-dom/client';
-import './index.css';
+import ReactDOM from 'react-dom';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
-import { IntlProvider } from 'react-intl';
-import English from "./lang/en.json";
 import { HvProvider } from "@hitachivantara/uikit-react-core";
-import { myCustomTheme } from "./assests/themes/defaultTheme";
+import { defaultAppTheme } from "./core/themes/defaultTheme";
 import { createTheme } from '@mui/system';
+import { I18nextProvider } from "react-i18next";
+import i18n from './core/i18n/i18n';
 
-const locale = navigator.language;
-
-let lang;
-if (locale === "en") {
-  lang = English;
-}
-const myCustTheme = createTheme(myCustomTheme);
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(
+const defaultTheme = createTheme(defaultAppTheme);
+ReactDOM.render(
   <React.StrictMode>
-    <IntlProvider locale={locale} message={lang}>
-      <HvProvider theme={myCustTheme}>
+    <I18nextProvider i18n={i18n}>
+      <HvProvider theme={defaultTheme}>
         <App />
       </HvProvider>
-    </IntlProvider>
-  </React.StrictMode>
+    </I18nextProvider>
+  </React.StrictMode>,
+  document.getElementById('root')
 );
 
 // If you want to start measuring performance in your app, pass a function

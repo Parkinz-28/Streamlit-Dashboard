@@ -1,7 +1,4 @@
-export const myCustomTheme = {
-    "pallete": {
-        "light": "#757ce8"
-    },
+export const defaultAppTheme = {
     "hv": {
         "name": "gridstar",
         "palette": {
