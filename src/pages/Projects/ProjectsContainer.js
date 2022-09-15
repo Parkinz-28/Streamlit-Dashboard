@@ -1,8 +1,6 @@
 import React from "react";
 import Projects from "./Projects";
 
-
-
 // Every function must have comments
 /**
  * <Function description>
