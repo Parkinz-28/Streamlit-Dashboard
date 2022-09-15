@@ -6,6 +6,9 @@ import { HvButton } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
 import useProjects from "./projectsController";
+import {projectStatus} from "../../core/enums"; 
+import * as contants from "../../core/constants";
+
 //Rendering code goes here
 
 const useStyles = makeStyles((theme) => ({
@@ -29,8 +32,10 @@ function ProjectsView({projectName , projectType}) {
 			<HvButton className={appStyles.sampleAppButtonStyle} onClick={onClickPlus}>
 				{t('SampleLabel')}
 			</HvButton>
+			
 			{projectName + " " + value}
-			<HvTypography className={classes.sampleComponentStyle}>Projects</HvTypography>
+
+			<HvTypography className={classes.sampleComponentStyle}>{"Status:" + projectStatus.Draft}</HvTypography>
 		</Fragment>
 	);
 };
@@ -52,5 +57,6 @@ ProjectsView.defaultProps = {
 	projectName: "Project",
 	projectType: "Draft",
 }
+
 
 export default ProjectsView;
