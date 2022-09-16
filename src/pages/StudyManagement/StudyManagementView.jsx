@@ -6,7 +6,7 @@ import { HvButton } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
 import useStudyManagement from "./studyManagementController";
-//Rendering code goes here
+
 
 const useStyles = makeStyles((theme) => ({
 	sampleComponentStyle: {
@@ -20,10 +20,18 @@ const useStyles = makeStyles((theme) => ({
 
 function StudyManagementView({ projectName, projectType }) {
 	const { } = useStudyManagement();
+	return (
+		<div>
+			Studymanagement
+		</div>
+	)
 
 };
 
-// Prop Type and Default props are must for all the components going to be implemented in Gridstar
+/**
+ * Prop Type and Default props are must for all the components going to be implemented in Gridstar
+ * @Param 
+ **/ 
 
 StudyManagementView.propTypes = {
 
