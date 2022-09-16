@@ -1,5 +1,11 @@
 import {useState} from "react";
 import { increase,decrease } from "./projectsModel";
+
+
+
+//A layer to fetch data from different APIs, maintain state, providing UI handlers and prepare data to be rendered on frontend.
+
+
 // Every function must have comments
 /**
  * <Function description>
@@ -24,5 +30,6 @@ const useProjects = () => {
 
 	return { onClickPlus, onClickMinus, value}
 };
+
 
 export default useProjects;

@@ -9,7 +9,7 @@ import useProjects from "./projectsController";
 import {projectStatus} from "../../core/enums"; 
 import * as contants from "../../core/constants";
 
-//Rendering code goes here
+//Only UI layout and styling code will be implemeneted here
 
 const useStyles = makeStyles((theme) => ({
 	sampleComponentStyle: {
@@ -22,7 +22,9 @@ const useStyles = makeStyles((theme) => ({
 
 
 function ProjectsView({projectName , projectType}) {
-	const { onClickPlus, onClickMinus, value, message } = useProjects();
+	
+	const { onClickPlus, onClickMinus, value, message } = useProjects(); // Gets a data to be rendered on UI and UI event handlers
+
 	const classes = useStyles();
 	const { t } = useTranslation();
 	const appStyles = defaultAppStyles();
