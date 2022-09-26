@@ -5,7 +5,7 @@ import { HvTypography } from "@hitachivantara/uikit-react-core";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
-import useProjectExecution from "./projectExecutionController";
+import useProjectExecution from "./useProjectExecution";
 //Rendering code goes here
 
 const useStyles = makeStyles((theme) => ({
