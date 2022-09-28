@@ -1,3 +1,5 @@
+import logo from './gridstar.svg';
+
 export const ICONS = {
-    LOGO: 'path',
-  }
+  LOGO: logo
+}

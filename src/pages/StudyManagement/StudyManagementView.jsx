@@ -6,6 +6,7 @@ import { HvButton } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
 import useStudyManagement from "./useStudyManagement";
+import { ReportingTaskView, ComputingTaskView } from './components';
 
 
 const useStyles = makeStyles((theme) => ({
@@ -23,6 +24,8 @@ function StudyManagementView({ projectName, projectType }) {
 	return (
 		<div>
 			Studymanagement
+			<ReportingTaskView />
+			<ComputingTaskView />
 		</div>
 	)
 
