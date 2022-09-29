@@ -24,22 +24,11 @@ const useStyles = makeStyles((theme) => ({
 
 function ProjectManagementView({projectName , projectType}) {
 	
-	const { onClickPlus, onClickMinus, value, message } = useProjectManagement(); // Gets a data to be rendered on UI and UI event handlers
-
-	const classes = useStyles();
-	const { t } = useTranslation();
-	const appStyles = defaultAppStyles();
+	const { } = useProjectManagement(); // Gets a data to be rendered on UI and UI event handlers
 
 	return (
 		<Fragment>
-			<HvButton className={appStyles.sampleAppButtonStyle} onClick={onClickPlus}>
-				{t('SampleLabel')}
-			</HvButton>
-			
-			{projectName + " " + value}
-
-			<HvTypography className={classes.sampleComponentStyle}>{"Status:" + projectStatus.Draft}</HvTypography>
-			<img width='100px' height='100px' src={ICONS.LOGO} alt='' />
+			Project management
 		</Fragment>
 	);
 };

@@ -5,7 +5,7 @@ import { HvTypography } from "@hitachivantara/uikit-react-core";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
-import useProjectConfiguration from "./useProjectConfiguration";
+import useProjectExecution from "./useProjectExecution";
 //Rendering code goes here
 
 const useStyles = makeStyles((theme) => ({
@@ -18,19 +18,23 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 
-function ProjectConfigurationView({ projectName, projectType }) {
-	const { } = useProjectConfiguration();
-
+function ProjectExecutionView({ projectName, projectType }) {
+	const { } = useProjectExecution();
+	return (
+		<Fragment>
+			ProjectExecution
+		</Fragment>
+	)
 };
 
 // Prop Type and Default props are must for all the components going to be implemented in Gridstar
 
-ProjectConfigurationView.propTypes = {
+ProjectExecutionView.propTypes = {
 
 }
 
-ProjectConfigurationView.defaultProps = {
+ProjectExecutionView.defaultProps = {
 
 }
 
-export default ProjectConfigurationView;
+export default ProjectExecutionView;
