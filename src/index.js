@@ -7,15 +7,19 @@ import { defaultAppTheme } from "./core/themes/defaultTheme";
 import { createTheme } from '@mui/system';
 import { I18nextProvider } from "react-i18next";
 import i18n from './core/i18n/i18n';
+import { store } from './redux/store';
+import { Provider } from 'react-redux';
 
 const defaultTheme = createTheme(defaultAppTheme);
 ReactDOM.render(
   <React.StrictMode>
-    <I18nextProvider i18n={i18n}>
-      <HvProvider theme={defaultTheme}>
-        <AppView />
-      </HvProvider>
-    </I18nextProvider>
+    <Provider store={store}>
+      <I18nextProvider i18n={i18n}>
+        <HvProvider theme={defaultTheme}>
+          <AppView />
+        </HvProvider>
+      </I18nextProvider>
+    </Provider>
   </React.StrictMode>,
   document.getElementById('root')
 );

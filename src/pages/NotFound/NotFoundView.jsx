@@ -11,7 +11,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 
-function NotFoundView({ projectName, projectType }) {
+function NotFoundView() {
 	return (
 		<div>
 			Page not found!!

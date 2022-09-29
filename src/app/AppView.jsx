@@ -4,6 +4,7 @@ import AppRoutes from "./../routes/routes";
 function AppView() {
   return (
     <div className="App">
+      
       <Router>
         <AppRoutes />
       </Router>
