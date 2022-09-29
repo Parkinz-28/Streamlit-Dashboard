@@ -20,7 +20,11 @@ const useStyles = makeStyles((theme) => ({
 
 function ProjectConfigurationView({ projectName, projectType }) {
 	const { } = useProjectConfiguration();
-
+	return (
+		<Fragment>
+			ProjectExecution
+		</Fragment>
+	)
 };
 
 // Prop Type and Default props are must for all the components going to be implemented in Gridstar

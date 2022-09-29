@@ -9,3 +9,4 @@ export { default as DataTableTaskView } from './tasks/dataTableTask/DataTableTas
 export { default as TaskContainerView } from './tasks/dialogs/taskContainer/TaskContainerView.jsx';
 export { default as PlottingTaskView } from './tasks/plottingTask/PlottingTaskView.jsx';
 export { default as ReportingTaskView } from './tasks/reportingTask/ReportingTaskView.jsx';
+export { default as StudiesView } from './studies/StudiesView.jsx';

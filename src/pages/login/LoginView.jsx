@@ -1,0 +1,37 @@
+import React, { Fragment } from "react";
+import { makeStyles } from "@mui/styles";
+import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
+import { HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvButton } from "@hitachivantara/uikit-react-core";
+import { useTranslation } from 'react-i18next';
+import PropTypes from "prop-types";
+
+const useStyles = makeStyles((theme) => ({
+
+}));
+
+
+function NotFoundView() {
+	return (
+		<Fragment>
+			Login Page!!
+		</Fragment>
+	)
+
+
+};
+
+/**
+ * Prop Type and Default props are must for all the components going to be implemented in Gridstar
+ * @Param 
+ **/
+
+NotFoundView.propTypes = {
+
+}
+
+NotFoundView.defaultProps = {
+
+}
+
+export default NotFoundView;

@@ -11,10 +11,12 @@ const useStyles = makeStyles((theme) => ({
 
 function UnAuthorizedView({ projectName, projectType }) {
 	return (
-		<div>
-			UnAuthorized Page!!
-		</div>
+		<Fragment>
+			401 Unauthorized Page!!
+		</Fragment>
 	)
+
+	
 
 };
 

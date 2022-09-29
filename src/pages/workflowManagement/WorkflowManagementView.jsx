@@ -24,8 +24,7 @@ const useStyles = makeStyles((theme) => ({
 
 function WorkflowManagementView({projectName , projectType}) {
 	
-	const { onClickPlus, onClickMinus, count, message } = useWorkflowManagement(); // Gets a data to be rendered on UI and UI event handlers
-
+	const { onClickPlus, onClickMinus, count } = useWorkflowManagement(); // Gets a data to be rendered on UI and UI event handlers
 	const classes = useStyles();
 	const { t } = useTranslation();
 	const appStyles = defaultAppStyles();
