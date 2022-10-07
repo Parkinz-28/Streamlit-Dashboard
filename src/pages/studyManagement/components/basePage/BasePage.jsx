@@ -12,7 +12,7 @@ import {
   const useStyles = makeStyles((theme) => ({
 	rightBase:{display:'flex'},
   topPadding:{padding:"1% 1%"},
-  buttonColor:{backgroundColor:"blue"}
+  buttonColor:{backgroundColor: "#2064B4"}
   }));
 
 function BasePage() {
@@ -29,7 +29,7 @@ const project = [];
         </HvTypography>
       </HvGrid>
       <HvGrid item lg={4} className={styling.rightBase}>
-        <HvButton startIcon={<Add />} className={styling.buttonColor}> {t('NewProject')}</HvButton>
+        <HvButton startIcon={<Add color="white"/>} category="primary"> {t('NewProject')}</HvButton>
         <HvInput type="search" placeholder="Search" />
         <HvButton icon><Filters /></HvButton>
         <HvButton icon><Cards /></HvButton>

@@ -7,7 +7,7 @@ const useStyles = makeStyles((theme) => ({
 	imageSpecs:{width:"100%", height:"100vh"},
 	topPadding:{paddingTop:"50%"},
 	middlePadding:{padding:"10% 0% 5% 0%"},
-	loginButton:{width:"80%",height:"5%",backgroundColor:"blue"}
+	loginButton:{width:"80%",height:"5%",background: "#2064B4"}
   }));
 
 function LoginPage() {
