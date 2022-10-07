@@ -1,6 +1,6 @@
 import React from 'react'
 import { makeStyles } from "@mui/styles";
-import { HvButton, HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import {IMAGES} from "../../../../assets/images/images"
 import { useTranslation } from 'react-i18next';
@@ -27,7 +27,7 @@ function NoStudyPage() {
       {t('NoStudy')}
       </HvTypography>
       <HvButton
-        startIcon={<Add style={{ color: "white" }} />}
+        startIcon={<Add />}
         category="secondary"
       >
         {" "}

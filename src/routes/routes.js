@@ -10,14 +10,18 @@ import {
   RoleManagement,
   LoginPage,
 } from "../pages";
-import { NoStudyPage } from "../pages/studyManagement/components";
+import { BasePage, NoStudyPage } from "../pages/studyManagement/components";
 
 const AppRoutes = () => (
   <Routes>
     <Route exact path="/" element={<Navigate to="/project" />} />
-    <Route path="/project" element={<ProjectManagement />} />
+    <Route path="/project">
+      <Route path="/project/" element={<ProjectManagement />} />
+      <Route path="/project/basepage" element={<BasePage />} />
+    </Route>
     <Route path="/login" element={<LoginPage />} />
     <Route path="/study">
+      <Route path="/study/" element={<StudyManagement />} />
       <Route path="/study/nostudy" element={<NoStudyPage />} />
     </Route>
     <Route path="/execution" element={<ProjectExecution />} />

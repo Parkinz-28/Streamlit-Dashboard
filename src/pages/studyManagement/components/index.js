@@ -11,3 +11,4 @@ export { default as PlottingTaskView } from "./tasks/plottingTask/PlottingTaskVi
 export { default as ReportingTaskView } from "./tasks/reportingTask/ReportingTaskView.jsx";
 export { default as StudiesView } from "./studies/StudiesView.jsx";
 export { default as NoStudyPage } from "./noStudyPage/NoStudyPage.jsx";
+export { default as BasePage } from "./basePage/BasePage.jsx";
