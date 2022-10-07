@@ -23,7 +23,7 @@ stages:
      - group: env-variables-dev
     displayName: "Webapp dev build"
     condition: |
-      or(ne(${{ parameters.deployQA }}, true), ne(${{ parameters.deployQA }}, true))
+      or(ne(${{ parameters.deployQA }}, true), ne(${{ parameters.deployAutomation }}, true))
     jobs:
       - job: Build
         displayName: "Build"
@@ -151,9 +151,9 @@ stages:
   - stage: AutomationBuild
     displayName: "Webapp Automation Build"
     variables: 
-     - group: env-variables-qa
+     - group: env-variables-automation
     condition: |
-      eq(${{ parameters.deployQA }}, true)
+      eq(${{ parameters.deployAutomation }}, true)
     jobs:
       - job: Build
         displayName: "Build"
