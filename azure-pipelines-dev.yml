@@ -72,14 +72,14 @@ stages:
               azureSubscription: 'Gridstar-non-prod-sc'
               scriptType: 'pscore'
               scriptLocation: 'inlineScript'
-              inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name $(env:DEV-STORAGE-ACCOUNT-NAME) --account-key ${env:DEV-STORAGE-ACCOUNT-ACCESS-KEY} --pattern ''*'''
+              inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name $(DEV-STORAGE-ACCOUNT-NAME) --account-key ${DEV-STORAGE-ACCOUNT-ACCESS-KEY} --pattern ''*'''
 
           - task: AzureCLI@2
             inputs:
               azureSubscription: 'Gridstar-non-prod-sc'
               scriptType: 'pscore'
               scriptLocation: 'inlineScript'
-              inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(env:DEV-STORAGE-ACCOUNT-NAME) --account-key ${env:DEV-STORAGE-ACCOUNT-ACCESS-KEY}' 
+              inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(DEV-STORAGE-ACCOUNT-NAME) --account-key ${DEV-STORAGE-ACCOUNT-ACCESS-KEY}' 
               workingDirectory: '$(Pipeline.Workspace)/drop'      
 
   - stage: QABuild
