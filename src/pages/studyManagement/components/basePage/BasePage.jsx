@@ -11,7 +11,8 @@ import {
 
   const useStyles = makeStyles((theme) => ({
 	rightBase:{display:'flex'},
-    topPadding:{padding:"1% 1%"}
+  topPadding:{padding:"1% 1%"},
+  buttonColor:{backgroundColor:"blue"}
   }));
 
 function BasePage() {
@@ -28,11 +29,11 @@ const project = [];
         </HvTypography>
       </HvGrid>
       <HvGrid item lg={4} className={styling.rightBase}>
-        <HvButton startIcon={<Add />}> {t('NewProject')}</HvButton>
+        <HvButton startIcon={<Add />} className={styling.buttonColor}> {t('NewProject')}</HvButton>
         <HvInput type="search" placeholder="Search" />
-        <Filters />
-        <Cards />
-        <List />
+        <HvButton icon><Filters /></HvButton>
+        <HvButton icon><Cards /></HvButton>
+        <HvButton icon><List /></HvButton>
       </HvGrid>
     </HvGrid>
   )

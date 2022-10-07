@@ -27,7 +27,7 @@ function NoStudyPage() {
       {t('NoStudy')}
       </HvTypography>
       <HvButton
-        startIcon={<Add style={{ color: "white" }} />}
+        startIcon={<Add />}
         category="secondary"
       >
         {" "}
