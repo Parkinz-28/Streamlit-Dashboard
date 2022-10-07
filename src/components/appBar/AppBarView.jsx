@@ -17,7 +17,7 @@ const AppBarView = () => {
 
     const useStyles = makeStyles((theme) => ({
         appBorder: {
-            borderTop: 'none'
+            borderTop: "4px solid #414141"
         }
     }));
     const classes = useStyles();
