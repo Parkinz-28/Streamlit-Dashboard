@@ -83,7 +83,7 @@ stages:
               workingDirectory: '$(Pipeline.Workspace)/drop'      
 
   - stage: QABuild
-    displayName: "Webapp dev build"
+    displayName: "Webapp QA  Build"
     variables: 
      - group: env-variables-qa
     condition: |
