@@ -4,6 +4,11 @@
 trigger:
 - dev
 
+parameters:
+- name: deployQA
+  displayName: Deploy to QA
+  type: boolean
+  default: false
 
 pool:
   vmImage: ubuntu-latest
@@ -72,7 +77,74 @@ stages:
               inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name gridstadev2 --account-key qS60SngYfcu82pcym5dw2oOg+1qp8d9hQ2UWi+xx7D6FYzEd7I7x9Isss8TAtYX/kwOjbRHVEzg4+ASteNnxCQ==' 
               workingDirectory: '$(Pipeline.Workspace)/drop'      
 
-      
+  - stage: QA build
+    displayName: "Webapp dev build"
+    variables: 
+     - group: env-variables-qa
+    condition: |
+      and(
+        succeeded('Build'), 
+        eq(${{ parameters.deployQA }}, true)
+      )
+    jobs:
+      - job: Build
+        displayName: "Build"
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '16.x'
+            displayName: 'Install Node.js'  
+          - task: Npm@1
+            inputs:
+                command: 'install'
+            displayName: "npm install"
+          - task: replacetokens@5
+            inputs:
+              targetFiles: '**/*.env'
+              encoding: 'auto'
+              tokenPattern: 'default'
+              writeBOM: true
+              actionOnMissing: 'warn'
+              keepToken: false
+              actionOnNoFiles: 'continue'
+              enableTransforms: false
+              enableRecursion: false
+              useLegacyPattern: false
+              enableTelemetry: false
+          - task: Npm@1
+            displayName: "npm run build"
+            inputs:
+              command: 'custom'
+              customCommand: 'run build'
+          
+          - task: PublishBuildArtifacts@1
+            inputs:
+              PathtoPublish: 'build'
+              ArtifactName: 'drop'
+              publishLocation: 'Container'
+            
+      - job: Deploy
+        steps:
+          - task: DownloadPipelineArtifact@2
+            inputs:
+              buildType: 'current'
+              targetPath: '$(Pipeline.Workspace)'
+            displayName: 'Download Artifacts'  
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: 'Gridstar-non-prod-sc'
+              scriptType: 'pscore'
+              scriptLocation: 'inlineScript'
+              inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name gridstadev2 --account-key qS60SngYfcu82pcym5dw2oOg+1qp8d9hQ2UWi+xx7D6FYzEd7I7x9Isss8TAtYX/kwOjbRHVEzg4+ASteNnxCQ== --pattern ''*'''
+
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: 'Gridstar-non-prod-sc'
+              scriptType: 'pscore'
+              scriptLocation: 'inlineScript'
+              inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name gridstadev2 --account-key qS60SngYfcu82pcym5dw2oOg+1qp8d9hQ2UWi+xx7D6FYzEd7I7x9Isss8TAtYX/kwOjbRHVEzg4+ASteNnxCQ==' 
+              workingDirectory: '$(Pipeline.Workspace)/drop'      
+   
       
 
 
