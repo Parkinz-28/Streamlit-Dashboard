@@ -18,6 +18,11 @@ stages:
     variables: 
      - group: env-variables-dev
     displayName: "Webapp dev build"
+    condition: |
+      and(
+        succeeded('Build'), 
+        or(ne(${{ parameters.deployQA }}, true), ne(${{ parameters.deployQA }}, true))
+      )
     jobs:
       - job: Build
         displayName: "Build"
