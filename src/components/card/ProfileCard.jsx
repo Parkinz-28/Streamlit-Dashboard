@@ -12,7 +12,6 @@ const ProfileCard = (props) => {
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
     logout: {
-      background: theme.palette.atmosphere.atmo2,
       marginLeft: "297px",
       marginTop: "130px",
       padding: "5px",

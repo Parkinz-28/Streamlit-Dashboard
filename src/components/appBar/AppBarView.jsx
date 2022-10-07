@@ -23,11 +23,12 @@ const AppBarView = () => {
     const classes = useStyles();
     const handleClick = (event) => {
         setAnchorEl(event.currentTarget);
+        setProjectNav(false);
     };
 
     const handleNavClick = () => {
         onLogoCLick();
-        setProjectNav(!projectNavColor);
+        setProjectNav(true);
     }
 
     return (
