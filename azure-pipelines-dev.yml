@@ -14,7 +14,7 @@ pool:
   vmImage: ubuntu-latest
 
 stages:
-  - stage: Dev build
+  - stage: Dev-Build
     variables: 
      - group: env-variables-dev
     displayName: "Webapp dev build"
@@ -82,7 +82,7 @@ stages:
               inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name gridstadev2 --account-key qS60SngYfcu82pcym5dw2oOg+1qp8d9hQ2UWi+xx7D6FYzEd7I7x9Isss8TAtYX/kwOjbRHVEzg4+ASteNnxCQ==' 
               workingDirectory: '$(Pipeline.Workspace)/drop'      
 
-  - stage: QA build
+  - stage: QA-Build
     displayName: "Webapp dev build"
     variables: 
      - group: env-variables-qa
