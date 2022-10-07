@@ -8,25 +8,38 @@ import ProfileCard from "../card/ProfileCard";
 import StudyLogo from "../../assets/component/StudyLogo";
 import HitachiLogo from "../../assets/component/HitachiLogo";
 import ProjectNavigation from "../../assets/component/ProjectNavigation";
+import { makeStyles } from "@mui/styles";
 
 const AppBarView = () => {
     const [anchorEl, setAnchorEl] = useState(null);
+    const [projectNavColor, setProjectNav] = useState(false);
     const { onLogoCLick, onStudyClick } = useAppBar();
 
+    const useStyles = makeStyles((theme) => ({
+        appBorder: {
+            borderTop: 'none'
+        }
+    }));
+    const classes = useStyles();
     const handleClick = (event) => {
         setAnchorEl(event.currentTarget);
     };
 
+    const handleNavClick = () => {
+        onLogoCLick();
+        setProjectNav(!projectNavColor);
+    }
+
     return (
         <>
-            <HvHeader position="relative">
+            <HvHeader position="relative" className={classes.appBorder}>
                 <HvHeaderBrand logo={<HitachiLogo />} onClick={onLogoCLick} />
                 <img style={{ marginLeft: "20px", marginRight: "20px" }} src={ICONS.BORDER} alt='' />
                 <HvButton
                     icon
-                    onClick={onLogoCLick}
+                    onClick={handleNavClick}
                 >
-                    <HvBadge icon={<ProjectNavigation />} />
+                    <HvBadge icon={<ProjectNavigation projectNavColor={projectNavColor} />} />
                 </HvButton>
                 <HvHeaderActions>
                     <HvButton

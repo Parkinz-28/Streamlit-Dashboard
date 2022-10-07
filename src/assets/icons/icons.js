@@ -1,5 +1,5 @@
 import logo from './gridstar.svg';
-import border from './Border.svg';
+import border from './border.svg';
 
 
 export const ICONS = {

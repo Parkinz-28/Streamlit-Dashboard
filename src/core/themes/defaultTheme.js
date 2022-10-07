@@ -3,9 +3,15 @@ export const defaultAppTheme = {
         "name": "gridstar",
         "palette": {
             "accent": {
-                "acce2": "#33ce33"
+                "acce1": "#414141",
+                "acce2": "#2064B4"
             }
         }
+    },
+    "palette": {
+        "atmosphere": {
+            "atmo2": "#F7F7F7",
+        },
     }
 }
 
