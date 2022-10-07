@@ -19,10 +19,7 @@ stages:
      - group: env-variables-dev
     displayName: "Webapp dev build"
     condition: |
-      and(
-        succeeded('Build'), 
-        or(ne(${{ parameters.deployQA }}, true), ne(${{ parameters.deployQA }}, true))
-      )
+      or(ne(${{ parameters.deployQA }}, true), ne(${{ parameters.deployQA }}, true))
     jobs:
       - job: Build
         displayName: "Build"
@@ -87,10 +84,7 @@ stages:
     variables: 
      - group: env-variables-qa
     condition: |
-      and(
-        succeeded('Build'), 
-        eq(${{ parameters.deployQA }}, true)
-      )
+      eq(${{ parameters.deployQA }}, true)
     jobs:
       - job: Build
         displayName: "Build"
