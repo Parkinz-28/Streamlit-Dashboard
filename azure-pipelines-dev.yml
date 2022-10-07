@@ -22,8 +22,7 @@ stages:
     variables: 
      - group: env-variables-dev
     displayName: "Webapp dev build"
-    condition: |
-      or(ne(${{ parameters.deployQA }}, true), ne(${{ parameters.deployAutomation }}, true))
+    
     jobs:
       - job: Build
         displayName: "Build"
@@ -73,14 +72,14 @@ stages:
               azureSubscription: 'Gridstar-non-prod-sc'
               scriptType: 'pscore'
               scriptLocation: 'inlineScript'
-              inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name gridstadev2 --account-key qS60SngYfcu82pcym5dw2oOg+1qp8d9hQ2UWi+xx7D6FYzEd7I7x9Isss8TAtYX/kwOjbRHVEzg4+ASteNnxCQ== --pattern ''*'''
+              inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name $(env:DEV-STORAGE-ACCOUNT-NAME) --account-key ${env:DEV-STORAGE-ACCOUNT-ACCESS-KEY} --pattern ''*'''
 
           - task: AzureCLI@2
             inputs:
               azureSubscription: 'Gridstar-non-prod-sc'
               scriptType: 'pscore'
               scriptLocation: 'inlineScript'
-              inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name gridstadev2 --account-key qS60SngYfcu82pcym5dw2oOg+1qp8d9hQ2UWi+xx7D6FYzEd7I7x9Isss8TAtYX/kwOjbRHVEzg4+ASteNnxCQ==' 
+              inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(env:DEV-STORAGE-ACCOUNT-NAME) --account-key ${env:DEV-STORAGE-ACCOUNT-ACCESS-KEY}' 
               workingDirectory: '$(Pipeline.Workspace)/drop'      
 
   - stage: QABuild
