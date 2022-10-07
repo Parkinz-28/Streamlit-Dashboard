@@ -25,6 +25,19 @@ stages:
             inputs:
                 command: 'install'
             displayName: "npm install"
+          - task: replacetokens@5
+            inputs:
+              targetFiles: '**/*.env'
+              encoding: 'auto'
+              tokenPattern: 'default'
+              writeBOM: true
+              actionOnMissing: 'warn'
+              keepToken: false
+              actionOnNoFiles: 'continue'
+              enableTransforms: false
+              enableRecursion: false
+              useLegacyPattern: false
+              enableTelemetry: false
           - task: Npm@1
             inputs:
               command: 'custom'
