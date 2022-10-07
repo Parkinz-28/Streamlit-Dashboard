@@ -7,6 +7,7 @@ trigger:
 variables:
 - group: env-variables-dev
 
+
 pool:
   vmImage: ubuntu-latest
 
@@ -51,7 +52,23 @@ stages:
               publishLocation: 'Container'
             
             
-            
+  - stage: "Deploy"
+    displayName: "Deploy to Azure Storage Static Webapp"
+    jobs:
+      - job: Deploy
+        steps:
+          - task: AzureFileCopy@5
+            inputs:
+              SourcePath: '$(Pipeline.Workspace)/drop/*'
+              azureSubscription: 'Gridstar-non-prod-sc'
+              Destination: 'AzureBlob'
+              storage: 'gridstadev2'
+              ContainerName: '$web'
+              CleanTargetBeforeCopy: true
+
+
+
+
 
   
 
