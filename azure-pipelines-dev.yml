@@ -9,7 +9,7 @@ variables:
 
 
 pool:
-  vmImage: windows-2019
+  vmImage: ubuntu-latest
 
 stages:
   - stage: build
@@ -57,15 +57,20 @@ stages:
     jobs:
       - job: Deploy
         steps:
-          - task: AzureFileCopy@5
+          - task: AzureCLI@2
             inputs:
-              SourcePath: '$(Pipeline.Workspace)/drop/*'
               azureSubscription: 'Gridstar-non-prod-sc'
-              Destination: 'AzureBlob'
-              storage: 'gridstadev2'
-              ContainerName: '$web'
-              CleanTargetBeforeCopy: true
-      
+              scriptType: 'pscore'
+              scriptLocation: 'inlineScript'
+              inlineScript: 'az storage blob delete-batch -s ''$web'' --account-name gridstadev2 --account-key az storage blob delete-batch -s ''$web'' --account-name gridstadev2 --account-key qS60SngYfcu82pcym5dw2oOg+1qp8d9hQ2UWi+xx7D6FYzEd7I7x9Isss8TAtYX/kwOjbRHVEzg4+ASteNnxCQ=='
+
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: 'Gridstar-non-prod-sc'
+              scriptType: 'pscore'
+              scriptLocation: 'inlineScript'
+              inlineScript: 'az storage blob delete-batch -s ''$web'' --account-name gridstadev2 --account-key qS60SngYfcu82pcym5dw2oOg+1qp8d9hQ2UWi+xx7D6FYzEd7I7x9Isss8TAtYX/kwOjbRHVEzg4+ASteNnxCQ== --Source ./'
+              workingDirectory: '$(Pipeline.Workspace)/drop'
       
 
 
