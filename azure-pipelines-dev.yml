@@ -9,6 +9,7 @@ parameters:
   displayName: Build & Deploy to QA
   type: boolean
   default: false
+
 - name: deployAutomation
   displayName: Build & Deploy to Automation
   type: boolean
@@ -75,14 +76,14 @@ stages:
               azureSubscription: 'Gridstar-non-prod-sc'
               scriptType: 'pscore'
               scriptLocation: 'inlineScript'
-              inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name $(DEV-STORAGE-ACCOUNT-NAME) --account-key ${DEV_STORAGE_ACCOUNT_ACCESS_KEY} --pattern ''*'''
+              inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name $(DEV-STORAGE-ACCOUNT-NAME) --account-key $(DEV-STORAGE-ACCOUNT-ACCESS-KEY) --pattern ''*'''
 
           - task: AzureCLI@2
             inputs:
               azureSubscription: 'Gridstar-non-prod-sc'
               scriptType: 'pscore'
               scriptLocation: 'inlineScript'
-              inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(DEV-STORAGE-ACCOUNT-NAME) --account-key ${DEV_STORAGE_ACCOUNT_ACCESS_KEY}' 
+              inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(DEV-STORAGE-ACCOUNT-NAME) --account-key $(DEV-STORAGE-ACCOUNT-ACCESS-KEY)' 
               workingDirectory: '$(Pipeline.Workspace)/drop'      
 
   - stage: QABuild
