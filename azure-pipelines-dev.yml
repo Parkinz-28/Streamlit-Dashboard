@@ -18,9 +18,6 @@ parameters:
 pool:
   vmImage: ubuntu-latest
 
-variables:
-  DEV_STORAGE_ACCOUNT_ACCESS_KEY: $(DEV-STORAGE-ACCOUNT-ACCESS-KEY)
-
 stages:
   - stage: DevBuild
     variables: 
