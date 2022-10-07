@@ -39,10 +39,10 @@ stages:
               useLegacyPattern: false
               enableTelemetry: false
           - task: Npm@1
+            displayName: "run npm build"
             inputs:
               command: 'custom'
               customCommand: 'run build'
-            displayName: "run npm build"
           
           - task: PublishBuildArtifacts@1
             inputs:
