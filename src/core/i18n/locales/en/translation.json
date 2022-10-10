@@ -3,5 +3,6 @@
     "LogoLabel": "GRIDSTAR",
     "Profile": "Profile",
     "Logout": "LogOut",
-    "NewProject": "New Project"
+    "NewProject": "New Project",
+    "Project" : "Project"
 }
