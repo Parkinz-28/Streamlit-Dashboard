@@ -1,5 +1,7 @@
 {
     "SampleLabel": "Sample Label",
-    "NoStudy" : "NO STUDIES HERE, YET...",
+    "LogoLabel": "GRIDSTAR",
+    "Profile": "Profile",
+    "Logout": "LogOut",
     "NewProject": "New Project"
 }
