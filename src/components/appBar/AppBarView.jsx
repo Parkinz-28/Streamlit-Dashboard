@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { People, Alert, Settings } from "@hitachivantara/uikit-react-icons"
 import { HvHeader, HvButton, HvBadge, HvHeaderBrand, HvHeaderActions, HvAvatar } from "@hitachivantara/uikit-react-core";
-import PropTypes from "prop-types";
 import useAppBar from "./useAppBar";
 import ProfilePopup from "../profilePopup/ProfilePopup";
 import StudyLogo from "./component/StudyLogo"
@@ -87,26 +86,6 @@ const AppBarView = () => {
         </>
     );
 };
-
-// Prop Type and Default props are must for all the components going to be implemented in Gridstar
-
-AppBarView.propTypes = {
-    /**
-     * Project's name
-     */
-    projectName: PropTypes.string.isRequired,
-    /**
-     * Project's type
-     */
-    projectType: PropTypes.string.isRequired,
-
-}
-
-AppBarView.defaultProps = {
-    projectName: "AppBar",
-    projectType: "Draft",
-}
-
 
 export default AppBarView;
 
