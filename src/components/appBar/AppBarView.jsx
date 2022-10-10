@@ -1,13 +1,13 @@
 import React, { useState } from "react";
-import { ICONS } from "./../../assets/icons/icons";
 import { People, Alert, Settings } from "@hitachivantara/uikit-react-icons"
 import { HvHeader, HvButton, HvBadge, HvHeaderBrand, HvHeaderActions, HvAvatar } from "@hitachivantara/uikit-react-core";
 import PropTypes from "prop-types";
 import useAppBar from "./useAppBar";
-import ProfileCard from "../card/ProfileCard";
-import StudyLogo from "../../assets/component/StudyLogo";
-import HitachiLogo from "../../assets/component/HitachiLogo";
-import ProjectNavigation from "../../assets/component/ProjectNavigation";
+import ProfilePopup from "../profilePopup/ProfilePopup";
+import StudyLogo from "./component/StudyLogo"
+import HitachiLogo from "./component/HitachiLogo";
+import ProjectNavigation from "./component/ProjectNavigation";
+import Separator from "./component/Separator";
 import { makeStyles } from "@mui/styles";
 
 const AppBarView = () => {
@@ -18,6 +18,10 @@ const AppBarView = () => {
     const useStyles = makeStyles((theme) => ({
         appBorder: {
             borderTop: `4px solid ${theme.hv.palette.accent.acce1}`
+        },
+        separator: {
+            marginRight: "20px",
+            marginLeft: "20px"
         }
     }));
     const classes = useStyles();
@@ -35,7 +39,9 @@ const AppBarView = () => {
         <>
             <HvHeader position="relative" className={classes.appBorder}>
                 <HvHeaderBrand logo={<HitachiLogo />} onClick={onLogoCLick} />
-                <img style={{ marginLeft: "20px", marginRight: "20px" }} src={ICONS.SEPARATOR} alt='' />
+                <div className={classes.separator}>
+                    <Separator />
+                </div>
                 <HvButton
                     icon
                     onClick={handleNavClick}
@@ -77,7 +83,7 @@ const AppBarView = () => {
                     </HvButton>
                 </HvHeaderActions>
             </HvHeader>
-            <ProfileCard anchorEl={anchorEl} setAnchorEl={setAnchorEl} />
+            <ProfilePopup anchorEl={anchorEl} setAnchorEl={setAnchorEl} />
         </>
     );
 };
