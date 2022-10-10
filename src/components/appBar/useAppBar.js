@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router'
+import ROUTECONTANT from "../../core/routeConstants";
 
 const useAppBar = () => {
   const Navigate = useNavigate();
@@ -7,15 +8,16 @@ const useAppBar = () => {
    * Redirect to home page
    */
   const onLogoCLick = () => {
-    Navigate('/ProjectManagement')
+    Navigate(`/${ROUTECONTANT.PROJECT}`)
   };
 
   /**
    * Redirect to study managment page
    */
   const onStudyClick = () => {
-    Navigate('/studymanagement');
+    Navigate(`/${ROUTECONTANT.STUDY}`);
   }
+
   return { onLogoCLick, onStudyClick }
 };
 
