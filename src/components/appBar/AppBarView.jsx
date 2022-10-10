@@ -35,7 +35,7 @@ const AppBarView = () => {
         <>
             <HvHeader position="relative" className={classes.appBorder}>
                 <HvHeaderBrand logo={<HitachiLogo />} onClick={onLogoCLick} />
-                <img style={{ marginLeft: "20px", marginRight: "20px" }} src={ICONS.BORDER} alt='' />
+                <img style={{ marginLeft: "20px", marginRight: "20px" }} src={ICONS.SEPARATOR} alt='' />
                 <HvButton
                     icon
                     onClick={handleNavClick}
