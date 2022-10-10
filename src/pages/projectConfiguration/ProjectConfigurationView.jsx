@@ -5,8 +5,8 @@ import { HvTypography } from "@hitachivantara/uikit-react-core";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
-import useStudyManagement from "./useWorkflowManagement";
-
+import useProjectConfiguration from "./useProjectConfiguration";
+//Rendering code goes here
 
 const useStyles = makeStyles((theme) => ({
 	sampleComponentStyle: {
@@ -18,27 +18,23 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 
-function WorkflowManagementView({ projectName, projectType }) {
-	const { } = useStudyManagement();
+function ProjectConfigurationView({ projectName, projectType }) {
+	const { } = useProjectConfiguration();
 	return (
-		<div>
-			Studymanagement
-		</div>
+		<Fragment>
+			ProjectExecution
+		</Fragment>
 	)
-
 };
 
-/**
- * Prop Type and Default props are must for all the components going to be implemented in Gridstar
- * @Param 
- **/ 
+// Prop Type and Default props are must for all the components going to be implemented in Gridstar
 
- WorkflowManagementView.propTypes = {
+ProjectConfigurationView.propTypes = {
 
 }
 
-WorkflowManagementView.defaultProps = {
+ProjectConfigurationView.defaultProps = {
 
 }
 
-export default WorkflowManagementView;
+export default ProjectConfigurationView;

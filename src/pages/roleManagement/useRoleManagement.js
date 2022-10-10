@@ -8,9 +8,9 @@ import { useState } from "react";
  * @return  {<type>}        <description>
  */
 
-const useWorkflowManagement = () => {
+const useRoleManagement = () => {
 
 	return {}
 };
 
-export default useWorkflowManagement;
+export default useRoleManagement;

@@ -5,6 +5,7 @@ import AppBarView from "../components/appBar/AppBarView";
 function AppView() {
   return (
     <div className="App">
+      
       <Router>
         <AppBarView />
         <AppRoutes />
