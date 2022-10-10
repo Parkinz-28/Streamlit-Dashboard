@@ -1,8 +1,9 @@
-import React from 'react'
+import React, { useState } from 'react'
 import {
     HvButton,
     HvGrid,
     HvInput,
+    HvMultiButton,
     HvTypography,
   } from "@hitachivantara/uikit-react-core";
   import { Cards, Filters, List, Add } from "@hitachivantara/uikit-react-icons";
@@ -12,7 +13,8 @@ import {
   const useStyles = makeStyles((theme) => ({
 	rightBase:{display:'flex'},
   topPadding:{padding:"1% 1%"},
-  buttonColor:{backgroundColor:"blue"}
+  buttonMargin:{marginRight:'2.5%'},
+  searchMargin:{border:"1px solid #E8E8E8"}
   }));
 
 function BasePage() {
@@ -20,6 +22,7 @@ function BasePage() {
 const styling = useStyles();
 const { t } = useTranslation();
 const project = [];
+const [val,setVal] = useState("grid")
 
   return (
     <HvGrid container className={styling.topPadding}>
@@ -29,11 +32,13 @@ const project = [];
         </HvTypography>
       </HvGrid>
       <HvGrid item lg={4} className={styling.rightBase}>
-        <HvButton startIcon={<Add />} className={styling.buttonColor}> {t('NewProject')}</HvButton>
-        <HvInput type="search" placeholder="Search" />
+        <HvButton startIcon={<Add color="white"/>} category="primary" className={styling.buttonMargin}> {t('NewProject')}</HvButton>
+        <HvInput type="search" placeholder="Search"/>
         <HvButton icon><Filters /></HvButton>
-        <HvButton icon><Cards /></HvButton>
-        <HvButton icon><List /></HvButton>
+        <HvMultiButton>
+          <HvButton key="1" selected={val === "grid"} onClick={()=>{setVal("grid")}} icon><Cards /></HvButton>
+          <HvButton key="2" selected={val === "list"} onClick={()=>{setVal("list")}} icon><List /></HvButton>
+        </HvMultiButton>
       </HvGrid>
     </HvGrid>
   )
