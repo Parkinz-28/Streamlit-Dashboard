@@ -7,5 +7,7 @@
     "NewProject": "New Project",
     "Project": "Project",
     "NoStudiesAvailable": "No Studies Available",
-    "NewItem": "New Item"
+    "NewItem": "New Item",
+    "LandingImage": "Landing Image",
+    "AzureAD": "Azure AD"
 }

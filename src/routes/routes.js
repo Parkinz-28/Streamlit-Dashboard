@@ -9,10 +9,12 @@ import {
   NotFound,
   UnAuthorized,
   RoleManagement,
+  Login
 } from "../pages";
 const AppRoutes = () => (
   <Routes>
-    <Route exact path="/" element={<Navigate to={`/${ROUTECONTANT.PROJECT}`} />} />
+    <Route exact path="/" element={<Navigate to={`/${ROUTECONTANT.LOGIN}`} />} />
+    <Route path={`/${ROUTECONTANT.LOGIN}`} element={<Login />} />
     <Route path={`/${ROUTECONTANT.PROJECT}`} element={<ProjectManagement />} />
     <Route path={`/${ROUTECONTANT.STUDY}`} element={<StudyManagement />} />
     <Route path={`/${ROUTECONTANT.EXECUTION}`} element={<ProjectExecution />} />
