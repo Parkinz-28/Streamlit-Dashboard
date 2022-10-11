@@ -7,12 +7,7 @@ export const defaultAppTheme = {
      "xs": 10
  },
  "standardColorPalette": {
-     "accent": {
-         "acce1": "#414141",
-         "acce2": "#ffffff"
-     },
-     "atmosphere": {
-         "atmo1": "#f7f7f7"
-     }
+     "white": "#ffffff",
+     "grey": "#f7f7f7"
  }
 };

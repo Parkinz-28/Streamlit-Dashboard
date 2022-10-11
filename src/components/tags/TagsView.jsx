@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import { Add } from "@hitachivantara/uikit-react-icons";
+import useTags from "./useTags";
 
 const useStyles = makeStyles((theme) => ({
   chip: {
@@ -29,11 +30,8 @@ const useStyles = makeStyles((theme) => ({
       minWidth: "0px",
     },
     "& .HvBaseInput-inputRoot": {
-      backgroundColor: theme.standardColorPalette.accent.acce2,
-      border: `1px solid ${theme.standardColorPalette.atmosphere.atmo1}`,
-    },
-    "& .HvBaseInput-inputBorderContainer": {
-      height: "auto",
+      backgroundColor: theme.standardColorPalette.white,
+      border: `1px solid ${theme.standardColorPalette.grey}`,
     },
     "& .HvBaseInput-inputRootFocused": {
       boxShadow: "none",
@@ -49,11 +47,11 @@ const useStyles = makeStyles((theme) => ({
     margin: "0 0 10px",
   },
   addButton: {
-    backgroundColor: theme.standardColorPalette.atmosphere.atmo1,
-    color: theme.standardColorPalette.accent.acce1,
+    backgroundColor: theme.standardColorPalette.grey,
+    color: theme.hv.palette.accent.acce1,
     marginLeft: "10px",
     "&:hover": {
-      backgroundColor: theme.standardColorPalette.atmosphere.atmo1,
+      backgroundColor: theme.standardColorPalette.grey,
     },
   },
 }));
@@ -61,28 +59,23 @@ const useStyles = makeStyles((theme) => ({
 const TagsView = () => {
   const classes = useStyles();
 
-  const [tagName, setTagName] = useState("");
-  const [tagValue, setTagValue] = useState("");
-  const [userArray, setUserArray] = useState([]);
+  const {
+    tagName,
+    tagValue,
+    userArray,
+    showForm,
+    showArray,
+    validationState,
+    onDeleteTagCallback,
+    renderInputElements,
+    onAddTagCallback,
+    handleClick,
+    handleNameInputChange,
+    handleValueInputChange,
+    handleOnBlur
+  } = useTags()
 
-  const [showForm, setShowForm] = useState(false);
-  const [showArray, setShowArray] = useState([]);
-  const [validationState, setValidationState] = useState("invalid");
   const { t } = useTranslation();
-
-  const onDeleteTagCallback = (e, data) => {
-    let tagNameEntries = data;
-    const tagNameArray = tagNameEntries.split(":");
-    e.preventDefault();
-    setShowArray(showArray.filter((items) => items !== data));
-    setUserArray(
-      userArray.filter((items) => items !== tagNameArray[0].toLowerCase())
-    );
-  };
-
-  const renderInputElements = () => {
-    setShowForm(true);
-  };
 
   const addTagForm = () => {
     return (
@@ -104,7 +97,7 @@ const TagsView = () => {
               inputProps={{ maxLength: 30 }}
               disableClear
               value={tagName}
-              onInput={(e) => setTagName(e.target.value)}
+              onChange={handleNameInputChange}
               placeholder={t("EnterName")}
               status={
                 userArray.includes(tagName?.toLowerCase())
@@ -112,11 +105,7 @@ const TagsView = () => {
                   : null
               }
               className={classes.errorDisplay}
-              onBlur={() => {
-                if (userArray.includes(tagName?.toLowerCase())) {
-                  setValidationState("invalid");
-                }
-              }}
+              onBlur={handleOnBlur}
             />
           </HvGrid>
 
@@ -125,7 +114,7 @@ const TagsView = () => {
               inputProps={{ maxLength: 30 }}
               disableClear
               value={tagValue}
-              onInput={(e) => setTagValue(e.target.value)}
+              onChange={handleValueInputChange}
               placeholder={t("EnterValue")}
               className={classes.errorDisplay}
             />
@@ -179,21 +168,6 @@ const TagsView = () => {
         </HvGrid>
       </>
     );
-  };
-
-  const onAddTagCallback = () => {
-    if (!userArray.includes(tagName)) {
-      showArray.push(tagName + ": " + tagValue);
-      setUserArray([...userArray, tagName?.toLowerCase()]);
-    }
-
-    setTagName("");
-    setTagValue("");
-    setShowForm(false);
-  };
-
-  const handleClick = () => {
-    setShowForm(true);
   };
 
   return (
