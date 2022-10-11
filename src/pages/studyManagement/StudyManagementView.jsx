@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import useStudyManagement from "./useStudyManagement";
 import { ReportingTaskView, ComputingTaskView } from './components';
 import { Add } from "@hitachivantara/uikit-react-icons";
-import {ICONS} from "../../assets/icons/icons"
+import { ICONS } from "../../assets/icons/icons"
 
 
 const useStyles = makeStyles((theme) => ({
@@ -16,35 +16,35 @@ const useStyles = makeStyles((theme) => ({
 		textAlign: "center"
 	},
 	content: {
-		backgroundColor: "white",
+		backgroundColor: theme.hv.palette.atmosphere.atmo1,
 		textAlign: "center",
 		padding: "16% 0% ",
-	  },
-	  textPadding: {
+	},
+	textPadding: {
 		paddingBottom: "1%",
-	  },
+	},
 }));
 
 
 function StudyManagementView({ projectName, projectType }) {
 	const classes = useStyles();
-    const { t } = useTranslation();
+	const { t } = useTranslation();
 	const { } = useStudyManagement();
 	return (
 		<div>
 			<div className={classes.content}>
-      			<img src={ICONS.NOSTUDIESIMAGE} alt={`${t('NoStudiesAvailable')}`} />
-      			<HvTypography variant="disabledText" className={classes.textPadding}>
-      			{t('NoStudy')}
-      			</HvTypography>
-      			<HvButton
-        		startIcon={<Add />}
-        		category="secondary"
-      			>
-        		{" "}
-       			 {t('NewItem')}{" "}
-      			</HvButton>
-    		</div>
+				<img src={ICONS.NOSTUDIESIMAGE} alt={`${t('NoStudiesAvailable')}`} />
+				<HvTypography variant="disabledText" className={classes.textPadding}>
+					{t('NoStudy')}
+				</HvTypography>
+				<HvButton
+					startIcon={<Add />}
+					category="secondary"
+				>
+					{" "}
+					{t('NewItem')}{" "}
+				</HvButton>
+			</div>
 			<ReportingTaskView />
 			<ComputingTaskView />
 		</div>
@@ -55,7 +55,7 @@ function StudyManagementView({ projectName, projectType }) {
 /**
  * Prop Type and Default props are must for all the components going to be implemented in Gridstar
  * @Param 
- **/ 
+ **/
 
 StudyManagementView.propTypes = {
 
