@@ -2,5 +2,7 @@
     "SampleLabel": "Sample Label",
     "LogoLabel": "GRIDSTAR",
     "Profile": "Profile",
-    "Logout": "LogOut"
+    "Logout": "LogOut",
+    "NewProject": "New Project",
+    "Project" : "Project"
 }

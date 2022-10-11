@@ -1,4 +1,7 @@
 
+import { useState } from "react";
+import { projectListDisplayType } from "../../core/enums";
+
 // Every function must have comments
 /**
  * <Function description>
@@ -10,8 +13,14 @@
 
 const useProjectManagement = () => {
 
+	const [projectDisplayType,setProjectDisplayType] = useState(projectListDisplayType.Grid);
+	const [listOfProjects,setListOfProjects] = useState([]);
 
-	return { }
+	const onProjectDisplayTypeChange = (displayType) => {
+		setProjectDisplayType(displayType);
+	};
+
+	return {projectDisplayType,listOfProjects,setListOfProjects, onProjectDisplayTypeChange}
 };
 
 
