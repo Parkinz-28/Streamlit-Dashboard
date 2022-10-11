@@ -4,7 +4,8 @@ const ROUTECONTANT = {
   EXECUTION: "execution",
   CONFIGURATION: "configuration",
   WORKFLOW: "workflow",
-  ROLE: "role"
+  ROLE: "role",
+  LOGIN : "login"
 }
 
 export default ROUTECONTANT;

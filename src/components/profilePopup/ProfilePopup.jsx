@@ -8,6 +8,7 @@ import { LogOut } from "@hitachivantara/uikit-react-icons"
 import { useTranslation } from 'react-i18next';
 import { flexbox } from "@mui/system";
 
+
 const ProfilePopup = (props) => {
   const open = Boolean(props.anchorEl);
   const { t } = useTranslation();
@@ -82,6 +83,7 @@ const ProfilePopup = (props) => {
           startIcon={<LogOut />}
           category="secondary"
           className={classes.logout}
+          onClick={props.onLogout}
         >
           {t('Logout')}
         </HvButton>
