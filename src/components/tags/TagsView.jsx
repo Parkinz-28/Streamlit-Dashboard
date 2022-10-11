@@ -29,8 +29,8 @@ const useStyles = makeStyles((theme) => ({
       minWidth: "0px",
     },
     "& .HvBaseInput-inputRoot": {
-      backgroundColor: "#ffffff",
-      border: `1px solid ${theme.atmosphere.atmo1}`,
+      backgroundColor: theme.standardColorPalette.accent.acce2,
+      border: `1px solid ${theme.standardColorPalette.atmosphere.atmo1}`,
     },
     "& .HvBaseInput-inputBorderContainer": {
       height: "auto",
@@ -49,11 +49,11 @@ const useStyles = makeStyles((theme) => ({
     margin: "0 0 10px",
   },
   addButton: {
-    backgroundColor: theme.atmosphere.atmo1,
-    color: "#414141",
+    backgroundColor: theme.standardColorPalette.atmosphere.atmo1,
+    color: theme.standardColorPalette.accent.acce1,
     marginLeft: "10px",
     "&:hover": {
-      backgroundColor: theme.atmosphere.atmo1,
+      backgroundColor: theme.standardColorPalette.atmosphere.atmo1,
     },
   },
 }));

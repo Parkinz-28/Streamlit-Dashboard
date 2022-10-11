@@ -3,10 +3,16 @@ export const defaultAppTheme = {
     name: "gridstar",
     palette: {},
   },
-  "atmosphere": {
-     "atmo1" : "#f7f7f7"
- },
  "spacing": {
      "xs": 10
- }, 
+ },
+ "standardColorPalette": {
+     "accent": {
+         "acce1": "#414141",
+         "acce2": "#ffffff"
+     },
+     "atmosphere": {
+         "atmo1": "#f7f7f7"
+     }
+ }
 };
