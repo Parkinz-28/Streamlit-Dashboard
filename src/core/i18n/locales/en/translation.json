@@ -9,5 +9,7 @@
     "NoStudiesAvailable": "No Studies Available",
     "NewItem": "New Item",
     "LandingImage": "Landing Image",
-    "AzureAD": "Azure AD"
+    "AzureAD": "Azure AD",
+    "WelcomeMessage": "Welcome to Gridstar",
+    "SignInWith": "Sign in with"
 }

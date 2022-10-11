@@ -1,5 +1,5 @@
 import { People, Alert, Settings } from "@hitachivantara/uikit-react-icons"
-import { HvHeader, HvButton, HvBadge, HvHeaderBrand, HvHeaderActions, HvAvatar } from "@hitachivantara/uikit-react-core";
+import { HvHeader, HvButton, HvBadge, HvHeaderBrand, HvHeaderActions, HvAvatar, HvContainer } from "@hitachivantara/uikit-react-core";
 import useAppBar from "./useAppBar";
 import ProfilePopup from "../profilePopup/ProfilePopup";
 import StudyLogo from "./component/StudyLogo"
@@ -9,7 +9,7 @@ import Separator from "./component/Separator";
 import { makeStyles } from "@mui/styles";
 
 const AppBarView = () => {
-    const { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav } = useAppBar();
+    const { anchorEl, projectNavColor, onLogoCLick, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav } = useAppBar();
 
     const useStyles = makeStyles((theme) => ({
         appBorder: {
@@ -25,13 +25,15 @@ const AppBarView = () => {
     return (
         <>
             <HvHeader position="relative" className={classes.appBorder}>
-                <HvHeaderBrand logo={<HitachiLogo />} onClick={onHome} />
+                <HvButton category="ghost">
+                    <HvBadge icon={<HitachiLogo />} onClick={onLogoCLick} />
+                </HvButton>
                 <div className={classes.separator}>
                     <Separator />
                 </div>
                 <HvButton
                     icon
-                    onClick={onHome}
+                    onClick={onLogoCLick}
                 >
                     <HvBadge icon={<ProjectNavigation projectNavColor={projectNavColor} />} />
                 </HvButton>
