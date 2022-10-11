@@ -9,17 +9,24 @@ import { I18nextProvider } from "react-i18next";
 import i18n from './core/i18n/i18n';
 import { store } from './redux/store';
 import { Provider } from 'react-redux';
+import { initMsal } from './core/services/authService/authService.js';
+import { MsalProvider } from "@azure/msal-react";
+
 
 const defaultTheme = createTheme(defaultAppTheme);
+const msalInstance = initMsal();
+
 ReactDOM.render(
   <React.StrictMode>
-    <Provider store={store}>
-      <I18nextProvider i18n={i18n}>
-        <HvProvider theme={defaultTheme}>
-          <AppView />
-        </HvProvider>
-      </I18nextProvider>
-    </Provider>
+    <MsalProvider instance={msalInstance}>
+      <Provider store={store}>
+        <I18nextProvider i18n={i18n}>
+          <HvProvider theme={defaultTheme}>
+            <AppView/>
+          </HvProvider>
+        </I18nextProvider>
+      </Provider>
+    </MsalProvider>
   </React.StrictMode>,
   document.getElementById('root')
 );
