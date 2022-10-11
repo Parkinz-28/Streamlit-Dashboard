@@ -8,7 +8,7 @@ import {
   StudyManagement,
   NotFound,
   UnAuthorized,
-  RoleManagement,
+  RoleManagement
 } from "../pages";
 const AppRoutes = () => (
   <Routes>

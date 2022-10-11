@@ -1,4 +1,4 @@
-import { msalConfig } from "./authConfig";
+import { msalConfig,loginRequest } from "./authConfig";
 import { PublicClientApplication, EventType, InteractionRequiredAuthError } from "@azure/msal-browser";
 
 export function getToken(instance, request) {
@@ -25,6 +25,23 @@ export function initMsal() {
     const msalInstance = new PublicClientApplication(msalConfig);
     setActiveAccountIntoMsal(msalInstance);
     return msalInstance;
+}
+
+export const handleLogin = (instance,onError) => {
+    instance.loginRedirect(loginRequest).catch(e => {
+       if(onError) onError();
+    });
+}
+
+//https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-browser/docs/logout.md
+export const handleLogout = (instance, onError) => {
+    instance.logoutRedirect({
+        account: instance.getActiveAccount(),
+        postLogoutRedirectUri: "/",
+        mainWindowRedirectUri: "/"
+    }).catch(e => {
+        if(onError) onError();
+    });
 }
 
 function setActiveAccountIntoMsal(msalInstance) {

@@ -1,11 +1,15 @@
 {
     "SampleLabel": "Sample Label",
-    "NoStudy" : "NO STUDIES HERE, YET...",
+    "NoStudy": "NO STUDIES HERE, YET...",
     "LogoLabel": "GRIDSTAR",
     "Profile": "Profile",
     "Logout": "LogOut",
     "NewProject": "New Project",
-    "Project" : "Project",
+    "Project": "Project",
     "NoStudiesAvailable": "No Studies Available",
-    "NewItem": "New Item"
+    "NewItem": "New Item",
+    "LandingImage": "Landing Image",
+    "AzureAD": "Azure AD",
+    "WelcomeMessage": "Welcome to Gridstar",
+    "SignInWith": "Sign in with"
 }

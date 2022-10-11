@@ -1,6 +1,5 @@
-import React, { useState } from "react";
 import { People, Alert, Settings } from "@hitachivantara/uikit-react-icons"
-import { HvHeader, HvButton, HvBadge, HvHeaderBrand, HvHeaderActions, HvAvatar } from "@hitachivantara/uikit-react-core";
+import { HvHeader, HvButton, HvBadge, HvHeaderBrand, HvHeaderActions, HvAvatar, HvContainer } from "@hitachivantara/uikit-react-core";
 import useAppBar from "./useAppBar";
 import ProfilePopup from "../profilePopup/ProfilePopup";
 import StudyLogo from "./component/StudyLogo"
@@ -10,9 +9,7 @@ import Separator from "./component/Separator";
 import { makeStyles } from "@mui/styles";
 
 const AppBarView = () => {
-    const [anchorEl, setAnchorEl] = useState(null);
-    const [projectNavColor, setProjectNav] = useState(false);
-    const { onLogoCLick, onStudyClick } = useAppBar();
+    const { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav } = useAppBar();
 
     const useStyles = makeStyles((theme) => ({
         appBorder: {
@@ -24,26 +21,19 @@ const AppBarView = () => {
         }
     }));
     const classes = useStyles();
-    const handleClick = (event) => {
-        setAnchorEl(event.currentTarget);
-        setProjectNav(false);
-    };
-
-    const handleNavClick = () => {
-        onLogoCLick();
-        setProjectNav(true);
-    }
 
     return (
         <>
             <HvHeader position="relative" className={classes.appBorder}>
-                <HvHeaderBrand logo={<HitachiLogo />} onClick={onLogoCLick} />
+                <HvButton category="ghost">
+                    <HvBadge icon={<HitachiLogo />} onClick={onHome} />
+                </HvButton>
                 <div className={classes.separator}>
                     <Separator />
                 </div>
                 <HvButton
                     icon
-                    onClick={handleNavClick}
+                    onClick={onHome}
                 >
                     <HvBadge icon={<ProjectNavigation projectNavColor={projectNavColor} />} />
                 </HvButton>
@@ -56,7 +46,7 @@ const AppBarView = () => {
                     </HvButton>
                     <HvButton
                         icon
-                        onClick={onStudyClick}
+                        onClick={onStudy}
                     >
                         <HvBadge icon={<StudyLogo />} />
                     </HvButton>
@@ -76,13 +66,13 @@ const AppBarView = () => {
                     <HvButton
                         icon
                         overrideIconColors={false}
-                        onClick={handleClick}
+                        onClick={onProfile}
                     >
                         <HvAvatar id="image" alt="" src={"https://www.gravatar.com/avatar/205e460b479e2e5b48aec07710c08d50"} size="SM" style={{ width: 32, borderRadius: 50 }} />
                     </HvButton>
                 </HvHeaderActions>
             </HvHeader>
-            <ProfilePopup anchorEl={anchorEl} setAnchorEl={setAnchorEl} />
+            <ProfilePopup onLogout={onLogout} anchorEl={anchorEl} setAnchorEl={setAnchorEl} />
         </>
     );
 };
