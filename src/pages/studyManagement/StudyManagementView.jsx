@@ -19,6 +19,8 @@
 			backgroundColor: theme.hv.palette.atmosphere.atmo1,
 			textAlign: "center",
 			padding: "16% 0% ",
+			height: "95vh",
+			overflow: "hidden"
 		},
 		textPadding: {
 			paddingBottom: "1%",
@@ -26,7 +28,7 @@
 	}));
 
 
-	function StudyManagementView({ projectName, projectType }) {
+	function StudyManagementView() {
 		const classes = useStyles();
 		const { t } = useTranslation();
 		const { } = useStudyManagement();
