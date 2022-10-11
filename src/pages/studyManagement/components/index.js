@@ -10,4 +10,3 @@ export { default as TaskContainerView } from "./tasks/dialogs/taskContainer/Task
 export { default as PlottingTaskView } from "./tasks/plottingTask/PlottingTaskView.jsx";
 export { default as ReportingTaskView } from "./tasks/reportingTask/ReportingTaskView.jsx";
 export { default as StudiesView } from "./studies/StudiesView.jsx";
-

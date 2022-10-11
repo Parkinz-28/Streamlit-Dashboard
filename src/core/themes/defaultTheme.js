@@ -1,9 +1,6 @@
 export const defaultAppTheme = {
-    "hv": {
-        "name": "gridstar",
-        "palette": {
-
-        }
-    }
-}
-
+  hv: {
+    name: "gridstar",
+    palette: {},
+  },
+};
