@@ -10,8 +10,8 @@ function AppView() {
     <div className="App">
       <Router>
         <header>
-        <AuthenticatedTemplate>
-          <AppBarView />
+          <AuthenticatedTemplate>
+            <AppBarView />
           </AuthenticatedTemplate>
         </header>
         <main>
@@ -19,8 +19,8 @@ function AppView() {
             <AppRoutes />
           </AuthenticatedTemplate>
           <UnauthenticatedTemplate>
-            <Routes>
-              <Route exact path="/" element={<Login />} />
+            <Routes>  
+              <Route exact path="*" element={<Login />} />
             </Routes>
           </UnauthenticatedTemplate>
         </main>

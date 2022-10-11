@@ -9,7 +9,7 @@ import Separator from "./component/Separator";
 import { makeStyles } from "@mui/styles";
 
 const AppBarView = () => {
-    const { anchorEl, projectNavColor, onLogoCLick, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav } = useAppBar();
+    const { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav } = useAppBar();
 
     const useStyles = makeStyles((theme) => ({
         appBorder: {
@@ -26,14 +26,14 @@ const AppBarView = () => {
         <>
             <HvHeader position="relative" className={classes.appBorder}>
                 <HvButton category="ghost">
-                    <HvBadge icon={<HitachiLogo />} onClick={onLogoCLick} />
+                    <HvBadge icon={<HitachiLogo />} onClick={onHome} />
                 </HvButton>
                 <div className={classes.separator}>
                     <Separator />
                 </div>
                 <HvButton
                     icon
-                    onClick={onLogoCLick}
+                    onClick={onHome}
                 >
                     <HvBadge icon={<ProjectNavigation projectNavColor={projectNavColor} />} />
                 </HvButton>
