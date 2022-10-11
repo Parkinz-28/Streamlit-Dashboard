@@ -30,12 +30,12 @@ function ProjectManagementView({ projectName, projectType }) {
   return (
     <HvContainer>
       <HvGrid container className={styling.topPadding}>
-        <HvGrid item lg={8}>
+        <HvGrid item lg={6}>
           <HvTypography variant="sTitle">
             {t('Project')} {listOfProjects.length === 0 ? "" : `( ${listOfProjects.length} )`}
           </HvTypography>
         </HvGrid>
-        <HvGrid item lg={4} className={styling.rightBase}>
+        <HvGrid item lg={6} className={styling.rightBase}>
           <HvButton startIcon={<Add color="white" />} category="primary" className={styling.buttonMargin}> {t('NewProject')}</HvButton>
           <HvInput type="search" placeholder="Search" />
           <HvButton icon><Filters /></HvButton>
