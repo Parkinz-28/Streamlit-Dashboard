@@ -5,7 +5,6 @@ import {
   HvInput,
   HvGrid,
 } from "@hitachivantara/uikit-react-core";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import { Add } from "@hitachivantara/uikit-react-icons";
@@ -80,7 +79,7 @@ const TagsView = () => {
   const addTagForm = () => {
     return (
       <>
-        <HvGrid container>
+        <HvGrid spacing={0} container>
           {showArray?.map((data) => {
             return (
               <HvGrid item>
@@ -144,7 +143,7 @@ const TagsView = () => {
   const showResult = () => {
     return (
       <>
-        <HvGrid container>
+        <HvGrid spacing={0} container>
           {showArray?.map((data) => {
             return (
               <HvGrid item>
@@ -177,12 +176,14 @@ const TagsView = () => {
       ) : showArray.length ? (
         showResult()
       ) : (
-        <HvGrid container className={classes.mouseHover} onClick={handleClick}>
-          <HvGrid item>
-            <Add className={classes.addIcon} iconSize="XS" />
-          </HvGrid>
-          <HvGrid item>{t("AddButton")}</HvGrid>
-        </HvGrid>
+        <HvButton
+          className={classes.mouseHover}
+          onClick={handleClick}
+          category="ghost"
+          startIcon={<Add />}
+        >
+          {t("AddButton")}
+        </HvButton>
       )}
     </>
   );

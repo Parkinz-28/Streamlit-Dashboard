@@ -1,4 +1,5 @@
 import { useState } from "react";
+import {INVALID} from '../../core/constants';
 
 const useTags = () => {
   const [tagName, setTagName] = useState("");
@@ -7,7 +8,7 @@ const useTags = () => {
 
   const [showForm, setShowForm] = useState(false);
   const [showArray, setShowArray] = useState([]);
-  const [validationState, setValidationState] = useState("invalid");
+  const [validationState, setValidationState] = useState(INVALID);
 
   const onDeleteTagCallback = (e, data) => {
     let tagNameEntries = data;
@@ -48,7 +49,7 @@ const useTags = () => {
 
   const handleOnBlur = () => {
     if (userArray.includes(tagName?.toLowerCase())) {
-      setValidationState("invalid");
+      setValidationState(INVALID);
     }
   };
 
