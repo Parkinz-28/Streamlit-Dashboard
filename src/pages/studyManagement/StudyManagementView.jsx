@@ -6,9 +6,7 @@
 	import { ReportingTaskView, ComputingTaskView } from './components';
 	import { Add } from "@hitachivantara/uikit-react-icons";
 	import { ICONS } from "../../assets/icons/icons"
-	import { useQuery } from "@apollo/client";
-	import { GET_ALL_STUDY } from "../../core/services/dataService/studyManagement/queries";
-	import apolloClient from "../../core/services/dataService/graphQLClient";
+	
 
 	const useStyles = makeStyles((theme) => ({
 		sampleComponentStyle: {
@@ -34,16 +32,8 @@
 		const classes = useStyles();
 		const { t } = useTranslation();
 		const { } = useStudyManagement();
-		const data = useQuery(GET_ALL_STUDY, {
-
-			client: apolloClient,
 		
-			fetchPolicy: "no-cache",
-		
-		
-		  });
 		return (
-
 			<div className={classes.content}>
 				<img src={ICONS.NOSTUDIESIMAGE} alt={`${t('NoStudiesAvailable')}`} />
 				<HvTypography variant="disabledText" className={classes.textPadding}>
