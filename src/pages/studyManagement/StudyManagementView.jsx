@@ -44,7 +44,7 @@ function StudyManagementView() {
 				category="secondary"
 			>
 				{" "}
-				{t('NewItem')}{" "}
+				{t('NewItemLabel')}{" "}
 			</HvButton>
 		</div>
 

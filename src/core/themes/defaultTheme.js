@@ -1,7 +1,12 @@
 export const defaultAppTheme = {
   hv: {
     name: "gridstar",
-    palette: {},
+    palette: {
+      atmosphere: {
+        atom6:"#ffffff",
+        atmo7: "#f7f7f7"
+      }
+    },
     typography: {
       "xxxsTitle": {
         fontSize: "8px",
@@ -11,5 +16,5 @@ export const defaultAppTheme = {
         fontWeight: 700,
       }
     }
-  },
+  }
 };
