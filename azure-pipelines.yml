@@ -63,6 +63,8 @@ stages:
               publishLocation: 'Container'
             
       - job: Deploy
+        dependsOn: Build
+        condition: and(succeeded('Build'),eq(variables['branchName'], 'dev')
         steps:
           - task: DownloadPipelineArtifact@2
             inputs:
