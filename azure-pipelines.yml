@@ -139,14 +139,14 @@ stages:
               azureSubscription: 'Gridstar-non-prod-sc'
               scriptType: 'pscore'
               scriptLocation: 'inlineScript'
-              inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name gridstadev2 --account-key qS60SngYfcu82pcym5dw2oOg+1qp8d9hQ2UWi+xx7D6FYzEd7I7x9Isss8TAtYX/kwOjbRHVEzg4+ASteNnxCQ== --pattern ''*'''
+              inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name $(QA-STORAGE-ACCOUNT-NAME) --account-key $(QA-STORAGE-ACCOUNT-ACCESS-KEY) --pattern ''*'''
 
           - task: AzureCLI@2
             inputs:
               azureSubscription: 'Gridstar-non-prod-sc'
               scriptType: 'pscore'
               scriptLocation: 'inlineScript'
-              inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name gridstadev2 --account-key qS60SngYfcu82pcym5dw2oOg+1qp8d9hQ2UWi+xx7D6FYzEd7I7x9Isss8TAtYX/kwOjbRHVEzg4+ASteNnxCQ==' 
+              inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(QA-STORAGE-ACCOUNT-NAME) --account-key $(QA-STORAGE-ACCOUNT-ACCESS-KEY)' 
               workingDirectory: '$(Pipeline.Workspace)/drop'      
 
   - stage: AutomationBuild
@@ -204,14 +204,14 @@ stages:
               azureSubscription: 'Gridstar-non-prod-sc'
               scriptType: 'pscore'
               scriptLocation: 'inlineScript'
-              inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name gridstadev2 --account-key qS60SngYfcu82pcym5dw2oOg+1qp8d9hQ2UWi+xx7D6FYzEd7I7x9Isss8TAtYX/kwOjbRHVEzg4+ASteNnxCQ== --pattern ''*'''
+              inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name $(AUTOMATION-STORAGE-ACCOUNT-NAME) --account-key $(AUTOMATION-STORAGE-ACCOUNT-ACCESS-KEY) --pattern ''*'''
 
           - task: AzureCLI@2
             inputs:
               azureSubscription: 'Gridstar-non-prod-sc'
               scriptType: 'pscore'
               scriptLocation: 'inlineScript'
-              inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name gridstadev2 --account-key qS60SngYfcu82pcym5dw2oOg+1qp8d9hQ2UWi+xx7D6FYzEd7I7x9Isss8TAtYX/kwOjbRHVEzg4+ASteNnxCQ==' 
+              inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(AUTOMATION-STORAGE-ACCOUNT-NAME) --account-key $(AUTOMATION-STORAGE-ACCOUNT-ACCESS-KEY)' 
               workingDirectory: '$(Pipeline.Workspace)/drop'      
 
 
