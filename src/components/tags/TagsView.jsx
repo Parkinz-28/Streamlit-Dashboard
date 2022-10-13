@@ -55,9 +55,9 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 
-const TagsView = () => {
+const TagsView = (props) => {
   const classes = useStyles();
-
+  
   const {
     tagName,
     tagValue,
@@ -76,10 +76,20 @@ const TagsView = () => {
 
   const { t } = useTranslation();
 
+  //**
+  // This function is to display form with input fields and button to add tag
+  //** 
   const addTagForm = () => {
     return (
       <>
         <HvGrid spacing={0} container>
+          {props.data &&
+            props.data.map((item) => (
+              <HvTag
+                label={item.tagName + ": " + item.tagValue}
+                className={classes.chip}
+              />
+            ))}
           {showArray?.map((data) => {
             return (
               <HvGrid item>
@@ -91,6 +101,7 @@ const TagsView = () => {
               </HvGrid>
             );
           })}
+
           <HvGrid item className={classes.inputFieldSpacing}>
             <HvInput
               inputProps={{ maxLength: 30 }}
@@ -140,10 +151,20 @@ const TagsView = () => {
     );
   };
 
+  //**
+  // This function is to display tag and plus button
+  //** 
   const showResult = () => {
     return (
       <>
         <HvGrid spacing={0} container>
+          {props.data &&
+            props.data.map((item) => (
+              <HvTag
+                label={item.tagName + ": " + item.tagValue}
+                className={classes.chip}
+              />
+            ))}
           {showArray?.map((data) => {
             return (
               <HvGrid item>
@@ -176,14 +197,24 @@ const TagsView = () => {
       ) : showArray.length ? (
         showResult()
       ) : (
-        <HvButton
-          className={classes.mouseHover}
-          onClick={handleClick}
-          category="ghost"
-          startIcon={<Add />}
-        >
-          {t("AddButton")}
-        </HvButton>
+        <>
+          {props.data &&
+            props.data.map((item) => (
+              <HvTag
+                label={item.tagName + ": " + item.tagValue}
+                className={classes.chip}
+              />
+            ))}
+
+          <HvButton
+            className={classes.mouseHover}
+            onClick={handleClick}
+            category="ghost"
+            startIcon={<Add />}
+          >
+            {t("AddButton")}
+          </HvButton>
+        </>
       )}
     </>
   );
