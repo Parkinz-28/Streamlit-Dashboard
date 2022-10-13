@@ -2,7 +2,7 @@
 # https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
 
 trigger:
-- azure-devops-dev
+- dev
 
 parameters:
 - name: deployQA
@@ -64,7 +64,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/azure-devops-dev'))
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
         steps:
           - task: DownloadPipelineArtifact@2
             inputs:
