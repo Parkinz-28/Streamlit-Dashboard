@@ -11,5 +11,7 @@
     "LandingImage": "Landing Image",
     "AzureAD": "Azure AD",
     "WelcomeMessage": "Welcome to Gridstar",
-    "SignInWith": "Sign in with"
+    "SignInWith": "Sign in with",
+    "ERROR404": "Error 404",
+    "ERRORTEXT": "The requested page was not found."
 }
