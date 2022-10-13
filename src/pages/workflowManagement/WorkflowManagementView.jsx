@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useState } from "react";
 import { makeStyles } from "@mui/styles";
 import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
 import { HvTypography } from "@hitachivantara/uikit-react-core";
@@ -9,6 +9,7 @@ import useWorkflowManagement from "./useWorkflowManagement";
 import {projectStatus} from "../../core/enums"; 
 import * as contants from "../../core/constants";
 import { ICONS } from "../../assets/icons/icons";
+import {TagsView} from "../../components";
 
 //Only UI layout and styling code will be implemeneted here
 
@@ -28,7 +29,17 @@ function WorkflowManagementView({projectName , projectType}) {
 	const classes = useStyles();
 	const { t } = useTranslation();
 	const appStyles = defaultAppStyles();
+	const [listOfTags, setListOfTags] = useState([]);
 
+	const onAddTag = (tag) =>{
+		listOfTags.push(tag);
+	}
+
+	const onDeleteTag = (tagName) =>{
+		setListOfTags(listOfTags.filter((item)=>{
+				return item.tagName !== tagName;
+		}));
+	}
 	return (
 		<Fragment>
 			<HvButton className={appStyles.sampleAppButtonStyle} onClick={onClickPlus}>
@@ -39,6 +50,8 @@ function WorkflowManagementView({projectName , projectType}) {
 
 			<HvTypography className={classes.sampleComponentStyle}>{"Status:" + projectStatus.Draft}</HvTypography>
 			<img width='100px' height='100px' src={ICONS.LOGO} alt='' />
+
+			<TagsView listOfTags={listOfTags}  onAddTagCallback={onAddTag} onDeleteTagCallback={onDeleteTag} />
 		</Fragment>
 	);
 };

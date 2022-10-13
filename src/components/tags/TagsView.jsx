@@ -1,9 +1,203 @@
 import React from "react";
+import {
+  HvTag,
+  HvButton,
+  HvInput,
+  HvGrid,
+} from "@hitachivantara/uikit-react-core";
+import { useTranslation } from "react-i18next";
+import { makeStyles } from "@mui/styles";
+import { Add } from "@hitachivantara/uikit-react-icons";
+import useTags from "./useTags";
 
-function TagsView() {
+const useStyles = makeStyles((theme) => ({
+  chip: {
+    height: "20px",
+    margin: "6px",
+    "& .MuiChip-deleteIcon": {
+      display: "none",
+    },
+    "&:hover": {
+      "& .MuiChip-deleteIcon": {
+        display: "block",
+        margin: "0 12px 0 0",
+      },
+    },
+  },
+  errorDisplay: {
+    "& .HvWarningText-defaultIcon": {
+      minWidth: "0px",
+    },
+    "& .HvBaseInput-inputRoot": {
+      backgroundColor: theme.hv.palette.atmosphere.atmo6,
+      border: `1px solid ${theme.hv.palette.atmosphere.atmo7}`,
+    },
+    "& .HvBaseInput-inputRootFocused": {
+      boxShadow: "none",
+    },
+  },
+  mouseHover: {
+    cursor: "pointer",
+  },
+  addIcon: {
+    height: "auto",
+  },
+  inputFieldSpacing: {
+    margin: "0 0 10px",
+  },
+  addButton: {
+    backgroundColor: theme.hv.palette.atmosphere.atmo7,
+    color: theme.hv.palette.accent.acce1,
+    marginLeft: "10px",
+    "&:hover": {
+      backgroundColor: theme.hv.palette.atmosphere.atmo7,
+    },
+  },
+}));
+
+const TagsView = (props) => {
+  const classes = useStyles();
+
+  const {
+    tagName,
+    tagValue,
+    showForm,
+    resetTagNameValue,
+    setShowForm,
+    handleOnBlur,
+    isTagPresent,
+    setTagName,
+    setTagValue
+  } = useTags(props)
+
+  const { t } = useTranslation();
+
+  //**
+  // This function is to display form with input fields and button to add tag
+  //** 
+  const addTagForm = () => {
     return (
-        <div>TagsView</div>
-    )
-}
+      <>
+        <HvGrid spacing={0} container>
+          {props.listOfTags?.map((tag) => {
+            return (
+              <HvGrid item>
+                <HvTag
+                  label={tag.tagName + ": " + tag.tagValue}
+                  onDelete={() => props.onDeleteTagCallback(tag.tagName)}
+                  className={classes.chip}/>
+              </HvGrid>
+            );
+          })}
+
+          <HvGrid item className={classes.inputFieldSpacing}>
+            <HvInput
+              inputProps={{ maxLength: 30 }}
+              disableClear
+              value={tagName}
+              onChange={(e)=>{setTagName(e.target.value);}}
+              placeholder={t("EnterName")}
+              status={isTagPresent(tagName)}
+              className={classes.errorDisplay}
+              onBlur={handleOnBlur}
+            />
+          </HvGrid>
+
+          <HvGrid item className={classes.inputFieldSpacing}>
+            <HvInput
+              inputProps={{ maxLength: 30 }}
+              disableClear
+              value={tagValue}
+              onChange={(e)=>{ setTagValue(e.target.value);}}
+              placeholder={t("EnterValue")}
+              className={classes.errorDisplay}
+            />
+          </HvGrid>
+          {!isTagPresent(tagName) && (tagName.length >0 && tagValue.length >0) ? (
+            <HvGrid item>
+              <HvButton
+                className={classes.addButton}
+                size="XS"
+                onClick={() => {
+                  props.onAddTagCallback({tagName, tagValue});
+                  resetTagNameValue();
+                }}
+              >
+                {t("AddTagButton")}
+              </HvButton>
+            </HvGrid>
+          ) : (
+            <HvGrid item>
+              <HvButton className={classes.addButton} size="XS" disabled>
+                {t("AddTagButton")}
+              </HvButton>
+            </HvGrid>
+          )}
+        </HvGrid>
+      </>
+    );
+  };
+
+  //**
+  // This function is to display tag and plus button
+  //** 
+  const showResult = () => {
+    return (
+      <>
+        <HvGrid spacing={0} container>
+          {props.listOfTags?.map((tag) => {
+            return (
+              <HvGrid item>
+                <HvTag
+                  label={tag.tagName + ": " + tag.tagValue}
+                  onDelete={() => props.onDeleteTagCallback(tag.tagName)}
+                  className={classes.chip}
+                />
+              </HvGrid>
+            );
+          })}
+          {props.listOfTags.length ? (
+            <HvGrid item>
+              <Add
+                className={classes.mouseHover}
+                iconSize="S"
+                onClick={setShowForm}
+              />
+            </HvGrid>
+          ) : null}
+        </HvGrid>
+      </>
+    );
+  };
+
+  return (
+    <>
+      {showForm ? (
+        addTagForm()
+      ) : props.listOfTags.length ? (
+        showResult()
+      ) : (
+        <>
+          {props.listOfTags &&
+            props.listOfTags.map((tag) => (
+              <HvTag
+              label={tag.tagName + ": " + tag.tagValue}
+                className={classes.chip}
+              />
+            ))}
+
+          <HvButton
+            className={classes.mouseHover}
+            onClick={setShowForm}
+            category="ghost"
+            startIcon={<Add />}
+          >
+            {t("AddButton")}
+          </HvButton>
+        </>
+      )}
+    </>
+  );
+};
 
 export default TagsView;
