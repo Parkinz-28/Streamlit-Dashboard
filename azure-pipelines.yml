@@ -130,6 +130,8 @@ stages:
               publishLocation: 'Container'
             
       - job: Deploy
+        dependsOn: Build
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
         steps:
           - task: DownloadPipelineArtifact@2
             inputs:
@@ -195,6 +197,8 @@ stages:
               publishLocation: 'Container'
             
       - job: Deploy
+        dependsOn: Build
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
         steps:
           - task: DownloadPipelineArtifact@2
             inputs:
