@@ -27,11 +27,10 @@ const useStyles = makeStyles((theme) => ({
 	},
 }));
 
-
 function StudyManagementView() {
 	const classes = useStyles();
 	const { t } = useTranslation();
-	const { } = useStudyManagement();
+	const {} = useStudyManagement();
 	return (
 
 		<div className={classes.content}>
