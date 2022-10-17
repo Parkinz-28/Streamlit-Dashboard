@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { makeStyles } from "@mui/styles";
+import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import useStudyManagement from "./useStudyManagement";
 import { ReportingTaskView, ComputingTaskView } from './components';
@@ -39,7 +39,7 @@ const useStyles = makeStyles((theme) => ({
 		margin: "2px",
 		padding: "4px",
 		'&:hover': {
-			background: "#E8E8E8",
+			background: theme.hv.palette.atmosphere.atmo3,
 			cursor: "pointer",
 		}
 	},
@@ -60,6 +60,7 @@ const useStyles = makeStyles((theme) => ({
 function StudyManagementView() {
 	const [selectedId, setSelectedId] = useState(0);
 	const classes = useStyles();
+	const theme = useTheme();
 	const { t } = useTranslation();
 	const { data } = useStudyManagement();
 	const [selectedStudy, setSelectedStudy] = useState();
@@ -73,7 +74,7 @@ function StudyManagementView() {
 	  },[data]);
 	let studyData = data.data?.study?.map((study) => {
 		return (
-			<HvGrid container spacing={0} style={{ background: study.study_id === selectedId ? "#F4F7FB" : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
+			<HvGrid container spacing={0} style={{ background: study.study_id === selectedId ? theme.hv.bgColor.Accent.acce2h : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
 				<HvGrid item xs={2} sm={2} md={2} lg={2} xl={2}>
 					<ShortNameIconView iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
 				</HvGrid>

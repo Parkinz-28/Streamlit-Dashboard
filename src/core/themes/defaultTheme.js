@@ -15,6 +15,11 @@ export const defaultAppTheme = {
         lineHeight: "8px",
         fontWeight: 700,
       }
+    },
+    bgColor: {
+      "Accent": {
+        acce2h: '#F4F7FB'
+      }
     }
   }
 };
