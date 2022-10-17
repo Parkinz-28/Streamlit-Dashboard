@@ -1,4 +1,4 @@
-import React,{ useState } from "react";
+import React, { useEffect, useState } from "react";
 import { makeStyles } from "@mui/styles";
 import { HvTypography, HvButton } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
@@ -6,10 +6,10 @@ import useStudyManagement from "./useStudyManagement";
 import { ReportingTaskView, ComputingTaskView } from './components';
 import { ICONS } from "../../assets/icons/icons"
 import { Edit, People, Add } from "@hitachivantara/uikit-react-icons";
-import { HvContainer, HvPanel, HvTag, HvBadge, HvStack} from "@hitachivantara/uikit-react-core";
+import { HvContainer, HvPanel, HvTag, HvBadge, HvStack, HvGrid, } from "@hitachivantara/uikit-react-core";
 import ShortNameIconView from "../../components/shortNameIcon/ShortNameIconView";
 import PlusIcon from "./components/PlusIcon";
-import StudyDescription  from "./StudyDescription";
+import StudyDetailsView from "./StudyDetailsView";
 
 const useStyles = makeStyles((theme) => ({
 	sampleComponentStyle: {
@@ -28,28 +28,12 @@ const useStyles = makeStyles((theme) => ({
 	textPadding: {
 		paddingBottom: "1%",
 	},
-	leftpanleCss: {
-		height: "1026px",
-		width: "260px",
-		margin: '1px 2px 2px 0px',
-		padding: '16px 12px 16px 12px',
-		display: "flex",
-		flexDirection: "column",
-		alignItems: "flex-start",
-		/* Atmosphere/Atmo 1 */
-		background: "#FFFFFF",
-		/* Inside auto layout */
-		flex: "none",
-		alignSelf: "stretch",
-	},
-	textStyle: {
-		textOverflow: "ellipsis",
-		margin: '-19px 35px 6px 32px'
+	leftPanelCss: {
+		borderRadius: "0px",
+		margin: "0.5px",
+		minHeight: "500px"
 	},
 	iconAndText: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: "8px",
 		width: "236px",
 		height: "32px",
 		borderRadius: "2px",
@@ -60,42 +44,65 @@ const useStyles = makeStyles((theme) => ({
 			cursor: "pointer",
 		}
 	},
-	containerCss:{
-		padding:"0px",
-		display: "flex"
-	} 
+	paper: {
+		padding: theme.hvSpacing(1),
+		textAlign: "center",
+		...theme.hv.typography.normalText,
+		color: theme.hv.palette.base.base2,
+		display: "flex",
+		alignItems: "center",
+	},
+	studyTextStyle: {
+		padding: "4px",
+		textOverflow: "ellipsis"
+	}
 }));
 
 function StudyManagementView() {
-	const [selectedStudy, setSelectedStudy] = useState(0);
+	const [selectedId, setSelectedId] = useState(0);
 	const classes = useStyles();
 	const { t } = useTranslation();
-	const ListArray = ['Transient Over-Voltage', 'Insulation Coordination', 'Transient Over-Current', 'ABC', 'ABDER', 'Transient Over-Current', 'ABC', 'ABDER'];
 	const { data } = useStudyManagement();
+	const [selectedStudy, setSelectedStudy] = useState();
 	const handleStudy = (study) => {
-		console.log(study);
 		setSelectedStudy(study);
+		setSelectedId(study.study_id);
 	};
+	useEffect(() => {
+		setSelectedStudy(data.data?.study[0]);
+		setSelectedId(data.data?.study[0]?.study_id);
+	  },[data]);
 	let studyData = data.data?.study?.map((study) => {
 		return (
-			<HvStack direction="row" className={classes.iconAndText} onClick={() => handleStudy(study)}>
-				<ShortNameIconView iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
-				<HvTypography className={classes.textStyle}>{study.name}</HvTypography>
-			</HvStack>)
+			<HvGrid container spacing={0} style={{ background: study.study_id === selectedId ? "#F4F7FB" : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
+				<HvGrid item xs={2} sm={2} md={2} lg={2} xl={2}>
+					<ShortNameIconView iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
+				</HvGrid>
+				<HvGrid item xs={8} sm={8} md={8} lg={8} xl={8}>
+					<HvTypography className={classes.studyTextStyle}>{study.name}</HvTypography>
+				</HvGrid>
+			</HvGrid>)
 	});
 	return (
 		<>
 			{data.data?.study?.length >= 0 ?
-				<HvContainer className={classes.containerCss}>
-					<HvPanel className={classes.leftpanleCss}>
-						<HvStack direction="row" >
-							<div>{"Studies"}</div>
-							<HvBadge icon={<PlusIcon />} />
-						</HvStack>
+				<HvGrid container spacing={0}>
+					<HvGrid item xs={4} sm={4} md={3} lg={4} xl={5}>
+						<HvPanel className={classes.leftPanelCss}>
+							<HvGrid container spacing={0}>
+								<HvGrid item xs={4} sm={4} md={10} lg={10} xl={10}>
+									<HvTypography className={classes.paper}>{t('Studies')}</HvTypography>
+								</HvGrid>
+								<HvGrid item xs={4} sm={4} md={1} lg={1} xl={1}>
+									<HvBadge icon={<PlusIcon />} />
+								</HvGrid>
+							</HvGrid>
 							{studyData}
-					</HvPanel>
-					<StudyDescription selectedStudy={selectedStudy} />
-				</HvContainer>
+						</HvPanel>
+					</HvGrid>
+					<HvGrid item xs={6} sm={8} md={9} lg={8} xl={7}>
+						<StudyDetailsView selectedStudy={selectedStudy}/>
+					</HvGrid></HvGrid>
 				: <div className={classes.content}>
 					<img src={ICONS.NOSTUDIESIMAGE} alt={`${t('NoStudiesAvailable')}`} />
 					<HvTypography variant="disabledText" className={classes.textPadding}>

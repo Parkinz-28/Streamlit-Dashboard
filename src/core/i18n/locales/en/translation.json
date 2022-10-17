@@ -22,5 +22,7 @@
     "LandingImage": "Landing Image",
     "AzureAD": "Azure AD",
     "WelcomeMessage": "Welcome to Gridstar",
-    "SignInWith": "Sign in with"
+    "SignInWith": "Sign in with",
+    "StudyMembers": "Study Members",
+    "Studies": "Studies"
 }
