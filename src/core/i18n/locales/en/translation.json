@@ -22,5 +22,15 @@
     "LandingImage": "Landing Image",
     "AzureAD": "Azure AD",
     "WelcomeMessage": "Welcome to Gridstar",
-    "SignInWith": "Sign in with"
+    "SignInWith": "Sign in with",
+    "ProjectDisclaimer": "Enter the workflow details before saving",
+    "Name": "Name",
+    "ShortName": "Short Name",
+    "Tags": "Tags",
+    "StationSettings": "Station Settings",
+    "StationName": "Station Name *",
+    "StationCountry": "Station Country",
+    "Cancel": "Cancel",
+    "CreateProject": "Create Project",
+    "AddStation": "Add Station"
 }
