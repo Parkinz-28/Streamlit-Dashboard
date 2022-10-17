@@ -1,9 +1,9 @@
 import { useState } from "react";
-import {INVALID} from '../../core/constants';
+import { INVALID } from '../../core/constants';
 
 const useTags = (props) => {
-  const [tagName, setTagName] = useState("");
-  const [tagValue, setTagValue] = useState("");
+  const [name, setTagName] = useState("");
+  const [value, setTagValue] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [validationState, setValidationState] = useState(INVALID);
 
@@ -26,13 +26,13 @@ const useTags = (props) => {
   };
 
   const isTagPresent = (tagName) =>
-    props.listOfTags.map((item) => item.tagName).includes(tagName)
+    props.listOfTags.map((item) => item.name).includes(tagName)
       ? validationState
       : null;
 
   return {
-    tagName,
-    tagValue,
+    name,
+    value,
     showForm,
     resetTagNameValue,
     setShowForm,

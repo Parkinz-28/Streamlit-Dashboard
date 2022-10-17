@@ -6,7 +6,7 @@ import useStudyManagement from "./useStudyManagement";
 import { ReportingTaskView, ComputingTaskView } from './components';
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "../../assets/icons/icons"
-
+import { CreateEditStudyView } from "./components";
 
 const useStyles = makeStyles((theme) => ({
 	sampleComponentStyle: {
@@ -31,9 +31,9 @@ const useStyles = makeStyles((theme) => ({
 function StudyManagementView() {
 	const classes = useStyles();
 	const { t } = useTranslation();
-	const { } = useStudyManagement();
-	return (
+	const { data, showCreateEditStudy, setCreateEditStudy } = useStudyManagement();
 
+	return (
 		<div className={classes.content}>
 			<img src={ICONS.NOSTUDIESIMAGE} alt={`${t('NoStudiesAvailable')}`} />
 			<HvTypography variant="disabledText" className={classes.textPadding}>
@@ -42,10 +42,14 @@ function StudyManagementView() {
 			<HvButton
 				startIcon={<Add />}
 				category="secondary"
+				onClick={() => {
+					setCreateEditStudy(true);
+				}}
 			>
 				{" "}
-				{t('NewItemLabel')}{" "}
+				{t('NewItem')}{" "}
 			</HvButton>
+			{showCreateEditStudy && <CreateEditStudyView />}
 		</div>
 
 	)
