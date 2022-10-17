@@ -24,7 +24,7 @@ stages:
      - group: env-variables-dev
     displayName: "Webapp dev build"
     condition: |
-      or(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }}, true))
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }}, true))
     jobs:
       - job: Build
         displayName: "Build"
@@ -63,6 +63,8 @@ stages:
               publishLocation: 'Container'
             
       - job: Deploy
+        dependsOn: Build
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
         steps:
           - task: DownloadPipelineArtifact@2
             inputs:
@@ -128,6 +130,8 @@ stages:
               publishLocation: 'Container'
             
       - job: Deploy
+        dependsOn: Build
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
         steps:
           - task: DownloadPipelineArtifact@2
             inputs:
@@ -193,6 +197,8 @@ stages:
               publishLocation: 'Container'
             
       - job: Deploy
+        dependsOn: Build
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
         steps:
           - task: DownloadPipelineArtifact@2
             inputs:
