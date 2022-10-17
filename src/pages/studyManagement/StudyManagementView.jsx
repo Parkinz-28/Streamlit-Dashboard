@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { makeStyles } from "@mui/styles";
-import { HvTypography, HvButton } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import useStudyManagement from "./useStudyManagement";
 import { ReportingTaskView, ComputingTaskView } from './components';
 import { ICONS } from "../../assets/icons/icons"
-import { Edit, People, Add } from "@hitachivantara/uikit-react-icons";
-import { HvContainer, HvPanel, HvTag, HvBadge, HvStack, HvGrid, } from "@hitachivantara/uikit-react-core";
+import { Add } from "@hitachivantara/uikit-react-icons";
+import { HvPanel, HvBadge, HvGrid, HvTypography, HvButton } from "@hitachivantara/uikit-react-core";
 import ShortNameIconView from "../../components/shortNameIcon/ShortNameIconView";
 import PlusIcon from "./components/PlusIcon";
 import StudyDetailsView from "./StudyDetailsView";

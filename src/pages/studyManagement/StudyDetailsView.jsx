@@ -1,9 +1,8 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
-import { HvTypography, } from "@hitachivantara/uikit-react-core";
 import { Edit, People } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from 'react-i18next';
-import { HvContainer, HvPanel, HvTag, HvGrid, HvStack } from "@hitachivantara/uikit-react-core";
+import { HvPanel, HvTag, HvGrid, HvStack, HvTypography } from "@hitachivantara/uikit-react-core";
 import ShortNameIconView from "../../components/shortNameIcon/ShortNameIconView";
 
 const useStyles = makeStyles((theme) => ({
