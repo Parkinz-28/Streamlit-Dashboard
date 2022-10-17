@@ -18,7 +18,7 @@ export const defaultAppTheme = {
     },
     bgColor: {
       "Accent": {
-        acce2h: '#F4F7FB'
+        acce2h: '#CFEAF3'
       }
     }
   }

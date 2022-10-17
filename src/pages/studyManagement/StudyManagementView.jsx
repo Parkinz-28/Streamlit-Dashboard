@@ -5,7 +5,7 @@ import useStudyManagement from "./useStudyManagement";
 import { ReportingTaskView, ComputingTaskView } from './components';
 import { ICONS } from "../../assets/icons/icons"
 import { Add } from "@hitachivantara/uikit-react-icons";
-import { HvPanel, HvBadge, HvGrid, HvTypography, HvButton } from "@hitachivantara/uikit-react-core";
+import { HvPanel, HvBadge, HvGrid, HvTypography, HvButton, HvLoading } from "@hitachivantara/uikit-react-core";
 import ShortNameIconView from "../../components/shortNameIcon/ShortNameIconView";
 import PlusIcon from "./components/PlusIcon";
 import StudyDetailsView from "./StudyDetailsView";
@@ -62,17 +62,18 @@ function StudyManagementView() {
 	const classes = useStyles();
 	const theme = useTheme();
 	const { t } = useTranslation();
-	const { data } = useStudyManagement();
+	const { data, loading  } = useStudyManagement();
+	console.log(data);
 	const [selectedStudy, setSelectedStudy] = useState();
 	const handleStudy = (study) => {
 		setSelectedStudy(study);
 		setSelectedId(study.study_id);
 	};
 	useEffect(() => {
-		setSelectedStudy(data.data?.study[0]);
-		setSelectedId(data.data?.study[0]?.study_id);
+		setSelectedStudy(data?.study[0]);
+		setSelectedId(data?.study[0]?.study_id);
 	  },[data]);
-	let studyData = data.data?.study?.map((study) => {
+	let studyData = data?.study ? data?.study?.map((study) => {
 		return (
 			<HvGrid container spacing={0} style={{ background: study.study_id === selectedId ? theme.hv.bgColor.Accent.acce2h : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
 				<HvGrid item xs={2} sm={2} md={2} lg={2} xl={2}>
@@ -82,10 +83,10 @@ function StudyManagementView() {
 					<HvTypography className={classes.studyTextStyle}>{study.name}</HvTypography>
 				</HvGrid>
 			</HvGrid>)
-	});
+	}) : null;
 	return (
 		<>
-			{data.data?.study?.length >= 0 ?
+			{!loading ? data?.study?.length >= 0 ?
 				<HvGrid container spacing={0}>
 					<HvGrid item xs={4} sm={4} md={3} lg={4} xl={5}>
 						<HvPanel className={classes.leftPanelCss}>
@@ -115,7 +116,7 @@ function StudyManagementView() {
 						{" "}
 						{t('NewItemLabel')}{" "}
 					</HvButton>
-				</div>}
+				</div>:<HvLoading className={classes.content}/>}
 		</>
 	)
 };
