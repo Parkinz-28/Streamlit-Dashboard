@@ -1,22 +1,12 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
-<<<<<<< HEAD
-import { HvTypography, HvButton, HvSnackbar } from "@hitachivantara/uikit-react-core";
-=======
->>>>>>> 24b389adf4e2b6862f17c7417c87a1b33ec4069c
+import { HvTypography, HvButton, HvSnackbar, HvLoading } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import useStudyManagement from "./useStudyManagement";
 import { ICONS } from "../../assets/icons/icons"
-<<<<<<< HEAD
 import { CreateEditStudyView } from "./components";
-
-
-=======
 import { Add } from "@hitachivantara/uikit-react-icons";
-import { HvTypography, HvButton, HvLoading } from "@hitachivantara/uikit-react-core";
-//import StudyDetailsView from "./StudyDetailsView";
 import StudiesView from "./components/studies/StudiesView"
->>>>>>> 24b389adf4e2b6862f17c7417c87a1b33ec4069c
 const useStyles = makeStyles((theme) => ({
 	sampleComponentStyle: {
 		fontWeight: "bold",
