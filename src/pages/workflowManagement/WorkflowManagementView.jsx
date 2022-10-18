@@ -37,7 +37,7 @@ function WorkflowManagementView({projectName , projectType}) {
 
 	const onDeleteTag = (tagName) =>{
 		setListOfTags(listOfTags.filter((item)=>{
-				return item.tagName !== tagName;
+				return item.name !== tagName;
 		}));
 	}
 	return (
