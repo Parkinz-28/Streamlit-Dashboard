@@ -32,5 +32,13 @@
     "studyGroupDialogInputPlaceholder":"Text",
     "studyGroupDialogSnackSuccesMessage":"Group Saved",
     "studyGroupDialogSnackErrorMessage":"Failed to create study",
-    "studyGroupDialogCancelConfirmation":"Your changes will be unsaved, are you sure you would like to discard it?"
+    "studyGroupDialogCancelConfirmation":"Your changes will be unsaved, are you sure you would like to discard it?",
+    "StudyMembersLabel": "Study Members",
+    "StudiesLabel": "Studies",
+    "NewGroupLabel": "New Group",
+    "NoGroupLabel": "No groups here, yet...",
+    "ERROR404": "Error 404",
+    "ERRORTEXT": "The requested page was not found.",
+    "ClickHereLabel": "Please click the following link to",
+    "LoginLabel": "Login"
 }
