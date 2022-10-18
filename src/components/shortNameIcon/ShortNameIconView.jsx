@@ -12,9 +12,24 @@ const useStyles = makeStyles((theme) => ({
         textAlign: "center",
         border: `1px solid ${theme.hv.palette.accent.acce1}`,
     },
+    colorCircle:{
+        height: "24px",
+        width: "24px",
+        borderRadius: "100px",
+        boxSizing: "border-box",
+        textAlign: "center",
+        border: `1px solid ${theme.hv.palette.accent.acce2}`,
+    },
     lightText: {
         textTransform: "uppercase",
         color: theme.hv.palette.accent.acce1,
+        wordWrap: "break-word",
+        lineHeight: "8px",
+        marginTop: "6px",
+    },
+    colorText: {
+        textTransform: "uppercase",
+        color: theme.hv.palette.accent.acce2,
         wordWrap: "break-word",
         lineHeight: "8px",
         marginTop: "6px"
@@ -49,8 +64,8 @@ function ShortNameIconView(props) {
     return (
         <>
             {props.iconType === shortNameIconType.Light ?
-                <div id='studyIcon' style={{ border:  props.shortTitleColor ? `1px solid ${props.shortTitleColor}` : "" }} className={classes.lightCircle}>
-                    <HvTypography style={{ color:  props.shortTitleColor ? props.shortTitleColor : "" }} variant="xxxsTitle" component="h6" className={classes.lightText}>
+                <div id='studyIcon' className={props.enabledColor ? classes.colorCircle : classes.lightCircle}>
+                    <HvTypography variant="xxxsTitle" component="h6" className={props.enabledColor ? classes.colorText : classes.lightText}>
                         {props.shortTitle}
                     </HvTypography>
                 </div> :
@@ -68,12 +83,13 @@ ShortNameIconView.propTypes = {
     shortTitle: PropTypes.string,
     iconType: PropTypes.string,
     enabled: PropTypes.bool,
-    shortTitleColor: PropTypes.string
+    enabledColor: PropTypes.bool
 }
 ShortNameIconView.defaultProps = {
     shortTitle: "--",
     iconType:  shortNameIconType.Dark,
     enabled:  true,
+    enabledColor: false
     
 }
 export default ShortNameIconView;

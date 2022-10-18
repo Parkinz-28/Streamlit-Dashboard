@@ -11,6 +11,11 @@ query GetAllStudies {
         name
         value
       }
+      study_resource_groups {
+        name
+        study_resource_group_id
+        description
+      }
     }
   }`;
 

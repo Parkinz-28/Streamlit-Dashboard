@@ -24,5 +24,8 @@
     "WelcomeMessage": "Welcome to Gridstar",
     "SignInWith": "Sign in with",
     "StudyMembersLabel": "Study Members",
-    "StudiesLabel": "Studies"
+    "StudiesLabel": "Studies",
+    "NewGroupLabel": "New Group",
+    "NoGroupLabel": "No groups here, yet..."
+
 }

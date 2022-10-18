@@ -1,14 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { makeStyles, useTheme } from "@mui/styles";
-import { Edit, People } from "@hitachivantara/uikit-react-icons";
+import { Edit, People, Add } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from 'react-i18next';
-import { HvBadge, HvPanel, HvTag, HvGrid, HvStack, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvBadge, HvPanel, HvTag, HvGrid, HvStack, HvTypography, HvButton } from "@hitachivantara/uikit-react-core";
 import ShortNameIconView from "../../components/shortNameIcon/ShortNameIconView";
 import PlusIcon from "./components/PlusIcon";
+import { ICONS } from "../../assets/icons/icons"
 const useStyles = makeStyles((theme) => ({
     panelCss: {
         borderRadius: "0px",
         marginTop: "0.5px"
+    },
+    GroupPanelCss: {
+        borderRadius: "0px",
+        marginTop: "1px",
+        height: "100%",
     },
     chip: {
         height: "20px",
@@ -28,6 +34,7 @@ const useStyles = makeStyles((theme) => ({
         borderRadius: "0px",
         margin: "0.5px",
         minHeight: "562px",
+        height: "100%",
         paddingLeft: "12px",
         paddingRight: "12px"
     },
@@ -53,7 +60,20 @@ const useStyles = makeStyles((theme) => ({
         padding: "4px",
         textOverflow: "ellipsis",
         marginLeft: "9px"
-    }
+    },
+    content: {
+        backgroundColor: theme.hv.palette.atmosphere.atmo1,
+        textAlign: "center",
+        padding: "16% 0% ",
+        height: "95vh",
+        overflow: "hidden"
+    },
+    imagePadding: {
+        padding: '15px'
+    },
+    textPadding: {
+        padding: '10px'
+    },
 }));
 
 function StudyDetailsView(props) {
@@ -74,7 +94,7 @@ function StudyDetailsView(props) {
         return (
             <HvGrid container spacing={0} style={{ background: study.study_id === selectedId ? theme.hv.palette.sequential.cviz1_200 : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
                 <HvGrid item xs={1} sm={1} md={1} lg={1} xl={1}>
-                    <ShortNameIconView shortTitleColor={study.study_id === selectedId ? theme.hv.palette.accent.acce2 : undefined} iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
+                    <ShortNameIconView enabledColor={study.study_id === selectedId ? true : false} iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
                 </HvGrid>
                 <HvGrid item xs={3} sm={7} md={11} lg={11} xl={11}>
                     <HvTypography style={{
@@ -89,7 +109,6 @@ function StudyDetailsView(props) {
             <HvTag className={classes.chip} label={tag.name + ": " + tag.value}></HvTag>
         )
     });
-    console.log(theme);
     return (
         <>
             <HvGrid container spacing={0}>
@@ -132,6 +151,23 @@ function StudyDetailsView(props) {
                             {selectedStudy?.description}
                         </HvTypography>
                     </HvPanel>
+                    { selectedStudy?.study_resource_groups.length === 0 ?
+                    <HvPanel className={classes.GroupPanelCss}>
+                        <div className={classes.content}>
+                            <img className={classes.imagePadding} src={ICONS.NOGROUPIMAGE} alt={`${t('NoStudiesAvailable')}`} />
+                            <HvTypography className={classes.textPadding} variant="disabledText" >
+                                {t('NoGroupLabel')}
+                            </HvTypography>
+                            <HvButton
+                                startIcon={<Add />}
+                                category="secondary"
+                            >
+                                {" "}
+                                {t('NewGroupLabel')}{" "}
+                            </HvButton>
+                        </div>
+                    </HvPanel>
+                 : ''}
                 </HvGrid>
             </HvGrid>
         </>
