@@ -22,5 +22,15 @@
     "LandingImage": "Landing Image",
     "AzureAD": "Azure AD",
     "WelcomeMessage": "Welcome to Gridstar",
-    "SignInWith": "Sign in with"
+    "SignInWith": "Sign in with",
+    "SubmitBtnLabel": "Submit",
+    "CancelBtnLabel": "Cancel",
+    "studyGroupDialogTitle":"Group",
+    "studyGroupDialogInputLable":"Name",
+    "studyGroupDialogDescriptionLable":"Description",
+    "studyGroupDialogDescriptionPlaceholder":"Enter Text",
+    "studyGroupDialogInputPlaceholder":"Text",
+    "studyGroupDialogSnackSuccesMessage":"Group Saved",
+    "studyGroupDialogSnackErrorMessage":"Failed to create study",
+    "studyGroupDialogCancelConfirmation":"Your changes will be unsaved, are you sure you would like to discard it?"
 }
