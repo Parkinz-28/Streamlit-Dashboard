@@ -12,7 +12,6 @@ import { GET_ALL_STUDY } from "../../core/services/dataService/studyManagement/q
 
 const useStudyManagement = () => {
 	const {data, loading, error} = useQuery(GET_ALL_STUDY);
-    console.log(data);
 	return {data, loading}
 };
 
