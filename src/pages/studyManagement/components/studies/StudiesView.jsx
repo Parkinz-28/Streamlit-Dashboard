@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
+import PropTypes from "prop-types";
 import { makeStyles, useTheme } from "@mui/styles";
 import { Edit, People, Add } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from 'react-i18next';
@@ -10,9 +11,10 @@ import useStudies from "./useStudies";
 const useStyles = makeStyles((theme) => ({
     panelCss: {
         borderRadius: "0px",
-        marginTop: "0.5px"
+        marginRight: "2px",
+        marginTop: "1px",
     },
-    GroupPanelCss: {
+    groupPanelCss: {
         borderRadius: "0px",
         marginTop: "1px",
         height: "100%",
@@ -25,15 +27,15 @@ const useStyles = makeStyles((theme) => ({
     textStyle: {
         padding: "5px"
     },
-    StudyMembersStyle: {
+    studyMembersStyle: {
         marginTop: "9px"
     },
     textPadding: {
         paddingBottom: "1%",
     },
     leftPanelCss: {
-        borderRadius: "0px",
-        margin: "0.5px",
+        marginRight: "2px",
+        marginTop: "1px",
         minHeight: "562px",
         height: "100%",
         paddingLeft: "12px",
@@ -107,8 +109,6 @@ function StudiesView(props) {
             <HvTag className={classes.chip} label={tag.name + ": " + tag.value}></HvTag>
         )
     });
-    console.log(data?.study_resource_groups?.length);
-    console.log(data?.study_resource_group);
     return (
         <>
             <HvGrid container spacing={0}>
@@ -143,7 +143,7 @@ function StudiesView(props) {
                             <HvGrid item xl={2} lg={2} md sm={3} xs={3}>
                                 <HvStack direction="row" spacing="3px">
                                     <People></People>
-                                    <HvTypography className={classes.StudyMembersStyle}>{t('StudyMembersLabel')}</HvTypography>
+                                    <HvTypography className={classes.studyMembersStyle}>{t('StudyMembersLabel')}</HvTypography>
                                 </HvStack>
                             </HvGrid>
                         </HvGrid>
@@ -152,7 +152,7 @@ function StudiesView(props) {
                         </HvTypography>
                     </HvPanel>
                     { !loading ? data?.study_resource_group?.length === 0 ?
-                    <HvPanel className={classes.GroupPanelCss}>
+                    <HvPanel className={classes.groupPanelCss}>
                         <div className={classes.content}>
                             <img className={classes.imagePadding} src={ICONS.NOGROUPIMAGE} alt={`${t('NoStudiesAvailable')}`} />
                             <HvTypography className={classes.textPadding} variant="disabledText" >
@@ -180,7 +180,7 @@ function StudiesView(props) {
  **/
 
 StudiesView.propTypes = {
-
+    study: PropTypes.array,
 }
 
 StudiesView.defaultProps = {

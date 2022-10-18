@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLazyQuery, useQuery } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client";
 import { GET_STUDY_GROUPS } from "../../../../core/services/dataService/studyManagement/queries";
 // Every function must have comments
 /**
@@ -20,7 +20,7 @@ const useStudies = (props) => {
     useEffect(() => {
         setSelectedStudy(props.study[0]);
     }, [props.study]);
-    console.log(data);
+    
 	return {
         data,
         loading,

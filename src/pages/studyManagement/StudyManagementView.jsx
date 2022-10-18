@@ -2,7 +2,6 @@ import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import useStudyManagement from "./useStudyManagement";
-import { ReportingTaskView, ComputingTaskView } from './components';
 import { ICONS } from "../../assets/icons/icons"
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { HvTypography, HvButton, HvLoading } from "@hitachivantara/uikit-react-core";
