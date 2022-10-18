@@ -17,6 +17,9 @@ import { useTranslation } from 'react-i18next';
 import { makeStyles } from "@mui/styles";
 
 const useStyles = makeStyles((theme) => ({
+    dialogHeight: {
+        height: 700
+    },
     dialogHeaderBorder: {
         borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
         paddingTop: 17,
@@ -26,13 +29,22 @@ const useStyles = makeStyles((theme) => ({
         borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
         textAlign: 'right',
         paddingBottom: 0,
+        paddingRight: 0,
         marginTop: 10
     },
     tagLabelStyle: {
         display: 'block',
         marginTop: 20,
         marginBottom: 16
+    },
+    tagViewStyle: {
+        paddingLeft: 0
+    },
+    descriptionStyle: {
+        paddingTop: 20
     }
+
+
 }))
 
 const CreateEditStudyView = (props) => {
@@ -42,7 +54,7 @@ const CreateEditStudyView = (props) => {
         parseStatusMessage, onAddTag,
         onDeleteTag, handleSubmit,
         control, setValue, handleSnackClose, openSnack, variant,
-        snackMessage, showCreateEditStudy,
+        snackMessage,
         handleCloseStudyDialog, handleCancelBtn } = useCreateEditStudy(props);
 
 
@@ -52,13 +64,13 @@ const CreateEditStudyView = (props) => {
 
     return (
         <>
-            <HvDialog open={props.openDialog} onClose={handleCloseStudyDialog} disableBackdropClick>
-                <HvDialogTitle customIcon={<Level2Alt />}>{t('studyLabel')}</HvDialogTitle>
+            <HvDialog open={props.openDialog} onClose={handleCloseStudyDialog} className={classes.dialogHeight} disableBackdropClick>
+                <HvDialogTitle customIcon={<Level2Alt iconSize="M" />}>{t('studyLabel')}</HvDialogTitle>
                 <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
                     <HvDialogContent>
                         <HvPanel className={classes.dialogHeaderBorder}></HvPanel>
                         <HvGrid container>
-                            <HvGrid item xs={8} sm={8} md={8} lg={8} xl={8}>
+                            <HvGrid item xs={8}>
                                 <Controller
                                     name={t('NameSchema')}
                                     control={control}
@@ -77,7 +89,7 @@ const CreateEditStudyView = (props) => {
                                     )}
                                 />
                             </HvGrid>
-                            <HvGrid item xs={4} sm={4} md={4} lg={4} xl={4}>
+                            <HvGrid item xs={4} >
                                 <Controller
                                     name={t('ShortNameSchema')}
                                     control={control}
@@ -96,7 +108,7 @@ const CreateEditStudyView = (props) => {
                                     )}
                                 />
                             </HvGrid>
-                            <HvGrid item xs={12} sm={12} md={12} lg={12} xl={12} style={{ paddingTop: 20 }}>
+                            <HvGrid item xs={12} className={classes.descriptionStyle}>
                                 <Controller
                                     name="description"
                                     control={control}
@@ -118,7 +130,7 @@ const CreateEditStudyView = (props) => {
                             </HvGrid>
                         </ HvGrid >
                         <HvLabel label={t("TagsLabel")} className={classes.tagLabelStyle} />
-                        <TagsView listOfTags={listOfTags} onAddTagCallback={onAddTag} onDeleteTagCallback={onDeleteTag} style={{ paddingLeft: 0 }} />
+                        <TagsView listOfTags={listOfTags} onAddTagCallback={onAddTag} onDeleteTagCallback={onDeleteTag} className={classes.tagViewStyle} />
                         <HvPanel className={classes.dialogFooterBorder}>
                             <HvButton type="cancel" category="ghost" onClick={handleCancelBtn}>
                                 {t('CancelBtnLabel')}

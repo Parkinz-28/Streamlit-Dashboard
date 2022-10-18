@@ -1,6 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
-import { HvTypography, HvButton } from "@hitachivantara/uikit-react-core";
+import { HvTypography, HvButton, HvSnackbar } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import useStudyManagement from "./useStudyManagement";
 import { ReportingTaskView, ComputingTaskView } from './components';
@@ -32,7 +32,11 @@ const useStyles = makeStyles((theme) => ({
 function StudyManagementView() {
 	const classes = useStyles();
 	const { t } = useTranslation();
-	const { loading, error, data, handleCreateStudyDialog, openDialog } = useStudyManagement();
+	const { loading, error, data,
+		handleCreateStudyDialog,
+		openDialog, openSnack, setOpenSnack,
+		variant, setVariant, snackMessage,
+		setSnackMessage, handleSnackClose } = useStudyManagement();
 	return (
 		<div className={classes.content}>
 			<img src={ICONS.NOSTUDIESIMAGE} alt={`${t('NoStudiesAvailable')}`} />
@@ -48,6 +52,7 @@ function StudyManagementView() {
 				{t('NewItem')}{" "}
 			</HvButton>
 			{openDialog && <CreateEditStudyView handleCreateStudyDialog={handleCreateStudyDialog} openDialog={openDialog} />}
+			<HvSnackbar transitionDuration={300} autoHideDuration={3000} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
 		</div>
 
 	)

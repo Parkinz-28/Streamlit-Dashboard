@@ -56,10 +56,7 @@ const useCreateEditStudy = (props) => {
       }
     });
     createEditStudyResponce.then(res => {
-      setVariant('success');
-      setSnackMessage(t("createStudySuccesMessage"));
-      setOpenSnack(true);
-      props.handleCreateStudyDialog(false);
+      props.handleCreateStudyDialog(false, true);
     }, err => {
       setVariant('error');
       setSnackMessage(t("createStudyFailedMessage"));
@@ -71,7 +68,6 @@ const useCreateEditStudy = (props) => {
   const handleSnackClose = (event, reason) => {
     if (reason === "clickaway") return;
     setOpenSnack(false);
-    props.handleCreateStudyDialog(false);
   };
 
   const handleCloseStudyDialog = () => {
