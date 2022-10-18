@@ -23,6 +23,6 @@
     "AzureAD": "Azure AD",
     "WelcomeMessage": "Welcome to Gridstar",
     "SignInWith": "Sign in with",
-    "StudyMembers": "Study Members",
-    "Studies": "Studies"
+    "StudyMembersLabel": "Study Members",
+    "StudiesLabel": "Studies"
 }

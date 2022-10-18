@@ -28,8 +28,8 @@ const useStyles = makeStyles((theme) => ({
         borderRadius: "0px",
         margin: "0.5px",
         minHeight: "562px",
-        paddingLeft:"12px",
-        paddingRight:"12px"
+        paddingLeft: "12px",
+        paddingRight: "12px"
     },
     iconAndText: {
         height: "32px",
@@ -51,7 +51,8 @@ const useStyles = makeStyles((theme) => ({
     },
     studyTextStyle: {
         padding: "4px",
-        textOverflow: "ellipsis"
+        textOverflow: "ellipsis",
+        marginLeft: "9px"
     }
 }));
 
@@ -73,10 +74,13 @@ function StudyDetailsView(props) {
         return (
             <HvGrid container spacing={0} style={{ background: study.study_id === selectedId ? theme.hv.palette.sequential.cviz1_200 : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
                 <HvGrid item xs={1} sm={1} md={1} lg={1} xl={1}>
-                    <ShortNameIconView iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
+                    <ShortNameIconView shortTitleColor={study.study_id === selectedId ? theme.hv.palette.accent.acce2 : undefined} iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
                 </HvGrid>
                 <HvGrid item xs={3} sm={7} md={11} lg={11} xl={11}>
-                    <HvTypography style={{ color: study.study_id === selectedId ? '#2064B4' : "" }} className={classes.studyTextStyle}>{study.name}</HvTypography>
+                    <HvTypography style={{
+                        color: study.study_id === selectedId ? theme.hv.palette.accent.acce2
+                            : ""
+                    }} className={classes.studyTextStyle}>{study.name}</HvTypography>
                 </HvGrid>
             </HvGrid>)
     }) : null;
@@ -93,16 +97,15 @@ function StudyDetailsView(props) {
                     <HvPanel className={classes.leftPanelCss}>
                         <HvGrid container spacing={0}>
                             <HvGrid item xs={3} sm={7} md={11} lg={11} xl={11}>
-                                <HvTypography className={classes.paper}>{t('Studies')}</HvTypography>
+                                <HvTypography className={classes.paper}>{t('StudiesLabel')}</HvTypography>
                             </HvGrid>
                             <HvGrid item xs={1} sm={1} md={1} lg={1} xl={1}>
                                 <HvBadge icon={<PlusIcon />} />
                             </HvGrid>
                             <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
-                            {studyData}
+                                {studyData}
                             </HvGrid>
                         </HvGrid>
-                            
                     </HvPanel>
                 </HvGrid>
                 <HvGrid item xs={3} sm={7} md={9} lg={9} xl={9}>
@@ -121,7 +124,7 @@ function StudyDetailsView(props) {
                             <HvGrid item xl={2} lg={2} md sm={3} xs={3}>
                                 <HvStack direction="row" spacing="3px">
                                     <People></People>
-                                    <HvTypography className={classes.StudyMembersStyle}>{t('StudyMembers')}</HvTypography>
+                                    <HvTypography className={classes.StudyMembersStyle}>{t('StudyMembersLabel')}</HvTypography>
                                 </HvStack>
                             </HvGrid>
                         </HvGrid>

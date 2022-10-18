@@ -46,12 +46,11 @@ const useStyles = makeStyles((theme) => ({
 }));
 function ShortNameIconView(props) {
     const classes = useStyles();
-    console.log(props.shortTitle.length >= 2);
     return (
         <>
             {props.iconType === shortNameIconType.Light ?
-                <div id='studyIcon' className={classes.lightCircle}>
-                    <HvTypography variant="xxxsTitle" component="h6" className={classes.lightText}>
+                <div id='studyIcon' style={{ border:  props.shortTitleColor ? `1px solid ${props.shortTitleColor}` : "" }} className={classes.lightCircle}>
+                    <HvTypography style={{ color:  props.shortTitleColor ? props.shortTitleColor : "" }} variant="xxxsTitle" component="h6" className={classes.lightText}>
                         {props.shortTitle}
                     </HvTypography>
                 </div> :
@@ -68,7 +67,8 @@ function ShortNameIconView(props) {
 ShortNameIconView.propTypes = {
     shortTitle: PropTypes.string,
     iconType: PropTypes.string,
-    enabled: PropTypes.bool
+    enabled: PropTypes.bool,
+    shortTitleColor: PropTypes.string
 }
 ShortNameIconView.defaultProps = {
     shortTitle: "--",
