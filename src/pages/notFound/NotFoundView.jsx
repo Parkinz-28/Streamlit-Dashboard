@@ -1,9 +1,8 @@
-import React, { Fragment } from "react";
+import React from "react";
 import { makeStyles } from "@mui/styles";
-import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
 import { useTranslation } from 'react-i18next';
-import PropTypes from "prop-types";
 import { ICONS } from "../../assets/icons/icons";
+import {useIsAuthenticated} from "@azure/msal-react"
 
 import {
 	HvContainer,
@@ -13,25 +12,26 @@ import {
 
 const useStyles = makeStyles((theme) => ({
 	wrapper: { 
-	padding: "15% 1% 0 1%",
-	textAlign: "center",
-	justifyContent: "center",
-	width: "45%",
-	margin: "auto"
+		height: 'calc(50vh - 22px)',
+		display: 'flex',
+		justifyContent: 'center',
+		alignItems: 'flex-end',
 	},
-	typoWrapper: {
-		display: "flex",
-		marginTop: "20px"
+	gridStarLogo: {
+		marginLeft: '200px'
 	},
-	iconWrapper: {
-		width: "48%",
-		display: "flex",
-		margin: "auto",
+	notFoundWrapper: {
+		height: 'calc(50vh - 22px)',
+		display: 'flex',
+		justifyContent: 'center',
+		alignItems: 'flex-start',
+		paddingTop: '20px'
 	},
-	text: {
-		textAlign: "left", 
-		marginLeft: "30px", 
-		width: "50%"
+	notFoundContent: {
+		width: '375px'
+	},
+	notFoundContentInner: {
+		width: '325px'
 	},
 	mainText: {
 		margin: "10px 0 0 20px",
@@ -43,20 +43,22 @@ const useStyles = makeStyles((theme) => ({
 function NotFoundView() {
 	const style = useStyles();
 	const { t } = useTranslation();
+	const isAuthenticated = useIsAuthenticated();
+
 	return (
 		<HvContainer>
-			<HvGrid className={style.wrapper}>
-				<div className={style.iconWrapper}>
-					<img width='80px' height='80px' src={ICONS.LOGO} alt=''/>
-					<HvTypography variant="5xlTitle" className={style.mainText}>{t('LogoLabel')}</HvTypography>
-				</div>
-				<div className={style.typoWrapper}>
-				<img width='110px' height='110px' src={ICONS.NORESULT} alt=''/>
-					<div className={style.text}>
-						<HvTypography variant="xlTitle">{t('ERROR404')}</HvTypography>
-						<HvTypography variant="sTitle">{t('ERRORTEXT')}</HvTypography>
-					</div>
-				</div>
+			<HvGrid item className={style.wrapper}>
+				<img className={style.gridStarLogo} height={'25%'} src={ICONS.LOGO} alt=''/>
+				<HvTypography variant="5xlTitle" className={style.mainText}>{t('LogoLabel')}</HvTypography>
+			</HvGrid>
+			<HvGrid container spacing={2} item className={style.notFoundWrapper}>
+				<HvGrid item>
+					<img src={ICONS.NORESULT} alt=''/>
+				</HvGrid>
+				<HvGrid item className={style.notFoundContent}>
+					<HvTypography variant="xlTitle">{t('ERROR404')}</HvTypography>
+					<HvTypography className={style.notFoundContentInner} variant="sTitle">{t('ERRORTEXT')} {!isAuthenticated ? <span>{t('ClickHereLabel')} <a href="/">{t('LoginLabel')}</a></span> : '' }</HvTypography>
+				</HvGrid>
 			</HvGrid>
 		</HvContainer>
 	)
