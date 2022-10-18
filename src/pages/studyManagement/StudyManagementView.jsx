@@ -49,7 +49,7 @@ function StudyManagementView() {
 				{" "}
 				{t('NewItem')}{" "}
 			</HvButton>
-			{showCreateEditStudy && <CreateEditStudyView />}
+			{showCreateEditStudy && <CreateEditStudyView open={showCreateEditStudy} setOpen={setCreateEditStudy} />}
 		</div>
 
 	)

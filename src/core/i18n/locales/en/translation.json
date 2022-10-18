@@ -23,5 +23,19 @@
     "AzureAD": "Azure AD",
     "WelcomeMessage": "Welcome to Gridstar",
     "SignInWith": "Sign in with",
-    "StudyNameReqMessage": "Name is required"
+    "StudyNameReqMessage": "Name is required",
+    "ShortNameReqMessage": "Short Name is required",
+    "SubmitBtnLabel": "Submit",
+    "CancelBtnLabel": "Cancel",
+    "TagsLabel": "Tags",
+    "DescriptionAreaLabel": "Description",
+    "DescriptionAreaPlaceHolder": "Enter Text",
+    "Name": "Name",
+    "ShortName": "Short Name",
+    "ShortNameSchema": "shortName",
+    "NameSchema": "name",
+    "TextAreaPlaceHolder": "Text",
+    "onCancelConfimationMessage": "are you sure you would like to discard it?",
+    "createStudySuccesMessage": "Study Saved",
+    "createStudyFailedMessage": "Failed to create study"
 }

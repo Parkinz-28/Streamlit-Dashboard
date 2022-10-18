@@ -4,15 +4,18 @@ import { useState } from "react";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
+import { useTranslation } from 'react-i18next';
 
-
-const useEditStudy = () => {
+const useEditStudy = (props) => {
   const [createStudyData, { data, loading, error }] = useMutation(CREATE_STUDY);
   const [listOfTags, setListOfTags] = useState([]);
-
+  const { t } = useTranslation();
+  const [openSnack, setOpenSnack] = useState(false);
+  const [variant, setVariant] = useState('default');
+  const [snackMessage, setSnackMessage] = useState('');
   const schema = yup.object().shape({
-    name: yup.string().required("Name is required"),
-    shortName: yup.string().required("ShortName is required"),
+    name: yup.string().required(t('StudyNameReqMessage')),
+    shortName: yup.string().required(t('ShortNameReqMessage')),
   });
   const {
     handleSubmit,
@@ -40,9 +43,7 @@ const useEditStudy = () => {
     }));
   }
   const onSubmit = (data) => {
-    console.log("data", data);
-    console.log("listOfTags", listOfTags);
-    const editResult = createStudyData({
+    const createEditStudyResponce = createStudyData({
       variables: {
         objects: {
           name: data.name,
@@ -52,10 +53,30 @@ const useEditStudy = () => {
         }
       }
     });
-    console.log("editResult", editResult);
+    createEditStudyResponce.then(res => {
+      setVariant('success');
+      setSnackMessage('success msf');
+      setOpenSnack(true);
+      props.setOpen(false);
+    }, err => {
+      setVariant('error');
+      setSnackMessage('error mes');
+      setOpenSnack(true);
+    });
+    return false;
   };
 
-  return { createStudyData, loading, error, data, onSubmit, listOfTags, setListOfTags, parseStatus, parseStatusMessage, onAddTag, onDeleteTag, schema, handleSubmit, control, setValue };
+  const handleSnackClose = (event, reason) => {
+    if (reason === "clickaway") return;
+    setOpenSnack(false);
+  };
+
+  return {
+    createStudyData, loading, error, data,
+    onSubmit, listOfTags, setListOfTags, parseStatus,
+    parseStatusMessage, onAddTag, onDeleteTag,
+    schema, handleSubmit, control, setValue, handleSnackClose, openSnack, variant, snackMessage
+  };
 };
 
 export default useEditStudy;
