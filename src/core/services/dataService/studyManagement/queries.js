@@ -11,12 +11,13 @@ query GetAllStudies {
         name
         value
       }
-      study_resource_groups {
-        name
-        study_resource_group_id
-        description
-      }
     }
   }`;
-
-  
+  export const GET_STUDY_GROUPS = gql`
+  query GetStudyResourceGroups($study_id: Int!) {
+    study_resource_group(where: {study_id: {_eq: $study_id}}) {
+      name
+      description
+      study_resource_group_id
+    }
+  }`;

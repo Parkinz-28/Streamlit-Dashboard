@@ -6,8 +6,8 @@ import { ReportingTaskView, ComputingTaskView } from './components';
 import { ICONS } from "../../assets/icons/icons"
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { HvTypography, HvButton, HvLoading } from "@hitachivantara/uikit-react-core";
-import StudyDetailsView from "./StudyDetailsView";
-
+//import StudyDetailsView from "./StudyDetailsView";
+import StudiesView from "./components/studies/StudiesView"
 const useStyles = makeStyles((theme) => ({
 	sampleComponentStyle: {
 		fontWeight: "bold",
@@ -31,7 +31,7 @@ function StudyManagementView() {
 	return (
 		<>
 			{!loading ? data?.study?.length >= 0 ?
-				<StudyDetailsView study={data?.study} />
+				<StudiesView study={data?.study} />
 				: <div className={classes.content}>
 					<img src={ICONS.NOSTUDIESIMAGE} alt={`${t('NoStudiesAvailable')}`} />
 					<HvTypography variant="disabledText" className={classes.textPadding}>
