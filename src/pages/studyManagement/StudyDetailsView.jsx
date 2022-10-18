@@ -92,9 +92,9 @@ function StudyDetailsView(props) {
     }, [props.study]);
     let studyData = props.study ? props.study?.map((study) => {
         return (
-            <HvGrid container spacing={0} style={{ background: study.study_id === selectedId ? theme.hv.palette.sequential.cviz1_200 : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
+            <HvGrid container spacing={0} style={{ background: study.study_id === selectedId ? theme.hv.palette.atmosphere.atmo2 : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
                 <HvGrid item xs={1} sm={1} md={1} lg={1} xl={1}>
-                    <ShortNameIconView enabledColor={study.study_id === selectedId ? true : false} iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
+                    <ShortNameIconView selected={study.study_id === selectedId ? true : false} iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
                 </HvGrid>
                 <HvGrid item xs={3} sm={7} md={11} lg={11} xl={11}>
                     <HvTypography style={{

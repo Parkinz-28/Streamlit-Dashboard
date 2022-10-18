@@ -64,8 +64,8 @@ function ShortNameIconView(props) {
     return (
         <>
             {props.iconType === shortNameIconType.Light ?
-                <div id='studyIcon' className={props.enabledColor ? classes.colorCircle : classes.lightCircle}>
-                    <HvTypography variant="xxxsTitle" component="h6" className={props.enabledColor ? classes.colorText : classes.lightText}>
+                <div id='studyIcon' className={props.selected ? classes.colorCircle : classes.lightCircle}>
+                    <HvTypography variant="xxxsTitle" component="h6" className={props.selected ? classes.colorText : classes.lightText}>
                         {props.shortTitle}
                     </HvTypography>
                 </div> :
@@ -83,13 +83,13 @@ ShortNameIconView.propTypes = {
     shortTitle: PropTypes.string,
     iconType: PropTypes.string,
     enabled: PropTypes.bool,
-    enabledColor: PropTypes.bool
+    selected: PropTypes.bool
 }
 ShortNameIconView.defaultProps = {
     shortTitle: "--",
     iconType:  shortNameIconType.Dark,
     enabled:  true,
-    enabledColor: false
+    selected: false
     
 }
 export default ShortNameIconView;
