@@ -1,10 +1,10 @@
-import React from "react";
-import { makeStyles } from "@mui/styles";
+import React, { useEffect, useState } from "react";
+import { makeStyles, useTheme } from "@mui/styles";
 import { Edit, People } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from 'react-i18next';
-import { HvPanel, HvTag, HvGrid, HvStack, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvBadge, HvPanel, HvTag, HvGrid, HvStack, HvTypography } from "@hitachivantara/uikit-react-core";
 import ShortNameIconView from "../../components/shortNameIcon/ShortNameIconView";
-
+import PlusIcon from "./components/PlusIcon";
 const useStyles = makeStyles((theme) => ({
     panelCss: {
         borderRadius: "0px",
@@ -14,48 +14,120 @@ const useStyles = makeStyles((theme) => ({
         height: "20px",
         marginRight: "3px",
         marginTop: "4px"
-        
     },
     textStyle: {
         padding: "5px"
     },
     StudyMembersStyle: {
         marginTop: "9px"
+    },
+    textPadding: {
+        paddingBottom: "1%",
+    },
+    leftPanelCss: {
+        borderRadius: "0px",
+        margin: "0.5px",
+        minHeight: "500px"
+    },
+    iconAndText: {
+        width: "236px",
+        height: "32px",
+        borderRadius: "2px",
+        margin: "2px",
+        padding: "4px",
+        '&:hover': {
+            background: theme.hv.palette.atmosphere.atmo3,
+            cursor: "pointer",
+        }
+    },
+    paper: {
+        padding: theme.hvSpacing(1),
+        textAlign: "center",
+        ...theme.hv.typography.normalText,
+        color: theme.hv.palette.base.base2,
+        display: "flex",
+        alignItems: "center",
+    },
+    studyTextStyle: {
+        padding: "4px",
+        textOverflow: "ellipsis"
     }
 }));
 
 function StudyDetailsView(props) {
+    const [selectedId, setSelectedId] = useState(0);
+    const theme = useTheme();
     const classes = useStyles();
     const { t } = useTranslation();
-    let tagsData = props.selectedStudy?.tags?.map((tag) => {
+    const [selectedStudy, setSelectedStudy] = useState();
+    const handleStudy = (study) => {
+        setSelectedStudy(study);
+        setSelectedId(study.study_id);
+    };
+    useEffect(() => {
+        setSelectedStudy(props.study[0]);
+        setSelectedId(props.study[0]?.study_id);
+    }, [props.study]);
+    let studyData = props.study ? props.study?.map((study) => {
+        return (
+            <HvGrid container spacing={0} style={{ background: study.study_id === selectedId ? theme.hv.palette.sequential.cviz1_200 : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
+                <HvGrid item xs={2} sm={2} md={2} lg={2} xl={2}>
+                    <ShortNameIconView iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
+                </HvGrid>
+                <HvGrid item xs={8} sm={8} md={8} lg={8} xl={8}>
+                    <HvTypography style={{ color: study.study_id === selectedId ? '#2064B4' : "" }} className={classes.studyTextStyle}>{study.name}</HvTypography>
+                </HvGrid>
+            </HvGrid>)
+    }) : null;
+    let tagsData = selectedStudy?.tags?.map((tag) => {
         return (
             <HvTag className={classes.chip} label={tag.name + ": " + tag.value}></HvTag>
         )
     });
+    console.log(theme);
     return (
-        <HvPanel className={classes.panelCss}>
+        <>
             <HvGrid container spacing={0}>
-                <HvGrid item xl={10} lg={10} md={10} sm={7} xs={2}>
-                    <HvStack direction="row" spacing={"xs"}>
-                        <ShortNameIconView iconType="Light" shortTitle={props.selectedStudy?.short_name ? props.selectedStudy?.short_name : undefined}></ShortNameIconView>
-                        <HvTypography className={classes.textStyle} variant="highlightText" component='h5'>
-                            {props.selectedStudy?.name ? props.selectedStudy?.name : '--'}
-                        </HvTypography>
-                        {tagsData}
-                        <Edit></Edit>
-                    </HvStack>
+                <HvGrid item xs={3} sm={4} md={3} lg={4} xl={5}>
+                    <HvPanel className={classes.leftPanelCss}>
+                        <HvGrid container spacing={0}>
+                            <HvGrid item xs={4} sm={4} md={10} lg={10} xl={10}>
+                                <HvTypography className={classes.paper}>{t('Studies')}</HvTypography>
+                            </HvGrid>
+                            <HvGrid item xs={4} sm={4} md={1} lg={1} xl={1}>
+                                <HvBadge icon={<PlusIcon />} />
+                            </HvGrid>
+                        </HvGrid>
+                        {studyData}
+                    </HvPanel>
                 </HvGrid>
-                <HvGrid item xl={1} lg={1} md sm={3} xs={3}>
-                    <HvStack direction="row" spacing="3px">
-                        <People></People>
-                        <HvTypography className={classes.StudyMembersStyle}>{t('StudyMembers')}</HvTypography>
-                    </HvStack>
+                <HvGrid item xs={6} sm={8} md={9} lg={8} xl={7}>
+                    <HvPanel className={classes.panelCss}>
+                        <HvGrid container spacing={0}>
+                            <HvGrid item xl={10} lg={10} md={10} sm={7} xs={2}>
+                                <HvStack direction="row" spacing={"xs"}>
+                                    <ShortNameIconView iconType="Light" shortTitle={selectedStudy?.short_name ? selectedStudy?.short_name : undefined}></ShortNameIconView>
+                                    <HvTypography className={classes.textStyle} variant="highlightText" component='h5'>
+                                        {selectedStudy?.name ? selectedStudy?.name : '--'}
+                                    </HvTypography>
+                                    {tagsData}
+                                    <Edit></Edit>
+                                </HvStack>
+                            </HvGrid>
+                            <HvGrid item xl={1} lg={1} md sm={3} xs={3}>
+                                <HvStack direction="row" spacing="3px">
+                                    <People></People>
+                                    <HvTypography className={classes.StudyMembersStyle}>{t('StudyMembers')}</HvTypography>
+                                </HvStack>
+                            </HvGrid>
+                        </HvGrid>
+                        <HvTypography variant="vizText" component='h5'>
+                            {selectedStudy?.description}
+                        </HvTypography>
+                    </HvPanel>
                 </HvGrid>
             </HvGrid>
-            <HvTypography variant="vizText" component='h5'>
-                {props.selectedStudy?.description}
-            </HvTypography>
-        </HvPanel>
+        </>
     )
 };
 

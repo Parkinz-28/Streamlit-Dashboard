@@ -5,6 +5,9 @@ export const defaultAppTheme = {
       atmosphere: {
         atom6:"#ffffff",
         atmo7: "#f7f7f7"
+      },
+      sequential: {
+        "cviz1_200": "#CFEAF3"
       }
     },
     typography: {
@@ -14,11 +17,6 @@ export const defaultAppTheme = {
         letterSpacing: "0.02em",
         lineHeight: "8px",
         fontWeight: 700,
-      }
-    },
-    bgColor: {
-      "Accent": {
-        acce2h: '#CFEAF3'
       }
     }
   }
