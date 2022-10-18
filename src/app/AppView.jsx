@@ -4,6 +4,7 @@ import { Routes, Route } from "react-router-dom";
 import AppRoutes from "./../routes/routes";
 import AppBarView from "../components/appBar/AppBarView";
 import { Login } from "../pages";
+import NotFoundView from "../pages/notFound/NotFoundView";
 
 function AppView() {
   return (
@@ -20,7 +21,8 @@ function AppView() {
           </AuthenticatedTemplate>
           <UnauthenticatedTemplate>
             <Routes>  
-              <Route exact path="*" element={<Login />} />
+              <Route exact path="/" element={<Login />} />
+              <Route exact path="*" element={<NotFoundView />} />
             </Routes>
           </UnauthenticatedTemplate>
         </main>
