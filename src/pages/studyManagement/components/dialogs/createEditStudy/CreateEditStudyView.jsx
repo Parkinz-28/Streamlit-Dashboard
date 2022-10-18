@@ -12,7 +12,7 @@ import { Level2Alt } from "@hitachivantara/uikit-react-icons";
 import { HvGrid } from "@hitachivantara/uikit-react-core";
 import { TagsView } from "../../../../../components";
 import { Controller } from "react-hook-form";
-import useEditStudy from "./useEditStudy";
+import useCreateEditStudy from "./useCreateEditStudy";
 import { useTranslation } from 'react-i18next';
 import { makeStyles } from "@mui/styles";
 
@@ -36,24 +36,27 @@ const useStyles = makeStyles((theme) => ({
 }))
 
 const CreateEditStudyView = (props) => {
-    const { open, setOpen } = props;
-    const { createStudyData, loading, error,
+    const { loading, error,
         data, onSubmit, listOfTags,
-        setListOfTags, parseStatus,
+        parseStatus,
         parseStatusMessage, onAddTag,
-        onDeleteTag, schema, handleSubmit,
-        control, setValue, handleSnackClose, openSnack, variant, snackMessage } = useEditStudy({ setOpen });
+        onDeleteTag, handleSubmit,
+        control, setValue, handleSnackClose, openSnack, variant,
+        snackMessage, showCreateEditStudy,
+        handleCloseStudyDialog, handleCancelBtn } = useCreateEditStudy(props);
+
+
 
     const { t } = useTranslation();
     const classes = useStyles();
 
     return (
         <>
-            <HvDialog open={true} onClose={() => { setOpen(false) }} disableBackdropClick>
+            <HvDialog open={props.openDialog} onClose={handleCloseStudyDialog} disableBackdropClick>
                 <HvDialogTitle customIcon={<Level2Alt />}>{t('studyLabel')}</HvDialogTitle>
-                <HvDialogContent>
-                    <HvPanel className={classes.dialogHeaderBorder}></HvPanel>
-                    <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
+                <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
+                    <HvDialogContent>
+                        <HvPanel className={classes.dialogHeaderBorder}></HvPanel>
                         <HvGrid container>
                             <HvGrid item xs={8} sm={8} md={8} lg={8} xl={8}>
                                 <Controller
@@ -64,6 +67,7 @@ const CreateEditStudyView = (props) => {
                                             name={name}
                                             label={t('Name')}
                                             status={parseStatus(name)}
+                                            inputProps={{ maxLength: 60 }}
                                             placeholder={t('TextAreaPlaceHolder')}
                                             statusMessage={parseStatusMessage(name)}
                                             onChange={(evt, value) =>
@@ -84,6 +88,7 @@ const CreateEditStudyView = (props) => {
                                             placeholder={t("TextAreaPlaceHolder")}
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
+                                            inputProps={{ maxLength: 4 }}
                                             onChange={(evt, value) =>
                                                 setValue(name, value, { shouldValidate: true })
                                             }
@@ -101,6 +106,7 @@ const CreateEditStudyView = (props) => {
                                             label={t("DescriptionAreaLabel")}
                                             placeholder={t("DescriptionAreaPlaceHolder")}
                                             status={parseStatus(name)}
+                                            inputProps={{ maxLength: 500 }}
                                             statusMessage={parseStatusMessage(name)}
                                             rows={3}
                                             onChange={(evt, value) =>
@@ -114,20 +120,17 @@ const CreateEditStudyView = (props) => {
                         <HvLabel label={t("TagsLabel")} className={classes.tagLabelStyle} />
                         <TagsView listOfTags={listOfTags} onAddTagCallback={onAddTag} onDeleteTagCallback={onDeleteTag} style={{ paddingLeft: 0 }} />
                         <HvPanel className={classes.dialogFooterBorder}>
-                            <HvButton type="cancel" category="ghost" onClick={() => {
-                                alert(t("onCancelConfimationMessage"));
-                                setOpen(false)
-                            }}>
+                            <HvButton type="cancel" category="ghost" onClick={handleCancelBtn}>
                                 {t('CancelBtnLabel')}
                             </HvButton>
                             <HvButton type="submit" category="primary">
                                 {t('SubmitBtnLabel')}
                             </HvButton>
                         </HvPanel>
-                    </form>
-                </HvDialogContent>
+                    </HvDialogContent>
+                </form>
             </HvDialog>
-            <HvSnackbar transitionDuration={300} autoHideDuration={5000} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
+            <HvSnackbar transitionDuration={300} autoHideDuration={3000} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
         </>
     );
 };

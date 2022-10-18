@@ -8,6 +8,7 @@ import { Add } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "../../assets/icons/icons"
 import { CreateEditStudyView } from "./components";
 
+
 const useStyles = makeStyles((theme) => ({
 	sampleComponentStyle: {
 		fontWeight: "bold",
@@ -31,8 +32,7 @@ const useStyles = makeStyles((theme) => ({
 function StudyManagementView() {
 	const classes = useStyles();
 	const { t } = useTranslation();
-	const { data, showCreateEditStudy, setCreateEditStudy } = useStudyManagement();
-
+	const { loading, error, data, handleCreateStudyDialog, openDialog } = useStudyManagement();
 	return (
 		<div className={classes.content}>
 			<img src={ICONS.NOSTUDIESIMAGE} alt={`${t('NoStudiesAvailable')}`} />
@@ -42,14 +42,12 @@ function StudyManagementView() {
 			<HvButton
 				startIcon={<Add />}
 				category="secondary"
-				onClick={() => {
-					setCreateEditStudy(true);
-				}}
+				onClick={() => { handleCreateStudyDialog(true) }}
 			>
 				{" "}
 				{t('NewItem')}{" "}
 			</HvButton>
-			{showCreateEditStudy && <CreateEditStudyView open={showCreateEditStudy} setOpen={setCreateEditStudy} />}
+			{openDialog && <CreateEditStudyView handleCreateStudyDialog={handleCreateStudyDialog} openDialog={openDialog} />}
 		</div>
 
 	)

@@ -6,7 +6,8 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
 
-const useEditStudy = (props) => {
+
+const useCreateEditStudy = (props) => {
   const [createStudyData, { data, loading, error }] = useMutation(CREATE_STUDY);
   const [listOfTags, setListOfTags] = useState([]);
   const { t } = useTranslation();
@@ -21,6 +22,7 @@ const useEditStudy = (props) => {
     handleSubmit,
     formState: { errors },
     control,
+    reset,
     setValue
   } = useForm({
     resolver: yupResolver(schema)
@@ -39,7 +41,7 @@ const useEditStudy = (props) => {
 
   const onDeleteTag = (tagName) => {
     setListOfTags(listOfTags.filter((item) => {
-      return item.tagName !== tagName;
+      return item.name !== tagName;
     }));
   }
   const onSubmit = (data) => {
@@ -55,12 +57,12 @@ const useEditStudy = (props) => {
     });
     createEditStudyResponce.then(res => {
       setVariant('success');
-      setSnackMessage('success msf');
+      setSnackMessage(t("createStudySuccesMessage"));
       setOpenSnack(true);
-      props.setOpen(false);
+      props.handleCreateStudyDialog(false);
     }, err => {
       setVariant('error');
-      setSnackMessage('error mes');
+      setSnackMessage(t("createStudyFailedMessage"));
       setOpenSnack(true);
     });
     return false;
@@ -69,14 +71,32 @@ const useEditStudy = (props) => {
   const handleSnackClose = (event, reason) => {
     if (reason === "clickaway") return;
     setOpenSnack(false);
+    props.handleCreateStudyDialog(false);
   };
 
+  const handleCloseStudyDialog = () => {
+    props.handleCreateStudyDialog(false);
+  }
+
+  const handleCancelBtn = () => {
+    const confirmText = t('onCancelConfimationMessage')
+    const res = window.confirm(confirmText);
+    if (res) {
+      props.handleCreateStudyDialog(false);
+      reset();
+    }
+  }
+
   return {
-    createStudyData, loading, error, data,
-    onSubmit, listOfTags, setListOfTags, parseStatus,
-    parseStatusMessage, onAddTag, onDeleteTag,
-    schema, handleSubmit, control, setValue, handleSnackClose, openSnack, variant, snackMessage
+    loading, error,
+    data, onSubmit, listOfTags,
+    parseStatus,
+    parseStatusMessage, onAddTag,
+    onDeleteTag, handleSubmit,
+    control, setValue, handleSnackClose, openSnack, variant,
+    snackMessage,
+    handleCloseStudyDialog, handleCancelBtn
   };
 };
 
-export default useEditStudy;
+export default useCreateEditStudy;
