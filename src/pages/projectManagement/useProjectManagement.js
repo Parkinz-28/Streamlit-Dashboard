@@ -1,6 +1,10 @@
-
+import { useMutation } from "@apollo/client";
 import { useState } from "react";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { useForm } from "react-hook-form";
 import { projectListDisplayType } from "../../core/enums";
+import { CREATE_PROJECT } from "../../core/services/dataService/projects/mutations";
 
 // Every function must have comments
 /**
@@ -11,34 +15,134 @@ import { projectListDisplayType } from "../../core/enums";
  * @return  {<type>}        <description>
  */
 
-const useProjectManagement = () => {
+const useProjectManagement = (props) => {
+  const [projectDisplayType, setProjectDisplayType] = useState(
+    projectListDisplayType.Grid
+  );
+  const [listOfProjects, setListOfProjects] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [openSnack, setOpenSnack] = useState(false)
+  const [variant, setVariant] = useState('')
+  const [snackMessage, setSnackMessage] = useState('')
+  const [createNewProject, { data, loading, error }] =
+    useMutation(CREATE_PROJECT);
 
-	const [projectDisplayType,setProjectDisplayType] = useState(projectListDisplayType.Grid);
-	const [listOfProjects,setListOfProjects] = useState([]);
-	const [open, setOpen] = useState(false)
-	const [name, setName] = useState('')
-	const [shortName, setShortName] = useState('')
-	const [stationName, setStationName] = useState('')
+  const onProjectDisplayTypeChange = (displayType) => {
+    setProjectDisplayType(displayType);
+  };
 
-	const onProjectDisplayTypeChange = (displayType) => {
-		setProjectDisplayType(displayType);
-	};
+  const schema = yup.object().shape({
+    name: yup.string().required("Name is required"),
+    shortName: yup.string().required("Short name is required"),
+    stationName: yup.string().required("Station name is required"),
+  });
 
-	return {
+  const cancelProjectHandler = () => {
+    setOpen(false);
+  };
+
+  const {
+    handleSubmit,
+    formState: { errors },
+    control,
+    setValue,
+    // reset,
+  } = useForm({
+    resolver: yupResolver(schema),
+  });
+
+  const parseStatus = (name) => {
+    return errors?.[name] ? "invalid" : "valid";
+  };
+
+  const parseStatusMessage = (name) => {
+    return errors?.[name]?.message || "";
+  };
+
+  const createProject = () => {
+	setOpen(false)
+	setVariant('success')
+	setSnackMessage('project created')
+	setOpenSnack(true)
+  }
+
+  const onSubmit = (data) => {
+    console.log('data from mutation', data)
+    if (errors.length) {
+      return;
+    }
+
+    const getNewProjectResponse = createNewProject({
+      variables: {
+        objects: {
+          project_name: "PP5",
+          short_name: "S5",
+          status: "DRAFT",
+          project_stations: {
+            data: [
+              {
+                station_name: "S1332",
+                country_name: "C1",
+              },
+              {
+                station_name: "SS13",
+                country_name: "C2",
+              },
+            ],
+          },
+          tags: {
+            data: [
+              {
+                name: "tag21",
+                value: "tagvalue2",
+              },
+              {
+                name: "tag3",
+                value: "tagvalue3",
+              },
+            ],
+          },
+        },
+      },
+    });
+
+    getNewProjectResponse.then( res =>
+      {
+		
+        console.log("passed");
+        setOpen(false);
+      },
+      err => {
+		
+        console.log("failed");
+        setOpen(false);
+      }
+    );
+    return false;
+
+    console.log('data from mutation', data)
+    // console.log('loading from mutation', loading)
+  };
+
+  return {
     projectDisplayType,
     listOfProjects,
     setListOfProjects,
-	open,
-	setOpen,
-	name,
-	setName,
-	shortName,
-	setShortName,
-	stationName,
-	setStationName,
+    open,
+    setOpen,
     onProjectDisplayTypeChange,
+    setValue,
+    errors,
+    control,
+    parseStatusMessage,
+    parseStatus,
+    handleSubmit,
+    onSubmit,
+    cancelProjectHandler,
+	openSnack,
+	variant,
+	snackMessage,
   };
 };
-
 
 export default useProjectManagement;
