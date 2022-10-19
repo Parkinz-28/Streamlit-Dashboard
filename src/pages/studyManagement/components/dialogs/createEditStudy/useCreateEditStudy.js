@@ -62,8 +62,7 @@ const useCreateEditStudy = (props) => {
 
   /**
    * send Study data from to server.
-   * @param {pass the form data} data 
-   * @returns 
+   * @param {object} data <store the study form data>
    */
   const onSubmit = (data) => {
     const createEditStudyResponce = createStudyData({
@@ -88,9 +87,8 @@ const useCreateEditStudy = (props) => {
 
   /**
    * Close the snack message
-   * @param {*} event 
-   * @param {*} reason 
-   * @returns 
+   * @param {object} event-  handle snackbar event, its is mandatory param. 
+   * @param {string} reason- if reason is clickaway then dont close the snackbar immediately.
    */
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
