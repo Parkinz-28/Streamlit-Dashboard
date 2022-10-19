@@ -59,8 +59,8 @@ const TagsView = (props) => {
   const classes = useStyles();
 
   const {
-    tagName,
-    tagValue,
+    name,
+    value,
     showForm,
     resetTagNameValue,
     setShowForm,
@@ -83,9 +83,9 @@ const TagsView = (props) => {
             return (
               <HvGrid item>
                 <HvTag
-                  label={tag.tagName + ": " + tag.tagValue}
-                  onDelete={() => props.onDeleteTagCallback(tag.tagName)}
-                  className={classes.chip}/>
+                  label={tag.name + ": " + tag.value}
+                  onDelete={() => props.onDeleteTagCallback(tag.name)}
+                  className={classes.chip} />
               </HvGrid>
             );
           })}
@@ -94,10 +94,10 @@ const TagsView = (props) => {
             <HvInput
               inputProps={{ maxLength: 30 }}
               disableClear
-              value={tagName}
-              onChange={(e)=>{setTagName(e.target.value);}}
+              value={name}
+              onChange={(e) => { setTagName(e.target.value); }}
               placeholder={t("EnterName")}
-              status={isTagPresent(tagName)}
+              status={isTagPresent(name)}
               className={classes.errorDisplay}
               onBlur={handleOnBlur}
             />
@@ -107,19 +107,19 @@ const TagsView = (props) => {
             <HvInput
               inputProps={{ maxLength: 30 }}
               disableClear
-              value={tagValue}
-              onChange={(e)=>{ setTagValue(e.target.value);}}
+              value={value}
+              onChange={(e) => { setTagValue(e.target.value); }}
               placeholder={t("EnterValue")}
               className={classes.errorDisplay}
             />
           </HvGrid>
-          {!isTagPresent(tagName) && (tagName.length >0 && tagValue.length >0) ? (
+          {!isTagPresent(name) && (name.length > 0 && value.length > 0) ? (
             <HvGrid item>
               <HvButton
                 className={classes.addButton}
                 size="XS"
                 onClick={() => {
-                  props.onAddTagCallback({tagName, tagValue});
+                  props.onAddTagCallback({ name, value });
                   resetTagNameValue();
                 }}
               >
@@ -149,8 +149,8 @@ const TagsView = (props) => {
             return (
               <HvGrid item>
                 <HvTag
-                  label={tag.tagName + ": " + tag.tagValue}
-                  onDelete={() => props.onDeleteTagCallback(tag.tagName)}
+                  label={tag.name + ": " + tag.value}
+                  onDelete={() => props.onDeleteTagCallback(tag.name)}
                   className={classes.chip}
                 />
               </HvGrid>
@@ -181,7 +181,7 @@ const TagsView = (props) => {
           {props.listOfTags &&
             props.listOfTags.map((tag) => (
               <HvTag
-              label={tag.tagName + ": " + tag.tagValue}
+                label={tag.name + ": " + tag.value}
                 className={classes.chip}
               />
             ))}

@@ -11,14 +11,17 @@ import { store } from './redux/store';
 import { Provider } from 'react-redux';
 import { initMsal } from './core/services/authService/authService.js';
 import { MsalProvider } from "@azure/msal-react";
-
+import {getGraphQLClient} from "./core/services/dataService/graphQLClient";
+import { ApolloProvider } from '@apollo/client';
 
 const defaultTheme = createTheme(defaultAppTheme);
 const msalInstance = initMsal();
+const apolloClient = getGraphQLClient();
 
 ReactDOM.render(
   <React.StrictMode>
     <MsalProvider instance={msalInstance}>
+    <ApolloProvider client={apolloClient}>
       <Provider store={store}>
         <I18nextProvider i18n={i18n}>
           <HvProvider theme={defaultTheme}>
@@ -26,6 +29,7 @@ ReactDOM.render(
           </HvProvider>
         </I18nextProvider>
       </Provider>
+      </ApolloProvider>
     </MsalProvider>
   </React.StrictMode>,
   document.getElementById('root')

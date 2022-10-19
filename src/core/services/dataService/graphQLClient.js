@@ -16,7 +16,6 @@ export function getGraphQLClient() {
         link: authLink.concat(httpLink),
         cache: new InMemoryCache()
     });
-    console.log(process.env.REACT_APP_HASURA_ENDPOINT);
+
     return client;
 }
-

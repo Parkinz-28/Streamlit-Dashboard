@@ -1,16 +1,44 @@
 import { useState } from "react";
-// Every function must have comments
-/**
- * <Function description>
- * @param   {<type>} param1 <description>
- * @param   {<type>} param2 <description>
- * @param   {<type>} param3 <description>
- * @return  {<type>}        <description>
- */
+import { useQuery } from "@apollo/client";
+import { GET_ALL_STUDY } from "../../core/services/dataService/studyManagement/queries";
+import { useTranslation } from 'react-i18next';
+import { SUCCESS, CLICK_AWAY } from "../../core/constants";
+
 
 const useStudyManagement = () => {
+	const [openDialog, setOpenDialog] = useState(false);
+	const [openSnack, setOpenSnack] = useState(false);
+	const [variant, setVariant] = useState('default');
+	const [snackMessage, setSnackMessage] = useState('');
+	const { t } = useTranslation();
 
-	return {}
+	/**
+	 * Get all study data from database
+	 */
+	const { data, loading, error } = useQuery(GET_ALL_STUDY);
+
+	/**
+	 * show study dialog and set snackbar
+	 */
+	const handleCreateStudyDialog = (isOpen, successEditStudy = false) => {
+		setOpenDialog(isOpen);
+		if (successEditStudy) {
+			setVariant(SUCCESS);
+			setSnackMessage(t("CreateStudySuccesMessage"));
+			setOpenSnack(true);
+		}
+	}
+
+	const handleSnackClose = (event, reason) => {
+		if (reason === CLICK_AWAY) return;
+		setOpenSnack(false);
+		handleCreateStudyDialog(false);
+	};
+
+	return {
+		loading, error, data, handleCreateStudyDialog, openDialog, openSnack, setOpenSnack,
+		variant, setVariant, snackMessage, setSnackMessage, handleSnackClose
+	}
 };
 
 export default useStudyManagement;
