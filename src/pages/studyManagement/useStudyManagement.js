@@ -7,16 +7,21 @@ import { SUCCESS } from "../../core/constants";
 
 const useStudyManagement = () => {
 	const [openDialog, setOpenDialog] = useState(false);
-	const { data, loading, error } = useQuery(GET_ALL_STUDY);
 	const [openSnack, setOpenSnack] = useState(false);
 	const [variant, setVariant] = useState('default');
 	const [snackMessage, setSnackMessage] = useState('');
 	const { t } = useTranslation();
+
+	/**
+	 * Get all study data from database
+	 */
+	const { data, loading, error } = useQuery(GET_ALL_STUDY);
+
 	/**
 	 * show study dialog and set snackbar
 	 */
 	const handleCreateStudyDialog = (isOpen, successEditStudy = false) => {
-		setOpenDialog(isOpen)
+		setOpenDialog(isOpen);
 		if (successEditStudy) {
 			setVariant(SUCCESS);
 			setSnackMessage(t("createStudySuccesMessage"));

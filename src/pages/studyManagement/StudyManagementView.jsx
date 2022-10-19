@@ -33,8 +33,8 @@ function StudyManagementView() {
 		setSnackMessage, handleSnackClose } = useStudyManagement();
 	return (
 		<>
-			{!loading ? data?.study?.length >= 0 ?
-				<StudiesView study={data?.study} />
+			{!loading ? data?.study?.length > 0 ?
+				<StudiesView study={data?.study} handleCreateStudyDialog={handleCreateStudyDialog} />
 				: <div className={classes.content}>
 					<img src={ICONS.NOSTUDIESIMAGE} alt={`${t('NoStudiesAvailable')}`} />
 					<HvTypography variant="disabledText" className={classes.textPadding}>
@@ -48,9 +48,9 @@ function StudyManagementView() {
 						{" "}
 						{t('NewItemLabel')}{" "}
 					</HvButton>
-					{openDialog && <CreateEditStudyView handleCreateStudyDialog={handleCreateStudyDialog} openDialog={openDialog} />}
-					<HvSnackbar transitionDuration={300} autoHideDuration={3000} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
 				</div> : <HvLoading className={classes.content} />}
+			{openDialog && <CreateEditStudyView handleCreateStudyDialog={handleCreateStudyDialog} openDialog={openDialog} />}
+			<HvSnackbar transitionDuration={300} autoHideDuration={3000} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
 		</>
 	)
 };
