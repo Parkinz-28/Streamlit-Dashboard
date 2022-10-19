@@ -1,5 +1,5 @@
 import { useState } from "react";
-import {INVALID} from '../../core/constants';
+import { INVALID } from '../../core/constants';
 
 const useTags = (props) => {
   const [name, setTagName] = useState("");
