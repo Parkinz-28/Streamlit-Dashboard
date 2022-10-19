@@ -75,24 +75,13 @@ function CreateNewProject(props) {
     variant,
     snackMessageLabel,
     snackOpen,
-    handleSnackClose
+    handleSnackClose,
+    listOfTags,
+    onAddTag,
+    onDeleteTag
   } = useProjectManagement(props);
   const { t } = useTranslation();
   const styling = useStyles();
-  const [listOfTags, setListOfTags] = useState([]);
-  const [show, setShow] = useState(false);
-
-  const onAddTag = (tag) => {
-    listOfTags.push(tag);
-  };
-
-  const onDeleteTag = (tagName) => {
-    setListOfTags(
-      listOfTags.filter((item) => {
-        return item.tagName !== tagName;
-      })
-    );
-  };
 
   const displayStation = () => {
     return (
@@ -136,10 +125,6 @@ function CreateNewProject(props) {
         </HvGrid>
       </HvGrid>
     );
-  };
-
-  const setShowStations = () => {
-    setShow(true);
   };
 
   return (
@@ -221,7 +206,6 @@ function CreateNewProject(props) {
           <HvDialogTitle>{t("StationSettings")}</HvDialogTitle>
           <div className={styling.stationSettings}>{displayStation()}</div>
           <HvButton
-            onClick={setShowStations}
             category="ghost"
             startIcon={<Add />}
             className={styling.addStationBtn}

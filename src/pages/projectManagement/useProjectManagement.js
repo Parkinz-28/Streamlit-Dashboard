@@ -24,11 +24,23 @@ const useProjectManagement = (props) => {
   const [openSnack, setOpenSnack] = useState(false)
   const [variant, setVariant] = useState('')
   const [snackMessage, setSnackMessage] = useState('')
-  const [createNewProject, { data, loading, error }] =
-    useMutation(CREATE_PROJECT);
+  const [createNewProject, { data, loading, error }] = useMutation(CREATE_PROJECT);
+  const [listOfTags, setListOfTags] = useState([])
 
   const onProjectDisplayTypeChange = (displayType) => {
     setProjectDisplayType(displayType);
+  };
+
+  const onAddTag = (tag) => {
+    listOfTags.push(tag);
+  };
+
+  const onDeleteTag = (tagName) => {
+    setListOfTags(
+      listOfTags.filter((item) => {
+        return item.name !== tagName;
+      })
+    );
   };
 
   const schema = yup.object().shape({
@@ -60,14 +72,12 @@ const useProjectManagement = (props) => {
   };
 
   const createProject = () => {
-	setOpen(false)
-	setVariant('success')
-	setSnackMessage('project created')
-	setOpenSnack(true)
+
   }
 
   const onSubmit = (data) => {
     console.log('data from mutation', data)
+
     if (errors.length) {
       return;
     }
@@ -75,13 +85,13 @@ const useProjectManagement = (props) => {
     const getNewProjectResponse = createNewProject({
       variables: {
         objects: {
-          project_name: "PP5",
-          short_name: "S5",
+          project_name: data.name,
+          short_name: data.shortName,
           status: "DRAFT",
           project_stations: {
             data: [
               {
-                station_name: "S1332",
+                station_name: data.stationName,
                 country_name: "C1",
               },
               {
@@ -90,27 +100,18 @@ const useProjectManagement = (props) => {
               },
             ],
           },
-          tags: {
-            data: [
-              {
-                name: "tag21",
-                value: "tagvalue2",
-              },
-              {
-                name: "tag3",
-                value: "tagvalue3",
-              },
-            ],
-          },
+          tags: {data: listOfTags },
         },
       },
     });
 
     getNewProjectResponse.then( res =>
       {
-		
+		setOpen(false)
+		setVariant('success')
+		setSnackMessage('project created')
+		setOpenSnack(true)
         console.log("passed");
-        setOpen(false);
       },
       err => {
 		
@@ -120,7 +121,7 @@ const useProjectManagement = (props) => {
     );
     return false;
 
-    console.log('data from mutation', data)
+    // console.log('data from mutation', data)
     // console.log('loading from mutation', loading)
   };
 
@@ -142,6 +143,9 @@ const useProjectManagement = (props) => {
 	openSnack,
 	variant,
 	snackMessage,
+	onAddTag,
+	onDeleteTag,
+	listOfTags
   };
 };
 
