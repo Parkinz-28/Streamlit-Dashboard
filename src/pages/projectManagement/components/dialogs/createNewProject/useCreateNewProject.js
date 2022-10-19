@@ -1,0 +1,140 @@
+import { useMutation } from "@apollo/client";
+import { useState } from "react";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useTranslation } from 'react-i18next';
+import * as yup from "yup";
+import { useForm } from "react-hook-form";
+import { CREATE_PROJECT } from "../../../../../core/services/dataService/projects/mutations";
+import { INVALID, VALID, ERROR, CLICK_AWAY } from "../../../../../core/constants";
+
+const useCreateNewProject = (props) => {
+
+    const [open, setOpen] = useState(false);
+    const [openSnack, setOpenSnack] = useState(false)
+    const [variant, setVariant] = useState('')
+    const [snackMessage, setSnackMessage] = useState('')
+    const [createNewProject, { data, loading, error }] = useMutation(CREATE_PROJECT);
+    const [listOfTags, setListOfTags] = useState([])
+    const { t } = useTranslation();
+  
+    const onAddTag = (tag) => {
+      listOfTags.push(tag);
+    };
+  
+    const onDeleteTag = (tagName) => {
+      setListOfTags(
+        listOfTags.filter((item) => {
+          return item.name !== tagName;
+        })
+      );
+    };
+  
+    const schema = yup.object().shape({
+      name: yup.string().required(t('StudyNameReqMessage')),
+      shortName: yup.string().required(t('ShortNameReqMessage')),
+      stationName: yup.string().required(t('StationNameReqMessage')),
+    });
+
+   /**
+   * Close Study dialog
+   */
+  const handleCloseProjectDialog = () => {
+    props.handleCreateProjectDialog(false);
+  }
+  
+    const {
+      handleSubmit,
+      formState: { errors },
+      control,
+      setValue,
+    //   reset,
+    } = useForm({
+      resolver: yupResolver(schema),
+    });
+  
+    const parseStatus = (name) => {
+      return errors?.[name] ? INVALID : VALID;
+    };
+  
+    const parseStatusMessage = (name) => {
+      return errors?.[name]?.message || "";
+    };
+  
+    const onSubmit = (data) => {
+      console.log('data from mutation', data)
+  
+      if (errors.length) {
+        return;
+      }
+  
+      const getNewProjectResponse = createNewProject({
+        variables: {
+          objects: {
+            project_name: data.name,
+            short_name: data.shortName,
+            status: "DRAFT",
+            project_stations: {
+              data: [
+                {
+                  station_name: data.stationName,
+                  country_name: "C1",
+                },
+                {
+                  station_name: "SS13",
+                  country_name: "C2",
+                },
+              ],
+            },
+            tags: {data: listOfTags },
+          },
+        },
+      });
+  
+      getNewProjectResponse.then( res =>
+        {props.handleCreateProjectDialog(false, true)},
+        err => {
+            setVariant(ERROR);
+            setSnackMessage(t("CreateProjectFailedMessage"));
+            setOpenSnack(true);;
+        }
+      );
+      return false;
+    };
+
+    const handleCancelDialog =() => {
+        // const confirmText = t('OnCancelConfimationMessage')
+        // const res = window.confirm(confirmText);
+        // if (res && data !== undefined) {
+          props.handleCreateProjectDialog(false);
+        //   reset();
+        // }
+    }
+
+    const handleSnackClose = (event, reason) => {
+        if (reason === CLICK_AWAY) return;
+        setOpenSnack(false);
+      };
+  
+    return {
+      open,
+      setOpen,
+      setValue,
+      errors,
+      control,
+      parseStatusMessage,
+      parseStatus,
+      handleSubmit,
+      onSubmit,
+      openSnack,
+      variant,
+      snackMessage,
+      onAddTag,
+      onDeleteTag,
+      listOfTags,
+      handleCloseProjectDialog,
+      handleCancelDialog,
+      handleSnackClose
+    };
+  };
+  
+  export default useCreateNewProject;

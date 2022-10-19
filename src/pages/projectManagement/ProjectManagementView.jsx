@@ -11,10 +11,12 @@ import {
   HvInput,
   HvMultiButton,
   HvTypography,
+  HvSnackbar
 } from "@hitachivantara/uikit-react-core";
 import { Cards, Filters, List, Add } from "@hitachivantara/uikit-react-icons";
 import { projectListDisplayType } from "../../core/enums";
 import { CreateNewProject } from "./components";
+import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: 'flex', justifyContent:'flex-end' },
@@ -30,16 +32,14 @@ function ProjectManagementView({ projectName, projectType }) {
     setListOfProjects,
     onProjectDisplayTypeChange,
     open,
-    setOpen,
-    cancelProjectHandler,
-    createProject
+    handleCreateProjectDialog,
+    openSnack,
+    variant,
+    snackMessage,
+    handleSnackClose
   } = useProjectManagement();
   const { t } = useTranslation();
   const styling = useStyles();
-
-  // const createProjectHandler = () => {
-  //   setOpen(false)
-  // }
 
   return (
     <HvContainer>
@@ -55,13 +55,30 @@ function ProjectManagementView({ projectName, projectType }) {
             startIcon={<Add color="white" />}
             category="primary"
             className={styling.buttonMargin}
-            onClick={() => setOpen(true)}
+            onClick={() => {
+              handleCreateProjectDialog(true);
+            }}
           >
             {" "}
             {t("NewProject")}
           </HvButton>
 
-         <CreateNewProject open={open} createProject={createProject}  cancelProject={cancelProjectHandler}/>
+          {open && (
+            <CreateNewProject
+              open={open}
+              handleCreateProjectDialog={handleCreateProjectDialog}
+            />
+          )}
+          <HvSnackbar
+            open={openSnack}
+            variant={variant}
+            showIcon
+            label={snackMessage}
+            onClose={handleSnackClose}
+            transitionDuration={SNACKBAR_TRANSITION_DURATION}
+            autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
+            offset={0}
+          />
 
           <HvInput type="search" placeholder="Search" />
           <HvButton icon>

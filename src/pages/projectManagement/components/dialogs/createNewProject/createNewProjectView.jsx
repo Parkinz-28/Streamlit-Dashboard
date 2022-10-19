@@ -1,16 +1,11 @@
-import React, { Fragment, useState } from "react";
+import React from "react";
 import { makeStyles } from "@mui/styles";
-import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import useProjectManagement from "../../../useProjectManagement";
 import {
   HvButton,
-  HvContainer,
   HvGrid,
   HvInput,
-  HvMultiButton,
-  HvTypography,
   HvDialog,
   HvDialogActions,
   HvDialogTitle,
@@ -20,9 +15,13 @@ import {
   HvSnackbar
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
-import { Cards, Filters, List, Add } from "@hitachivantara/uikit-react-icons";
+import { Add } from "@hitachivantara/uikit-react-icons";
 import TagsView from "../../../../../components/tags/TagsView";
 import ShortNameIconView from "../../../../../components/shortNameIcon/ShortNameIconView";
+import useCreateNewProject from "./useCreateNewProject";
+import { useState } from "react";
+import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
+
 
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },
@@ -73,15 +72,19 @@ function CreateNewProject(props) {
     parseStatus,
     handleSubmit,
     variant,
-    snackMessageLabel,
-    snackOpen,
+    snackMessage,
+    openSnack,
     handleSnackClose,
     listOfTags,
     onAddTag,
-    onDeleteTag
-  } = useProjectManagement(props);
+    onDeleteTag,
+    handleCloseProjectDialog,
+    handleCancelDialog
+  } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
+
+//   const [listOfStation, setListOfStation] = useState[{stationName: '', stationCountry: []}]
 
   const displayStation = () => {
     return (
@@ -127,19 +130,28 @@ function CreateNewProject(props) {
     );
   };
 
+//   const addStation = () => {
+    
+//         listOfStation.map((element, index) => (
+//             displayStation()
+//         ))
+    
+//     listOfStation.push()
+//   }
+
   return (
     <>
       <HvDialog
         disableBackdropClick
-        id="test"
+        id="projectDialog"
         open={props.open}
-        onClose={() => setOpen(false)}
+        onClose={handleCloseProjectDialog}
         firstFocusable="test-close"
         className={styling.dialogPopUp}
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
           <div className={styling.projectLabel}>
-            {/* <ShortNameIconView /> */}
+            <ShortNameIconView iconType="Light"/>
             <HvDialogTitle>{t("projectLabel")}</HvDialogTitle>
           </div>
           <HvDialogContent>{t("ProjectDisclaimer")}</HvDialogContent>
@@ -152,12 +164,13 @@ function CreateNewProject(props) {
                   control={control}
                   render={({ field: { name } }) => (
                     <HvInput
+                      id="projectName"
                       name={name}
                       label={t("Name")}
                       inputProps={{ maxLength: 50 }}
                       disableClear
                       className={styling.inputField}
-                      placeholder="Enter text"
+                      placeholder={t("TextAreaPlaceHolder")}
                       status={parseStatus(name)}
                       statusMessage={parseStatusMessage(name)}
                       onChange={(evt, value) =>
@@ -171,6 +184,7 @@ function CreateNewProject(props) {
 
               <HvGrid item md={3}>
                 <Controller
+                  id="projectShortName"
                   name="shortName"
                   control={control}
                   render={({ field: { name } }) => (
@@ -180,7 +194,7 @@ function CreateNewProject(props) {
                       inputProps={{ maxLength: 4 }}
                       disableClear
                       className={styling.inputField}
-                      placeholder="Enter text"
+                      placeholder={t("TextAreaPlaceHolder")}
                       status={parseStatus(name)}
                       statusMessage={parseStatusMessage(name)}
                       onChange={(evt, value) =>
@@ -194,7 +208,7 @@ function CreateNewProject(props) {
             </HvGrid>
           </div>
 
-          <HvLabel className={styling.tagText} id="base" label={t("Tags")} />
+          <HvLabel className={styling.tagText} id="projectDialogBase" label={t("Tags")} />
           <div className={styling.addButton}>
             <TagsView
               listOfTags={listOfTags}
@@ -209,6 +223,7 @@ function CreateNewProject(props) {
             category="ghost"
             startIcon={<Add />}
             className={styling.addStationBtn}
+            // onClick={addStation}
           >
             {t("AddStation")}
           </HvButton>
@@ -216,7 +231,7 @@ function CreateNewProject(props) {
             <HvButton
               id="cancel"
               category="ghost"
-              onClick={props.cancelProject}
+              onClick={handleCancelDialog}
             >
               {t("Cancel")}
             </HvButton>
@@ -227,12 +242,15 @@ function CreateNewProject(props) {
         </form>
       </HvDialog>
       <HvSnackbar
-        open={snackOpen}
+        open={openSnack}
         variant={variant}
         showIcon
-        label={snackMessageLabel}
+        label={snackMessage}
         onClose={handleSnackClose}
-      ></HvSnackbar>
+        transitionDuration={SNACKBAR_TRANSITION_DURATION}
+        autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
+        offset={0}
+      />
     </>
   );
 }

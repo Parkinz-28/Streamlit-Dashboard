@@ -24,8 +24,6 @@
     "WelcomeMessage": "Welcome to Gridstar",
     "SignInWith": "Sign in with",
     "ProjectDisclaimer": "Enter the workflow details before saving",
-    "Name": "Name",
-    "ShortName": "Short Name",
     "Tags": "Tags",
     "StationSettings": "Station Settings",
     "StationName": "Station Name *",
@@ -53,5 +51,8 @@
     "ERROR404": "Error 404",
     "ERRORTEXT": "The requested page was not found.",
     "ClickHereLabel": "Please click the following link to",
-    "LoginLabel": "Login"
+    "LoginLabel": "Login",
+    "CreateProjectSuccesMessage": "Project Saved",
+    "CreateProjectFailedMessage": "Failed to create project",
+    "StationNameReqMessage": "Station name is required"
 }
