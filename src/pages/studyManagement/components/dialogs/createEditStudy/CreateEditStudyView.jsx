@@ -15,7 +15,7 @@ import { Controller } from "react-hook-form";
 import useCreateEditStudy from "./useCreateEditStudy";
 import { useTranslation } from 'react-i18next';
 import { makeStyles } from "@mui/styles";
-import { NAME_SCHEMA, SHORT_NAME_SCHEMA } from "../../../../../core/constants";
+import { NAME_SCHEMA, SHORT_NAME_SCHEMA, SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
     dialogHeight: {
@@ -143,7 +143,7 @@ const CreateEditStudyView = (props) => {
                     </HvDialogContent>
                 </form>
             </HvDialog>
-            <HvSnackbar transitionDuration={300} autoHideDuration={3000} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
+            <HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
         </>
     );
 };

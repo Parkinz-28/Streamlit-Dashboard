@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_STUDY } from "../../core/services/dataService/studyManagement/queries";
 import { useTranslation } from 'react-i18next';
-import { SUCCESS } from "../../core/constants";
+import { SUCCESS, CLICK_AWAY } from "../../core/constants";
 
 
 const useStudyManagement = () => {
@@ -24,7 +24,7 @@ const useStudyManagement = () => {
 		setOpenDialog(isOpen);
 		if (successEditStudy) {
 			setVariant(SUCCESS);
-			setSnackMessage(t("createStudySuccesMessage"));
+			setSnackMessage(t("CreateStudySuccesMessage"));
 			setOpenSnack(true);
 		}
 	}
@@ -33,7 +33,7 @@ const useStudyManagement = () => {
 	 * Handle Snack close
 	 */
 	const handleSnackClose = (event, reason) => {
-		if (reason === "clickaway") return;
+		if (reason === CLICK_AWAY) return;
 		setOpenSnack(false);
 		handleCreateStudyDialog(false);
 	};

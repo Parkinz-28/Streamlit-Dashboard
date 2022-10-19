@@ -5,7 +5,7 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
-import { INVALID, VALID, ERROR } from "../../../../../core/constants";
+import { INVALID, VALID, ERROR, CLICK_AWAY } from "../../../../../core/constants";
 import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries";
 
 
@@ -80,7 +80,7 @@ const useCreateEditStudy = (props) => {
       props.handleCreateStudyDialog(false, true);
     }, err => {
       setVariant(ERROR);
-      setSnackMessage(t("createStudyFailedMessage"));
+      setSnackMessage(t("CreateStudyFailedMessage"));
       setOpenSnack(true);
     });
     return false;
@@ -93,7 +93,7 @@ const useCreateEditStudy = (props) => {
    * @returns 
    */
   const handleSnackClose = (event, reason) => {
-    if (reason === "clickaway") return;
+    if (reason === CLICK_AWAY) return;
     setOpenSnack(false);
   };
 
@@ -108,7 +108,7 @@ const useCreateEditStudy = (props) => {
    * Close Study dialog on cancel button click and show the confirmation alert before closing the dialog
    */
   const handleCancelBtn = () => {
-    const confirmText = t('onCancelConfimationMessage')
+    const confirmText = t('OnCancelConfimationMessage')
     const res = window.confirm(confirmText);
     if (res) {
       props.handleCreateStudyDialog(false);
