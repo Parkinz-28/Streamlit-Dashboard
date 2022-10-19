@@ -29,11 +29,6 @@ const useStudyManagement = () => {
 		}
 	}
 
-	/**
-	 * Close the snackbar and study dialog
-	 * @param {object} event-  handle snackbar event, its is mandatory param. 
-	 * @param {string} reason- if reason is clickaway then dont close the snackbar immediately.
-	 */
 	const handleSnackClose = (event, reason) => {
 		if (reason === CLICK_AWAY) return;
 		setOpenSnack(false);
