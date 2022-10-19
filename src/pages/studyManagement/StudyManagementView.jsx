@@ -5,7 +5,6 @@ import useStudyManagement from "./useStudyManagement";
 import { ICONS } from "../../assets/icons/icons"
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { HvTypography, HvButton, HvLoading } from "@hitachivantara/uikit-react-core";
-//import StudyDetailsView from "./StudyDetailsView";
 import StudiesView from "./components/studies/StudiesView"
 const useStyles = makeStyles((theme) => ({
 	sampleComponentStyle: {
