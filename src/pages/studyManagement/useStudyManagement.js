@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useQuery } from "@apollo/client";
+import { GET_ALL_STUDY } from "../../core/services/dataService/studyManagement/queries";
 // Every function must have comments
 /**
  * <Function description>
@@ -9,8 +11,8 @@ import { useState } from "react";
  */
 
 const useStudyManagement = () => {
-
-	return {}
+	const {data, loading, error} = useQuery(GET_ALL_STUDY);
+	return {data, loading}
 };
 
 export default useStudyManagement;
