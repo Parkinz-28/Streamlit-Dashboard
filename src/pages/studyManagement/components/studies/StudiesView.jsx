@@ -39,7 +39,7 @@ const useStyles = makeStyles((theme) => ({
     iconAndText: {
         height: "32px",
         borderRadius: "2px",
-        margin: "2px",
+        margin: "5px",
         padding: "4px",
         '&:hover': {
             background: theme.hv.palette.atmosphere.atmo3,
