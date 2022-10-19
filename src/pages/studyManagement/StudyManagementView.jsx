@@ -1,11 +1,13 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
+import { HvTypography, HvButton, HvSnackbar, HvLoading } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import useStudyManagement from "./useStudyManagement";
 import { ICONS } from "../../assets/icons/icons"
+import { CreateEditStudyView } from "./components";
 import { Add } from "@hitachivantara/uikit-react-icons";
-import { HvTypography, HvButton, HvLoading } from "@hitachivantara/uikit-react-core";
 import StudiesView from "./components/studies/StudiesView"
+import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../core/constants";
 const useStyles = makeStyles((theme) => ({
 	sampleComponentStyle: {
 		fontWeight: "bold",
@@ -25,11 +27,15 @@ const useStyles = makeStyles((theme) => ({
 function StudyManagementView() {
 	const classes = useStyles();
 	const { t } = useTranslation();
-	const { data, loading } = useStudyManagement();
+	const { loading, error, data,
+		handleCreateStudyDialog,
+		openDialog, openSnack, setOpenSnack,
+		variant, setVariant, snackMessage,
+		setSnackMessage, handleSnackClose } = useStudyManagement();
 	return (
 		<>
-			{!loading ? data?.study?.length >= 0 ?
-				<StudiesView study={data?.study} />
+			{!loading ? data?.study?.length > 0 ?
+				<StudiesView study={data?.study} handleCreateStudyDialog={handleCreateStudyDialog} />
 				: <div className={classes.content}>
 					<img src={ICONS.NOSTUDIESIMAGE} alt={`${t('NoStudiesAvailable')}`} />
 					<HvTypography variant="disabledText" className={classes.textPadding}>
@@ -38,11 +44,14 @@ function StudyManagementView() {
 					<HvButton
 						startIcon={<Add />}
 						category="secondary"
+						onClick={() => { handleCreateStudyDialog(true) }}
 					>
 						{" "}
 						{t('NewItemLabel')}{" "}
 					</HvButton>
 				</div> : <HvLoading className={classes.content} />}
+			{openDialog && <CreateEditStudyView handleCreateStudyDialog={handleCreateStudyDialog} openDialog={openDialog} />}
+			<HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
 		</>
 	)
 };
