@@ -119,7 +119,10 @@ function StudiesView(props) {
                                 <HvTypography className={classes.paper}>{t('StudiesLabel')}</HvTypography>
                             </HvGrid>
                             <HvGrid item xs={1} sm={1} md={1} lg={1} xl={1}>
-                                <HvBadge icon={<PlusIcon />} />
+                                <HvBadge icon={<PlusIcon />} onClick={() => {
+                                    props.handleCreateStudyDialog(true);
+                                }
+                                } />
                             </HvGrid>
                             <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
                                 {studyData}
@@ -151,23 +154,23 @@ function StudiesView(props) {
                             {selectedStudy?.description}
                         </HvTypography>
                     </HvPanel>
-                    { !loading ? data?.study_resource_group?.length === 0 ?
-                    <HvPanel className={classes.groupPanelCss}>
-                        <div className={classes.content}>
-                            <img className={classes.imagePadding} src={ICONS.NOGROUPIMAGE} alt={`${t('NoStudiesAvailable')}`} />
-                            <HvTypography className={classes.textPadding} variant="disabledText" >
-                                {t('NoGroupLabel')}
-                            </HvTypography>
-                            <HvButton
-                                startIcon={<Add />}
-                                category="secondary"
-                            >
-                                {" "}
-                                {t('NewGroupLabel')}{" "}
-                            </HvButton>
-                        </div>
-                    </HvPanel>
-                 : '' : <HvLoading className={classes.content}/>} 
+                    {!loading ? data?.study_resource_group?.length === 0 ?
+                        <HvPanel className={classes.groupPanelCss}>
+                            <div className={classes.content}>
+                                <img className={classes.imagePadding} src={ICONS.NOGROUPIMAGE} alt={`${t('NoStudiesAvailable')}`} />
+                                <HvTypography className={classes.textPadding} variant="disabledText" >
+                                    {t('NoGroupLabel')}
+                                </HvTypography>
+                                <HvButton
+                                    startIcon={<Add />}
+                                    category="secondary"
+                                >
+                                    {" "}
+                                    {t('NewGroupLabel')}{" "}
+                                </HvButton>
+                            </div>
+                        </HvPanel>
+                        : '' : <HvLoading className={classes.content} />}
                 </HvGrid>
             </HvGrid>
         </>
