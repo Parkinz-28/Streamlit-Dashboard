@@ -8,7 +8,7 @@
     "studyLabel": "Study",
     "projectStatusActiveLabel": "Active",
     "projectStatusInActiveLabel": "InActive",
-    "NoStudy" : "NO STUDIES HERE, YET...",
+    "NoStudy": "NO STUDIES HERE, YET...",
     "LogoLabel": "GRIDSTAR",
     "Profile": "Profile",
     "Logout": "LogOut",
@@ -22,5 +22,12 @@
     "LandingImage": "Landing Image",
     "AzureAD": "Azure AD",
     "WelcomeMessage": "Welcome to Gridstar",
-    "SignInWith": "Sign in with"
+    "SignInWith": "Sign in with",
+    "ExpertGroup": "EXPERT GROUP",
+    "Tender": "TENDER",
+    "Execution": "EXECUTION",
+    "Draft": "DRAFT",
+    "Active": "ACTIVE",
+    "Completed": "COMPLETED",
+    "On-Hold": "ON-HOLD"
 }
