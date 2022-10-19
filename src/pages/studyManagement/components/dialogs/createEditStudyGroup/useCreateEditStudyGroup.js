@@ -9,15 +9,7 @@ import { useTranslation } from 'react-i18next';
 
 const useCreateEditStudyGroup = (props) => {
     const [createStudyGroupData, { data, loading, error }] = useMutation(CREATE_STUDY_GROUP);
-    const [openSnack, setOpenSnack] = useState(false);
-    const [variant, setVariant] = useState('default');
-    const [snackMessage, setSnackMessage] = useState('');
     const { t } = useTranslation();
-
-    const handleSnackClose = (event, reason) => {
-        if (reason === "clickaway") return;
-        setOpenSnack(false);
-    };
 
     const schema = yup.object().shape({
         name: yup.string().required(t('EnterName'))
@@ -44,21 +36,16 @@ const useCreateEditStudyGroup = (props) => {
         const createStudyGroupResponce = createStudyGroupData({
             variables: {
                 objects: {
-                    study_id: 22,
+                    study_id: props.studyId,
                     name: data.name,
                     description: data.description,
                 }
             }
         });
         createStudyGroupResponce.then(() => {
-            setVariant('success');
-            setSnackMessage(t('studyGroupDialogSnackSuccesMessage'));
-            setOpenSnack(true);
-            props.setOpen(false);
+            props.closeDialog('success');
         }, () => {
-            setVariant('error');
-            setSnackMessage(t('studyGroupDialogSnackErrorMessage'));
-            setOpenSnack(true);
+            props.closeDialog('error');
         });
         return false;
     };
@@ -67,7 +54,7 @@ const useCreateEditStudyGroup = (props) => {
         const confirmText = t('studyGroupDialogCancelConfirmation')
         const res = window.confirm(confirmText);
         if (res) {
-            props.setOpen(false);
+            props.closeDialog('close');
             reset();
         }
     }
@@ -80,10 +67,6 @@ const useCreateEditStudyGroup = (props) => {
         parseStatusMessage,
         parseStatus,
         handleSubmit,
-        openSnack,
-        handleSnackClose,
-        variant,
-        snackMessage,
         handleClose
     };
 };

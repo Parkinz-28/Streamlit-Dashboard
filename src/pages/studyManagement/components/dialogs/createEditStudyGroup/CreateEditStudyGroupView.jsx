@@ -1,5 +1,5 @@
-import { React, useState } from "react";
-import { HvDialog, HvDialogTitle, HvButton, HvDialogActions, HvDialogContent, HvTextArea, HvSnackbar } from "@hitachivantara/uikit-react-core";
+import { React } from "react";
+import { HvDialog, HvDialogTitle, HvButton, HvDialogActions, HvDialogContent, HvTextArea } from "@hitachivantara/uikit-react-core";
 import { Archive } from "@hitachivantara/uikit-react-icons"
 import { makeStyles } from "@mui/styles";
 import { Controller } from "react-hook-form";
@@ -19,8 +19,8 @@ const useStyles = makeStyles((theme) => ({
     }
 }));
 
-function CreateEditStudyGroupView() {
-    const [open, setOpen] = useState(false);
+function CreateEditStudyGroupView(props) {
+    const {closeDialog, studyId} = props;
     const classes = useStyles();
     const { t } = useTranslation();
 
@@ -31,20 +31,15 @@ function CreateEditStudyGroupView() {
         parseStatusMessage,
         parseStatus,
         handleSubmit,
-        openSnack,
-        handleSnackClose,
-        variant,
-        snackMessage,
         handleClose
-    } = useCreateEditStudyGroup({ setOpen });
+    } = useCreateEditStudyGroup({ closeDialog,studyId });
 
     return (
         <>
-
             <HvDialog
                 disableBackdropClick
                 id="test"
-                open={open}
+                open={true}
                 onClose={handleClose}
             >
                 <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
@@ -98,8 +93,7 @@ function CreateEditStudyGroupView() {
                     </HvDialogActions>
                 </form>
             </HvDialog>
-            <HvSnackbar transitionDuration={300} autoHideDuration={3000} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
-        </>
+                    </>
     )
 }
 
