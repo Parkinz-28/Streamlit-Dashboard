@@ -2,7 +2,7 @@ import gql from "graphql-tag";
 
 export const GET_ALL_STUDY = gql`
 query GetAllStudies {
-    study {
+    study(order_by: {created_at: asc}){
       study_id
       name
       short_name
