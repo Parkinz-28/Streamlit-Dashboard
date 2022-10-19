@@ -5,6 +5,7 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
+import { INVALID, VALID, ERROR } from "../../../../../core/constants";
 
 
 const useCreateEditStudy = (props) => {
@@ -28,7 +29,7 @@ const useCreateEditStudy = (props) => {
     resolver: yupResolver(schema)
   });
   const parseStatus = (name) => {
-    return errors?.[name] ? "invalid" : "valid";
+    return errors?.[name] ? INVALID : VALID;
   };
 
   const parseStatusMessage = (name) => {
@@ -58,7 +59,7 @@ const useCreateEditStudy = (props) => {
     createEditStudyResponce.then(res => {
       props.handleCreateStudyDialog(false, true);
     }, err => {
-      setVariant('error');
+      setVariant(ERROR);
       setSnackMessage(t("createStudyFailedMessage"));
       setOpenSnack(true);
     });

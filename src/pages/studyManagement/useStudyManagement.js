@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_STUDY } from "../../core/services/dataService/studyManagement/queries";
 import { useTranslation } from 'react-i18next';
+import { SUCCESS } from "../../core/constants";
 
 
 const useStudyManagement = () => {
@@ -17,7 +18,7 @@ const useStudyManagement = () => {
 	const handleCreateStudyDialog = (isOpen, successEditStudy = false) => {
 		setOpenDialog(isOpen)
 		if (successEditStudy) {
-			setVariant('success');
+			setVariant(SUCCESS);
 			setSnackMessage(t("createStudySuccesMessage"));
 			setOpenSnack(true);
 		}

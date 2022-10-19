@@ -15,6 +15,7 @@ import { Controller } from "react-hook-form";
 import useCreateEditStudy from "./useCreateEditStudy";
 import { useTranslation } from 'react-i18next';
 import { makeStyles } from "@mui/styles";
+import { NAME_SCHEMA, SHORT_NAME_SCHEMA } from "../../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
     dialogHeight: {
@@ -72,7 +73,7 @@ const CreateEditStudyView = (props) => {
                         <HvGrid container>
                             <HvGrid item xs={8}>
                                 <Controller
-                                    name={t('NameSchema')}
+                                    name={NAME_SCHEMA}
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvTextArea
@@ -91,7 +92,7 @@ const CreateEditStudyView = (props) => {
                             </HvGrid>
                             <HvGrid item xs={4} >
                                 <Controller
-                                    name={t('ShortNameSchema')}
+                                    name={SHORT_NAME_SCHEMA}
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvTextArea
