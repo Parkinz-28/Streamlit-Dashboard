@@ -123,6 +123,7 @@ function StudiesView(props) {
                     </HvPanel>
                 </HvGrid>
                 <HvGrid item sm={9}>
+                  <HvGrid item sm={12}>
                     <HvPanel className={classes.panelCss}>
                         <HvGrid container spacing={0}>
                             <HvGrid item sm={10}>
@@ -147,6 +148,8 @@ function StudiesView(props) {
                             {selectedStudy?.description}
                         </HvTypography>
                     </HvPanel>
+                </HvGrid>
+                <HvGrid item sm={12}>
                     {!loading ? data?.study_resource_group?.length === 0 ?
                         <HvPanel className={classes.groupPanelCss}>
                             <div className={classes.content}>
@@ -164,6 +167,7 @@ function StudiesView(props) {
                             </div>
                         </HvPanel>
                         : '' : <HvLoading className={classes.content} />}
+                        </HvGrid>
                 </HvGrid>
             </HvGrid>
         </>
