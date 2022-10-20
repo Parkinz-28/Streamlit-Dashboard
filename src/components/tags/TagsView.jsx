@@ -108,12 +108,12 @@ const TagsView = (props) => {
               inputProps={{ maxLength: 30 }}
               disableClear
               value={value}
-              onChange={(e)=>{ setTagValue(e.target.value);}}
+              onChange={(e) => { setTagValue(e.target.value); }}
               placeholder={t("EnterValue")}
               className={classes.errorDisplay}
             />
           </HvGrid>
-          {!isTagPresent(name) && (name.length >0 && value.length >0) ? (
+          {!isTagPresent(name) && (name.length > 0 && value.length > 0) ? (
             <HvGrid item>
               <HvButton
                 className={classes.addButton}
