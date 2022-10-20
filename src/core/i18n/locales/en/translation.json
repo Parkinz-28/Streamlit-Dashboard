@@ -33,7 +33,7 @@
     "Name": "Name",
     "ShortName": "Short Name",
     "TextAreaPlaceHolder": "Text",
-    "OnCancelConfimationMessage": "Are you sure you would like to discard it?",
+    "OnCancelConfimationMessage": "Your changes will be unsaved, Are you sure you would like to discard it?",
     "CreateStudySuccesMessage": "Study Saved",
     "CreateStudyFailedMessage": "Failed to create study",
     "StudyMembersLabel": "Study Members",
@@ -43,5 +43,7 @@
     "ERROR404": "Error 404",
     "ERRORTEXT": "The requested page was not found.",
     "ClickHereLabel": "Please click the following link to",
-    "LoginLabel": "Login"
+    "LoginLabel": "Login",
+    "StudyGroupDialogTitle": "Group",
+    "StudyGroupDialogSnackSuccesMessage": "Group Saved"
 }
