@@ -2,7 +2,7 @@ import gql from "graphql-tag";
 
 export const GET_ALL_STUDY = gql`
 query GetAllStudies {
-    study {
+    study(order_by: {created_at: asc}){
       study_id
       name
       short_name
@@ -13,7 +13,7 @@ query GetAllStudies {
       }
     }
   }`;
-  export const GET_STUDY_GROUPS = gql`
+export const GET_STUDY_GROUPS = gql`
   query GetStudyResourceGroups($study_id: Int!) {
     study_resource_group(where: {study_id: {_eq: $study_id}}) {
       name
