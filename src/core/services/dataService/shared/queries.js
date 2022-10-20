@@ -1,3 +1,5 @@
+import gql from "graphql-tag";
+
 export const BLOB_SAS_QUERY = gql`
     query ($fileName: String!, $containerName: String!){
         blob_sas(args: {containername: $containerName, filepath: $fileName}) {
@@ -13,3 +15,20 @@ export const FILE_SAS_QUERY = gql`
         }
     }
     `;
+
+    export const GET_TAG_NAMES = gql`
+    query SearchTagNames($tagName: String!) {
+        tagged(where: {name: {_ilike: $tagName}}, distinct_on: name) {
+          name
+        }
+    }
+    `;
+
+    export const GET_TAG_VALUES = gql`
+    query SearchTagValues($tagName: String!, $tagValueSearchText: String!) {
+        tagged(where: {name: {_ilike: $tagName}, value: {_ilike: $tagValueSearchText}}, distinct_on: value) {
+         value
+        }
+    }
+    `;
+    
