@@ -128,7 +128,7 @@ function StudiesView(props) {
                                 <HvTypography className={classes.paper}>{t('StudiesLabel')}</HvTypography>
                             </HvGrid>
                             <HvGrid item xs={1} sm={2} md={2} lg={2} xl={2}>
-                                <HvButton id="plus" icon category="ghost"><HvBadge icon={<PlusIcon />} /></HvButton>
+                                <HvButton id="addStudy" icon category="ghost"><HvBadge icon={<PlusIcon />} /></HvButton>
                             </HvGrid>
                             <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
                                 {studyData}
@@ -147,12 +147,12 @@ function StudiesView(props) {
                                             {selectedStudy?.name ? selectedStudy?.name : '--'}
                                         </HvTypography>
                                         {tagsData}
-                                        <HvButton id="edit" icon category="ghost"><Edit ></Edit></HvButton>
+                                        <HvButton id="editStudy" icon category="ghost"><Edit ></Edit></HvButton>
                                     </HvStack>
                                 </HvGrid>
                                 <HvGrid item xs={1} sm={1} md={2} lg={2} xl={2}>
                                     <HvStack direction="row">
-                                        <HvButton id="people" category="ghost"><People></People>
+                                        <HvButton id="studyMember" category="ghost"><People></People>
                                             <HvTypography>{t('StudyMembersLabel')}</HvTypography>
                                         </HvButton>
                                     </HvStack>
@@ -172,7 +172,7 @@ function StudiesView(props) {
                                         {t('NoGroupLabel')}
                                     </HvTypography>
                                     <HvButton
-                                        id="add"
+                                        id="createNewGroup"
                                         startIcon={<Add />}
                                         category="secondary"
                                     >
