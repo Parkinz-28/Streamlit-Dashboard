@@ -60,7 +60,8 @@ const useStyles = makeStyles((theme) => ({
         padding: "4px",
         overflow: "hidden",
         textOverflow: "ellipsis",
-        marginLeft: "9px"
+        marginLeft: "9px",
+        whiteSpace: "nowrap"
     },
     content: {
         backgroundColor: theme.hv.palette.atmosphere.atmo1,
