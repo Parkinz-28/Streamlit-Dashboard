@@ -31,7 +31,7 @@ function StudyManagementView() {
 		handleCreateStudyDialog,
 		openDialog, openSnack, setOpenSnack,
 		variant, setVariant, snackMessage,
-		setSnackMessage, handleSnackClose } = useStudyManagement();
+		setSnackMessage, handleSnackClose, selectedStudyData } = useStudyManagement();
 	return (
 		<>
 			{!loading ? data?.study?.length > 0 ?
@@ -50,7 +50,7 @@ function StudyManagementView() {
 						{t('NewItemLabel')}{" "}
 					</HvButton>
 				</div> : <HvLoading className={classes.content} />}
-			{openDialog && <CreateEditStudyView handleCreateStudyDialog={handleCreateStudyDialog} openDialog={openDialog} />}
+			{openDialog && <CreateEditStudyView handleCreateStudyDialog={handleCreateStudyDialog} openDialog={openDialog} selectedStudyData={selectedStudyData} />}
 			<HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
 		</>
 	)

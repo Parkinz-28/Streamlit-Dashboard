@@ -15,11 +15,11 @@ import { Controller } from "react-hook-form";
 import useCreateEditStudy from "./useCreateEditStudy";
 import { useTranslation } from 'react-i18next';
 import { makeStyles } from "@mui/styles";
-import { NAME_SCHEMA, SHORT_NAME_SCHEMA, SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
+import { NAME_SCHEMA, SHORT_NAME_SCHEMA, SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION, DESCRIPTION } from "../../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
     dialogHeight: {
-        height: 700
+        height: 720
     },
     dialogHeaderBorder: {
         borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
@@ -66,8 +66,8 @@ const CreateEditStudyView = (props) => {
     return (
         <>
             <HvDialog open={props.openDialog} onClose={handleCloseStudyDialog} className={classes.dialogHeight} disableBackdropClick>
-                <HvDialogTitle customIcon={<Level2Alt iconSize="M" />}>{t('studyLabel')}</HvDialogTitle>
                 <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
+                    <HvDialogTitle customIcon={<Level2Alt iconSize="M" />}>{t('studyLabel')}</HvDialogTitle>
                     <HvDialogContent>
                         <HvPanel className={classes.dialogHeaderBorder}></HvPanel>
                         <HvGrid container>
@@ -83,6 +83,7 @@ const CreateEditStudyView = (props) => {
                                             inputProps={{ maxLength: 60 }}
                                             placeholder={t('TextAreaPlaceHolder')}
                                             statusMessage={parseStatusMessage(name)}
+                                            defaultValue={props.selectedStudyData.name}
                                             onChange={(evt, value) =>
                                                 setValue(name, value, { shouldValidate: true })
                                             }
@@ -102,6 +103,8 @@ const CreateEditStudyView = (props) => {
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
                                             inputProps={{ maxLength: 4 }}
+                                            rows={1}
+                                            defaultValue={props.selectedStudyData.short_name}
                                             onChange={(evt, value) =>
                                                 setValue(name, value, { shouldValidate: true })
                                             }
@@ -111,7 +114,7 @@ const CreateEditStudyView = (props) => {
                             </HvGrid>
                             <HvGrid item xs={12} className={classes.descriptionStyle}>
                                 <Controller
-                                    name="description"
+                                    name={DESCRIPTION}
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvTextArea
@@ -121,6 +124,7 @@ const CreateEditStudyView = (props) => {
                                             status={parseStatus(name)}
                                             inputProps={{ maxLength: 500 }}
                                             statusMessage={parseStatusMessage(name)}
+                                            defaultValue={props.selectedStudyData.description}
                                             rows={3}
                                             onChange={(evt, value) =>
                                                 setValue(name, value, { shouldValidate: true })
@@ -133,7 +137,7 @@ const CreateEditStudyView = (props) => {
                         <HvLabel label={t("TagsLabel")} className={classes.tagLabelStyle} />
                         <TagsView listOfTags={listOfTags} onAddTagCallback={onAddTag} onDeleteTagCallback={onDeleteTag} className={classes.tagViewStyle} />
                         <HvPanel className={classes.dialogFooterBorder}>
-                            <HvButton type="cancel" category="ghost" onClick={handleCancelBtn}>
+                            <HvButton type="cancel" category="ghost" onClick={handleCloseStudyDialog}>
                                 {t('CancelBtnLabel')}
                             </HvButton>
                             <HvButton type="submit" category="primary">

@@ -92,7 +92,7 @@ function StudiesView(props) {
     const { t } = useTranslation();
     let studyData = props.study ? props.study?.map((study) => {
         return (
-            <HvGrid container spacing={0} style={{ background: study.study_id === selectedStudy?.study_id ? theme.hv.palette.atmosphere.atmo2 : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
+            <HvGrid key={study.study_id} container spacing={0} style={{ background: study.study_id === selectedStudy?.study_id ? theme.hv.palette.atmosphere.atmo2 : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
                 <HvGrid item xs={1} sm={1} md={1} lg={1} xl={1}>
                     <ShortNameIconView selected={study.study_id === selectedStudy?.study_id ? true : false} iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
                 </HvGrid>
@@ -140,7 +140,10 @@ function StudiesView(props) {
                                         {selectedStudy?.name ? selectedStudy?.name : '--'}
                                     </HvTypography>
                                     {tagsData}
-                                    <Edit></Edit>
+                                    <Edit onClick={() => {
+                                        props.handleCreateStudyDialog(true, false, selectedStudy);
+                                    }
+                                    }></Edit>
                                 </HvStack>
                             </HvGrid>
                             <HvGrid item xl={2} lg={2} md sm={3} xs={3}>

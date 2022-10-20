@@ -12,16 +12,16 @@ import { GET_STUDY_GROUPS } from "../../../../core/services/dataService/studyMan
 
 const useStudies = (props) => {
     const [selectedStudy, setSelectedStudy] = useState();
-	const [getStudyGroups,{data, loading, error}] = useLazyQuery(GET_STUDY_GROUPS);
+    const [getStudyGroups, { data, loading, error }] = useLazyQuery(GET_STUDY_GROUPS);
     const handleStudy = (study) => {
         setSelectedStudy(study);
-        getStudyGroups({variables: {study_id: study.study_id}});
+        getStudyGroups({ variables: { study_id: study.study_id } });
     };
     useEffect(() => {
         setSelectedStudy(props.study[0]);
     }, [props.study]);
-    
-	return {
+
+    return {
         data,
         loading,
         error,

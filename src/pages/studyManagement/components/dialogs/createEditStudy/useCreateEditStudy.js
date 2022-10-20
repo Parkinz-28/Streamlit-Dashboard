@@ -1,11 +1,11 @@
-import { CREATE_STUDY } from "../../../../../core/services/dataService/studyManagement/mutations";
+import { CREATE_STUDY, UPDATE_STUDY } from "../../../../../core/services/dataService/studyManagement/mutations";
 import { useMutation } from "@apollo/client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
-import { INVALID, VALID, ERROR, CLICK_AWAY } from "../../../../../core/constants";
+import { INVALID, VALID, ERROR, CLICK_AWAY, NAME_SCHEMA, SHORT_NAME_SCHEMA, DESCRIPTION } from "../../../../../core/constants";
 import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries";
 
 
@@ -16,6 +16,19 @@ const useCreateEditStudy = (props) => {
   const [snackMessage, setSnackMessage] = useState('');
   const { t } = useTranslation();
 
+  useEffect(() => {
+    if (Object.keys(props.selectedStudyData).length !== 0) {
+      setValue(NAME_SCHEMA, props.selectedStudyData.name);
+      setValue(SHORT_NAME_SCHEMA, props.selectedStudyData.short_name);
+      setValue(DESCRIPTION, props.selectedStudyData.description);
+      props.selectedStudyData.tags.map((tag) => {
+        const { name, value } = tag;
+        listOfTags.push({ name, value });
+      });
+      setListOfTags(listOfTags);
+    }
+  }, []);
+
   /**
    * updated new created study to the server and refetch the all study data from server
    */
@@ -24,6 +37,13 @@ const useCreateEditStudy = (props) => {
       query: GET_ALL_STUDY
     }]
   });
+
+  const [updateStudyData, { updateData, updateStudyloading, updateStudyerror }] = useMutation(UPDATE_STUDY, {
+    refetchQueries: [{
+      query: GET_ALL_STUDY
+    }]
+  });
+
 
   /**
    *  Schema for validating the form fields
@@ -38,7 +58,8 @@ const useCreateEditStudy = (props) => {
     formState: { errors },
     control,
     reset,
-    setValue
+    setValue,
+    getValues
   } = useForm({
     resolver: yupResolver(schema)
   });
@@ -65,16 +86,33 @@ const useCreateEditStudy = (props) => {
    * @param {object} data <store the study form data>
    */
   const onSubmit = (data) => {
-    const createEditStudyResponce = createStudyData({
-      variables: {
-        objects: {
-          name: data.name,
-          description: data.description,
-          short_name: data.shortName,
-          tags: { data: listOfTags }
+    let createEditStudyResponce;
+    if (Object.keys(props.selectedStudyData).length === 0) {
+      createEditStudyResponce = createStudyData({
+        variables: {
+          objects: {
+            name: data.name,
+            description: data.description,
+            short_name: data.shortName,
+            tags: { data: listOfTags }
+          }
         }
-      }
-    });
+      });
+    }
+    else {
+      createEditStudyResponce = updateStudyData({
+        variables: {
+          study_id: props.selectedStudyData.study_id,
+          objects: {
+            study_id: props.selectedStudyData.study_id,
+            name: data.name,
+            description: data.description,
+            short_name: data.shortName,
+            tags: { data: listOfTags }
+          }
+        }
+      });
+    }
     createEditStudyResponce.then(res => {
       props.handleCreateStudyDialog(false, true);
     }, err => {
@@ -82,6 +120,7 @@ const useCreateEditStudy = (props) => {
       setSnackMessage(t("CreateStudyFailedMessage"));
       setOpenSnack(true);
     });
+
     return false;
   };
 
@@ -95,16 +134,39 @@ const useCreateEditStudy = (props) => {
    * Close Study dialog
    */
   const handleCloseStudyDialog = () => {
-    props.handleCreateStudyDialog(false);
+    if (getValues('name') || getValues('shortName')) {
+      const confirmText = t('OnCancelConfimationMessage')
+      const res = window.confirm(confirmText);
+      if (res) {
+        props.handleCreateStudyDialog(false);
+        reset();
+      }
+      else {
+        props.handleCreateStudyDialog(true);
+      }
+    }
+    else {
+      props.handleCreateStudyDialog(false);
+      reset();
+    }
   }
 
   /**
    * Close Study dialog on cancel button click and show the confirmation alert before closing the dialog
    */
   const handleCancelBtn = () => {
-    const confirmText = t('OnCancelConfimationMessage')
-    const res = window.confirm(confirmText);
-    if (res) {
+    if (getValues('name') || getValues('shortName')) {
+      const confirmText = t('OnCancelConfimationMessage')
+      const res = window.confirm(confirmText);
+      if (res) {
+        props.handleCreateStudyDialog(false);
+        // props.setOpenDialog(false);
+        reset();
+      } else {
+        props.handleCreateStudyDialog(true);
+      }
+    }
+    else {
       props.handleCreateStudyDialog(false);
       reset();
     }
