@@ -11,13 +11,12 @@ import useStudies from "./useStudies";
 const useStyles = makeStyles((theme) => ({
     panelCss: {
         borderRadius: "0px",
-        marginTop: "3px",
-        marginLeft: "1px",
-        height: "101px"
+        height: "101px",
+        borderTop: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+        borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`
     },
     groupPanelCss: {
         borderRadius: "0px",
-        marginTop: "3px",
         marginLeft: "1px"
     },
     chip: {
@@ -29,12 +28,12 @@ const useStyles = makeStyles((theme) => ({
         padding: "5px"
     },
     leftPanelCss: {
-        marginRight: "2px",
-        marginTop: "3px",
         minHeight: "555px",
         height: "100%",
         paddingLeft: "12px",
-        paddingRight: "12px"
+        paddingRight: "12px",
+        borderTop: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+        borderRight: `2px solid ${theme.hv.palette.atmosphere.atmo3}`
     },
     iconAndText: {
         height: "32px",
@@ -72,6 +71,9 @@ const useStyles = makeStyles((theme) => ({
     },
     textPadding: {
         padding: '10px'
+    },
+    gridCss:{
+      backgroundColor: theme.hv.palette.atmosphere.atmo1,
     }
 }));
 
@@ -88,7 +90,7 @@ function StudiesView(props) {
     const { t } = useTranslation();
     let studyData = props.study ? props.study?.map((study) => {
         return (
-            <HvGrid container spacing={0} style={{ background: study.study_id === selectedStudy?.study_id ? theme.hv.palette.atmosphere.atmo2 : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
+            <HvGrid key={study.study_id} container spacing={0} style={{ background: study.study_id === selectedStudy?.study_id ? theme.hv.palette.atmosphere.atmo2 : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
                 <HvGrid item xs={1} sm={1} md={1} lg={1} xl={1}>
                     <ShortNameIconView selected={study.study_id === selectedStudy?.study_id ? true : false} iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
                 </HvGrid>
@@ -115,7 +117,7 @@ function StudiesView(props) {
                                 <HvTypography className={classes.paper}>{t('StudiesLabel')}</HvTypography>
                             </HvGrid>
                             <HvGrid item xs={1} sm={2} md={2} lg={2} xl={2}>
-                                <HvButton icon category="ghost"><HvBadge icon={<PlusIcon />} /></HvButton>
+                                <HvButton id="plus" icon category="ghost"><HvBadge icon={<PlusIcon />} /></HvButton>
                             </HvGrid>
                             <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
                                 {studyData}
@@ -123,7 +125,7 @@ function StudiesView(props) {
                         </HvGrid>
                     </HvPanel>
                 </HvGrid>
-                <HvGrid item xs={3} sm={6} md={9} lg={10} xl={10}>
+                <HvGrid  className={classes.gridCss}  item xs={3} sm={6} md={9} lg={10} xl={10}>
                     <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
                         <HvPanel className={classes.panelCss}>
                             <HvGrid container spacing={0}>
@@ -134,12 +136,12 @@ function StudiesView(props) {
                                             {selectedStudy?.name ? selectedStudy?.name : '--'}
                                         </HvTypography>
                                         {tagsData}
-                                        <HvButton icon category="ghost"><Edit ></Edit></HvButton>
+                                        <HvButton id="edit" icon category="ghost"><Edit ></Edit></HvButton>
                                     </HvStack>
                                 </HvGrid>
                                 <HvGrid item xs={1} sm={1} md={2} lg={2} xl={2}>
-                                    <HvStack direction="row" spacing="3px">
-                                        <HvButton category="ghost"><People></People>
+                                    <HvStack direction="row">
+                                        <HvButton id="people" category="ghost"><People></People>
                                             <HvTypography>{t('StudyMembersLabel')}</HvTypography>
                                         </HvButton>
                                     </HvStack>
@@ -159,6 +161,7 @@ function StudiesView(props) {
                                         {t('NoGroupLabel')}
                                     </HvTypography>
                                     <HvButton
+                                        id="add"
                                         startIcon={<Add />}
                                         category="secondary"
                                     >
