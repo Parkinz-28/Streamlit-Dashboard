@@ -1,10 +1,5 @@
 import React from "react";
-import {
-  HvTag,
-  HvButton,
-  HvInput,
-  HvGrid,
-} from "@hitachivantara/uikit-react-core";
+import { HvTag, HvButton, HvGrid, HvSuggestions, HvFormElement, HvBaseInput } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import { Add } from "@hitachivantara/uikit-react-icons";
@@ -67,7 +62,19 @@ const TagsView = (props) => {
     handleOnBlur,
     isTagPresent,
     setTagName,
-    setTagValue
+    setTagValue,
+    setTagNameOpen,
+    setTagValueOpen,
+    filterDataNames,
+    filterDataValues,
+    openTagName,
+    openTagValue,
+    handleSelection,
+    tagNameChange,
+    tagValueChange,
+    handleSelectionValue,
+    inputRef,
+    inputRefValue
   } = useTags(props)
 
   const { t } = useTranslation();
@@ -89,29 +96,50 @@ const TagsView = (props) => {
               </HvGrid>
             );
           })}
-
           <HvGrid item className={classes.inputFieldSpacing}>
-            <HvInput
-              inputProps={{ maxLength: 30 }}
-              disableClear
-              value={name}
-              onChange={(e) => { setTagName(e.target.value); }}
-              placeholder={t("EnterName")}
-              status={isTagPresent(name)}
-              className={classes.errorDisplay}
-              onBlur={handleOnBlur}
-            />
+            <HvFormElement>
+              <HvBaseInput
+                inputProps={{ maxLength: 30 }}
+                disableClear
+                value={name}
+                onChange={tagNameChange}
+                placeholder={t("EnterName")}
+                status={isTagPresent(name)}
+                className={classes.errorDisplay}
+                onBlur={handleOnBlur}
+                inputRef={inputRef}
+              />
+              <HvSuggestions
+                expanded={openTagName}
+                anchorEl={inputRef?.current?.parentElement}
+                onClose={() => setTagNameOpen(false)}
+                onSuggestionSelected={handleSelection}
+                suggestionValues={filterDataNames}
+              />
+            </HvFormElement>
           </HvGrid>
 
           <HvGrid item className={classes.inputFieldSpacing}>
-            <HvInput
-              inputProps={{ maxLength: 30 }}
-              disableClear
-              value={value}
-              onChange={(e) => { setTagValue(e.target.value); }}
-              placeholder={t("EnterValue")}
-              className={classes.errorDisplay}
-            />
+            <HvFormElement>
+              <HvBaseInput
+                inputProps={{ maxLength: 30 }}
+                disableClear
+                value={value}
+                onChange={tagValueChange}
+                status={isTagPresent(value)}
+                placeholder={t("EnterValue")}
+                className={classes.errorDisplay}
+                onBlur={handleOnBlur}
+                inputRef={inputRefValue}
+              />
+              <HvSuggestions
+                expanded={openTagValue}
+                anchorEl={inputRefValue?.current?.parentElement}
+                onClose={() => setTagValueOpen(false)}
+                onSuggestionSelected={handleSelectionValue}
+                suggestionValues={filterDataValues}
+              />
+            </HvFormElement>
           </HvGrid>
           {!isTagPresent(name) && (name.length > 0 && value.length > 0) ? (
             <HvGrid item>
@@ -156,7 +184,7 @@ const TagsView = (props) => {
               </HvGrid>
             );
           })}
-          {props.listOfTags.length ? (
+          {props.listOfTags?.length ? (
             <HvGrid item>
               <Add
                 className={classes.mouseHover}
@@ -174,12 +202,12 @@ const TagsView = (props) => {
     <>
       {showForm ? (
         addTagForm()
-      ) : props.listOfTags.length ? (
+      ) : props.listOfTags?.length ? (
         showResult()
       ) : (
         <>
           {props.listOfTags &&
-            props.listOfTags.map((tag) => (
+            props.listOfTags?.map((tag) => (
               <HvTag
                 label={tag.name + ": " + tag.value}
                 className={classes.chip}
