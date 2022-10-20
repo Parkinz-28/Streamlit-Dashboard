@@ -20,7 +20,8 @@ const useCreateEditStudyGroup = (props) => {
         formState: { errors },
         control,
         setValue,
-        reset
+        reset,
+        getValues
     } = useForm({
         resolver: yupResolver(schema)
     });
@@ -39,7 +40,7 @@ const useCreateEditStudyGroup = (props) => {
                 objects: {
                     study_id: props.studyId,
                     name: data.name,
-                    description: data.description,
+                    description: data.description
                 }
             }
         });
@@ -52,12 +53,18 @@ const useCreateEditStudyGroup = (props) => {
     };
 
     const handleClose = () => {
-        const confirmText = t('OnCancelConfimationMessage')
-        const res = window.confirm(confirmText);
-        if (res) {
+        if(getValues('name') || getValues('description')) {
+            const confirmText = t('OnCancelConfimationMessage')
+            const res = window.confirm(confirmText);
+            if (res) {
+                props.closeDialog(CLOSE);
+                reset();
+            }
+        } else {
             props.closeDialog(CLOSE);
             reset();
         }
+        
     }
 
     return {
