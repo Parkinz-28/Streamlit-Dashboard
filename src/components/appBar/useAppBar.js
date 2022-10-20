@@ -10,10 +10,12 @@ const useAppBar = () => {
 
   const [anchorEl, setAnchorEl] = useState(null);
   const [projectNavColor, setProjectNav] = useState(true);
+  const [studyNavColor, setStudyNav] = useState(false);
   /**
    * Redirect to home page
    */
   const onHome = () => {
+    setStudyNav(false);
     setProjectNav(true);
     Navigate(`/${ROUTECONTANT.PROJECT}`)
   };
@@ -23,6 +25,7 @@ const useAppBar = () => {
    */
   const onStudy = () => {
     setProjectNav(false);
+    setStudyNav(true);
     Navigate(`/${ROUTECONTANT.STUDY}`);
   }
 
@@ -35,7 +38,7 @@ const useAppBar = () => {
   };
 
 
-  return { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav }
+  return { anchorEl, studyNavColor, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, setStudyNav}
 };
 
 export default useAppBar;

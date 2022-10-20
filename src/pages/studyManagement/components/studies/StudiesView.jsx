@@ -56,6 +56,7 @@ const useStyles = makeStyles((theme) => ({
     },
     studyTextStyle: {
         padding: "4px",
+        overflow: "hidden",
         textOverflow: "ellipsis",
         marginLeft: "9px"
     },
