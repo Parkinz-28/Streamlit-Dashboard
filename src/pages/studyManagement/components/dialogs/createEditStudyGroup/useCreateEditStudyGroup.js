@@ -4,6 +4,7 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { CREATE_STUDY_GROUP } from "../../../../../core/services/dataService/studyManagement/mutations";
+import { INVALID, VALID, ERROR, CLOSE, SUCCESS } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 
 
@@ -24,7 +25,7 @@ const useCreateEditStudyGroup = (props) => {
         resolver: yupResolver(schema)
     });
     const parseStatus = (name) => {
-        return errors?.[name] ? "invalid" : "valid";
+        return errors?.[name] ?  INVALID : VALID;
     };
     const parseStatusMessage = (name) => {
         return errors?.[name]?.message || "";
@@ -43,18 +44,18 @@ const useCreateEditStudyGroup = (props) => {
             }
         });
         createStudyGroupResponce.then(() => {
-            props.closeDialog('success');
+            props.closeDialog(SUCCESS);
         }, () => {
-            props.closeDialog('error');
+            props.closeDialog(ERROR);
         });
         return false;
     };
 
     const handleClose = () => {
-        const confirmText = t('studyGroupDialogCancelConfirmation')
+        const confirmText = t('OnCancelConfimationMessage')
         const res = window.confirm(confirmText);
         if (res) {
-            props.closeDialog('close');
+            props.closeDialog(CLOSE);
             reset();
         }
     }

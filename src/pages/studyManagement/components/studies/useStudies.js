@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useLazyQuery } from "@apollo/client";
 import { GET_STUDY_GROUPS } from "../../../../core/services/dataService/studyManagement/queries";
 import { useTranslation } from "react-i18next";
+import { CLOSE, CLICK_AWAY, SUCCESS, ERROR } from "../../../../core/constants";
 // Every function must have comments
 /**
  * <Function description>
@@ -12,6 +13,11 @@ import { useTranslation } from "react-i18next";
  */
 
 const useStudies = (props) => {
+    const [openDialog, setOpenDialog] = useState(false);
+    const [openSnack, setOpenSnack] = useState(false);
+    const [variant, setVariant] = useState('default');
+    const [snackMessage, setSnackMessage] = useState('');
+    const { t } = useTranslation();
     const [selectedStudy, setSelectedStudy] = useState();
     const [getStudyGroups, { data, loading, error }] = useLazyQuery(GET_STUDY_GROUPS);
     const handleStudy = (study) => {
@@ -22,30 +28,25 @@ const useStudies = (props) => {
         setSelectedStudy(props.study[0]);
     }, [props.study]);
 
-    const [openDialog, setOpenDialog] = useState(false);
-    const [openSnack, setOpenSnack] = useState(false);
-    const [variant, setVariant] = useState('default');
-    const [snackMessage, setSnackMessage] = useState('');
-    const { t } = useTranslation();
 
     const handleClose = (type) => {
-        if (type == 'close') {
+        if (type == CLOSE) {
             setOpenDialog(false);
             return;
         }
         setVariant(type);
-        if (type == 'success')
-            setSnackMessage(t('studyGroupDialogSnackSuccesMessage'));
-        if (type == 'error')
-            setSnackMessage(t('studyGroupDialogSnackErrorMessage'));
+        if (type == SUCCESS)
+            setSnackMessage(t('StudyGroupDialogSnackSuccesMessage'));
+        if (type == ERROR)
+            setSnackMessage(t('CreateStudyFailedMessage'));
         setOpenSnack(true);
-        if (type == 'success') {
+        if (type == SUCCESS) {
             setOpenDialog(false);
         }
     }
 
     const handleSnackClose = (event, reason) => {
-        if (reason === "clickaway") return;
+        if (reason === CLICK_AWAY) return;
         setOpenSnack(false);
     };
 

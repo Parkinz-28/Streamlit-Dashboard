@@ -38,13 +38,12 @@ function CreateEditStudyGroupView(props) {
         <>
             <HvDialog
                 disableBackdropClick
-                id="test"
                 open={true}
                 onClose={handleClose}
             >
                 <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
                     <HvDialogTitle customIcon={<Archive iconSize="S" />} >
-                        {t('studyGroupDialogTitle')}
+                        {t('StudyGroupDialogTitle')}
                     </HvDialogTitle>
                     <HvDialogContent className={classes.studyGroupDialog}>
                         <Controller
@@ -53,9 +52,9 @@ function CreateEditStudyGroupView(props) {
                             render={({ field: { name } }) => (
                                 <HvTextArea
                                     name={name}
-                                    label={t('studyGroupDialogInputLable')}
+                                    label={t('Name')}
                                     inputProps={{ maxLength: 60 }}
-                                    placeholder={t('studyGroupDialogInputPlaceholder')}
+                                    placeholder={t('TextAreaPlaceHolder')}
                                     className={classes.textAreaText}
                                     status={parseStatus(name)}
                                     statusMessage={parseStatusMessage(name)}
@@ -69,8 +68,8 @@ function CreateEditStudyGroupView(props) {
                             render={({ field: { name } }) => (
                                 <HvTextArea
                                     name={name}
-                                    label={t('studyGroupDialogDescriptionLable')}
-                                    placeholder={t('studyGroupDialogDescriptionPlaceholder')}
+                                    label={t('DescriptionAreaLabel')}
+                                    placeholder={t('DescriptionAreaPlaceHolder')}
                                     status={parseStatus(name)}
                                     statusMessage={parseStatusMessage(name)}
                                     rows={3}
@@ -84,10 +83,10 @@ function CreateEditStudyGroupView(props) {
                         />
                     </HvDialogContent>
                     <HvDialogActions>
-                        <HvButton id="cancel" category="ghost" onClick={handleClose} removeButton={true}>
+                        <HvButton category="ghost" onClick={handleClose} removeButton={true}>
                             {t('CancelBtnLabel')}
                         </HvButton>
-                        <HvButton id="apply" type="submit" category="primary">
+                        <HvButton type="submit" category="primary">
                             {t('SubmitBtnLabel')}
                         </HvButton>
                     </HvDialogActions>

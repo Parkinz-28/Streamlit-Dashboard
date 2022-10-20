@@ -10,6 +10,7 @@ import { ICONS } from "../../../../assets/icons/icons"
 import useStudies from "./useStudies";
 import CreateEditStudyGroupView from "../dialogs/createEditStudyGroup/CreateEditStudyGroupView";
 import StudyGroupsView from "../studyGroups/StudyGroupsView";
+import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../core/constants";
 const useStyles = makeStyles((theme) => ({
     panelCss: {
         borderRadius: "0px",
@@ -184,7 +185,7 @@ function StudiesView(props) {
                 </HvGrid>
             </HvGrid>
             {openDialog && <CreateEditStudyGroupView closeDialog={handleClose} studyId={selectedStudy.study_id} />}
-			<HvSnackbar transitionDuration={300} autoHideDuration={3000} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
+			<HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
         </>
     )
 };
