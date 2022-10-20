@@ -33,16 +33,14 @@ const useStudies = (props) => {
         if (type == CLOSE) {
             setOpenDialog(false);
             return;
+        } else if (type == SUCCESS) {
+            setSnackMessage(t('StudyGroupDialogSnackSuccesMessage'));
+            setOpenDialog(false);
+        } else if (type == ERROR){
+            setSnackMessage(t('CreateStudyFailedMessage'));
         }
         setVariant(type);
-        if (type == SUCCESS)
-            setSnackMessage(t('StudyGroupDialogSnackSuccesMessage'));
-        if (type == ERROR)
-            setSnackMessage(t('CreateStudyFailedMessage'));
         setOpenSnack(true);
-        if (type == SUCCESS) {
-            setOpenDialog(false);
-        }
     }
 
     const handleSnackClose = (event, reason) => {
