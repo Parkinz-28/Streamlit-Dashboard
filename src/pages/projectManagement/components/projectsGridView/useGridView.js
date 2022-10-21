@@ -23,10 +23,10 @@ const useStyles = makeStyles((theme) => ({
     textStyles:{
         overflow: "hidden",
         textOverflow: "ellipsis",
-        flex:"80%"
+        width:'400px'
     },
     topContainer:{
-        padding:"5% 7%",
+        padding:"3% 5%",
         background: "#FBFCFC",
     },
     activeTextStyles : {
@@ -48,9 +48,9 @@ function UseGridView({data}) {
                     <HvContainer style={{padding:"0% 0%", display:"flex", opacity:`${data.status === "ON-HOLD" ? "0.4" : 1}`, pointerEvents:`${data.status === "ON-HOLD" ? "none" : 1}`}}>
                         <HvAvatar size='MD'>{data.short_name}</HvAvatar>
                         <HvContainer style={{padding:"0% 0%", }}>
-                                <HvContainer style={{padding:"0% 0%", display:"flex", justifyContent:"space-between"}}>
+                                <HvContainer style={{padding:"0% 0%", display:"flex", justifyContent:"flex-end"}}>
                                     <HvTypography variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
-                                    <HvContainer style={{padding:"0% 0%", display:"flex"}}>
+                                    <HvContainer style={{padding:"0% 0%", display:"flex", justifyContent:"flex-start"}}>
                                         <HvButton icon >{data.pinned ? <PinSelected onClick={() => unPinnningProject()} /> : < Pin onClick={() => pinningProject()} />}</HvButton>
                                         <HvButton icon><MoreOptionsHorizontal /></HvButton>
                                     </HvContainer>
@@ -71,9 +71,10 @@ function UseGridView({data}) {
                         <HvContainer style={{display:"flex", justifyContent:"flex-start", padding:"0% 0%", alignItems:"center"}}>
                             <Reset /><HvTypography><ReactTimeAgo date={`${data.created_at}`} locale="en-US"/></HvTypography>
                         </HvContainer>
-                        <HvContainer style={{display:"flex", justifyContent:"space-around",width:"130px", padding:"0% 0%", alignItems:"center", borderRadius: "4px",
+                        <HvContainer style={{display:"flex", justifyContent:"space-evenly", padding:"0% 0%", alignItems:"center", borderRadius: "4px",
                             backgroundColor: `${data.status === t("Active") ? "#D3E9F6" : data.status === t("Completed") ? "#E5F4EE" : data.status === t("Draft") ? "#FFFFFF" : "#E8E8E8"}`,
-                            border: `${data.status === t("Draft") ? "1px solid #CCCED0" : ""}` }}>
+                            border: `${data.status === t("Draft") ? "1px solid #CCCED0" : ""}`,
+                            padding : "10px"}}>
                         {data.status === t("Draft") ? <><DraftCircle /><HvTypography>{projectStatus.Draft}</HvTypography></> :
                             data.status === t("Active") ? <><ActiveCircle /><HvTypography className={pageStyles.activeTextStyles}>{projectStatus.Active}</HvTypography></> :
                                 data.status === t("Completed")? <><CompletedTick /><HvTypography className={pageStyles.completedTextStyles}>{projectStatus.Completed}</HvTypography></> :

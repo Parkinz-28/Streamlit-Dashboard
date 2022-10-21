@@ -32,7 +32,7 @@ function ProjectsGridView() {
 
     return (
         <>
-            <HvSimpleGrid cols={4} style={{ padding: "0% 0%" }}>
+            <HvSimpleGrid cols={4} spacing="sm">
                 {data.map((e) => (<UseGridView data={e} />))}
             </HvSimpleGrid >
             <HvContainer ref={triggerRef} className={clsx("trigger", { visible: loading })}>
