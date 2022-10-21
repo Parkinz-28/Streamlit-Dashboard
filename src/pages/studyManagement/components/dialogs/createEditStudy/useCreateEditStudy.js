@@ -120,7 +120,6 @@ const useCreateEditStudy = (props) => {
       setSnackMessage(t("CreateStudyFailedMessage"));
       setOpenSnack(true);
     });
-
     return false;
   };
 
@@ -155,18 +154,9 @@ const useCreateEditStudy = (props) => {
    * Close Study dialog on cancel button click and show the confirmation alert before closing the dialog
    */
   const handleCancelBtn = () => {
-    if (getValues('name') || getValues('shortName')) {
-      const confirmText = t('OnCancelConfimationMessage')
-      const res = window.confirm(confirmText);
-      if (res) {
-        props.handleCreateStudyDialog(false);
-        // props.setOpenDialog(false);
-        reset();
-      } else {
-        props.handleCreateStudyDialog(true);
-      }
-    }
-    else {
+    const confirmText = t('OnCancelConfimationMessage')
+    const res = window.confirm(confirmText);
+    if (res) {
       props.handleCreateStudyDialog(false);
       reset();
     }

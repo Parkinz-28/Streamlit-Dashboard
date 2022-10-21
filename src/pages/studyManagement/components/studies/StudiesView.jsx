@@ -3,11 +3,14 @@ import PropTypes from "prop-types";
 import { makeStyles, useTheme } from "@mui/styles";
 import { Edit, People, Add } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from 'react-i18next';
-import { HvBadge, HvPanel, HvTag, HvGrid, HvStack, HvTypography, HvButton, HvLoading } from "@hitachivantara/uikit-react-core";
+import { HvBadge, HvPanel, HvTag, HvGrid, HvStack, HvTypography, HvButton, HvLoading, HvSnackbar } from "@hitachivantara/uikit-react-core";
 import ShortNameIconView from "../../../../components/shortNameIcon/ShortNameIconView";
 import PlusIcon from "../../components/PlusIcon";
 import { ICONS } from "../../../../assets/icons/icons"
 import useStudies from "./useStudies";
+import CreateEditStudyGroupView from "../dialogs/createEditStudyGroup/CreateEditStudyGroupView";
+import StudyGroupsView from "../studyGroups/StudyGroupsView";
+import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../core/constants";
 const useStyles = makeStyles((theme) => ({
     panelCss: {
         borderRadius: "0px",
@@ -85,7 +88,14 @@ function StudiesView(props) {
         loading,
         error,
         handleStudy,
-        selectedStudy
+        selectedStudy,
+        openDialog,
+        setOpenDialog,
+        openSnack,
+        variant,
+        snackMessage,
+        handleClose,
+        handleSnackClose
     } = useStudies(props);
     const theme = useTheme();
     const classes = useStyles();
@@ -167,15 +177,18 @@ function StudiesView(props) {
                                 <HvButton
                                     startIcon={<Add />}
                                     category="secondary"
+                                    onClick={e => { setOpenDialog(true) }}
                                 >
                                     {" "}
                                     {t('NewGroupLabel')}{" "}
                                 </HvButton>
                             </div>
                         </HvPanel>
-                        : '' : <HvLoading className={classes.content} />}
+                        : <StudyGroupsView /> : <HvLoading className={classes.content} />}
                 </HvGrid>
             </HvGrid>
+            {openDialog && <CreateEditStudyGroupView closeDialog={handleClose} studyId={selectedStudy.study_id} />}
+            <HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
         </>
     )
 };

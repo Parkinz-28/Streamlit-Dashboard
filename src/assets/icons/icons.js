@@ -1,13 +1,85 @@
 import logo from "./gridstar.svg";
 import NoStudiesImage from "./noStudies.png";
-import LoginPageImage from "./landingImage.png"
-import NoGroupsImage from "./noGroups.png"
+import LoginPageImage from "./landingImage.png";
+import NoGroupsImage from "./noGroups.png";
 import noResult from './no-results.svg';
+import AddLink from './AddLink.svg';
+import Attempt from './Attempt.svg';
+import Collapseallexcept from './Collapseallexcept.svg';
+import ColumnAdd from './ColumnAdd.svg';
+import Configuration from './Configuration.svg';
+import Copy from './Copy.svg';
+import Delete from './Delete.svg';
+import Fit from './Fit.svg';
+import Function from './Function.svg';
+import Grid from './Grid.svg';
+import History from './History.svg';
+import Information from './Information.svg';
+import Input from './Input.svg';
+import InputandOutput from './InputandOutput.svg';
+import LinkBroken from './LinkBroken.svg';
+import Log from './Log.svg';
+import Merge from './Merge.svg';
+import Move from './Move.svg';
+import Name from './Name.svg';
+import Operation from './Operation.svg';
+import Output from './Output.svg';
+import Parenthesis from './Parenthesis.svg';
+import ProjectsAll from './ProjectsAll.svg';
+import RowAdd from './RowAdd.svg';
+import SelectClick from './SelectClick.svg';
+import Settings from './Settings.svg';
+import Sidebar from './Sidebar.svg';
+import Station from './Station.svg';
+import Tasks from './Tasks.svg';
+import TextColor from './TextColor.svg';
+import TimeMini from './TimeMini.svg';
+import Value from './Value.svg';
+import Valves from './Valves.svg';
+import VectorGenerator from './VectorGenerator.svg';
+import Version from './Version.svg';
+import Warning from './Warning.svg';
 
 export const ICONS = {
   LOGO: logo,
   NOSTUDIESIMAGE: NoStudiesImage,
   LOGINPAGEIMAGE: LoginPageImage,
   NOGROUPIMAGE: NoGroupsImage,
-  NORESULT: noResult
+  NORESULT: noResult,
+  ADDLINK: AddLink,
+  ATTEMPT: Attempt,
+  COLLAPSEALLEXCEPT: Collapseallexcept,
+  COLUMNADD: ColumnAdd,
+  CONFIGURATION: Configuration,
+  COPY: Copy,
+  DELETE: Delete,
+  FIT: Fit,
+  FUNCTION: Function,
+  GRID: Grid,
+  HISTORY: History,
+  INFORMATION: Information,
+  INPUT: Input,
+  INPUTANDOUTPUT: InputandOutput,
+  LINKBROKEN: LinkBroken,
+  LOG: Log,
+  MERGE: Merge,
+  MOVE: Move,
+  NAME: Name,
+  OPERATION: Operation,
+  OUTPUT: Output,
+  PARENTHESIS: Parenthesis,
+  PROJECTSALL: ProjectsAll,
+  ROWADD: RowAdd,
+  SELECTCLICK: SelectClick,
+  SETTINGS: Settings,
+  SIDEBAR: Sidebar,
+  STATION: Station,
+  TASKS: Tasks,
+  TEXTCOLOR: TextColor,
+  TIMEMINI: TimeMini,
+  VALUE: Value,
+  VALVES: Valves,
+  VECTORGENERATOR: VectorGenerator,
+  VERSION: Version,
+  WARNING: Warning
 };
