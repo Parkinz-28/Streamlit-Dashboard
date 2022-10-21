@@ -48,7 +48,7 @@ const AppBarView = () => {
                         icon
                         onClick={onStudy}
                     >
-                        <HvBadge icon={<StudyLogo />} />
+                        <HvBadge icon={<StudyLogo/>} />
                     </HvButton>
                     <HvButton
                         icon

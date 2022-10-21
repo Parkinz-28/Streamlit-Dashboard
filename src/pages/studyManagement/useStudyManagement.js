@@ -10,6 +10,7 @@ const useStudyManagement = () => {
 	const [openSnack, setOpenSnack] = useState(false);
 	const [variant, setVariant] = useState('default');
 	const [snackMessage, setSnackMessage] = useState('');
+	const [selectedStudyData, setSelectedStudyData] = useState({});
 	const { t } = useTranslation();
 
 	/**
@@ -20,8 +21,9 @@ const useStudyManagement = () => {
 	/**
 	 * show study dialog and set snackbar
 	 */
-	const handleCreateStudyDialog = (isOpen, successEditStudy = false) => {
+	const handleCreateStudyDialog = (isOpen, successEditStudy = false, selectedStudy = {}) => {
 		setOpenDialog(isOpen);
+		setSelectedStudyData(selectedStudy);
 		if (successEditStudy) {
 			setVariant(SUCCESS);
 			setSnackMessage(t("CreateStudySuccesMessage"));
@@ -37,7 +39,7 @@ const useStudyManagement = () => {
 
 	return {
 		loading, error, data, handleCreateStudyDialog, openDialog, openSnack, setOpenSnack,
-		variant, setVariant, snackMessage, setSnackMessage, handleSnackClose
+		variant, setVariant, snackMessage, setSnackMessage, handleSnackClose, selectedStudyData
 	}
 };
 

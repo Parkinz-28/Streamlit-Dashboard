@@ -6,5 +6,16 @@ export const defaultAppStyles = makeStyles((theme) => ({
         width: 200,
         height: 20,
         textAlign: "center"
+    },
+    inputDefaultStyle: {
+        "& .HvBaseInput-inputRoot": {
+            border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+            "&:hover": {
+                border: `1px solid ${theme.hv.palette.base.base2}`,
+            }
+        },
+        "& .HvBaseInput-inputBorderContainer": {
+            display: "none"
+        },
     }
 }));

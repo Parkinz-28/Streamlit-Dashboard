@@ -18,7 +18,7 @@ const useStyles = makeStyles((theme) => ({
 		alignItems: 'flex-end',
 	},
 	gridStarLogo: {
-		marginLeft: '200px'
+		marginLeft: '210px'
 	},
 	notFoundWrapper: {
 		height: 'calc(50vh - 22px)',
@@ -28,13 +28,14 @@ const useStyles = makeStyles((theme) => ({
 		paddingTop: '20px'
 	},
 	notFoundContent: {
-		width: '375px'
+		width: '375px',
+		marginLeft: '20px'
 	},
 	notFoundContentInner: {
 		width: '325px'
 	},
 	mainText: {
-		margin: "10px 0 0 20px",
+		margin: "10px 0 15px 20px",
 		fontSize: "60px"
 	}
 }));
@@ -48,7 +49,7 @@ function NotFoundView() {
 	return (
 		<HvContainer>
 			<HvGrid item className={style.wrapper}>
-				<img className={style.gridStarLogo} height={'25%'} src={ICONS.LOGO} alt=''/>
+				<img className={style.gridStarLogo} src={ICONS.LOGO} alt=''/>
 				<HvTypography variant="5xlTitle" className={style.mainText}>{t('LogoLabel')}</HvTypography>
 			</HvGrid>
 			<HvGrid container spacing={2} item className={style.notFoundWrapper}>

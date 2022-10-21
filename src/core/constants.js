@@ -7,4 +7,6 @@ export const ERROR = "error";
 export const SUCCESS = "success";
 export const SNACKBAR_TRANSITION_DURATION = 300;
 export const SNACKBAR_AUTO_HIDE_DURATION = 3000;
-export const CLICK_AWAY = "clickaway"; 
+export const CLICK_AWAY = "clickaway";
+export const DESCRIPTION = "description";
+export const CLOSE = "close";
