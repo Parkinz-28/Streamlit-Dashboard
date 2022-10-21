@@ -150,18 +150,6 @@ const useCreateEditStudy = (props) => {
     }
   }
 
-  /**
-   * Close Study dialog on cancel button click and show the confirmation alert before closing the dialog
-   */
-  const handleCancelBtn = () => {
-    const confirmText = t('OnCancelConfimationMessage')
-    const res = window.confirm(confirmText);
-    if (res) {
-      props.handleCreateStudyDialog(false);
-      reset();
-    }
-  }
-
   return {
     loading, error,
     data, onSubmit, listOfTags,
@@ -170,7 +158,7 @@ const useCreateEditStudy = (props) => {
     onDeleteTag, handleSubmit,
     control, setValue, handleSnackClose, openSnack, variant,
     snackMessage,
-    handleCloseStudyDialog, handleCancelBtn
+    handleCloseStudyDialog
   };
 };
 

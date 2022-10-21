@@ -56,7 +56,7 @@ const CreateEditStudyView = (props) => {
         onDeleteTag, handleSubmit,
         control, setValue, handleSnackClose, openSnack, variant,
         snackMessage,
-        handleCloseStudyDialog, handleCancelBtn } = useCreateEditStudy(props);
+        handleCloseStudyDialog } = useCreateEditStudy(props);
 
 
 
