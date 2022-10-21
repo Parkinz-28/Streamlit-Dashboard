@@ -12,8 +12,9 @@ import {
   HvDialogContent,
   HvLabel,
   HvDropdown,
-  HvSnackbar
+  HvSnackbar,
 } from "@hitachivantara/uikit-react-core";
+import { Level2Alt } from "@hitachivantara/uikit-react-icons";
 import { Controller } from "react-hook-form";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import TagsView from "../../../../../components/tags/TagsView";
@@ -21,6 +22,7 @@ import ShortNameIconView from "../../../../../components/shortNameIcon/ShortName
 import useCreateNewProject from "./useCreateNewProject";
 import { useState } from "react";
 import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
+import { useEffect } from "react";
 
 
 const useStyles = makeStyles((theme) => ({
@@ -51,7 +53,10 @@ const useStyles = makeStyles((theme) => ({
     margin: "0 0 0 15px",
   },
   projectLabel: {
-    display: "flex",
+    paddingLeft: '5px',
+    "& .HvDialogTitle-textWithIcon": {
+        marginLeft: 'initial'
+    }
   },
   addStationBtn: {
     alignSelf: 'flex-start',
@@ -79,16 +84,25 @@ function CreateNewProject(props) {
     onAddTag,
     onDeleteTag,
     handleCloseProjectDialog,
-    handleCancelDialog
+    handleCancelDialog,
+    listOfStation,
+    addStation,
+    // fields,
+    // numberOfStations,
+    // append,
+    // register,
+    // countryList,
+    // setCountryList
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
 
-//   const [listOfStation, setListOfStation] = useState[{stationName: '', stationCountry: []}]
+
+
 
   const displayStation = () => {
-    return (
-      <HvGrid container>
+   return listOfStation.map((element,index) => (
+       <HvGrid container spacing={2}>
         <HvGrid item md={6}>
             
         <Controller
@@ -98,7 +112,6 @@ function CreateNewProject(props) {
             <HvInput
               name={name}
               label={t("StationName")}
-            inputProps={{ maxLength: 30 }}
             disableClear
             className={styling.inputField}
               status={parseStatus(name)}
@@ -113,11 +126,16 @@ function CreateNewProject(props) {
         </HvGrid>
 
         <HvGrid item md={6}>
-          <HvDropdown
+            <Controller
+            name="stationCountry"
+            control={control}
+            render={({ field: { name } }) => (
+        <HvDropdown
+        name={name}
           required
             label={t("StationCountry")}
             id="dropdown"
-            onChange={(item) => console.log("country", item)}
+            onChange={(item) => (item.label)}
             values={[
               { id: "id-1", label: "Sweden", selected: true },
               { id: "id-2", label: "USA" },
@@ -125,19 +143,14 @@ function CreateNewProject(props) {
               { id: "id-4", label: "Germany" },
             ]}
           />
+            )}
+          />
         </HvGrid>
       </HvGrid>
-    );
-  };
-
-//   const addStation = () => {
-    
-//         listOfStation.map((element, index) => (
-//             displayStation()
-//         ))
-    
-//     listOfStation.push()
-//   }
+    ))
+  }
+//   console.log('countryList', countryList)
+// console.log('fields', fields)
 
   return (
     <>
@@ -150,14 +163,11 @@ function CreateNewProject(props) {
         className={styling.dialogPopUp}
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
-          <div className={styling.projectLabel}>
-            <ShortNameIconView iconType="Light"/>
-            <HvDialogTitle>{t("projectLabel")}</HvDialogTitle>
-          </div>
+            <HvDialogTitle className={styling.projectLabel} customIcon={<Level2Alt iconSize="S" />}>{t("projectLabel")}</HvDialogTitle>
           <HvDialogContent>{t("ProjectDisclaimer")}</HvDialogContent>
 
           <div className={styling.nameInputs}>
-            <HvGrid container spacing={6}>
+            <HvGrid container spacing={2}>
               <HvGrid item md={9}>
                 <Controller
                   name="name"
@@ -165,6 +175,7 @@ function CreateNewProject(props) {
                   render={({ field: { name } }) => (
                     <HvInput
                       id="projectName"
+                      minCharQuantity={3}
                       name={name}
                       label={t("Name")}
                       inputProps={{ maxLength: 50 }}
@@ -223,7 +234,7 @@ function CreateNewProject(props) {
             category="ghost"
             startIcon={<Add />}
             className={styling.addStationBtn}
-            // onClick={addStation}
+            onClick={addStation}
           >
             {t("AddStation")}
           </HvButton>

@@ -3,9 +3,10 @@ import { useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from 'react-i18next';
 import * as yup from "yup";
-import { useForm } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import { CREATE_PROJECT } from "../../../../../core/services/dataService/projects/mutations";
 import { INVALID, VALID, ERROR, CLICK_AWAY } from "../../../../../core/constants";
+import { useEffect } from "react";
 
 const useCreateNewProject = (props) => {
 
@@ -15,8 +16,10 @@ const useCreateNewProject = (props) => {
     const [snackMessage, setSnackMessage] = useState('')
     const [createNewProject, { data, loading, error }] = useMutation(CREATE_PROJECT);
     const [listOfTags, setListOfTags] = useState([])
+    const [listOfStation, setListOfStation] = useState([{stationName: '', stationCountry: ''}])
     const { t } = useTranslation();
   
+   
     const onAddTag = (tag) => {
       listOfTags.push(tag);
     };
@@ -30,10 +33,17 @@ const useCreateNewProject = (props) => {
     };
   
     const schema = yup.object().shape({
-      name: yup.string().required(t('StudyNameReqMessage')),
-      shortName: yup.string().required(t('ShortNameReqMessage')),
-      stationName: yup.string().required(t('StationNameReqMessage')),
-    });
+        name: yup.string().required(t('StudyNameReqMessage')),
+        shortName: yup.string().required(t('ShortNameReqMessage')),
+        stationName: yup.string().required(t('StationNameReqMessage')),
+        // stations: yup.array().of(
+        //     yup.object().shape({
+        //         stationName: yup.string().required('station name required'),
+        //         stationCountry: yup.array().required("Select country").min(1)
+        //     })
+        // ),
+        // stationCountry: yup.array().required("Select country").min(1)
+      });
 
    /**
    * Close Study dialog
@@ -41,17 +51,36 @@ const useCreateNewProject = (props) => {
   const handleCloseProjectDialog = () => {
     props.handleCreateProjectDialog(false);
   }
+
+  const addStation = () => {
+    setListOfStation([...listOfStation, {stationName:'', stationCountry: ''}])
+  }
   
     const {
       handleSubmit,
       formState: { errors },
       control,
       setValue,
+      // watch,
+      // register
     //   reset,
     } = useForm({
       resolver: yupResolver(schema),
     });
-  
+
+    // const { fields, append } = useFieldArray({ name: 'stations', control });
+    // const numberOfStations = watch('numberOfStations');
+    // useEffect(() => {
+    //     // update field array when ticket number changed
+    //     const newVal = parseInt(numberOfStations || 0);
+    //     const oldVal = fields.length;
+    //     if (newVal > oldVal) {
+    //         // append tickets to field array
+    //         for (let i = oldVal; i < newVal; i++) {
+    //             append({ stationName: '', stationCountry: '' });
+    //         }
+    //     }
+    // }, [numberOfStations]);
     const parseStatus = (name) => {
       return errors?.[name] ? INVALID : VALID;
     };
@@ -77,11 +106,7 @@ const useCreateNewProject = (props) => {
               data: [
                 {
                   station_name: data.stationName,
-                  country_name: "C1",
-                },
-                {
-                  station_name: "SS13",
-                  country_name: "C2",
+                  country_name: data.stationCountry,
                 },
               ],
             },
@@ -133,7 +158,15 @@ const useCreateNewProject = (props) => {
       listOfTags,
       handleCloseProjectDialog,
       handleCancelDialog,
-      handleSnackClose
+      handleSnackClose,
+      listOfStation,
+      addStation,
+      //   fields,
+      // numberOfStations,
+      // append,
+      // register,
+    //   countryList,
+    //   setCountryList
     };
   };
   
