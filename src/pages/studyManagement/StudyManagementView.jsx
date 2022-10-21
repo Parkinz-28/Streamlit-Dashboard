@@ -42,6 +42,7 @@ function StudyManagementView() {
 						{t('NoStudy')}
 					</HvTypography>
 					<HvButton
+					    id="newStudy"
 						startIcon={<Add />}
 						category="secondary"
 						onClick={() => { handleCreateStudyDialog(true) }}
