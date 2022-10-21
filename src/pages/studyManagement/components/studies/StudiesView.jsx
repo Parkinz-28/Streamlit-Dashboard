@@ -76,8 +76,8 @@ const useStyles = makeStyles((theme) => ({
     textPadding: {
         padding: '10px'
     },
-    gridCss:{
-      backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    gridCss: {
+        backgroundColor: theme.hv.palette.atmosphere.atmo1,
     }
 }));
 
@@ -87,7 +87,7 @@ function StudiesView(props) {
         loading,
         error,
         handleStudy,
-        selectedStudy, 
+        selectedStudy,
         openDialog,
         setOpenDialog,
         openSnack,
@@ -128,7 +128,11 @@ function StudiesView(props) {
                                 <HvTypography className={classes.paper}>{t('StudiesLabel')}</HvTypography>
                             </HvGrid>
                             <HvGrid item xs={1} sm={2} md={2} lg={2} xl={2}>
-                                <HvButton id="addStudy" icon category="ghost"><HvBadge icon={<PlusIcon />} /></HvButton>
+                                <HvButton id="addStudy" icon category="ghost" onClick={() => {
+                                    props.handleCreateStudyDialog(true);
+                                }}>
+                                    <HvBadge icon={<PlusIcon />} />
+                                </HvButton>
                             </HvGrid>
                             <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
                                 {studyData}
@@ -136,7 +140,7 @@ function StudiesView(props) {
                         </HvGrid>
                     </HvPanel>
                 </HvGrid>
-                <HvGrid  className={classes.gridCss}  item xs={3} sm={6} md={9} lg={10} xl={10}>
+                <HvGrid className={classes.gridCss} item xs={3} sm={6} md={9} lg={10} xl={10}>
                     <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
                         <HvPanel className={classes.panelCss}>
                             <HvGrid container spacing={0}>
@@ -147,7 +151,10 @@ function StudiesView(props) {
                                             {selectedStudy?.name ? selectedStudy?.name : '--'}
                                         </HvTypography>
                                         {tagsData}
-                                        <HvButton id="editStudy" icon category="ghost"><Edit ></Edit></HvButton>
+                                        <HvButton id="editStudy" icon category="ghost"><Edit onClick={() => {
+                                            props.handleCreateStudyDialog(true, false, selectedStudy);
+                                        }
+                                        }></Edit></HvButton>
                                     </HvStack>
                                 </HvGrid>
                                 <HvGrid item xs={1} sm={1} md={2} lg={2} xl={2}>
@@ -186,11 +193,10 @@ function StudiesView(props) {
                 </HvGrid>
             </HvGrid>
             {openDialog && <CreateEditStudyGroupView closeDialog={handleClose} studyId={selectedStudy.study_id} />}
-			<HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
+            <HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
         </>
     )
 };
-
 /**
  * Prop Type and Default props are must for all the components going to be implemented in Gridstar
  * @Param 

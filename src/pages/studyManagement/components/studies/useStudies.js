@@ -37,7 +37,7 @@ const useStudies = (props) => {
         } else if (type == SUCCESS) {
             setSnackMessage(t('StudyGroupDialogSnackSuccesMessage'));
             setOpenDialog(false);
-        } else if (type == ERROR){
+        } else if (type == ERROR) {
             setSnackMessage(t('CreateStudyFailedMessage'));
         }
         setVariant(type);
