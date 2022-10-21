@@ -19,24 +19,36 @@ const useStudies = (props) => {
     const [snackMessage, setSnackMessage] = useState('');
     const { t } = useTranslation();
     const [selectedStudy, setSelectedStudy] = useState();
+    const [studyGroups, setStudyGroups] = useState([]);
+    const [editGroup, setEditGroup] = useState({});
     const [getStudyGroups, { data, loading, error }] = useLazyQuery(GET_STUDY_GROUPS);
     const handleStudy = (study) => {
         setSelectedStudy(study);
-        getStudyGroups({ variables: { study_id: study.study_id } });
+        setStudyGroupsData(study);
     };
     useEffect(() => {
         setSelectedStudy(props.study[0]);
         getStudyGroups({variables: {study_id: props.study[0]?.study_id}});
+        setStudyGroupsData(props.study[0]);
     }, [props.study]);
 
+    const setStudyGroupsData = (study) => {
+        const studyGropusResp = getStudyGroups({ variables: { study_id: study.study_id } });
+        studyGropusResp.then((res) => {
+            setStudyGroups(res.data.study_resource_group);
+        })
+    }
 
     const handleClose = (type) => {
         if (type == CLOSE) {
             setOpenDialog(false);
+            setEditGroup({});
             return;
         } else if (type == SUCCESS) {
+            setStudyGroupsData(selectedStudy);
             setSnackMessage(t('StudyGroupDialogSnackSuccesMessage'));
             setOpenDialog(false);
+            setEditGroup({});
         } else if (type == ERROR) {
             setSnackMessage(t('CreateStudyFailedMessage'));
         }
@@ -49,6 +61,10 @@ const useStudies = (props) => {
         setOpenSnack(false);
     };
 
+    const editStudyGroup = (group) => {
+        setEditGroup(group);
+        setOpenDialog(true);
+    }
 
     return {
         data,
@@ -62,7 +78,10 @@ const useStudies = (props) => {
         variant,
         snackMessage,
         handleClose,
-        handleSnackClose
+        handleSnackClose,
+        studyGroups,
+        editStudyGroup,
+        editGroup
     }
 };
 
