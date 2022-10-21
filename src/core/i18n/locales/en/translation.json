@@ -31,8 +31,8 @@
     "Cancel": "Cancel",
     "CreateProject": "Create Project",
     "AddStation": "Add Station",
-    "StudyNameReqMessage": "Name is required",
-    "ShortNameReqMessage": "Short Name is required",
+    "StudyNameReqMessage": "Enter name",
+    "ShortNameReqMessage": "Enter short name",
     "SubmitBtnLabel": "Submit",
     "CancelBtnLabel": "Cancel",
     "TagsLabel": "Tags",
@@ -54,5 +54,5 @@
     "LoginLabel": "Login",
     "CreateProjectSuccesMessage": "Project Saved",
     "CreateProjectFailedMessage": "Failed to create project",
-    "StationNameReqMessage": "Station name is required"
+    "StationNameReqMessage": "Enter station name"
 }
