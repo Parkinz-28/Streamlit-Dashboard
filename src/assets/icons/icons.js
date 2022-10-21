@@ -1,8 +1,8 @@
-import logo from "./gridstar.svg";
+import Logo from "./GridstarLogo.svg";
 import NoStudiesImage from "./noStudies.png";
 import LoginPageImage from "./landingImage.png";
 import NoGroupsImage from "./noGroups.png";
-import noResult from './no-results.svg';
+import noResult from './NoResults.svg';
 import AddLink from './AddLink.svg';
 import Attempt from './Attempt.svg';
 import Collapseallexcept from './Collapseallexcept.svg';
@@ -41,7 +41,7 @@ import Version from './Version.svg';
 import Warning from './Warning.svg';
 
 export const ICONS = {
-  LOGO: logo,
+  LOGO: Logo,
   NOSTUDIESIMAGE: NoStudiesImage,
   LOGINPAGEIMAGE: LoginPageImage,
   NOGROUPIMAGE: NoGroupsImage,
