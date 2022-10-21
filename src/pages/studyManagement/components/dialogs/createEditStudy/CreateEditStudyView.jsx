@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { makeStyles } from "@mui/styles";
 import { NAME_SCHEMA, SHORT_NAME_SCHEMA, SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION, DESCRIPTION } from "../../../../../core/constants";
 import ShortNameIconView from "../../../../../components/shortNameIcon/ShortNameIconView";
+import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 
 const useStyles = makeStyles((theme) => ({
     dialogHeight: {
@@ -46,19 +47,7 @@ const useStyles = makeStyles((theme) => ({
     },
     descriptionStyle: {
         paddingTop: 20
-    },
-    inputUnderLineStyle: {
-        "& .HvBaseInput-inputRoot": {
-            border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-            "&:hover": {
-                border: `1px solid ${theme.hv.palette.base.base2}`,
-            }
-        },
-        "& .HvBaseInput-inputBorderContainer": {
-            display: "none"
-        },
-    },
-
+    }
 }))
 
 const CreateEditStudyView = (props) => {
@@ -75,6 +64,7 @@ const CreateEditStudyView = (props) => {
 
     const { t } = useTranslation();
     const classes = useStyles();
+    const appStyles = defaultAppStyles();
 
     return (
         <>
@@ -94,7 +84,7 @@ const CreateEditStudyView = (props) => {
                                             id={"create-edit-study_name"}
                                             status={parseStatus(name)}
                                             inputProps={{ maxLength: 60 }}
-                                            className={classes.inputUnderLineStyle}
+                                            className={appStyles.inputDefaultStyle}
                                             disableClear
                                             placeholder={t('TextAreaPlaceHolder')}
                                             statusMessage={parseStatusMessage(name)}
@@ -119,7 +109,7 @@ const CreateEditStudyView = (props) => {
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
                                             inputProps={{ maxLength: 4 }}
-                                            className={classes.inputUnderLineStyle}
+                                            className={appStyles.inputDefaultStyle}
                                             disableClear
                                             defaultValue={props.selectedStudyData.short_name}
                                             onChange={(evt, value) =>
