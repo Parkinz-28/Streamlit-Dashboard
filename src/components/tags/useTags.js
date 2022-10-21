@@ -1,4 +1,4 @@
-import { useState, useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { INVALID } from '../../core/constants';
 import { useLazyQuery } from '@apollo/client';
 import { GET_TAG_NAMES, GET_TAG_VALUES } from "../../core/services/dataService/shared/queries";
