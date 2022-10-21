@@ -10,9 +10,10 @@ import useLogin from "./useLogin";
 const useStyles = makeStyles((theme) => ({
 	containerStyle: { width: "100%", height: '100vh', overflow: "hidden", padding: "0%" },
 	imageSpecs: { width: "100%", height: "100vh" },
-	topPadding: { paddingTop: "50%" },
-	middlePadding: { padding: "10% 0% 5% 0%" },
-	loginButton: { width: "80%", height: "5%" }
+	topPadding: { paddingTop: "35%", display: "flex", justifyContent: "center" },
+	middlePadding: { padding: "25% 0% 5% 0%" },
+	loginButton: { width: "80%", height: "5%" },
+	buttonTextStyle: { color: `${theme.hv.palette.atmosphere.atmo1}` }
 }));
 
 
@@ -23,18 +24,18 @@ function LoginView() {
 	const pageStyles = useStyles();
 
 	return (
-		<HvContainer className={pageStyles.containerStyle}>
+		<HvContainer className={pageStyles.containerStyle} >
 			<HvGrid container>
 				<HvGrid item xs={4} sm={8}>
 					<img src={ICONS.LOGINPAGEIMAGE} alt={`${t('LandingImage')}`} className={pageStyles.imageSpecs} />
 				</HvGrid>
 				<HvGrid item xs={4} sm={4} textAlign="center">
-					<HvTypography variant="mTitle" className={pageStyles.topPadding}><strong>{t('WelcomeMessage')}</strong><sup>TM</sup></HvTypography>
-					<HvTypography className={pageStyles.middlePadding}>{t('SignInWith')}</HvTypography>
-					<HvButton className={pageStyles.loginButton} category="primary" onClick={onLogin}>{t('AzureAD')}</HvButton>
+					<HvTypography variant="mTitle" className={pageStyles.topPadding}><strong>{t('WelcomeMessage')}</strong><sup><HvTypography>TM</HvTypography></sup></HvTypography>
+					<HvTypography className={pageStyles.middlePadding} variant="xxsTitle">{t('SignInWith')}</HvTypography>
+					<HvButton className={pageStyles.loginButton} category="primary" onClick={onLogin}><HvTypography className={pageStyles.buttonTextStyle}>{t('AzureAD')}</HvTypography></HvButton>
 				</HvGrid>
 			</HvGrid>
-		</HvContainer>
+		</HvContainer >
 	)
 };
 
