@@ -23,6 +23,7 @@ import useCreateNewProject from "./useCreateNewProject";
 import { useState } from "react";
 import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
 import { useEffect } from "react";
+import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 
 
 const useStyles = makeStyles((theme) => ({
@@ -91,7 +92,7 @@ function CreateNewProject(props) {
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
-
+const appStyles = defaultAppStyles();
 
   
 
@@ -104,7 +105,7 @@ function CreateNewProject(props) {
         <Controller name={"stationName" + index} control={control}  render={({ field: { name } }) => 
         ( 
             <HvInput name={name} label={t("StationName")} disableClear 
-            className={styling.inputField}
+            className={appStyles.inputDefaultStyle}
               status={parseStatus(name)}
               statusMessage={parseStatusMessage(name)}
               onChange={(evt, value) =>
@@ -171,7 +172,7 @@ function CreateNewProject(props) {
                       label={t("Name")}
                       inputProps={{ maxLength: 50 }}
                       disableClear
-                      className={styling.inputField}
+                      className={appStyles.inputDefaultStyle}
                       placeholder={t("TextAreaPlaceHolder")}
                       status={parseStatus(name)}
                       statusMessage={parseStatusMessage(name)}
@@ -195,7 +196,7 @@ function CreateNewProject(props) {
                       label={t("ShortName")}
                       inputProps={{ maxLength: 4 }}
                       disableClear
-                      className={styling.inputField}
+                      className={appStyles.inputDefaultStyle}
                       placeholder={t("TextAreaPlaceHolder")}
                       status={parseStatus(name)}
                       statusMessage={parseStatusMessage(name)}
