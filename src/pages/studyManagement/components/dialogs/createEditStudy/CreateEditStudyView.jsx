@@ -114,6 +114,7 @@ const CreateEditStudyView = (props) => {
                                         <HvInput
                                             name={name}
                                             label={t('ShortName')}
+                                            id={"create-edit-study_short-name"}
                                             placeholder={t("TextAreaPlaceHolder")}
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
@@ -137,6 +138,7 @@ const CreateEditStudyView = (props) => {
                                             name={name}
                                             label={t("DescriptionAreaLabel")}
                                             placeholder={t("DescriptionAreaPlaceHolder")}
+                                            id={"create-edit-study_description"}
                                             status={parseStatus(name)}
                                             inputProps={{ maxLength: 500 }}
                                             statusMessage={parseStatusMessage(name)}
@@ -153,10 +155,10 @@ const CreateEditStudyView = (props) => {
                         <TagsView listOfTags={listOfTags} onAddTagCallback={onAddTag} onDeleteTagCallback={onDeleteTag} className={classes.tagViewStyle} />
                     </HvDialogContent>
                     <HvDialogActions className={classes.dialogFooterBorder}>
-                        <HvButton category="ghost" onClick={handleCloseStudyDialog} removeButton={true}>
+                        <HvButton category="ghost" id={"create-edit-study_cancel"} onClick={handleCloseStudyDialog}>
                             {t('CancelBtnLabel')}
                         </HvButton>
-                        <HvButton type="submit" category="primary" id="edit-submit">
+                        <HvButton type="submit" id={"create-edit-study_submit"} category="primary">
                             {t('SubmitBtnLabel')}
                         </HvButton>
                     </HvDialogActions>

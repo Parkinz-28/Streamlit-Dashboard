@@ -182,14 +182,13 @@ function StudiesView(props) {
                                         id="createNewGroup"
                                         startIcon={<Add />}
                                         category="secondary"
-                                        onClick={e => { setOpenDialog(true) }}
                                     >
                                         {" "}
                                         {t('NewGroupLabel')}{" "}
                                     </HvButton>
                                 </div>
                             </HvPanel>
-                            : <StudyGroupsView /> : <HvLoading className={classes.content} />}
+                            : '' : <HvLoading className={classes.content} />}
                     </HvGrid>
                 </HvGrid>
             </HvGrid>

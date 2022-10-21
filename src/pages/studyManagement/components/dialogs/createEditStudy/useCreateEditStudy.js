@@ -23,9 +23,8 @@ const useCreateEditStudy = (props) => {
       setValue(DESCRIPTION, props.selectedStudyData.description);
       props.selectedStudyData.tags.map((tag) => {
         const { name, value } = tag;
-        listOfTags.push({ name, value });
+        setListOfTags(prevValue => [...prevValue, { name, value }]);
       });
-      setListOfTags(listOfTags);
     }
   }, []);
 
@@ -72,7 +71,7 @@ const useCreateEditStudy = (props) => {
   };
 
   const onAddTag = (tag) => {
-    listOfTags.push(tag);
+    setListOfTags(prevValue => [...prevValue, tag]);
   }
 
   const onDeleteTag = (tagName) => {
