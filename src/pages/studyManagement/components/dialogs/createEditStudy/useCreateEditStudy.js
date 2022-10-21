@@ -120,7 +120,7 @@ const useCreateEditStudy = (props) => {
       setSnackMessage(t("CreateStudyFailedMessage"));
       setOpenSnack(true);
     });
-    return false;
+
   };
 
 
@@ -139,9 +139,6 @@ const useCreateEditStudy = (props) => {
       if (res) {
         props.handleCreateStudyDialog(false);
         reset();
-      }
-      else {
-        props.handleCreateStudyDialog(true);
       }
     }
     else {
