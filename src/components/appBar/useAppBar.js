@@ -22,7 +22,6 @@ const useAppBar = () => {
    * Redirect to study managment page
    */
   const onStudy = () => {
-    setProjectNav(false);
     Navigate(`/${ROUTECONTANT.STUDY}`);
   }
 
@@ -35,7 +34,7 @@ const useAppBar = () => {
   };
 
 
-  return { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav }
+  return { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav}
 };
 
 export default useAppBar;

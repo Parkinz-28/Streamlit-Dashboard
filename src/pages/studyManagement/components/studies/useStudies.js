@@ -26,6 +26,7 @@ const useStudies = (props) => {
     };
     useEffect(() => {
         setSelectedStudy(props.study[0]);
+        getStudyGroups({variables: {study_id: props.study[0]?.study_id}});
     }, [props.study]);
 
 

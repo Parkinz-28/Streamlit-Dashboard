@@ -42,7 +42,7 @@ const useStyles = makeStyles((theme) => ({
         background: theme.hv.palette.accent.acce1,
         padding: "15px 12px"
     },
-   darkDisabledCircle: {
+    darkDisabledCircle: {
         height: "45px",
         width: "45px",
         textAlign: "center",
@@ -58,6 +58,22 @@ const useStyles = makeStyles((theme) => ({
         textTransform: "uppercase",
         color: theme.hv.palette.atmosphere.atmo1
     },
+    darkSmallEnabledCircle: {
+        height: "24px",
+        width: "24px",
+        textAlign: "center",
+        borderRadius: "100px",
+        background: theme.hv.palette.accent.acce1,
+        padding: "4px 4px"
+    },
+    darkSmallDisabledCircle: {
+        height: "24px",
+        width: "24px",
+        textAlign: "center",
+        borderRadius: "100px",
+        background: theme.hv.palette.atmosphere.atmo5,
+        padding: "4px 4px"
+    },
 }));
 function ShortNameIconView(props) {
     const classes = useStyles();
@@ -68,13 +84,19 @@ function ShortNameIconView(props) {
                     <HvTypography variant="xxxsTitle" component="h6" className={props.selected ? classes.colorText : classes.lightText}>
                         {props.shortTitle}
                     </HvTypography>
-                </div> :
-                <div id='projectIcon' className={props.enabled ? classes.darkEnabledCircle : classes.darkDisabledCircle}>
-                    <HvTypography className={classes.darkText}>
-                        {props.shortTitle}
-                    </HvTypography>
-                </div>}
-              
+                </div> : props.iconType === shortNameIconType.Dark ?
+                    <div id='projectIcon' className={props.enabled ? classes.darkEnabledCircle : classes.darkDisabledCircle}>
+                        <HvTypography className={classes.darkText}>
+                            {props.shortTitle}
+                        </HvTypography>
+                    </div> : props.iconType === shortNameIconType.DarkSmall ?
+                    <div id='projectIcon' className={props.enabled ? classes.darkSmallEnabledCircle : classes.darkSmallDisabledCircle}>
+                        <HvTypography className={classes.darkText}>
+                            {props.shortTitle}
+                        </HvTypography>
+                    </div> : <></>
+            }
+
         </>
     );
 };
@@ -90,6 +112,6 @@ ShortNameIconView.defaultProps = {
     iconType:  shortNameIconType.Dark,
     enabled:  true,
     selected: false
-    
+
 }
 export default ShortNameIconView;
