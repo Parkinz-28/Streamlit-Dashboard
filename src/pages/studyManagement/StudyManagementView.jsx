@@ -6,7 +6,7 @@ import useStudyManagement from "./useStudyManagement";
 import { ICONS } from "../../assets/icons/icons"
 import { CreateEditStudyView } from "./components";
 import { Add } from "@hitachivantara/uikit-react-icons";
-import StudiesView from "./components/studies/StudiesView"
+// import StudiesView from "./components/studies/StudiesView"
 import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../core/constants";
 const useStyles = makeStyles((theme) => ({
 	sampleComponentStyle: {
@@ -34,7 +34,7 @@ function StudyManagementView() {
 		setSnackMessage, handleSnackClose } = useStudyManagement();
 	return (
 		<>
-			{!loading ? data?.study?.length > 0 ?
+			{/* {!loading ? data?.study?.length > 0 ?
 				<StudiesView study={data?.study} handleCreateStudyDialog={handleCreateStudyDialog} />
 				: <div className={classes.content}>
 					<img src={ICONS.NOSTUDIESIMAGE} alt={`${t('NoStudiesAvailable')}`} />
@@ -51,7 +51,7 @@ function StudyManagementView() {
 					</HvButton>
 				</div> : <HvLoading className={classes.content} />}
 			{openDialog && <CreateEditStudyView handleCreateStudyDialog={handleCreateStudyDialog} openDialog={openDialog} />}
-			<HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
+			<HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} /> */}
 		</>
 	)
 };

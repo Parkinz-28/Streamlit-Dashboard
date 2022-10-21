@@ -5,6 +5,9 @@ export const defaultAppTheme = {
       atmosphere: {
         atom6:"#ffffff",
         atmo7: "#f7f7f7"
+      },
+      semantic:{
+        sema7: "#D3E3F6"
       }
     },
     typography: {
