@@ -1,17 +1,20 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useMutation } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { CREATE_STUDY_GROUP } from "../../../../../core/services/dataService/studyManagement/mutations";
-import { INVALID, VALID, ERROR, CLOSE, SUCCESS } from "../../../../../core/constants";
+import { CREATE_STUDY_GROUP, UPDATE_STUDY_GROUP } from "../../../../../core/services/dataService/studyManagement/mutations";
+import { INVALID, VALID, ERROR, CLOSE, SUCCESS, NAME_SCHEMA, DESCRIPTION } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 
 
 const useCreateEditStudyGroup = (props) => {
-    const [createStudyGroupData, { data, loading, error }] = useMutation(CREATE_STUDY_GROUP);
-    const { t } = useTranslation();
+    const [createStudyGroupData] = useMutation(CREATE_STUDY_GROUP);
+    const [updateStudyGroupData] = useMutation(UPDATE_STUDY_GROUP);
 
+
+    const { t } = useTranslation();
+    const { studyId, editGroup, closeDialog } = props;
     const schema = yup.object().shape({
         name: yup.string().required(t('EnterName'))
     });
@@ -25,8 +28,16 @@ const useCreateEditStudyGroup = (props) => {
     } = useForm({
         resolver: yupResolver(schema)
     });
+
+    useEffect(() => {
+        if (Object.keys(editGroup).length !== 0) {
+          setValue(NAME_SCHEMA, editGroup.name);
+          setValue(DESCRIPTION, editGroup.description);
+        }
+      }, []);
+
     const parseStatus = (name) => {
-        return errors?.[name] ?  INVALID : VALID;
+        return errors?.[name] ? INVALID : VALID;
     };
     const parseStatusMessage = (name) => {
         return errors?.[name]?.message || "";
@@ -35,36 +46,53 @@ const useCreateEditStudyGroup = (props) => {
         if (errors.length) {
             return
         }
-        const createStudyGroupResponce = createStudyGroupData({
-            variables: {
-                objects: {
-                    study_id: props.studyId,
-                    name: data.name,
-                    description: data.description
+        if (Object.keys(editGroup).length !== 0) {
+            const updateStudyGroupResponce = updateStudyGroupData({
+                variables: {
+                    "study_resource_group_id": editGroup.study_resource_group_id,
+                    "study_resource_group": {
+                        name: data.name,
+                        description: data.description
+                    }
                 }
-            }
-        });
-        createStudyGroupResponce.then(() => {
-            props.closeDialog(SUCCESS);
-        }, () => {
-            props.closeDialog(ERROR);
-        });
+            });
+            updateStudyGroupResponce.then(() => {
+                closeDialog(SUCCESS);
+            }, () => {
+                closeDialog(ERROR);
+            });
+        } else {
+            const createStudyGroupResponce = createStudyGroupData({
+                variables: {
+                    objects: {
+                        study_id: studyId,
+                        name: data.name,
+                        description: data.description
+                    }
+                }
+            });
+            createStudyGroupResponce.then(() => {
+                closeDialog(SUCCESS);
+            }, () => {
+                closeDialog(ERROR);
+            });
+        }
         return false;
     };
 
     const handleClose = () => {
-        if(getValues('name') || getValues('description')) {
+        if (getValues('name') || getValues('description')) {
             const confirmText = t('OnCancelConfimationMessage')
             const res = window.confirm(confirmText);
             if (res) {
-                props.closeDialog(CLOSE);
+                closeDialog(CLOSE);
                 reset();
             }
         } else {
-            props.closeDialog(CLOSE);
+            closeDialog(CLOSE);
             reset();
         }
-        
+
     }
 
     return {

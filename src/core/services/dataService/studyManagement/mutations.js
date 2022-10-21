@@ -36,3 +36,11 @@ mutation CreateStudyResourceGroup($objects:[study_resource_group_insert_input!]!
       }
     }
   }`;
+
+export const UPDATE_STUDY_GROUP = gql`
+  mutation UpdateStudyResourceGroup($study_resource_group_id: Int, $study_resource_group : study_resource_group_set_input) {
+    update_study_resource_group(where: {study_resource_group_id: {_eq: $study_resource_group_id}},
+      _set: $study_resource_group) {
+      affected_rows       
+    }
+  }`;

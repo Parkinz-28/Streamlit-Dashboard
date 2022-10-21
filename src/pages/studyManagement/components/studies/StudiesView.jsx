@@ -94,7 +94,10 @@ function StudiesView(props) {
         variant,
         snackMessage,
         handleClose,
-        handleSnackClose
+        handleSnackClose,
+        studyGroups,
+        editStudyGroup,
+        editGroup
     } = useStudies(props);
     const theme = useTheme();
     const classes = useStyles();
@@ -182,17 +185,18 @@ function StudiesView(props) {
                                         id="createNewGroup"
                                         startIcon={<Add />}
                                         category="secondary"
+                                        onClick={e => { setOpenDialog(true) }}
                                     >
                                         {" "}
                                         {t('NewGroupLabel')}{" "}
                                     </HvButton>
                                 </div>
                             </HvPanel>
-                            : '' : <HvLoading className={classes.content} />}
+                            : <StudyGroupsView studyGroups={studyGroups} setOpenDialog={setOpenDialog} editStudyGroup={editStudyGroup} selectedStudy={selectedStudy} /> : <HvLoading className={classes.content} />}
                     </HvGrid>
                 </HvGrid>
             </HvGrid>
-            {openDialog && <CreateEditStudyGroupView closeDialog={handleClose} studyId={selectedStudy.study_id} />}
+            {openDialog && <CreateEditStudyGroupView editGroup={editGroup} closeDialog={handleClose} studyId={selectedStudy.study_id} />}
             <HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
         </>
     )
