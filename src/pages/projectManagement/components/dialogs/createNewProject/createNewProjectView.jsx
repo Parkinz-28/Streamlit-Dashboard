@@ -16,7 +16,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Add } from "@hitachivantara/uikit-react-icons";
-import TagsView from "../../../../../components/tags/TagsView";
+import { TagsView } from "../../../../../components";
 import ShortNameIconView from "../../../../../components/shortNameIcon/ShortNameIconView";
 import useCreateNewProject from "./useCreateNewProject";
 import { useState } from "react";
@@ -32,8 +32,8 @@ const useStyles = makeStyles((theme) => ({
       border: `2px solid ${theme.hv.palette.atmosphere.atmo7}`,
     },
     "& .HvBaseInput-inputRootFocused": {
-        boxShadow: "none",
-      },
+      boxShadow: "none",
+    },
   },
   dialogPopUp: {
     "& .HvDialog-paper": {
@@ -84,37 +84,37 @@ function CreateNewProject(props) {
   const { t } = useTranslation();
   const styling = useStyles();
 
-//   const [listOfStation, setListOfStation] = useState[{stationName: '', stationCountry: []}]
+  //   const [listOfStation, setListOfStation] = useState[{stationName: '', stationCountry: []}]
 
   const displayStation = () => {
     return (
       <HvGrid container>
         <HvGrid item md={6}>
-            
-        <Controller
-          name="stationName"
-          control={control}
-          render={({ field: { name } }) => (
-            <HvInput
-              name={name}
-              label={t("StationName")}
-            inputProps={{ maxLength: 30 }}
-            disableClear
-            className={styling.inputField}
-              status={parseStatus(name)}
-              statusMessage={parseStatusMessage(name)}
-              onChange={(evt, value) =>
-                setValue(name, value, { shouldValidate: true })
-              }
-            />
-          )}
-        />
-        <br />
+
+          <Controller
+            name="stationName"
+            control={control}
+            render={({ field: { name } }) => (
+              <HvInput
+                name={name}
+                label={t("StationName")}
+                inputProps={{ maxLength: 30 }}
+                disableClear
+                className={styling.inputField}
+                status={parseStatus(name)}
+                statusMessage={parseStatusMessage(name)}
+                onChange={(evt, value) =>
+                  setValue(name, value, { shouldValidate: true })
+                }
+              />
+            )}
+          />
+          <br />
         </HvGrid>
 
         <HvGrid item md={6}>
           <HvDropdown
-          required
+            required
             label={t("StationCountry")}
             id="dropdown"
             onChange={(item) => console.log("country", item)}
@@ -130,14 +130,14 @@ function CreateNewProject(props) {
     );
   };
 
-//   const addStation = () => {
-    
-//         listOfStation.map((element, index) => (
-//             displayStation()
-//         ))
-    
-//     listOfStation.push()
-//   }
+  //   const addStation = () => {
+
+  //         listOfStation.map((element, index) => (
+  //             displayStation()
+  //         ))
+
+  //     listOfStation.push()
+  //   }
 
   return (
     <>
@@ -151,7 +151,7 @@ function CreateNewProject(props) {
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
           <div className={styling.projectLabel}>
-            <ShortNameIconView iconType="Light"/>
+            <ShortNameIconView iconType="Light" />
             <HvDialogTitle>{t("projectLabel")}</HvDialogTitle>
           </div>
           <HvDialogContent>{t("ProjectDisclaimer")}</HvDialogContent>
@@ -223,7 +223,7 @@ function CreateNewProject(props) {
             category="ghost"
             startIcon={<Add />}
             className={styling.addStationBtn}
-            // onClick={addStation}
+          // onClick={addStation}
           >
             {t("AddStation")}
           </HvButton>
