@@ -10,10 +10,10 @@ const NUM_PER_PAGE = 24;
 const TOTAL_PAGES = 5;
 
 function ProjectsGridView() {
-    // const { data, loading, error } = useQuery(GET_ALL_PROJECTS);
-    // console.log(loading, data)
+
     const { loading, error, data } = useProjectView();
-    console.log('test', data);
+    console.log('test', data, error, loading);
+
     // const projectDetails = projectData;
     // const triggerRef = useRef(null);
     // const onGrabData = (currentPage) => {
@@ -30,12 +30,13 @@ function ProjectsGridView() {
     // };
     // const { data, loading } = useLazyLoad({ triggerRef, onGrabData });
 
+    // const dataArray = [...data];
     return (
         <>
-            {/* <HvSimpleGrid cols={4} spacing="sm">
-                {data.map((e) => (<UseGridView data={e} />))}
-            </HvSimpleGrid > */}
-            <HvContainer  className={clsx("trigger", { visible: loading })}>
+            {data ? <HvSimpleGrid cols={4} spacing="sm">
+                {data.search_projects.map((e) => (<UseGridView data={e} />))}
+            </HvSimpleGrid > : ""}
+            <HvContainer className={clsx("trigger", { visible: loading })}>
                 <HvLoading />
             </HvContainer>
         </>
