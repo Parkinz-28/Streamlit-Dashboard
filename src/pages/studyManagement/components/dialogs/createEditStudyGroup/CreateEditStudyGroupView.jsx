@@ -1,8 +1,113 @@
-import React from "react";
+import { React } from "react";
+import { HvDialog, HvDialogTitle, HvButton, HvDialogActions, HvDialogContent, HvTextArea, HvInput, HvGrid } from "@hitachivantara/uikit-react-core";
+import { Archive } from "@hitachivantara/uikit-react-icons"
+import { makeStyles } from "@mui/styles";
+import { Controller } from "react-hook-form";
+import useCreateEditStudyGroup from "./useCreateEditStudyGroup";
+import { useTranslation } from 'react-i18next';
+import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 
-function CreateEditStudyGroupView() {
+
+const useStyles = makeStyles((theme) => ({
+    studyGroupDialog: {
+        width: "600px",
+        borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+        "& .HvInput-labelContainer": {
+            paddingTop: "20px",
+        },
+    },
+
+    studyNameStyle: {
+        height: "105px",
+    }
+}));
+
+function CreateEditStudyGroupView(props) {
+    const { closeDialog, studyId, editGroup } = props;
+    const classes = useStyles();
+    const { t } = useTranslation();
+    const appStyles = defaultAppStyles();
+
+    const {
+        onSubmit,
+        setValue,
+        control,
+        parseStatusMessage,
+        parseStatus,
+        handleSubmit,
+        handleClose
+    } = useCreateEditStudyGroup({ closeDialog, studyId, editGroup });
+
     return (
-        <div>CreateEditStudyGroup</div>
+        <>
+            <HvDialog
+                disableBackdropClick
+                open={true}
+                onClose={handleClose}
+                firstFocusable={"studyGroupInput"}
+            >
+                <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
+                    <HvDialogTitle customIcon={<Archive iconSize="S" />} >
+                        {t('StudyGroupDialogTitle')}
+                    </HvDialogTitle>
+                    <HvDialogContent className={classes.studyGroupDialog}>
+                        <HvGrid container>
+                            <HvGrid item xs={12} className={classes.studyNameStyle}>
+                                <Controller
+                                    name="name"
+                                    control={control}
+                                    render={({ field: { name } }) => (
+                                        <HvInput
+                                            id="studyGroupInput"
+                                            name={name}
+                                            disableClear
+                                            label={t('Name')}
+                                            inputProps={{ maxLength: 60 }}
+                                            placeholder={t('TextAreaPlaceHolder')}
+                                            className={appStyles.inputDefaultStyle}
+                                            status={parseStatus(name)}
+                                            statusMessage={parseStatusMessage(name)}
+                                            defaultValue={editGroup?.name}
+                                            onChange={(evt, value) => setValue(name, value, { shouldValidate: true })}
+                                        />
+                                    )}
+                                />
+                            </HvGrid>
+                            <HvGrid item xs={12}>
+                                <Controller
+                                    name="description"
+                                    control={control}
+                                    render={({ field: { name } }) => (
+                                        <HvTextArea
+                                            name={name}
+                                            label={t('DescriptionAreaLabel')}
+                                            placeholder={t('DescriptionAreaPlaceHolder')}
+                                            status={parseStatus(name)}
+                                            statusMessage={parseStatusMessage(name)}
+                                            rows={3}
+                                            className={classes.textArea}
+                                            inputProps={{ maxLength: 500 }}
+                                            defaultValue={editGroup?.description}
+                                            onChange={(evt, value) =>
+                                                setValue(name, value, { shouldValidate: true })
+                                            }
+                                        />
+                                    )}
+                                />
+                            </HvGrid>
+                        </HvGrid>
+                    </HvDialogContent>
+                    <HvDialogActions>
+                        <HvButton category="ghost" onClick={handleClose} removeButton={true}>
+                            {t('CancelBtnLabel')}
+                        </HvButton>
+                        <HvButton type="submit" category="primary">
+                            {t('SubmitBtnLabel')}
+                        </HvButton>
+                    </HvDialogActions>
+                </form>
+            </HvDialog>
+        </>
     )
 }
 

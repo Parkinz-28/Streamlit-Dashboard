@@ -13,7 +13,7 @@ function ProjectsGridView() {
     // const { data, loading, error } = useQuery(GET_ALL_PROJECTS);
     // console.log(loading, data)
     const { loading, error, data } = useProjectView();
-    console.log('test', data)
+    console.log('test', data);
     // const projectDetails = projectData;
     // const triggerRef = useRef(null);
     // const onGrabData = (currentPage) => {

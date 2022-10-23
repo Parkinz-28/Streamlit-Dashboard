@@ -1,5 +1,5 @@
-// export { default as CreateEditStudyView } from "./dialogs/createEditStudy/CreateEditStudyView.jsx";
-// export { default as CreateEditStudyGroupView } from "./dialogs/createEditStudyGroup/CreateEditStudyGroupView.jsx";
+export { default as CreateEditStudyView } from "./dialogs/createEditStudy/CreateEditStudyView.jsx";
+export { default as CreateEditStudyGroupView } from "./dialogs/createEditStudyGroup/CreateEditStudyGroupView.jsx";
 export { default as NewStudyItemView } from "./newStudyItem/NewStudyItemView.jsx";
 export { default as StudyGroupsView } from "./studyGroups/StudyGroupsView.jsx";
 export { default as StudyResourceListView } from "./studyResourceList/StudyResourceListView.jsx";

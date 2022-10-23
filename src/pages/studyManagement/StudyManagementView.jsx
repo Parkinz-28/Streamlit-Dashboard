@@ -6,7 +6,7 @@ import useStudyManagement from "./useStudyManagement";
 import { ICONS } from "../../assets/icons/icons"
 import { CreateEditStudyView } from "./components";
 import { Add } from "@hitachivantara/uikit-react-icons";
-// import StudiesView from "./components/studies/StudiesView"
+import StudiesView from "./components/studies/StudiesView"
 import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../core/constants";
 const useStyles = makeStyles((theme) => ({
 	sampleComponentStyle: {
@@ -31,10 +31,10 @@ function StudyManagementView() {
 		handleCreateStudyDialog,
 		openDialog, openSnack, setOpenSnack,
 		variant, setVariant, snackMessage,
-		setSnackMessage, handleSnackClose } = useStudyManagement();
+		setSnackMessage, handleSnackClose, selectedStudyData } = useStudyManagement();
 	return (
 		<>
-			{/* {!loading ? data?.study?.length > 0 ?
+			{!loading ? data?.study?.length > 0 ?
 				<StudiesView study={data?.study} handleCreateStudyDialog={handleCreateStudyDialog} />
 				: <div className={classes.content}>
 					<img src={ICONS.NOSTUDIESIMAGE} alt={`${t('NoStudiesAvailable')}`} />
@@ -42,6 +42,7 @@ function StudyManagementView() {
 						{t('NoStudy')}
 					</HvTypography>
 					<HvButton
+					    id="newStudy"
 						startIcon={<Add />}
 						category="secondary"
 						onClick={() => { handleCreateStudyDialog(true) }}
@@ -50,8 +51,8 @@ function StudyManagementView() {
 						{t('NewItemLabel')}{" "}
 					</HvButton>
 				</div> : <HvLoading className={classes.content} />}
-			{openDialog && <CreateEditStudyView handleCreateStudyDialog={handleCreateStudyDialog} openDialog={openDialog} />}
-			<HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} /> */}
+			{openDialog && <CreateEditStudyView handleCreateStudyDialog={handleCreateStudyDialog} openDialog={openDialog} selectedStudyData={selectedStudyData} />}
+			<HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
 		</>
 	)
 };
