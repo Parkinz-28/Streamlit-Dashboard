@@ -1,4 +1,6 @@
-
+import { GET_ALL_PROJECTS } from '../../../../core/services/dataService/projects/queries';
+import { useLazyQuery } from "@apollo/client";
+import { useEffect } from 'react';
 
 // Every function must have comments
 /**
@@ -10,6 +12,34 @@
  */
 
 const useProjectView = () => {
+
+    
+	/**
+	 * Get all study data from database
+	 */
+    const [getAllProjects, { data, loading, error }] = useLazyQuery(GET_ALL_PROJECTS);
+    // const roleList = getRoleList({ variables: { roleType: data.label + "%" } });
+    // const projList = getAllProjects({variables: {"objects": {
+    //       "filter_status": null,
+    //       "filter_fromdate": null,
+    //       "filter_todate": null,
+    //       "filter_tags":  null ,
+    //       "filter_user_ids":  null
+    //     },
+    //     "filter_limit": 10,
+    //     "filter_offset": 0
+    // }
+    // });
+    
+
+    // console.log(projList);
+
+    // projList.then(data => {
+
+    //     console.log(data.data)
+
+    // })
+    
 
     const unPinnningProject = () =>{
         alert("This will unpin the project")
@@ -31,7 +61,7 @@ const useProjectView = () => {
         alert("This will take you to Execution Workspace")
     }
 
-	return { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution }
+	return { loading, error, data, unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution }
 };
 
 
