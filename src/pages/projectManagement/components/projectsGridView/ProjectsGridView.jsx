@@ -1,5 +1,4 @@
 import { HvContainer, HvLoading, HvSimpleGrid } from '@hitachivantara/uikit-react-core'
-import { projectData } from './dataValidation'
 import { useRef } from "react";
 import clsx from "clsx"
 import UseGridView from './useGridView'
@@ -30,7 +29,6 @@ function ProjectsGridView() {
     // };
     // const { data, loading } = useLazyLoad({ triggerRef, onGrabData });
 
-    // const dataArray = [...data];
     return (
         <>
             {data ? <HvSimpleGrid cols={4} spacing="sm">

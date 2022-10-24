@@ -13,24 +13,10 @@ import { useEffect } from 'react';
 
 const useProjectView = () => {
 
-    
 	/**
 	 * Get all study data from database
 	 */
-    const [getAllProjects, { data, loading, error }] = useLazyQuery(GET_ALL_PROJECTS);
-    // const roleList = getRoleList({ variables: { roleType: data.label + "%" } });
-    // const projList = getAllProjects({variables: {"objects": {
-    //       "filter_status": null,
-    //       "filter_fromdate": null,
-    //       "filter_todate": null,
-    //       "filter_tags":  null ,
-    //       "filter_user_ids":  null
-    //     },
-    //     "filter_limit": 10,
-    //     "filter_offset": 0
-    // }
-    // });
-    
+    const [getAllProjects, { data, loading, error }] = useLazyQuery(GET_ALL_PROJECTS);    
 
     useEffect(() => {
         getAllProjects({variables: {"objects": {
@@ -43,36 +29,27 @@ const useProjectView = () => {
         "filter_limit": 10,
         "filter_offset": 0
     }
-        });
-    }, []);
+    });
+    }, []);    
 
-    // console.log(projList);
-
-    // projList.then(data => {
-
-    //     console.log(data.data)
-
-    // })
-    
-
-    const unPinnningProject = () =>{
-        alert("This will unpin the project")
+    const unPinnningProject = (data) =>{
+        alert(`This will unpin the ${data.project_name} project`)
     }
 
-    const pinningProject = () => {
-        alert("This will pin the project")
+    const pinningProject = (data) => {
+        alert(`This will pin the ${data.project_name} project`)
     }
 
-    const goToExpertGroup = () => {
-        alert("This will take you to Expert Group Workspace")
+    const goToExpertGroup = (data) => {
+        alert(`This will take you to Expert Group of ${data.project_name}`)
     }
 
-    const goToTender = () => {
-        alert("This will take you to Tender Workspace")
+    const goToTender = (data) => {
+        alert(`This will take you to Tender Workspace of ${data.project_name}`)
     }
 
-    const goToExecution = () => {
-        alert("This will take you to Execution Workspace")
+    const goToExecution = (data) => {
+        alert(`This will take you to Execution Workspace of ${data.project_name}`)
     }
 
 	return { loading, error, data, unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution }

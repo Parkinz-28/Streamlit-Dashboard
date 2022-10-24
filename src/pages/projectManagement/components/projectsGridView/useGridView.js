@@ -42,10 +42,54 @@ function UseGridView({data}) {
         topContainer:{
             padding:"0% 0%",
             display:"flex",
-            opacity:`${data.status === "ON_HOLD" ? "0.4" : 1}`, pointerEvents:`${data.status === "ON_HOLD" ? "none" : 1}`
+            opacity:`${data.status === projectStatus.ON_HOLD ? "0.4" : 1}`, pointerEvents:`${data.status === projectStatus.ON_HOLD ? "none" : 1}`
         },
         containerZeroPadding:{
             padding: "0% 0%"
+        },
+        cardStyle:{
+            overflow:"hidden"
+        },
+        topContainerElements:{
+            padding:"0% 0%",
+            display:"flex"
+        },
+        middleContainer:{
+            padding:"0% 0%",
+            display:"flex",
+            flexDirection:"column",
+            marginTop:"25px"
+        },
+        bottomContainer:{
+            padding:"0% 0%",
+            display:"flex",
+            justifyContent :"space-between",
+        },
+        bottomContainerLeft:{
+            display:"flex",
+            justifyContent:"flex-start",
+            padding:"0% 0%",
+            alignItems:"center"
+        },
+        bottomContainerRight:{
+            display:"flex", 
+            justifyContent:"space-evenly", 
+            padding:"0% 0%", 
+            alignItems:"center", 
+            borderRadius: "4px",  
+            backgroundColor: `${data.status === projectStatus.ACTIVE ? "#D3E9F6"
+            // `${theme.hv.palette.semantic.sema7}`
+             : data.status === projectStatus.COMPLETED ? "#E5F4EE"
+            // `${theme.hv.palette.semantic.sema8}`
+             : data.status === projectStatus.DRAFT ? "#FFFFFF"
+            // `${theme.hv.palette.atmosphere.atmo1}`
+             : "#E8E8E8"
+            // `${theme.hv.palette.atmosphere.atmo3}`
+            }`,
+            border: `${data.status === projectStatus.DRAFT ? "1px solid #CCCED0"
+            // `${theme.hv.palette.atmosphere.atmo4}` 
+            : ""}`,
+            width:"140px"
         }
     }));
 
@@ -55,15 +99,15 @@ function UseGridView({data}) {
     const pageStyles = useStyles();
 
     return (
-            <HvCard>
+            <HvCard className={pageStyles.cardStyle}>
                 <HvContainer className={pageStyles.container}>
                     <HvContainer className={pageStyles.topContainer}>
                         <HvAvatar size='MD'>{data.short_name}</HvAvatar>
-                        <HvContainer className={pageStyles.containerZeroPadding}>
-                                <HvContainer style={{padding:"0% 0%", display:"flex", justifyContent:"flex-end"}}>
+                        <HvContainer className={pageStyles.containerZeroPadding} key={data.project_name}>
+                                <HvContainer className={pageStyles.topContainerElements}>
                                     <HvTypography variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
-                                    <HvContainer style={{padding:"0% 0%", display:"flex", justifyContent:"flex-start"}}>
-                                        <HvButton icon >{data.pinned ? <PinSelected onClick={() => unPinnningProject()} /> : < Pin onClick={() => pinningProject()} />}</HvButton>
+                                    <HvContainer className={pageStyles.topContainerElements}>
+                                        <HvButton icon >{data.pinned ? <PinSelected onClick={() => unPinnningProject(data)} /> : < Pin onClick={() => pinningProject(data)} />}</HvButton>
                                         <HvButton icon><MoreOptionsHorizontal /></HvButton>
                                     </HvContainer>
                                 </HvContainer>
@@ -73,23 +117,21 @@ function UseGridView({data}) {
                                 </HvContainer>
                         </HvContainer>
                     </HvContainer>
-                    <HvContainer style={{padding:"0% 0%", display:"flex", flexDirection:"column", marginTop:"25px"}}>
-                        <HvButton category="secondary" className={pageStyles.buttonStyles} onClick={() => goToExpertGroup()}>{t("ExpertGroup")}</HvButton>
-                        <HvButton category="secondary" className={pageStyles.buttonStyles} onClick={() => goToTender()}>{t("Tender")}</HvButton>
-                        <HvButton category="secondary" className={pageStyles.buttonStyles} onClick={() => goToExecution()}>{t("Execution")}</HvButton>
+                    <HvContainer className={pageStyles.middleContainer} key={data.project_name}>
+                        <HvButton category="secondary" className={pageStyles.buttonStyles} onClick={() => goToExpertGroup(data)}>{t("ExpertGroup")}</HvButton>
+                        <HvButton category="secondary" className={pageStyles.buttonStyles} onClick={() => goToTender(data)}>{t("Tender")}</HvButton>
+                        <HvButton category="secondary" className={pageStyles.buttonStyles} onClick={() => goToExecution(data)}>{t("Execution")}</HvButton>
                     </HvContainer>
                     <hr className={pageStyles.seperatorLineStyles} />
-                    <HvContainer style={{display:"flex", justifyContent :"space-between", padding:"0% 0%"}}>
-                        <HvContainer style={{display:"flex", justifyContent:"flex-start", padding:"0% 0%", alignItems:"center"}}>
-                            <Reset /><HvTypography><ReactTimeAgo date={`${data.created_at}`} locale="en-US"/></HvTypography>
+                    <HvContainer className={pageStyles.bottomContainer} key={data.short_name}>
+                        <HvContainer className={pageStyles.bottomContainerLeft}>
+                            <Reset /><HvTypography><ReactTimeAgo date={new Date(`${data.created_at}`)} locale="en-US"/></HvTypography>
                         </HvContainer>
-                        <HvContainer style={{display:"flex", justifyContent:"space-evenly", padding:"0% 0%", alignItems:"center", borderRadius: "4px",
-                            backgroundColor: `${data.status === t("Active") ? "#D3E9F6" : data.status === t("Completed") ? "#E5F4EE" : data.status === t("Draft") ? "#FFFFFF" : "#E8E8E8"}`,
-                            border: `${data.status === t("Draft") ? "1px solid #CCCED0" : ""}`}}>
-                        {data.status === t("Draft") ? <><DraftCircle /><HvTypography>{projectStatus.Draft}</HvTypography></> :
-                            data.status === t("Active") ? <><ActiveCircle /><HvTypography className={pageStyles.activeTextStyles}>{projectStatus.Active}</HvTypography></> :
-                                data.status === t("Completed")? <><CompletedTick /><HvTypography className={pageStyles.completedTextStyles}>{projectStatus.Completed}</HvTypography></> :
-                                <><Pause /><HvTypography>{projectStatus.OnHold}</HvTypography></>}
+                        <HvContainer className={pageStyles.bottomContainerRight}>
+                        {data.status === projectStatus.DRAFT ? <><DraftCircle /><HvTypography>{projectStatus.DRAFT}</HvTypography></> :
+                            data.status === projectStatus.ACTIVE ? <><ActiveCircle /><HvTypography className={pageStyles.activeTextStyles}>{projectStatus.ACTIVE}</HvTypography></> :
+                                data.status === projectStatus.COMPLETED ? <><CompletedTick /><HvTypography className={pageStyles.completedTextStyles}>{projectStatus.COMPLETED}</HvTypography></> :
+                                <><Pause /><HvTypography>{projectStatus.ON_HOLD}</HvTypography></>}
                         </HvContainer>
                     </HvContainer>
                 </HvContainer>
