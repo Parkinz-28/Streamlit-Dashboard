@@ -126,12 +126,12 @@ function UseGridView({data}) {
                         <HvContainer className={pageStyles.bottomContainerLeft}>
                             <Reset /><HvTypography><ReactTimeAgo date={new Date(`${data.created_at}`)} locale="en-US"/></HvTypography>
                         </HvContainer>
-                        <HvContainer className={pageStyles.bottomContainerRight}>
-                        {data.status === projectStatus.DRAFT ? <HvButton style={{backgroundColor:"#FBFCFC", width:"max-content"}}><HvBadge icon={<DraftCircle/>} style={{padding:"15%"}}/><HvTypography>{projectStatus.DRAFT}</HvTypography></HvButton>:
-                            data.status === projectStatus.ACTIVE ? <><ActiveCircle /><HvTypography className={pageStyles.activeTextStyles}>{projectStatus.ACTIVE}</HvTypography></> :
-                                data.status === projectStatus.COMPLETED ? <><CompletedTick /><HvTypography className={pageStyles.completedTextStyles}>{projectStatus.COMPLETED}</HvTypography></> :
-                                <><Pause /><HvTypography>{projectStatus.ON_HOLD}</HvTypography></>}
-                        </HvContainer>
+                        {/* <HvContainer spacing={0} className={pageStyles.bottomContainerRight}> */}
+                        {data.status === projectStatus.DRAFT ? <HvButton style={{backgroundColor:"#FBFCFC", width:"auto", border: "1px solid #ccc", minWidth: "100px", padding: "5px 10px"}}><HvBadge icon={<DraftCircle/>} style={{padding:"15% 15% 15% 0%"}}/><HvTypography>{t("Draft")}</HvTypography></HvButton>:
+                            data.status === projectStatus.ACTIVE ? <><ActiveCircle /><HvTypography className={pageStyles.activeTextStyles}>{t("Active")}</HvTypography></> :
+                                data.status === projectStatus.COMPLETED ? <><CompletedTick /><HvTypography className={pageStyles.completedTextStyles}>{t("Completed")}</HvTypography></> :
+                                <><Pause /><HvTypography>{t("On-Hold")}</HvTypography></>}
+                        {/* </HvContainer> */}
                     </HvContainer>
                 </HvContainer>
             </HvCard>
