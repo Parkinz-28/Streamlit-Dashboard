@@ -1,16 +1,16 @@
 import { HvContainer, HvLoading, HvSimpleGrid } from '@hitachivantara/uikit-react-core'
-import { useRef } from "react";
+// import { useRef } from "react";
 import clsx from "clsx"
-import UseGridView from './useGridView'
-import useLazyLoad from "./useLazyLoading";
-import useProjectView from './useProjectView';
+// import useLazyLoad from "./useLazyLoading";
+import useProjectGridView from './useProjectGridView'
+import GridView from '../../../../components/gridView/GridView';
 
-const NUM_PER_PAGE = 24;
-const TOTAL_PAGES = 5;
+// const NUM_PER_PAGE = 24;
+// const TOTAL_PAGES = 5;
 
 function ProjectsGridView() {
 
-    const { loading, error, data } = useProjectView();
+    const { loading, error, data } = useProjectGridView();
     console.log('test', data, error, loading);
 
     // const projectDetails = projectData;
@@ -32,7 +32,7 @@ function ProjectsGridView() {
     return (
         <>
             {data ? <HvSimpleGrid cols={4} spacing="sm">
-                {data.search_projects.map((e) => (<UseGridView data={e} />))}
+                {data.search_projects.map((e) => (<GridView data={e} />))}
             </HvSimpleGrid > : ""}
             <HvContainer className={clsx("trigger", { visible: loading })}>
                 <HvLoading />
