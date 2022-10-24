@@ -1,4 +1,4 @@
-import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvGrid } from '@hitachivantara/uikit-react-core'
+import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge } from '@hitachivantara/uikit-react-core'
 import { Reset,  Pin, MoreOptionsHorizontal, Pause, PinSelected } from "@hitachivantara/uikit-react-icons"
 import React from 'react'
 import { makeStyles } from '@material-ui/styles'
@@ -16,7 +16,7 @@ function UseGridView({data}) {
             margin: "0px 4px 0px 0px",
         },
         seperatorLineStyles: {
-            marginTop: "28px"
+            marginTop: "25px"
         },
         buttonStyles:{
             marginBottom: "5px"
@@ -28,7 +28,7 @@ function UseGridView({data}) {
         },
         container:{
             padding:"3% 5%",
-            // background: theme.hv.palette.atmosphere.atmo1,
+            // backgroundColor: `${theme.hv.palette.atmosphere.atmo1}`,
             background: "#FBFCFC",
         },
         activeTextStyles : {
@@ -73,8 +73,7 @@ function UseGridView({data}) {
         },
         bottomContainerRight:{
             display:"flex", 
-            justifyContent:"space-evenly", 
-            padding:"0% 4%", 
+            justifyContent:"space-between", 
             alignItems:"center", 
             borderRadius: "4px",  
             backgroundColor: `${data.status === projectStatus.ACTIVE ? "#D3E9F6"
@@ -103,7 +102,7 @@ function UseGridView({data}) {
                 <HvContainer className={pageStyles.container}>
                     <HvContainer className={pageStyles.topContainer}>
                         <HvAvatar size='MD'>{data.short_name}</HvAvatar>
-                        <HvContainer className={pageStyles.containerZeroPadding} key={data.project_name}>
+                        <HvContainer className={pageStyles.containerZeroPadding} style={{paddingLeft:"4%"}}key={data.project_name}>
                                 <HvContainer className={pageStyles.topContainerElements}>
                                     <HvTypography variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
                                     <HvContainer className={pageStyles.topContainerElements}>
@@ -128,7 +127,7 @@ function UseGridView({data}) {
                             <Reset /><HvTypography><ReactTimeAgo date={new Date(`${data.created_at}`)} locale="en-US"/></HvTypography>
                         </HvContainer>
                         <HvContainer className={pageStyles.bottomContainerRight}>
-                        {data.status === projectStatus.DRAFT ? <><DraftCircle/><HvTypography className={pageStyles.draftTextStyles}>{projectStatus.DRAFT}</HvTypography></> :
+                        {data.status === projectStatus.DRAFT ? <HvButton style={{backgroundColor:"#FBFCFC", width:"max-content"}}><HvBadge icon={<DraftCircle/>} style={{padding:"15%"}}/><HvTypography>{projectStatus.DRAFT}</HvTypography></HvButton>:
                             data.status === projectStatus.ACTIVE ? <><ActiveCircle /><HvTypography className={pageStyles.activeTextStyles}>{projectStatus.ACTIVE}</HvTypography></> :
                                 data.status === projectStatus.COMPLETED ? <><CompletedTick /><HvTypography className={pageStyles.completedTextStyles}>{projectStatus.COMPLETED}</HvTypography></> :
                                 <><Pause /><HvTypography>{projectStatus.ON_HOLD}</HvTypography></>}

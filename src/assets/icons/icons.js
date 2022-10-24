@@ -39,6 +39,7 @@ import Valves from './Valves.svg';
 import VectorGenerator from './VectorGenerator.svg';
 import Version from './Version.svg';
 import Warning from './Warning.svg';
+import ActiveCircle from "../../pages/projectManagement/components/projectsGridView/components/ActiveCircle";
 
 export const ICONS = {
   LOGO: Logo,
@@ -81,5 +82,6 @@ export const ICONS = {
   VALVES: Valves,
   VECTORGENERATOR: VectorGenerator,
   VERSION: Version,
-  WARNING: Warning
+  WARNING: Warning,
+  ACTIVECIRCLE: ActiveCircle,
 };

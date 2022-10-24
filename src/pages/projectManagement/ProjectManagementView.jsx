@@ -43,7 +43,7 @@ function ProjectManagementView({ projectName, projectType }) {
           <HvButton icon><Filters /></HvButton>
           <HvMultiButton>
             <HvButton key="1" selected={projectDisplayType === projectListDisplayType.Grid} onClick={() => { onProjectDisplayTypeChange(projectListDisplayType.Grid) }} icon><Cards /></HvButton>
-            <HvButton key="2" selected={projectDisplayType === projectListDisplayType.List} onClick={() => { onProjectDisplayTypeChange(projectListDisplayType.List) }} icon><List /></HvButton>
+            <HvButton key="2" disabled selected={projectDisplayType === projectListDisplayType.List} onClick={() => { onProjectDisplayTypeChange(projectListDisplayType.List) }} icon><List /></HvButton>
           </HvMultiButton>
         </HvGrid>
       </HvGrid>
