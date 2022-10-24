@@ -1,4 +1,4 @@
-import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard } from '@hitachivantara/uikit-react-core'
+import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvGrid } from '@hitachivantara/uikit-react-core'
 import { Reset,  Pin, MoreOptionsHorizontal, Pause, PinSelected } from "@hitachivantara/uikit-react-icons"
 import React from 'react'
 import { makeStyles } from '@material-ui/styles'
@@ -74,7 +74,7 @@ function UseGridView({data}) {
         bottomContainerRight:{
             display:"flex", 
             justifyContent:"space-evenly", 
-            padding:"0% 0%", 
+            padding:"0% 4%", 
             alignItems:"center", 
             borderRadius: "4px",  
             backgroundColor: `${data.status === projectStatus.ACTIVE ? "#D3E9F6"
@@ -89,7 +89,7 @@ function UseGridView({data}) {
             border: `${data.status === projectStatus.DRAFT ? "1px solid #CCCED0"
             // `${theme.hv.palette.atmosphere.atmo4}` 
             : ""}`,
-            width:"140px"
+            width:"max-content",
         }
     }));
 
@@ -128,7 +128,7 @@ function UseGridView({data}) {
                             <Reset /><HvTypography><ReactTimeAgo date={new Date(`${data.created_at}`)} locale="en-US"/></HvTypography>
                         </HvContainer>
                         <HvContainer className={pageStyles.bottomContainerRight}>
-                        {data.status === projectStatus.DRAFT ? <><DraftCircle /><HvTypography>{projectStatus.DRAFT}</HvTypography></> :
+                        {data.status === projectStatus.DRAFT ? <><DraftCircle/><HvTypography className={pageStyles.draftTextStyles}>{projectStatus.DRAFT}</HvTypography></> :
                             data.status === projectStatus.ACTIVE ? <><ActiveCircle /><HvTypography className={pageStyles.activeTextStyles}>{projectStatus.ACTIVE}</HvTypography></> :
                                 data.status === projectStatus.COMPLETED ? <><CompletedTick /><HvTypography className={pageStyles.completedTextStyles}>{projectStatus.COMPLETED}</HvTypography></> :
                                 <><Pause /><HvTypography>{projectStatus.ON_HOLD}</HvTypography></>}
