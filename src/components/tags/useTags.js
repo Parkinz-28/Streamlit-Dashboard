@@ -44,6 +44,7 @@ const useTags = (props) => {
   const checkEmptyTag = () => (
     (!name.includes(" ") && (!value.includes(" "))) ? true : false
     )
+    
   const isTagPresent = (tagName) =>
     props.listOfTags?.map((item) => item.name).includes(tagName)
       ? validationState
@@ -132,7 +133,8 @@ const useTags = (props) => {
     tagValueChange,
     handleSelectionValue,
     inputRef,
-    inputRefValue
+    inputRefValue,
+    checkEmptyTag
   };
 };
 
