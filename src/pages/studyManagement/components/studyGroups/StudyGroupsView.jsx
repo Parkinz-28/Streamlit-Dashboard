@@ -2,16 +2,17 @@ import React from "react";
 import { makeStyles, useTheme } from "@mui/styles";
 import { Edit } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from 'react-i18next';
-import { HvPanel, HvGrid, HvStack, HvTypography, HvButton } from "@hitachivantara/uikit-react-core";
+import { HvPanel, HvGrid, HvStack, HvTypography, HvButton, HvBadge, HvInput } from "@hitachivantara/uikit-react-core";
 import { ArchiveNew } from "@hitachivantara/uikit-react-icons"
 import useStudieGroups from "./useStudieGroups";
-
 
 const useStyles = makeStyles((theme) => ({
     studyGroupPanelCss: {
         borderRadius: "0px",
         marginRight: "2px",
         marginTop: "1px",
+        height: "110px",
+        width: "100%"
     },
     studyGroupViewTextStyle: {
         padding: "5px"
@@ -24,8 +25,14 @@ const useStyles = makeStyles((theme) => ({
         marginTop: "1px",
         minHeight: "562px",
         height: "100%",
+        width: "220px",
         paddingLeft: "12px",
-        paddingRight: "12px"
+        paddingRight: "12px",
+        borderRight: `3px solid ${theme.hv.palette.atmosphere.atmo3}`,
+
+    },
+    studyGroupPanelTitle: {
+        paddingBottom: "10px"
     },
     iconAndText: {
         height: "32px",
@@ -57,6 +64,7 @@ function StudyGroupsView(props) {
     const theme = useTheme();
     const classes = useStyles();
     const { t } = useTranslation();
+    const styling = useStyles();
 
     let studyGroupData = props.studyGroups ? props.studyGroups?.map((studyGroup) => {
         return (
@@ -72,20 +80,27 @@ function StudyGroupsView(props) {
             <HvGrid container spacing={0}>
                 <HvGrid>
                     <HvPanel className={classes.studyGroupLeftPanel}>
-                        <HvGrid container spacing={0}>
-                            <HvGrid>
+                        <HvGrid container spacing={0} className={classes.studyGroupPanelTitle}>
+                            <HvGrid item xs={3} sm={3} md={1} lg={10} xl={10}>
                                 <HvTypography className={classes.groupDialogTitle}>{t('StudyGroupDialogTitle')}</HvTypography>
                             </HvGrid>
-                            <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
-                                {studyGroupData}
+                            <HvGrid item xs={1} sm={1} md={1} lg={2} xl={2}>
+                                <HvButton id="addStudy" icon category="ghost" onClick={() => {
+                                    props.setOpenDialog(true);
+                                }}>
+                                    <HvBadge icon={<ArchiveNew />} />
+                                </HvButton>
                             </HvGrid>
+                        </HvGrid>
+                        <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
+                            {studyGroupData}
                         </HvGrid>
                     </HvPanel>
                 </HvGrid>
                 <HvGrid>
                     <HvPanel className={classes.studyGroupPanelCss}>
-                        <HvGrid container spacing={0}>
-                            <HvGrid>
+                        <HvGrid container spacing={0} item xs={4} sm={8} md={12} lg={12} xl={12}>
+                            <HvGrid item xs={12} sm={12} md={12} lg={8} xl={8}>
                                 <HvStack direction="row" spacing={"xs"}>
                                     <HvTypography className={classes.studyGroupViewTextStyle} variant="highlightText" component='h5'>
                                         {selectedStudyGroup?.name}

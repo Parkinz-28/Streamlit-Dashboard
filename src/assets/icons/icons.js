@@ -1,5 +1,5 @@
 import Logo from "./GridstarLogo.svg";
-import NoStudiesImage from "./noStudies.png";
+import NoStudiesImage from "./noStudies.svg";
 import LoginPageImage from "./landingImage.png";
 import NoGroupsImage from "./noGroups.png";
 import noResult from './NoResults.svg';
