@@ -32,3 +32,9 @@ export const FILE_SAS_QUERY = gql`
     }
     `;
     
+    export const GET_COUNTRIES = gql `
+    query MyQuery {
+        country(order_by: {country_name: asc}) {
+          country_name
+        }
+      }`

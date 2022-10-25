@@ -46,6 +46,7 @@ const useStyles = makeStyles((theme) => ({
   },
   nameInputs: {
     margin: "0 15px 0px 15px",
+    overflow: 'auto'
   },
   stationSettings: {
     margin: "0 15px 0px 15px",
@@ -88,21 +89,26 @@ function CreateNewProject(props) {
     handleCancelDialog,
     stations,
     addStation,
+    countryData,
+    setListOfStation,
+    handleCountryDropdownValue
 
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
 const appStyles = defaultAppStyles();
-
-  
+const result = []
+const listOfCountries = countryData.data?.country.map(data => data.country_name)
+listOfCountries?.forEach((prop, index) => result[index] = {label: prop})
+const countryResult = {}
 
   const displayStation = () => {
    return stations.map((element,index) => (
 
-       <HvGrid container spacing={2} key={"stationName" + index}>
+       <HvGrid container spacing={2} key={"stationName" + [index]}>
         <HvGrid item md={6}>
             
-        <Controller name={"stationName" + index} control={control}  render={({ field: { name } }) => 
+        <Controller name={"stationName" + [index]} control={control}  render={({ field: { name } }) => 
         ( 
             <HvInput name={name} label={t("StationName")} disableClear 
             className={appStyles.inputDefaultStyle}
@@ -118,22 +124,31 @@ const appStyles = defaultAppStyles();
         </HvGrid>
 
         <HvGrid item md={6}>
-            <Controller
-            name={"stationCountry" + index}
-            control={control}
-            render={({ field: { name } }) => (
-        <HvDropdown
-        name={name}
-          required
+            <Controller name={"stationCountry" + [index]} control={control} render={({ field: { name } }) => 
+            (
+            <HvDropdown
+            name={name}
             label={t("StationCountry")}
             id="dropdown"
-            onChange={(item) => (item.label)}
-            values={[
-              { id: "id-1", label: "Sweden", selected: true },
-              { id: "id-2", label: "USA" },
-              { id: "id-3", label: "India" },
-              { id: "id-4", label: "Germany" },
-            ]}
+            values={result}
+            onChange={(selection) =>
+              {
+                const value = selection.label
+                console.log('value', value)
+                console.log('station index', stations[index])
+                // stations[index].stationCountry = selection.label
+                // setListOfStation([...stations])
+                // const list = [...stations]
+                // setListOfStation(countryResult.push(stations))
+                // list[index]=value
+                // console.log('name', name)
+                setValue(name, value, {shouldValidate: false})
+                // handleCountryDropdownValue(stations)
+              }
+            }
+            status={parseStatus(name)}
+            showSearch
+            statusMessage={parseStatusMessage(name)}
           />
             )}
           />
@@ -141,7 +156,6 @@ const appStyles = defaultAppStyles();
       </HvGrid>
     ))
   }
-//   console.log('countryList', countryList)
 // console.log('fields', fields)
 
   return (

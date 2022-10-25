@@ -1,4 +1,4 @@
-import { useMutation } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import { useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { CREATE_PROJECT } from "../../../../../core/services/dataService/projects/mutations";
 import { INVALID, VALID, ERROR, CLICK_AWAY } from "../../../../../core/constants";
 import { useEffect } from "react";
+import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/queries";
 
 const useCreateNewProject = (props) => {
 
@@ -16,8 +17,9 @@ const useCreateNewProject = (props) => {
   const [snackMessage, setSnackMessage] = useState('')
   const [createNewProject, { data, loading, error }] = useMutation(CREATE_PROJECT);
   const [listOfTags, setListOfTags] = useState([])
-  const [stations, setListOfStation] = useState([{ stationName: '', stationCountry: [''] }])
+  const [stations, setListOfStation] = useState([{ stationName: '', stationCountry: [] }])
   const { t } = useTranslation();
+  const countryData = useQuery(GET_COUNTRIES);
 
 
   const onAddTag = (tag) => {
@@ -40,7 +42,7 @@ const useCreateNewProject = (props) => {
 
   stations.map((element, index) => {
     schemaDetails['stationName' + index] = yup.string().required(t('StationNameReqMessage'));
-    schemaDetails['stationCountry' + index] = yup.array().required("Select country").min(1);
+    // schemaDetails['stationCountry' + index] = yup.array().required("Select country").min(1);
   });
 
   const schema = yup.object().shape(schemaDetails);
@@ -53,8 +55,16 @@ const useCreateNewProject = (props) => {
   }
 
   const addStation = () => {
-    setListOfStation([...stations, { stationName: '', stationCountry: '' }])
+    console.log('stations before', stations)
+
+    setListOfStation([...stations, { stationName: '', stationCountry: [] }])
+    console.log('stations from add', stations)
   }
+
+  // const handleCountryDropdownValue = (station) => {
+  //   console.log('stations in handle', station.map(i => i.stationCountry))
+  //   setListOfStation(station.map(i => i.stationCountry))
+  //   }
 
   const {
     handleSubmit,
@@ -77,6 +87,8 @@ const useCreateNewProject = (props) => {
     return errors?.[name]?.message || "";
   };
 
+  // console.log('stations', data)
+
   const onSubmit = (data) => {
     console.log('data from mutation', data)
 
@@ -93,8 +105,12 @@ const useCreateNewProject = (props) => {
           project_stations: {
             data: [
               {
-                station_name: data.stationName,
-                country_name: data.stationCountry,
+                station_name: "Hub1",
+                country_name: "India",
+              },
+              {
+                station_name: "Hub2",
+                country_name: "Sweden",
               },
             ],
           },
@@ -147,7 +163,10 @@ const useCreateNewProject = (props) => {
     handleCancelDialog,
     handleSnackClose,
     stations,
-    addStation
+    addStation,
+    countryData,
+    setListOfStation,
+    // handleCountryDropdownValue
 
     //   fields,
     // numberOfStations,
