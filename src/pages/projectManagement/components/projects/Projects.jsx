@@ -3,10 +3,11 @@ import useProjectGridView from './useProjects'
 import ProjectCard from './projectCard/ProjectCard'
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { makeStyles } from '@mui/styles';
+import { useEffect } from 'react';
 
 function Projects() {
 
-    const { loading, error, data, fetchMoreData, hasMore } = useProjectGridView();
+    const { loading, error, data, fetchMoreData, hasMore, loadingAppend, errorAppend, dataAppend } = useProjectGridView();
     console.log('test', data, error, loading);
 
     const useStyles = makeStyles((theme) => ({
@@ -16,6 +17,13 @@ function Projects() {
     }))
 
     const pageStyles = useStyles();
+
+    useEffect(() => {
+        console.log(dataAppend)
+        debugger;
+        if (dataAppend && dataAppend.search_projects && dataAppend.search_projects.length > 0)
+            data.search_projects.concat(dataAppend.search_projects)
+    }, [])
 
     return (
         <InfiniteScroll
