@@ -141,7 +141,7 @@ const TagsView = (props) => {
               />
             </HvFormElement>
           </HvGrid>
-          {!isTagPresent(name) && (name.length > 0 && value.length > 0) ? (
+          {!isTagPresent(name) && (name.length > 0 && value.length > 0) && (!name.includes(" ") && (!value.includes(" "))) ? (
             <HvGrid item>
               <HvButton
                 className={classes.addButton}
