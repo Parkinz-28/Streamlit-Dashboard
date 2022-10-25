@@ -74,7 +74,8 @@ const TagsView = (props) => {
     tagValueChange,
     handleSelectionValue,
     inputRef,
-    inputRefValue
+    inputRefValue,
+    checkEmptyTag
   } = useTags(props)
 
   const { t } = useTranslation();
@@ -141,7 +142,7 @@ const TagsView = (props) => {
               />
             </HvFormElement>
           </HvGrid>
-          {!isTagPresent(name) && (name.length > 0 && value.length > 0) ? (
+          {!isTagPresent(name) && (name.length > 0 && value.length > 0) && checkEmptyTag() ? (
             <HvGrid item>
               <HvButton
                 className={classes.addButton}
