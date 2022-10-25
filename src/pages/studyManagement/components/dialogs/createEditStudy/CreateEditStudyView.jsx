@@ -22,7 +22,9 @@ import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 
 const useStyles = makeStyles((theme) => ({
     dialogHeight: {
-        height: 720
+        "& .HvDialog-paper": {
+            maxHeight: "100%",
+        },
     },
     dialogHeaderBorder: {
         borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
@@ -83,7 +85,6 @@ const CreateEditStudyView = (props) => {
                                             label={t('Name')}
                                             id={"create-edit-study_name"}
                                             status={parseStatus(name)}
-                                            inputProps={{ maxLength: 60 }}
                                             className={appStyles.inputDefaultStyle}
                                             disableClear
                                             placeholder={t('TextAreaPlaceHolder')}
@@ -108,7 +109,6 @@ const CreateEditStudyView = (props) => {
                                             placeholder={t("TextAreaPlaceHolder")}
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
-                                            inputProps={{ maxLength: 4 }}
                                             className={appStyles.inputDefaultStyle}
                                             disableClear
                                             defaultValue={props.selectedStudyData.short_name}
@@ -130,7 +130,7 @@ const CreateEditStudyView = (props) => {
                                             placeholder={t("DescriptionAreaPlaceHolder")}
                                             id={"create-edit-study_description"}
                                             status={parseStatus(name)}
-                                            inputProps={{ maxLength: 500 }}
+                                            rows={4}
                                             statusMessage={parseStatusMessage(name)}
                                             defaultValue={props.selectedStudyData.description}
                                             onChange={(evt, value) =>

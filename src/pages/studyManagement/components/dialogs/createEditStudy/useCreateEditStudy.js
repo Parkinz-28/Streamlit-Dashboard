@@ -48,8 +48,9 @@ const useCreateEditStudy = (props) => {
    *  Schema for validating the form fields
    */
   const schema = yup.object().shape({
-    name: yup.string().required(t('StudyNameReqMessage')).max(60, 'Not more than 60 char').trim(),
-    shortName: yup.string().required(t('ShortNameReqMessage')).max(4, 'Not more than 4 char').trim(),
+    name: yup.string().required(t('StudyNameReqMessage')).max(60, t('nameLimitErrMessage')).trim(),
+    shortName: yup.string().required(t('ShortNameReqMessage')).max(4, t('shortNameLimitErrMessage')).trim(),
+    description: yup.string().max(500, t('descriptionLimitErrMessage')).nullable(),
   });
 
   const {
