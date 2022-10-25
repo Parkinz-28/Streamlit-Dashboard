@@ -11,7 +11,7 @@ import { useEffect } from 'react';
  * @return  {<type>}        <description>
  */
 
-const useProjectGridView = () => {
+const useProjects = () => {
 
 	/**
 	 * Get all study data from database
@@ -37,4 +37,4 @@ const useProjectGridView = () => {
 };
 
 
-export default useProjectGridView;
+export default useProjects;

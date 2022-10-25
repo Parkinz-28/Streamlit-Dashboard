@@ -2,15 +2,15 @@ import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge }
 import { Reset, Pin, MoreOptionsHorizontal, Pause, PinSelected } from "@hitachivantara/uikit-react-icons"
 import React from 'react'
 import { makeStyles } from '@material-ui/styles'
-import ActiveCircle from './components/ActiveCircle'
-import DraftCircle from "./components/DraftCircle"
-import CompletedTick from './components/CompletedTick'
+import ActiveCircle from './ActiveCircle'
+import DraftCircle from "./DraftCircle"
+import CompletedTick from './CompletedTick'
 import { useTranslation } from 'react-i18next'
-import { projectStatus } from "../../core/enums"
-import useGridView from './useGridView'
+import { projectStatus } from "../../../../../core/enums"
+import useProjectCard from './useProjectCard'
 import ReactTimeAgo from 'react-time-ago'
 
-function GridView({ data }) {
+function ProjectCard({ data }) {
 
     const useStyles = makeStyles((theme) => ({
         tagLabel: {
@@ -29,8 +29,8 @@ function GridView({ data }) {
         },
         container: {
             padding: "3% 5%",
-            // background: `${theme.hv.palette.atmosphere.atmo1}`,
-            background: "#FBFCFC",
+            // backgroundColor: theme.hv?.palette?.atmosphere.atmo6,
+            backgroundColor: "#FFFFFF",
         },
         activeTextStyles: {
             color: "#2064B4",
@@ -48,8 +48,11 @@ function GridView({ data }) {
         containerZeroPadding: {
             padding: "0% 0%"
         },
+        containerLeftPadding: {
+            paddingLeft: "4%"
+        },
         cardStyle: {
-            overflow: "hidden"
+            overflow: "hidden",
         },
         topContainerElements: {
             padding: "0% 0%",
@@ -96,7 +99,7 @@ function GridView({ data }) {
         }
     }));
 
-    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution } = useGridView();
+    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution } = useProjectCard();
     const { t } = useTranslation();
 
     const pageStyles = useStyles();
@@ -106,7 +109,7 @@ function GridView({ data }) {
             <HvContainer className={pageStyles.container}>
                 <HvContainer className={pageStyles.topContainer}>
                     <HvAvatar size='MD'>{data.short_name}</HvAvatar>
-                    <HvContainer className={pageStyles.containerZeroPadding} style={{ paddingLeft: "4%" }} key={data.project_name}>
+                    <HvContainer className={pageStyles.containerLeftPadding} key={data.project_name}>
                         <HvContainer className={pageStyles.topContainerElements}>
                             <HvTypography variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
                             <HvContainer className={pageStyles.topContainerElements}>
@@ -115,7 +118,7 @@ function GridView({ data }) {
                             </HvContainer>
                         </HvContainer>
                         <HvContainer className={pageStyles.containerZeroPadding}>
-                            {data.tags.length >= 3 ? <><HvTag label={data.tags[0].name} className={pageStyles.tagLabel}></HvTag><HvTag label={data.tags[1].name} className={pageStyles.tagLabel}></HvTag><HvTag label="..." className={pageStyles.tagLabel}></HvTag></> :
+                            {data.tags.length === 0 ? "" : data.tags.length >= 3 ? <><HvTag label={data.tags[0].name} className={pageStyles.tagLabel}></HvTag><HvTag label={data.tags[1].name} className={pageStyles.tagLabel}></HvTag><HvTag label="..." className={pageStyles.tagLabel}></HvTag></> :
                                 data.tags.length === 2 ? <><HvTag label={data.tags[0].name} className={pageStyles.tagLabel}></HvTag><HvTag label={data.tags[1].name} className={pageStyles.tagLabel}></HvTag></> : <HvTag label={data.tags[0].name} className={pageStyles.tagLabel}></HvTag>}
                         </HvContainer>
                     </HvContainer>
@@ -128,7 +131,7 @@ function GridView({ data }) {
                 <hr className={pageStyles.seperatorLineStyles} />
                 <HvContainer className={pageStyles.bottomContainer} key={data.short_name}>
                     <HvContainer className={pageStyles.bottomContainerLeft}>
-                        <Reset /><HvTypography><ReactTimeAgo date={new Date(`${data.created_at}`)} locale="en-US" /></HvTypography>
+                        <Reset /><HvTypography><ReactTimeAgo date={new Date(`${data.updated_at || data.created_at}`)} locale="en-US" /></HvTypography>
                     </HvContainer>
                     {data.status === projectStatus.DRAFT ? <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<DraftCircle />} className={pageStyles.buttonPadding} /><HvTypography>{projectStatus.DRAFT}</HvTypography></HvButton> :
                         data.status === projectStatus.ACTIVE ? <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<ActiveCircle />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.activeTextStyles}>{projectStatus.ACTIVE}</HvTypography></HvButton> :
@@ -139,12 +142,12 @@ function GridView({ data }) {
         </HvCard>
     )
 }
-GridView.propTypes = {
+ProjectCard.propTypes = {
 
 }
 
-GridView.defaultProps = {
+ProjectCard.defaultProps = {
 
 }
 
-export default GridView
+export default ProjectCard

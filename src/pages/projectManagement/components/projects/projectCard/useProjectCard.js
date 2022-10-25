@@ -8,7 +8,7 @@
  * @return  {<type>}        <description>
  */
 
-const useGridView = () => {
+const useProjectCard = () => {
 
     const unPinnningProject = (data) =>{
         alert(`This will unpin the ${data.project_name} project`)
@@ -34,4 +34,4 @@ const useGridView = () => {
 };
 
 
-export default useGridView;
+export default useProjectCard;

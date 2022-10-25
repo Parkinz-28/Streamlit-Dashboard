@@ -3,6 +3,7 @@ export const defaultAppTheme = {
     name: "gridstar",
     palette: {
       atmosphere: {
+        atmo3:"#FFFFFF",
         atom6:"#ffffff",
         atmo7: "#f7f7f7"
       },

@@ -14,8 +14,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Cards, Filters, List, Add } from "@hitachivantara/uikit-react-icons";
 import { projectListDisplayType } from "../../core/enums";
-import ProjectsGridView from "./components/projectsGridView/ProjectsGridView";
-import ProjectsListView from "./components/projectsListView/ProjectsListView";
+import Projects from "./components/projects/Projects"
 
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: 'flex', justifyContent: 'flex-end' },
@@ -48,7 +47,7 @@ function ProjectManagementView({ projectName, projectType }) {
         </HvGrid>
       </HvGrid>
       <HvGrid item lg={12}>
-        {projectDisplayType === "Grid" ? <ProjectsGridView /> : <ProjectsListView />}
+        {projectDisplayType === "Grid" ? <Projects /> : ""}
       </HvGrid>
     </HvContainer>
 
