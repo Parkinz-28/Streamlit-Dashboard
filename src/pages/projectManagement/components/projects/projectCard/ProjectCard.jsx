@@ -1,7 +1,7 @@
 import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge } from '@hitachivantara/uikit-react-core'
 import { Reset, Pin, MoreOptionsHorizontal, Pause, PinSelected } from "@hitachivantara/uikit-react-icons"
 import React from 'react'
-import { makeStyles } from '@material-ui/styles'
+import { makeStyles } from '@mui/styles'
 import ActiveCircle from './ActiveCircle'
 import DraftCircle from "./DraftCircle"
 import CompletedTick from './CompletedTick'
@@ -29,16 +29,13 @@ function ProjectCard({ data }) {
         },
         container: {
             padding: "3% 5%",
-            // backgroundColor: theme.hv?.palette?.atmosphere.atmo6,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: theme.hv.palette.atmosphere.atmo3,
         },
         activeTextStyles: {
-            color: "#2064B4",
-            // color: `${theme.hv.palette.accent.acce2}`
+            color: theme.hv.palette.accent.acce2,
         },
         completedTextStyles: {
-            color: "#2D825D",
-            // color: `${theme.hv.palette.semantic.sema1}`
+            color: theme.hv.palette.semantic.sema1,
         },
         topContainer: {
             padding: "0% 0%",
@@ -80,18 +77,11 @@ function ProjectCard({ data }) {
             minWidth: "100px",
             padding: "5px 10px",
             borderRadius: "4px",
-            backgroundColor: `${data.status === projectStatus.ACTIVE ? "#D3E9F6"
-                // `${theme.hv.palette.semantic.sema7}`
-                : data.status === projectStatus.COMPLETED ? "#E5F4EE"
-                    // `${theme.hv.palette.semantic.sema8}`
-                    : data.status === projectStatus.DRAFT ? "#FBFCFC"
-                        // `${theme.hv.palette.atmosphere.atmo1}`
-                        : "#E8E8E8"
-                // `${theme.hv.palette.atmosphere.atmo3}`
-                }`,
-            border: `${data.status === projectStatus.DRAFT ? "1px solid #CCCED0"
-                // `${theme.hv.palette.atmosphere.atmo4}` 
-                : ""}`,
+            backgroundColor: `${data.status === projectStatus.ACTIVE ? theme.hv.palette.semantic.sema7
+                : data.status === projectStatus.COMPLETED ? theme.hv.palette.semantic.sema8
+                    : data.status === projectStatus.DRAFT ? theme.hv.palette.atmosphere.atmo1
+                        : theme.hv.palette.atmosphere.atmo4}`,
+            border: `${data.status === projectStatus.DRAFT ? `1px solid ${theme.hv.palette.atmosphere.atmo4}` : ""}`,
             pointerEvents: "none"
         },
         buttonPadding: {
