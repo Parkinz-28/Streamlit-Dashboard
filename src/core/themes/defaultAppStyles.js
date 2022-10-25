@@ -17,5 +17,14 @@ export const defaultAppStyles = makeStyles((theme) => ({
         "& .HvBaseInput-inputBorderContainer": {
             display: "none"
         },
-    }
+    },
+    dialogHeight: {
+        "& .HvDialog-paper": {
+            maxHeight: "100%",
+        },
+        "& .HvDialog-paper:not(.fullscreen)": {
+            maxHeight: "100%",
+        }
+    },
+
 }));
