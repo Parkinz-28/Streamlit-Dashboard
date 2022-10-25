@@ -48,8 +48,8 @@ const useCreateEditStudy = (props) => {
    *  Schema for validating the form fields
    */
   const schema = yup.object().shape({
-    name: yup.string().required(t('StudyNameReqMessage')),
-    shortName: yup.string().required(t('ShortNameReqMessage')),
+    name: yup.string().required(t('StudyNameReqMessage')).max(60, 'Not more than 60 char').trim(),
+    shortName: yup.string().required(t('ShortNameReqMessage')).max(4, 'Not more than 4 char').trim(),
   });
 
   const {
@@ -102,13 +102,20 @@ const useCreateEditStudy = (props) => {
       createEditStudyResponce = updateStudyData({
         variables: {
           study_id: props.selectedStudyData.study_id,
-          objects: {
-            study_id: props.selectedStudyData.study_id,
+          study_data: {
             name: data.name,
-            description: data.description,
             short_name: data.shortName,
-            tags: { data: listOfTags }
-          }
+            description: data.description
+          },
+          tagged_data:
+            listOfTags.map((item) => {
+              return {
+                name: item.name,
+                value: item.value,
+                entity_id: props.selectedStudyData.study_id,
+                entity_type: "STUDY"
+              }
+            })
         }
       });
     }
