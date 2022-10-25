@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { GET_ALL_PROJECTS } from '../../../../core/services/dataService/projects/queries'
 import { useLazyQuery } from "@apollo/client";
 import { useEffect } from 'react';
@@ -30,10 +31,18 @@ const useProjects = () => {
         "filter_offset": 0
     }
     });
-    }, []);    
+    }, []);
 
+    const fetchMoreData = () => {
+      data.search_projects.length <= 10 ?
+      setHasMore(true)
+          : 
+      setHasMore(false)
+  }
 
-	return { loading, error, data}
+  const [hasMore, setHasMore] = useState(true);
+
+	return { loading, error, data, fetchMoreData, hasMore}
 };
 
 

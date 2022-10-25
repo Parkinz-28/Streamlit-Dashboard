@@ -1,43 +1,34 @@
-import { HvContainer, HvLoading, HvSimpleGrid } from '@hitachivantara/uikit-react-core'
-// import { useRef } from "react";
-import clsx from "clsx"
-// import useLazyLoad from "./useLazyLoading";
+import { HvLoading, HvSimpleGrid } from '@hitachivantara/uikit-react-core'
 import useProjectGridView from './useProjects'
 import ProjectCard from './projectCard/ProjectCard'
-
-// const NUM_PER_PAGE = 24;
-// const TOTAL_PAGES = 5;
+import InfiniteScroll from 'react-infinite-scroll-component';
+import { makeStyles } from '@mui/styles';
 
 function Projects() {
 
-    const { loading, error, data } = useProjectGridView();
+    const { loading, error, data, fetchMoreData, hasMore } = useProjectGridView();
     console.log('test', data, error, loading);
 
-    // const projectDetails = projectData;
-    // const triggerRef = useRef(null);
-    // const onGrabData = (currentPage) => {
-    //     console.log(currentPage)
-    //     return new Promise((resolve) => {
-    //         setTimeout(() => {
-    //             const data = projectDetails.slice(
-    //                 ((currentPage - 1) % TOTAL_PAGES) * NUM_PER_PAGE,
-    //                 NUM_PER_PAGE * (currentPage % TOTAL_PAGES));
-    //             console.log(data);
-    //             resolve(data);
-    //         }, 3000);
-    //     });
-    // };
-    // const { data, loading } = useLazyLoad({ triggerRef, onGrabData });
+    const useStyles = makeStyles((theme) => ({
+        loadingStyles: {
+            padding: "10%"
+        }
+    }))
+
+    const pageStyles = useStyles();
 
     return (
-        <>
+        <InfiniteScroll
+            dataLength={4}
+            loader={<HvLoading className={pageStyles.loadingStyles} />}
+            next={fetchMoreData}
+            hasMore={hasMore}
+        >
             {data ? <HvSimpleGrid cols={4} spacing="sm">
-                {data.search_projects.map((e) => (<ProjectCard data={e} />))}
+                {console.log(data.search_projects.length)}
+                {data.search_projects.map((e) => { return <ProjectCard data={e} /> })}
             </HvSimpleGrid > : ""}
-            <HvContainer className={clsx("trigger", { visible: loading })}>
-                <HvLoading />
-            </HvContainer>
-        </>
+        </InfiniteScroll>
     )
 }
 
