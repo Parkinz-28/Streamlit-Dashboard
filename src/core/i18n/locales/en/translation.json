@@ -46,7 +46,7 @@
     "LoginLabel": "Login",
     "StudyGroupDialogTitle": "Group",
     "StudyGroupDialogSnackSuccesMessage": "Group Saved",
-    "nameLimitErrMessage": "Name must be between 1 and 60 characters long.",
-    "shortNameLimitErrMessage": "Short mame must be between 1 and 4 characters long.",
-    "descriptionLimitErrMessage": "Description be between 0 and 500 characters long."
+    "NameLimitErrMessage": "Name must be between 1 and 60 characters long.",
+    "ShortNameLimitErrMessage": "Short mame must be between 1 and 4 characters long.",
+    "DescriptionLimitErrMessage": "Description must be between 0 and 500 characters long."
 }
