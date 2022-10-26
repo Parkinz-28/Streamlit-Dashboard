@@ -29,7 +29,6 @@
     "Draft": "DRAFT",
     "Active": "ACTIVE",
     "Completed": "COMPLETED",
-    "On-Hold": "ON-HOLD",
     "StudyNameReqMessage": "Name is required",
     "ShortNameReqMessage": "Short Name is required",
     "SubmitBtnLabel": "Submit",
