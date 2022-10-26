@@ -24,6 +24,7 @@ import { useState } from "react";
 import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
 import { useEffect } from "react";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
+import Test from "./test";
 
 
 const useStyles = makeStyles((theme) => ({
@@ -91,16 +92,15 @@ function CreateNewProject(props) {
     addStation,
     countryData,
     setListOfStation,
-    handleCountryDropdownValue
-
+    handleCountryDropdownValue,
+    name,
+    setName,
+    selectedCountry,
+    setSelectedCountry
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
 const appStyles = defaultAppStyles();
-const result = []
-const listOfCountries = countryData.data?.country.map(data => data.country_name)
-listOfCountries?.forEach((prop, index) => result[index] = {label: prop})
-const countryResult = {}
 
   const displayStation = () => {
    return stations.map((element,index) => (
@@ -111,18 +111,21 @@ const countryResult = {}
         <Controller name={"stationName" + [index]} control={control}  render={({ field: { name } }) => 
         ( 
             <HvInput name={name} label={t("StationName")} disableClear 
-            className={appStyles.inputDefaultStyle}
+              className={appStyles.inputDefaultStyle}
               status={parseStatus(name)}
               statusMessage={parseStatusMessage(name)}
-              onChange={(evt, value) =>
+              onChange={(evt, value) =>{
                 setValue(name, value, { shouldValidate: true })
+                console.log(value)
+                setName(value)
+              }
               }
             />
              )}
         />
         <br />
         </HvGrid>
-
+        {console.log(element)}
         <HvGrid item md={6}>
             <Controller name={"stationCountry" + [index]} control={control} render={({ field: { name } }) => 
             (
@@ -130,20 +133,14 @@ const countryResult = {}
             name={name}
             label={t("StationCountry")}
             id="dropdown"
-            values={result}
+            values={[...element.stationCountry]} 
             onChange={(selection) =>
               {
                 const value = selection.label
                 console.log('value', value)
                 console.log('station index', stations[index])
-                // stations[index].stationCountry = selection.label
-                // setListOfStation([...stations])
-                // const list = [...stations]
-                // setListOfStation(countryResult.push(stations))
-                // list[index]=value
-                // console.log('name', name)
                 setValue(name, value, {shouldValidate: false})
-                // handleCountryDropdownValue(stations)
+                console.log(value);
               }
             }
             status={parseStatus(name)}
@@ -224,7 +221,7 @@ const countryResult = {}
               </HvGrid>
             </HvGrid>
           </div>
-
+          {/* <Test/> */}
           <HvLabel className={styling.tagText} id="projectDialogBase" label={t("Tags")} />
           <div className={styling.addButton}>
             <TagsView
@@ -240,7 +237,7 @@ const countryResult = {}
             category="ghost"
             startIcon={<Add />}
             className={styling.addStationBtn}
-            onClick={addStation}
+            onClick={()=>{addStation(name,selectedCountry)}}
           >
             {t("AddStation")}
           </HvButton>

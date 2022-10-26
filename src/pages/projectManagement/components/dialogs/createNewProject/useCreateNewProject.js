@@ -1,26 +1,50 @@
 import { useMutation, useQuery } from "@apollo/client";
 import { useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { useForm, useFieldArray } from "react-hook-form";
 import { CREATE_PROJECT } from "../../../../../core/services/dataService/projects/mutations";
-import { INVALID, VALID, ERROR, CLICK_AWAY } from "../../../../../core/constants";
+import {
+  INVALID,
+  VALID,
+  ERROR,
+  CLICK_AWAY,
+} from "../../../../../core/constants";
 import { useEffect } from "react";
 import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/queries";
 
 const useCreateNewProject = (props) => {
-
   const [open, setOpen] = useState(false);
-  const [openSnack, setOpenSnack] = useState(false)
-  const [variant, setVariant] = useState('')
-  const [snackMessage, setSnackMessage] = useState('')
-  const [createNewProject, { data, loading, error }] = useMutation(CREATE_PROJECT);
-  const [listOfTags, setListOfTags] = useState([])
-  const [stations, setListOfStation] = useState([{ stationName: '', stationCountry: [] }])
+  const [openSnack, setOpenSnack] = useState(false);
+  const [variant, setVariant] = useState("");
+  const [snackMessage, setSnackMessage] = useState("");
+  const [createNewProject, { data, loading, error }] =
+    useMutation(CREATE_PROJECT);
+  const [listOfTags, setListOfTags] = useState([]);
+  const [name, setName] = useState("");
+  const [selectedCountry, setSelectedCountry] = useState([]);
+
   const { t } = useTranslation();
   const countryData = useQuery(GET_COUNTRIES);
 
+  const countryList = [];
+  const listOfCountries = countryData.data?.country.map(
+    (data) => data.country_name
+  );
+  listOfCountries?.forEach(
+    (prop, index) => (countryList[index] = { label: prop, selected: false })
+  );
+  const [stations, setListOfStation] = useState([
+    { stationName: "", stationCountry: [] },
+  ]);
+
+  useEffect(() => {
+    setListOfStation([{ stationName: "", stationCountry: [...countryList] }]);
+  }, []);
+
+  console.log(stations);
+  console.log(countryList);
 
   const onAddTag = (tag) => {
     listOfTags.push(tag);
@@ -34,32 +58,33 @@ const useCreateNewProject = (props) => {
     );
   };
 
-
   let schemaDetails = {
-    name: yup.string().required(t('StudyNameReqMessage')),
-    shortName: yup.string().required(t('ShortNameReqMessage')),
+    name: yup.string().required(t("StudyNameReqMessage")),
+    shortName: yup.string().required(t("ShortNameReqMessage")),
   };
 
   stations.map((element, index) => {
-    schemaDetails['stationName' + index] = yup.string().required(t('StationNameReqMessage'));
+    schemaDetails["stationName" + index] = yup
+      .string()
+      .required(t("StationNameReqMessage"));
     // schemaDetails['stationCountry' + index] = yup.array().required("Select country").min(1);
   });
 
   const schema = yup.object().shape(schemaDetails);
 
   /**
-  * Close Study dialog
-  */
+   * Close Study dialog
+   */
   const handleCloseProjectDialog = () => {
     props.handleCreateProjectDialog(false);
-  }
+  };
 
   const addStation = () => {
-    console.log('stations before', stations)
-
-    setListOfStation([...stations, { stationName: '', stationCountry: [] }])
-    console.log('stations from add', stations)
-  }
+    setListOfStation([
+      ...stations,
+      { stationName: name, stationCountry: [...countryList] },
+    ]);
+  };
 
   // const handleCountryDropdownValue = (station) => {
   //   console.log('stations in handle', station.map(i => i.stationCountry))
@@ -90,7 +115,7 @@ const useCreateNewProject = (props) => {
   // console.log('stations', data)
 
   const onSubmit = (data) => {
-    console.log('data from mutation', data)
+    console.log("data from mutation", data);
 
     if (errors.length) {
       return;
@@ -119,11 +144,14 @@ const useCreateNewProject = (props) => {
       },
     });
 
-    getNewProjectResponse.then(res => { props.handleCreateProjectDialog(false, true) },
-      err => {
+    getNewProjectResponse.then(
+      (res) => {
+        props.handleCreateProjectDialog(false, true);
+      },
+      (err) => {
         setVariant(ERROR);
         setSnackMessage(t("CreateProjectFailedMessage"));
-        setOpenSnack(true);;
+        setOpenSnack(true);
       }
     );
     return false;
@@ -136,7 +164,7 @@ const useCreateNewProject = (props) => {
     props.handleCreateProjectDialog(false);
     //   reset();
     // }
-  }
+  };
 
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
@@ -166,14 +194,11 @@ const useCreateNewProject = (props) => {
     addStation,
     countryData,
     setListOfStation,
-    // handleCountryDropdownValue
-
-    //   fields,
-    // numberOfStations,
-    // append,
-    // register,
-    //   countryList,
-    //   setCountryList
+    // handleCountryDropdownValue,
+    name,
+    setName,
+    selectedCountry,
+    setSelectedCountry,
   };
 };
 
