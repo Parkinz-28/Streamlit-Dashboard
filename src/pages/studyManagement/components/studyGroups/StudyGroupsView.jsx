@@ -31,7 +31,7 @@ const useStyles = makeStyles((theme) => ({
         borderRight: `3px solid ${theme.hv.palette.atmosphere.atmo3}`,
 
     },
-    studyGroupPanelTitle: {
+    studyGroupLeftPanelContainer: {
         paddingBottom: "10px"
     },
     iconAndText: {
@@ -80,7 +80,7 @@ function StudyGroupsView(props) {
             <HvGrid container spacing={0}>
                 <HvGrid>
                     <HvPanel className={classes.studyGroupLeftPanel}>
-                        <HvGrid container spacing={0} className={classes.studyGroupPanelTitle}>
+                        <HvGrid container spacing={0} className={classes.studyGroupLeftPanelContainer}>
                             <HvGrid item xs={3} sm={3} md={1} lg={10} xl={10}>
                                 <HvTypography className={classes.groupDialogTitle}>{t('StudyGroupDialogTitle')}</HvTypography>
                             </HvGrid>
