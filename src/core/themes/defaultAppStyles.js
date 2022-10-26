@@ -25,5 +25,15 @@ export const defaultAppStyles = makeStyles((theme) => ({
                 }
             },
         }
-    },    
+    },
+    secondaryLayoutBtn: {
+        "& .HvButton-root": {
+            backgroundColor: theme.hv.palette.atmosphere.atmo2,
+            border: 'none',
+            '&:hover': {
+                background: theme.hv.palette.atmosphere.atmo3,
+                border: 'none'
+            }
+        }
+    }
 }));
