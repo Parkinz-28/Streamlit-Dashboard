@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
 import { INVALID, VALID, ERROR, CLICK_AWAY, NAME_SCHEMA, SHORT_NAME_SCHEMA, DESCRIPTION } from "../../../../../core/constants";
 import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries";
+import { entityType } from "../../../../../core/enums";
 
 
 const useCreateEditStudy = (props) => {
@@ -48,8 +49,9 @@ const useCreateEditStudy = (props) => {
    *  Schema for validating the form fields
    */
   const schema = yup.object().shape({
-    name: yup.string().required(t('StudyNameReqMessage')),
-    shortName: yup.string().required(t('ShortNameReqMessage')),
+    name: yup.string().required(t('StudyNameReqMessage')).max(60, t('NameLimitErrMessage')).trim(),
+    shortName: yup.string().required(t('ShortNameReqMessage')).max(4, t('ShortNameLimitErrMessage')).trim(),
+    description: yup.string().max(500, t('DescriptionLimitErrMessage')).nullable(),
   });
 
   const {
@@ -102,13 +104,20 @@ const useCreateEditStudy = (props) => {
       createEditStudyResponce = updateStudyData({
         variables: {
           study_id: props.selectedStudyData.study_id,
-          objects: {
-            study_id: props.selectedStudyData.study_id,
+          study_data: {
             name: data.name,
-            description: data.description,
             short_name: data.shortName,
-            tags: { data: listOfTags }
-          }
+            description: data.description
+          },
+          tagged_data:
+            listOfTags.map((item) => {
+              return {
+                name: item.name,
+                value: item.value,
+                entity_id: props.selectedStudyData.study_id,
+                entity_type: entityType.STUDY
+              }
+            })
         }
       });
     }
