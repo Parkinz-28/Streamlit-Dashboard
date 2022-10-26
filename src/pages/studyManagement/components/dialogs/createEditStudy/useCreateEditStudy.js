@@ -15,6 +15,7 @@ const useCreateEditStudy = (props) => {
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState('default');
   const [snackMessage, setSnackMessage] = useState('');
+  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -143,11 +144,12 @@ const useCreateEditStudy = (props) => {
   const handleCloseStudyDialog = () => {
     if (getValues('name') || getValues('shortName')) {
       const confirmText = t('OnCancelConfimationMessage')
-      const res = window.confirm(confirmText);
-      if (res) {
-        props.handleCreateStudyDialog(false);
-        reset();
-      }
+      setConfirmationDialog(true);
+      // const res = window.confirm(confirmText);
+      // if (res) {
+      //   props.handleCreateStudyDialog(false);
+      //   reset();
+      // }
     }
     else {
       props.handleCreateStudyDialog(false);
@@ -163,7 +165,9 @@ const useCreateEditStudy = (props) => {
     onDeleteTag, handleSubmit,
     control, setValue, handleSnackClose, openSnack, variant,
     snackMessage,
-    handleCloseStudyDialog
+    handleCloseStudyDialog,
+    openConfirmationDialog,
+    setConfirmationDialog
   };
 };
 

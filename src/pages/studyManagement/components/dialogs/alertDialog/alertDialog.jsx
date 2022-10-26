@@ -1,0 +1,44 @@
+import * as React from 'react';
+import {
+  HvDialog,
+  HvDialogTitle,
+  HvDialogContent,
+  HvTe,
+  HvDialogActions,
+  HvButton
+} from "@hitachivantara/uikit-react-core";
+import { useTranslation } from 'react-i18next';
+
+export default function AlertDialog(props) {
+  const { t } = useTranslation();
+
+
+  const handleClose = () => {
+    props.setConfirmationMsg(false);
+  };
+
+  const handleClickOK = () => {
+    props.handleCreateStudyDialog(false);
+    handleClose();
+  };
+
+  return (
+    <HvDialog
+      open={props.confirmationMsg}
+      onClose={handleClose}
+      aria-labelledby="alert-dialog-title"
+      aria-describedby="alert-dialog-description"
+    >
+      <HvDialogTitle id="alert-dialog-title">
+        {"Grid Star"}
+      </HvDialogTitle>
+      <HvDialogContent>
+        {t('OnCancelConfimationMessage')}
+      </HvDialogContent>
+      <HvDialogActions>
+        <HvButton onClick={handleClickOK} category="ghost">OK</HvButton>
+        <HvButton onClick={handleClose} autoFocus>CANCEL</HvButton>
+      </HvDialogActions>
+    </HvDialog >
+  );
+}
