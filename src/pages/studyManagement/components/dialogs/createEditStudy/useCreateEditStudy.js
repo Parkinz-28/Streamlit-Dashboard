@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
 import { INVALID, VALID, ERROR, CLICK_AWAY, NAME_SCHEMA, SHORT_NAME_SCHEMA, DESCRIPTION } from "../../../../../core/constants";
 import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries";
+import { entityType } from "../../../../../core/enums";
 
 
 const useCreateEditStudy = (props) => {
@@ -114,7 +115,7 @@ const useCreateEditStudy = (props) => {
                 name: item.name,
                 value: item.value,
                 entity_id: props.selectedStudyData.study_id,
-                entity_type: "STUDY"
+                entity_type: entityType.STUDY
               }
             })
         }
