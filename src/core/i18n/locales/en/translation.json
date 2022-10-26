@@ -52,5 +52,8 @@
     "ClickHereLabel": "Please click the following link to",
     "LoginLabel": "Login",
     "StudyGroupDialogTitle": "Group",
-    "StudyGroupDialogSnackSuccesMessage": "Group Saved"
+    "StudyGroupDialogSnackSuccesMessage": "Group Saved",
+    "NameLimitErrMessage": "Name must be between 1 and 60 characters long.",
+    "ShortNameLimitErrMessage": "Short mame must be between 1 and 4 characters long.",
+    "DescriptionLimitErrMessage": "Description must be between 0 and 500 characters long."
 }
