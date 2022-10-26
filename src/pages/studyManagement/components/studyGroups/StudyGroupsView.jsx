@@ -81,10 +81,10 @@ function StudyGroupsView(props) {
                 <HvGrid>
                     <HvPanel className={classes.studyGroupLeftPanel}>
                         <HvGrid container spacing={0} className={classes.studyGroupLeftPanelContainer}>
-                            <HvGrid item xs={3} sm={3} md={1} lg={10} xl={10}>
+                            <HvGrid item xs={3} sm={6} md={10} lg={10} xl={10}>
                                 <HvTypography className={classes.groupDialogTitle}>{t('StudyGroupDialogTitle')}</HvTypography>
                             </HvGrid>
-                            <HvGrid item xs={1} sm={1} md={1} lg={2} xl={2}>
+                            <HvGrid item xs={1} sm={2} md={2} lg={2} xl={2}>
                                 <HvButton id="addStudy" icon category="ghost" onClick={() => {
                                     props.setOpenDialog(true);
                                 }}>
