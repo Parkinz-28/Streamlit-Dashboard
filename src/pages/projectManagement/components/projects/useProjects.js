@@ -16,7 +16,7 @@ const useProjects = () => {
   const [getAllProjects] = useLazyQuery(GET_ALL_PROJECTS);
   const [projectsList, setProjectsList] = useState([]);
   const [hasMore, setHasMore] = useState(true);
-  const increment = 4;
+  const increment = 24;
   const [count, setCount] = useState(increment);
 
   /**

@@ -74,8 +74,8 @@ function ProjectCard({ data }) {
         },
         bottomContainerRight: {
             width: "auto",
-            minWidth: "100px",
-            padding: "5px 10px",
+            minWidth: "80px",
+            padding: "5px 0",
             borderRadius: "4px",
             backgroundColor: `${data.status === projectStatus.ACTIVE ? theme.hv.palette.semantic.sema7
                 : data.status === projectStatus.COMPLETED ? theme.hv.palette.semantic.sema8
@@ -84,8 +84,17 @@ function ProjectCard({ data }) {
             border: `${data.status === projectStatus.DRAFT ? `1px solid ${theme.hv.palette.atmosphere.atmo4}` : ""}`,
             pointerEvents: "none"
         },
+        buttonOnHold: {
+            minWidth: "110px"
+        },
+        buttonCompleted: {
+            minWidth: "120px"
+        },
+        buttonActive: {
+            minWidth: "90px"
+        },
         buttonPadding: {
-            padding: `15% ${data.status === projectStatus.ON_HOLD ? '0%' : '15%'} 15% 0%`
+            paddingRight: `${data.status === projectStatus.ON_HOLD ? '0' : '10px'}`
         }
     }));
 
@@ -123,10 +132,11 @@ function ProjectCard({ data }) {
                     <HvContainer className={pageStyles.bottomContainerLeft}>
                         <Reset /><HvTypography><ReactTimeAgo date={new Date(`${data.updated_at || data.created_at}`)} locale="en-US" /></HvTypography>
                     </HvContainer>
-                    {data.status === projectStatus.DRAFT ? <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<DraftCircle />} className={pageStyles.buttonPadding} /><HvTypography>{projectStatus.DRAFT}</HvTypography></HvButton> :
-                        data.status === projectStatus.ACTIVE ? <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<ActiveCircle />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.activeTextStyles}>{projectStatus.ACTIVE}</HvTypography></HvButton> :
-                            data.status === projectStatus.COMPLETED ? <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<CompletedTick />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.completedTextStyles}>{projectStatus.COMPLETED}</HvTypography></HvButton> :
-                                <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<Pause />} className={pageStyles.buttonPadding} /><HvTypography>{projectStatus.ON_HOLD}</HvTypography></HvButton>}
+                    {data.status === projectStatus.DRAFT ? <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<DraftCircle />} className={pageStyles.buttonPadding} /><HvTypography>{t("Draft")}</HvTypography></HvButton> :
+                        data.status === projectStatus.ACTIVE ? <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonActive].join(" ")}><HvBadge icon={<ActiveCircle />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.activeTextStyles}>{t("Active")}</HvTypography></HvButton> :
+                            data.status === projectStatus.COMPLETED ? <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonCompleted].join(" ")}><HvBadge icon={<CompletedTick />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.completedTextStyles}>{t("Completed")}</HvTypography></HvButton> :
+                                <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonOnHold].join(" ")}><HvBadge icon={<Pause />} className={pageStyles.buttonPadding} /><HvTypography>{t("OnHold")}</HvTypography></HvButton>
+                    }
                 </HvContainer>
             </HvContainer>
         </HvCard>
