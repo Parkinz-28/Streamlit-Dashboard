@@ -8,20 +8,19 @@ import {
   HvButton
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
+import useConfirmationDialog from './useConfirmationDialog';
+import { makeStyles } from "@mui/styles";
+
+const useStyles = makeStyles((theme) => ({
+  titleStyle: {
+    marginBottom: 20
+  }
+}));
 
 export default function ConfirmationDialog(props) {
   const { t } = useTranslation();
-
-
-  const handleClose = () => {
-    props.setConfirmationMsg(false);
-  };
-
-  const handleClickOK = () => {
-    props.handleCreateStudyDialog(false);
-    handleClose();
-  };
-
+  const { handleClose, handleClickOK } = useConfirmationDialog(props);
+  const classes = useStyles();
   return (
     <HvDialog
       open={props.confirmationMsg}
@@ -29,8 +28,8 @@ export default function ConfirmationDialog(props) {
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
     >
-      <HvDialogTitle id="alert-dialog-title">
-        {"Grid Star"}
+      <HvDialogTitle id="alert-dialog-title" className={classes.titleStyle}>
+        {""}
       </HvDialogTitle>
       <HvDialogContent>
         {t('OnCancelConfimationMessage')}
