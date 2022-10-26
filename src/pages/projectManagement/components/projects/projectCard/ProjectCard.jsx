@@ -29,7 +29,7 @@ function ProjectCard({ data }) {
         },
         container: {
             padding: "3% 5%",
-            backgroundColor: theme.hv.palette.atmosphere.atmo3,
+            backgroundColor: theme.hv.palette.atmosphere.atmo1,
         },
         activeTextStyles: {
             color: theme.hv.palette.accent.acce2,
