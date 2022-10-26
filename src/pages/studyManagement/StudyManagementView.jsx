@@ -8,6 +8,7 @@ import { CreateEditStudyView } from "./components";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import StudiesView from "./components/studies/StudiesView"
 import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../core/constants";
+import { defaultAppStyles } from "./../../core/themes/defaultAppStyles";
 const useStyles = makeStyles((theme) => ({
 	sampleComponentStyle: {
 		fontWeight: "bold",
@@ -21,12 +22,16 @@ const useStyles = makeStyles((theme) => ({
 		padding: "16% 0% ",
 		height: "95vh",
 		overflow: "hidden"
+	},
+	textPadding: {
+		paddingBottom: "20px"
 	}
 }));
 
 function StudyManagementView() {
 	const classes = useStyles();
 	const { t } = useTranslation();
+	const appStyles = defaultAppStyles();
 	const { loading, error, data,
 		handleCreateStudyDialog,
 		openDialog, openSnack, setOpenSnack,
@@ -41,15 +46,18 @@ function StudyManagementView() {
 					<HvTypography variant="disabledText" className={classes.textPadding}>
 						{t('NoStudy')}
 					</HvTypography>
-					<HvButton
-					    id="newStudy"
-						startIcon={<Add />}
-						category="secondary"
-						onClick={() => { handleCreateStudyDialog(true) }}
-					>
-						{" "}
-						{t('NewItemLabel')}{" "}
-					</HvButton>
+					<div className={appStyles.secondaryLayoutBtn}>
+						<HvButton
+
+							id="newStudy"
+							startIcon={<Add />}
+							category="secondary"
+							onClick={() => { handleCreateStudyDialog(true) }}
+						>
+							{" "}
+							{t('NewItemLabel')}{" "}
+						</HvButton>
+					</div>
 				</div> : <HvLoading className={classes.content} />}
 			{openDialog && <CreateEditStudyView handleCreateStudyDialog={handleCreateStudyDialog} openDialog={openDialog} selectedStudyData={selectedStudyData} />}
 			<HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />

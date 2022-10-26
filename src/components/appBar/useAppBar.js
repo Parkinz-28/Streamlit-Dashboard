@@ -1,15 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from 'react-router'
 import ROUTECONTANT from "../../core/routeConstants";
 import { handleLogout } from "../../core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
+import { useLocation } from 'react-router-dom';
 
 const useAppBar = () => {
+  const location = useLocation();
   const Navigate = useNavigate();
   const { instance } = useMsal();
 
   const [anchorEl, setAnchorEl] = useState(null);
-  const [projectNavColor, setProjectNav] = useState(true);
+  const [projectNavColor, setProjectNav] = useState(false);
   /**
    * Redirect to home page
    */
@@ -17,11 +19,17 @@ const useAppBar = () => {
     setProjectNav(true);
     Navigate(`/${ROUTECONTANT.PROJECT}`)
   };
-
+  useEffect(() => {
+    let param =location.pathname.split('/');
+    if(param[1] === ROUTECONTANT.PROJECT || param[1] === ''){
+      setProjectNav(true);
+    }
+  }, []);
   /**
    * Redirect to study managment page
    */
   const onStudy = () => {
+    setProjectNav(false);
     Navigate(`/${ROUTECONTANT.STUDY}`);
   }
 
