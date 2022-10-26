@@ -17,9 +17,10 @@ import { Cards, Filters, List, Add } from "@hitachivantara/uikit-react-icons";
 import { projectListDisplayType } from "../../core/enums";
 import { CreateNewProject } from "./components";
 import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../core/constants";
+import Projects from "./components/projects/Projects"
 
 const useStyles = makeStyles((theme) => ({
-  rightBase: { display: 'flex', justifyContent:'flex-end' },
+  rightBase: { display: 'flex', justifyContent: 'flex-end' },
   topPadding: { padding: "1% 1%" },
   buttonMargin: { marginRight: '2.5%' },
 }));
@@ -85,31 +86,13 @@ function ProjectManagementView({ projectName, projectType }) {
             <Filters />
           </HvButton>
           <HvMultiButton>
-            <HvButton
-              key="1"
-              selected={projectDisplayType === projectListDisplayType.Grid}
-              onClick={() => {
-                onProjectDisplayTypeChange(projectListDisplayType.Grid);
-              }}
-              icon
-            >
-              <Cards />
-            </HvButton>
-            <HvButton
-              key="2"
-              selected={projectDisplayType === projectListDisplayType.List}
-              onClick={() => {
-                onProjectDisplayTypeChange(projectListDisplayType.List);
-              }}
-              icon
-            >
-              <List />
-            </HvButton>
+            <HvButton key="1" selected={projectDisplayType === projectListDisplayType.Grid} onClick={() => { onProjectDisplayTypeChange(projectListDisplayType.Grid) }} icon><Cards /></HvButton>
+            <HvButton key="2" disabled selected={projectDisplayType === projectListDisplayType.List} onClick={() => { onProjectDisplayTypeChange(projectListDisplayType.List) }} icon><List /></HvButton>
           </HvMultiButton>
         </HvGrid>
       </HvGrid>
       <HvGrid item lg={12}>
-        Project Component
+        {projectDisplayType === "Grid" ? <Projects /> : ""}
       </HvGrid>
     </HvContainer>
   );

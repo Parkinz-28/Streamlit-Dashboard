@@ -15,7 +15,33 @@ export const defaultAppStyles = makeStyles((theme) => ({
             }
         },
         "& .HvBaseInput-inputBorderContainer": {
-            display: "none"
+            display: "none",
         },
-    }
+        "& .HvBaseInput-invalid": {
+            "& .HvBaseInput-inputRoot": {
+                border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+                "&:hover": {
+                    border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+                }
+            },
+        }
+    },
+    secondaryLayoutBtn: {
+        "& .HvButton-root": {
+            backgroundColor: theme.hv.palette.atmosphere.atmo2,
+            border: 'none',
+            '&:hover': {
+                background: theme.hv.palette.atmosphere.atmo3,
+                border: 'none'
+            }
+        }
+    },
+    dialogHeight: {
+        "& .HvDialog-paper": {
+            maxHeight: "100%",
+        },
+        "& .HvDialog-paper:not(.fullscreen)": {
+            maxHeight: "100%",
+        }
+    },
 }));

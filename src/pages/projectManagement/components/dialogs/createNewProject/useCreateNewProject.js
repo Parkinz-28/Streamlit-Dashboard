@@ -23,28 +23,43 @@ const useCreateNewProject = (props) => {
     useMutation(CREATE_PROJECT);
   const [listOfTags, setListOfTags] = useState([]);
   const [name, setName] = useState("");
+  const [countryList, setCountryList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState([]);
+  const [stations, setListOfStation] = useState([]);
 
   const { t } = useTranslation();
   const countryData = useQuery(GET_COUNTRIES);
 
-  const countryList = [];
-  const listOfCountries = countryData.data?.country.map(
-    (data) => data.country_name
-  );
-  listOfCountries?.forEach(
-    (prop, index) => (countryList[index] = { label: prop, selected: false })
-  );
-  const [stations, setListOfStation] = useState([
-    { stationName: "", stationCountry: [] },
-  ]);
+  // const countryList = [];
+  
+  // listOfCountries?.forEach(
+  //   (prop, index) => (countryList[index] = { label: prop, selected: false })
+  // );
 
+  // useEffect(() => {
+  //   setListOfStation([{ stationName: "", stationCountry: [...countryList] }]);
+  // }, []);
+
+  
   useEffect(() => {
-    setListOfStation([{ stationName: "", stationCountry: [...countryList] }]);
+    const listOfCountries = countryData.data?.country.map(
+    (data) => data.country_name
+    );
+    listOfCountries?.forEach(
+      (prop, index) => (countryList[index] = { label: prop, selected: false })
+    );
+    setCountryList([...countryList]);
+    setListOfStation([{ stationName: "", stationCountry: countryList }]);
+    console.log("stations", stations)
+    // countryData.then((res) => {
+    //   if (res && res.data && res.data.country) {
+    //     let dta = res.data.country;
+    //     setCountryList([...dta]);
+    //     console.log("setCountryList", countryList)
+    //   }
+    // });
   }, []);
 
-  console.log(stations);
-  console.log(countryList);
 
   const onAddTag = (tag) => {
     listOfTags.push(tag);
@@ -63,12 +78,12 @@ const useCreateNewProject = (props) => {
     shortName: yup.string().required(t("ShortNameReqMessage")),
   };
 
-  stations.map((element, index) => {
-    schemaDetails["stationName" + index] = yup
-      .string()
-      .required(t("StationNameReqMessage"));
-    // schemaDetails['stationCountry' + index] = yup.array().required("Select country").min(1);
-  });
+  // stations.map((element, index) => {
+  //   schemaDetails["stationName" + index] = yup
+  //     .string()
+  //     .required(t("StationNameReqMessage"));
+  //   // schemaDetails['stationCountry' + index] = yup.array().required("Select country").min(1);
+  // });
 
   const schema = yup.object().shape(schemaDetails);
 
@@ -199,6 +214,7 @@ const useCreateNewProject = (props) => {
     setName,
     selectedCountry,
     setSelectedCountry,
+    countryList
   };
 };
 

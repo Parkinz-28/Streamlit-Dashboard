@@ -96,7 +96,8 @@ function CreateNewProject(props) {
     name,
     setName,
     selectedCountry,
-    setSelectedCountry
+    setSelectedCountry,
+    countryList
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
@@ -133,7 +134,7 @@ const appStyles = defaultAppStyles();
             name={name}
             label={t("StationCountry")}
             id="dropdown"
-            values={[...element.stationCountry]} 
+            values={countryList} 
             onChange={(selection) =>
               {
                 const value = selection.label

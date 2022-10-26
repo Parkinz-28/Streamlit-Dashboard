@@ -11,6 +11,7 @@ import useStudies from "./useStudies";
 import CreateEditStudyGroupView from "../dialogs/createEditStudyGroup/CreateEditStudyGroupView";
 import StudyGroupsView from "../studyGroups/StudyGroupsView";
 import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../core/constants";
+import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 const useStyles = makeStyles((theme) => ({
     panelCss: {
         borderRadius: "0px",
@@ -46,6 +47,7 @@ const useStyles = makeStyles((theme) => ({
         '&:hover': {
             background: theme.hv.palette.atmosphere.atmo3,
             cursor: "pointer",
+            border: 'none',
         }
     },
     paper: {
@@ -78,6 +80,9 @@ const useStyles = makeStyles((theme) => ({
     },
     gridCss: {
         backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    },
+    tagsCss: {
+        width: 'auto',
     }
 }));
 
@@ -94,11 +99,15 @@ function StudiesView(props) {
         variant,
         snackMessage,
         handleClose,
-        handleSnackClose
+        handleSnackClose,
+        studyGroups,
+        editStudyGroup,
+        editGroup
     } = useStudies(props);
     const theme = useTheme();
     const classes = useStyles();
     const { t } = useTranslation();
+    const appStyles = defaultAppStyles();
     let studyData = props.study ? props.study?.map((study) => {
         return (
             <HvGrid key={study.study_id} container spacing={0} style={{ background: study.study_id === selectedStudy?.study_id ? theme.hv.palette.atmosphere.atmo2 : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
@@ -150,7 +159,9 @@ function StudiesView(props) {
                                         <HvTypography className={classes.textStyle} variant="highlightText" component='h5'>
                                             {selectedStudy?.name ? selectedStudy?.name : '--'}
                                         </HvTypography>
-                                        {tagsData}
+                                        <HvStack className={classes.tagsCss}>
+                                            {tagsData}
+                                        </HvStack>
                                         <HvButton id="editStudy" icon category="ghost"><Edit onClick={() => {
                                             props.handleCreateStudyDialog(true, false, selectedStudy);
                                         }
@@ -165,7 +176,7 @@ function StudiesView(props) {
                                     </HvStack>
                                 </HvGrid>
                             </HvGrid>
-                            <HvTypography variant="vizText" component='h5'>
+                            <HvTypography className={classes.studyTextStyle} variant="vizText" component='h5'>
                                 {selectedStudy?.description}
                             </HvTypography>
                         </HvPanel>
@@ -178,21 +189,24 @@ function StudiesView(props) {
                                     <HvTypography className={classes.textPadding} variant="disabledText" >
                                         {t('NoGroupLabel')}
                                     </HvTypography>
-                                    <HvButton
-                                        id="createNewGroup"
-                                        startIcon={<Add />}
-                                        category="secondary"
-                                    >
-                                        {" "}
-                                        {t('NewGroupLabel')}{" "}
-                                    </HvButton>
+                                    <div className={appStyles.secondaryLayoutBtn}>
+                                        <HvButton
+                                            id="createNewGroup"
+                                            startIcon={<Add />}
+                                            category="secondary"
+                                            onClick={e => { setOpenDialog(true) }}
+                                        >
+                                            {" "}
+                                            {t('NewGroupLabel')}{" "}
+                                        </HvButton>
+                                    </div>
                                 </div>
                             </HvPanel>
-                            : '' : <HvLoading className={classes.content} />}
+                            : <StudyGroupsView studyGroups={studyGroups} setOpenDialog={setOpenDialog} editStudyGroup={editStudyGroup} selectedStudy={selectedStudy} /> : <HvLoading className={classes.content} />}
                     </HvGrid>
                 </HvGrid>
             </HvGrid>
-            {openDialog && <CreateEditStudyGroupView closeDialog={handleClose} studyId={selectedStudy.study_id} />}
+            {openDialog && <CreateEditStudyGroupView editGroup={editGroup} closeDialog={handleClose} studyId={selectedStudy.study_id} />}
             <HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
         </>
     )

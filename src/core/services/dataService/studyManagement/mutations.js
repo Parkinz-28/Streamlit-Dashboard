@@ -12,16 +12,16 @@ mutation CreateStudy($objects:[study_insert_input!]!)
 }`;
 
 export const UPDATE_STUDY = gql`
-mutation UpdateStudy($objects: [study_insert_input!]!, $study_id: Int!) {
+mutation($study_id: Int, $study_data: study_set_input, $tagged_data: [tagged_insert_input!]!) {
   delete_tagged(where: { _and: { entity_type: { _eq: STUDY }, entity_id: { _eq: $study_id } } }) {
     affected_rows
   }
-
-  insert_study(objects: $objects, on_conflict: { constraint: study_pkey, update_columns: [name, description, short_name] }) {
+  update_study(where: { study_id: { _eq: $study_id } }, _set: $study_data) {
     affected_rows
-    returning {
-      study_id
-    }
+  }
+  insert_tagged(objects: $tagged_data)
+  {
+    affected_rows
   }
 }`;
 
@@ -34,5 +34,13 @@ mutation CreateStudyResourceGroup($objects:[study_resource_group_insert_input!]!
         study_resource_group_id
         name
       }
+    }
+  }`;
+
+export const UPDATE_STUDY_GROUP = gql`
+  mutation UpdateStudyResourceGroup($study_resource_group_id: Int, $study_resource_group : study_resource_group_set_input) {
+    update_study_resource_group(where: {study_resource_group_id: {_eq: $study_resource_group_id}},
+      _set: $study_resource_group) {
+      affected_rows       
     }
   }`;

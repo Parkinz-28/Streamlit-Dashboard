@@ -21,9 +21,6 @@ import ShortNameIconView from "../../../../../components/shortNameIcon/ShortName
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 
 const useStyles = makeStyles((theme) => ({
-    dialogHeight: {
-        height: 720
-    },
     dialogHeaderBorder: {
         borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
         paddingBottom: 12,
@@ -68,7 +65,7 @@ const CreateEditStudyView = (props) => {
 
     return (
         <>
-            <HvDialog open={true} onClose={handleCloseStudyDialog} className={classes.dialogHeight} firstFocusable={"create-edit-study_name"} disableBackdropClick>
+            <HvDialog open={true} onClose={handleCloseStudyDialog} className={appStyles.dialogHeight} firstFocusable={"create-edit-study_name"} disableBackdropClick>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <HvDialogTitle customIcon={<ShortNameIconView iconType="Light" iconSize="M" />}>{t('studyLabel')}</HvDialogTitle>
                     <HvDialogContent className={classes.dialogHeaderBorder}>
@@ -83,7 +80,6 @@ const CreateEditStudyView = (props) => {
                                             label={t('Name')}
                                             id={"create-edit-study_name"}
                                             status={parseStatus(name)}
-                                            inputProps={{ maxLength: 60 }}
                                             className={appStyles.inputDefaultStyle}
                                             disableClear
                                             placeholder={t('TextAreaPlaceHolder')}
@@ -108,7 +104,6 @@ const CreateEditStudyView = (props) => {
                                             placeholder={t("TextAreaPlaceHolder")}
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
-                                            inputProps={{ maxLength: 4 }}
                                             className={appStyles.inputDefaultStyle}
                                             disableClear
                                             defaultValue={props.selectedStudyData.short_name}
@@ -130,7 +125,7 @@ const CreateEditStudyView = (props) => {
                                             placeholder={t("DescriptionAreaPlaceHolder")}
                                             id={"create-edit-study_description"}
                                             status={parseStatus(name)}
-                                            inputProps={{ maxLength: 500 }}
+                                            rows={4}
                                             statusMessage={parseStatusMessage(name)}
                                             defaultValue={props.selectedStudyData.description}
                                             onChange={(evt, value) =>
