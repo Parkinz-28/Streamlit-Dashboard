@@ -16,7 +16,8 @@ const useCreateEditStudyGroup = (props) => {
     const { t } = useTranslation();
     const { studyId, editGroup, closeDialog } = props;
     const schema = yup.object().shape({
-        name: yup.string().required(t('EnterName'))
+        name: yup.string().required(t('EnterName')).max(10, t('NameLimitErrMessage')).trim(),
+        description: yup.string().max(5, t('DescriptionLimitErrMessage')).nullable(),
     });
     const {
         handleSubmit,
