@@ -21,6 +21,9 @@ const useStyles = makeStyles((theme) => ({
 		padding: "16% 0% ",
 		height: "95vh",
 		overflow: "hidden"
+	},
+	textPadding: {
+		paddingBottom: "20px"
 	}
 }));
 
