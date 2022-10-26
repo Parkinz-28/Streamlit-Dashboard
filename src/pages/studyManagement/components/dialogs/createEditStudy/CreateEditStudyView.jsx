@@ -18,7 +18,7 @@ import { makeStyles } from "@mui/styles";
 import { NAME_SCHEMA, SHORT_NAME_SCHEMA, SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION, DESCRIPTION } from "../../../../../core/constants";
 import ShortNameIconView from "../../../../../components/shortNameIcon/ShortNameIconView";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
-import AlertDialog from "../alertDialog/alertDialog";
+import ConfirmationDialog from "../confirmationDialog/ConfimationDialog";
 
 const useStyles = makeStyles((theme) => ({
     dialogHeaderBorder: {
@@ -149,7 +149,7 @@ const CreateEditStudyView = (props) => {
                     </HvDialogActions>
                 </form>
             </HvDialog>
-            {openConfirmationDialog && <AlertDialog handleCreateStudyDialog={props.handleCreateStudyDialog} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+            {openConfirmationDialog && <ConfirmationDialog handleCreateStudyDialog={props.handleCreateStudyDialog} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
         </>
     );

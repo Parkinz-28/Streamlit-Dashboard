@@ -9,7 +9,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 
-export default function AlertDialog(props) {
+export default function ConfirmationDialog(props) {
   const { t } = useTranslation();
 
 
