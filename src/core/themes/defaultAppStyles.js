@@ -15,8 +15,16 @@ export const defaultAppStyles = makeStyles((theme) => ({
             }
         },
         "& .HvBaseInput-inputBorderContainer": {
-            display: "none"
+            display: "none",
         },
+        "& .HvBaseInput-invalid": {
+            "& .HvBaseInput-inputRoot": {
+                border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+                "&:hover": {
+                    border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+                }
+            },
+        }
     },
     secondaryLayoutBtn: {
         "& .HvButton-root": {

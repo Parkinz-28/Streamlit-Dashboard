@@ -62,7 +62,6 @@ function CreateEditStudyGroupView(props) {
                                             name={name}
                                             disableClear
                                             label={t('Name')}
-                                            inputProps={{ maxLength: 60 }}
                                             placeholder={t('TextAreaPlaceHolder')}
                                             className={appStyles.inputDefaultStyle}
                                             status={parseStatus(name)}
@@ -86,7 +85,6 @@ function CreateEditStudyGroupView(props) {
                                             statusMessage={parseStatusMessage(name)}
                                             rows={3}
                                             className={classes.textArea}
-                                            inputProps={{ maxLength: 500 }}
                                             defaultValue={editGroup?.description}
                                             onChange={(evt, value) =>
                                                 setValue(name, value, { shouldValidate: true })
