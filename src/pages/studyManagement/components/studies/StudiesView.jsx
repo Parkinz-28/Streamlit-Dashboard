@@ -15,7 +15,6 @@ import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 const useStyles = makeStyles((theme) => ({
     panelCss: {
         borderRadius: "0px",
-        height: "101px",
         borderTop: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
         borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`
     },
@@ -57,13 +56,15 @@ const useStyles = makeStyles((theme) => ({
         color: theme.hv.palette.base.base2,
         display: "flex",
         alignItems: "center",
+        fontSize: "14px",
+        fontWeight:"600"
     },
     studyTextStyle: {
         padding: "4px",
         overflow: "hidden",
-        textOverflow: "ellipsis",
         marginLeft: "9px",
-        whiteSpace: "nowrap"
+        fontSize: "12px",
+        fontWeight:"600"
     },
     content: {
         backgroundColor: theme.hv.palette.atmosphere.atmo1,
@@ -111,32 +112,32 @@ function StudiesView(props) {
     let studyData = props.study ? props.study?.map((study) => {
         return (
             <HvGrid key={study.study_id} container spacing={0} style={{ background: study.study_id === selectedStudy?.study_id ? theme.hv.palette.atmosphere.atmo2 : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
-                <HvGrid item xs={1} sm={1} md={1} lg={1} xl={1}>
+                <HvGrid item xs={1} sm={2} md={1} lg={1} xl={1}>
                     <ShortNameIconView selected={study.study_id === selectedStudy?.study_id ? true : false} iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
                 </HvGrid>
-                <HvGrid item xs={3} sm={7} md={11} lg={11} xl={11}>
+                <HvGrid item xs={3} sm={6} md={11} lg={11} xl={11}>
                     <HvTypography style={{
                         color: study.study_id === selectedStudy?.study_id ? theme.hv.palette.accent.acce2
                             : ""
-                    }} className={classes.studyTextStyle}>{study.name}</HvTypography>
+                    }} className={classes.studyTextStyle} >{study.name}</HvTypography>
                 </HvGrid>
             </HvGrid>)
     }) : null;
     let tagsData = selectedStudy?.tags?.map((tag) => {
         return (
-            <HvTag className={classes.chip} label={tag.name + ": " + tag.value}></HvTag>
+            <HvTag key={tag.name} className={classes.chip} label={tag.name + ": " + tag.value}></HvTag>
         )
     });
     return (
         <>
             <HvGrid container spacing={0}>
-                <HvGrid item xs={1} sm={2} md={3} lg={2} xl={2}>
+                <HvGrid item xs={1} sm={3} md={3} lg={2} xl={2}>
                     <HvPanel className={classes.leftPanelCss}>
                         <HvGrid container spacing={0}>
-                            <HvGrid item xs={3} sm={6} md={10} lg={10} xl={10}>
-                                <HvTypography className={classes.paper}>{t('StudiesLabel')}</HvTypography>
+                            <HvGrid item xs={3} sm={7} md={10} lg={10} xl={10}>
+                                <HvTypography className={classes.paper} >{t('StudiesLabel')}</HvTypography>
                             </HvGrid>
-                            <HvGrid item xs={1} sm={2} md={2} lg={2} xl={2}>
+                            <HvGrid item xs={1} sm={1} md={2} lg={2} xl={2}>
                                 <HvButton id="addStudy" icon category="ghost" onClick={() => {
                                     props.handleCreateStudyDialog(true);
                                 }}>
@@ -149,60 +150,62 @@ function StudiesView(props) {
                         </HvGrid>
                     </HvPanel>
                 </HvGrid>
-                <HvGrid className={classes.gridCss} item xs={3} sm={6} md={9} lg={10} xl={10}>
-                    <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
-                        <HvPanel className={classes.panelCss}>
-                            <HvGrid container spacing={0}>
-                                <HvGrid item xs={3} sm={7} md={10} lg={10} xl={10}>
-                                    <HvStack direction="row" spacing={"xs"}>
-                                        <ShortNameIconView iconType="Light" shortTitle={selectedStudy?.short_name ? selectedStudy?.short_name : undefined}></ShortNameIconView>
-                                        <HvTypography className={classes.textStyle} variant="highlightText" component='h5'>
-                                            {selectedStudy?.name ? selectedStudy?.name : '--'}
-                                        </HvTypography>
-                                        <HvStack className={classes.tagsCss}>
-                                            {tagsData}
+                <HvGrid className={classes.gridCss} item xs={3} sm={5} md={9} lg={10} xl={10}>
+                    <HvGrid container spacing={0}>
+                        <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
+                            <HvPanel className={classes.panelCss}>
+                                <HvGrid container spacing={0}>
+                                    <HvGrid item xs={3} sm={8} md={10} lg={10} xl={10}>
+                                        <HvStack direction="row" spacing={"xs"}>
+                                            <ShortNameIconView iconType="Light" shortTitle={selectedStudy?.short_name ? selectedStudy?.short_name : undefined}></ShortNameIconView>
+                                            <HvTypography className={classes.textStyle} variant="highlightText" component='h5'>
+                                                {selectedStudy?.name ? selectedStudy?.name : '--'}
+                                            </HvTypography>
+                                            <HvStack className={classes.tagsCss}>
+                                                {tagsData}
+                                            </HvStack>
+                                            <HvButton id="editStudy" icon category="ghost"><Edit onClick={() => {
+                                                props.handleCreateStudyDialog(true, false, selectedStudy);
+                                            }
+                                            }></Edit></HvButton>
                                         </HvStack>
-                                        <HvButton id="editStudy" icon category="ghost"><Edit onClick={() => {
-                                            props.handleCreateStudyDialog(true, false, selectedStudy);
-                                        }
-                                        }></Edit></HvButton>
-                                    </HvStack>
+                                    </HvGrid>
+                                    <HvGrid item xs={1} sm={4} md={2} lg={2} xl={2}>
+                                        <HvStack direction="row">
+                                            <HvButton id="studyMember" category="ghost"><People></People>
+                                                <HvTypography>{t('StudyMembersLabel')}</HvTypography>
+                                            </HvButton>
+                                        </HvStack>
+                                    </HvGrid>
                                 </HvGrid>
-                                <HvGrid item xs={1} sm={1} md={2} lg={2} xl={2}>
-                                    <HvStack direction="row">
-                                        <HvButton id="studyMember" category="ghost"><People></People>
-                                            <HvTypography>{t('StudyMembersLabel')}</HvTypography>
-                                        </HvButton>
-                                    </HvStack>
-                                </HvGrid>
-                            </HvGrid>
-                            <HvTypography className={classes.studyTextStyle} variant="vizText" component='h5'>
-                                {selectedStudy?.description}
-                            </HvTypography>
-                        </HvPanel>
-                    </HvGrid>
-                    <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
-                        {!loading ? data?.study_resource_group?.length === 0 ?
-                            <HvPanel className={classes.groupPanelCss}>
-                                <div className={classes.content}>
-                                    <img className={classes.imagePadding} src={ICONS.NOGROUPIMAGE} alt={`${t('NoStudiesAvailable')}`} />
-                                    <HvTypography className={classes.textPadding} variant="disabledText" >
-                                        {t('NoGroupLabel')}
-                                    </HvTypography>
-                                    <div className={appStyles.secondaryLayoutBtn}>
-                                        <HvButton
-                                            id="createNewGroup"
-                                            startIcon={<Add />}
-                                            category="secondary"
-                                            onClick={e => { setOpenDialog(true) }}
-                                        >
-                                            {" "}
-                                            {t('NewGroupLabel')}{" "}
-                                        </HvButton>
-                                    </div>
-                                </div>
+                                <HvTypography variant="vizText" component='h5'>
+                                    {selectedStudy?.description}
+                                </HvTypography>
                             </HvPanel>
-                            : <StudyGroupsView studyGroups={studyGroups} setOpenDialog={setOpenDialog} editStudyGroup={editStudyGroup} selectedStudy={selectedStudy} /> : <HvLoading className={classes.content} />}
+                        </HvGrid>
+                        <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
+                            {!loading ? data?.study_resource_group?.length === 0 ?
+                                <HvPanel className={classes.groupPanelCss}>
+                                    <div className={classes.content}>
+                                        <img className={classes.imagePadding} src={ICONS.NOGROUPIMAGE} alt={`${t('NoStudiesAvailable')}`} />
+                                        <HvTypography className={classes.textPadding} variant="disabledText" >
+                                            {t('NoGroupLabel')}
+                                        </HvTypography>
+                                        <div className={appStyles.secondaryLayoutBtn}>
+                                            <HvButton
+                                                id="createNewGroup"
+                                                startIcon={<Add />}
+                                                category="secondary"
+                                                onClick={e => { setOpenDialog(true) }}
+                                            >
+                                                {" "}
+                                                {t('NewGroupLabel')}{" "}
+                                            </HvButton>
+                                        </div>
+                                    </div>
+                                </HvPanel>
+                                : <StudyGroupsView studyGroups={studyGroups} setOpenDialog={setOpenDialog} editStudyGroup={editStudyGroup} selectedStudy={selectedStudy} /> : <HvLoading className={classes.content} />}
+                        </HvGrid>
                     </HvGrid>
                 </HvGrid>
             </HvGrid>
