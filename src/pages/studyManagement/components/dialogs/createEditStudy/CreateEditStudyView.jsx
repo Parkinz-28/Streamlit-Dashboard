@@ -18,7 +18,7 @@ import { makeStyles } from "@mui/styles";
 import { NAME_SCHEMA, SHORT_NAME_SCHEMA, SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION, DESCRIPTION } from "../../../../../core/constants";
 import ShortNameIconView from "../../../../../components/shortNameIcon/ShortNameIconView";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
-import ConfirmationDialogView from "../confirmationDialog/ConfimationDialogView";
+import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
     dialogHeaderBorder: {

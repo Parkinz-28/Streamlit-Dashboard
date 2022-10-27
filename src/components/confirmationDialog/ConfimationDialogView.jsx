@@ -2,7 +2,6 @@ import {
   HvDialog,
   HvDialogTitle,
   HvDialogContent,
-  HvTe,
   HvDialogActions,
   HvButton
 } from "@hitachivantara/uikit-react-core";
