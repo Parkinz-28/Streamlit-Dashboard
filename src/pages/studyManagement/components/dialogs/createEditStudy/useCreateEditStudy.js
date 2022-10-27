@@ -143,7 +143,6 @@ const useCreateEditStudy = (props) => {
    */
   const handleCloseStudyDialog = () => {
     if (getValues(NAME_SCHEMA) || getValues(DESCRIPTION) || getValues(SHORT_NAME_SCHEMA) || listOfTags.length !== 0) {
-      const confirmText = t('OnCancelConfimationMessage')
       setConfirmationDialog(true);
     }
     else {
