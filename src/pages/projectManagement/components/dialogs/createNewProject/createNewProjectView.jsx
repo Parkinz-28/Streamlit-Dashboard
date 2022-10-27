@@ -1,7 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import PropTypes from "prop-types";
 import {
   HvButton,
   HvGrid,
@@ -18,11 +17,8 @@ import { Level2Alt } from "@hitachivantara/uikit-react-icons";
 import { Controller } from "react-hook-form";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { TagsView } from "../../../../../components";
-import ShortNameIconView from "../../../../../components/shortNameIcon/ShortNameIconView";
 import useCreateNewProject from "./useCreateNewProject";
-import { useState } from "react";
 import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
-import { useEffect } from "react";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 
 
@@ -71,7 +67,6 @@ const useStyles = makeStyles((theme) => ({
 
 function CreateNewProject(props) {
   const {
-    setOpen,
     onSubmit,
     setValue,
     control,
@@ -89,13 +84,9 @@ function CreateNewProject(props) {
     handleCancelDialog,
     stations,
     addStation,
-    countryData,
-    setListOfStation,
-    handleCountryDropdownValue,
     name,
     setName,
     selectedCountry,
-    setSelectedCountry,
     countryList
   } = useCreateNewProject(props);
   const { t } = useTranslation();
@@ -129,6 +120,7 @@ const appStyles = defaultAppStyles();
             <Controller name={"stationCountry" + [index]} control={control} render={({ field: { name } }) => 
             (
             <HvDropdown
+            height={200}
             name={name}
             label={t("StationCountry")}
             id="dropdown"
@@ -227,6 +219,7 @@ const appStyles = defaultAppStyles();
           <HvDialogTitle>{t("StationSettings")}</HvDialogTitle>
           <div className={styling.stationSettings}>{displayStation()}</div>
           <HvButton
+            id="AddStation"
             category="ghost"
             startIcon={<Add />}
             className={styling.addStationBtn}

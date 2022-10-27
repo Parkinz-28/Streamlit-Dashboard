@@ -3,13 +3,17 @@ import { useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
 import * as yup from "yup";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { CREATE_PROJECT } from "../../../../../core/services/dataService/projects/mutations";
 import {
   INVALID,
   VALID,
   ERROR,
   CLICK_AWAY,
+  NAME_SCHEMA,
+  SHORT_NAME_SCHEMA,
+  STATION_NAME_SCHEMA,
+  STATION_COUNTRY_SCHEMA
 } from "../../../../../core/constants";
 import { useEffect } from "react";
 import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/queries";
@@ -40,10 +44,12 @@ const useCreateNewProject = (props) => {
     setListOfStation([{ stationName: "", stationCountry: countryList }]);
   }, [countryData]);
 
+  //Function to add tag
   const onAddTag = (tag) => {
     listOfTags.push(tag);
   };
 
+  //Function to delete tag
   const onDeleteTag = (tagName) => {
     setListOfTags(
       listOfTags.filter((item) => {
@@ -52,6 +58,7 @@ const useCreateNewProject = (props) => {
     );
   };
 
+  //Schema to display validation messages
   let schemaDetails = {
     name: yup.string().required(t("StudyNameReqMessage")).max(50, t('NameLimitErrMessage')).trim(),
     shortName: yup.string().required(t("ShortNameReqMessage")).max(4, t('ShortNameLimitErrMessage')).trim(),
@@ -73,6 +80,7 @@ const useCreateNewProject = (props) => {
     props.handleCreateProjectDialog(false);
   };
 
+  //Function to add stations dynamically
   const addStation = () => {
     setListOfStation([
       ...stations,
@@ -91,17 +99,17 @@ const useCreateNewProject = (props) => {
     resolver: yupResolver(schema),
   });
 
+  //Function to display error message
   const parseStatus = (name) => {
     return errors?.[name] ? INVALID : VALID;
   };
-
+  //Function to display error message
   const parseStatusMessage = (name) => {
     return errors?.[name]?.message || "";
   };
 
-
+  //Function to handle submit form
   const onSubmit = (data) => {
-    console.log("data from mutation", data);
     let stationsValue = []
     stations.map((item, index) => {
       let obj = {station_name: data['stationName' + index], country_name: data['stationCountry' + index]}
@@ -139,8 +147,9 @@ const useCreateNewProject = (props) => {
     return false;
   };
 
+  //Function to close the popup on cancel button
   const handleCancelDialog = () => {
-    if (getValues('name') || getValues('shortName') || getValues('stationName') || getValues('stationCountry')) {
+    if (getValues(NAME_SCHEMA) || getValues(SHORT_NAME_SCHEMA) || getValues(STATION_NAME_SCHEMA) || getValues(STATION_COUNTRY_SCHEMA)) {
       const confirmText = t('OnCancelConfimationMessage')
       const res = window.confirm(confirmText);
       if (res) {
@@ -155,6 +164,7 @@ const useCreateNewProject = (props) => {
     
   };
 
+  //Function to handle close event of snackbar
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
     setOpenSnack(false);

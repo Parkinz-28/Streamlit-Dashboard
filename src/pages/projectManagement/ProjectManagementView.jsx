@@ -30,7 +30,6 @@ function ProjectManagementView({ projectName, projectType }) {
   const {
     projectDisplayType,
     listOfProjects,
-    setListOfProjects,
     onProjectDisplayTypeChange,
     open,
     handleCreateProjectDialog,
