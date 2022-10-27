@@ -6,8 +6,8 @@ import { Controller } from "react-hook-form";
 import useCreateEditStudyGroup from "./useCreateEditStudyGroup";
 import { useTranslation } from 'react-i18next';
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
-import AlertDialog from "../alertDialog/alertDialog";
 import { CLOSE } from "../../../../../core/constants";
+import ConfirmationDialogView from "../confirmationDialog/ConfimationDialogView";
 
 
 const useStyles = makeStyles((theme) => ({
@@ -109,7 +109,7 @@ function CreateEditStudyGroupView(props) {
                     </HvDialogActions>
                 </form>
             </HvDialog>
-            {openConfirmationDialog && <AlertDialog handleCreateStudyDialog={()=>{closeDialog(CLOSE)}} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+            {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={() => { closeDialog(CLOSE) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
         </>
     )
 }

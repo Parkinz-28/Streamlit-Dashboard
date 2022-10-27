@@ -17,7 +17,7 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 
-export default function ConfirmationDialog(props) {
+export default function ConfirmationDialogView(props) {
   const { t } = useTranslation();
   const { handleClose, handleClickOK } = useConfirmationDialog(props);
   const classes = useStyles();
