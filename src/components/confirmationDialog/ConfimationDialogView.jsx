@@ -8,6 +8,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import useConfirmationDialog from './useConfirmationDialog';
 import { makeStyles } from "@mui/styles";
+import PropTypes from "prop-types";
+import { t } from "i18next";
 
 const useStyles = makeStyles((theme) => ({
   titleStyle: {
@@ -15,7 +17,7 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 
-export default function ConfirmationDialogView(props) {
+const ConfirmationDialogView = (props) => {
   const { t } = useTranslation();
   const { handleClose, handleClickOK } = useConfirmationDialog(props);
   const classes = useStyles();
@@ -27,10 +29,10 @@ export default function ConfirmationDialogView(props) {
       aria-describedby="alert-dialog-description"
     >
       <HvDialogTitle id="alert-dialog-title" className={classes.titleStyle}>
-        {""}
+        {t(props.titleId)}
       </HvDialogTitle>
       <HvDialogContent>
-        {t('OnCancelConfimationMessage')}
+        {t(props.messageId)}
       </HvDialogContent>
       <HvDialogActions>
         <HvButton onClick={handleClickOK} category="ghost">OK</HvButton>
@@ -39,3 +41,15 @@ export default function ConfirmationDialogView(props) {
     </HvDialog >
   );
 }
+
+ConfirmationDialogView.propTypes = {
+  messageId: PropTypes.string.isRequired,
+  titleId: PropTypes.string.isRequired,
+}
+
+ConfirmationDialogView.defaultProps = {
+  messageId: 'OnCancelConfimationMessage',
+  titleId: 'Confirmation',
+}
+
+export default ConfirmationDialogView;
