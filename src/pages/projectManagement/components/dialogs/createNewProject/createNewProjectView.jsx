@@ -24,7 +24,6 @@ import { useState } from "react";
 import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
 import { useEffect } from "react";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
-import Test from "./test";
 
 
 const useStyles = makeStyles((theme) => ({
@@ -115,9 +114,9 @@ const appStyles = defaultAppStyles();
               className={appStyles.inputDefaultStyle}
               status={parseStatus(name)}
               statusMessage={parseStatusMessage(name)}
+              placeholder={t("TextAreaPlaceHolder")}
               onChange={(evt, value) =>{
                 setValue(name, value, { shouldValidate: true })
-                console.log(value)
                 setName(value)
               }
               }
@@ -126,7 +125,6 @@ const appStyles = defaultAppStyles();
         />
         <br />
         </HvGrid>
-        {console.log(element)}
         <HvGrid item md={6}>
             <Controller name={"stationCountry" + [index]} control={control} render={({ field: { name } }) => 
             (
@@ -138,10 +136,7 @@ const appStyles = defaultAppStyles();
             onChange={(selection) =>
               {
                 const value = selection.label
-                console.log('value', value)
-                console.log('station index', stations[index])
-                setValue(name, value, {shouldValidate: false})
-                console.log(value);
+                setValue(name, value, {shouldValidate: true})
               }
             }
             status={parseStatus(name)}
@@ -154,7 +149,6 @@ const appStyles = defaultAppStyles();
       </HvGrid>
     ))
   }
-// console.log('fields', fields)
 
   return (
     <>
@@ -182,7 +176,6 @@ const appStyles = defaultAppStyles();
                       minCharQuantity={3}
                       name={name}
                       label={t("Name")}
-                      inputProps={{ maxLength: 50 }}
                       disableClear
                       className={appStyles.inputDefaultStyle}
                       placeholder={t("TextAreaPlaceHolder")}
@@ -206,7 +199,6 @@ const appStyles = defaultAppStyles();
                     <HvInput
                       name={name}
                       label={t("ShortName")}
-                      inputProps={{ maxLength: 4 }}
                       disableClear
                       className={appStyles.inputDefaultStyle}
                       placeholder={t("TextAreaPlaceHolder")}

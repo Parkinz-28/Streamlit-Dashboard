@@ -30,34 +30,15 @@ const useCreateNewProject = (props) => {
   const { t } = useTranslation();
   const countryData = useQuery(GET_COUNTRIES);
 
-  // const countryList = [];
-
-  // listOfCountries?.forEach(
-  //   (prop, index) => (countryList[index] = { label: prop, selected: false })
-  // );
-
-  // useEffect(() => {
-  //   setListOfStation([{ stationName: "", stationCountry: [...countryList] }]);
-  // }, []);
-
   useEffect(() => {
     const listOfCountries = countryData.data?.country.map(
       (data) => data.country_name
     );
-    listOfCountries?.forEach(
-      (prop, index) => (countryList[index] = { label: prop, selected: false })
-    );
-    setCountryList([...countryList]);
+    listOfCountries?.map(
+      (prop) => {setCountryList(prevValue => [...prevValue, {label: prop, selected: false }])
+});
     setListOfStation([{ stationName: "", stationCountry: countryList }]);
-    console.log("stations", stations);
-    // countryData.then((res) => {
-    //   if (res && res.data && res.data.country) {
-    //     let dta = res.data.country;
-    //     setCountryList([...dta]);
-    //     console.log("setCountryList", countryList)
-    //   }
-    // });
-  }, []);
+  }, [countryData]);
 
   const onAddTag = (tag) => {
     listOfTags.push(tag);
@@ -72,16 +53,16 @@ const useCreateNewProject = (props) => {
   };
 
   let schemaDetails = {
-    name: yup.string().required(t("StudyNameReqMessage")),
-    shortName: yup.string().required(t("ShortNameReqMessage")),
+    name: yup.string().required(t("StudyNameReqMessage")).max(50, t('NameLimitErrMessage')).trim(),
+    shortName: yup.string().required(t("ShortNameReqMessage")).max(4, t('ShortNameLimitErrMessage')).trim(),
   };
 
-  // stations.map((element, index) => {
-  //   schemaDetails["stationName" + index] = yup
-  //     .string()
-  //     .required(t("StationNameReqMessage"));
-  //   // schemaDetails['stationCountry' + index] = yup.array().required("Select country").min(1);
-  // });
+  stations.map((element, index) => {
+    schemaDetails["stationName" + index] = yup
+      .string()
+      .required(t("StationNameReqMessage"));
+    schemaDetails['stationCountry' + index] = yup.string().required(t("CountryNameReqMessage"));
+  });
 
   const schema = yup.object().shape(schemaDetails);
 
@@ -99,20 +80,13 @@ const useCreateNewProject = (props) => {
     ]);
   };
 
-  // const handleCountryDropdownValue = (station) => {
-  //   console.log('stations in handle', station.map(i => i.stationCountry))
-  //   setListOfStation(station.map(i => i.stationCountry))
-  //   }
-
   const {
     handleSubmit,
     formState: { errors },
     control,
     setValue,
-
-    // watch,
-    // register
-    //   reset,
+      reset,
+      getValues
   } = useForm({
     resolver: yupResolver(schema),
   });
@@ -125,10 +99,14 @@ const useCreateNewProject = (props) => {
     return errors?.[name]?.message || "";
   };
 
-  // console.log('stations', data)
 
   const onSubmit = (data) => {
     console.log("data from mutation", data);
+    let stationsValue = []
+    stations.map((item, index) => {
+      let obj = {station_name: data['stationName' + index], country_name: data['stationCountry' + index]}
+      stationsValue.push(obj)
+    })
 
     if (errors.length) {
       return;
@@ -141,17 +119,7 @@ const useCreateNewProject = (props) => {
           short_name: data.shortName,
           status: "DRAFT",
           project_stations: {
-            data: data.keys(),
-            // [
-            //   {
-            //     station_name: "Hub1",
-            //     country_name: "India",
-            //   },
-            //   {
-            //     station_name: "Hub2",
-            //     country_name: "Sweden",
-            //   },.
-            // ],
+            data: stationsValue
           },
           tags: { data: listOfTags },
         },
@@ -172,12 +140,19 @@ const useCreateNewProject = (props) => {
   };
 
   const handleCancelDialog = () => {
-    // const confirmText = t('OnCancelConfimationMessage')
-    // const res = window.confirm(confirmText);
-    // if (res && data !== undefined) {
-    props.handleCreateProjectDialog(false);
-    //   reset();
-    // }
+    if (getValues('name') || getValues('shortName') || getValues('stationName') || getValues('stationCountry')) {
+      const confirmText = t('OnCancelConfimationMessage')
+      const res = window.confirm(confirmText);
+      if (res) {
+      props.handleCreateProjectDialog(false);
+        reset();
+      }
+    } 
+    else {
+      props.handleCreateProjectDialog(false)
+      reset();
+    }
+    
   };
 
   const handleSnackClose = (event, reason) => {
@@ -208,7 +183,6 @@ const useCreateNewProject = (props) => {
     addStation,
     countryData,
     setListOfStation,
-    // handleCountryDropdownValue,
     name,
     setName,
     selectedCountry,
