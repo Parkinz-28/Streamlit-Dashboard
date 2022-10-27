@@ -37,8 +37,8 @@
     "Active": "ACTIVE",
     "Completed": "COMPLETED",
     "OnHold": "ON-HOLD",
-    "StudyNameReqMessage": "Name is required",
-    "ShortNameReqMessage": "Short Name is required",
+    "StudyNameReqMessage": "Enter Name",
+    "ShortNameReqMessage": "Enter Short Name",
     "SubmitBtnLabel": "Submit",
     "CancelBtnLabel": "Cancel",
     "TagsLabel": "Tags",
@@ -61,11 +61,12 @@
     "CreateProjectSuccesMessage": "Project Saved",
     "CreateProjectFailedMessage": "Failed to create project",
     "CreateProjectInstruction": "Enter the project details before saving",
-    "StationNameReqMessage": "Enter station name",
+    "StationNameReqMessage": "Station name required",
     "StudyGroupDialogTitle": "Group",
     "StudyGroupDialogSnackSuccesMessage": "Group Saved",
     "NameLimitErrMessage": "Name must be between 1 and 60 characters long.",
-    "ShortNameLimitErrMessage": "Short mame must be between 1 and 4 characters long.",
+    "ShortNameLimitErrMessage": "Short name must be between 1 and 4 characters long.",
     "DescriptionLimitErrMessage": "Description must be between 0 and 500 characters long.",
-    "CountryNameReqMessage": "Enter country name"
+    "Confirmation": "Confirmation",
+    "CountryNameReqMessage": "Country name required"
 }
