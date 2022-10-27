@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 const useCreateEditStudyGroup = (props) => {
     const [createStudyGroupData] = useMutation(CREATE_STUDY_GROUP);
     const [updateStudyGroupData] = useMutation(UPDATE_STUDY_GROUP);
+    const [openConfirmationDialog, setConfirmationDialog] = useState(false);
 
 
     const { t } = useTranslation();
@@ -83,12 +84,7 @@ const useCreateEditStudyGroup = (props) => {
 
     const handleClose = () => {
         if (getValues('name') || getValues('description')) {
-            const confirmText = t('OnCancelConfimationMessage')
-            const res = window.confirm(confirmText);
-            if (res) {
-                closeDialog(CLOSE);
-                reset();
-            }
+            setConfirmationDialog(true);
         } else {
             closeDialog(CLOSE);
             reset();
@@ -104,7 +100,9 @@ const useCreateEditStudyGroup = (props) => {
         parseStatusMessage,
         parseStatus,
         handleSubmit,
-        handleClose
+        handleClose,
+        openConfirmationDialog,
+        setConfirmationDialog
     };
 };
 

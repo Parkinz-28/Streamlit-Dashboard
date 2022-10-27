@@ -34,7 +34,6 @@ const useStudyManagement = () => {
 	const handleSnackClose = (event, reason) => {
 		if (reason === CLICK_AWAY) return;
 		setOpenSnack(false);
-		handleCreateStudyDialog(false);
 	};
 
 	return {
