@@ -145,11 +145,6 @@ const useCreateEditStudy = (props) => {
     if (getValues('name') || getValues('shortName')) {
       const confirmText = t('OnCancelConfimationMessage')
       setConfirmationDialog(true);
-      // const res = window.confirm(confirmText);
-      // if (res) {
-      //   props.handleCreateStudyDialog(false);
-      //   reset();
-      // }
     }
     else {
       props.handleCreateStudyDialog(false);
