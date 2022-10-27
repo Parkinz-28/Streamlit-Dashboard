@@ -1,6 +1,6 @@
 import { BrowserRouter as Router } from "react-router-dom";
 import { AuthenticatedTemplate, UnauthenticatedTemplate } from "@azure/msal-react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import AppRoutes from "./../routes/routes";
 import AppBarView from "../components/appBar/AppBarView";
 import { Login } from "../pages";
@@ -20,9 +20,11 @@ function AppView() {
             <AppRoutes />
           </AuthenticatedTemplate>
           <UnauthenticatedTemplate>
-            <Routes>  
-              <Route exact path="/" element={<Login />} />
-              <Route exact path="*" element={<NotFoundView />} />
+            <Routes>                
+              <Route exact path="/" element={ <Navigate to="/login" replace />} />
+              <Route exact path="/login" element={ <Login/>} />
+              <Route exact path="*" element={ <Navigate to="/404" replace />} />
+              <Route exact path="/404" element={ <NotFoundView/>} />
             </Routes>
           </UnauthenticatedTemplate>
         </main>
