@@ -3,7 +3,7 @@ import gql from "graphql-tag";
 export const GET_ALL_PROJECTS = gql`
 query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int, $filter_offset: Int) {
     search_projects(args: $objects, limit: $filter_limit, offset: $filter_offset, 
-      order_by: {created_at: desc_nulls_last}) {
+      order_by: {updated_at: desc_nulls_last}) {
       project_id
       project_name
       short_name

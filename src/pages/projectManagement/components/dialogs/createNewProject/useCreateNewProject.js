@@ -17,39 +17,62 @@ import {
 } from "../../../../../core/constants";
 import { useEffect } from "react";
 import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/queries";
+import { GET_ALL_PROJECTS } from "../../../../../core/services/dataService/projects/queries";
 
 const useCreateNewProject = (props) => {
   const [open, setOpen] = useState(false);
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState("");
   const [snackMessage, setSnackMessage] = useState("");
-  const [createNewProject, { data, loading, error }] =
-    useMutation(CREATE_PROJECT);
+
   const [listOfTags, setListOfTags] = useState([]);
   const [name, setName] = useState("");
   const [countryList, setCountryList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState([]);
   const [stations, setListOfStation] = useState([]);
-
   const { t } = useTranslation();
   const countryData = useQuery(GET_COUNTRIES);
 
+  const increment = 24;
+  const [createNewProject, { data, loading, error }] =
+  useMutation(CREATE_PROJECT, {
+    refetchQueries: [{
+      query: GET_ALL_PROJECTS,
+      variables: {
+        objects: {
+          filter_status: null,
+          filter_fromdate: null,
+          filter_todate: null,
+          filter_tags: null,
+          filter_user_ids: null,
+        },
+        filter_limit: increment,
+        filter_offset: null,
+      }, 
+    }]
+  });
+
   useEffect(() => {
-    const listOfCountries = countryData.data?.country.map(
-      (data) => data.country_name
-    );
-    listOfCountries?.map(
-      (prop) => {setCountryList(prevValue => [...prevValue, {label: prop, selected: false }])
-});
+    countryData.data?.country.map(
+      (data) => {return setCountryList(prevValue => [...prevValue, {label: data.country_name, selected: false }]) 
+  });
     setListOfStation([{ stationName: "", stationCountry: countryList }]);
   }, [countryData]);
 
-  //Function to add tag
+  /**
+ * Function to add tag
+ * @param   {<array>} tag
+ * 
+ */
   const onAddTag = (tag) => {
     listOfTags.push(tag);
   };
 
-  //Function to delete tag
+  /**
+ * Function to delete tag
+ * @param   {<type>} tagName
+ * @return  {<object>} deleted tag
+ */
   const onDeleteTag = (tagName) => {
     setListOfTags(
       listOfTags.filter((item) => {
@@ -58,7 +81,9 @@ const useCreateNewProject = (props) => {
     );
   };
 
-  //Schema to display validation messages
+  /**
+ * Schema to display validation message
+ */
   let schemaDetails = {
     name: yup.string().required(t("StudyNameReqMessage")).max(50, t('NameLimitErrMessage')).trim(),
     shortName: yup.string().required(t("ShortNameReqMessage")).max(4, t('ShortNameLimitErrMessage')).trim(),
@@ -74,13 +99,16 @@ const useCreateNewProject = (props) => {
   const schema = yup.object().shape(schemaDetails);
 
   /**
-   * Close Study dialog
-   */
+ * Function to close dialog
+ */
   const handleCloseProjectDialog = () => {
     props.handleCreateProjectDialog(false);
   };
 
-  //Function to add stations dynamically
+ /**
+ * Function to add stations dynamically
+ */
+  
   const addStation = () => {
     setListOfStation([
       ...stations,
@@ -99,16 +127,23 @@ const useCreateNewProject = (props) => {
     resolver: yupResolver(schema),
   });
 
-  //Function to display error message
+  /**
+   * Function to display error message
+   */
   const parseStatus = (name) => {
     return errors?.[name] ? INVALID : VALID;
   };
-  //Function to display error message
-  const parseStatusMessage = (name) => {
+
+  /**
+   * Function to display error message
+   */  const parseStatusMessage = (name) => {
     return errors?.[name]?.message || "";
   };
 
-  //Function to handle submit form
+  /**
+   * send Study data from to server.
+   * @param {object} data <store the study form data>
+   */
   const onSubmit = (data) => {
     let stationsValue = []
     stations.map((item, index) => {
@@ -147,7 +182,10 @@ const useCreateNewProject = (props) => {
     return false;
   };
 
-  //Function to close the popup on cancel button
+  
+  /**
+   * Function to close the popup on cancel button.
+   */
   const handleCancelDialog = () => {
     if (getValues(NAME_SCHEMA) || getValues(SHORT_NAME_SCHEMA) || getValues(STATION_NAME_SCHEMA) || getValues(STATION_COUNTRY_SCHEMA)) {
       const confirmText = t('OnCancelConfimationMessage')
@@ -164,8 +202,10 @@ const useCreateNewProject = (props) => {
     
   };
 
-  //Function to handle close event of snackbar
-  const handleSnackClose = (event, reason) => {
+/**
+ * <Function to close snackbar>
+ * @param   {<type>} reason <description>
+ */  const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
     setOpenSnack(false);
   };

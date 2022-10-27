@@ -88,7 +88,7 @@ function CreateNewProject(props) {
     name,
     setName,
     selectedCountry,
-    countryList
+    countryList,
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
@@ -155,7 +155,7 @@ const appStyles = defaultAppStyles();
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
             <HvDialogTitle className={styling.projectLabel} customIcon={<ShortNameIconView  iconType="DarkSmall" iconSize="M"/>}>{t("projectLabel")}</HvDialogTitle>
-          <HvDialogContent>{t("ProjectDisclaimer")}</HvDialogContent>
+          <HvDialogContent>{t("CreateProjectInstruction")}</HvDialogContent>
 
           <div className={styling.nameInputs}>
             <HvGrid container spacing={2}>
@@ -207,7 +207,6 @@ const appStyles = defaultAppStyles();
               </HvGrid>
             </HvGrid>
           </div>
-          {/* <Test/> */}
           <HvLabel className={styling.tagText} id="projectDialogBase" label={t("Tags")} />
           <div className={styling.addButton}>
             <TagsView
