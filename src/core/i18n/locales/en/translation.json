@@ -23,7 +23,7 @@
     "AzureAD": "Azure AD",
     "WelcomeMessage": "Welcome to Gridstar",
     "SignInWith": "Sign in with",
-    "ProjectDisclaimer": "Enter the workflow details before saving",
+    "ProjectDisclaimer": "Enter the project details before saving",
     "Tags": "Tags",
     "StationSettings": "Station Settings",
     "StationName": "Station Name *",

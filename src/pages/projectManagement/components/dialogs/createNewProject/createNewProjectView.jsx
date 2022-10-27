@@ -20,6 +20,7 @@ import { TagsView } from "../../../../../components";
 import useCreateNewProject from "./useCreateNewProject";
 import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
+import ShortNameIconView from "../../../../../components/shortNameIcon/ShortNameIconView";
 
 
 const useStyles = makeStyles((theme) => ({
@@ -53,7 +54,7 @@ const useStyles = makeStyles((theme) => ({
   projectLabel: {
     paddingLeft: '5px',
     "& .HvDialogTitle-textWithIcon": {
-        marginLeft: 'initial'
+        marginLeft: '13px'
     }
   },
   addStationBtn: {
@@ -153,7 +154,7 @@ const appStyles = defaultAppStyles();
         className={styling.dialogPopUp}
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
-            <HvDialogTitle className={styling.projectLabel} customIcon={<Level2Alt iconSize="S" />}>{t("projectLabel")}</HvDialogTitle>
+            <HvDialogTitle className={styling.projectLabel} customIcon={<ShortNameIconView  iconType="DarkSmall" iconSize="M"/>}>{t("projectLabel")}</HvDialogTitle>
           <HvDialogContent>{t("ProjectDisclaimer")}</HvDialogContent>
 
           <div className={styling.nameInputs}>
