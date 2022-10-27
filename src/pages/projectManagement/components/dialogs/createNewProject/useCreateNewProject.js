@@ -31,7 +31,7 @@ const useCreateNewProject = (props) => {
   const countryData = useQuery(GET_COUNTRIES);
 
   // const countryList = [];
-  
+
   // listOfCountries?.forEach(
   //   (prop, index) => (countryList[index] = { label: prop, selected: false })
   // );
@@ -40,17 +40,16 @@ const useCreateNewProject = (props) => {
   //   setListOfStation([{ stationName: "", stationCountry: [...countryList] }]);
   // }, []);
 
-  
   useEffect(() => {
     const listOfCountries = countryData.data?.country.map(
-    (data) => data.country_name
+      (data) => data.country_name
     );
     listOfCountries?.forEach(
       (prop, index) => (countryList[index] = { label: prop, selected: false })
     );
     setCountryList([...countryList]);
     setListOfStation([{ stationName: "", stationCountry: countryList }]);
-    console.log("stations", stations)
+    console.log("stations", stations);
     // countryData.then((res) => {
     //   if (res && res.data && res.data.country) {
     //     let dta = res.data.country;
@@ -59,7 +58,6 @@ const useCreateNewProject = (props) => {
     //   }
     // });
   }, []);
-
 
   const onAddTag = (tag) => {
     listOfTags.push(tag);
@@ -143,16 +141,17 @@ const useCreateNewProject = (props) => {
           short_name: data.shortName,
           status: "DRAFT",
           project_stations: {
-            data: [
-              {
-                station_name: "Hub1",
-                country_name: "India",
-              },
-              {
-                station_name: "Hub2",
-                country_name: "Sweden",
-              },
-            ],
+            data: data.keys(),
+            // [
+            //   {
+            //     station_name: "Hub1",
+            //     country_name: "India",
+            //   },
+            //   {
+            //     station_name: "Hub2",
+            //     country_name: "Sweden",
+            //   },.
+            // ],
           },
           tags: { data: listOfTags },
         },
@@ -214,7 +213,7 @@ const useCreateNewProject = (props) => {
     setName,
     selectedCountry,
     setSelectedCountry,
-    countryList
+    countryList,
   };
 };
 
