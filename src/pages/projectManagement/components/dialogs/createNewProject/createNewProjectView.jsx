@@ -124,7 +124,7 @@ const appStyles = defaultAppStyles();
             height={200}
             name={name}
             label={t("StationCountry")}
-            id="dropdown"
+            id={"stationCountry" + [index]}
             values={countryList} 
             onChange={(selection) =>
               {
@@ -150,7 +150,7 @@ const appStyles = defaultAppStyles();
         id="projectDialog"
         open={props.open}
         onClose={handleCloseProjectDialog}
-        firstFocusable="test-close"
+        firstFocusable="projectName"
         className={styling.dialogPopUp}
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
