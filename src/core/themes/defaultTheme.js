@@ -6,6 +6,9 @@ export const defaultAppTheme = {
         atom6: "#ffffff",
         atmo7: "#f7f7f7",
       },
+      base: {
+        base3: "#3c3c3c"
+      }
     },
     typography: {
       xxxsTitle: {
@@ -16,5 +19,5 @@ export const defaultAppTheme = {
         fontWeight: 700,
       },
     },
-  },
+  }
 };
