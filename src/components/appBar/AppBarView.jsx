@@ -9,7 +9,7 @@ import Separator from "./component/Separator";
 import { makeStyles } from "@mui/styles";
 
 const AppBarView = () => {
-    const { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav } = useAppBar();
+    const { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate } = useAppBar();
 
     const useStyles = makeStyles((theme) => ({
         appBorder: {
@@ -40,7 +40,7 @@ const AppBarView = () => {
                 <HvHeaderActions>
                     <HvButton
                         icon
-                        disabled
+                        onClick={onRoleNavigate}
                     >
                         <HvBadge icon={<People />} />
                     </HvButton>

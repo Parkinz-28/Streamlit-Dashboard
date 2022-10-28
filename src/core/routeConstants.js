@@ -4,7 +4,7 @@ const ROUTECONTANT = {
   EXECUTION: "execution",
   CONFIGURATION: "configuration",
   WORKFLOW: "workflow",
-  ROLE: "role",
+  ROLE: "role-assignments",
   LOGIN : "login",
   NOTFOUND : "404"
 }
