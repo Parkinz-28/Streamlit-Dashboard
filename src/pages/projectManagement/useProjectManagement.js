@@ -1,6 +1,7 @@
-
 import { useState } from "react";
+import { useTranslation } from 'react-i18next';
 import { projectListDisplayType } from "../../core/enums";
+import { SUCCESS, CLICK_AWAY } from "../../core/constants";
 
 // Every function must have comments
 /**
@@ -11,17 +12,56 @@ import { projectListDisplayType } from "../../core/enums";
  * @return  {<type>}        <description>
  */
 
-const useProjectManagement = () => {
+const useProjectManagement = (props) => {
+  const [projectDisplayType, setProjectDisplayType] = useState(
+    projectListDisplayType.Grid
+  );
+  const [listOfProjects, setListOfProjects] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [openSnack, setOpenSnack] = useState(false);
+  const [variant, setVariant] = useState('default');
+  const [snackMessage, setSnackMessage] = useState('');
+  const { t } = useTranslation();
 
-	const [projectDisplayType,setProjectDisplayType] = useState(projectListDisplayType.Grid);
-	const [listOfProjects,setListOfProjects] = useState([]);
+  const onProjectDisplayTypeChange = (displayType) => {
+    setProjectDisplayType(displayType);
+  };
 
-	const onProjectDisplayTypeChange = (displayType) => {
-		setProjectDisplayType(displayType);
+  	/**
+	 * show study dialog and set snackbar
+	 */
+	const handleCreateProjectDialog = (open, successEditProject = false) => {
+		setOpen(open);
+		if (successEditProject) {
+			setVariant(SUCCESS);
+			setSnackMessage(t("CreateProjectSuccesMessage"));
+			setOpenSnack(true);
+		}
+	}
+
+	const handleSnackClose = (event, reason) => {
+		if (reason === CLICK_AWAY) return;
+		setOpenSnack(false);
+		handleCreateProjectDialog(false);
 	};
 
-	return {projectDisplayType,listOfProjects,setListOfProjects, onProjectDisplayTypeChange}
-};
 
+  return {
+    projectDisplayType,
+    listOfProjects,
+    setListOfProjects,
+    open,
+    setOpen,
+    onProjectDisplayTypeChange,
+	handleCreateProjectDialog,
+	setVariant,
+	setSnackMessage,
+	setOpenSnack,
+	openSnack,
+	variant,
+	snackMessage,
+	handleSnackClose
+  };
+};
 
 export default useProjectManagement;
