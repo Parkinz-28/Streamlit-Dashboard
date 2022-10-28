@@ -62,9 +62,11 @@ const useStyles = makeStyles((theme) => ({
     studyTextStyle: {
         padding: "4px",
         overflow: "hidden",
+        textOverflow: "ellipsis",
         marginLeft: "9px",
         fontSize: "12px",
-        fontWeight:"600"
+        fontWeight:"600",
+        whiteSpace: "nowrap"
     },
     content: {
         backgroundColor: theme.hv.palette.atmosphere.atmo1,
@@ -84,6 +86,9 @@ const useStyles = makeStyles((theme) => ({
     },
     tagsCss: {
         width: 'auto',
+    },
+    descTextStyle:{
+        overflowWrap: "break-word"
     }
 }));
 
@@ -157,7 +162,7 @@ function StudiesView(props) {
                                 <HvGrid container spacing={0}>
                                     <HvGrid item xs={3} sm={8} md={10} lg={10} xl={10}>
                                         <HvStack direction="row" spacing={"xs"}>
-                                            <ShortNameIconView iconType="Light" shortTitle={selectedStudy?.short_name ? selectedStudy?.short_name : undefined}></ShortNameIconView>
+                                            <HvStack><ShortNameIconView iconType="Light" shortTitle={selectedStudy?.short_name ? selectedStudy?.short_name : undefined}></ShortNameIconView></HvStack>
                                             <HvTypography className={classes.textStyle} variant="highlightText" component='h5'>
                                                 {selectedStudy?.name ? selectedStudy?.name : '--'}
                                             </HvTypography>
@@ -178,7 +183,7 @@ function StudiesView(props) {
                                         </HvStack>
                                     </HvGrid>
                                 </HvGrid>
-                                <HvTypography variant="vizText" component='h5'>
+                                <HvTypography className={classes.descTextStyle} variant="vizText" component='h5'>
                                     {selectedStudy?.description}
                                 </HvTypography>
                             </HvPanel>

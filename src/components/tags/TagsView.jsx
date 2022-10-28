@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import useTags from "./useTags";
+import { defaultAppStyles } from "./../../core/themes/defaultAppStyles";
 
 const useStyles = makeStyles((theme) => ({
   chip: {
@@ -47,12 +48,15 @@ const useStyles = makeStyles((theme) => ({
     "&:hover": {
       backgroundColor: theme.hv.palette.atmosphere.atmo7,
     },
-  },
+    "& .HvButton-focusVisible": {
+      backgroundColor: theme.hv.palette.atmosphere.atmo7
+    } 
+  }
 }));
 
 const TagsView = (props) => {
   const classes = useStyles();
-
+  const appStyles = defaultAppStyles();
   const {
     name,
     value,
@@ -144,7 +148,9 @@ const TagsView = (props) => {
           </HvGrid>
           {!isTagPresent(name) && (name.length > 0 && value.length > 0) && checkEmptyTag() ? (
             <HvGrid item>
+              <div className={appStyles.secondaryLayoutBtn}>
               <HvButton
+                category="secondary"
                 className={classes.addButton}
                 size="XS"
                 onClick={() => {
@@ -154,6 +160,7 @@ const TagsView = (props) => {
               >
                 {t("AddTagButton")}
               </HvButton>
+              </div>
             </HvGrid>
           ) : (
             <HvGrid item>
