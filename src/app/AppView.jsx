@@ -21,11 +21,9 @@ function AppView() {
           </AuthenticatedTemplate>
           <UnauthenticatedTemplate>
             <Routes>                
-              <Route exact path="/" element={ <Navigate to="/login" replace />} />
-              <Route exact path="/login" element={ <Login/>} />
-              <Route exact path="*" element={ <Navigate to="/404" replace />} />
-              <Route exact path="/404" element={ <NotFoundView/>} />
-            </Routes>
+              <Route exact path="/" element={ <Login/>} />
+              <Route exact path="*" element={ <NotFoundView/>} />
+            </Routes> 
           </UnauthenticatedTemplate>
         </main>
       </Router>

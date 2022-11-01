@@ -35,9 +35,7 @@ const useAppBar = () => {
 
   const onLogout = () => {
     handleLogout(instance);
-    setTimeout(() => {
-      Navigate(`/${ROUTECONTANT.LOGIN}`);
-    }, 100);
+    Navigate(`/${ROUTECONTANT.LOGIN}`);
   }
 
   const onProfile = (event) => {
