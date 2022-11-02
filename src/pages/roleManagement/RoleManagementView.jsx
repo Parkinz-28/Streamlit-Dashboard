@@ -1,40 +1,22 @@
-import React, { Fragment } from "react";
+import React from "react";
 import { makeStyles } from "@mui/styles";
-import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
-import { HvTypography } from "@hitachivantara/uikit-react-core";
-import { HvButton } from "@hitachivantara/uikit-react-core";
-import { useTranslation } from 'react-i18next';
-import PropTypes from "prop-types";
 import useRoleManagement from "./useRoleManagement";
-//Rendering code goes here
+import { HvGrid } from "@hitachivantara/uikit-react-core";
 
-const useStyles = makeStyles((theme) => ({
-	sampleComponentStyle: {
-		fontWeight: "bold",
-		width: 100,
-		height: 20,
-		textAlign: "center"
-	}
-}));
-
-
-function RoleManagementView({ projectName, projectType }) {
+function RoleManagementView() {
 	const { } = useRoleManagement();
+	const useStyles = makeStyles((theme) => ({
+		container: {
+			display: "flex",
+			backgroundColor: theme.hv.palette.atmosphere.atmo1,
+			height: "calc(100vh - 44px)"
+		},
+	}));
+	const classes = useStyles();
 	return (
-		<Fragment>
-			Role management
-		</Fragment>
+		<HvGrid className={classes.container}></HvGrid>
 	);
 };
 
-// Prop Type and Default props are must for all the components going to be implemented in Gridstar
-
-RoleManagementView.propTypes = {
-
-}
-
-RoleManagementView.defaultProps = {
-
-}
 
 export default RoleManagementView;

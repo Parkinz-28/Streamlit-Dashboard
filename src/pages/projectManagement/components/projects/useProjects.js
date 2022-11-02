@@ -40,7 +40,11 @@ const useProjects = () => {
     initialProjectsList.then((res) => {
       if (res && res.data && res.data.search_projects) {
         let dta = res.data.search_projects;
-        setProjectsList([...dta]);
+        if (dta && dta.length > 0) {
+          setProjectsList([...dta]);
+        } else {
+          setHasMore(false);
+        }
       }
     });
   }, []);

@@ -35,17 +35,23 @@ const useAppBar = () => {
 
   const onLogout = () => {
     handleLogout(instance);
-    setTimeout(() => {
-      Navigate(`/${ROUTECONTANT.LOGIN}`);
-    }, 100);
+    Navigate(`/${ROUTECONTANT.LOGIN}`);
   }
 
   const onProfile = (event) => {
     setAnchorEl(event.currentTarget);
   };
 
+  /**
+   * Redirect to Role Management page
+   */
+  const onRoleNavigate = () => {
+    setProjectNav(false);
+    Navigate(`/${ROUTECONTANT.ROLE}`)
+  };
 
-  return { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav}
+
+  return { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate}
 };
 
 export default useAppBar;

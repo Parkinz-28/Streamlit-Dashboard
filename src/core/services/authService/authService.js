@@ -35,6 +35,7 @@ export const handleLogin = (instance,onError) => {
 
 //https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-browser/docs/logout.md
 export const handleLogout = (instance, onError) => {
+    window.pageIsSigningOut = true; // This is work around solution to hide 404 page during sign out due to match with * route.
     instance.logoutRedirect({
         account: instance.getActiveAccount(),
         postLogoutRedirectUri: "/",

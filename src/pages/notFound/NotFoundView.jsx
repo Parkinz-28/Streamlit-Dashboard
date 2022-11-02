@@ -47,7 +47,8 @@ function NotFoundView() {
 	const isAuthenticated = useIsAuthenticated();
 
 	return (
-		<HvContainer>
+		!window.pageIsSigningOut  // This is work around solution to hide 404 page during sign out due to match with * route
+		&& <HvContainer>
 			<HvGrid item className={style.wrapper}>
 				<img className={style.gridStarLogo} src={ICONS.LOGO} alt=''/>
 				<HvTypography variant="5xlTitle" className={style.mainText}>{t('LogoLabel')}</HvTypography>

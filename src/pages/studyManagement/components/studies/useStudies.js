@@ -50,7 +50,7 @@ const useStudies = (props) => {
             setOpenDialog(false);
             setEditGroup({});
         } else if (type === ERROR) {
-            setSnackMessage(t('CreateStudyFailedMessage'));
+            setSnackMessage(t('StudyGroupDialogSnackFailedMessage'));
         }
         setVariant(type);
         setOpenSnack(true);

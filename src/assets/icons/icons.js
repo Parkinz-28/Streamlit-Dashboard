@@ -1,6 +1,6 @@
 import Logo from "./GridstarLogo.svg";
 import NoStudiesImage from "./noStudies.svg";
-import LoginPageImage from "./landingImage.png";
+import LoginPageImage from "./GridStarLanding.svg";
 import NoGroupsImage from "./noGroups.png";
 import noResult from "./NoResults.svg";
 import AddLink from "./AddLink.svg";

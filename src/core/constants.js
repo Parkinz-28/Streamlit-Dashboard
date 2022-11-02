@@ -10,3 +10,5 @@ export const SNACKBAR_AUTO_HIDE_DURATION = 3000;
 export const CLICK_AWAY = "clickaway";
 export const DESCRIPTION = "description";
 export const CLOSE = "close";
+export const STATION_NAME_SCHEMA = "stationName";
+export const STATION_COUNTRY_SCHEMA = "stationCountry"

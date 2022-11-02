@@ -11,7 +11,7 @@ import {
 } from "../pages";
 const AppRoutes = () => (
   <Routes>
-    <Route exact path={`/${ROUTECONTANT.LOGIN}`} element={<Navigate to={`/${ROUTECONTANT.PROJECT}`} />} />
+    <Route exact path={`/`} element={<Navigate to={`/${ROUTECONTANT.PROJECT}`} />} />
     <Route path={`/${ROUTECONTANT.PROJECT}`} element={<ProjectManagement />} />
     <Route path={`/${ROUTECONTANT.STUDY}`} element={<StudyManagement />} />
     <Route path={`/${ROUTECONTANT.EXECUTION}`} element={<ProjectExecution />} />
