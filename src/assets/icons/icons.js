@@ -39,8 +39,14 @@ import Valves from "./Valves.svg";
 import VectorGenerator from "./VectorGenerator.svg";
 import Version from "./Version.svg";
 import Warning from "./Warning.svg";
+import ComputingTask from "./ComputingTask.svg";
+import WorkFlow from "./WorkFlow.svg";
+import DataModel from "./DataModel.svg";
 
 export const ICONS = {
+  COMPUTINGTASK:ComputingTask,
+  WORKFLOW:WorkFlow,
+  DATAMODEL:DataModel,
   LOGO: Logo,
   NOSTUDIESIMAGE: NoStudiesImage,
   LOGINPAGEIMAGE: LoginPageImage,
