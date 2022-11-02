@@ -1,8 +1,15 @@
+import { HvDialog, HvDialogContent, HvDialogTitle } from "@hitachivantara/uikit-react-core";
 import React from "react";
 
-function ComputingTaskView() {
+const ComputingTaskView = (props) => {
     return (
-        <div>Computing</div>
+        <HvDialog open={props.isComputing}>
+            <HvDialogTitle></HvDialogTitle>
+            <form>
+                <HvDialogContent></HvDialogContent>
+                <HvDialogContent></HvDialogContent>
+            </form>
+        </HvDialog>
     )
 }
 
