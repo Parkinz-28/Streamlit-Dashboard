@@ -49,8 +49,9 @@ function CreateEditStudyGroupView(props) {
                 open={true}
                 onClose={handleClose}
                 firstFocusable={"studyGroupInput"}
+                className={appStyles.dialogHeight}
             >
-                <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
+                <form onSubmit={handleSubmit(onSubmit)}>
                     <HvDialogTitle customIcon={<Archive iconSize="S" />} >
                         {t('StudyGroupDialogTitle')}
                     </HvDialogTitle>
@@ -71,7 +72,7 @@ function CreateEditStudyGroupView(props) {
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
                                             defaultValue={editGroup?.name}
-                                            onChange={(evt, value) => setValue(name, value, { shouldValidate: true })}
+                                            onBlur={(evt, value) => setValue(name, value, { shouldValidate: true })}
                                         />
                                     )}
                                 />
@@ -90,7 +91,7 @@ function CreateEditStudyGroupView(props) {
                                             rows={3}
                                             className={classes.textArea}
                                             defaultValue={editGroup?.description}
-                                            onChange={(evt, value) =>
+                                            onBlur={(evt, value) =>
                                                 setValue(name, value, { shouldValidate: true })
                                             }
                                         />
