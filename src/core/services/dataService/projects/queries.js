@@ -1,9 +1,17 @@
 import gql from "graphql-tag";
 
 export const GET_ALL_PROJECTS = gql`
-query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int, $filter_offset: Int) {
-    search_projects(args: $objects, limit: $filter_limit, offset: $filter_offset, 
-      order_by: {updated_at: desc_nulls_last}) {
+  query GetListsOfProjectsTags(
+    $objects: search_projects_args!
+    $filter_limit: Int
+    $filter_offset: Int
+  ) {
+    search_projects(
+      args: $objects
+      limit: $filter_limit
+      offset: $filter_offset
+      order_by: { updated_at: desc_nulls_last }
+    ) {
       project_id
       project_name
       short_name
@@ -24,9 +32,10 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
         execution_order
         status
       }
-      pinned_projects{
+      pinned_projects {
         project_id
         pinned_at
       }
     }
-  }`;
+  }
+`;

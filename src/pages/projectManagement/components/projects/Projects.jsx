@@ -1,4 +1,4 @@
-import { HvLoading, HvSimpleGrid } from '@hitachivantara/uikit-react-core'
+import { HvLoading, HvSimpleGrid, HvTypography, HvContainer } from '@hitachivantara/uikit-react-core'
 import useProjectGridView from './useProjects'
 import ProjectCard from './projectCard/ProjectCard'
 import InfiniteScroll from 'react-infinite-scroll-component';
@@ -6,16 +6,30 @@ import { makeStyles } from '@mui/styles';
 
 function Projects() {
 
-    const { projectsList, fetchMoreData, hasMore } = useProjectGridView();
+    const { projectsList, fetchMoreData, hasMore, data, loading, error} = useProjectGridView();
     const useStyles = makeStyles((theme) => ({
         loadingStyles: {
             padding: "10%"
+        },
+        containerStyle : {
+            padding:"0% 1%"
+        },
+        textStyles:{
+            marginBottom:"20px"
+        },
+        rulerStyles:{
+            margin:"20px 0px"
         }
     }))
 
     const pageStyles = useStyles();
 
+    data && console.log(data)
     return (
+        <HvContainer className={pageStyles.containerStyle}>
+            <HvTypography className={pageStyles.textStyles}>Pinned</HvTypography>
+            <hr className={pageStyles.rulerStyles}/>
+            <HvTypography className={pageStyles.textStyles}>All</HvTypography>
             <InfiniteScroll
                 dataLength={projectsList.length }
                 loader={<HvLoading className={pageStyles.loadingStyles} />}
@@ -26,6 +40,7 @@ function Projects() {
                     {projectsList.map((e) => { return <ProjectCard data={e} /> })}
                 </HvSimpleGrid > : ""}
             </InfiniteScroll>
+        </HvContainer>
     )
 }
 

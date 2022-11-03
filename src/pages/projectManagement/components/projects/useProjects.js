@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { GET_ALL_PROJECTS } from "../../../../core/services/dataService/projects/queries";
-import { useLazyQuery } from "@apollo/client";
+import { GET_PINNED_PROJECTS } from "../../../../core/services/dataService/projects/mutations";
+import { useLazyQuery, useMutation } from "@apollo/client";
 import { useEffect } from "react";
 
 // Every function must have comments
@@ -22,6 +23,17 @@ const useProjects = () => {
   /**
    * Get all projects from database
    */
+
+  const [pinnedProjects, { data, loading, error }] = useMutation(
+    GET_PINNED_PROJECTS,
+    {
+      object: [
+        {
+          project_id: 1,
+        },
+      ],
+    }
+  );
 
   useEffect(() => {
     let initialProjectsList = getAllProjects({
@@ -85,7 +97,7 @@ const useProjects = () => {
       });
     }
   };
-  return { projectsList, fetchMoreData, hasMore };
+  return { projectsList, fetchMoreData, hasMore, data, loading, error };
 };
 
 export default useProjects;

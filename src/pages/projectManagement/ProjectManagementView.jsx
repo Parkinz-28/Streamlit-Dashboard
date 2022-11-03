@@ -23,6 +23,7 @@ const useStyles = makeStyles((theme) => ({
   rightBase: { display: 'flex', justifyContent: 'flex-end' },
   topPadding: { padding: "1% 1%" },
   buttonMargin: { marginRight: '2.5%' },
+  containerStyling : {padding:"0% 0%"}
 }));
 
 
@@ -42,7 +43,7 @@ function ProjectManagementView({ projectName, projectType }) {
   const styling = useStyles();
 
   return (
-    <HvContainer>
+    <HvContainer className={styling.containerStyling}>
       <HvGrid container className={styling.topPadding}>
         <HvGrid item lg={6}>
           <HvTypography variant="sTitle">
@@ -84,6 +85,10 @@ function ProjectManagementView({ projectName, projectType }) {
           <HvButton icon>
             <Filters />
           </HvButton>
+          <HvMultiButton>
+            <HvButton key="1" selected={projectDisplayType === projectListDisplayType.Grid} onClick={() => { onProjectDisplayTypeChange(projectListDisplayType.Grid) }} icon><Cards /></HvButton>
+            <HvButton key="2" disabled selected={projectDisplayType === projectListDisplayType.List} onClick={() => { onProjectDisplayTypeChange(projectListDisplayType.List) }} icon><List /></HvButton>
+          </HvMultiButton>
         </HvGrid>
       </HvGrid>
       <HvGrid item lg={12}>
