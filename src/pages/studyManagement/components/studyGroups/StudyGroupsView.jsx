@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { HvPanel, HvGrid, HvStack, HvTypography, HvButton, HvBadge, HvInput } from "@hitachivantara/uikit-react-core";
 import { ArchiveNew } from "@hitachivantara/uikit-react-icons"
 import useStudieGroups from "./useStudieGroups";
+import NewStudyItemView from "../newStudyItem/NewStudyItemView";
+import ComputingTaskView from "../tasks/computingTask/ComputingTaskView";
 
 const useStyles = makeStyles((theme) => ({
     studyGroupPanelCss: {
@@ -59,7 +61,10 @@ function StudyGroupsView(props) {
         handleStudyGroup,
         selectedStudyGroup,
         editStudyGroup,
-        setOpenDialog
+        setOpenDialog,
+        getSelectedValue,
+        setComputingTask,
+        computingTask
     } = useStudieGroups(props);
     const theme = useTheme();
     const classes = useStyles();
@@ -106,12 +111,14 @@ function StudyGroupsView(props) {
                                         {selectedStudyGroup?.name}
                                     </HvTypography>
                                     <Edit onClick={() => { editStudyGroup(selectedStudyGroup) }}></Edit>
+                                    <NewStudyItemView getSelectedValue={getSelectedValue} />
                                 </HvStack>
                             </HvGrid>
                         </HvGrid>
                     </HvPanel>
                 </HvGrid>
             </HvGrid>
+            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} />}
         </>
     )
 };

@@ -34,7 +34,7 @@ function NewStudyItemView(props) {
                 className={styling.DropDownMenuIconStyle}
                 icon={
                     <HvButton
-                        startIcon={<Add color={theme.hv.palette.atmosphere.atmo1}/>}
+                        startIcon={<Add color={theme.hv.palette.atmosphere.atmo1} />}
                     >
                         <HvTypography className={styling.textWidth} variant="highlightText">
                             {t("NewItemLabel")}
@@ -44,6 +44,7 @@ function NewStudyItemView(props) {
                 }
                 expanded={open}
                 onClick={(e, s) => {
+                    // console.log("s.label.props.children", s.label.props.children);
                     props.getSelectedValue(s.label.props.children);
                 }}
                 onToggle={(e, s) => {
