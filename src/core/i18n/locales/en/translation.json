@@ -72,5 +72,10 @@
     "CountryNameReqMessage": "Country name required",
     "ComputingTask": "Computing Task",
     "DataModel": "Data Model",
-    "WorkFlow": "Workflow"
+    "WorkFlow": "Workflow",
+    "ProjectMemnerLabel": "Project Member",
+    "PutProjectOnHoldLabel": "Put Project On-Hold",
+    "ArchiveProjectLable": "Archive Project",
+    "ResumeProjectLabel": "Resume Project",
+    "ProjectInfoLabel": "Project Info"
 }

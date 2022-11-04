@@ -1,3 +1,4 @@
+import { useState, useRef } from "react";
 // Every function must have comments
 /**
  * <Function description>
@@ -8,6 +9,17 @@
  */
 
 const useProjectCard = () => {
+
+  const [ open, setOpen ] = useState([]);
+
+  const [anchorEl, setAnchorEl] = useState(null);
+
+  const openPanel = (item, data) => {
+    const ancho = document.getElementById(`${data.project_name}-children-container`)
+    setOpen([item.id]);
+    setAnchorEl(item.id === "info" || item.id === "member" ? ancho : null);
+  }
+
   /**
    * Displaying popup for unpinning
    */
@@ -49,6 +61,9 @@ const useProjectCard = () => {
     goToExpertGroup,
     goToTender,
     goToExecution,
+    open, setOpen,
+    openPanel,
+    anchorEl, setAnchorEl
   };
 };
 
