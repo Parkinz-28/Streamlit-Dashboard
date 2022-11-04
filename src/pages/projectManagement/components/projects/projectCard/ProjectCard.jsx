@@ -119,8 +119,8 @@ function ProjectCard({ data }) {
                             </HvContainer>
                         </HvContainer>
                         <HvContainer className={pageStyles.containerZeroPadding}>
-                            {data.tags.length === 0 ? "" : data.tags.length >= 3 ? <><HvTag label={data.tags[0].name} className={pageStyles.tagLabel}></HvTag><HvTag label={data.tags[1].name} className={pageStyles.tagLabel}></HvTag><HvTag label="..." className={pageStyles.tagLabel}></HvTag></> :
-                                data.tags.length === 2 ? <><HvTag label={data.tags[0].name} className={pageStyles.tagLabel}></HvTag><HvTag label={data.tags[1].name} className={pageStyles.tagLabel}></HvTag></> : <HvTag label={data.tags[0].name} className={pageStyles.tagLabel}></HvTag>}
+                            {data.tags.length === 0 ? "" : data.tags.length >= 3 ? <><HvTag label={`${data.tags[0].name}: ${data.tags[0].value}`} className={pageStyles.tagLabel}></HvTag><HvTag label={`${data.tags[1].name}: ${data.tags[1].value}`} className={pageStyles.tagLabel}></HvTag><HvTag label="..." className={pageStyles.tagLabel}></HvTag></> :
+                                data.tags.length === 2 ? <><HvTag label={`${data.tags[0].name}: ${data.tags[0].value}`} className={pageStyles.tagLabel}></HvTag><HvTag label={`${data.tags[1].name}: ${data.tags[1].value}`} className={pageStyles.tagLabel}></HvTag></> : <HvTag label={`${data.tags[0].name}: ${data.tags[0].value}`} className={pageStyles.tagLabel}></HvTag>}
                         </HvContainer>
                     </HvContainer>
                 </HvContainer>

@@ -6,6 +6,7 @@ import {
 import { useMutation } from "@apollo/client";
 import useProjectGridView from "./../useProjects";
 import { CLICK_AWAY } from "../../../../../core/constants";
+import { MAX_PINNED_PROJECTS } from "../../../../../core/config";
 /**
  * <Function description>
  * @param   {<type>} param1 <description>
@@ -45,7 +46,7 @@ const useProjectCard = () => {
    * pinning the Project
    */
   const pinningProject = (projectData) => {
-    if (data.pinned_project.length < 8) {
+    if (data.pinned_project.length < MAX_PINNED_PROJECTS) {
       const getPinProjectResponse = pinProjects({
         variables: {
           object: [

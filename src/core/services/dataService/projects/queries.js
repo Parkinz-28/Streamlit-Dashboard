@@ -42,7 +42,10 @@ export const GET_ALL_PROJECTS = gql`
 
 export const GET_PINNED_PROJECTS = gql`
   query MyQuery($userid: uuid!) {
-    pinned_project(where: { user_id: { _eq: $userid } }) {
+    pinned_project(
+      where: { user_id: { _eq: $userid } }
+      order_by: [{ project: { updated_at: desc_nulls_last } }]
+    ) {
       project {
         project_id
         project_name
