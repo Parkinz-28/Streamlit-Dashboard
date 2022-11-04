@@ -1,14 +1,16 @@
-import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge } from '@hitachivantara/uikit-react-core'
+import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge,  HvSnackbar } from '@hitachivantara/uikit-react-core'
 import { Reset, Pin, MoreOptionsHorizontal, Pause, PinSelected } from "@hitachivantara/uikit-react-icons"
 import React from 'react'
 import { makeStyles } from '@mui/styles'
 import ActiveCircle from './ActiveCircle'
 import DraftCircle from "./DraftCircle"
 import CompletedTick from './CompletedTick'
+import Time from "./Time"
 import { useTranslation } from 'react-i18next'
 import { projectStatus } from "../../../../../core/enums"
 import useProjectCard from './useProjectCard'
 import ReactTimeAgo from 'react-time-ago'
+import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
 
 function ProjectCard({ data }) {
 
@@ -98,7 +100,7 @@ function ProjectCard({ data }) {
         }
     }));
 
-    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution } = useProjectCard();
+    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution, handleSnackClose, openSnack } = useProjectCard();
     const { t } = useTranslation();
 
     const pageStyles = useStyles();
@@ -112,7 +114,7 @@ function ProjectCard({ data }) {
                         <HvContainer className={pageStyles.topContainerElements}>
                             <HvTypography variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
                             <HvContainer className={pageStyles.topContainerElements}>
-                                <HvButton icon >{data.pinned ? <PinSelected onClick={() => unPinnningProject(data)} /> : < Pin onClick={() => pinningProject(data)} />}</HvButton>
+                                <HvButton icon >{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? <Pin onClick={() => pinningProject(data)} /> :  <PinSelected onClick={() => unPinnningProject(data)} />}</HvButton>
                                 <HvButton icon><MoreOptionsHorizontal /></HvButton>
                             </HvContainer>
                         </HvContainer>
@@ -130,7 +132,7 @@ function ProjectCard({ data }) {
                 <hr className={pageStyles.seperatorLineStyles} />
                 <HvContainer className={pageStyles.bottomContainer} key={data.short_name}>
                     <HvContainer className={pageStyles.bottomContainerLeft}>
-                        <Reset /><HvTypography><ReactTimeAgo date={new Date(`${data.updated_at || data.created_at}`)} locale="en-US" /></HvTypography>
+                        <Time /><HvTypography><ReactTimeAgo date={new Date(`${data.updated_at || data.created_at}`)} locale="en-US" /></HvTypography>
                     </HvContainer>
                     {data.status === projectStatus.DRAFT ? <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<DraftCircle />} className={pageStyles.buttonPadding} /><HvTypography>{t("Draft")}</HvTypography></HvButton> :
                         data.status === projectStatus.ACTIVE ? <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonActive].join(" ")}><HvBadge icon={<ActiveCircle />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.activeTextStyles}>{t("Active")}</HvTypography></HvButton> :
@@ -139,6 +141,15 @@ function ProjectCard({ data }) {
                     }
                 </HvContainer>
             </HvContainer>
+            <HvSnackbar
+            open = {openSnack}
+            variant="error"
+            showIcon
+            label="Maximum number of Pinned Projects reached"
+            transitionDuration={SNACKBAR_TRANSITION_DURATION}
+            autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
+            onClose={handleSnackClose}
+            />
         </HvCard>
     )
 }

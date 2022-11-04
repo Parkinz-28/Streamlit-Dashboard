@@ -37,7 +37,8 @@ function ProjectManagementView({ projectName, projectType }) {
     openSnack,
     variant,
     snackMessage,
-    handleSnackClose
+    handleSnackClose,
+    data
   } = useProjectManagement();
   const { t } = useTranslation();
   const styling = useStyles();
@@ -47,8 +48,8 @@ function ProjectManagementView({ projectName, projectType }) {
       <HvGrid container className={styling.topPadding}>
         <HvGrid item lg={6}>
           <HvTypography variant="sTitle">
-            {t("Project")}{" "}
-            {listOfProjects.length === 0 ? "" : `( ${listOfProjects.length} )`}
+            {t("Projects")}{" "}
+            {data && data.search_projects.length === 0 ? "" : `( ${data && data.search_projects.length} )`}
           </HvTypography>
         </HvGrid>
         <HvGrid item lg={6} className={styling.rightBase}>
@@ -70,7 +71,16 @@ function ProjectManagementView({ projectName, projectType }) {
               handleCreateProjectDialog={handleCreateProjectDialog}
             />
           )}
-          <HvSnackbar
+          <HvInput type="search" placeholder="Search" />
+          <HvButton icon>
+            <Filters />
+          </HvButton>
+        </HvGrid>
+      </HvGrid>
+      <HvGrid item lg={12}>
+        {projectDisplayType === "Grid" ? <Projects /> : ""}
+      </HvGrid>
+      <HvSnackbar
             open={openSnack}
             variant={variant}
             showIcon
@@ -80,20 +90,6 @@ function ProjectManagementView({ projectName, projectType }) {
             autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
             offset={0}
           />
-
-          <HvInput type="search" placeholder="Search" />
-          <HvButton icon>
-            <Filters />
-          </HvButton>
-          <HvMultiButton>
-            <HvButton key="1" selected={projectDisplayType === projectListDisplayType.Grid} onClick={() => { onProjectDisplayTypeChange(projectListDisplayType.Grid) }} icon><Cards /></HvButton>
-            <HvButton key="2" disabled selected={projectDisplayType === projectListDisplayType.List} onClick={() => { onProjectDisplayTypeChange(projectListDisplayType.List) }} icon><List /></HvButton>
-          </HvMultiButton>
-        </HvGrid>
-      </HvGrid>
-      <HvGrid item lg={12}>
-        {projectDisplayType === "Grid" ? <Projects /> : ""}
-      </HvGrid>
     </HvContainer>
   );
 };

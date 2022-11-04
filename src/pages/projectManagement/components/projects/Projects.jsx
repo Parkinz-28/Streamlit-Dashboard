@@ -24,12 +24,17 @@ function Projects() {
 
     const pageStyles = useStyles();
 
-    data && console.log(data)
     return (
         <HvContainer className={pageStyles.containerStyle}>
-            <HvTypography className={pageStyles.textStyles}>Pinned</HvTypography>
-            <hr className={pageStyles.rulerStyles}/>
-            <HvTypography className={pageStyles.textStyles}>All</HvTypography>
+            {data && data.pinned_project.length === 0 ? "" : 
+            <>
+                <HvTypography className={pageStyles.textStyles}>Pinned</HvTypography>
+                <HvSimpleGrid breakpoints={[{minWidth: 1090, cols: 4, spacing: "md"}, {minWidth: 980, cols: 3, spacing: "md"}, {minWidth: 755, cols: 2, spacing: "sm"}, {minWidth: 600, cols: 1, spacing: "sm"}]} spacing="sm">
+                    {data && data.pinned_project.map((e) => { return <ProjectCard data={e.project} /> })}
+                </HvSimpleGrid >
+                <hr className={pageStyles.rulerStyles}/>
+                <HvTypography className={pageStyles.textStyles}>All</HvTypography>
+            </>}
             <InfiniteScroll
                 dataLength={projectsList.length }
                 loader={<HvLoading className={pageStyles.loadingStyles} />}

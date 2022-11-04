@@ -39,3 +39,31 @@ export const GET_ALL_PROJECTS = gql`
     }
   }
 `;
+
+export const GET_PINNED_PROJECTS = gql`
+  query MyQuery($userid: uuid!) {
+    pinned_project(where: { user_id: { _eq: $userid } }) {
+      project {
+        project_id
+        project_name
+        short_name
+        status
+        created_at
+        updated_at
+        project_stations {
+          station_id
+          station_name
+          country_name
+        }
+        tags {
+          name
+          value
+        }
+        project_workspaces {
+          name
+          execution_order
+        }
+      }
+    }
+  }
+`;

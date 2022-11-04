@@ -9,7 +9,7 @@ export const CREATE_PROJECT = gql`
   }
 `;
 
-export const GET_PINNED_PROJECTS = gql`
+export const PIN_PROJECTS = gql`
   mutation PinProjectByUserId($object: [pinned_project_insert_input!]!) {
     insert_pinned_project(objects: $object) {
       affected_rows
@@ -17,6 +17,18 @@ export const GET_PINNED_PROJECTS = gql`
         project_id
         user_id
       }
+    }
+  }
+`;
+
+export const UNPIN_PROJECT = gql`
+  mutation UnPinnedProject($userid: uuid!, $projectid: Int!) {
+    delete_pinned_project(
+      where: {
+        _and: { user_id: { _eq: $userid }, project_id: { _eq: $projectid } }
+      }
+    ) {
+      affected_rows
     }
   }
 `;
