@@ -43,7 +43,6 @@ const useStyles = makeStyles((theme) => ({
   },
   nameInputs: {
     margin: "0 15px 0px 15px",
-    overflow: 'auto'
   },
   stationSettings: {
     margin: "0 15px 0px 15px",
@@ -51,19 +50,16 @@ const useStyles = makeStyles((theme) => ({
   tagText: {
     margin: "0 0 0 15px",
   },
-  projectLabel: {
-    paddingLeft: '5px',
-    "& .HvDialogTitle-textWithIcon": {
-        marginLeft: '13px'
-    }
-  },
   addStationBtn: {
     alignSelf: 'flex-start',
     margin: '0 0 0 15px'
   },
+  stationDetails: {
+    padding: 15
+  },
   addButton: {
     padding: '0 0 0 15px'
-  }
+  },
 }));
 
 function CreateNewProject(props) {
@@ -154,7 +150,7 @@ const appStyles = defaultAppStyles();
         className={styling.dialogPopUp}
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
-            <HvDialogTitle className={styling.projectLabel} customIcon={<ShortNameIconView  iconType="DarkSmall" iconSize="M"/>}>{t("projectLabel")}</HvDialogTitle>
+            <HvDialogTitle customIcon={<ShortNameIconView  iconType="DarkSmall" iconSize="M"/>}>{t("projectLabel")}</HvDialogTitle>
           <HvDialogContent>{t("CreateProjectInstruction")}</HvDialogContent>
 
           <div className={styling.nameInputs}>
@@ -168,7 +164,7 @@ const appStyles = defaultAppStyles();
                       id="projectName"
                       minCharQuantity={3}
                       name={name}
-                      label={t("Name")}
+                      label={t("Title")}
                       disableClear
                       className={appStyles.inputDefaultStyle}
                       placeholder={t("TextAreaPlaceHolder")}
@@ -191,7 +187,7 @@ const appStyles = defaultAppStyles();
                   render={({ field: { name } }) => (
                     <HvInput
                       name={name}
-                      label={t("ShortName")}
+                      label={t("ShortTitle")}
                       disableClear
                       className={appStyles.inputDefaultStyle}
                       placeholder={t("TextAreaPlaceHolder")}
@@ -216,7 +212,7 @@ const appStyles = defaultAppStyles();
             />
           </div>
 
-          <HvDialogTitle>{t("StationSettings")}</HvDialogTitle>
+          <HvDialogTitle className={styling.stationDetails}>{t("StationSettings")}</HvDialogTitle>
           <div className={styling.stationSettings}>{displayStation()}</div>
           <HvButton
             id="AddStation"
