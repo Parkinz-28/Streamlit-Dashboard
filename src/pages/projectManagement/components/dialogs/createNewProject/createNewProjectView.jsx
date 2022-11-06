@@ -63,6 +63,18 @@ const useStyles = makeStyles((theme) => ({
   },
   addButton: {
     padding: '0 0 0 15px'
+  },
+  dialogHeaderBorder: {
+    borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    paddingBottom: 12,
+    "&.HvDialogContent-root": {
+        paddingTop: 9
+    }
+  },
+  dialogBorder: {
+    borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    paddingBottom: 12,
+    marginTop: 20,
   }
 }));
 
@@ -81,7 +93,6 @@ function CreateNewProject(props) {
     listOfTags,
     onAddTag,
     onDeleteTag,
-    handleCloseProjectDialog,
     handleCancelDialog,
     stations,
     addStation,
@@ -102,7 +113,7 @@ const appStyles = defaultAppStyles();
             
         <Controller name={"stationName" + [index]} control={control}  render={({ field: { name } }) => 
         ( 
-            <HvInput name={name} label={t("StationName")} disableClear 
+            <HvInput name={name} label={"stationName" + [index] === 'stationName0' ?  t("StationName") : null} disableClear 
               className={appStyles.inputDefaultStyle}
               status={parseStatus(name)}
               statusMessage={parseStatusMessage(name)}
@@ -123,7 +134,7 @@ const appStyles = defaultAppStyles();
             <HvDropdown
             height={200}
             name={name}
-            label={t("StationCountry")}
+            label={"stationCountry" + [index] === 'stationCountry0' ? t("StationCountry") : null}
             id={"stationCountry" + [index]}
             values={countryList} 
             onChange={(selection) =>
@@ -135,6 +146,7 @@ const appStyles = defaultAppStyles();
             status={parseStatus(name)}
             showSearch
             statusMessage={parseStatusMessage(name)}
+            placeholder={t("DropdownDescriptionArePlaceholder")}
           />
             )}
           />
@@ -149,13 +161,14 @@ const appStyles = defaultAppStyles();
         disableBackdropClick
         id="projectDialog"
         open={props.open}
-        onClose={handleCloseProjectDialog}
+        onClose={handleCancelDialog}
         firstFocusable="projectName"
         className={styling.dialogPopUp}
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
             <HvDialogTitle className={styling.projectLabel} customIcon={<ShortNameIconView  iconType="DarkSmall" iconSize="M"/>}>{t("projectLabel")}</HvDialogTitle>
           <HvDialogContent>{t("CreateProjectInstruction")}</HvDialogContent>
+          <div className={styling.dialogHeaderBorder}></div>
 
           <div className={styling.nameInputs}>
             <HvGrid container spacing={2}>
@@ -171,7 +184,7 @@ const appStyles = defaultAppStyles();
                       label={t("Name")}
                       disableClear
                       className={appStyles.inputDefaultStyle}
-                      placeholder={t("TextAreaPlaceHolder")}
+                      placeholder={t("DescriptionAreaPlaceHolder")}
                       status={parseStatus(name)}
                       statusMessage={parseStatusMessage(name)}
                       onChange={(evt, value) =>
@@ -194,7 +207,7 @@ const appStyles = defaultAppStyles();
                       label={t("ShortName")}
                       disableClear
                       className={appStyles.inputDefaultStyle}
-                      placeholder={t("TextAreaPlaceHolder")}
+                      placeholder={t("DescriptionAreaPlaceHolder")}
                       status={parseStatus(name)}
                       statusMessage={parseStatusMessage(name)}
                       onChange={(evt, value) =>
@@ -215,8 +228,7 @@ const appStyles = defaultAppStyles();
               onDeleteTagCallback={onDeleteTag}
             />
           </div>
-
-          <HvDialogTitle>{t("StationSettings")}</HvDialogTitle>
+          <HvDialogTitle className={styling.dialogBorder}>{t("StationSettings")}</HvDialogTitle>
           <div className={styling.stationSettings}>{displayStation()}</div>
           <HvButton
             id="AddStation"
