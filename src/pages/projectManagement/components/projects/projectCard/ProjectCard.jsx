@@ -96,7 +96,7 @@ function ProjectCard({ data }) {
             minWidth: "90px"
         },
         buttonPadding: {
-            paddingRight: `${data.status === projectStatus.ON_HOLD ? '0' : '10px'}`
+            paddingRight: `${data.status === projectStatus.ON_HOLD ? '0' : '10px'}`,
         }
     }));
 

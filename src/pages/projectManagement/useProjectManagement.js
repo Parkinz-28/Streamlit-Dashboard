@@ -2,7 +2,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "../../core/enums";
 import { SUCCESS, CLICK_AWAY } from "../../core/constants";
-import { GET_ALL_PROJECTS } from "../../core/services/dataService/projects/queries";
+import {
+  GET_ALL_PROJECTS,
+  SEARCH_PROJECTS,
+} from "../../core/services/dataService/projects/queries";
 import { useQuery } from "@apollo/client";
 
 // Every function must have comments
@@ -23,6 +26,7 @@ const useProjectManagement = (props) => {
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState("default");
   const [snackMessage, setSnackMessage] = useState("");
+  const [searchValue, setSearchValue] = useState("");
   const { t } = useTranslation();
 
   const { data, loading, error } = useQuery(GET_ALL_PROJECTS, {
@@ -36,6 +40,17 @@ const useProjectManagement = (props) => {
       },
       filter_limit: null,
       filter_offset: 0,
+    },
+  });
+
+  const {
+    data: dataSearchProject,
+    loading: loadingSearchProject,
+    error: errorSearchProject,
+  } = useQuery(SEARCH_PROJECTS, {
+    variables: {
+      shortName: `%%`,
+      projectName: `%${searchValue}%`,
     },
   });
 
@@ -61,6 +76,11 @@ const useProjectManagement = (props) => {
     handleCreateProjectDialog(false);
   };
 
+  const searchProjects = (_evt, val) => {
+    setSearchValue(val);
+    dataSearchProject && console.log(val, dataSearchProject);
+  };
+
   return {
     projectDisplayType,
     listOfProjects,
@@ -77,6 +97,7 @@ const useProjectManagement = (props) => {
     snackMessage,
     handleSnackClose,
     data,
+    searchProjects,
   };
 };
 

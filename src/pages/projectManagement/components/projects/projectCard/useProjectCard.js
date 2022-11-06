@@ -7,19 +7,31 @@ import { useMutation } from "@apollo/client";
 import useProjectGridView from "./../useProjects";
 import { CLICK_AWAY } from "../../../../../core/constants";
 import { MAX_PINNED_PROJECTS } from "../../../../../core/config";
-/**
- * <Function description>
- * @param   {<type>} param1 <description>
- * @param   {<type>} param2 <description>
- * @param   {<type>} param3 <description>
- * @return  {<type>}        <description>
- */
+import { GET_PINNED_PROJECTS } from "../../../../../core/services/dataService/projects/queries";
 
 const useProjectCard = () => {
-  const [pinProjects] = useMutation(PIN_PROJECTS);
-  const [unPinProjects] = useMutation(UNPIN_PROJECT);
+  const [pinProjects] = useMutation(PIN_PROJECTS, {
+    refetchQueries: [
+      {
+        query: GET_PINNED_PROJECTS,
+        variables: {
+          userid: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
+        },
+      },
+    ],
+  });
+  const [unPinProjects] = useMutation(UNPIN_PROJECT, {
+    refetchQueries: [
+      {
+        query: GET_PINNED_PROJECTS,
+        variables: {
+          userid: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
+        },
+      },
+    ],
+  });
   const [openSnack, setOpenSnack] = useState(false);
-  const { projectsList, fetchMoreData, hasMore, data, loading, error } =
+  const { projectsList, fetchMoreData, hasMore, pinnedProjectsData } =
     useProjectGridView();
 
   /**
@@ -34,7 +46,7 @@ const useProjectCard = () => {
     });
     getUnPinProjectResponse.then(
       (res) => {
-        window.location.reload();
+        console.log("Success", res);
       },
       (err) => {
         console.log("fail", err);
@@ -46,7 +58,7 @@ const useProjectCard = () => {
    * pinning the Project
    */
   const pinningProject = (projectData) => {
-    if (data.pinned_project.length < MAX_PINNED_PROJECTS) {
+    if (pinnedProjectsData.pinned_project.length < MAX_PINNED_PROJECTS) {
       const getPinProjectResponse = pinProjects({
         variables: {
           object: [
@@ -59,7 +71,7 @@ const useProjectCard = () => {
       });
       getPinProjectResponse.then(
         (res) => {
-          window.location.reload();
+          console.log("Success", res);
         },
         (err) => {
           console.log("fail", err);
@@ -91,6 +103,9 @@ const useProjectCard = () => {
     alert(`Workspaces not implemented yet`);
   };
 
+  /**
+   * Handling Snackbar Popup
+   */
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
     setOpenSnack(false);

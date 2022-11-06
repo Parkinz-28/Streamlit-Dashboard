@@ -6,7 +6,7 @@ import { makeStyles } from '@mui/styles';
 
 function Projects() {
 
-    const { projectsList, fetchMoreData, hasMore, data, loading, error} = useProjectGridView();
+    const { projectsList, fetchMoreData, hasMore, pinnedProjectsData} = useProjectGridView();
     const useStyles = makeStyles((theme) => ({
         loadingStyles: {
             padding: "10%"
@@ -26,11 +26,11 @@ function Projects() {
 
     return (
         <HvContainer className={pageStyles.containerStyle}>
-            {data && data.pinned_project.length === 0 ? "" : 
+            {pinnedProjectsData && pinnedProjectsData.pinned_project.length === 0 ? "" : 
             <>
                 <HvTypography className={pageStyles.textStyles}>Pinned</HvTypography>
                 <HvSimpleGrid breakpoints={[{minWidth: 1090, cols: 4, spacing: "md"}, {minWidth: 980, cols: 3, spacing: "md"}, {minWidth: 755, cols: 2, spacing: "sm"}, {minWidth: 600, cols: 1, spacing: "sm"}]} spacing="sm">
-                    {data && data.pinned_project.map((e) => { return <ProjectCard data={e.project} /> })}
+                    {pinnedProjectsData && pinnedProjectsData.pinned_project.map((e) => { return <ProjectCard data={e.project} /> })}
                 </HvSimpleGrid >
                 <hr className={pageStyles.rulerStyles}/>
                 <HvTypography className={pageStyles.textStyles}>All</HvTypography>

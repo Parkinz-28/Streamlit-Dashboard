@@ -5,6 +5,7 @@ import {
 } from "../../../../core/services/dataService/projects/queries";
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { useEffect } from "react";
+import { DISPLAY_PROJECTS_MAX } from "../../../../core/config";
 
 // Every function must have comments
 /**
@@ -19,13 +20,16 @@ const useProjects = () => {
   const [getAllProjects] = useLazyQuery(GET_ALL_PROJECTS);
   const [projectsList, setProjectsList] = useState([]);
   const [hasMore, setHasMore] = useState(true);
-  const increment = 24;
-  const [count, setCount] = useState(increment);
+  const [count, setCount] = useState(DISPLAY_PROJECTS_MAX);
 
   /**
    * Get pinned projects from database
    */
-  const { data, loading, error } = useQuery(GET_PINNED_PROJECTS, {
+  const {
+    data: pinnedProjectsData,
+    loading: pinnedProjectsLoading,
+    error: pinnedProjectsError,
+  } = useQuery(GET_PINNED_PROJECTS, {
     variables: {
       userid: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
     },
@@ -44,7 +48,7 @@ const useProjects = () => {
           filter_tags: null,
           filter_user_ids: null,
         },
-        filter_limit: increment,
+        filter_limit: DISPLAY_PROJECTS_MAX,
         filter_offset: null,
       },
     });
@@ -65,7 +69,7 @@ const useProjects = () => {
    */
   const fetchMoreData = () => {
     if (hasMore) {
-      setCount(count + increment);
+      setCount(count + DISPLAY_PROJECTS_MAX);
       const lazyProjectsList = getAllProjects({
         variables: {
           objects: {
@@ -75,7 +79,7 @@ const useProjects = () => {
             filter_tags: null,
             filter_user_ids: null,
           },
-          filter_limit: increment,
+          filter_limit: DISPLAY_PROJECTS_MAX,
           filter_offset: count,
         },
       });
@@ -96,7 +100,7 @@ const useProjects = () => {
       });
     }
   };
-  return { projectsList, fetchMoreData, hasMore, data, loading, error };
+  return { projectsList, fetchMoreData, hasMore, pinnedProjectsData };
 };
 
 export default useProjects;
