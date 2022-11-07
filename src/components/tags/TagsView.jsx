@@ -1,5 +1,5 @@
 import React from "react";
-import { HvTag, HvButton, HvGrid, HvSuggestions, HvFormElement, HvBaseInput } from "@hitachivantara/uikit-react-core";
+import { HvTag, HvButton, HvGrid, HvSuggestions, HvFormElement, HvBaseInput, HvTypography, HvTooltip } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import { Add } from "@hitachivantara/uikit-react-icons";
@@ -93,12 +93,14 @@ const TagsView = (props) => {
         <HvGrid spacing={0} container>
           {props.listOfTags?.map((tag) => {
             return (
+              <HvTooltip title={<HvTypography>{tag.name + ": " + tag.value}</HvTypography>}>
               <HvGrid item>
                 <HvTag
                   label={tag.name + ": " + tag.value}
                   onDelete={() => props.onDeleteTagCallback(tag.name)}
                   className={classes.chip} />
               </HvGrid>
+              </HvTooltip>
             );
           })}
           <HvGrid item className={classes.inputFieldSpacing}>
@@ -183,6 +185,7 @@ const TagsView = (props) => {
         <HvGrid spacing={0} container>
           {props.listOfTags?.map((tag) => {
             return (
+              <HvTooltip title={<HvTypography>{tag.name + ": " + tag.value}</HvTypography>}>
               <HvGrid item>
                 <HvTag
                   label={tag.name + ": " + tag.value}
@@ -190,6 +193,7 @@ const TagsView = (props) => {
                   className={classes.chip}
                 />
               </HvGrid>
+              </HvTooltip>
             );
           })}
           {props.listOfTags?.length ? (
