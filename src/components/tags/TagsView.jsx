@@ -79,7 +79,6 @@ const TagsView = (props) => {
     handleSelectionValue,
     inputRef,
     inputRefValue,
-    checkEmptyTag
   } = useTags(props)
 
   const { t } = useTranslation();
@@ -95,8 +94,8 @@ const TagsView = (props) => {
             return (
               <HvGrid item>
                 <HvTag
-                  label={tag.name + ": " + tag.value}
-                  onDelete={() => props.onDeleteTagCallback(tag.name)}
+                  label={tag.tagName + ": " + tag.tagValue}
+                  onDelete={() => props.onDeleteTagCallback(tag.tagName)}
                   className={classes.chip} />
               </HvGrid>
             );
@@ -146,7 +145,7 @@ const TagsView = (props) => {
               />
             </HvFormElement>
           </HvGrid>
-          {!isTagPresent(name) && (name.length > 0 && value.length > 0) && checkEmptyTag() ? (
+          {!isTagPresent(name.trim()) &&  (name.trim() && value.trim()) ? (
             <HvGrid item>
               <div className={appStyles.secondaryLayoutBtn}>
               <HvButton
@@ -185,8 +184,8 @@ const TagsView = (props) => {
             return (
               <HvGrid item>
                 <HvTag
-                  label={tag.name + ": " + tag.value}
-                  onDelete={() => props.onDeleteTagCallback(tag.name)}
+                  label={tag.tagName + ": " + tag.tagValue}
+                  onDelete={() => props.onDeleteTagCallback(tag.tagName)}
                   className={classes.chip}
                 />
               </HvGrid>
@@ -217,7 +216,7 @@ const TagsView = (props) => {
           {props.listOfTags &&
             props.listOfTags?.map((tag) => (
               <HvTag
-                label={tag.name + ": " + tag.value}
+                label={tag.tagName + ": " + tag.tagValue}
                 className={classes.chip}
               />
             ))}
