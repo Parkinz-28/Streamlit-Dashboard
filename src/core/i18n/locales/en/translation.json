@@ -76,6 +76,11 @@
     "ComputingTask": "Computing Task",
     "DataModel": "Data Model",
     "WorkFlow": "Workflow",
+    "ProjectMemnerLabel": "Project Members",
+    "PutProjectOnHoldLabel": "Put Project On-Hold",
+    "ArchiveProjectLable": "Archive Project",
+    "ResumeProjectLabel": "Resume Project",
+    "ProjectInfoLabel": "Project Info",
     "Title": "Title",
     "ShortTitle": "Short Title"
 }
