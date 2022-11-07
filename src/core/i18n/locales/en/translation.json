@@ -61,7 +61,7 @@
     "LoginLabel": "Login",
     "CreateProjectSuccesMessage": "Project Saved",
     "CreateProjectFailedMessage": "Failed to create project",
-    "CreateProjectInstruction": "Enter the project details before saving",
+    "CreateProjectInstruction": "Enter the project details before saving.",
     "StationNameReqMessage": "Enter Station Name",
     "StudyGroupDialogTitle": "Group",
     "StudyGroupDialogSnackFailedMessage": "Failed to create study group",
@@ -75,5 +75,7 @@
     "CountryNameReqMessage": "Enter Country Name",
     "ComputingTask": "Computing Task",
     "DataModel": "Data Model",
-    "WorkFlow": "Workflow"
+    "WorkFlow": "Workflow",
+    "Title": "Title",
+    "ShortTitle": "Short Title"
 }

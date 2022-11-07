@@ -12,15 +12,14 @@ import {
   HvLabel,
   HvDropdown,
   HvSnackbar,
+  HvAvatar,
 } from "@hitachivantara/uikit-react-core";
-import { Level2Alt } from "@hitachivantara/uikit-react-icons";
 import { Controller } from "react-hook-form";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { TagsView } from "../../../../../components";
 import useCreateNewProject from "./useCreateNewProject";
 import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
-import ShortNameIconView from "../../../../../components/shortNameIcon/ShortNameIconView";
 
 
 const useStyles = makeStyles((theme) => ({
@@ -43,7 +42,6 @@ const useStyles = makeStyles((theme) => ({
   },
   nameInputs: {
     margin: "0 15px 0px 15px",
-    overflow: 'auto'
   },
   stationSettings: {
     margin: "0 15px 0px 15px",
@@ -51,15 +49,12 @@ const useStyles = makeStyles((theme) => ({
   tagText: {
     margin: "0 0 0 15px",
   },
-  projectLabel: {
-    paddingLeft: '5px',
-    "& .HvDialogTitle-textWithIcon": {
-        marginLeft: '13px'
-    }
-  },
   addStationBtn: {
     alignSelf: 'flex-start',
     margin: '0 0 0 15px'
+  },
+  projectLabelIcon: {
+    paddingLeft: 10
   },
   addButton: {
     padding: '0 0 0 15px'
@@ -73,7 +68,7 @@ const useStyles = makeStyles((theme) => ({
   },
   dialogBorder: {
     borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-    paddingBottom: 12,
+    padding: 15,
     marginTop: 20,
   }
 }));
@@ -166,7 +161,7 @@ const appStyles = defaultAppStyles();
         className={styling.dialogPopUp}
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
-            <HvDialogTitle className={styling.projectLabel} customIcon={<ShortNameIconView  iconType="DarkSmall" iconSize="M"/>}>{t("projectLabel")}</HvDialogTitle>
+            <HvDialogTitle className={styling.projectLabelIcon} customIcon={<HvAvatar size="XS">--</HvAvatar>}>{t("projectLabel")}</HvDialogTitle>
           <HvDialogContent>{t("CreateProjectInstruction")}</HvDialogContent>
           <div className={styling.dialogHeaderBorder}></div>
 
@@ -181,7 +176,7 @@ const appStyles = defaultAppStyles();
                       id="projectName"
                       minCharQuantity={3}
                       name={name}
-                      label={t("Name")}
+                      label={t("Title")}
                       disableClear
                       className={appStyles.inputDefaultStyle}
                       placeholder={t("DescriptionAreaPlaceHolder")}
@@ -204,7 +199,7 @@ const appStyles = defaultAppStyles();
                   render={({ field: { name } }) => (
                     <HvInput
                       name={name}
-                      label={t("ShortName")}
+                      label={t("ShortTitle")}
                       disableClear
                       className={appStyles.inputDefaultStyle}
                       placeholder={t("DescriptionAreaPlaceHolder")}
