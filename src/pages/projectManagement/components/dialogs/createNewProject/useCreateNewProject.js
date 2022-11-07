@@ -85,25 +85,18 @@ const useCreateNewProject = (props) => {
  * Schema to display validation message
  */
   let schemaDetails = {
-    name: yup.string().required(t("StudyNameReqMessage")).max(50, t('NameLimitErrMessage')).trim(),
+    name: yup.string().required(t("StudyNameReqMessage")).max(50, t('TitleLimitErrMessage')).trim(),
     shortName: yup.string().required(t("ShortNameReqMessage")).max(4, t('ShortNameLimitErrMessage')).trim(),
   };
 
   stations.map((element, index) => {
     schemaDetails["stationName" + index] = yup
       .string()
-      .required(t("StationNameReqMessage"));
+      .required(t("StationNameReqMessage")).max(100, t('StationLimitErrMessage')).trim();
     schemaDetails['stationCountry' + index] = yup.string().required(t("CountryNameReqMessage"));
   });
 
   const schema = yup.object().shape(schemaDetails);
-
-  /**
- * Function to close dialog
- */
-  const handleCloseProjectDialog = () => {
-    props.handleCreateProjectDialog(false);
-  };
 
  /**
  * Function to add stations dynamically
@@ -226,7 +219,6 @@ const useCreateNewProject = (props) => {
     onAddTag,
     onDeleteTag,
     listOfTags,
-    handleCloseProjectDialog,
     handleCancelDialog,
     handleSnackClose,
     stations,
