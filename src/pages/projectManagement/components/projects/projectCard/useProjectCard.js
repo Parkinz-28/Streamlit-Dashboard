@@ -1,4 +1,6 @@
 import { useState, useRef } from "react";
+import { INFO, MEMBER } from "../../../../../core/constants";
+
 // Every function must have comments
 /**
  * <Function description>
@@ -7,17 +9,23 @@ import { useState, useRef } from "react";
  * @param   {<type>} param3 <description>
  * @return  {<type>}        <description>
  */
-
+ 
 const useProjectCard = () => {
 
+    /**
+   * State displaying popper Menu,  
+   */
   const [ open, setOpen ] = useState([]);
-
   const [anchorEl, setAnchorEl] = useState(null);
 
   const openPanel = (item, data) => {
+
+     /**
+   *  to get the context menu unique id for popper placement
+   */
     const ancho = document.getElementById(`${data.project_name}-children-container`)
     setOpen([item.id]);
-    setAnchorEl(item.id === "info" || item.id === "member" ? ancho : null);
+    setAnchorEl(item.id === INFO || item.id === MEMBER ? ancho : null);
   }
 
   /**
@@ -55,6 +63,9 @@ const useProjectCard = () => {
     alert(`This will take you to Execution Workspace of ${data.project_name}`);
   };
 
+  const moreOptions = (data) => {
+    alert(`More options Clicked ${data.project_name}`)
+  }  
   return {
     unPinnningProject,
     pinningProject,

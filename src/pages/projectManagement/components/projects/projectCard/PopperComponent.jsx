@@ -8,7 +8,7 @@ import {
 import { OtherStep } from "@hitachivantara/uikit-react-icons"
 import { useTranslation } from 'react-i18next'
 import Popper from '@mui/material/Popper';
-
+import { INFO } from "../../../../../core/constants";
 
 function PopperComponent(props) {
   const anchorE1 = Boolean(props.anchorEl);
@@ -17,7 +17,7 @@ function PopperComponent(props) {
   const useStyles = makeStyles((theme) => ({
     panel: {
       backgroundColor: "#FBFCFC",
-      minWidth: "310px",
+      width: "310px",
       height: "auto",
       padding: "20px"
     },
@@ -30,20 +30,28 @@ function PopperComponent(props) {
     tagLabel: {
       margin: "0px 4px 0px 0px",
     },
+    projectName: {
+      width: "78%",
+      paddingRight: "5px"
+    },
+    titleStyle: {
+      lineBreak: "anywhere"
+    },
     highLighter: {
       display: "flex",
       alignItems: "center",
-      justifyContent: "end"
     },
-    projectName: {
-      width: "75%",
+    iconStyle: {
+      width: "16px"
+    },
+    projectHeader: {
+      fontSize: "10px",
     }
   }));
   const pageStyles = useStyles();
 
   return (
     <Popper
-      id={anchorE1 ? 'simple-popper' : undefined}
       open={anchorE1}
       placement="right-start"
       anchorEl={props.anchorEl}
@@ -59,14 +67,14 @@ function PopperComponent(props) {
           },
         }]}>
       <HvContainer className={pageStyles.panel}>
-        {props.panelOpen == "info" ?
+        {props.panelOpen == INFO ?
           <>
             <HvGrid container >
               <HvGrid item className={pageStyles.projectName}>
-                <HvTypography variant='xsTitle' >{props.data.project_name}</HvTypography>
+                <HvTypography variant='xsTitle' className={pageStyles.titleStyle}>{props.data.project_name}</HvTypography>
               </HvGrid>
               <HvGrid className={pageStyles.highLighter}>
-                <OtherStep /><HvTypography variant='highlightText' >{t("projectLabel")}</HvTypography>
+                <OtherStep className={pageStyles.iconStyle}/><HvTypography variant='normalText' className={pageStyles.projectHeader}>{t("projectLabel")}</HvTypography>
               </HvGrid>
             </HvGrid>
 

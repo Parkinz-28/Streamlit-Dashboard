@@ -99,14 +99,7 @@ function ProjectCard({ data }) {
         },
         moreActionsButton: {
            transform: "rotate(90deg)"
-        }, 
-        dropDownFocus: {
-            '&.HvList-root > :first-child: focus-selected': {
-
-                    border: '2px solid red',
-                  }
-              },
-        
+        } 
     }));
 
     const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution, openPanel, anchorEl, setAnchorEl, open} = useProjectCard();
@@ -132,24 +125,24 @@ function ProjectCard({ data }) {
                                 <HvButton icon >{data.pinned ? <PinSelected onClick={() => unPinnningProject(data)} /> : < Pin onClick={() => pinningProject(data)} />}</HvButton>
                                 <HvDropDownMenu
                                     className={pageStyles.moreActionsButton}
-                                    classes={{ menuList: pageStyles.dropDownFocus}}
+                                    classes={{ menuList: pageStyles.dropDownFocus }}
                                     key={data.project_name}
                                     id={data.project_name}
                                     onClick={(e, item) => {
                                         openPanel(item, data);
-                                      }}
+                                    }}
                                     disablePortal={false}
                                     keepOpened={true}
-                                    dataList={dropDownMenus} 
+                                    dataList={dropDownMenus}
                                     onClickOutside={(e) => {
-                                        setAnchorEl( null);
-                                      }}
-                                      onToggle={(e, s) => {
                                         setAnchorEl(null);
-                                      }}
-                                      onContainerCreation={""}
-                                    />
-                                    <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data}/>
+                                    }}
+                                    onToggle={(e, s) => {
+                                        setAnchorEl(null);
+                                    }}
+                                    onContainerCreation={""}
+                                />
+                                <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data}/>
 
                             </HvContainer>
                         </HvContainer>
