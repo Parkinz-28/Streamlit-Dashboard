@@ -146,7 +146,7 @@ const appStyles = defaultAppStyles();
             status={parseStatus(name)}
             showSearch
             statusMessage={parseStatusMessage(name)}
-            placeholder={t("DropdownDescriptionArePlaceholder")}
+            placeholder={t("DropdownDescriptionPlaceholder")}
           />
             )}
           />

@@ -44,7 +44,7 @@
     "TagsLabel": "Tags",
     "DescriptionAreaLabel": "Description",
     "DescriptionAreaPlaceHolder": "Enter Text",
-    "DropdownDescriptionArePlaceholder": "Option 1",
+    "DropdownDescriptionPlaceholder": "Option 1",
     "Name": "Name",
     "ShortName": "Short Name",
     "TextAreaPlaceHolder": "Text",
