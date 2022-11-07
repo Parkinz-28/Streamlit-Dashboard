@@ -12,6 +12,7 @@ import {
   HvLabel,
   HvDropdown,
   HvSnackbar,
+  HvAvatar,
 } from "@hitachivantara/uikit-react-core";
 import { Level2Alt } from "@hitachivantara/uikit-react-icons";
 import { Controller } from "react-hook-form";
@@ -150,7 +151,7 @@ const appStyles = defaultAppStyles();
         className={styling.dialogPopUp}
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
-            <HvDialogTitle customIcon={<ShortNameIconView  iconType="DarkSmall" iconSize="M"/>}>{t("projectLabel")}</HvDialogTitle>
+            <HvDialogTitle customIcon={<HvAvatar size="XS">--</HvAvatar>}>{t("projectLabel")}</HvDialogTitle>
           <HvDialogContent>{t("CreateProjectInstruction")}</HvDialogContent>
 
           <div className={styling.nameInputs}>
