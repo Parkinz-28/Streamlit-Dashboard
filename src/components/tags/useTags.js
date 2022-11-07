@@ -41,11 +41,20 @@ const useTags = (props) => {
     }
   };
 
-    
+  /**
+ * Function to check if tag name exists
+ */ 
   const isTagPresent = (tagName) =>
     props.listOfTags?.map((item) => item.tagName).includes(tagName)
       ? validationState
       : null;
+
+  /**
+ * Function to check valid tag or not
+ */
+  const isTagValid = () => (
+    !isTagPresent(name.trim()) && (name.trim() && value.trim())
+  )
 
   const tagNameChange = (e, val) => {
     if (val.length > 1) {
@@ -131,6 +140,7 @@ const useTags = (props) => {
     handleSelectionValue,
     inputRef,
     inputRefValue,
+    isTagValid
   };
 };
 

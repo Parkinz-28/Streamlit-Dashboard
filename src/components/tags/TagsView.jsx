@@ -79,6 +79,7 @@ const TagsView = (props) => {
     handleSelectionValue,
     inputRef,
     inputRefValue,
+    isTagValid
   } = useTags(props)
 
   const { t } = useTranslation();
@@ -145,7 +146,7 @@ const TagsView = (props) => {
               />
             </HvFormElement>
           </HvGrid>
-          {!isTagPresent(name.trim()) &&  (name.trim() && value.trim()) ? (
+          {isTagValid() ? (
             <HvGrid item>
               <div className={appStyles.secondaryLayoutBtn}>
               <HvButton
