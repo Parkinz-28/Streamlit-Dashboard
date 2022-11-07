@@ -19,7 +19,6 @@ const useProjectCard = () => {
   const [anchorEl, setAnchorEl] = useState(null);
 
   const openPanel = (item, data) => {
-
      /**
    *  to get the context menu unique id for popper placement
    */
@@ -62,10 +61,7 @@ const useProjectCard = () => {
   const goToExecution = (data) => {
     alert(`This will take you to Execution Workspace of ${data.project_name}`);
   };
-
-  const moreOptions = (data) => {
-    alert(`More options Clicked ${data.project_name}`)
-  }  
+ 
   return {
     unPinnningProject,
     pinningProject,

@@ -16,7 +16,7 @@ function PopperComponent(props) {
 
   const useStyles = makeStyles((theme) => ({
     panel: {
-      backgroundColor: "#FBFCFC",
+      backgroundColor: theme.hv.palette.atmosphere.atmo1,
       width: "310px",
       height: "auto",
       padding: "20px"
