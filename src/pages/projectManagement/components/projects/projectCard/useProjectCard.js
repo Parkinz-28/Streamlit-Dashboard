@@ -7,11 +7,28 @@ import { useMutation } from "@apollo/client";
 import useProjectGridView from "./../useProjects";
 import { CLICK_AWAY } from "../../../../../core/constants";
 import { MAX_PINNED_PROJECTS } from "../../../../../core/config";
-import { GET_PINNED_PROJECTS } from "../../../../../core/services/dataService/projects/queries";
+import {
+  GET_ALL_PROJECTS,
+  GET_PINNED_PROJECTS,
+} from "../../../../../core/services/dataService/projects/queries";
 
 const useProjectCard = () => {
   const [pinProjects] = useMutation(PIN_PROJECTS, {
     refetchQueries: [
+      {
+        query: GET_ALL_PROJECTS,
+        variables: {
+          objects: {
+            filter_status: null,
+            filter_fromdate: null,
+            filter_todate: null,
+            filter_tags: null,
+            filter_user_ids: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
+          },
+          filter_limit: null,
+          filter_offset: 0,
+        },
+      },
       {
         query: GET_PINNED_PROJECTS,
         variables: {
@@ -22,6 +39,20 @@ const useProjectCard = () => {
   });
   const [unPinProjects] = useMutation(UNPIN_PROJECT, {
     refetchQueries: [
+      {
+        query: GET_ALL_PROJECTS,
+        variables: {
+          objects: {
+            filter_status: null,
+            filter_fromdate: null,
+            filter_todate: null,
+            filter_tags: null,
+            filter_user_ids: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
+          },
+          filter_limit: null,
+          filter_offset: 0,
+        },
+      },
       {
         query: GET_PINNED_PROJECTS,
         variables: {

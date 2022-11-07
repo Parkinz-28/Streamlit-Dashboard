@@ -109,7 +109,7 @@ function ProjectCard({ data }) {
         <HvCard className={pageStyles.cardStyle}>
             <HvContainer className={pageStyles.container}>
                 <HvContainer className={pageStyles.topContainer}>
-                    <HvAvatar size='MD'>{data.short_name}</HvAvatar>
+                    <HvAvatar size='MD'>{data.short_name.toUpperCase()}</HvAvatar>
                     <HvContainer className={pageStyles.containerLeftPadding} key={data.project_name}>
                         <HvContainer className={pageStyles.topContainerElements}>
                             <HvTypography variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
