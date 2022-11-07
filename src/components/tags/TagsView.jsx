@@ -51,6 +51,9 @@ const useStyles = makeStyles((theme) => ({
     "& .HvButton-focusVisible": {
       backgroundColor: theme.hv.palette.atmosphere.atmo7
     } 
+  },
+  tagAlignment: {
+    display: 'flex'
   }
 }));
 
@@ -101,6 +104,7 @@ const TagsView = (props) => {
               </HvGrid>
             );
           })}
+          <div className={classes.tagAlignment}>
           <HvGrid item className={classes.inputFieldSpacing}>
             <HvFormElement>
               <HvBaseInput
@@ -169,6 +173,7 @@ const TagsView = (props) => {
               </HvButton>
             </HvGrid>
           )}
+          </div>
         </HvGrid>
       </>
     );
