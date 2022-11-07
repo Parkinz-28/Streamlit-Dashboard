@@ -13,6 +13,11 @@ import {
 } from "../../../../../core/services/dataService/projects/queries";
 
 const useProjectCard = () => {
+  const [checking, setChecking] = useState(true);
+  const [openSnack, setOpenSnack] = useState(false);
+  const { projectsList, fetchMoreData, hasMore, pinnedProjectsData } =
+    useProjectGridView();
+
   const [pinProjects] = useMutation(PIN_PROJECTS, {
     refetchQueries: [
       {
@@ -23,7 +28,7 @@ const useProjectCard = () => {
             filter_fromdate: null,
             filter_todate: null,
             filter_tags: null,
-            filter_user_ids: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
+            filter_user_ids: null,
           },
           filter_limit: null,
           filter_offset: 0,
@@ -37,6 +42,7 @@ const useProjectCard = () => {
       },
     ],
   });
+  
   const [unPinProjects] = useMutation(UNPIN_PROJECT, {
     refetchQueries: [
       {
@@ -47,7 +53,7 @@ const useProjectCard = () => {
             filter_fromdate: null,
             filter_todate: null,
             filter_tags: null,
-            filter_user_ids: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
+            filter_user_ids: null,
           },
           filter_limit: null,
           filter_offset: 0,
@@ -61,9 +67,6 @@ const useProjectCard = () => {
       },
     ],
   });
-  const [openSnack, setOpenSnack] = useState(false);
-  const { projectsList, fetchMoreData, hasMore, pinnedProjectsData } =
-    useProjectGridView();
 
   /**
    * unpinning the Project
@@ -102,7 +105,8 @@ const useProjectCard = () => {
       });
       getPinProjectResponse.then(
         (res) => {
-          console.log("Success", res);
+          // console.log("Success", res);
+          setChecking(!checking);
         },
         (err) => {
           console.log("fail", err);
@@ -150,6 +154,7 @@ const useProjectCard = () => {
     goToExecution,
     handleSnackClose,
     openSnack,
+    checking,
   };
 };
 

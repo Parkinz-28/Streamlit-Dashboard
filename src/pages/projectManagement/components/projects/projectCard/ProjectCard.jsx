@@ -1,5 +1,5 @@
 import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge,  HvSnackbar } from '@hitachivantara/uikit-react-core'
-import { Reset, Pin, MoreOptionsHorizontal, Pause, PinSelected } from "@hitachivantara/uikit-react-icons"
+import { Pin, MoreOptionsHorizontal, Pause, PinSelected } from "@hitachivantara/uikit-react-icons"
 import React from 'react'
 import { makeStyles } from '@mui/styles'
 import ActiveCircle from './ActiveCircle'
@@ -100,7 +100,7 @@ function ProjectCard({ data }) {
         }
     }));
 
-    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution, handleSnackClose, openSnack } = useProjectCard();
+    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution, handleSnackClose, openSnack, checking } = useProjectCard();
     const { t } = useTranslation();
 
     const pageStyles = useStyles();
@@ -108,6 +108,7 @@ function ProjectCard({ data }) {
     return (
         <HvCard className={pageStyles.cardStyle}>
             <HvContainer className={pageStyles.container}>
+            {/* {checking ? <HvTypography>Checking</HvTypography> : ""} */}
                 <HvContainer className={pageStyles.topContainer}>
                     <HvAvatar size='MD'>{data.short_name.toUpperCase()}</HvAvatar>
                     <HvContainer className={pageStyles.containerLeftPadding} key={data.project_name}>

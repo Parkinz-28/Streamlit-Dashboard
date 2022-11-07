@@ -72,7 +72,7 @@ function ProjectManagementView({ projectName, projectType }) {
               handleCreateProjectDialog={handleCreateProjectDialog}
             />
           )}
-          <HvInput type="search" placeholder="Search" onChange={searchProjects}/>
+          <HvInput type="search" placeholder="Search" />
           <HvButton icon>
             <Filters />
           </HvButton>

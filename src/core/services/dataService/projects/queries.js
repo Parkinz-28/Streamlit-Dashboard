@@ -35,6 +35,7 @@ export const GET_ALL_PROJECTS = gql`
       pinned_projects {
         project_id
         pinned_at
+        user_id
       }
     }
   }
@@ -67,23 +68,6 @@ export const GET_PINNED_PROJECTS = gql`
           execution_order
         }
       }
-    }
-  }
-`;
-
-export const SEARCH_PROJECTS = gql`
-  query GetProjectByShortNameAndProjectName(
-    $projectName: String!
-    $shortName: String!
-  ) {
-    project(
-      where: {
-        project_name: { _ilike: $projectName }
-        short_name: { _ilike: $shortName }
-      }
-    ) {
-      project_name
-      short_name
     }
   }
 `;

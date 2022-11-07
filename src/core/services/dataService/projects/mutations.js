@@ -29,6 +29,10 @@ export const UNPIN_PROJECT = gql`
       }
     ) {
       affected_rows
+      returning {
+        project_id
+        user_id
+      }
     }
   }
 `;

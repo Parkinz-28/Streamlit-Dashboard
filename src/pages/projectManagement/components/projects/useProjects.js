@@ -17,7 +17,7 @@ import { DISPLAY_PROJECTS_MAX } from "../../../../core/config";
  */
 
 const useProjects = () => {
-  const [getAllProjects] = useLazyQuery(GET_ALL_PROJECTS);
+  // const [getAllProjects] = useLazyQuery(GET_ALL_PROJECTS);
   const [projectsList, setProjectsList] = useState([]);
   const [hasMore, setHasMore] = useState(true);
   const [count, setCount] = useState(DISPLAY_PROJECTS_MAX);
@@ -38,69 +38,93 @@ const useProjects = () => {
   /**
    * Get all projects from database
    */
-  useEffect(() => {
-    let initialProjectsList = getAllProjects({
-      variables: {
-        objects: {
-          filter_status: null,
-          filter_fromdate: null,
-          filter_todate: null,
-          filter_tags: null,
-          filter_user_ids: null,
-        },
-        filter_limit: DISPLAY_PROJECTS_MAX,
-        filter_offset: null,
+  const {
+    data: allProjectsData,
+    loading: allProjectsLoading,
+    error: allProjectsError,
+  } = useQuery(GET_ALL_PROJECTS, {
+    variables: {
+      objects: {
+        filter_status: null,
+        filter_fromdate: null,
+        filter_todate: null,
+        filter_tags: null,
+        filter_user_ids: null,
       },
-    });
-    initialProjectsList.then((res) => {
-      if (res && res.data && res.data.search_projects) {
-        let dta = res.data.search_projects;
-        if (dta && dta.length > 0) {
-          setProjectsList([...dta]);
-        } else {
-          setHasMore(false);
-        }
-      }
-    });
-  }, []);
+      filter_limit: DISPLAY_PROJECTS_MAX,
+      filter_offset: null,
+    },
+  });
+
+  // useEffect(() => {
+  //   let initialProjectsList = getAllProjects({
+  //     variables: {
+  //       objects: {
+  //         filter_status: null,
+  //         filter_fromdate: null,
+  //         filter_todate: null,
+  //         filter_tags: null,
+  //         filter_user_ids: null,
+  //       },
+  //       filter_limit: DISPLAY_PROJECTS_MAX,
+  //       filter_offset: null,
+  //     },
+  //   });
+  //   initialProjectsList.then((res) => {
+  //     if (res && res.data && res.data.search_projects) {
+  //       let dta = res.data.search_projects;
+  //       if (dta && dta.length > 0) {
+  //         setProjectsList([...dta]);
+  //       } else {
+  //         setHasMore(false);
+  //       }
+  //     }
+  //   });
+  // }, []);
 
   /**
    * Get selected projects from database
    */
-  const fetchMoreData = () => {
-    if (hasMore) {
-      setCount(count + DISPLAY_PROJECTS_MAX);
-      const lazyProjectsList = getAllProjects({
-        variables: {
-          objects: {
-            filter_status: null,
-            filter_fromdate: null,
-            filter_todate: null,
-            filter_tags: null,
-            filter_user_ids: null,
-          },
-          filter_limit: DISPLAY_PROJECTS_MAX,
-          filter_offset: count,
-        },
-      });
+  // const fetchMoreData = () => {
+  //   if (hasMore) {
+  //     setCount(count + DISPLAY_PROJECTS_MAX);
+  //     const lazyProjectsList = getAllProjects({
+  //       variables: {
+  //         objects: {
+  //           filter_status: null,
+  //           filter_fromdate: null,t5hjm
+  //           filter_todate: null,
+  //           filter_tags: null,
+  //           filter_user_ids: null,
+  //         },
+  //         filter_limit: DISPLAY_PROJECTS_MAX,
+  //         filter_offset: count,
+  //       },
+  //     });
 
-      lazyProjectsList.then((res) => {
-        if (
-          res &&
-          res.data &&
-          res.data.search_projects &&
-          res.data.search_projects.length > 0
-        ) {
-          let dta = res.data.search_projects;
+  //     lazyProjectsList.then((res) => {
+  //       if (
+  //         res &&
+  //         res.data &&
+  //         res.data.search_projects &&
+  //         res.data.search_projects.length > 0
+  //       ) {
+  //         let dta = res.data.search_projects;
 
-          setProjectsList([...projectsList, ...dta]);
-        } else {
-          setHasMore(false);
-        }
-      });
-    }
+  //         setProjectsList([...projectsList, ...dta]);
+  //       } else {
+  //         setHasMore(false);
+  //       }
+  //     });
+  //   }
+  // };
+  return {
+    projectsList,
+    // fetchMoreData,
+    hasMore,
+    pinnedProjectsData,
+    allProjectsData,
   };
-  return { projectsList, fetchMoreData, hasMore, pinnedProjectsData };
 };
 
 export default useProjects;

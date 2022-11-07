@@ -6,7 +6,7 @@ import { makeStyles } from '@mui/styles';
 
 function Projects() {
 
-    const { projectsList, fetchMoreData, hasMore, pinnedProjectsData} = useProjectGridView();
+    const { projectsList, fetchMoreData, hasMore, pinnedProjectsData, allProjectsData} = useProjectGridView();
     const useStyles = makeStyles((theme) => ({
         loadingStyles: {
             padding: "10%"
@@ -23,7 +23,8 @@ function Projects() {
     }))
 
     const pageStyles = useStyles();
-
+    pinnedProjectsData && console.log("TestingPinnedProject", pinnedProjectsData)
+    allProjectsData && console.log("TestingallProject", allProjectsData)
     return (
         <HvContainer className={pageStyles.containerStyle}>
             {pinnedProjectsData && pinnedProjectsData.pinned_project.length === 0 ? "" : 
@@ -35,16 +36,16 @@ function Projects() {
                 <hr className={pageStyles.rulerStyles}/>
                 <HvTypography className={pageStyles.textStyles}>All</HvTypography>
             </>}
-            <InfiniteScroll
-                dataLength={projectsList.length }
+            {/* <InfiniteScroll
+                dataLength={allProjectsData.length }
                 loader={<HvLoading className={pageStyles.loadingStyles} />}
                 next={fetchMoreData}
                 hasMore={hasMore}
-            >
-                {projectsList ? <HvSimpleGrid breakpoints={[{minWidth: 1090, cols: 4, spacing: "md"}, {minWidth: 980, cols: 3, spacing: "md"}, {minWidth: 755, cols: 2, spacing: "sm"}, {minWidth: 600, cols: 1, spacing: "sm"}]} spacing="sm">
-                    {projectsList.map((e) => { return <ProjectCard data={e} /> })}
-                </HvSimpleGrid > : ""}
-            </InfiniteScroll>
+            > */}
+                {<HvSimpleGrid breakpoints={[{minWidth: 1090, cols: 4, spacing: "md"}, {minWidth: 980, cols: 3, spacing: "md"}, {minWidth: 755, cols: 2, spacing: "sm"}, {minWidth: 600, cols: 1, spacing: "sm"}]} spacing="sm">
+                    {allProjectsData && allProjectsData.search_projects.map((e) => { return <ProjectCard data={e} /> })}
+                </HvSimpleGrid >}
+            {/* </InfiniteScroll> */}
         </HvContainer>
     )
 }
