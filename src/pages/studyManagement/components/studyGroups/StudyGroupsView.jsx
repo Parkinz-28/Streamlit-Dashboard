@@ -70,6 +70,7 @@ function StudyGroupsView(props) {
     const classes = useStyles();
     const { t } = useTranslation();
     const styling = useStyles();
+    console.log("props.studyGroups", props.studyGroups);
 
     let studyGroupData = props.studyGroups ? props.studyGroups?.map((studyGroup) => {
         return (
@@ -118,7 +119,7 @@ function StudyGroupsView(props) {
                     </HvPanel>
                 </HvGrid>
             </HvGrid>
-            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} />}
+            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} selectedStudyGroup={selectedStudyGroup} />}
         </>
     )
 };

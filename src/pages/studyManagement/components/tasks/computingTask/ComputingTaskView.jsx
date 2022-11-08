@@ -1,198 +1,331 @@
 import {
-    HvDialog, HvDialogContent, HvDialogTitle, HvTypography,
-    HvInput, HvGrid, HvDropdown, HvTextArea, HvCheckBox,
-    HvFileUploader, HvLabel, HvButton, HvDialogActions
+    HvDialog,
+    HvDialogTitle,
+    HvDialogContent,
+    HvDialogActions,
+    HvTextArea,
+    HvButton,
+    HvLabel,
+    HvSnackbar,
+    HvInput,
+    HvTypography,
+    HvDropdown,
+    HvCheckBox
 } from "@hitachivantara/uikit-react-core";
-import { ICONS } from "../../../../../assets/icons/icons";
-import { NAME_SCHEMA } from "../../../../../core/constants";
-import { useTranslation } from 'react-i18next';
-import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
+import { HvGrid } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
-import { TagsView } from "../../../../../components";
+import { useTranslation } from 'react-i18next';
 import { makeStyles } from "@mui/styles";
+import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 import useComputingTask from "./useComputingTask";
+import { TagsView } from "../../../../../components";
+import { DESCRIPTION, NAME_SCHEMA, SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
+import { ICONS } from "../../../../../assets/icons/icons";
+import DraftCircle from "../../../../projectManagement/components/projects/projectCard/DraftCircle";
+import ActiveCircle from "../../../../projectManagement/components/projects/projectCard/ActiveCircle";
+import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
+
 
 const useStyles = makeStyles((theme) => ({
+    dialogHeaderBorder: {
+        borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+        paddingBottom: 12,
+        "&.HvDialogContent-root": {
+            paddingTop: 9
+        }
+    },
+    dialogFooterBorder: {
+        "&.HvDialogActions-root": {
+            paddingTop: 10,
+            paddingBottom: 10
+        }
+    },
     tagLabelStyle: {
         display: 'block',
-        marginLeft: 28,
+        marginTop: 20,
         marginBottom: 16
     },
     tagViewStyle: {
         paddingLeft: 0
+    },
+    descriptionStyle: {
+        paddingTop: 20
+    },
+    root: {
+        lineHeight: "32px",
+        display: "flex",
+        alignItems: "center",
+        gap: "8px",
+        marginBottom: "5px"
+    },
+    icon: {
+        float: "left",
+        width: 22,
+        height: 22,
+    },
+    labelStyle: {
+        margin: 5
     }
-}))
+}));
 
 const ComputingTaskView = (props) => {
+    const {
+        computingState, onSubmit, listOfTags,
+        parseStatus,
+        parseStatusMessage, onAddTag,
+        onDeleteTag, handleSubmit, inputModel, outputModel,
+        control, setValue, handleSnackClose, openSnack, variant,
+        snackMessage, osListData, appTypeData, openConfirmationDialog,
+        setConfirmationDialog, handleCloseComputingDialog } = useComputingTask(props);
     const { t } = useTranslation();
-    const appStyles = defaultAppStyles();
     const classes = useStyles();
-    const { handleSubmit, onSubmit, control, parseStatus, parseStatusMessage, setValue } = useComputingTask();
+    const appStyles = defaultAppStyles();
+    const PriorityIcon = ({ Icon, label }) => (
+        <span className={classes.root}>
+            <Icon className={classes.icon} />
+            <HvTypography className={classes.labelStyle}>{label}</HvTypography>
+        </span>
+    );
+
+    const getStateIcons = (state) => {
+        switch (state) {
+            case "Draft":
+                return DraftCircle;
+            case "Active":
+                return ActiveCircle;
+            case "Disabled":
+                return DraftCircle;
+        }
+        return DraftCircle;
+    }
+
+    const getStateList = (state) => {
+        return state?.map((data, index) => {
+            return {
+                label: <PriorityIcon Icon={getStateIcons(data.label)} label={data.label} />,
+                selected: data.selected
+            }
+        });
+    }
 
     return (
-        <HvDialog open={props.computingTask} className={appStyles.dialogHeight}>
-            <form onSubmit={handleSubmit(onSubmit)}>
-                <HvDialogTitle customIcon={<img src={ICONS.COMPUTINGTASK} />} >
-                    <HvTypography variant="xxsTitle">Computing Task</HvTypography>
-                    <HvTypography>Enter the computing task details before saving</HvTypography>
-                </HvDialogTitle>
-                <HvDialogContent >
-                    <HvGrid container>
-                        <HvGrid item xs={8}>
-                            <Controller
-                                name={'NAME_SCHEMA'}
-                                control={control}
-                                render={({ field: { name } }) => (
-                                    <HvInput
-                                        name={name}
-                                        label={t('Name')}
-                                        id={"computing_task_name"}
-                                        className={appStyles.inputDefaultStyle}
-                                        disableClear
-                                        placeholder={t('TextAreaPlaceHolder')}
-                                        status={parseStatus(name)}
-                                        statusMessage={parseStatusMessage(name)}
-                                        onBlur={(evt, value) =>
-                                            setValue(name, value, { shouldValidate: true })
-                                        }
-                                    />
-                                )}>
-                            </Controller>
-                        </HvGrid>
-                        {/* <HvGrid item xs={4} >
-                            <Controller
-                                name="state"
-                                control={control}
-                                render={({ field: { name } }) => (
-                                    <HvDropdown
-                                        name={name}
-                                        label={'state'}
-                                        disableClear
-                                        aria-label="Dropdown With Icons"
-                                        values={[
-                                            { label: "Karnataka" },
-                                            { label: "Uttar Pradesh", selected: true },
-                                            { label: "Maharastra" },
-                                            { label: "Madhya Pradesh" },
-                                            { label: "Bihar" },
-                                        ]}
-                                        status={parseStatus(name)}
-                                        statusMessage={parseStatusMessage(name)}
-                                        onChange={(selection) => {
-                                            const value = [].concat(selection || []);
-                                            setValue(name, value, { shouldValidate: true });
-                                        }}
-                                    />
-                                )}>
-                            </Controller>
-                        </HvGrid> */}
-                        {/* <HvGrid item xs={12}>
-                            <HvTextArea
-                                name={'description'}
-                                label={'Description'}
-                                placeholder={t("DescriptionAreaPlaceHolder")}
-                                rows={3} />
-                        </HvGrid>
+        <>
+            <HvDialog open={props.computingTask} onClose={handleCloseComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
+                <form onSubmit={handleSubmit(onSubmit)}>
+                    <HvDialogTitle customIcon={<img src={ICONS.COMPUTINGTASK} />} >
+                        <HvTypography variant="xxsTitle">Computing Task</HvTypography>
+                        <HvTypography>Enter the computing task details before saving</HvTypography>
+                    </HvDialogTitle>
+                    <HvDialogContent>
+                        <div className={classes.dialogHeaderBorder}></div>
+                        <HvGrid container>
+                            <HvGrid item xs={8}>
+                                <Controller
+                                    name={NAME_SCHEMA}
+                                    control={control}
+                                    render={({ field: { name } }) => (
+                                        <HvInput
+                                            name={name}
+                                            label={t('Name')}
+                                            id={"computing_task_name"}
+                                            status={parseStatus(name)}
+                                            className={appStyles.inputDefaultStyle}
+                                            placeholder={'eg.Precalc'}
+                                            disableClear
+                                            statusMessage={parseStatusMessage(name)}
+                                            //defaultValue={props.selectedStudyData.name}
+                                            onBlur={(evt, value) =>
+                                                setValue(name, value, { shouldValidate: true })
+                                            }
+                                        />
+                                    )}
+                                />
+                            </HvGrid>
+                            <HvGrid item xs={4} >
+                                {computingState && <Controller
+                                    name="state"
+                                    control={control}
+                                    render={({ field: { name } }) => (
+                                        <HvDropdown
+                                            name={name}
+                                            label={'State'}
+                                            variableWidth={true}
+                                            values={getStateList(computingState)}
+                                            status={parseStatus(name)}
+                                            statusMessage={parseStatusMessage(name)}
+                                            onChange={(selection) => {
+                                                let value = selection.label.props.label;
+                                                computingState = computingState.map((data, index) => {
+                                                    data.selected = (value == data.label);
+                                                    return data;
+                                                });
+                                                setValue(name, value, { shouldValidate: false });
+                                            }}
+                                        />
+                                    )}>
+                                </Controller>}
+                            </HvGrid>
+                            <HvGrid item xs={12} className={classes.descriptionStyle}>
+                                <Controller
+                                    name={DESCRIPTION}
+                                    control={control}
+                                    render={({ field: { name } }) => (
+                                        <HvTextArea
+                                            name={name}
+                                            label={t("DescriptionAreaLabel")}
+                                            placeholder={t("DescriptionAreaPlaceHolder")}
+                                            id={"computing_task_description"}
+                                            status={parseStatus(name)}
+                                            rows={4}
+                                            statusMessage={parseStatusMessage(name)}
+                                            //defaultValue={props.selectedStudyData.description}
+                                            onBlur={(evt, value) =>
+                                                setValue(name, value, { shouldValidate: true })
+                                            }
+                                        />
+                                    )}
+                                />
+                            </HvGrid>
+                        </ HvGrid >
                         <HvLabel label={t("TagsLabel")} className={classes.tagLabelStyle} />
-                        <TagsView className={classes.tagViewStyle} />
-                        <HvGrid item xs={12}>
-                            <HvFileUploader
-                                id="fileuploader1"
-                                aria-label="Test"
-                                labels={{
-                                    dropzone: "Executable file*",
-                                    acceptedFiles: "should contain the executable file with its dependencies [.zip]",
-                                }}
-                            //acceptedFiles={["jpg", "jpeg", "png"]}
-                            // labels={{ sizeWarning: "Maximum file size:" }}
-                            //maxFileSize={1 * 1000 ** 2}
-                            // fileList={list}
-                            // onFilesAdded={(newFiles) => {
-                            //     newFiles.forEach((newFile) => addFile(newFile, setList));
-                            // }}
-                            // onFileRemoved={(removedFile) => {
-                            //     removeFile(removedFile, setList);
-                            // }}
-                            />
+                        <TagsView listOfTags={listOfTags} onAddTagCallback={onAddTag} onDeleteTagCallback={onDeleteTag} className={classes.tagViewStyle} />
+                        <HvTypography variant="xsTitle" className={classes.dialogHeaderBorder}>Execution Settings</HvTypography>
+                        <HvGrid container>
+                            <HvGrid item xs={6} >
+                                <Controller
+                                    name="operatingSystem"
+                                    control={control}
+                                    render={({ field: { name } }) => (
+                                        <HvDropdown
+                                            label={'Operating System*'}
+                                            values={osListData}
+                                            onChange={(selection) => {
+                                                const value = selection.label;
+                                                setValue(name, value, { shouldValidate: false })
+                                            }}
+                                        />
+                                    )}>
+                                </Controller>
+                            </HvGrid>
+                            <HvGrid item xs={6} >
+                                <Controller
+                                    name="applicationType"
+                                    control={control}
+                                    render={({ field: { name } }) => (
+                                        <HvDropdown
+                                            label={'Application Type*'}
+                                            values={appTypeData}
+                                            onChange={(selection) => {
+                                                const value = selection.label;
+                                                setValue(name, value, { shouldValidate: false })
+                                            }}
+                                        />
+                                    )}>
+                                </Controller>
+                            </HvGrid>
+                            <HvGrid item xs={6} >
+                                <Controller
+                                    name="InputModel"
+                                    control={control}
+                                    render={({ field: { name } }) => (
+                                        <HvDropdown
+                                            label={'Input Data Model*'}
+                                            values={inputModel}
+                                            onChange={(selection) => {
+                                                const value = selection.id;
+                                                setValue(name, value, { shouldValidate: false })
+                                            }}
+                                        />
+                                    )}>
+                                </Controller>
+                                <Controller
+                                    name="InputCheck"
+                                    control={control}
+                                    render={({ field: { name } }) => (
+                                        <HvCheckBox label="Add multiple Input Data Model" onChange={(e, select) => {
+                                            setValue(name, select, { shouldValidate: false })
+                                        }} />
+                                    )}>
+                                </Controller>
+                            </HvGrid>
+                            <HvGrid item xs={6} >
+                                <Controller
+                                    name="OutputModel"
+                                    control={control}
+                                    render={({ field: { name } }) => (
+                                        <HvDropdown
+                                            label={'Output Data Model*'}
+                                            aria-label="Dropdown With Icons"
+                                            values={outputModel}
+                                            onChange={(selection) => {
+                                                const value = selection.id;
+                                                setValue(name, value, { shouldValidate: false })
+                                            }}
+                                        />
+                                    )}>
+                                </Controller>
+                                <Controller
+                                    name="OutputCheck"
+                                    control={control}
+                                    render={({ field: { name } }) => (
+                                        <HvCheckBox label="Add multiple Output Data Model" onChange={(e, select) => {
+                                            setValue(name, select, { shouldValidate: false })
+                                        }} />
+                                    )}>
+                                </Controller>
+                            </HvGrid>
+                            <HvGrid item xs={6}>
+                                <Controller
+                                    name="timeout"
+                                    control={control}
+                                    render={({ field: { name } }) => (
+                                        <HvInput
+                                            label={'Timeout'}
+                                            className={appStyles.inputDefaultStyle}
+                                            disableClear
+                                            type="number"
+                                            placeholder={t('TextAreaPlaceHolder')}
+                                            onBlur={(evt, value) =>
+                                                setValue(name, value, { shouldValidate: true })
+                                            }
+                                        />
+                                    )}>
+                                </Controller>
+                            </HvGrid>
+                            <HvGrid item xs={6} >
+                                <Controller
+                                    name="measure"
+                                    control={control}
+                                    render={({ field: { name } }) => (
+                                        <HvDropdown
+                                            label={'Measure*'}
+                                            values={[
+                                                { label: "Seconds" },
+                                                { label: "Minutes" },
+                                            ]}
+                                            onChange={(selection) => {
+                                                const value = selection.label;
+                                                setValue(name, value, { shouldValidate: false })
+                                            }}
+                                        />
+                                    )}>
+                                </Controller>
+                            </HvGrid>
                         </HvGrid>
-                        <HvGrid item xs={6} >
-                            <HvDropdown
-                                label={'Operating System*'}
-                                disableClear
-                                aria-label="Dropdown With Icons"
-                                values={[
-                                    { label: "Windows" },
-                                    { label: "Linux", selected: true },
-                                ]}
-                            />
-                        </HvGrid>
-                        <HvGrid item xs={6} >
-                            <HvDropdown
-                                label={'Application Type*'}
-                                disableClear
-                                aria-label="Dropdown With Icons"
-                                values={[
-                                    { label: "Type1" },
-                                    { label: "Type2" },
-                                ]}
-                            />
-                        </HvGrid>
-                        <HvGrid item xs={6} >
-                            <HvDropdown
-                                label={'Input Data Model*'}
-                                disableClear
-                                aria-label="Dropdown With Icons"
-                                values={[
-                                    { label: "Option1" },
-                                    { label: "Option2" },
-                                ]}
-                            />
-                            <HvCheckBox label="Add multiple Input Data Model" />
-                        </HvGrid>
-                        <HvGrid item xs={6} >
-                            <HvDropdown
-                                label={'Output Data Model*'}
-                                disableClear
-                                aria-label="Dropdown With Icons"
-                                values={[
-                                    { label: "Option1" },
-                                    { label: "OPtion2" },
-                                ]}
-                            />
-                            <HvCheckBox label="Add multiple Output Data Model" />
-                        </HvGrid>
-                        <HvGrid item xs={6}>
-                            <HvInput
-                                label={'Timeout'}
-                                className={appStyles.inputDefaultStyle}
-                                disableClear
-                                placeholder={t('TextAreaPlaceHolder')}
-                            />
-                        </HvGrid>
-                        <HvGrid item xs={6} >
-                            <HvDropdown
-                                label={'Measure*'}
-                                disableClear
-                                aria-label="Dropdown With Icons"
-                                values={[
-                                    { label: "Seconds" },
-                                    { label: "Minutes" },
-                                ]}
-                            />
-                        </HvGrid> */}
-                    </HvGrid>
-                </HvDialogContent>
-                <HvDialogActions >
-                    <HvButton category="ghost" >
-                        {t('CancelBtnLabel')}
-                    </HvButton>
-                    <HvButton type="submit" category="primary" onClick={handleSubmit(onSubmit)}>
-                        {t('SubmitBtnLabel')}
-                    </HvButton>
-                </HvDialogActions>
-            </form>
-        </HvDialog >
-    )
-}
-
+                    </HvDialogContent>
+                    <HvDialogActions className={classes.dialogFooterBorder}>
+                        <HvButton category="ghost" id={"computing_task_cancel"} onClick={handleCloseComputingDialog}>
+                            {t('CancelBtnLabel')}
+                        </HvButton>
+                        <HvButton type="submit" id={"computing_task_submit"} category="primary">
+                            {t('SubmitBtnLabel')}
+                        </HvButton>
+                    </HvDialogActions>
+                </form>
+            </HvDialog>
+            {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setComputingTask} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+            <HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
+        </>
+    );
+};
 export default ComputingTaskView;

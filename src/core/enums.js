@@ -6,3 +6,6 @@ export const projectStatus = createEnum(['DRAFT', 'ACTIVE', 'COMPLETED', 'ON_HOL
 export const projectListDisplayType = createEnum(['Grid', 'List']);
 export const shortNameIconType = createEnum(['Dark', 'Light', 'DarkSmall']);
 export const entityType = createEnum(['STUDY']);
+export const computingStatusEnum = createEnum(['Draft', 'Active', 'Disable']);
+export const computingApplicationEnum = createEnum(['Matlab', 'Python']);
+export const computingOSEnum = createEnum(['Window', 'Linux']);
