@@ -13,4 +13,5 @@ export const CLOSE = "close";
 export const INFO = "info";
 export const MEMBER = "member";
 export const STATION_NAME_SCHEMA = "stationName";
-export const STATION_COUNTRY_SCHEMA = "stationCountry"
+export const STATION_COUNTRY_SCHEMA = "stationCountry";
+export const HEADER_FIXED_HEIGHT = "45px";

@@ -12,7 +12,7 @@ export const defaultAppTheme = {
     },
     typography: {
       xxxsTitle: {
-        fontSize: "8px",
+        fontSize: "9px",
         fontStyle: "normal",
         letterSpacing: "0.02em",
         lineHeight: "8px",

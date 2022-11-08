@@ -19,6 +19,7 @@ const useRoleManagement = () => {
 	const [getStudyList] = useLazyQuery(GET_ALL_STUDY);
 	const [getRoleList] = useLazyQuery(GET_ROLES);
 
+    const [selectedAccess, setSelectedAccess] = useState("Application");
     const [selectedStudy, setSelectedStudy] = useState();
 	const [rolesData, setRolesData] = useState([]);
 	const [roleContent, setRoleContent] = useState("default");
@@ -42,6 +43,7 @@ const useRoleManagement = () => {
 			if (data.data.role.length > 0) {
 				setRolesData(data.data.role)
 				setRoleContent(data.data.role[0]);
+				setSelectedStudy(study);
 			} else {
 				setRolesData([]);
 				setRoleContent({});
@@ -56,12 +58,11 @@ const useRoleManagement = () => {
 		const studyList = getStudyList({ variables: { roleType: study + "%" } });
 		studyList.then(data => {
 			setShowStudies(!showStudies)
-			setStudiesData(data?.data?.study)
-			setSelectedStudy(study);
+			setStudiesData(data?.data?.study);
 		})
     };
 
-	return {selectedStudy, studiesData, showStudies, roleContent, rolesData, setShowStudies, setRoleContent,handleRole, handleStudy }
+	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy }
 };
 
 export default useRoleManagement;

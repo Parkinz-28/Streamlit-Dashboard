@@ -2,11 +2,13 @@ import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import useRoleManagement from "./useRoleManagement";
-import ShortNameIconView from "../../components/shortNameIcon/ShortNameIconView";
 import {
 	HvTypography,
 	HvBadge,
-	HvGrid
+	HvGrid,
+	HvAvatar,
+	HvListItem,
+	HvListContainer
 } from "@hitachivantara/uikit-react-core";
 import { People } from "@hitachivantara/uikit-react-icons";
 import { useTheme } from "styled-components";
@@ -14,16 +16,15 @@ import { useTheme } from "styled-components";
 
 
 function RoleManagementView(props) {
-	const { selectedStudy, studiesData, handleRole, handleStudy, showStudies, setRoleContent, roleContent, rolesData } = useRoleManagement(props);
+	const { selectedStudy, studiesData, selectedAccess, handleRole, handleStudy, showStudies, setRoleContent, setSelectedAccess, roleContent, rolesData } = useRoleManagement(props);
 	const useStyles = makeStyles((theme) => ({
 		container: {
 			display: "flex",
 			backgroundColor: theme.hv.palette.atmosphere.atmo1,
-			height: "calc(100vh - 45px)"
 		},
 		studiesItems: {
 			paddingLeft: "20px",
-			height: "calc(100vh - 145px)",
+			height: "calc(100vh - 165px)",
 			overflowY: "auto",
 			overflowX: "hidden",
 			width: "249px",
@@ -48,8 +49,8 @@ function RoleManagementView(props) {
 			borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
 		},
 		AccessNavigation: {
-			borderRight: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-			height: "calc(100vh - 45px)"
+			width: "250px",
+			paddingBottom: "10px"
 		},
 		rolesNavigation: {
 			minWidth: "220px",
@@ -81,59 +82,9 @@ function RoleManagementView(props) {
 		titleHighlight: {
 			fontWeight: 600
 		},
-		verticalNavigation: {
-			justifyContent: "start", width: "230px", borderRight: `1px solid ${theme.hv.palette.support.supp5}`, background: theme.hv.palette.atmosphere.atmo1
-		},
-		sideNavWrapper: {
-			padding: "5px", border: "none", background: theme.hv.palette.atmosphere.atmo1
-		},
-		rolesWapper: {
-			justifyContent: "start", width: "200px", borderRight: `1px solid ${theme.hv.palette.support.supp5}`, background: theme.hv.palette.atmosphere.atmo1
-		},
-		studyListContainer: {
-			fontWeight: 600
-		},
-		studyItemContainer: {
-			background: theme.hv.palette.accent.acce2
-		},
-		iconAndText: {
-			height: "32px",
-			width: "210px",
-			borderRadius: "2px",
-			margin: "2px",
-			padding: "4px",
-			'&:hover': {
-				background: theme.hv.palette.atmosphere.atmo3,
-				cursor: "pointer",
-			}
-		},
-		roleText: {
-			height: "32px",
-			width: "210px",
-			borderRadius: "2px",
-			margin: "2px",
-			padding: "4px",
-			'&:hover': {
-				background: theme.hv.palette.atmosphere.atmo3,
-				cursor: "pointer",
-			}
-		},
-		studyTextStyleWrapper: {
-			width: "85%"
-		},
 		studyTextStyle: {
 			padding: "4px",
 			marginLeft: "5px"
-		},
-		paper: {
-			padding: theme.hvSpacing(1),
-			textAlign: "center",
-			...theme.hv.typography.normalText,
-			color: theme.hv.palette.base.base2,
-			display: "flex",
-			alignItems: "center",
-			width: "220px",
-			cursor: "pointer"
 		}
 	}));
 
@@ -143,69 +94,71 @@ function RoleManagementView(props) {
 
 	let studyData = studiesData ? studiesData.map((study) => {
 		return (
-			<HvGrid container
-			style={{ background: study.study_id === selectedStudy?.study_id ? theme.hv.palette.atmosphere.atmo2 : "" }}
-				className = {classes.iconAndText}
-				 onClick={() => handleRole(study)}>
-				<HvGrid >
-					<ShortNameIconView selected={study.study_id === selectedStudy?.study_id ? true : false} iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
-				</HvGrid>
-				<HvGrid className={classes.studyTextStyleWrapper}>
-					<HvTypography noWrap="true"
-					style={{
-                        color: study.study_id === selectedStudy?.study_id ? theme.hv.palette.accent.acce2
-                            : ""
-                    }}
-					className = {classes.studyTextStyle}
-					>{study.name}</HvTypography>
-				</HvGrid>
-			</HvGrid>
+			<HvListItem
+				onClick={() => { handleRole(study); setSelectedAccess(t('StudiesLabel')) }}
+				selected={study.study_id === selectedStudy?.study_id}
+				className={classes.listItems}
+				startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color="acce1" status="acce1">
+				<HvTypography variant="xxxsTitle" component="h3">{study.short_name ? study.short_name : undefined}</HvTypography>
+				</HvAvatar>}>
+				<HvTypography noWrap="true" className={classes.studyTextStyle}>
+					{study.name}
+				</HvTypography>
+			</HvListItem>
 		)
 	}) : null;
 
 	let roleData = rolesData ? rolesData.map((role, index) => {
 		return (
-			<HvGrid container
-				className={`${classes.roleText} ${index === selectedStudy?.study_id ? classes.studyListContainer : ""}`}
-				onClick={() => setRoleContent(role)}>
-				<HvGrid >
-					<HvTypography
-						className={`${classes.studyTextStyle} ${index === selectedStudy?.study_id ? classes.studyItemContainer : ""}`}
-						>{role.description.split("|")[1]}</HvTypography>
-				</HvGrid>
-			</HvGrid>)
+			<HvListItem
+				onClick={() => setRoleContent(role)}
+				className={classes.listItems}
+				selected={role === roleContent}>
+					<HvTypography noWrap="true" className = {classes.studyTextStyle}>
+						{role.description.split("|")[1]}
+					</HvTypography>
+				</HvListItem>
+		)
 	}) : null; 
 
 	return (
 		<HvGrid className={classes.container}>
-			<HvGrid className={classes.navigationItems} >
-				<HvGrid className={classes.AccessNavigation} >
-					<HvTypography className={classes.sideNavBarTitle} >{t('Access')}</HvTypography>
-					<HvGrid className={classes.listItems} >
-						<HvGrid >
-							<ShortNameIconView iconType="Light" shortTitle="A"></ShortNameIconView>
-						</HvGrid>
-						<HvTypography
-							onClick={() => handleRole("Application")} className={classes.paper}>{t('ApplicationLabel')}</HvTypography>
-					</HvGrid>
-					<HvGrid className={classes.listItems} >
-						<HvGrid >
-							<ShortNameIconView iconType="Light" shortTitle="S"></ShortNameIconView>
-						</HvGrid>
-						<HvTypography onClick={() => { handleStudy("Studies"); }} className={classes.paper}>{t('StudiesLabel')}</HvTypography>
-					</HvGrid>
-					{showStudies && <HvGrid className={classes.studiesItems} >
+			<HvGrid className={classes.navigationItems}>
+				<HvTypography className={classes.sideNavBarTitle} >{t('Access')}</HvTypography>
+				<HvListContainer className={classes.AccessNavigation} interactive>
+					<HvListItem
+						onClick={() => { handleRole("Application"); setSelectedAccess(t('ApplicationLabel')) }}
+						className={classes.listItems}
+						startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color="acce1" status="acce1">
+						<HvTypography variant="xxxsTitle" component="h3">A</HvTypography>
+						</HvAvatar>}
+						selected={selectedAccess === t('ApplicationLabel')}>
+						<HvTypography noWrap="true" className={classes.studyTextStyle}>
+							{t('ApplicationLabel')}
+						</HvTypography>
+					</HvListItem>
+					<HvListItem
+						onClick={() => { handleStudy("Studies"); setSelectedAccess(t('StudiesLabel')) }} className={classes.listItems}
+						startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color="acce1" status="acce1">
+						<HvTypography variant="xxxsTitle" component="h3">S</HvTypography>
+						</HvAvatar>}
+						selected={selectedAccess === t('StudiesLabel')}>
+						<HvTypography noWrap="true" className={classes.studyTextStyle}>
+							{t('StudiesLabel')}
+						</HvTypography>
+					</HvListItem>
+				</HvListContainer>
+				{showStudies && 
+					<HvListContainer className={classes.studiesItems} interactive>
 						{studyData}
-					</HvGrid>}
-				</HvGrid>
+					</HvListContainer>						
+				}
 			</HvGrid>
 			<HvGrid className={classes.navigationItems} >
 				<HvTypography className={classes.sideNavBarTitle} >{t('Roles')}</HvTypography>
-				<HvGrid className={classes.rolesNavigation} >
-					<HvGrid>
-						{roleData}
-					</HvGrid>
-				</HvGrid>
+				<HvListContainer className={classes.rolesNavigation} interactive>
+					{roleData}
+				</HvListContainer>
 			</HvGrid>
 			<HvGrid className={classes.roleAssignmentContent}>
 				{roleContent && roleContent?.description?.length > 0 &&

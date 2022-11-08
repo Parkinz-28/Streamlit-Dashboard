@@ -1,17 +1,24 @@
 import { BrowserRouter as Router } from "react-router-dom";
 import { AuthenticatedTemplate, UnauthenticatedTemplate } from "@azure/msal-react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import AppRoutes from "./../routes/routes";
 import AppBarView from "../components/appBar/AppBarView";
 import { Login } from "../pages";
 import NotFoundView from "../pages/notFound/NotFoundView";
 import { makeStyles } from "@mui/styles";
+import { HEADER_FIXED_HEIGHT } from "./../core/constants";
 
 function AppView() {
   
   const useStyles = makeStyles((theme) => ({
     header: {
-        height: "45px"
+      height: HEADER_FIXED_HEIGHT,
+      position: "relative",
+      zIndex: "0"
+    },
+    mainContainer: {
+      position: "relative",
+      zIndex: "1"
     }
 }));
 const classes = useStyles();
@@ -23,7 +30,7 @@ const classes = useStyles();
             <AppBarView />
           </AuthenticatedTemplate>
         </header>
-        <main>
+        <main className={classes.mainContainer}>
           <AuthenticatedTemplate>
             <AppRoutes />
           </AuthenticatedTemplate>
