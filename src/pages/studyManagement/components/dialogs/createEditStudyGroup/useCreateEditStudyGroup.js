@@ -7,15 +7,15 @@ import { CREATE_STUDY_GROUP, UPDATE_STUDY_GROUP } from "../../../../../core/serv
 import { INVALID, VALID, ERROR, CLOSE, SUCCESS, NAME_SCHEMA, DESCRIPTION } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 
-
 const useCreateEditStudyGroup = (props) => {
+    const { studyId, editGroup, closeDialog } = props;
     const [createStudyGroupData] = useMutation(CREATE_STUDY_GROUP);
     const [updateStudyGroupData] = useMutation(UPDATE_STUDY_GROUP);
     const [openConfirmationDialog, setConfirmationDialog] = useState(false);
 
 
     const { t } = useTranslation();
-    const { studyId, editGroup, closeDialog } = props;
+    
     const schema = yup.object().shape({
         name: yup.string().required(t('EnterName')).max(60, t('NameLimitErrMessage')).trim(),
         description: yup.string().max(500, t('DescriptionLimitErrMessage')).nullable(),
@@ -33,10 +33,10 @@ const useCreateEditStudyGroup = (props) => {
 
     useEffect(() => {
         if (Object.keys(editGroup).length !== 0) {
-          setValue(NAME_SCHEMA, editGroup.name);
-          setValue(DESCRIPTION, editGroup.description);
+            setValue(NAME_SCHEMA, editGroup.name);
+            setValue(DESCRIPTION, editGroup.description);
         }
-      }, []);
+    }, []);
 
     const parseStatus = (name) => {
         return errors?.[name] ? INVALID : VALID;
@@ -59,7 +59,12 @@ const useCreateEditStudyGroup = (props) => {
                 }
             });
             updateStudyGroupResponce.then(() => {
-                closeDialog(SUCCESS);
+                let saveObj = {
+                    description: data.description,
+                    name: data.name,
+                    study_resource_group_id: editGroup.study_resource_group_id
+                }
+                closeDialog(SUCCESS,saveObj);
             }, () => {
                 closeDialog(ERROR);
             });
@@ -73,8 +78,14 @@ const useCreateEditStudyGroup = (props) => {
                     }
                 }
             });
-            createStudyGroupResponce.then(() => {
-                closeDialog(SUCCESS);
+            createStudyGroupResponce.then((res) => {
+
+                let saveObj = {
+                    description: data.description,
+                    name: data.name,
+                    study_resource_group_id: res.data.insert_study_resource_group.returning[0].study_resource_group_id
+                }
+                closeDialog(SUCCESS,saveObj);
             }, () => {
                 closeDialog(ERROR);
             });

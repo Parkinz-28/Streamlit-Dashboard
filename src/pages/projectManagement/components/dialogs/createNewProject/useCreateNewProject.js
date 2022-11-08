@@ -65,7 +65,7 @@ const useCreateNewProject = (props) => {
  * 
  */
   const onAddTag = (tag) => {
-    listOfTags.push(tag);
+    setListOfTags(prevValue => [...prevValue, { tagName: tag.name.trim(), tagValue: tag.value.trim() }]);
   };
 
   /**
@@ -76,7 +76,7 @@ const useCreateNewProject = (props) => {
   const onDeleteTag = (tagName) => {
     setListOfTags(
       listOfTags.filter((item) => {
-        return item.name !== tagName;
+        return item.tagName !== tagName;
       })
     );
   };
