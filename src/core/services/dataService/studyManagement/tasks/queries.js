@@ -22,10 +22,9 @@ query GetApplicationType {
 }`;
 
 export const GET_DATA_MODEL = gql`
-query GetDataModels($status: task_status_enum!, $studyResourceGroupId: Int!) {
-  data_model(where: { status: { _eq: $status }, _and: { study_resource_group_id: { _eq: $studyResourceGroupId } } }, order_by: { data_model_name: asc }) {
+query GetDataModels($status: task_status_enum!, $studyId: Int!) {
+  data_model(where: {status: {_eq: $status}, _and: {study_id: {_eq: $studyId}}}) {
     data_model_id
     data_model_name
   }
 }`;
-

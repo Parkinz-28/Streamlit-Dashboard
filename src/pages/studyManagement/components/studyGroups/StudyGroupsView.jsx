@@ -107,13 +107,13 @@ function StudyGroupsView(props) {
         setOpenDialog,
         getSelectedValue,
         setComputingTask,
-        computingTask
+        computingTask,
+        selectedStudy
     } = useStudieGroups(props);
     const theme = useTheme();
     const classes = useStyles();
     const { t } = useTranslation();
     const styling = useStyles();
-    console.log("props.studyGroups", props.studyGroups);
 
     let studyGroupData = props.studyGroups ? props.studyGroups?.map((studyGroup, index) => {
         return (
@@ -178,7 +178,7 @@ function StudyGroupsView(props) {
                                         <HvGrid container spacing={0} className={classes.rightBase}>
                                             <HvStack item direction="row" spacing={0}>
                                                 <HvGrid item xs={2} sm={2} md={6} lg={6} xl={6} className={classes.studyGroupResourceBtnContainer}>
-                                                    <NewStudyItemView />
+                                                    <NewStudyItemView getSelectedValue={getSelectedValue} />
                                                 </HvGrid>
                                                 <HvGrid item xs={2} sm={2} md={5} lg={5} xl={5}>
                                                     <HvInput className={appStyles.inputDefaultStyle} type="search" placeholder="Search" />
@@ -198,7 +198,7 @@ function StudyGroupsView(props) {
                     </HvGrid>
                 </HvGrid>
             </HvGrid>
-            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} selectedStudyGroup={selectedStudyGroup} />}
+            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} selectedStudy={selectedStudy} />}
         </>
     )
 };

@@ -10,20 +10,27 @@ import {
     HvInput,
     HvTypography,
     HvDropdown,
-    HvCheckBox
+    HvCheckBox,
+    HvOverflowTooltip,
+    HvGrid
 } from "@hitachivantara/uikit-react-core";
-import { HvGrid } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
 import { makeStyles } from "@mui/styles";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 import useComputingTask from "./useComputingTask";
 import { TagsView } from "../../../../../components";
-import { DESCRIPTION, NAME_SCHEMA, SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
+import {
+    DESCRIPTION, NAME_SCHEMA, SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION,
+    OS_SCHEMA, STATE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_MODEL_SCHEMA, INPUT_CHECK_SCHEMA,
+    OUTPUT_MODEL_SCHEMA, OUTPUT_CHECK_SCHEMA, TIMEOUT_SCHEMA, MEASURE_SCHEMA
+} from "../../../../../core/constants";
 import { ICONS } from "../../../../../assets/icons/icons";
 import DraftCircle from "../../../../projectManagement/components/projects/projectCard/DraftCircle";
 import ActiveCircle from "../../../../projectManagement/components/projects/projectCard/ActiveCircle";
 import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
+import { Info } from "@hitachivantara/uikit-react-icons";
+import { Fragment } from "react";
 
 
 const useStyles = makeStyles((theme) => ({
@@ -65,13 +72,22 @@ const useStyles = makeStyles((theme) => ({
     },
     labelStyle: {
         margin: 5
+    },
+    timeOutLabel: {
+        display: "flex",
+        alignItems: "center",
+        gap: "5px",
+        "& .HvIconBase-s": {
+            width: "16px",
+            height: "16px"
+        }
     }
 }));
 
 const ComputingTaskView = (props) => {
     const {
         computingState, onSubmit, listOfTags,
-        parseStatus,
+        parseStatus, setComputingState,
         parseStatusMessage, onAddTag,
         onDeleteTag, handleSubmit, inputModel, outputModel,
         control, setValue, handleSnackClose, openSnack, variant,
@@ -107,14 +123,14 @@ const ComputingTaskView = (props) => {
             }
         });
     }
-
+    const dataTool = <HvTypography>Grid View</HvTypography>;
     return (
         <>
             <HvDialog open={props.computingTask} onClose={handleCloseComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <HvDialogTitle customIcon={<img src={ICONS.COMPUTINGTASK} />} >
-                        <HvTypography variant="xxsTitle">Computing Task</HvTypography>
-                        <HvTypography>Enter the computing task details before saving</HvTypography>
+                        <HvTypography variant="xxsTitle">{t('ComputingTask')}</HvTypography>
+                        <HvTypography>{t('ComputingSubTitle')}</HvTypography>
                     </HvDialogTitle>
                     <HvDialogContent>
                         <div className={classes.dialogHeaderBorder}></div>
@@ -128,12 +144,11 @@ const ComputingTaskView = (props) => {
                                             name={name}
                                             label={t('Name')}
                                             id={"computing_task_name"}
-                                            status={parseStatus(name)}
                                             className={appStyles.inputDefaultStyle}
                                             placeholder={'eg.Precalc'}
                                             disableClear
+                                            status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
-                                            //defaultValue={props.selectedStudyData.name}
                                             onBlur={(evt, value) =>
                                                 setValue(name, value, { shouldValidate: true })
                                             }
@@ -143,22 +158,22 @@ const ComputingTaskView = (props) => {
                             </HvGrid>
                             <HvGrid item xs={4} >
                                 {computingState && <Controller
-                                    name="state"
+                                    name={STATE_SCHEMA}
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvDropdown
                                             name={name}
-                                            label={'State'}
+                                            label={t('State')}
                                             variableWidth={true}
                                             values={getStateList(computingState)}
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
                                             onChange={(selection) => {
-                                                let value = selection.label.props.label;
-                                                computingState = computingState.map((data, index) => {
+                                                let value = selection?.label.props.label;
+                                                setComputingState(computingState.map((data, index) => {
                                                     data.selected = (value == data.label);
                                                     return data;
-                                                });
+                                                }));
                                                 setValue(name, value, { shouldValidate: false });
                                             }}
                                         />
@@ -178,7 +193,6 @@ const ComputingTaskView = (props) => {
                                             status={parseStatus(name)}
                                             rows={4}
                                             statusMessage={parseStatusMessage(name)}
-                                            //defaultValue={props.selectedStudyData.description}
                                             onBlur={(evt, value) =>
                                                 setValue(name, value, { shouldValidate: true })
                                             }
@@ -193,15 +207,17 @@ const ComputingTaskView = (props) => {
                         <HvGrid container>
                             <HvGrid item xs={6} >
                                 <Controller
-                                    name="operatingSystem"
+                                    name={OS_SCHEMA}
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvDropdown
-                                            label={'Operating System*'}
+                                            label={t('OsLabel')}
                                             values={osListData}
+                                            status={parseStatus(name)}
+                                            statusMessage={parseStatusMessage(name)}
                                             onChange={(selection) => {
-                                                const value = selection.label;
-                                                setValue(name, value, { shouldValidate: false })
+                                                const value = selection?.label;
+                                                setValue(name, value, { shouldValidate: true })
                                             }}
                                         />
                                     )}>
@@ -209,14 +225,16 @@ const ComputingTaskView = (props) => {
                             </HvGrid>
                             <HvGrid item xs={6} >
                                 <Controller
-                                    name="applicationType"
+                                    name={APPLICATION_TYPE_SCHEMA}
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvDropdown
-                                            label={'Application Type*'}
+                                            label={t('ApplicationLabel')}
                                             values={appTypeData}
+                                            status={parseStatus(name)}
+                                            statusMessage={parseStatusMessage(name)}
                                             onChange={(selection) => {
-                                                const value = selection.label;
+                                                const value = selection?.label;
                                                 setValue(name, value, { shouldValidate: false })
                                             }}
                                         />
@@ -225,24 +243,26 @@ const ComputingTaskView = (props) => {
                             </HvGrid>
                             <HvGrid item xs={6} >
                                 <Controller
-                                    name="InputModel"
+                                    name={INPUT_MODEL_SCHEMA}
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvDropdown
-                                            label={'Input Data Model*'}
+                                            label={t('InputModelLabel')}
                                             values={inputModel}
+                                            status={parseStatus(name)}
+                                            statusMessage={parseStatusMessage(name)}
                                             onChange={(selection) => {
-                                                const value = selection.id;
+                                                const value = selection?.id;
                                                 setValue(name, value, { shouldValidate: false })
                                             }}
                                         />
                                     )}>
                                 </Controller>
                                 <Controller
-                                    name="InputCheck"
+                                    name={INPUT_CHECK_SCHEMA}
                                     control={control}
                                     render={({ field: { name } }) => (
-                                        <HvCheckBox label="Add multiple Input Data Model" onChange={(e, select) => {
+                                        <HvCheckBox label={t('InputCheckInfo')} onChange={(e, select) => {
                                             setValue(name, select, { shouldValidate: false })
                                         }} />
                                     )}>
@@ -250,25 +270,26 @@ const ComputingTaskView = (props) => {
                             </HvGrid>
                             <HvGrid item xs={6} >
                                 <Controller
-                                    name="OutputModel"
+                                    name={OUTPUT_MODEL_SCHEMA}
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvDropdown
-                                            label={'Output Data Model*'}
-                                            aria-label="Dropdown With Icons"
+                                            label={t('OutputModelLabel')}
                                             values={outputModel}
+                                            status={parseStatus(name)}
+                                            statusMessage={parseStatusMessage(name)}
                                             onChange={(selection) => {
-                                                const value = selection.id;
+                                                const value = selection?.id;
                                                 setValue(name, value, { shouldValidate: false })
                                             }}
                                         />
                                     )}>
                                 </Controller>
                                 <Controller
-                                    name="OutputCheck"
+                                    name={OUTPUT_CHECK_SCHEMA}
                                     control={control}
                                     render={({ field: { name } }) => (
-                                        <HvCheckBox label="Add multiple Output Data Model" onChange={(e, select) => {
+                                        <HvCheckBox label={t('OutputCheckInfo')} onChange={(e, select) => {
                                             setValue(name, select, { shouldValidate: false })
                                         }} />
                                     )}>
@@ -276,15 +297,17 @@ const ComputingTaskView = (props) => {
                             </HvGrid>
                             <HvGrid item xs={6}>
                                 <Controller
-                                    name="timeout"
+                                    name={TIMEOUT_SCHEMA}
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvInput
-                                            label={'Timeout'}
+                                            label={<div className={classes.timeOutLabel}>{t('TimeoutLabel')}<Info>{<HvOverflowTooltip data={"studyGroup.name"} placement="top" />}</Info></div>}
                                             className={appStyles.inputDefaultStyle}
                                             disableClear
-                                            type="number"
+                                            defaultValue={"100"}
                                             placeholder={t('TextAreaPlaceHolder')}
+                                            status={parseStatus(name)}
+                                            statusMessage={parseStatusMessage(name)}
                                             onBlur={(evt, value) =>
                                                 setValue(name, value, { shouldValidate: true })
                                             }
@@ -294,17 +317,21 @@ const ComputingTaskView = (props) => {
                             </HvGrid>
                             <HvGrid item xs={6} >
                                 <Controller
-                                    name="measure"
+                                    name={MEASURE_SCHEMA}
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvDropdown
-                                            label={'Measure*'}
+                                            label={t('MeasureLabel')}
+                                            status={parseStatus(name)}
+                                            statusMessage={parseStatusMessage(name)}
                                             values={[
+                                                { label: "Milliseconds" },
                                                 { label: "Seconds" },
                                                 { label: "Minutes" },
+                                                { label: "Hours", selected: true },
                                             ]}
                                             onChange={(selection) => {
-                                                const value = selection.label;
+                                                const value = selection?.label;
                                                 setValue(name, value, { shouldValidate: false })
                                             }}
                                         />

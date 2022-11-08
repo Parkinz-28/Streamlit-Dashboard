@@ -44,8 +44,8 @@ function NewStudyItemView(props) {
                 }
                 expanded={open}
                 onClick={(e, s) => {
-                    // console.log("s.label.props.children", s.label.props.children);
                     props.getSelectedValue(s.label.props.children);
+                    setOpen(!open);
                 }}
                 onToggle={(e, s) => {
                     setOpen(s);
