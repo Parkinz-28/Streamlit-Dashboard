@@ -11,6 +11,7 @@ import useProjectCard from './useProjectCard'
 import ReactTimeAgo from 'react-time-ago'
 import PopperComponent from "./PopperComponent";
 import { ICONS } from "../../../../../assets/icons/icons"
+import { useHref } from 'react-router-dom'
 
 function ProjectCard({ data }) {
    
@@ -114,6 +115,19 @@ function ProjectCard({ data }) {
             { id: "onHold", label: t("PutProjectOnHoldLabel"), icon: <Pause /> },
         { id: "archive", label: t("ArchiveProjectLable"), icon: <Archives /> }
     ];
+
+    const displayTags=(tagData)=>{
+        let tagDetails = [];
+        for(let i=0; i < tagData.length; i++){
+            if(i < 2){
+              tagDetails.push(<HvTag label={`${data.tags[(i)].name}: ${data.tags[(i)].value}`} className={pageStyles.tagLabel}></HvTag>);
+            } if (i === 2) {
+              tagDetails.push(<HvTag label="..." className={pageStyles.tagLabel}></HvTag>)
+              break;
+            }
+        }
+        return tagDetails
+    }
     return (
         <HvCard className={pageStyles.cardStyle}>
             <HvContainer className={pageStyles.container}>
@@ -147,8 +161,7 @@ function ProjectCard({ data }) {
                             </HvContainer>
                         </HvContainer>
                         <HvContainer className={pageStyles.containerZeroPadding}>
-                        {data.tags.length === 0 ? "" : data.tags.length >= 3 ? <><HvTag label={`${data.tags[0].name}: ${data.tags[0].value}`} className={pageStyles.tagLabel}></HvTag><HvTag label={`${data.tags[1].name}: ${data.tags[1].value}`} className={pageStyles.tagLabel}></HvTag><HvTag label="..." className={pageStyles.tagLabel}></HvTag></> :
-                                data.tags.length === 2 ? <><HvTag label={`${data.tags[0].name}: ${data.tags[0].value}`} className={pageStyles.tagLabel}></HvTag><HvTag label={`${data.tags[1].name}: ${data.tags[1].value}`} className={pageStyles.tagLabel}></HvTag></> : <HvTag label={`${data.tags[0].name}: ${data.tags[0].value}`} className={pageStyles.tagLabel}></HvTag>}
+                            {displayTags(data && data.tags)}
                         </HvContainer>
                     </HvContainer>
                 </HvContainer>
