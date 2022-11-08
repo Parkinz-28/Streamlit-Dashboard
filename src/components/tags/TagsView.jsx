@@ -1,5 +1,5 @@
 import React from "react";
-import { HvTag, HvButton, HvGrid, HvSuggestions, HvFormElement, HvBaseInput } from "@hitachivantara/uikit-react-core";
+import { HvTag, HvButton, HvGrid, HvSuggestions, HvFormElement, HvBaseInput, HvContainer } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import { Add } from "@hitachivantara/uikit-react-icons";
@@ -53,7 +53,8 @@ const useStyles = makeStyles((theme) => ({
     } 
   },
   tagAlignment: {
-    display: 'flex'
+    display: 'flex',
+    paddingLeft: 0
   }
 }));
 
@@ -104,7 +105,7 @@ const TagsView = (props) => {
               </HvGrid>
             );
           })}
-          <div className={classes.tagAlignment}>
+          <HvContainer className={classes.tagAlignment}>
           <HvGrid item className={classes.inputFieldSpacing}>
             <HvFormElement>
               <HvBaseInput
@@ -173,7 +174,7 @@ const TagsView = (props) => {
               </HvButton>
             </HvGrid>
           )}
-          </div>
+          </HvContainer>
         </HvGrid>
       </>
     );
