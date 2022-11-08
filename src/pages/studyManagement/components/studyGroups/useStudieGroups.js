@@ -11,15 +11,12 @@ import { useState, useEffect } from "react";
 const useStudieGroups = (props) => {
     const [selectedStudyGroup, setSelectedStudyGroup] = useState();
     const [computingTask, setComputingTask] = useState(false);
-    const { selectedStudy, studyGroups, setOpenDialog, editStudyGroup } = props;
+    //const { selectedStudy, studyGroups, setOpenDialog, editStudyGroup } = props;
+    const { selectedStudy, setOpenDialog, editStudyGroup, selectedGroup } = props;
 
     const handleStudyGroup = (studyGroup) => {
         setSelectedStudyGroup(studyGroup);
     };
-    useEffect(() => {
-        if (studyGroups)
-            setSelectedStudyGroup(studyGroups[0]);
-    }, [studyGroups]);
 
     const getSelectedValue = (val) => {
         console.log(val);
@@ -27,6 +24,11 @@ const useStudieGroups = (props) => {
             setComputingTask(true);
         }
     }
+    useEffect(() => {
+        if (selectedGroup && selectedGroup.name)
+            setSelectedStudyGroup(selectedGroup);
+    }, [selectedGroup]);
+
     return {
         selectedStudyGroup,
         setOpenDialog,
