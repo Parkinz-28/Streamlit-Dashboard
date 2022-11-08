@@ -1,6 +1,6 @@
-import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge,  HvSnackbar, HvActionBar, HvCardContent, HvCardHeader } from '@hitachivantara/uikit-react-core'
-import { Reset, Pin, MoreOptionsHorizontal, Pause, PinSelected } from "@hitachivantara/uikit-react-icons"
-import React from 'react'
+import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge, HvFilterGroup, HvDropDownMenu,  HvSnackbar, HvActionBar, HvCardContent, HvCardHeader } from '@hitachivantara/uikit-react-core'
+import { Reset, Pin, Pause, PinSelected, People, Info, Archives, Play } from "@hitachivantara/uikit-react-icons"
+import React, { useRef } from 'react'
 import { makeStyles } from '@mui/styles'
 import ActiveCircle from './ActiveCircle'
 import DraftCircle from "./DraftCircle"
@@ -9,10 +9,11 @@ import { useTranslation } from 'react-i18next'
 import { projectStatus } from "../../../../../core/enums"
 import useProjectCard from './useProjectCard'
 import ReactTimeAgo from 'react-time-ago'
+import PopperComponent from "./PopperComponent";
 import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
 
 function ProjectCard({ data }) {
-
+   
     const useStyles = makeStyles((theme) => ({
         tagLabel: {
             margin: "0px 4px 0px 0px",
@@ -96,15 +97,24 @@ function ProjectCard({ data }) {
             minWidth: "90px"
         },
         buttonPadding: {
-            paddingRight: `${data.status === projectStatus.ON_HOLD ? '0' : '10px'}`,
-        }
+            paddingRight: `${data.status === projectStatus.ON_HOLD ? '0' : '10px'}`
+        },
+        moreActionsButton: {
+           transform: "rotate(90deg)"
+        } 
     }));
 
-    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution, handleSnackClose, openSnack, display} = useProjectCard();
+    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution, openPanel, anchorEl, setAnchorEl,, handleSnackClose, openSnack, opendisplay} = useProjectCard();
     const { t } = useTranslation();
 
     const pageStyles = useStyles();
-
+    const dropDownMenus = [
+        { id: "info", label: t("ProjectInfoLabel"), icon: <Info /> },
+        { id: "member", label: t("ProjectMemnerLabel"), icon: <People /> },
+        data.status === projectStatus.ON_HOLD ? { id: "resume", label: t("ResumeProjectLabel"), icon: <Play /> } :
+            { id: "onHold", label: t("PutProjectOnHoldLabel"), icon: <Pause /> },
+        { id: "archive", label: t("ArchiveProjectLable"), icon: <Archives /> }
+    ];
     return (
 <HvCard className={pageStyles.cardStyle}>
             <HvContainer className={pageStyles.container}>
@@ -114,8 +124,28 @@ function ProjectCard({ data }) {
                         <HvContainer className={pageStyles.topContainerElements}>
                             <HvTypography variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
                             <HvContainer className={pageStyles.topContainerElements}>
-                                <HvButton icon >{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? <Pin onClick={() => pinningProject(data)} /> :  <PinSelected onClick={() => unPinnningProject(data)} />}</HvButton>
-                                <HvButton icon><MoreOptionsHorizontal /></HvButton>
+                                <HvButton icon >{data.pinned ? <PinSelected onClick={() => unPinnningProject(data)} /> : < Pin onClick={() => pinningProject(data)} />}</HvButton>
+                                <HvDropDownMenu
+                                    className={pageStyles.moreActionsButton}
+                                    classes={{ menuList: pageStyles.dropDownFocus }}
+                                    key={data.project_name}
+                                    id={data.project_name}
+                                    onClick={(e, item) => {
+                                        openPanel(item, data);
+                                    }}
+                                    disablePortal={false}
+                                    keepOpened={true}
+                                    dataList={dropDownMenus}
+                                    onClickOutside={(e) => {
+                                        setAnchorEl(null);
+                                    }}
+                                    onToggle={(e, s) => {
+                                        setAnchorEl(null);
+                                    }}
+                                    onContainerCreation={""}
+                                />
+                                <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data}/>
+
                             </HvContainer>
                         </HvContainer>
                         <HvContainer className={pageStyles.containerZeroPadding}>

@@ -36,11 +36,11 @@ function StudyManagementView() {
 		handleCreateStudyDialog,
 		openDialog, openSnack, setOpenSnack,
 		variant, setVariant, snackMessage,
-		setSnackMessage, handleSnackClose, selectedStudyData } = useStudyManagement();
+		setSnackMessage, handleSnackClose, selectedStudyData, setSelectedStudyData,  editStudy, setEditStudy, createStudyDialog, editStudyDialog } = useStudyManagement();
 	return (
 		<>
 			{!loading ? data?.study?.length > 0 ?
-				<StudiesView study={data?.study} handleCreateStudyDialog={handleCreateStudyDialog} />
+				<StudiesView setEditStudy={setEditStudy} study={data?.study} selectedStudyData={selectedStudyData} setSelectedStudy={setSelectedStudyData} createStudyDialog={createStudyDialog} editStudyDialog={editStudyDialog}/>
 				: <div className={classes.content}>
 					<img src={ICONS.NOSTUDIESIMAGE} alt={`${t('NoStudiesAvailable')}`} />
 					<HvTypography variant="disabledText" className={classes.textPadding}>
@@ -52,14 +52,14 @@ function StudyManagementView() {
 							id="newStudy"
 							startIcon={<Add />}
 							category="secondary"
-							onClick={() => { handleCreateStudyDialog(true) }}
+							onClick={() => { handleCreateStudyDialog(true); }}
 						>
 							{" "}
 							{t('NewItemLabel')}{" "}
 						</HvButton>
 					</div>
 				</div> : <HvLoading className={classes.content} />}
-			{openDialog && <CreateEditStudyView handleCreateStudyDialog={handleCreateStudyDialog} openDialog={openDialog} selectedStudyData={selectedStudyData} />}
+			{openDialog && <CreateEditStudyView handleCreateStudyDialog={handleCreateStudyDialog} openDialog={openDialog} selectedStudyData={editStudy ? selectedStudyData : {}} />}
 			<HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
 		</>
 	)

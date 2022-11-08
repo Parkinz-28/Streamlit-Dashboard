@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import { INFO, MEMBER } from "../../../../../core/constants";
+
+import React, { useState, useRef } from "react";
 import {
   PIN_PROJECTS,
   UNPIN_PROJECT,
@@ -13,6 +15,23 @@ import {
 } from "../../../../../core/services/dataService/projects/queries";
 
 const useProjectCard = () => {
+  /**
+   * State displaying popper Menu,
+   */
+  const [open, setOpen] = useState([]);
+  const [anchorEl, setAnchorEl] = useState(null);
+
+  const openPanel = (item, data) => {
+    /**
+     *  to get the context menu unique id for popper placement
+     */
+    const ancho = document.getElementById(
+      `${data.project_name}-children-container`
+    );
+    setOpen([item.id]);
+    setAnchorEl(item.id === INFO || item.id === MEMBER ? ancho : null);
+  };
+
   const [openSnack, setOpenSnack] = useState(false);
   const { projectsList, fetchMoreData, hasMore, pinnedProjectsData } =
     useProjectGridView();
@@ -150,6 +169,9 @@ const useProjectCard = () => {
     goToExpertGroup,
     goToTender,
     goToExecution,
+    open, setOpen,
+    openPanel,
+    anchorEl, setAnchorEl
     handleSnackClose,
     openSnack,
   };

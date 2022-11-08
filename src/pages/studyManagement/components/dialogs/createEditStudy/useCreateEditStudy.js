@@ -24,8 +24,7 @@ const useCreateEditStudy = (props) => {
       setValue(SHORT_NAME_SCHEMA, props.selectedStudyData.short_name);
       setValue(DESCRIPTION, props.selectedStudyData.description);
       props.selectedStudyData.tags.map((tag) => {
-        const { name, value } = tag;
-        setListOfTags(prevValue => [...prevValue, { name, value }]);
+        setListOfTags(prevValue => [...prevValue, { tagName: tag.name.trim(), tagValue: tag.value.trim() }]);
       });
     }
   }, []);
@@ -74,12 +73,12 @@ const useCreateEditStudy = (props) => {
   };
 
   const onAddTag = (tag) => {
-    setListOfTags(prevValue => [...prevValue, tag]);
+    setListOfTags(prevValue => [...prevValue, { tagName: tag.name.trim(), tagValue: tag.value.trim() }]);
   }
 
   const onDeleteTag = (tagName) => {
     setListOfTags(listOfTags.filter((item) => {
-      return item.name !== tagName;
+      return item.tagName !== tagName;
     }));
   }
 
@@ -123,7 +122,14 @@ const useCreateEditStudy = (props) => {
       });
     }
     createEditStudyResponce.then(res => {
-      props.handleCreateStudyDialog(false, true);
+      let saveObj = {
+        description: data.description,
+        name: data.name,
+        short_name: data.shortName,
+        study_id: props.selectedStudyData.study_id ? props.selectedStudyData.study_id : res.data.insert_study.returning[0].study_id,
+        tags: listOfTags
+      }
+      props.handleCreateStudyDialog(false, true, saveObj);
     }, err => {
       setVariant(ERROR);
       setSnackMessage(t("CreateStudyFailedMessage"));

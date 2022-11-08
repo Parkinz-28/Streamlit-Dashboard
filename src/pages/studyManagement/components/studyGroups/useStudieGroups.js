@@ -10,16 +10,16 @@ import { useState, useEffect } from "react";
 
 const useStudieGroups = (props) => {
     const [selectedStudyGroup, setSelectedStudyGroup] = useState();
-    const { selectedStudy, studyGroups, setOpenDialog, editStudyGroup } = props;
+    const { selectedStudy, setOpenDialog, editStudyGroup, selectedGroup  } = props;
 
     const handleStudyGroup = (studyGroup) => {
         setSelectedStudyGroup(studyGroup);
     };
-    useEffect(() => {
-        if (studyGroups)
-            setSelectedStudyGroup(studyGroups[0]);
-    }, [studyGroups]);
 
+    useEffect(() => {
+        if (selectedGroup && selectedGroup.name)
+            setSelectedStudyGroup(selectedGroup);
+    }, [selectedGroup]);
 
     return {
         selectedStudyGroup,
