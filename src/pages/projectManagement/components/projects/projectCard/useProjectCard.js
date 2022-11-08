@@ -169,9 +169,11 @@ const useProjectCard = () => {
     goToExpertGroup,
     goToTender,
     goToExecution,
-    open, setOpen,
+    open,
+    setOpen,
     openPanel,
-    anchorEl, setAnchorEl
+    anchorEl,
+    setAnchorEl,
     handleSnackClose,
     openSnack,
   };
