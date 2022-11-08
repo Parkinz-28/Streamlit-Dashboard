@@ -108,7 +108,8 @@ function StudiesView(props) {
         handleSnackClose,
         studyGroups,
         editStudyGroup,
-        editGroup
+        editGroup,
+        selectedStudyGroup
     } = useStudies(props);
     const theme = useTheme();
     const classes = useStyles();
@@ -116,7 +117,7 @@ function StudiesView(props) {
     const appStyles = defaultAppStyles();
     let studyData = props.study ? props.study?.map((study) => {
         return (
-            <HvGrid key={study.study_id} container spacing={0} style={{ background: study.study_id === selectedStudy?.study_id ? theme.hv.palette.atmosphere.atmo2 : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
+            <HvGrid key={study.study_id} container spacing={0} style={{ background: study.study_id === selectedStudy?.study_id ? theme.hv.palette.semantic.sema7 : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
                 <HvGrid item xs={1} sm={2} md={1} lg={1} xl={1}>
                     <ShortNameIconView selected={study.study_id === selectedStudy?.study_id ? true : false} iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
                 </HvGrid>
@@ -209,7 +210,7 @@ function StudiesView(props) {
                                         </div>
                                     </div>
                                 </HvPanel>
-                                : <StudyGroupsView studyGroups={studyGroups} setOpenDialog={setOpenDialog} editStudyGroup={editStudyGroup} selectedStudy={selectedStudy} /> : <HvLoading className={classes.content} />}
+                                : <StudyGroupsView studyGroups={studyGroups} setOpenDialog={setOpenDialog} selectedGroup={selectedStudyGroup} editStudyGroup={editStudyGroup} selectedStudy={selectedStudy} /> : <HvLoading className={classes.content} />}
                         </HvGrid>
                     </HvGrid>
                 </HvGrid>

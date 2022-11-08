@@ -21,31 +21,34 @@ const useStudies = (props) => {
     const [selectedStudy, setSelectedStudy] = useState();
     const [studyGroups, setStudyGroups] = useState([]);
     const [editGroup, setEditGroup] = useState({});
-    const [getStudyGroups, { data, loading, error }] = useLazyQuery(GET_STUDY_GROUPS);
+    const [selectedStudyGroup, setSelectedStudyGroup] = useState({});
+    const [getStudyGroups, { data, loading, error }] = useLazyQuery(GET_STUDY_GROUPS, { fetchPolicy: 'no-cache' });
     const handleStudy = (study) => {
         setSelectedStudy(study);
         setStudyGroupsData(study);
     };
     useEffect(() => {
         setSelectedStudy(props.study[0]);
-        getStudyGroups({variables: {study_id: props.study[0]?.study_id}});
+        getStudyGroups({ variables: { study_id: props.study[0]?.study_id } });
         setStudyGroupsData(props.study[0]);
     }, [props.study]);
 
-    const setStudyGroupsData = (study) => {
+    const setStudyGroupsData = (study, selectedGroup = null) => {
         const studyGropusResp = getStudyGroups({ variables: { study_id: study.study_id } });
         studyGropusResp.then((res) => {
-            setStudyGroups(res.data.study_resource_group);
+            let groupData = [...res.data.study_resource_group];
+            setStudyGroups(groupData);
+            setSelectedStudyGroup(selectedGroup ? selectedGroup : (groupData.length ? groupData[0] : {}));
         })
     }
 
-    const handleClose = (type) => {
+    const handleClose = (type, saveObj = {}) => {
         if (type === CLOSE) {
             setOpenDialog(false);
             setEditGroup({});
             return;
         } else if (type === SUCCESS) {
-            setStudyGroupsData(selectedStudy);
+            setStudyGroupsData(selectedStudy, saveObj);
             setSnackMessage(t('StudyGroupDialogSnackSuccesMessage'));
             setOpenDialog(false);
             setEditGroup({});
@@ -81,7 +84,8 @@ const useStudies = (props) => {
         handleSnackClose,
         studyGroups,
         editStudyGroup,
-        editGroup
+        editGroup,
+        selectedStudyGroup
     }
 };
 
