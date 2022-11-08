@@ -24,6 +24,7 @@ function Projects() {
 
     const pageStyles = useStyles();
     pinnedProjectsData && console.log("TestingPinnedProject", pinnedProjectsData)
+    projectsList && console.log("Projects List", projectsList)
     return (
         <HvContainer className={pageStyles.containerStyle}>
             {pinnedProjectsData && pinnedProjectsData.pinned_project.length === 0 ? "" : 
