@@ -13,13 +13,18 @@ import {
   GET_ALL_PROJECTS,
   GET_PINNED_PROJECTS,
 } from "../../../../../core/services/dataService/projects/queries";
+import { useMsal } from "@azure/msal-react";
 
 const useProjectCard = () => {
   /**
    * State displaying popper Menu,
    */
+  const { instance } = useMsal();
   const [open, setOpen] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
+  const [openSnack, setOpenSnack] = useState(false);
+  const { projectsList, fetchMoreData, hasMore, pinnedProjectsData } =
+    useProjectGridView();
 
   const openPanel = (item, data) => {
     /**
@@ -32,16 +37,12 @@ const useProjectCard = () => {
     setAnchorEl(item.id === INFO || item.id === MEMBER ? ancho : null);
   };
 
-  const [openSnack, setOpenSnack] = useState(false);
-  const { projectsList, fetchMoreData, hasMore, pinnedProjectsData } =
-    useProjectGridView();
-
   const [pinProjects] = useMutation(PIN_PROJECTS, {
     refetchQueries: [
       {
         query: GET_PINNED_PROJECTS,
         variables: {
-          userid: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
+          userid: instance.getActiveAccount().idTokenClaims.oid,
         },
       },
       {
@@ -66,7 +67,7 @@ const useProjectCard = () => {
       {
         query: GET_PINNED_PROJECTS,
         variables: {
-          userid: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
+          userid: instance.getActiveAccount().idTokenClaims.oid,
         },
       },
       {
@@ -92,18 +93,10 @@ const useProjectCard = () => {
   const unPinnningProject = (projectData) => {
     const getUnPinProjectResponse = unPinProjects({
       variables: {
-        userid: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
+        userid: instance.getActiveAccount().idTokenClaims.oid,
         projectid: projectData.project_id,
       },
     });
-    getUnPinProjectResponse.then(
-      (res) => {
-        console.log("Success", res);
-      },
-      (err) => {
-        console.log("fail", err);
-      }
-    );
   };
 
   /**
@@ -116,19 +109,11 @@ const useProjectCard = () => {
           object: [
             {
               project_id: projectData.project_id,
-              user_id: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
+              user_id: instance.getActiveAccount().idTokenClaims.oid,
             },
           ],
         },
       });
-      getPinProjectResponse.then(
-        (res) => {
-          console.log("Success", res);
-        },
-        (err) => {
-          console.log("fail", err);
-        }
-      );
     } else {
       setOpenSnack(true);
     }

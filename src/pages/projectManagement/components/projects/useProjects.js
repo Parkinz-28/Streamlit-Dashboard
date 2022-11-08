@@ -6,6 +6,7 @@ import {
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { useEffect } from "react";
 import { DISPLAY_PROJECTS_MAX } from "../../../../core/config";
+import { useMsal } from "@azure/msal-react";
 
 // Every function must have comments
 /**
@@ -17,6 +18,7 @@ import { DISPLAY_PROJECTS_MAX } from "../../../../core/config";
  */
 
 const useProjects = () => {
+  const { instance } = useMsal();
   const [getAllProjects] = useLazyQuery(GET_ALL_PROJECTS);
   const [projectsList, setProjectsList] = useState([]);
   const [hasMore, setHasMore] = useState(true);
@@ -31,7 +33,7 @@ const useProjects = () => {
     error: pinnedProjectsError,
   } = useQuery(GET_PINNED_PROJECTS, {
     variables: {
-      userid: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
+      userid: instance.getActiveAccount().idTokenClaims.oid,
     },
   });
 

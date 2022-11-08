@@ -124,7 +124,7 @@ function ProjectCard({ data }) {
                         <HvContainer className={pageStyles.topContainerElements}>
                             <HvTypography variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
                             <HvContainer className={pageStyles.topContainerElements}>
-                                <HvButton icon >{data.pinned ? <PinSelected onClick={() => unPinnningProject(data)} /> : < Pin onClick={() => pinningProject(data)} />}</HvButton>
+                                <HvButton icon >{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? < Pin onClick={() => pinningProject(data)} /> : <PinSelected onClick={() => unPinnningProject(data)} />}</HvButton>
                                 <HvDropDownMenu
                                     className={pageStyles.moreActionsButton}
                                     classes={{ menuList: pageStyles.dropDownFocus }}
@@ -175,7 +175,7 @@ function ProjectCard({ data }) {
             open = {openSnack}
             variant="error"
             showIcon
-            label="Maximum number of Pinned Projects reached"
+            label={t("MaxLimitReached")}
             transitionDuration={SNACKBAR_TRANSITION_DURATION}
             autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
             onClose={handleSnackClose}
