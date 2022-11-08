@@ -123,7 +123,14 @@ const useCreateEditStudy = (props) => {
       });
     }
     createEditStudyResponce.then(res => {
-      props.handleCreateStudyDialog(false, true);
+      let saveObj = {
+        description: data.description,
+        name: data.name,
+        short_name: data.shortName,
+        study_id: props.selectedStudyData.study_id ? props.selectedStudyData.study_id : res.data.insert_study.returning[0].study_id,
+        tags: listOfTags
+      }
+      props.handleCreateStudyDialog(false, true, saveObj);
     }, err => {
       setVariant(ERROR);
       setSnackMessage(t("CreateStudyFailedMessage"));
