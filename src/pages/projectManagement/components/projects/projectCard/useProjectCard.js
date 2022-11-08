@@ -13,7 +13,6 @@ import {
 } from "../../../../../core/services/dataService/projects/queries";
 
 const useProjectCard = () => {
-  const [checking, setChecking] = useState(true);
   const [openSnack, setOpenSnack] = useState(false);
   const { projectsList, fetchMoreData, hasMore, pinnedProjectsData } =
     useProjectGridView();
@@ -21,6 +20,12 @@ const useProjectCard = () => {
   const [pinProjects] = useMutation(PIN_PROJECTS, {
     refetchQueries: [
       {
+        query: GET_PINNED_PROJECTS,
+        variables: {
+          userid: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
+        },
+      },
+      {
         query: GET_ALL_PROJECTS,
         variables: {
           objects: {
@@ -32,19 +37,19 @@ const useProjectCard = () => {
           },
           filter_limit: null,
           filter_offset: 0,
-        },
-      },
-      {
-        query: GET_PINNED_PROJECTS,
-        variables: {
-          userid: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
         },
       },
     ],
   });
-  
+
   const [unPinProjects] = useMutation(UNPIN_PROJECT, {
     refetchQueries: [
+      {
+        query: GET_PINNED_PROJECTS,
+        variables: {
+          userid: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
+        },
+      },
       {
         query: GET_ALL_PROJECTS,
         variables: {
@@ -57,12 +62,6 @@ const useProjectCard = () => {
           },
           filter_limit: null,
           filter_offset: 0,
-        },
-      },
-      {
-        query: GET_PINNED_PROJECTS,
-        variables: {
-          userid: "4b1bb068-f4ad-4fc4-8a36-086a928ae466",
         },
       },
     ],
@@ -105,8 +104,7 @@ const useProjectCard = () => {
       });
       getPinProjectResponse.then(
         (res) => {
-          // console.log("Success", res);
-          setChecking(!checking);
+          console.log("Success", res);
         },
         (err) => {
           console.log("fail", err);
@@ -121,21 +119,21 @@ const useProjectCard = () => {
    * Displaying expert group popup
    */
   const goToExpertGroup = (data) => {
-    alert(`Workspaces not implemented yet`);
+    alert(`This will take you to Expert Group of ${data.project_name}`);
   };
 
   /**
    * Displaying tender group popup
    */
   const goToTender = (data) => {
-    alert(`Workspaces not implemented yet`);
+    alert(`This will take you to Tender Workspace of ${data.project_name}`);
   };
 
   /**
    * Displaying goToExecution popup
    */
   const goToExecution = (data) => {
-    alert(`Workspaces not implemented yet`);
+    alert(`This will take you to Execution Workspace of ${data.project_name}`);
   };
 
   /**
@@ -154,7 +152,6 @@ const useProjectCard = () => {
     goToExecution,
     handleSnackClose,
     openSnack,
-    checking,
   };
 };
 

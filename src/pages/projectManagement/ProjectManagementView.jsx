@@ -38,8 +38,6 @@ function ProjectManagementView({ projectName, projectType }) {
     variant,
     snackMessage,
     handleSnackClose,
-    data,
-    searchProjects
   } = useProjectManagement();
   const { t } = useTranslation();
   const styling = useStyles();
@@ -49,8 +47,8 @@ function ProjectManagementView({ projectName, projectType }) {
       <HvGrid container className={styling.topPadding}>
         <HvGrid item lg={6}>
           <HvTypography variant="sTitle">
-            {t("Projects")}{" "}
-            {(data && data.search_projects.length === 0) || data === undefined ? "" : `( ${data && data.search_projects.length} )`}
+            {t("Project")}{" "}
+            {listOfProjects.length === 0 ? "" : `( ${listOfProjects.length} )`}
           </HvTypography>
         </HvGrid>
         <HvGrid item lg={6} className={styling.rightBase}>

@@ -2,8 +2,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "../../core/enums";
 import { SUCCESS, CLICK_AWAY } from "../../core/constants";
-import { GET_ALL_PROJECTS } from "../../core/services/dataService/projects/queries";
-import { useQuery } from "@apollo/client";
 
 // Every function must have comments
 /**
@@ -24,20 +22,6 @@ const useProjectManagement = (props) => {
   const [variant, setVariant] = useState("default");
   const [snackMessage, setSnackMessage] = useState("");
   const { t } = useTranslation();
-
-  const { data, loading, error } = useQuery(GET_ALL_PROJECTS, {
-    variables: {
-      objects: {
-        filter_status: null,
-        filter_fromdate: null,
-        filter_todate: null,
-        filter_tags: null,
-        filter_user_ids: null,
-      },
-      filter_limit: null,
-      filter_offset: 0,
-    },
-  });
 
   const onProjectDisplayTypeChange = (displayType) => {
     setProjectDisplayType(displayType);
@@ -76,7 +60,6 @@ const useProjectManagement = (props) => {
     variant,
     snackMessage,
     handleSnackClose,
-    data,
   };
 };
 
