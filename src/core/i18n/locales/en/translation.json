@@ -51,6 +51,7 @@
     "OnCancelConfimationMessage": "Your changes will be unsaved, are you sure you would like to discard it?",
     "CreateStudySuccesMessage": "Study Saved",
     "CreateStudyFailedMessage": "Failed to create study",
+    "ApplicationLabel" : "Application",
     "StudyMembersLabel": "Study Members",
     "StudiesLabel": "Studies",
     "NewGroupLabel": "New Group",
@@ -85,5 +86,5 @@
     "ShortTitle": "Short Title",
     "MaxLimitReached" : "Maximum number of Pinned Projects reached",
     "Pinned":"Pinned",
-    "All":"All"
+    "All":"All"   
 }
