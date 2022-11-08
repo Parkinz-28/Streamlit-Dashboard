@@ -113,7 +113,7 @@ const appStyles = defaultAppStyles();
               status={parseStatus(name)}
               statusMessage={parseStatusMessage(name)}
               placeholder={t("TextAreaPlaceHolder")}
-              onChange={(evt, value) =>{
+              onBlur={(evt, value) =>{
                 setValue(name, value, { shouldValidate: true })
                 setName(value)
               }
@@ -182,7 +182,7 @@ const appStyles = defaultAppStyles();
                       placeholder={t("DescriptionAreaPlaceHolder")}
                       status={parseStatus(name)}
                       statusMessage={parseStatusMessage(name)}
-                      onChange={(evt, value) =>
+                      onBlur={(evt, value) =>
                         setValue(name, value, { shouldValidate: true })
                       }
                     />
@@ -205,7 +205,7 @@ const appStyles = defaultAppStyles();
                       placeholder={t("DescriptionAreaPlaceHolder")}
                       status={parseStatus(name)}
                       statusMessage={parseStatusMessage(name)}
-                      onChange={(evt, value) =>
+                      onBlur={(evt, value) =>
                         setValue(name, value, { shouldValidate: true })
                       }
                     />
