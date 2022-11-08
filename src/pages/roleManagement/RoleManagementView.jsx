@@ -18,7 +18,8 @@ function RoleManagementView(props) {
 	const useStyles = makeStyles((theme) => ({
 		container: {
 			display: "flex",
-			backgroundColor: theme.hv.palette.atmosphere.atmo1
+			backgroundColor: theme.hv.palette.atmosphere.atmo1,
+			height: "calc(100vh - 45px)"
 		},
 		studiesItems: {
 			left: "10px",
@@ -26,7 +27,17 @@ function RoleManagementView(props) {
 			height: "calc(100vh - 145px)",
 			overflowY: "auto",
 			overflowX: "hidden",
-			width: "245px"
+			width: "244px",
+			"&::-webkit-scrollbar": {
+				width: "7px"
+			},
+			"&::-webkit-scrollbar-thumb": {
+				backgroundColor: theme.hv.palette.atmosphere.atmo4,
+				borderRadius: "5px",
+				"&:hover": {
+					backgroundColor: theme.hv.palette.atmosphere.atmo5
+				}
+			}
 		},
 		listItems: {
 			display: "flex",
@@ -34,16 +45,28 @@ function RoleManagementView(props) {
 		},
 		navigationItems: {
 			marginLeft : "5px",
-			display: "flex",
-			minHeight: "95vh",
+			borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
 		},
 		AccessNavigation: {
-			borderRight: `2px solid ${theme.hv.palette.atmosphere.atmo3}`
+			borderRight: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+			height: "calc(100vh - 45px)"
 		},
 		rolesNavigation: {
-			borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
 			minWidth: "220px",
-			fontSize: "16px"
+			fontSize: "16px",
+			height: "calc(100vh - 85px)",
+			overflowY: "auto",
+			overflowX: "hidden",
+			"&::-webkit-scrollbar": {
+				width: "7px"
+			},
+			"&::-webkit-scrollbar-thumb": {
+				backgroundColor: theme.hv.palette.atmosphere.atmo4,
+				borderRadius: "5px",
+				"&:hover": {
+					backgroundColor: theme.hv.palette.atmosphere.atmo5
+				}
+			}
 		},
 		roleAssignmentContent: {
 			width: "100%"
@@ -177,8 +200,8 @@ function RoleManagementView(props) {
 				</HvGrid>
 			</HvGrid>
 			<HvGrid className={classes.navigationItems} >
+				<HvTypography className={classes.sideNavBarTitle} >{t('Roles')}</HvTypography>
 				<HvGrid className={classes.rolesNavigation} >
-					<HvTypography className={classes.sideNavBarTitle} >{t('Roles')}</HvTypography>
 					<HvGrid>
 						{roleData}
 					</HvGrid>
