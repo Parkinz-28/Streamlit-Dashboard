@@ -27,3 +27,4 @@ export const MAX_TIMEOUT_LIMIT = 2147483647
 export const MAX_DESCRIPTION_LIMIT = 500
 export const MAX_NAME_LIMIT = 60
 export const COMPUTING = "Computing"
+export const HEADER_FIXED_HEIGHT = "45px";

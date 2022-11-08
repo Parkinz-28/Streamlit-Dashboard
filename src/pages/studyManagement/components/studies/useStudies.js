@@ -13,25 +13,24 @@ import { CLOSE, CLICK_AWAY, SUCCESS, ERROR } from "../../../../core/constants";
  */
 
 const useStudies = (props) => {
+    const { selectedStudyData, study } = props;
     const [openDialog, setOpenDialog] = useState(false);
     const [openSnack, setOpenSnack] = useState(false);
     const [variant, setVariant] = useState('default');
     const [snackMessage, setSnackMessage] = useState('');
     const { t } = useTranslation();
-    const [selectedStudy, setSelectedStudy] = useState();
     const [studyGroups, setStudyGroups] = useState([]);
     const [editGroup, setEditGroup] = useState({});
     const [selectedStudyGroup, setSelectedStudyGroup] = useState({});
     const [getStudyGroups, { data, loading, error }] = useLazyQuery(GET_STUDY_GROUPS, { fetchPolicy: 'no-cache' });
     const handleStudy = (study) => {
-        setSelectedStudy(study);
+        props.setSelectedStudy(study);
         setStudyGroupsData(study);
     };
     useEffect(() => {
-        setSelectedStudy(props.study[0]);
-        getStudyGroups({ variables: { study_id: props.study[0]?.study_id } });
-        setStudyGroupsData(props.study[0]);
-    }, [props.study]);
+        getStudyGroups({ variables: { study_id: selectedStudyData?.study_id } });
+        setStudyGroupsData(selectedStudyData);
+    }, [props.study, selectedStudyData]);
 
     const setStudyGroupsData = (study, selectedGroup = null) => {
         const studyGropusResp = getStudyGroups({ variables: { study_id: study.study_id } });
@@ -48,7 +47,7 @@ const useStudies = (props) => {
             setEditGroup({});
             return;
         } else if (type === SUCCESS) {
-            setStudyGroupsData(selectedStudy, saveObj);
+            setStudyGroupsData(selectedStudyData, saveObj);
             setSnackMessage(t('StudyGroupDialogSnackSuccesMessage'));
             setOpenDialog(false);
             setEditGroup({});
@@ -74,7 +73,7 @@ const useStudies = (props) => {
         loading,
         error,
         handleStudy,
-        selectedStudy,
+        selectedStudyData,
         openDialog,
         setOpenDialog,
         openSnack,
