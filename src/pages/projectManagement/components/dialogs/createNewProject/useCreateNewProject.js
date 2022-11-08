@@ -65,9 +65,7 @@ const useCreateNewProject = (props) => {
  * 
  */
   const onAddTag = (tag) => {
-    let tagName = tag.name.trim()
-    let tagValue = tag.value.trim()
-    setListOfTags(prevValue => [...prevValue, { tagName, tagValue }]);
+    setListOfTags(prevValue => [...prevValue, { tagName: tag.name.trim(), tagValue: tag.value.trim() }]);
   };
 
   /**

@@ -24,9 +24,7 @@ const useCreateEditStudy = (props) => {
       setValue(SHORT_NAME_SCHEMA, props.selectedStudyData.short_name);
       setValue(DESCRIPTION, props.selectedStudyData.description);
       props.selectedStudyData.tags.map((tag) => {
-        let tagName = tag.name.trim()
-        let tagValue = tag.value.trim()
-        setListOfTags(prevValue => [...prevValue, { tagName, tagValue }]);
+        setListOfTags(prevValue => [...prevValue, { tagName: tag.name.trim(), tagValue: tag.value.trim() }]);
       });
     }
   }, []);
@@ -75,9 +73,7 @@ const useCreateEditStudy = (props) => {
   };
 
   const onAddTag = (tag) => {
-    let tagName = tag.name.trim()
-    let tagValue = tag.value.trim()
-    setListOfTags(prevValue => [...prevValue, { tagName, tagValue }]);
+    setListOfTags(prevValue => [...prevValue, { tagName: tag.name.trim(), tagValue: tag.value.trim() }]);
   }
 
   const onDeleteTag = (tagName) => {
