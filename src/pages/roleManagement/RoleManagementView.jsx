@@ -42,10 +42,12 @@ function RoleManagementView(props) {
 		listItems: {
 			display: "flex",
 			alignItems: "center",
-			paddingLeft: "5px"
+			paddingLeft: "5px",
+			width: "97%"
 		},
 		navigationItems: {
 			marginLeft : "5px",
+			paddingLeft : "5px",
 			borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
 		},
 		AccessNavigation: {
@@ -85,6 +87,12 @@ function RoleManagementView(props) {
 		studyTextStyle: {
 			padding: "4px",
 			marginLeft: "5px"
+		},
+		listSelected: {
+			backgroundColor: theme.hv.palette.accent.acce5
+		},
+		listSelectedColor: {
+			color: theme.hv.palette.accent.acce2
 		}
 	}));
 
@@ -98,10 +106,13 @@ function RoleManagementView(props) {
 				onClick={() => { handleRole(study); setSelectedAccess(t('StudiesLabel')) }}
 				selected={study.study_id === selectedStudy?.study_id}
 				className={classes.listItems}
-				startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color="acce1" status="acce1">
-				<HvTypography variant="xxxsTitle" component="h3">{study.short_name ? study.short_name : undefined}</HvTypography>
+				classes={{
+					selected: classes.listSelected
+				}}
+				startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color={study.study_id === selectedStudy?.study_id ? "acce2" : "acce1"} status={study.study_id === selectedStudy?.study_id ? "acce2" : "acce1"}>
+				<HvTypography variant="xxxsTitle" component="h3" className={study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}>{study.short_name ? study.short_name : undefined}</HvTypography>
 				</HvAvatar>}>
-				<HvTypography noWrap="true" className={classes.studyTextStyle}>
+				<HvTypography noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}`}>
 					{study.name}
 				</HvTypography>
 			</HvListItem>
@@ -113,8 +124,11 @@ function RoleManagementView(props) {
 			<HvListItem
 				onClick={() => setRoleContent(role)}
 				className={classes.listItems}
+				classes={{
+					selected: classes.listSelected
+				}}
 				selected={role === roleContent}>
-					<HvTypography noWrap="true" className = {classes.studyTextStyle}>
+					<HvTypography noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${role === roleContent ? classes.listSelectedColor : ''}`}>
 						{role.description.split("|")[1]}
 					</HvTypography>
 				</HvListItem>
@@ -129,21 +143,27 @@ function RoleManagementView(props) {
 					<HvListItem
 						onClick={() => { handleRole("Application"); setSelectedAccess(t('ApplicationLabel')) }}
 						className={classes.listItems}
-						startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color="acce1" status="acce1">
-						<HvTypography variant="xxxsTitle" component="h3">A</HvTypography>
+						classes={{
+							selected: classes.listSelected
+						}}
+						startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color={selectedAccess === t('ApplicationLabel') ? "acce2" : "acce1"} status={selectedAccess === t('ApplicationLabel') ? "acce2" : "acce1"}>
+						<HvTypography variant="xxxsTitle" component="h3" className={selectedAccess === t('ApplicationLabel') ? classes.listSelectedColor : ''}>A</HvTypography>
 						</HvAvatar>}
 						selected={selectedAccess === t('ApplicationLabel')}>
-						<HvTypography noWrap="true" className={classes.studyTextStyle}>
+						<HvTypography noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${selectedAccess === t('ApplicationLabel') ? classes.listSelectedColor : ''}`}>
 							{t('ApplicationLabel')}
 						</HvTypography>
 					</HvListItem>
 					<HvListItem
 						onClick={() => { handleStudy("Studies"); setSelectedAccess(t('StudiesLabel')) }} className={classes.listItems}
-						startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color="acce1" status="acce1">
-						<HvTypography variant="xxxsTitle" component="h3">S</HvTypography>
+						classes={{
+							selected: classes.listSelected
+						}}
+						startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color={selectedAccess === t('StudiesLabel') ? "acce2" : "acce1"} status={selectedAccess === t('StudiesLabel') ? "acce2" : "acce1"}>
+						<HvTypography variant="xxxsTitle" component="h3" className={selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}>S</HvTypography>
 						</HvAvatar>}
 						selected={selectedAccess === t('StudiesLabel')}>
-						<HvTypography noWrap="true" className={classes.studyTextStyle}>
+						<HvTypography noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}`}>
 							{t('StudiesLabel')}
 						</HvTypography>
 					</HvListItem>

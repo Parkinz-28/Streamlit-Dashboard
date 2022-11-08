@@ -2,6 +2,9 @@ export const defaultAppTheme = {
   hv: {
     name: "gridstar",
     palette: {
+      accent: {
+        acce5: "#f4f7fb"
+      },
       atmosphere: {
         atom6: "#ffffff",
         atmo7: "#f7f7f7",
