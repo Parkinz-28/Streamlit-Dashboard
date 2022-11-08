@@ -1,10 +1,11 @@
 import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge, HvFilterGroup, HvDropDownMenu } from '@hitachivantara/uikit-react-core'
-import { Reset, Pin, Pause, PinSelected, People, Info, Archives, Play } from "@hitachivantara/uikit-react-icons"
+import { Pin, Pause, PinSelected, People, Info, Archives, Play } from "@hitachivantara/uikit-react-icons"
 import React, { useRef } from 'react'
 import { makeStyles } from '@mui/styles'
 import ActiveCircle from './ActiveCircle'
 import DraftCircle from "./DraftCircle"
 import CompletedTick from './CompletedTick'
+import Time from "./Time"
 import { useTranslation } from 'react-i18next'
 import { projectStatus } from "../../../../../core/enums"
 import useProjectCard from './useProjectCard'
@@ -117,7 +118,7 @@ function ProjectCard({ data }) {
         <HvCard className={pageStyles.cardStyle}>
             <HvContainer className={pageStyles.container}>
                 <HvContainer className={pageStyles.topContainer}>
-                    <HvAvatar size='MD'>{data.short_name}</HvAvatar>
+                    <HvAvatar size='MD'>{data.short_name.toUpperCase()}</HvAvatar>
                     <HvContainer className={pageStyles.containerLeftPadding} key={data.project_name}>
                         <HvContainer className={pageStyles.topContainerElements}>
                             <HvTypography variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
@@ -143,12 +144,11 @@ function ProjectCard({ data }) {
                                     onContainerCreation={""}
                                 />
                                 <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data}/>
-
                             </HvContainer>
                         </HvContainer>
                         <HvContainer className={pageStyles.containerZeroPadding}>
-                            {data.tags.length === 0 ? "" : data.tags.length >= 3 ? <><HvTag label={data.tags[0].name} className={pageStyles.tagLabel}></HvTag><HvTag label={data.tags[1].name} className={pageStyles.tagLabel}></HvTag><HvTag label="..." className={pageStyles.tagLabel}></HvTag></> :
-                                data.tags.length === 2 ? <><HvTag label={data.tags[0].name} className={pageStyles.tagLabel}></HvTag><HvTag label={data.tags[1].name} className={pageStyles.tagLabel}></HvTag></> : <HvTag label={data.tags[0].name} className={pageStyles.tagLabel}></HvTag>}
+                        {data.tags.length === 0 ? "" : data.tags.length >= 3 ? <><HvTag label={`${data.tags[0].name}: ${data.tags[0].value}`} className={pageStyles.tagLabel}></HvTag><HvTag label={`${data.tags[1].name}: ${data.tags[1].value}`} className={pageStyles.tagLabel}></HvTag><HvTag label="..." className={pageStyles.tagLabel}></HvTag></> :
+                                data.tags.length === 2 ? <><HvTag label={`${data.tags[0].name}: ${data.tags[0].value}`} className={pageStyles.tagLabel}></HvTag><HvTag label={`${data.tags[1].name}: ${data.tags[1].value}`} className={pageStyles.tagLabel}></HvTag></> : <HvTag label={`${data.tags[0].name}: ${data.tags[0].value}`} className={pageStyles.tagLabel}></HvTag>}
                         </HvContainer>
                     </HvContainer>
                 </HvContainer>
@@ -160,7 +160,7 @@ function ProjectCard({ data }) {
                 <hr className={pageStyles.seperatorLineStyles} />
                 <HvContainer className={pageStyles.bottomContainer} key={data.short_name}>
                     <HvContainer className={pageStyles.bottomContainerLeft}>
-                        <Reset /><HvTypography><ReactTimeAgo date={new Date(`${data.updated_at || data.created_at}`)} locale="en-US" /></HvTypography>
+                        <Time /><HvTypography><ReactTimeAgo date={new Date(`${data.updated_at || data.created_at}`)} locale="en-US" /></HvTypography>
                     </HvContainer>
                     {data.status === projectStatus.DRAFT ? <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<DraftCircle />} className={pageStyles.buttonPadding} /><HvTypography>{t("Draft")}</HvTypography></HvButton> :
                         data.status === projectStatus.ACTIVE ? <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonActive].join(" ")}><HvBadge icon={<ActiveCircle />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.activeTextStyles}>{t("Active")}</HvTypography></HvButton> :
