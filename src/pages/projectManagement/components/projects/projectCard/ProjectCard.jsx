@@ -5,12 +5,12 @@ import { makeStyles } from '@mui/styles'
 import ActiveCircle from './ActiveCircle'
 import DraftCircle from "./DraftCircle"
 import CompletedTick from './CompletedTick'
-import Time from "./Time"
 import { useTranslation } from 'react-i18next'
 import { projectStatus } from "../../../../../core/enums"
 import useProjectCard from './useProjectCard'
 import ReactTimeAgo from 'react-time-ago'
 import PopperComponent from "./PopperComponent";
+import { ICONS } from "../../../../../assets/icons/icons"
 
 function ProjectCard({ data }) {
    
@@ -160,7 +160,7 @@ function ProjectCard({ data }) {
                 <hr className={pageStyles.seperatorLineStyles} />
                 <HvContainer className={pageStyles.bottomContainer} key={data.short_name}>
                     <HvContainer className={pageStyles.bottomContainerLeft}>
-                        <Time /><HvTypography><ReactTimeAgo date={new Date(`${data.updated_at || data.created_at}`)} locale="en-US" /></HvTypography>
+                        <img src={ICONS.TIMEMINI}/><HvTypography><ReactTimeAgo date={new Date(`${data.updated_at || data.created_at}`)} locale="en-US" /></HvTypography>
                     </HvContainer>
                     {data.status === projectStatus.DRAFT ? <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<DraftCircle />} className={pageStyles.buttonPadding} /><HvTypography>{t("Draft")}</HvTypography></HvButton> :
                         data.status === projectStatus.ACTIVE ? <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonActive].join(" ")}><HvBadge icon={<ActiveCircle />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.activeTextStyles}>{t("Active")}</HvTypography></HvButton> :
