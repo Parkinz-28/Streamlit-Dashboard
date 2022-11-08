@@ -5,12 +5,20 @@ import AppRoutes from "./../routes/routes";
 import AppBarView from "../components/appBar/AppBarView";
 import { Login } from "../pages";
 import NotFoundView from "../pages/notFound/NotFoundView";
+import { makeStyles } from "@mui/styles";
 
 function AppView() {
+  
+  const useStyles = makeStyles((theme) => ({
+    header: {
+        height: "45px"
+    }
+}));
+const classes = useStyles();
   return (
     <div className="App">
       <Router>
-        <header>
+        <header className={classes.header}>
           <AuthenticatedTemplate>
             <AppBarView />
           </AuthenticatedTemplate>

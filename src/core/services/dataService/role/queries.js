@@ -1,0 +1,18 @@
+import gql from "graphql-tag";
+
+export const GET_ALL_STUDY = gql`
+  query GetAllStudies {
+    study(order_by: {name: asc}) {
+      name
+      short_name
+      study_id
+    }
+  }`;
+
+export const GET_ROLES = gql`
+  query GetRoles($roleType: String!) {
+    role(where: {description: {_ilike: $roleType }}) {
+    role
+    description
+    }
+  }`;
