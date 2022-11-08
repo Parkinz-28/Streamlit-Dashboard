@@ -1,7 +1,7 @@
 import React from "react";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
-import { HvPanel, HvGrid, HvStack, HvTypography, HvButton, HvBadge, HvInput, HvOverflowTooltip } from "@hitachivantara/uikit-react-core";
+import { HvPanel, HvGrid, HvStack, HvTypography, HvButton, HvBadge, HvInput, HvOverflowTooltip, HvSnackbar } from "@hitachivantara/uikit-react-core";
 import { ArchiveNew, Edit, Add, Filters, Archive } from "@hitachivantara/uikit-react-icons"
 import useStudieGroups from "./useStudieGroups";
 import NewStudyItemView from "../newStudyItem/NewStudyItemView";
@@ -9,6 +9,7 @@ import ComputingTaskView from "../tasks/computingTask/ComputingTaskView";
 import StudyResourceListView from "../studyResourceList/StudyResourceListView";
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import PropTypes from "prop-types";
+import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
     studyGroupPanelCss: {
@@ -108,7 +109,10 @@ function StudyGroupsView(props) {
         getSelectedValue,
         setComputingTask,
         computingTask,
-        selectedStudy
+        selectedStudy,
+        handleCloseComputingDialog,
+        openSnack, setOpenSnack,
+        variant, setVariant, snackMessage, setSnackMessage, handleSnackClose,
     } = useStudieGroups(props);
     const theme = useTheme();
     const classes = useStyles();
@@ -198,7 +202,8 @@ function StudyGroupsView(props) {
                     </HvGrid>
                 </HvGrid>
             </HvGrid>
-            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} selectedStudy={selectedStudy} />}
+            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} selectedStudy={selectedStudy} selectedStudyGroup={selectedStudyGroup} handleCloseComputingDialog={handleCloseComputingDialog} />}
+            <HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
         </>
     )
 };

@@ -4,8 +4,9 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
 import {
-  INVALID, VALID, NAME_SCHEMA, DESCRIPTION, CLICK_AWAY, STATE_SCHEMA, OS_SCHEMA, ERROR,
-  TIMEOUT_SCHEMA, MEASURE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA, SUCCESS
+  INVALID, VALID, NAME_SCHEMA, DESCRIPTION, CLICK_AWAY, STATE_SCHEMA, OS_SCHEMA, ERROR, MAX_TIMEOUT_LIMIT,
+  TIMEOUT_SCHEMA, MEASURE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA, SUCCESS,
+  MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, COMPUTING
 } from "../../../../../core/constants";
 import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DATA_MODEL } from "../../../../../core/services/dataService/studyManagement/tasks/queries";
 import { CREATE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
@@ -86,15 +87,15 @@ const useComputingTask = (props) => {
    *  Schema for validating the form fields
    */
   const schema = yup.object().shape({
-    name: yup.string().required(t('StudyNameReqMessage')).max(60, t('NameLimitErrMessage')).trim(),
-    description: yup.string().max(500, t('DescriptionLimitErrMessage')).nullable(),
+    name: yup.string().required(t('StudyNameReqMessage')).max(MAX_NAME_LIMIT, t('NameLimitErrMessage')).trim(),
+    description: yup.string().max(MAX_DESCRIPTION_LIMIT, t('DescriptionLimitErrMessage')).nullable(),
     state: yup.string().required(t('ComputingStateReqMessage')),
     operatingSystem: yup.string().required(t('ComputingOSReqMessage')),
     applicationType: yup.string().required(t('ComputingAppReqMessage')),
     inputModel: yup.string().required(t('ComputingInputReqMessage')),
     outputModel: yup.string().required(t('ComputingOutputReqMessage')),
     measure: yup.string().required(t('ComputingMeasureReqMessage')),
-    timeout: yup.number().required(t('ComputingTimeoutMessage')).min(1, t('ComputingTimeoutMessage')).max(2147483647, t('ComputingTimeoutMessage'))
+    timeout: yup.number().required(t('ComputingTimeoutMessage')).min(1, t('ComputingTimeoutMessage')).max(MAX_TIMEOUT_LIMIT, t('ComputingTimeoutMessage'))
   });
 
   const {
@@ -140,7 +141,7 @@ const useComputingTask = (props) => {
           task_status: data.state,
           description: data.description ? data.description : "",
           study_resource_group_id: props.selectedStudyGroup?.study_resource_group_id,
-          task_type: "Computing",
+          task_type: COMPUTING,
           tags: { data: listOfTags },
           computing_executable_filepath: "",
           computing_platform_type: data.operatingSystem,
@@ -155,9 +156,7 @@ const useComputingTask = (props) => {
       }
     });
     createComputingResponce.then(res => {
-      setVariant(SUCCESS);
-      setSnackMessage(t("ComputingSuccesMessage"));
-      setOpenSnack(true);
+      props.handleCloseComputingDialog(false, true);
     }, err => {
       setVariant(ERROR);
       setSnackMessage(t("ComputingFailedMessage"));
@@ -168,14 +167,12 @@ const useComputingTask = (props) => {
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
     setOpenSnack(false);
-    props.setComputingTask(false);
-    reset();
   };
 
   /**
    * Close Study dialog
    */
-  const handleCloseComputingDialog = () => {
+  const handleComputingDialog = () => {
     if (getValues(NAME_SCHEMA) || getValues(DESCRIPTION) || listOfTags.length !== 0) {
       setConfirmationDialog(true);
     }
@@ -192,7 +189,7 @@ const useComputingTask = (props) => {
     onDeleteTag, handleSubmit,
     control, setValue, handleSnackClose, openSnack, variant,
     snackMessage,
-    handleCloseComputingDialog,
+    handleComputingDialog,
     openConfirmationDialog,
     setConfirmationDialog,
     computingState,

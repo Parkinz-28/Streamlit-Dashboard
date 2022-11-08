@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from 'react-i18next';
+import { SUCCESS, CLICK_AWAY } from "../../../../core/constants";
 // Every function must have comments
 /**
  * <Function description>
@@ -9,8 +11,12 @@ import { useState, useEffect } from "react";
  */
 
 const useStudieGroups = (props) => {
+    const [openSnack, setOpenSnack] = useState(false);
+    const [variant, setVariant] = useState('default');
+    const [snackMessage, setSnackMessage] = useState('');
     const [selectedStudyGroup, setSelectedStudyGroup] = useState();
     const [computingTask, setComputingTask] = useState(false);
+    const { t } = useTranslation();
     //const { selectedStudy, studyGroups, setOpenDialog, editStudyGroup } = props;
     const { selectedStudy, setOpenDialog, editStudyGroup, selectedGroup } = props;
     const handleStudyGroup = (studyGroup) => {
@@ -18,8 +24,7 @@ const useStudieGroups = (props) => {
     };
 
     const getSelectedValue = (val) => {
-        console.log(val);
-        if (val === "Computing Task") {
+        if (val === t('ComputingTask')) {
             setComputingTask(true);
         }
     }
@@ -27,6 +32,20 @@ const useStudieGroups = (props) => {
         if (selectedGroup && selectedGroup.name)
             setSelectedStudyGroup(selectedGroup);
     }, [selectedGroup]);
+
+    const handleCloseComputingDialog = (isOpen, createEditComputingResponce = false) => {
+        setComputingTask(isOpen);
+        if (createEditComputingResponce) {
+            setVariant(SUCCESS);
+            setSnackMessage(t("CreateStudySuccesMessage"));
+            setOpenSnack(true);
+        }
+    }
+
+    const handleSnackClose = (event, reason) => {
+        if (reason === CLICK_AWAY) return;
+        setOpenSnack(false);
+    };
 
     return {
         selectedStudyGroup,
@@ -36,7 +55,10 @@ const useStudieGroups = (props) => {
         editStudyGroup,
         getSelectedValue,
         setComputingTask,
-        computingTask
+        computingTask,
+        handleCloseComputingDialog,
+        openSnack, setOpenSnack,
+        variant, setVariant, snackMessage, setSnackMessage, handleSnackClose,
     }
 };
 

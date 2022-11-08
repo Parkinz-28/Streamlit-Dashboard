@@ -92,7 +92,7 @@ const ComputingTaskView = (props) => {
         onDeleteTag, handleSubmit, inputModel, outputModel,
         control, setValue, handleSnackClose, openSnack, variant,
         snackMessage, osListData, appTypeData, openConfirmationDialog,
-        setConfirmationDialog, handleCloseComputingDialog } = useComputingTask(props);
+        setConfirmationDialog, handleComputingDialog } = useComputingTask(props);
     const { t } = useTranslation();
     const classes = useStyles();
     const appStyles = defaultAppStyles();
@@ -126,7 +126,7 @@ const ComputingTaskView = (props) => {
     const dataTool = <HvTypography>Grid View</HvTypography>;
     return (
         <>
-            <HvDialog open={props.computingTask} onClose={handleCloseComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
+            <HvDialog open={props.computingTask} onClose={handleComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <HvDialogTitle customIcon={<img src={ICONS.COMPUTINGTASK} />} >
                         <HvTypography variant="xxsTitle">{t('ComputingTask')}</HvTypography>
@@ -341,7 +341,7 @@ const ComputingTaskView = (props) => {
                         </HvGrid>
                     </HvDialogContent>
                     <HvDialogActions className={classes.dialogFooterBorder}>
-                        <HvButton category="ghost" id={"computing_task_cancel"} onClick={handleCloseComputingDialog}>
+                        <HvButton category="ghost" id={"computing_task_cancel"} onClick={handleComputingDialog}>
                             {t('CancelBtnLabel')}
                         </HvButton>
                         <HvButton type="submit" id={"computing_task_submit"} category="primary">

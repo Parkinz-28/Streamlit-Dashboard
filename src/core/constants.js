@@ -23,3 +23,7 @@ export const OUTPUT_MODEL_SCHEMA = "outputModel"
 export const OUTPUT_CHECK_SCHEMA = "outputCheck"
 export const TIMEOUT_SCHEMA = "timeout"
 export const MEASURE_SCHEMA = "measure"
+export const MAX_TIMEOUT_LIMIT = 2147483647
+export const MAX_DESCRIPTION_LIMIT = 500
+export const MAX_NAME_LIMIT = 60
+export const COMPUTING = "Computing"
