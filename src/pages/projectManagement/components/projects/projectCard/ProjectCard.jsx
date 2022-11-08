@@ -11,6 +11,7 @@ import useProjectCard from './useProjectCard'
 import ReactTimeAgo from 'react-time-ago'
 import PopperComponent from "./PopperComponent";
 import { ICONS } from "../../../../../assets/icons/icons"
+import { HvTimeAgo } from "@hitachivantara/uikit-react-lab"
 
 function ProjectCard({ data }) {
    
@@ -172,7 +173,7 @@ function ProjectCard({ data }) {
                 <hr className={pageStyles.seperatorLineStyles} />
                 <HvContainer className={pageStyles.bottomContainer} key={data.short_name}>
                     <HvContainer className={pageStyles.bottomContainerLeft}>
-                        <img src={ICONS.TIMEMINI}/><HvTypography><ReactTimeAgo date={new Date(`${data.updated_at || data.created_at}`)} locale="en-US" /></HvTypography>
+                        <img src={ICONS.TIMEMINI}/><HvTypography><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()}/></HvTypography>
                     </HvContainer>
                     {data.status === projectStatus.DRAFT ? <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<DraftCircle />} className={pageStyles.buttonPadding} /><HvTypography>{t("Draft")}</HvTypography></HvButton> :
                         data.status === projectStatus.ACTIVE ? <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonActive].join(" ")}><HvBadge icon={<ActiveCircle />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.activeTextStyles}>{t("Active")}</HvTypography></HvButton> :

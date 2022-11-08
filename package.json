@@ -10,6 +10,7 @@
     "@emotion/react": "^11.10.4",
     "@emotion/styled": "^11.10.4",
     "@hitachivantara/uikit-react-core": "^4.0.2",
+    "@hitachivantara/uikit-react-lab": "^4.1.1",
     "@hookform/resolvers": "^2.9.9",
     "@material-ui/styles": "^4.11.5",
     "@mui/material": "^5.10.5",

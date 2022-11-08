@@ -24,7 +24,7 @@ const AppBarView = () => {
 
     return (
         <>
-            <HvHeader position="fixed" className={classes.appBorder}>
+            <HvHeader position="relative" className={classes.appBorder}>
                 <HvButton category="ghost">
                     <HvBadge icon={<HitachiLogo />} onClick={onHome} />
                 </HvButton>
