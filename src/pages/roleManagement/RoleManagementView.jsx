@@ -22,12 +22,11 @@ function RoleManagementView(props) {
 			height: "calc(100vh - 45px)"
 		},
 		studiesItems: {
-			left: "10px",
-			paddingLeft: "10px",
+			paddingLeft: "20px",
 			height: "calc(100vh - 145px)",
 			overflowY: "auto",
 			overflowX: "hidden",
-			width: "244px",
+			width: "249px",
 			"&::-webkit-scrollbar": {
 				width: "7px"
 			},
@@ -41,7 +40,8 @@ function RoleManagementView(props) {
 		},
 		listItems: {
 			display: "flex",
-			alignItems: "center"
+			alignItems: "center",
+			paddingLeft: "5px"
 		},
 		navigationItems: {
 			marginLeft : "5px",
@@ -76,7 +76,7 @@ function RoleManagementView(props) {
 		},
 		sideNavBarTitle: {
 			fontWeight: 600,
-			padding: "10px"
+			padding: "10px 10px 10px 0"
 		},
 		titleHighlight: {
 			fontWeight: 600

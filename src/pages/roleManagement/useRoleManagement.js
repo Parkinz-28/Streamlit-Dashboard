@@ -37,7 +37,7 @@ const useRoleManagement = () => {
 	 * Click event get the list of role from selected study or application 
 	 */
 	const handleRole = (study) => {
-		const roleList = getRoleList({ variables: { roleType: study && study.name ? study.name + "%" : study + "%" } });
+		const roleList = getRoleList({ variables: { roleType: study && study.name ? "Study%" : study + "%" } });
 		roleList.then(data => {
 			if (data.data.role.length > 0) {
 				setRolesData(data.data.role)
