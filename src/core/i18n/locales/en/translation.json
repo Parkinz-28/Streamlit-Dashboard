@@ -73,7 +73,7 @@
     "ShortNameLimitErrMessage": "Short name must be between 1 and 4 characters long.",
     "DescriptionLimitErrMessage": "Description must be between 0 and 500 characters long.",
     "Confirmation": "Confirmation",
-    "CountryNameReqMessage": "Enter Country Name",
+    "CountryNameReqMessage": "Select Country Name",
     "ComputingTask": "Computing Task",
     "DataModel": "Data Model",
     "WorkFlow": "Workflow",

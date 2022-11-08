@@ -98,7 +98,7 @@ function StudiesView(props) {
         loading,
         error,
         handleStudy,
-        selectedStudy,
+        selectedStudyData,
         openDialog,
         setOpenDialog,
         openSnack,
@@ -117,19 +117,19 @@ function StudiesView(props) {
     const appStyles = defaultAppStyles();
     let studyData = props.study ? props.study?.map((study) => {
         return (
-            <HvGrid key={study.study_id} container spacing={0} style={{ background: study.study_id === selectedStudy?.study_id ? theme.hv.palette.semantic.sema7 : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
+            <HvGrid key={study.study_id} container spacing={0} style={{ background: study.study_id === selectedStudyData?.study_id ? theme.hv.palette.semantic.sema7 : "" }} className={classes.iconAndText} onClick={() => handleStudy(study)}>
                 <HvGrid item xs={1} sm={2} md={1} lg={1} xl={1}>
-                    <ShortNameIconView selected={study.study_id === selectedStudy?.study_id ? true : false} iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
+                    <ShortNameIconView selected={study.study_id === selectedStudyData?.study_id ? true : false} iconType="Light" shortTitle={study.short_name ? study.short_name : undefined}></ShortNameIconView>
                 </HvGrid>
                 <HvGrid item xs={3} sm={6} md={11} lg={11} xl={11}>
                     <HvTypography style={{
-                        color: study.study_id === selectedStudy?.study_id ? theme.hv.palette.accent.acce2
+                        color: study.study_id === selectedStudyData?.study_id ? theme.hv.palette.accent.acce2
                             : ""
                     }} className={classes.studyTextStyle} >{study.name}</HvTypography>
                 </HvGrid>
             </HvGrid>)
     }) : null;
-    let tagsData = selectedStudy?.tags?.map((tag) => {
+    let tagsData = selectedStudyData?.tags?.map((tag) => {
         return (
             <HvTag key={tag.name} className={classes.chip} label={tag.name + ": " + tag.value}></HvTag>
         )
@@ -145,7 +145,7 @@ function StudiesView(props) {
                             </HvGrid>
                             <HvGrid item xs={1} sm={1} md={2} lg={2} xl={2}>
                                 <HvButton id="addStudy" icon category="ghost" onClick={() => {
-                                    props.handleCreateStudyDialog(true);
+                                    props.createStudyDialog();
                                 }}>
                                     <HvBadge icon={<PlusIcon />} />
                                 </HvButton>
@@ -163,15 +163,16 @@ function StudiesView(props) {
                                 <HvGrid container spacing={0}>
                                     <HvGrid item xs={3} sm={8} md={10} lg={10} xl={10}>
                                         <HvStack direction="row" spacing={"xs"}>
-                                            <HvStack><ShortNameIconView iconType="Light" shortTitle={selectedStudy?.short_name ? selectedStudy?.short_name : undefined}></ShortNameIconView></HvStack>
+                                            <HvStack><ShortNameIconView iconType="Light" shortTitle={selectedStudyData?.short_name ? selectedStudyData?.short_name : undefined}></ShortNameIconView></HvStack>
                                             <HvTypography className={classes.textStyle} variant="highlightText" component='h5'>
-                                                {selectedStudy?.name ? selectedStudy?.name : '--'}
+                                                {selectedStudyData?.name ? selectedStudyData?.name : '--'}
                                             </HvTypography>
                                             <HvStack className={classes.tagsCss}>
                                                 {tagsData}
                                             </HvStack>
                                             <HvButton id="editStudy" icon category="ghost"><Edit onClick={() => {
-                                                props.handleCreateStudyDialog(true, false, selectedStudy);
+
+                                                props.editStudyDialog();
                                             }
                                             }></Edit></HvButton>
                                         </HvStack>
@@ -185,7 +186,7 @@ function StudiesView(props) {
                                     </HvGrid>
                                 </HvGrid>
                                 <HvTypography className={classes.descTextStyle} variant="vizText" component='h5'>
-                                    {selectedStudy?.description}
+                                    {selectedStudyData?.description}
                                 </HvTypography>
                             </HvPanel>
                         </HvGrid>
@@ -210,12 +211,12 @@ function StudiesView(props) {
                                         </div>
                                     </div>
                                 </HvPanel>
-                                : <StudyGroupsView studyGroups={studyGroups} setOpenDialog={setOpenDialog} selectedGroup={selectedStudyGroup} editStudyGroup={editStudyGroup} selectedStudy={selectedStudy} /> : <HvLoading className={classes.content} />}
+                                : <StudyGroupsView studyGroups={studyGroups} setOpenDialog={setOpenDialog} selectedGroup={selectedStudyGroup} editStudyGroup={editStudyGroup} selectedStudyData={selectedStudyData} /> : <HvLoading className={classes.content} />}
                         </HvGrid>
                     </HvGrid>
                 </HvGrid>
             </HvGrid>
-            {openDialog && <CreateEditStudyGroupView editGroup={editGroup} closeDialog={handleClose} studyId={selectedStudy.study_id} />}
+            {openDialog && <CreateEditStudyGroupView editGroup={editGroup} closeDialog={handleClose} studyId={selectedStudyData.study_id} />}
             <HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
         </>
     )
@@ -227,6 +228,7 @@ function StudiesView(props) {
 
 StudiesView.propTypes = {
     study: PropTypes.array,
+    selectedStudyData: PropTypes.object,
 }
 
 StudiesView.defaultProps = {
