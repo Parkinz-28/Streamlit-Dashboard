@@ -1,6 +1,6 @@
 import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge,  HvSnackbar, HvActionBar, HvCardContent, HvCardHeader } from '@hitachivantara/uikit-react-core'
 import { Reset, Pin, MoreOptionsHorizontal, Pause, PinSelected } from "@hitachivantara/uikit-react-icons"
-import React, {useState} from 'react'
+import React from 'react'
 import { makeStyles } from '@mui/styles'
 import ActiveCircle from './ActiveCircle'
 import DraftCircle from "./DraftCircle"
@@ -100,9 +100,8 @@ function ProjectCard({ data }) {
         }
     }));
 
-    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution, handleSnackClose, openSnack} = useProjectCard();
+    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution, handleSnackClose, openSnack, display} = useProjectCard();
     const { t } = useTranslation();
-    const [locale, setLocale] = useState("en");
 
     const pageStyles = useStyles();
 
