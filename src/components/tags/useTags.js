@@ -60,8 +60,8 @@ const useTags = (props) => {
   /**
  * Function to show tag values in ellipsis if exceeds given length
  */
-  const tagEllipsis = (string) => {
-    return string.length < TAG_MAX_LENGTH ? string : string.substr(0,TAG_MAX_LENGTH) + "..."
+  const tagEllipsis = (tagData) => {
+    return tagData.length < TAG_MAX_LENGTH ? tagData : tagData.substr(0,TAG_MAX_LENGTH) + "..."
   }
 
   const tagNameChange = (e, val) => {
