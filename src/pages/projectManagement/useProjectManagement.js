@@ -29,24 +29,6 @@ const useProjectManagement = (props) => {
     setProjectDisplayType(displayType);
   };
 
-  const {
-    data: allProjectsData,
-    loading: allProjectsLoading,
-    error: allProjectsError,
-  } = useQuery(GET_ALL_PROJECTS, {
-    variables: {
-      objects: {
-        filter_status: null,
-        filter_fromdate: null,
-        filter_todate: null,
-        filter_tags: null,
-        filter_user_ids: null,
-      },
-      filter_limit: null,
-      filter_offset: 0,
-    },
-  });
-
   /**
    * show study dialog and set snackbar
    */
@@ -80,7 +62,6 @@ const useProjectManagement = (props) => {
     variant,
     snackMessage,
     handleSnackClose,
-    allProjectsData,
   };
 };
 

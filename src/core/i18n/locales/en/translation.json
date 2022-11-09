@@ -12,7 +12,7 @@
     "LogoLabel": "GRIDSTAR",
     "Profile": "Profile",
     "Logout": "LogOut",
-    "Project": "Project",
+    "Projects": "Projects",
     "NoStudiesAvailable": "No Studies Available",
     "EnterName": "Enter Name",
     "EnterValue": "Enter Value",
@@ -83,5 +83,8 @@
     "ResumeProjectLabel": "Resume Project",
     "ProjectInfoLabel": "Project Info",
     "Title": "Title",
-    "ShortTitle": "Short Title"   
+    "ShortTitle": "Short Title",
+    "MaxLimitReached" : "Maximum number of Pinned Projects reached",
+    "Pinned":"Pinned",
+    "All":"All"   
 }

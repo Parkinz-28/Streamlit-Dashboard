@@ -38,7 +38,7 @@ function ProjectManagementView({ projectName, projectType }) {
     variant,
     snackMessage,
     handleSnackClose,
-    allProjectsData
+    allProjectsData,
   } = useProjectManagement();
   const { t } = useTranslation();
   const styling = useStyles();
@@ -71,17 +71,6 @@ function ProjectManagementView({ projectName, projectType }) {
               handleCreateProjectDialog={handleCreateProjectDialog}
             />
           )}
-          <HvSnackbar
-            open={openSnack}
-            variant={variant}
-            showIcon
-            label={snackMessage}
-            onClose={handleSnackClose}
-            transitionDuration={SNACKBAR_TRANSITION_DURATION}
-            autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
-            offset={0}
-          />
-
           <HvInput type="search" placeholder="Search" />
           <HvButton icon>
             <Filters />
@@ -91,6 +80,16 @@ function ProjectManagementView({ projectName, projectType }) {
       <HvGrid item lg={12}>
         {projectDisplayType === "Grid" ? <Projects /> : ""}
       </HvGrid>
+      <HvSnackbar
+            open={openSnack}
+            variant={variant}
+            showIcon
+            label={snackMessage}
+            onClose={handleSnackClose}
+            transitionDuration={SNACKBAR_TRANSITION_DURATION}
+            autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
+            offset={0}
+          />
     </HvContainer>
   );
 };
