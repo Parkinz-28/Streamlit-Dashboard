@@ -109,7 +109,7 @@ function StudyGroupsView(props) {
         getSelectedValue,
         setComputingTask,
         computingTask,
-        selectedStudy,
+        selectedStudyData,
         handleCloseComputingDialog,
         openSnack, setOpenSnack,
         variant, setVariant, snackMessage, setSnackMessage, handleSnackClose,
@@ -118,7 +118,6 @@ function StudyGroupsView(props) {
     const classes = useStyles();
     const { t } = useTranslation();
     const styling = useStyles();
-
     let studyGroupData = props.studyGroups ? props.studyGroups?.map((studyGroup, index) => {
         return (
             <HvGrid key={'study-group-' + index} container spacing={0} style={{ background: studyGroup.study_resource_group_id === selectedStudyGroup?.study_resource_group_id ? theme.hv.palette.semantic.sema7 : "" }} className={classes.iconAndText} onClick={() => handleStudyGroup(studyGroup)}>
@@ -202,7 +201,7 @@ function StudyGroupsView(props) {
                     </HvGrid>
                 </HvGrid>
             </HvGrid>
-            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} selectedStudy={selectedStudy} selectedStudyGroup={selectedStudyGroup} handleCloseComputingDialog={handleCloseComputingDialog} />}
+            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} selectedStudy={selectedStudyData} selectedStudyGroup={selectedStudyGroup} handleCloseComputingDialog={handleCloseComputingDialog} />}
             <HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
         </>
     )

@@ -11,7 +11,6 @@ import {
     HvTypography,
     HvDropdown,
     HvCheckBox,
-    HvOverflowTooltip,
     HvGrid
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
@@ -36,9 +35,9 @@ import { Fragment } from "react";
 const useStyles = makeStyles((theme) => ({
     dialogHeaderBorder: {
         borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-        paddingBottom: 12,
+        paddingBottom: "12px",
         "&.HvDialogContent-root": {
-            paddingTop: 9
+            paddingTop: "9px"
         }
     },
     dialogFooterBorder: {
@@ -49,14 +48,14 @@ const useStyles = makeStyles((theme) => ({
     },
     tagLabelStyle: {
         display: 'block',
-        marginTop: 20,
-        marginBottom: 16
+        marginTop: "20px",
+        marginBottom: "16px"
     },
     tagViewStyle: {
         paddingLeft: 0
     },
     descriptionStyle: {
-        paddingTop: 20
+        paddingTop: "20px"
     },
     root: {
         lineHeight: "32px",
@@ -67,11 +66,11 @@ const useStyles = makeStyles((theme) => ({
     },
     icon: {
         float: "left",
-        width: 22,
-        height: 22,
+        width: "22px",
+        height: "22px",
     },
     labelStyle: {
-        margin: 5
+        margin: "5px"
     },
     timeOutLabel: {
         display: "flex",
@@ -88,7 +87,7 @@ const ComputingTaskView = (props) => {
     const {
         computingState, onSubmit, listOfTags,
         parseStatus, setComputingState,
-        parseStatusMessage, onAddTag,
+        parseStatusMessage, onAddTag, measureList,
         onDeleteTag, handleSubmit, inputModel, outputModel,
         control, setValue, handleSnackClose, openSnack, variant,
         snackMessage, osListData, appTypeData, openConfirmationDialog,
@@ -123,7 +122,7 @@ const ComputingTaskView = (props) => {
             }
         });
     }
-    const dataTool = <HvTypography>Grid View</HvTypography>;
+
     return (
         <>
             <HvDialog open={props.computingTask} onClose={handleComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
@@ -132,8 +131,7 @@ const ComputingTaskView = (props) => {
                         <HvTypography variant="xxsTitle">{t('ComputingTask')}</HvTypography>
                         <HvTypography>{t('ComputingSubTitle')}</HvTypography>
                     </HvDialogTitle>
-                    <HvDialogContent>
-                        <div className={classes.dialogHeaderBorder}></div>
+                    <HvDialogContent className={classes.dialogHeaderBorder} >
                         <HvGrid container>
                             <HvGrid item xs={8}>
                                 <Controller
@@ -217,7 +215,7 @@ const ComputingTaskView = (props) => {
                                             statusMessage={parseStatusMessage(name)}
                                             onChange={(selection) => {
                                                 const value = selection?.label;
-                                                setValue(name, value, { shouldValidate: true })
+                                                setValue(name, value, { shouldValidate: false })
                                             }}
                                         />
                                     )}>
@@ -229,7 +227,7 @@ const ComputingTaskView = (props) => {
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvDropdown
-                                            label={t('ApplicationLabel')}
+                                            label={t('ComputingApplicationLabel')}
                                             values={appTypeData}
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
@@ -301,10 +299,11 @@ const ComputingTaskView = (props) => {
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvInput
-                                            label={<div className={classes.timeOutLabel}>{t('TimeoutLabel')}<Info>{<HvOverflowTooltip data={"studyGroup.name"} placement="top" />}</Info></div>}
+                                            label={<div className={classes.timeOutLabel}>{t('TimeoutLabel')}<Info /></div>}
                                             className={appStyles.inputDefaultStyle}
                                             disableClear
-                                            defaultValue={"100"}
+                                            type="number"
+                                            defaultValue={t('TimeoutDefaultValue')}
                                             placeholder={t('TextAreaPlaceHolder')}
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
@@ -324,12 +323,7 @@ const ComputingTaskView = (props) => {
                                             label={t('MeasureLabel')}
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
-                                            values={[
-                                                { label: "Milliseconds" },
-                                                { label: "Seconds" },
-                                                { label: "Minutes" },
-                                                { label: "Hours", selected: true },
-                                            ]}
+                                            values={measureList}
                                             onChange={(selection) => {
                                                 const value = selection?.label;
                                                 setValue(name, value, { shouldValidate: false })

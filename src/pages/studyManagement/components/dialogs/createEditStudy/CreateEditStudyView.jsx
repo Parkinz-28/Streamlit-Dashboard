@@ -85,8 +85,8 @@ const CreateEditStudyView = (props) => {
                                             placeholder={t('TextAreaPlaceHolder')}
                                             statusMessage={parseStatusMessage(name)}
                                             defaultValue={props.selectedStudyData.name}
-                                            onBlur={(evt, value) =>
-                                                setValue(name, value, { shouldValidate: true })
+                                            onChange={(evt, value) =>
+                                                setValue(name, value, { shouldValidate: false })
                                             }
                                         />
                                     )}
@@ -107,8 +107,8 @@ const CreateEditStudyView = (props) => {
                                             className={appStyles.inputDefaultStyle}
                                             disableClear
                                             defaultValue={props.selectedStudyData.short_name}
-                                            onBlur={(evt, value) =>
-                                                setValue(name, value, { shouldValidate: true })
+                                            onChange={(evt, value) =>
+                                                setValue(name, value, { shouldValidate: false })
                                             }
                                         />
                                     )}
@@ -128,8 +128,8 @@ const CreateEditStudyView = (props) => {
                                             rows={4}
                                             statusMessage={parseStatusMessage(name)}
                                             defaultValue={props.selectedStudyData.description}
-                                            onBlur={(evt, value) =>
-                                                setValue(name, value, { shouldValidate: true })
+                                            onChange={(evt, value) =>
+                                                setValue(name, value, { shouldValidate: false })
                                             }
                                         />
                                     )}

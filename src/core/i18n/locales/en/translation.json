@@ -88,7 +88,7 @@
     "State": "State",
     "ComputingStateReqMessage": "Select State",
     "OsLabel": "Operating System*",
-    "ApplicationLabel": "Application Type*",
+    "ComputingApplicationLabel": "Application Type*",
     "InputModelLabel": "Input Data Model*",
     "InputCheckInfo": "Add multiple Input Data Model",
     "OutputModelLabel": "Output Data Model*",
@@ -102,5 +102,6 @@
     "ComputingMeasureReqMessage": "Select Measure",
     "ComputingTimeoutMessage": "Enter Timeout",
     "ComputingSuccesMessage": "Computing Task saved",
-    "ComputingFailedMessage": "Failed to create Computing Task"
+    "ComputingFailedMessage": "Failed to create Computing Task",
+    "TimeoutDefaultValue": "100"
 }

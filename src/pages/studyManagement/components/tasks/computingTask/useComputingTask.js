@@ -6,12 +6,12 @@ import { useTranslation } from 'react-i18next';
 import {
   INVALID, VALID, NAME_SCHEMA, DESCRIPTION, CLICK_AWAY, STATE_SCHEMA, OS_SCHEMA, ERROR, MAX_TIMEOUT_LIMIT,
   TIMEOUT_SCHEMA, MEASURE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA, SUCCESS,
-  MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, COMPUTING
+  MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, COMPUTING, MIN_TIMEOUT_LIMIT, DEFAULT_TIMEOUT_VALUE
 } from "../../../../../core/constants";
 import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DATA_MODEL } from "../../../../../core/services/dataService/studyManagement/tasks/queries";
 import { CREATE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
 import { useMutation, useQuery } from "@apollo/client";
-import { computingStatusEnum, computingOSEnum, computingApplicationEnum } from "../../../../../core/enums";
+import { computingStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "../../../../../core/enums";
 
 const useComputingTask = (props) => {
   const [listOfTags, setListOfTags] = useState([]);
@@ -24,10 +24,12 @@ const useComputingTask = (props) => {
   const [appTypeData, setAppTypeData] = useState([]);
   const [inputModel, setInputModel] = useState([]);
   const [outputModel, setOutputModel] = useState([]);
+  const [measureList, setMeasureList] = useState([]);
   const { t } = useTranslation();
   const { data, loading, error } = useQuery(GET_COMPUTING_STATE);
   const osList = useQuery(GET_OPERATING_SYSTEM);
   const appType = useQuery(GET_APPLICATION_TYPE);
+
   const dataModel = useQuery(GET_DATA_MODEL, {
     variables: {
       status: computingStatusEnum.Active,
@@ -42,8 +44,14 @@ const useComputingTask = (props) => {
     const os = [];
     const app = [];
     const dataInOutModel = [];
+    const measureValue = [
+      { label: computingMesureEnum.Milliseconds },
+      { label: computingMesureEnum.Seconds },
+      { label: computingMesureEnum.Minutes },
+      { label: computingMesureEnum.Hours, selected: true },
+    ]
     data?.task_status.map((data) => {
-      if (data.task_status !== "Disabled") {
+      if (data.task_status !== computingStatusEnum.Disabled) {
         state.push({
           label: data.task_status,
           selected: data.task_status == computingStatusEnum.Draft
@@ -74,11 +82,12 @@ const useComputingTask = (props) => {
     setAppTypeData(app);
     setInputModel(dataInOutModel);
     setOutputModel(dataInOutModel);
-    setValue(STATE_SCHEMA, "Draft");
-    setValue(OS_SCHEMA, "Linux");
-    setValue(APPLICATION_TYPE_SCHEMA, "Matlab");
-    setValue(TIMEOUT_SCHEMA, 100);
-    setValue(MEASURE_SCHEMA, "Hours");
+    setMeasureList(measureValue);
+    setValue(STATE_SCHEMA, computingStatusEnum.Draft);
+    setValue(OS_SCHEMA, computingOSEnum.Linux);
+    setValue(APPLICATION_TYPE_SCHEMA, computingApplicationEnum.Matlab);
+    setValue(TIMEOUT_SCHEMA, DEFAULT_TIMEOUT_VALUE);
+    setValue(MEASURE_SCHEMA, computingMesureEnum.Hours);
     setValue(INPUT_CHECK_SCHEMA, false);
     setValue(OUTPUT_CHECK_SCHEMA, false);
   }, [data, osList.data, appType.data]);
@@ -95,7 +104,7 @@ const useComputingTask = (props) => {
     inputModel: yup.string().required(t('ComputingInputReqMessage')),
     outputModel: yup.string().required(t('ComputingOutputReqMessage')),
     measure: yup.string().required(t('ComputingMeasureReqMessage')),
-    timeout: yup.number().required(t('ComputingTimeoutMessage')).min(1, t('ComputingTimeoutMessage')).max(MAX_TIMEOUT_LIMIT, t('ComputingTimeoutMessage'))
+    timeout: yup.number().required(t('ComputingTimeoutMessage')).min(MIN_TIMEOUT_LIMIT, t('ComputingTimeoutMessage')).max(MAX_TIMEOUT_LIMIT, t('ComputingTimeoutMessage'))
   });
 
   const {
@@ -133,7 +142,6 @@ const useComputingTask = (props) => {
    */
 
   const onSubmit = (data) => {
-    console.log("data", data);
     const createComputingResponce = createComputingTask({
       variables: {
         object: {
@@ -197,7 +205,8 @@ const useComputingTask = (props) => {
     osListData,
     appTypeData,
     inputModel,
-    outputModel
+    outputModel,
+    measureList
   };
 };
 
