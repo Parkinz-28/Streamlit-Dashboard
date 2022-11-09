@@ -11,7 +11,7 @@ import {
 import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DATA_MODEL } from "../../../../../core/services/dataService/studyManagement/tasks/queries";
 import { CREATE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
 import { useMutation, useQuery } from "@apollo/client";
-import { computingStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "../../../../../core/enums";
+import { taskStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "../../../../../core/enums";
 
 const useComputingTask = (props) => {
   const [listOfTags, setListOfTags] = useState([]);
@@ -32,7 +32,7 @@ const useComputingTask = (props) => {
 
   const dataModel = useQuery(GET_DATA_MODEL, {
     variables: {
-      status: computingStatusEnum.Active,
+      status: taskStatusEnum.Active,
       studyId: props.selectedStudy?.study_id
     }
   });
@@ -51,10 +51,10 @@ const useComputingTask = (props) => {
       { label: computingMesureEnum.Hours, selected: true },
     ]
     data?.task_status.map((data) => {
-      if (data.task_status !== computingStatusEnum.Disabled) {
+      if (data.task_status !== taskStatusEnum.Disabled) {
         state.push({
           label: data.task_status,
-          selected: data.task_status == computingStatusEnum.Draft
+          selected: data.task_status == taskStatusEnum.Draft
         });
       }
     });
@@ -83,7 +83,7 @@ const useComputingTask = (props) => {
     setInputModel(dataInOutModel);
     setOutputModel(dataInOutModel);
     setMeasureList(measureValue);
-    setValue(STATE_SCHEMA, computingStatusEnum.Draft);
+    setValue(STATE_SCHEMA, taskStatusEnum.Draft);
     setValue(OS_SCHEMA, computingOSEnum.Linux);
     setValue(APPLICATION_TYPE_SCHEMA, computingApplicationEnum.Matlab);
     setValue(TIMEOUT_SCHEMA, DEFAULT_TIMEOUT_VALUE);

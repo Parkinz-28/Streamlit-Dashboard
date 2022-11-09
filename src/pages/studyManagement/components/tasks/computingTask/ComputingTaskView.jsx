@@ -95,7 +95,7 @@ const ComputingTaskView = (props) => {
     const { t } = useTranslation();
     const classes = useStyles();
     const appStyles = defaultAppStyles();
-    const PriorityIcon = ({ Icon, label }) => (
+    const TaskStatusIcon = ({ Icon, label }) => (
         <span className={classes.root}>
             <Icon className={classes.icon} />
             <HvTypography className={classes.labelStyle}>{label}</HvTypography>
@@ -117,7 +117,7 @@ const ComputingTaskView = (props) => {
     const getStateList = (state) => {
         return state?.map((data, index) => {
             return {
-                label: <PriorityIcon Icon={getStateIcons(data.label)} label={data.label} />,
+                label: <TaskStatusIcon Icon={getStateIcons(data.label)} label={data.label} />,
                 selected: data.selected
             }
         });

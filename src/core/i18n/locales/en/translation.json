@@ -103,6 +103,5 @@
     "ComputingTimeoutMessage": "Enter Timeout",
     "ComputingSuccesMessage": "Computing Task saved",
     "ComputingFailedMessage": "Failed to create Computing Task",
-    "TimeoutDefaultValue": "100",
     "ComputingTimeoutLimitMessage": "Timeout must be between 1 and 2147483647"
 }

@@ -17,7 +17,6 @@ const useStudieGroups = (props) => {
     const [selectedStudyGroup, setSelectedStudyGroup] = useState();
     const [computingTask, setComputingTask] = useState(false);
     const { t } = useTranslation();
-    //const { selectedStudy, studyGroups, setOpenDialog, editStudyGroup } = props;
     const { selectedStudyData, setOpenDialog, editStudyGroup, selectedGroup } = props;
     const handleStudyGroup = (studyGroup) => {
         setSelectedStudyGroup(studyGroup);
