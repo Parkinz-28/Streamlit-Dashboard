@@ -1,4 +1,4 @@
-import { HvContainer, HvLoading, HvSimpleGrid, HvTypography, HvTypography, HvContainer } from '@hitachivantara/uikit-react-core'
+import { HvContainer, HvLoading, HvSimpleGrid, HvTypography } from '@hitachivantara/uikit-react-core'
 import useProjectGridView from './useProjects'
 import ProjectCard from './projectCard/ProjectCard'
 import InfiniteScroll from 'react-infinite-scroll-component';

@@ -119,21 +119,21 @@ const useProjectCard = () => {
    * Displaying expert group popup
    */
   const goToExpertGroup = (data) => {
-    alert(`This will take you to Expert Group of ${data.project_name}`);
+    alert(`Workspaces not implemented yet`);
   };
 
   /**
    * Displaying tender group popup
    */
   const goToTender = (data) => {
-    alert(`This will take you to Tender Workspace of ${data.project_name}`);
+    alert(`Workspaces not implemented yet`);
   };
 
   /**
    * Displaying goToExecution popup
    */
   const goToExecution = (data) => {
-    alert(`This will take you to Execution Workspace of ${data.project_name}`);
+    alert(`Workspaces not implemented yet`);
   };
 
   /**
