@@ -1,4 +1,4 @@
-import { HvLoading, HvSimpleGrid, HvTypography, HvContainer } from '@hitachivantara/uikit-react-core'
+import { HvContainer, HvLoading, HvSimpleGrid, HvTypography, HvTypography, HvContainer } from '@hitachivantara/uikit-react-core'
 import useProjectGridView from './useProjects'
 import ProjectCard from './projectCard/ProjectCard'
 import InfiniteScroll from 'react-infinite-scroll-component';
@@ -21,7 +21,16 @@ function Projects() {
         },
         rulerStyles:{
             margin:"20px 0px"
-        }
+        },
+        textStyles:{
+            marginBottom:"20px"
+        },
+        rulerStyles:{
+            margin:"20px 0px"
+        },
+        containerStyle : {
+            padding:"0% 1%"
+        },
     }))
     const pageStyles = useStyles();
     

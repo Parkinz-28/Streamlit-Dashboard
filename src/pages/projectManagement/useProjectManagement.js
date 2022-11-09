@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "../../core/enums";
 import { SUCCESS, CLICK_AWAY } from "../../core/constants";
+import { GET_ALL_PROJECTS } from "../../core/services/dataService/projects/queries";
+import { useQuery } from "@apollo/client";
 
 // Every function must have comments
 /**
