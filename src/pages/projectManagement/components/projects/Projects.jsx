@@ -3,9 +3,11 @@ import useProjectGridView from './useProjects'
 import ProjectCard from './projectCard/ProjectCard'
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { makeStyles } from '@mui/styles';
+import { useTranslation } from 'react-i18next'
 
 function Projects() {
 
+    const { t } = useTranslation();
     const { projectsList, fetchMoreData, hasMore } = useProjectGridView();
     const useStyles = makeStyles((theme) => ({
         loadingStyles: {
@@ -27,9 +29,9 @@ function Projects() {
     return (
         <HvContainer className={pageStyles.containerStyle}>
             <>
-                <HvTypography className={pageStyles.textStyles}>Pinned</HvTypography>
+                <HvTypography className={pageStyles.textStyles}>{t("Pinned")}</HvTypography>
                 <hr className={pageStyles.rulerStyles}/>
-                <HvTypography className={pageStyles.textStyles}>All</HvTypography>
+                <HvTypography className={pageStyles.textStyles}>{t("All")}</HvTypography>
             </>
             <InfiniteScroll
                 dataLength={projectsList.length }
