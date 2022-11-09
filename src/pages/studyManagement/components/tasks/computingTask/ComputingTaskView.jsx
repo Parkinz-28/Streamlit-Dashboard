@@ -29,8 +29,6 @@ import DraftCircle from "../../../../projectManagement/components/projects/proje
 import ActiveCircle from "../../../../projectManagement/components/projects/projectCard/ActiveCircle";
 import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
 import { Info } from "@hitachivantara/uikit-react-icons";
-import { Fragment } from "react";
-
 
 const useStyles = makeStyles((theme) => ({
     dialogHeaderBorder: {

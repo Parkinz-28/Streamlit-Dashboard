@@ -1,4 +1,4 @@
-import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge, HvFilterGroup, HvDropDownMenu,  HvSnackbar, HvActionBar, HvCardContent, HvCardHeader } from '@hitachivantara/uikit-react-core'
+import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge, HvFilterGroup, HvDropDownMenu, HvSnackbar, HvActionBar, HvCardContent, HvCardHeader } from '@hitachivantara/uikit-react-core'
 import { Pin, Pause, PinSelected, People, Info, Archives, Play } from "@hitachivantara/uikit-react-icons"
 import React, { useRef } from 'react'
 import { makeStyles } from '@mui/styles'
@@ -8,14 +8,13 @@ import CompletedTick from './CompletedTick'
 import { useTranslation } from 'react-i18next'
 import { projectStatus } from "../../../../../core/enums"
 import useProjectCard from './useProjectCard'
-import ReactTimeAgo from 'react-time-ago'
 import PopperComponent from "./PopperComponent";
 import { ICONS } from "../../../../../assets/icons/icons"
 import { HvTimeAgo } from "@hitachivantara/uikit-react-lab"
-import {MAX_TAGS} from "./../../../../../core/constants"
+import { MAX_TAGS } from "./../../../../../core/constants"
 import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
 
-function ProjectCard({ data, pinnedProjectsData}) {
+function ProjectCard({ data, pinnedProjectsData }) {
     const useStyles = makeStyles((theme) => ({
         tagLabel: {
             margin: "0px 4px 0px 0px",
@@ -51,7 +50,7 @@ function ProjectCard({ data, pinnedProjectsData}) {
         },
         containerLeftPadding: {
             paddingLeft: "3%",
-            paddingRight:"0px"
+            paddingRight: "0px"
         },
         cardStyle: {
             overflow: "hidden",
@@ -102,11 +101,11 @@ function ProjectCard({ data, pinnedProjectsData}) {
             paddingRight: `${data.status === projectStatus.ON_HOLD ? '0' : '10px'}`
         },
         moreActionsButton: {
-           transform: "rotate(90deg)"
-        } 
+            transform: "rotate(90deg)"
+        }
     }));
 
-    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution, openPanel, anchorEl, setAnchorEl, handleSnackClose, openSnack, opendisplay} = useProjectCard();
+    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution, openPanel, anchorEl, setAnchorEl, handleSnackClose, openSnack, opendisplay } = useProjectCard();
     const { t } = useTranslation();
 
     const pageStyles = useStyles();
@@ -118,20 +117,20 @@ function ProjectCard({ data, pinnedProjectsData}) {
         { id: "archive", label: t("ArchiveProjectLable"), icon: <Archives /> }
     ];
 
-    const displayTags=(tagData, maxTagNum)=>{
+    const displayTags = (tagData, maxTagNum) => {
         let tagDetails = [];
-        for(let i=0; i < tagData.length; i++){
-            if(i < maxTagNum-1){
-              tagDetails.push(<HvTag label={`${data.tags[(i)].name}: ${data.tags[(i)].value}`} className={pageStyles.tagLabel}></HvTag>);
-            } if (i === maxTagNum-1) {
-              tagDetails.push(<HvTag label="..." className={pageStyles.tagLabel}></HvTag>)
-              break;
+        for (let i = 0; i < tagData.length; i++) {
+            if (i < maxTagNum - 1) {
+                tagDetails.push(<HvTag label={`${data.tags[(i)].name}: ${data.tags[(i)].value}`} className={pageStyles.tagLabel}></HvTag>);
+            } if (i === maxTagNum - 1) {
+                tagDetails.push(<HvTag label="..." className={pageStyles.tagLabel}></HvTag>)
+                break;
             }
         }
         return tagDetails
     }
     return (
-<HvCard className={pageStyles.cardStyle}>
+        <HvCard className={pageStyles.cardStyle}>
             <HvContainer className={pageStyles.container}>
                 <HvContainer className={pageStyles.topContainer}>
                     <HvAvatar size='MD'>{data.short_name.toUpperCase()}</HvAvatar>
@@ -159,7 +158,7 @@ function ProjectCard({ data, pinnedProjectsData}) {
                                     }}
                                     onContainerCreation={""}
                                 />
-                                <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data}/>
+                                <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data} />
                             </HvContainer>
                         </HvContainer>
                         <HvContainer className={pageStyles.containerZeroPadding}>
@@ -175,7 +174,7 @@ function ProjectCard({ data, pinnedProjectsData}) {
                 <hr className={pageStyles.seperatorLineStyles} />
                 <HvContainer className={pageStyles.bottomContainer} key={data.short_name}>
                     <HvContainer className={pageStyles.bottomContainerLeft}>
-                        <img src={ICONS.TIMEMINI}/><HvTypography><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()}/></HvTypography>
+                        <img src={ICONS.TIMEMINI} /><HvTypography><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography>
                     </HvContainer>
                     {data.status === projectStatus.DRAFT ? <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<DraftCircle />} className={pageStyles.buttonPadding} /><HvTypography>{t("Draft")}</HvTypography></HvButton> :
                         data.status === projectStatus.ACTIVE ? <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonActive].join(" ")}><HvBadge icon={<ActiveCircle />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.activeTextStyles}>{t("Active")}</HvTypography></HvButton> :
@@ -184,14 +183,14 @@ function ProjectCard({ data, pinnedProjectsData}) {
                     }
                 </HvContainer>
             </HvContainer>
-        <HvSnackbar
-            open = {openSnack}
-            variant="error"
-            showIcon
-            label={t("MaxLimitReached")}
-            transitionDuration={SNACKBAR_TRANSITION_DURATION}
-            autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
-            onClose={handleSnackClose}
+            <HvSnackbar
+                open={openSnack}
+                variant="error"
+                showIcon
+                label={t("MaxLimitReached")}
+                transitionDuration={SNACKBAR_TRANSITION_DURATION}
+                autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
+                onClose={handleSnackClose}
             />
         </HvCard>
     )

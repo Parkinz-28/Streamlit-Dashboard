@@ -36,7 +36,7 @@ const useComputingTask = (props) => {
       studyId: props.selectedStudy?.study_id
     }
   });
-  const [createComputingTask, { createComputing, createComputingLoading, createComputingError }] = useMutation(CREATE_COMPUTING_TASK);
+  const [createComputingTask] = useMutation(CREATE_COMPUTING_TASK);
 
 
   useEffect(() => {

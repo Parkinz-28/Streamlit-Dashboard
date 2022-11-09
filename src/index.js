@@ -11,27 +11,24 @@ import { store } from './redux/store';
 import { Provider } from 'react-redux';
 import { initMsal } from './core/services/authService/authService.js';
 import { MsalProvider } from "@azure/msal-react";
-import {getGraphQLClient} from "./core/services/dataService/graphQLClient";
+import { getGraphQLClient } from "./core/services/dataService/graphQLClient";
 import { ApolloProvider } from '@apollo/client';
-import TimeAgo from 'javascript-time-ago'
-import en from 'javascript-time-ago/locale/en.json'
 
 const defaultTheme = createTheme(defaultAppTheme);
 const msalInstance = initMsal();
 const apolloClient = getGraphQLClient();
-TimeAgo.addDefaultLocale(en);
 
 ReactDOM.render(
   <React.StrictMode>
     <MsalProvider instance={msalInstance}>
-    <ApolloProvider client={apolloClient}>
-      <Provider store={store}>
-        <I18nextProvider i18n={i18n}>
-          <HvProvider theme={defaultTheme}>
-            <AppView/>
-          </HvProvider>
-        </I18nextProvider>
-      </Provider>
+      <ApolloProvider client={apolloClient}>
+        <Provider store={store}>
+          <I18nextProvider i18n={i18n}>
+            <HvProvider theme={defaultTheme}>
+              <AppView />
+            </HvProvider>
+          </I18nextProvider>
+        </Provider>
       </ApolloProvider>
     </MsalProvider>
   </React.StrictMode>,
