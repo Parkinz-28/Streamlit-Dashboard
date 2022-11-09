@@ -56,6 +56,13 @@ const useTags = (props) => {
     !isTagPresent(name.trim()) && (name.trim() && value.trim())
   )
 
+  /**
+ * Function to show tag values in ellipsis if exceeds given length
+ */
+  const tagEllipsis = (string) => {
+    return string.length < 10 ? string : string.substr(0,10) + "..."
+  }
+
   const tagNameChange = (e, val) => {
     if (val.length > 1) {
       const tagsData = getTagNames({
@@ -140,7 +147,8 @@ const useTags = (props) => {
     handleSelectionValue,
     inputRef,
     inputRefValue,
-    isTagValid
+    isTagValid,
+    tagEllipsis
   };
 };
 
