@@ -1,5 +1,5 @@
 import React from "react";
-import { HvTag, HvButton, HvGrid, HvSuggestions, HvFormElement, HvBaseInput, HvContainer } from "@hitachivantara/uikit-react-core";
+import { HvTag, HvButton, HvGrid, HvSuggestions, HvFormElement, HvBaseInput, HvTypography, HvTooltip, HvContainer } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import { Add } from "@hitachivantara/uikit-react-icons";
@@ -83,7 +83,8 @@ const TagsView = (props) => {
     handleSelectionValue,
     inputRef,
     inputRefValue,
-    isTagValid
+    isTagValid,
+    tagEllipsis
   } = useTags(props)
 
   const { t } = useTranslation();
@@ -97,12 +98,14 @@ const TagsView = (props) => {
         <HvGrid spacing={0} container>
           {props.listOfTags?.map((tag) => {
             return (
+              <HvTooltip title={<HvTypography>{tag.tagName + ": " + tag.tagValue}</HvTypography>}>
               <HvGrid item>
                 <HvTag
-                  label={tag.tagName + ": " + tag.tagValue}
+                  label={tagEllipsis(tag.tagName) + ": " + tagEllipsis(tag.tagValue)}
                   onDelete={() => props.onDeleteTagCallback(tag.tagName)}
                   className={classes.chip} />
               </HvGrid>
+              </HvTooltip>
             );
           })}
           <HvContainer className={classes.tagAlignment}>
@@ -189,13 +192,15 @@ const TagsView = (props) => {
         <HvGrid spacing={0} container>
           {props.listOfTags?.map((tag) => {
             return (
+              <HvTooltip title={<HvTypography>{tag.tagName + ": " + tag.tagValue}</HvTypography>}>
               <HvGrid item>
                 <HvTag
-                  label={tag.tagName + ": " + tag.tagValue}
+                  label={tagEllipsis(tag.tagName) + ": " + tagEllipsis(tag.tagValue)}
                   onDelete={() => props.onDeleteTagCallback(tag.tagName)}
                   className={classes.chip}
                 />
               </HvGrid>
+              </HvTooltip>
             );
           })}
           {props.listOfTags?.length ? (
@@ -223,7 +228,7 @@ const TagsView = (props) => {
           {props.listOfTags &&
             props.listOfTags?.map((tag) => (
               <HvTag
-                label={tag.tagName + ": " + tag.tagValue}
+                label={tagEllipsis(tag.tagName) + ": " + tagEllipsis(tag.tagValue)}
                 className={classes.chip}
               />
             ))}

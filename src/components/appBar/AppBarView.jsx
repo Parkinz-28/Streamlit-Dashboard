@@ -12,68 +12,71 @@ const AppBarView = () => {
     const { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate } = useAppBar();
 
     const useStyles = makeStyles((theme) => ({
-        appBorder: {
-            borderTop: `4px solid ${theme.hv.palette.accent.acce1}`
-        },
-        separator: {
-            marginRight: "20px",
-            marginLeft: "20px"
-        }
+      appBorder: {
+        borderTop: `4px solid ${theme.hv.palette.accent.acce1}`,
+      },
+      separator: {
+        marginRight: "20px",
+        marginLeft: "20px",
+      },
+      noBoxShadow: {
+        boxShadow: "none",
+      },
     }));
     const classes = useStyles();
 
     return (
-        <>
-            <HvHeader position="fixed" className={classes.appBorder}>
-                <HvButton category="ghost">
-                    <HvBadge icon={<HitachiLogo />} onClick={onHome} />
-                </HvButton>
-                <div className={classes.separator}>
-                    <Separator />
-                </div>
-                <HvButton
-                    icon
-                    onClick={onHome}
-                >
-                    <HvBadge icon={<ProjectNavigation projectNavColor={projectNavColor} />} />
-                </HvButton>
-                <HvHeaderActions>
-                    <HvButton
-                        icon
-                        onClick={onRoleNavigate}
-                    >
-                        <HvBadge icon={<People />} />
-                    </HvButton>
-                    <HvButton
-                        icon
-                        onClick={onStudy}
-                    >
-                        <HvBadge icon={<StudyLogo/>} />
-                    </HvButton>
-                    <HvButton
-                        icon
-                        disabled
-                    >
-                        <HvBadge icon={<Settings />} />
-                    </HvButton>
-                    <HvButton
-                        icon
-                        disabled
-                    >
-                        <HvBadge count={1} icon={<Alert />} />
-
-                    </HvButton>
-                    <HvButton
-                        icon
-                        overrideIconColors={false}
-                        onClick={onProfile}
-                    >
-                        <HvAvatar id="image" alt="" src={"https://www.gravatar.com/avatar/205e460b479e2e5b48aec07710c08d50"} size="SM" style={{ width: 32, borderRadius: 50 }} />
-                    </HvButton>
-                </HvHeaderActions>
-            </HvHeader>
-            <ProfilePopup onLogout={onLogout} anchorEl={anchorEl} setAnchorEl={setAnchorEl} />
-        </>
+      <>
+        <HvHeader
+          position="fixed"
+          className={classes.appBorder}
+          classes={{
+            header: classes.noBoxShadow,
+          }}
+        >
+          <HvButton category="ghost">
+            <HvBadge icon={<HitachiLogo />} onClick={onHome} />
+          </HvButton>
+          <div className={classes.separator}>
+            <Separator />
+          </div>
+          <HvButton icon onClick={onHome}>
+            <HvBadge
+              icon={<ProjectNavigation projectNavColor={projectNavColor} />}
+            />
+          </HvButton>
+          <HvHeaderActions>
+            <HvButton icon onClick={onRoleNavigate}>
+              <HvBadge icon={<People />} />
+            </HvButton>
+            <HvButton icon onClick={onStudy}>
+              <HvBadge icon={<StudyLogo />} />
+            </HvButton>
+            <HvButton icon disabled>
+              <HvBadge icon={<Settings />} />
+            </HvButton>
+            <HvButton icon disabled>
+              <HvBadge count={1} icon={<Alert />} />
+            </HvButton>
+            <HvButton icon overrideIconColors={false} onClick={onProfile}>
+              <HvAvatar
+                id="image"
+                alt=""
+                src={
+                  "https://www.gravatar.com/avatar/205e460b479e2e5b48aec07710c08d50"
+                }
+                size="SM"
+                style={{ width: 32, borderRadius: 50 }}
+              />
+            </HvButton>
+          </HvHeaderActions>
+        </HvHeader>
+        <ProfilePopup
+          onLogout={onLogout}
+          anchorEl={anchorEl}
+          setAnchorEl={setAnchorEl}
+        />
+      </>
     );
 };
 

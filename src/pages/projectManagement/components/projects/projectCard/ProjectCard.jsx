@@ -105,7 +105,7 @@ function ProjectCard({ data, pinnedProjectsData }) {
         }
     }));
 
-    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution, openPanel, anchorEl, setAnchorEl, handleSnackClose, openSnack, opendisplay } = useProjectCard();
+    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution, openPanel, anchorEl, setAnchorEl, handleSnackClose, openSnack, open } = useProjectCard();
     const { t } = useTranslation();
 
     const pageStyles = useStyles();

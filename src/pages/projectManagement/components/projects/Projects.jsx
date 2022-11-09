@@ -14,23 +14,14 @@ function Projects() {
             padding: "10%"
         },
         containerStyle : {
-            padding:"0% 1%"
+            padding:"1% 1%"
         },
         textStyles:{
             marginBottom:"20px"
         },
         rulerStyles:{
             margin:"20px 0px"
-        },
-        textStyles:{
-            marginBottom:"20px"
-        },
-        rulerStyles:{
-            margin:"20px 0px"
-        },
-        containerStyle : {
-            padding:"0% 1%"
-        },
+        }
     }))
     const pageStyles = useStyles();
     
