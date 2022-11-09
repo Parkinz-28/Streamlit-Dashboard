@@ -9,23 +9,24 @@ import { INFO, MEMBER } from "../../../../../core/constants";
  * @param   {<type>} param3 <description>
  * @return  {<type>}        <description>
  */
- 
-const useProjectCard = () => {
 
-    /**
-   * State displaying popper Menu,  
+const useProjectCard = () => {
+  /**
+   * State displaying popper Menu,
    */
-  const [ open, setOpen ] = useState([]);
+  const [open, setOpen] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
 
   const openPanel = (item, data) => {
-     /**
-   *  to get the context menu unique id for popper placement
-   */
-    const ancho = document.getElementById(`${data.project_name}-children-container`)
+    /**
+     *  to get the context menu unique id for popper placement
+     */
+    const ancho = document.getElementById(
+      `${data.project_name}-children-container`
+    );
     setOpen([item.id]);
     setAnchorEl(item.id === INFO || item.id === MEMBER ? ancho : null);
-  }
+  };
 
   /**
    * Displaying popup for unpinning
@@ -45,32 +46,34 @@ const useProjectCard = () => {
    * Displaying expert group popup
    */
   const goToExpertGroup = (data) => {
-    alert(`This will take you to Expert Group of ${data.project_name}`);
+    alert(`Workspaces not implemented yet`);
   };
 
   /**
    * Displaying tender group popup
    */
   const goToTender = (data) => {
-    alert(`This will take you to Tender Workspace of ${data.project_name}`);
+    alert(`Workspaces not implemented yet`);
   };
 
   /**
    * Displaying goToExecution popup
    */
   const goToExecution = (data) => {
-    alert(`This will take you to Execution Workspace of ${data.project_name}`);
+    alert(`Workspaces not implemented yet`);
   };
- 
+
   return {
     unPinnningProject,
     pinningProject,
     goToExpertGroup,
     goToTender,
     goToExecution,
-    open, setOpen,
+    open,
+    setOpen,
     openPanel,
-    anchorEl, setAnchorEl
+    anchorEl,
+    setAnchorEl,
   };
 };
 
