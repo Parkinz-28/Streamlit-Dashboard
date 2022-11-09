@@ -12,8 +12,7 @@ import ReactTimeAgo from 'react-time-ago'
 import PopperComponent from "./PopperComponent";
 import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
 
-function ProjectCard({ data }) {
-   
+function ProjectCard({ data, pinnedProjectsData}) {
     const useStyles = makeStyles((theme) => ({
         tagLabel: {
             margin: "0px 4px 0px 0px",
@@ -124,7 +123,7 @@ function ProjectCard({ data }) {
                         <HvContainer className={pageStyles.topContainerElements}>
                             <HvTypography variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
                             <HvContainer className={pageStyles.topContainerElements}>
-                                <HvButton icon >{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? < Pin onClick={() => pinningProject(data)} /> : <PinSelected onClick={() => unPinnningProject(data)} />}</HvButton>
+                                <HvButton icon >{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? < Pin onClick={() => pinningProject(data, pinnedProjectsData)} /> : <PinSelected onClick={() => unPinnningProject(data)} />}</HvButton>
                                 <HvDropDownMenu
                                     className={pageStyles.moreActionsButton}
                                     classes={{ menuList: pageStyles.dropDownFocus }}

@@ -6,7 +6,6 @@ import {
   UNPIN_PROJECT,
 } from "../../../../../core/services/dataService/projects/mutations";
 import { useMutation } from "@apollo/client";
-import useProjectGridView from "./../useProjects";
 import { CLICK_AWAY } from "../../../../../core/constants";
 import { MAX_PINNED_PROJECTS } from "../../../../../core/config";
 import {
@@ -23,9 +22,6 @@ const useProjectCard = () => {
   const [open, setOpen] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
   const [openSnack, setOpenSnack] = useState(false);
-  const { projectsList, fetchMoreData, hasMore, pinnedProjectsData } =
-    useProjectGridView();
-
   const openPanel = (item, data) => {
     /**
      *  to get the context menu unique id for popper placement
@@ -102,7 +98,7 @@ const useProjectCard = () => {
   /**
    * pinning the Project
    */
-  const pinningProject = (projectData) => {
+  const pinningProject = (projectData, pinnedProjectsData) => {
     if (pinnedProjectsData.pinned_project.length < MAX_PINNED_PROJECTS) {
       const getPinProjectResponse = pinProjects({
         variables: {

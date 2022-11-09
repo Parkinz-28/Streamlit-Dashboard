@@ -43,7 +43,7 @@ function Projects() {
                 hasMore={hasMore}
             >
                 {projectsList ? <HvSimpleGrid breakpoints={[{minWidth: 1090, cols: 4, spacing: "md"}, {minWidth: 980, cols: 3, spacing: "md"}, {minWidth: 755, cols: 2, spacing: "sm"}, {minWidth: 600, cols: 1, spacing: "sm"}]} spacing="sm">
-                    {projectsList.map((e) => { return <ProjectCard data={e} /> })}
+                    {projectsList.map((e) => { return <ProjectCard data={e} pinnedProjectsData={pinnedProjectsData} /> })}
                 </HvSimpleGrid > : ""}
             </InfiniteScroll>
         </HvContainer>
