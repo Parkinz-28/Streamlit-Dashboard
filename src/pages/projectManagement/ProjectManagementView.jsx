@@ -20,10 +20,11 @@ import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../..
 import Projects from "./components/projects/Projects"
 
 const useStyles = makeStyles((theme) => ({
-  rightBase: { display: 'flex', justifyContent: 'flex-end' },
-  topPadding: { padding: "1% 1%" },
-  buttonMargin: { marginRight: '2.5%' },
-  containerStyling : {padding:"0% 0%"}
+  rightBase: { display: "flex", justifyContent: "flex-end" },
+  topPadding: { padding: "0 1%" },
+  buttonMargin: { marginRight: "2.5%" },
+  containerStyling: { padding: "0% 0%", marginTop: "35px" },
+  gridItemtopPadding: { paddingTop: "15px !important" },
 }));
 
 
@@ -46,7 +47,7 @@ function ProjectManagementView({ projectName, projectType }) {
   return (
     <HvContainer className={styling.containerStyling}>
       <HvGrid container className={styling.topPadding}>
-        <HvGrid item lg={6}>
+        <HvGrid item lg={6} className={styling.gridItemtopPadding}>
           <HvTypography variant="sTitle">
             {t("Projects")}{" "}
             {(allProjectsData && allProjectsData.search_projects.length === 0) || allProjectsData === undefined ? "" : `( ${allProjectsData && allProjectsData.search_projects.length} )`}

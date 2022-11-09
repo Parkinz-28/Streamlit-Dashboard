@@ -14,36 +14,34 @@ function AppView() {
     header: {
       height: HEADER_FIXED_HEIGHT,
       position: "relative",
-      zIndex: "0"
+      zIndex: "1"
     },
     mainContainer: {
       position: "relative",
-      zIndex: "1"
+      zIndex: "0"
     }
 }));
 const classes = useStyles();
   return (
     <div className="App">
       <Router>
-        <header className={classes.header}>
-          <AuthenticatedTemplate>
+        <AuthenticatedTemplate>
+          <header className={classes.header}>
             <AppBarView />
-          </AuthenticatedTemplate>
-        </header>
+          </header>
+        </AuthenticatedTemplate>
         <main className={classes.mainContainer}>
           <AuthenticatedTemplate>
             <AppRoutes />
           </AuthenticatedTemplate>
           <UnauthenticatedTemplate>
-            <Routes>                
-              <Route exact path="/" element={ <Login/>} />
-              <Route exact path="*" element={ <NotFoundView/>} />
-            </Routes> 
+            <Routes>
+              <Route exact path="/" element={<Login />} />
+              <Route exact path="*" element={<NotFoundView />} />
+            </Routes>
           </UnauthenticatedTemplate>
         </main>
       </Router>
-
-
     </div>
   );
 }
