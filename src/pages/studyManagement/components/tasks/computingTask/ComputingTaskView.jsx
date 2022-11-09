@@ -22,7 +22,7 @@ import { TagsView } from "../../../../../components";
 import {
     DESCRIPTION, NAME_SCHEMA, SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION,
     OS_SCHEMA, STATE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_MODEL_SCHEMA, INPUT_CHECK_SCHEMA,
-    OUTPUT_MODEL_SCHEMA, OUTPUT_CHECK_SCHEMA, TIMEOUT_SCHEMA, MEASURE_SCHEMA
+    OUTPUT_MODEL_SCHEMA, OUTPUT_CHECK_SCHEMA, TIMEOUT_SCHEMA, MEASURE_SCHEMA, DEFAULT_TIMEOUT_VALUE
 } from "../../../../../core/constants";
 import { ICONS } from "../../../../../assets/icons/icons";
 import DraftCircle from "../../../../projectManagement/components/projects/projectCard/DraftCircle";
@@ -303,8 +303,7 @@ const ComputingTaskView = (props) => {
                                             className={appStyles.inputDefaultStyle}
                                             disableClear
                                             type="number"
-                                            defaultValue={t('TimeoutDefaultValue')}
-                                            placeholder={t('TextAreaPlaceHolder')}
+                                            defaultValue={DEFAULT_TIMEOUT_VALUE}
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
                                             onBlur={(evt, value) =>

@@ -104,7 +104,7 @@ const useComputingTask = (props) => {
     inputModel: yup.string().required(t('ComputingInputReqMessage')),
     outputModel: yup.string().required(t('ComputingOutputReqMessage')),
     measure: yup.string().required(t('ComputingMeasureReqMessage')),
-    timeout: yup.number().required(t('ComputingTimeoutMessage')).min(MIN_TIMEOUT_LIMIT, t('ComputingTimeoutMessage')).max(MAX_TIMEOUT_LIMIT, t('ComputingTimeoutMessage'))
+    timeout: yup.number().required(t('ComputingTimeoutMessage')).min(MIN_TIMEOUT_LIMIT, t('ComputingTimeoutLimitMessage')).max(MAX_TIMEOUT_LIMIT, t('ComputingTimeoutLimitMessage'))
   });
 
   const {
@@ -127,12 +127,12 @@ const useComputingTask = (props) => {
   };
 
   const onAddTag = (tag) => {
-    setListOfTags(prevValue => [...prevValue, tag]);
+    setListOfTags(prevValue => [...prevValue, { tagName: tag.name.trim(), tagValue: tag.value.trim() }]);
   }
 
   const onDeleteTag = (tagName) => {
     setListOfTags(listOfTags.filter((item) => {
-      return item.name !== tagName;
+      return item.tagName !== tagName;
     }));
   }
 

@@ -29,4 +29,4 @@ export const MAX_NAME_LIMIT = 60
 export const COMPUTING = "Computing"
 export const HEADER_FIXED_HEIGHT = "45px";
 export const MIN_TIMEOUT_LIMIT = 1
-export const DEFAULT_TIMEOUT_VALUE = 100
+export const DEFAULT_TIMEOUT_VALUE = "100";
