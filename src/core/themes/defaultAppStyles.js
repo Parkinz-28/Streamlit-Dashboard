@@ -38,10 +38,10 @@ export const defaultAppStyles = makeStyles((theme) => ({
     },
     dialogHeight: {
         "& .HvDialog-paper": {
-            maxHeight: "100%",
+            maxHeight: "95%",
         },
         "& .HvDialog-paper:not(.fullscreen)": {
-            maxHeight: "100%",
+            maxHeight: "95%",
         }
     },
 }));

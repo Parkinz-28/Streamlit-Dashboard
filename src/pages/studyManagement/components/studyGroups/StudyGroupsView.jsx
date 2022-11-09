@@ -1,13 +1,15 @@
 import React from "react";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
-import { HvPanel, HvGrid, HvStack, HvTypography, HvButton, HvBadge, HvInput, HvOverflowTooltip } from "@hitachivantara/uikit-react-core";
+import { HvPanel, HvGrid, HvStack, HvTypography, HvButton, HvBadge, HvInput, HvOverflowTooltip, HvSnackbar } from "@hitachivantara/uikit-react-core";
 import { ArchiveNew, Edit, Add, Filters, Archive } from "@hitachivantara/uikit-react-icons"
 import useStudieGroups from "./useStudieGroups";
-import StudyResourceListView from "../studyResourceList/StudyResourceListView";
 import NewStudyItemView from "../newStudyItem/NewStudyItemView";
+import ComputingTaskView from "../tasks/computingTask/ComputingTaskView";
+import StudyResourceListView from "../studyResourceList/StudyResourceListView";
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import PropTypes from "prop-types";
+import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
     studyGroupPanelCss: {
@@ -58,7 +60,7 @@ const useStyles = makeStyles((theme) => ({
         display: "flex",
         alignItems: "center",
         fontSize: "14px",
-        fontWeight:"600"
+        fontWeight: "600"
     },
     rightBase: { display: 'flex', justifyContent: 'flex-end' },
     buttonMargin: { marginRight: '2.5%' },
@@ -88,10 +90,10 @@ const useStyles = makeStyles((theme) => ({
         fontSize: "12px",
         fontWeight: "400",
     },
-    descTextStyle:{
+    descTextStyle: {
         display: "flex",
     },
-    studyGroupResourceBtnContainer : {
+    studyGroupResourceBtnContainer: {
         marginRight: "30px",
         marginTop: "1px",
     },
@@ -102,23 +104,30 @@ function StudyGroupsView(props) {
     const {
         handleStudyGroup,
         selectedStudyGroup,
-        editStudyGroup
+        editStudyGroup,
+        setOpenDialog,
+        getSelectedValue,
+        setComputingTask,
+        computingTask,
+        selectedStudyData,
+        handleCloseComputingDialog,
+        openSnack, setOpenSnack,
+        variant, setVariant, snackMessage, setSnackMessage, handleSnackClose,
     } = useStudieGroups(props);
     const theme = useTheme();
     const classes = useStyles();
     const { t } = useTranslation();
     const styling = useStyles();
-
-    let studyGroupData = props.studyGroups ? props.studyGroups?.map((studyGroup,index) => {
+    let studyGroupData = props.studyGroups ? props.studyGroups?.map((studyGroup, index) => {
         return (
-            <HvGrid key={'study-group-'+index} container spacing={0} style={{ background: studyGroup.study_resource_group_id === selectedStudyGroup?.study_resource_group_id ? theme.hv.palette.semantic.sema7 : "" }} className={classes.iconAndText} onClick={() => handleStudyGroup(studyGroup)}>
+            <HvGrid key={'study-group-' + index} container spacing={0} style={{ background: studyGroup.study_resource_group_id === selectedStudyGroup?.study_resource_group_id ? theme.hv.palette.semantic.sema7 : "" }} className={classes.iconAndText} onClick={() => handleStudyGroup(studyGroup)}>
                 <HvGrid>
                     <div className={classes.studyGroupTextStyleContainer}>
                         <div className={classes.studyGroupTextStyle} style={{
-                        color: studyGroup.study_resource_group_id === selectedStudyGroup?.study_resource_group_id ? theme.hv.palette.accent.acce2
-                            : ""
-                    }} >
-                            <HvOverflowTooltip  data={studyGroup.name} placement="top" />
+                            color: studyGroup.study_resource_group_id === selectedStudyGroup?.study_resource_group_id ? theme.hv.palette.accent.acce2
+                                : ""
+                        }} >
+                            <HvOverflowTooltip data={studyGroup.name} placement="top" />
                         </div>
                     </div>
                 </HvGrid>
@@ -150,7 +159,7 @@ function StudyGroupsView(props) {
                 <HvGrid className={classes.gridCss} item xs={3} sm={5} md={9} lg={10} xl={10}>
                     <HvGrid container spacing={0}>
                         <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
-                            <HvPanel  className={classes.studyGroupPanelCss}>
+                            <HvPanel className={classes.studyGroupPanelCss}>
                                 <HvGrid container spacing={0}>
                                     <HvGrid item xs={3} sm={6} md={6} lg={6} xl={6}>
                                         <HvGrid item xs={2} sm={4} md={4} lg={6} xl={6}>
@@ -172,7 +181,7 @@ function StudyGroupsView(props) {
                                         <HvGrid container spacing={0} className={classes.rightBase}>
                                             <HvStack item direction="row" spacing={0}>
                                                 <HvGrid item xs={2} sm={2} md={6} lg={6} xl={6} className={classes.studyGroupResourceBtnContainer}>
-                                                    <NewStudyItemView />
+                                                    <NewStudyItemView getSelectedValue={getSelectedValue} />
                                                 </HvGrid>
                                                 <HvGrid item xs={2} sm={2} md={5} lg={5} xl={5}>
                                                     <HvInput className={appStyles.inputDefaultStyle} type="search" placeholder="Search" />
@@ -187,11 +196,13 @@ function StudyGroupsView(props) {
                             </HvPanel>
                         </HvGrid>
                         <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
-                            <StudyResourceListView/>
+                            <StudyResourceListView />
                         </HvGrid>
                     </HvGrid>
                 </HvGrid>
             </HvGrid>
+            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} selectedStudy={selectedStudyData} selectedStudyGroup={selectedStudyGroup} handleCloseComputingDialog={handleCloseComputingDialog} />}
+            <HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
         </>
     )
 };
