@@ -117,12 +117,12 @@ function ProjectCard({ data }) {
         { id: "archive", label: t("ArchiveProjectLable"), icon: <Archives /> }
     ];
 
-    const displayTags=(tagData, tagNum)=>{
+    const displayTags=(tagData, maxTagNum)=>{
         let tagDetails = [];
         for(let i=0; i < tagData.length; i++){
-            if(i < tagNum-1){
+            if(i < maxTagNum-1){
               tagDetails.push(<HvTag label={`${data.tags[(i)].name}: ${data.tags[(i)].value}`} className={pageStyles.tagLabel}></HvTag>);
-            } if (i === tagNum-1) {
+            } if (i === maxTagNum-1) {
               tagDetails.push(<HvTag label="..." className={pageStyles.tagLabel}></HvTag>)
               break;
             }
