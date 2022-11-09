@@ -1,5 +1,5 @@
 import React from "react";
-import { HvTag, HvButton, HvGrid, HvSuggestions, HvFormElement, HvBaseInput, HvTypography, HvTooltip } from "@hitachivantara/uikit-react-core";
+import { HvTag, HvButton, HvGrid, HvSuggestions, HvFormElement, HvBaseInput, HvTypography, HvTooltip, HvContainer } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import { Add } from "@hitachivantara/uikit-react-icons";
@@ -51,6 +51,10 @@ const useStyles = makeStyles((theme) => ({
     "& .HvButton-focusVisible": {
       backgroundColor: theme.hv.palette.atmosphere.atmo7
     } 
+  },
+  tagAlignment: {
+    display: 'flex',
+    paddingLeft: 0
   }
 }));
 
@@ -104,6 +108,7 @@ const TagsView = (props) => {
               </HvTooltip>
             );
           })}
+          <HvContainer className={classes.tagAlignment}>
           <HvGrid item className={classes.inputFieldSpacing}>
             <HvFormElement>
               <HvBaseInput
@@ -172,6 +177,7 @@ const TagsView = (props) => {
               </HvButton>
             </HvGrid>
           )}
+          </HvContainer>
         </HvGrid>
       </>
     );

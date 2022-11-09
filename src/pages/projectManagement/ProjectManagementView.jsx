@@ -23,6 +23,7 @@ const useStyles = makeStyles((theme) => ({
   rightBase: { display: 'flex', justifyContent: 'flex-end' },
   topPadding: { padding: "1% 1%" },
   buttonMargin: { marginRight: '2.5%' },
+  containerStyling : {padding:"0% 0%"}
 }));
 
 
@@ -36,18 +37,19 @@ function ProjectManagementView({ projectName, projectType }) {
     openSnack,
     variant,
     snackMessage,
-    handleSnackClose
+    handleSnackClose,
+    allProjectsData,
   } = useProjectManagement();
   const { t } = useTranslation();
   const styling = useStyles();
 
   return (
-    <HvContainer>
+    <HvContainer className={styling.containerStyling}>
       <HvGrid container className={styling.topPadding}>
         <HvGrid item lg={6}>
           <HvTypography variant="sTitle">
-            {t("Project")}{" "}
-            {listOfProjects.length === 0 ? "" : `( ${listOfProjects.length} )`}
+            {t("Projects")}{" "}
+            {(allProjectsData && allProjectsData.search_projects.length === 0) || allProjectsData === undefined ? "" : `( ${allProjectsData && allProjectsData.search_projects.length} )`}
           </HvTypography>
         </HvGrid>
         <HvGrid item lg={6} className={styling.rightBase}>
@@ -69,17 +71,6 @@ function ProjectManagementView({ projectName, projectType }) {
               handleCreateProjectDialog={handleCreateProjectDialog}
             />
           )}
-          <HvSnackbar
-            open={openSnack}
-            variant={variant}
-            showIcon
-            label={snackMessage}
-            onClose={handleSnackClose}
-            transitionDuration={SNACKBAR_TRANSITION_DURATION}
-            autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
-            offset={0}
-          />
-
           <HvInput type="search" placeholder="Search" />
           <HvButton icon>
             <Filters />
@@ -89,6 +80,16 @@ function ProjectManagementView({ projectName, projectType }) {
       <HvGrid item lg={12}>
         {projectDisplayType === "Grid" ? <Projects /> : ""}
       </HvGrid>
+      <HvSnackbar
+            open={openSnack}
+            variant={variant}
+            showIcon
+            label={snackMessage}
+            onClose={handleSnackClose}
+            transitionDuration={SNACKBAR_TRANSITION_DURATION}
+            autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
+            offset={0}
+          />
     </HvContainer>
   );
 };

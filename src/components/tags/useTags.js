@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { INVALID } from '../../core/constants';
 import { useLazyQuery } from '@apollo/client';
 import { GET_TAG_NAMES, GET_TAG_VALUES } from "../../core/services/dataService/shared/queries";
+import { TAG_MAX_LENGTH } from "../../core/config";
 
 const useTags = (props) => {
   const [name, setTagName] = useState("");
@@ -60,7 +61,7 @@ const useTags = (props) => {
  * Function to show tag values in ellipsis if exceeds given length
  */
   const tagEllipsis = (string) => {
-    return string.length < 10 ? string : string.substr(0,10) + "..."
+    return string.length < TAG_MAX_LENGTH ? string : string.substr(0,10) + "..."
   }
 
   const tagNameChange = (e, val) => {
