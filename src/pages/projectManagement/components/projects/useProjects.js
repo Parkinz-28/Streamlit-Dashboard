@@ -1,7 +1,12 @@
 import { useState } from "react";
-import { GET_ALL_PROJECTS } from "../../../../core/services/dataService/projects/queries";
-import { useLazyQuery } from "@apollo/client";
+import {
+  GET_ALL_PROJECTS,
+  GET_PINNED_PROJECTS,
+} from "../../../../core/services/dataService/projects/queries";
+import { useLazyQuery, useQuery } from "@apollo/client";
 import { useEffect } from "react";
+import { DISPLAY_PROJECTS_MAX } from "../../../../core/config";
+import { useMsal } from "@azure/msal-react";
 
 // Every function must have comments
 /**
@@ -13,16 +18,28 @@ import { useEffect } from "react";
  */
 
 const useProjects = () => {
+  const { instance } = useMsal();
   const [getAllProjects] = useLazyQuery(GET_ALL_PROJECTS);
   const [projectsList, setProjectsList] = useState([]);
   const [hasMore, setHasMore] = useState(true);
-  const increment = 24;
-  const [count, setCount] = useState(increment);
+  const [count, setCount] = useState(DISPLAY_PROJECTS_MAX);
+
+  /**
+   * Get pinned projects from database
+   */
+  const {
+    data: pinnedProjectsData,
+    loading: pinnedProjectsLoading,
+    error: pinnedProjectsError,
+  } = useQuery(GET_PINNED_PROJECTS, {
+    variables: {
+      userid: instance.getActiveAccount().idTokenClaims.oid,
+    },
+  });
 
   /**
    * Get all projects from database
    */
-
   useEffect(() => {
     let initialProjectsList = getAllProjects({
       variables: {
@@ -33,7 +50,7 @@ const useProjects = () => {
           filter_tags: null,
           filter_user_ids: null,
         },
-        filter_limit: increment,
+        filter_limit: DISPLAY_PROJECTS_MAX,
         filter_offset: null,
       },
     });
@@ -54,7 +71,7 @@ const useProjects = () => {
    */
   const fetchMoreData = () => {
     if (hasMore) {
-      setCount(count + increment);
+      setCount(count + DISPLAY_PROJECTS_MAX);
       const lazyProjectsList = getAllProjects({
         variables: {
           objects: {
@@ -64,7 +81,7 @@ const useProjects = () => {
             filter_tags: null,
             filter_user_ids: null,
           },
-          filter_limit: increment,
+          filter_limit: DISPLAY_PROJECTS_MAX,
           filter_offset: count,
         },
       });
@@ -85,7 +102,12 @@ const useProjects = () => {
       });
     }
   };
-  return { projectsList, fetchMoreData, hasMore };
+  return {
+    projectsList,
+    fetchMoreData,
+    hasMore,
+    pinnedProjectsData,
+  };
 };
 
 export default useProjects;

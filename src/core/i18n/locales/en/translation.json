@@ -12,7 +12,7 @@
     "LogoLabel": "GRIDSTAR",
     "Profile": "Profile",
     "Logout": "LogOut",
-    "Project": "Project",
+    "Projects": "Projects",
     "NoStudiesAvailable": "No Studies Available",
     "EnterName": "Enter Name",
     "EnterValue": "Enter Value",
@@ -33,10 +33,10 @@
     "ExpertGroup": "EXPERT GROUP",
     "Tender": "TENDER",
     "Execution": "EXECUTION",
-    "Draft": "DRAFT",
-    "Active": "ACTIVE",
-    "Completed": "COMPLETED",
-    "OnHold": "ON-HOLD",
+    "Draft": "Draft",
+    "Active": "Active",
+    "Completed": "Completed",
+    "OnHold": "On-Hold",
     "StudyNameReqMessage": "Enter Name",
     "ShortNameReqMessage": "Enter Short Name",
     "SubmitBtnLabel": "Submit",
@@ -103,5 +103,8 @@
     "ComputingTimeoutMessage": "Enter Timeout",
     "ComputingSuccesMessage": "Computing Task saved",
     "ComputingFailedMessage": "Failed to create Computing Task",
-    "ComputingTimeoutLimitMessage": "Timeout must be between 1 and 2147483647"
+    "ComputingTimeoutLimitMessage": "Timeout must be between 1 and 2147483647",
+    "MaxLimitReached": "Maximum number of Pinned Projects reached",
+    "Pinned": "Pinned",
+    "All": "All"
 }

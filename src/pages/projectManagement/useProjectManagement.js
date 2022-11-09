@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "../../core/enums";
 import { SUCCESS, CLICK_AWAY } from "../../core/constants";
+import { GET_ALL_PROJECTS } from "../../core/services/dataService/projects/queries";
+import { useQuery } from "@apollo/client";
 
 // Every function must have comments
 /**
@@ -19,32 +21,31 @@ const useProjectManagement = (props) => {
   const [listOfProjects, setListOfProjects] = useState([]);
   const [open, setOpen] = useState(false);
   const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState('default');
-  const [snackMessage, setSnackMessage] = useState('');
+  const [variant, setVariant] = useState("default");
+  const [snackMessage, setSnackMessage] = useState("");
   const { t } = useTranslation();
 
   const onProjectDisplayTypeChange = (displayType) => {
     setProjectDisplayType(displayType);
   };
 
-  	/**
-	 * show study dialog and set snackbar
-	 */
-	const handleCreateProjectDialog = (open, successEditProject = false) => {
-		setOpen(open);
-		if (successEditProject) {
-			setVariant(SUCCESS);
-			setSnackMessage(t("CreateProjectSuccesMessage"));
-			setOpenSnack(true);
-		}
-	}
+  /**
+   * show study dialog and set snackbar
+   */
+  const handleCreateProjectDialog = (open, successEditProject = false) => {
+    setOpen(open);
+    if (successEditProject) {
+      setVariant(SUCCESS);
+      setSnackMessage(t("CreateProjectSuccesMessage"));
+      setOpenSnack(true);
+    }
+  };
 
-	const handleSnackClose = (event, reason) => {
-		if (reason === CLICK_AWAY) return;
-		setOpenSnack(false);
-		handleCreateProjectDialog(false);
-	};
-
+  const handleSnackClose = (event, reason) => {
+    if (reason === CLICK_AWAY) return;
+    setOpenSnack(false);
+    handleCreateProjectDialog(false);
+  };
 
   return {
     projectDisplayType,
@@ -53,14 +54,14 @@ const useProjectManagement = (props) => {
     open,
     setOpen,
     onProjectDisplayTypeChange,
-	handleCreateProjectDialog,
-	setVariant,
-	setSnackMessage,
-	setOpenSnack,
-	openSnack,
-	variant,
-	snackMessage,
-	handleSnackClose
+    handleCreateProjectDialog,
+    setVariant,
+    setSnackMessage,
+    setOpenSnack,
+    openSnack,
+    variant,
+    snackMessage,
+    handleSnackClose,
   };
 };
 

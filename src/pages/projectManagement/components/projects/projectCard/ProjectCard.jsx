@@ -1,5 +1,5 @@
-import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge, HvFilterGroup, HvDropDownMenu } from '@hitachivantara/uikit-react-core'
-import { Reset, Pin, Pause, PinSelected, People, Info, Archives, Play } from "@hitachivantara/uikit-react-icons"
+import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge, HvFilterGroup, HvDropDownMenu,  HvSnackbar, HvActionBar, HvCardContent, HvCardHeader } from '@hitachivantara/uikit-react-core'
+import { Pin, Pause, PinSelected, People, Info, Archives, Play } from "@hitachivantara/uikit-react-icons"
 import React, { useRef } from 'react'
 import { makeStyles } from '@mui/styles'
 import ActiveCircle from './ActiveCircle'
@@ -10,9 +10,12 @@ import { projectStatus } from "../../../../../core/enums"
 import useProjectCard from './useProjectCard'
 import ReactTimeAgo from 'react-time-ago'
 import PopperComponent from "./PopperComponent";
+import { ICONS } from "../../../../../assets/icons/icons"
+import { HvTimeAgo } from "@hitachivantara/uikit-react-lab"
+import {MAX_TAGS} from "./../../../../../core/constants"
+import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
 
-function ProjectCard({ data }) {
-   
+function ProjectCard({ data, pinnedProjectsData}) {
     const useStyles = makeStyles((theme) => ({
         tagLabel: {
             margin: "0px 4px 0px 0px",
@@ -47,7 +50,8 @@ function ProjectCard({ data }) {
             padding: "0% 0%"
         },
         containerLeftPadding: {
-            paddingLeft: "4%"
+            paddingLeft: "3%",
+            paddingRight:"0px"
         },
         cardStyle: {
             overflow: "hidden",
@@ -102,7 +106,7 @@ function ProjectCard({ data }) {
         } 
     }));
 
-    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution, openPanel, anchorEl, setAnchorEl, open} = useProjectCard();
+    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution, openPanel, anchorEl, setAnchorEl, handleSnackClose, openSnack, opendisplay} = useProjectCard();
     const { t } = useTranslation();
 
     const pageStyles = useStyles();
@@ -113,16 +117,29 @@ function ProjectCard({ data }) {
             { id: "onHold", label: t("PutProjectOnHoldLabel"), icon: <Pause /> },
         { id: "archive", label: t("ArchiveProjectLable"), icon: <Archives /> }
     ];
+
+    const displayTags=(tagData, maxTagNum)=>{
+        let tagDetails = [];
+        for(let i=0; i < tagData.length; i++){
+            if(i < maxTagNum-1){
+              tagDetails.push(<HvTag label={`${data.tags[(i)].name}: ${data.tags[(i)].value}`} className={pageStyles.tagLabel}></HvTag>);
+            } if (i === maxTagNum-1) {
+              tagDetails.push(<HvTag label="..." className={pageStyles.tagLabel}></HvTag>)
+              break;
+            }
+        }
+        return tagDetails
+    }
     return (
-        <HvCard className={pageStyles.cardStyle}>
+<HvCard className={pageStyles.cardStyle}>
             <HvContainer className={pageStyles.container}>
                 <HvContainer className={pageStyles.topContainer}>
-                    <HvAvatar size='MD'>{data.short_name}</HvAvatar>
+                    <HvAvatar size='MD'>{data.short_name.toUpperCase()}</HvAvatar>
                     <HvContainer className={pageStyles.containerLeftPadding} key={data.project_name}>
                         <HvContainer className={pageStyles.topContainerElements}>
                             <HvTypography variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
                             <HvContainer className={pageStyles.topContainerElements}>
-                                <HvButton icon >{data.pinned ? <PinSelected onClick={() => unPinnningProject(data)} /> : < Pin onClick={() => pinningProject(data)} />}</HvButton>
+                                <HvButton icon >{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? < Pin onClick={() => pinningProject(data, pinnedProjectsData)} /> : <PinSelected onClick={() => unPinnningProject(data)} />}</HvButton>
                                 <HvDropDownMenu
                                     className={pageStyles.moreActionsButton}
                                     classes={{ menuList: pageStyles.dropDownFocus }}
@@ -143,12 +160,10 @@ function ProjectCard({ data }) {
                                     onContainerCreation={""}
                                 />
                                 <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data}/>
-
                             </HvContainer>
                         </HvContainer>
                         <HvContainer className={pageStyles.containerZeroPadding}>
-                            {data.tags.length === 0 ? "" : data.tags.length >= 3 ? <><HvTag label={data.tags[0].name} className={pageStyles.tagLabel}></HvTag><HvTag label={data.tags[1].name} className={pageStyles.tagLabel}></HvTag><HvTag label="..." className={pageStyles.tagLabel}></HvTag></> :
-                                data.tags.length === 2 ? <><HvTag label={data.tags[0].name} className={pageStyles.tagLabel}></HvTag><HvTag label={data.tags[1].name} className={pageStyles.tagLabel}></HvTag></> : <HvTag label={data.tags[0].name} className={pageStyles.tagLabel}></HvTag>}
+                            {displayTags(data && data.tags, MAX_TAGS)}
                         </HvContainer>
                     </HvContainer>
                 </HvContainer>
@@ -160,7 +175,7 @@ function ProjectCard({ data }) {
                 <hr className={pageStyles.seperatorLineStyles} />
                 <HvContainer className={pageStyles.bottomContainer} key={data.short_name}>
                     <HvContainer className={pageStyles.bottomContainerLeft}>
-                        <Reset /><HvTypography><ReactTimeAgo date={new Date(`${data.updated_at || data.created_at}`)} locale="en-US" /></HvTypography>
+                        <img src={ICONS.TIMEMINI}/><HvTypography><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()}/></HvTypography>
                     </HvContainer>
                     {data.status === projectStatus.DRAFT ? <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<DraftCircle />} className={pageStyles.buttonPadding} /><HvTypography>{t("Draft")}</HvTypography></HvButton> :
                         data.status === projectStatus.ACTIVE ? <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonActive].join(" ")}><HvBadge icon={<ActiveCircle />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.activeTextStyles}>{t("Active")}</HvTypography></HvButton> :
@@ -169,6 +184,15 @@ function ProjectCard({ data }) {
                     }
                 </HvContainer>
             </HvContainer>
+        <HvSnackbar
+            open = {openSnack}
+            variant="error"
+            showIcon
+            label={t("MaxLimitReached")}
+            transitionDuration={SNACKBAR_TRANSITION_DURATION}
+            autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
+            onClose={handleSnackClose}
+            />
         </HvCard>
     )
 }
