@@ -12,6 +12,7 @@ import ReactTimeAgo from 'react-time-ago'
 import PopperComponent from "./PopperComponent";
 import { ICONS } from "../../../../../assets/icons/icons"
 import { HvTimeAgo } from "@hitachivantara/uikit-react-lab"
+import {MAX_TAGS} from "./../../../../../core/constants"
 
 function ProjectCard({ data }) {
    
@@ -116,12 +117,12 @@ function ProjectCard({ data }) {
         { id: "archive", label: t("ArchiveProjectLable"), icon: <Archives /> }
     ];
 
-    const displayTags=(tagData)=>{
+    const displayTags=(tagData, tagNum)=>{
         let tagDetails = [];
         for(let i=0; i < tagData.length; i++){
-            if(i < 2){
+            if(i < tagNum-1){
               tagDetails.push(<HvTag label={`${data.tags[(i)].name}: ${data.tags[(i)].value}`} className={pageStyles.tagLabel}></HvTag>);
-            } if (i === 2) {
+            } if (i === tagNum-1) {
               tagDetails.push(<HvTag label="..." className={pageStyles.tagLabel}></HvTag>)
               break;
             }
@@ -161,7 +162,7 @@ function ProjectCard({ data }) {
                             </HvContainer>
                         </HvContainer>
                         <HvContainer className={pageStyles.containerZeroPadding}>
-                            {displayTags(data && data.tags)}
+                            {displayTags(data && data.tags, MAX_TAGS)}
                         </HvContainer>
                     </HvContainer>
                 </HvContainer>
