@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useLazyQuery } from "@apollo/client";
 import { GET_ALL_STUDY, GET_ROLES } from "../../core/services/dataService/role/queries";
+import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY, ROLE_STUDY_EVENT_CLICK, ROLE_STUDY_EVENT_LOAD } from "./../../core/constants";
 
 // Every function must have comments
 /**
@@ -27,18 +28,15 @@ const useRoleManagement = () => {
 	const [showStudies, setShowStudies] = useState(false);
 
 	useEffect(() => {
-		const roleList = getRoleList({ variables: { roleType: "Application" + "%" } });
-		roleList.then(data => {
-			setRoleContent(data.data.role[0]);
-			setRolesData(data.data.role);
-		})
+		handleRole(ROLE_ACCESS_APPLICATION);
+		handleStudy(ROLE_ACCESS_STUDIES, ROLE_STUDY_EVENT_LOAD);
 	}, []);
 
 	/**
 	 * Click event get the list of role from selected study or application 
 	 */
 	const handleRole = (study) => {
-		const roleList = getRoleList({ variables: { roleType: study && study.name ? "Study%" : study + "%" } });
+		const roleList = getRoleList({ variables: { roleType: study && study.name ? ROLE_ACCESS_STUDY + "%" : study + "%" } });
 		roleList.then(data => {
 			if (data.data.role.length > 0) {
 				setRolesData(data.data.role)
@@ -54,11 +52,13 @@ const useRoleManagement = () => {
 	/**
 	 * Click event get the list of studyies from study
 	 */
-	const handleStudy = (study) => {
+	const handleStudy = (study, event) => {
 		const studyList = getStudyList({ variables: { roleType: study + "%" } });
 		studyList.then(data => {
-			setShowStudies(!showStudies)
 			setStudiesData(data?.data?.study);
+			if (event === ROLE_STUDY_EVENT_CLICK) {
+				setShowStudies(!showStudies)
+			}
 		})
     };
 

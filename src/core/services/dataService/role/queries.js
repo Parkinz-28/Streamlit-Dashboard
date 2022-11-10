@@ -11,7 +11,7 @@ export const GET_ALL_STUDY = gql`
 
 export const GET_ROLES = gql`
   query GetRoles($roleType: String!) {
-    role(where: {description: {_ilike: $roleType }}) {
+    role(where: {description: {_ilike: $roleType }}, order_by: {role: asc}) {
     role
     description
     }

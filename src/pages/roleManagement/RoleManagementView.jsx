@@ -13,6 +13,8 @@ import {
 import { People } from "@hitachivantara/uikit-react-icons";
 import { useTheme } from "styled-components";
 
+import { ROLE_ACCESS_STUDIES, ROLE_STUDY_EVENT_CLICK } from "./../../core/constants";
+
 
 
 function RoleManagementView(props) {
@@ -27,17 +29,7 @@ function RoleManagementView(props) {
 			height: "calc(100vh - 165px)",
 			overflowY: "auto",
 			overflowX: "hidden",
-			width: "249px",
-			"&::-webkit-scrollbar": {
-				width: "7px"
-			},
-			"&::-webkit-scrollbar-thumb": {
-				backgroundColor: theme.hv.palette.atmosphere.atmo4,
-				borderRadius: "5px",
-				"&:hover": {
-					backgroundColor: theme.hv.palette.atmosphere.atmo5
-				}
-			}
+			width: "249px"
 		},
 		listItems: {
 			display: "flex",
@@ -60,16 +52,7 @@ function RoleManagementView(props) {
 			height: "calc(100vh - 85px)",
 			overflowY: "auto",
 			overflowX: "hidden",
-			"&::-webkit-scrollbar": {
-				width: "7px"
-			},
-			"&::-webkit-scrollbar-thumb": {
-				backgroundColor: theme.hv.palette.atmosphere.atmo4,
-				borderRadius: "5px",
-				"&:hover": {
-					backgroundColor: theme.hv.palette.atmosphere.atmo5
-				}
-			}
+			paddingTop: "10px"
 		},
 		roleAssignmentContent: {
 			width: "100%"
@@ -110,7 +93,7 @@ function RoleManagementView(props) {
 					selected: classes.listSelected
 				}}
 				startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color={study.study_id === selectedStudy?.study_id ? "acce2" : "acce1"} status={study.study_id === selectedStudy?.study_id ? "acce2" : "acce1"}>
-				<HvTypography variant="xxxsTitle" component="h3" className={study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}>{study.short_name ? study.short_name : undefined}</HvTypography>
+				<HvTypography variant="xxxsTitle" component="h3" className={study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}>{study.short_name ? study.short_name.toUpperCase() : undefined}</HvTypography>
 				</HvAvatar>}>
 				<HvTypography noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}`}>
 					{study.name}
@@ -154,19 +137,21 @@ function RoleManagementView(props) {
 							{t('ApplicationLabel')}
 						</HvTypography>
 					</HvListItem>
-					<HvListItem
-						onClick={() => { handleStudy("Studies"); setSelectedAccess(t('StudiesLabel')) }} className={classes.listItems}
-						classes={{
-							selected: classes.listSelected
-						}}
-						startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color={selectedAccess === t('StudiesLabel') ? "acce2" : "acce1"} status={selectedAccess === t('StudiesLabel') ? "acce2" : "acce1"}>
-						<HvTypography variant="xxxsTitle" component="h3" className={selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}>S</HvTypography>
-						</HvAvatar>}
-						selected={selectedAccess === t('StudiesLabel')}>
-						<HvTypography noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}`}>
-							{t('StudiesLabel')}
-						</HvTypography>
-					</HvListItem>
+					{studyData && studyData.length > 0 ? 
+						<HvListItem
+							onClick={() => { handleStudy(ROLE_ACCESS_STUDIES, ROLE_STUDY_EVENT_CLICK); setSelectedAccess(t('StudiesLabel')) }} className={classes.listItems}
+							classes={{
+								selected: classes.listSelected
+							}}
+							startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color={selectedAccess === t('StudiesLabel') ? "acce2" : "acce1"} status={selectedAccess === t('StudiesLabel') ? "acce2" : "acce1"}>
+								<HvTypography variant="xxxsTitle" component="h3" className={selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}>S</HvTypography>
+							</HvAvatar>}
+							selected={selectedAccess === t('StudiesLabel')}>
+							<HvTypography noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}`}>
+								{t('StudiesLabel')}
+							</HvTypography>
+						</HvListItem>
+					: <></>}
 				</HvListContainer>
 				{showStudies && 
 					<HvListContainer className={classes.studiesItems} interactive>
