@@ -5,7 +5,7 @@ import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "./../
 
 const useStyles = makeStyles((theme) => ({
     snackBarPosition: {
-        position: "absolute"
+        position: "fixed"
     }
 }));
 
