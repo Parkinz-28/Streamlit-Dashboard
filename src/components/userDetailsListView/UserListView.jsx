@@ -1,0 +1,117 @@
+import React, { useState } from "react";
+import { makeStyles, useTheme } from "@mui/styles";
+import {
+    HvContainer,
+    HvPagination,
+    useHvData,
+    useHvGlobalFilter,
+    useHvPagination,
+    HvGrid,
+    HvTypography,
+    HvLoading,
+    HvButton
+} from "@hitachivantara/uikit-react-core";
+import { useTranslation } from 'react-i18next';
+import { Info } from "@hitachivantara/uikit-react-icons";
+import useUserList from "./useUserList";
+import UserList from "./UserList";
+import ProfilePic from "../profilePic/ProfilePic";
+import { MAX_ITEMS_IN_PAGE } from "../../core/config";
+
+const useStyles = makeStyles((theme) => ({
+    paddingClass: {
+        paddingLeft: 0,
+    },
+    pageSizeOptions: {
+        position: "relative",
+        paddingTop: "16px"
+    },
+    pageNavigator: {
+        justifyContent: "center"
+    },
+    paddingTop: {
+        paddingTop: "8px"
+    },
+    noTextContainer: {
+        display: "flex",
+        marginTop: "40px"
+    },
+    loaderContainer: {
+        marginTop: "40px", marginBottom: "40px"
+    }
+}));
+
+
+const getTableData = (theme) => {
+    let tableData = [
+        {
+            Header: "Profile",
+            accessor: "Profile",
+            style: { width: 40, paddingLeft: "10px" },
+            Cell: (cellData) => {
+                return (<>
+                    {cellData.cell.row.original.status &&
+                        <ProfilePic value={cellData.cell.row.original.status} />}
+                </>
+                )
+            },
+        },
+        { Header: "Name", accessor: "name", style: { paddingLeft: "10px" } },
+        {
+            Header: "Email",
+            accessor: "email",
+            Cell: (cellData) => {
+                return (
+                    <p><a style={{ color: theme.hv.palette.accent.acce1 }} href={`mailto:${cellData.cell.row.original.email}`}>{cellData.cell.row.original.email}</a></p>
+                )
+            },
+        },
+        {
+            Header: "button",
+            accessor: "button",
+            style: { width: 40 },
+            Cell: (cellData) => {
+                return (
+                    <HvButton category="ghost">
+                        Revoke
+                    </HvButton>
+                );
+            }
+        }
+    ];
+
+    return tableData;
+}
+
+
+const UserListView = (props) => {
+    const { data, isLoading, columns } = useUserList(props, getTableData(useTheme()));
+    const classes = useStyles();
+    const { t } = useTranslation();
+    const instance = useHvData(
+        {
+            data,
+            columns,
+            initialState: { pageSize: MAX_ITEMS_IN_PAGE },
+        },
+        useHvGlobalFilter,
+        useHvPagination
+    );
+
+    return (
+        !isLoading ? instance.page?.length ? <HvContainer className={classes.paddingClass}>
+            <UserList instance={instance} isLoading={isLoading} />
+            {instance.page?.length ? <HvPagination classes={{ pageSizeOptions: classes.pageSizeOptions, root: classes.pageNavigator }} {...instance.getHvPaginationProps()} /> : undefined}
+        </HvContainer> :
+            <HvGrid className={classes.noTextContainer}>
+                <Info /> <HvGrid >
+                    <HvTypography className={classes.paddingTop} variant="highlightText">{t('NoUserFound')}</HvTypography>
+                </HvGrid>
+            </HvGrid> :
+            <div className={classes.loaderContainer}>
+                <HvLoading />
+            </div>
+    );
+};
+
+export default UserListView;

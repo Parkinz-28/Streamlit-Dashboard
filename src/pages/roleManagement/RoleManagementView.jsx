@@ -12,7 +12,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { People } from "@hitachivantara/uikit-react-icons";
 import { useTheme } from "styled-components";
-
+import UserListView from "../../components/userDetailsListView/UserListView";
 import { ROLE_ACCESS_STUDIES } from "./../../core/constants";
 
 
@@ -175,6 +175,7 @@ function RoleManagementView(props) {
 				{roleContent && roleContent?.description?.length > 0 &&
 					<><HvBadge icon={<People />} /><HvGrid className={classes.textContent}>
 						<HvTypography className={classes.titleFontHighlight}>{roleContent?.description?.split("|")[1]}</HvTypography>
+						<UserListView selectedAccess={selectedAccess} role={roleContent.role} studyId={selectedStudy?.study_id}/>
 					</HvGrid></>
 				}
 			</HvGrid>
