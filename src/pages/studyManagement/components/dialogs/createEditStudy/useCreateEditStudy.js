@@ -17,14 +17,20 @@ const useCreateEditStudy = (props) => {
   const [snackMessage, setSnackMessage] = useState('');
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { t } = useTranslation();
-
+  const [defaultValues, setDefaultValue] = useState({});
+  const [isDirty, setIsDirty] = useState(false);
   useEffect(() => {
     if (Object.keys(props.selectedStudyData).length !== 0) {
+      setDefaultValue({
+        name: props.selectedStudyData.name,
+        description: props.selectedStudyData.description,
+        shortName: props.selectedStudyData.short_name
+      });
       setValue(NAME_SCHEMA, props.selectedStudyData.name);
       setValue(SHORT_NAME_SCHEMA, props.selectedStudyData.short_name);
       setValue(DESCRIPTION, props.selectedStudyData.description);
       props.selectedStudyData.tags.map((tag) => {
-        setListOfTags(prevValue => [...prevValue, { tagName: tag.name.trim(), tagValue: tag.value.trim() }]);
+        setListOfTags(prevValue => [...prevValue, { name: tag.name.trim(), value: tag.value.trim() }]);
       });
     }
   }, []);
@@ -62,7 +68,7 @@ const useCreateEditStudy = (props) => {
     setValue,
     getValues
   } = useForm({
-    resolver: yupResolver(schema)
+    resolver: yupResolver(schema),
   });
   const parseStatus = (name) => {
     return errors?.[name] ? INVALID : VALID;
@@ -74,12 +80,14 @@ const useCreateEditStudy = (props) => {
 
   const onAddTag = (tag) => {
     setListOfTags(prevValue => [...prevValue, { name: tag.name.trim(), value: tag.value.trim() }]);
+    setIsDirty(true);
   }
 
   const onDeleteTag = (tagName) => {
     setListOfTags(listOfTags.filter((item) => {
       return item.name !== tagName;
     }));
+    setIsDirty(true);
   }
 
   /**
@@ -148,7 +156,7 @@ const useCreateEditStudy = (props) => {
    * Close Study dialog
    */
   const handleCloseStudyDialog = () => {
-    if (getValues(NAME_SCHEMA) || getValues(DESCRIPTION) || getValues(SHORT_NAME_SCHEMA) || listOfTags.length !== 0) {
+    if ((defaultValues.name != getValues(NAME_SCHEMA)) || (defaultValues.description != getValues(DESCRIPTION)) || (defaultValues.shortName != getValues(SHORT_NAME_SCHEMA)) || isDirty) {
       setConfirmationDialog(true);
     }
     else {

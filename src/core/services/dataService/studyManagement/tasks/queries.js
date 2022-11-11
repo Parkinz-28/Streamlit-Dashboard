@@ -9,7 +9,7 @@ export const GET_COMPUTING_STATE = gql`
 
 export const GET_OPERATING_SYSTEM = gql`
   query GetOperatingSystemList {
-    platform_type {
+    platform_type(order_by: { platform_type: asc }) {
       platform_type
     }
 }`;

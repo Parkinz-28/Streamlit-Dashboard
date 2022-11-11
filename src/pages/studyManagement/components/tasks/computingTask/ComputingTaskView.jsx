@@ -10,7 +10,8 @@ import {
     HvTypography,
     HvDropdown,
     HvCheckBox,
-    HvGrid
+    HvGrid,
+    HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
@@ -67,7 +68,7 @@ const useStyles = makeStyles((theme) => ({
 const ComputingTaskView = (props) => {
     const {
         computingState, onSubmit, listOfTags,
-        parseStatus, setComputingState,
+        parseStatus, setComputingState, setIsDirty,
         parseStatusMessage, onAddTag, measureList,
         onDeleteTag, handleSubmit, inputModel, outputModel,
         control, setValue, handleSnackClose, openSnack, variant,
@@ -96,7 +97,7 @@ const ComputingTaskView = (props) => {
                                             label={t('Name')}
                                             id={"computing_task_name"}
                                             className={appStyles.inputDefaultStyle}
-                                            placeholder={'eg.Precalc'}
+                                            placeholder={t('TextAreaPlaceHolder')}
                                             disableClear
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
@@ -160,7 +161,8 @@ const ComputingTaskView = (props) => {
                                             statusMessage={parseStatusMessage(name)}
                                             onChange={(selection) => {
                                                 const value = selection?.label;
-                                                setValue(name, value, { shouldValidate: false })
+                                                setValue(name, value, { shouldValidate: false });
+                                                setIsDirty(true);
                                             }}
                                         />
                                     )}>
@@ -178,7 +180,8 @@ const ComputingTaskView = (props) => {
                                             statusMessage={parseStatusMessage(name)}
                                             onChange={(selection) => {
                                                 const value = selection?.label;
-                                                setValue(name, value, { shouldValidate: false })
+                                                setValue(name, value, { shouldValidate: false });
+                                                setIsDirty(true);
                                             }}
                                         />
                                     )}>
@@ -196,7 +199,8 @@ const ComputingTaskView = (props) => {
                                             statusMessage={parseStatusMessage(name)}
                                             onChange={(selection) => {
                                                 const value = selection?.id;
-                                                setValue(name, value, { shouldValidate: false })
+                                                setValue(name, value, { shouldValidate: false });
+                                                setIsDirty(true);
                                             }}
                                         />
                                     )}>
@@ -206,7 +210,8 @@ const ComputingTaskView = (props) => {
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvCheckBox label={t('InputCheckInfo')} onChange={(e, select) => {
-                                            setValue(name, select, { shouldValidate: false })
+                                            setValue(name, select, { shouldValidate: false });
+                                            setIsDirty(true);
                                         }} />
                                     )}>
                                 </Controller>
@@ -223,7 +228,8 @@ const ComputingTaskView = (props) => {
                                             statusMessage={parseStatusMessage(name)}
                                             onChange={(selection) => {
                                                 const value = selection?.id;
-                                                setValue(name, value, { shouldValidate: false })
+                                                setValue(name, value, { shouldValidate: false });
+                                                setIsDirty(true);
                                             }}
                                         />
                                     )}>
@@ -233,7 +239,8 @@ const ComputingTaskView = (props) => {
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvCheckBox label={t('OutputCheckInfo')} onChange={(e, select) => {
-                                            setValue(name, select, { shouldValidate: false })
+                                            setValue(name, select, { shouldValidate: false });
+                                            setIsDirty(true);
                                         }} />
                                     )}>
                                 </Controller>
@@ -244,7 +251,12 @@ const ComputingTaskView = (props) => {
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvInput
-                                            label={<div className={classes.timeOutLabel}>{t('TimeoutLabel')}<Info /></div>}
+                                            label={<HvTooltip placement="top-start" useSingle={false} title={
+                                                <HvTypography>
+                                                    {t('TimeoutTooltipLabel')}
+                                                </HvTypography>
+                                            }><div className={classes.timeOutLabel}>{t('TimeoutLabel')}<Info /></div>
+                                            </HvTooltip>}
                                             className={appStyles.inputDefaultStyle}
                                             disableClear
                                             type="number"
@@ -270,7 +282,8 @@ const ComputingTaskView = (props) => {
                                             values={measureList}
                                             onChange={(selection) => {
                                                 const value = selection?.label;
-                                                setValue(name, value, { shouldValidate: false })
+                                                setValue(name, value, { shouldValidate: false });
+                                                setIsDirty(true);
                                             }}
                                         />
                                     )}>
@@ -290,11 +303,11 @@ const ComputingTaskView = (props) => {
             </HvDialog>
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setComputingTask} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView
-				openSnack={openSnack}
-				handleSnackClose={handleSnackClose}
-				snackMessage={snackMessage}
-				variant={variant}
-			/>
+                openSnack={openSnack}
+                handleSnackClose={handleSnackClose}
+                snackMessage={snackMessage}
+                variant={variant}
+            />
         </>
     );
 };
