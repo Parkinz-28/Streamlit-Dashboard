@@ -31,3 +31,6 @@ export const HEADER_FIXED_HEIGHT = "45px";
 export const MIN_TIMEOUT_LIMIT = 1;
 export const DEFAULT_TIMEOUT_VALUE = "100";
 export const MAX_TAGS = 3;
+export const ROLE_ACCESS_APPLICATION = "Application";
+export const ROLE_ACCESS_STUDIES = "Studies";
+export const ROLE_ACCESS_STUDY = "Study";
