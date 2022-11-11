@@ -29,6 +29,7 @@ const useComputingTask = (props) => {
   const { data, loading, error } = useQuery(GET_COMPUTING_STATE);
   const osList = useQuery(GET_OPERATING_SYSTEM);
   const appType = useQuery(GET_APPLICATION_TYPE);
+  const [isDirty, setIsDirty] = useState(false);
 
   const dataModel = useQuery(GET_DATA_MODEL, {
     variables: {
@@ -90,7 +91,7 @@ const useComputingTask = (props) => {
     setValue(MEASURE_SCHEMA, computingMesureEnum.Hours);
     setValue(INPUT_CHECK_SCHEMA, false);
     setValue(OUTPUT_CHECK_SCHEMA, false);
-  }, [data, osList.data, appType.data]);
+  }, [data, osList.data, appType.data, dataModel.data]);
 
   /**
    *  Schema for validating the form fields
@@ -104,7 +105,9 @@ const useComputingTask = (props) => {
     inputModel: yup.string().required(t('ComputingInputReqMessage')),
     outputModel: yup.string().required(t('ComputingOutputReqMessage')),
     measure: yup.string().required(t('ComputingMeasureReqMessage')),
-    timeout: yup.number().required(t('ComputingTimeoutMessage')).min(MIN_TIMEOUT_LIMIT, t('ComputingTimeoutLimitMessage')).max(MAX_TIMEOUT_LIMIT, t('ComputingTimeoutLimitMessage'))
+    timeout: yup.number().required(t('ComputingTimeoutMessage')).min(MIN_TIMEOUT_LIMIT, t('ComputingTimeoutLimitMessage')).max(MAX_TIMEOUT_LIMIT, t('ComputingTimeoutLimitMessage')).transform((cv, ov) => {
+      return ov.trim() === '' || isNaN(ov) ? 0 : cv;
+    }).integer(t('InvalidChaqracter'))
   });
 
   const {
@@ -128,9 +131,11 @@ const useComputingTask = (props) => {
 
   const onAddTag = (tag) => {
     setListOfTags(prevValue => [...prevValue, { tagName: tag.name.trim(), tagValue: tag.value.trim() }]);
+    setIsDirty(true);
   }
 
   const onDeleteTag = (tagName) => {
+    setIsDirty(true);
     setListOfTags(listOfTags.filter((item) => {
       return item.tagName !== tagName;
     }));
@@ -181,7 +186,7 @@ const useComputingTask = (props) => {
    * Close Study dialog
    */
   const handleComputingDialog = () => {
-    if (getValues(NAME_SCHEMA) || getValues(DESCRIPTION) || listOfTags.length !== 0) {
+    if (getValues(NAME_SCHEMA) || getValues(DESCRIPTION) || isDirty === true) {
       setConfirmationDialog(true);
     }
     else {
@@ -206,7 +211,8 @@ const useComputingTask = (props) => {
     appTypeData,
     inputModel,
     outputModel,
-    measureList
+    measureList,
+    setIsDirty
   };
 };
 
