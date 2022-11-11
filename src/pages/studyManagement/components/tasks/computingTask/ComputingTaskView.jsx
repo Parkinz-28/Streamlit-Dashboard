@@ -23,11 +23,9 @@ import {
     DESCRIPTION, NAME_SCHEMA, OS_SCHEMA, STATE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_MODEL_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_MODEL_SCHEMA, OUTPUT_CHECK_SCHEMA, TIMEOUT_SCHEMA, MEASURE_SCHEMA, DEFAULT_TIMEOUT_VALUE
 } from "../../../../../core/constants";
 import { ICONS } from "../../../../../assets/icons/icons";
-import DraftCircle from "../../../../projectManagement/components/projects/projectCard/DraftCircle";
-import ActiveCircle from "../../../../projectManagement/components/projects/projectCard/ActiveCircle";
 import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
 import { Info } from "@hitachivantara/uikit-react-icons";
-
+import StateDropDownView from "../../../../../components/stateDropDown/StateDropDownView";
 const useStyles = makeStyles((theme) => ({
     dialogHeaderBorder: {
         borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
@@ -52,18 +50,6 @@ const useStyles = makeStyles((theme) => ({
     },
     descriptionStyle: {
         paddingTop: "20px"
-    },
-    root: {
-        lineHeight: "32px",
-        display: "flex",
-        alignItems: "center",
-        gap: "8px",
-        marginBottom: "5px"
-    },
-    icon: {
-        float: "left",
-        width: "22px",
-        height: "22px",
     },
     labelStyle: {
         margin: "5px"
@@ -91,33 +77,6 @@ const ComputingTaskView = (props) => {
     const { t } = useTranslation();
     const classes = useStyles();
     const appStyles = defaultAppStyles();
-    const TaskStatusIcon = ({ Icon, label }) => (
-        <span className={classes.root}>
-            <Icon className={classes.icon} />
-            <HvTypography className={classes.labelStyle}>{label}</HvTypography>
-        </span>
-    );
-
-    const getStateIcons = (state) => {
-        switch (state) {
-            case "Draft":
-                return DraftCircle;
-            case "Active":
-                return ActiveCircle;
-            case "Disabled":
-                return DraftCircle;
-        }
-        return DraftCircle;
-    }
-
-    const getStateList = (state) => {
-        return state?.map((data, index) => {
-            return {
-                label: <TaskStatusIcon Icon={getStateIcons(data.label)} label={data.label} />,
-                selected: data.selected
-            }
-        });
-    }
     return (
         <>
             <HvDialog open={props.computingTask} onClose={handleComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
@@ -154,22 +113,13 @@ const ComputingTaskView = (props) => {
                                     name={STATE_SCHEMA}
                                     control={control}
                                     render={({ field: { name } }) => (
-                                        <HvDropdown
+                                        <StateDropDownView
                                             name={name}
-                                            label={t('State')}
-                                            variableWidth={true}
-                                            values={getStateList(computingState)}
-                                            status={parseStatus(name)}
-                                            statusMessage={parseStatusMessage(name)}
-                                            onChange={(selection) => {
-                                                let value = selection?.label.props.label;
-                                                setComputingState(computingState.map((data, index) => {
-                                                    data.selected = (value == data.label);
-                                                    return data;
-                                                }));
-                                                setValue(name, value, { shouldValidate: false });
-                                                setIsDirty(true);
-                                            }}
+                                            stateValues={computingState}
+                                            parseStatus={parseStatus}
+                                            parseStatusMessage={parseStatusMessage}
+                                            setStateValues={setComputingState}
+                                            setValue={setValue}
                                         />
                                     )}>
                                 </Controller>}
@@ -353,11 +303,11 @@ const ComputingTaskView = (props) => {
             </HvDialog>
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setComputingTask} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView
-				openSnack={openSnack}
-				handleSnackClose={handleSnackClose}
-				snackMessage={snackMessage}
-				variant={variant}
-			/>
+                openSnack={openSnack}
+                handleSnackClose={handleSnackClose}
+                snackMessage={snackMessage}
+                variant={variant}
+            />
         </>
     );
 };
