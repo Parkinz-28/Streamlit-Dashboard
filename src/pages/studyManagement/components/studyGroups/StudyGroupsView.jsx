@@ -6,6 +6,7 @@ import { ArchiveNew, Edit, Add, Filters, Archive } from "@hitachivantara/uikit-r
 import useStudieGroups from "./useStudieGroups";
 import NewStudyItemView from "../newStudyItem/NewStudyItemView";
 import ComputingTaskView from "../tasks/computingTask/ComputingTaskView";
+import DataModelView from "../tasks/dataModel/DataModelView";
 import StudyResourceListView from "../studyResourceList/StudyResourceListView";
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import PropTypes from "prop-types";
@@ -109,8 +110,11 @@ function StudyGroupsView(props) {
         getSelectedValue,
         setComputingTask,
         computingTask,
+        setDataModel,
+        dataModel,
         selectedStudyData,
         handleCloseComputingDialog,
+        handleCloseDataDialog,
         openSnack, setOpenSnack,
         variant, setVariant, snackMessage, setSnackMessage, handleSnackClose,
     } = useStudieGroups(props);
@@ -184,10 +188,10 @@ function StudyGroupsView(props) {
                                                     <NewStudyItemView getSelectedValue={getSelectedValue} />
                                                 </HvGrid>
                                                 <HvGrid item xs={2} sm={2} md={5} lg={5} xl={5}>
-                                                    <HvInput className={appStyles.inputDefaultStyle} type="search" placeholder="Search" />
+                                                    <HvInput disabled className={appStyles.inputDefaultStyle} type="search" placeholder="Search" />
                                                 </HvGrid>
                                                 <HvGrid item xs={2} sm={2} md={1} lg={1} xl={1}>
-                                                    <HvButton icon><Filters /></HvButton>
+                                                    <HvButton disabled icon><Filters /></HvButton>
                                                 </HvGrid>
                                             </HvStack>
                                         </HvGrid>
@@ -202,6 +206,7 @@ function StudyGroupsView(props) {
                 </HvGrid>
             </HvGrid>
             {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} selectedStudy={selectedStudyData} selectedStudyGroup={selectedStudyGroup} handleCloseComputingDialog={handleCloseComputingDialog} />}
+            {dataModel && <DataModelView dataModel={dataModel} setDataModel={setDataModel} handleCloseDataDialog={handleCloseDataDialog} />}
             <SnackBarView
 				openSnack={openSnack}
 				handleSnackClose={handleSnackClose}

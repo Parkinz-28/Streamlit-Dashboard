@@ -16,6 +16,7 @@ const useStudieGroups = (props) => {
     const [snackMessage, setSnackMessage] = useState('');
     const [selectedStudyGroup, setSelectedStudyGroup] = useState();
     const [computingTask, setComputingTask] = useState(false);
+    const [dataModel, setDataModel] = useState(false);
     const { t } = useTranslation();
     const { selectedStudyData, setOpenDialog, editStudyGroup, selectedGroup } = props;
     const handleStudyGroup = (studyGroup) => {
@@ -26,12 +27,18 @@ const useStudieGroups = (props) => {
         if (val === t('ComputingTask')) {
             setComputingTask(true);
         }
+        if (val === t('DataModel')) {
+            setDataModel(true);
+        }
     }
     useEffect(() => {
         if (selectedGroup && selectedGroup.name)
             setSelectedStudyGroup(selectedGroup);
     }, [selectedGroup]);
 
+    const handleCloseDataDialog = (isOpen) => {
+        setDataModel(false);
+    }
     const handleCloseComputingDialog = (isOpen, createEditComputingResponce = false) => {
         setComputingTask(isOpen);
         if (createEditComputingResponce) {
@@ -57,7 +64,7 @@ const useStudieGroups = (props) => {
         computingTask,
         handleCloseComputingDialog,
         openSnack, setOpenSnack,
-        variant, setVariant, snackMessage, setSnackMessage, handleSnackClose,
+        variant, setVariant, snackMessage, setSnackMessage, handleSnackClose,dataModel, setDataModel, handleCloseDataDialog
     }
 };
 
