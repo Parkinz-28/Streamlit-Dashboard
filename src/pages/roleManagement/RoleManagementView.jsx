@@ -23,6 +23,7 @@ function RoleManagementView(props) {
 		container: {
 			display: "flex",
 			backgroundColor: theme.hv.palette.atmosphere.atmo1,
+			borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`
 		},
 		studiesItems: {
 			paddingLeft: "20px",
@@ -40,7 +41,7 @@ function RoleManagementView(props) {
 		navigationItems: {
 			marginLeft : "5px",
 			paddingLeft : "5px",
-			borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+			borderRight: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
 		},
 		AccessNavigation: {
 			width: "250px",
@@ -62,10 +63,15 @@ function RoleManagementView(props) {
 		},
 		sideNavBarTitle: {
 			fontWeight: 600,
-			padding: "10px 10px 10px 0"
+			padding: "10px 10px 10px 0",
+			fontSize: "14px"
 		},
 		titleHighlight: {
 			fontWeight: 600
+		},
+		titleFontHighlight: {
+			fontWeight: 600,
+			fontSize: "14px"
 		},
 		studyTextStyle: {
 			padding: "4px",
@@ -168,7 +174,7 @@ function RoleManagementView(props) {
 			<HvGrid className={classes.roleAssignmentContent}>
 				{roleContent && roleContent?.description?.length > 0 &&
 					<><HvBadge icon={<People />} /><HvGrid className={classes.textContent}>
-						<HvTypography className={classes.titleHighlight}>{roleContent?.description?.split("|")[1]}</HvTypography>
+						<HvTypography className={classes.titleFontHighlight}>{roleContent?.description?.split("|")[1]}</HvTypography>
 					</HvGrid></>
 				}
 			</HvGrid>
