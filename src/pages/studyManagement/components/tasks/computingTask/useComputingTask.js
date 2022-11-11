@@ -132,7 +132,7 @@ const useComputingTask = (props) => {
   };
 
   const onAddTag = (tag) => {
-    setListOfTags(prevValue => [...prevValue, { tagName: tag.name.trim(), tagValue: tag.value.trim() }]);
+    setListOfTags(prevValue => [...prevValue, { name: tag.name.trim(), value: tag.value.trim() }]);
     setIsDirty(true);
   }
 
