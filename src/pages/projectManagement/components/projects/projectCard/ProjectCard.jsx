@@ -1,4 +1,4 @@
-import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge, HvFilterGroup, HvDropDownMenu, HvSnackbar, HvActionBar, HvCardContent, HvCardHeader } from '@hitachivantara/uikit-react-core'
+import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge, HvFilterGroup, HvDropDownMenu, HvActionBar, HvCardContent, HvCardHeader } from '@hitachivantara/uikit-react-core'
 import { Pin, Pause, PinSelected, People, Info, Archives, Play } from "@hitachivantara/uikit-react-icons"
 import React, { useRef } from 'react'
 import { makeStyles } from '@mui/styles'
@@ -11,8 +11,8 @@ import useProjectCard from './useProjectCard'
 import PopperComponent from "./PopperComponent";
 import { ICONS } from "../../../../../assets/icons/icons"
 import { HvTimeAgo } from "@hitachivantara/uikit-react-lab"
-import { MAX_TAGS } from "./../../../../../core/constants"
-import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
+import { MAX_TAGS } from "./../../../../../core/constants";
+import { SnackBarView } from "../../../../../components";
 
 function ProjectCard({ data, pinnedProjectsData }) {
     const useStyles = makeStyles((theme) => ({
@@ -182,16 +182,13 @@ function ProjectCard({ data, pinnedProjectsData }) {
                                 <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonOnHold].join(" ")}><HvBadge icon={<Pause />} className={pageStyles.buttonPadding} /><HvTypography>{t("OnHold")}</HvTypography></HvButton>
                     }
                 </HvContainer>
-            </HvContainer>
-            <HvSnackbar
-                open={openSnack}
-                variant="error"
-                showIcon
-                label={t("MaxLimitReached")}
-                transitionDuration={SNACKBAR_TRANSITION_DURATION}
-                autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
-                onClose={handleSnackClose}
-            />
+            </HvContainer>        
+            <SnackBarView
+				openSnack={openSnack}
+				handleSnackClose={handleSnackClose}
+				snackMessage={t("MaxLimitReached")}
+				variant="error"
+			/>
         </HvCard>
     )
 }

@@ -10,14 +10,13 @@ import {
   HvGrid,
   HvInput,
   HvMultiButton,
-  HvTypography,
-  HvSnackbar
+  HvTypography
 } from "@hitachivantara/uikit-react-core";
 import { Cards, Filters, List, Add } from "@hitachivantara/uikit-react-icons";
 import { projectListDisplayType } from "../../core/enums";
 import { CreateNewProject } from "./components";
-import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../core/constants";
 import Projects from "./components/projects/Projects"
+import { SnackBarView } from "../../components";
 
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },
@@ -80,17 +79,13 @@ function ProjectManagementView({ projectName, projectType }) {
       </HvGrid>
       <HvGrid item lg={12}>
         {projectDisplayType === "Grid" ? <Projects /> : ""}
-      </HvGrid>
-      <HvSnackbar
-            open={openSnack}
-            variant={variant}
-            showIcon
-            label={snackMessage}
-            onClose={handleSnackClose}
-            transitionDuration={SNACKBAR_TRANSITION_DURATION}
-            autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
-            offset={0}
-          />
+      </HvGrid>         
+      <SnackBarView
+				openSnack={openSnack}
+				handleSnackClose={handleSnackClose}
+				snackMessage={snackMessage}
+				variant={variant}
+			/>
     </HvContainer>
   );
 };

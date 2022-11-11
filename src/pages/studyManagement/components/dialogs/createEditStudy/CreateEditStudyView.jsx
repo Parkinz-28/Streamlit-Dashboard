@@ -6,16 +6,15 @@ import {
     HvTextArea,
     HvButton,
     HvLabel,
-    HvSnackbar,
     HvInput
 } from "@hitachivantara/uikit-react-core";
 import { HvGrid } from "@hitachivantara/uikit-react-core";
-import { TagsView } from "../../../../../components";
+import { SnackBarView, TagsView } from "../../../../../components";
 import { Controller } from "react-hook-form";
 import useCreateEditStudy from "./useCreateEditStudy";
 import { useTranslation } from 'react-i18next';
 import { makeStyles } from "@mui/styles";
-import { NAME_SCHEMA, SHORT_NAME_SCHEMA, SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION, DESCRIPTION } from "../../../../../core/constants";
+import { NAME_SCHEMA, SHORT_NAME_SCHEMA, DESCRIPTION } from "../../../../../core/constants";
 import ShortNameIconView from "../../../../../components/shortNameIcon/ShortNameIconView";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
@@ -150,7 +149,12 @@ const CreateEditStudyView = (props) => {
                 </form>
             </HvDialog>
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.handleCreateStudyDialog} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
-            <HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
+            <SnackBarView
+				openSnack={openSnack}
+				handleSnackClose={handleSnackClose}
+				snackMessage={snackMessage}
+				variant={variant}
+			/>
         </>
     );
 };

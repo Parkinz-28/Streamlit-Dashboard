@@ -1,14 +1,14 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
-import { HvTypography, HvButton, HvSnackbar, HvLoading } from "@hitachivantara/uikit-react-core";
+import { HvTypography, HvButton, HvLoading } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import useStudyManagement from "./useStudyManagement";
 import { ICONS } from "../../assets/icons/icons"
 import { CreateEditStudyView } from "./components";
 import { Add } from "@hitachivantara/uikit-react-icons";
-import StudiesView from "./components/studies/StudiesView"
-import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../core/constants";
+import StudiesView from "./components/studies/StudiesView";
 import { defaultAppStyles } from "./../../core/themes/defaultAppStyles";
+import { SnackBarView } from "../../components";
 const useStyles = makeStyles((theme) => ({
 	sampleComponentStyle: {
 		fontWeight: "bold",
@@ -59,8 +59,14 @@ function StudyManagementView() {
 						</HvButton>
 					</div>
 				</div> : <HvLoading className={classes.content} />}
+			
 			{openDialog && <CreateEditStudyView handleCreateStudyDialog={handleCreateStudyDialog} openDialog={openDialog} selectedStudyData={editStudy ? selectedStudyData : {}} />}
-			<HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
+			<SnackBarView
+				openSnack={openSnack}
+				handleSnackClose={handleSnackClose}
+				snackMessage={snackMessage}
+				variant={variant}
+			/>
 		</>
 	)
 };
