@@ -141,7 +141,7 @@ const ComputingTaskView = (props) => {
                                             label={t('Name')}
                                             id={"computing_task_name"}
                                             className={appStyles.inputDefaultStyle}
-                                            placeholder={'eg.Precalc'}
+                                            placeholder={t('TextAreaPlaceHolder')}
                                             disableClear
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}

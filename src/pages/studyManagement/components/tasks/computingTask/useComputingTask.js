@@ -106,8 +106,10 @@ const useComputingTask = (props) => {
     outputModel: yup.string().required(t('ComputingOutputReqMessage')),
     measure: yup.string().required(t('ComputingMeasureReqMessage')),
     timeout: yup.number().required(t('ComputingTimeoutMessage')).min(MIN_TIMEOUT_LIMIT, t('ComputingTimeoutLimitMessage')).max(MAX_TIMEOUT_LIMIT, t('ComputingTimeoutLimitMessage')).transform((cv, ov) => {
-      return ov.trim() === '' || isNaN(ov) ? 0 : cv;
-    }).integer(t('InvalidChaqracter'))
+      return ov.trim() === '' ? undefined : cv;
+    }).integer(t('InvalidChaqracter')).transform((cv, ov) => {
+      return isNaN(ov) ? Math.PI : cv;  //returning Math.PI(decimal value) to show the invalid charcter message.
+    })
   });
 
   const {
