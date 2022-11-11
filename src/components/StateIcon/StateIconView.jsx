@@ -14,7 +14,7 @@ const StateIconView = (props) => {
     }
     return (
         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="10" height="10" rx="5" fill={fillColor} stroke={theme.hv.palette.atmosphere.atmo4} />
+            <rect x="0.5" y="0.5" width="9" height="9" rx="4.5" fill={fillColor} stroke={theme.hv.palette.atmosphere.atmo4} />
         </svg>
     );
 };

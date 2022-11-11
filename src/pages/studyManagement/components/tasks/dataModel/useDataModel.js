@@ -29,10 +29,10 @@ const useDataModel = (props) => {
     const state = [];
     const dataInOutModel = [];
     data?.task_status.map((data) => {
-        state.push({
-          label: data.task_status,
-          selected: data.task_status == taskStatusEnum.Draft
-        });
+      state.push({
+        label: data.task_status,
+        selected: data.task_status == taskStatusEnum.Draft
+      });
     });
     dataModel.data?.data_model.map((data) => {
       dataInOutModel.push({
@@ -76,12 +76,12 @@ const useDataModel = (props) => {
   };
 
   const onAddTag = (tag) => {
-    setListOfTags(prevValue => [...prevValue, { tagName: tag.name.trim(), tagValue: tag.value.trim() }]);
+    setListOfTags(prevValue => [...prevValue, { name: tag.name.trim(), value: tag.value.trim() }]);
   }
 
   const onDeleteTag = (tagName) => {
     setListOfTags(listOfTags.filter((item) => {
-      return item.tagName !== tagName;
+      return item.name !== tagName;
     }));
   }
 
