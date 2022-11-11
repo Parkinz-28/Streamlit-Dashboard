@@ -11,14 +11,12 @@ import {
   HvDialogContent,
   HvLabel,
   HvDropdown,
-  HvSnackbar,
   HvAvatar,
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Add } from "@hitachivantara/uikit-react-icons";
-import { TagsView } from "../../../../../components";
+import { TagsView, SnackBarView } from "../../../../../components";
 import useCreateNewProject from "./useCreateNewProject";
-import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../../core/constants";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 
 
@@ -57,7 +55,7 @@ const useStyles = makeStyles((theme) => ({
     paddingLeft: 10
   },
   addButton: {
-    padding: '0 0 0 15px'
+    padding: '5px 0 0 14px'
   },
   dialogHeaderBorder: {
     borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
@@ -134,7 +132,7 @@ const appStyles = defaultAppStyles();
             values={countryList} 
             onChange={(selection) =>
               {
-                const value = selection.label
+                const value = selection?.label
                 setValue(name, value, {shouldValidate: true})
               }
             }
@@ -248,16 +246,12 @@ const appStyles = defaultAppStyles();
           </HvDialogActions>
         </form>
       </HvDialog>
-      <HvSnackbar
-        open={openSnack}
-        variant={variant}
-        showIcon
-        label={snackMessage}
-        onClose={handleSnackClose}
-        transitionDuration={SNACKBAR_TRANSITION_DURATION}
-        autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
-        offset={0}
-      />
+      <SnackBarView
+				openSnack={openSnack}
+				handleSnackClose={handleSnackClose}
+				snackMessage={snackMessage}
+				variant={variant}
+			/>
     </>
   );
 }

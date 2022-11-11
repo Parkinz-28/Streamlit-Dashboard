@@ -85,7 +85,7 @@ const useCreateEditStudy = (props) => {
 
   const onDeleteTag = (tagName) => {
     setListOfTags(listOfTags.filter((item) => {
-      return item.tagName !== tagName;
+      return item.name !== tagName;
     }));
     setIsDirty(true);
   }

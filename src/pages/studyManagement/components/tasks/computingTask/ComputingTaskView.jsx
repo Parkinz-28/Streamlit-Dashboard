@@ -6,7 +6,6 @@ import {
     HvTextArea,
     HvButton,
     HvLabel,
-    HvSnackbar,
     HvInput,
     HvTypography,
     HvDropdown,
@@ -19,11 +18,9 @@ import { useTranslation } from 'react-i18next';
 import { makeStyles } from "@mui/styles";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 import useComputingTask from "./useComputingTask";
-import { TagsView } from "../../../../../components";
+import { SnackBarView, TagsView } from "../../../../../components";
 import {
-    DESCRIPTION, NAME_SCHEMA, SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION,
-    OS_SCHEMA, STATE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_MODEL_SCHEMA, INPUT_CHECK_SCHEMA,
-    OUTPUT_MODEL_SCHEMA, OUTPUT_CHECK_SCHEMA, TIMEOUT_SCHEMA, MEASURE_SCHEMA, DEFAULT_TIMEOUT_VALUE
+    DESCRIPTION, NAME_SCHEMA, OS_SCHEMA, STATE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_MODEL_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_MODEL_SCHEMA, OUTPUT_CHECK_SCHEMA, TIMEOUT_SCHEMA, MEASURE_SCHEMA, DEFAULT_TIMEOUT_VALUE
 } from "../../../../../core/constants";
 import { ICONS } from "../../../../../assets/icons/icons";
 import DraftCircle from "../../../../projectManagement/components/projects/projectCard/DraftCircle";
@@ -355,7 +352,12 @@ const ComputingTaskView = (props) => {
                 </form>
             </HvDialog>
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setComputingTask} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
-            <HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
+            <SnackBarView
+				openSnack={openSnack}
+				handleSnackClose={handleSnackClose}
+				snackMessage={snackMessage}
+				variant={variant}
+			/>
         </>
     );
 };

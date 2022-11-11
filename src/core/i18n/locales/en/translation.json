@@ -108,5 +108,7 @@
     "Pinned": "Pinned",
     "All": "All",
     "TimeoutTooltipLabel": "Timeout period will be used to terminate the task if it exceeds the expected run time.",
-    "InvalidChaqracter": "Invalid characters"
+    "InvalidChaqracter": "Invalid characters",
+    "NoUserFound": "There are no users found with this role",
+    "RevokeButton": "Revoke"
 }

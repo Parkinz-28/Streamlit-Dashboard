@@ -12,6 +12,8 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { People } from "@hitachivantara/uikit-react-icons";
 import { useTheme } from "styled-components";
+import UserListView from "../../components/userDetailsListView/UserListView";
+import { ROLE_ACCESS_STUDIES } from "./../../core/constants";
 
 
 
@@ -21,23 +23,14 @@ function RoleManagementView(props) {
 		container: {
 			display: "flex",
 			backgroundColor: theme.hv.palette.atmosphere.atmo1,
+			borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`
 		},
 		studiesItems: {
 			paddingLeft: "20px",
 			height: "calc(100vh - 165px)",
 			overflowY: "auto",
 			overflowX: "hidden",
-			width: "249px",
-			"&::-webkit-scrollbar": {
-				width: "7px"
-			},
-			"&::-webkit-scrollbar-thumb": {
-				backgroundColor: theme.hv.palette.atmosphere.atmo4,
-				borderRadius: "5px",
-				"&:hover": {
-					backgroundColor: theme.hv.palette.atmosphere.atmo5
-				}
-			}
+			width: "249px"
 		},
 		listItems: {
 			display: "flex",
@@ -48,7 +41,7 @@ function RoleManagementView(props) {
 		navigationItems: {
 			marginLeft : "5px",
 			paddingLeft : "5px",
-			borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+			borderRight: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
 		},
 		AccessNavigation: {
 			width: "250px",
@@ -60,16 +53,7 @@ function RoleManagementView(props) {
 			height: "calc(100vh - 85px)",
 			overflowY: "auto",
 			overflowX: "hidden",
-			"&::-webkit-scrollbar": {
-				width: "7px"
-			},
-			"&::-webkit-scrollbar-thumb": {
-				backgroundColor: theme.hv.palette.atmosphere.atmo4,
-				borderRadius: "5px",
-				"&:hover": {
-					backgroundColor: theme.hv.palette.atmosphere.atmo5
-				}
-			}
+			paddingTop: "10px"
 		},
 		roleAssignmentContent: {
 			width: "100%"
@@ -79,10 +63,15 @@ function RoleManagementView(props) {
 		},
 		sideNavBarTitle: {
 			fontWeight: 600,
-			padding: "10px 10px 10px 0"
+			padding: "10px 10px 10px 0",
+			fontSize: "14px"
 		},
 		titleHighlight: {
 			fontWeight: 600
+		},
+		titleFontHighlight: {
+			fontWeight: 600,
+			fontSize: "14px"
 		},
 		studyTextStyle: {
 			padding: "4px",
@@ -110,7 +99,7 @@ function RoleManagementView(props) {
 					selected: classes.listSelected
 				}}
 				startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color={study.study_id === selectedStudy?.study_id ? "acce2" : "acce1"} status={study.study_id === selectedStudy?.study_id ? "acce2" : "acce1"}>
-				<HvTypography variant="xxxsTitle" component="h3" className={study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}>{study.short_name ? study.short_name : undefined}</HvTypography>
+				<HvTypography variant="xxxsTitle" component="h3" className={study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}>{study.short_name ? study.short_name.toUpperCase() : undefined}</HvTypography>
 				</HvAvatar>}>
 				<HvTypography noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}`}>
 					{study.name}
@@ -154,19 +143,21 @@ function RoleManagementView(props) {
 							{t('ApplicationLabel')}
 						</HvTypography>
 					</HvListItem>
-					<HvListItem
-						onClick={() => { handleStudy("Studies"); setSelectedAccess(t('StudiesLabel')) }} className={classes.listItems}
-						classes={{
-							selected: classes.listSelected
-						}}
-						startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color={selectedAccess === t('StudiesLabel') ? "acce2" : "acce1"} status={selectedAccess === t('StudiesLabel') ? "acce2" : "acce1"}>
-						<HvTypography variant="xxxsTitle" component="h3" className={selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}>S</HvTypography>
-						</HvAvatar>}
-						selected={selectedAccess === t('StudiesLabel')}>
-						<HvTypography noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}`}>
-							{t('StudiesLabel')}
-						</HvTypography>
-					</HvListItem>
+					{studyData && studyData.length > 0 ? 
+						<HvListItem
+							onClick={() => { handleStudy(ROLE_ACCESS_STUDIES); setSelectedAccess(t('StudiesLabel')) }} className={classes.listItems}
+							classes={{
+								selected: classes.listSelected
+							}}
+							startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color={selectedAccess === t('StudiesLabel') ? "acce2" : "acce1"} status={selectedAccess === t('StudiesLabel') ? "acce2" : "acce1"}>
+								<HvTypography variant="xxxsTitle" component="h3" className={selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}>S</HvTypography>
+							</HvAvatar>}
+							selected={selectedAccess === t('StudiesLabel')}>
+							<HvTypography noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}`}>
+								{t('StudiesLabel')}
+							</HvTypography>
+						</HvListItem>
+					: <></>}
 				</HvListContainer>
 				{showStudies && 
 					<HvListContainer className={classes.studiesItems} interactive>
@@ -183,7 +174,8 @@ function RoleManagementView(props) {
 			<HvGrid className={classes.roleAssignmentContent}>
 				{roleContent && roleContent?.description?.length > 0 &&
 					<><HvBadge icon={<People />} /><HvGrid className={classes.textContent}>
-						<HvTypography className={classes.titleHighlight}>{roleContent?.description?.split("|")[1]}</HvTypography>
+						<HvTypography className={classes.titleFontHighlight}>{roleContent?.description?.split("|")[1]}</HvTypography>
+						<UserListView selectedAccess={selectedAccess} role={roleContent.role} studyId={selectedStudy?.study_id}/>
 					</HvGrid></>
 				}
 			</HvGrid>

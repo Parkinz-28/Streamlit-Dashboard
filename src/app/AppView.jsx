@@ -5,7 +5,7 @@ import AppRoutes from "./../routes/routes";
 import AppBarView from "../components/appBar/AppBarView";
 import { Login } from "../pages";
 import NotFoundView from "../pages/notFound/NotFoundView";
-import { makeStyles } from "@mui/styles";
+import { makeStyles, useTheme } from "@mui/styles";
 import { HEADER_FIXED_HEIGHT } from "./../core/constants";
 
 function AppView() {
@@ -20,9 +20,25 @@ function AppView() {
       position: "relative",
       zIndex: "0"
     }
-}));
+  }));
+  const theme = useTheme();
 const classes = useStyles();
   return (
+    <>
+      <style>
+      {`
+        ::-webkit-scrollbar {
+          width: 7px;
+        }        
+        ::-webkit-scrollbar-thumb {
+          border-radius: 5px;
+          background-color: ${theme.hv.palette.atmosphere.atmo5};
+        }
+        ::-webkit-scrollbar-thumb:hover {
+          background-color: ${theme.hv.palette.atmosphere.atmo5};
+        }
+      `}
+      </style>
     <div className="App">
       <Router>
         <AuthenticatedTemplate>
@@ -42,7 +58,8 @@ const classes = useStyles();
           </UnauthenticatedTemplate>
         </main>
       </Router>
-    </div>
+      </div>
+      </>
   );
 }
 

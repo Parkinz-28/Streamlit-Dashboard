@@ -139,7 +139,7 @@ const useComputingTask = (props) => {
   const onDeleteTag = (tagName) => {
     setIsDirty(true);
     setListOfTags(listOfTags.filter((item) => {
-      return item.tagName !== tagName;
+      return item.name !== tagName;
     }));
   }
 

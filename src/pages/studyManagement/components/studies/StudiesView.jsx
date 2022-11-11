@@ -3,15 +3,17 @@ import PropTypes from "prop-types";
 import { makeStyles, useTheme } from "@mui/styles";
 import { Edit, People, Add } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from 'react-i18next';
-import { HvBadge, HvPanel, HvTag, HvGrid, HvStack, HvTypography, HvButton, HvLoading, HvSnackbar } from "@hitachivantara/uikit-react-core";
+import { HvBadge, HvPanel, HvTag, HvGrid, HvStack, HvTypography, HvButton, HvLoading } from "@hitachivantara/uikit-react-core";
 import ShortNameIconView from "../../../../components/shortNameIcon/ShortNameIconView";
 import PlusIcon from "../../components/PlusIcon";
 import { ICONS } from "../../../../assets/icons/icons"
 import useStudies from "./useStudies";
 import CreateEditStudyGroupView from "../dialogs/createEditStudyGroup/CreateEditStudyGroupView";
 import StudyGroupsView from "../studyGroups/StudyGroupsView";
-import { SNACKBAR_AUTO_HIDE_DURATION, SNACKBAR_TRANSITION_DURATION } from "../../../../core/constants";
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
+
+import { SnackBarView } from "../../../../components";
+
 const useStyles = makeStyles((theme) => ({
     panelCss: {
         borderRadius: "0px",
@@ -217,7 +219,12 @@ function StudiesView(props) {
                 </HvGrid>
             </HvGrid>
             {openDialog && <CreateEditStudyGroupView editGroup={editGroup} closeDialog={handleClose} studyId={selectedStudyData.study_id} />}
-            <HvSnackbar transitionDuration={SNACKBAR_TRANSITION_DURATION} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION} open={openSnack} onClose={handleSnackClose} offset={0} variant={variant} showIcon label={snackMessage} />
+            <SnackBarView
+				openSnack={openSnack}
+				handleSnackClose={handleSnackClose}
+				snackMessage={snackMessage}
+				variant={variant}
+			/>
         </>
     )
 };

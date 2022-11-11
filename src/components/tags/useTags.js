@@ -46,7 +46,7 @@ const useTags = (props) => {
  * Function to check if tag name exists
  */ 
   const isTagPresent = (tagName) =>
-    props.listOfTags?.map((item) => item.tagName).includes(tagName)
+    props.listOfTags?.map((item) => item.name).includes(tagName)
       ? validationState
       : null;
 

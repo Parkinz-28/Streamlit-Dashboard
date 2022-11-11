@@ -1,3 +1,4 @@
 export const MAX_PINNED_PROJECTS = 8;
 export const DISPLAY_PROJECTS_MAX = 24;
 export const TAG_MAX_LENGTH = 10;
+export const MAX_ITEMS_IN_PAGE = 25;
