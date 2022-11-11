@@ -10,7 +10,9 @@ import {
   HvGrid,
   HvInput,
   HvMultiButton,
-  HvTypography
+  HvTypography,
+  HvSnackbar,
+  HvPanel
 } from "@hitachivantara/uikit-react-core";
 import { Cards, Filters, List, Add } from "@hitachivantara/uikit-react-icons";
 import { projectListDisplayType } from "../../core/enums";
@@ -20,10 +22,17 @@ import { SnackBarView } from "../../components";
 
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },
-  topPadding: { padding: "0 1%" },
+  topPadding: { paddingTop: "10px" },
   buttonMargin: { marginRight: "2.5%" },
-  containerStyling: { padding: "0% 0%", marginTop: "35px" },
-  gridItemtopPadding: { paddingTop: "15px !important" },
+  containerStyling: { padding: "0% 0%" },
+  gridItemtopPadding: {
+    paddingTop: "45px", height: "calc(100vh - 45px)", overflowY: "auto", overflowX: "hidden",
+  },
+  gridItemFilterPadding: {
+    paddingTop: "80px", height: "calc(100vh - 80px)", overflowY: "auto", overflowX: "hidden",
+  },
+  panelStyling: { position: "fixed", zIndex: "9", background: `${theme.hv.palette.atmosphere.atmo2}`, padding: "10px 0 5px 0", maxWidth: "99%" },
+  filterContainerStyling: { position: "fixed", zIndex: "9", background: `${theme.hv.palette.atmosphere.atmo2}`, padding: "5px 0", marginTop: "45px", maxWidth: "99%" }
 }));
 
 
@@ -39,45 +48,50 @@ function ProjectManagementView({ projectName, projectType }) {
     snackMessage,
     handleSnackClose,
     allProjectsData,
+    openFilterComponent,
+    display
   } = useProjectManagement();
   const { t } = useTranslation();
   const styling = useStyles();
 
   return (
     <HvContainer className={styling.containerStyling}>
-      <HvGrid container className={styling.topPadding}>
-        <HvGrid item xs={6} className={styling.gridItemtopPadding}>
-          <HvTypography variant="sTitle">
-            {t("Projects")}{" "}
-            {(allProjectsData && allProjectsData.search_projects.length === 0) || allProjectsData === undefined ? "" : <HvTypography variant="xTitle">({allProjectsData && allProjectsData.search_projects.length})</HvTypography>}
-          </HvTypography>
-        </HvGrid>
-        <HvGrid item xs={6} className={styling.rightBase}>
-          <HvButton
-            startIcon={<Add color="white" />}
-            category="primary"
-            className={styling.buttonMargin}
-            onClick={() => {
-              handleCreateProjectDialog(true);
-            }}
-          >
-            {" "}
-            {t("NewProject")}
-          </HvButton>
+      <HvContainer className={styling.panelStyling}>
+        <HvGrid container>
+          <HvGrid item xs={6}>
+            <HvTypography variant="sTitle">
+              {t("Projects")}{" "}
+              {(allProjectsData && allProjectsData.search_projects.length === 0) || allProjectsData === undefined ? "" : <HvTypography variant="xTitle">({allProjectsData && allProjectsData.search_projects.length})</HvTypography>}
+            </HvTypography>
+          </HvGrid>
+          <HvGrid item xs={6} className={styling.rightBase}>
+            <HvButton
+              startIcon={<Add color="white" />}
+              category="primary"
+              className={styling.buttonMargin}
+              onClick={() => {
+                handleCreateProjectDialog(true);
+              }}
+            >
+              {" "}
+              {t("NewProject")}
+            </HvButton>
 
-          {open && (
-            <CreateNewProject
-              open={open}
-              handleCreateProjectDialog={handleCreateProjectDialog}
-            />
-          )}
-          <HvInput type="search" placeholder="Search" />
-          <HvButton icon>
-            <Filters />
-          </HvButton>
+            {open && (
+              <CreateNewProject
+                open={open}
+                handleCreateProjectDialog={handleCreateProjectDialog}
+              />
+            )}
+            <HvInput type="search" placeholder="Search" />
+            <HvButton icon>
+              <Filters onClick={() => openFilterComponent()} />
+            </HvButton>
+          </HvGrid>
         </HvGrid>
-      </HvGrid>
-      <HvGrid item lg={12}>
+      </HvContainer>
+      {display ? <HvContainer width="100%" height="45px" className={styling.filterContainerStyling}><HvButton icon><Add /></HvButton></HvContainer> : ""}
+      <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
         {projectDisplayType === "Grid" ? <Projects /> : ""}
       </HvGrid>
       <SnackBarView
@@ -86,7 +100,7 @@ function ProjectManagementView({ projectName, projectType }) {
         snackMessage={snackMessage}
         variant={variant}
       />
-    </HvContainer>
+    </HvContainer >
   );
 };
 

@@ -20,6 +20,7 @@ const useProjectManagement = (props) => {
   );
   const [listOfProjects, setListOfProjects] = useState([]);
   const [open, setOpen] = useState(false);
+  const [display, setDisplay] = useState(false)
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState("default");
   const [snackMessage, setSnackMessage] = useState("");
@@ -65,6 +66,9 @@ const useProjectManagement = (props) => {
     handleCreateProjectDialog(false);
   };
 
+  const openFilterComponent = () =>{
+    setDisplay(!display)
+  }
   return {
     projectDisplayType,
     listOfProjects,
@@ -80,6 +84,8 @@ const useProjectManagement = (props) => {
     variant,
     snackMessage,
     handleSnackClose,
+    openFilterComponent,
+    display,
     allProjectsData
   };
 };

@@ -27,7 +27,7 @@ function Projects() {
 
     return (
         <HvContainer className={pageStyles.containerStyle}>
-            {pinnedProjectsData && pinnedProjectsData.pinned_project.length !== 0 ?
+            {pinnedProjectsData && pinnedProjectsData.pinned_project.length === 0 ? "" :
                 <>
                     <HvTypography className={pageStyles.textStyles}>{t("Pinned")}</HvTypography>
                     <HvSimpleGrid breakpoints={[{ minWidth: 1090, cols: 4, spacing: "md" }, { minWidth: 980, cols: 3, spacing: "md" }, { minWidth: 755, cols: 2, spacing: "sm" }, { minWidth: 600, cols: 1, spacing: "sm" }]} spacing="sm">
@@ -35,7 +35,7 @@ function Projects() {
                     </HvSimpleGrid >
                     <hr className={pageStyles.rulerStyles} />
                     <HvTypography className={pageStyles.textStyles}>{t("All")}</HvTypography>
-                </> : ""}
+                </>}
             <InfiniteScroll
                 dataLength={projectsList.length}
                 loader={<HvLoading className={pageStyles.loadingStyles} />}
