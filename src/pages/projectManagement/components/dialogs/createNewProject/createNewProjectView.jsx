@@ -55,7 +55,7 @@ const useStyles = makeStyles((theme) => ({
     paddingLeft: 10
   },
   addButton: {
-    padding: '0 0 0 15px'
+    padding: '5px 0 0 14px'
   },
   dialogHeaderBorder: {
     borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
