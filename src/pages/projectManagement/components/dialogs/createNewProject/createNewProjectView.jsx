@@ -132,7 +132,7 @@ const appStyles = defaultAppStyles();
             values={countryList} 
             onChange={(selection) =>
               {
-                const value = selection.label
+                const value = selection?.label
                 setValue(name, value, {shouldValidate: true})
               }
             }
