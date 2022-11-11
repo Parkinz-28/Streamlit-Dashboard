@@ -34,5 +34,3 @@ export const MAX_TAGS = 3;
 export const ROLE_ACCESS_APPLICATION = "Application";
 export const ROLE_ACCESS_STUDIES = "Studies";
 export const ROLE_ACCESS_STUDY = "Study";
-export const ROLE_STUDY_EVENT_CLICK = "onClick";
-export const ROLE_STUDY_EVENT_LOAD = "onLoad";

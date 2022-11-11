@@ -13,7 +13,7 @@ import {
 import { People } from "@hitachivantara/uikit-react-icons";
 import { useTheme } from "styled-components";
 
-import { ROLE_ACCESS_STUDIES, ROLE_STUDY_EVENT_CLICK } from "./../../core/constants";
+import { ROLE_ACCESS_STUDIES } from "./../../core/constants";
 
 
 
@@ -139,7 +139,7 @@ function RoleManagementView(props) {
 					</HvListItem>
 					{studyData && studyData.length > 0 ? 
 						<HvListItem
-							onClick={() => { handleStudy(ROLE_ACCESS_STUDIES, ROLE_STUDY_EVENT_CLICK); setSelectedAccess(t('StudiesLabel')) }} className={classes.listItems}
+							onClick={() => { handleStudy(ROLE_ACCESS_STUDIES); setSelectedAccess(t('StudiesLabel')) }} className={classes.listItems}
 							classes={{
 								selected: classes.listSelected
 							}}
