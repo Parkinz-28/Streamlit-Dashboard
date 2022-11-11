@@ -46,13 +46,13 @@ function ProjectManagementView({ projectName, projectType }) {
   return (
     <HvContainer className={styling.containerStyling}>
       <HvGrid container className={styling.topPadding}>
-        <HvGrid item lg={6} className={styling.gridItemtopPadding}>
+        <HvGrid item xs={6} className={styling.gridItemtopPadding}>
           <HvTypography variant="sTitle">
             {t("Projects")}{" "}
-            {(allProjectsData && allProjectsData.search_projects.length === 0) || allProjectsData === undefined ? "" : `( ${allProjectsData && allProjectsData.search_projects.length} )`}
+            {(allProjectsData && allProjectsData.search_projects.length === 0) || allProjectsData === undefined ? "" : <HvTypography variant="xTitle">({allProjectsData && allProjectsData.search_projects.length})</HvTypography>}
           </HvTypography>
         </HvGrid>
-        <HvGrid item lg={6} className={styling.rightBase}>
+        <HvGrid item xs={6} className={styling.rightBase}>
           <HvButton
             startIcon={<Add color="white" />}
             category="primary"
@@ -79,13 +79,13 @@ function ProjectManagementView({ projectName, projectType }) {
       </HvGrid>
       <HvGrid item lg={12}>
         {projectDisplayType === "Grid" ? <Projects /> : ""}
-      </HvGrid>         
+      </HvGrid>
       <SnackBarView
-				openSnack={openSnack}
-				handleSnackClose={handleSnackClose}
-				snackMessage={snackMessage}
-				variant={variant}
-			/>
+        openSnack={openSnack}
+        handleSnackClose={handleSnackClose}
+        snackMessage={snackMessage}
+        variant={variant}
+      />
     </HvContainer>
   );
 };

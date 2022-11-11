@@ -28,7 +28,8 @@ function ProjectCard({ data, pinnedProjectsData }) {
         textStyles: {
             overflow: "hidden",
             textOverflow: "ellipsis",
-            width: '400px'
+            width: '400px',
+            whiteSpace: "nowrap"
         },
         container: {
             padding: "3% 5%",
@@ -89,7 +90,7 @@ function ProjectCard({ data, pinnedProjectsData }) {
             pointerEvents: "none"
         },
         buttonOnHold: {
-            minWidth: "110px"
+            minWidth: "95px"
         },
         buttonCompleted: {
             minWidth: "120px"
@@ -102,6 +103,15 @@ function ProjectCard({ data, pinnedProjectsData }) {
         },
         moreActionsButton: {
             transform: "rotate(90deg)"
+        },
+        onHoldTypograpghy: {
+            marginRight: "10px"
+        },
+        avatarTextStyles: {
+            color: theme.hv.palette.atmosphere.atmo1
+        },
+        actionCardStyles: {
+            padding: "0% 0%", alignItems: "center", height: "50px", marginTop: "25px"
         }
     }));
 
@@ -129,11 +139,12 @@ function ProjectCard({ data, pinnedProjectsData }) {
         }
         return tagDetails
     }
+
     return (
         <HvCard className={pageStyles.cardStyle}>
             <HvContainer className={pageStyles.container}>
-                <HvContainer className={pageStyles.topContainer}>
-                    <HvAvatar size='MD'>{data.short_name.toUpperCase()}</HvAvatar>
+                <HvCardContent className={pageStyles.topContainer}>
+                    <HvAvatar size='MD' backgroundColor="acce1"><HvTypography variant="highlightText" className={pageStyles.avatarTextStyles}>{`${data.short_name.toUpperCase()}`}</HvTypography></HvAvatar>
                     <HvContainer className={pageStyles.containerLeftPadding} key={data.project_name}>
                         <HvContainer className={pageStyles.topContainerElements}>
                             <HvTypography variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
@@ -165,31 +176,30 @@ function ProjectCard({ data, pinnedProjectsData }) {
                             {displayTags(data && data.tags, MAX_TAGS)}
                         </HvContainer>
                     </HvContainer>
-                </HvContainer>
-                <HvContainer className={pageStyles.middleContainer} key={data.project_name}>
+                </HvCardContent>
+                <HvCardContent className={pageStyles.middleContainer} key={data.project_name}>
                     <HvButton category="secondary" className={pageStyles.buttonStyles} onClick={() => goToExpertGroup(data)}>{t("ExpertGroup")}</HvButton>
                     <HvButton category="secondary" className={pageStyles.buttonStyles} onClick={() => goToTender(data)}>{t("Tender")}</HvButton>
                     <HvButton category="secondary" className={pageStyles.buttonStyles} onClick={() => goToExecution(data)}>{t("Execution")}</HvButton>
-                </HvContainer>
-                <hr className={pageStyles.seperatorLineStyles} />
-                <HvContainer className={pageStyles.bottomContainer} key={data.short_name}>
+                </HvCardContent>
+                <HvActionBar className={pageStyles.actionCardStyles}>
                     <HvContainer className={pageStyles.bottomContainerLeft}>
                         <img src={ICONS.TIMEMINI} /><HvTypography><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography>
                     </HvContainer>
                     {data.status === projectStatus.DRAFT ? <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<DraftCircle />} className={pageStyles.buttonPadding} /><HvTypography>{t("Draft")}</HvTypography></HvButton> :
                         data.status === projectStatus.ACTIVE ? <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonActive].join(" ")}><HvBadge icon={<ActiveCircle />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.activeTextStyles}>{t("Active")}</HvTypography></HvButton> :
                             data.status === projectStatus.COMPLETED ? <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonCompleted].join(" ")}><HvBadge icon={<CompletedTick />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.completedTextStyles}>{t("Completed")}</HvTypography></HvButton> :
-                                <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonOnHold].join(" ")}><HvBadge icon={<Pause />} className={pageStyles.buttonPadding} /><HvTypography>{t("OnHold")}</HvTypography></HvButton>
+                                <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonOnHold].join(" ")}><HvBadge icon={<Pause />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.onHoldTypograpghy}>{t("OnHold")}</HvTypography></HvButton>
                     }
-                </HvContainer>
-            </HvContainer>        
+                </HvActionBar>
+            </HvContainer>
             <SnackBarView
-				openSnack={openSnack}
-				handleSnackClose={handleSnackClose}
-				snackMessage={t("MaxLimitReached")}
-				variant="error"
-			/>
-        </HvCard>
+                openSnack={openSnack}
+                handleSnackClose={handleSnackClose}
+                snackMessage={t("MaxLimitReached")}
+                variant="error"
+            />
+        </HvCard >
     )
 }
 ProjectCard.propTypes = {
