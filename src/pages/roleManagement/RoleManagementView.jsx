@@ -8,9 +8,11 @@ import {
 	HvGrid,
 	HvAvatar,
 	HvListItem,
-	HvListContainer
+	HvListContainer,
+	HvButton,
+	HvInput
 } from "@hitachivantara/uikit-react-core";
-import { People } from "@hitachivantara/uikit-react-icons";
+import { People, Add } from "@hitachivantara/uikit-react-icons";
 import { useTheme } from "styled-components";
 import UserListView from "../../components/userDetailsListView/UserListView";
 import { ROLE_ACCESS_STUDIES } from "./../../core/constants";
@@ -18,7 +20,7 @@ import { ROLE_ACCESS_STUDIES } from "./../../core/constants";
 
 
 function RoleManagementView(props) {
-	const { selectedStudy, studiesData, selectedAccess, handleRole, handleStudy, showStudies, setRoleContent, setSelectedAccess, roleContent, rolesData } = useRoleManagement(props);
+	const { selectedStudy, studiesData, selectedAccess, handleRole, handleStudy, showStudies, setRoleContent, setSelectedAccess, roleContent, rolesData, onSearch, search } = useRoleManagement(props);
 	const useStyles = makeStyles((theme) => ({
 		container: {
 			display: "flex",
@@ -58,9 +60,6 @@ function RoleManagementView(props) {
 		roleAssignmentContent: {
 			width: "100%"
 		},
-		textContent: {
-			marginTop: "10px"
-		},
 		sideNavBarTitle: {
 			fontWeight: 600,
 			padding: "10px 10px 10px 0",
@@ -71,7 +70,8 @@ function RoleManagementView(props) {
 		},
 		titleFontHighlight: {
 			fontWeight: 600,
-			fontSize: "14px"
+			fontSize: "14px",
+			marginTop: "10px"
 		},
 		studyTextStyle: {
 			padding: "4px",
@@ -82,13 +82,17 @@ function RoleManagementView(props) {
 		},
 		listSelectedColor: {
 			color: theme.hv.palette.accent.acce2
-		}
+		},
+		rightBase: { display: "flex", justifyContent: "flex-end" },
+		roleAssignmentContainer: {
+			"padding": "4px 30px 30px 0"
+		},
+		buttonMargin: { marginRight: "2.5%" }
 	}));
 
 	const theme = useTheme();
 	const classes = useStyles();
 	const { t } = useTranslation();
-
 	let studyData = studiesData ? studiesData.map((study) => {
 		return (
 			<HvListItem
@@ -173,10 +177,30 @@ function RoleManagementView(props) {
 			</HvGrid>
 			<HvGrid className={classes.roleAssignmentContent}>
 				{roleContent && roleContent?.description?.length > 0 &&
-					<><HvBadge icon={<People />} /><HvGrid className={classes.textContent}>
-						<HvTypography className={classes.titleFontHighlight}>{roleContent?.description?.split("|")[1]}</HvTypography>
-						<UserListView selectedAccess={selectedAccess} role={roleContent.role} studyId={selectedStudy?.study_id}/>
-					</HvGrid></>
+					<>
+						<HvGrid container className={classes.roleAssignmentContainer} >
+							<HvGrid item xs={6}>
+							<HvBadge icon={<People />} />
+							<HvTypography className={classes.titleFontHighlight}>{roleContent?.description?.split("|")[1]}</HvTypography>
+							</HvGrid>
+							<HvGrid item xs={6} className={classes.rightBase}>
+								<HvButton
+									startIcon={<Add color="white" />}
+									category="primary"
+									id={"role_management_add_new_member"}
+									className={classes.buttonMargin}
+									onClick={() => {
+									}}
+								>
+									{" "}
+									{t('NewItemMembersLabel')}
+								</HvButton>
+								<HvInput type="search" placeholder="Search" onEnter={(e, value) => onSearch(e, value)}/>
+
+							</HvGrid>
+						</HvGrid>
+							<UserListView selectedAccess={selectedAccess} role={roleContent.role} studyId={selectedStudy?.study_id} searchString={search}/>
+						</>
 				}
 			</HvGrid>
 		</HvGrid>

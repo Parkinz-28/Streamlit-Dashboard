@@ -117,5 +117,8 @@
     "TimeoutTooltipLabel": "Timeout period will be used to terminate the task if it exceeds the expected run time.",
     "InvalidChaqracter": "Invalid characters",
     "NoUserFound": "There are no users found with this role",
-    "RevokeButton": "Revoke"
+    "RevokeButton": "Revoke",
+    "NewItemMembersLabel": "New Member",
+    "YourSearch": "Your search",
+    "NotMatch": "did not match any records"
 }

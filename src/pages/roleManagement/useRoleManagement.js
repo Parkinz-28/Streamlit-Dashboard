@@ -26,6 +26,7 @@ const useRoleManagement = () => {
 	const [roleContent, setRoleContent] = useState("default");
     const [studiesData, setStudiesData] = useState([]);
 	const [showStudies, setShowStudies] = useState(false);
+	const [ search, setOnSearch ] = useState("");
 
 	useEffect(() => {
 		handleRole(ROLE_ACCESS_APPLICATION);
@@ -60,7 +61,11 @@ const useRoleManagement = () => {
 		});
     };
 
-	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy }
+	const onSearch = (e, value) => {
+		setOnSearch(value);
+	}
+	
+	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, search }
 };
 
 export default useRoleManagement;

@@ -26,9 +26,10 @@ const useProfilePic = (props) => {
                 setImage(null);
             })
         }).catch(error =>{
-            console.log(error);
+            setLoading(false);
+            setImage(null);
         });
-    }, [props.value]);
+    }, [image]);
 
 
 
