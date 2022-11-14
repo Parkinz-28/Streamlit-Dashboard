@@ -85,8 +85,8 @@ const useCreateNewProject = (props) => {
  * Schema to display validation message
  */
   let schemaDetails = {
-    name: yup.string().required(t("StudyNameReqMessage")).max(50, t('TitleLimitErrMessage')).trim(),
-    shortName: yup.string().required(t("ShortNameReqMessage")).max(4, t('ShortNameLimitErrMessage')).trim(),
+    name: yup.string().required(t("ProjectTitleReqMessage")).max(50, t('TitleLimitErrMessage')).trim(),
+    shortName: yup.string().required(t("ProjectShortTitleReqMessage")).max(4, t('ShortTitleLimitErrMessage')).trim(),
   };
 
   stations.map((element, index) => {
