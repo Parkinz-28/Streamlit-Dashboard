@@ -15,7 +15,7 @@ const useCreateEditStudyGroup = (props) => {
 
 
     const { t } = useTranslation();
-    
+
     const schema = yup.object().shape({
         name: yup.string().required(t('EnterName')).max(60, t('NameLimitErrMessage')).trim(),
         description: yup.string().max(500, t('DescriptionLimitErrMessage')).nullable(),
@@ -64,7 +64,7 @@ const useCreateEditStudyGroup = (props) => {
                     name: data.name,
                     study_resource_group_id: editGroup.study_resource_group_id
                 }
-                closeDialog(SUCCESS,saveObj);
+                closeDialog(SUCCESS, saveObj);
             }, () => {
                 closeDialog(ERROR);
             });
@@ -85,7 +85,7 @@ const useCreateEditStudyGroup = (props) => {
                     name: data.name,
                     study_resource_group_id: res.data.insert_study_resource_group.returning[0].study_resource_group_id
                 }
-                closeDialog(SUCCESS,saveObj);
+                closeDialog(SUCCESS, saveObj);
             }, () => {
                 closeDialog(ERROR);
             });
@@ -94,7 +94,7 @@ const useCreateEditStudyGroup = (props) => {
     };
 
     const handleClose = () => {
-        if (getValues('name') || getValues('description')) {
+        if ((editGroup.name != getValues(NAME_SCHEMA)) || (editGroup.description != getValues(DESCRIPTION))) {
             setConfirmationDialog(true);
         } else {
             closeDialog(CLOSE);

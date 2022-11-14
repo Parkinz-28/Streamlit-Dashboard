@@ -21,3 +21,23 @@ query GetStudyResourceGroups($study_id: Int) {
     study_resource_group_id
   }
 }`;
+
+export const GET_STUDY_GROUPS_RESOURCES = gql`
+query Search_Resources($objects: search_tasks_args!, $studyResourceGroupId: Int!) {
+  search_tasks(args: $objects, where: {study_resource_group_id: {_eq: $studyResourceGroupId}}) {
+    resource_name
+    resource_id
+    status
+    study_resource_group_id
+    tags {
+      entity_id
+      entity_type
+      name
+      value
+    }
+    task_type
+    workspace_id
+    description
+    reference
+  }
+}`;

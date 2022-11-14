@@ -117,6 +117,7 @@ function StudyGroupsView(props) {
         handleCloseDataDialog,
         openSnack, setOpenSnack,
         variant, setVariant, snackMessage, setSnackMessage, handleSnackClose,
+        resourceList
     } = useStudieGroups(props);
     const theme = useTheme();
     const classes = useStyles();
@@ -200,7 +201,7 @@ function StudyGroupsView(props) {
                             </HvPanel>
                         </HvGrid>
                         <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
-                            <StudyResourceListView />
+                            <StudyResourceListView resourceList={resourceList} />
                         </HvGrid>
                     </HvGrid>
                 </HvGrid>
