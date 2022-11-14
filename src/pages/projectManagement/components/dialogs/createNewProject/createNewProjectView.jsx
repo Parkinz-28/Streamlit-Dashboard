@@ -12,6 +12,7 @@ import {
   HvLabel,
   HvDropdown,
   HvAvatar,
+  HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Add } from "@hitachivantara/uikit-react-icons";
@@ -68,6 +69,13 @@ const useStyles = makeStyles((theme) => ({
     borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
     padding: 15,
     marginTop: 20,
+  },
+  hyphenStyling: {
+    "&.HvTypography-normalText": {
+      fontSize: '20px',
+      paddingBottom: '4px',
+      color:theme.hv.palette.atmosphere.atmo1
+    }
   }
 }));
 
@@ -159,7 +167,7 @@ const appStyles = defaultAppStyles();
         className={styling.dialogPopUp}
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
-            <HvDialogTitle className={styling.projectLabelIcon} customIcon={<HvAvatar size="XS">--</HvAvatar>}>{t("projectLabel")}</HvDialogTitle>
+            <HvDialogTitle className={styling.projectLabelIcon} customIcon={<HvAvatar size="XS"><HvTypography className={styling.hyphenStyling}>--</HvTypography></HvAvatar>}>{t("projectLabel")}</HvDialogTitle>
           <HvDialogContent>{t("CreateProjectInstruction")}</HvDialogContent>
           <div className={styling.dialogHeaderBorder}></div>
 
