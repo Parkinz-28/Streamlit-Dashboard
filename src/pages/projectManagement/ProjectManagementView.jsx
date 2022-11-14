@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { makeStyles } from "@mui/styles";
 import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,7 @@ import {
   HvSnackbar,
   HvPanel
 } from "@hitachivantara/uikit-react-core";
+import TagFiltersView from "../../components/tagFilters/TagFiltersView";
 import { Cards, Filters, List, Add } from "@hitachivantara/uikit-react-icons";
 import { projectListDisplayType } from "../../core/enums";
 import { CreateNewProject } from "./components";
@@ -32,7 +33,7 @@ const useStyles = makeStyles((theme) => ({
     paddingTop: "80px", height: "calc(100vh - 80px)", overflowY: "auto", overflowX: "hidden",
   },
   panelStyling: { position: "fixed", zIndex: "9", background: `${theme.hv.palette.atmosphere.atmo2}`, padding: "10px 0 5px 0", maxWidth: "99%" },
-  filterContainerStyling: { position: "fixed", zIndex: "9", background: `${theme.hv.palette.atmosphere.atmo2}`, padding: "5px 0", marginTop: "45px", maxWidth: "99%" }
+  filterContainerStyling: { position: "fixed", zIndex: "9", background: `${theme.hv.palette.atmosphere.atmo2}`, padding: "5px 0", marginTop: "45px", maxWidth: "99%" },
 }));
 
 
@@ -90,8 +91,10 @@ function ProjectManagementView({ projectName, projectType }) {
           </HvGrid>
         </HvGrid>
       </HvContainer>
-      {display ? <HvContainer width="100%" height="45px" className={styling.filterContainerStyling}><HvButton icon><Add /></HvButton></HvContainer> : ""}
-      <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
+      {display ? <HvContainer width="100%" height="45px" className={styling.filterContainerStyling}> 
+      {/* <HvButton onClick={() => setShowTagFilter(!showTagFilter)} icon><Add /></HvButton>  */}
+           <TagFiltersView className={styling.tagFilterView} /> </HvContainer> : ""}
+           <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
         {projectDisplayType === "Grid" ? <Projects /> : ""}
       </HvGrid>
       <SnackBarView
@@ -103,7 +106,6 @@ function ProjectManagementView({ projectName, projectType }) {
     </HvContainer >
   );
 };
-
 
 ProjectManagementView.propTypes = {
 
