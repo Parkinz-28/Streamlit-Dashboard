@@ -3,7 +3,7 @@ import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import { HvPanel, HvGrid, HvStack, HvTypography, HvButton, HvBadge, HvInput, HvOverflowTooltip } from "@hitachivantara/uikit-react-core";
 import { ArchiveNew, Edit, Add, Filters, Archive } from "@hitachivantara/uikit-react-icons"
-import useStudieGroups from "./useStudieGroups";
+import useStudyGroups from "./useStudyGroups";
 import NewStudyItemView from "../newStudyItem/NewStudyItemView";
 import ComputingTaskView from "../tasks/computingTask/ComputingTaskView";
 import DataModelView from "../tasks/dataModel/DataModelView";
@@ -118,7 +118,7 @@ function StudyGroupsView(props) {
         openSnack, setOpenSnack,
         variant, setVariant, snackMessage, setSnackMessage, handleSnackClose,
         resourceList
-    } = useStudieGroups(props);
+    } = useStudyGroups(props);
     const theme = useTheme();
     const classes = useStyles();
     const { t } = useTranslation();
@@ -149,7 +149,7 @@ function StudyGroupsView(props) {
                                 <HvTypography className={classes.groupDialogTitle}>{t('StudyGroupDialogTitle')}</HvTypography>
                             </HvGrid>
                             <HvGrid item xs={1} sm={2} md={2} lg={2} xl={2}>
-                                <HvButton id="addStudy" icon category="ghost" onClick={() => {
+                                <HvButton id="addStudyGroup" icon category="ghost" onClick={() => {
                                     props.setOpenDialog(true);
                                 }}>
                                     <HvBadge icon={<ArchiveNew />} />
@@ -171,7 +171,7 @@ function StudyGroupsView(props) {
                                             <HvStack direction="row" spacing={"xs"}>
                                                 <HvBadge icon={<Archive />} />
                                                 <HvTypography className={classes.studyGroupViewTextStyle} variant="highlightText" component='h5'>{selectedStudyGroup?.name}</HvTypography>
-                                                <HvButton id="editStudy" icon category="ghost"><Edit onClick={() => { editStudyGroup(selectedStudyGroup) }}></Edit></HvButton>
+                                                <HvButton id="editStudyGroup" icon category="ghost"><Edit onClick={() => { editStudyGroup(selectedStudyGroup) }}></Edit></HvButton>
                                             </HvStack>
                                         </HvGrid>
                                         <HvGrid item xs={2} sm={4} md={4} lg={6} xl={6}>

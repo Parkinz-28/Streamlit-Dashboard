@@ -23,7 +23,7 @@ query GetStudyResourceGroups($study_id: Int) {
 }`;
 
 export const GET_STUDY_GROUPS_RESOURCES = gql`
-query Search_Resources($objects: search_tasks_args!, $studyResourceGroupId: Int!) {
+query SearchResources($objects: search_tasks_args!, $studyResourceGroupId: Int!) {
   search_tasks(args: $objects, where: {study_resource_group_id: {_eq: $studyResourceGroupId}}) {
     resource_name
     resource_id

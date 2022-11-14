@@ -71,6 +71,9 @@ const useStyles = makeStyles((theme) => ({
   tableContentRow: {
     background: theme.palette.atmo1,
   },
+  tableContentRowDisplay: {
+    display: "none"
+  },
 }));
 
 
@@ -112,7 +115,7 @@ function StudyResourceListView(props) {
                       <HvTableCell {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
                     ))}
                   </HvTableRow>
-                  <HvTableRow className={classes.tableContentRow} style={{ display: row.isExpanded ? null : "none" }}>
+                  <HvTableRow className={`${classes.tableContentRow} ${row.isExpanded ? "" : classes.tableContentRowDisplay}`}>
                     <HvTableCell className={classes.tableCell} colSpan="100%">
                       <div className={classes.subElementContainer}>
                         <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
