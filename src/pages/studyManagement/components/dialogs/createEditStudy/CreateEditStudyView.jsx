@@ -81,6 +81,7 @@ const CreateEditStudyView = (props) => {
                                             status={parseStatus(name)}
                                             className={appStyles.inputDefaultStyle}
                                             disableClear
+                                            required
                                             placeholder={t('TextAreaPlaceHolder')}
                                             statusMessage={parseStatusMessage(name)}
                                             defaultValue={props.selectedStudyData.name}
@@ -99,6 +100,7 @@ const CreateEditStudyView = (props) => {
                                         <HvInput
                                             name={name}
                                             label={t('ShortName')}
+                                            required
                                             id={"create-edit-study_short-name"}
                                             placeholder={t("TextAreaPlaceHolder")}
                                             status={parseStatus(name)}
@@ -150,11 +152,11 @@ const CreateEditStudyView = (props) => {
             </HvDialog>
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.handleCreateStudyDialog} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView
-				openSnack={openSnack}
-				handleSnackClose={handleSnackClose}
-				snackMessage={snackMessage}
-				variant={variant}
-			/>
+                openSnack={openSnack}
+                handleSnackClose={handleSnackClose}
+                snackMessage={snackMessage}
+                variant={variant}
+            />
         </>
     );
 };

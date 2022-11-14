@@ -9,7 +9,7 @@ import {
   MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, COMPUTING, MIN_TIMEOUT_LIMIT, DEFAULT_TIMEOUT_VALUE
 } from "../../../../../core/constants";
 import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DATA_MODEL } from "../../../../../core/services/dataService/studyManagement/tasks/queries";
-import { CREATE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
+import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
 import { useMutation, useQuery } from "@apollo/client";
 import { taskStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "../../../../../core/enums";
 
@@ -38,6 +38,7 @@ const useComputingTask = (props) => {
     }
   });
   const [createComputingTask] = useMutation(CREATE_COMPUTING_TASK);
+  const [updateComputingTask] = useMutation(UPDATE_COMPUTING_TASK);
 
 
   useEffect(() => {
@@ -149,34 +150,71 @@ const useComputingTask = (props) => {
    */
 
   const onSubmit = (data) => {
-    const createComputingResponce = createComputingTask({
-      variables: {
-        object: {
-          task_name: data.name,
-          task_status: data.state,
-          description: data.description ? data.description : "",
-          study_resource_group_id: props.selectedStudyGroup?.study_resource_group_id,
-          task_type: COMPUTING,
-          tags: { data: listOfTags },
-          computing_executable_filepath: "",
-          computing_platform_type: data.operatingSystem,
-          computing_app_type: data.applicationType,
-          input_data_model_id: data.inputModel,
-          is_multi_input: data.inputCheck ? data.inputCheck : false,
-          output_data_model_id: data.outputModel,
-          is_multi_output: data.outputCheck,
-          computing_timeout: data.timeout,
-          computing_timeout_unit: data.measure
+    let createUpdateComputingResponce;
+    const isCreateResponce = true;
+    if (isCreateResponce) {
+      createUpdateComputingResponce = createComputingTask({
+        variables: {
+          object: {
+            study_id: props.selectedStudy?.study_id,
+            task_name: data.name,
+            task_status: data.state,
+            description: data.description ? data.description : "",
+            study_resource_group_id: props.selectedStudyGroup?.study_resource_group_id,
+            task_type: COMPUTING,
+            tags: { data: listOfTags },
+            computing_executable_filepath: "",
+            computing_platform_type: data.operatingSystem,
+            computing_app_type: data.applicationType,
+            input_data_model_id: data.inputModel,
+            is_multi_input: data.inputCheck ? data.inputCheck : false,
+            output_data_model_id: data.outputModel,
+            is_multi_output: data.outputCheck,
+            computing_timeout: data.timeout,
+            computing_timeout_unit: data.measure
+          }
         }
-      }
-    });
-    createComputingResponce.then(res => {
-      props.handleCloseComputingDialog(false, true);
-    }, err => {
-      setVariant(ERROR);
-      setSnackMessage(t("ComputingFailedMessage"));
-      setOpenSnack(true);
-    });
+      });
+      createUpdateComputingResponce.then(res => {
+        props.handleCloseComputingDialog(false, true);
+      }, err => {
+        setVariant(ERROR);
+        setSnackMessage(t("ComputingFailedMessage"));
+        setOpenSnack(true);
+      });
+    }
+    else {
+      createUpdateComputingResponce = updateComputingTask({
+        variables: {
+          "taskId": 85,
+          "object":
+          {
+            "task_name": "task1",
+            "task_status": "Draft",
+            "description": "",
+            "study_resource_group_id": 3,
+            "task_type": "Computing",
+            "computing_executable_filepath": "",
+            "computing_platform_type": "Linux",
+            "computing_app_type": "Matlab",
+            "input_data_model_id": 1,
+            "is_multi_input": true,
+            "output_data_model_id": 2,
+            "is_multi_output": true,
+            "computing_timeout": 122,
+            "computing_timeout_unit": ""
+
+          },
+          "taggedData": {
+            "name": "tagb921",
+            "value": "new1",
+            "entity_type": "TASK",
+            "entity_id": 85
+          }
+        }
+      });
+    }
+
   };
 
   const handleSnackClose = (event, reason) => {

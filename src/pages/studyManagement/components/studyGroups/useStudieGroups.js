@@ -43,7 +43,7 @@ const useStudieGroups = (props) => {
         setComputingTask(isOpen);
         if (createEditComputingResponce) {
             setVariant(SUCCESS);
-            setSnackMessage(t("CreateStudySuccesMessage"));
+            setSnackMessage(t("ComputingSuccesMessage"));
             setOpenSnack(true);
         }
     }
@@ -64,7 +64,7 @@ const useStudieGroups = (props) => {
         computingTask,
         handleCloseComputingDialog,
         openSnack, setOpenSnack,
-        variant, setVariant, snackMessage, setSnackMessage, handleSnackClose,dataModel, setDataModel, handleCloseDataDialog
+        variant, setVariant, snackMessage, setSnackMessage, handleSnackClose, dataModel, setDataModel, handleCloseDataDialog
     }
 };
 

@@ -95,6 +95,7 @@ const ComputingTaskView = (props) => {
                                         <HvInput
                                             name={name}
                                             label={t('Name')}
+                                            required
                                             id={"computing_task_name"}
                                             className={appStyles.inputDefaultStyle}
                                             placeholder={t('TextAreaPlaceHolder')}
@@ -156,6 +157,7 @@ const ComputingTaskView = (props) => {
                                     render={({ field: { name } }) => (
                                         <HvDropdown
                                             label={t('OsLabel')}
+                                            required
                                             values={osListData}
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
@@ -266,6 +268,9 @@ const ComputingTaskView = (props) => {
                                             onBlur={(evt, value) =>
                                                 setValue(name, value, { shouldValidate: true })
                                             }
+                                            onChange={(evt, value) => {
+                                                setIsDirty(true);
+                                            }}
                                         />
                                     )}>
                                 </Controller>
@@ -277,6 +282,7 @@ const ComputingTaskView = (props) => {
                                     render={({ field: { name } }) => (
                                         <HvDropdown
                                             label={t('MeasureLabel')}
+                                            required
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
                                             values={measureList}

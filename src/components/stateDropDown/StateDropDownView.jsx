@@ -32,6 +32,7 @@ function StateDropDownView(props) {
         <HvDropdown
             name={props.name}
             label={t('State')}
+            required
             variableWidth={true}
             values={getStateList(props.stateValues)}
             status={props.parseStatus(props.name)}
