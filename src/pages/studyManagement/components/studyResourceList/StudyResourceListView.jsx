@@ -33,6 +33,9 @@ const useStyles = makeStyles((theme) => ({
       visibility: "hidden"
     },
   },
+  columnsNameContent: {
+    alignSelf: "center"
+  },
   chip: {
     height: "20px",
     marginRight: "5px",
@@ -41,6 +44,7 @@ const useStyles = makeStyles((theme) => ({
   Active: { color: theme.hv.palette.semantic.sema1 },
   Draft: { color: theme.hv.palette.base.base2 },
   Archived: { color: theme.hv.palette.atmosphere.atmo5 },
+
   pageSizeOptions: {
     position: "relative",
     paddingTop: "16px"
@@ -48,7 +52,25 @@ const useStyles = makeStyles((theme) => ({
   pageNavigator: {
     justifyContent: "center"
   },
-
+  columnsNameCell: {
+    display: "flex"
+  },
+  columnsNameImg: {
+    alignSelf: "center",
+    paddingRight: "10px"
+  },
+  tableHeaderContainer: {
+    maxHeight: 600
+  },
+  tableCell: {
+    paddingBottom: 0,
+    paddingTop: 0,
+    textAlign: "center",
+    height: 100
+  },
+  tableContentRow: {
+    background: theme.palette.atmo1,
+  },
 }));
 
 
@@ -57,7 +79,7 @@ function StudyResourceListView(props) {
   const theme = useTheme();
   const { t } = useTranslation();
 
-  const { pageSize, data, pageSizeOptions, page, numPages, columns, setPage, setPageSize} = useStudyResourceList(props, classes);
+  const { pageSize, data, pageSizeOptions, page, numPages, columns, setPage, setPageSize, editStudyGroupResources } = useStudyResourceList(props, classes);
   const { getTableProps, getTableHeadProps, getTableBodyProps, prepareRow, headerGroups, rows } = useHvData(
     {
       columns, data, disableCreateExpandButton: true, stickyHeader: true,
@@ -69,7 +91,7 @@ function StudyResourceListView(props) {
 
   return (
     <>
-      <HvTableContainer style={{ maxHeight: 600 }}>
+      <HvTableContainer className={classes.tableHeaderContainer}>
         <HvTable {...getTableProps()}>
           <HvTableHead {...getTableHeadProps()} className={classes.tableHeaderBgColor}>
             {headerGroups.map((headerGroup) => (
@@ -85,21 +107,13 @@ function StudyResourceListView(props) {
               prepareRow(row);
               return (
                 <React.Fragment key={row.id}>
-                  <HvTableRow {...row.getRowProps()} className={classes.expandCell}>
+                  <HvTableRow {...row.getRowProps()} className={classes.expandCell} onClick={(e) => { editStudyGroupResources(e,row.original.resource_id) }}>
                     {row.cells.map((cell) => (
                       <HvTableCell {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
                     ))}
                   </HvTableRow>
-                  <HvTableRow
-                    style={{
-                      display: row.isExpanded ? null : "none",
-                      background: theme.palette.atmo1,
-                    }}
-                  >
-                    <HvTableCell
-                      style={{ paddingBottom: 0, paddingTop: 0, textAlign: "center", height: 100 }}
-                      colSpan="100%"
-                    >
+                  <HvTableRow className={classes.tableContentRow} style={{ display: row.isExpanded ? null : "none" }}>
+                    <HvTableCell className={classes.tableCell} colSpan="100%">
                       <div className={classes.subElementContainer}>
                         <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
                           <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>

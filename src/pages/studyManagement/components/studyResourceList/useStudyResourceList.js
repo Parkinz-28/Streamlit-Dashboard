@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { hvExpandColumn, hvTextColumn } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "../../../../assets/icons/icons";
+import { DATAMODEL} from "../../../../core/constants"
+
 // Every function must have comments
 /**
  * <Function description>
@@ -17,6 +19,12 @@ const useStudyResourceList = (props, classes) => {
     const [page, setPage] = useState(0);
     const [numPages, setNumPages] = useState(0);
 
+    const editStudyGroupResources = (event,id) => {
+        if(event.target.className == 'HvIconBase-root HvIconBase-xs' || event.target.parentElement.className == 'HvIconBase-root HvIconBase-xs' ) {
+            return false;
+        }
+    }
+
 
     const getColumns = () => [
         hvTextColumn({
@@ -25,9 +33,9 @@ const useStudyResourceList = (props, classes) => {
             cellType: "alpha-numeric",
             Cell: (cellData) => {
                 return (
-                    <div>
-                        <div style={{ alignSelf: "center", paddingRight: "10px" }}>{cellData.row.original.task_type == 'Data Model' ? <img src={ICONS.DATAMODEL} /> : <img src={ICONS.COMPUTINGTASK} />}</div>
-                        <div style={{ alignSelf: "center" }}>
+                    <div className={classes.columnsNameCell}>
+                        <div className={classes.columnsNameImg}>{cellData.row.original.task_type == DATAMODEL ? <img src={ICONS.DATAMODEL} /> : <img src={ICONS.COMPUTINGTASK} />}</div>
+                        <div className={classes.columnsNameContent}>
                             {`${cellData.cell.value}`}
                         </div>
                     </div>
@@ -79,7 +87,7 @@ const useStudyResourceList = (props, classes) => {
     }, []);
 
     const [data, setData] = useState(resourceList ?? [].slice(pageSize * page, pageSize * (page + 1)));
-    return { pageSize, data, pageSizeOptions, page, numPages, columns, setPage, setPageSize };
+    return { pageSize, data, pageSizeOptions, page, numPages, columns, setPage, setPageSize, editStudyGroupResources };
 }
 
 export default useStudyResourceList;
