@@ -1,9 +1,172 @@
-import React from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import useStudyResourceList from "./useStudyResourceList";
+import { hvExpandColumn, HvGrid, HvPagination, HvStack, HvTable, HvTableBody, HvTableCell, HvTableContainer, HvTableHead, HvTableHeader, HvTableRow, HvTag, hvTagColumn, hvTextColumn, HvTypography, useHvData, useHvPagination, useHvRowExpand, useHvRowSelection, useHvTableSticky } from "@hitachivantara/uikit-react-core";
+import { makeStyles, useTheme } from "@mui/styles";
+import { useTranslation } from 'react-i18next';
+import PropTypes from "prop-types";
 
-function StudyResourceListView() {
-    return (
-        <div>StudyResourceList</div>
-    )
+const useStyles = makeStyles((theme) => ({
+
+  subElementTitle: {
+    display: 'flex',
+    justifyContent: 'flex-start',
+    lineHeight: "16px",
+    alignItems: "center",
+    letterSpacing: "0.36px",
+  },
+
+  tableHeaderBgColor: {
+    backgroundColor: theme.palette.atmo3,
+    "& .HvTableHeader-head": {
+      background: "none"
+    },
+  },
+  subElementContent: {
+    padding: "10px 0",
+    textAlign: "left"
+  },
+  subElementContainer: {
+    padding: "10px 0"
+  },
+  expandCell: {
+    "& .HvOverflowTooltip-tooltipAnchor": {
+      visibility: "hidden"
+    },
+  },
+  columnsNameContent: {
+    alignSelf: "center"
+  },
+  chip: {
+    height: "20px",
+    marginRight: "5px",
+    marginTop: "4px"
+  },
+  Active: { color: theme.hv.palette.semantic.sema1 },
+  Draft: { color: theme.hv.palette.base.base2 },
+  Archived: { color: theme.hv.palette.atmosphere.atmo5 },
+
+  pageSizeOptions: {
+    position: "relative",
+    paddingTop: "16px"
+  },
+  pageNavigator: {
+    justifyContent: "center"
+  },
+  columnsNameCell: {
+    display: "flex"
+  },
+  columnsNameImg: {
+    alignSelf: "center",
+    paddingRight: "10px"
+  },
+  tableHeaderContainer: {
+    maxHeight: 600
+  },
+  tableCell: {
+    paddingBottom: 0,
+    paddingTop: 0,
+    textAlign: "center",
+    height: 100
+  },
+  tableContentRow: {
+    background: theme.palette.atmo1,
+  },
+  tableContentRowDisplay: {
+    display: "none"
+  },
+}));
+
+
+function StudyResourceListView(props) {
+  const classes = useStyles();
+  const theme = useTheme();
+  const { t } = useTranslation();
+
+  const { pageSize, data, pageSizeOptions, page, numPages, columns, setPage, setPageSize, editStudyGroupResources } = useStudyResourceList(props, classes);
+  const { getTableProps, getTableHeadProps, getTableBodyProps, prepareRow, headerGroups, rows } = useHvData(
+    {
+      columns, data, disableCreateExpandButton: true, stickyHeader: true,
+    },
+    useHvRowExpand,
+    useHvPagination,
+    useHvTableSticky
+  );
+
+  return (
+    <>
+      <HvTableContainer className={classes.tableHeaderContainer}>
+        <HvTable {...getTableProps()}>
+          <HvTableHead {...getTableHeadProps()} className={classes.tableHeaderBgColor}>
+            {headerGroups.map((headerGroup) => (
+              <HvTableRow {...headerGroup.getHeaderGroupProps()}>
+                {headerGroup.headers.map((col) => (
+                  <HvTableHeader {...col.getHeaderProps()}>{col.render("Header")}</HvTableHeader>
+                ))}
+              </HvTableRow>
+            ))}
+          </HvTableHead>
+          <HvTableBody {...getTableBodyProps()}>
+            {rows.map((row) => {
+              prepareRow(row);
+              return (
+                <React.Fragment key={row.id}>
+                  <HvTableRow {...row.getRowProps()} className={classes.expandCell} onClick={(e) => { editStudyGroupResources(e,row.original.resource_id) }}>
+                    {row.cells.map((cell) => (
+                      <HvTableCell {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
+                    ))}
+                  </HvTableRow>
+                  <HvTableRow className={`${classes.tableContentRow} ${row.isExpanded ? "" : classes.tableContentRowDisplay}`}>
+                    <HvTableCell className={classes.tableCell} colSpan="100%">
+                      <div className={classes.subElementContainer}>
+                        <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
+                          <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
+                            <HvTypography variant="highlightText" component='h5' className={classes.subElementTitle}>{t('DescriptionAreaLabel')}</HvTypography>
+                            <HvStack direction="row" className={classes.subElementContent}>
+                              {row.original.description}
+                            </HvStack>
+                          </HvGrid>
+                          <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
+                            <HvTypography variant="highlightText" component='h5' className={classes.subElementTitle}>{t('TagsLabel')}</HvTypography>
+                            <HvStack direction="row" className={classes.subElementContent}>
+                              {(row.original.tags.map((tag) => {
+                                return (<HvTag key={tag.name} className={classes.chip} label={tag.name + ": " + tag.value}></HvTag>)
+                              }))}
+                            </HvStack>
+                          </HvGrid>
+                        </HvGrid>
+                      </div>
+                    </HvTableCell>
+                  </HvTableRow>
+                </React.Fragment>
+              );
+            })}
+          </HvTableBody>
+        </HvTable>
+      </HvTableContainer>
+      <HvPagination
+        id="pagination"
+        pages={numPages}
+        page={page}
+        canPrevious={page > 0}
+        canNext={page < numPages - 1}
+        pageSize={pageSize}
+        pageSizeOptions={pageSizeOptions}
+        onPageChange={(value) => setPage(value)}
+        onPageSizeChange={(value) => setPageSize(value)}
+        classes={{ pageSizeOptions: classes.pageSizeOptions, root: classes.pageNavigator }}
+        labels={{ pageSizeEntryName: "items" }}
+      />
+    </>
+  );
+
+}
+
+StudyResourceListView.propTypes = {
+  resourceList: PropTypes.array,
+}
+
+StudyResourceListView.defaultProps = {
+
 }
 
 export default StudyResourceListView;
