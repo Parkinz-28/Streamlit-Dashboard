@@ -25,6 +25,8 @@ import {
 import { ICONS } from "../../../../../assets/icons/icons";
 import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
 import StateDropDownView from "../../../../../components/stateDropDown/StateDropDownView";
+import DataModelParameters from "./components/dataModelParameters/DataModelParameters";
+
 const useStyles = makeStyles((theme) => ({
     dialogHeaderBorder: {
         borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
@@ -75,7 +77,7 @@ const DataModelView = (props) => {
         onDeleteTag, handleSubmit,
         control, setValue,
         openConfirmationDialog,
-        setConfirmationDialog, handleDataModelDialog } = useDataModel(props);
+        setConfirmationDialog, handleDataModelDialog, handleCreateNewGroup, newGroupState, handleClose } = useDataModel(props);
     const { t } = useTranslation();
     const classes = useStyles();
     const appStyles = defaultAppStyles();
@@ -157,9 +159,7 @@ const DataModelView = (props) => {
                             }}>
                                 <HvGrid container spacing={1} >
                                     <HvGrid item>
-                                        <HvButton className={classes.newGroupBtn} id="addStudy" icon category="ghost" onClick={() => {
-                                            ""
-                                        }}>
+                                        <HvButton className={classes.newGroupBtn} id="addStudy" icon category="ghost" onClick={handleCreateNewGroup}>
                                             <HvBadge icon={<ArchiveNew />} />
                                             {t("NewGroupLabel")}
                                         </HvButton>
@@ -195,6 +195,7 @@ const DataModelView = (props) => {
                 </form>
             </HvDialog>
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setDataModel} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+            {newGroupState && <DataModelParameters closeDialog={handleClose}/>}
         </>
     );
 };
