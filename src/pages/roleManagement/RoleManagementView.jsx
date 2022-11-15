@@ -58,7 +58,8 @@ function RoleManagementView(props) {
 			paddingTop: "10px"
 		},
 		roleAssignmentContent: {
-			width: "100%"
+			width: "100%",
+			paddingRight: '30px'
 		},
 		sideNavBarTitle: {
 			fontWeight: 600,
@@ -85,12 +86,11 @@ function RoleManagementView(props) {
 		},
 		rightBase: { display: "flex", justifyContent: "flex-end" },
 		roleAssignmentContainer: {
-			"padding": "4px 30px 30px 0"
+			"padding": "4px 0 30px 0"
 		},
 		buttonMargin: { marginRight: "2.5%" }
 	}));
 
-	const theme = useTheme();
 	const classes = useStyles();
 	const { t } = useTranslation();
 	let studyData = studiesData ? studiesData.map((study) => {
@@ -199,7 +199,7 @@ function RoleManagementView(props) {
 
 							</HvGrid>
 						</HvGrid>
-							<UserListView selectedAccess={selectedAccess} role={roleContent.role} studyId={selectedStudy?.study_id} searchString={search}/>
+							<UserListView pagination={true} selectedAccess={selectedAccess} role={roleContent.role} studyId={selectedStudy?.study_id} searchString={search}/>
 						</>
 				}
 			</HvGrid>

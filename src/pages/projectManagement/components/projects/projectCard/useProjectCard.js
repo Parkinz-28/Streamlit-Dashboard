@@ -22,6 +22,7 @@ const useProjectCard = () => {
   const [open, setOpen] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
   const [openSnack, setOpenSnack] = useState(false);
+  const [openDialog, setOpenDialog] = useState(false)
   const openPanel = (item, data) => {
     /**
      *  to get the context menu unique id for popper placement
@@ -30,7 +31,8 @@ const useProjectCard = () => {
       `${data.project_name}-children-container`
     );
     setOpen([item.id]);
-    setAnchorEl(item.id === INFO || item.id === MEMBER ? ancho : null);
+    setAnchorEl(item.id === INFO ? ancho : null);
+    setOpenDialog(item.id === MEMBER ? true : null)
   };
 
   const [pinProjects] = useMutation(PIN_PROJECTS, {
@@ -117,6 +119,13 @@ const useProjectCard = () => {
     }
   };
 
+   /**
+   * Function to close the Project Member dialog
+   */
+  const closeMemberDialog = () => {
+    setOpenDialog(false)
+  }
+
   /**
    * Displaying expert group popup
    */
@@ -159,6 +168,9 @@ const useProjectCard = () => {
     setAnchorEl,
     handleSnackClose,
     openSnack,
+    openDialog,
+    setOpenDialog,
+    closeMemberDialog,
   };
 };
 

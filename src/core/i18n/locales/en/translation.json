@@ -114,6 +114,11 @@
     "MaxLimitReached": "Maximum number of Pinned Projects reached",
     "Pinned": "Pinned",
     "All": "All",
+    "Save": "Save",
+    "Close": "Close",
+    "Managers": "Managers",
+    "Engineers": "Engineers",
+    "AddMember": "Add member",
     "TimeoutTooltipLabel": "Timeout period will be used to terminate the task if it exceeds the expected run time.",
     "InvalidChaqracter": "Invalid characters",
     "NoUserFound": "There are no users found with this role",
@@ -121,5 +126,6 @@
     "StateTag" : "State",
     "NewItemMembersLabel": "New Member",
     "YourSearch": "Your search",
-    "NotMatch": "did not match any records"
+    "NotMatch": "did not match any records",
+    "Revoke": "Revoke"
 }

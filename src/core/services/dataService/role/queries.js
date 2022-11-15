@@ -1,6 +1,6 @@
 import gql from "graphql-tag";
 
-export const GET_ALL_STUDY = gql`
+export const GET_ALL_STUDY_ROLE = gql`
   query GetAllStudies {
     study(order_by: {name: asc}) {
       name

@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
 import { INVALID, VALID, ERROR, CLICK_AWAY, NAME_SCHEMA, SHORT_NAME_SCHEMA, DESCRIPTION } from "../../../../../core/constants";
 import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries";
+import { GET_ALL_STUDY_ROLE } from "../../../../../core/services/dataService/role/queries";
 import { entityType } from "../../../../../core/enums";
 
 
@@ -39,9 +40,7 @@ const useCreateEditStudy = (props) => {
    * updated new created study to the server and refetch the all study data from server
    */
   const [createStudyData, { data, loading, error }] = useMutation(CREATE_STUDY, {
-    refetchQueries: [{
-      query: GET_ALL_STUDY
-    }]
+    refetchQueries: [{ query: GET_ALL_STUDY }, {query: GET_ALL_STUDY_ROLE}]
   });
 
   const [updateStudyData, { updateData, updateStudyloading, updateStudyerror }] = useMutation(UPDATE_STUDY, {

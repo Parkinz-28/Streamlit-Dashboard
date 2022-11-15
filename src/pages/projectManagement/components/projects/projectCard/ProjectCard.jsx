@@ -13,6 +13,7 @@ import { ICONS } from "../../../../../assets/icons/icons"
 import { HvTimeAgo } from "@hitachivantara/uikit-react-lab"
 import { MAX_TAGS } from "./../../../../../core/constants";
 import { SnackBarView } from "../../../../../components";
+import ProjectMembers from '../../dialogs/projectMembers/projectMembersView'
 
 function ProjectCard({ data, pinnedProjectsData }) {
     const useStyles = makeStyles((theme) => ({
@@ -115,7 +116,21 @@ function ProjectCard({ data, pinnedProjectsData }) {
         }
     }));
 
-    const { unPinnningProject, pinningProject, goToExpertGroup, goToTender, goToExecution, openPanel, anchorEl, setAnchorEl, handleSnackClose, openSnack, open } = useProjectCard();
+    const {
+      unPinnningProject,
+      pinningProject,
+      goToExpertGroup,
+      goToTender,
+      goToExecution,
+      openPanel,
+      anchorEl,
+      setAnchorEl,
+      handleSnackClose,
+      openSnack,
+      open,
+      openDialog,
+      closeMemberDialog,
+    } = useProjectCard();
     const { t } = useTranslation();
 
     const pageStyles = useStyles();
@@ -159,7 +174,7 @@ function ProjectCard({ data, pinnedProjectsData }) {
                                         openPanel(item, data);
                                     }}
                                     disablePortal={false}
-                                    keepOpened={true}
+                                    keepOpened={false}
                                     dataList={dropDownMenus}
                                     onClickOutside={(e) => {
                                         setAnchorEl(null);
@@ -169,6 +184,12 @@ function ProjectCard({ data, pinnedProjectsData }) {
                                     }}
                                     onContainerCreation={""}
                                 />
+                                {
+                                    openDialog && (
+                                        <ProjectMembers openDialog={openDialog}
+                                        closeMemberDialog={closeMemberDialog}/>
+                                    )
+                                }
                                 <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data} />
                             </HvContainer>
                         </HvContainer>
