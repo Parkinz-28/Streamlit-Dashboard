@@ -121,7 +121,7 @@ const StatePopper = ({ setAnchorEl }) => {
   const pageStyles = useStyles();
   return (<>
     <HvCheckBoxGroup value={stateCheckBoxValues} aria-label="Non-visible label sample" onChange={stateChecboxToggle} >
-      {stateData.project_status?.map((data, index) => <HvCheckBox kay={index} label={data.project_status} value={data.project_status} />)}
+      {stateData.project_status?.map((data, index) => <HvCheckBox kay={index} label={data.project_status.toLowerCase()  } value={data.project_status} />)}
     </HvCheckBoxGroup>
     <HvGrid className={pageStyles.buttonsGroup} >
       <HvButton onClick={() => setStateCheckBoxValues([])} category="secondary">{t('Clear')}</HvButton>

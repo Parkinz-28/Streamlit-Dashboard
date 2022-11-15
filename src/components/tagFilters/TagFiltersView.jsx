@@ -77,7 +77,7 @@ function TagFiltersView() {
         <HvContainer className={styling.filterContainer} >
           {showContextMenu && <HvSelectionList id="filterSelectionList" className={styling.selectionList} >
             {pageLocation === "project" ? <HvListItem className={styling.listItems} onClick={(event) => usersClick(event)} value="Users"> {t('Users')}  </HvListItem> : <></>}
-            <HvListItem className={styling.listItems} onClick={(event) => stateClick(event)} value="State"> {t('State')}</HvListItem>
+            <HvListItem className={styling.listItems} onClick={(event) => stateClick(event)} value="State"> {t('StateTag')}</HvListItem>
             {pageLocation === "project" ? <HvListItem className={styling.listItems} onClick={(event) => dateClick(event)} value="Date"> {t('Date')} </HvListItem> : <></>}
             {(pageLocation === 'project' && ProjectsTagData?.view_project_tags.length > 0) ? <HvTypography className={styling.tagContent} > {t('Tags')}</HvTypography> :
                 (studiesTagData?.search_study_resources_tag.length > 0) ? <HvTypography className={styling.tagContent} > {t('Tags')}</HvTypography> : <></>}
