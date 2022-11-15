@@ -48,7 +48,13 @@ function ProjectManagementView({ projectName, projectType }) {
     variant,
     snackMessage,
     handleSnackClose,
+    searchProjects,
     allProjectsData,
+    initialDisplay,
+    searchDisplay,
+    dataSearchProjects,
+    loadingSearchProjects,
+    changeDetector,
     openFilterComponent,
     display
   } = useProjectManagement();
@@ -84,18 +90,17 @@ function ProjectManagementView({ projectName, projectType }) {
                 handleCreateProjectDialog={handleCreateProjectDialog}
               />
             )}
-            <HvInput type="search" placeholder="Search" />
+            <HvInput type="search" placeholder="Search" onEnter={searchProjects} onChange={changeDetector} />
             <HvButton icon>
-              <Filters onClick={() => openFilterComponent()} />
+              <Filters onClick={openFilterComponent} />
             </HvButton>
           </HvGrid>
         </HvGrid>
       </HvContainer>
       {display ? <HvContainer width="100%" height="45px" className={styling.filterContainerStyling}> 
-      {/* <HvButton onClick={() => setShowTagFilter(!showTagFilter)} icon><Add /></HvButton>  */}
            <TagFiltersView className={styling.tagFilterView} /> </HvContainer> : ""}
            <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
-        {projectDisplayType === "Grid" ? <Projects /> : ""}
+        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} /> : ""}
       </HvGrid>
       <SnackBarView
         openSnack={openSnack}

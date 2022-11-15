@@ -118,5 +118,8 @@
     "InvalidChaqracter": "Invalid characters",
     "NoUserFound": "There are no users found with this role",
     "RevokeButton": "Revoke",
-    "StateTag" : "State"
+    "StateTag" : "State",
+    "NewItemMembersLabel": "New Member",
+    "YourSearch": "Your search",
+    "NotMatch": "did not match any records"
 }

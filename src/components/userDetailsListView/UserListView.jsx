@@ -19,8 +19,11 @@ import ProfilePic from "../profilePic/ProfilePic";
 import { MAX_ITEMS_IN_PAGE } from "../../core/config";
 
 const useStyles = makeStyles((theme) => ({
-    paddingClass: {
+    containerClass: {
         paddingLeft: 0,
+        height: "calc(100vh - 120px)",
+        overflowY: "auto",
+        overflowX: "hidden",
     },
     pageSizeOptions: {
         position: "relative",
@@ -79,7 +82,6 @@ const getTableData = (theme) => {
             }
         }
     ];
-
     return tableData;
 }
 
@@ -88,6 +90,7 @@ const UserListView = (props) => {
     const { data, isLoading, columns } = useUserList(props, getTableData(useTheme()));
     const classes = useStyles();
     const { t } = useTranslation();
+    
     const instance = useHvData(
         {
             data,
@@ -97,21 +100,30 @@ const UserListView = (props) => {
         useHvGlobalFilter,
         useHvPagination
     );
-
+    instance?.setGlobalFilter(props.searchString)
     return (
-        !isLoading ? instance.page?.length ? <HvContainer className={classes.paddingClass}>
-            <UserList instance={instance} isLoading={isLoading} />
-            {instance.page?.length ? <HvPagination classes={{ pageSizeOptions: classes.pageSizeOptions, root: classes.pageNavigator }} {...instance.getHvPaginationProps()} /> : undefined}
-        </HvContainer> :
-            <HvGrid className={classes.noTextContainer}>
+        !isLoading 
+        ? 
+        instance.state?.globalFilter?.length && !instance.page?.length 
+            ? <HvGrid className={classes.noTextContainer}>
+                <Info /> <HvGrid >
+                    <HvTypography className={classes.paddingTop} variant="highlightText">{`${t('YourSearch')} - ${instance.state?.globalFilter} - ${t('NotMatch')}`}</HvTypography>
+                </HvGrid> </HvGrid>
+            : instance.page?.length
+            ?
+            <HvContainer className={classes.containerClass}>
+                    <UserList instance={instance} isLoading={isLoading} />
+                     <HvPagination classes={{ pageSizeOptions: classes.pageSizeOptions, root: classes.pageNavigator }} {...instance.getHvPaginationProps()} /> 
+                </HvContainer>
+            : <HvGrid className={classes.noTextContainer}>
                 <Info /> <HvGrid >
                     <HvTypography className={classes.paddingTop} variant="highlightText">{t('NoUserFound')}</HvTypography>
                 </HvGrid>
-            </HvGrid> :
-            <div className={classes.loaderContainer}>
-                <HvLoading />
-            </div>
-    );
+            </HvGrid>
+        : <div className={classes.loaderContainer}>
+            <HvLoading />
+        </div>
+    )
 };
 
 export default UserListView;

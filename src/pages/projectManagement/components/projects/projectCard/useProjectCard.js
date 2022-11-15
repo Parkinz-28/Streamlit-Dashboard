@@ -38,7 +38,7 @@ const useProjectCard = () => {
       {
         query: GET_PINNED_PROJECTS,
         variables: {
-          userid: instance.getActiveAccount().idTokenClaims.oid,
+          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
         },
       },
       {
@@ -52,7 +52,8 @@ const useProjectCard = () => {
             filter_user_ids: null,
           },
           filter_limit: null,
-          filter_offset: 0,
+          filter_offset: null,
+          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
         },
       },
     ],
@@ -63,7 +64,7 @@ const useProjectCard = () => {
       {
         query: GET_PINNED_PROJECTS,
         variables: {
-          userid: instance.getActiveAccount().idTokenClaims.oid,
+          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
         },
       },
       {
@@ -77,7 +78,8 @@ const useProjectCard = () => {
             filter_user_ids: null,
           },
           filter_limit: null,
-          filter_offset: 0,
+          filter_offset: null,
+          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
         },
       },
     ],
@@ -89,7 +91,7 @@ const useProjectCard = () => {
   const unPinnningProject = (projectData) => {
     const getUnPinProjectResponse = unPinProjects({
       variables: {
-        userid: instance.getActiveAccount().idTokenClaims.oid,
+        userid: instance.getActiveAccount()?.idTokenClaims?.oid,
         projectid: projectData.project_id,
       },
     });
@@ -105,7 +107,7 @@ const useProjectCard = () => {
           object: [
             {
               project_id: projectData.project_id,
-              user_id: instance.getActiveAccount().idTokenClaims.oid,
+              user_id: instance.getActiveAccount()?.idTokenClaims?.oid,
             },
           ],
         },
