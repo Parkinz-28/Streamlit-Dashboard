@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import { makeStyles, useTheme } from "@mui/styles";
 import {
     HvContainer,
@@ -100,7 +100,11 @@ const UserListView = (props) => {
         useHvGlobalFilter,
         useHvPagination
     );
-    instance?.setGlobalFilter(props.searchString)
+
+     useEffect(() => {
+          instance?.setGlobalFilter(props.searchString);
+     },[props.searchString]);
+    
     return (
         !isLoading 
         ? 
