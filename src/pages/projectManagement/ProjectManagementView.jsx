@@ -1,22 +1,16 @@
-import React, { useState } from "react";
+import React from "react";
 import { makeStyles } from "@mui/styles";
-import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
 import { useTranslation } from 'react-i18next';
-import PropTypes from "prop-types";
 import useProjectManagement from "./useProjectManagement";
 import {
   HvButton,
   HvContainer,
   HvGrid,
   HvInput,
-  HvMultiButton,
   HvTypography,
-  HvSnackbar,
-  HvPanel
 } from "@hitachivantara/uikit-react-core";
 import TagFiltersView from "../../components/tagFilters/TagFiltersView";
-import { Cards, Filters, List, Add } from "@hitachivantara/uikit-react-icons";
-import { projectListDisplayType } from "../../core/enums";
+import {Filters, Add } from "@hitachivantara/uikit-react-icons";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects"
 import { SnackBarView } from "../../components";
@@ -40,8 +34,6 @@ const useStyles = makeStyles((theme) => ({
 function ProjectManagementView({ projectName, projectType }) {
   const {
     projectDisplayType,
-    listOfProjects,
-    onProjectDisplayTypeChange,
     open,
     handleCreateProjectDialog,
     openSnack,

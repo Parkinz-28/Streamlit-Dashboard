@@ -107,7 +107,6 @@ const UsersPopper = ({ setAnchorEl }) => {
           onClickMinus()
           setAnchorEl(null)
         }} category="primary"> {t('ApplyFilter')}
-          {/* {count.counterValue} */}
         </HvButton>
       </HvGrid>
     </>
@@ -121,7 +120,12 @@ const StatePopper = ({ setAnchorEl }) => {
   const pageStyles = useStyles();
   return (<>
     <HvCheckBoxGroup value={stateCheckBoxValues} aria-label="Non-visible label sample" onChange={stateChecboxToggle} >
-      {stateData.project_status?.map((data, index) => <HvCheckBox kay={index} label={data.project_status.toLowerCase()  } value={data.project_status} />)}
+      {stateData.project_status?.map((data, index) => <HvCheckBox kay={index}
+        label={`${data.project_status == "ACTIVE" ? "Active" :
+          data.project_status === "ARCHIVED" ? "Archived" :
+            data.project_status === "COMPLETED" ? "Completed" :
+              data.project_status === "DRAFT" ? "Draft" :
+                data.project_status === "ON_HOLD" ? "On Hold" : data.project_status}`} value={data.project_status} />)}
     </HvCheckBoxGroup>
     <HvGrid className={pageStyles.buttonsGroup} >
       <HvButton onClick={() => setStateCheckBoxValues([])} category="secondary">{t('Clear')}</HvButton>
@@ -139,7 +143,6 @@ const TagsPopper = ({ tagIndex, setAnchorEl }) => {
   const { tagsCheckboxValues, setTagsCheckboxValues, tagsCheckboxToggle, tagsApplyButton,
     ProjectsTagData, studiesTagData, pageLocation } = useTagFilter()
   const pageStyles = useStyles();
-  console.log(studiesTagData, 'sti')
   return (
     <>
       <HvStack className={pageStyles.tagList} >

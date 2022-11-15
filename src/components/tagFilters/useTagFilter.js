@@ -4,7 +4,7 @@ import { projectListDisplayType } from "../../core/enums";
 import { useLocation } from "react-router-dom";
 
 import { GET_ALL_STATE } from "../../core/services/dataService/tags/queries";
-import { GET_ALL_USERS } from "../../core/services/dataService/tags/queries";
+import { GET_PROJECT_MEMBER_ID } from "../../core/services/dataService/role/queries";
 import { GET_TAG_LIST } from '../../core/services/dataService/tags/queries';
 import { GET_STUDIES_TAG_LIST } from "../../core/services/dataService/tags/queries";
 
@@ -26,7 +26,7 @@ import { useSelector, useDispatch } from 'react-redux';
 const useTagFilter = () => {
 	const location = useLocation();
 	const pageLocation = location.pathname.replace('/', "")
-	const { loading: usersLoading, error: usersError, data: usersData } = useQuery(GET_ALL_USERS, {
+	const { loading: usersLoading, error: usersError, data: usersData } = useQuery(GET_PROJECT_MEMBER_ID, {
 		variables:
 		{
 			"objects":

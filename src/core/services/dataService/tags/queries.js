@@ -9,15 +9,6 @@ query GetListOfProjectStatus {
   }
     `
 
-export const GET_ALL_USERS = gql`
-query SearchUsers($objects: search_users_for_assigned_roles_args!) {
-  search_users_for_assigned_roles(args: $objects, distinct_on: user_id) {
-    name
-    user_id
-  }
-}
-`
-
 export const GET_TAG_LIST = gql`
 query GetListsOfProjectsTags {
     view_project_tags {
