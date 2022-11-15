@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useLazyQuery } from "@apollo/client";
-import { GET_ALL_STUDY, GET_ROLES } from "../../core/services/dataService/role/queries";
+import { GET_ALL_STUDY_ROLE, GET_ROLES } from "../../core/services/dataService/role/queries";
 import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY } from "./../../core/constants";
 
 // Every function must have comments
@@ -17,7 +17,7 @@ const useRoleManagement = () => {
 	/**
 	 * Get all study data from database
 	 */
-	const [getStudyList] = useLazyQuery(GET_ALL_STUDY);
+	const [getStudyList] = useLazyQuery(GET_ALL_STUDY_ROLE);
 	const [getRoleList] = useLazyQuery(GET_ROLES);
 
     const [selectedAccess, setSelectedAccess] = useState("Application");
