@@ -19,7 +19,7 @@ import { Add } from "@hitachivantara/uikit-react-icons";
 import { TagsView, SnackBarView } from "../../../../../components";
 import useCreateNewProject from "./useCreateNewProject";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
-
+import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },
@@ -101,6 +101,8 @@ function CreateNewProject(props) {
     setName,
     selectedCountry,
     countryList,
+    openConfirmationDialog,
+    setConfirmationDialog,
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
@@ -254,6 +256,7 @@ const appStyles = defaultAppStyles();
           </HvDialogActions>
         </form>
       </HvDialog>
+      {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.handleCreateProjectDialog} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
       <SnackBarView
 				openSnack={openSnack}
 				handleSnackClose={handleSnackClose}

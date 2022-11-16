@@ -79,7 +79,6 @@ const useProjectManagement = (props) => {
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
     setOpenSnack(false);
-    handleCreateProjectDialog(false);
   };
 
   const searchProjects = (event, val) => {

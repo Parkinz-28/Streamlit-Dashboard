@@ -33,6 +33,7 @@ const useCreateNewProject = (props) => {
   const [stations, setListOfStation] = useState([]);
   const { t } = useTranslation();
   const countryData = useQuery(GET_COUNTRIES);
+  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { instance } = useMsal();
 
   const [createNewProject, { data, loading, error }] =
@@ -184,15 +185,10 @@ const useCreateNewProject = (props) => {
    */
   const handleCancelDialog = () => {
     if (getValues(NAME_SCHEMA) || getValues(SHORT_NAME_SCHEMA) || getValues(STATION_NAME_SCHEMA) || getValues(STATION_COUNTRY_SCHEMA)) {
-      const confirmText = t('OnCancelConfimationMessage')
-      const res = window.confirm(confirmText);
-      if (res) {
-      props.handleCreateProjectDialog(false);
-        reset();
-      }
+      setConfirmationDialog(true);
     } 
     else {
-      props.handleCreateProjectDialog(false)
+      props.handleCreateProjectDialog(false);
       reset();
     }
     
@@ -233,6 +229,8 @@ const useCreateNewProject = (props) => {
     selectedCountry,
     setSelectedCountry,
     countryList,
+    openConfirmationDialog,
+    setConfirmationDialog
   };
 };
 
