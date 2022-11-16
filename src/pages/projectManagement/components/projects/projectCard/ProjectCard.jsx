@@ -2,8 +2,6 @@ import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge, 
 import { Pin, Pause, PinSelected, People, Info, Archives, Play } from "@hitachivantara/uikit-react-icons"
 import React, { useRef } from 'react'
 import { makeStyles } from '@mui/styles'
-import ActiveCircle from './ActiveCircle'
-import DraftCircle from "./DraftCircle"
 import CompletedTick from './CompletedTick'
 import { useTranslation } from 'react-i18next'
 import { projectStatus } from "../../../../../core/enums"
@@ -13,6 +11,7 @@ import { ICONS } from "../../../../../assets/icons/icons"
 import { HvTimeAgo } from "@hitachivantara/uikit-react-lab"
 import { MAX_TAGS } from "./../../../../../core/constants";
 import { SnackBarView } from "../../../../../components";
+import StateIconView from '../../../../../components/StateIcon/StateIconView';
 import ProjectMembers from '../../dialogs/projectMembers/projectMembersView'
 
 function ProjectCard({ data, pinnedProjectsData }) {
@@ -51,7 +50,7 @@ function ProjectCard({ data, pinnedProjectsData }) {
             padding: "0% 0%"
         },
         containerLeftPadding: {
-            paddingLeft: "3%",
+            paddingLeft: "2%",
             paddingRight: "0px"
         },
         cardStyle: {
@@ -120,19 +119,20 @@ function ProjectCard({ data, pinnedProjectsData }) {
     }));
 
     const {
-      unPinnningProject,
-      pinningProject,
-      goToExpertGroup,
-      goToTender,
-      goToExecution,
-      openPanel,
-      anchorEl,
-      setAnchorEl,
-      handleSnackClose,
-      openSnack,
-      open,
-      openDialog,
-      closeMemberDialog,
+        unPinnningProject,
+        pinningProject,
+        goToExpertGroup,
+        goToTender,
+        goToExecution,
+        openPanel,
+        anchorEl,
+        setAnchorEl,
+        handleSnackClose,
+        openSnack,
+        open,
+        tagEllipsis,
+        closeMemberDialog,
+        openDialog
     } = useProjectCard();
     const { t } = useTranslation();
 
@@ -149,7 +149,7 @@ function ProjectCard({ data, pinnedProjectsData }) {
         let tagDetails = [];
         for (let i = 0; i < tagData.length; i++) {
             if (i < maxTagNum - 1) {
-                tagDetails.push(<HvTag label={`${data.tags[(i)].name}: ${data.tags[(i)].value}`} className={pageStyles.tagLabel}></HvTag>);
+                tagDetails.push(<HvTag label={tagEllipsis(tagData[i].name) + ": " + tagEllipsis(tagData[i].value)} className={pageStyles.tagLabel}></HvTag>);
             } if (i === maxTagNum - 1) {
                 tagDetails.push(<HvTag label="..." className={pageStyles.tagLabel}></HvTag>)
                 break;
@@ -190,7 +190,7 @@ function ProjectCard({ data, pinnedProjectsData }) {
                                 {
                                     openDialog && (
                                         <ProjectMembers openDialog={openDialog}
-                                        closeMemberDialog={closeMemberDialog}/>
+                                            closeMemberDialog={closeMemberDialog} />
                                     )
                                 }
                                 <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data} />
@@ -210,8 +210,8 @@ function ProjectCard({ data, pinnedProjectsData }) {
                     <HvContainer className={pageStyles.bottomContainerLeft}>
                         <img src={ICONS.TIMEMINI} /><HvTypography><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography>
                     </HvContainer>
-                    {data.status === projectStatus.DRAFT ? <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<DraftCircle />} className={pageStyles.buttonPadding} /><HvTypography>{t("Draft")}</HvTypography></HvButton> :
-                        data.status === projectStatus.ACTIVE ? <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonActive].join(" ")}><HvBadge icon={<ActiveCircle />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.activeTextStyles}>{t("Active")}</HvTypography></HvButton> :
+                    {data.status === projectStatus.DRAFT ? <HvButton className={pageStyles.bottomContainerRight}><HvBadge icon={<StateIconView type={t("Draft")} />} className={pageStyles.buttonPadding} /><HvTypography>{t("Draft")}</HvTypography></HvButton> :
+                        data.status === projectStatus.ACTIVE ? <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonActive].join(" ")}><HvBadge icon={<StateIconView type={t("Active")} />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.activeTextStyles}>{t("Active")}</HvTypography></HvButton> :
                             data.status === projectStatus.COMPLETED ? <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonCompleted].join(" ")}><HvBadge icon={<CompletedTick />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.completedTextStyles}>{t("Completed")}</HvTypography></HvButton> :
                                 <HvButton className={[pageStyles.bottomContainerRight, pageStyles.buttonOnHold].join(" ")}><HvBadge icon={<Pause />} className={pageStyles.buttonPadding} /><HvTypography className={pageStyles.onHoldTypograpghy}>{t("OnHold")}</HvTypography></HvButton>
                     }
