@@ -82,10 +82,12 @@ const useProjectManagement = (props) => {
   };
 
   const searchProjects = (event, val) => {
+      if(val.length > 0){
       setSearchValue(val);
       searchingProjects();
       setIntialDisplay(false);
       setSearchDisplay(true);
+    }
   };
 
   const changeDetector =(e,value)=>{
@@ -121,7 +123,8 @@ const useProjectManagement = (props) => {
     searchDisplay,
     dataSearchProjects,
     loadingSearchProjects,
-    changeDetector
+    changeDetector,
+    searchValue
   };
 };
 
