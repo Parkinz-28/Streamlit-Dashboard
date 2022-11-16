@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useLazyQuery } from "@apollo/client";
-import { GET_ALL_STUDY, GET_ROLES } from "../../core/services/dataService/role/queries";
+import { GET_ALL_STUDY_ROLE, GET_ROLES } from "../../core/services/dataService/role/queries";
 import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY } from "./../../core/constants";
 
 // Every function must have comments
@@ -17,7 +17,7 @@ const useRoleManagement = () => {
 	/**
 	 * Get all study data from database
 	 */
-	const [getStudyList] = useLazyQuery(GET_ALL_STUDY);
+	const [getStudyRoleList] = useLazyQuery(GET_ALL_STUDY_ROLE);
 	const [getRoleList] = useLazyQuery(GET_ROLES);
 
     const [selectedAccess, setSelectedAccess] = useState("Application");
@@ -26,6 +26,7 @@ const useRoleManagement = () => {
 	const [roleContent, setRoleContent] = useState("default");
     const [studiesData, setStudiesData] = useState([]);
 	const [showStudies, setShowStudies] = useState(false);
+	const [ search, setOnSearch ] = useState("");
 
 	useEffect(() => {
 		handleRole(ROLE_ACCESS_APPLICATION);
@@ -53,14 +54,18 @@ const useRoleManagement = () => {
 	 * Click event get the list of studyies from study
 	 */
 	const handleStudy = (study) => {
-		const studyList = getStudyList({ variables: { roleType: study + "%" } });
+		const studyList = getStudyRoleList({ variables: { roleType: study + "%" } });
 		studyList.then(data => {
 			setStudiesData(data?.data?.study);
 			setShowStudies(!showStudies);
 		});
     };
 
-	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy }
+	const onSearch = (e, value) => {
+		setOnSearch(value);
+	}
+	
+	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, search }
 };
 
 export default useRoleManagement;

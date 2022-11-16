@@ -39,7 +39,7 @@ const useUserList = (props,tableData) => {
         }
       }
     } );
-}, [props]);
+}, [props.selectedAccess, props.studyId, props.role]);
 
   return { data, isLoading,columns };
 };

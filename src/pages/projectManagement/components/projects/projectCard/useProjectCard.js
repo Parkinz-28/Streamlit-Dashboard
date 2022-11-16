@@ -22,6 +22,7 @@ const useProjectCard = () => {
   const [open, setOpen] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
   const [openSnack, setOpenSnack] = useState(false);
+  const [openDialog, setOpenDialog] = useState(false)
   const openPanel = (item, data) => {
     /**
      *  to get the context menu unique id for popper placement
@@ -30,7 +31,8 @@ const useProjectCard = () => {
       `${data.project_name}-children-container`
     );
     setOpen([item.id]);
-    setAnchorEl(item.id === INFO || item.id === MEMBER ? ancho : null);
+    setAnchorEl(item.id === INFO ? ancho : null);
+    setOpenDialog(item.id === MEMBER ? true : null)
   };
 
   const [pinProjects] = useMutation(PIN_PROJECTS, {
@@ -38,7 +40,7 @@ const useProjectCard = () => {
       {
         query: GET_PINNED_PROJECTS,
         variables: {
-          userid: instance.getActiveAccount().idTokenClaims.oid,
+          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
         },
       },
       {
@@ -52,7 +54,8 @@ const useProjectCard = () => {
             filter_user_ids: null,
           },
           filter_limit: null,
-          filter_offset: 0,
+          filter_offset: null,
+          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
         },
       },
     ],
@@ -63,7 +66,7 @@ const useProjectCard = () => {
       {
         query: GET_PINNED_PROJECTS,
         variables: {
-          userid: instance.getActiveAccount().idTokenClaims.oid,
+          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
         },
       },
       {
@@ -77,7 +80,8 @@ const useProjectCard = () => {
             filter_user_ids: null,
           },
           filter_limit: null,
-          filter_offset: 0,
+          filter_offset: null,
+          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
         },
       },
     ],
@@ -89,7 +93,7 @@ const useProjectCard = () => {
   const unPinnningProject = (projectData) => {
     const getUnPinProjectResponse = unPinProjects({
       variables: {
-        userid: instance.getActiveAccount().idTokenClaims.oid,
+        userid: instance.getActiveAccount()?.idTokenClaims?.oid,
         projectid: projectData.project_id,
       },
     });
@@ -105,7 +109,7 @@ const useProjectCard = () => {
           object: [
             {
               project_id: projectData.project_id,
-              user_id: instance.getActiveAccount().idTokenClaims.oid,
+              user_id: instance.getActiveAccount()?.idTokenClaims?.oid,
             },
           ],
         },
@@ -114,6 +118,13 @@ const useProjectCard = () => {
       setOpenSnack(true);
     }
   };
+
+   /**
+   * Function to close the Project Member dialog
+   */
+  const closeMemberDialog = () => {
+    setOpenDialog(false)
+  }
 
   /**
    * Displaying expert group popup
@@ -157,6 +168,9 @@ const useProjectCard = () => {
     setAnchorEl,
     handleSnackClose,
     openSnack,
+    openDialog,
+    setOpenDialog,
+    closeMemberDialog,
   };
 };
 

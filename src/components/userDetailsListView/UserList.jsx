@@ -40,21 +40,21 @@ const UserList = ({ instance, isLoading }) => {
   const classes = useStyles();
   return (
     <HvTableContainer className={classes.tableContainer}>
-      <HvTable {...instance.getTableProps()}>
+      <HvTable  {...instance.getTableProps()}>
           <HvTableBody withNavigation {...instance.getTableBodyProps()}>
-            {instance.page.map((row) => {
+            {instance.page.map((row, i) => {
               instance.prepareRow(row);
               return (
-                <HvTableRow classes={{root: classes.boxOutline}}>
-                  {row.cells.map((cell) => (
-                    <HvTableCell className={classes.cellContainer} {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
+                <HvTableRow key={i} classes={{root: classes.boxOutline}}>
+                  {row.cells.map((cell, i) => (
+                    <HvTableCell key={i} className={classes.cellContainer} {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
                   ))}
                 </HvTableRow>
               );
             })}
           </HvTableBody>
       </HvTable>
-    </HvTableContainer>
+    </HvTableContainer> 
   );
 };
 

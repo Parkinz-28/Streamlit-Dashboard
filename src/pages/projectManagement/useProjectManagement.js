@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "../../core/enums";
 import { SUCCESS, CLICK_AWAY } from "../../core/constants";
-import { GET_ALL_PROJECTS } from "../../core/services/dataService/projects/queries";
-import { useQuery } from "@apollo/client";
+import { GET_ALL_PROJECTS, SEARCH_PROJECTS } from "../../core/services/dataService/projects/queries";
+import { useQuery, useLazyQuery } from "@apollo/client";
+import { useMsal } from "@azure/msal-react";
 
 // Every function must have comments
 /**
@@ -15,16 +16,20 @@ import { useQuery } from "@apollo/client";
  */
 
 const useProjectManagement = (props) => {
+  const { instance } = useMsal();
   const [projectDisplayType, setProjectDisplayType] = useState(
     projectListDisplayType.Grid
   );
   const [listOfProjects, setListOfProjects] = useState([]);
+  const [searchValue, setSearchValue] = useState("")
   const [open, setOpen] = useState(false);
   const [display, setDisplay] = useState(false)
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState("default");
   const [snackMessage, setSnackMessage] = useState("");
   const { t } = useTranslation();
+  const [initialDisplay, setIntialDisplay] = useState(true);
+  const [searchDisplay, setSearchDisplay] = useState(false);
 
   const onProjectDisplayTypeChange = (displayType) => {
     setProjectDisplayType(displayType);
@@ -44,8 +49,19 @@ const useProjectManagement = (props) => {
         filter_user_ids: null,
       },
       filter_limit: null,
-      filter_offset: 0,
+      filter_offset: null,
+      user_id: instance.getActiveAccount()?.idTokenClaims?.oid
     },
+  });
+
+  const [searchingProjects, { called, loading: loadingSearchProjects, data: dataSearchProjects }] = useLazyQuery(
+    SEARCH_PROJECTS,
+    {
+      variables: {
+        shortName: `%${searchValue}%`,
+        projectName: `%${searchValue}%`,
+        user_id: instance.getActiveAccount()?.idTokenClaims?.oid
+    }
   });
 
   /**
@@ -65,6 +81,20 @@ const useProjectManagement = (props) => {
     setOpenSnack(false);
     handleCreateProjectDialog(false);
   };
+
+  const searchProjects = (event, val) => {
+      setSearchValue(val);
+      searchingProjects();
+      setIntialDisplay(false);
+      setSearchDisplay(true);
+  };
+
+  const changeDetector =(e,value)=>{
+    if(value === '' || value === null){
+      setIntialDisplay(true);
+      setSearchDisplay(false);
+    }
+  }
 
   const openFilterComponent = () =>{
     setDisplay(!display)
@@ -86,7 +116,13 @@ const useProjectManagement = (props) => {
     handleSnackClose,
     openFilterComponent,
     display,
-    allProjectsData
+    allProjectsData,
+    searchProjects,
+    initialDisplay,
+    searchDisplay,
+    dataSearchProjects,
+    loadingSearchProjects,
+    changeDetector
   };
 };
 

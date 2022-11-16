@@ -33,7 +33,7 @@ const useProjects = () => {
     error: pinnedProjectsError,
   } = useQuery(GET_PINNED_PROJECTS, {
     variables: {
-      userid: instance.getActiveAccount().idTokenClaims.oid,
+      userid: instance.getActiveAccount()?.idTokenClaims?.oid,
     },
   });
 
@@ -52,6 +52,7 @@ const useProjects = () => {
         },
         filter_limit: DISPLAY_PROJECTS_MAX,
         filter_offset: null,
+        user_id: instance.getActiveAccount()?.idTokenClaims?.oid
       },
     });
     initialProjectsList.then((res) => {
@@ -83,6 +84,7 @@ const useProjects = () => {
           },
           filter_limit: DISPLAY_PROJECTS_MAX,
           filter_offset: count,
+          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
         },
       });
 

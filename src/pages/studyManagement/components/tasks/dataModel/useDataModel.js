@@ -11,11 +11,13 @@ import {
 import { GET_COMPUTING_STATE, GET_DATA_MODEL } from "../../../../../core/services/dataService/studyManagement/tasks/queries";
 import { useQuery } from "@apollo/client";
 import { taskStatusEnum } from "../../../../../core/enums";
+import { CLOSE } from "../../../../../core/constants";
 
 const useDataModel = (props) => {
   const [listOfTags, setListOfTags] = useState([]);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [dataModelState, setDataModelState] = useState([]);
+  const [newGroupState, setNewGroupState] = useState(false);
   const { t } = useTranslation();
   const { data, loading, error } = useQuery(GET_COMPUTING_STATE);
 
@@ -104,7 +106,14 @@ const useDataModel = (props) => {
       reset();
     }
   }
-
+  const handleCreateNewGroup  = () => {
+    setNewGroupState(true);
+  };
+  const handleClose = (type) => {
+    if (type === CLOSE) {
+      setNewGroupState(false);
+    }  
+  };
   return {
     onSubmit, listOfTags,
     parseStatus,
@@ -115,7 +124,10 @@ const useDataModel = (props) => {
     openConfirmationDialog,
     setConfirmationDialog,
     dataModelState,
-    setDataModelState
+    setDataModelState,
+    handleCreateNewGroup,
+    newGroupState,
+    handleClose
   };
 };
 
