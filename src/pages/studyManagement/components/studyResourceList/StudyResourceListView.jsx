@@ -32,7 +32,22 @@ const useStyles = makeStyles((theme) => ({
     "& .HvOverflowTooltip-tooltipAnchor": {
       visibility: "hidden"
     },
+    "& .HvTableCell-variantNone": {
+      "& .MuiButtonBase-root": {
+        top: "10px",
+        transform: "rotate(270deg)",
+      },
+    },
+
+    "&.HvTableRow-expanded": {
+      "& .HvTableCell-variantNone": {
+        "& .MuiButtonBase-root": {
+          transform: "rotate(0deg)",
+        },
+      },
+    },
   },
+  
   columnsNameContent: {
     alignSelf: "center"
   },
@@ -74,6 +89,14 @@ const useStyles = makeStyles((theme) => ({
   tableContentRowDisplay: {
     display: "none"
   },
+  tableHeaderRowStyle: {
+    "& .HvTableHeader-head " :{
+      paddingTop: "16px",
+    },
+    "& .HvTableHeader-headerText" : {
+      fontSize: "14px"
+    },
+  },
 }));
 
 
@@ -98,7 +121,7 @@ function StudyResourceListView(props) {
         <HvTable {...getTableProps()}>
           <HvTableHead {...getTableHeadProps()} className={classes.tableHeaderBgColor}>
             {headerGroups.map((headerGroup) => (
-              <HvTableRow {...headerGroup.getHeaderGroupProps()}>
+              <HvTableRow {...headerGroup.getHeaderGroupProps()} className={classes.tableHeaderRowStyle}>
                 {headerGroup.headers.map((col) => (
                   <HvTableHeader {...col.getHeaderProps()}>{col.render("Header")}</HvTableHeader>
                 ))}
@@ -110,7 +133,7 @@ function StudyResourceListView(props) {
               prepareRow(row);
               return (
                 <React.Fragment key={row.id}>
-                  <HvTableRow {...row.getRowProps()} className={classes.expandCell} onClick={(e) => { editStudyGroupResources(e,row.original.resource_id) }}>
+                 <HvTableRow {...row.getRowProps()} className={classes.expandCell} onClick={(e) => { editStudyGroupResources(e,row.original.resource_id) }}>
                     {row.cells.map((cell) => (
                       <HvTableCell {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
                     ))}
@@ -144,7 +167,7 @@ function StudyResourceListView(props) {
         </HvTable>
       </HvTableContainer>
       <HvPagination
-        id="pagination"
+        id="resourceListPagination"
         pages={numPages}
         page={page}
         canPrevious={page > 0}
@@ -154,7 +177,7 @@ function StudyResourceListView(props) {
         onPageChange={(value) => setPage(value)}
         onPageSizeChange={(value) => setPageSize(value)}
         classes={{ pageSizeOptions: classes.pageSizeOptions, root: classes.pageNavigator }}
-        labels={{ pageSizeEntryName: "items" }}
+        labels={{ pageSizeEntryName: t('ResourceListPaginationLable') }}
       />
     </>
   );

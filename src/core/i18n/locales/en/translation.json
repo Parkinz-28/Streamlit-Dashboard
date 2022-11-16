@@ -126,5 +126,10 @@
     "NewItemMembersLabel": "New Member",
     "YourSearch": "Your search",
     "NotMatch": "did not match any records",
-    "Revoke": "Revoke"
+    "Revoke": "Revoke",
+    "ResourceHeaderName": "Name",
+    "ResourceHeaderState": "State",
+    "ResourceListPaginationLable": "rows",
+    "Type": "Type",
+    "NoResourceLabel": "No items here, yet..."
 }
