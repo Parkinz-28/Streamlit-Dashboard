@@ -67,7 +67,6 @@ function CreateEditStudyGroupView(props) {
                                             name={name}
                                             disableClear
                                             label={t('Name')}
-                                            required
                                             placeholder={t('TextAreaPlaceHolder')}
                                             className={appStyles.inputDefaultStyle}
                                             status={parseStatus(name)}

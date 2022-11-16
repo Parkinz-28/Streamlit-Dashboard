@@ -117,7 +117,7 @@ function StudyGroupsView(props) {
         handleCloseDataDialog,
         openSnack, setOpenSnack,
         variant, setVariant, snackMessage, setSnackMessage, handleSnackClose,
-        resourceList
+        resourceList, handleResourceRowSelection, computingSelectedRowData, setComputingSelectedRowData
     } = useStudyGroups(props);
     const theme = useTheme();
     const classes = useStyles();
@@ -201,19 +201,19 @@ function StudyGroupsView(props) {
                             </HvPanel>
                         </HvGrid>
                         <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
-                            <StudyResourceListView resourceList={resourceList} />
+                            <StudyResourceListView resourceList={resourceList} onRowSelection={handleResourceRowSelection} />
                         </HvGrid>
                     </HvGrid>
                 </HvGrid>
             </HvGrid>
-            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} selectedStudy={selectedStudyData} selectedStudyGroup={selectedStudyGroup} handleCloseComputingDialog={handleCloseComputingDialog} />}
+            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} selectedStudy={selectedStudyData} selectedStudyGroup={selectedStudyGroup} handleCloseComputingDialog={handleCloseComputingDialog} computingSelectedRowData={computingSelectedRowData} setComputingSelectedRowData={setComputingSelectedRowData} />}
             {dataModel && <DataModelView dataModel={dataModel} setDataModel={setDataModel} handleCloseDataDialog={handleCloseDataDialog} />}
             <SnackBarView
-				openSnack={openSnack}
-				handleSnackClose={handleSnackClose}
-				snackMessage={snackMessage}
-				variant={variant}
-			/>
+                openSnack={openSnack}
+                handleSnackClose={handleSnackClose}
+                snackMessage={snackMessage}
+                variant={variant}
+            />
         </>
     )
 };

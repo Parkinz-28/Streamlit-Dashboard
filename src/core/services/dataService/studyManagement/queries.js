@@ -41,3 +41,35 @@ query SearchResources($objects: search_tasks_args!, $studyResourceGroupId: Int!)
     reference
   }
 }`;
+
+export const GET_COMPUTING_TASK = gql`
+query GetComputingTask($id : Int!) {
+  task_by_pk(task_id:$id) {
+    task_id
+    task_name
+    task_status
+    task_type
+    tags {
+      name
+      value
+    }
+    description
+    computing_executable_filepath
+    computing_platform_type
+    computing_app_type
+    input_data_model {
+      data_model_id
+      data_model_name
+      description
+    }
+    is_multi_input
+    output_data_model {
+      data_model_id
+      data_model_name
+      description
+    }
+    is_multi_output
+    computing_timeout
+    computing_timeout_unit
+  }
+}`;

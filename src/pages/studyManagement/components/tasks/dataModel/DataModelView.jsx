@@ -97,7 +97,6 @@ const DataModelView = (props) => {
                                         <HvInput
                                             name={name}
                                             label={t('Name')}
-                                            required
                                             id={"datamodel_task_name"}
                                             className={appStyles.inputDefaultStyle}
                                             placeholder={'eg.Precalc'}

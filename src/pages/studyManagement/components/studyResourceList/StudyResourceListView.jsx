@@ -110,7 +110,7 @@ function StudyResourceListView(props) {
               prepareRow(row);
               return (
                 <React.Fragment key={row.id}>
-                  <HvTableRow {...row.getRowProps()} className={classes.expandCell} onClick={(e) => { editStudyGroupResources(e,row.original.resource_id) }}>
+                  <HvTableRow {...row.getRowProps()} className={classes.expandCell} onClick={(e) => { editStudyGroupResources(e, row.original) }}>
                     {row.cells.map((cell) => (
                       <HvTableCell {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
                     ))}
@@ -163,6 +163,7 @@ function StudyResourceListView(props) {
 
 StudyResourceListView.propTypes = {
   resourceList: PropTypes.array,
+  onRowSelection: PropTypes.func
 }
 
 StudyResourceListView.defaultProps = {

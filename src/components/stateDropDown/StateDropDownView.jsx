@@ -43,7 +43,7 @@ function StateDropDownView(props) {
                     data.selected = (value == data.label);
                     return data;
                 }));
-                props.setValue(props.name, value, { shouldValidate: false });
+                props.setValue(props.name, value, { shouldValidate: true });
             }}
         />
     );

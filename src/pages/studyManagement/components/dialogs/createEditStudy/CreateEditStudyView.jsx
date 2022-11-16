@@ -81,7 +81,6 @@ const CreateEditStudyView = (props) => {
                                             status={parseStatus(name)}
                                             className={appStyles.inputDefaultStyle}
                                             disableClear
-                                            required
                                             placeholder={t('TextAreaPlaceHolder')}
                                             statusMessage={parseStatusMessage(name)}
                                             defaultValue={props.selectedStudyData.name}
@@ -100,7 +99,6 @@ const CreateEditStudyView = (props) => {
                                         <HvInput
                                             name={name}
                                             label={t('ShortName')}
-                                            required
                                             id={"create-edit-study_short-name"}
                                             placeholder={t("TextAreaPlaceHolder")}
                                             status={parseStatus(name)}

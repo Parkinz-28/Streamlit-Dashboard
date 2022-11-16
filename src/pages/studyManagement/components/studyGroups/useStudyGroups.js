@@ -1,8 +1,8 @@
 import { useLazyQuery } from "@apollo/client";
 import { useState, useEffect } from "react";
 import { useTranslation } from 'react-i18next';
-import { SUCCESS, CLICK_AWAY } from "../../../../core/constants";
-import { GET_STUDY_GROUPS_RESOURCES } from "../../../../core/services/dataService/studyManagement/queries";
+import { SUCCESS, CLICK_AWAY, COMPUTING } from "../../../../core/constants";
+import { GET_STUDY_GROUPS_RESOURCES, GET_COMPUTING_TASK } from "../../../../core/services/dataService/studyManagement/queries";
 // Every function must have comments
 /**
  * <Function description>
@@ -14,6 +14,7 @@ import { GET_STUDY_GROUPS_RESOURCES } from "../../../../core/services/dataServic
 
 const useStudyGroups = (props) => {
     const [getStudyGroupsResources, { data, loading, error }] = useLazyQuery(GET_STUDY_GROUPS_RESOURCES, { fetchPolicy: 'cache-and-network' });
+    const [getComputingTaskData] = useLazyQuery(GET_COMPUTING_TASK, { fetchPolicy: 'cache-and-network' });
     const [openSnack, setOpenSnack] = useState(false);
     const [variant, setVariant] = useState('default');
     const [snackMessage, setSnackMessage] = useState('');
@@ -21,6 +22,7 @@ const useStudyGroups = (props) => {
     const [computingTask, setComputingTask] = useState(false);
     const [dataModel, setDataModel] = useState(false);
     const [resourceList, setResourceList] = useState([]);
+    const [computingSelectedRowData, setComputingSelectedRowData] = useState({});
     const { t } = useTranslation();
     const { selectedStudyData, setOpenDialog, editStudyGroup, selectedGroup } = props;
     const handleStudyGroup = (studyGroup) => {
@@ -54,6 +56,7 @@ const useStudyGroups = (props) => {
             setDataModel(true);
         }
     }
+
     useEffect(() => {
         if (selectedGroup && selectedGroup.name) {
             setSelectedStudyGroup(selectedGroup);
@@ -62,15 +65,31 @@ const useStudyGroups = (props) => {
 
     }, [selectedGroup]);
 
+    const handleResourceRowSelection = (selectedData) => {
+        if (selectedData.task_type === COMPUTING) {
+            const computingSelectedRowData = getComputingTaskData({
+                variables: {
+                    "id": selectedData?.resource_id
+                }
+            });
+            computingSelectedRowData.then((res) => {
+                setComputingSelectedRowData(res.data.task_by_pk);
+                setComputingTask(true);
+            });
+        }
+    };
+
     const handleCloseDataDialog = (isOpen) => {
         setDataModel(false);
     }
     const handleCloseComputingDialog = (isOpen, createEditComputingResponce = false) => {
         setComputingTask(isOpen);
+        setComputingSelectedRowData({});
         if (createEditComputingResponce) {
             setVariant(SUCCESS);
             setSnackMessage(t("ComputingSuccesMessage"));
             setOpenSnack(true);
+            getResourceList(selectedStudyGroup);
         }
     }
 
@@ -90,7 +109,7 @@ const useStudyGroups = (props) => {
         computingTask,
         handleCloseComputingDialog,
         openSnack, setOpenSnack,
-        variant, setVariant, snackMessage, setSnackMessage, handleSnackClose, dataModel, setDataModel, handleCloseDataDialog, resourceList
+        variant, setVariant, snackMessage, setSnackMessage, handleSnackClose, dataModel, setDataModel, handleCloseDataDialog, resourceList, handleResourceRowSelection, computingSelectedRowData, setComputingSelectedRowData
     }
 };
 

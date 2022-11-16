@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { hvExpandColumn, hvTextColumn } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "../../../../assets/icons/icons";
-import { DATAMODEL} from "../../../../core/constants"
+import { DATAMODEL } from "../../../../core/constants"
 
 // Every function must have comments
 /**
@@ -19,9 +19,12 @@ const useStudyResourceList = (props, classes) => {
     const [page, setPage] = useState(0);
     const [numPages, setNumPages] = useState(0);
 
-    const editStudyGroupResources = (event,id) => {
-        if(event.target.className == 'HvIconBase-root HvIconBase-xs' || event.target.parentElement.className == 'HvIconBase-root HvIconBase-xs' ) {
+    const editStudyGroupResources = (event, selectedResource) => {
+        if (event.target.className == 'HvIconBase-root HvIconBase-xs' || event.target.parentElement.className == 'HvIconBase-root HvIconBase-xs') {
             return false;
+        }
+        if (props.onRowSelection) {
+            props.onRowSelection(selectedResource);
         }
     }
 
