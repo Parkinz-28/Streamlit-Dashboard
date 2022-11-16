@@ -42,8 +42,10 @@ import Warning from "./Warning.svg";
 import ComputingTask from "./ComputingTask.svg";
 import WorkFlow from "./WorkFlow.svg";
 import DataModel from "./DataModel.svg";
+import Doc from "./Doc.svg";
 
 export const ICONS = {
+  DOC:Doc,
   COMPUTINGTASK:ComputingTask,
   WORKFLOW:WorkFlow,
   DATAMODEL:DataModel,

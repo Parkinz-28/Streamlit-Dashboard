@@ -96,11 +96,12 @@ const TagsView = (props) => {
     return (
       <>
         <HvGrid spacing={0} container>
-          {props.listOfTags?.map((tag) => {
+          {props.listOfTags?.map((tag,index) => {
             return (
               <HvTooltip title={<HvTypography>{tag.name + ": " + tag.value}</HvTypography>}>
               <HvGrid item>
                 <HvTag
+                  id={"formTag" + [index]}
                   label={tagEllipsis(tag.name) + ": " + tagEllipsis(tag.value)}
                   onDelete={() => props.onDeleteTagCallback(tag.name)}
                   className={classes.chip} />
@@ -112,6 +113,7 @@ const TagsView = (props) => {
           <HvGrid item className={classes.inputFieldSpacing}>
             <HvFormElement>
               <HvBaseInput
+                id="tagNameId"
                 inputProps={{ maxLength: 30 }}
                 disableClear
                 value={name}
@@ -135,6 +137,7 @@ const TagsView = (props) => {
           <HvGrid item className={classes.inputFieldSpacing}>
             <HvFormElement>
               <HvBaseInput
+                id="tagValueId"
                 inputProps={{ maxLength: 30 }}
                 disableClear
                 value={value}
@@ -158,6 +161,7 @@ const TagsView = (props) => {
             <HvGrid item>
               <div className={appStyles.secondaryLayoutBtn}>
               <HvButton
+                id="addTagId"
                 category="secondary"
                 className={classes.addButton}
                 size="XS"
@@ -172,7 +176,7 @@ const TagsView = (props) => {
             </HvGrid>
           ) : (
             <HvGrid item>
-              <HvButton className={classes.addButton} size="XS" disabled>
+              <HvButton id="disabledBtn" className={classes.addButton} size="XS" disabled>
                 {t("AddTagButton")}
               </HvButton>
             </HvGrid>
@@ -190,11 +194,12 @@ const TagsView = (props) => {
     return (
       <>
         <HvGrid spacing={0} container>
-          {props.listOfTags?.map((tag) => {
+          {props.listOfTags?.map((tag,index) => {
             return (
               <HvTooltip title={<HvTypography>{tag.name + ": " + tag.value}</HvTypography>}>
               <HvGrid item>
                 <HvTag
+                  id={"displayTag" + [index]}
                   label={tagEllipsis(tag.name) + ": " + tagEllipsis(tag.value)}
                   onDelete={() => props.onDeleteTagCallback(tag.name)}
                   className={classes.chip}
@@ -206,6 +211,7 @@ const TagsView = (props) => {
           {props.listOfTags?.length ? (
             <HvGrid item>
               <Add
+                id="plusBtn"
                 className={classes.mouseHover}
                 iconSize="S"
                 onClick={setShowForm}
@@ -234,6 +240,7 @@ const TagsView = (props) => {
             ))}
 
           <HvButton
+            id="tagButton"
             className={classes.mouseHover}
             onClick={setShowForm}
             category="ghost"

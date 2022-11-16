@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLazyQuery } from "@apollo/client";
 import { useEffect } from "react";
 import { GET_PROJECT_MEMBER_ID } from "../../core/services/dataService/role/queries";
-
+import { ROLE_ACCESS_STUDIES } from "../../core/constants.js"
 
 const useUserList = (props,tableData) => {
   const [ getRoles ] = useLazyQuery(GET_PROJECT_MEMBER_ID);
@@ -15,7 +15,7 @@ const useUserList = (props,tableData) => {
   useEffect(() => {
     const getRolesData = getRoles({variables: {
         objects: {
-            role_type: props?.selectedAccess,
+            role_type: props?.selectedAccess === ROLE_ACCESS_STUDIES ? "study" : props?.selectedAccess,
             project_ids: props.studyId ? "{"+props.studyId+"}" : null,
             roles: "{"+props.role+"}"
         }
@@ -35,10 +35,14 @@ const useUserList = (props,tableData) => {
           setTableData(data);
         } 
         else {
+          setIsLoading(false)
           setTableData([]);
         }
       }
-    } );
+    } ).catch(error =>{
+      setIsLoading(false)
+      setTableData([]);
+  });
 }, [props.selectedAccess, props.studyId, props.role]);
 
   return { data, isLoading,columns };

@@ -113,6 +113,7 @@ const useStudyGroups = (props) => {
         handleCloseComputingDialog,
         openSnack, setOpenSnack,
         variant, setVariant, snackMessage, setSnackMessage, handleSnackClose, dataModel, setDataModel, handleCloseDataDialog, resourceList, handleResourceRowSelection, computingSelectedRowData, setComputingSelectedRowData
+        , data, loading,
     }
 };
 

@@ -22,8 +22,6 @@ import { t } from "i18next";
 const useStyles = makeStyles((theme) => ({
     containerClass: {
         padding: 0,
-        overflowY: "auto",
-        overflowX: "hidden",
         "& .HvContainer-root": {
             paddingRight: 0
         }
@@ -43,7 +41,10 @@ const useStyles = makeStyles((theme) => ({
         marginTop: "40px"
     },
     loaderContainer: {
-        marginTop: "40px", marginBottom: "40px"
+        verticalAlign: "middle",
+        display: "flex",
+        justifyContent: "center",
+        top: "5%"
     }
 }));
 
@@ -93,7 +94,7 @@ const UserListView = (props) => {
     const { data, isLoading, columns } = useUserList(props, getTableData(useTheme()));
     const classes = useStyles();
     const { t } = useTranslation();
-    
+    const pageSizeOptions = [10, 25, 50, 100];
     const instance = useHvData(
         {
             data,
@@ -109,27 +110,28 @@ const UserListView = (props) => {
      },[props.searchString]);
     
     return (
-        !isLoading 
-        ? 
-        instance.state?.globalFilter?.length && !instance.page?.length 
-            ? <HvGrid className={classes.noTextContainer}>
-                <Info /> <HvGrid >
-                    <HvTypography className={classes.paddingTop} variant="highlightText">{`${t('YourSearch')} - ${instance.state?.globalFilter} - ${t('NotMatch')}`}</HvTypography>
-                </HvGrid> </HvGrid>
-            : instance.page?.length
+        !isLoading
             ?
-            <HvContainer className={classes.containerClass}>
-                    <UserList instance={instance} isLoading={isLoading} />
-{             props.pagination && <HvPagination classes={{ pageSizeOptions: classes.pageSizeOptions, root: classes.pageNavigator }} {...instance.getHvPaginationProps()} /> 
-}                </HvContainer>
-            : <HvGrid className={classes.noTextContainer}>
-                <Info /> <HvGrid >
-                    <HvTypography className={classes.paddingTop} variant="highlightText">{t('NoUserFound')}</HvTypography>
-                </HvGrid>
-            </HvGrid>
-        : <div className={classes.loaderContainer}>
-            <HvLoading />
-        </div>
+            instance.state?.globalFilter?.length && !instance.page?.length
+                ? <HvGrid className={classes.noTextContainer}>
+                    <Info /> <HvGrid >
+                        <HvTypography className={classes.paddingTop} variant="highlightText">{`${t('YourSearch')} - "${instance.state?.globalFilter}" - ${t('NotMatch')}`}</HvTypography>
+                    </HvGrid> </HvGrid>
+                : instance.page?.length
+                    ?
+                    <HvContainer className={classes.containerClass}>
+                        <UserList instance={instance} isLoading={isLoading} />
+                        {props.pagination && <HvPagination classes={{ pageSizeOptions: classes.pageSizeOptions, root: classes.pageNavigator }} pageSizeOptions={pageSizeOptions} {...instance.getHvPaginationProps()} />
+                        }                </HvContainer>
+                    : <HvGrid className={classes.noTextContainer}>
+                        <Info /> <HvGrid >
+                            <HvTypography className={classes.paddingTop} variant="highlightText">{t('NoUserFound')}</HvTypography>
+                        </HvGrid>
+                    </HvGrid>
+            : <div className={classes.loaderContainer}>
+                <HvLoading />
+            </div>
+       
     )
 };
 

@@ -19,7 +19,7 @@ import { Add } from "@hitachivantara/uikit-react-icons";
 import { TagsView, SnackBarView } from "../../../../../components";
 import useCreateNewProject from "./useCreateNewProject";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
-
+import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },
@@ -101,6 +101,9 @@ function CreateNewProject(props) {
     setName,
     selectedCountry,
     countryList,
+    setIsDirty,
+    openConfirmationDialog,
+    setConfirmationDialog,
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
@@ -122,6 +125,7 @@ const appStyles = defaultAppStyles();
               onBlur={(evt, value) =>{
                 setValue(name, value, { shouldValidate: true })
                 setName(value)
+                setIsDirty(true)
               }
               }
             />
@@ -142,6 +146,7 @@ const appStyles = defaultAppStyles();
               {
                 const value = selection?.label
                 setValue(name, value, {shouldValidate: true})
+                setIsDirty(true)
               }
             }
             status={parseStatus(name)}
@@ -254,6 +259,7 @@ const appStyles = defaultAppStyles();
           </HvDialogActions>
         </form>
       </HvDialog>
+      {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.handleCreateProjectDialog} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
       <SnackBarView
 				openSnack={openSnack}
 				handleSnackClose={handleSnackClose}
