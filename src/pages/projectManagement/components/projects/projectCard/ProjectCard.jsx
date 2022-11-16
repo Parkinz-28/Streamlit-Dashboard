@@ -113,6 +113,9 @@ function ProjectCard({ data, pinnedProjectsData }) {
         },
         actionCardStyles: {
             padding: "0% 0%", alignItems: "center", height: "50px", marginTop: "25px"
+        },
+        dropDownFocus: {
+            zIndex: "99"
         }
     }));
 
@@ -167,14 +170,14 @@ function ProjectCard({ data, pinnedProjectsData }) {
                                 <HvButton icon >{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? < Pin onClick={() => pinningProject(data, pinnedProjectsData)} /> : <PinSelected onClick={() => unPinnningProject(data)} />}</HvButton>
                                 <HvDropDownMenu
                                     className={pageStyles.moreActionsButton}
-                                    classes={{ menuList: pageStyles.dropDownFocus }}
+                                    classes={{ baseContainer: pageStyles.dropDownFocus }}
                                     key={data.project_name}
                                     id={data.project_name}
                                     onClick={(e, item) => {
                                         openPanel(item, data);
                                     }}
                                     disablePortal={false}
-                                    keepOpened={false}
+                                    keepOpened={true}
                                     dataList={dropDownMenus}
                                     onClickOutside={(e) => {
                                         setAnchorEl(null);

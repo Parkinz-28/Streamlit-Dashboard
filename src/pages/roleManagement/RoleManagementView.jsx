@@ -10,7 +10,8 @@ import {
 	HvListItem,
 	HvListContainer,
 	HvButton,
-	HvInput
+	HvInput,
+	HvContainer
 } from "@hitachivantara/uikit-react-core";
 import { People, Add } from "@hitachivantara/uikit-react-icons";
 import { useTheme } from "styled-components";
@@ -88,7 +89,13 @@ function RoleManagementView(props) {
 		roleAssignmentContainer: {
 			"padding": "4px 0 30px 0"
 		},
-		buttonMargin: { marginRight: "2.5%" }
+		buttonMargin: { marginRight: "2.5%" },
+		listContainer: {
+			padding: 0,
+			height: "calc(100vh - 120px)",
+			overflowY: "auto",
+			overflowX: "hidden",
+		}
 	}));
 
 	const classes = useStyles();
@@ -199,7 +206,9 @@ function RoleManagementView(props) {
 
 							</HvGrid>
 						</HvGrid>
+						<HvContainer className={classes.listContainer}>
 							<UserListView pagination={true} selectedAccess={selectedAccess} role={roleContent.role} studyId={selectedStudy?.study_id} searchString={search}/>
+						</HvContainer>	
 						</>
 				}
 			</HvGrid>
