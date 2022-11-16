@@ -64,12 +64,6 @@ const useProjectCard = () => {
   const [unPinProjects] = useMutation(UNPIN_PROJECT, {
     refetchQueries: [
       {
-        query: GET_PINNED_PROJECTS,
-        variables: {
-          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
-        },
-      },
-      {
         query: GET_ALL_PROJECTS,
         variables: {
           objects: {
@@ -82,6 +76,12 @@ const useProjectCard = () => {
           filter_limit: null,
           filter_offset: null,
           user_id: instance.getActiveAccount()?.idTokenClaims?.oid
+        },
+      },
+      {
+        query: GET_PINNED_PROJECTS,
+        variables: {
+          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
         },
       },
     ],

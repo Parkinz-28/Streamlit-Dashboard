@@ -18,6 +18,7 @@ import {
 import { useEffect } from "react";
 import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/queries";
 import { GET_ALL_PROJECTS } from "../../../../../core/services/dataService/projects/queries";
+import { useMsal } from "@azure/msal-react";
 
 const useCreateNewProject = (props) => {
   const [open, setOpen] = useState(false);
@@ -32,23 +33,25 @@ const useCreateNewProject = (props) => {
   const [stations, setListOfStation] = useState([]);
   const { t } = useTranslation();
   const countryData = useQuery(GET_COUNTRIES);
+  const { instance } = useMsal();
 
-  const increment = 24;
   const [createNewProject, { data, loading, error }] =
   useMutation(CREATE_PROJECT, {
-    refetchQueries: [{
-      query: GET_ALL_PROJECTS,
-      variables: {
-        objects: {
-          filter_status: null,
-          filter_fromdate: null,
-          filter_todate: null,
-          filter_tags: null,
-          filter_user_ids: null,
-        },
-        filter_limit: increment,
-        filter_offset: null,
-      }, 
+    refetchQueries: [
+      {
+        query: GET_ALL_PROJECTS,
+        variables: {
+          objects: {
+            filter_status: null,
+            filter_fromdate: null,
+            filter_todate: null,
+            filter_tags: null,
+            filter_user_ids: null,
+          },
+          filter_limit: null,
+          filter_offset: null,
+          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
+        }, 
     }]
   });
 
