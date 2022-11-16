@@ -6,10 +6,11 @@ import { useTranslation } from 'react-i18next';
 import {
   INVALID, VALID, NAME_SCHEMA, DESCRIPTION, CLICK_AWAY, STATE_SCHEMA, OS_SCHEMA, ERROR, MAX_TIMEOUT_LIMIT,
   TIMEOUT_SCHEMA, MEASURE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA, SUCCESS,
-  MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, COMPUTING, MIN_TIMEOUT_LIMIT, DEFAULT_TIMEOUT_VALUE
+  MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, COMPUTING, MIN_TIMEOUT_LIMIT, DEFAULT_TIMEOUT_VALUE, INPUT_MODEL_SCHEMA,
+  OUTPUT_MODEL_SCHEMA, TASK
 } from "../../../../../core/constants";
 import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DATA_MODEL } from "../../../../../core/services/dataService/studyManagement/tasks/queries";
-import { CREATE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
+import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
 import { useMutation, useQuery } from "@apollo/client";
 import { taskStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "../../../../../core/enums";
 
@@ -31,6 +32,25 @@ const useComputingTask = (props) => {
   const appType = useQuery(GET_APPLICATION_TYPE);
   const [isDirty, setIsDirty] = useState(false);
 
+
+  const initialState = {
+    name: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.task_name : undefined,
+    description: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.description : undefined,
+    state: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.task_status : taskStatusEnum.Draft,
+    os: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.computing_platform_type : computingOSEnum.Linux,
+    appType: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.computing_app_type : computingApplicationEnum.Matlab,
+    timeOut: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.computing_timeout : DEFAULT_TIMEOUT_VALUE,
+    measure: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.computing_timeout_unit : computingMesureEnum.Hours,
+    inputModelCheck: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.is_multi_input : false,
+    outputModelCheck: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.is_multi_output : false,
+    inputModelData: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.input_data_model?.data_model_id : undefined,
+    outputModelData: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.output_data_model?.data_model_id : undefined,
+    inputModelDataName: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.input_data_model?.data_model_name : undefined,
+    outputModelDataName: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.output_data_model?.data_model_name : undefined
+  };
+
+  const [defaultValues, setDefaultValue] = useState(initialState);
+
   const dataModel = useQuery(GET_DATA_MODEL, {
     variables: {
       status: taskStatusEnum.Active,
@@ -38,59 +58,94 @@ const useComputingTask = (props) => {
     }
   });
   const [createComputingTask] = useMutation(CREATE_COMPUTING_TASK);
+  const [updateComputingTask] = useMutation(UPDATE_COMPUTING_TASK);
 
+  const state = [];
+  const os = [];
+  const app = [];
+  const dataInModel = [];
+  const dataOutModel = [];
+  let measureValue;
 
   useEffect(() => {
-    const state = [];
-    const os = [];
-    const app = [];
-    const dataInOutModel = [];
-    const measureValue = [
-      { label: computingMesureEnum.Milliseconds },
-      { label: computingMesureEnum.Seconds },
-      { label: computingMesureEnum.Minutes },
-      { label: computingMesureEnum.Hours, selected: true },
+
+    measureValue = [
+      { label: computingMesureEnum.Milliseconds, selected: defaultValues.measure === computingMesureEnum.Milliseconds },
+      { label: computingMesureEnum.Seconds, selected: defaultValues.measure === computingMesureEnum.Seconds },
+      { label: computingMesureEnum.Minutes, selected: defaultValues.measure === computingMesureEnum.Minutes },
+      { label: computingMesureEnum.Hours, selected: defaultValues.measure === computingMesureEnum.Hours },
     ]
-    data?.task_status.map((data) => {
-      if (data.task_status !== taskStatusEnum.Disabled) {
+
+    if (Object.keys(props.computingSelectedRowData).length !== 0) {
+      data?.task_status.map((data) => {
         state.push({
           label: data.task_status,
-          selected: data.task_status == taskStatusEnum.Draft
+          selected: data.task_status == defaultValues.state
         });
-      }
-    });
+      });
+    } else {
+      data?.task_status.map((data) => {
+        if (data.task_status !== taskStatusEnum.Disabled) {
+          state.push({
+            label: data.task_status,
+            selected: data.task_status == defaultValues.state
+          });
+        }
+      });
+    }
+
     osList.data?.platform_type.map((data) => {
       os.push({
         label: data.platform_type,
-        selected: (data.platform_type == computingOSEnum.Linux)
+        selected: (data.platform_type == defaultValues.os)
       });
     });
+
     appType.data?.computing_app_type.map((data) => {
       app.push({
         label: data.computing_app_type,
-        selected: (data.computing_app_type == computingApplicationEnum.Matlab)
+        selected: (data.computing_app_type == defaultValues.appType)
       })
     });
+
     dataModel.data?.data_model.map((data) => {
-      dataInOutModel.push({
+      dataInModel.push({
         label: data.data_model_name,
-        id: data.data_model_id
+        id: data.data_model_id,
+        selected: (data.data_model_name == defaultValues.inputModelDataName)
       })
-    })
+    });
+
+    dataModel.data?.data_model.map((data) => {
+      dataOutModel.push({
+        label: data.data_model_name,
+        id: data.data_model_id,
+        selected: (data.data_model_name == defaultValues.outputModelDataName)
+      })
+    });
+
+    setValue(NAME_SCHEMA, defaultValues.name);
+    setValue(STATE_SCHEMA, defaultValues.state);
+    setValue(DESCRIPTION, defaultValues.description);
+    setValue(OS_SCHEMA, defaultValues.os);
+    setValue(APPLICATION_TYPE_SCHEMA, defaultValues.appType);
+    setValue(TIMEOUT_SCHEMA, defaultValues.timeOut);
+    setValue(MEASURE_SCHEMA, defaultValues.measure);
+    setValue(INPUT_MODEL_SCHEMA, defaultValues.inputModelData)
+    setValue(OUTPUT_MODEL_SCHEMA, defaultValues.outputModelData)
+    setValue(INPUT_CHECK_SCHEMA, defaultValues.inputModelCheck);
+    setValue(OUTPUT_CHECK_SCHEMA, defaultValues.outputModelCheck);
+    setListOfTags([]);
+    props.computingSelectedRowData?.tags?.map((tag) => {
+      setListOfTags(prevValue => [...prevValue, { name: tag.name.trim(), value: tag.value.trim() }]);
+    });
 
     setComputingState(state);
     setOsListData(os);
     setAppTypeData(app);
-    setInputModel(dataInOutModel);
-    setOutputModel(dataInOutModel);
+    setInputModel(dataInModel);
+    setOutputModel(dataOutModel);
     setMeasureList(measureValue);
-    setValue(STATE_SCHEMA, taskStatusEnum.Draft);
-    setValue(OS_SCHEMA, computingOSEnum.Linux);
-    setValue(APPLICATION_TYPE_SCHEMA, computingApplicationEnum.Matlab);
-    setValue(TIMEOUT_SCHEMA, DEFAULT_TIMEOUT_VALUE);
-    setValue(MEASURE_SCHEMA, computingMesureEnum.Hours);
-    setValue(INPUT_CHECK_SCHEMA, false);
-    setValue(OUTPUT_CHECK_SCHEMA, false);
   }, [data, osList.data, appType.data, dataModel.data]);
 
   /**
@@ -105,11 +160,14 @@ const useComputingTask = (props) => {
     inputModel: yup.string().required(t('ComputingInputReqMessage')),
     outputModel: yup.string().required(t('ComputingOutputReqMessage')),
     measure: yup.string().required(t('ComputingMeasureReqMessage')),
-    timeout: yup.number().required(t('ComputingTimeoutMessage')).min(MIN_TIMEOUT_LIMIT, t('ComputingTimeoutLimitMessage')).max(MAX_TIMEOUT_LIMIT, t('ComputingTimeoutLimitMessage')).transform((cv, ov) => {
-      return ov.trim() === '' ? undefined : cv;
-    }).integer(t('InvalidChaqracter')).transform((cv, ov) => {
-      return isNaN(ov) ? Math.PI : cv;  //returning Math.PI(decimal value) to show the invalid charcter message.
-    })
+    timeout: yup.number().required(t('ComputingTimeoutMessage')).min(MIN_TIMEOUT_LIMIT, t('ComputingTimeoutLimitMessage')).max(MAX_TIMEOUT_LIMIT, t('ComputingTimeoutLimitMessage'))
+      .transform((cv, ov) => {
+        return ov.toString().trim() === '' ? undefined : cv;
+      }).integer(t('InvalidChaqracter')).transform((cv, ov) => {
+        return isNaN(ov) ? Math.PI : cv;  //returning Math.PI(decimal value) to show the invalid charcter message.
+      }).transform((cv, ov) => {
+        return ov.toString().includes('.') ? Math.PI : cv;
+      })
   });
 
   const {
@@ -149,34 +207,79 @@ const useComputingTask = (props) => {
    */
 
   const onSubmit = (data) => {
-    const createComputingResponce = createComputingTask({
-      variables: {
-        object: {
-          task_name: data.name,
-          task_status: data.state,
-          description: data.description ? data.description : "",
-          study_resource_group_id: props.selectedStudyGroup?.study_resource_group_id,
-          task_type: COMPUTING,
-          tags: { data: listOfTags },
-          computing_executable_filepath: "",
-          computing_platform_type: data.operatingSystem,
-          computing_app_type: data.applicationType,
-          input_data_model_id: data.inputModel,
-          is_multi_input: data.inputCheck ? data.inputCheck : false,
-          output_data_model_id: data.outputModel,
-          is_multi_output: data.outputCheck,
-          computing_timeout: data.timeout,
-          computing_timeout_unit: data.measure
+    let createUpdateComputingResponce;
+    if (Object.keys(props.computingSelectedRowData).length === 0 && props.computingSelectedRowData.constructor === Object) {
+      createUpdateComputingResponce = createComputingTask({
+        variables: {
+          object: {
+            study_id: props.selectedStudy?.study_id,
+            task_name: data.name,
+            task_status: data.state,
+            description: data.description ? data.description : "",
+            study_resource_group_id: props.selectedStudyGroup?.study_resource_group_id,
+            task_type: COMPUTING,
+            tags: { data: listOfTags },
+            computing_executable_filepath: "",
+            computing_platform_type: data.operatingSystem,
+            computing_app_type: data.applicationType,
+            input_data_model_id: data.inputModel,
+            is_multi_input: data.inputCheck ? data.inputCheck : false,
+            output_data_model_id: data.outputModel,
+            is_multi_output: data.outputCheck,
+            computing_timeout: data.timeout,
+            computing_timeout_unit: data.measure
+          }
         }
-      }
-    });
-    createComputingResponce.then(res => {
-      props.handleCloseComputingDialog(false, true);
-    }, err => {
-      setVariant(ERROR);
-      setSnackMessage(t("ComputingFailedMessage"));
-      setOpenSnack(true);
-    });
+      });
+      createUpdateComputingResponce.then(res => {
+        props.handleCloseComputingDialog(false, true);
+      }, err => {
+        setVariant(ERROR);
+        setSnackMessage(t("ComputingFailedMessage"));
+        setOpenSnack(true);
+      });
+    }
+    else {
+      createUpdateComputingResponce = updateComputingTask({
+        variables: {
+          taskId: props.computingSelectedRowData?.task_id,
+          object:
+          {
+            task_name: data.name,
+            task_status: data.state,
+            description: data.description ? data.description : "",
+            study_resource_group_id: props.selectedStudyGroup?.study_resource_group_id,
+            task_type: COMPUTING,
+            computing_executable_filepath: "",
+            computing_platform_type: data.operatingSystem,
+            computing_app_type: data.applicationType,
+            input_data_model_id: data.inputModel,
+            is_multi_input: data.inputCheck,
+            output_data_model_id: data.outputModel,
+            is_multi_output: data.outputCheck,
+            computing_timeout: data.timeout,
+            computing_timeout_unit: data.measure
+          },
+          taggedData:
+            listOfTags.map((item) => {
+              return {
+                name: item.name,
+                value: item.value,
+                entity_type: TASK,
+                entity_id: props.computingSelectedRowData?.task_id
+              }
+            })
+        }
+      });
+      createUpdateComputingResponce.then(res => {
+        props.handleCloseComputingDialog(false, true);
+      }, err => {
+        setVariant(ERROR);
+        setSnackMessage(t("ComputingFailedMessage"));
+        setOpenSnack(true);
+      });
+    }
+
   };
 
   const handleSnackClose = (event, reason) => {
@@ -188,11 +291,17 @@ const useComputingTask = (props) => {
    * Close Study dialog
    */
   const handleComputingDialog = () => {
-    if (getValues(NAME_SCHEMA) || getValues(DESCRIPTION) || isDirty === true) {
+    if ((defaultValues.name != getValues(NAME_SCHEMA)) || (defaultValues.description != getValues(DESCRIPTION))
+      || (defaultValues.state != getValues(STATE_SCHEMA)) || (defaultValues.os != getValues(OS_SCHEMA))
+      || (defaultValues.appType != getValues(APPLICATION_TYPE_SCHEMA)) || (defaultValues.inputModelData != getValues(INPUT_MODEL_SCHEMA))
+      || (defaultValues.outputModelData != getValues(OUTPUT_MODEL_SCHEMA)) || (defaultValues.inputModelCheck != getValues(INPUT_CHECK_SCHEMA))
+      || (defaultValues.outputModelCheck != getValues(OUTPUT_CHECK_SCHEMA)) || (defaultValues.timeOut != getValues(TIMEOUT_SCHEMA))
+      || (defaultValues.measure != getValues(MEASURE_SCHEMA)) || isDirty) {
       setConfirmationDialog(true);
     }
     else {
       props.setComputingTask(false);
+      props.setComputingSelectedRowData({});
       reset();
     }
   }
@@ -213,8 +322,7 @@ const useComputingTask = (props) => {
     appTypeData,
     inputModel,
     outputModel,
-    measureList,
-    setIsDirty
+    measureList
   };
 };
 

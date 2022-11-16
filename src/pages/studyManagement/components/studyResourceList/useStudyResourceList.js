@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { hvExpandColumn, hvTextColumn } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "../../../../assets/icons/icons";
-import { DATAMODEL} from "../../../../core/constants";
+import { DATAMODEL } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 
 // Every function must have comments
@@ -21,11 +21,13 @@ const useStudyResourceList = (props, classes) => {
     const [numPages, setNumPages] = useState(0);
     const { t } = useTranslation();
 
-    const editStudyGroupResources = (event,selectedResource) => {
-        if(event.target.className == 'HvIconBase-root HvIconBase-xs' || event.target.parentElement.className == 'HvIconBase-root HvIconBase-xs' ) {
+    const editStudyGroupResources = (event, selectedResource) => {
+        if (event.target.className == 'HvIconBase-root HvIconBase-xs' || event.target.parentElement.className == 'HvIconBase-root HvIconBase-xs') {
             return false;
         }
-        console.log(selectedResource);
+        if (props.onRowSelection) {
+            props.onRowSelection(selectedResource);
+        }
     }
 
 
@@ -46,7 +48,7 @@ const useStudyResourceList = (props, classes) => {
             }
         }),
         hvTextColumn({
-            Header: t('Type'), 
+            Header: t('Type'),
             accessor: "task_type",
             Cell: (cellData) => {
                 return (

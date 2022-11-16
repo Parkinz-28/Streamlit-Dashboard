@@ -37,3 +37,4 @@ export const ROLE_ACCESS_STUDIES = "Studies";
 export const ROLE_ACCESS_STUDY = "Study";
 export const PROJECT_MANAGER = "PROJECT_MANAGER";
 export const PROJECT = "Project";
+export const TASK = "TASK";

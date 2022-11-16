@@ -137,7 +137,7 @@ function StudyGroupsView(props) {
         handleCloseDataDialog,
         openSnack, setOpenSnack,
         variant, setVariant, snackMessage, setSnackMessage, handleSnackClose,
-        resourceList,
+        resourceList, handleResourceRowSelection, computingSelectedRowData, setComputingSelectedRowData,
         data,
         loading,
     } = useStudyGroups(props);
@@ -227,7 +227,7 @@ function StudyGroupsView(props) {
                                 <HvPanel className={classes.resourceGroupPanelCss}>
                                     <div className={classes.content}>
                                         <div>
-                                            <img className={classes.imagePadding} src={ICONS.DOC}/>
+                                            <img className={classes.imagePadding} src={ICONS.DOC} />
                                             <HvTypography className={classes.resourceTextPadding} variant="disabledText" >
                                                 {t('NoResourceLabel')}
                                             </HvTypography>
@@ -237,12 +237,12 @@ function StudyGroupsView(props) {
                                         </div>
                                     </div>
                                 </HvPanel>
-                                : <StudyResourceListView resourceList={resourceList} /> : <HvLoading className={classes.content} />}
+                                : <StudyResourceListView resourceList={resourceList} onRowSelection={handleResourceRowSelection} /> : <HvLoading className={classes.content} />}
                         </HvGrid>
                     </HvGrid>
                 </HvGrid>
             </HvGrid>
-            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} selectedStudy={selectedStudyData} selectedStudyGroup={selectedStudyGroup} handleCloseComputingDialog={handleCloseComputingDialog} />}
+            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} selectedStudy={selectedStudyData} selectedStudyGroup={selectedStudyGroup} handleCloseComputingDialog={handleCloseComputingDialog} computingSelectedRowData={computingSelectedRowData} setComputingSelectedRowData={setComputingSelectedRowData} />}
             {dataModel && <DataModelView dataModel={dataModel} setDataModel={setDataModel} handleCloseDataDialog={handleCloseDataDialog} />}
             <SnackBarView
                 openSnack={openSnack}

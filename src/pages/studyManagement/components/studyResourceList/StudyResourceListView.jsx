@@ -47,7 +47,7 @@ const useStyles = makeStyles((theme) => ({
       },
     },
   },
-  
+
   columnsNameContent: {
     alignSelf: "center"
   },
@@ -90,10 +90,10 @@ const useStyles = makeStyles((theme) => ({
     display: "none"
   },
   tableHeaderRowStyle: {
-    "& .HvTableHeader-head " :{
+    "& .HvTableHeader-head ": {
       paddingTop: "16px",
     },
-    "& .HvTableHeader-headerText" : {
+    "& .HvTableHeader-headerText": {
       fontSize: "14px"
     },
   },
@@ -133,7 +133,7 @@ function StudyResourceListView(props) {
               prepareRow(row);
               return (
                 <React.Fragment key={row.id}>
-                 <HvTableRow {...row.getRowProps()} className={classes.expandCell} onClick={(e) => { editStudyGroupResources(e,row.original.resource_id) }}>
+                  <HvTableRow {...row.getRowProps()} className={classes.expandCell} onClick={(e) => { editStudyGroupResources(e, row.original) }}>
                     {row.cells.map((cell) => (
                       <HvTableCell {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
                     ))}
@@ -186,6 +186,7 @@ function StudyResourceListView(props) {
 
 StudyResourceListView.propTypes = {
   resourceList: PropTypes.array,
+  onRowSelection: PropTypes.func
 }
 
 StudyResourceListView.defaultProps = {
