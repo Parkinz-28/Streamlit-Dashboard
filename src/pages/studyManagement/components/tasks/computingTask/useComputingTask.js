@@ -361,7 +361,6 @@ const useComputingTask = (props) => {
       || (defaultValues.outputModelCheck != getValues(OUTPUT_CHECK_SCHEMA)) || (defaultValues.timeOut != getValues(TIMEOUT_SCHEMA))
       || (defaultValues.measure != getValues(MEASURE_SCHEMA)) || isDirty) {
       setConfirmationDialog(true);
-      props.setComputingSelectedRowData({});
     }
     else {
       props.setComputingTask(false);
