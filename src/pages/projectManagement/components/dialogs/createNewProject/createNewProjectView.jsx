@@ -101,6 +101,7 @@ function CreateNewProject(props) {
     setName,
     selectedCountry,
     countryList,
+    setIsDirty,
     openConfirmationDialog,
     setConfirmationDialog,
   } = useCreateNewProject(props);
@@ -124,6 +125,7 @@ const appStyles = defaultAppStyles();
               onBlur={(evt, value) =>{
                 setValue(name, value, { shouldValidate: true })
                 setName(value)
+                setIsDirty(true)
               }
               }
             />
@@ -144,6 +146,7 @@ const appStyles = defaultAppStyles();
               {
                 const value = selection?.label
                 setValue(name, value, {shouldValidate: true})
+                setIsDirty(true)
               }
             }
             status={parseStatus(name)}

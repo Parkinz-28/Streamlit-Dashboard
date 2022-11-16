@@ -12,8 +12,6 @@ import {
   CLICK_AWAY,
   NAME_SCHEMA,
   SHORT_NAME_SCHEMA,
-  STATION_NAME_SCHEMA,
-  STATION_COUNTRY_SCHEMA
 } from "../../../../../core/constants";
 import { useEffect } from "react";
 import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/queries";
@@ -31,6 +29,7 @@ const useCreateNewProject = (props) => {
   const [countryList, setCountryList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState([]);
   const [stations, setListOfStation] = useState([]);
+  const [isDirty, setIsDirty] = useState(false)
   const { t } = useTranslation();
   const countryData = useQuery(GET_COUNTRIES);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
@@ -184,7 +183,7 @@ const useCreateNewProject = (props) => {
    * Function to close the popup on cancel button.
    */
   const handleCancelDialog = () => {
-    if (getValues(NAME_SCHEMA) || getValues(SHORT_NAME_SCHEMA) || getValues(STATION_NAME_SCHEMA) || getValues(STATION_COUNTRY_SCHEMA)) {
+    if (getValues(NAME_SCHEMA) || getValues(SHORT_NAME_SCHEMA) || isDirty === true) {
       setConfirmationDialog(true);
     } 
     else {
@@ -229,6 +228,7 @@ const useCreateNewProject = (props) => {
     selectedCountry,
     setSelectedCountry,
     countryList,
+    setIsDirty,
     openConfirmationDialog,
     setConfirmationDialog
   };
