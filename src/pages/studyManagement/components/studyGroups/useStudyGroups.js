@@ -12,7 +12,7 @@ import { GET_STUDY_GROUPS_RESOURCES } from "../../../../core/services/dataServic
  * @return  {<type>}        <description>
  */
 
-const useStudyGroups  = (props) => {
+const useStudyGroups = (props) => {
     const [getStudyGroupsResources, { data, loading, error }] = useLazyQuery(GET_STUDY_GROUPS_RESOURCES, { fetchPolicy: 'cache-and-network' });
     const [openSnack, setOpenSnack] = useState(false);
     const [variant, setVariant] = useState('default');
@@ -90,7 +90,7 @@ const useStudyGroups  = (props) => {
         computingTask,
         handleCloseComputingDialog,
         openSnack, setOpenSnack,
-        variant, setVariant, snackMessage, setSnackMessage, handleSnackClose, dataModel, setDataModel, handleCloseDataDialog, resourceList
+        variant, setVariant, snackMessage, setSnackMessage, handleSnackClose, dataModel, setDataModel, handleCloseDataDialog, resourceList, data, loading,
     }
 };
 
