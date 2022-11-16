@@ -2,6 +2,7 @@ import { useLazyQuery } from "@apollo/client";
 import { useState, useEffect } from "react";
 import { useTranslation } from 'react-i18next';
 import { SUCCESS, CLICK_AWAY, COMPUTING } from "../../../../core/constants";
+import { taskStatusEnum } from "../../../../core/enums";
 import { GET_STUDY_GROUPS_RESOURCES, GET_COMPUTING_TASK } from "../../../../core/services/dataService/studyManagement/queries";
 // Every function must have comments
 /**
@@ -66,7 +67,7 @@ const useStudyGroups = (props) => {
     }, [selectedGroup]);
 
     const handleResourceRowSelection = (selectedData) => {
-        if (selectedData.task_type === COMPUTING) {
+        if (selectedData.task_type === COMPUTING && selectedData.status === taskStatusEnum.Draft) {
             const computingSelectedRowData = getComputingTaskData({
                 variables: {
                     "id": selectedData?.resource_id
