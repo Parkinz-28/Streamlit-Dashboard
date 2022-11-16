@@ -67,16 +67,18 @@ const useStudyGroups = (props) => {
     }, [selectedGroup]);
 
     const handleResourceRowSelection = (selectedData) => {
-        if (selectedData.task_type === COMPUTING && selectedData.status === taskStatusEnum.Draft) {
-            const computingSelectedRowData = getComputingTaskData({
-                variables: {
-                    "id": selectedData?.resource_id
-                }
-            });
-            computingSelectedRowData.then((res) => {
-                setComputingSelectedRowData(res.data.task_by_pk);
-                setComputingTask(true);
-            });
+        if (selectedData.status === taskStatusEnum.Draft) {
+            if (selectedData.task_type === COMPUTING) {
+                const computingSelectedRowData = getComputingTaskData({
+                    variables: {
+                        "id": selectedData?.resource_id
+                    }
+                });
+                computingSelectedRowData.then((res) => {
+                    setComputingSelectedRowData(res.data.task_by_pk);
+                    setComputingTask(true);
+                });
+            }
         }
     };
 
