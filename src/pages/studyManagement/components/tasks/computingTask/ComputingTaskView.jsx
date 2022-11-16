@@ -68,7 +68,7 @@ const useStyles = makeStyles((theme) => ({
 const ComputingTaskView = (props) => {
     const {
         computingState, onSubmit, listOfTags,
-        parseStatus, setComputingState, setIsDirty,
+        parseStatus, setComputingState,
         parseStatusMessage, onAddTag, measureList,
         onDeleteTag, handleSubmit, inputModel, outputModel,
         control, setValue, handleSnackClose, openSnack, variant,
@@ -165,7 +165,6 @@ const ComputingTaskView = (props) => {
                                             onChange={(selection) => {
                                                 const value = selection?.label;
                                                 setValue(name, value, { shouldValidate: true });
-                                                setIsDirty(true);
                                             }}
                                         />
                                     )}>
@@ -184,7 +183,6 @@ const ComputingTaskView = (props) => {
                                             onChange={(selection) => {
                                                 const value = selection?.label;
                                                 setValue(name, value, { shouldValidate: true });
-                                                setIsDirty(true);
                                             }}
                                         />
                                     )}>
@@ -203,7 +201,6 @@ const ComputingTaskView = (props) => {
                                             onChange={(selection) => {
                                                 const value = selection?.id;
                                                 setValue(name, value, { shouldValidate: true });
-                                                setIsDirty(true);
                                             }}
                                         />
                                     )}>
@@ -217,7 +214,6 @@ const ComputingTaskView = (props) => {
                                             defaultChecked={props.computingSelectedRowData?.is_multi_input}
                                             onChange={(e, select) => {
                                                 setValue(name, select, { shouldValidate: false });
-                                                setIsDirty(true);
                                             }} />
                                     )}>
                                 </Controller>
@@ -235,7 +231,6 @@ const ComputingTaskView = (props) => {
                                             onChange={(selection) => {
                                                 const value = selection?.id;
                                                 setValue(name, value, { shouldValidate: true });
-                                                setIsDirty(true);
                                             }}
                                         />
                                     )}>
@@ -249,7 +244,6 @@ const ComputingTaskView = (props) => {
                                             defaultChecked={props.computingSelectedRowData?.is_multi_output}
                                             onChange={(e, select) => {
                                                 setValue(name, select, { shouldValidate: false });
-                                                setIsDirty(true);
                                             }} />
                                     )}>
                                 </Controller>
@@ -276,7 +270,6 @@ const ComputingTaskView = (props) => {
                                                 setValue(name, value, { shouldValidate: true })
                                             }
                                             onChange={(evt, value) => {
-                                                setIsDirty(true);
                                             }}
                                         />
                                     )}>
@@ -296,7 +289,6 @@ const ComputingTaskView = (props) => {
                                             onChange={(selection) => {
                                                 const value = selection?.label;
                                                 setValue(name, value, { shouldValidate: true });
-                                                setIsDirty(true);
                                             }}
                                         />
                                     )}>

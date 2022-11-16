@@ -221,6 +221,8 @@ const useComputingTask = (props) => {
         return ov.toString().trim() === '' ? undefined : cv;
       }).integer(t('InvalidChaqracter')).transform((cv, ov) => {
         return isNaN(ov) ? Math.PI : cv;  //returning Math.PI(decimal value) to show the invalid charcter message.
+      }).transform((cv, ov) => {
+        return ov.includes('.') ? Math.PI : cv;
       })
   });
 
@@ -351,7 +353,7 @@ const useComputingTask = (props) => {
       || (defaultValues.appType != getValues(APPLICATION_TYPE_SCHEMA)) || (defaultValues.inputModelData != getValues(INPUT_MODEL_SCHEMA))
       || (defaultValues.outputModelData != getValues(OUTPUT_MODEL_SCHEMA)) || (defaultValues.inputModelCheck != getValues(INPUT_CHECK_SCHEMA))
       || (defaultValues.outputModelCheck != getValues(OUTPUT_CHECK_SCHEMA)) || (defaultValues.timeOut != getValues(TIMEOUT_SCHEMA))
-      || (defaultValues.measure != getValues(MEASURE_SCHEMA))) {
+      || (defaultValues.measure != getValues(MEASURE_SCHEMA)) || isDirty) {
       setConfirmationDialog(true);
       props.setComputingSelectedRowData({});
     }
@@ -378,8 +380,7 @@ const useComputingTask = (props) => {
     appTypeData,
     inputModel,
     outputModel,
-    measureList,
-    setIsDirty
+    measureList
   };
 };
 
