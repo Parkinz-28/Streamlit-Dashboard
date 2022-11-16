@@ -31,7 +31,25 @@ const useComputingTask = (props) => {
   const osList = useQuery(GET_OPERATING_SYSTEM);
   const appType = useQuery(GET_APPLICATION_TYPE);
   const [isDirty, setIsDirty] = useState(false);
-  const [defaultValues, setDefaultValue] = useState({});
+
+
+  const initialState = {
+    name: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.task_name : undefined,
+    description: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.description : undefined,
+    state: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.task_status : taskStatusEnum.Draft,
+    os: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.computing_platform_type : computingOSEnum.Linux,
+    appType: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.computing_app_type : computingApplicationEnum.Matlab,
+    timeOut: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.computing_timeout : DEFAULT_TIMEOUT_VALUE,
+    measure: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.computing_timeout_unit : computingMesureEnum.Hours,
+    inputModelCheck: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.is_multi_input : false,
+    outputModelCheck: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.is_multi_output : false,
+    inputModelData: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.input_data_model?.data_model_id : undefined,
+    outputModelData: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.output_data_model?.data_model_id : undefined,
+    inputModelDataName: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.input_data_model?.data_model_name : undefined,
+    outputModelDataName: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.output_data_model?.data_model_name : undefined
+  };
+
+  const [defaultValues, setDefaultValue] = useState(initialState);
 
   const dataModel = useQuery(GET_DATA_MODEL, {
     variables: {
@@ -42,166 +60,85 @@ const useComputingTask = (props) => {
   const [createComputingTask] = useMutation(CREATE_COMPUTING_TASK);
   const [updateComputingTask] = useMutation(UPDATE_COMPUTING_TASK);
 
+  const state = [];
+  const os = [];
+  const app = [];
+  const dataInModel = [];
+  const dataOutModel = [];
+  let measureValue;
+
   useEffect(() => {
-    const state = [];
-    const os = [];
-    const app = [];
-    const dataInModel = [];
-    const dataOutModel = [];
-    let measureValue;
 
-    if (Object.keys(props.computingSelectedRowData).length === 0 && props.computingSelectedRowData.constructor === Object) {
-      setDefaultValue({
-        name: undefined,
-        description: undefined,
-        state: taskStatusEnum.Draft,
-        os: computingOSEnum.Linux,
-        appType: computingApplicationEnum.Matlab,
-        timeOut: DEFAULT_TIMEOUT_VALUE,
-        measure: computingMesureEnum.Hours,
-        inputModelCheck: false,
-        outputModelCheck: false,
-        inputModelData: undefined,
-        outputModelData: undefined
+    measureValue = [
+      { label: computingMesureEnum.Milliseconds, selected: defaultValues.measure === computingMesureEnum.Milliseconds },
+      { label: computingMesureEnum.Seconds, selected: defaultValues.measure === computingMesureEnum.Seconds },
+      { label: computingMesureEnum.Minutes, selected: defaultValues.measure === computingMesureEnum.Minutes },
+      { label: computingMesureEnum.Hours, selected: defaultValues.measure === computingMesureEnum.Hours },
+    ]
+
+    if (Object.keys(props.computingSelectedRowData).length !== 0) {
+      data?.task_status.map((data) => {
+        state.push({
+          label: data.task_status,
+          selected: data.task_status == defaultValues.state
+        });
       });
-
-      measureValue = [
-        { label: computingMesureEnum.Milliseconds },
-        { label: computingMesureEnum.Seconds },
-        { label: computingMesureEnum.Minutes },
-        { label: computingMesureEnum.Hours, selected: true },
-      ]
-
+    } else {
       data?.task_status.map((data) => {
         if (data.task_status !== taskStatusEnum.Disabled) {
           state.push({
             label: data.task_status,
-            selected: data.task_status == taskStatusEnum.Draft
+            selected: data.task_status == defaultValues.state
           });
         }
       });
-
-      osList.data?.platform_type.map((data) => {
-        os.push({
-          label: data.platform_type,
-          selected: (data.platform_type == computingOSEnum.Linux)
-        });
-      });
-
-      appType.data?.computing_app_type.map((data) => {
-        app.push({
-          label: data.computing_app_type,
-          selected: (data.computing_app_type == computingApplicationEnum.Matlab)
-        })
-      });
-
-      dataModel.data?.data_model.map((data) => {
-        dataInModel.push({
-          label: data.data_model_name,
-          id: data.data_model_id,
-        })
-      });
-
-      dataModel.data?.data_model.map((data) => {
-        dataOutModel.push({
-          label: data.data_model_name,
-          id: data.data_model_id,
-        })
-      });
-
-      setValue(STATE_SCHEMA, taskStatusEnum.Draft);
-      setValue(OS_SCHEMA, computingOSEnum.Linux);
-      setValue(APPLICATION_TYPE_SCHEMA, computingApplicationEnum.Matlab);
-      setValue(TIMEOUT_SCHEMA, DEFAULT_TIMEOUT_VALUE);
-      setValue(MEASURE_SCHEMA, computingMesureEnum.Hours);
-      setValue(INPUT_CHECK_SCHEMA, false);
-      setValue(OUTPUT_CHECK_SCHEMA, false);
-
-    } else {
-      setDefaultValue({
-        name: props.computingSelectedRowData.task_name,
-        description: props.computingSelectedRowData.description,
-        state: props.computingSelectedRowData.task_status,
-        os: props.computingSelectedRowData.computing_platform_type,
-        appType: props.computingSelectedRowData.computing_app_type,
-        timeOut: props.computingSelectedRowData.computing_timeout,
-        measure: props.computingSelectedRowData.computing_timeout_unit,
-        inputModelCheck: props.computingSelectedRowData.is_multi_input,
-        outputModelCheck: props.computingSelectedRowData.is_multi_output,
-        inputModelData: props.computingSelectedRowData.input_data_model.data_model_id,
-        outputModelData: props.computingSelectedRowData.output_data_model.data_model_id
-      });
-
-      measureValue = [
-        { label: computingMesureEnum.Milliseconds, selected: props.computingSelectedRowData.computing_timeout_unit === computingMesureEnum.Milliseconds },
-        { label: computingMesureEnum.Seconds, selected: props.computingSelectedRowData.computing_timeout_unit === computingMesureEnum.Seconds },
-        { label: computingMesureEnum.Minutes, selected: props.computingSelectedRowData.computing_timeout_unit === computingMesureEnum.Minutes },
-        { label: computingMesureEnum.Hours, selected: props.computingSelectedRowData.computing_timeout_unit === computingMesureEnum.Hours },
-      ]
-
-      data?.task_status.map((data) => {
-        if (props.computingSelectedRowData.task_status === taskStatusEnum.Draft) {
-          state.push({
-            label: data.task_status,
-            selected: data.task_status == props.computingSelectedRowData.task_status
-          });
-        } else {
-          if (data.task_status !== taskStatusEnum.Draft) {
-            state.push({
-              label: data.task_status,
-              selected: data.task_status == props.computingSelectedRowData.task_status
-            });
-          }
-        }
-      })
-
-      osList.data?.platform_type.map((data) => {
-        os.push({
-          label: data.platform_type,
-          selected: (data.platform_type == props.computingSelectedRowData.computing_platform_type)
-        });
-      });
-
-      appType.data?.computing_app_type.map((data) => {
-        app.push({
-          label: data.computing_app_type,
-          selected: (data.computing_app_type == props.computingSelectedRowData.computing_app_type)
-        })
-      });
-
-      dataModel.data?.data_model.map((data) => {
-        dataInModel.push({
-          label: data.data_model_name,
-          id: data.data_model_id,
-          selected: (data.data_model_name == props.computingSelectedRowData.input_data_model.data_model_name)
-        })
-      });
-
-      dataModel.data?.data_model.map((data) => {
-        dataOutModel.push({
-          label: data.data_model_name,
-          id: data.data_model_id,
-          selected: (data.data_model_name == props.computingSelectedRowData.output_data_model.data_model_name)
-        })
-      });
-
-      setValue(NAME_SCHEMA, props.computingSelectedRowData.task_name);
-      setValue(STATE_SCHEMA, props.computingSelectedRowData.task_status);
-      setValue(DESCRIPTION, props.computingSelectedRowData.description);
-      setValue(OS_SCHEMA, props.computingSelectedRowData.computing_platform_type);
-      setValue(APPLICATION_TYPE_SCHEMA, props.computingSelectedRowData.computing_app_type);
-      setValue(TIMEOUT_SCHEMA, props.computingSelectedRowData.computing_timeout);
-      setValue(MEASURE_SCHEMA, props.computingSelectedRowData.computing_timeout_unit);
-      setValue(INPUT_MODEL_SCHEMA, props.computingSelectedRowData.input_data_model.data_model_id)
-      setValue(OUTPUT_MODEL_SCHEMA, props.computingSelectedRowData.output_data_model.data_model_id)
-      setValue(INPUT_CHECK_SCHEMA, props.computingSelectedRowData.is_multi_input);
-      setValue(OUTPUT_CHECK_SCHEMA, props.computingSelectedRowData.is_multi_output);
-      setListOfTags([]);
-      props.computingSelectedRowData.tags.map((tag) => {
-        setListOfTags(prevValue => [...prevValue, { name: tag.name.trim(), value: tag.value.trim() }]);
-      });
-
     }
+
+    osList.data?.platform_type.map((data) => {
+      os.push({
+        label: data.platform_type,
+        selected: (data.platform_type == defaultValues.os)
+      });
+    });
+
+    appType.data?.computing_app_type.map((data) => {
+      app.push({
+        label: data.computing_app_type,
+        selected: (data.computing_app_type == defaultValues.appType)
+      })
+    });
+
+    dataModel.data?.data_model.map((data) => {
+      dataInModel.push({
+        label: data.data_model_name,
+        id: data.data_model_id,
+        selected: (data.data_model_name == defaultValues.inputModelDataName)
+      })
+    });
+
+    dataModel.data?.data_model.map((data) => {
+      dataOutModel.push({
+        label: data.data_model_name,
+        id: data.data_model_id,
+        selected: (data.data_model_name == defaultValues.outputModelDataName)
+      })
+    });
+
+    setValue(NAME_SCHEMA, defaultValues.name);
+    setValue(STATE_SCHEMA, defaultValues.state);
+    setValue(DESCRIPTION, defaultValues.description);
+    setValue(OS_SCHEMA, defaultValues.os);
+    setValue(APPLICATION_TYPE_SCHEMA, defaultValues.appType);
+    setValue(TIMEOUT_SCHEMA, defaultValues.timeOut);
+    setValue(MEASURE_SCHEMA, defaultValues.measure);
+    setValue(INPUT_MODEL_SCHEMA, defaultValues.inputModelData)
+    setValue(OUTPUT_MODEL_SCHEMA, defaultValues.outputModelData)
+    setValue(INPUT_CHECK_SCHEMA, defaultValues.inputModelCheck);
+    setValue(OUTPUT_CHECK_SCHEMA, defaultValues.outputModelCheck);
+    setListOfTags([]);
+    props.computingSelectedRowData?.tags?.map((tag) => {
+      setListOfTags(prevValue => [...prevValue, { name: tag.name.trim(), value: tag.value.trim() }]);
+    });
 
     setComputingState(state);
     setOsListData(os);
