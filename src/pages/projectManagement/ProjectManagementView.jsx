@@ -2,6 +2,8 @@ import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import useProjectManagement from "./useProjectManagement";
+import { PROJECT } from "./../../core/constants";
+
 import {
   HvButton,
   HvContainer,
@@ -48,7 +50,11 @@ function ProjectManagementView({ projectName, projectType }) {
     loadingSearchProjects,
     changeDetector,
     openFilterComponent,
-    display
+    display,
+    applyFilterData,
+    setApplyFilterData,
+    selectedTagName,
+    setSelectedTagName
   } = useProjectManagement();
   const { t } = useTranslation();
   const styling = useStyles();
@@ -90,7 +96,7 @@ function ProjectManagementView({ projectName, projectType }) {
         </HvGrid>
       </HvContainer>
       {display ? <HvContainer width="100%" height="45px" className={styling.filterContainerStyling}> 
-           <TagFiltersView className={styling.tagFilterView} /> </HvContainer> : ""}
+           <TagFiltersView selectedTagName = {selectedTagName} setSelectedTagName = {setSelectedTagName}  applyFilterData = {applyFilterData} setApplyFilterData = {setApplyFilterData} pageName = {PROJECT}  className={styling.tagFilterView} /> </HvContainer> : ""}
            <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
         {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} /> : ""}
       </HvGrid>

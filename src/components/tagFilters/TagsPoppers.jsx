@@ -1,7 +1,7 @@
 import { makeStyles } from '@mui/styles'
+import { useState } from 'react';
 import {
   HvContainer,
-  HvGrid,
   HvInput,
   HvCheckBoxGroup,
   HvCheckBox,
@@ -13,6 +13,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import Popper from '@mui/material/Popper';
 import useTagFilter from "./useTagFilter";
+import { PROJECT, SEARCH, SEARCH_USERS, USER_CHECKBOX_GROUP, SIMPLE_POPPER, ACTIVE, ARCHIVED, COMPLETED, DRAFT, ON_HOLD, VALID, STUDY } from "./../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   panel: {
@@ -41,6 +42,13 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvDatePicker-icon": {
       display: "none"
+    },
+    "& .HvActionBar-root": {
+      position: "relative",
+      bottom: "450px"
+    },
+    "& .HvSingleCalendar-calendarWrapper": {
+      padding: "5px"
     }
   },
   userCheckBoxGroup: {
@@ -57,7 +65,7 @@ function PopperComponent({ anchorEl, children }) {
   const pageStyles = useStyles();
   return (
     <Popper
-      id={anchorE1 ? 'simple-popper' : undefined}
+      id={anchorE1 ? { SIMPLE_POPPER } : undefined}
       open={anchorE1}
       placement="right-start"
       anchorEl={anchorEl}
@@ -81,122 +89,163 @@ function PopperComponent({ anchorEl, children }) {
 
 export default PopperComponent;
 
-const UsersPopper = ({ setAnchorEl }) => {
+const UsersPopper = ({ applyFilterData, setApplyFilterData, setAnchorEl }) => {
   const { t } = useTranslation();
   const pageStyles = useStyles();
-  const { count, onClickMinus, onClickPlus, changeQuery, searchFilterData, userCheckValues, setUserCheckValues, usersCheckboxToggle, userApplyButton, applyFilterData, } = useTagFilter();
-
+  const [userCheckValues, setUserCheckValues] = useState(applyFilterData?.users)
+  const usersCheckboxToggle = (event, value) => {
+    setUserCheckValues(value)
+  }
+  const { changeQuery, searchFilterData } = useTagFilter();
+  console.log(applyFilterData, "applyFilterData")
   return (
     <>
       <HvInput
         type="search"
-        aria-label="Select country"
-        placeholder="Search"
+        aria-label={SEARCH_USERS}
+        placeholder={SEARCH}
         onChange={(event) => changeQuery(event)}
 
       />
       <HvStack className={pageStyles.tagList} >
-        <HvCheckBoxGroup className={pageStyles.userCheckBoxGroup} value={userCheckValues} aria-label="Non-visible label sample" onChange={usersCheckboxToggle} >
+        <HvCheckBoxGroup className={pageStyles.userCheckBoxGroup} value={userCheckValues} aria-label={USER_CHECKBOX_GROUP} onChange={usersCheckboxToggle} >
           {searchFilterData.map((data, index) => <HvCheckBox kay={index} label={data.name} value={data.name} />)}
         </HvCheckBoxGroup>
       </HvStack>
-      <HvGrid className={pageStyles.buttonsGroup} >
-        <HvButton onClick={() => { onClickPlus(); setUserCheckValues([]) }} category="secondary"> {t('Clear')}</HvButton>
+      <HvStack className={pageStyles.buttonsGroup} >
         <HvButton onClick={() => {
-          userApplyButton()
-          onClickMinus()
+          setUserCheckValues(() => []);
+          setApplyFilterData({ ...applyFilterData, users: [] })
+        }} category="secondary"> {t('Clear')}</HvButton>
+        <HvButton onClick={() => {
+          setApplyFilterData({ ...applyFilterData, users: userCheckValues })
           setAnchorEl(null)
         }} category="primary"> {t('ApplyFilter')}
         </HvButton>
-      </HvGrid>
+      </HvStack>
     </>
   )
 }
 export { UsersPopper }
 
-const StatePopper = ({ setAnchorEl }) => {
+const StatePopper = ({ pageName, applyFilterData, setApplyFilterData, setAnchorEl }) => {
   const { t } = useTranslation();
-  const { stateCheckBoxValues, setStateCheckBoxValues, stateChecboxToggle, stateApplyButton, stateData } = useTagFilter();
+  const stateApplyData = pageName === PROJECT ? applyFilterData?.ProjectState : applyFilterData?.StudyState
+  const [stateCheckBoxValues, setStateCheckBoxValues] = useState(stateApplyData)
+  const { stateData } = useTagFilter();
+  const stateChecboxToggle = (event, value) => {
+    setStateCheckBoxValues(value)
+  }
   const pageStyles = useStyles();
+
   return (<>
-    <HvCheckBoxGroup value={stateCheckBoxValues} aria-label="Non-visible label sample" onChange={stateChecboxToggle} >
+    <HvCheckBoxGroup value={stateCheckBoxValues} onChange={stateChecboxToggle} >
       {stateData.project_status?.map((data, index) => <HvCheckBox kay={index}
-        label={`${data.project_status == "ACTIVE" ? "Active" :
-          data.project_status === "ARCHIVED" ? "Archived" :
-            data.project_status === "COMPLETED" ? "Completed" :
-              data.project_status === "DRAFT" ? "Draft" :
-                data.project_status === "ON_HOLD" ? "On Hold" : data.project_status}`} value={data.project_status} />)}
+        label={`${data.project_status === { ACTIVE } ? t('Active') :
+          data.project_status === { ARCHIVED } ? t('Archived') :
+            data.project_status === { COMPLETED } ? t('Completed') :
+              data.project_status === { DRAFT } ? t('Draft') :
+                data.project_status === { ON_HOLD } ? t('On Hold') : data.project_status}`} value={data.project_status} />)}
     </HvCheckBoxGroup>
-    <HvGrid className={pageStyles.buttonsGroup} >
-      <HvButton onClick={() => setStateCheckBoxValues([])} category="secondary">{t('Clear')}</HvButton>
+    <HvStack className={pageStyles.buttonsGroup} >
       <HvButton onClick={() => {
-        stateApplyButton()
+        setApplyFilterData({ ...applyFilterData, [`${pageName}State`]: [] })
+        setStateCheckBoxValues([])
+      }
+      } category="secondary">{t('Clear')}</HvButton>
+      <HvButton onClick={() => {
+        setApplyFilterData({ ...applyFilterData, [`${pageName}State`]: stateCheckBoxValues })
         setAnchorEl(null)
       }} category="primary">{t('ApplyFilter')}</HvButton>
-    </HvGrid>
+    </HvStack>
   </>)
 }
 export { StatePopper }
 
-const TagsPopper = ({ tagIndex, setAnchorEl }) => {
+const TagsPopper = ({ checkTags, applyFilterData, setApplyFilterData, selectedTagName, pageName, tagIndex, setAnchorEl }) => {
   const { t } = useTranslation();
-  const { tagsCheckboxValues, setTagsCheckboxValues, tagsCheckboxToggle, tagsApplyButton,
-    ProjectsTagData, studiesTagData, pageLocation } = useTagFilter()
+  const { ProjectsTagData, studiesTagData } = useTagFilter();
+  var localTags = (applyFilterData?.[`${pageName}Tags`]?.[selectedTagName]?.length > 0) ? applyFilterData?.[`${pageName}Tags`]?.[selectedTagName] : []
+  const [tagsCheckboxValues, setTagsCheckboxValues] = useState(checkTags?.length > 0 ? checkTags : localTags?.length > 0 ? localTags : []);
+  const tagsCheckboxToggle = (event, value) => {
+    setTagsCheckboxValues(value)
+  }
+
   const pageStyles = useStyles();
   return (
     <>
       <HvStack className={pageStyles.tagList} >
-        <HvCheckBoxGroup value={tagsCheckboxValues} aria-label="Non-visible label sample" onChange={tagsCheckboxToggle} >
-          {pageLocation == "project" ? ProjectsTagData?.view_project_tags[tagIndex]?.values?.map((data, index) => <HvCheckBox kay={index} label={data} value={data} />) :
-            studiesTagData?.search_study_resources_tag[tagIndex]?.values?.map((data, index) => <HvCheckBox kay={index} label={data} value={data} />)}
+        <HvCheckBoxGroup value={tagsCheckboxValues} onChange={tagsCheckboxToggle} >
+          {pageName === PROJECT ? ProjectsTagData?.view_project_tags[tagIndex]?.values?.map((data, index) => <HvCheckBox kay={index} label={data} value={data} />) :
+            (pageName === STUDY) ? studiesTagData?.search_study_resources_tag[tagIndex]?.values?.map((data, index) => <HvCheckBox kay={index} label={data} value={data} />) : <></>}
         </HvCheckBoxGroup>
       </HvStack>
-      <HvGrid className={pageStyles.buttonsGroup} >
+      <HvStack className={pageStyles.buttonsGroup} >
         <HvButton onClick={() => {
-          setTagsCheckboxValues([])
+          setTagsCheckboxValues([]);
+          setApplyFilterData({
+            ...applyFilterData, [`${pageName}Tags`]: {
+              ...applyFilterData?.[`${pageName}Tags`],
+              [selectedTagName]: []
+            }
+          })
+
         }} category="secondary">{t('Clear')}</HvButton>
         <HvButton onClick={() => {
-          tagsApplyButton()
+          setApplyFilterData({
+            ...applyFilterData, [`${pageName}Tags`]: {
+              ...applyFilterData?.[`${pageName}Tags`],
+              [selectedTagName]: tagsCheckboxValues
+            }
+          })
           setAnchorEl(null)
         }
         } category="primary">{t('ApplyFilter')}</HvButton>
-      </HvGrid>
+      </HvStack>
     </>
   )
 }
 export { TagsPopper }
 
-const DatePopper = ({ setAnchorEl }) => {
+const DatePopper = ({ applyFilterData, setApplyFilterData, setAnchorEl }) => {
   const { t } = useTranslation();
   const pageStyles = useStyles();
-  const { endDate, startDate, dateError, dateChange, clearDate, applyDate } = useTagFilter();
+  const { endDate, startDate, dateError, dateChange, clearDate, } = useTagFilter();
 
   return (
     <>
       <HvTypography className={pageStyles.dateTitle} > {t('FromTo')} </HvTypography>
       <HvDatePicker
         className={pageStyles.datePicker}
-        placeholder="Select a range"
+        placeholder={t("DatePlaceHolderText")}
         rangeMode
         startValue={startDate}
         endValue={endDate}
         onChange={dateChange}
         status={dateError}
-        statusMessage="Neither dates can be in the future"
+        statusMessage={t("DateStatusMessage")}
         labels={{
-          applyLabel: "Apply",
-          cancelLabel: "Cancel",
+          applyLabel: t("DateApplyLabel"),
+          cancelLabel: t("DateCancelLabel"),
         }}
       />
-      <HvGrid className={pageStyles.buttonsGroup} >
-        <HvButton onClick={clearDate} category="secondary">{t('Clear')}</HvButton>
+      <HvStack className={pageStyles.buttonsGroup} >
         <HvButton onClick={() => {
-          applyDate()
-          if (dateError === "valid") {
+          clearDate();
+          setApplyFilterData({ ...applyFilterData, date: {} })
+        }} category="secondary">{t('Clear')}</HvButton>
+        <HvButton onClick={() => {
+          if (dateError === VALID) {
             setAnchorEl(null)
+            setApplyFilterData({
+              ...applyFilterData, date: {
+                startDate: startDate,
+                endDate: endDate
+              }
+            })
           }
         }} category="primary">{t('ApplyFilter')}</HvButton>
-      </HvGrid>
+      </HvStack>
     </>
   )
 }

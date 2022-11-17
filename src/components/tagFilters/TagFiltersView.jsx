@@ -3,6 +3,8 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import useTagFilter from "./useTagFilter";
 import PopperComponent, { StatePopper, UsersPopper, TagsPopper, DatePopper } from "./TagsPoppers"
+import { PROJECT, FILTER_SELECTION_LIST, TAGS_CONTAINER, USERS, STATE, DATE, STUDY } from "./../../core/constants";
+
 import {
   HvButton,
   HvContainer,
@@ -10,6 +12,8 @@ import {
   HvSelectionList,
   HvListItem,
   HvTypography,
+  HvPanel,
+  HvStack,
 } from "@hitachivantara/uikit-react-core";
 import { Add } from "@hitachivantara/uikit-react-icons";
 
@@ -52,58 +56,69 @@ const useStyles = makeStyles((theme) => ({
     maxHeight: "200px",
     overflowY: "auto",
     paddingRight: "10px"
+  },
+  selectedTags: {
+    backgroundColor: theme.hv.palette.atmosphere.atmo3
   }
 }));
 
 
-function TagFiltersView() {
-  const { showPoppers, selectedTagIndex, anchorEl, setAnchorEl, addButtonClick, showContextMenu, pageLocation,
+function TagFiltersView({ selectedTagName, setSelectedTagName, applyFilterData, setApplyFilterData, pageName }) {
+  const { showPoppers, selectedTagIndex, anchorEl, setAnchorEl, addButtonClick, showContextMenu,
     usersClick, stateClick, dateClick, tagItemsClick, usersData, stateData, ProjectsTagData, studiesTagData } = useTagFilter();
   const { t } = useTranslation();
   const styling = useStyles();
   return (
     <HvContainer>
-      <HvGrid item lg={12}>
-        <HvGrid className={styling.tagFilterContainer} >
-          <HvButton onClick={addButtonClick} icon><Add /></HvButton>
-          <HvContainer className={styling.filterContainer} >
-            {showContextMenu && <HvSelectionList id="filterSelectionList" className={styling.selectionList} >
-              {pageLocation === "project" ? <HvListItem className={styling.listItems} onClick={(event) => usersClick(event)} value="Users"> {t('Users')}  </HvListItem> : <></>}
-              <HvListItem className={styling.listItems} onClick={(event) => stateClick(event)} value="State"> {t('StateTag')}</HvListItem>
-              {pageLocation === "project" ? <HvListItem className={styling.listItems} onClick={(event) => dateClick(event)} value="Date"> {t('Date')} </HvListItem> : <></>}
-              {(pageLocation === 'project' && ProjectsTagData?.view_project_tags.length > 0) ? <HvTypography className={styling.tagContent} > {t('Tags')}</HvTypography> :
-                (studiesTagData?.search_study_resources_tag.length > 0) ? <HvTypography className={styling.tagContent} > {t('Tags')}</HvTypography> : <></>}
-              {ProjectsTagData && <HvGrid id="tagsContainer" className={styling.tagList} >
-                {pageLocation === "project" ? ProjectsTagData?.view_project_tags.map((item, index) => (
-                  <HvListItem onClick={(event) => tagItemsClick(event, index, item.name)} className={styling.listItems} value={item.name} key={index} > {item.name}</HvListItem>
-                )) : studiesTagData?.search_study_resources_tag?.map((item, index) => (
-                  <HvListItem onClick={(event) => tagItemsClick(event, index, item.name)} className={styling.listItems} value={item.name} key={index} > {item.name}</HvListItem>
-                ))}
-              </HvGrid>}
-            </HvSelectionList>
-            }
+      <HvGrid className={styling.tagFilterContainer} >
+        <HvButton onClick={addButtonClick} icon><Add /></HvButton>
+        <HvPanel className={styling.filterContainer} >
+          {showContextMenu && <HvSelectionList id={FILTER_SELECTION_LIST} className={styling.selectionList} >
 
-            {(showPoppers.users && usersData) &&
-              <PopperComponent anchorEl={anchorEl} >
-                <UsersPopper filterData={usersData} setAnchorEl={setAnchorEl} />
-              </PopperComponent>}
+            {pageName === PROJECT && <HvListItem className={styling.listItems} onClick={(event) => usersClick(event)} value={USERS}> {t('Users')}  </HvListItem>}
 
-            {(showPoppers.state && stateData) &&
-              <PopperComponent anchorEl={anchorEl} >
-                <StatePopper setAnchorEl={setAnchorEl} />
-              </PopperComponent>}
+            <HvListItem className={styling.listItems} onClick={(event) => stateClick(event)} value={STATE}> {t('StateTag')}</HvListItem>
 
-            {showPoppers.date && <PopperComponent anchorEl={anchorEl} >
-              <DatePopper setAnchorEl={setAnchorEl} />
+            {pageName === PROJECT && <HvListItem className={styling.listItems} onClick={(event) => dateClick(event)} value={DATE}> {t('Date')} </HvListItem>}
+
+            {(pageName === PROJECT && ProjectsTagData?.view_project_tags.length > 0) ? <HvTypography className={styling.tagContent} > {t('Tags')}</HvTypography> :
+              (pageName === STUDY && studiesTagData?.search_study_resources_tag.length > 0) ? <HvTypography className={styling.tagContent} > {t('Tags')}</HvTypography> : <></>}
+
+            {<HvStack id={TAGS_CONTAINER} className={styling.tagList} >
+
+              {pageName === PROJECT && ProjectsTagData?.view_project_tags?.map((item, index) => (
+                <HvListItem onClick={(event) => { tagItemsClick(event, index, item.name); setSelectedTagName(item.name) }}
+                  className={`${styling.listItems} ${item.name === selectedTagName ? styling.selectedTags : ""} `}
+                  value={item.name} key={index} > {item.name}</HvListItem>
+              ))}
+              {pageName === STUDY && studiesTagData?.search_study_resources_tag?.map((item, index) => (
+                <HvListItem onClick={(event) => tagItemsClick(event, index, item.name)} value={item.name} key={index}
+                  className={`${styling.listItems} ${item.name === selectedTagName ? styling.selectedTags : ""} `} > {item.name}</HvListItem>
+              ))}
+
+            </HvStack>}
+          </HvSelectionList>
+          }
+
+          {(showPoppers.users && usersData) &&
+            <PopperComponent anchorEl={anchorEl} >
+              <UsersPopper applyFilterData={applyFilterData} setApplyFilterData={setApplyFilterData} filterData={usersData} setAnchorEl={setAnchorEl} />
             </PopperComponent>}
 
-            {(showPoppers.tags && ProjectsTagData) &&
-              <PopperComponent anchorEl={anchorEl} >
-                <TagsPopper tagIndex={selectedTagIndex} setAnchorEl={setAnchorEl} />
-              </PopperComponent>}
+          {(showPoppers.state && stateData) &&
+            <PopperComponent anchorEl={anchorEl} >
+              <StatePopper pageName={pageName} applyFilterData={applyFilterData} setApplyFilterData={setApplyFilterData} setAnchorEl={setAnchorEl} />
+            </PopperComponent>}
 
-          </HvContainer>
-        </HvGrid>
+          {showPoppers.date && <PopperComponent anchorEl={anchorEl} >
+            <DatePopper applyFilterData={applyFilterData} setApplyFilterData={setApplyFilterData} setAnchorEl={setAnchorEl} />
+          </PopperComponent>}
+
+          {(showPoppers.tags && ProjectsTagData) &&
+            <PopperComponent anchorEl={anchorEl} >
+              <TagsPopper checkTags={applyFilterData?.[`${pageName}Tags`]?.[selectedTagName]} applyFilterData={applyFilterData} setApplyFilterData={setApplyFilterData} selectedTagName={selectedTagName} pageName={PROJECT} tagIndex={selectedTagIndex} setAnchorEl={setAnchorEl} />
+            </PopperComponent>}
+        </HvPanel>
       </HvGrid>
     </HvContainer>
 

@@ -127,5 +127,14 @@
     "NewItemMembersLabel": "New Member",
     "YourSearch": "Your search",
     "NotMatch": "did not match any records",
-    "Revoke": "Revoke"
+    "Revoke": "Revoke",
+    "Clear" : "Clear",
+    "ApplyFilter" : "Apply Filter",
+    "Users" : "Users",
+    "Date" : "Date",
+    "FromTo" : "From To",
+    "DateStatusMessage" : "Neither dates can be in the future",
+    "DatePlaceHolderText" : "Select a range",
+    "DateApplyLabel" : "Apply",
+    "DateCancelLabel" : "Label"
 }
