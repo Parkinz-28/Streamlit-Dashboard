@@ -54,7 +54,8 @@ function ProjectManagementView({ projectName, projectType }) {
     applyFilterData,
     setApplyFilterData,
     selectedTagName,
-    setSelectedTagName
+    setSelectedTagName,
+    searchValue
   } = useProjectManagement();
   const { t } = useTranslation();
   const styling = useStyles();
@@ -66,7 +67,8 @@ function ProjectManagementView({ projectName, projectType }) {
           <HvGrid item xs={6}>
             <HvTypography variant="sTitle">
               {t("Projects")}{" "}
-              {(allProjectsData && allProjectsData.search_projects.length === 0) || allProjectsData === undefined ? "" : <HvTypography variant="xTitle">({allProjectsData && allProjectsData.search_projects.length})</HvTypography>}
+              {initialDisplay ? allProjectsData?.search_projects.length === 0 || allProjectsData === undefined ? "" : <HvTypography variant="xTitle">({allProjectsData?.search_projects.length})</HvTypography> :
+                loadingSearchProjects ? "" : dataSearchProjects?.project.length === 0 ? "" : <HvTypography variant="xTitle">({dataSearchProjects?.project.length})</HvTypography>}
             </HvTypography>
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
@@ -98,7 +100,7 @@ function ProjectManagementView({ projectName, projectType }) {
       {display ? <HvContainer width="100%" height="45px" className={styling.filterContainerStyling}> 
            <TagFiltersView selectedTagName = {selectedTagName} setSelectedTagName = {setSelectedTagName}  applyFilterData = {applyFilterData} setApplyFilterData = {setApplyFilterData} pageName = {PROJECT}  className={styling.tagFilterView} /> </HvContainer> : ""}
            <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
-        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} /> : ""}
+        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} /> : ""}
       </HvGrid>
       <SnackBarView
         openSnack={openSnack}

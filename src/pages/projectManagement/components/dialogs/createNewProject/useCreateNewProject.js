@@ -12,12 +12,11 @@ import {
   CLICK_AWAY,
   NAME_SCHEMA,
   SHORT_NAME_SCHEMA,
-  STATION_NAME_SCHEMA,
-  STATION_COUNTRY_SCHEMA
 } from "../../../../../core/constants";
 import { useEffect } from "react";
 import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/queries";
 import { GET_ALL_PROJECTS } from "../../../../../core/services/dataService/projects/queries";
+import { useMsal } from "@azure/msal-react";
 
 const useCreateNewProject = (props) => {
   const [open, setOpen] = useState(false);
@@ -30,25 +29,29 @@ const useCreateNewProject = (props) => {
   const [countryList, setCountryList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState([]);
   const [stations, setListOfStation] = useState([]);
+  const [isDirty, setIsDirty] = useState(false)
   const { t } = useTranslation();
   const countryData = useQuery(GET_COUNTRIES);
+  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+  const { instance } = useMsal();
 
-  const increment = 24;
   const [createNewProject, { data, loading, error }] =
   useMutation(CREATE_PROJECT, {
-    refetchQueries: [{
-      query: GET_ALL_PROJECTS,
-      variables: {
-        objects: {
-          filter_status: null,
-          filter_fromdate: null,
-          filter_todate: null,
-          filter_tags: null,
-          filter_user_ids: null,
-        },
-        filter_limit: increment,
-        filter_offset: null,
-      }, 
+    refetchQueries: [
+      {
+        query: GET_ALL_PROJECTS,
+        variables: {
+          objects: {
+            filter_status: null,
+            filter_fromdate: null,
+            filter_todate: null,
+            filter_tags: null,
+            filter_user_ids: null,
+          },
+          filter_limit: null,
+          filter_offset: null,
+          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
+        }, 
     }]
   });
 
@@ -180,16 +183,11 @@ const useCreateNewProject = (props) => {
    * Function to close the popup on cancel button.
    */
   const handleCancelDialog = () => {
-    if (getValues(NAME_SCHEMA) || getValues(SHORT_NAME_SCHEMA) || getValues(STATION_NAME_SCHEMA) || getValues(STATION_COUNTRY_SCHEMA)) {
-      const confirmText = t('OnCancelConfimationMessage')
-      const res = window.confirm(confirmText);
-      if (res) {
-      props.handleCreateProjectDialog(false);
-        reset();
-      }
+    if (getValues(NAME_SCHEMA) || getValues(SHORT_NAME_SCHEMA) || isDirty === true) {
+      setConfirmationDialog(true);
     } 
     else {
-      props.handleCreateProjectDialog(false)
+      props.handleCreateProjectDialog(false);
       reset();
     }
     
@@ -230,6 +228,9 @@ const useCreateNewProject = (props) => {
     selectedCountry,
     setSelectedCountry,
     countryList,
+    setIsDirty,
+    openConfirmationDialog,
+    setConfirmationDialog
   };
 };
 

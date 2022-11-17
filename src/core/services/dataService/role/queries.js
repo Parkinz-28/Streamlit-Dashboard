@@ -20,14 +20,19 @@ export const GET_ROLES = gql`
 
   export const GET_PROJECT_MEMBER_ID = gql`
   query SearchUsers($objects: search_users_for_assigned_roles_args!) {
-    search_users_for_assigned_roles(args: $objects, distinct_on: user_id) {
-      family_name
-      given_name
-      email_id
-      name
-      role
-      project_name
-      project_id
-      user_id
-    }
+    search_users_for_assigned_roles(
+      args: $objects, order_by:{
+        family_name: asc,
+        given_name: asc,
+        email_id: asc
+      }) {
+     family_name
+     given_name
+     email_id
+     name
+     role
+     project_name
+     project_id
+     user_id
+   }
   }`;

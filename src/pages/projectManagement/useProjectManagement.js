@@ -88,14 +88,15 @@ const useProjectManagement = (props) => {
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
     setOpenSnack(false);
-    handleCreateProjectDialog(false);
   };
 
   const searchProjects = (event, val) => {
+      if(val.length > 0){
       setSearchValue(val);
       searchingProjects();
       setIntialDisplay(false);
       setSearchDisplay(true);
+    }
   };
 
   const changeDetector =(e,value)=>{
@@ -135,7 +136,8 @@ const useProjectManagement = (props) => {
     applyFilterData,
     setApplyFilterData,
     selectedTagName,
-    setSelectedTagName
+    setSelectedTagName,
+    searchValue
   };
 };
 

@@ -68,7 +68,7 @@ const useStyles = makeStyles((theme) => ({
 const ComputingTaskView = (props) => {
     const {
         computingState, onSubmit, listOfTags,
-        parseStatus, setComputingState, setIsDirty,
+        parseStatus, setComputingState,
         parseStatusMessage, onAddTag, measureList,
         onDeleteTag, handleSubmit, inputModel, outputModel,
         control, setValue, handleSnackClose, openSnack, variant,
@@ -96,6 +96,7 @@ const ComputingTaskView = (props) => {
                                             name={name}
                                             label={t('Name')}
                                             id={"computing_task_name"}
+                                            defaultValue={props.computingSelectedRowData.task_name}
                                             className={appStyles.inputDefaultStyle}
                                             placeholder={t('TextAreaPlaceHolder')}
                                             disableClear
@@ -132,6 +133,7 @@ const ComputingTaskView = (props) => {
                                         <HvTextArea
                                             name={name}
                                             label={t("DescriptionAreaLabel")}
+                                            defaultValue={props.computingSelectedRowData?.description}
                                             placeholder={t("DescriptionAreaPlaceHolder")}
                                             id={"computing_task_description"}
                                             status={parseStatus(name)}
@@ -156,13 +158,13 @@ const ComputingTaskView = (props) => {
                                     render={({ field: { name } }) => (
                                         <HvDropdown
                                             label={t('OsLabel')}
+                                            required
                                             values={osListData}
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
                                             onChange={(selection) => {
                                                 const value = selection?.label;
-                                                setValue(name, value, { shouldValidate: false });
-                                                setIsDirty(true);
+                                                setValue(name, value, { shouldValidate: true });
                                             }}
                                         />
                                     )}>
@@ -180,8 +182,7 @@ const ComputingTaskView = (props) => {
                                             statusMessage={parseStatusMessage(name)}
                                             onChange={(selection) => {
                                                 const value = selection?.label;
-                                                setValue(name, value, { shouldValidate: false });
-                                                setIsDirty(true);
+                                                setValue(name, value, { shouldValidate: true });
                                             }}
                                         />
                                     )}>
@@ -199,8 +200,7 @@ const ComputingTaskView = (props) => {
                                             statusMessage={parseStatusMessage(name)}
                                             onChange={(selection) => {
                                                 const value = selection?.id;
-                                                setValue(name, value, { shouldValidate: false });
-                                                setIsDirty(true);
+                                                setValue(name, value, { shouldValidate: true });
                                             }}
                                         />
                                     )}>
@@ -209,10 +209,12 @@ const ComputingTaskView = (props) => {
                                     name={INPUT_CHECK_SCHEMA}
                                     control={control}
                                     render={({ field: { name } }) => (
-                                        <HvCheckBox label={t('InputCheckInfo')} onChange={(e, select) => {
-                                            setValue(name, select, { shouldValidate: false });
-                                            setIsDirty(true);
-                                        }} />
+                                        <HvCheckBox
+                                            label={t('InputCheckInfo')}
+                                            defaultChecked={props.computingSelectedRowData?.is_multi_input}
+                                            onChange={(e, select) => {
+                                                setValue(name, select, { shouldValidate: false });
+                                            }} />
                                     )}>
                                 </Controller>
                             </HvGrid>
@@ -228,8 +230,7 @@ const ComputingTaskView = (props) => {
                                             statusMessage={parseStatusMessage(name)}
                                             onChange={(selection) => {
                                                 const value = selection?.id;
-                                                setValue(name, value, { shouldValidate: false });
-                                                setIsDirty(true);
+                                                setValue(name, value, { shouldValidate: true });
                                             }}
                                         />
                                     )}>
@@ -238,10 +239,12 @@ const ComputingTaskView = (props) => {
                                     name={OUTPUT_CHECK_SCHEMA}
                                     control={control}
                                     render={({ field: { name } }) => (
-                                        <HvCheckBox label={t('OutputCheckInfo')} onChange={(e, select) => {
-                                            setValue(name, select, { shouldValidate: false });
-                                            setIsDirty(true);
-                                        }} />
+                                        <HvCheckBox
+                                            label={t('OutputCheckInfo')}
+                                            defaultChecked={props.computingSelectedRowData?.is_multi_output}
+                                            onChange={(e, select) => {
+                                                setValue(name, select, { shouldValidate: false });
+                                            }} />
                                     )}>
                                 </Controller>
                             </HvGrid>
@@ -260,12 +263,14 @@ const ComputingTaskView = (props) => {
                                             className={appStyles.inputDefaultStyle}
                                             disableClear
                                             type="number"
-                                            defaultValue={DEFAULT_TIMEOUT_VALUE}
+                                            defaultValue={props.computingSelectedRowData?.computing_timeout ? props.computingSelectedRowData?.computing_timeout.toString() : DEFAULT_TIMEOUT_VALUE}
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
                                             onBlur={(evt, value) =>
                                                 setValue(name, value, { shouldValidate: true })
                                             }
+                                            onChange={(evt, value) => {
+                                            }}
                                         />
                                     )}>
                                 </Controller>
@@ -277,13 +282,13 @@ const ComputingTaskView = (props) => {
                                     render={({ field: { name } }) => (
                                         <HvDropdown
                                             label={t('MeasureLabel')}
+                                            required
                                             status={parseStatus(name)}
                                             statusMessage={parseStatusMessage(name)}
                                             values={measureList}
                                             onChange={(selection) => {
                                                 const value = selection?.label;
-                                                setValue(name, value, { shouldValidate: false });
-                                                setIsDirty(true);
+                                                setValue(name, value, { shouldValidate: true });
                                             }}
                                         />
                                     )}>

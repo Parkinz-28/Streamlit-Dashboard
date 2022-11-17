@@ -1,8 +1,8 @@
 import React from "react";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
-import { HvPanel, HvGrid, HvStack, HvTypography, HvButton, HvBadge, HvInput, HvOverflowTooltip } from "@hitachivantara/uikit-react-core";
-import { ArchiveNew, Edit, Add, Filters, Archive } from "@hitachivantara/uikit-react-icons"
+import { HvPanel, HvGrid, HvStack, HvTypography, HvButton, HvBadge, HvInput, HvOverflowTooltip, HvLoading } from "@hitachivantara/uikit-react-core";
+import { ArchiveNew, Edit, Filters, Archive } from "@hitachivantara/uikit-react-icons"
 import useStudyGroups from "./useStudyGroups";
 import NewStudyItemView from "../newStudyItem/NewStudyItemView";
 import ComputingTaskView from "../tasks/computingTask/ComputingTaskView";
@@ -11,6 +11,7 @@ import StudyResourceListView from "../studyResourceList/StudyResourceListView";
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import PropTypes from "prop-types";
 import { SnackBarView } from "../../../../components";
+import { ICONS } from "../../../../assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
     studyGroupPanelCss: {
@@ -98,6 +99,25 @@ const useStyles = makeStyles((theme) => ({
         marginRight: "30px",
         marginTop: "1px",
     },
+    content: {
+        backgroundColor: theme.hv.palette.atmosphere.atmo1,
+        textAlign: "center",
+        padding: "16% 0% ",
+        height: "95vh",
+        overflow: "hidden",
+    },
+    resourceGroupPanelCss: {
+        borderRadius: "0px",
+        marginLeft: "1px",
+        display: "flex",
+        justifyContent: "center"
+    },
+    resourceTextPadding: {
+        padding: '10px'
+    },
+    noResourceBtn: {
+        marginRight: "100px",
+    },
 }));
 
 function StudyGroupsView(props) {
@@ -117,7 +137,9 @@ function StudyGroupsView(props) {
         handleCloseDataDialog,
         openSnack, setOpenSnack,
         variant, setVariant, snackMessage, setSnackMessage, handleSnackClose,
-        resourceList
+        resourceList, handleResourceRowSelection, computingSelectedRowData, setComputingSelectedRowData,
+        data,
+        loading,
     } = useStudyGroups(props);
     const theme = useTheme();
     const classes = useStyles();
@@ -201,19 +223,33 @@ function StudyGroupsView(props) {
                             </HvPanel>
                         </HvGrid>
                         <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
-                            <StudyResourceListView resourceList={resourceList} />
+                            {!loading ? resourceList?.length === 0 ?
+                                <HvPanel className={classes.resourceGroupPanelCss}>
+                                    <div className={classes.content}>
+                                        <div>
+                                            <img className={classes.imagePadding} src={ICONS.DOC} />
+                                            <HvTypography className={classes.resourceTextPadding} variant="disabledText" >
+                                                {t('NoResourceLabel')}
+                                            </HvTypography>
+                                            <div className={classes.noResourceBtn}>
+                                                <NewStudyItemView getSelectedValue={getSelectedValue} />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </HvPanel>
+                                : <StudyResourceListView resourceList={resourceList} onRowSelection={handleResourceRowSelection} /> : <HvLoading className={classes.content} />}
                         </HvGrid>
                     </HvGrid>
                 </HvGrid>
             </HvGrid>
-            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} selectedStudy={selectedStudyData} selectedStudyGroup={selectedStudyGroup} handleCloseComputingDialog={handleCloseComputingDialog} />}
+            {computingTask && <ComputingTaskView computingTask={computingTask} setComputingTask={setComputingTask} selectedStudy={selectedStudyData} selectedStudyGroup={selectedStudyGroup} handleCloseComputingDialog={handleCloseComputingDialog} computingSelectedRowData={computingSelectedRowData} setComputingSelectedRowData={setComputingSelectedRowData} />}
             {dataModel && <DataModelView dataModel={dataModel} setDataModel={setDataModel} handleCloseDataDialog={handleCloseDataDialog} />}
             <SnackBarView
-				openSnack={openSnack}
-				handleSnackClose={handleSnackClose}
-				snackMessage={snackMessage}
-				variant={variant}
-			/>
+                openSnack={openSnack}
+                handleSnackClose={handleSnackClose}
+                snackMessage={snackMessage}
+                variant={variant}
+            />
         </>
     )
 };

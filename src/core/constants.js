@@ -53,3 +53,4 @@ export const USERS = "Users"
 export const DATE = "Date"
 export const TAGS = "Tags"
 export const STUDY = "Study"
+export const TASK = "TASK";
