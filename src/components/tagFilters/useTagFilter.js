@@ -41,9 +41,7 @@ const useTagFilter = () => {
 	const [showContextMenu, setShowContextMenu] = useState(false)
 	const [showPoppers, setShowPoppers] = useState(initialPoppersState);
 	const [searchFilterData, setSearchFilterData] = useState(usersData?.search_users_for_assigned_roles);
-
 	const [selectedTagIndex, setSelectedTagIndex] = useState(0);
-	const [selectedTagName, setSelectedTagName] = useState("")
 
 	const addButtonClick = () => {
 		setShowContextMenu(!showContextMenu);
@@ -56,7 +54,6 @@ const useTagFilter = () => {
 	}
 
 	//users
-
 	const usersClick = (event) => {
 		showFilter(event, FILTER_SELECTION_LIST)
 		setShowPoppers({ ...initialPoppersState, users: true })
@@ -108,7 +105,6 @@ const useTagFilter = () => {
 		showFilter(event, TAGS_CONTAINER)
 		setSelectedTagIndex(index)
 		setShowPoppers({ ...initialPoppersState, tags: true })
-		setSelectedTagName(tagName)
 	}
 
 	return {
@@ -133,7 +129,6 @@ const useTagFilter = () => {
 		dateChange,
 		clearDate,
 		tagItemsClick,
-		selectedTagName
 	}
 };
 

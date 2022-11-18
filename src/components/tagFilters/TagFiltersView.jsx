@@ -75,11 +75,11 @@ function TagFiltersView({ selectedTagName, setSelectedTagName, applyFilterData, 
         <HvPanel className={styling.filterContainer} >
           {showContextMenu && <HvSelectionList id={FILTER_SELECTION_LIST} className={styling.selectionList} >
 
-            {pageName === PROJECT && <HvListItem className={styling.listItems} onClick={(event) => usersClick(event)} value={USERS}> {t('Users')}  </HvListItem>}
+            {pageName === PROJECT && <HvListItem className={styling.listItems} onClick={(event) => {usersClick(event); setSelectedTagName(null)}} value={USERS}> {t('Users')}  </HvListItem>}
 
-            <HvListItem className={styling.listItems} onClick={(event) => stateClick(event)} value={STATE}> {t('StateTag')}</HvListItem>
+            <HvListItem className={styling.listItems} onClick={(event) => {stateClick(event); setSelectedTagName(null) }} value={STATE}> {t('StateTag')}</HvListItem>
 
-            {pageName === PROJECT && <HvListItem className={styling.listItems} onClick={(event) => dateClick(event)} value={DATE}> {t('Date')} </HvListItem>}
+            {pageName === PROJECT && <HvListItem className={styling.listItems} onClick={(event) => {dateClick(event); setSelectedTagName(null)}} value={DATE}> {t('Date')} </HvListItem>}
 
             {(pageName === PROJECT && ProjectsTagData?.view_project_tags.length > 0) ? <HvTypography className={styling.tagContent} > {t('Tags')}</HvTypography> :
               (pageName === STUDY && studiesTagData?.search_study_resources_tag.length > 0) ? <HvTypography className={styling.tagContent} > {t('Tags')}</HvTypography> : <></>}
@@ -92,7 +92,7 @@ function TagFiltersView({ selectedTagName, setSelectedTagName, applyFilterData, 
                   value={item.name} key={index} > {item.name}</HvListItem>
               ))}
               {pageName === STUDY && studiesTagData?.search_study_resources_tag?.map((item, index) => (
-                <HvListItem onClick={(event) => tagItemsClick(event, index, item.name)} value={item.name} key={index}
+                <HvListItem onClick={(event) => {tagItemsClick(event, index, item.name); setSelectedTagName(item.name) }} value={item.name} key={index}
                   className={`${styling.listItems} ${item.name === selectedTagName ? styling.selectedTags : ""} `} > {item.name}</HvListItem>
               ))}
 

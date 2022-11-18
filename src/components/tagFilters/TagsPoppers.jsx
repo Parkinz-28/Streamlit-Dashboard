@@ -97,7 +97,6 @@ const UsersPopper = ({ applyFilterData, setApplyFilterData, setAnchorEl }) => {
     setUserCheckValues(value)
   }
   const { changeQuery, searchFilterData } = useTagFilter();
-  console.log(applyFilterData, "applyFilterData")
   return (
     <>
       <HvInput
