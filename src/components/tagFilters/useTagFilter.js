@@ -6,19 +6,6 @@ import { GET_TAG_LIST } from '../../core/services/dataService/tags/queries';
 import { GET_STUDIES_TAG_LIST } from "../../core/services/dataService/tags/queries";
 import { FILTER_SELECTION_LIST, VALID, INVALID, TAGS_CONTAINER } from "../../core/constants";
 
-
-import { queryByRole } from "@testing-library/react";
-
-
-// Every function must have comments
-/**
- * <Function description>
- * @param   {<type>} param1 <description>
- * @param   {<type>} param2 <description>
- * @param   {<type>} param3 <description>
- * @return  {<type>}        <description>
- */
-
 const useTagFilter = () => {
 	const { loading: usersLoading, error: usersError, data: usersData } = useQuery(GET_PROJECT_MEMBER_ID, {
 		variables:
