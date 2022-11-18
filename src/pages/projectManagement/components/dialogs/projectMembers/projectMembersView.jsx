@@ -65,7 +65,6 @@ function ProjectMembers(props) {
         roleSelected,
         setRoleSelected,
         selectedAccess,
-        project_id,
         onSearch, 
         search
     } = useProjectMembers(props);
@@ -108,7 +107,7 @@ function ProjectMembers(props) {
           </HvGrid>
 
           <HvTableContainer className={styling.projectGroupPanel}>
-            <UserListView searchString={search} pagination={false} selectedAccess={selectedAccess} studyId={project_id} role={roleSelected}/>
+            <UserListView searchString={search} pagination={false} selectedAccess={selectedAccess} studyId={props.projectId} role={roleSelected}/>
             <HvButton className={styling.addMemberBtn} startIcon={<Add />} category="ghost" aria-label="Add">
             {t("AddMember")}
           </HvButton>

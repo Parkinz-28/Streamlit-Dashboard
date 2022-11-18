@@ -189,7 +189,7 @@ function ProjectCard({ data, pinnedProjectsData }) {
                                 />
                                 {
                                     openDialog && (
-                                        <ProjectMembers openDialog={openDialog}
+                                        <ProjectMembers projectId={data.project_id} openDialog={openDialog}
                                             closeMemberDialog={closeMemberDialog} />
                                     )
                                 }
