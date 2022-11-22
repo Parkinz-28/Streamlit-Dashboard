@@ -48,9 +48,14 @@ export const COMPLETED = "COMPLETED"
 export const DRAFT = "DRAFT"
 export const ON_HOLD = "ON_HOLD"
 export const FILTER_SELECTION_LIST  = "filterSelectionList"
-export const TAGS_CONTAINER = 'tagsContainer'
+export const TAGS_CONTAINER = "tagsContainer"
 export const USERS = "Users"
 export const DATE = "Date"
 export const TAGS = "Tags"
-export const STUDY = "Study"
-export const TASK = "TASK";
+export const TASK = "TASK"
+export const OBJECTS = "objects"
+export const FLIP = "flip"
+export const RIGHT_START = "right-start"
+export const VIEWPORT = "viewport"
+
+

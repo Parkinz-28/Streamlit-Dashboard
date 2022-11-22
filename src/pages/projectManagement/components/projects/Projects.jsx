@@ -5,6 +5,7 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import { makeStyles } from '@mui/styles';
 import { useTranslation } from 'react-i18next'
 import { DISPLAY_PROJECTS_MAX } from "../../../../core/config";
+import React from 'react';
 
 function Projects({ initialDisplay, searchDisplay, dataSearchProjects, loadingSearchProjects, searchValue }) {
 
@@ -56,4 +57,5 @@ function Projects({ initialDisplay, searchDisplay, dataSearchProjects, loadingSe
     )
 }
 
-export default Projects
+export default React.memo(Projects)
+

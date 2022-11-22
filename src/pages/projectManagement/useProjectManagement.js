@@ -33,12 +33,12 @@ const useProjectManagement = (props) => {
     users : [],
     ProjectState : [],
     StudyState : [],
-    date : [],
+    date : {},
     ProjectTags : {},
     StudyTags : {}
    })
-
   const [selectedTagName, setSelectedTagName] = useState("")
+
 
   const onProjectDisplayTypeChange = (displayType) => {
     setProjectDisplayType(displayType);
@@ -137,7 +137,7 @@ const useProjectManagement = (props) => {
     setApplyFilterData,
     selectedTagName,
     setSelectedTagName,
-    searchValue
+    searchValue,
   };
 };
 

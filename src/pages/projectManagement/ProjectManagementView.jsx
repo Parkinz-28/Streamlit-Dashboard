@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useRef } from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import useProjectManagement from "./useProjectManagement";
@@ -12,7 +12,7 @@ import {
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import TagFiltersView from "../../components/tagFilters/TagFiltersView";
-import {Filters, Add } from "@hitachivantara/uikit-react-icons";
+import { Filters, Add } from "@hitachivantara/uikit-react-icons";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects"
 import { SnackBarView } from "../../components";
@@ -55,7 +55,7 @@ function ProjectManagementView({ projectName, projectType }) {
     setApplyFilterData,
     selectedTagName,
     setSelectedTagName,
-    searchValue
+    searchValue,
   } = useProjectManagement();
   const { t } = useTranslation();
   const styling = useStyles();
@@ -97,9 +97,11 @@ function ProjectManagementView({ projectName, projectType }) {
           </HvGrid>
         </HvGrid>
       </HvContainer>
-      {display ? <HvContainer width="100%" height="45px" className={styling.filterContainerStyling}> 
-           <TagFiltersView selectedTagName = {selectedTagName} setSelectedTagName = {setSelectedTagName}  applyFilterData = {applyFilterData} setApplyFilterData = {setApplyFilterData} pageName = {PROJECT}  className={styling.tagFilterView} /> </HvContainer> : ""}
-           <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
+      {display ? <HvContainer width="100%" height="45px" className={styling.filterContainerStyling}>
+        <TagFiltersView selectedTagName={selectedTagName} setSelectedTagName={setSelectedTagName} applyFilterData={applyFilterData}
+          setApplyFilterData={setApplyFilterData} pageName={PROJECT} className={styling.tagFilterView} />
+      </HvContainer> : ""}
+      <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
         {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} /> : ""}
       </HvGrid>
       <SnackBarView

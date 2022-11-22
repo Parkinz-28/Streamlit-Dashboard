@@ -4,7 +4,7 @@ import { GET_ALL_STATE } from "../../core/services/dataService/tags/queries";
 import { GET_PROJECT_MEMBER_ID } from "../../core/services/dataService/role/queries";
 import { GET_TAG_LIST } from '../../core/services/dataService/tags/queries';
 import { GET_STUDIES_TAG_LIST } from "../../core/services/dataService/tags/queries";
-import { FILTER_SELECTION_LIST, VALID, INVALID, TAGS_CONTAINER } from "../../core/constants";
+import { FILTER_SELECTION_LIST, VALID, INVALID, TAGS_CONTAINER, PROJECT } from "../../core/constants";
 
 const useTagFilter = () => {
 	const { loading: usersLoading, error: usersError, data: usersData } = useQuery(GET_PROJECT_MEMBER_ID, {
@@ -12,7 +12,7 @@ const useTagFilter = () => {
 		{
 			"objects":
 			{
-				"role_type": "Project"
+				"role_type": PROJECT
 			}
 		}
 	})
@@ -42,65 +42,62 @@ const useTagFilter = () => {
 	const [showPoppers, setShowPoppers] = useState(initialPoppersState);
 	const [searchFilterData, setSearchFilterData] = useState(usersData?.search_users_for_assigned_roles);
 	const [selectedTagIndex, setSelectedTagIndex] = useState(0);
-
+	
+	/*
+	*	addButtonClick function for showing context Menu Items
+	*/
 	const addButtonClick = () => {
 		setShowContextMenu(!showContextMenu);
 		setAnchorEl(null)
 	}
 
+	/*
+	*	for showing Poppers
+	*/
 	const showFilter = (event, id) => {
 		const ancho = document.getElementById(id);
 		setAnchorEl(ancho)
 	}
 
-	//users
+	/*
+	*	showing users Popper
+	*/
 	const usersClick = (event) => {
 		showFilter(event, FILTER_SELECTION_LIST)
 		setShowPoppers({ ...initialPoppersState, users: true })
 	}
-
+	/*
+	*	users search query
+	*/
 	const changeQuery = (event) => {
 		const query = event.target.value;
-		const filterItems = usersData?.search_users_for_assigned_roles.filter((item) => item.name.toLowerCase().includes(query.toLowerCase()));
-		setSearchFilterData(filterItems)
+		if (!query) {
+			setSearchFilterData(usersData?.search_users_for_assigned_roles)
+		} else {
+			const filterItems = usersData?.search_users_for_assigned_roles.filter((item) => item.name.toLowerCase().includes(query.toLowerCase()));
+			setSearchFilterData(filterItems)
+		}
 	}
 
-	// State
+	/*
+	*	showing state Popper
+	*/
 	const stateClick = (event) => {
 		showFilter(event, FILTER_SELECTION_LIST)
 		setShowPoppers({ ...initialPoppersState, state: true })
 	}
 
-	//Date
-	var ourDate = new Date();
-	var pastDate = ourDate.getDate() - 7;
-	ourDate.setDate(pastDate);
-	const weekBeforeDate = ourDate;
-	const [endDate, setEndDate] = useState(new Date())
-	const [startDate, setStartDate] = useState(weekBeforeDate);
-	const [dateError, setDateError] = useState(VALID)
-
+	/*
+	*	showing date Popper
+	*/
 	const dateClick = (event) => {
 		showFilter(event, FILTER_SELECTION_LIST)
 		setShowPoppers({ ...initialPoppersState, date: true })
 	}
 
-	const dateChange = (startValue, endValue) => {
-		setStartDate(startValue)
-		setEndDate(endValue)
-		if (startValue > new Date() || endValue > new Date()) {
-			setDateError(INVALID)
-		} else {
-			setDateError(VALID)
-		}
-	}
-
-	const clearDate = () => {
-		setStartDate(weekBeforeDate)
-		setEndDate(new Date())
-		setDateError(VALID)
-	}
-	// tags
+	/*
+	*	showing tags Poppers
+	*/
 	const tagItemsClick = (event, index, tagName) => {
 		showFilter(event, TAGS_CONTAINER)
 		setSelectedTagIndex(index)
@@ -115,6 +112,7 @@ const useTagFilter = () => {
 		anchorEl,
 		setAnchorEl,
 		showContextMenu,
+		setShowContextMenu,
 		showPoppers,
 		searchFilterData,
 		selectedTagIndex,
@@ -123,11 +121,6 @@ const useTagFilter = () => {
 		changeQuery,
 		stateClick,
 		dateClick,
-		startDate,
-		endDate,
-		dateError,
-		dateChange,
-		clearDate,
 		tagItemsClick,
 	}
 };
