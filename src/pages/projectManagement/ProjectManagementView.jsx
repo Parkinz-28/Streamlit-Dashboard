@@ -99,7 +99,7 @@ function ProjectManagementView({ projectName, projectType }) {
       </HvContainer>
       {display ? <HvContainer width="100%" height="45px" className={styling.filterContainerStyling}>
         <TagFiltersView selectedTagName={selectedTagName} setSelectedTagName={setSelectedTagName} applyFilterData={applyFilterData}
-          setApplyFilterData={setApplyFilterData} pageName={PROJECT} className={styling.tagFilterView} />
+          setApplyFilterData={setApplyFilterData} pageName={PROJECT} className={styling.tagFilterView} showUsers = {true} showDate = {true} showProjectTags = {true} />
       </HvContainer> : ""}
       <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
         {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} /> : ""}

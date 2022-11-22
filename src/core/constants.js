@@ -57,5 +57,6 @@ export const OBJECTS = "objects"
 export const FLIP = "flip"
 export const RIGHT_START = "right-start"
 export const VIEWPORT = "viewport"
-
+export const ROLE_TYPE = "role_type"
+ 
 

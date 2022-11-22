@@ -4,15 +4,15 @@ import { GET_ALL_STATE } from "../../core/services/dataService/tags/queries";
 import { GET_PROJECT_MEMBER_ID } from "../../core/services/dataService/role/queries";
 import { GET_TAG_LIST } from '../../core/services/dataService/tags/queries';
 import { GET_STUDIES_TAG_LIST } from "../../core/services/dataService/tags/queries";
-import { FILTER_SELECTION_LIST, VALID, INVALID, TAGS_CONTAINER, PROJECT } from "../../core/constants";
+import { FILTER_SELECTION_LIST, TAGS_CONTAINER, PROJECT } from "../../core/constants";
 
 const useTagFilter = () => {
 	const { loading: usersLoading, error: usersError, data: usersData } = useQuery(GET_PROJECT_MEMBER_ID, {
 		variables:
 		{
-			"objects":
+			objects :
 			{
-				"role_type": PROJECT
+				role_type : PROJECT
 			}
 		}
 	})
@@ -42,7 +42,7 @@ const useTagFilter = () => {
 	const [showPoppers, setShowPoppers] = useState(initialPoppersState);
 	const [searchFilterData, setSearchFilterData] = useState(usersData?.search_users_for_assigned_roles);
 	const [selectedTagIndex, setSelectedTagIndex] = useState(0);
-	
+
 	/*
 	*	addButtonClick function for showing context Menu Items
 	*/

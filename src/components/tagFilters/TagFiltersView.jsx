@@ -2,8 +2,12 @@ import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import useTagFilter from "./useTagFilter";
-import PopperComponent, { StatePopper, UsersPopper, TagsPopper, DatePopper } from "./TagsPoppers"
-import { PROJECT, FILTER_SELECTION_LIST, TAGS_CONTAINER, USERS, STATE, DATE, ROLE_ACCESS_STUDY } from "./../../core/constants";
+import PopperComponent from "./TagsPoppers"
+import { UsersPopper } from "./component/UsersPopper";
+import { StatePopper } from "./component/StatePopper";
+import { TagsPopper } from "./component/TagsPopper";
+import { DatePopper } from "./component/DatePoppers";
+import { PROJECT, FILTER_SELECTION_LIST, TAGS_CONTAINER, USERS, STATE, DATE } from "./../../core/constants";
 
 import {
   HvButton,
@@ -66,7 +70,7 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 
-function TagFiltersView({ selectedTagName, setSelectedTagName, applyFilterData, setApplyFilterData, pageName }) {
+function TagFiltersView({ selectedTagName, setSelectedTagName, applyFilterData, setApplyFilterData, pageName, showUsers, showDate, showProjectTags, showStudyTags }) {
   const { showPoppers, selectedTagIndex, anchorEl, setAnchorEl, addButtonClick, showContextMenu, usersClick, stateClick,
     dateClick, tagItemsClick, usersData, stateData, ProjectsTagData, studiesTagData, setShowContextMenu } = useTagFilter();
   const { t } = useTranslation();
@@ -79,22 +83,22 @@ function TagFiltersView({ selectedTagName, setSelectedTagName, applyFilterData, 
         <HvPanel className={styling.filterContainer} >
           {showContextMenu && <HvSelectionList id={FILTER_SELECTION_LIST} className={styling.selectionList} >
 
-            {pageName === PROJECT ? <HvListItem className={styling.fixedListItems} onClick={(event) => { usersClick(event); setSelectedTagName(null) }} value={USERS}> {t('Users')}  </HvListItem> : <></>}
+            { showUsers ? <HvListItem className={styling.fixedListItems} onClick={(event) => { usersClick(event); setSelectedTagName(null) }} value={USERS}> {t('Users')}  </HvListItem> : <></>}
 
             <HvListItem className={ styling.fixedListItems} onClick={(event) => { stateClick(event); setSelectedTagName(null) }} value={STATE}> {t('State')}</HvListItem>
 
-            {pageName === PROJECT ? <HvListItem className={styling.fixedListItems} onClick={(event) => { dateClick(event); setSelectedTagName(null) }} value={DATE}> {t('Date')} </HvListItem> : <></>}
+            { showDate ? <HvListItem className={styling.fixedListItems} onClick={(event) => { dateClick(event); setSelectedTagName(null) }} value={DATE}> {t('Date')} </HvListItem> : <></>}
 
-            {(pageName === PROJECT && ProjectsTagData?.view_project_tags?.length > 0) ? <HvTypography className={styling.tagContent} > {t('Tags')}</HvTypography> :
-              (pageName === ROLE_ACCESS_STUDY && studiesTagData?.search_study_resources_tag?.length > 0) ? <HvTypography className={styling.tagContent} > {t('Tags')}</HvTypography> : <></>}
+            {(showProjectTags && ProjectsTagData?.view_project_tags?.length > 0) ? <HvTypography className={styling.tagContent} > {t('Tags')}</HvTypography> :
+             (showStudyTags && studiesTagData?.search_study_resources_tag?.length > 0) ? <HvTypography className={styling.tagContent} > {t('Tags')}</HvTypography> : <></>}
 
             {<HvStack id={TAGS_CONTAINER} className={styling.tagList} >
 
-              {(pageName === PROJECT && ProjectsTagData?.view_project_tags?.length > 0) && ProjectsTagData?.view_project_tags?.map((item, index) => (
+              {(showProjectTags && ProjectsTagData?.view_project_tags?.length > 0) && ProjectsTagData?.view_project_tags?.map((item, index) => (
                 <HvListItem onClick={(event) => { tagItemsClick(event, index, item.name); setSelectedTagName(item.name) }} value={item.name} key={index}
                   className={`${styling.listItems} ${item.name === selectedTagName ? styling.selectedTags : ""} `} > {item.name}</HvListItem>
               ))}
-              {(pageName === ROLE_ACCESS_STUDY && studiesTagData?.search_study_resources_tag?.length > 0) && studiesTagData?.search_study_resources_tag?.map((item, index) => (
+              {(showStudyTags && studiesTagData?.search_study_resources_tag?.length > 0) && studiesTagData?.search_study_resources_tag?.map((item, index) => (
                 <HvListItem onClick={(event) => { tagItemsClick(event, index, item.name); setSelectedTagName(item.name) }} value={item.name} key={index}
                   className={`${styling.listItems} ${item.name === selectedTagName ? styling.selectedTags : ""} `} > {item.name}</HvListItem>
               ))}
@@ -130,5 +134,13 @@ function TagFiltersView({ selectedTagName, setSelectedTagName, applyFilterData, 
 
   );
 };
+
+TagFiltersView.propTypes = {
+
+}
+
+TagFiltersView.defaultProps = {
+
+}
 
 export default TagFiltersView;
