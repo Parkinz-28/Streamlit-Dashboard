@@ -22,9 +22,9 @@ const useTagFilter = () => {
 		{
 			variables:
 			{
-				"object":
+				object :
 				{
-					"study_group_id": 109
+					study_group_id : 109
 				}
 			}
 		}
