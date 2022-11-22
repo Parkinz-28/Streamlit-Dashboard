@@ -24,7 +24,6 @@ const useStyles = makeStyles((theme) => ({
     },
     dialogBorder: {
         borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-        borderRight: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
         padding: 15,
         width: 'auto'
       },

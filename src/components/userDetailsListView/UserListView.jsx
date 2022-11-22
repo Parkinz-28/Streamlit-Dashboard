@@ -63,7 +63,7 @@ const getTableData = (theme) => {
                 )
             },
         },
-        { Header: "Name", accessor: "name", style: { paddingLeft: "10px" } },
+        { Header: "Name", accessor: "name", style: {width: "30%", paddingLeft: "10px" } },
         {
             Header: "Email",
             accessor: "email",
@@ -76,7 +76,7 @@ const getTableData = (theme) => {
         {
             Header: "button",
             accessor: "button",
-            style: { width: 40 },
+            style: { width: 40, paddingRight: "15px" },
             Cell: (cellData) => {
                 return (
                     <HvButton category="ghost">
