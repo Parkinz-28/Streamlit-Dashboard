@@ -24,7 +24,7 @@ import {
 
 const TagsPopper = ({setShowContextMenu, checkTags, applyFilterData, setApplyFilterData, selectedTagName, pageName, tagIndex, setAnchorEl }) => {
     const { t } = useTranslation();
-    const { ProjectsTagData, studiesTagData } = useTagFilter();
+    const { projectsTagData, studiesTagData } = useTagFilter();
     var localTags = (applyFilterData?.[`${pageName}Tags`]?.[selectedTagName]?.length > 0) ? applyFilterData?.[`${pageName}Tags`]?.[selectedTagName] : []
     const [tagsCheckboxValues, setTagsCheckboxValues] = useState(checkTags?.length > 0 ? checkTags : localTags?.length > 0 ? localTags : []);
     const tagsCheckboxToggle = (event, value) => {
@@ -56,7 +56,7 @@ const TagsPopper = ({setShowContextMenu, checkTags, applyFilterData, setApplyFil
       <>
         <HvStack className={pageStyles.tagList} >
           <HvCheckBoxGroup value={tagsCheckboxValues} onChange={tagsCheckboxToggle} >
-            {pageName === PROJECT ? ProjectsTagData?.view_project_tags[tagIndex]?.values?.map((data, index) => <HvCheckBox kay={index} label={data} value={data} />) :
+            {pageName === PROJECT ? projectsTagData?.view_project_tags[tagIndex]?.values?.map((data, index) => <HvCheckBox kay={index} label={data} value={data} />) :
               (pageName === ROLE_ACCESS_STUDY) ? studiesTagData?.search_study_resources_tag[tagIndex]?.values?.map((data, index) => <HvCheckBox kay={index} label={data} value={data} />) : <></>}
           </HvCheckBoxGroup>
         </HvStack>

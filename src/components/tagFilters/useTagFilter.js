@@ -17,7 +17,7 @@ const useTagFilter = () => {
 		}
 	})
 	const { loading: loadingState, error: errorState, data: stateData } = useQuery(GET_ALL_STATE);
-	const { loading: projectsTagLoading, error: projectsTagError, data: ProjectsTagData } = useQuery(GET_TAG_LIST)
+	const { loading: projectsTagLoading, error: projectsTagError, data: projectsTagData } = useQuery(GET_TAG_LIST)
 	const { loading: studiesTagLoading, error: studiesTagError, data: studiesTagData } = useQuery(GET_STUDIES_TAG_LIST,
 		{
 			variables:
@@ -107,7 +107,7 @@ const useTagFilter = () => {
 	return {
 		usersData,
 		stateData,
-		ProjectsTagData,
+		projectsTagData,
 		studiesTagData,
 		anchorEl,
 		setAnchorEl,

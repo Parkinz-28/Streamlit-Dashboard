@@ -3,10 +3,10 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import useTagFilter from "./useTagFilter";
 import PopperComponent from "./TagsPoppers"
-import { UsersPopper } from "./component/UsersPopper";
-import { StatePopper } from "./component/StatePopper";
-import { TagsPopper } from "./component/TagsPopper";
-import { DatePopper } from "./component/DatePoppers";
+import { UsersPopper } from "./components/UsersPopper";
+import { StatePopper } from "./components/StatePopper";
+import { TagsPopper } from "./components/TagsPopper";
+import { DatePopper } from "./components/DatePoppers";
 import { PROJECT, FILTER_SELECTION_LIST, TAGS_CONTAINER, USERS, STATE, DATE } from "./../../core/constants";
 
 import {
@@ -72,7 +72,7 @@ const useStyles = makeStyles((theme) => ({
 
 function TagFiltersView({ selectedTagName, setSelectedTagName, applyFilterData, setApplyFilterData, pageName, showUsers, showDate, showProjectTags, showStudyTags }) {
   const { showPoppers, selectedTagIndex, anchorEl, setAnchorEl, addButtonClick, showContextMenu, usersClick, stateClick,
-    dateClick, tagItemsClick, usersData, stateData, ProjectsTagData, studiesTagData, setShowContextMenu } = useTagFilter();
+    dateClick, tagItemsClick, usersData, stateData, projectsTagData, studiesTagData, setShowContextMenu } = useTagFilter();
   const { t } = useTranslation();
   const styling = useStyles();
 
@@ -89,12 +89,12 @@ function TagFiltersView({ selectedTagName, setSelectedTagName, applyFilterData, 
 
             { showDate ? <HvListItem className={styling.fixedListItems} onClick={(event) => { dateClick(event); setSelectedTagName(null) }} value={DATE}> {t('Date')} </HvListItem> : <></>}
 
-            {(showProjectTags && ProjectsTagData?.view_project_tags?.length > 0) ? <HvTypography className={styling.tagContent} > {t('Tags')}</HvTypography> :
+            {(showProjectTags && projectsTagData?.view_project_tags?.length > 0) ? <HvTypography className={styling.tagContent} > {t('Tags')}</HvTypography> :
              (showStudyTags && studiesTagData?.search_study_resources_tag?.length > 0) ? <HvTypography className={styling.tagContent} > {t('Tags')}</HvTypography> : <></>}
 
             {<HvStack id={TAGS_CONTAINER} className={styling.tagList} >
 
-              {(showProjectTags && ProjectsTagData?.view_project_tags?.length > 0) && ProjectsTagData?.view_project_tags?.map((item, index) => (
+              {(showProjectTags && projectsTagData?.view_project_tags?.length > 0) && projectsTagData?.view_project_tags?.map((item, index) => (
                 <HvListItem onClick={(event) => { tagItemsClick(event, index, item.name); setSelectedTagName(item.name) }} value={item.name} key={index}
                   className={`${styling.listItems} ${item.name === selectedTagName ? styling.selectedTags : ""} `} > {item.name}</HvListItem>
               ))}
@@ -122,7 +122,7 @@ function TagFiltersView({ selectedTagName, setSelectedTagName, applyFilterData, 
               <DatePopper setShowContextMenu = {setShowContextMenu} applyFilterData={applyFilterData} setApplyFilterData={setApplyFilterData} setAnchorEl={setAnchorEl} />
             </PopperComponent>}
 
-            {(showPoppers.tags && ProjectsTagData) &&
+            {(showPoppers.tags && projectsTagData) &&
               <PopperComponent anchorEl={anchorEl} >
                 <TagsPopper setShowContextMenu = {setShowContextMenu} checkTags={applyFilterData?.[`${pageName}Tags`]?.[selectedTagName]} applyFilterData={applyFilterData}
                   setApplyFilterData={setApplyFilterData} selectedTagName={selectedTagName} pageName={PROJECT} tagIndex={selectedTagIndex} setAnchorEl={setAnchorEl} />

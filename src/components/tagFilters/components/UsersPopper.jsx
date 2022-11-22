@@ -46,7 +46,7 @@ const UsersPopper = ({setShowContextMenu,applyFilterData, setApplyFilterData, se
       addButtonClick()
       setShowContextMenu(false)
     }
-  
+    console.log(applyFilterData, "applyFilter Data")
     return (
       <>
         <HvInput
