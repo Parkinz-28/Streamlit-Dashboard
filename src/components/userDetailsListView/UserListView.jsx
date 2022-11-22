@@ -9,7 +9,8 @@ import {
     HvGrid,
     HvTypography,
     HvLoading,
-    HvButton
+    HvButton,
+    HvEmptyState
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import { Info } from "@hitachivantara/uikit-react-icons";
@@ -105,18 +106,19 @@ const UserListView = (props) => {
         useHvPagination
     );
 
-     useEffect(() => {
-          instance?.setGlobalFilter(props.searchString);
-     },[props.searchString]);
-    
+    useEffect(() => {
+        instance?.setGlobalFilter(props.searchString);
+    }, [props.searchString]);
+
     return (
         !isLoading
             ?
             instance.state?.globalFilter?.length && !instance.page?.length
                 ? <HvGrid className={classes.noTextContainer}>
-                    <Info /> <HvGrid >
-                        <HvTypography className={classes.paddingTop} variant="highlightText">{`${t('YourSearch')} - "${instance.state?.globalFilter}" - ${t('NotMatch')}`}</HvTypography>
-                    </HvGrid> </HvGrid>
+                    <HvEmptyState
+                        title={`${t('YourSearch')} - "${instance.state?.globalFilter}" - ${t('NotMatch')}`}
+                        icon={<Info />} />
+                </HvGrid>
                 : instance.page?.length
                     ?
                     <HvContainer className={classes.containerClass}>
@@ -131,7 +133,7 @@ const UserListView = (props) => {
             : <div className={classes.loaderContainer}>
                 <HvLoading />
             </div>
-       
+
     )
 };
 
