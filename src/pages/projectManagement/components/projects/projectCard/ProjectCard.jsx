@@ -165,6 +165,7 @@ function ProjectCard({ data, pinnedProjectsData }) {
                             classes={{ baseContainer: pageStyles.dropDownFocus }}
                             key={data.project_name}
                             id={data.project_name}
+                            placement="left"
                             onClick={(e, item) => {
                                 openPanel(item, data);
                             }}
