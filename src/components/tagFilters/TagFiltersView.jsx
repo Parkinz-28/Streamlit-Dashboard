@@ -8,6 +8,7 @@ import { StatePopper } from "./components/StatePopper";
 import { TagsPopper } from "./components/TagsPopper";
 import { DatePopper } from "./components/DatePoppers";
 import { PROJECT, FILTER_SELECTION_LIST, TAGS_CONTAINER, USERS, STATE, DATE } from "./../../core/constants";
+import PropTypes from "prop-types";
 
 import {
   HvButton,
@@ -40,7 +41,8 @@ const useStyles = makeStyles((theme) => ({
     margin: "0px",
     padding: "0px",
     display: "flex",
-    gap : "5px"
+    gap : "5px",
+    zIndex : "999"
   },
   fixedListItems : {
     minWidth : "150px",
@@ -136,11 +138,22 @@ function TagFiltersView({ selectedTagName, setSelectedTagName, applyFilterData, 
 };
 
 TagFiltersView.propTypes = {
-
+    showUsers : PropTypes.bool,
+    showDate : PropTypes.bool,
+    showProjectTags : PropTypes.bool,
+    showStudyTags : PropTypes.bool,
+    applyFilterData : PropTypes.object,
+    setApplyFilterData : PropTypes.func,
+    selectedTagName : PropTypes.string,
+    setSelectedTagName : PropTypes.func,
+    tagIndex : PropTypes.number
 }
 
 TagFiltersView.defaultProps = {
-
+    showUsers : false,
+    showDate : false,
+    showProjectTags : false,  
+    showStudtyTags : false
 }
 
 export default TagFiltersView;

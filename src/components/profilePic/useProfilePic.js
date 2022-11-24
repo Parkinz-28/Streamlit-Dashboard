@@ -29,7 +29,7 @@ const useProfilePic = (props) => {
             setLoading(false);
             setImage(null);
         });
-    }, [image]);
+    }, []);
 
 
 

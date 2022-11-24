@@ -142,5 +142,6 @@
     "ResourceHeaderState": "State",
     "ResourceListPaginationLable": "rows",
     "Type": "Type",
-    "NoResourceLabel": "No items here, yet..."
+    "NoResourceLabel": "No items here, yet...",
+    "FailedToPinProject": "Failed to pin project"
 }

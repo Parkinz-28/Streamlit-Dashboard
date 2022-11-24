@@ -16,7 +16,8 @@ const useUserList = (props,tableData) => {
     const getRolesData = getRoles({variables: {
         objects: {
             role_type: props?.selectedAccess === ROLE_ACCESS_STUDIES ? "study" : props?.selectedAccess,
-            project_ids: props.studyId ? "{"+props.studyId+"}" : null,
+            project_ids: props.projectId ? "{"+props.projectId+"}" : null,
+            study_ids: props.studyId ? "{"+props.studyId+"}" : null,
             roles: "{"+props.role+"}"
         }
       },
@@ -43,7 +44,7 @@ const useUserList = (props,tableData) => {
       setIsLoading(false)
       setTableData([]);
   });
-}, [props.selectedAccess, props.studyId, props.role]);
+}, [props.selectedAccess, props.studyId, props.role, props.projectId]);
 
   return { data, isLoading,columns };
 };

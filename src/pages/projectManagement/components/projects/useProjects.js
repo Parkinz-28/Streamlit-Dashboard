@@ -54,11 +54,16 @@ const useProjects = () => {
         user_id: instance.getActiveAccount()?.idTokenClaims?.oid
       },
     });
-    
+
+    const fetchMore = ()=> {
+      setCount(prev => prev + DISPLAY_PROJECTS_MAX)
+    }
+
   return {
     allProjectsData,
     pinnedProjectsData,
-    count
+    count,
+    fetchMore
   };
 };
 

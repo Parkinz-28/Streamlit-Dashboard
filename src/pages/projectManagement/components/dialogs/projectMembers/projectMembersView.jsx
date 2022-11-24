@@ -24,7 +24,6 @@ const useStyles = makeStyles((theme) => ({
     },
     dialogBorder: {
         borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-        borderRight: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
         padding: 15,
         width: 'auto'
       },
@@ -65,7 +64,6 @@ function ProjectMembers(props) {
         roleSelected,
         setRoleSelected,
         selectedAccess,
-        project_id,
         onSearch, 
         search
     } = useProjectMembers(props);
@@ -108,7 +106,7 @@ function ProjectMembers(props) {
           </HvGrid>
 
           <HvTableContainer className={styling.projectGroupPanel}>
-            <UserListView searchString={search} pagination={false} selectedAccess={selectedAccess} studyId={project_id} role={roleSelected}/>
+            <UserListView searchString={search} pagination={false} selectedAccess={selectedAccess} studyId={props.projectId} role={roleSelected}/>
             <HvButton className={styling.addMemberBtn} startIcon={<Add />} category="ghost" aria-label="Add">
             {t("AddMember")}
           </HvButton>

@@ -21,33 +21,33 @@ const UserList = ({ instance, isLoading }) => {
 
   const useStyles = makeStyles((theme) => ({
      boxOutline: {
-      outline: 0
-    },
-    tableContainer: {
-      padding: "2px",
-      borderSpacing: "0px 3px"
+      outline: `2px solid ${theme.hv.palette.atmosphere.atmo3}`
     },
     loaderContainer: {
       marginTop: "40px", marginBottom: "40px"
     },
     cellContainer: {
       padding: 0,
-      borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    },
+    borderNone: {
+      border: "none"
+    },
+    tableRoot:{
+      borderSpacing: "revert !important"
     }
   }));
 
   const classes = useStyles();
   return (
     <HvTableContainer className={classes.tableContainer}>
-      <HvTable  {...instance.getTableProps()}>
+      <HvTable classes={{root: classes.tableRoot}} {...instance.getTableProps()}>
           <HvTableBody withNavigation {...instance.getTableBodyProps()}>
             {instance.page.map((row, i) => {
               instance.prepareRow(row);
               return (
                 <HvTableRow key={i} classes={{root: classes.boxOutline}}>
                   {row.cells.map((cell, i) => (
-                    <HvTableCell key={i} className={classes.cellContainer} {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
+                    <HvTableCell key={i} classes={{root: classes.borderNone}} className={classes.cellContainer} {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
                   ))}
                 </HvTableRow>
               );

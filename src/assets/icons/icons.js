@@ -43,6 +43,7 @@ import ComputingTask from "./ComputingTask.svg";
 import WorkFlow from "./WorkFlow.svg";
 import DataModel from "./DataModel.svg";
 import Doc from "./Doc.svg";
+import Completed from "./Completed.svg"
 
 export const ICONS = {
   DOC:Doc,
@@ -90,4 +91,5 @@ export const ICONS = {
   VECTORGENERATOR: VectorGenerator,
   VERSION: Version,
   WARNING: Warning,
+  COMPLETED: Completed
 };

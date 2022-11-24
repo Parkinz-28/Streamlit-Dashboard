@@ -7,13 +7,12 @@ import {
 } from "../../../../../core/services/dataService/projects/mutations";
 import { useMutation } from "@apollo/client";
 import { CLICK_AWAY } from "../../../../../core/constants";
-import { MAX_PINNED_PROJECTS } from "../../../../../core/config";
+import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "../../../../../core/config";
 import {
   GET_ALL_PROJECTS,
   GET_PINNED_PROJECTS,
 } from "../../../../../core/services/dataService/projects/queries";
 import { useMsal } from "@azure/msal-react";
-import { CARD_TAG_MAX_LENGTH } from "./../../../../../core/config";
 
 const useProjectCard = () => {
   /**
@@ -23,7 +22,10 @@ const useProjectCard = () => {
   const [open, setOpen] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
   const [openSnack, setOpenSnack] = useState(false);
-  const [openDialog, setOpenDialog] = useState(false)
+  const [openDialog, setOpenDialog] = useState(false);
+  const [ellipsisDisplay, setEllipsisDisplay] = useState(false);
+  const [isIconDisabled, setIsIconDisabled] = useState(false)
+
   const openPanel = (item, data) => {
     /**
      *  to get the context menu unique id for popper placement
@@ -103,8 +105,10 @@ const useProjectCard = () => {
   /**
    * pinning the Project
    */
+
   const pinningProject = (projectData, pinnedProjectsData) => {
     if (pinnedProjectsData.pinned_project.length < MAX_PINNED_PROJECTS) {
+      setIsIconDisabled(true);
       const getPinProjectResponse = pinProjects({
         variables: {
           object: [
@@ -114,7 +118,13 @@ const useProjectCard = () => {
             },
           ],
         },
-      });
+      })
+      getPinProjectResponse.then(
+        (res)=>{console.log(res)},
+        (err)=>{
+          setOpenSnack(true)
+        })
+      setTimeout(()=>{setIsIconDisabled(false)},4000)
     } else {
       setOpenSnack(true);
     }
@@ -160,6 +170,13 @@ const useProjectCard = () => {
     return tagData.length < CARD_TAG_MAX_LENGTH ? tagData : tagData.substr(0,CARD_TAG_MAX_LENGTH) + "..."
   }
 
+  const mouseEnteringCard = () => {
+    setEllipsisDisplay(true)
+  }
+
+  const mouseLeavingCard = () => {
+    setEllipsisDisplay(false)
+  }
   return {
     unPinnningProject,
     pinningProject,
@@ -176,7 +193,11 @@ const useProjectCard = () => {
     openDialog,
     setOpenDialog,
     closeMemberDialog,
-    tagEllipsis
+    tagEllipsis,
+    ellipsisDisplay,
+    mouseEnteringCard,
+    mouseLeavingCard,
+    isIconDisabled
   };
 };
 
