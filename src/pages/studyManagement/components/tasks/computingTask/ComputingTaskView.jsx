@@ -20,13 +20,17 @@ import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 import useComputingTask from "./useComputingTask";
 import { SnackBarView, TagsView } from "../../../../../components";
 import {
-    DESCRIPTION, NAME_SCHEMA, OS_SCHEMA, STATE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_MODEL_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_MODEL_SCHEMA, OUTPUT_CHECK_SCHEMA, TIMEOUT_SCHEMA, MEASURE_SCHEMA, DEFAULT_TIMEOUT_VALUE
+    DESCRIPTION, NAME_SCHEMA, OS_SCHEMA, STATE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_MODEL_SCHEMA,
+    INPUT_CHECK_SCHEMA, OUTPUT_MODEL_SCHEMA, OUTPUT_CHECK_SCHEMA, TIMEOUT_SCHEMA, MEASURE_SCHEMA,
+    DEFAULT_TIMEOUT_VALUE, EXECUTION
 } from "../../../../../core/constants";
 import { ICONS } from "../../../../../assets/icons/icons";
 import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
 import { Info } from "@hitachivantara/uikit-react-icons";
 import StateDropDownView from "../../../../../components/stateDropDown/StateDropDownView";
+import FileUploaderView from "../../../../../components/fileUploader/FileuploaderView";
 const useStyles = makeStyles((theme) => ({
+
     dialogHeaderBorder: {
         borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
         paddingBottom: "12px",
@@ -62,6 +66,16 @@ const useStyles = makeStyles((theme) => ({
             width: "16px",
             height: "16px"
         }
+    },
+    fileUploaderTitleStyle: {
+        borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+        paddingTop: "10px",
+        marginTop: "10px"
+    },
+    fileUploaderError: {
+        '& #HvFileUploaderDropZone-dropZoneContainer': {
+            borderTop: `3px solid ${theme.hv.palette.accent.acce3}`
+        }
     }
 }));
 
@@ -73,7 +87,7 @@ const ComputingTaskView = (props) => {
         onDeleteTag, handleSubmit, inputModel, outputModel,
         control, setValue, handleSnackClose, openSnack, variant,
         snackMessage, osListData, appTypeData, openConfirmationDialog,
-        setConfirmationDialog, handleComputingDialog } = useComputingTask(props);
+        setConfirmationDialog, handleComputingDialog, setFileData, setIsFileError, isFileError } = useComputingTask(props);
     const { t } = useTranslation();
     const classes = useStyles();
     const appStyles = defaultAppStyles();
@@ -149,7 +163,15 @@ const ComputingTaskView = (props) => {
                         </ HvGrid >
                         <HvLabel label={t("TagsLabel")} className={classes.tagLabelStyle} />
                         <TagsView listOfTags={listOfTags} onAddTagCallback={onAddTag} onDeleteTagCallback={onDeleteTag} className={classes.tagViewStyle} />
-                        <HvTypography variant="xsTitle" className={classes.dialogHeaderBorder}>Execution Settings</HvTypography>
+                        <HvTypography variant="xsTitle" className={classes.fileUploaderTitleStyle}>{EXECUTION}</HvTypography>
+                        <FileUploaderView
+                            className={classes.fileUploaderError}
+                            fileNumberLimit={1}
+                            fileExtensions={[".zip"]}
+                            maxFileSize={200}
+                            setFileData={setFileData}
+                            setIsFileError={setIsFileError}
+                            isFileError={isFileError} />
                         <HvGrid container>
                             <HvGrid item xs={6} >
                                 <Controller

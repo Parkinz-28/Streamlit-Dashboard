@@ -38,3 +38,7 @@ export const ROLE_ACCESS_STUDY = "Study";
 export const PROJECT_MANAGER = "PROJECT_MANAGER";
 export const PROJECT = "Project";
 export const TASK = "TASK";
+export const EXECUTION = "Execution Settings";
+export const PROGRESS = "progress";
+export const FAIL = "fail";
+
