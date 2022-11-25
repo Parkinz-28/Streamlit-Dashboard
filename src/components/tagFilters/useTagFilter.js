@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_STATE } from "../../core/services/dataService/tags/queries";
-import { GET_PROJECT_MEMBER_ID } from "../../core/services/dataService/role/queries";
 import { GET_TAG_LIST } from '../../core/services/dataService/tags/queries';
 import { GET_STUDIES_TAG_LIST } from "../../core/services/dataService/tags/queries";
+import {GET_ALL_USERS} from "../../core/services/dataService/tags/queries";
 import { FILTER_SELECTION_LIST, TAGS_CONTAINER, PROJECT } from "../../core/constants";
 
 const useTagFilter = () => {
-	const { loading: usersLoading, error: usersError, data: usersData } = useQuery(GET_PROJECT_MEMBER_ID, {
+	const { loading: usersLoading, error: usersError, data: usersData } = useQuery(GET_ALL_USERS, {
 		variables:
 		{
 			objects :
@@ -42,6 +42,7 @@ const useTagFilter = () => {
 	const [showPoppers, setShowPoppers] = useState(initialPoppersState);
 	const [searchFilterData, setSearchFilterData] = useState(usersData?.search_users_for_assigned_roles);
 	const [selectedTagIndex, setSelectedTagIndex] = useState(0);
+	const [getSearchValues, setGetSearchValues] = useState(usersData?.search_users_for_assigned_roles)
 
 	/*
 	*	addButtonClick function for showing context Menu Items
@@ -122,6 +123,8 @@ const useTagFilter = () => {
 		stateClick,
 		dateClick,
 		tagItemsClick,
+		getSearchValues,
+		setGetSearchValues
 	}
 };
 

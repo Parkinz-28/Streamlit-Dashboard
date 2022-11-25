@@ -29,6 +29,7 @@ const useStyles = makeStyles((theme) => ({
   selectionList: {
     backgroundColor: theme.hv.palette.base.base1,
     padding: "10px 0px 10px 15px",
+    border : "none"
   },
   tagFilterContainer: {
     position: "relative"
@@ -50,6 +51,9 @@ const useStyles = makeStyles((theme) => ({
   },
   listItems: {
     minWidth: "150px",
+    border : "none",
+    transition : 0,
+    outline : "none"
   },
   addIcon: {
     marginTop: "10px",
@@ -65,7 +69,10 @@ const useStyles = makeStyles((theme) => ({
   tagList: {
     maxHeight: "200px",
     overflowY: "auto",
-    paddingRight: "10px"
+    paddingRight: "10px",
+    border : "none",
+    transition : 0,
+    outline : "none"
   },
   selectedTags: {
     backgroundColor: theme.hv.palette.atmosphere.atmo3
@@ -79,7 +86,6 @@ function TagFiltersView({ selectedTagName, setSelectedTagName, applyFilterData, 
   const styling = useStyles();
 
   return (
-    <HvContainer >
       <HvGrid className={styling.tagFilterContainer} >
         <HvButton  onClick={addButtonClick} icon><Add /></HvButton>
         <HvPanel className={styling.filterContainer} >
@@ -132,8 +138,6 @@ function TagFiltersView({ selectedTagName, setSelectedTagName, applyFilterData, 
           </HvStack>
         </HvPanel>
       </HvGrid>
-    </HvContainer>
-
   );
 };
 

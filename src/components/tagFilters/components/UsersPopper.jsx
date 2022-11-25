@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { makeStyles } from '@mui/styles'
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import useTagFilter from "../useTagFilter";
 import { SEARCH, SEARCH_USERS,USER_CHECKBOX_GROUP } from '../../../core/constants';
 import {
@@ -29,11 +29,29 @@ const UsersPopper = ({setShowContextMenu,applyFilterData, setApplyFilterData, se
     const { t } = useTranslation();
     const pageStyles = useStyles();
     const [userCheckValues, setUserCheckValues] = useState(applyFilterData?.users)
-    const { changeQuery, searchFilterData, addButtonClick } = useTagFilter();
+    const {getSearchValues, setGetSearchValues, changeQuery, searchFilterData, addButtonClick } = useTagFilter();
+    
   
+
     const usersCheckboxToggle = (event, value) => {
-      setUserCheckValues(value)
+      // setUserCheckValues(value)
+      const tempUser = getSearchValues.map((item) => item.name === event.target.value ? {...item, isChecked : event.target.checked} : item )
+      console.log(tempUser, "tempuser");
+      setGetSearchValues(tempUser)
+      const usersArray = tempUser.map((item) => item.isChecked === true ? item.name : "").filter((item) => item !== "")
+      console.log(usersArray, "users array")
+      setUserCheckValues(usersArray)
     }
+
+    useEffect(() => {
+      let checkValues = [];
+      for(let i = 0; i < applyFilterData?.users.length ; i++){
+        getSearchValues.map((item) => item.name === applyFilterData?.users[i] ? checkValues.push({...item, isChecked : true}) : checkValues.push({...item}) );
+      }
+      setGetSearchValues(checkValues.length === 0 ? getSearchValues : checkValues)
+    },[])
+
+
     const userClearFilter = () => {
       setUserCheckValues(() => []);
       setAnchorEl(null)

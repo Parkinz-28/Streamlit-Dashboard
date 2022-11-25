@@ -26,3 +26,12 @@ query SearchStudyResourcesTag ($object:search_study_resources_tag_args! ) {
     }
   }
 `
+
+export const GET_ALL_USERS = gql`
+query SearchUsers($objects: search_users_for_assigned_roles_args!) {
+  search_users_for_assigned_roles(args: $objects, distinct_on: user_id) {
+    name
+    user_id
+  }
+}
+`
