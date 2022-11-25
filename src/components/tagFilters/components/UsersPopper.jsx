@@ -34,12 +34,9 @@ const UsersPopper = ({setShowContextMenu,applyFilterData, setApplyFilterData, se
   
 
     const usersCheckboxToggle = (event, value) => {
-      // setUserCheckValues(value)
       const tempUser = getSearchValues.map((item) => item.name === event.target.value ? {...item, isChecked : event.target.checked} : item )
-      console.log(tempUser, "tempuser");
       setGetSearchValues(tempUser)
       const usersArray = tempUser.map((item) => item.isChecked === true ? item.name : "").filter((item) => item !== "")
-      console.log(usersArray, "users array")
       setUserCheckValues(usersArray)
     }
 
