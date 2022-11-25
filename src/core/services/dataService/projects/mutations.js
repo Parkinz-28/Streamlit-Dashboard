@@ -36,3 +36,16 @@ export const UNPIN_PROJECT = gql`
     }
   }
 `;
+
+export const UPDATE_PROJECT_STATUS = gql`mutation ArchiveAndResume($projectid:Int!,
+  $projectstatus: String!,
+  $change_type : String!){
+ update_current_project_status(args:{projectid:$projectid,
+  new_status: $projectstatus,change_type:$change_type}
+ )
+  {
+   project_id,
+   previous_status,
+   status
+  }
+}`;
