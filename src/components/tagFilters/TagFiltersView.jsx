@@ -12,7 +12,6 @@ import PropTypes from "prop-types";
 
 import {
   HvButton,
-  HvContainer,
   HvGrid,
   HvSelectionList,
   HvListItem,
