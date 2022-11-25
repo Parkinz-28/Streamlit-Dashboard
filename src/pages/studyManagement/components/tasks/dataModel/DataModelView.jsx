@@ -25,10 +25,14 @@ import {
 import { ICONS } from "../../../../../assets/icons/icons";
 import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
 import StateDropDownView from "../../../../../components/stateDropDown/StateDropDownView";
-import DataModelParameters from "./components/dataModelParameters/DataModelParameters";
+import CreateParameterDialogView from "./components/dialogs/createParameterDialog/CreateParameterDialogView";
+import CreateGroupDialogView from "./components/dialogs/createGroupDialog/CreateGroupDialogView";
 
 const useStyles = makeStyles((theme) => ({
     dialogHeaderBorder: {
+        height: "75vh",
+        overflowY: "scroll",
+        overflowX: "hidden",
         borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
         paddingBottom: "6px",
         paddingTop: "10px",
@@ -38,8 +42,7 @@ const useStyles = makeStyles((theme) => ({
     },
     dialogFooterBorder: {
         "&.HvDialogActions-root": {
-            paddingTop: 10,
-            paddingBottom: 10
+            height: '65px'
         }
     },
     tagLabelStyle: {
@@ -59,13 +62,32 @@ const useStyles = makeStyles((theme) => ({
     rootCss: {
         border: "1px solid",
         borderColor: theme.hv.palette.atmosphere.atmo4,
-        marginTop: "1px",
-        width: "540px",
-        height: "300px",
-        marginLeft: "0px"
+        width: "950px",
+        height: "90vh",
+        marginLeft: "0px",
+        marginBottom: "15px",
+        marginTop:"15px"
     },
     newGroupBtn: {
         width: "112px"
+    },
+    datModelDialog: {
+        "& .HvDialog-paper": {
+            maxHeight: "99vh",
+            minWidth: "1000px",
+        },
+        "& .HvDialog-paper:not(.fullscreen)": {
+            maxHeight: "99vh",
+            minWidth: "1000px",
+        },
+        "& .HvDialog-closeButton": {
+            minWidth: '0px'
+        }
+    },
+    parametersTextStyle:{
+        borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+        marginTop:"15px",
+        paddingTop: "10px"
     }
 }));
 
@@ -77,13 +99,15 @@ const DataModelView = (props) => {
         onDeleteTag, handleSubmit,
         control, setValue,
         openConfirmationDialog,
-        setConfirmationDialog, handleDataModelDialog, handleCreateNewGroup, newGroupState, handleClose } = useDataModel(props);
+        setConfirmationDialog, handleDataModelDialog, handleCreateNewGroup, newGroupState, handleClose, createParameter, handleCreateParameter,
+        handleCloseCreateParameter
+    } = useDataModel(props);
     const { t } = useTranslation();
     const classes = useStyles();
     const appStyles = defaultAppStyles();
     return (
         <>
-            <HvDialog open={props.dataModel} onClose={handleDataModelDialog} className={appStyles.dialogHeight} firstFocusable={"datamodel_task_name"} disableBackdropClick>
+            <HvDialog open={props.dataModel} onClose={handleDataModelDialog} className={classes.datModelDialog} firstFocusable={"datamodel_task_name"} disableBackdropClick>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <HvDialogTitle customIcon={<img src={ICONS.DATAMODEL} />} >
                         <HvTypography variant="xxsTitle">{t('DataModel')}</HvTypography>
@@ -151,34 +175,40 @@ const DataModelView = (props) => {
                         </ HvGrid >
                         <HvLabel label={t("TagsLabel")} className={classes.tagLabelStyle} />
                         <TagsView listOfTags={listOfTags} onAddTagCallback={onAddTag} onDeleteTagCallback={onDeleteTag} className={classes.tagViewStyle} />
-                        <HvTypography variant="xsTitle" className={classes.dialogHeaderBorder}>{t("DataModelParameters")}</HvTypography>
+                        <HvTypography variant="xsTitle" className={classes.parametersTextStyle}>{t("DataModelParameters")}</HvTypography>
                         <HvGrid container className={classes.rootCss}>
                             <HvGrid item style={{
-                                display: 'flex', justifyContent: "flex-end", marginLeft: "90px",
-                                paddingTop: "6px"
+                                display: 'flex', justifyContent: "flex-end", marginLeft: "491px",
+                                paddingTop: "6px", width: "100%", height: "50px", paddingLeft: "0px"
                             }}>
                                 <HvGrid container spacing={1} >
-                                    <HvGrid item>
-                                        <HvButton className={classes.newGroupBtn} id="addStudy" icon category="ghost" onClick={handleCreateNewGroup}>
-                                            <HvBadge icon={<ArchiveNew />} />
-                                            {t("NewGroupLabel")}
-                                        </HvButton>
+                                    <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
+                                        <HvGrid container spacing={1} style={{ justifyContent: "flex-end", paddingRight: "10px" }}>
+                                            <HvGrid item>
+                                                <HvButton className={classes.newGroupBtn} id="addStudy" icon category="ghost" onClick={handleCreateNewGroup}>
+                                                    <HvBadge icon={<ArchiveNew />} />
+                                                    {t("NewGroupLabel")}
+                                                </HvButton>
+                                            </HvGrid>
+                                            <HvGrid item>
+                                                <div className={appStyles.secondaryLayoutBtn}>
+                                                    <HvButton
+                                                        id="createNewGroup"
+                                                        startIcon={<Add />}
+                                                        category="secondary"
+                                                        onClick={handleCreateParameter}
+                                                    >
+                                                        {" "}
+                                                        {t('NewParameter')}
+                                                    </HvButton>
+                                                </div>
+                                            </HvGrid>
+                                            <HvGrid item>
+                                                <HvInput className={appStyles.inputDefaultStyle} style={{ width: '145px', height: "32px" }} type="search" placeholder="Search" />
+                                            </HvGrid>
+                                        </HvGrid>
                                     </HvGrid>
-                                    <HvGrid item>
-                                        <div className={appStyles.secondaryLayoutBtn}>
-                                            <HvButton
-                                                id="createNewGroup"
-                                                startIcon={<Add />}
-                                                category="secondary"
-                                                onClick={e => { '' }}
-                                            >
-                                                {" "}
-                                                {t('NewParameter')}
-                                            </HvButton>
-                                        </div>
-                                    </HvGrid>
-                                    <HvGrid item>
-                                        <HvInput className={appStyles.inputDefaultStyle} style={{ width: '145px', height: "32px" }} type="search" placeholder="Search" />
+                                    <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
                                     </HvGrid>
                                 </HvGrid>
                             </HvGrid>
@@ -195,7 +225,8 @@ const DataModelView = (props) => {
                 </form>
             </HvDialog>
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setDataModel} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
-            {newGroupState && <DataModelParameters closeDialog={handleClose}/>}
+            {newGroupState && <CreateGroupDialogView closeDialog={handleClose} />}
+            {createParameter && <CreateParameterDialogView closeDialog={handleCloseCreateParameter} />}
         </>
     );
 };

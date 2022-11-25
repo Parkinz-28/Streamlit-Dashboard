@@ -3,10 +3,10 @@ import { HvDialog, HvDialogTitle, HvButton, HvDialogActions, HvDialogContent, Hv
 import { makeStyles } from "@mui/styles";
 import { Controller } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
-import { defaultAppStyles } from "../../../../../../../core/themes/defaultAppStyles";
-import { CLOSE } from "../../../../../../../core/constants";
-import ConfirmationDialogView from "../../../../../../../components/confirmationDialog/ConfimationDialogView";
-import useDataModelParameters from "./useDataModelParameters";
+import { defaultAppStyles } from "../../../../../../../../core/themes/defaultAppStyles";
+import { CLOSE } from "../../../../../../../../core/constants";
+import ConfirmationDialogView from "../../../../../../../../components/confirmationDialog/ConfimationDialogView";
+import useCreateGroupDialog from "./useCreateGroupDialog";
 const useStyles = makeStyles((theme) => ({
     studyGroupDialog: {
         width: "600px",
@@ -21,7 +21,7 @@ const useStyles = makeStyles((theme) => ({
     }
 }));
 
-function DataModelParameters(props) {
+function CreateGroupDialog(props) {
     const { closeDialog } = props;
     const classes = useStyles();
     const { t } = useTranslation();
@@ -35,7 +35,7 @@ function DataModelParameters(props) {
         handleClose,
         openConfirmationDialog,
         setConfirmationDialog
-    } = useDataModelParameters({ closeDialog });
+    } = useCreateGroupDialog({ closeDialog });
 
     return (
         <>
@@ -43,7 +43,7 @@ function DataModelParameters(props) {
                 disableBackdropClick
                 open={true}
                 onClose={handleClose}
-                firstFocusable={"studyGroupInput"}
+                firstFocusable={"createGroupInput"}
                 className={appStyles.dialogHeight}
             >
                 <form onSubmit={onSubmit}>
@@ -58,7 +58,7 @@ function DataModelParameters(props) {
                                     control={control}
                                     render={({ field: { name } }) => (
                                         <HvInput
-                                            id="studyGroupInput"
+                                            id="groupInput"
                                             name={name}
                                             disableClear
                                             label={t('Name')}
@@ -88,4 +88,4 @@ function DataModelParameters(props) {
     )
 }
 
-export default DataModelParameters;
+export default CreateGroupDialog;

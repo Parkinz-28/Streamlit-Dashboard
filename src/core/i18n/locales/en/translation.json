@@ -126,11 +126,18 @@
     "NewItemMembersLabel": "New Member",
     "YourSearch": "Your search",
     "NotMatch": "did not match any records",
+    "Properties": "Properties",
+    "NewProperty": "New Property",
+    "noPropertiesYet": "NO PROPERTIES, YET...",
+    "Options": "Options*",
     "Revoke": "Revoke",
     "ResourceHeaderName": "Name",
     "ResourceHeaderState": "State",
     "ResourceListPaginationLable": "rows",
     "Type": "Type",
     "NoResourceLabel": "No items here, yet...",
-    "FailedToPinProject": "Failed to pin project"
+    "FailedToPinProject": "Failed to pin project",
+    "SystemName": "System Name",
+    "DisplayName": "Display Name",
+    "PropertyName": "Property Name"
 }
