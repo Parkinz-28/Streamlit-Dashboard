@@ -4,10 +4,9 @@ import ProjectCard from './projectCard/ProjectCard'
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { makeStyles } from '@mui/styles';
 import { useTranslation } from 'react-i18next'
-import { DISPLAY_PROJECTS_MAX } from "../../../../core/config";
 import { Info } from "@hitachivantara/uikit-react-icons";
 
-function Projects({ initialDisplay, searchDisplay, dataSearchProjects, loadingSearchProjects, searchValue, display }) {
+function Projects({ initialDisplay, searchDisplay, dataSearchProjects, loadingSearchProjects, searchValue, display, refetchSearchProjects }) {
 
     const { t } = useTranslation();
     const { allProjectsData, pinnedProjectsData, count, fetchMore } = useProjectGridView();
@@ -32,13 +31,15 @@ function Projects({ initialDisplay, searchDisplay, dataSearchProjects, loadingSe
     }))
     const pageStyles = useStyles();
 
+    let sortedProjects = pinnedProjectsData && [...pinnedProjectsData.pinned_project].sort((a, b) => new Date(b.project.updated_at) - new Date(a.project.updated_at));
+
     return (
         <HvContainer className={pageStyles.containerStyle} id="scrollableDiv">
-            {pinnedProjectsData && pinnedProjectsData?.pinned_project.length !== 0 ?
+            {sortedProjects && sortedProjects.length !== 0 ?
                 <>
                     <HvTypography className={pageStyles.textStyles}>{t("Pinned")}</HvTypography>
                     <HvSimpleGrid breakpoints={[{ minWidth: 1090, cols: 4, spacing: "md" }, { minWidth: 980, cols: 3, spacing: "md" }, { minWidth: 755, cols: 2, spacing: "sm" }, { minWidth: 600, cols: 1, spacing: "sm" }]} spacing="sm">
-                        {pinnedProjectsData?.pinned_project.map((e) => { return <ProjectCard data={e.project} /> })}
+                        {sortedProjects.map((e) => { return <ProjectCard data={e.project} /> })}
                     </HvSimpleGrid >
                     <hr className={pageStyles.rulerStyles} />
                     <HvTypography className={pageStyles.textStyles}>{t("All")}</HvTypography>
@@ -52,12 +53,12 @@ function Projects({ initialDisplay, searchDisplay, dataSearchProjects, loadingSe
                 scrollableTarget="scrollableDiv"
             >
                 {allProjectsData ? <HvSimpleGrid breakpoints={[{ minWidth: 1090, cols: 4, spacing: "md" }, { minWidth: 980, cols: 3, spacing: "md" }, { minWidth: 755, cols: 2, spacing: "sm" }, { minWidth: 600, cols: 1, spacing: "sm" }]} spacing="sm">
-                    {allProjectsData.search_projects.slice(0, count).map((e) => { return <ProjectCard data={e} pinnedProjectsData={pinnedProjectsData} /> })}
+                    {allProjectsData.search_projects.slice(0, count).map((e) => { return <ProjectCard data={e} pinnedProjectsData={pinnedProjectsData} refetchSearchProjects={refetchSearchProjects} /> })}
                 </HvSimpleGrid > : ""}
             </InfiniteScroll>}
             {searchDisplay ? loadingSearchProjects ? <HvLoading></HvLoading> : dataSearchProjects?.project.length == 0 ? <HvEmptyState title={`${t("YourSearch")} - "${searchValue}" - ${t("NotMatch")} `} icon={<Info />} /> :
                 <HvSimpleGrid breakpoints={[{ minWidth: 1090, cols: 4, spacing: "md" }, { minWidth: 980, cols: 3, spacing: "md" }, { minWidth: 755, cols: 2, spacing: "sm" }, { minWidth: 600, cols: 1, spacing: "sm" }]} spacing="sm">
-                    {dataSearchProjects?.project.map((e) => { return <ProjectCard data={e} pinnedProjectsData={pinnedProjectsData} /> })}
+                    {dataSearchProjects?.project.map((e) => { return <ProjectCard data={e} pinnedProjectsData={pinnedProjectsData} refetchSearchProjects={refetchSearchProjects} /> })}
                 </HvSimpleGrid > : ""}
         </HvContainer>
     )

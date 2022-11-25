@@ -1,6 +1,6 @@
 import { INFO, MEMBER } from "../../../../../core/constants";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   PIN_PROJECTS,
   UNPIN_PROJECT,
@@ -12,6 +12,7 @@ import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "../../../../../core/co
 import {
   GET_ALL_PROJECTS,
   GET_PINNED_PROJECTS,
+  SEARCH_PROJECTS
 } from "../../../../../core/services/dataService/projects/queries";
 import { useMsal } from "@azure/msal-react";
 
@@ -25,7 +26,8 @@ const useProjectCard = () => {
   const [openSnack, setOpenSnack] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
   const [ellipsisDisplay, setEllipsisDisplay] = useState(false);
-  const [isIconDisabled, setIsIconDisabled] = useState(false)
+  const [isIconDisabled, setIsIconDisabled] = useState(false);
+  const [openPinSnack, setOpenPinSnack] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
@@ -45,7 +47,7 @@ const useProjectCard = () => {
         },
       },
     ]})
-
+  
   const openPanel = (item, data) => {
     /**
      *  to get the context menu unique id for popper placement
@@ -122,6 +124,14 @@ const useProjectCard = () => {
           user_id: instance.getActiveAccount()?.idTokenClaims?.oid
         },
       },
+      {
+        query: SEARCH_PROJECTS,
+        variables:{
+          shortName: null,
+          projectName: null,
+          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
+      }
+      }
     ],
   });
 
@@ -148,26 +158,37 @@ const useProjectCard = () => {
           userid: instance.getActiveAccount()?.idTokenClaims?.oid,
         },
       },
+      {
+        query: SEARCH_PROJECTS,
+        variables:{
+          shortName: null,
+          projectName: null,
+          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
+      }
+      }
     ],
   });
 
   /**
    * unpinning the Project
    */
-  const unPinnningProject = (projectData) => {
+  const unPinnningProject = (projectData, refetchSearchProjects) => {
     const getUnPinProjectResponse = unPinProjects({
       variables: {
         userid: instance.getActiveAccount()?.idTokenClaims?.oid,
         projectid: projectData.project_id,
       },
     });
+    getUnPinProjectResponse.then((res)=>{
+      refetchSearchProjects()
+    })
   };
 
   /**
    * pinning the Project
    */
 
-  const pinningProject = (projectData, pinnedProjectsData) => {
+  const pinningProject = (projectData, pinnedProjectsData,refetchSearchProjects) => {
     if (pinnedProjectsData.pinned_project.length < MAX_PINNED_PROJECTS) {
       setIsIconDisabled(true);
       const getPinProjectResponse = pinProjects({
@@ -181,11 +202,12 @@ const useProjectCard = () => {
         },
       })
       getPinProjectResponse.then(
-        (res)=>{console.log(res)},
+        (res)=>{
+          refetchSearchProjects()
+        },
         (err)=>{
-          setOpenSnack(true)
+          setOpenPinSnack(true)
         })
-      setTimeout(()=>{setIsIconDisabled(false)},4000)
     } else {
       setOpenSnack(true);
     }
@@ -231,6 +253,11 @@ const useProjectCard = () => {
     return tagData.length < CARD_TAG_MAX_LENGTH ? tagData : tagData.substr(0,CARD_TAG_MAX_LENGTH) + "..."
   }
 
+  const handlePinSnackClose = (event, reason) => {
+    if (reason === CLICK_AWAY) return;
+    setOpenPinSnack(false);
+  };
+
   const mouseEnteringCard = () => {
     setEllipsisDisplay(true)
   }
@@ -261,7 +288,9 @@ const useProjectCard = () => {
     isIconDisabled,
     openConfirmationDialog,
     setConfirmationDialog,
-    handleArchiveUpdate
+    handleArchiveUpdate,
+    openPinSnack,
+    handlePinSnackClose
   };
 };
 

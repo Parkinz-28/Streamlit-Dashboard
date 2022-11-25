@@ -77,7 +77,8 @@ function ProjectManagementView({ projectName, projectType }) {
     changeDetector,
     openFilterComponent,
     display,
-    searchValue
+    searchValue,
+    refetchSearchProjects
   } = useProjectManagement();
   const { t } = useTranslation();
   const styling = useStyles();
@@ -120,7 +121,7 @@ function ProjectManagementView({ projectName, projectType }) {
         {display ? <HvContainer className={styling.containerStyling}> <HvButton icon><Add /></HvButton></HvContainer > : ""}
       </HvContainer>
       <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
-        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} display={display} /> : ""}
+        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} display={display} refetchSearchProjects={refetchSearchProjects}/> : ""}
       </HvGrid>
       <SnackBarView
         openSnack={openSnack}
