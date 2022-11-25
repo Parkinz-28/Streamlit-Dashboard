@@ -25,7 +25,10 @@ const useRoleManagement = () => {
 	const [rolesData, setRolesData] = useState([]);
 	const [roleContent, setRoleContent] = useState("default");
     const [studiesData, setStudiesData] = useState([]);
-	const [ search, setOnSearch ] = useState("");
+	const [showStudies, setShowStudies] = useState(false);
+	const [showNewMemberDialog, setShowNewMemberDialog] = useState(false);
+	const [search, setOnSearch] = useState("");
+	const [refreshData, setRefreshData] = useState(false);
 
 	useEffect(() => {
 		handleRole(ROLE_ACCESS_APPLICATION);
@@ -57,13 +60,33 @@ const useRoleManagement = () => {
 		studyList.then(data => {
 			setStudiesData(data?.data?.study);
 		});
-    };
+	};
+	
+	/**
+	 * Click event to show the new member dialog
+	 */
+	const showNewMember = () => {
+		setShowNewMemberDialog(true);
+	}
 
 	const onSearch = (e, value) => {
 		setOnSearch(value);
 	}
+
+	const hideNewMemberDialog = () => {
+		setShowNewMemberDialog(false);
+	}
+
+	const updateExitingList = (status) => {
+		setRefreshData(status);
+		setShowNewMemberDialog(false);
+	}
+
+	const handleRefreshState = (status) => {
+		setRefreshData(status);
+	}
 	
-	return {selectedStudy, studiesData, selectedAccess, roleContent, rolesData, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, search }
+	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState }
 };
 
 export default useRoleManagement;
