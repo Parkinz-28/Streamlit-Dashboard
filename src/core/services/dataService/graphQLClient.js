@@ -1,11 +1,16 @@
 import { ApolloClient, ApolloProvider, InMemoryCache, gql, createHttpLink } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
+import { hasuraApiRequest } from '../authService/authConfig';
 
-export function getGraphQLClient() {
-    const authLink = setContext((_, { headers }) => {
+export function getGraphQLClient(instance) {
+    const authLink = setContext(async (_, { headers }) => {
+        var response = await instance.acquireTokenSilent({
+            ...hasuraApiRequest,
+            account: instance.getActiveAccount()
+        });
         return {
             headers: {
-                ...headers, 'x-hasura-admin-secret':  process.env.REACT_APP_HASURA_SECRET_ADMIN
+                ...headers, authorization: response.accessToken ? `Bearer ${response.accessToken}` : ""
             }
         }
     });

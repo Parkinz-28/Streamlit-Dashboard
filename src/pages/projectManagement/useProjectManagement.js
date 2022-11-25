@@ -63,7 +63,7 @@ const useProjectManagement = (props) => {
     },
   });
 
-  const [searchingProjects, { called, loading: loadingSearchProjects, data: dataSearchProjects }] = useLazyQuery(
+  const [searchingProjects, { loading: loadingSearchProjects, data: dataSearchProjects, refetch: refetchSearchProjects }] = useLazyQuery(
     SEARCH_PROJECTS,
     {
       variables: {
@@ -71,7 +71,7 @@ const useProjectManagement = (props) => {
         projectName: `%${searchValue}%`,
         user_id: instance.getActiveAccount()?.idTokenClaims?.oid
     }
-  });
+  }, {fetchPolicy:'network-only'});
 
   /**
    * show study dialog and set snackbar
@@ -109,6 +109,7 @@ const useProjectManagement = (props) => {
   const openFilterComponent = () =>{
     setDisplay(!display)
   }
+
   return {
     projectDisplayType,
     listOfProjects,
@@ -138,6 +139,7 @@ const useProjectManagement = (props) => {
     selectedTagName,
     setSelectedTagName,
     searchValue,
+    refetchSearchProjects
   };
 };
 

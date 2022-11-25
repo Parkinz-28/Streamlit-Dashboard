@@ -2,6 +2,8 @@ export const PI = 3.14159;
 export const INVALID = "invalid";
 export const SHORT_NAME_SCHEMA = "shortName";
 export const NAME_SCHEMA = "name";
+export const DISPLAY_NAME_SCHEMA = "displayName";
+export const SYSTEM_NAME_SCHEMA = "systemName";
 export const VALID = "valid";
 export const ERROR = "error";
 export const SUCCESS = "success";
@@ -58,5 +60,8 @@ export const FLIP = "flip"
 export const RIGHT_START = "right-start"
 export const VIEWPORT = "viewport"
 export const ROLE_TYPE = "role_type"
- 
-
+export const ON_HOLD_ID = "onHold";
+export const RESUME = "resume";
+export const ARCHIVE = "archive";
+export const UNARCHIVE = "unarchive";
+export const DROPDOWN = "Dropdown";

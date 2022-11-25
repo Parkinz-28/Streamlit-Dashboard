@@ -44,4 +44,9 @@ export const defaultAppStyles = makeStyles((theme) => ({
             maxHeight: "95%",
         }
     },
+    dialogContentScroller: {        
+        minHeight: "100px",
+        maxHeight: "calc(100vh - 220px)",
+        height: "100%"
+    }
 }));
