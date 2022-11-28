@@ -65,3 +65,7 @@ export const RESUME = "resume";
 export const ARCHIVE = "archive";
 export const UNARCHIVE = "unarchive";
 export const DROPDOWN = "Dropdown";
+export const STUDY_ADMINISTRATOR = "STUDY_ADMINISTRATOR";
+export const STUDY_ENGINEER = "STUDY_ENGINEER";
+export const STUDY = "Study";
+export const BUTTON = "button";

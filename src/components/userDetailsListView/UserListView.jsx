@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { makeStyles, useTheme } from "@mui/styles";
+import PropTypes from "prop-types";
 import {
     HvContainer,
     HvPagination,
@@ -136,5 +137,10 @@ const UserListView = (props) => {
 
     )
 };
-
+UserListView.propTypes = {
+    canRemoveUser: PropTypes.bool,
+}
+UserListView.defaultProps = {
+    canRemoveUser: true,
+}
 export default UserListView;

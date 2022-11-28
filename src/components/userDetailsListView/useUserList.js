@@ -2,20 +2,22 @@ import { useState } from "react";
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { useEffect } from "react";
 import { GET_PROJECT_MEMBER_ID } from "../../core/services/dataService/role/queries";
-import { ROLE_ACCESS_STUDIES } from "../../core/constants.js"
+import { ROLE_ACCESS_STUDIES, BUTTON } from "../../core/constants.js"
 
 const useUserList = (props, tableData) => {
-  const [getRoles, { refetch }] = useLazyQuery(GET_PROJECT_MEMBER_ID, {fetchPolicy: 'network-only'});
+  const [getRoles, { refetch }] = useLazyQuery(GET_PROJECT_MEMBER_ID, { fetchPolicy: 'network-only' });
   const [data, setTableData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [columns] = useState(tableData);
+  const [columns] = useState(props.canRemoveUser ? tableData : tableData.filter(element => {
+    return element.Header !== BUTTON;
+  }));
   /**
    * Get all list of user from database depends on object value
    */
   useEffect(() => {
     getUserList();
   }, [props.selectedAccess, props.studyId, props.role, props.projectId]);
-  
+
   useEffect(() => {
     if (props.refreshState) {
       props.afterRefreshState(false);
@@ -48,7 +50,7 @@ const useUserList = (props, tableData) => {
             status: i
           }));
           setTableData(list);
-        } 
+        }
         else {
           setIsLoading(false)
           setTableData([]);
