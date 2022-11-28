@@ -17,9 +17,7 @@ import { useMsal } from "@azure/msal-react";
 
 const useProjectManagement = (props) => {
   const { instance } = useMsal();
-  const [projectDisplayType, setProjectDisplayType] = useState(
-    projectListDisplayType.Grid
-  );
+  const [projectDisplayType, setProjectDisplayType] = useState( projectListDisplayType.Grid);
   const [listOfProjects, setListOfProjects] = useState([]);
   const [searchValue, setSearchValue] = useState("")
   const [open, setOpen] = useState(false);
@@ -30,6 +28,17 @@ const useProjectManagement = (props) => {
   const { t } = useTranslation();
   const [initialDisplay, setIntialDisplay] = useState(true);
   const [searchDisplay, setSearchDisplay] = useState(false);
+
+  const [applyFilterData, setApplyFilterData] = useState({ 
+    users : [],
+    ProjectState : [],
+    StudyState : [],
+    date : {},
+    ProjectTags : {},
+    StudyTags : {}
+   })
+  const [selectedTagName, setSelectedTagName] = useState("")
+
 
   const onProjectDisplayTypeChange = (displayType) => {
     setProjectDisplayType(displayType);
@@ -125,6 +134,10 @@ const useProjectManagement = (props) => {
     dataSearchProjects,
     loadingSearchProjects,
     changeDetector,
+    applyFilterData,
+    setApplyFilterData,
+    selectedTagName,
+    setSelectedTagName,
     searchValue,
     refetchSearchProjects
   };

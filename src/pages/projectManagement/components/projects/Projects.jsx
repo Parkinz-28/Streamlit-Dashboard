@@ -1,3 +1,4 @@
+import React from 'react';
 import { HvContainer, HvEmptyState, HvLoading, HvSimpleGrid, HvTypography } from '@hitachivantara/uikit-react-core'
 import useProjectGridView from './useProjects'
 import ProjectCard from './projectCard/ProjectCard'
@@ -64,4 +65,5 @@ function Projects({ initialDisplay, searchDisplay, dataSearchProjects, loadingSe
     )
 }
 
-export default Projects
+export default React.memo(Projects)
+
