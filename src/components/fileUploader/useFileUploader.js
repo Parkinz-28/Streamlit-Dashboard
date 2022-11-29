@@ -21,7 +21,7 @@ const useFileUploader = (props) => {
     file,
     onProgress,
     onComplete,
-    uploadSpeed = 20000 /* bits per second */
+    uploadSpeed = 200000 /* bits per second */
   ) => {
     uploadHandlers.set(
       file,

@@ -1,11 +1,11 @@
-import { HvFileUploader } from "@hitachivantara/uikit-react-core"
+import { HvFileUploader, HvPanel, HvTypography } from "@hitachivantara/uikit-react-core"
 import { useState } from "react";
 import { makeStyles } from "@mui/styles";
 import useFileUploader from "./useFileUploader";
 import { useTranslation } from 'react-i18next';
 import { SUCCESS, PROGRESS, FAIL } from "../../core/constants";
 import PropTypes from "prop-types";
-import { Doc } from "@hitachivantara/uikit-react-icons"
+import { Fail, } from "@hitachivantara/uikit-react-icons"
 
 const useStyles = makeStyles((theme) => ({
   fileUploaderStyle: {
@@ -16,13 +16,12 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   fileUploadErrStyle: {
-    marginBottom: "10px",
     marginTop: "10px",
     "& .HvInfoMessage-root": {
       display: 'none'
     },
     '& .HvFileUploaderDropZone-dropZoneContainer': {
-      border: `1px solid #CC0000`
+      border: `1px solid ${theme.hv.palette.accent.acce3}`
     }
   },
   hideFileUploaderArea: {
@@ -43,6 +42,18 @@ const useStyles = makeStyles((theme) => ({
     "& .HvFileUploaderFileList-list": {
       marginTop: "10px"
     }
+  },
+  errorStyle: {
+    display: "flex",
+    alignItems: "center",
+    padding: "0px",
+    marginBottom: "10px",
+    "& .HvTypography-normalText": {
+      color: theme.hv.palette.accent.acce3
+    },
+    "& .color0": {
+      fill: theme.hv.palette.accent.acce3
+    }
   }
 }));
 const FileUploaderView = (props) => {
@@ -51,11 +62,15 @@ const FileUploaderView = (props) => {
   const { t } = useTranslation();
 
   const { cancelUpload, simulateUpload } = useFileUploader(props);
-  const fileIcon = <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" height="16" width="16" focusable="false">
-    <path fill="#414141" class="color0" d="M9 0H2v16h12V5zm3.6 5H9V1.4zm.4 10H3V1h5v5h5z"></path>
-  </svg>;
-  var svgfragment = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" height="16" width="16" focusable="false">' + <path fill="#414141" class="color0" d="M9 0H2v16h12V5zm3.6 5H9V1.4zm.4 10H3V1h5v5h5z"></path> + '</svg>';
+  const fileIcon = <div className="fileIcon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" height="16" width="16" focusable="false">
+    <path fill="#543261" class="color0" d="M9 0H2v16h12V5zm3.6 5H9V1.4zm.4 10H3V1h5v5h5z"></path>
+  </svg></div>;
+
   function addFile(file, setList) {
+    if (file.size <= 0) {
+      props.setIsFileError(true);
+      return;
+    }
     const newFile = file;
     const hasFailed = file.status === FAIL;
 
@@ -72,7 +87,9 @@ const FileUploaderView = (props) => {
         () => {
           newFile.status = SUCCESS;
           setList((previousList) => [...previousList]);
-          document.getElementsByClassName('HvFileUploaderFile-icon')[0].innerHTML = svgfragment;
+          //document.getElementsByClassName('HvFileUploaderFile-icon').Success.innerHtml = fileIcon;
+          //console.log(document.getElementsByClassName('HvFileUploaderFile-icon')[0]);
+          props.setIsDirty(true);
         }
       );
     }
@@ -86,31 +103,38 @@ const FileUploaderView = (props) => {
     }
 
     setList((previousList) => previousList.filter((file) => file !== fileToRemove));
-    console.log("Called");
     props.setFileData({});
     props.setIsFileError(true);
+    props.setIsDirty(false);
   };
 
 
   return (
-    <HvFileUploader
-      className={list.length !== props.fileNumberLimit ? (props.isFileError ? classes.fileUploadErrStyle : classes.fileUploaderStyle) : (classes.hideFileUploaderArea)}
-      fileList={list}
-      onFilesAdded={(newFiles) => {
-        newFiles.forEach((newFile) => addFile(newFile, setList));
-      }}
-      onFileRemoved={(removedFile) => {
-        removeFile(removedFile, setList);
-      }}
-      // acceptedFiles={props.fileExtensions}
-      labels={{
-        dropzone: t('fileUploaderInfoHeading'),
-        // acceptedFiles: props.fileExtensions
-      }}
-      maxFileSize={props.maxFileSize * 1000 * 100} // converted in mb
-      multiple={false}
-      disabled={list.length === props.fileNumberLimit}
-    />
+    <>
+      <HvFileUploader
+        className={list.length !== props.fileNumberLimit ? (props.isFileError ? classes.fileUploadErrStyle : classes.fileUploaderStyle) : (classes.hideFileUploaderArea)}
+        fileList={list}
+        onFilesAdded={(newFiles) => {
+          newFiles.forEach((newFile) => addFile(newFile, setList));
+        }}
+        onFileRemoved={(removedFile) => {
+          removeFile(removedFile, setList);
+        }}
+        // acceptedFiles={props.fileExtensions}
+        acceptedFiles={[".zip"]}
+        labels={{
+          dropzone: t('fileUploaderInfoHeading'),
+          // acceptedFiles: props.fileExtensions
+        }}
+        maxFileSize={props.maxFileSize * 1024 * 1024} // converted in mb
+        multiple={false}
+        disabled={list.length === props.fileNumberLimit}
+      />
+      {props.isFileError && <HvPanel className={classes.errorStyle}>
+        <Fail></Fail>
+        <HvTypography>{"Upload file"}</HvTypography>
+      </HvPanel>}
+    </>
   );
 
 }

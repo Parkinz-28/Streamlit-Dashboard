@@ -7,20 +7,20 @@ import {
   INVALID, VALID, NAME_SCHEMA, DESCRIPTION, CLICK_AWAY, STATE_SCHEMA, OS_SCHEMA, ERROR, MAX_TIMEOUT_LIMIT,
   TIMEOUT_SCHEMA, MEASURE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA, SUCCESS,
   MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, COMPUTING, MIN_TIMEOUT_LIMIT, DEFAULT_TIMEOUT_VALUE, INPUT_MODEL_SCHEMA,
-  OUTPUT_MODEL_SCHEMA, TASK
+  OUTPUT_MODEL_SCHEMA, TASK, AZURE_ACC_DETAIL, AUTHORIZATION, RESTYPE
 } from "../../../../../core/constants";
 import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DATA_MODEL } from "../../../../../core/services/dataService/studyManagement/tasks/queries";
 import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
 import { useMutation, useQuery } from "@apollo/client";
 import { taskStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "../../../../../core/enums";
-import axios from "axios";
-import { useUniqueId } from "@hitachivantara/uikit-react-core";
-
+// import axios from "axios";
+import { v4 as uuidv4 } from 'uuid';
+import { useMsal } from "@azure/msal-react";
+import { getToken } from "../../../../../core/services/authService/authService";
+import useFileService from "../../../../../core/services/fileService/useFileService";
 
 
 const useComputingTask = (props) => {
-  const uid = useUniqueId(12, "test");
-  console.log("uid", uid);
   const [listOfTags, setListOfTags] = useState([]);
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState('default');
@@ -39,6 +39,12 @@ const useComputingTask = (props) => {
   const appType = useQuery(GET_APPLICATION_TYPE);
   const [isDirty, setIsDirty] = useState(false);
   const [isFileError, setIsFileError] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const { instance, accounts } = useMsal();
+  const request = {
+    account: accounts[0]
+  };
+  const { createFolder, upload, UploadToFileShare } = useFileService();
 
   const initialState = {
     name: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.task_name : undefined,
@@ -53,7 +59,8 @@ const useComputingTask = (props) => {
     inputModelData: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.input_data_model?.data_model_id : undefined,
     outputModelData: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.output_data_model?.data_model_id : undefined,
     inputModelDataName: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.input_data_model?.data_model_name : undefined,
-    outputModelDataName: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.output_data_model?.data_model_name : undefined
+    outputModelDataName: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.output_data_model?.data_model_name : undefined,
+    fileName: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.computing_executable_filepath : undefined
   };
 
   const [defaultValues, setDefaultValue] = useState(initialState);
@@ -173,8 +180,11 @@ const useComputingTask = (props) => {
       }).integer(t('InvalidChaqracter')).transform((cv, ov) => {
         return isNaN(ov) ? Math.PI : cv;  //returning Math.PI(decimal value) to show the invalid charcter message.
       }).transform((cv, ov) => {
+        if (fileData.name === undefined || fileData.status !== "success") {
+          setIsFileError(true);
+        }
         return ov.toString().includes('.') ? Math.PI : cv;
-      })
+      }),
   });
 
   const {
@@ -208,52 +218,20 @@ const useComputingTask = (props) => {
     }));
   }
 
-  // const createFolder = async (url) => {
-  //   return axios.put(url, {
-  //     headers: {
-  //       'x-ms-version': '2014-02-14',
-  //       'x-ms-date': 'Mon, 27 Jan 2014 22:50:32 GMT',
-  //       'x-ms-meta-Category': 'Images',
-  //       'Authorization': 'SharedKey myaccount: Z5043vY9MesKNh0PNtksNc9nbXSSqGHueE00JdjidOQ =  
-  //     }
-  //   });
-  // }
-
-  async function upload(url, headers, content) {
-    if (!url) { return; }
-    return axios.put(url, content, { headers });
-  }
-
-  async function UploadToFileShare(fileData, url) {
-    const headers = {
-      'content-length': 0,
-      'x-ms-type': 'file',
-      'x-ms-content-length': fileData.size
-    }
-    await upload(url, headers, '');
-    const url2 = url + '&comp=range';
-    const headers2 = {
-      'content-Length': fileData.size,
-      'x-ms-version': '2015-02-21',
-      'Range': 'bytes=0-' + (fileData.size - 1),
-      'x-ms-write': 'update'
-    };
-    await upload(url2, headers2, fileData);
-  }
-
   /**
    * send Study data from to server.
    * @param {object} data <store the study form data>
    */
 
   const onSubmit = (data) => {
-    console.log(fileData.name, "fileData");
-    console.log(fileData.status, "fileData");
     let createUpdateComputingResponce;
     if (Object.keys(props.computingSelectedRowData).length === 0 && props.computingSelectedRowData.constructor === Object) {
       if (fileData.name === undefined || fileData.status !== "success") {
         setIsFileError(true);
       } else {
+        const uid = uuidv4();
+        const urlFo = `${AZURE_ACC_DETAIL}${uid}?${RESTYPE}&${AUTHORIZATION}`;
+        const urlFi = `${AZURE_ACC_DETAIL}${uid}/${fileData.name}?${AUTHORIZATION}`;
         createUpdateComputingResponce = createComputingTask({
           variables: {
             object: {
@@ -264,7 +242,7 @@ const useComputingTask = (props) => {
               study_resource_group_id: props.selectedStudyGroup?.study_resource_group_id,
               task_type: COMPUTING,
               tags: { data: listOfTags },
-              computing_executable_filepath: "",
+              computing_executable_filepath: fileData.name,
               computing_platform_type: data.operatingSystem,
               computing_app_type: data.applicationType,
               input_data_model_id: data.inputModel,
@@ -277,18 +255,33 @@ const useComputingTask = (props) => {
           }
         });
         createUpdateComputingResponce.then(res => {
-          const urlFo = "https://gridstadev2.file.core.windows.net/runtime/test12/?sv=2021-06-08&ss=f&srt=sco&sp=rwdlc&se=2022-11-25T21:48:03Z&st=2022-11-18T13:48:03Z&spr=https&sig=aJc4I2R5M7io3hTaRsGjQz%2BK77bBCjCfbChwPzmXCS8%3D"
-          const urlFi = "https://gridstadev2.file.core.windows.net/runtime/test/Work.txt?sv=2021-06-08&ss=f&srt=sco&sp=rwdlc&se=2022-11-25T21:48:03Z&st=2022-11-18T13:48:03Z&spr=https&sig=aJc4I2R5M7io3hTaRsGjQz%2BK77bBCjCfbChwPzmXCS8%3D"
-          //createFolder(urlFo);
-          UploadToFileShare(fileData, urlFi).then(response => {
+          setIsLoading(true);
+          // getToken(instance, request).then((data) => {
+          //   const token = data?.accessToken;
+          //   //console.log(token, "Token");
+          // });
+          createFolder(urlFo).then(response => {
             if (response.status === 201) {
-              console.log("response", response);
+              UploadToFileShare(fileData, urlFi).then(res => {
+                console.log("response file", res);
+                if (res.status === 201) {
+                  console.log("response file1", res);
+                }
+              }).catch(err => {
+                console.log("error files", err);
+                // setIsLoading(false);
+                // setVariant(ERROR);
+                // setSnackMessage(t("ComputingFailedMessage"));
+                // setOpenSnack(true);
+                // setIsLoading(false);
+              });
             }
           }).catch(err => {
-            console.log("error", err);
+            console.log("error folder", err);
           });
           props.handleCloseComputingDialog(false, true);
         }, err => {
+          setIsLoading(false);
           setVariant(ERROR);
           setSnackMessage(t("ComputingFailedMessage"));
           setOpenSnack(true);
@@ -382,7 +375,10 @@ const useComputingTask = (props) => {
     setFileData,
     fileData,
     setIsFileError,
-    isFileError
+    isFileError,
+    defaultValues,
+    setIsDirty,
+    isLoading
   };
 };
 

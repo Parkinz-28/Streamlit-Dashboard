@@ -11,7 +11,9 @@ import {
     HvDropdown,
     HvCheckBox,
     HvGrid,
-    HvTooltip
+    HvTooltip,
+    HvPanel,
+    HvLoading
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
@@ -26,7 +28,7 @@ import {
 } from "../../../../../core/constants";
 import { ICONS } from "../../../../../assets/icons/icons";
 import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
-import { Info } from "@hitachivantara/uikit-react-icons";
+import { Info, Doc } from "@hitachivantara/uikit-react-icons";
 import StateDropDownView from "../../../../../components/stateDropDown/StateDropDownView";
 import FileUploaderView from "../../../../../components/fileUploader/FileuploaderView";
 const useStyles = makeStyles((theme) => ({
@@ -76,6 +78,11 @@ const useStyles = makeStyles((theme) => ({
         '& #HvFileUploaderDropZone-dropZoneContainer': {
             borderTop: `3px solid ${theme.hv.palette.accent.acce3}`
         }
+    },
+    editFileUploadStyle: {
+        display: "flex",
+        alignItems: "center",
+        paddingLeft: "0px"
     }
 }));
 
@@ -85,15 +92,16 @@ const ComputingTaskView = (props) => {
         parseStatus, setComputingState,
         parseStatusMessage, onAddTag, measureList,
         onDeleteTag, handleSubmit, inputModel, outputModel,
-        control, setValue, handleSnackClose, openSnack, variant,
-        snackMessage, osListData, appTypeData, openConfirmationDialog,
+        control, setValue, handleSnackClose, openSnack, variant, setIsDirty,
+        snackMessage, osListData, appTypeData, openConfirmationDialog, defaultValues, isLoading,
         setConfirmationDialog, handleComputingDialog, setFileData, setIsFileError, isFileError } = useComputingTask(props);
     const { t } = useTranslation();
     const classes = useStyles();
     const appStyles = defaultAppStyles();
+    //console.log(isLoading, "isLoading");
     return (
         <>
-            <HvDialog open={props.computingTask} onClose={handleComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
+            {!isLoading ? <HvDialog open={props.computingTask} onClose={handleComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <HvDialogTitle customIcon={<img src={ICONS.COMPUTINGTASK} />} >
                         <HvTypography variant="xxsTitle">{t('ComputingTask')}</HvTypography>
@@ -164,14 +172,22 @@ const ComputingTaskView = (props) => {
                         <HvLabel label={t("TagsLabel")} className={classes.tagLabelStyle} />
                         <TagsView listOfTags={listOfTags} onAddTagCallback={onAddTag} onDeleteTagCallback={onDeleteTag} className={classes.tagViewStyle} />
                         <HvTypography variant="xsTitle" className={classes.fileUploaderTitleStyle}>{EXECUTION}</HvTypography>
-                        <FileUploaderView
-                            className={classes.fileUploaderError}
-                            fileNumberLimit={1}
-                            fileExtensions={[".zip"]}
-                            maxFileSize={200}
-                            setFileData={setFileData}
-                            setIsFileError={setIsFileError}
-                            isFileError={isFileError} />
+                        {Object.keys(props.computingSelectedRowData).length === 0 ?
+                            <FileUploaderView
+                                className={classes.fileUploaderError}
+                                fileNumberLimit={1}
+                                fileExtensions={[".zip"]}
+                                maxFileSize={20}
+                                setFileData={setFileData}
+                                setIsFileError={setIsFileError}
+                                isFileError={isFileError}
+                                setIsDirty={setIsDirty}
+                            />
+                            : <HvPanel className={classes.editFileUploadStyle}>
+                                <Doc></Doc>
+                                <HvTypography>{defaultValues.fileName}</HvTypography>
+                            </HvPanel>
+                        }
                         <HvGrid container>
                             <HvGrid item xs={6} >
                                 <Controller
@@ -327,7 +343,7 @@ const ComputingTaskView = (props) => {
                         </HvButton>
                     </HvDialogActions>
                 </form>
-            </HvDialog>
+            </HvDialog> : <HvLoading small />}
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setComputingTask} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView
                 openSnack={openSnack}

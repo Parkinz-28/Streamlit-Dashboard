@@ -41,4 +41,7 @@ export const TASK = "TASK";
 export const EXECUTION = "Execution Settings";
 export const PROGRESS = "progress";
 export const FAIL = "fail";
+export const AZURE_ACC_DETAIL = 'https://gridstadev2.file.core.windows.net/runtime/';
+export const AUTHORIZATION = 'sv=2021-06-08&ss=f&srt=sco&sp=rwdlc&se=2022-12-05T19:16:26Z&st=2022-11-28T11:16:26Z&spr=https&sig=taAZX3ClXajnet3Pu3JQvvc%2BQQYdh60DBGo6YX%2BiNrY%3D';
+export const RESTYPE = 'restype=directory';
 
