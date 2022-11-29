@@ -4,7 +4,7 @@ import { useMutation } from "@apollo/client";
 import getActiveDirectoryUsers from "../../../../core/services/userService/userService.js";
 import { getToken } from "../../../../core/services/authService/authService";
 import { ADD_MEMBER } from "../../../../core/services/dataService/role/mutations";
-import { ERROR, SUCCESS, INVALID, VALID } from "../../../../core/constants";
+import { ERROR, INVALID, VALID } from "../../../../core/constants";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
 import * as yup from "yup";
@@ -48,20 +48,36 @@ const useNewMemberDialog = (props) => {
         getToken(instance, loginRequest).then((data) => {
             setAdToken(data?.accessToken);
         });
-    }, [userResults]);
+        if (errors && errors?.mail) {
+            setUserResults();
+        }
+    }, [userResults, errors]);
         
+    /**
+     * Search event to clear the input after selecting from auto suggestions
+     * @param {*} _evt 
+     * @param {*} val 
+     */
     const handleSearch = (_evt, val) => {        
         setFilterValue([]);
         setUserResults();
     };
 
+    /**
+     * Function to search the email or name from active directory and update in state
+     * @param {*} val 
+     * @returns 
+     */
     const filteredList = (val) => {
+        clearErrors();
         let resul = "";
         if (val == null || val.length === 0) {
+            setUserResults();
             return null;
         }
         if (val?.length > ADD_MEMBER_MIN_CHAR_COUNT) {
-            getActiveDirectoryUsers(val, adToken).then(async (res) => {
+            const trimedVal = val.trim();
+            getActiveDirectoryUsers(trimedVal, adToken).then(async (res) => {
                 resul = await res.data.value;
                 setUserResults(resul);
             });
@@ -71,6 +87,10 @@ const useNewMemberDialog = (props) => {
         return userResults;
     };
 
+    /**
+     * Function to handle the mutation call for adding new member
+     * @param {*} value 
+     */
     const onSubmit = (value) => {
         const addNewMember = addMember({
             variables: {
@@ -78,10 +98,9 @@ const useNewMemberDialog = (props) => {
             }
         });
         addNewMember.then((res) => {
-            setVariant(SUCCESS);
-            setSnackMessage(t("AddUserSuccess"));
-            props.refresh(true);
-            setOpenSnack(true);
+            if (res) {
+                props.refresh(true);
+            }
         }, () => {
             setVariant(ERROR);
             setSnackMessage(t("AddUserFailed"));
@@ -89,14 +108,25 @@ const useNewMemberDialog = (props) => {
         });
     }
     
+    /**
+     * Function to hide the opened new member dialog window
+     */
     const handleCancelDialog = () => {
         props.close(false);
     }
 
+	/**
+	 * Function to handle the close snack bar
+	 */
     const handleSnackClose = () => {
         setOpenSnack(false);
     }  
 
+    /**
+     * Function to create the object for mutation from auto suggestion list
+     * @param {*} event 
+     * @param {*} item 
+     */
     const handleSelectionChange = (event, item) => {
         setFilterValue([item.mail]);
         setUserResults();
@@ -122,16 +152,16 @@ const useNewMemberDialog = (props) => {
   /**
    * Function to display error message
    */
-  const parseStatus = (name) => {
-    return errors?.[name] ? INVALID : VALID;
-  };
+    const parseStatus = (name) => {
+        return errors?.[name] ? INVALID : VALID;
+    };
 
   /**
    * Function to display error message
    */
-  const parseStatusMessage = (name) => {
-    return errors?.[name]?.message ? t("AddMemberError") : "";
-  };
+    const parseStatusMessage = (name) => {
+        return errors?.[name]?.message ? t("AddMemberError") : "";
+    };
 
 
 

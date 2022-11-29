@@ -107,7 +107,7 @@ function NewMemberDialog(props) {
 								id="mailInput"
 								onChange={handleSearch}
 								onDelete={() => {
-									setValue("mail", null)
+									setValue("mail", null);
 								}}
 								required="true"
 								placeholder={t("AddMemberError")}
