@@ -47,7 +47,7 @@ const useUserList = (props, tableData) => {
             id: index,
             name: i.given_name + " " + i.family_name,
             email: i.email_id,
-            status: i
+            userID: i
           }));
           setTableData(list);
         }

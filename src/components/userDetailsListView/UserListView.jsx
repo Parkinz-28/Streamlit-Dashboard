@@ -59,8 +59,7 @@ const getTableData = (theme) => {
             style: { width: 40, paddingLeft: "10px" },
             Cell: (cellData) => {
                 return (<>
-                    {cellData.cell.row.original.status &&
-                        <ProfilePic value={cellData.cell.row.original.status} />}
+                        <ProfilePic value={cellData.cell.row.original.userID} />
                 </>
                 )
             },

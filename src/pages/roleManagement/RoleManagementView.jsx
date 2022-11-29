@@ -18,7 +18,7 @@ import { People, Add } from "@hitachivantara/uikit-react-icons";
 import { useTheme } from "styled-components";
 import UserListView from "../../components/userDetailsListView/UserListView";
 import { ROLE_ACCESS_STUDIES } from "./../../core/constants";
-import { NewMemberDialog } from "./components";
+import  NewMemberDialog  from "./components/dialog/NewMemberDialog";
 
 
 function RoleManagementView(props) {
