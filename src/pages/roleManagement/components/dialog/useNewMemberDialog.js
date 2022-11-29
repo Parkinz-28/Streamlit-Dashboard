@@ -4,7 +4,7 @@ import { useMutation } from "@apollo/client";
 import getActiveDirectoryUsers from "../../../../core/services/userService/userService.js";
 import { getToken } from "../../../../core/services/authService/authService";
 import { ADD_MEMBER } from "../../../../core/services/dataService/role/mutations";
-import { ERROR, INVALID, VALID } from "../../../../core/constants";
+import { ERROR, SUCCESS, INVALID, VALID } from "../../../../core/constants";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
 import * as yup from "yup";
@@ -18,9 +18,6 @@ const useNewMemberDialog = (props) => {
     const [filterValue, setFilterValue] = useState([]);
     const [adToken, setAdToken] = useState();
     const [addMemberData, setAddMemberData] = useState();
-    const [openSnack, setOpenSnack] = useState(false);
-    const [variant, setVariant] = useState("");
-    const [snackMessage, setSnackMessage] = useState("");
 
     const { t } = useTranslation();
     const [addMember] = useMutation(ADD_MEMBER);
@@ -76,8 +73,7 @@ const useNewMemberDialog = (props) => {
             return null;
         }
         if (val?.length > ADD_MEMBER_MIN_CHAR_COUNT) {
-            const trimedVal = val.trim();
-            getActiveDirectoryUsers(trimedVal, adToken).then(async (res) => {
+            getActiveDirectoryUsers(val.trim(), adToken).then(async (res) => {
                 resul = await res.data.value;
                 setUserResults(resul);
             });
@@ -99,12 +95,10 @@ const useNewMemberDialog = (props) => {
         });
         addNewMember.then((res) => {
             if (res) {
-                props.refresh(true);
+                props.refresh(true, SUCCESS);
             }
         }, () => {
-            setVariant(ERROR);
-            setSnackMessage(t("AddUserFailed"));
-            setOpenSnack(true);
+            props.refresh(false, ERROR);
         });
     }
     
@@ -114,13 +108,6 @@ const useNewMemberDialog = (props) => {
     const handleCancelDialog = () => {
         props.close(false);
     }
-
-	/**
-	 * Function to handle the close snack bar
-	 */
-    const handleSnackClose = () => {
-        setOpenSnack(false);
-    }  
 
     /**
      * Function to create the object for mutation from auto suggestion list
@@ -165,7 +152,7 @@ const useNewMemberDialog = (props) => {
 
 
 
-    return { userResults, openSnack, variant, snackMessage, control, addMemberData, filterValue, setValue, handleSearch, handleCancelDialog, filteredList,  handleSnackClose, onSubmit, parseStatus, parseStatusMessage, handleSubmit, handleSelectionChange }
+    return { userResults, control, addMemberData, filterValue, setValue, handleSearch, handleCancelDialog, filteredList, onSubmit, parseStatus, parseStatusMessage, handleSubmit, handleSelectionChange }
 };
 
 

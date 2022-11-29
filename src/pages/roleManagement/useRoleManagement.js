@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLazyQuery } from "@apollo/client";
 import { GET_ALL_STUDY_ROLE, GET_ROLES } from "../../core/services/dataService/role/queries";
-import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY, SUCCESS } from "./../../core/constants";
+import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY, SUCCESS, ERROR } from "./../../core/constants";
 import { useTranslation } from "react-i18next";
 
 // Every function must have comments
@@ -95,14 +95,18 @@ const useRoleManagement = () => {
 	 * Function to display the updated user list after adding from new member and toast notification
 	 * @param {*} status 
 	 */
-	const updateExitingList = (status) => {
-		if (status) {			
+	const updateExitingList = (status, message) => {
+		if (message === SUCCESS) {	
+			setRefreshData(status);	
+			setShowNewMemberDialog(false);	
             setVariant(SUCCESS);
             setSnackMessage(t("AddUserSuccess"));
             setOpenSnack(true);
+		} else {
+			setVariant(ERROR);
+			setSnackMessage(t("AddUserFailed"));
+            setOpenSnack(true);
 		}
-		setRefreshData(status);
-		setShowNewMemberDialog(false);
 	}
 
 	/**
