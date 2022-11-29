@@ -30,7 +30,9 @@ const useStyles = makeStyles((theme) => ({
     lineHeight: "20px"
   },
   modalWidth: {
-    width: "429px"
+    width: "429px",
+    overflowX: "hidden"
+
   }
 }));
 
