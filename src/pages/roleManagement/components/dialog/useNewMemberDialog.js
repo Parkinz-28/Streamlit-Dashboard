@@ -18,9 +18,6 @@ const useNewMemberDialog = (props) => {
     const [filterValue, setFilterValue] = useState([]);
     const [adToken, setAdToken] = useState();
     const [addMemberData, setAddMemberData] = useState();
-    const [openSnack, setOpenSnack] = useState(false);
-    const [variant, setVariant] = useState("");
-    const [snackMessage, setSnackMessage] = useState("");
 
     const { t } = useTranslation();
     const [addMember] = useMutation(ADD_MEMBER);
@@ -48,20 +45,35 @@ const useNewMemberDialog = (props) => {
         getToken(instance, loginRequest).then((data) => {
             setAdToken(data?.accessToken);
         });
-    }, [userResults]);
+        if (errors && errors?.mail) {
+            setUserResults();
+        }
+    }, [userResults, errors]);
         
+    /**
+     * Search event to clear the input after selecting from auto suggestions
+     * @param {*} _evt 
+     * @param {*} val 
+     */
     const handleSearch = (_evt, val) => {        
         setFilterValue([]);
         setUserResults();
     };
 
+    /**
+     * Function to search the email or name from active directory and update in state
+     * @param {*} val 
+     * @returns 
+     */
     const filteredList = (val) => {
+        clearErrors();
         let resul = "";
         if (val == null || val.length === 0) {
+            setUserResults();
             return null;
         }
         if (val?.length > ADD_MEMBER_MIN_CHAR_COUNT) {
-            getActiveDirectoryUsers(val, adToken).then(async (res) => {
+            getActiveDirectoryUsers(val.trim(), adToken).then(async (res) => {
                 resul = await res.data.value;
                 setUserResults(resul);
             });
@@ -71,6 +83,10 @@ const useNewMemberDialog = (props) => {
         return userResults;
     };
 
+    /**
+     * Function to handle the mutation call for adding new member
+     * @param {*} value 
+     */
     const onSubmit = (value) => {
         const addNewMember = addMember({
             variables: {
@@ -78,25 +94,26 @@ const useNewMemberDialog = (props) => {
             }
         });
         addNewMember.then((res) => {
-            setVariant(SUCCESS);
-            setSnackMessage(t("AddUserSuccess"));
-            props.refresh(true);
-            setOpenSnack(true);
+            if (res) {
+                props.refresh(true, SUCCESS);
+            }
         }, () => {
-            setVariant(ERROR);
-            setSnackMessage(t("AddUserFailed"));
-            setOpenSnack(true);
+            props.refresh(false, ERROR);
         });
     }
     
+    /**
+     * Function to hide the opened new member dialog window
+     */
     const handleCancelDialog = () => {
         props.close(false);
     }
 
-    const handleSnackClose = () => {
-        setOpenSnack(false);
-    }  
-
+    /**
+     * Function to create the object for mutation from auto suggestion list
+     * @param {*} event 
+     * @param {*} item 
+     */
     const handleSelectionChange = (event, item) => {
         setFilterValue([item.mail]);
         setUserResults();
@@ -122,20 +139,20 @@ const useNewMemberDialog = (props) => {
   /**
    * Function to display error message
    */
-  const parseStatus = (name) => {
-    return errors?.[name] ? INVALID : VALID;
-  };
+    const parseStatus = (name) => {
+        return errors?.[name] ? INVALID : VALID;
+    };
 
   /**
    * Function to display error message
    */
-  const parseStatusMessage = (name) => {
-    return errors?.[name]?.message ? t("AddMemberError") : "";
-  };
+    const parseStatusMessage = (name) => {
+        return errors?.[name]?.message ? t("AddMemberError") : "";
+    };
 
 
 
-    return { userResults, openSnack, variant, snackMessage, control, addMemberData, filterValue, setValue, handleSearch, handleCancelDialog, filteredList,  handleSnackClose, onSubmit, parseStatus, parseStatusMessage, handleSubmit, handleSelectionChange }
+    return { userResults, control, addMemberData, filterValue, setValue, handleSearch, handleCancelDialog, filteredList, onSubmit, parseStatus, parseStatusMessage, handleSubmit, handleSelectionChange }
 };
 
 

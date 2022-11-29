@@ -6,22 +6,17 @@ import { useTheme } from "styled-components";
 import { HvDialog, HvDialogTitle, HvDialogContent, HvTagsInput, HvTypography, HvDialogActions, HvButton, HvPanel, HvSelectionList, HvListItem } from "@hitachivantara/uikit-react-core";
 import { defaultAppStyles } from "./../../../../core/themes/defaultAppStyles";
 import Divider from '@mui/material/Divider';
-import { SnackBarView } from "../../../../components";
 import { Controller } from "react-hook-form";
 
 function NewMemberDialog(props) {
 	const {
 		userResults,
-		openSnack,
-		variant,
-		snackMessage,
 		control,
 		filterValue,
 		handleSubmit,
 		handleSearch,
 		handleCancelDialog,
 		filteredList,
-		handleSnackClose,
 		onSubmit,
 		parseStatus,
 		parseStatusMessage,
@@ -107,7 +102,7 @@ function NewMemberDialog(props) {
 								id="mailInput"
 								onChange={handleSearch}
 								onDelete={() => {
-									setValue("mail", null)
+									setValue("mail", null);
 								}}
 								required="true"
 								placeholder={t("AddMemberError")}
@@ -145,12 +140,6 @@ function NewMemberDialog(props) {
 					</HvDialogActions>
 				</form>
 			</HvDialog>
-			<SnackBarView
-				openSnack={openSnack}
-				handleSnackClose={handleSnackClose}
-				snackMessage={snackMessage}
-				variant={variant}
-			/>
         </>
 	);
 };
