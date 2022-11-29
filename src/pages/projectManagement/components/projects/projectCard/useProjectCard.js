@@ -195,8 +195,7 @@ const useProjectCard = () => {
         variables: {
           object: [
             {
-              project_id: projectData.project_id,
-              user_id: instance.getActiveAccount()?.idTokenClaims?.oid,
+              project_id: projectData.project_id
             },
           ],
         },
