@@ -46,7 +46,7 @@ const useStyles = makeStyles((theme) => ({
         verticalAlign: "middle",
         display: "flex",
         justifyContent: "center",
-        top: "5%"
+        marginTop: "100px"
     }
 }));
 
@@ -64,7 +64,7 @@ const getTableData = (theme) => {
                 )
             },
         },
-        { Header: "Name", accessor: "name", style: {width: "30%", paddingLeft: "10px" } },
+        { Header: "Name", accessor: "name", style: { width: "30%", paddingLeft: "10px" } },
         {
             Header: "Email",
             accessor: "email",
@@ -89,7 +89,6 @@ const getTableData = (theme) => {
     ];
     return tableData;
 }
-
 
 const UserListView = (props) => {
     const { data, isLoading, columns } = useUserList(props, getTableData(useTheme()));
@@ -133,7 +132,6 @@ const UserListView = (props) => {
             : <div className={classes.loaderContainer}>
                 <HvLoading />
             </div>
-
     )
 };
 UserListView.propTypes = {
