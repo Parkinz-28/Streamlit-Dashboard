@@ -119,6 +119,10 @@ function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
             display: "flex",
             padding: 0,
             justifyContent: "flex-end"
+        },
+        fadedTags: {
+            opacity:`${data.status === projectStatus.ON_HOLD ||
+                data.status === projectStatus.ARCHIVED ? "0.4" : 1}`
         }
     }));
 
@@ -214,14 +218,14 @@ function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
                             /> : ""}
                             {
                                 openDialog && (
-                                    <ProjectMembers openDialog={openDialog}
+                                    <ProjectMembers projectId={data.project_id} openDialog={openDialog}
                                         closeMemberDialog={closeMemberDialog} />
                                 )
                             }
                             <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data} />
                         </HvGrid>
                     </HvGrid>
-                    <HvGrid >
+                    <HvGrid className={pageStyles.fadedTags}>
                         {displayTags(data && data.tags, MAX_TAGS)}
                     </HvGrid>
                 </HvGrid>

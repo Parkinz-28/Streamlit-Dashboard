@@ -154,7 +154,7 @@
     "AddMemberError": "Enter email or name",
     "Mail": "mail",
     "FailedToPinProject": "Failed to pin project",
-    "UnarchiveLabel": "Unarchive",
+    "UnarchiveLabel": "Un-archive Project",
     "ArchiveConfirmationMsg": "Are you sure you would like to archive this project?",
     "ArchivedLabel": "Archived",
     "SystemName": "System Name",

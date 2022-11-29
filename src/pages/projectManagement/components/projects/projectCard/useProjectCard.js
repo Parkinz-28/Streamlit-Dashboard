@@ -59,36 +59,20 @@ const useProjectCard = () => {
     setAnchorEl(item.id === INFO ? ancho : null);
     setOpenDialog(item.id === MEMBER ? true : null)
 
-    if(item.id === ON_HOLD_ID) {
-      updateProjectStatus({
-        variables: {
-          projectid: data.project_id,
-          projectstatus: ON_HOLD,
-          change_type: "update"
-        }
-      });
-    }
-    if(item.id === RESUME) {
-      updateProjectStatus({
-        variables: {
-          projectid: data.project_id,
-          projectstatus: "",
-          change_type: "rollback"
-        }
-      });
-    }
     if(item.id === ARCHIVE) {
       setConfirmationDialog(true);
       handleArchiveUpdate();
     }
-    if(item.id === UNARCHIVE) {
-      updateProjectStatus({
-        variables: {
-          projectid: data.project_id,
-          projectstatus: "",
-          change_type: "rollback"
-        }
-      });
+    else {
+      if(item.id === ON_HOLD_ID || item.id === RESUME || item.id === UNARCHIVE) {
+        updateProjectStatus({
+          variables: {
+            projectid: data.project_id,
+            new_status: `${item.id === ON_HOLD_ID ? ON_HOLD : data.previous_status
+            }`
+          }
+        });
+      }
     }
   };
 
@@ -96,8 +80,7 @@ const useProjectCard = () => {
     updateProjectStatus({
       variables: {
         projectid: data.project_id,
-        projectstatus: ARCHIVED,
-        change_type: "update"
+        new_status: ARCHIVED,
       }
     });  }
 
