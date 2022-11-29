@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
  */
 
 const useRoleManagement = () => {
-	
+
 	/**
 	 * Get all study data from database
 	 */

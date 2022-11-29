@@ -14,12 +14,14 @@ import {
     HvEmptyState
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
-import { Info } from "@hitachivantara/uikit-react-icons";
+import { Info, Close } from "@hitachivantara/uikit-react-icons";
 import useUserList from "./useUserList";
 import UserList from "./UserList";
 import ProfilePic from "../profilePic/ProfilePic";
 import { MAX_ITEMS_IN_PAGE } from "../../core/config";
 import { t } from "i18next";
+import RevokeMemberDialogView from "./revokeMember/RevokeMemberDialogView"
+import SnackBarView from "../snackBar/SnackBarView";
 
 const useStyles = makeStyles((theme) => ({
     containerClass: {
@@ -51,50 +53,54 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 
-const getTableData = (theme) => {
-    let tableData = [
-        {
-            Header: "Profile",
-            accessor: "Profile",
-            style: { width: 40, paddingLeft: "10px" },
-            Cell: (cellData) => {
-                return (<>
-                        <ProfilePic value={cellData.cell.row.original.userID} />
-                </>
-                )
-            },
-        },
-        { Header: "Name", accessor: "name", style: { width: "30%", paddingLeft: "10px" } },
-        {
-            Header: "Email",
-            accessor: "email",
-            Cell: (cellData) => {
-                return (
-                    <p><a href={`mailto:${cellData.cell.row.original.email}`}>{cellData.cell.row.original.email}</a></p>
-                )
-            },
-        },
-        {
-            Header: "button",
-            accessor: "button",
-            style: { width: 40, paddingRight: "15px" },
-            Cell: (cellData) => {
-                return (
-                    <HvButton category="ghost">
-                        {t('Revoke')}
-                    </HvButton>
-                );
-            }
-        }
-    ];
-    return tableData;
-}
 
 const UserListView = (props) => {
-    const { data, isLoading, columns } = useUserList(props, getTableData(useTheme()));
     const classes = useStyles();
     const { t } = useTranslation();
     const pageSizeOptions = [10, 25, 50, 100];
+ 
+    let getTableData = (theme) => {
+        let tableData = [
+            {
+                Header: "Profile",
+                accessor: "Profile",
+                style: { width: 40, paddingLeft: "10px" },
+                Cell: (cellData) => {
+                    return (<>
+                            <ProfilePic value={cellData.cell.row.original.userID} />
+                    </>
+                    )
+                },
+            },
+            { Header: "Name", accessor: "name", style: { width: "30%", paddingLeft: "10px" } },
+            {
+                Header: "Email",
+                accessor: "email",
+                Cell: (cellData) => {
+                    return (
+                        <p><a href={`mailto:${cellData.cell.row.original.email}`}>{cellData.cell.row.original.email}</a></p>
+                    )
+                },
+            },
+            {
+                Header: "button",
+                accessor: "button",
+                style: { width: 40, paddingRight: "15px" },
+                Cell: (cellData) => {
+                    return (
+                        <HvButton icon aria-label="Close" id="Close" onClick={(e) => setCurrentRow(cellData.cell)}>
+                            <Close />
+                        </HvButton>
+                    );
+                }
+            }
+        ];
+        return tableData;
+    }
+    const tableData = getTableData(useTheme())
+
+    const { data, isLoading, columns, setCurrentRow, openRevoke, hideNewMemberDialog, rowValue, handleListRefresh, openSnack, variant, snackMessage, handleSnackClose } = useUserList(props, tableData);
+    
     const instance = useHvData(
         {
             data,
@@ -110,28 +116,40 @@ const UserListView = (props) => {
     }, [props.searchString]);
 
     return (
-        !isLoading
-            ?
-            instance.state?.globalFilter?.length && !instance.page?.length
-                ? <HvGrid className={classes.noTextContainer}>
-                    <HvEmptyState
-                        title={`${t('YourSearch')} - "${instance.state?.globalFilter}" - ${t('NotMatch')}`}
-                        icon={<Info />} />
-                </HvGrid>
-                : instance.page?.length
-                    ?
-                    <HvContainer className={classes.containerClass}>
-                        <UserList instance={instance} isLoading={isLoading} />
-                        {props.pagination && <HvPagination classes={{ pageSizeOptions: classes.pageSizeOptions, root: classes.pageNavigator }} pageSizeOptions={pageSizeOptions} {...instance.getHvPaginationProps()} />
-                        }                </HvContainer>
-                    : <HvGrid className={classes.noTextContainer}>
-                        <Info /> <HvGrid >
-                            <HvTypography className={classes.paddingTop} variant="highlightText">{t('NoUserFound')}</HvTypography>
-                        </HvGrid>
+        <>
+            {!isLoading
+                ?
+                instance.state?.globalFilter?.length && !instance.page?.length
+                    ? <HvGrid className={classes.noTextContainer}>
+                        <HvEmptyState
+                            title={`${t('YourSearch')} - "${instance.state?.globalFilter}" - ${t('NotMatch')}`}
+                            icon={<Info />} />
                     </HvGrid>
-            : <div className={classes.loaderContainer}>
-                <HvLoading />
-            </div>
+                    : instance.page?.length
+                        ?
+                        <HvContainer className={classes.containerClass}>
+                            <UserList instance={instance} isLoading={isLoading} />
+                            {props.pagination && <HvPagination classes={{ pageSizeOptions: classes.pageSizeOptions, root: classes.pageNavigator }} pageSizeOptions={pageSizeOptions} {...instance.getHvPaginationProps()} />
+                            }                </HvContainer>
+                        : <HvGrid className={classes.noTextContainer}>
+                            <Info /> <HvGrid >
+                                <HvTypography className={classes.paddingTop} variant="highlightText">{t('NoUserFound')}</HvTypography>
+                            </HvGrid>
+                        </HvGrid>
+                : <div className={classes.loaderContainer}>
+                    <HvLoading />
+                </div>
+            } 
+            {   
+               openRevoke && <RevokeMemberDialogView openDialog={openRevoke} close={hideNewMemberDialog} refreshList={handleListRefresh} rowValue={rowValue}/> 
+            }
+            <SnackBarView
+                openSnack={openSnack}
+                handleSnackClose={handleSnackClose}
+                snackMessage={snackMessage}
+                variant={variant}
+            />
+            </>
     )
 };
 UserListView.propTypes = {

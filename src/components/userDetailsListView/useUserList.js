@@ -2,15 +2,24 @@ import { useState } from "react";
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { useEffect } from "react";
 import { GET_PROJECT_MEMBER_ID } from "../../core/services/dataService/role/queries";
-import { ROLE_ACCESS_STUDIES, BUTTON } from "../../core/constants.js"
+import { ROLE_ACCESS_STUDIES, BUTTON, CLICK_AWAY, SUCCESS } from "../../core/constants.js"
+import { useTranslation } from "react-i18next";
+import { getRolesByTitleCase } from "../../core/utilities/misc";
 
 const useUserList = (props, tableData) => {
   const [getRoles, { refetch }] = useLazyQuery(GET_PROJECT_MEMBER_ID, { fetchPolicy: 'network-only' });
   const [data, setTableData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [openRevoke, setShowRevokrMemberDialog] = useState(false);
+  const [rowValue, setRowData] = useState([]);
+  const [refreshData, setRefreshData] = useState(false);
   const [columns] = useState(props.canRemoveUser ? tableData : tableData.filter(element => {
     return element.Header !== BUTTON;
   }));
+  const [openSnack, setOpenSnack] = useState(false);
+  const [variant, setVariant] = useState('default');
+  const [snackMessage, setSnackMessage] = useState('');
+  const { t } = useTranslation();
   /**
    * Get all list of user from database depends on object value
    */
@@ -19,12 +28,13 @@ const useUserList = (props, tableData) => {
   }, [props.selectedAccess, props.studyId, props.role, props.projectId]);
 
   useEffect(() => {
-    if (props.refreshState) {
+    if (props.refreshState || refreshData) {
       props.afterRefreshState(false);
+      setRefreshData(false);
       refetch();
       getUserList();
     }
-  }, [data, props.refreshState]);
+  }, [data, props.refreshState, refreshData]);
 
   const getUserList = () => {
     const getRolesData = getRoles({
@@ -62,7 +72,31 @@ const useUserList = (props, tableData) => {
     });
   };
 
-  return { data, isLoading, columns };
+  const hideNewMemberDialog = () => {
+		setShowRevokrMemberDialog(false);
+	}
+
+  const handleListRefresh = (status, message) => {
+    if (message === SUCCESS) {
+      setRefreshData(status);
+      setSnackMessage(`${rowValue.name} ${t("HasBeenRemovedFrom")} ${(getRolesByTitleCase(rowValue.role))}s`);
+      setOpenSnack(true);
+      setVariant(SUCCESS)
+    }
+    setRefreshData(status);
+  }
+
+  const setCurrentRow = (cellData) => {
+    setRowData(cellData.row.original.userID);
+     setShowRevokrMemberDialog(true);
+    }
+
+    const handleSnackClose = (event, reason) => {
+      if (reason === CLICK_AWAY) return;
+      setOpenSnack(false);
+  };
+
+  return { data, isLoading, columns, setCurrentRow, openRevoke, hideNewMemberDialog, rowValue, handleListRefresh, openSnack, variant, snackMessage, handleSnackClose };
 };
 
 export default useUserList;

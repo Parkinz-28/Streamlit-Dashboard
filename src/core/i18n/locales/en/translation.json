@@ -159,5 +159,9 @@
     "ArchivedLabel": "Archived",
     "SystemName": "System Name",
     "DisplayName": "Display Name",
-    "PropertyName": "Property Name"
+    "PropertyName": "Property Name",
+    "FailedToRemove": "Failed to remove",
+    "HasBeenRemovedFrom": "has been removed from",
+    "From": "from",
+    "RevokePermission": "Revoke this member permission?"
 }
