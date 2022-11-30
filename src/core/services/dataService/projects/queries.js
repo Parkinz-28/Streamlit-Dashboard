@@ -9,6 +9,7 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
     created_at
     updated_at
     status
+    previous_status
     project_stations {
       station_id
       station_name
@@ -33,34 +34,35 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
 `;
 
 export const GET_PINNED_PROJECTS = gql`
-  query MyQuery($userid: uuid!) {
-    pinned_project(
-      where: { user_id: { _eq: $userid } }
-      order_by: [{ project: { updated_at: desc_nulls_last } }]
-    ) {
-      project {
-        project_id
-        project_name
-        short_name
-        status
-        created_at
-        updated_at
-        project_stations {
-          station_id
-          station_name
-          country_name
-        }
-        tags {
-          name
-          value
-        }
-        project_workspaces {
-          name
-          execution_order
-        }
+query MyQuery($userid: uuid!) {
+  pinned_project(where: { user_id: { _eq: $userid } },   
+  order_by : [{project:{updated_at:desc_nulls_last},project_id:desc}]
+  distinct_on:project_id
+  )
+{
+  project{
+      project_id
+      project_name
+      short_name
+      status
+      created_at
+      updated_at
+      project_stations {
+        station_id
+        station_name
+        country_name
+      }
+      tags {
+        name
+        value
+      }
+      project_workspaces {
+        name
+       execution_order
       }
     }
   }
+}
 `;
 
 export const SEARCH_PROJECTS = gql`

@@ -11,8 +11,8 @@ import useStudies from "./useStudies";
 import CreateEditStudyGroupView from "../dialogs/createEditStudyGroup/CreateEditStudyGroupView";
 import StudyGroupsView from "../studyGroups/StudyGroupsView";
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
-
 import { SnackBarView } from "../../../../components";
+import StudyMembersView from "../dialogs/studyMembers/StudyMembersView";
 
 const useStyles = makeStyles((theme) => ({
     panelCss: {
@@ -59,7 +59,7 @@ const useStyles = makeStyles((theme) => ({
         display: "flex",
         alignItems: "center",
         fontSize: "14px",
-        fontWeight:"600"
+        fontWeight: "600"
     },
     studyTextStyle: {
         padding: "4px",
@@ -67,7 +67,7 @@ const useStyles = makeStyles((theme) => ({
         textOverflow: "ellipsis",
         marginLeft: "9px",
         fontSize: "12px",
-        fontWeight:"600",
+        fontWeight: "600",
         whiteSpace: "nowrap"
     },
     content: {
@@ -89,7 +89,7 @@ const useStyles = makeStyles((theme) => ({
     tagsCss: {
         width: 'auto',
     },
-    descTextStyle:{
+    descTextStyle: {
         overflowWrap: "break-word"
     }
 }));
@@ -111,7 +111,10 @@ function StudiesView(props) {
         studyGroups,
         editStudyGroup,
         editGroup,
-        selectedStudyGroup
+        selectedStudyGroup,
+        openStudyMembersDialog,
+        setOpenStudyMembersDialog,
+        cancelStudyMembersDialog
     } = useStudies(props);
     const theme = useTheme();
     const classes = useStyles();
@@ -181,7 +184,7 @@ function StudiesView(props) {
                                     </HvGrid>
                                     <HvGrid item xs={1} sm={4} md={2} lg={2} xl={2}>
                                         <HvStack direction="row">
-                                            <HvButton id="studyMember" category="ghost"><People></People>
+                                            <HvButton id="studyMember" category="ghost" onClick={() => { setOpenStudyMembersDialog(true); }}><People></People>
                                                 <HvTypography>{t('StudyMembersLabel')}</HvTypography>
                                             </HvButton>
                                         </HvStack>
@@ -219,12 +222,18 @@ function StudiesView(props) {
                 </HvGrid>
             </HvGrid>
             {openDialog && <CreateEditStudyGroupView editGroup={editGroup} closeDialog={handleClose} studyId={selectedStudyData.study_id} />}
+            {
+                openStudyMembersDialog &&
+                <StudyMembersView openStudyMembersDialog={openStudyMembersDialog}
+                    studyId={selectedStudyData.study_id}
+                    cancelStudyMembersDialog={cancelStudyMembersDialog} />
+            }
             <SnackBarView
-				openSnack={openSnack}
-				handleSnackClose={handleSnackClose}
-				snackMessage={snackMessage}
-				variant={variant}
-			/>
+                openSnack={openSnack}
+                handleSnackClose={handleSnackClose}
+                snackMessage={snackMessage}
+                variant={variant}
+            />
         </>
     )
 };

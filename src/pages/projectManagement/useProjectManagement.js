@@ -17,9 +17,7 @@ import { useMsal } from "@azure/msal-react";
 
 const useProjectManagement = (props) => {
   const { instance } = useMsal();
-  const [projectDisplayType, setProjectDisplayType] = useState(
-    projectListDisplayType.Grid
-  );
+  const [projectDisplayType, setProjectDisplayType] = useState( projectListDisplayType.Grid);
   const [listOfProjects, setListOfProjects] = useState([]);
   const [searchValue, setSearchValue] = useState("")
   const [open, setOpen] = useState(false);
@@ -30,6 +28,17 @@ const useProjectManagement = (props) => {
   const { t } = useTranslation();
   const [initialDisplay, setIntialDisplay] = useState(true);
   const [searchDisplay, setSearchDisplay] = useState(false);
+
+  const [applyFilterData, setApplyFilterData] = useState({ 
+    users : [],
+    ProjectState : [],
+    StudyState : [],
+    date : {},
+    ProjectTags : {},
+    StudyTags : {}
+   })
+  const [selectedTagName, setSelectedTagName] = useState("")
+
 
   const onProjectDisplayTypeChange = (displayType) => {
     setProjectDisplayType(displayType);
@@ -54,7 +63,7 @@ const useProjectManagement = (props) => {
     },
   });
 
-  const [searchingProjects, { called, loading: loadingSearchProjects, data: dataSearchProjects }] = useLazyQuery(
+  const [searchingProjects, { loading: loadingSearchProjects, data: dataSearchProjects, refetch: refetchSearchProjects }] = useLazyQuery(
     SEARCH_PROJECTS,
     {
       variables: {
@@ -62,7 +71,7 @@ const useProjectManagement = (props) => {
         projectName: `%${searchValue}%`,
         user_id: instance.getActiveAccount()?.idTokenClaims?.oid
     }
-  });
+  }, {fetchPolicy:'network-only'});
 
   /**
    * show study dialog and set snackbar
@@ -100,6 +109,7 @@ const useProjectManagement = (props) => {
   const openFilterComponent = () =>{
     setDisplay(!display)
   }
+
   return {
     projectDisplayType,
     listOfProjects,
@@ -124,7 +134,12 @@ const useProjectManagement = (props) => {
     dataSearchProjects,
     loadingSearchProjects,
     changeDetector,
-    searchValue
+    applyFilterData,
+    setApplyFilterData,
+    selectedTagName,
+    setSelectedTagName,
+    searchValue,
+    refetchSearchProjects
   };
 };
 

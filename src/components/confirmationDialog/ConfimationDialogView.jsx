@@ -32,7 +32,7 @@ const ConfirmationDialogView = (props) => {
         {t(props.titleId)}
       </HvDialogTitle>
       <HvDialogContent>
-        {t(props.messageId)}
+      {props.isArchive ? t("ArchiveConfirmationMsg"): t(props.messageId)}
       </HvDialogContent>
       <HvDialogActions>
         <HvButton onClick={handleClickOK} category="ghost">OK</HvButton>

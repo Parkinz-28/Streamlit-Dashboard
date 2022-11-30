@@ -1,21 +1,18 @@
-import React from "react";
+import React, { useState, useRef } from "react";
 import { makeStyles } from "@mui/styles";
-import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
 import { useTranslation } from 'react-i18next';
-import PropTypes from "prop-types";
 import useProjectManagement from "./useProjectManagement";
+import { PROJECT } from "./../../core/constants";
+
 import {
   HvButton,
   HvContainer,
   HvGrid,
   HvInput,
-  HvMultiButton,
   HvTypography,
-  HvSnackbar,
-  HvPanel
 } from "@hitachivantara/uikit-react-core";
-import { Cards, Filters, List, Add } from "@hitachivantara/uikit-react-icons";
-import { projectListDisplayType } from "../../core/enums";
+import TagFiltersView from "../../components/tagFilters/TagFiltersView";
+import { Filters, Add } from "@hitachivantara/uikit-react-icons";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects"
 import { SnackBarView } from "../../components";
@@ -49,10 +46,8 @@ const useStyles = makeStyles((theme) => ({
     zIndex: "9",
     background: `${theme.hv.palette.atmosphere.atmo2}`,
   },
-  filterContainerStyling: {
-    zIndex: "9",
-    background: `${theme.hv.palette.atmosphere.atmo2}`,
-  }
+  panelStyling: { position: "fixed", zIndex: "9", background: `${theme.hv.palette.atmosphere.atmo2}`, padding: "10px 0 5px 0", maxWidth: "99%" },
+  filterContainerStyling: { position: "fixed", zIndex: "9", background: `${theme.hv.palette.atmosphere.atmo2}`, padding: "5px 0", marginTop: "45px", maxWidth: "99%" }
 }));
 
 
@@ -60,8 +55,6 @@ function ProjectManagementView({ projectName, projectType }) {
 
   const {
     projectDisplayType,
-    listOfProjects,
-    onProjectDisplayTypeChange,
     open,
     handleCreateProjectDialog,
     openSnack,
@@ -77,7 +70,12 @@ function ProjectManagementView({ projectName, projectType }) {
     changeDetector,
     openFilterComponent,
     display,
-    searchValue
+    applyFilterData,
+    setApplyFilterData,
+    selectedTagName,
+    setSelectedTagName,
+    searchValue,
+    refetchSearchProjects
   } = useProjectManagement();
   const { t } = useTranslation();
   const styling = useStyles();
@@ -117,10 +115,13 @@ function ProjectManagementView({ projectName, projectType }) {
             </HvButton>
           </HvGrid>
         </HvGrid >
-        {display ? <HvContainer className={styling.containerStyling}> <HvButton icon><Add /></HvButton></HvContainer > : ""}
+        {display ? <HvContainer className={styling.containerStyling}> 
+        <TagFiltersView selectedTagName={selectedTagName} setSelectedTagName={setSelectedTagName} applyFilterData={applyFilterData}
+          setApplyFilterData={setApplyFilterData} pageName={PROJECT} className={styling.tagFilterView} showUsers = {true} showDate = {true} showProjectTags = {true} />
+        </HvContainer > : ""}
       </HvContainer>
       <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
-        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} display={display} /> : ""}
+        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} display={display} refetchSearchProjects={refetchSearchProjects}/> : ""}
       </HvGrid>
       <SnackBarView
         openSnack={openSnack}
@@ -131,7 +132,6 @@ function ProjectManagementView({ projectName, projectType }) {
     </>
   );
 };
-
 
 ProjectManagementView.propTypes = {
 

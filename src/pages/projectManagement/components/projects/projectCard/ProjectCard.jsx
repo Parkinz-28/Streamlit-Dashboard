@@ -1,5 +1,5 @@
 import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge, HvFilterGroup, HvDropDownMenu, HvActionBar, HvCardContent, HvCardHeader, HvGrid } from '@hitachivantara/uikit-react-core'
-import { Pin, Pause, PinSelected, People, Info, Archives, Play } from "@hitachivantara/uikit-react-icons"
+import { Pin, Pause, PinSelected, People, Info, Archives, Play, ArchiveDropUp } from "@hitachivantara/uikit-react-icons"
 import React, { useRef } from 'react'
 import { makeStyles } from '@mui/styles'
 import { useTranslation } from 'react-i18next'
@@ -8,12 +8,13 @@ import useProjectCard from './useProjectCard'
 import PopperComponent from "./PopperComponent";
 import { ICONS } from "../../../../../assets/icons/icons"
 import { HvTimeAgo } from "@hitachivantara/uikit-react-lab"
-import { MAX_TAGS } from "./../../../../../core/constants";
+import { MAX_TAGS, INFO, MEMBER, UNARCHIVE, ARCHIVE, ON_HOLD_ID } from "./../../../../../core/constants";
 import { SnackBarView } from "../../../../../components";
 import ProjectMembers from '../../dialogs/projectMembers/projectMembersView'
 import ProjectStatus from './ProjectStatus'
+import ConfirmationDialogView from '../../../../../components/confirmationDialog/ConfimationDialogView'
 
-function ProjectCard({ data, pinnedProjectsData }) {
+function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
     const useStyles = makeStyles((theme) => ({
         tagLabel: {
             margin: "0px 2px 0px 2px",
@@ -21,7 +22,7 @@ function ProjectCard({ data, pinnedProjectsData }) {
         },
         tagLabelEllipsis: {
             margin: "0px 2px 0px 2px",
-            width: "25px"
+            width: "35px"
         },
         seperatorLineStyles: {
             marginTop: "25px"
@@ -33,12 +34,16 @@ function ProjectCard({ data, pinnedProjectsData }) {
         textStyles: {
             overflow: "hidden",
             textOverflow: "ellipsis",
-            width: `${ellipsisDisplay ? "170px" : "200px"}`,
-            whiteSpace: "nowrap"
+            whiteSpace: "nowrap",
+            opacity: `${data.status === projectStatus.ON_HOLD ||
+                data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
+            pointerEvents: `${data.status === projectStatus.ON_HOLD ||
+                data.status === projectStatus.ARCHIVED ? "none" : 1}`
         },
         container: {
             display: "flex",
             alignContent: "center",
+            justifyContent: "space-between"
         },
         activeTextStyles: {
             color: theme.hv.palette.accent.acce2,
@@ -49,7 +54,6 @@ function ProjectCard({ data, pinnedProjectsData }) {
         topContainer: {
             display: "flex",
             alignContent: "center",
-            opacity: `${data.status === projectStatus.ON_HOLD ? "0.4" : 1}`, pointerEvents: `${data.status === projectStatus.ON_HOLD ? "none" : 1}`
         },
         containerZeroPadding: {
             padding: "0% 0%"
@@ -104,6 +108,21 @@ function ProjectCard({ data, pinnedProjectsData }) {
         },
         dropDownFocus: {
             zIndex: "99"
+        },
+        avatarIcon: {
+            opacity: `${data.status === projectStatus.ON_HOLD ||
+                data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
+            pointerEvents: `${data.status === projectStatus.ON_HOLD ||
+                data.status === projectStatus.ARCHIVED ? "none" : 1}`
+        },
+        rightContainer: {
+            display: "flex",
+            padding: 0,
+            justifyContent: "flex-end"
+        },
+        fadedTags: {
+            opacity:`${data.status === projectStatus.ON_HOLD ||
+                data.status === projectStatus.ARCHIVED ? "0.4" : 1}`
         }
     }));
 
@@ -125,19 +144,31 @@ function ProjectCard({ data, pinnedProjectsData }) {
         ellipsisDisplay,
         mouseEnteringCard,
         mouseLeavingCard,
-        isIconDisabled,
-        errorMessage
+        openPinSnack,
+        handlePinSnackClose,
+        openConfirmationDialog,
+        setConfirmationDialog,
+        handleArchiveUpdate,
     } = useProjectCard();
     const { t } = useTranslation();
 
     const pageStyles = useStyles();
-    const dropDownMenus = [
-        { id: "info", label: t("ProjectInfoLabel"), icon: <Info /> },
-        { id: "member", label: t("ProjectMemnerLabel"), icon: <People /> },
-        data.status === projectStatus.ON_HOLD ? { id: "resume", label: t("ResumeProjectLabel"), icon: <Play /> } :
-            { id: "onHold", label: t("PutProjectOnHoldLabel"), icon: <Pause /> },
-        { id: "archive", label: t("ArchiveProjectLable"), icon: <Archives /> }
-    ];
+    const dropDownMenus = data.status === projectStatus.ARCHIVED ?
+        [
+            { id: INFO, label: t("ProjectInfoLabel"), icon: <Info /> },
+            { id: MEMBER, label: t("ProjectMemnerLabel"), icon: <People /> },
+            data.status === projectStatus.ARCHIVED ? { id: UNARCHIVE, label: t("UnarchiveLabel"), icon: <ArchiveDropUp /> } :
+                { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
+        ]
+        :
+        [
+            { id: INFO, label: t("ProjectInfoLabel"), icon: <Info /> },
+            { id: MEMBER, label: t("ProjectMemnerLabel"), icon: <People /> },
+            data.status === projectStatus.ON_HOLD ? { id: "resume", label: t("ResumeProjectLabel"), icon: <Play /> } :
+                { id: ON_HOLD_ID, label: t("PutProjectOnHoldLabel"), icon: <Pause /> },
+            data.status === projectStatus.ARCHIVED ? { id: UNARCHIVE, label: t("UnarchiveLabel"), icon: <ArchiveDropUp /> } :
+                { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
+        ];
 
     const displayTags = (tagData, maxTagNum) => {
         let tagDetails = [];
@@ -154,41 +185,47 @@ function ProjectCard({ data, pinnedProjectsData }) {
 
     return (
         <HvCard className={pageStyles.cardStyle} onMouseEnter={mouseEnteringCard} onMouseLeave={mouseLeavingCard}>
-            <HvGrid className={pageStyles.topContainer}>
-                <HvAvatar size='MD' backgroundColor="acce1" ><HvTypography variant="highlightText" className={pageStyles.avatarTextStyles}>{`${data.short_name.toUpperCase()}`}</HvTypography></HvAvatar>
-                <HvGrid style={{ paddingLeft: "7px" }}>
-                    <HvGrid className={pageStyles.container}>
-                        <HvTypography variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
-                        <HvButton icon disabled={isIconDisabled}>{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? < Pin onClick={() => pinningProject(data, pinnedProjectsData)} /> : <PinSelected onClick={() => unPinnningProject(data)} />}</HvButton>
-                        {ellipsisDisplay ? <HvDropDownMenu
-                            className={pageStyles.moreActionsButton}
-                            classes={{ baseContainer: pageStyles.dropDownFocus }}
-                            key={data.project_name}
-                            id={data.project_name}
-                            placement="left"
-                            onClick={(e, item) => {
-                                openPanel(item, data);
-                            }}
-                            disablePortal={false}
-                            keepOpened={true}
-                            dataList={dropDownMenus}
-                            onClickOutside={(e) => {
-                                setAnchorEl(null);
-                            }}
-                            onToggle={(e, s) => {
-                                setAnchorEl(null);
-                            }}
-                            onContainerCreation={""}
-                        /> : ""}
-                        {
-                            openDialog && (
-                                <ProjectMembers openDialog={openDialog}
-                                    closeMemberDialog={closeMemberDialog} />
-                            )
-                        }
-                        <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data} />
+            <HvGrid container spacing={0} className={pageStyles.topContainer}>
+                <HvGrid item xs={2}>
+                    <HvAvatar className={pageStyles.avatarIcon} size='MD' backgroundColor="acce1" ><HvTypography variant="highlightText" className={pageStyles.avatarTextStyles}>{`${data.short_name.toUpperCase()}`}</HvTypography></HvAvatar>
+                </HvGrid>
+                <HvGrid item xs={10}>
+                    <HvGrid spacing={0} container className={pageStyles.container}>
+                        <HvGrid item xs={`${ellipsisDisplay ? 9 : 10}`} className={pageStyles.containerZeroPadding}>
+                            <HvTypography variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
+                        </HvGrid>
+                        <HvGrid item xs={`${ellipsisDisplay ? 3 : 2}`} className={pageStyles.rightContainer}>
+                            <HvButton icon>{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? < Pin onClick={() => pinningProject(data, pinnedProjectsData, refetchSearchProjects)} /> : <PinSelected onClick={() => unPinnningProject(data, refetchSearchProjects)} />}</HvButton>
+                            {ellipsisDisplay ? <HvDropDownMenu
+                                className={pageStyles.moreActionsButton}
+                                classes={{ baseContainer: pageStyles.dropDownFocus }}
+                                key={data.project_name}
+                                id={data.project_name}
+                                placement="left"
+                                onClick={(e, item) => {
+                                    openPanel(item, data);
+                                }}
+                                disablePortal={false}
+                                keepOpened={true}
+                                dataList={dropDownMenus}
+                                onClickOutside={(e) => {
+                                    setAnchorEl(null);
+                                }}
+                                onToggle={(e, s) => {
+                                    setAnchorEl(null);
+                                }}
+                                onContainerCreation={""}
+                            /> : ""}
+                            {
+                                openDialog && (
+                                    <ProjectMembers projectId={data.project_id} openDialog={openDialog}
+                                        closeMemberDialog={closeMemberDialog} />
+                                )
+                            }
+                            <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data} />
+                        </HvGrid>
                     </HvGrid>
-                    <HvGrid >
+                    <HvGrid className={pageStyles.fadedTags}>
                         {displayTags(data && data.tags, MAX_TAGS)}
                     </HvGrid>
                 </HvGrid>
@@ -202,6 +239,7 @@ function ProjectCard({ data, pinnedProjectsData }) {
                 <HvGrid className={pageStyles.bottomContainerLeft}><img src={ICONS.TIMEMINI} /><HvTypography><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography></HvGrid>
                 <ProjectStatus data={data} />
             </HvActionBar>
+            {openConfirmationDialog && <ConfirmationDialogView isArchive={true} handleCreateStudyDialog={() => { handleArchiveUpdate(data) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView
                 openSnack={openSnack}
                 handleSnackClose={handleSnackClose}
@@ -209,12 +247,12 @@ function ProjectCard({ data, pinnedProjectsData }) {
                 variant="error"
             />
             <SnackBarView
-                openSnack={openSnack}
-                handleSnackClose={handleSnackClose}
+                openSnack={openPinSnack}
+                handleSnackClose={handlePinSnackClose}
                 snackMessage={t("FailedToPinProject")}
                 variant="error"
             />
-        </HvCard>
+        </HvCard >
     )
 }
 ProjectCard.propTypes = {
