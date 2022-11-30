@@ -15,14 +15,13 @@ import {
 	HvOverflowTooltip
 } from "@hitachivantara/uikit-react-core";
 import { People, Add } from "@hitachivantara/uikit-react-icons";
-import { useTheme } from "styled-components";
 import UserListView from "../../components/userDetailsListView/UserListView";
 import { ROLE_ACCESS_STUDIES } from "./../../core/constants";
-import { NewMemberDialog } from "./components";
-
+import  NewMemberDialog  from "./components/dialog/NewMemberDialog";
+import { SnackBarView } from "./../../components";
 
 function RoleManagementView(props) {
-	const { selectedStudy, studiesData, selectedAccess, handleRole, handleStudy, showStudies, setRoleContent, setSelectedAccess, roleContent, rolesData, onSearch, search, refreshData, showNewMemberDialog, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState } = useRoleManagement(props);
+	const { selectedStudy, studiesData, selectedAccess, handleRole, handleStudy, showStudies, setRoleContent, setSelectedAccess, roleContent, rolesData, onSearch, search, refreshData, openSnack, variant, snackMessage, showNewMemberDialog, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose } = useRoleManagement(props);
 	const useStyles = makeStyles((theme) => ({
 		container: {
 			display: "flex",
@@ -237,7 +236,13 @@ function RoleManagementView(props) {
 						</>
 				}
 			</HvGrid>
-		</HvGrid>
+		</HvGrid>			
+		<SnackBarView
+			openSnack={openSnack}
+			handleSnackClose={handleSnackClose}
+			snackMessage={snackMessage}
+			variant={variant}
+		/>
 			<>
 				{showNewMemberDialog && 
 					<NewMemberDialog open={showNewMemberDialog} close={hideNewMemberDialog} refresh={updateExitingList} role={roleContent} studyDetails={selectedStudy}></NewMemberDialog>

@@ -12,22 +12,22 @@ const useProfilePic = (props) => {
     useEffect(() => {
         getToken(instance, loginRequest).then((data) => {
             const token = data?.accessToken;
-            getProfilePhoto(props?.value["user_id"], token).then((res => {
+            getProfilePhoto(props?.value?.user_id, token).then((res => {
                 var reader = new FileReader();
                 reader.onloadend = function () {
-                    setLoading(false);
                     setImage(reader.result);
+                    setLoading(false);
                 }
                 reader.readAsDataURL(res.data);
             })).catch(error => {
-                setLoading(false);
                 setImage(null);
+                setLoading(false);
             })
         }).catch(error =>{
-            setLoading(false);
             setImage(null);
+            setLoading(false);
         });
-    }, []);
+    }, [props?.value?.user_id]);
 
 
 

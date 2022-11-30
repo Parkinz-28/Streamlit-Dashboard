@@ -13,3 +13,28 @@ export const ADD_MEMBER = gql`
         user_id
     }
 }`;
+
+
+
+export const REVOKE_MEMBER = gql`
+mutation RevokeAssignMember($userid: uuid!,
+    $userrole: role_enum!
+  ) {
+     delete_user_role(where: {_and: {
+      role: {_eq: $userrole}},
+      user_id: {_eq: $userid}}) {
+      affected_rows
+    }
+  }`
+
+  export const REVOKE_MEMBER_BY_STUDY_ID = gql`
+  mutation RevokeAssignMember($userid: uuid!,
+    $userrole: role_enum!,
+    $study_id:Int!
+  ) {
+     delete_user_role(where: {_and: {study_id: {_eq: $study_id},
+      role: {_eq: $userrole}},
+      user_id: {_eq: $userid}}) {
+      affected_rows
+    }
+  }`

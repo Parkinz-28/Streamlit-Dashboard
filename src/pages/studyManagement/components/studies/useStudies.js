@@ -22,7 +22,11 @@ const useStudies = (props) => {
     const [studyGroups, setStudyGroups] = useState([]);
     const [editGroup, setEditGroup] = useState({});
     const [selectedStudyGroup, setSelectedStudyGroup] = useState({});
+    const [openStudyMembersDialog, setOpenStudyMembersDialog] = useState(false);
     const [getStudyGroups, { data, loading, error }] = useLazyQuery(GET_STUDY_GROUPS, { fetchPolicy: 'no-cache' });
+    const cancelStudyMembersDialog = () => {
+        setOpenStudyMembersDialog(false)
+    };
     const handleStudy = (study) => {
         props.setSelectedStudy(study);
         setStudyGroupsData(study);
@@ -84,7 +88,10 @@ const useStudies = (props) => {
         studyGroups,
         editStudyGroup,
         editGroup,
-        selectedStudyGroup
+        selectedStudyGroup,
+        openStudyMembersDialog,
+        setOpenStudyMembersDialog,
+        cancelStudyMembersDialog
     }
 };
 

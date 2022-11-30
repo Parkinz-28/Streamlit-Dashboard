@@ -22,8 +22,8 @@ export const GET_ROLES = gql`
   query SearchUsers($objects: search_users_for_assigned_roles_args!) {
     search_users_for_assigned_roles(
       args: $objects, order_by:{
-        family_name: asc,
         given_name: asc,
+        family_name: asc,
         email_id: asc
       }) {
      family_name
