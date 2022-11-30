@@ -9,24 +9,22 @@ import {
     HvInput,
     HvTypography,
     HvGrid,
-    HvBadge
+    HvBadge,
 } from "@hitachivantara/uikit-react-core";
 import { ArchiveNew, Add } from "@hitachivantara/uikit-react-icons"
 import { Controller } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
 import { makeStyles } from "@mui/styles";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
-import useDataModel from "../dataModel/useDataModel";
+import useDataModel from "./useDataModel";
 import { TagsView } from "../../../../../components";
-import {
-    DESCRIPTION, NAME_SCHEMA,
-    STATE_SCHEMA
-} from "../../../../../core/constants";
+import { DESCRIPTION, NAME_SCHEMA,STATE_SCHEMA } from "../../../../../core/constants";
 import { ICONS } from "../../../../../assets/icons/icons";
 import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
 import StateDropDownView from "../../../../../components/stateDropDown/StateDropDownView";
 import CreateParameterDialogView from "./components/dialogs/createParameterDialog/CreateParameterDialogView";
 import CreateGroupDialogView from "./components/dialogs/createGroupDialog/CreateGroupDialogView";
+import DataModelParametersView from "./components/dataModelParameters/DataModelParametersView";
 
 const useStyles = makeStyles((theme) => ({
     dialogHeaderBorder: {
@@ -88,7 +86,7 @@ const useStyles = makeStyles((theme) => ({
         borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
         marginTop:"15px",
         paddingTop: "10px"
-    }
+    },
 }));
 
 const DataModelView = (props) => {
@@ -100,7 +98,8 @@ const DataModelView = (props) => {
         control, setValue,
         openConfirmationDialog,
         setConfirmationDialog, handleDataModelDialog, handleCreateNewGroup, newGroupState, handleClose, createParameter, handleCreateParameter,
-        handleCloseCreateParameter
+        handleCloseCreateParameter,
+        newGroupName
     } = useDataModel(props);
     const { t } = useTranslation();
     const classes = useStyles();
@@ -178,7 +177,7 @@ const DataModelView = (props) => {
                         <HvTypography variant="xsTitle" className={classes.parametersTextStyle}>{t("DataModelParameters")}</HvTypography>
                         <HvGrid container className={classes.rootCss}>
                             <HvGrid item style={{
-                                display: 'flex', justifyContent: "flex-end", marginLeft: "491px",
+                                display: 'flex',
                                 paddingTop: "6px", width: "100%", height: "50px", paddingLeft: "0px"
                             }}>
                                 <HvGrid container spacing={1} >
@@ -209,6 +208,7 @@ const DataModelView = (props) => {
                                         </HvGrid>
                                     </HvGrid>
                                     <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
+                                        <DataModelParametersView newGroupName={newGroupName} />
                                     </HvGrid>
                                 </HvGrid>
                             </HvGrid>

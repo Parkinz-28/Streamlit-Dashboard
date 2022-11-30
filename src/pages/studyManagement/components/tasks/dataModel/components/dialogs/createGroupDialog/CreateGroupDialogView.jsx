@@ -34,7 +34,8 @@ function CreateGroupDialog(props) {
         parseStatus,
         handleClose,
         openConfirmationDialog,
-        setConfirmationDialog
+        setConfirmationDialog,
+        handleSubmit
     } = useCreateGroupDialog({ closeDialog });
 
     return (
@@ -46,7 +47,7 @@ function CreateGroupDialog(props) {
                 firstFocusable={"createGroupInput"}
                 className={appStyles.dialogHeight}
             >
-                <form onSubmit={onSubmit}>
+                <form onSubmit={handleSubmit(onSubmit)}>
                     <HvDialogTitle>
                         {t('NewGroupLabel')}
                     </HvDialogTitle>
