@@ -2,6 +2,8 @@ import React, { useState, useMemo } from "react";
 import { HvButton, HvCheckBox, HvDropdown, HvDropDownMenu, HvInput, HvStack, hvTextColumn } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import { Delete, Edit, Duplicate, Drag } from "@hitachivantara/uikit-react-icons"
+import { EDIT, DUPLICATE, DELETE } from "../../../../../../../../core/constants";
+import { dataModelInputTypeEnum } from "../../../../../../../../core/enums";
 
 
 const useDataModelParametersTable = (props, classes) => {
@@ -54,17 +56,17 @@ const useDataModelParametersTable = (props, classes) => {
                             {cellData.row.original.props.map(prop => {
                                 return (
                                     <div>
-                                        {prop.prop_type == 'checkBox' && <div style={{marginLeft: "5px"}}>
+                                        {prop.prop_type == dataModelInputTypeEnum.checkBox && <div style={{marginLeft: "5px"}}>
                                             <HvCheckBox checked disabled />
                                         </div>}
-                                        {prop.prop_type == 'Number' && <div className={classes.inputProperty}>
+                                        {prop.prop_type == dataModelInputTypeEnum.Number && <div className={classes.inputProperty}>
                                             <HvInput
                                                 disabled
                                                 disableClear
                                                 placeholder={t('TextAreaPlaceHolder')}
                                             />
                                         </div>}
-                                        {prop.prop_type == 'dropdown' && <div className={classes.dropdownProperty}>
+                                        {prop.prop_type == dataModelInputTypeEnum.dropdown && <div className={classes.dropdownProperty}>
                                             <HvDropdown
                                                 disabled
                                                 values={prop.options.map(option=>{
@@ -92,9 +94,9 @@ const useDataModelParametersTable = (props, classes) => {
                         placement="left"
                         onClick={(e, item) => alert(item.label)}
                         dataList={[
-                            { id: "edit", label: "Edit", icon: <Edit /> },
-                            { id: "duplicate", label: "Duplicate", icon: <Duplicate /> },
-                            { id: "delete", label: "Delete", icon: <Delete /> },
+                            { id: "edit", label: EDIT, icon: <Edit /> },
+                            { id: "duplicate", label: DUPLICATE, icon: <Duplicate /> },
+                            { id: "delete", label: DELETE, icon: <Delete /> },
                         ]}
                     />
                 );

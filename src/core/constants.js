@@ -69,3 +69,6 @@ export const STUDY_ADMINISTRATOR = "STUDY_ADMINISTRATOR";
 export const STUDY_ENGINEER = "STUDY_ENGINEER";
 export const STUDY = "Study";
 export const BUTTON = "button";
+export const EDIT = "Edit";
+export const DUPLICATE = "Duplicate";
+export const DELETE = "Delete";

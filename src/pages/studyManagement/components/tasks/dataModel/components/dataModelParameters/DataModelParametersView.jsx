@@ -20,6 +20,11 @@ const useStyles = makeStyles((theme) => ({
         backgroundColor:theme.hv.palette.atmosphere.atmo2,
         flexDirection: 'row-reverse',
         borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        "&:hover": {
+            "& $rightBase": {
+                visibility: "visible",
+            },
+        },
         '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': {
             transform: 'rotate(180deg)',
         },
@@ -28,7 +33,7 @@ const useStyles = makeStyles((theme) => ({
             display: "flow-root",
         },
     },
-    rightBase: { display: "flex", justifyContent: 'flex-end' },
+    rightBase: { display: "flex", justifyContent: 'flex-end', visibility: "hidden", },
     tableRowStyles: {
         "& .HvTableCell-variantCheckbox": {
             borderRight: "none",
@@ -170,5 +175,13 @@ function DataModelParametersView(props) {
     );
 }
 
+DataModelParametersView.propTypes = {
+    newGroupName: PropTypes.string,
+    handleCreateParameter: PropTypes.func,
+}
+
+DataModelParametersView.defaultProps = {
+
+}
 
 export default DataModelParametersView;

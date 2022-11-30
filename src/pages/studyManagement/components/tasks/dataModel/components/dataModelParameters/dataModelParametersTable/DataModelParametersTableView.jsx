@@ -93,5 +93,13 @@ function DataModelParametersTableView(props) {
     );
 }
 
+DataModelParametersTableView.propTypes = {
+    data: PropTypes.array,
+    columns: PropTypes.array,
+}
+
+DataModelParametersTableView.defaultProps = {
+
+}
 
 export default DataModelParametersTableView;
