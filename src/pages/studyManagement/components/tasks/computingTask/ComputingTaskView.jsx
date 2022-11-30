@@ -83,6 +83,12 @@ const useStyles = makeStyles((theme) => ({
         display: "flex",
         alignItems: "center",
         paddingLeft: "0px"
+    },
+    loaderContainer: {
+        verticalAlign: "middle",
+        display: "flex",
+        justifyContent: "center",
+        top: "5%"
     }
 }));
 
@@ -101,7 +107,7 @@ const ComputingTaskView = (props) => {
     //console.log(isLoading, "isLoading");
     return (
         <>
-            {!isLoading ? <HvDialog open={props.computingTask} onClose={handleComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
+            <HvDialog open={props.computingTask} onClose={handleComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <HvDialogTitle customIcon={<img src={ICONS.COMPUTINGTASK} />} >
                         <HvTypography variant="xxsTitle">{t('ComputingTask')}</HvTypography>
@@ -343,7 +349,7 @@ const ComputingTaskView = (props) => {
                         </HvButton>
                     </HvDialogActions>
                 </form>
-            </HvDialog> : <HvLoading small />}
+            </HvDialog>
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setComputingTask} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView
                 openSnack={openSnack}

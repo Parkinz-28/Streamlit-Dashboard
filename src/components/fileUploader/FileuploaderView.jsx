@@ -36,9 +36,9 @@ const useStyles = makeStyles((theme) => ({
       marginTop: "0px",
       backgroundColor: theme.hv.palette.atmosphere.atmo6
     },
-    // "& .HvFileUploaderFile-icon": {
-    //   display: 'none'
-    // },
+    "& .HvFileUploaderFile-icon": {
+      display: 'none'
+    },
     "& .HvFileUploaderFileList-list": {
       marginTop: "10px"
     }
@@ -62,11 +62,9 @@ const FileUploaderView = (props) => {
   const { t } = useTranslation();
 
   const { cancelUpload, simulateUpload } = useFileUploader(props);
-  const fileIcon = <div className="fileIcon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" height="16" width="16" focusable="false">
-    <path fill="#543261" class="color0" d="M9 0H2v16h12V5zm3.6 5H9V1.4zm.4 10H3V1h5v5h5z"></path>
-  </svg></div>;
 
   function addFile(file, setList) {
+    console.log(file);
     if (file.size <= 0) {
       props.setIsFileError(true);
       return;
@@ -87,8 +85,6 @@ const FileUploaderView = (props) => {
         () => {
           newFile.status = SUCCESS;
           setList((previousList) => [...previousList]);
-          //document.getElementsByClassName('HvFileUploaderFile-icon').Success.innerHtml = fileIcon;
-          //console.log(document.getElementsByClassName('HvFileUploaderFile-icon')[0]);
           props.setIsDirty(true);
         }
       );
@@ -120,8 +116,7 @@ const FileUploaderView = (props) => {
         onFileRemoved={(removedFile) => {
           removeFile(removedFile, setList);
         }}
-        // acceptedFiles={props.fileExtensions}
-        acceptedFiles={[".zip"]}
+        acceptedFiles={props.fileExtensions}
         labels={{
           dropzone: t('fileUploaderInfoHeading'),
           // acceptedFiles: props.fileExtensions
@@ -147,6 +142,6 @@ FileUploaderView.propTypes = {
 FileUploaderView.defaultProps = {
   fileNumberLimit: 1,
   fileExtensions: [".zip"],
-  maxFileSize: 200
+  maxFileSize: 20
 }
 export default FileUploaderView;

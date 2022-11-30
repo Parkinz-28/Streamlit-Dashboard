@@ -10,7 +10,7 @@ import {
   OUTPUT_MODEL_SCHEMA, TASK, AZURE_ACC_DETAIL, AUTHORIZATION, RESTYPE
 } from "../../../../../core/constants";
 import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DATA_MODEL } from "../../../../../core/services/dataService/studyManagement/tasks/queries";
-import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
+import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK, DELETE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
 import { useMutation, useQuery } from "@apollo/client";
 import { taskStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "../../../../../core/enums";
 // import axios from "axios";
@@ -41,10 +41,11 @@ const useComputingTask = (props) => {
   const [isFileError, setIsFileError] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { instance, accounts } = useMsal();
+
   const request = {
     account: accounts[0]
   };
-  const { createFolder, upload, UploadToFileShare } = useFileService();
+  const { createFolder, UploadToFileShare, getSasUrl } = useFileService();
 
   const initialState = {
     name: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.task_name : undefined,
@@ -73,6 +74,7 @@ const useComputingTask = (props) => {
   });
   const [createComputingTask] = useMutation(CREATE_COMPUTING_TASK);
   const [updateComputingTask] = useMutation(UPDATE_COMPUTING_TASK);
+  const [deleteComputingTask] = useMutation(DELETE_COMPUTING_TASK);
 
   const state = [];
   const os = [];
@@ -82,7 +84,6 @@ const useComputingTask = (props) => {
   let measureValue;
 
   useEffect(() => {
-
     measureValue = [
       { label: computingMesureEnum.Milliseconds, selected: defaultValues.measure === computingMesureEnum.Milliseconds },
       { label: computingMesureEnum.Seconds, selected: defaultValues.measure === computingMesureEnum.Seconds },
@@ -223,70 +224,79 @@ const useComputingTask = (props) => {
    * @param {object} data <store the study form data>
    */
 
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
     let createUpdateComputingResponce;
     if (Object.keys(props.computingSelectedRowData).length === 0 && props.computingSelectedRowData.constructor === Object) {
-      if (fileData.name === undefined || fileData.status !== "success") {
-        setIsFileError(true);
-      } else {
-        const uid = uuidv4();
-        const urlFo = `${AZURE_ACC_DETAIL}${uid}?${RESTYPE}&${AUTHORIZATION}`;
-        const urlFi = `${AZURE_ACC_DETAIL}${uid}/${fileData.name}?${AUTHORIZATION}`;
-        createUpdateComputingResponce = createComputingTask({
-          variables: {
-            object: {
-              study_id: props.selectedStudy?.study_id,
-              task_name: data.name,
-              task_status: data.state,
-              description: data.description ? data.description : "",
-              study_resource_group_id: props.selectedStudyGroup?.study_resource_group_id,
-              task_type: COMPUTING,
-              tags: { data: listOfTags },
-              computing_executable_filepath: fileData.name,
-              computing_platform_type: data.operatingSystem,
-              computing_app_type: data.applicationType,
-              input_data_model_id: data.inputModel,
-              is_multi_input: data.inputCheck ? data.inputCheck : false,
-              output_data_model_id: data.outputModel,
-              is_multi_output: data.outputCheck,
-              computing_timeout: data.timeout,
-              computing_timeout_unit: data.measure
-            }
+      const uid = uuidv4();
+      let token;
+      await getToken(instance, request).then((data) => {
+        token = data?.accessToken;
+      });
+      const sasUrl = await getSasUrl(token);
+      console.log("sasUrl", sasUrl);
+      const urlFo = `${AZURE_ACC_DETAIL}${uid}?${RESTYPE}&${AUTHORIZATION}`;
+      const urlFi = `${AZURE_ACC_DETAIL}${uid}/${fileData.name}?${AUTHORIZATION}`;
+      setIsLoading(true);
+      createUpdateComputingResponce = createComputingTask({
+        variables: {
+          object: {
+            study_id: props.selectedStudy?.study_id,
+            task_name: data.name,
+            task_status: data.state,
+            description: data.description ? data.description : "",
+            study_resource_group_id: props.selectedStudyGroup?.study_resource_group_id,
+            task_type: COMPUTING,
+            tags: { data: listOfTags },
+            computing_executable_filepath: fileData.name,
+            computing_platform_type: data.operatingSystem,
+            computing_app_type: data.applicationType,
+            input_data_model_id: data.inputModel,
+            is_multi_input: data.inputCheck ? data.inputCheck : false,
+            output_data_model_id: data.outputModel,
+            is_multi_output: data.outputCheck,
+            computing_timeout: data.timeout,
+            computing_timeout_unit: data.measure
           }
-        });
-        createUpdateComputingResponce.then(res => {
-          setIsLoading(true);
-          // getToken(instance, request).then((data) => {
-          //   const token = data?.accessToken;
-          //   //console.log(token, "Token");
-          // });
-          createFolder(urlFo).then(response => {
-            if (response.status === 201) {
-              UploadToFileShare(fileData, urlFi).then(res => {
-                console.log("response file", res);
-                if (res.status === 201) {
-                  console.log("response file1", res);
+        }
+      });
+      createUpdateComputingResponce.then(async res => {
+        const taskId = res.data.insert_task_one.task_id;
+        await createFolder(urlFo).then(async response => {
+          if (response.status === 201) {
+            await UploadToFileShare(fileData, urlFi).then(res => {
+              if (res.status === 201) {
+                props.handleCloseComputingDialog(false, true);
+              }
+            }).catch(err => {
+              const deleteTask = deleteComputingTask({
+                variables: {
+                  taskId: taskId
                 }
-              }).catch(err => {
-                console.log("error files", err);
-                // setIsLoading(false);
-                // setVariant(ERROR);
-                // setSnackMessage(t("ComputingFailedMessage"));
-                // setOpenSnack(true);
-                // setIsLoading(false);
               });
+              setVariant(ERROR);
+              setSnackMessage(t("ComputingFailedMessage"));
+              setOpenSnack(true);
+              setIsLoading(false);
+            });
+          }
+        }).catch(err => {
+          const deleteTask = deleteComputingTask({
+            variables: {
+              taskId: taskId
             }
-          }).catch(err => {
-            console.log("error folder", err);
           });
-          props.handleCloseComputingDialog(false, true);
-        }, err => {
-          setIsLoading(false);
           setVariant(ERROR);
           setSnackMessage(t("ComputingFailedMessage"));
           setOpenSnack(true);
+          setIsLoading(false);
         });
-      };
+        //props.handleCloseComputingDialog(false, true);
+      }, err => {
+        setVariant(ERROR);
+        setSnackMessage(t("ComputingFailedMessage"));
+        setOpenSnack(true);
+        setIsLoading(false);
+      });
     }
     else {
       createUpdateComputingResponce = updateComputingTask({
