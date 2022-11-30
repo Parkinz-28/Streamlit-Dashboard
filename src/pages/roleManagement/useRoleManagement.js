@@ -34,6 +34,7 @@ const useRoleManagement = () => {
     const [openSnack, setOpenSnack] = useState(false);
     const [variant, setVariant] = useState("");
 	const [snackMessage, setSnackMessage] = useState("");
+	const [applicationRoles, setApplicationRoles] = useState("");
 	
 	const { t } = useTranslation();
 
@@ -43,7 +44,7 @@ const useRoleManagement = () => {
 		handleRole(ROLE_ACCESS_APPLICATION);
 		handleStudy(ROLE_ACCESS_STUDIES);
 		if (roles?.application.length > 0) {
-			console.log("rolemanagement", roles);
+			setApplicationRoles(roles?.application);
 		}
 	}, [roles]);
 
@@ -130,7 +131,7 @@ const useRoleManagement = () => {
         setOpenSnack(false);
     }  
 	
-	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, openSnack, variant, snackMessage, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose }
+	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, openSnack, variant, snackMessage, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose }
 };
 
 export default useRoleManagement;

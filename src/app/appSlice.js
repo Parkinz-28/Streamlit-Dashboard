@@ -1,4 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
+import { ROLE_ACCESS_APPLICATION, PROJECT, ROLE_ACCESS_STUDY } from "../core/constants";
 
 const initialState = {
     application: [],
@@ -11,17 +12,15 @@ const initialState = {
     initialState,
     reducers: {
         setPrivileges: (state, action) => {
-            console.log("payload", action.payload);
             action?.payload?.get_my_privileges.map((privilege) => {
-                if (privilege.privilege_scope === "APPLICATION") {
+                if (privilege.privilege_scope === ROLE_ACCESS_APPLICATION.toUpperCase()) {
                     state.application.push(privilege);
-                } else if (privilege.privilege_scope === "PROJECT") {
+                } else if (privilege.privilege_scope === PROJECT.toUpperCase()) {
                     state.projects.push(privilege);
-                } else if (privilege.privilege_scope === "STUDY") {
+                } else if (privilege.privilege_scope === ROLE_ACCESS_STUDY.toUpperCase()) {
                     state.studies.push(privilege)
                 }
             });
-        // state.roles = action.payload
       }
     },
   });
