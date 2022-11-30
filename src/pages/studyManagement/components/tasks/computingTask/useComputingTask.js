@@ -18,6 +18,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { useMsal } from "@azure/msal-react";
 import { getToken } from "../../../../../core/services/authService/authService";
 import useFileService from "../../../../../core/services/fileService/useFileService";
+import { sasApiRequest } from "../../../../../core/services/authService/authConfig";
 
 
 const useComputingTask = (props) => {
@@ -42,9 +43,9 @@ const useComputingTask = (props) => {
   const [isLoading, setIsLoading] = useState(false);
   const { instance, accounts } = useMsal();
 
-  const request = {
-    account: accounts[0]
-  };
+  // const request = {
+  //   account: accounts[0]
+  // };
   const { createFolder, UploadToFileShare, getSasUrl } = useFileService();
 
   const initialState = {
@@ -229,8 +230,9 @@ const useComputingTask = (props) => {
     if (Object.keys(props.computingSelectedRowData).length === 0 && props.computingSelectedRowData.constructor === Object) {
       const uid = uuidv4();
       let token;
-      await getToken(instance, request).then((data) => {
+      await getToken(instance, sasApiRequest).then((data) => {
         token = data?.accessToken;
+        console.log("token", token);
       });
       const sasUrl = await getSasUrl(token);
       console.log("sasUrl", sasUrl);
