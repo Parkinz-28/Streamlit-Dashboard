@@ -208,7 +208,7 @@ const DataModelView = (props) => {
                                         </HvGrid>
                                     </HvGrid>
                                     <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
-                                        <DataModelParametersView newGroupName={newGroupName} />
+                                        <DataModelParametersView newGroupName={newGroupName} handleCreateParameter={handleCreateParameter} />
                                     </HvGrid>
                                 </HvGrid>
                             </HvGrid>

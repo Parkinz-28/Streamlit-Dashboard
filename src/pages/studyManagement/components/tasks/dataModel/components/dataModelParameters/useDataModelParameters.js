@@ -27,7 +27,7 @@ const useDataModelParameters = (props, classes, newGroupName) => {
         if(newGroupName) {
             data.push(
                 {
-                    "group_id": "G1",
+                    "group_id": "",
                     "name": newGroupName,
                     "type": "Group",
                     "nodes": [

@@ -77,7 +77,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 
-const getAccordion = (getFilterData, data, classes, t, appStyles, borderIndex) => {
+const getAccordion = (getFilterData, data, classes, t, appStyles, props, borderIndex) => {
     return (
         <>
             {getFilterData(data, 'Group').map(groupItem => {
@@ -107,7 +107,7 @@ const getAccordion = (getFilterData, data, classes, t, appStyles, borderIndex) =
                                 </HvGrid>
                             </AccordionSummary>
                             <AccordionDetails className={classes.dataAccordionTable}>
-                                {groupItem.nodes.length ? getAccordion(getFilterData, groupItem.nodes, classes, borderIndex + 1) : <div>
+                                {groupItem.nodes.length ? getAccordion(getFilterData, groupItem.nodes, classes, t, appStyles, props, borderIndex + 1) : <div>
                                     <HvPanel className={classes.groupPanelCss}>
                                         <div className={classes.content}>
                                             <img className={classes.imagePadding} src={ICONS.DOC} />
@@ -118,7 +118,7 @@ const getAccordion = (getFilterData, data, classes, t, appStyles, borderIndex) =
                                                 <HvButton
                                                     startIcon={<Add />}
                                                     category="secondary"
-                                                    // onClick={handleCreateParameter}
+                                                    onClick={props.handleCreateParameter}
                                                 >
                                                     {" "}
                                                     {t('NewParameter')}
@@ -147,7 +147,7 @@ function DataModelParametersView(props) {
     const { data, getFilterData } = useDataModelParameters(props, classes, newGroupName);
 
     return (
-        <div> {data.length ? getAccordion(getFilterData, data, classes, t, appStyles, 0) : <div>
+        <div> {data.length ? getAccordion(getFilterData, data, classes, t, appStyles, props, 0) : <div>
             <HvPanel className={classes.groupPanelCss}>
                 <div className={classes.parametersPanelCss}>
                     <img className={classes.imagePadding} src={ICONS.DOC} />
@@ -158,7 +158,7 @@ function DataModelParametersView(props) {
                         <HvButton
                             startIcon={<Add />}
                             category="secondary"
-                        // onClick={handleCreateParameter}
+                            onClick={props.handleCreateParameter}
                         >
                             {" "}
                             {t('NewParameter')}
