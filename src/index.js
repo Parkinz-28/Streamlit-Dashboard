@@ -16,7 +16,7 @@ import { ApolloProvider } from '@apollo/client';
 
 const defaultTheme = createTheme(defaultAppTheme);
 const msalInstance = initMsal();
-const apolloClient = getGraphQLClient();
+const apolloClient = getGraphQLClient(msalInstance);
 
 ReactDOM.render(
   <React.StrictMode>

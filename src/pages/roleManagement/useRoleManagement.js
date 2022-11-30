@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useLazyQuery } from "@apollo/client";
 import { GET_ALL_STUDY_ROLE, GET_ROLES } from "../../core/services/dataService/role/queries";
-import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY } from "./../../core/constants";
+import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY, SUCCESS, ERROR } from "./../../core/constants";
+import { useTranslation } from "react-i18next";
 
 // Every function must have comments
 /**
@@ -13,7 +14,7 @@ import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY } from 
  */
 
 const useRoleManagement = () => {
-	
+
 	/**
 	 * Get all study data from database
 	 */
@@ -26,7 +27,14 @@ const useRoleManagement = () => {
 	const [roleContent, setRoleContent] = useState("default");
     const [studiesData, setStudiesData] = useState([]);
 	const [showStudies, setShowStudies] = useState(false);
-	const [ search, setOnSearch ] = useState("");
+	const [showNewMemberDialog, setShowNewMemberDialog] = useState(false);
+	const [search, setOnSearch] = useState("");
+	const [refreshData, setRefreshData] = useState(false);
+    const [openSnack, setOpenSnack] = useState(false);
+    const [variant, setVariant] = useState("");
+	const [snackMessage, setSnackMessage] = useState("");
+	
+	const { t } = useTranslation();
 
 	useEffect(() => {
 		handleRole(ROLE_ACCESS_APPLICATION);
@@ -57,15 +65,66 @@ const useRoleManagement = () => {
 		const studyList = getStudyRoleList({ variables: { roleType: study + "%" } });
 		studyList.then(data => {
 			setStudiesData(data?.data?.study);
-			setShowStudies(!showStudies);
 		});
-    };
+	};
+	
+	/**
+	 * Click event to show the new member dialog
+	 */
+	const showNewMember = () => {
+		setShowNewMemberDialog(true);
+	}
 
+	/**
+	 *  Function to set the search input value
+	 * @param {*} e 
+	 * @param {*} value 
+	 */
 	const onSearch = (e, value) => {
 		setOnSearch(value);
 	}
+
+	/**
+	 * Function to hide or display add new member dialog
+	 */
+	const hideNewMemberDialog = () => {
+		setShowNewMemberDialog(false);
+	}
+
+	/**
+	 * Function to display the updated user list after adding from new member and toast notification
+	 * @param {*} status 
+	 */
+	const updateExitingList = (status, message) => {
+		if (message === SUCCESS) {	
+			setRefreshData(status);	
+			setShowNewMemberDialog(false);	
+            setVariant(SUCCESS);
+            setSnackMessage(t("AddUserSuccess"));
+            setOpenSnack(true);
+		} else {
+			setVariant(ERROR);
+			setSnackMessage(t("AddUserFailed"));
+            setOpenSnack(true);
+		}
+	}
+
+	/**
+	 * Function to handle the refresh state between user list and add new member dialog
+	 * @param {*} status 
+	 */
+	const handleRefreshState = (status) => {
+		setRefreshData(status);
+	}	
+
+	/**
+	 * Function to handle the close snack bar
+	 */
+    const handleSnackClose = () => {
+        setOpenSnack(false);
+    }  
 	
-	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, search }
+	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, openSnack, variant, snackMessage, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose }
 };
 
 export default useRoleManagement;

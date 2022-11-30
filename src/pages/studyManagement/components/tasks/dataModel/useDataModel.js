@@ -18,6 +18,7 @@ const useDataModel = (props) => {
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [dataModelState, setDataModelState] = useState([]);
   const [newGroupState, setNewGroupState] = useState(false);
+  const [createParameter, setCreateParameter] = useState(false);
   const { t } = useTranslation();
   const { data, loading, error } = useQuery(GET_COMPUTING_STATE);
 
@@ -109,9 +110,17 @@ const useDataModel = (props) => {
   const handleCreateNewGroup  = () => {
     setNewGroupState(true);
   };
+  const handleCreateParameter  = () => {
+    setCreateParameter(true);
+  };
   const handleClose = (type) => {
     if (type === CLOSE) {
       setNewGroupState(false);
+    }  
+  };
+  const handleCloseCreateParameter = (type) => {
+    if (type === CLOSE) {
+      setCreateParameter(false);
     }  
   };
   return {
@@ -127,7 +136,10 @@ const useDataModel = (props) => {
     setDataModelState,
     handleCreateNewGroup,
     newGroupState,
-    handleClose
+    handleClose,
+    createParameter,
+    handleCreateParameter,
+    handleCloseCreateParameter
   };
 };
 

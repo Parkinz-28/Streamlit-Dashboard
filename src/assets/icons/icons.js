@@ -42,10 +42,13 @@ import Warning from "./Warning.svg";
 import ComputingTask from "./ComputingTask.svg";
 import WorkFlow from "./WorkFlow.svg";
 import DataModel from "./DataModel.svg";
+import NoProperties from "./NoProperties.svg";
 import Doc from "./Doc.svg";
+import Completed from "./Completed.svg"
 
 export const ICONS = {
   DOC:Doc,
+  NOPROPERTIES:NoProperties,
   COMPUTINGTASK:ComputingTask,
   WORKFLOW:WorkFlow,
   DATAMODEL:DataModel,
@@ -90,4 +93,5 @@ export const ICONS = {
   VECTORGENERATOR: VectorGenerator,
   VERSION: Version,
   WARNING: Warning,
+  COMPLETED: Completed
 };

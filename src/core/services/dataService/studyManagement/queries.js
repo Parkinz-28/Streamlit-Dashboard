@@ -1,5 +1,11 @@
 import gql from "graphql-tag";
 
+export const GET_ALL_PROPERTIES = gql`
+query MyQuery {
+  property_type(order_by: {property_type: asc}) {
+    property_type
+  }
+}`;
 export const GET_ALL_STUDY = gql`
 query GetAllStudies {
     study(order_by: {created_at: asc}){

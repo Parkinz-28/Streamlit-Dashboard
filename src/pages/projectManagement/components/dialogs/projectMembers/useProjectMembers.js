@@ -1,6 +1,5 @@
 import { useQuery } from "@apollo/client";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
 import { PROJECT_MANAGER, PROJECT } from "../../../../../core/constants";
 import { GET_ALL_PROJECTS } from "../../../../../core/services/dataService/projects/queries";
 
@@ -31,8 +30,6 @@ const useProjectMembers = (props) => {
         props.closeMemberDialog(false)
     }
 
-    const project_id = allProjectsData?.search_projects.map((item => item.project_id))
-
     const onSearch = (e, value) => {
 		setOnSearch(value);
 	}
@@ -45,7 +42,6 @@ const useProjectMembers = (props) => {
       setRoleSelected,
       selectedAccess,
       allProjectsData,
-      project_id,
       onSearch,
       search
     };
