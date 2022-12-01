@@ -16,12 +16,12 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { People, Add } from "@hitachivantara/uikit-react-icons";
 import UserListView from "../../components/userDetailsListView/UserListView";
-import { ROLE_ACCESS_STUDIES } from "./../../core/constants";
+import { ROLE_ACCESS_STUDIES, PRIVILEGES } from "./../../core/constants";
 import  NewMemberDialog  from "./components/dialog/NewMemberDialog";
 import { SnackBarView } from "./../../components";
 
 function RoleManagementView(props) {
-	const { selectedStudy, studiesData, selectedAccess, handleRole, handleStudy, showStudies, setRoleContent, setSelectedAccess, roleContent, rolesData, onSearch, search, refreshData, openSnack, variant, snackMessage, showNewMemberDialog, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose } = useRoleManagement(props);
+	const { selectedStudy, studiesData, selectedAccess, handleRole, handleStudy, showStudies, setRoleContent, setSelectedAccess, roleContent, rolesData, onSearch, search, refreshData, openSnack, variant, snackMessage, showNewMemberDialog, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, applicationRoles } = useRoleManagement(props);
 	const useStyles = makeStyles((theme) => ({
 		container: {
 			display: "flex",
@@ -216,6 +216,7 @@ function RoleManagementView(props) {
 							<HvTypography className={classes.titleFontHighlight}>{roleContent?.description?.split("|")[1]}</HvTypography>
 							</HvGrid>
 							<HvGrid item xs={6} className={classes.rightBase}>
+								{applicationRoles && applicationRoles[0] && applicationRoles[0].privileges && applicationRoles[0].privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_APP_ROLES) && 
 								<HvButton
 									startIcon={<Add color="white" />}
 									category="primary"
@@ -226,6 +227,7 @@ function RoleManagementView(props) {
 									{" "}
 									{t('NewItemMembersLabel')}
 								</HvButton>
+								}
 								<HvInput type="search" placeholder="Search" classes={{inputBorderContainer: classes.inputBorderContainer}} className={classes.inputBox} onEnter={(e, value) => onSearch(e, value)}/>
 
 							</HvGrid>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLazyQuery } from "@apollo/client";
 import { GET_ALL_STUDY_ROLE, GET_ROLES } from "../../core/services/dataService/role/queries";
+import { useSelector } from 'react-redux';
 import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY, SUCCESS, ERROR } from "./../../core/constants";
 import { useTranslation } from "react-i18next";
 
@@ -33,13 +34,19 @@ const useRoleManagement = () => {
     const [openSnack, setOpenSnack] = useState(false);
     const [variant, setVariant] = useState("");
 	const [snackMessage, setSnackMessage] = useState("");
+	const [applicationRoles, setApplicationRoles] = useState("");
 	
 	const { t } = useTranslation();
+
+	const roles = useSelector((appSlice) => appSlice.appPrivileges);
 
 	useEffect(() => {
 		handleRole(ROLE_ACCESS_APPLICATION);
 		handleStudy(ROLE_ACCESS_STUDIES);
-	}, []);
+		if (roles?.application.length > 0) {
+			setApplicationRoles(roles?.application);
+		}
+	}, [roles]);
 
 	/**
 	 * Click event get the list of role from selected study or application 
@@ -124,7 +131,7 @@ const useRoleManagement = () => {
         setOpenSnack(false);
     }  
 	
-	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, openSnack, variant, snackMessage, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose }
+	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, openSnack, variant, snackMessage, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose }
 };
 
 export default useRoleManagement;
