@@ -62,7 +62,8 @@ const useStyles = makeStyles((theme) => ({
     },
     groupPanelCss: {
         borderRadius: "0px",
-        marginLeft: "1px"
+        marginLeft: "1px",
+        borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     },
     content: {
         backgroundColor: theme.hv.palette.atmosphere.atmo1,
