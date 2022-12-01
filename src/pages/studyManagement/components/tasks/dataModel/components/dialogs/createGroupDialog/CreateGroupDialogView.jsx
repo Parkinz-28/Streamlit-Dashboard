@@ -22,7 +22,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 function CreateGroupDialog(props) {
-    const { closeDialog } = props;
+    const { closeDialog, modelData } = props;
     const classes = useStyles();
     const { t } = useTranslation();
     const appStyles = defaultAppStyles();
@@ -36,7 +36,7 @@ function CreateGroupDialog(props) {
         openConfirmationDialog,
         setConfirmationDialog,
         handleSubmit
-    } = useCreateGroupDialog({ closeDialog });
+    } = useCreateGroupDialog({ closeDialog, modelData });
 
     return (
         <>
