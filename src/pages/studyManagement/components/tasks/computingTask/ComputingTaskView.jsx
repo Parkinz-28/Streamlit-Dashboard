@@ -31,6 +31,8 @@ import ConfirmationDialogView from "../../../../../components/confirmationDialog
 import { Info, Doc } from "@hitachivantara/uikit-react-icons";
 import StateDropDownView from "../../../../../components/stateDropDown/StateDropDownView";
 import FileUploaderView from "../../../../../components/fileUploader/FileuploaderView";
+import { LoadingContainerView } from "../../../../../components/loadingContainer/LoadingContainerView";
+
 const useStyles = makeStyles((theme) => ({
 
     dialogHeaderBorder: {
@@ -106,7 +108,7 @@ const ComputingTaskView = (props) => {
     const appStyles = defaultAppStyles();
     return (
         <>
-            {isLoading ? <HvLoading /> :
+            <LoadingContainerView hidden={isLoading}>
                 <HvDialog open={props.computingTask} onClose={handleComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
                     <form onSubmit={handleSubmit(onSubmit)}>
                         <HvDialogTitle customIcon={<img src={ICONS.COMPUTINGTASK} />} >
@@ -353,7 +355,8 @@ const ComputingTaskView = (props) => {
                             </HvButton>
                         </HvDialogActions>
                     </form>
-                </HvDialog>}
+                </HvDialog>
+            </LoadingContainerView>
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setComputingTask} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView
                 openSnack={openSnack}

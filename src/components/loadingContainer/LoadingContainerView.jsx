@@ -1,26 +1,33 @@
-export const WithChildren = () => {
-  const [loading, setLoading] = useState(true);
+import React, { useEffect, useRef, useState } from "react";
 
-  const useStyles = makeStyles((theme) => ({
-    loading: {
-      width: "100%",
-      height: "100%",
-    },
-    overlay: {
-      position: "absolute",
-      transition: "background-Color .2s ease",
-      zIndex: -1,
-    },
-    blur: {
-      backgroundColor: hexToRgbA(theme.hv.palette.atmosphere.atmo2),
-      zIndex: theme.zIndex.drawer,
-    },
-  }));
+import clsx from "clsx";
+import useResizeAware from "react-resize-aware";
+import { makeStyles } from "@mui/styles";
+import { hexToRgbA, HvLoading } from "@hitachivantara/uikit-react-core";
+
+const useStyles = makeStyles((theme) => ({
+  loading: {
+    width: "100%",
+    height: "100%",
+  },
+  overlay: {
+    position: "absolute",
+    transition: "background-Color .2s ease",
+    zIndex: -1,
+  },
+  blur: {
+    backgroundColor: hexToRgbA(theme.hv.palette.atmosphere.atmo2),
+    zIndex: theme.zIndex.drawer,
+  },
+}));
+
+export const LoadingContainerView = (props) => {
+  const [loading, setLoading] = useState(true);
 
   const LoadingContainer = ({ children, hidden, ...others }) => {
     const ref = useRef(null);
     const classes = useStyles();
-    const [resizeListener, sizes] = useResizeAware();
+    //const [resizeListener, sizes] = useResizeAware();
     const [overlayPosition, setOverlayPosition] = useState({});
 
     useEffect(() => {
@@ -33,7 +40,7 @@ export const WithChildren = () => {
           width: clientWidth,
         });
       }
-    }, [children, sizes.width, sizes.height]);
+    }, [children]);
 
     return (
       <>
@@ -43,7 +50,7 @@ export const WithChildren = () => {
         >
           <HvLoading classes={{ root: classes.loading }} hidden={hidden} {...others} />
         </div>
-        {resizeListener}
+        {/* {resizeListener} */}
         <div ref={ref}>{children}</div>
       </>
     );
@@ -51,9 +58,8 @@ export const WithChildren = () => {
 
   return (
     <>
-      <HvButton onClick={() => setLoading(!loading)}>{loading ? "Disable" : "Enable"}</HvButton>
       <LoadingContainer hidden={!loading}>
-        <TableExample />
+        {/* <TableExample /> */}
       </LoadingContainer>
     </>
   );
