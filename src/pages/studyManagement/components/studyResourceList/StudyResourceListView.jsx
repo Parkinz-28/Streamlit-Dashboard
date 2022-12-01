@@ -35,16 +35,20 @@ const useStyles = makeStyles((theme) => ({
     "& .HvTableCell-variantNone": {
       "& .MuiButtonBase-root": {
         top: "10px",
-        transform: "rotate(270deg)",
+        transform: "rotate(90deg)",
       },
     },
 
     "&.HvTableRow-expanded": {
       "& .HvTableCell-variantNone": {
         "& .MuiButtonBase-root": {
-          transform: "rotate(0deg)",
+          transform: "rotate(180deg)",
         },
       },
+    },
+    "& .HvTableCell-root": {
+        paddingBottom: "0",
+        paddingTop: "0",
     },
   },
 

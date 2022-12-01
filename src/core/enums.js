@@ -10,3 +10,4 @@ export const taskStatusEnum = createEnum(['Draft', 'Active', 'Disabled']);
 export const computingApplicationEnum = createEnum(['Matlab', 'Python']);
 export const computingOSEnum = createEnum(['Window', 'Linux']);
 export const computingMesureEnum = createEnum(['Milliseconds', 'Seconds', 'Minutes', 'Hours']);
+export const dataModelInputTypeEnum = createEnum(['checkBox', 'Number', 'dropdown',]);
