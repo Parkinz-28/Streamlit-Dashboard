@@ -230,8 +230,8 @@ const useComputingTask = (props) => {
         token = data?.accessToken;
         console.log("token", token);
       });
-      //const sasUrl = await getSasUrl(token);
-      //console.log("sasUrl", sasUrl);
+      const sasUrl = await getSasUrl(token);
+      console.log("sasUrl", sasUrl);
       const urlFo = `${AZURE_ACC_DETAIL}${uid}?${RESTYPE}&${AUTHORIZATION}`;
       const urlFi = `${AZURE_ACC_DETAIL}${uid}/${fileData.name}?${AUTHORIZATION}`;
       setIsLoading(true);
