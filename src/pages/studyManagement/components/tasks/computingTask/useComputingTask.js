@@ -42,10 +42,6 @@ const useComputingTask = (props) => {
   const [isFileError, setIsFileError] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { instance, accounts } = useMsal();
-
-  // const request = {
-  //   account: accounts[0]
-  // };
   const { createFolder, UploadToFileShare, getSasUrl } = useFileService();
 
   const initialState = {
@@ -182,9 +178,6 @@ const useComputingTask = (props) => {
       }).integer(t('InvalidChaqracter')).transform((cv, ov) => {
         return isNaN(ov) ? Math.PI : cv;  //returning Math.PI(decimal value) to show the invalid charcter message.
       }).transform((cv, ov) => {
-        if (fileData.name === undefined || fileData.status !== "success") {
-          setIsFileError(true);
-        }
         return ov.toString().includes('.') ? Math.PI : cv;
       }),
   });
@@ -228,14 +221,17 @@ const useComputingTask = (props) => {
   const onSubmit = async (data) => {
     let createUpdateComputingResponce;
     if (Object.keys(props.computingSelectedRowData).length === 0 && props.computingSelectedRowData.constructor === Object) {
+      if (fileData.name === undefined || fileData.status !== "success") {
+        return;
+      }
       const uid = uuidv4();
       let token;
       await getToken(instance, sasApiRequest).then((data) => {
         token = data?.accessToken;
         console.log("token", token);
       });
-      const sasUrl = await getSasUrl(token);
-      console.log("sasUrl", sasUrl);
+      //const sasUrl = await getSasUrl(token);
+      //console.log("sasUrl", sasUrl);
       const urlFo = `${AZURE_ACC_DETAIL}${uid}?${RESTYPE}&${AUTHORIZATION}`;
       const urlFi = `${AZURE_ACC_DETAIL}${uid}/${fileData.name}?${AUTHORIZATION}`;
       setIsLoading(true);
@@ -390,7 +386,8 @@ const useComputingTask = (props) => {
     isFileError,
     defaultValues,
     setIsDirty,
-    isLoading
+    isLoading,
+    setIsLoading
   };
 };
 
