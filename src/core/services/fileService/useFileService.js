@@ -50,11 +50,8 @@ const useFileService = () => {
 
   const getSasUrl = async (token) => {
     const url = 'https://dev.gridstar.ml/utilityservice/FileShare/SasUrl?accessType=write';
-    // const headers = { "Authorization": `Bearer ${token}` };
-    // return await axios.get(url, { headers });
     const instance = axios.create({
       baseURL: url,
-      //responseType: 'application/json; charset=utf-8',
       headers: { "Authorization": `Bearer ${token}` },
     });
     return instance.get().then(res => (res));

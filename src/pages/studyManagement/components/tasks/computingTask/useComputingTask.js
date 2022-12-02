@@ -40,7 +40,7 @@ const useComputingTask = (props) => {
   const appType = useQuery(GET_APPLICATION_TYPE);
   const [isDirty, setIsDirty] = useState(false);
   const [isFileError, setIsFileError] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const { instance, accounts } = useMsal();
   const { createFolder, UploadToFileShare, getSasUrl } = useFileService();
 
@@ -200,7 +200,6 @@ const useComputingTask = (props) => {
   const parseStatusMessage = (name) => {
     return errors?.[name]?.message || "";
   };
-
   const onAddTag = (tag) => {
     setListOfTags(prevValue => [...prevValue, { name: tag.name.trim(), value: tag.value.trim() }]);
     setIsDirty(true);
@@ -220,21 +219,39 @@ const useComputingTask = (props) => {
 
   const onSubmit = async (data) => {
     let createUpdateComputingResponce;
+    let token, folderUrl, fileUrl;
+    const uid = uuidv4();
+    setIsLoading(false);
     if (Object.keys(props.computingSelectedRowData).length === 0 && props.computingSelectedRowData.constructor === Object) {
       if (fileData.name === undefined || fileData.status !== "success") {
         return;
       }
-      const uid = uuidv4();
-      let token;
       await getToken(instance, sasApiRequest).then((data) => {
         token = data?.accessToken;
-        console.log("token", token);
+      }).catch(err => {
+        setVariant(ERROR);
+        setSnackMessage(t("ComputingFailedMessage"));
+        setOpenSnack(true);
+        setIsLoading(true);
       });
-      const sasUrl = await getSasUrl(token);
-      console.log("sasUrl", sasUrl);
-      const urlFo = `${AZURE_ACC_DETAIL}${uid}?${RESTYPE}&${AUTHORIZATION}`;
-      const urlFi = `${AZURE_ACC_DETAIL}${uid}/${fileData.name}?${AUTHORIZATION}`;
-      setIsLoading(true);
+      await getSasUrl(token).then((data) => {
+        folderUrl = `${data?.data?.fileShareUri}/${uid}${data?.data?.sasToken}&${RESTYPE}`;
+        fileUrl = `${data?.data?.fileShareUri}/${uid}/${fileData.name}${data?.data?.sasToken}`;
+        console.log(folderUrl, "=====", fileUrl)
+      }).catch(err => {
+        setVariant(ERROR);
+        setSnackMessage(t("ComputingFailedMessage"));
+        setOpenSnack(true);
+        setIsLoading(true);
+      });
+      // fileShareUri
+      // :
+      // "https://gridsta.file.core.windows.net:443/share1"
+      // sasToken
+      // :
+      // "?sv=2018-03-28&sr=s&sig=KrVIel%2BV20wQWbC0ILqd8FpGZWlsWrzUr7oGliFtqWc%3D&st=2022-12-01T11%3A27%3A48Z&se=2022-12-01T11%3A37%3A48Z&sp=w"
+      //const urlFo = `${AZURE_ACC_DETAIL}${uid}?${RESTYPE}&${AUTHORIZATION}`;
+      //const urlFi = `${AZURE_ACC_DETAIL}${uid}/${fileData.name}?${AUTHORIZATION}`;
       createUpdateComputingResponce = createComputingTask({
         variables: {
           object: {
@@ -259,9 +276,9 @@ const useComputingTask = (props) => {
       });
       createUpdateComputingResponce.then(async res => {
         const taskId = res.data.insert_task_one.task_id;
-        await createFolder(urlFo).then(async response => {
+        await createFolder(folderUrl).then(async response => {
           if (response.status === 201) {
-            await UploadToFileShare(fileData, urlFi).then(res => {
+            await UploadToFileShare(fileData, fileUrl).then(res => {
               if (res.status === 201) {
                 props.handleCloseComputingDialog(false, true);
               }
@@ -274,7 +291,7 @@ const useComputingTask = (props) => {
               setVariant(ERROR);
               setSnackMessage(t("ComputingFailedMessage"));
               setOpenSnack(true);
-              setIsLoading(false);
+              setIsLoading(true);
             });
           }
         }).catch(err => {
@@ -286,14 +303,14 @@ const useComputingTask = (props) => {
           setVariant(ERROR);
           setSnackMessage(t("ComputingFailedMessage"));
           setOpenSnack(true);
-          setIsLoading(false);
+          setIsLoading(true);
         });
         //props.handleCloseComputingDialog(false, true);
       }, err => {
         setVariant(ERROR);
         setSnackMessage(t("ComputingFailedMessage"));
         setOpenSnack(true);
-        setIsLoading(false);
+        setIsLoading(true);
       });
     }
     else {

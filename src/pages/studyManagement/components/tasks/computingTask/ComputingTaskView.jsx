@@ -31,7 +31,6 @@ import ConfirmationDialogView from "../../../../../components/confirmationDialog
 import { Info, Doc } from "@hitachivantara/uikit-react-icons";
 import StateDropDownView from "../../../../../components/stateDropDown/StateDropDownView";
 import FileUploaderView from "../../../../../components/fileUploader/FileuploaderView";
-import { LoadingContainerView } from "../../../../../components/loadingContainer/LoadingContainerView";
 
 const useStyles = makeStyles((theme) => ({
 
@@ -87,11 +86,32 @@ const useStyles = makeStyles((theme) => ({
         paddingLeft: "0px"
     },
     loaderContainer: {
-        verticalAlign: "middle",
         display: "flex",
         justifyContent: "center",
-        top: "5%"
+        top: "50%",
+        left: "50%",
+        textAlign: "center",
+        position: "absolute",
+    },
+    modal: {
+        display: "flex", /* Hidden by default */
+        justifyContent: "center",
+        textAlign: "center",
+        position: "fixed", /* Stay in place */
+        zIndex: 1, /* Sit on top */
+        paddingTop: "150px", /* Location of the box */
+        left: 0,
+        top: 0,
+        width: "100%", /* Full width */
+        height: "100%", /* Full height */
+        overflow: 'hidden', /* Enable scroll if needed */
+        backgroundColor: 'rgb(0, 0, 0)', /* Fallback color */
+        backgroundColor: 'rgba(0, 0, 0, 0.4)', /* Black w/ opacity */
+        // "& .HvTable-root": {
+        //     ba
+        // }
     }
+
 }));
 
 const ComputingTaskView = (props) => {
@@ -108,8 +128,8 @@ const ComputingTaskView = (props) => {
     const appStyles = defaultAppStyles();
     return (
         <>
-            {/* <LoadingContainerView hidden={isLoading}> */}
-            <HvDialog open={props.computingTask} onClose={handleComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
+            {/* {!isLoading && <div className={classes.modal}><HvLoading className={classes.loaderContainer} /></div>} */}
+            < HvDialog open={props.computingTask} onClose={handleComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <HvDialogTitle customIcon={<img src={ICONS.COMPUTINGTASK} />} >
                         <HvTypography variant="xxsTitle">{t('ComputingTask')}</HvTypography>
@@ -355,8 +375,8 @@ const ComputingTaskView = (props) => {
                         </HvButton>
                     </HvDialogActions>
                 </form>
+                {isLoading && <div className={classes.modal}><HvLoading className={classes.loaderContainer} /></div>}
             </HvDialog>
-            {/* </LoadingContainerView> */}
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setComputingTask} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView
                 openSnack={openSnack}
