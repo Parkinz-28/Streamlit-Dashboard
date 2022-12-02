@@ -40,7 +40,7 @@ const useComputingTask = (props) => {
   const appType = useQuery(GET_APPLICATION_TYPE);
   const [isDirty, setIsDirty] = useState(false);
   const [isFileError, setIsFileError] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const { instance, accounts } = useMsal();
   const { createFolder, UploadToFileShare, getSasUrl } = useFileService();
 
@@ -219,20 +219,21 @@ const useComputingTask = (props) => {
 
   const onSubmit = async (data) => {
     let createUpdateComputingResponce;
-    let token, folderUrl, fileUrl;
-    const uid = uuidv4();
-    setIsLoading(false);
+    setIsLoading(true);
     if (Object.keys(props.computingSelectedRowData).length === 0 && props.computingSelectedRowData.constructor === Object) {
       if (fileData.name === undefined || fileData.status !== "success") {
         return;
       }
+      let token, folderUrl, fileUrl;
+      const uid = uuidv4();
+      console.log('`${uid}/${fileData.name}`', `${uid}/${fileData.name}`);
       await getToken(instance, sasApiRequest).then((data) => {
         token = data?.accessToken;
       }).catch(err => {
         setVariant(ERROR);
         setSnackMessage(t("ComputingFailedMessage"));
         setOpenSnack(true);
-        setIsLoading(true);
+        setIsLoading(false);
       });
       await getSasUrl(token).then((data) => {
         folderUrl = `${data?.data?.fileShareUri}/${uid}${data?.data?.sasToken}&${RESTYPE}`;
@@ -242,16 +243,9 @@ const useComputingTask = (props) => {
         setVariant(ERROR);
         setSnackMessage(t("ComputingFailedMessage"));
         setOpenSnack(true);
-        setIsLoading(true);
+        setIsLoading(false);
       });
-      // fileShareUri
-      // :
-      // "https://gridsta.file.core.windows.net:443/share1"
-      // sasToken
-      // :
-      // "?sv=2018-03-28&sr=s&sig=KrVIel%2BV20wQWbC0ILqd8FpGZWlsWrzUr7oGliFtqWc%3D&st=2022-12-01T11%3A27%3A48Z&se=2022-12-01T11%3A37%3A48Z&sp=w"
-      //const urlFo = `${AZURE_ACC_DETAIL}${uid}?${RESTYPE}&${AUTHORIZATION}`;
-      //const urlFi = `${AZURE_ACC_DETAIL}${uid}/${fileData.name}?${AUTHORIZATION}`;
+
       createUpdateComputingResponce = createComputingTask({
         variables: {
           object: {
@@ -262,7 +256,7 @@ const useComputingTask = (props) => {
             study_resource_group_id: props.selectedStudyGroup?.study_resource_group_id,
             task_type: COMPUTING,
             tags: { data: listOfTags },
-            computing_executable_filepath: fileData.name,
+            computing_executable_filepath: `${uid}/${fileData.name}`,
             computing_platform_type: data.operatingSystem,
             computing_app_type: data.applicationType,
             input_data_model_id: data.inputModel,
@@ -291,7 +285,7 @@ const useComputingTask = (props) => {
               setVariant(ERROR);
               setSnackMessage(t("ComputingFailedMessage"));
               setOpenSnack(true);
-              setIsLoading(true);
+              setIsLoading(false);
             });
           }
         }).catch(err => {
@@ -303,14 +297,14 @@ const useComputingTask = (props) => {
           setVariant(ERROR);
           setSnackMessage(t("ComputingFailedMessage"));
           setOpenSnack(true);
-          setIsLoading(true);
+          setIsLoading(false);
         });
         //props.handleCloseComputingDialog(false, true);
       }, err => {
         setVariant(ERROR);
         setSnackMessage(t("ComputingFailedMessage"));
         setOpenSnack(true);
-        setIsLoading(true);
+        setIsLoading(false);
       });
     }
     else {
@@ -324,7 +318,7 @@ const useComputingTask = (props) => {
             description: data.description ? data.description : "",
             study_resource_group_id: props.selectedStudyGroup?.study_resource_group_id,
             task_type: COMPUTING,
-            computing_executable_filepath: "",
+            computing_executable_filepath: defaultValues.fileName,
             computing_platform_type: data.operatingSystem,
             computing_app_type: data.applicationType,
             input_data_model_id: data.inputModel,
