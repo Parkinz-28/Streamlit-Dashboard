@@ -128,8 +128,9 @@ const ComputingTaskView = (props) => {
     const appStyles = defaultAppStyles();
     return (
         <>
-            {isLoading ? <div className={classes.modal}><HvLoading className={classes.loaderContainer} /></div> :
-                < HvDialog open={props.computingTask} onClose={handleComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
+            {/* {isLoading ? <div className={classes.modal}><HvLoading className={classes.loaderContainer} /></div> : */}
+            < HvDialog open={props.computingTask} onClose={handleComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
+                <div>
                     <form onSubmit={handleSubmit(onSubmit)}>
                         <HvDialogTitle customIcon={<img src={ICONS.COMPUTINGTASK} />} >
                             <HvTypography variant="xxsTitle">{t('ComputingTask')}</HvTypography>
@@ -375,8 +376,9 @@ const ComputingTaskView = (props) => {
                             </HvButton>
                         </HvDialogActions>
                     </form>
-                    {/* {isLoading && <div className={classes.modal}><HvLoading className={classes.loaderContainer} /></div>} */}
-                </HvDialog>}
+                    {isLoading && <div className={classes.modal}><HvLoading className={classes.loaderContainer} /></div>}
+                </div>
+            </HvDialog>
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setComputingTask} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView
                 openSnack={openSnack}
