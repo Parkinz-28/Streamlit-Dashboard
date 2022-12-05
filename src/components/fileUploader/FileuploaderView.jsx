@@ -97,6 +97,6 @@ FileUploaderView.propTypes = {
 FileUploaderView.defaultProps = {
   fileNumberLimit: 1,
   fileExtensions: [".zip"],
-  maxFileSize: 20
+  maxFileSize: 4
 }
 export default FileUploaderView;

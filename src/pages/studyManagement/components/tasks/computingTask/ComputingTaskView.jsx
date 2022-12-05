@@ -24,7 +24,7 @@ import { SnackBarView, TagsView } from "../../../../../components";
 import {
     DESCRIPTION, NAME_SCHEMA, OS_SCHEMA, STATE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_MODEL_SCHEMA,
     INPUT_CHECK_SCHEMA, OUTPUT_MODEL_SCHEMA, OUTPUT_CHECK_SCHEMA, TIMEOUT_SCHEMA, MEASURE_SCHEMA,
-    DEFAULT_TIMEOUT_VALUE, EXECUTION
+    DEFAULT_TIMEOUT_VALUE, EXECUTION, SUCCESS
 } from "../../../../../core/constants";
 import { ICONS } from "../../../../../assets/icons/icons";
 import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
@@ -363,7 +363,7 @@ const ComputingTaskView = (props) => {
                                 {t('CancelBtnLabel')}
                             </HvButton>
                             <HvButton type="submit" id={"computing_task_submit"} category="primary" onClick={(e) => {
-                                if (fileData.name === undefined || fileData.status !== "success") {
+                                if (fileData.name === undefined || fileData.status !== SUCCESS) {
                                     setIsFileError(true);
                                 }
                             }}>

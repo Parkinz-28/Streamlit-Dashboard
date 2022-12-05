@@ -7,7 +7,7 @@ import {
   INVALID, VALID, NAME_SCHEMA, DESCRIPTION, CLICK_AWAY, STATE_SCHEMA, OS_SCHEMA, ERROR, MAX_TIMEOUT_LIMIT,
   TIMEOUT_SCHEMA, MEASURE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA, SUCCESS,
   MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, COMPUTING, MIN_TIMEOUT_LIMIT, DEFAULT_TIMEOUT_VALUE, INPUT_MODEL_SCHEMA,
-  OUTPUT_MODEL_SCHEMA, TASK, AZURE_ACC_DETAIL, AUTHORIZATION, RESTYPE
+  OUTPUT_MODEL_SCHEMA, TASK, RESTYPE
 } from "../../../../../core/constants";
 import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DATA_MODEL } from "../../../../../core/services/dataService/studyManagement/tasks/queries";
 import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK, DELETE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
@@ -219,7 +219,7 @@ const useComputingTask = (props) => {
   const onSubmit = async (data) => {
     let createUpdateComputingResponce;
     if (Object.keys(props.computingSelectedRowData).length === 0 && props.computingSelectedRowData.constructor === Object) {
-      if (fileData.name === undefined || fileData.status !== "success") {
+      if (fileData.name === undefined || fileData.status !== SUCCESS) {
         return;
       }
       setIsLoading(true);
