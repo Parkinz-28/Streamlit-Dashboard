@@ -7,9 +7,13 @@ export const msalConfig = {
 
 // Add scopes here for ID token to be used at Microsoft identity platform endpoints.
 export const loginRequest = {
-    scopes: ["User.Read","User.Read.All"]
+    scopes: ["User.Read", "User.Read.All"]
 };
 
 export const hasuraApiRequest = {
     scopes: [process.env.REACT_APP_AD_GRAPHQL_SCOPE]
+};
+
+export const sasApiRequest = {
+    scopes: [process.env.REACT_APP_UTILITY_SERVICE_SCOPE]
 };
