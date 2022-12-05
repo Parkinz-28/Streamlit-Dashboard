@@ -3,7 +3,6 @@ import { useState } from "react";
 import { makeStyles } from "@mui/styles";
 import useFileUploader from "./useFileUploader";
 import { useTranslation } from 'react-i18next';
-import { SUCCESS, PROGRESS, FAIL } from "../../core/constants";
 import PropTypes from "prop-types";
 import { Fail, } from "@hitachivantara/uikit-react-icons"
 
@@ -60,52 +59,8 @@ const FileUploaderView = (props) => {
   const [list, setList] = useState([]);
   const classes = useStyles();
   const { t } = useTranslation();
+  const { addFile, removeFile, fileValidationErr } = useFileUploader(props);
 
-  const { cancelUpload, simulateUpload, setFileStatus, fileStatus } = useFileUploader(props);
-
-  function addFile(file, setList) {
-    if (file.size <= 0) {
-      props.setIsFileError(true);
-      setFileStatus(false);
-      return;
-    }
-    const newFile = file;
-    const hasFailed = file.status === FAIL;
-    setFileStatus(hasFailed);
-    if (!hasFailed) {
-      newFile.status = PROGRESS;
-      newFile.progress = 0;
-
-      simulateUpload(
-        newFile,
-        (progress) => {
-          newFile.progress = progress;
-          setList((previousList) => [...previousList]);
-        },
-        () => {
-          newFile.status = SUCCESS;
-          setList((previousList) => [...previousList]);
-          props.setIsDirty(true);
-        }
-      );
-    }
-
-    setList((previousList) => [newFile, ...previousList]);
-  }
-
-  const removeFile = (fileToRemove, setList) => {
-    if (fileToRemove.status === PROGRESS) {
-      cancelUpload(fileToRemove);
-    }
-
-    setList((previousList) => previousList.filter((file) => file !== fileToRemove));
-    props.setFileData({});
-    props.setIsFileError(true);
-    props.setIsDirty(false);
-    setFileStatus(false);
-  };
-
-  console.log("list.length", list.length, props.fileNumberLimit);
   return (
     <>
       <HvFileUploader
@@ -119,14 +74,13 @@ const FileUploaderView = (props) => {
         }}
         acceptedFiles={props.fileExtensions}
         labels={{
-          dropzone: t('fileUploaderInfoHeading'),
-          // acceptedFiles: props.fileExtensions
+          dropzone: t('fileUploaderInfoHeading')
         }}
         maxFileSize={props.maxFileSize * 1024 * 1024} // converted in mb
         multiple={false}
         disabled={list.length === props.fileNumberLimit}
       />
-      {props.isFileError && !fileStatus && <HvPanel className={classes.errorStyle}>
+      {props.isFileError && !fileValidationErr && <HvPanel className={classes.errorStyle}>
         <Fail></Fail>
         <HvTypography>{"Upload file"}</HvTypography>
       </HvPanel>}
