@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import {
   INVALID, VALID, NAME_SCHEMA, DESCRIPTION, STATE_SCHEMA,
   INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA,
-  MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT,
+  MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, SUCCESS,
 } from "../../../../../core/constants";
 import { GET_COMPUTING_STATE, GET_DATA_MODEL } from "../../../../../core/services/dataService/studyManagement/tasks/queries";
 import { useQuery } from "@apollo/client";
@@ -18,6 +18,7 @@ const useDataModel = (props) => {
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [dataModelState, setDataModelState] = useState([]);
   const [newGroupState, setNewGroupState] = useState(false);
+  const [newGroupName, setNewGroupName] = useState('');
   const [createParameter, setCreateParameter] = useState(false);
   const { t } = useTranslation();
   const { data, loading, error } = useQuery(GET_COMPUTING_STATE);
@@ -113,10 +114,15 @@ const useDataModel = (props) => {
   const handleCreateParameter  = () => {
     setCreateParameter(true);
   };
-  const handleClose = (type) => {
+  const handleClose = (type,data={}) => {
     if (type === CLOSE) {
       setNewGroupState(false);
-    }  
+    } 
+    if(type == SUCCESS) {
+      setNewGroupName(data.groupName);
+      setNewGroupState(false);
+    }
+    
   };
   const handleCloseCreateParameter = (type) => {
     if (type === CLOSE) {
@@ -139,7 +145,8 @@ const useDataModel = (props) => {
     handleClose,
     createParameter,
     handleCreateParameter,
-    handleCloseCreateParameter
+    handleCloseCreateParameter,
+    newGroupName
   };
 };
 
