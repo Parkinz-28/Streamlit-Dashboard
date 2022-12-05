@@ -13,7 +13,6 @@ import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DA
 import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK, DELETE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
 import { useMutation, useQuery } from "@apollo/client";
 import { taskStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "../../../../../core/enums";
-// import axios from "axios";
 import { v4 as uuidv4 } from 'uuid';
 import { useMsal } from "@azure/msal-react";
 import { getToken } from "../../../../../core/services/authService/authService";
@@ -219,14 +218,13 @@ const useComputingTask = (props) => {
 
   const onSubmit = async (data) => {
     let createUpdateComputingResponce;
-    setIsLoading(true);
     if (Object.keys(props.computingSelectedRowData).length === 0 && props.computingSelectedRowData.constructor === Object) {
       if (fileData.name === undefined || fileData.status !== "success") {
         return;
       }
+      setIsLoading(true);
       let token, folderUrl, fileUrl;
       const uid = uuidv4();
-      console.log('`${uid}/${fileData.name}`', `${uid}/${fileData.name}`);
       await getToken(instance, sasApiRequest).then((data) => {
         token = data?.accessToken;
       }).catch(err => {
@@ -238,7 +236,6 @@ const useComputingTask = (props) => {
       await getSasUrl(token).then((data) => {
         folderUrl = `${data?.data?.fileShareUri}/${uid}${data?.data?.sasToken}&${RESTYPE}`;
         fileUrl = `${data?.data?.fileShareUri}/${uid}/${fileData.name}${data?.data?.sasToken}`;
-        console.log(folderUrl, "=====", fileUrl)
       }).catch(err => {
         setVariant(ERROR);
         setSnackMessage(t("ComputingFailedMessage"));
@@ -308,6 +305,7 @@ const useComputingTask = (props) => {
       });
     }
     else {
+      setIsLoading(true);
       createUpdateComputingResponce = updateComputingTask({
         variables: {
           taskId: props.computingSelectedRowData?.task_id,
@@ -345,6 +343,7 @@ const useComputingTask = (props) => {
         setVariant(ERROR);
         setSnackMessage(t("ComputingFailedMessage"));
         setOpenSnack(true);
+        setIsLoading(false);
       });
     }
 

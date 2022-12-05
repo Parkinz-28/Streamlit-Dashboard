@@ -42,8 +42,6 @@ export const PROJECT = "Project";
 export const EXECUTION = "Execution Settings";
 export const PROGRESS = "progress";
 export const FAIL = "fail";
-export const AZURE_ACC_DETAIL = 'https://gridstadev2.file.core.windows.net/runtime/';
-export const AUTHORIZATION = 'sv=2021-06-08&ss=f&srt=sco&sp=rwdlc&se=2022-12-05T19:16:26Z&st=2022-11-28T11:16:26Z&spr=https&sig=taAZX3ClXajnet3Pu3JQvvc%2BQQYdh60DBGo6YX%2BiNrY%3D';
 export const RESTYPE = 'restype=directory';
 export const STATE = "State"
 export const SEARCH_USERS = "Search Users"
@@ -76,3 +74,4 @@ export const STUDY_ENGINEER = "STUDY_ENGINEER";
 export const STUDY = "Study";
 export const BUTTON = "button";
 export const UPLOAD_SPEED = "200000";
+export const AZURE_FILE_UPLOADER_URL = "https://dev.gridstar.ml/utilityservice/FileShare/SasUrl?accessType=write";

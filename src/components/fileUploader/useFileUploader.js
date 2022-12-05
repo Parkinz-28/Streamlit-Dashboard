@@ -1,8 +1,9 @@
+import { useState } from "react";
 import { UPLOAD_SPEED } from "../../core/constants";
 
 const useFileUploader = (props) => {
+  const [fileStatus, setFileStatus] = useState(false);
   const uploadHandlers = new Map();
-
   function cancelUpload(file) {
     clearInterval(uploadHandlers.get(file));
     uploadHandlers.delete(file);
@@ -34,7 +35,7 @@ const useFileUploader = (props) => {
   };
 
   return {
-    cancelUpload, simulateUpload
+    cancelUpload, simulateUpload, setFileStatus, fileStatus
   };
 };
 
