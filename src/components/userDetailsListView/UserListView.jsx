@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useMsal } from "@azure/msal-react";
 import { makeStyles, useTheme } from "@mui/styles";
 import PropTypes from "prop-types";
 import {
@@ -22,6 +23,7 @@ import { MAX_ITEMS_IN_PAGE } from "../../core/config";
 import { t } from "i18next";
 import RevokeMemberDialogView from "./revokeMember/RevokeMemberDialogView"
 import SnackBarView from "../snackBar/SnackBarView";
+import { PROJECT_MANAGER } from "../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
     containerClass: {
@@ -42,7 +44,9 @@ const useStyles = makeStyles((theme) => ({
     },
     noTextContainer: {
         display: "flex",
-        marginTop: "40px"
+        borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+        borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+        justifyContent: 'center'
     },
     loaderContainer: {
         verticalAlign: "middle",
@@ -57,8 +61,9 @@ const useStyles = makeStyles((theme) => ({
 const UserListView = (props) => {
     const classes = useStyles();
     const { t } = useTranslation();
+    const msal = useMsal();
     const pageSizeOptions = [10, 25, 50, 100];
- 
+
     let getTableData = (theme) => {
         let tableData = [
             {
@@ -88,8 +93,11 @@ const UserListView = (props) => {
                 style: { width: 40, paddingRight: "15px" },
                 Cell: (cellData) => {
                     return (
-                        <HvButton icon aria-label="Close" id="Close" onClick={(e) => setCurrentRow(cellData.cell)}>
-                            <Close />
+                        cellData?.cell?.row?.original?.userID?.user_id === msal.instance?.getActiveAccount()?.idTokenClaims?.oid || (instance?.data?.length <=1 && cellData?.cell?.row?.original.userID.role === PROJECT_MANAGER) ?                     
+                       <></>
+                        :
+                        <HvButton icon aria-label="Close" id="Close" onClick={(e) => setCurrentRow(cellData.cell)}>                          
+                            <Close />                                             
                         </HvButton>
                     );
                 }
@@ -141,7 +149,7 @@ const UserListView = (props) => {
                 </div>
             } 
             {   
-               openRevoke && <RevokeMemberDialogView openDialog={openRevoke} close={hideNewMemberDialog} refreshList={handleListRefresh} rowValue={rowValue}/> 
+               openRevoke && <RevokeMemberDialogView openDialog={openRevoke} close={hideNewMemberDialog} refreshList={handleListRefresh} rowValue={rowValue} /> 
             }
             <SnackBarView
                 openSnack={openSnack}

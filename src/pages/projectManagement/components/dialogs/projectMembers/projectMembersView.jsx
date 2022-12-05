@@ -12,10 +12,11 @@ import {
   HvPanel,
   HvTableContainer
 } from "@hitachivantara/uikit-react-core";
-import Divider from '@mui/material/Divider';
 import { People, Add } from "@hitachivantara/uikit-react-icons"
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 import UserListView from "../../../../../components/userDetailsListView/UserListView";
+import { NewMemberDialog } from "../../../../roleManagement/components";
+import { SnackBarView } from "../../../../../components";
 
 const useStyles = makeStyles((theme) => ({
     studyGroupLeftPanel: {
@@ -55,7 +56,9 @@ const useStyles = makeStyles((theme) => ({
     dialogActions: {
       margin: '0 20px',
       padding: '20px 0'
-    }
+    },
+    rightBase: { display: "flex", justifyContent: "flex-end" },
+		buttonMargin: { margin: "20px 20px 0 0" },
 }));
 
 function ProjectMembers(props) {
@@ -65,7 +68,17 @@ function ProjectMembers(props) {
         setRoleSelected,
         selectedAccess,
         onSearch, 
-        search
+        search,
+        showNewMember,
+        showNewMemberDialog,
+        closeNewMemberDialog,
+        updateExitingList,
+        openSnack,
+        snackMessage,
+        variant,
+        handleSnackClose,
+        refreshData,
+        handleRefreshState
     } = useProjectMembers(props);
 
   const { t } = useTranslation();
@@ -81,22 +94,27 @@ function ProjectMembers(props) {
         onClose={handleCancelDialog}
         className={styling.dialogPopUp}
       >
-        <HvGrid spacing={0} container>
-          <HvGrid item md={9}>
-            <HvDialogTitle customIcon={<People />}>
+        <HvGrid container>
+							<HvGrid item xs={6}>
+              <HvDialogTitle customIcon={<People />}>
               {t("ProjectMemnerLabel")}
-            </HvDialogTitle>
-            </HvGrid>
-            <HvGrid item md={3}>
-            <HvInput
-              className={`${appStyles.inputDefaultStyle} ${styling.searchBox}`}
-              type="search"
-              placeholder="Search"
-              onEnter={(e, value) => onSearch(e, value)}
-            />
-            </HvGrid>
-        </HvGrid>
+              </HvDialogTitle>
+							</HvGrid>
+							<HvGrid item xs={6} className={styling.rightBase}>
+								<HvButton
+									startIcon={<Add color="white" />}
+									category="primary"
+									id={"add_new_member"}
+									className={styling.buttonMargin}
+									onClick={showNewMember}
+								>
+									{" "}
+									{t('AddMember')}
+								</HvButton>
+								<HvInput type="search" placeholder="Search" className={`${appStyles.inputDefaultStyle} ${styling.searchBox}`} onEnter={(e, value) => onSearch(e, value)}/>
 
+							</HvGrid>
+						</HvGrid>
         <HvPanel className={styling.memberTable}>
           <HvGrid container spacing={0} className={styling.dialogBorder}>
             <HvGrid item>
@@ -106,11 +124,8 @@ function ProjectMembers(props) {
           </HvGrid>
 
           <HvTableContainer className={styling.projectGroupPanel}>
-            <UserListView searchString={search} pagination={false} selectedAccess={selectedAccess} projectId={props.projectId} role={roleSelected}/>
-            <HvButton className={styling.addMemberBtn} startIcon={<Add />} category="ghost" aria-label="Add">
-            {t("AddMember")}
-          </HvButton>
-          <Divider className={styling.dividerBorder}></Divider>
+            <UserListView searchString={search} pagination={false} selectedAccess={selectedAccess}
+             projectId={props.projectId} role={roleSelected} refreshState={refreshData} afterRefreshState={handleRefreshState}/>
           </HvTableContainer>
           
         </HvPanel>
@@ -120,11 +135,18 @@ function ProjectMembers(props) {
           <HvButton id="close" category="ghost" onClick={handleCancelDialog}>
             {t("Close")}
           </HvButton>
-          <HvButton id="save" category="primary">
-            {t("Save")}
-          </HvButton>
         </HvDialogActions>
       </HvDialog>
+      {
+          showNewMemberDialog && <NewMemberDialog open={showNewMemberDialog} close={closeNewMemberDialog}
+           role={roleSelected} projectId={props.projectId} refresh={updateExitingList}/>
+      }
+      <SnackBarView
+			openSnack={openSnack}
+			handleSnackClose={handleSnackClose}
+			snackMessage={snackMessage}
+			variant={variant}
+		/>
     </>
   );
 }

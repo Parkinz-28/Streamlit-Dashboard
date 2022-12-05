@@ -1,7 +1,8 @@
 import { useQuery } from "@apollo/client";
 import { useState } from "react";
-import { PROJECT_MANAGER, PROJECT } from "../../../../../core/constants";
+import { PROJECT_MANAGER, PROJECT, SUCCESS, ERROR } from "../../../../../core/constants";
 import { GET_ALL_PROJECTS } from "../../../../../core/services/dataService/projects/queries";
+import { useTranslation } from "react-i18next";
 
 const useProjectMembers = (props) => {
 
@@ -9,6 +10,13 @@ const useProjectMembers = (props) => {
     const selectedAccess = PROJECT;
     const [searched, setSearched] = useState('')
 	const [ search, setOnSearch ] = useState("");
+  const [showNewMemberDialog, setShowNewMemberDailog] = useState(false);
+	const [refreshData, setRefreshData] = useState(false);
+  const [variant, setVariant] = useState("");
+	const [snackMessage, setSnackMessage] = useState("");
+  const [openSnack, setOpenSnack] = useState(false);
+
+	const { t } = useTranslation();
 
     const {
         data: allProjectsData,
@@ -34,6 +42,47 @@ const useProjectMembers = (props) => {
 		setOnSearch(value);
 	}
 
+  const showNewMember = () => {
+    setShowNewMemberDailog(true);
+  }
+  const closeNewMemberDialog = () => {
+		setShowNewMemberDailog(false);
+	}
+
+  /**
+	 * Function to display the updated user list after adding from new member and toast notification
+	 * @param {*} status 
+	 */
+	const updateExitingList = (status, message) => {
+		if (message === SUCCESS) {
+      console.log('success')	
+			setRefreshData(status);	
+			setShowNewMemberDailog(false);	
+      setVariant(SUCCESS);
+      setSnackMessage(t("AddUserSuccess"));
+      setOpenSnack(true);
+		} else {
+			setVariant(ERROR);
+			setSnackMessage(t("AddUserFailed"));
+      setOpenSnack(true);
+		}
+	}
+
+  /**
+	 * Function to handle the close snack bar
+	 */
+   const handleSnackClose = () => {
+    setOpenSnack(false);
+  }
+  
+  /**
+	 * Function to handle the refresh state between user list and add new member dialog
+	 * @param {*} status 
+	 */
+	const handleRefreshState = (status) => {
+		setRefreshData(status);
+	}
+
     return {
       handleCancelDialog,
       searched,
@@ -43,7 +92,17 @@ const useProjectMembers = (props) => {
       selectedAccess,
       allProjectsData,
       onSearch,
-      search
+      search,
+      showNewMember,
+      showNewMemberDialog,
+      closeNewMemberDialog,
+      updateExitingList,
+      refreshData,
+      variant,
+      snackMessage,
+      openSnack,
+      handleSnackClose,
+      handleRefreshState
     };
 }
 
