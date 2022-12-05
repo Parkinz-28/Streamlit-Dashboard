@@ -61,10 +61,11 @@ const useStyles = makeStyles((theme) => ({
         border: "1px solid",
         borderColor: theme.hv.palette.atmosphere.atmo4,
         width: "950px",
-        height: "90vh",
+        height: "75vh",
         marginLeft: "0px",
         marginBottom: "15px",
-        marginTop:"15px"
+        marginTop:"15px",
+        overflow: "auto",
     },
     newGroupBtn: {
         width: "112px"
