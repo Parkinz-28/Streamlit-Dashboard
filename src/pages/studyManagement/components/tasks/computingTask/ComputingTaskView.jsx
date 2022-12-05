@@ -201,7 +201,7 @@ const ComputingTaskView = (props) => {
                                     className={classes.fileUploaderError}
                                     fileNumberLimit={1}
                                     fileExtensions={[".zip"]}
-                                    maxFileSize={4}
+                                    maxFileSizeInMB={4}
                                     setFileData={setFileData}
                                     setIsFileError={setIsFileError}
                                     isFileError={isFileError}

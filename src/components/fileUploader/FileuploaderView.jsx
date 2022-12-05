@@ -76,7 +76,7 @@ const FileUploaderView = (props) => {
         labels={{
           dropzone: t('fileUploaderInfoHeading')
         }}
-        maxFileSize={props.maxFileSize * 1024 * 1024} // converted in mb
+        maxFileSize={props.maxFileSizeInMB * 1024 * 1024} // converted in bytes
         multiple={false}
         disabled={list.length === props.fileNumberLimit}
       />
@@ -97,6 +97,6 @@ FileUploaderView.propTypes = {
 FileUploaderView.defaultProps = {
   fileNumberLimit: 1,
   fileExtensions: [".zip"],
-  maxFileSize: 4
+  maxFileSize: 4 // size in MB
 }
 export default FileUploaderView;

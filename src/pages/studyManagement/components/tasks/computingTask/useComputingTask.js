@@ -296,7 +296,6 @@ const useComputingTask = (props) => {
           setOpenSnack(true);
           setIsLoading(false);
         });
-        //props.handleCloseComputingDialog(false, true);
       }, err => {
         setVariant(ERROR);
         setSnackMessage(t("ComputingFailedMessage"));
