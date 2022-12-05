@@ -4,6 +4,7 @@ import { hvExpandColumn, HvGrid, HvPagination, HvStack, HvTable, HvTableBody, Hv
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
+import { PRIVILEGES } from "../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
 
@@ -109,7 +110,8 @@ function StudyResourceListView(props) {
   const theme = useTheme();
   const { t } = useTranslation();
 
-  const { pageSize, data, pageSizeOptions, page, numPages, columns, setPage, setPageSize, editStudyGroupResources } = useStudyResourceList(props, classes);
+  const { pageSize, data, pageSizeOptions, page, numPages, columns, setPage, setPageSize, editStudyGroupResources, applicationRoles,
+        studiesRoles, clickableResourceRow } = useStudyResourceList(props, classes);
   const { getTableProps, getTableHeadProps, getTableBodyProps, prepareRow, headerGroups, rows } = useHvData(
     {
       columns, data, disableCreateExpandButton: true, stickyHeader: true,
@@ -137,7 +139,11 @@ function StudyResourceListView(props) {
               prepareRow(row);
               return (
                 <React.Fragment key={row.id}>
-                  <HvTableRow {...row.getRowProps()} className={classes.expandCell} onClick={(e) => { editStudyGroupResources(e, row.original) }}>
+                  <HvTableRow {...row.getRowProps()} className={classes.expandCell}
+                    onClick={  
+                    (applicationRoles?.privileges?.includes(PRIVILEGES.APPLICATION.NEW_RESOURCE)) || clickableResourceRow ? 
+                    (e) => {  editStudyGroupResources(e, row.original) } : ''}
+                  >
                     {row.cells.map((cell) => (
                       <HvTableCell {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
                     ))}

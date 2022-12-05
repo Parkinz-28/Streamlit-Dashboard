@@ -3,7 +3,9 @@ import { hvExpandColumn, hvTextColumn } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "../../../../assets/icons/icons";
 import { DATAMODEL } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
-
+import { useSelector } from 'react-redux';
+import { PRIVILEGES } from "../../../../core/constants";
+import { checkStudyPrivileges } from "../../../../core/utilities/privileges";
 // Every function must have comments
 /**
  * <Function description>
@@ -14,12 +16,16 @@ import { useTranslation } from 'react-i18next';
  */
 
 const useStudyResourceList = (props, classes) => {
-    const { resourceList } = props;
+    const { resourceList, selectedStudyData } = props;
     const [pageSize, setPageSize] = useState(25);
     const pageSizeOptions = [10, 25, 50, 100];
     const [page, setPage] = useState(0);
     const [numPages, setNumPages] = useState(0);
     const { t } = useTranslation();
+    const [applicationRoles, setApplicationRoles] = useState("");
+    const [studiesRoles, setStudiesRoles] = useState("");
+    const[clickableResourceRow, setClickableResourceRow] = useState("");
+    const roles = useSelector((appSlice) => appSlice.appPrivileges);
 
     const editStudyGroupResources = (event, selectedResource) => {
         if (event.target.className == 'HvIconBase-root HvIconBase-xs' || event.target.parentElement.className == 'HvIconBase-root HvIconBase-xs') {
@@ -78,6 +84,13 @@ const useStudyResourceList = (props, classes) => {
     ];
 
     useEffect(() => {
+        if (roles?.application?.length > 0) {
+            setApplicationRoles(roles?.application[0]);
+        }
+        if (roles?.studies?.length > 0) {
+            let clickableResourceRow = getClickableResourceRowRoles(roles?.studies);
+            setClickableResourceRow(clickableResourceRow)
+        }
         setNumPages(resourceList?.length ? Math.ceil(resourceList.length / pageSize) : 0);
         let filterData = resourceList.slice(pageSize * page, pageSize * (page + 1));
         setData(filterData);
@@ -89,12 +102,26 @@ const useStudyResourceList = (props, classes) => {
         setData(filterData);
     }, [pageSize, page]);
 
+    const getClickableResourceRowRoles = (studies) => {
+        const selectedStudy = getStudies(studies);
+        return (checkStudyPrivileges(selectedStudy, PRIVILEGES.STUDIES.NEW_RESOURCE, selectedStudyData))
+    };
+    const getStudies = (studies) => {
+        const selectedStudy = studies.filter(element => {
+            return element.scope_id === selectedStudyData?.study_id;
+        })
+        return selectedStudy;
+    };
     const columns = useMemo(() => {
         return getColumns();
     }, []);
 
     const [data, setData] = useState(resourceList ?? [].slice(pageSize * page, pageSize * (page + 1)));
-    return { pageSize, data, pageSizeOptions, page, numPages, columns, setPage, setPageSize, editStudyGroupResources };
+    return {
+        pageSize, data, pageSizeOptions, page, numPages, columns, setPage, setPageSize, editStudyGroupResources, applicationRoles,
+        studiesRoles,
+        clickableResourceRow
+    };
 }
 
 export default useStudyResourceList;
