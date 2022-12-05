@@ -64,7 +64,6 @@ const FileUploaderView = (props) => {
   const { cancelUpload, simulateUpload } = useFileUploader(props);
 
   function addFile(file, setList) {
-    console.log(file);
     if (file.size <= 0) {
       props.setIsFileError(true);
       return;

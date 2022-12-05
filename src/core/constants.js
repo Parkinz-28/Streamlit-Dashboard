@@ -75,3 +75,4 @@ export const STUDY_ADMINISTRATOR = "STUDY_ADMINISTRATOR";
 export const STUDY_ENGINEER = "STUDY_ENGINEER";
 export const STUDY = "Study";
 export const BUTTON = "button";
+export const UPLOAD_SPEED = "200000";

@@ -94,22 +94,18 @@ const useStyles = makeStyles((theme) => ({
         position: "absolute",
     },
     modal: {
-        display: "flex", /* Hidden by default */
+        display: "flex",
         justifyContent: "center",
         textAlign: "center",
-        position: "fixed", /* Stay in place */
-        zIndex: 1, /* Sit on top */
-        paddingTop: "150px", /* Location of the box */
+        position: "fixed",
+        zIndex: 1,
+        paddingTop: "150px",
         left: 0,
         top: 0,
-        width: "100%", /* Full width */
-        height: "100%", /* Full height */
-        overflow: 'hidden', /* Enable scroll if needed */
-        backgroundColor: 'rgb(0, 0, 0)', /* Fallback color */
+        width: "100%",
+        height: "100%",
+        overflow: 'hidden',
         backgroundColor: 'rgba(0, 0, 0, 0.4)', /* Black w/ opacity */
-        // "& .HvTable-root": {
-        //     ba
-        // }
     }
 
 }));
@@ -128,9 +124,8 @@ const ComputingTaskView = (props) => {
     const appStyles = defaultAppStyles();
     return (
         <>
-            {/* {isLoading ? <div className={classes.modal}><HvLoading className={classes.loaderContainer} /></div> : */}
             < HvDialog open={props.computingTask} onClose={handleComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
-                <div>
+                <HvPanel>
                     <form onSubmit={handleSubmit(onSubmit)}>
                         <HvDialogTitle customIcon={<img src={ICONS.COMPUTINGTASK} />} >
                             <HvTypography variant="xxsTitle">{t('ComputingTask')}</HvTypography>
@@ -376,8 +371,8 @@ const ComputingTaskView = (props) => {
                             </HvButton>
                         </HvDialogActions>
                     </form>
-                    {isLoading && <div className={classes.modal}><HvLoading className={classes.loaderContainer} /></div>}
-                </div>
+                    {isLoading && <HvPanel className={classes.modal}><HvLoading className={classes.loaderContainer} /></HvPanel>}
+                </HvPanel>
             </HvDialog>
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setComputingTask} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView

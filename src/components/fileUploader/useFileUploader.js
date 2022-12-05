@@ -1,3 +1,5 @@
+import { UPLOAD_SPEED } from "../../core/constants";
+
 const useFileUploader = (props) => {
   const uploadHandlers = new Map();
 
@@ -21,7 +23,7 @@ const useFileUploader = (props) => {
     file,
     onProgress,
     onComplete,
-    uploadSpeed = 200000 /* bits per second */
+    uploadSpeed = UPLOAD_SPEED /* bits per second */
   ) => {
     uploadHandlers.set(
       file,
