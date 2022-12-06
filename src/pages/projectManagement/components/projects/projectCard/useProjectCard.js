@@ -15,6 +15,7 @@ import {
   SEARCH_PROJECTS
 } from "../../../../../core/services/dataService/projects/queries";
 import { useMsal } from "@azure/msal-react";
+import { useSelector } from "react-redux";
 
 const useProjectCard = () => {
   /**
@@ -29,6 +30,9 @@ const useProjectCard = () => {
   const [isIconDisabled, setIsIconDisabled] = useState(false);
   const [openPinSnack, setOpenPinSnack] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+  const [projectRoles, setProjectRoles] = useState("");
+  const [applicationRoles, setApplicationRoles] = useState("")
+  const roles = useSelector((appSlice)=>appSlice.appPrivileges);
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
       {
@@ -47,6 +51,15 @@ const useProjectCard = () => {
         },
       },
     ]})
+
+    useEffect(()=>{
+      if(roles?.application.length > 0){
+        setApplicationRoles(roles?.application)
+      }
+      if(roles?.projects.length > 0){
+        setProjectRoles(roles?.projects)
+      }
+    },[])
   
   const openPanel = (item, data) => {
     /**
@@ -272,7 +285,9 @@ const useProjectCard = () => {
     setConfirmationDialog,
     handleArchiveUpdate,
     openPinSnack,
-    handlePinSnackClose
+    handlePinSnackClose,
+    projectRoles,
+    applicationRoles
   };
 };
 

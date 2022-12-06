@@ -39,6 +39,10 @@ export const ROLE_ACCESS_STUDIES = "Studies";
 export const ROLE_ACCESS_STUDY = "Study";
 export const PROJECT_MANAGER = "PROJECT_MANAGER";
 export const PROJECT = "Project";
+export const EXECUTION = "Execution Settings";
+export const PROGRESS = "progress";
+export const FAIL = "fail";
+export const RESTYPE = 'restype=directory';
 export const STATE = "State"
 export const SEARCH_USERS = "Search Users"
 export const SEARCH = "Search"
@@ -49,7 +53,7 @@ export const ARCHIVED = "ARCHIVED"
 export const COMPLETED = "COMPLETED"
 export const DRAFT = "DRAFT"
 export const ON_HOLD = "ON_HOLD"
-export const FILTER_SELECTION_LIST  = "filterSelectionList"
+export const FILTER_SELECTION_LIST = "filterSelectionList"
 export const TAGS_CONTAINER = "tagsContainer"
 export const USERS = "Users"
 export const DATE = "Date"
@@ -69,6 +73,7 @@ export const STUDY_ADMINISTRATOR = "STUDY_ADMINISTRATOR";
 export const STUDY_ENGINEER = "STUDY_ENGINEER";
 export const STUDY = "Study";
 export const BUTTON = "button";
+export const UPLOAD_SPEED = "200000";
 export const EDIT = "Edit";
 export const DUPLICATE = "Duplicate";
 export const DELETE = "Delete";
@@ -83,7 +88,9 @@ export const PRIVILEGES = {
         NEW_PROJECT: "NEW_PROJECT",
         NEW_RESOURCE: "NEW_RESOURCE",
         NEW_STUDY: "NEW_STUDY",
+        EDIT_STUDY: "EDIT_STUDY",
         NEW_STUDY_GROUP: "NEW_STUDY_GROUP",
+        EDIT_STUDY_GROUP: "EDIT_STUDY_GROUP",
         NEW_WORKSPACE: "NEW_WORKSPACE",
         REVOKE_APP_ROLES: "REVOKE_APP_ROLES",
         REVOKE_PROJECT_ROLES: "REVOKE_PROJECT_ROLES",
@@ -98,11 +105,13 @@ export const PRIVILEGES = {
         REVOKE_PROJECT_ROLES: "REVOKE_PROJECT_ROLES"
     },
     STUDIES: {
+        EDIT_STUDY: "EDIT_STUDY",
         EXECUTE_TASK: "EXECUTE_TASK",
         ASSIGN_STUDY_ROLES: "ASSIGN_STUDY_ROLES",
         EDIT_RESOURCE: "EDIT_RESOURCE",
         NEW_RESOURCE: "NEW_RESOURCE",
         NEW_STUDY_GROUP: "NEW_STUDY_GROUP",
+        EDIT_STUDY_GROUP: "EDIT_STUDY_GROUP",
         REVOKE_STUDY_ROLES: "REVOKE_STUDY_ROLES"
     }
 }

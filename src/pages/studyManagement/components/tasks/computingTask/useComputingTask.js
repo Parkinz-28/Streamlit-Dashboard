@@ -7,12 +7,18 @@ import {
   INVALID, VALID, NAME_SCHEMA, DESCRIPTION, CLICK_AWAY, STATE_SCHEMA, OS_SCHEMA, ERROR, MAX_TIMEOUT_LIMIT,
   TIMEOUT_SCHEMA, MEASURE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA, SUCCESS,
   MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, COMPUTING, MIN_TIMEOUT_LIMIT, DEFAULT_TIMEOUT_VALUE, INPUT_MODEL_SCHEMA,
-  OUTPUT_MODEL_SCHEMA, TASK
+  OUTPUT_MODEL_SCHEMA, TASK, RESTYPE
 } from "../../../../../core/constants";
 import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DATA_MODEL } from "../../../../../core/services/dataService/studyManagement/tasks/queries";
-import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
+import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK, DELETE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
 import { useMutation, useQuery } from "@apollo/client";
 import { taskStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "../../../../../core/enums";
+import { v4 as uuidv4 } from 'uuid';
+import { useMsal } from "@azure/msal-react";
+import { getToken } from "../../../../../core/services/authService/authService";
+import useFileService from "../../../../../core/services/fileService/useFileService";
+import { sasApiRequest } from "../../../../../core/services/authService/authConfig";
+
 
 const useComputingTask = (props) => {
   const [listOfTags, setListOfTags] = useState([]);
@@ -26,12 +32,16 @@ const useComputingTask = (props) => {
   const [inputModel, setInputModel] = useState([]);
   const [outputModel, setOutputModel] = useState([]);
   const [measureList, setMeasureList] = useState([]);
+  const [fileData, setFileData] = useState({});
   const { t } = useTranslation();
   const { data, loading, error } = useQuery(GET_COMPUTING_STATE);
   const osList = useQuery(GET_OPERATING_SYSTEM);
   const appType = useQuery(GET_APPLICATION_TYPE);
   const [isDirty, setIsDirty] = useState(false);
-
+  const [isFileError, setIsFileError] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const { instance, accounts } = useMsal();
+  const { createFolder, UploadToFileShare, getSasUrl } = useFileService();
 
   const initialState = {
     name: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.task_name : undefined,
@@ -46,7 +56,8 @@ const useComputingTask = (props) => {
     inputModelData: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.input_data_model?.data_model_id : undefined,
     outputModelData: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.output_data_model?.data_model_id : undefined,
     inputModelDataName: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.input_data_model?.data_model_name : undefined,
-    outputModelDataName: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.output_data_model?.data_model_name : undefined
+    outputModelDataName: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.output_data_model?.data_model_name : undefined,
+    fileName: Object.keys(props.computingSelectedRowData).length !== 0 ? props?.computingSelectedRowData?.computing_executable_filepath : undefined
   };
 
   const [defaultValues, setDefaultValue] = useState(initialState);
@@ -59,6 +70,7 @@ const useComputingTask = (props) => {
   });
   const [createComputingTask] = useMutation(CREATE_COMPUTING_TASK);
   const [updateComputingTask] = useMutation(UPDATE_COMPUTING_TASK);
+  const [deleteComputingTask] = useMutation(DELETE_COMPUTING_TASK);
 
   const state = [];
   const os = [];
@@ -68,7 +80,6 @@ const useComputingTask = (props) => {
   let measureValue;
 
   useEffect(() => {
-
     measureValue = [
       { label: computingMesureEnum.Milliseconds, selected: defaultValues.measure === computingMesureEnum.Milliseconds },
       { label: computingMesureEnum.Seconds, selected: defaultValues.measure === computingMesureEnum.Seconds },
@@ -167,7 +178,7 @@ const useComputingTask = (props) => {
         return isNaN(ov) ? Math.PI : cv;  //returning Math.PI(decimal value) to show the invalid charcter message.
       }).transform((cv, ov) => {
         return ov.toString().includes('.') ? Math.PI : cv;
-      })
+      }),
   });
 
   const {
@@ -188,7 +199,6 @@ const useComputingTask = (props) => {
   const parseStatusMessage = (name) => {
     return errors?.[name]?.message || "";
   };
-
   const onAddTag = (tag) => {
     setListOfTags(prevValue => [...prevValue, { name: tag.name.trim(), value: tag.value.trim() }]);
     setIsDirty(true);
@@ -206,9 +216,33 @@ const useComputingTask = (props) => {
    * @param {object} data <store the study form data>
    */
 
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
     let createUpdateComputingResponce;
     if (Object.keys(props.computingSelectedRowData).length === 0 && props.computingSelectedRowData.constructor === Object) {
+      if (fileData.name === undefined || fileData.status !== SUCCESS) {
+        return;
+      }
+      setIsLoading(true);
+      let token, folderUrl, fileUrl;
+      const uid = uuidv4();
+      await getToken(instance, sasApiRequest).then((data) => {
+        token = data?.accessToken;
+      }).catch(err => {
+        setVariant(ERROR);
+        setSnackMessage(t("ComputingFailedMessage"));
+        setOpenSnack(true);
+        setIsLoading(false);
+      });
+      await getSasUrl(token).then((data) => {
+        folderUrl = `${data?.data?.fileShareUri}/${uid}${data?.data?.sasToken}&${RESTYPE}`;
+        fileUrl = `${data?.data?.fileShareUri}/${uid}/${fileData.name}${data?.data?.sasToken}`;
+      }).catch(err => {
+        setVariant(ERROR);
+        setSnackMessage(t("ComputingFailedMessage"));
+        setOpenSnack(true);
+        setIsLoading(false);
+      });
+
       createUpdateComputingResponce = createComputingTask({
         variables: {
           object: {
@@ -219,7 +253,7 @@ const useComputingTask = (props) => {
             study_resource_group_id: props.selectedStudyGroup?.study_resource_group_id,
             task_type: COMPUTING,
             tags: { data: listOfTags },
-            computing_executable_filepath: "",
+            computing_executable_filepath: `${uid}/${fileData.name}`,
             computing_platform_type: data.operatingSystem,
             computing_app_type: data.applicationType,
             input_data_model_id: data.inputModel,
@@ -231,15 +265,46 @@ const useComputingTask = (props) => {
           }
         }
       });
-      createUpdateComputingResponce.then(res => {
-        props.handleCloseComputingDialog(false, true);
+      createUpdateComputingResponce.then(async res => {
+        const taskId = res.data.insert_task_one.task_id;
+        await createFolder(folderUrl).then(async response => {
+          if (response.status === 201) {
+            await UploadToFileShare(fileData, fileUrl).then(res => {
+              if (res.status === 201) {
+                props.handleCloseComputingDialog(false, true);
+              }
+            }).catch(err => {
+              const deleteTask = deleteComputingTask({
+                variables: {
+                  taskId: taskId
+                }
+              });
+              setVariant(ERROR);
+              setSnackMessage(t("ComputingFailedMessage"));
+              setOpenSnack(true);
+              setIsLoading(false);
+            });
+          }
+        }).catch(err => {
+          const deleteTask = deleteComputingTask({
+            variables: {
+              taskId: taskId
+            }
+          });
+          setVariant(ERROR);
+          setSnackMessage(t("ComputingFailedMessage"));
+          setOpenSnack(true);
+          setIsLoading(false);
+        });
       }, err => {
         setVariant(ERROR);
         setSnackMessage(t("ComputingFailedMessage"));
         setOpenSnack(true);
+        setIsLoading(false);
       });
     }
     else {
+      setIsLoading(true);
       createUpdateComputingResponce = updateComputingTask({
         variables: {
           taskId: props.computingSelectedRowData?.task_id,
@@ -250,7 +315,7 @@ const useComputingTask = (props) => {
             description: data.description ? data.description : "",
             study_resource_group_id: props.selectedStudyGroup?.study_resource_group_id,
             task_type: COMPUTING,
-            computing_executable_filepath: "",
+            computing_executable_filepath: defaultValues.fileName,
             computing_platform_type: data.operatingSystem,
             computing_app_type: data.applicationType,
             input_data_model_id: data.inputModel,
@@ -277,6 +342,7 @@ const useComputingTask = (props) => {
         setVariant(ERROR);
         setSnackMessage(t("ComputingFailedMessage"));
         setOpenSnack(true);
+        setIsLoading(false);
       });
     }
 
@@ -322,7 +388,15 @@ const useComputingTask = (props) => {
     appTypeData,
     inputModel,
     outputModel,
-    measureList
+    measureList,
+    setFileData,
+    fileData,
+    setIsFileError,
+    isFileError,
+    defaultValues,
+    setIsDirty,
+    isLoading,
+    setIsLoading
   };
 };
 

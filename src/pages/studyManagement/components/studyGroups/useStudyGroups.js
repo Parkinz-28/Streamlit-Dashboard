@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { SUCCESS, CLICK_AWAY, COMPUTING } from "../../../../core/constants";
 import { taskStatusEnum } from "../../../../core/enums";
 import { GET_STUDY_GROUPS_RESOURCES, GET_COMPUTING_TASK } from "../../../../core/services/dataService/studyManagement/queries";
+import { useSelector } from 'react-redux';
+import { PRIVILEGES } from "../../../../core/constants";
+import { checkStudyPrivileges } from "../../../../core/utilities/privileges";
 // Every function must have comments
 /**
  * <Function description>
@@ -23,22 +26,28 @@ const useStudyGroups = (props) => {
     const [computingTask, setComputingTask] = useState(false);
     const [dataModel, setDataModel] = useState(false);
     const [resourceList, setResourceList] = useState([]);
+    const [searchValue, setSearchValue] = useState("");
     const [computingSelectedRowData, setComputingSelectedRowData] = useState({});
     const { t } = useTranslation();
     const { selectedStudyData, setOpenDialog, editStudyGroup, selectedGroup } = props;
+    const [applicationRoles, setApplicationRoles] = useState("");
+    const [newGroupsRoles, setNewGroupsRoles] = useState("");
+    const [editGroupsRoles, setEditGroupsRoles] = useState("");
+    const [newItemRoles, setNewItemRoles] = useState("");
+    const roles = useSelector((appSlice) => appSlice.appPrivileges);
     const handleStudyGroup = (studyGroup) => {
         setSelectedStudyGroup(studyGroup);
         getResourceList(studyGroup);
     };
-
-    const getResourceList = (studyGroup) => {
+    
+    const getResourceList = (studyGroup,searchValue='') => {
         const studyGropusResourceResp = getStudyGroupsResources({
             variables: {
                 "studyResourceGroupId": studyGroup.study_resource_group_id,
                 "objects":
                 {
                     "filter_tags": null,
-                    "filter_task_name": "",
+                    "filter_task_name": `%${searchValue}%`,
                     "filter_status": null
                 }
             }
@@ -46,9 +55,23 @@ const useStudyGroups = (props) => {
         studyGropusResourceResp.then((res) => {
             let groupData = [...res.data.search_tasks];
             setResourceList(groupData);
+            setSearchValue(searchValue);
         });
     }
 
+    const searchResources = (event, val) => {
+        if (val.length > 0) {
+            getResourceList(selectedGroup,val);
+        } else {
+            getResourceList(selectedGroup)
+        }
+
+    };
+    const clearSearch = (e, value) => {
+        if(value === '' || value === null){
+            getResourceList(selectedGroup)
+        }
+    }
     const getSelectedValue = (val) => {
         if (val === t('ComputingTask')) {
             setComputingTask(true);
@@ -59,13 +82,42 @@ const useStudyGroups = (props) => {
     }
 
     useEffect(() => {
+        if (roles?.application?.length > 0) {
+            setApplicationRoles(roles?.application[0]);
+        }
+        if (roles?.studies?.length > 0) {
+            let newStudyGroups = getNewGroupsRoles(roles?.studies);
+            setNewGroupsRoles(newStudyGroups);
+            let editStudyGroups = getEditGroupsRoles(roles?.studies);
+            setEditGroupsRoles(editStudyGroups);
+            let newItem = getNewItemRoles(roles?.studies);
+            setNewItemRoles(newItem);
+        }
         if (selectedGroup && selectedGroup.name) {
             setSelectedStudyGroup(selectedGroup);
             getResourceList(selectedGroup);
         }
 
-    }, [selectedGroup]);
+    }, [selectedGroup, roles]);
 
+    const getNewGroupsRoles = (studies) => {
+        const selectedStudy = getStudy(studies);
+        return (checkStudyPrivileges(selectedStudy, PRIVILEGES.STUDIES.NEW_STUDY_GROUP, selectedStudyData))
+    };
+    const getEditGroupsRoles = (studies) => {
+        const selectedStudy = getStudy(studies);
+        return (checkStudyPrivileges(selectedStudy, PRIVILEGES.STUDIES.EDIT_STUDY_GROUP, selectedStudyData))
+    };
+    const getNewItemRoles = (studies) => {
+        const selectedStudy = getStudy(studies);
+        return (checkStudyPrivileges(selectedStudy, PRIVILEGES.STUDIES.NEW_RESOURCE, selectedStudyData))
+    };
+    const getStudy = (studies) => {
+        const selectedStudy = studies.filter(element => {
+            return element.scope_id === selectedStudyData?.study_id;
+        })
+        return selectedStudy;
+    };
     const handleResourceRowSelection = (selectedData) => {
         if (selectedData.status === taskStatusEnum.Draft) {
             if (selectedData.task_type === COMPUTING) {
@@ -100,7 +152,7 @@ const useStudyGroups = (props) => {
         if (reason === CLICK_AWAY) return;
         setOpenSnack(false);
     };
-
+    
     return {
         selectedStudyGroup,
         setOpenDialog,
@@ -114,6 +166,13 @@ const useStudyGroups = (props) => {
         openSnack, setOpenSnack,
         variant, setVariant, snackMessage, setSnackMessage, handleSnackClose, dataModel, setDataModel, handleCloseDataDialog, resourceList, handleResourceRowSelection, computingSelectedRowData, setComputingSelectedRowData
         , data, loading,
+        applicationRoles,
+        newGroupsRoles,
+        editGroupsRoles,
+        newItemRoles,
+        searchResources,
+        searchValue,
+        clearSearch
     }
 };
 

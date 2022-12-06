@@ -39,7 +39,6 @@ const useRoleManagement = () => {
 	const { t } = useTranslation();
 
 	const roles = useSelector((appSlice) => appSlice.appPrivileges);
-
 	useEffect(() => {
 		handleRole(ROLE_ACCESS_APPLICATION);
 		handleStudy(ROLE_ACCESS_STUDIES);

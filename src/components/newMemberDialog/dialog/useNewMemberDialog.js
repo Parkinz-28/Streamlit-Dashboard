@@ -1,16 +1,16 @@
 import { useMsal } from "@azure/msal-react";
 import { useEffect, useState } from "react";
 import { useMutation } from "@apollo/client";
-import getActiveDirectoryUsers from "../../../../core/services/userService/userService.js";
-import { getToken } from "../../../../core/services/authService/authService";
-import { ADD_MEMBER } from "../../../../core/services/dataService/role/mutations";
-import { ERROR, SUCCESS, INVALID, VALID } from "../../../../core/constants";
+import getActiveDirectoryUsers from "../../../core/services/userService/userService.js";
+import { getToken } from "../../../core/services/authService/authService";
+import { ADD_MEMBER } from "../../../core/services/dataService/role/mutations";
+import { ERROR, SUCCESS, INVALID, VALID } from "../../../core/constants";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
-import { ADD_MEMBER_MIN_CHAR_COUNT } from "../../../../core/config";
-import { loginRequest } from "../../../../core/services/authService/authConfig.js";
+import { ADD_MEMBER_MIN_CHAR_COUNT } from "../../../core/config";
+import { loginRequest } from "../../../core/services/authService/authConfig.js";
 
 const useNewMemberDialog = (props) => {
     const { instance, accounts } = useMsal();
@@ -124,12 +124,15 @@ const useNewMemberDialog = (props) => {
             family_name: item.surname ? item.surname : "",
             my_roles: {
                 data: {
-                    role: props.role.role
+                    role: props.role?.role ? props.role?.role : props.role
                 }
             }
         };
-        if (props.role.description.split("|")[0] === "Study") {
+        if (props.role?.description?.split("|")[0] === (t("Study"))) {
             userData.my_roles.data.study_id = props.studyDetails.study_id;
+        }
+        else if (props.projectId) {
+            userData.my_roles.data.project_id = props.projectId;
         }
         setValue(t("Mail"), item.mail);
         setAddMemberData(userData);

@@ -1,1 +1,1 @@
-export { default as NewMemberDialog } from "./dialog/NewMemberDialog";
+export { default as NewMemberDialog } from "../../../components/newMemberDialog/dialog/NewMemberDialog";

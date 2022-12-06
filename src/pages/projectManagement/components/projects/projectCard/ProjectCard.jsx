@@ -121,7 +121,7 @@ function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
             justifyContent: "flex-end"
         },
         fadedTags: {
-            opacity:`${data.status === projectStatus.ON_HOLD ||
+            opacity: `${data.status === projectStatus.ON_HOLD ||
                 data.status === projectStatus.ARCHIVED ? "0.4" : 1}`
         }
     }));
@@ -149,6 +149,8 @@ function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
         openConfirmationDialog,
         setConfirmationDialog,
         handleArchiveUpdate,
+        projectRoles,
+        applicationRoles
     } = useProjectCard();
     const { t } = useTranslation();
 
@@ -207,7 +209,7 @@ function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
                                 }}
                                 disablePortal={false}
                                 keepOpened={true}
-                                dataList={dropDownMenus}
+                                dataList={(applicationRoles[0]?.privileges.includes(t("ViewArchivingBtn")) || projectRoles[0]?.privileges.includes(t("ViewArchivingBtn"))) ? dropDownMenus : dropDownMenus.slice(0, 2)}
                                 onClickOutside={(e) => {
                                     setAnchorEl(null);
                                 }}
@@ -219,7 +221,7 @@ function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
                             {
                                 openDialog && (
                                     <ProjectMembers projectId={data.project_id} openDialog={openDialog}
-                                        closeMemberDialog={closeMemberDialog} />
+                                        closeMemberDialog={closeMemberDialog} projectRoles={projectRoles} applicationRoles={applicationRoles} />
                                 )
                             }
                             <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data} />

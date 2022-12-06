@@ -12,61 +12,74 @@ import {
   HvPanel,
   HvTableContainer
 } from "@hitachivantara/uikit-react-core";
-import Divider from '@mui/material/Divider';
 import { People, Add } from "@hitachivantara/uikit-react-icons"
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 import UserListView from "../../../../../components/userDetailsListView/UserListView";
+import { NewMemberDialog } from "../../../../roleManagement/components";
+import { SnackBarView } from "../../../../../components";
 
 const useStyles = makeStyles((theme) => ({
-    studyGroupLeftPanel: {
-        padding : '0 12px',
-        borderRight: `3px solid ${theme.hv.palette.atmosphere.atmo3}`,
+  studyGroupLeftPanel: {
+    padding: '0 12px',
+    borderRight: `3px solid ${theme.hv.palette.atmosphere.atmo3}`,
+  },
+  dialogBorder: {
+    borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    padding: 15,
+    width: 'auto'
+  },
+  groups: {
+    display: 'flex',
+    flexDirection: 'column'
+  },
+  dialogPopUp: {
+    "& .HvDialog-paper": {
+      minWidth: '800px',
     },
-    dialogBorder: {
-        borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-        padding: 15,
-        width: 'auto'
-      },
-    groups: {
-        display: 'flex',
-        flexDirection: 'column'
-    },
-    dialogPopUp: {
-        "& .HvDialog-paper": {
-            minWidth: '800px',
-        },
-        "& .HvDialog-closeButton": {
-            display:'none'
-        }
-    },
-    listSelectedColor: {
-			background: theme.hv.palette.accent.acce5
-		},
-    addMemberBtn: {
-      padding: '20px 0px 20px 23px',
-    },
-    searchBox: {
-      padding: '20px 20px 0px 0px'
-    },
-    memberTable: {
-      display:'flex',
-      overflowX: 'auto'
-    },
-    dialogActions: {
-      margin: '0 20px',
-      padding: '20px 0'
+    "& .HvDialog-closeButton": {
+      display: 'none'
     }
+  },
+  listSelectedColor: {
+    background: theme.hv.palette.accent.acce5
+  },
+  addMemberBtn: {
+    padding: '20px 0px 20px 23px',
+  },
+  searchBox: {
+    padding: '20px 20px 0px 0px'
+  },
+  memberTable: {
+    display: 'flex',
+    overflowX: 'auto'
+  },
+  dialogActions: {
+    margin: '0 20px',
+    padding: '20px 0'
+  },
+  rightBase: { display: "flex", justifyContent: "flex-end" },
+  buttonMargin: { margin: "20px 20px 0 0" },
 }));
 
 function ProjectMembers(props) {
-    const {
-        handleCancelDialog,
-        roleSelected,
-        setRoleSelected,
-        selectedAccess,
-        onSearch, 
-        search
-    } = useProjectMembers(props);
+  const {
+    handleCancelDialog,
+    roleSelected,
+    setRoleSelected,
+    selectedAccess,
+    onSearch,
+    search,
+    showNewMember,
+    showNewMemberDialog,
+    closeNewMemberDialog,
+    updateExitingList,
+    openSnack,
+    snackMessage,
+    variant,
+    handleSnackClose,
+    refreshData,
+    handleRefreshState
+  } = useProjectMembers(props);
 
   const { t } = useTranslation();
   const appStyles = defaultAppStyles();
@@ -81,50 +94,63 @@ function ProjectMembers(props) {
         onClose={handleCancelDialog}
         className={styling.dialogPopUp}
       >
-        <HvGrid spacing={0} container>
-          <HvGrid item md={9}>
+        <HvGrid container>
+          <HvGrid item xs={6}>
             <HvDialogTitle customIcon={<People />}>
               {t("ProjectMemnerLabel")}
             </HvDialogTitle>
-            </HvGrid>
-            <HvGrid item md={3}>
-            <HvInput
-              className={`${appStyles.inputDefaultStyle} ${styling.searchBox}`}
-              type="search"
-              placeholder="Search"
-              onEnter={(e, value) => onSearch(e, value)}
-            />
-            </HvGrid>
+          </HvGrid>
+          <HvGrid item xs={6} className={styling.rightBase}>
+            <HvButton
+              startIcon={<Add color="white" />}
+              category="primary"
+              id={"add_new_member"}
+              className={styling.buttonMargin}
+              onClick={showNewMember}
+            >
+              {" "}
+              {t('AddMember')}
+            </HvButton>
+            <HvInput type="search" placeholder="Search" className={`${appStyles.inputDefaultStyle} ${styling.searchBox}`} onEnter={(e, value) => onSearch(e, value)} />
+          </HvGrid>
         </HvGrid>
 
         <HvPanel className={styling.memberTable}>
           <HvGrid container spacing={0} className={styling.dialogBorder}>
             <HvGrid item>
-                  <HvButton onClick={() => {setRoleSelected("PROJECT_MANAGER")}} className={roleSelected === t('PROJECT_MANAGER') ? styling.listSelectedColor : ''} category="ghost">{t("Managers")}</HvButton>
-                  <HvButton onClick={() => {setRoleSelected("PROJECT_ENGINEER") }} className={roleSelected === t('PROJECT_ENGINEER') ? styling.listSelectedColor : ''} category="ghost">{t("Engineers")}</HvButton>
+              <HvButton onClick={() => { setRoleSelected("PROJECT_MANAGER") }} className={roleSelected === t('PROJECT_MANAGER') ? styling.listSelectedColor : ''} category="ghost">{t("Managers")}</HvButton>
+              <HvButton onClick={() => { setRoleSelected("PROJECT_ENGINEER") }} className={roleSelected === t('PROJECT_ENGINEER') ? styling.listSelectedColor : ''} category="ghost">{t("Engineers")}</HvButton>
             </HvGrid>
           </HvGrid>
 
+
           <HvTableContainer className={styling.projectGroupPanel}>
-            <UserListView searchString={search} pagination={false} selectedAccess={selectedAccess} projectId={props.projectId} role={roleSelected}/>
-            <HvButton className={styling.addMemberBtn} startIcon={<Add />} category="ghost" aria-label="Add">
-            {t("AddMember")}
-          </HvButton>
-          <Divider className={styling.dividerBorder}></Divider>
+            <UserListView searchString={search} pagination={false} selectedAccess={selectedAccess} projectId={props.projectId} role={roleSelected} applicationRoles={(props.applicationRoles[0]?.privileges.includes(t("AddingMemberProjec")) || props.projectRoles[0]?.privileges.includes(t("AddingMemberProjec")))} />
+            {(props.applicationRoles[0]?.privileges.includes(t("AddingMemberProject")) || props.projectRoles[0]?.privileges.includes(t("AddingMemberProject"))) ?
+              <HvButton className={styling.addMemberBtn} startIcon={<Add />} category="ghost" aria-label="Add">
+                {t("AddMember")}
+              </HvButton> : ""}
           </HvTableContainer>
-          
+
         </HvPanel>
-        
+
 
         <HvDialogActions className={styling.dialogActions}>
           <HvButton id="close" category="ghost" onClick={handleCancelDialog}>
             {t("Close")}
           </HvButton>
-          <HvButton id="save" category="primary">
-            {t("Save")}
-          </HvButton>
         </HvDialogActions>
-      </HvDialog>
+      </HvDialog >
+      {
+        showNewMemberDialog && <NewMemberDialog open={showNewMemberDialog} close={closeNewMemberDialog}
+          role={roleSelected} projectId={props.projectId} refresh={updateExitingList} />
+      }
+      <SnackBarView
+        openSnack={openSnack}
+        handleSnackClose={handleSnackClose}
+        snackMessage={snackMessage}
+        variant={variant}
+      />
     </>
   );
 }

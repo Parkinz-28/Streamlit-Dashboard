@@ -7,10 +7,9 @@ import { Login } from "../pages";
 import NotFoundView from "../pages/notFound/NotFoundView";
 import { makeStyles, useTheme } from "@mui/styles";
 import { HEADER_FIXED_HEIGHT } from "./../core/constants";
-import useApp from "./useApp";
+
 
 function AppView() {
-  const { data, loading, error } = useApp();
   const useStyles = makeStyles((theme) => ({
     header: {
       height: HEADER_FIXED_HEIGHT,

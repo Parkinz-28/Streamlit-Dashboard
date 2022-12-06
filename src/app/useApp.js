@@ -14,17 +14,7 @@ import { setPrivileges } from "./appSlice";
  */
 
 const useApp = () => {
-	const { data, loading, error } = useQuery(GET_USER_ROLE_PRIVILEGES);
-
-	const dispatch = useDispatch();
-
-	useEffect(() => {
-		if (data) {
-			dispatch(setPrivileges(data));			
-		}
-	})
-
-	return { data, loading, error };
+	
 };
 
 export default useApp;
