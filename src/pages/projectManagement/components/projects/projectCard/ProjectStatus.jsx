@@ -37,7 +37,7 @@ function ProjectStatus(props) {
         },
         archiveLabel: {
             marginTop: '8px'
-        }
+        },
     }));
     const containerStyles = useStyles();
 
@@ -56,7 +56,7 @@ function ProjectStatus(props) {
                     :
                     props.data.status === projectStatus.COMPLETED ?
                         <HvGrid className={containerStyles.commonStyles}>
-                            <HvBadge icon={<img src={ICONS.COMPLETED} />} />
+                            <HvBadge icon={<img src={ICONS.COMPLETED} />} className={containerStyles.badgeStyles} />
                             <HvTypography className={containerStyles.completedTextStyles}>{t("Completed")}</HvTypography>
                         </HvGrid> :
                         props.data.status === projectStatus.ARCHIVED ?
@@ -67,7 +67,7 @@ function ProjectStatus(props) {
                             props.data.status === projectStatus.ON_HOLD ?
                                 <HvGrid className={containerStyles.commonStyles}>
                                     <HvBadge icon={<Pause />} />
-                                    <HvTypography style={{ marginTop: "8px" }}>{t("OnHold")}</HvTypography>
+                                    <HvTypography className={containerStyles.archiveLabel} > {t("OnHold")}</HvTypography>
                                 </HvGrid> :
                                 ""
             }
