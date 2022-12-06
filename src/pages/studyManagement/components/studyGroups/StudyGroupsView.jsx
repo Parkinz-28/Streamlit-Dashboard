@@ -144,7 +144,9 @@ function StudyGroupsView(props) {
         applicationRoles,
         newGroupsRoles,
         editGroupsRoles,
-        newItemRoles
+        newItemRoles,
+        searchResources,
+        searchValue,
     } = useStudyGroups(props);
     const theme = useTheme();
     const classes = useStyles();
@@ -230,7 +232,7 @@ function StudyGroupsView(props) {
                                                     }
                                                 </HvGrid>
                                                 <HvGrid item xs={2} sm={2} md={5} lg={5} xl={5}>
-                                                    <HvInput disabled className={appStyles.inputDefaultStyle} type="search" placeholder="Search" />
+                                                    <HvInput className={appStyles.inputDefaultStyle} type="search" placeholder="Search" onEnter={searchResources} />
                                                 </HvGrid>
                                                 <HvGrid item xs={2} sm={2} md={1} lg={1} xl={1}>
                                                     <HvButton disabled icon><Filters /></HvButton>
@@ -242,7 +244,7 @@ function StudyGroupsView(props) {
                             </HvPanel>
                         </HvGrid>
                         <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
-                            {!loading ? resourceList?.length === 0 ?
+                            {!loading ? resourceList?.length === 0  && !searchValue?
                                 <HvPanel className={classes.resourceGroupPanelCss}>
                                     <div className={classes.content}>
                                         <div>
@@ -260,7 +262,7 @@ function StudyGroupsView(props) {
                                         </div>
                                     </div>
                                 </HvPanel>
-                                : <StudyResourceListView selectedStudyData={selectedStudyData} resourceList={resourceList} onRowSelection={handleResourceRowSelection} /> : <HvLoading className={classes.content} />}
+                                : <StudyResourceListView selectedStudyData={selectedStudyData} searchValue={searchValue} resourceList={resourceList} onRowSelection={handleResourceRowSelection} /> : <HvLoading className={classes.content} />}
                         </HvGrid>
                     </HvGrid>
                 </HvGrid>

@@ -26,6 +26,7 @@ const useStudyGroups = (props) => {
     const [computingTask, setComputingTask] = useState(false);
     const [dataModel, setDataModel] = useState(false);
     const [resourceList, setResourceList] = useState([]);
+    const [searchValue, setSearchValue] = useState("");
     const [computingSelectedRowData, setComputingSelectedRowData] = useState({});
     const { t } = useTranslation();
     const { selectedStudyData, setOpenDialog, editStudyGroup, selectedGroup } = props;
@@ -39,14 +40,14 @@ const useStudyGroups = (props) => {
         getResourceList(studyGroup);
     };
 
-    const getResourceList = (studyGroup) => {
+    const getResourceList = (studyGroup,searchValue='') => {
         const studyGropusResourceResp = getStudyGroupsResources({
             variables: {
                 "studyResourceGroupId": studyGroup.study_resource_group_id,
                 "objects":
                 {
                     "filter_tags": null,
-                    "filter_task_name": "",
+                    "filter_task_name": `%${searchValue}%`,
                     "filter_status": null
                 }
             }
@@ -54,8 +55,18 @@ const useStudyGroups = (props) => {
         studyGropusResourceResp.then((res) => {
             let groupData = [...res.data.search_tasks];
             setResourceList(groupData);
+            setSearchValue(searchValue);
         });
     }
+
+    const searchResources = (event, val) => {
+        if (val.length > 0) {
+            getResourceList(selectedGroup,val);
+        } else {
+            getResourceList(selectedGroup)
+        }
+
+    };
 
     const getSelectedValue = (val) => {
         if (val === t('ComputingTask')) {
@@ -154,7 +165,11 @@ const useStudyGroups = (props) => {
         applicationRoles,
         newGroupsRoles,
         editGroupsRoles,
-        newItemRoles
+        newItemRoles,
+        searchResources,
+        searchValue,
+
+
     }
 };
 
