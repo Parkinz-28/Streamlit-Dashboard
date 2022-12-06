@@ -72,7 +72,7 @@ const UserListView = (props) => {
                 style: { width: 40, paddingLeft: "10px" },
                 Cell: (cellData) => {
                     return (<>
-                            <ProfilePic value={cellData.cell.row.original.userID} />
+                        <ProfilePic value={cellData.cell.row.original.userID} />
                     </>
                     )
                 },
@@ -93,12 +93,15 @@ const UserListView = (props) => {
                 style: { width: 40, paddingRight: "15px" },
                 Cell: (cellData) => {
                     return (
-                        cellData?.cell?.row?.original?.userID?.user_id === msal.instance?.getActiveAccount()?.idTokenClaims?.oid || (instance?.data?.length <=1 && cellData?.cell?.row?.original.userID.role === PROJECT_MANAGER) ?                     
-                       <></>
-                        :
-                        <HvButton icon aria-label="Close" id="Close" onClick={(e) => setCurrentRow(cellData.cell)}>                          
-                            <Close />                                             
-                        </HvButton>
+                        <>
+                            {(props.applicationRoles[0]?.privileges.includes(t("RemovingMembersProject")) || props.projectRoles[0]?.privileges.includes(t("RemovingMembersProject"))) ?
+                                cellData?.cell?.row?.original?.userID?.user_id === msal.instance?.getActiveAccount()?.idTokenClaims?.oid || (instance?.data?.length <= 1 && cellData?.cell?.row?.original.userID.role === PROJECT_MANAGER) ?
+                                    <></>
+                                    :
+                                    < HvButton icon aria-label="Close" id="Close" onClick={(e) => setCurrentRow(cellData.cell)}>
+                                        <Close />
+                                    </HvButton> : ""}
+                        </>
                     );
                 }
             }
@@ -108,7 +111,7 @@ const UserListView = (props) => {
     const tableData = getTableData(useTheme())
 
     const { data, isLoading, columns, setCurrentRow, openRevoke, hideNewMemberDialog, rowValue, handleListRefresh, openSnack, variant, snackMessage, handleSnackClose } = useUserList(props, tableData);
-    
+
     const instance = useHvData(
         {
             data,
@@ -118,6 +121,8 @@ const UserListView = (props) => {
         useHvGlobalFilter,
         useHvPagination
     );
+
+    const canRemoveUserProject = (props.applicationRoles[0]?.privileges.includes("ASSIGNPROJECT_ROLES") || props.projectRoles[0]?.privileges.includes("ASSIGNPROJECT_ROLES")) ? true : false
 
     useEffect(() => {
         instance?.setGlobalFilter(props.searchString);
@@ -147,9 +152,9 @@ const UserListView = (props) => {
                 : <div className={classes.loaderContainer}>
                     <HvLoading />
                 </div>
-            } 
-            {   
-               openRevoke && <RevokeMemberDialogView openDialog={openRevoke} close={hideNewMemberDialog} refreshList={handleListRefresh} rowValue={rowValue} /> 
+            }
+            {
+                openRevoke && <RevokeMemberDialogView openDialog={openRevoke} close={hideNewMemberDialog} refreshList={handleListRefresh} rowValue={rowValue} />
             }
             <SnackBarView
                 openSnack={openSnack}
@@ -157,13 +162,13 @@ const UserListView = (props) => {
                 snackMessage={snackMessage}
                 variant={variant}
             />
-            </>
+        </>
     )
 };
 UserListView.propTypes = {
     canRemoveUser: PropTypes.bool,
 }
 UserListView.defaultProps = {
-    canRemoveUser: true,
+    canRemoveUser: true
 }
 export default UserListView;

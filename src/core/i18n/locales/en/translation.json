@@ -165,5 +165,10 @@
     "FailedToRemove": "Failed to remove",
     "HasBeenRemovedFrom": "has been removed from",
     "From": "from",
-    "RevokePermission": "Revoke this member permission?"
+    "RevokePermission": "Revoke this member permission?",
+    "ArchivingViewer": "ASSIGN_APP_ROLES",
+    "ViewArchivingBtn": "EDIT_PROJECT_STATUS",
+    "AddingMemberProject": "ASSIGN_PROJECT_ROLES",
+    "RemovingMembersProject": "REVOKE_PROJECT_ROLES",
+    "NewProjectCreator": "NEW_PROJECT"
 }

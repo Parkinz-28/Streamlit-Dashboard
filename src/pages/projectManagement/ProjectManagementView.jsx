@@ -75,7 +75,9 @@ function ProjectManagementView({ projectName, projectType }) {
     selectedTagName,
     setSelectedTagName,
     searchValue,
-    refetchSearchProjects
+    refetchSearchProjects,
+    projectRoles,
+    applicationRoles
   } = useProjectManagement();
   const { t } = useTranslation();
   const styling = useStyles();
@@ -92,7 +94,7 @@ function ProjectManagementView({ projectName, projectType }) {
             </HvTypography>
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
-            <HvButton
+            {applicationRoles && applicationRoles[0]?.privileges.includes(t("NewProjectCreator")) ? <HvButton
               startIcon={<Add color="white" />}
               category="primary"
               className={styling.buttonMargin}
@@ -102,7 +104,7 @@ function ProjectManagementView({ projectName, projectType }) {
             >
               {" "}
               {t("NewProject")}
-            </HvButton>
+            </HvButton> : ""}
             {open && (
               <CreateNewProject
                 open={open}
@@ -115,13 +117,13 @@ function ProjectManagementView({ projectName, projectType }) {
             </HvButton>
           </HvGrid>
         </HvGrid >
-        {display ? <HvContainer className={styling.containerStyling}> 
-        <TagFiltersView selectedTagName={selectedTagName} setSelectedTagName={setSelectedTagName} applyFilterData={applyFilterData}
-          setApplyFilterData={setApplyFilterData} pageName={PROJECT} className={styling.tagFilterView} showUsers = {true} showDate = {true} showProjectTags = {true} />
+        {display ? <HvContainer className={styling.containerStyling}>
+          <TagFiltersView selectedTagName={selectedTagName} setSelectedTagName={setSelectedTagName} applyFilterData={applyFilterData}
+            setApplyFilterData={setApplyFilterData} pageName={PROJECT} className={styling.tagFilterView} showUsers={true} showDate={true} showProjectTags={true} />
         </HvContainer > : ""}
       </HvContainer>
       <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
-        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} display={display} refetchSearchProjects={refetchSearchProjects}/> : ""}
+        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} display={display} refetchSearchProjects={refetchSearchProjects} allProjectsData={allProjectsData} /> : ""}
       </HvGrid>
       <SnackBarView
         openSnack={openSnack}

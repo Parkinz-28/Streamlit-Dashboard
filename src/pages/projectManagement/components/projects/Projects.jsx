@@ -7,10 +7,10 @@ import { makeStyles } from '@mui/styles';
 import { useTranslation } from 'react-i18next'
 import { Info } from "@hitachivantara/uikit-react-icons";
 
-function Projects({ initialDisplay, searchDisplay, dataSearchProjects, loadingSearchProjects, searchValue, display, refetchSearchProjects }) {
+function Projects({ initialDisplay, searchDisplay, dataSearchProjects, loadingSearchProjects, searchValue, display, refetchSearchProjects, allProjectsData }) {
 
     const { t } = useTranslation();
-    const { allProjectsData, pinnedProjectsData, count, fetchMore } = useProjectGridView();
+    const { pinnedProjectsData, count, fetchMore } = useProjectGridView();
     const useStyles = makeStyles((theme) => ({
         loadingStyles: {
             padding: "10%"

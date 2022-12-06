@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "../../core/enums";
 import { SUCCESS, CLICK_AWAY } from "../../core/constants";
 import { GET_ALL_PROJECTS, SEARCH_PROJECTS } from "../../core/services/dataService/projects/queries";
 import { useQuery, useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
+import { useSelector } from "react-redux";
 
 // Every function must have comments
 /**
@@ -28,7 +29,9 @@ const useProjectManagement = (props) => {
   const { t } = useTranslation();
   const [initialDisplay, setIntialDisplay] = useState(true);
   const [searchDisplay, setSearchDisplay] = useState(false);
-
+  const [projectRoles, setProjectRoles] = useState("");
+  const [applicationRoles, setApplicationRoles] = useState("")
+  const roles = useSelector((appSlice)=>appSlice.appPrivileges);
   const [applyFilterData, setApplyFilterData] = useState({ 
     users : [],
     ProjectState : [],
@@ -39,10 +42,21 @@ const useProjectManagement = (props) => {
    })
   const [selectedTagName, setSelectedTagName] = useState("")
 
+  useEffect(()=>{
+    if(roles?.application.length > 0){
+      setApplicationRoles(roles?.application)
+    }
+    if(roles?.projects.length > 0){
+      setProjectRoles(roles?.projects)
+    }
+  })
 
   const onProjectDisplayTypeChange = (displayType) => {
     setProjectDisplayType(displayType);
   };
+
+  const checking1 = applicationRoles[0]?.privileges.includes(t("ArchivingViewer"))
+  const checking = checking1 ? null : "{DRAFT, ACTIVE, COMPLETED, ON_HOLD}"
 
   const {
     data: allProjectsData,
@@ -51,7 +65,7 @@ const useProjectManagement = (props) => {
   } = useQuery(GET_ALL_PROJECTS, {
     variables: {
       objects: {
-        filter_status: null,
+        filter_status: checking,
         filter_fromdate: null,
         filter_todate: null,
         filter_tags: null,
@@ -139,7 +153,9 @@ const useProjectManagement = (props) => {
     selectedTagName,
     setSelectedTagName,
     searchValue,
-    refetchSearchProjects
+    refetchSearchProjects,
+    projectRoles,
+    applicationRoles
   };
 };
 
