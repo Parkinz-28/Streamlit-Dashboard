@@ -123,6 +123,7 @@ function RoleManagementView(props) {
 
 	const classes = useStyles();
 	const { t } = useTranslation();
+	const privileges = applicationRoles && applicationRoles[0] && applicationRoles[0].privileges && applicationRoles[0].privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_APP_ROLES);
 	let studyData = studiesData ? studiesData.map((study) => {
 		return (
 			<HvListItem
@@ -216,7 +217,7 @@ function RoleManagementView(props) {
 							<HvTypography className={classes.titleFontHighlight}>{roleContent?.description?.split("|")[1]}</HvTypography>
 							</HvGrid>
 							<HvGrid item xs={6} className={classes.rightBase}>
-								{applicationRoles && applicationRoles[0] && applicationRoles[0].privileges && applicationRoles[0].privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_APP_ROLES) && 
+								{privileges &&
 								<HvButton
 									startIcon={<Add color="white" />}
 									category="primary"
@@ -233,7 +234,7 @@ function RoleManagementView(props) {
 							</HvGrid>
 						</HvGrid>
 						<HvContainer className={classes.listContainer}>
-						<UserListView pagination={true} selectedAccess={selectedAccess} role={roleContent.role} studyId={selectedStudy?.study_id} searchString={search} refreshState={refreshData} afterRefreshState={handleRefreshState} />
+						<UserListView pagination={true} selectedAccess={selectedAccess} role={roleContent.role} studyId={selectedStudy?.study_id} searchString={search} refreshState={refreshData} afterRefreshState={handleRefreshState} canRemoveUser={privileges}/>
 						</HvContainer>	
 						</>
 				}

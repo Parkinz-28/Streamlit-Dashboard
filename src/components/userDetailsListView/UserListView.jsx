@@ -63,7 +63,6 @@ const UserListView = (props) => {
     const { t } = useTranslation();
     const msal = useMsal();
     const pageSizeOptions = [10, 25, 50, 100];
-
     let getTableData = (theme) => {
         let tableData = [
             {
@@ -94,7 +93,7 @@ const UserListView = (props) => {
                 Cell: (cellData) => {
                     return (
                         <>
-                            {(props.applicationRoles[0]?.privileges.includes(t("RemovingMembersProject")) || props.projectRoles[0]?.privileges.includes(t("RemovingMembersProject"))) ?
+                            {props.applicationRoles ?
                                 cellData?.cell?.row?.original?.userID?.user_id === msal.instance?.getActiveAccount()?.idTokenClaims?.oid || (instance?.data?.length <= 1 && cellData?.cell?.row?.original.userID.role === PROJECT_MANAGER) ?
                                     <></>
                                     :
@@ -121,9 +120,7 @@ const UserListView = (props) => {
         useHvGlobalFilter,
         useHvPagination
     );
-
-    const canRemoveUserProject = (props.applicationRoles[0]?.privileges.includes("ASSIGNPROJECT_ROLES") || props.projectRoles[0]?.privileges.includes("ASSIGNPROJECT_ROLES")) ? true : false
-
+   
     useEffect(() => {
         instance?.setGlobalFilter(props.searchString);
     }, [props.searchString]);
@@ -167,8 +164,10 @@ const UserListView = (props) => {
 };
 UserListView.propTypes = {
     canRemoveUser: PropTypes.bool,
+    applicationRoles: PropTypes.bool
 }
 UserListView.defaultProps = {
-    canRemoveUser: true
+    canRemoveUser: true,
+    applicationRoles: true
 }
 export default UserListView;

@@ -125,7 +125,7 @@ function ProjectMembers(props) {
 
 
           <HvTableContainer className={styling.projectGroupPanel}>
-            <UserListView searchString={search} pagination={false} selectedAccess={selectedAccess} projectId={props.projectId} role={roleSelected} projectRoles={props.projectRoles} applicationRoles={props.applicationRoles} />
+            <UserListView searchString={search} pagination={false} selectedAccess={selectedAccess} projectId={props.projectId} role={roleSelected} applicationRoles={(props.applicationRoles[0]?.privileges.includes(t("AddingMemberProjec")) || props.projectRoles[0]?.privileges.includes(t("AddingMemberProjec")))} />
             {(props.applicationRoles[0]?.privileges.includes(t("AddingMemberProject")) || props.projectRoles[0]?.privileges.includes(t("AddingMemberProject"))) ?
               <HvButton className={styling.addMemberBtn} startIcon={<Add />} category="ghost" aria-label="Add">
                 {t("AddMember")}
