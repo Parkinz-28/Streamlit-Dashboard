@@ -7,7 +7,8 @@ import {
   WorkflowManagement,
   StudyManagement,
   NotFound,
-  RoleManagement
+  RoleManagement,
+  NoAccess
 } from "../pages";
 const AppRoutes = () => (
   <Routes>
@@ -20,6 +21,7 @@ const AppRoutes = () => (
     <Route path={`/${ROUTECONTANT.ROLE}`} element={<RoleManagement />} />
     <Route exact path="*" element={ <Navigate to={`/${ROUTECONTANT.NOTFOUND}`} replace />} />
     <Route exact path={`/${ROUTECONTANT.NOTFOUND}`} element={ <NotFound/>} />
+    <Route exact path={`/${ROUTECONTANT.NOACCESS}`} element={ <NoAccess/>} />
   </Routes>
 );
 

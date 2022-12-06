@@ -5,6 +5,7 @@ import AppRoutes from "./../routes/routes";
 import AppBarView from "../components/appBar/AppBarView";
 import { Login } from "../pages";
 import NotFoundView from "../pages/notFound/NotFoundView";
+import NoAccessView from "../pages/noAccess/NoAccessView";
 import { makeStyles, useTheme } from "@mui/styles";
 import { HEADER_FIXED_HEIGHT } from "./../core/constants";
 import useApp from "./useApp";
@@ -41,7 +42,7 @@ const classes = useStyles();
       `}
       </style>
     <div className="App">
-      <Router>
+      {/* <Router> */}
         <AuthenticatedTemplate>
           <header className={classes.header}>
             <AppBarView />
@@ -55,10 +56,11 @@ const classes = useStyles();
             <Routes>
               <Route exact path="/" element={<Login />} />
               <Route exact path="*" element={<NotFoundView />} />
+              <Route exact path="401" element={<NoAccessView />} />
             </Routes>
           </UnauthenticatedTemplate>
         </main>
-      </Router>
+      {/* </Router> */}
       </div>
       </>
   );

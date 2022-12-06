@@ -216,7 +216,7 @@ function RoleManagementView(props) {
 							<HvTypography className={classes.titleFontHighlight}>{roleContent?.description?.split("|")[1]}</HvTypography>
 							</HvGrid>
 							<HvGrid item xs={6} className={classes.rightBase}>
-								{applicationRoles && applicationRoles[0] && applicationRoles[0].privileges && applicationRoles[0].privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_APP_ROLES) && 
+								{/* {applicationRoles && applicationRoles[0] && applicationRoles[0].privileges && applicationRoles[0].privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_APP_ROLES) &&  */}
 								<HvButton
 									startIcon={<Add color="white" />}
 									category="primary"
@@ -227,7 +227,7 @@ function RoleManagementView(props) {
 									{" "}
 									{t('NewItemMembersLabel')}
 								</HvButton>
-								}
+								{/* } */}
 								<HvInput type="search" placeholder="Search" classes={{inputBorderContainer: classes.inputBorderContainer}} className={classes.inputBox} onEnter={(e, value) => onSearch(e, value)}/>
 
 							</HvGrid>

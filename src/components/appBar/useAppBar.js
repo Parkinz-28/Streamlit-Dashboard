@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from 'react-router'
+import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../core/routeConstants";
 import { handleLogout } from "../../core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";

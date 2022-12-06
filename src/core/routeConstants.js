@@ -6,7 +6,8 @@ const ROUTECONTANT = {
   WORKFLOW: "workflow",
   ROLE: "roles",
   LOGIN : "login",
-  NOTFOUND : "404"
+  NOTFOUND : "404",
+  NOACCESS : "401"
 }
 
 export default ROUTECONTANT;
