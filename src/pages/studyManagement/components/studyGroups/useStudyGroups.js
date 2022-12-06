@@ -39,7 +39,7 @@ const useStudyGroups = (props) => {
         setSelectedStudyGroup(studyGroup);
         getResourceList(studyGroup);
     };
-
+    
     const getResourceList = (studyGroup,searchValue='') => {
         const studyGropusResourceResp = getStudyGroupsResources({
             variables: {
@@ -67,7 +67,11 @@ const useStudyGroups = (props) => {
         }
 
     };
-
+    const clearSearch = (e, value) => {
+        if(value === '' || value === null){
+            getResourceList(selectedGroup)
+        }
+    }
     const getSelectedValue = (val) => {
         if (val === t('ComputingTask')) {
             setComputingTask(true);
@@ -148,7 +152,7 @@ const useStudyGroups = (props) => {
         if (reason === CLICK_AWAY) return;
         setOpenSnack(false);
     };
-
+    
     return {
         selectedStudyGroup,
         setOpenDialog,
@@ -168,8 +172,7 @@ const useStudyGroups = (props) => {
         newItemRoles,
         searchResources,
         searchValue,
-
-
+        clearSearch
     }
 };
 
