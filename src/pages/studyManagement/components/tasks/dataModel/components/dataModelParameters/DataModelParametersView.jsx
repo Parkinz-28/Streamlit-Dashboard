@@ -17,7 +17,7 @@ const useStyles = makeStyles((theme) => ({
         maxHeight: "32px",
         minHeight: "32px !important",
         margin: "0",
-        backgroundColor:theme.hv.palette.atmosphere.atmo2,
+        backgroundColor: theme.hv.palette.atmosphere.atmo2,
         flexDirection: 'row-reverse',
         borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         "&:hover": {
@@ -102,10 +102,10 @@ const getAccordion = (getFilterData, data, classes, t, appStyles, props, borderI
                                     </HvGrid>
                                     <HvGrid item xs={2} sm={2} md={6} lg={6} xl={6}>
                                         <div className={classes.rightBase}>
-                                            <HvButton id="addDataGroup" icon category="ghost" onClick={() => { }}>
+                                            <HvButton id="addDataGroup" icon category="ghost" onClick={(e)=>{props.handleCreateNewGroup();e.stopPropagation()}}>
                                                 <HvBadge icon={<ArchiveNew />} />
                                             </HvButton>
-                                            <HvButton id="addParam" icon category="ghost" onClick={() => { }}>
+                                            <HvButton id="addParam" icon category="ghost" onClick={(e)=>{props.handleCreateParameter();e.stopPropagation()}}>
                                                 <HvBadge icon={<Add />} />
                                             </HvButton>
                                         </div>
@@ -118,13 +118,13 @@ const getAccordion = (getFilterData, data, classes, t, appStyles, props, borderI
                                         <div className={classes.content}>
                                             <img className={classes.imagePadding} src={ICONS.DOC} />
                                             <HvTypography className={classes.textPadding} variant="disabledText" >
-                                            {t('NoResourceLabel')}
+                                                {t('NoResourceLabel')}
                                             </HvTypography>
                                             <div className={appStyles.secondaryLayoutBtn}>
                                                 <HvButton
                                                     startIcon={<Add />}
                                                     category="secondary"
-                                                    onClick={props.handleCreateParameter}
+                                                   onClick={(e)=>{props.handleCreateParameter();e.stopPropagation()}}
                                                 >
                                                     {" "}
                                                     {t('NewParameter')}
@@ -148,12 +148,12 @@ function DataModelParametersView(props) {
     const { t } = useTranslation();
     const appStyles = defaultAppStyles();
 
-    const { newGroupName } = props;
+    const { modelData } = props;
 
-    const { data, getFilterData } = useDataModelParameters(props, classes, newGroupName);
+    const { getFilterData } = useDataModelParameters(props);
 
     return (
-        <div> {data.length ? getAccordion(getFilterData, data, classes, t, appStyles, props, 0) : <div>
+        <div> {modelData.length ? getAccordion(getFilterData, modelData, classes, t, appStyles, props, 0) : <div>
             <HvPanel className={classes.groupPanelCss}>
                 <div className={classes.parametersPanelCss}>
                     <img className={classes.imagePadding} src={ICONS.DOC} />

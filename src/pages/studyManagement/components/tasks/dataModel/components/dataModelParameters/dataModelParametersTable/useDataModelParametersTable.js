@@ -92,6 +92,7 @@ const useDataModelParametersTable = (props, classes) => {
                     <HvDropDownMenu
                         keepOpened={false}
                         placement="left"
+                        className={classes.actionsDropdown}
                         onClick={(e, item) => alert(item.label)}
                         dataList={[
                             { id: "edit", label: EDIT, icon: <Edit /> },

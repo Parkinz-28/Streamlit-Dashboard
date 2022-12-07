@@ -23,6 +23,28 @@ const useDataModel = (props) => {
   const { t } = useTranslation();
   const { data, loading, error } = useQuery(GET_COMPUTING_STATE);
 
+  const _modelData = [
+    {
+      "dm_id": "",
+      "reference": "",
+      "name": "",
+      "description": "",
+      "state": "",
+      "study_id": "",
+      "study_resource_group_id": "",
+      "tags": [
+        {
+          "name": "",
+          "value": "",
+        },
+
+      ],
+      "nodes": []
+    }
+  ];
+
+  const [modelData, setModelDataa] = useState(_modelData[0].nodes ?? []);
+
   const dataModel = useQuery(GET_DATA_MODEL, {
     variables: {
       status: taskStatusEnum.Active,
@@ -108,26 +130,35 @@ const useDataModel = (props) => {
       reset();
     }
   }
-  const handleCreateNewGroup  = () => {
+  const handleCreateNewGroup = () => {
     setNewGroupState(true);
   };
-  const handleCreateParameter  = () => {
+  const handleCreateParameter = () => {
     setCreateParameter(true);
   };
-  const handleClose = (type,data={}) => {
+  const handleClose = (type, groupDetails = {}) => {
     if (type === CLOSE) {
       setNewGroupState(false);
-    } 
-    if(type == SUCCESS) {
-      setNewGroupName(data.groupName);
+    }
+    if (type == SUCCESS) {
+      modelData.push(
+        {
+          "group_id": null,
+          "name": groupDetails.groupName,
+          "type": "Group",
+          "nodes": [
+          ]
+        }
+      )
+      setModelDataa(modelData);
       setNewGroupState(false);
     }
-    
+
   };
   const handleCloseCreateParameter = (type) => {
     if (type === CLOSE) {
       setCreateParameter(false);
-    }  
+    }
   };
   return {
     onSubmit, listOfTags,
@@ -146,7 +177,8 @@ const useDataModel = (props) => {
     createParameter,
     handleCreateParameter,
     handleCloseCreateParameter,
-    newGroupName
+    newGroupName,
+    modelData
   };
 };
 

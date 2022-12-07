@@ -18,6 +18,8 @@ const useNewMemberDialog = (props) => {
     const [filterValue, setFilterValue] = useState([]);
     const [adToken, setAdToken] = useState();
     const [addMemberData, setAddMemberData] = useState();
+    const [isSaveinProcess, setIsSaveinProcess] = useState(false);
+
 
     const { t } = useTranslation();
     const [addMember] = useMutation(ADD_MEMBER);
@@ -88,6 +90,10 @@ const useNewMemberDialog = (props) => {
      * @param {*} value 
      */
     const onSubmit = (value) => {
+        if(isSaveinProcess) {
+            return;
+        }
+        setIsSaveinProcess(true);
         const addNewMember = addMember({
             variables: {
                 Objects: addMemberData
@@ -95,9 +101,11 @@ const useNewMemberDialog = (props) => {
         });
         addNewMember.then((res) => {
             if (res) {
+                setIsSaveinProcess(false);
                 props.refresh(true, SUCCESS);
             }
         }, () => {
+            setIsSaveinProcess(false);
             props.refresh(false, ERROR);
         });
     }
