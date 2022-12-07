@@ -17,6 +17,7 @@ import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 import UserListView from "../../../../../components/userDetailsListView/UserListView";
 import { NewMemberDialog } from "../../../../roleManagement/components";
 import { SnackBarView } from "../../../../../components";
+import { PRIVILEGES } from "../../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   studyGroupLeftPanel: {
@@ -51,7 +52,8 @@ const useStyles = makeStyles((theme) => ({
   },
   memberTable: {
     display: 'flex',
-    overflowX: 'auto'
+    overflowX: 'auto',
+    paddingBottom:'0px'
   },
   dialogActions: {
     margin: '0 20px',
@@ -59,6 +61,9 @@ const useStyles = makeStyles((theme) => ({
   },
   rightBase: { display: "flex", justifyContent: "flex-end" },
   buttonMargin: { margin: "20px 20px 0 0" },
+  projectGroupPanel: {
+    borderLeft:`3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+  }
 }));
 
 function ProjectMembers(props) {
@@ -101,6 +106,7 @@ function ProjectMembers(props) {
             </HvDialogTitle>
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
+          {(props.applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_PROJECT_ROLES) || props.projectRoles[0]?.privileges.includes(PRIVILEGES.PROJECTS.ASSIGN_PROJECT_ROLES)) ?
             <HvButton
               startIcon={<Add color="white" />}
               category="primary"
@@ -110,7 +116,8 @@ function ProjectMembers(props) {
             >
               {" "}
               {t('AddMember')}
-            </HvButton>
+            </HvButton> 
+            : "" }
             <HvInput type="search" placeholder="Search" className={`${appStyles.inputDefaultStyle} ${styling.searchBox}`} onEnter={(e, value) => onSearch(e, value)} />
           </HvGrid>
         </HvGrid>
@@ -125,11 +132,9 @@ function ProjectMembers(props) {
 
 
           <HvTableContainer className={styling.projectGroupPanel}>
-            <UserListView searchString={search} pagination={false} selectedAccess={selectedAccess} projectId={props.projectId} role={roleSelected} applicationRoles={(props.applicationRoles[0]?.privileges.includes(t("AddingMemberProjec")) || props.projectRoles[0]?.privileges.includes(t("AddingMemberProjec")))} />
-            {(props.applicationRoles[0]?.privileges.includes(t("AddingMemberProject")) || props.projectRoles[0]?.privileges.includes(t("AddingMemberProject"))) ?
-              <HvButton className={styling.addMemberBtn} startIcon={<Add />} category="ghost" aria-label="Add">
-                {t("AddMember")}
-              </HvButton> : ""}
+            <UserListView searchString={search} pagination={false} selectedAccess={selectedAccess} 
+            projectId={props.projectId} role={roleSelected} refreshState={refreshData} afterRefreshState={handleRefreshState}
+             applicationRoles={(props.applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_PROJECT_ROLES) || props.projectRoles[0]?.privileges.includes(PRIVILEGES.PROJECTS.ASSIGN_PROJECT_ROLES))} />
           </HvTableContainer>
 
         </HvPanel>

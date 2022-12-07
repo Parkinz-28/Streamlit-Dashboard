@@ -28,6 +28,7 @@ import { PROJECT_MANAGER } from "../../core/constants";
 const useStyles = makeStyles((theme) => ({
     containerClass: {
         padding: 0,
+        marginBottom: '60px',
         "& .HvContainer-root": {
             paddingRight: 0
         }
@@ -44,7 +45,6 @@ const useStyles = makeStyles((theme) => ({
     },
     noTextContainer: {
         display: "flex",
-        borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
         borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
         justifyContent: 'center'
     },
