@@ -102,10 +102,10 @@ const getAccordion = (getFilterData, data, classes, t, appStyles, props, borderI
                                     </HvGrid>
                                     <HvGrid item xs={2} sm={2} md={6} lg={6} xl={6}>
                                         <div className={classes.rightBase}>
-                                            <HvButton id="addDataGroup" icon category="ghost" onClick={props.handleCreateNewGroup}>
+                                            <HvButton id="addDataGroup" icon category="ghost" onClick={(e)=>{props.handleCreateNewGroup();e.stopPropagation()}}>
                                                 <HvBadge icon={<ArchiveNew />} />
                                             </HvButton>
-                                            <HvButton id="addParam" icon category="ghost" onClick={props.handleCreateParameter}>
+                                            <HvButton id="addParam" icon category="ghost" onClick={(e)=>{props.handleCreateParameter();e.stopPropagation()}}>
                                                 <HvBadge icon={<Add />} />
                                             </HvButton>
                                         </div>
@@ -124,7 +124,7 @@ const getAccordion = (getFilterData, data, classes, t, appStyles, props, borderI
                                                 <HvButton
                                                     startIcon={<Add />}
                                                     category="secondary"
-                                                    onClick={props.handleCreateParameter}
+                                                   onClick={(e)=>{props.handleCreateParameter();e.stopPropagation()}}
                                                 >
                                                     {" "}
                                                     {t('NewParameter')}

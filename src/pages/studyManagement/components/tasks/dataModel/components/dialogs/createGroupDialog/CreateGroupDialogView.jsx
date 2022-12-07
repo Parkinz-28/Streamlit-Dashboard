@@ -7,6 +7,7 @@ import { defaultAppStyles } from "../../../../../../../../core/themes/defaultApp
 import { CLOSE } from "../../../../../../../../core/constants";
 import ConfirmationDialogView from "../../../../../../../../components/confirmationDialog/ConfimationDialogView";
 import useCreateGroupDialog from "./useCreateGroupDialog";
+import { SnackBarView } from "../../../../../../../../components";
 const useStyles = makeStyles((theme) => ({
     studyGroupDialog: {
         width: "600px",
@@ -35,7 +36,10 @@ function CreateGroupDialog(props) {
         handleClose,
         openConfirmationDialog,
         setConfirmationDialog,
-        handleSubmit
+        handleSubmit,
+        handleSnackClose,
+        setOpenSnack,
+        openSnack
     } = useCreateGroupDialog({ closeDialog, modelData });
 
     return (
@@ -84,6 +88,12 @@ function CreateGroupDialog(props) {
                     </HvDialogActions>
                 </form>
             </HvDialog>
+            <SnackBarView
+                openSnack={openSnack}
+                handleSnackClose={handleSnackClose}
+                snackMessage={"Group Name Allready exites"}
+                variant={'error'}
+            />
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={() => { closeDialog(CLOSE) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
         </>
     )

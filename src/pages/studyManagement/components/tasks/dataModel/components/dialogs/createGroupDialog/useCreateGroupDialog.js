@@ -2,12 +2,13 @@ import { useState } from "react";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { INVALID, VALID, CLOSE, SUCCESS } from "../../../../../../../../core/constants";
+import { INVALID, VALID, CLOSE, SUCCESS, CLICK_AWAY } from "../../../../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 
 
 const useCreateGroupDialog = (props) => {
     const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+    const [openSnack, setOpenSnack] = useState(false);
     const { t } = useTranslation();
 
     const schema = yup.object().shape({
@@ -37,7 +38,7 @@ const useCreateGroupDialog = (props) => {
             props.closeDialog(SUCCESS,{groupName:getValues('name')});
             reset();
         } else {
-            alert("Group Name Allready exites");
+            setOpenSnack(true);
         }
         
     };
@@ -51,6 +52,11 @@ const useCreateGroupDialog = (props) => {
         }
     }
 
+    const handleSnackClose = (event, reason) => {
+        if (reason === CLICK_AWAY) return;
+        setOpenSnack(false);
+    };
+
     return {
         onSubmit,
         setValue,
@@ -61,7 +67,10 @@ const useCreateGroupDialog = (props) => {
         handleSubmit,
         handleClose,
         openConfirmationDialog,
-        setConfirmationDialog
+        setConfirmationDialog,
+        handleSnackClose,
+        setOpenSnack,
+        openSnack
     };
 };
 
