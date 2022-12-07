@@ -4,7 +4,7 @@ import { makeStyles } from "@mui/styles";
 import { Controller } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
 import { defaultAppStyles } from "../../../../../../../../core/themes/defaultAppStyles";
-import { CLOSE } from "../../../../../../../../core/constants";
+import { CLOSE, ERROR } from "../../../../../../../../core/constants";
 import ConfirmationDialogView from "../../../../../../../../components/confirmationDialog/ConfimationDialogView";
 import useCreateGroupDialog from "./useCreateGroupDialog";
 import { SnackBarView } from "../../../../../../../../components";
@@ -91,8 +91,8 @@ function CreateGroupDialog(props) {
             <SnackBarView
                 openSnack={openSnack}
                 handleSnackClose={handleSnackClose}
-                snackMessage={"Group Name Allready exites"}
-                variant={'error'}
+                snackMessage={t('DataModelParametersDuplicateGroup')}
+                variant={ERROR}
             />
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={() => { closeDialog(CLOSE) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
         </>
