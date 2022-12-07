@@ -171,5 +171,5 @@
     "AddingMemberProject": "ASSIGN_PROJECT_ROLES",
     "RemovingMembersProject": "REVOKE_PROJECT_ROLES",
     "NewProjectCreator": "NEW_PROJECT",
-    "DataModelParametersDuplicateGroup": "Group Name Allready exites"
+    "DataModelParametersDuplicateGroup": "Group must be unique."
 }
