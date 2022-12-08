@@ -10,7 +10,8 @@ import {
   HvDialogTitle,
   HvDialogActions,
   HvPanel,
-  HvTableContainer
+  HvTableContainer,
+  HvStack
 } from "@hitachivantara/uikit-react-core";
 import { People, Add } from "@hitachivantara/uikit-react-icons"
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
@@ -42,7 +43,8 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   listSelectedColor: {
-    background: theme.hv.palette.accent.acce5
+    background: theme.hv.palette.accent.acce5,
+    justifyContent: 'left'
   },
   addMemberBtn: {
     padding: '20px 0px 20px 23px',
@@ -63,6 +65,12 @@ const useStyles = makeStyles((theme) => ({
   buttonMargin: { margin: "20px 20px 0 0" },
   projectGroupPanel: {
     borderLeft:`3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+  },
+  roleButtons:{
+    width: '110px'
+  },
+  roleLabel: {
+    justifyContent: 'left'
   }
 }));
 
@@ -124,9 +132,13 @@ function ProjectMembers(props) {
 
         <HvPanel className={styling.memberTable}>
           <HvGrid container spacing={0} className={styling.dialogBorder}>
-            <HvGrid item>
-              <HvButton onClick={() => { setRoleSelected("PROJECT_MANAGER") }} className={roleSelected === t('PROJECT_MANAGER') ? styling.listSelectedColor : ''} category="ghost">{t("Managers")}</HvButton>
-              <HvButton onClick={() => { setRoleSelected("PROJECT_ENGINEER") }} className={roleSelected === t('PROJECT_ENGINEER') ? styling.listSelectedColor : ''} category="ghost">{t("Engineers")}</HvButton>
+            <HvGrid item className={styling.roleButtons}>
+              <HvStack>
+                <HvButton onClick={() => { setRoleSelected("PROJECT_MANAGER") }} className={roleSelected === t('PROJECT_MANAGER') ? styling.listSelectedColor : styling.roleLabel} category="ghost">{t("Managers")}</HvButton>
+              </HvStack>
+              <HvStack>
+                <HvButton onClick={() => { setRoleSelected("PROJECT_ENGINEER") }} className={roleSelected === t('PROJECT_ENGINEER') ? styling.listSelectedColor : styling.roleLabel} category="ghost">{t("Engineers")}</HvButton>
+              </HvStack>
             </HvGrid>
           </HvGrid>
 
