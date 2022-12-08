@@ -45,6 +45,7 @@ query MyQuery($userid: uuid!) {
       project_name
       short_name
       status
+      previous_status
       created_at
       updated_at
       project_stations {
@@ -74,6 +75,7 @@ query GetProjectByShortNameAndProjectName($projectName: String!, $shortName: Str
     created_at
     updated_at
     status
+    previous_status
     project_stations {
       station_id
       station_name
