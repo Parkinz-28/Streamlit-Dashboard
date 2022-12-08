@@ -219,7 +219,7 @@ const useComputingTask = (props) => {
   const onSubmit = async (data) => {
     let createUpdateComputingResponce;
     if (Object.keys(props.computingSelectedRowData).length === 0 && props.computingSelectedRowData.constructor === Object) {
-      if (fileData.name === undefined || fileData.status !== SUCCESS) {
+      if (Object.keys(fileData).length === 0) {
         return;
       }
       setIsLoading(true);
