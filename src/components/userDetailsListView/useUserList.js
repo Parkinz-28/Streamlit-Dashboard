@@ -79,7 +79,7 @@ const useUserList = (props, tableData) => {
   const handleListRefresh = (status, message) => {
     if (message === SUCCESS) {
       setRefreshData(status);
-      setSnackMessage(`${rowValue.name} ${t("HasBeenRemovedFrom")} ${(getRolesByTitleCase(rowValue.role))}s`);
+      setSnackMessage(`${rowValue.name} ${t("HasBeenRemovedFrom")} ${(getRolesByTitleCase(rowValue.role))}`);
       setOpenSnack(true);
       setVariant(SUCCESS)
     }

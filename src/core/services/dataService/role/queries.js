@@ -34,6 +34,7 @@ export const GET_ROLES = gql`
      project_name
      project_id
      user_id
+     study_id
    }
   }`;
 

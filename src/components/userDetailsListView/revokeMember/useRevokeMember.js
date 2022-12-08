@@ -42,11 +42,11 @@ const useRevokeMember = (props) => {
                 props.close(false);
             }
              setOpenSnack(true);
-             setSnackMessage(`${t("FailedToRemove")} ${details.name} ${t("From")} ${getRolesByTitleCase(details.role)}s`)
+             setSnackMessage(`${t("FailedToRemove")} ${details.name} ${t("From")} ${getRolesByTitleCase(details.role)}`)
              setVariant(ERROR);
         }).catch(err => {
              setOpenSnack(true);
-             setSnackMessage(`${t("FailedToRemove")} ${details.name} ${t("From")} ${getRolesByTitleCase(details.role)}s`)
+             setSnackMessage(`${t("FailedToRemove")} ${details.name} ${t("From")} ${getRolesByTitleCase(details.role)}`)
              setVariant(ERROR);
         })
     }

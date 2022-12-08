@@ -71,6 +71,9 @@ function NewMemberDialog(props) {
 			"& .HvSelectionList-listbox": {
 				paddingBottom: "0"
 			}
+		},
+		dialogContentScroller: {
+			height: "180px"
 		}
 	}));
 
@@ -90,7 +93,7 @@ function NewMemberDialog(props) {
 				<HvDialogTitle id={t("NewMember")}>{t("NewMember")}</HvDialogTitle>
 				<Divider className={classes.diveder}></Divider>
 				<form onSubmit={handleSubmit(onSubmit)} mode="onBlur" autoComplete="off">
-					<HvDialogContent className={appStyles.dialogContentScroller}>
+					<HvDialogContent className={classes.dialogContentScroller}>
 						<HvTypography id={t("AddTagButton")} className={classes.emailTitle}>{t("AddTagButton")}</HvTypography>
 						<Controller
 							name="mail"

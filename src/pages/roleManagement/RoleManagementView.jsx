@@ -182,7 +182,6 @@ function RoleManagementView(props) {
 					</HvListItem>
 					{studyData && studyData.length > 0 ?
 						<HvListItem
-							onClick={() => { handleStudy(ROLE_ACCESS_STUDIES); setSelectedAccess(t('StudiesLabel')); } } 
 							className={classes.listItems}
 							classes={{
 								selected: classes.listSelected

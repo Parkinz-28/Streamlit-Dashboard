@@ -128,7 +128,7 @@ const useNewMemberDialog = (props) => {
         let userData = {
             email_id: item.mail ? item.mail : "",
             user_id: item.id ? item.id : "",
-            given_name: item.displayName ? item.displayName : "",
+            given_name: item.givenName ? item.givenName : "",
             family_name: item.surname ? item.surname : "",
             my_roles: {
                 data: {
