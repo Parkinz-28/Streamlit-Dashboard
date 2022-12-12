@@ -61,15 +61,15 @@ const useStudyGroups = (props) => {
 
     const searchResources = (event, val) => {
         if (val.length > 0) {
-            getResourceList(selectedGroup,val);
+            getResourceList(selectedStudyGroup, val);
         } else {
-            getResourceList(selectedGroup)
+            getResourceList(selectedStudyGroup)
         }
 
     };
     const clearSearch = (e, value) => {
         if(value === '' || value === null){
-            getResourceList(selectedGroup)
+            getResourceList(selectedStudyGroup)
         }
     }
     const getSelectedValue = (val) => {

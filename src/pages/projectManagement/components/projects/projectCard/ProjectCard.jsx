@@ -150,7 +150,8 @@ function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
         setConfirmationDialog,
         handleArchiveUpdate,
         projectRoles,
-        applicationRoles
+        applicationRoles,
+        keepOpened
     } = useProjectCard();
     const { t } = useTranslation();
 
@@ -161,6 +162,13 @@ function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
             { id: MEMBER, label: t("ProjectMemnerLabel"), icon: <People /> },
             data.status === projectStatus.ARCHIVED ? { id: UNARCHIVE, label: t("UnarchiveLabel"), icon: <ArchiveDropUp /> } :
                 { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
+        ]
+        :
+        data.status === projectStatus.COMPLETED ? 
+        [
+            { id: INFO, label: t("ProjectInfoLabel"), icon: <Info /> },
+            { id: MEMBER, label: t("ProjectMemnerLabel"), icon: <People /> },
+            { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
         ]
         :
         [
@@ -205,10 +213,10 @@ function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
                                 id={data.project_name}
                                 placement="left"
                                 onClick={(e, item) => {
-                                    openPanel(item, data);
+                                    openPanel(item, data,refetchSearchProjects);
                                 }}
                                 disablePortal={false}
-                                keepOpened={true}
+                                keepOpened={keepOpened}
                                 dataList={(applicationRoles[0]?.privileges.includes(t("ViewArchivingBtn")) || projectRoles[0]?.privileges.includes(t("ViewArchivingBtn"))) ? dropDownMenus : dropDownMenus.slice(0, 2)}
                                 onClickOutside={(e) => {
                                     setAnchorEl(null);
@@ -241,7 +249,7 @@ function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
                 <HvGrid className={pageStyles.bottomContainerLeft}><img src={ICONS.TIMEMINI} /><HvTypography><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography></HvGrid>
                 <ProjectStatus data={data} />
             </HvActionBar>
-            {openConfirmationDialog && <ConfirmationDialogView isArchive={true} handleCreateStudyDialog={() => { handleArchiveUpdate(data) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+            {openConfirmationDialog && <ConfirmationDialogView isArchive={true} handleCreateStudyDialog={() => { handleArchiveUpdate(data,refetchSearchProjects) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView
                 openSnack={openSnack}
                 handleSnackClose={handleSnackClose}

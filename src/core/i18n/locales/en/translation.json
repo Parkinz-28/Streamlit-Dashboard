@@ -153,7 +153,7 @@
     "ResourceListPaginationLable": "rows",
     "Type": "Type",
     "NoResourceLabel": "No items here, yet...",
-    "fileUploaderInfoHeading": "Executable File*  ",
+    "fileUploaderInfoHeading": "Executable File* should contain the executable file with its dependencies [.zip]",
     "fileUploaderInfo": "Should contain the executable file with its dependencies",
     "AddUserSuccess": "Member added",
     "AddUserFailed": "Failed to add member",
@@ -174,5 +174,6 @@
     "ViewArchivingBtn": "EDIT_PROJECT_STATUS",
     "AddingMemberProject": "ASSIGN_PROJECT_ROLES",
     "RemovingMembersProject": "REVOKE_PROJECT_ROLES",
-    "NewProjectCreator": "NEW_PROJECT"
+    "NewProjectCreator": "NEW_PROJECT",
+    "DataModelParametersDuplicateGroup": "Group must be unique."
 }

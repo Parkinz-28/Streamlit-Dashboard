@@ -9,31 +9,6 @@ const useFileUploader = (props) => {
     uploadHandlers.delete(file);
   };
 
-  const simulateUploadStep = (file, onProgress, onComplete, uploadSpeed) => {
-    const progress = Math.min(file.progress + uploadSpeed / 4, file.size);
-    onProgress(progress);
-    if (file.size === progress) {
-      cancelUpload(file);
-      onComplete();
-      props.setFileData(file);
-      props.setIsFileError(false);
-    }
-  };
-
-  const simulateUpload = (
-    file,
-    onProgress,
-    onComplete,
-    uploadSpeed = UPLOAD_SPEED /* bits per second */
-  ) => {
-    uploadHandlers.set(
-      file,
-      setInterval(() => {
-        simulateUploadStep(file, onProgress, onComplete, uploadSpeed);
-      }, 250)
-    );
-  };
-
   function addFile(file, setList) {
     if (file.size <= 0) {
       props.setIsFileError(true);
@@ -44,23 +19,9 @@ const useFileUploader = (props) => {
     const hasFailed = file.status === FAIL;
     setFileValidationErr(hasFailed);
     if (!hasFailed) {
-      newFile.status = PROGRESS;
-      newFile.progress = 0;
-
-      simulateUpload(
-        newFile,
-        (progress) => {
-          newFile.progress = progress;
-          setList((previousList) => [...previousList]);
-        },
-        () => {
-          newFile.status = SUCCESS;
-          setList((previousList) => [...previousList]);
-          props.setIsDirty(true);
-        }
-      );
+      props.setIsFileError(false);
+      props.setFileData(file);
     }
-
     setList((previousList) => [newFile, ...previousList]);
   }
 

@@ -61,10 +61,11 @@ const useStyles = makeStyles((theme) => ({
         border: "1px solid",
         borderColor: theme.hv.palette.atmosphere.atmo4,
         width: "950px",
-        height: "90vh",
+        height: "75vh",
         marginLeft: "0px",
         marginBottom: "15px",
-        marginTop:"15px"
+        marginTop:"15px",
+        overflow: "auto",
     },
     newGroupBtn: {
         width: "112px"
@@ -99,7 +100,7 @@ const DataModelView = (props) => {
         openConfirmationDialog,
         setConfirmationDialog, handleDataModelDialog, handleCreateNewGroup, newGroupState, handleClose, createParameter, handleCreateParameter,
         handleCloseCreateParameter,
-        newGroupName
+        modelData
     } = useDataModel(props);
     const { t } = useTranslation();
     const classes = useStyles();
@@ -208,7 +209,7 @@ const DataModelView = (props) => {
                                         </HvGrid>
                                     </HvGrid>
                                     <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
-                                        <DataModelParametersView newGroupName={newGroupName} handleCreateParameter={handleCreateParameter} />
+                                        <DataModelParametersView modelData={modelData} handleCreateParameter={handleCreateParameter} handleCreateNewGroup={handleCreateNewGroup}/>
                                     </HvGrid>
                                 </HvGrid>
                             </HvGrid>
@@ -225,8 +226,8 @@ const DataModelView = (props) => {
                 </form>
             </HvDialog>
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setDataModel} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
-            {newGroupState && <CreateGroupDialogView closeDialog={handleClose} />}
-            {createParameter && <CreateParameterDialogView closeDialog={handleCloseCreateParameter} />}
+            {newGroupState && <CreateGroupDialogView modelData={modelData} closeDialog={handleClose} />}
+            {createParameter && <CreateParameterDialogView modelData={modelData} closeDialog={handleCloseCreateParameter} />}
         </>
     );
 };

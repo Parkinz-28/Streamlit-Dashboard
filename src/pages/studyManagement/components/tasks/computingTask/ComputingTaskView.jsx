@@ -125,7 +125,7 @@ const ComputingTaskView = (props) => {
     return (
         <>
             < HvDialog open={props.computingTask} onClose={handleComputingDialog} className={appStyles.dialogHeight} firstFocusable={"computing_task_name"} disableBackdropClick>
-                <HvPanel>
+                <>
                     <form onSubmit={handleSubmit(onSubmit)}>
                         <HvDialogTitle customIcon={<img src={ICONS.COMPUTINGTASK} />} >
                             <HvTypography variant="xxsTitle">{t('ComputingTask')}</HvTypography>
@@ -363,7 +363,7 @@ const ComputingTaskView = (props) => {
                                 {t('CancelBtnLabel')}
                             </HvButton>
                             <HvButton type="submit" id={"computing_task_submit"} category="primary" onClick={(e) => {
-                                if (fileData.name === undefined || fileData.status !== SUCCESS) {
+                                if (Object.keys(fileData).length === 0) {
                                     setIsFileError(true);
                                 }
                             }}>
@@ -372,7 +372,7 @@ const ComputingTaskView = (props) => {
                         </HvDialogActions>
                     </form>
                     {isLoading && <HvPanel className={classes.modal}><HvLoading className={classes.loaderContainer} /></HvPanel>}
-                </HvPanel>
+                </>
             </HvDialog>
             {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setComputingTask} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView

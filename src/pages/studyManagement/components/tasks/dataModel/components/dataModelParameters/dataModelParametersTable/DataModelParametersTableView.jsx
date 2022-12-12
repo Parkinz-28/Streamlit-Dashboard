@@ -12,6 +12,11 @@ const useStyles = makeStyles((theme) => ({
         "& .HvTableCell-variantCheckbox": {
             borderRight: "none",
         },
+        "&:hover": {
+            "& $actionsDropdown": {
+              visibility: "visible",
+            },
+          },
     },
     tableCellStyles: {
         "&.HvTableCell-root": {
@@ -48,6 +53,9 @@ const useStyles = makeStyles((theme) => ({
             height: "32px",
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         },
+    },
+    actionsDropdown: {
+        visibility: "hidden",
     },
 }));
 

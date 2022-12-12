@@ -10,13 +10,15 @@ import {
   HvDialogTitle,
   HvDialogActions,
   HvPanel,
-  HvTableContainer
+  HvTableContainer,
+  HvStack
 } from "@hitachivantara/uikit-react-core";
 import { People, Add } from "@hitachivantara/uikit-react-icons"
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 import UserListView from "../../../../../components/userDetailsListView/UserListView";
 import { NewMemberDialog } from "../../../../roleManagement/components";
 import { SnackBarView } from "../../../../../components";
+import { PRIVILEGES } from "../../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   studyGroupLeftPanel: {
@@ -41,7 +43,8 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   listSelectedColor: {
-    background: theme.hv.palette.accent.acce5
+    background: theme.hv.palette.accent.acce5,
+    justifyContent: 'left'
   },
   addMemberBtn: {
     padding: '20px 0px 20px 23px',
@@ -51,7 +54,8 @@ const useStyles = makeStyles((theme) => ({
   },
   memberTable: {
     display: 'flex',
-    overflowX: 'auto'
+    overflowX: 'auto',
+    paddingBottom:'0px'
   },
   dialogActions: {
     margin: '0 20px',
@@ -59,6 +63,15 @@ const useStyles = makeStyles((theme) => ({
   },
   rightBase: { display: "flex", justifyContent: "flex-end" },
   buttonMargin: { margin: "20px 20px 0 0" },
+  projectGroupPanel: {
+    borderLeft:`3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+  },
+  roleButtons:{
+    width: '110px'
+  },
+  roleLabel: {
+    justifyContent: 'left'
+  }
 }));
 
 function ProjectMembers(props) {
@@ -101,6 +114,7 @@ function ProjectMembers(props) {
             </HvDialogTitle>
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
+          {(props.applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_PROJECT_ROLES) || props.projectRoles[0]?.privileges.includes(PRIVILEGES.PROJECTS.ASSIGN_PROJECT_ROLES)) ?
             <HvButton
               startIcon={<Add color="white" />}
               category="primary"
@@ -110,26 +124,29 @@ function ProjectMembers(props) {
             >
               {" "}
               {t('AddMember')}
-            </HvButton>
+            </HvButton> 
+            : "" }
             <HvInput type="search" placeholder="Search" className={`${appStyles.inputDefaultStyle} ${styling.searchBox}`} onEnter={(e, value) => onSearch(e, value)} />
           </HvGrid>
         </HvGrid>
 
         <HvPanel className={styling.memberTable}>
           <HvGrid container spacing={0} className={styling.dialogBorder}>
-            <HvGrid item>
-              <HvButton onClick={() => { setRoleSelected("PROJECT_MANAGER") }} className={roleSelected === t('PROJECT_MANAGER') ? styling.listSelectedColor : ''} category="ghost">{t("Managers")}</HvButton>
-              <HvButton onClick={() => { setRoleSelected("PROJECT_ENGINEER") }} className={roleSelected === t('PROJECT_ENGINEER') ? styling.listSelectedColor : ''} category="ghost">{t("Engineers")}</HvButton>
+            <HvGrid item className={styling.roleButtons}>
+              <HvStack>
+                <HvButton onClick={() => { setRoleSelected("PROJECT_MANAGER") }} className={roleSelected === t('PROJECT_MANAGER') ? styling.listSelectedColor : styling.roleLabel} category="ghost">{t("Managers")}</HvButton>
+              </HvStack>
+              <HvStack>
+                <HvButton onClick={() => { setRoleSelected("PROJECT_ENGINEER") }} className={roleSelected === t('PROJECT_ENGINEER') ? styling.listSelectedColor : styling.roleLabel} category="ghost">{t("Engineers")}</HvButton>
+              </HvStack>
             </HvGrid>
           </HvGrid>
 
 
           <HvTableContainer className={styling.projectGroupPanel}>
-            <UserListView searchString={search} pagination={false} selectedAccess={selectedAccess} projectId={props.projectId} role={roleSelected} applicationRoles={(props.applicationRoles[0]?.privileges.includes(t("AddingMemberProjec")) || props.projectRoles[0]?.privileges.includes(t("AddingMemberProjec")))} />
-            {(props.applicationRoles[0]?.privileges.includes(t("AddingMemberProject")) || props.projectRoles[0]?.privileges.includes(t("AddingMemberProject"))) ?
-              <HvButton className={styling.addMemberBtn} startIcon={<Add />} category="ghost" aria-label="Add">
-                {t("AddMember")}
-              </HvButton> : ""}
+            <UserListView searchString={search} pagination={false} selectedAccess={selectedAccess} 
+            projectId={props.projectId} role={roleSelected} refreshState={refreshData} afterRefreshState={handleRefreshState}
+             applicationRoles={(props.applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_PROJECT_ROLES) || props.projectRoles[0]?.privileges.includes(PRIVILEGES.PROJECTS.ASSIGN_PROJECT_ROLES))} />
           </HvTableContainer>
 
         </HvPanel>

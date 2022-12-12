@@ -33,6 +33,7 @@ const useProjectCard = () => {
   const [projectRoles, setProjectRoles] = useState("");
   const [applicationRoles, setApplicationRoles] = useState("")
   const roles = useSelector((appSlice)=>appSlice.appPrivileges);
+  const [keepOpened, setkeepOpened] = useState(true);
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
       {
@@ -50,6 +51,20 @@ const useProjectCard = () => {
           user_id: instance.getActiveAccount()?.idTokenClaims?.oid
         },
       },
+      {
+        query: GET_PINNED_PROJECTS,
+        variables: {
+          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
+        },
+      },
+      {
+        query: SEARCH_PROJECTS,
+        variables:{
+          shortName: null,
+          projectName: null,
+          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
+      }
+      }
     ]})
 
     useEffect(()=>{
@@ -61,7 +76,7 @@ const useProjectCard = () => {
       }
     },[])
   
-  const openPanel = (item, data) => {
+  const openPanel = (item, data,refetchSearchProjects) => {
     /**
      *  to get the context menu unique id for popper placement
      */
@@ -84,17 +99,22 @@ const useProjectCard = () => {
             new_status: `${item.id === ON_HOLD_ID ? ON_HOLD : data.previous_status
             }`
           }
+        }).then(() => {
+          refetchSearchProjects()
         });
+        setkeepOpened(false)
       }
     }
   };
 
-  const handleArchiveUpdate = (data) => {
+  const handleArchiveUpdate = (data,refetchSearchProjects) => {
     updateProjectStatus({
       variables: {
-        projectid: data.project_id,
+        projectid: data?.project_id,
         new_status: ARCHIVED,
       }
+    }).then(() => {
+      refetchSearchProjects()
     });  }
 
   const [pinProjects] = useMutation(PIN_PROJECTS, {
@@ -287,7 +307,8 @@ const useProjectCard = () => {
     openPinSnack,
     handlePinSnackClose,
     projectRoles,
-    applicationRoles
+    applicationRoles,
+    keepOpened
   };
 };
 
