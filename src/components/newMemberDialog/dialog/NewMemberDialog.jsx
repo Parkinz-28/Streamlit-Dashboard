@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import useNewMemberDialog from "./useNewMemberDialog";
 import { useTheme } from "styled-components";
 import { HvDialog, HvDialogTitle, HvDialogContent, HvTagsInput, HvTypography, HvDialogActions, HvButton, HvPanel, HvSelectionList, HvListItem } from "@hitachivantara/uikit-react-core";
-import { defaultAppStyles } from "./../../../../core/themes/defaultAppStyles";
+import { defaultAppStyles } from "../../../core/themes/defaultAppStyles";
 import Divider from '@mui/material/Divider';
 import { Controller } from "react-hook-form";
 

@@ -19,7 +19,7 @@ function ProjectStatus(props) {
                         : theme.hv.palette.atmosphere.atmo4}`,
             border: `${props.data.status === projectStatus.DRAFT ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : ""}`,
             padding: `${props.data.status === projectStatus.ON_HOLD || props.data.status === projectStatus.ARCHIVED
-                      ? "0px 10px 0px 0px" : "7.5px 10px"}`
+                ? "0px 10px 0px 0px" : "7.5px 10px"}`
         },
         activeTextStyles: {
             color: theme.hv.palette.accent.acce2,
@@ -37,7 +37,7 @@ function ProjectStatus(props) {
         },
         archiveLabel: {
             marginTop: '8px'
-        }
+        },
     }));
     const containerStyles = useStyles();
 
@@ -56,20 +56,20 @@ function ProjectStatus(props) {
                     :
                     props.data.status === projectStatus.COMPLETED ?
                         <HvGrid className={containerStyles.commonStyles}>
-                            <HvBadge icon={<img src={ICONS.COMPLETED} />} />
+                            <HvBadge icon={<img src={ICONS.COMPLETED} />} className={containerStyles.badgeStyles} />
                             <HvTypography className={containerStyles.completedTextStyles}>{t("Completed")}</HvTypography>
                         </HvGrid> :
-                         props.data.status === projectStatus.ARCHIVED ?
-                         <HvGrid className={containerStyles.commonStyles}>
-                             <HvBadge icon={<Archives/>} />
-                             <HvTypography className={containerStyles.archiveLabel}>{t("ArchivedLabel")}</HvTypography>
-                         </HvGrid> :
-                        props.data.status === projectStatus.ON_HOLD ?
+                        props.data.status === projectStatus.ARCHIVED ?
                             <HvGrid className={containerStyles.commonStyles}>
-                                <HvBadge icon={<Pause />} />
-                                <HvTypography style={{ marginTop: "8px" }}>{t("OnHold")}</HvTypography>
+                                <HvBadge icon={<Archives />} />
+                                <HvTypography className={containerStyles.archiveLabel}>{t("ArchivedLabel")}</HvTypography>
                             </HvGrid> :
-                            ""
+                            props.data.status === projectStatus.ON_HOLD ?
+                                <HvGrid className={containerStyles.commonStyles}>
+                                    <HvBadge icon={<Pause />} />
+                                    <HvTypography className={containerStyles.archiveLabel} > {t("OnHold")}</HvTypography>
+                                </HvGrid> :
+                                ""
             }
         </>
     )

@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useMsal } from "@azure/msal-react";
 import { makeStyles, useTheme } from "@mui/styles";
 import PropTypes from "prop-types";
 import {
@@ -22,6 +23,7 @@ import { MAX_ITEMS_IN_PAGE } from "../../core/config";
 import { t } from "i18next";
 import RevokeMemberDialogView from "./revokeMember/RevokeMemberDialogView"
 import SnackBarView from "../snackBar/SnackBarView";
+import { PROJECT_MANAGER } from "../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
     containerClass: {
@@ -42,7 +44,9 @@ const useStyles = makeStyles((theme) => ({
     },
     noTextContainer: {
         display: "flex",
-        marginTop: "40px"
+        borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+        borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+        justifyContent: 'center'
     },
     loaderContainer: {
         verticalAlign: "middle",
@@ -57,8 +61,8 @@ const useStyles = makeStyles((theme) => ({
 const UserListView = (props) => {
     const classes = useStyles();
     const { t } = useTranslation();
+    const msal = useMsal();
     const pageSizeOptions = [10, 25, 50, 100];
- 
     let getTableData = (theme) => {
         let tableData = [
             {
@@ -67,7 +71,7 @@ const UserListView = (props) => {
                 style: { width: 40, paddingLeft: "10px" },
                 Cell: (cellData) => {
                     return (<>
-                            <ProfilePic value={cellData.cell.row.original.userID} />
+                        <ProfilePic value={cellData.cell.row.original.userID} />
                     </>
                     )
                 },
@@ -88,9 +92,15 @@ const UserListView = (props) => {
                 style: { width: 40, paddingRight: "15px" },
                 Cell: (cellData) => {
                     return (
-                        <HvButton icon aria-label="Close" id="Close" onClick={(e) => setCurrentRow(cellData.cell)}>
-                            <Close />
-                        </HvButton>
+                        <>
+                            {props.applicationRoles ?
+                                cellData?.cell?.row?.original?.userID?.user_id === msal.instance?.getActiveAccount()?.idTokenClaims?.oid || (instance?.data?.length <= 1 && cellData?.cell?.row?.original.userID.role === PROJECT_MANAGER) ?
+                                    <></>
+                                    :
+                                    < HvButton icon aria-label="Close" id="Close" onClick={(e) => setCurrentRow(cellData.cell)}>
+                                        <Close />
+                                    </HvButton> : ""}
+                        </>
                     );
                 }
             }
@@ -100,7 +110,7 @@ const UserListView = (props) => {
     const tableData = getTableData(useTheme())
 
     const { data, isLoading, columns, setCurrentRow, openRevoke, hideNewMemberDialog, rowValue, handleListRefresh, openSnack, variant, snackMessage, handleSnackClose } = useUserList(props, tableData);
-    
+
     const instance = useHvData(
         {
             data,
@@ -110,7 +120,7 @@ const UserListView = (props) => {
         useHvGlobalFilter,
         useHvPagination
     );
-
+   
     useEffect(() => {
         instance?.setGlobalFilter(props.searchString);
     }, [props.searchString]);
@@ -128,6 +138,7 @@ const UserListView = (props) => {
                     : instance.page?.length
                         ?
                         <HvContainer className={classes.containerClass}>
+                            {console.log(instance, "ins")}
                             <UserList instance={instance} isLoading={isLoading} />
                             {props.pagination && <HvPagination classes={{ pageSizeOptions: classes.pageSizeOptions, root: classes.pageNavigator }} pageSizeOptions={pageSizeOptions} {...instance.getHvPaginationProps()} />
                             }                </HvContainer>
@@ -139,9 +150,9 @@ const UserListView = (props) => {
                 : <div className={classes.loaderContainer}>
                     <HvLoading />
                 </div>
-            } 
-            {   
-               openRevoke && <RevokeMemberDialogView openDialog={openRevoke} close={hideNewMemberDialog} refreshList={handleListRefresh} rowValue={rowValue}/> 
+            }
+            {
+                openRevoke && <RevokeMemberDialogView openDialog={openRevoke} close={hideNewMemberDialog} refreshList={handleListRefresh} rowValue={rowValue} />
             }
             <SnackBarView
                 openSnack={openSnack}
@@ -149,13 +160,15 @@ const UserListView = (props) => {
                 snackMessage={snackMessage}
                 variant={variant}
             />
-            </>
+        </>
     )
 };
 UserListView.propTypes = {
     canRemoveUser: PropTypes.bool,
+    applicationRoles: PropTypes.bool
 }
 UserListView.defaultProps = {
     canRemoveUser: true,
+    applicationRoles: true
 }
 export default UserListView;

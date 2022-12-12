@@ -26,3 +26,10 @@ mutation UpdateComputingTask($taskId: Int!, $object: task_set_input!, $taggedDat
     affected_rows
     }
 }`;
+
+export const DELETE_COMPUTING_TASK = gql`
+mutation DeleteTask($taskId: Int!) {
+  delete_task(where: { task_id: { _eq: $taskId } }) {
+    affected_rows
+  }
+}`;

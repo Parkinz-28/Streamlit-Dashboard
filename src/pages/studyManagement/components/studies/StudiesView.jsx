@@ -13,6 +13,7 @@ import StudyGroupsView from "../studyGroups/StudyGroupsView";
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import { SnackBarView } from "../../../../components";
 import StudyMembersView from "../dialogs/studyMembers/StudyMembersView";
+import { PRIVILEGES } from "../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
     panelCss: {
@@ -114,7 +115,10 @@ function StudiesView(props) {
         selectedStudyGroup,
         openStudyMembersDialog,
         setOpenStudyMembersDialog,
-        cancelStudyMembersDialog
+        cancelStudyMembersDialog,
+        applicationRoles,
+        editStudyRoles,
+        newGroupsRoles
     } = useStudies(props);
     const theme = useTheme();
     const classes = useStyles();
@@ -149,11 +153,13 @@ function StudiesView(props) {
                                 <HvTypography className={classes.paper} >{t('StudiesLabel')}</HvTypography>
                             </HvGrid>
                             <HvGrid item xs={1} sm={1} md={2} lg={2} xl={2}>
-                                <HvButton id="addStudy" icon category="ghost" onClick={() => {
-                                    props.createStudyDialog();
-                                }}>
-                                    <HvBadge icon={<PlusIcon />} />
-                                </HvButton>
+                                {  applicationRoles?.privileges?.includes(PRIVILEGES.APPLICATION.NEW_STUDY) &&
+                                    <HvButton id="addStudy" icon category="ghost" onClick={() => {
+                                        props.createStudyDialog();
+                                    }}>
+                                        <HvBadge icon={<PlusIcon />} />
+                                    </HvButton>
+                                }
                             </HvGrid>
                             <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
                                 {studyData}
@@ -175,11 +181,13 @@ function StudiesView(props) {
                                             <HvStack className={classes.tagsCss}>
                                                 {tagsData}
                                             </HvStack>
-                                            <HvButton id="editStudy" icon category="ghost"><Edit onClick={() => {
 
-                                                props.editStudyDialog();
-                                            }
-                                            }></Edit></HvButton>
+                                            {( applicationRoles?.privileges?.includes(PRIVILEGES.APPLICATION.EDIT_STUDY)) || editStudyRoles
+                                                ?
+                                                <HvButton id="editStudy" icon category="ghost"><Edit onClick={() => {
+                                                    props.editStudyDialog();
+                                                }
+                                                }></Edit></HvButton> : ''}
                                         </HvStack>
                                     </HvGrid>
                                     <HvGrid item xs={1} sm={4} md={2} lg={2} xl={2}>
@@ -203,17 +211,22 @@ function StudiesView(props) {
                                         <HvTypography className={classes.textPadding} variant="disabledText" >
                                             {t('NoGroupLabel')}
                                         </HvTypography>
-                                        <div className={appStyles.secondaryLayoutBtn}>
-                                            <HvButton
-                                                id="createNewGroup"
-                                                startIcon={<Add />}
-                                                category="secondary"
-                                                onClick={e => { setOpenDialog(true) }}
-                                            >
-                                                {" "}
-                                                {t('NewGroupLabel')}{" "}
-                                            </HvButton>
-                                        </div>
+                                        {
+                                            applicationRoles?.privileges?.includes(PRIVILEGES.APPLICATION.NEW_STUDY_GROUP) ||
+                                             newGroupsRoles
+                                                ?
+                                                <div className={appStyles.secondaryLayoutBtn}>
+                                                    <HvButton
+                                                        id="createNewGroup"
+                                                        startIcon={<Add />}
+                                                        category="secondary"
+                                                        onClick={e => { setOpenDialog(true) }}
+                                                    >
+                                                        {" "}
+                                                        {t('NewGroupLabel')}{" "}
+                                                    </HvButton>
+                                                </div> : ''
+                                        }
                                     </div>
                                 </HvPanel>
                                 : <StudyGroupsView studyGroups={studyGroups} setOpenDialog={setOpenDialog} selectedGroup={selectedStudyGroup} editStudyGroup={editStudyGroup} selectedStudyData={selectedStudyData} /> : <HvLoading className={classes.content} />}

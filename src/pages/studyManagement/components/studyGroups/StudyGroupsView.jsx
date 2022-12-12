@@ -12,6 +12,7 @@ import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import PropTypes from "prop-types";
 import { SnackBarView } from "../../../../components";
 import { ICONS } from "../../../../assets/icons/icons";
+import { PRIVILEGES } from "../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
     studyGroupPanelCss: {
@@ -140,6 +141,13 @@ function StudyGroupsView(props) {
         resourceList, handleResourceRowSelection, computingSelectedRowData, setComputingSelectedRowData,
         data,
         loading,
+        applicationRoles,
+        newGroupsRoles,
+        editGroupsRoles,
+        newItemRoles,
+        searchResources,
+        searchValue,
+        clearSearch
     } = useStudyGroups(props);
     const theme = useTheme();
     const classes = useStyles();
@@ -171,11 +179,16 @@ function StudyGroupsView(props) {
                                 <HvTypography className={classes.groupDialogTitle}>{t('StudyGroupDialogTitle')}</HvTypography>
                             </HvGrid>
                             <HvGrid item xs={1} sm={2} md={2} lg={2} xl={2}>
-                                <HvButton id="addStudyGroup" icon category="ghost" onClick={() => {
-                                    props.setOpenDialog(true);
-                                }}>
-                                    <HvBadge icon={<ArchiveNew />} />
-                                </HvButton>
+                                {
+                                    applicationRoles?.privileges?.includes(PRIVILEGES.APPLICATION.NEW_STUDY_GROUP) ||
+                                        newGroupsRoles
+                                        ?
+                                        <HvButton id="addStudyGroup" icon category="ghost" onClick={() => {
+                                            props.setOpenDialog(true);
+                                        }}>
+                                            <HvBadge icon={<ArchiveNew />} />
+                                        </HvButton> : ''
+                                }
                             </HvGrid>
                             <HvGrid item xs={4} sm={4} md={12} lg={12} xl={12}>
                                 {studyGroupData}
@@ -193,7 +206,12 @@ function StudyGroupsView(props) {
                                             <HvStack direction="row" spacing={"xs"}>
                                                 <HvBadge icon={<Archive />} />
                                                 <HvTypography className={classes.studyGroupViewTextStyle} variant="highlightText" component='h5'>{selectedStudyGroup?.name}</HvTypography>
-                                                <HvButton id="editStudyGroup" icon category="ghost"><Edit onClick={() => { editStudyGroup(selectedStudyGroup) }}></Edit></HvButton>
+                                                {
+                                                    applicationRoles?.privileges?.includes(PRIVILEGES.APPLICATION.EDIT_STUDY_GROUP) ||
+                                                        editGroupsRoles
+                                                        ?
+                                                        <HvButton id="editStudyGroup" icon category="ghost"><Edit onClick={() => { editStudyGroup(selectedStudyGroup) }}></Edit></HvButton> : ''
+                                                }
                                             </HvStack>
                                         </HvGrid>
                                         <HvGrid item xs={2} sm={4} md={4} lg={6} xl={6}>
@@ -208,10 +226,14 @@ function StudyGroupsView(props) {
                                         <HvGrid container spacing={0} className={classes.rightBase}>
                                             <HvStack item direction="row" spacing={0}>
                                                 <HvGrid item xs={2} sm={2} md={6} lg={6} xl={6} className={classes.studyGroupResourceBtnContainer}>
-                                                    <NewStudyItemView getSelectedValue={getSelectedValue} />
+                                                    {
+                                                        applicationRoles?.privileges?.includes(PRIVILEGES.APPLICATION.NEW_RESOURCE) || newItemRoles
+                                                            ?
+                                                            <NewStudyItemView getSelectedValue={getSelectedValue} /> : ''
+                                                    }
                                                 </HvGrid>
                                                 <HvGrid item xs={2} sm={2} md={5} lg={5} xl={5}>
-                                                    <HvInput disabled className={appStyles.inputDefaultStyle} type="search" placeholder="Search" />
+                                                    <HvInput className={appStyles.inputDefaultStyle} type="search" placeholder="Search" onEnter={searchResources} onChange={clearSearch} />
                                                 </HvGrid>
                                                 <HvGrid item xs={2} sm={2} md={1} lg={1} xl={1}>
                                                     <HvButton disabled icon><Filters /></HvButton>
@@ -223,7 +245,7 @@ function StudyGroupsView(props) {
                             </HvPanel>
                         </HvGrid>
                         <HvGrid item xs={4} sm={8} md={12} lg={12} xl={12}>
-                            {!loading ? resourceList?.length === 0 ?
+                            {!loading ? resourceList?.length === 0  && !searchValue?
                                 <HvPanel className={classes.resourceGroupPanelCss}>
                                     <div className={classes.content}>
                                         <div>
@@ -232,12 +254,16 @@ function StudyGroupsView(props) {
                                                 {t('NoResourceLabel')}
                                             </HvTypography>
                                             <div className={classes.noResourceBtn}>
-                                                <NewStudyItemView getSelectedValue={getSelectedValue} />
+                                                {
+                                                    applicationRoles?.privileges?.includes(PRIVILEGES.APPLICATION.NEW_RESOURCE) || newItemRoles
+                                                        ?
+                                                        <NewStudyItemView getSelectedValue={getSelectedValue} /> : ''
+                                                }
                                             </div>
                                         </div>
                                     </div>
                                 </HvPanel>
-                                : <StudyResourceListView resourceList={resourceList} onRowSelection={handleResourceRowSelection} /> : <HvLoading className={classes.content} />}
+                                : <StudyResourceListView selectedStudyData={selectedStudyData} searchValue={searchValue} resourceList={resourceList} onRowSelection={handleResourceRowSelection} /> : <HvLoading className={classes.content} />}
                         </HvGrid>
                     </HvGrid>
                 </HvGrid>
