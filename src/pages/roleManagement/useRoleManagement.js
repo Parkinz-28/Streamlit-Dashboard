@@ -62,7 +62,7 @@ const useRoleManagement = () => {
 				setRolesData(data.data.role)
 				setRoleContent(data.data.role[0]);
 				setSelectedStudy(study);
-				getSelectStudyPrivileges(study);
+				getSelectStudyPrivileges(study === ROLE_ACCESS_APPLICATION? "" : study);
 			} else {
 				setRolesData([]);
 				setRoleContent({});
@@ -70,8 +70,9 @@ const useRoleManagement = () => {
 		})  	
 	}
 
-	const getSelectStudyPrivileges = (study) => {
-		const studyPrivileges = studiesRoles?.filter(v => v.scope_id == study?.study_id)
+	const getSelectStudyPrivileges = (studyData) => {
+		setStudiesPrivileges("");
+		const studyPrivileges = studiesRoles?.filter(v => v.scope_id == studyData?.study_id);
 		setStudiesPrivileges(studyPrivileges[0]);
 	}
 
