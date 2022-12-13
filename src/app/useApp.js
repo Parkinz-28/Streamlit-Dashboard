@@ -29,7 +29,6 @@ const useApp = () => {
 		}
 	}
 	if (!called) {
-		console.log("not called")
 		instance?.addEventCallback((message) => {
 			if (message.eventType === EventType.LOGIN_SUCCESS || message.eventType === EventType.HANDLE_REDIRECT_END) {
 				getLazyPrivilege();
