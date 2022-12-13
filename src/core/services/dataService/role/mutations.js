@@ -38,3 +38,15 @@ mutation RevokeAssignMember($userid: uuid!,
       affected_rows
     }
   }`
+
+  export const REVOKE_MEMBER_BY_PROJECT_ID = gql`
+  mutation RevokeAssignMember($userid: uuid!,
+    $userrole: role_enum!,
+    $project_id:Int!
+  ) {
+     delete_user_role(where: {_and: {project_id: {_eq: $project_id},
+      role: {_eq: $userrole}},
+      user_id: {_eq: $userid}}) {
+      affected_rows
+    }
+  }`
