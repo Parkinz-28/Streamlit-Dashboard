@@ -41,7 +41,7 @@ const useAppBar = () => {
     } else if (data && data.get_my_privileges && data.get_my_privileges.length === 0) {
       Navigate(`/${ROUTECONTANT.NOACCESS}`);
     }
-  }, [data]);
+  });
   /**
    * Redirect to study managment page
    */
