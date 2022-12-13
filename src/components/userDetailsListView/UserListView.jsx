@@ -136,7 +136,6 @@ const UserListView = (props) => {
                     : instance.page?.length
                         ?
                         <HvContainer className={classes.containerClass}>
-                            {console.log(instance, "ins")}
                             <UserList instance={instance} isLoading={isLoading} />
                             {props.pagination && <HvPagination classes={{ pageSizeOptions: classes.pageSizeOptions, root: classes.pageNavigator }} pageSizeOptions={pageSizeOptions} {...instance.getHvPaginationProps()} />
                             }                </HvContainer>

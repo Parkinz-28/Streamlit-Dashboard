@@ -41,7 +41,6 @@ const classes = useStyles();
       `}
       </style>
     <div className="App">
-      {/* <Router> */}
         <AuthenticatedTemplate>
           <header className={classes.header}>
             <AppBarView />
@@ -59,7 +58,6 @@ const classes = useStyles();
             </Routes>
           </UnauthenticatedTemplate>
         </main>
-      {/* </Router> */}
       </div>
       </>
   );
