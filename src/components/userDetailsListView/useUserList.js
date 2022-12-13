@@ -7,15 +7,14 @@ import { useTranslation } from "react-i18next";
 import { getRolesByTitleCase } from "../../core/utilities/misc";
 
 const useUserList = (props, tableData) => {
+  const {selectedAccess, studyId, role, projectId, canRemoveUser} = props;
   const [getRoles, { refetch }] = useLazyQuery(GET_PROJECT_MEMBER_ID, { fetchPolicy: 'network-only' });
   const [data, setTableData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [openRevoke, setShowRevokrMemberDialog] = useState(false);
   const [rowValue, setRowData] = useState([]);
   const [refreshData, setRefreshData] = useState(false);
-  const [columns] = useState(props.canRemoveUser ? tableData : tableData.filter(element => {
-    return element.Header !== BUTTON;
-  }));
+  const [columns, setColData] = useState(tableData);
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState('default');
   const [snackMessage, setSnackMessage] = useState('');
@@ -25,8 +24,12 @@ const useUserList = (props, tableData) => {
    */
   useEffect(() => {
     getUserList();
-  }, [props.selectedAccess, props.studyId, props.role, props.projectId]);
+  }, [selectedAccess, studyId, role, projectId, canRemoveUser]);
 
+  useEffect(() => {
+    setColData(tableData)
+  }, [canRemoveUser]);
+  
   useEffect(() => {
     if (props.refreshState || refreshData) {
       props.afterRefreshState(false);

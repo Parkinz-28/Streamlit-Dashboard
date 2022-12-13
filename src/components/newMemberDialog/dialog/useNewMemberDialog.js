@@ -84,7 +84,6 @@ const useNewMemberDialog = (props) => {
         }
         return userResults;
     };
-
     /**
      * Function to handle the mutation call for adding new member
      * @param {*} value 
@@ -96,7 +95,7 @@ const useNewMemberDialog = (props) => {
         setIsSaveinProcess(true);
         const addNewMember = addMember({
             variables: {
-                Objects: addMemberData
+                Objects: !(addMemberData?.user_id === instance?.getActiveAccount()?.idTokenClaims?.oid) ? addMemberData : ""
             }
         });
         addNewMember.then((res) => {

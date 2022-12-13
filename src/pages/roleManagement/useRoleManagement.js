@@ -35,6 +35,8 @@ const useRoleManagement = () => {
     const [variant, setVariant] = useState("");
 	const [snackMessage, setSnackMessage] = useState("");
 	const [applicationRoles, setApplicationRoles] = useState("");
+	const [studiesRoles, setStudiesRoles] = useState("");
+	const [studiesPrivileges, setStudiesPrivileges] = useState("");
 	
 	const { t } = useTranslation();
 
@@ -43,7 +45,10 @@ const useRoleManagement = () => {
 		handleRole(ROLE_ACCESS_APPLICATION);
 		handleStudy(ROLE_ACCESS_STUDIES);
 		if (roles?.application.length > 0) {
-			setApplicationRoles(roles?.application);
+			setApplicationRoles(roles?.application[0]);
+		}
+		if (roles?.studies.length > 0) {
+			setStudiesRoles(roles?.studies);
 		}
 	}, [roles]);
 
@@ -57,11 +62,17 @@ const useRoleManagement = () => {
 				setRolesData(data.data.role)
 				setRoleContent(data.data.role[0]);
 				setSelectedStudy(study);
+				getSelectStudyPrivileges(study);
 			} else {
 				setRolesData([]);
 				setRoleContent({});
 			}
 		})  	
+	}
+
+	const getSelectStudyPrivileges = (study) => {
+		const studyPrivileges = studiesRoles?.filter(v => v.scope_id == study?.study_id)
+		setStudiesPrivileges(studyPrivileges[0]);
 	}
 
 	/**
@@ -130,7 +141,7 @@ const useRoleManagement = () => {
         setOpenSnack(false);
     }  
 	
-	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, openSnack, variant, snackMessage, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose }
+	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, openSnack, variant, snackMessage, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, studiesRoles, studiesPrivileges }
 };
 
 export default useRoleManagement;
