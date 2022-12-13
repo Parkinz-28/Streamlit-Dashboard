@@ -2,7 +2,8 @@ import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import { ICONS } from "../../assets/icons/icons";
-import {useIsAuthenticated} from "@azure/msal-react"
+import { useIsAuthenticated } from "@azure/msal-react";
+import useNoAccess from "./useNoAccess";
 
 import {
 	HvContainer,
@@ -37,11 +38,16 @@ const useStyles = makeStyles((theme) => ({
 	mainText: {
 		margin: "10px 0 15px 20px",
 		fontSize: "60px"
+	},
+	clickHere: {
+		cursor: "pointer",
+		color: theme.hv.palette.viz.categorical.cviz1
 	}
 }));
 
 
 function NoAccessView() {
+	const { handleLogoutApp } = useNoAccess();
 	const style = useStyles();
 	const { t } = useTranslation();
 	const isAuthenticated = useIsAuthenticated();
@@ -55,11 +61,11 @@ function NoAccessView() {
 			</HvGrid>
 			<HvGrid container spacing={2} item className={style.notFoundWrapper}>
 				<HvGrid item>
-					<img src={ICONS.NORESULT} alt=''/>
+					<img src={ICONS.NOACCESS} alt=''/>
 				</HvGrid>
 				<HvGrid item className={style.notFoundContent}>
 					<HvTypography variant="xlTitle">{t('ERROR401')}</HvTypography>
-					<HvTypography className={style.notFoundContentInner} variant="sTitle">{t('ACCESSDENIED')} {<span><a href="/">{t('CLICKHERE')}</a> {t('ACCESSDENIEDERROR')}</span> }</HvTypography>
+					<HvTypography className={style.notFoundContentInner} variant="sTitle">{t('ACCESSDENIED')} <span className={style.clickHere} onClick={handleLogoutApp}>{t('CLICKHERE')}</span><span> {t('ACCESSDENIEDERROR')}</span></HvTypography>
 				</HvGrid>
 			</HvGrid>
 		</HvContainer>
