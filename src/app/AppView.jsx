@@ -1,4 +1,3 @@
-import { BrowserRouter as Router } from "react-router-dom";
 import { AuthenticatedTemplate, UnauthenticatedTemplate } from "@azure/msal-react";
 import { Routes, Route } from "react-router-dom";
 import AppRoutes from "./../routes/routes";
@@ -8,9 +7,11 @@ import NotFoundView from "../pages/notFound/NotFoundView";
 import NoAccessView from "../pages/noAccess/NoAccessView";
 import { makeStyles, useTheme } from "@mui/styles";
 import { HEADER_FIXED_HEIGHT } from "./../core/constants";
+import useApp from "./useApp";
 
 
 function AppView() {
+  const { data } = useApp();
   const useStyles = makeStyles((theme) => ({
     header: {
       height: HEADER_FIXED_HEIGHT,
@@ -41,15 +42,24 @@ const classes = useStyles();
       `}
       </style>
       <div className="App">
-        <Router>
-          <AuthenticatedTemplate>
+        <AuthenticatedTemplate>
+          {data && data.get_my_privileges && data.get_my_privileges.length > 0 &&
             <header className={classes.header}>
               <AppBarView />
             </header>
+          }
           </AuthenticatedTemplate>
           <main className={classes.mainContainer}>
-            <AuthenticatedTemplate>
+          <AuthenticatedTemplate>
+            {data && data.get_my_privileges && data.get_my_privileges.length > 0 && 
               <AppRoutes />
+            }
+            {data && data.get_my_privileges && data.get_my_privileges.length === 0 && 
+              <Routes>
+                <Route exact path="*" element={<NoAccessView />} />
+                <Route exact path="401" element={<NoAccessView />} />
+              </Routes>
+            }
             </AuthenticatedTemplate>
             <UnauthenticatedTemplate>
               <Routes>
@@ -59,7 +69,6 @@ const classes = useStyles();
               </Routes>
             </UnauthenticatedTemplate>
             </main>
-          </Router>
         </div>
       </>
   );

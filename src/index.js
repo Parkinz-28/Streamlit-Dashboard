@@ -13,6 +13,7 @@ import { initMsal } from './core/services/authService/authService.js';
 import { MsalProvider } from "@azure/msal-react";
 import { getGraphQLClient } from "./core/services/dataService/graphQLClient";
 import { ApolloProvider } from '@apollo/client';
+import { BrowserRouter as Router } from "react-router-dom";
 
 const defaultTheme = createTheme(defaultAppTheme);
 const msalInstance = initMsal();
@@ -25,7 +26,9 @@ ReactDOM.render(
         <Provider store={store}>
           <I18nextProvider i18n={i18n}>
             <HvProvider theme={defaultTheme}>
-              <AppView />
+              <Router>
+                <AppView />
+              </Router>
             </HvProvider>
           </I18nextProvider>
         </Provider>

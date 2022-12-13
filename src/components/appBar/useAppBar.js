@@ -4,10 +4,6 @@ import ROUTECONTANT from "../../core/routeConstants";
 import { handleLogout } from "../../core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
 import { useLocation } from 'react-router-dom';
-import { GET_USER_ROLE_PRIVILEGES } from "../../core/services/dataService/role/queries";
-import { useQuery } from "@apollo/client";
-import { useDispatch } from 'react-redux';
-import { setPrivileges } from "./appSlice";
 
 const useAppBar = () => {
   const location = useLocation();
@@ -31,17 +27,6 @@ const useAppBar = () => {
   }, []);
 
 
-  const { data, loading, error } = useQuery(GET_USER_ROLE_PRIVILEGES);
-
-	const dispatch = useDispatch();
-
-  useEffect(() => {
-    if (data && data.get_my_privileges && data.get_my_privileges.length > 0) {
-      dispatch(setPrivileges(data));
-    } else if (data && data.get_my_privileges && data.get_my_privileges.length === 0) {
-      Navigate(`/${ROUTECONTANT.NOACCESS}`);
-    }
-  });
   /**
    * Redirect to study managment page
    */
