@@ -40,25 +40,27 @@ const classes = useStyles();
         }
       `}
       </style>
-    <div className="App">
-        <AuthenticatedTemplate>
-          <header className={classes.header}>
-            <AppBarView />
-          </header>
-        </AuthenticatedTemplate>
-        <main className={classes.mainContainer}>
+      <div className="App">
+        <Router>
           <AuthenticatedTemplate>
-            <AppRoutes />
+            <header className={classes.header}>
+              <AppBarView />
+            </header>
           </AuthenticatedTemplate>
-          <UnauthenticatedTemplate>
-            <Routes>
-              <Route exact path="/" element={<Login />} />
-              <Route exact path="*" element={<NotFoundView />} />
-              <Route exact path="401" element={<NoAccessView />} />
-            </Routes>
-          </UnauthenticatedTemplate>
-        </main>
-      </div>
+          <main className={classes.mainContainer}>
+            <AuthenticatedTemplate>
+              <AppRoutes />
+            </AuthenticatedTemplate>
+            <UnauthenticatedTemplate>
+              <Routes>
+                <Route exact path="/" element={<Login />} />
+                <Route exact path="*" element={<NotFoundView />} />
+                <Route exact path="401" element={<NoAccessView />} />
+              </Routes>
+            </UnauthenticatedTemplate>
+            </main>
+          </Router>
+        </div>
       </>
   );
 }
