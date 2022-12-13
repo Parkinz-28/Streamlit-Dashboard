@@ -54,8 +54,7 @@ const useProjectMembers = (props) => {
 	 * @param {*} status 
 	 */
 	const updateExitingList = (status, message) => {
-		if (message === SUCCESS) {
-      console.log('success')	
+		if (message === SUCCESS) {	
 			setRefreshData(status);	
 			setShowNewMemberDailog(false);	
       setVariant(SUCCESS);

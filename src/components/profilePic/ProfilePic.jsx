@@ -1,7 +1,17 @@
 import { HvAvatar, HvLoading } from "@hitachivantara/uikit-react-core";
 import useProfilePic from "./useProfilePic"
+import { makeStyles, useTheme } from "@mui/styles";
+
+const useStyles = makeStyles((theme) => ({
+  // Added width and height to match HvAvatar
+  loaderWrapper: {
+    width: "40px",
+    height: "40px"
+  }
+}));
 
 const ProfilePic = (props) => {
+  const classes = useStyles();
   const { image, loading } = useProfilePic(props);
 
   const getStatusIcon = (props) => {
@@ -14,7 +24,7 @@ const ProfilePic = (props) => {
       {!loading ? image ? <HvAvatar src={image} size="SM" /> :
         <HvAvatar backgroundColor="acce1" size="SM">
           {getStatusIcon(props.value)}
-        </HvAvatar> : <HvLoading small />}
+        </HvAvatar> : <HvLoading small className={classes.loaderWrapper}/>}
     </>
   );
 };

@@ -21,7 +21,7 @@ import  NewMemberDialog  from "../../components/newMemberDialog/dialog/NewMember
 import { SnackBarView } from "./../../components";
 
 function RoleManagementView(props) {
-	const { selectedStudy, studiesData, selectedAccess, handleRole, handleStudy, showStudies, setRoleContent, setSelectedAccess, roleContent, rolesData, onSearch, search, refreshData, openSnack, variant, snackMessage, showNewMemberDialog, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, applicationRoles } = useRoleManagement(props);
+	const { selectedStudy, studiesData, selectedAccess, handleRole, handleStudy, setRoleContent, setSelectedAccess, roleContent, rolesData, onSearch, search, refreshData, openSnack, variant, snackMessage, showNewMemberDialog, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, applicationRoles, studiesRoles, studiesPrivileges } = useRoleManagement(props);
 	const useStyles = makeStyles((theme) => ({
 		container: {
 			display: "flex",
@@ -90,7 +90,7 @@ function RoleManagementView(props) {
 		roleAssignmentContainer: {
 			"padding": "4px 0 30px 0"
 		},
-		buttonMargin: { marginRight: "2.5%" },
+		buttonMargin: { marginRight: "2.5%", height: "35.5px" },
 		listContainer: {
 			padding: "0 0 0 8px",
 			height: "calc(100vh - 120px)",
@@ -123,7 +123,7 @@ function RoleManagementView(props) {
 
 	const classes = useStyles();
 	const { t } = useTranslation();
-	const privileges = applicationRoles && applicationRoles[0] && applicationRoles[0].privileges && applicationRoles[0].privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_APP_ROLES);
+	const privileges_data = (applicationRoles && applicationRoles.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_APP_ROLES)) || (studiesPrivileges && studiesPrivileges.privileges.includes(PRIVILEGES.STUDIES.ASSIGN_STUDY_ROLES));
 	let studyData = studiesData ? studiesData.map((study) => {
 		return (
 			<HvListItem
@@ -216,7 +216,7 @@ function RoleManagementView(props) {
 							<HvTypography className={classes.titleFontHighlight}>{roleContent?.description?.split("|")[1]}</HvTypography>
 							</HvGrid>
 							<HvGrid item xs={6} className={classes.rightBase}>
-								{privileges &&
+								{!!privileges_data &&
 								<HvButton
 									startIcon={<Add color="white" />}
 									category="primary"
@@ -233,7 +233,7 @@ function RoleManagementView(props) {
 							</HvGrid>
 						</HvGrid>
 						<HvContainer className={classes.listContainer}>
-						<UserListView pagination={true} selectedAccess={selectedAccess} role={roleContent.role} studyId={selectedStudy?.study_id} searchString={search} refreshState={refreshData} afterRefreshState={handleRefreshState} canRemoveUser={privileges}/>
+						<UserListView pagination={true} selectedAccess={selectedAccess} role={roleContent.role} studyId={selectedStudy?.study_id} searchString={search} refreshState={refreshData} afterRefreshState={handleRefreshState} canRemoveUser={!!privileges_data}/>
 						</HvContainer>	
 						</>
 				}

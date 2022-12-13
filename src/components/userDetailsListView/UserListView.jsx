@@ -56,8 +56,6 @@ const useStyles = makeStyles((theme) => ({
     }
 }));
 
-
-
 const UserListView = (props) => {
     const classes = useStyles();
     const { t } = useTranslation();
@@ -76,7 +74,7 @@ const UserListView = (props) => {
                     )
                 },
             },
-            { Header: "Name", accessor: "name", style: { width: "30%", paddingLeft: "10px" } },
+            { Header: "Name", accessor: "name", style: { width: "33%", paddingLeft: "10px" } },
             {
                 Header: "Email",
                 accessor: "email",
@@ -93,7 +91,7 @@ const UserListView = (props) => {
                 Cell: (cellData) => {
                     return (
                         <>
-                            {props.applicationRoles ?
+                            {props.applicationRoles && props.canRemoveUser?
                                 cellData?.cell?.row?.original?.userID?.user_id === msal.instance?.getActiveAccount()?.idTokenClaims?.oid || (instance?.data?.length <= 1 && cellData?.cell?.row?.original.userID.role === PROJECT_MANAGER) ?
                                     <></>
                                     :

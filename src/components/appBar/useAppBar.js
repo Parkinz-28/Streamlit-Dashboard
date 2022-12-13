@@ -39,10 +39,9 @@ const useAppBar = () => {
     if (data && data.get_my_privileges && data.get_my_privileges.length > 0) {
       dispatch(setPrivileges(data));
     } else if (data && data.get_my_privileges && data.get_my_privileges.length === 0) {
-			// handleLogout(instance);
-    	Navigate(`/${ROUTECONTANT.NOACCESS}`);
-		}
-  })
+      Navigate(`/${ROUTECONTANT.NOACCESS}`);
+    }
+  }, [data]);
   /**
    * Redirect to study managment page
    */
