@@ -126,7 +126,7 @@ function ProjectMembers(props) {
               {t('AddMember')}
             </HvButton> 
             : "" }
-            <HvInput type="search" placeholder="Search" className={`${appStyles.inputDefaultStyle} ${styling.searchBox}`} onEnter={(e, value) => onSearch(e, value)} />
+            <HvInput id="searchMember" type="search" placeholder="Search" className={`${appStyles.inputDefaultStyle} ${styling.searchBox}`} onEnter={(e, value) => onSearch(e, value)} />
           </HvGrid>
         </HvGrid>
 
@@ -134,10 +134,10 @@ function ProjectMembers(props) {
           <HvGrid container spacing={0} className={styling.dialogBorder}>
             <HvGrid item className={styling.roleButtons}>
               <HvStack>
-                <HvButton onClick={() => { setRoleSelected("PROJECT_MANAGER") }} className={roleSelected === t('PROJECT_MANAGER') ? styling.listSelectedColor : styling.roleLabel} category="ghost">{t("Managers")}</HvButton>
+                <HvButton id="projectManagers" onClick={() => { setRoleSelected("PROJECT_MANAGER") }} className={roleSelected === t('PROJECT_MANAGER') ? styling.listSelectedColor : styling.roleLabel} category="ghost">{t("Managers")}</HvButton>
               </HvStack>
               <HvStack>
-                <HvButton onClick={() => { setRoleSelected("PROJECT_ENGINEER") }} className={roleSelected === t('PROJECT_ENGINEER') ? styling.listSelectedColor : styling.roleLabel} category="ghost">{t("Engineers")}</HvButton>
+                <HvButton id="projectEngineers" onClick={() => { setRoleSelected("PROJECT_ENGINEER") }} className={roleSelected === t('PROJECT_ENGINEER') ? styling.listSelectedColor : styling.roleLabel} category="ghost">{t("Engineers")}</HvButton>
               </HvStack>
             </HvGrid>
           </HvGrid>

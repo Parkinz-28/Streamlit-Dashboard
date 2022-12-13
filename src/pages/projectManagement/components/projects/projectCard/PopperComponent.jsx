@@ -71,10 +71,10 @@ function PopperComponent(props) {
           <>
             <HvGrid container >
               <HvGrid item className={pageStyles.projectName}>
-                <HvTypography variant='xsTitle' className={pageStyles.titleStyle}>{props.data.project_name}</HvTypography>
+                <HvTypography id="projectName" variant='xsTitle' className={pageStyles.titleStyle}>{props.data.project_name}</HvTypography>
               </HvGrid>
               <HvGrid className={pageStyles.highLighter}>
-                <OtherStep className={pageStyles.iconStyle}/><HvTypography variant='normalText' className={pageStyles.projectHeader}>{t("projectLabel")}</HvTypography>
+                <OtherStep className={pageStyles.iconStyle}/><HvTypography id="projectLabel" variant='normalText' className={pageStyles.projectHeader}>{t("projectLabel")}</HvTypography>
               </HvGrid>
             </HvGrid>
 
@@ -82,7 +82,7 @@ function PopperComponent(props) {
               {props.data.tags.map((e) => { return <HvTag label={e.name} className={pageStyles.tagLabel}></HvTag> })}
             </HvContainer> </>
           :
-          <><HvTypography variant='xsTitle' >{t("ProjectMemnerLabel")}</HvTypography></>
+          <><HvTypography id="projectMemberLabel" variant='xsTitle' >{t("ProjectMemnerLabel")}</HvTypography></>
         }
 
       </HvContainer>

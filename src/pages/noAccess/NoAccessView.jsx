@@ -56,16 +56,16 @@ function NoAccessView() {
 		!window.pageIsSigningOut  // This is work around solution to hide 404 page during sign out due to match with * route
 		&& <HvContainer>
 			<HvGrid item className={style.wrapper}>
-				<img className={style.gridStarLogo} src={ICONS.LOGO} alt=''/>
-				<HvTypography variant="5xlTitle" className={style.mainText}>{t('LogoLabel')}</HvTypography>
+				<img id="logo" className={style.gridStarLogo} src={ICONS.LOGO} alt=''/>
+				<HvTypography id="logoLabel" variant="5xlTitle" className={style.mainText}>{t('LogoLabel')}</HvTypography>
 			</HvGrid>
 			<HvGrid container spacing={2} item className={style.notFoundWrapper}>
 				<HvGrid item>
 					<img src={ICONS.NOACCESS} alt=''/>
 				</HvGrid>
 				<HvGrid item className={style.notFoundContent}>
-					<HvTypography variant="xlTitle">{t('ERROR401')}</HvTypography>
-					<HvTypography className={style.notFoundContentInner} variant="sTitle">{t('ACCESSDENIED')} <span className={style.clickHere} onClick={handleLogoutApp}>{t('CLICKHERE')}</span><span> {t('ACCESSDENIEDERROR')}</span></HvTypography>
+					<HvTypography id="error401" variant="xlTitle">{t('ERROR401')}</HvTypography>
+					<HvTypography id="accessDenied" className={style.notFoundContentInner} variant="sTitle">{t('ACCESSDENIED')} <span id="clickHere" className={style.clickHere} onClick={handleLogoutApp}>{t('CLICKHERE')}</span><span id="accessDenied"> {t('ACCESSDENIEDERROR')}</span></HvTypography>
 				</HvGrid>
 			</HvGrid>
 		</HvContainer>

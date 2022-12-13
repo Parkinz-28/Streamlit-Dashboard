@@ -87,10 +87,10 @@ function ProjectManagementView({ projectName, projectType }) {
       <HvContainer className={styling.container}>
         <HvGrid container>
           <HvGrid xs={6} item>
-            <HvTypography variant="sTitle">
+            <HvTypography id="projectTitle" variant="sTitle">
               {t("Projects")}{" "}
-              {initialDisplay ? allProjectsData?.search_projects.length === 0 || allProjectsData === undefined ? "" : <HvTypography variant="xTitle">({allProjectsData?.search_projects.length})</HvTypography> :
-                loadingSearchProjects ? "" : dataSearchProjects?.project.length === 0 ? "" : <HvTypography variant="xTitle">({dataSearchProjects?.project.length})</HvTypography>}
+              {initialDisplay ? allProjectsData?.search_projects.length === 0 || allProjectsData === undefined ? "" : <HvTypography id="projectLength" variant="xTitle">({allProjectsData?.search_projects.length})</HvTypography> :
+                loadingSearchProjects ? "" : dataSearchProjects?.project.length === 0 ? "" : <HvTypography variant="xTitle"  id="projectLength">({dataSearchProjects?.project.length})</HvTypography>}
             </HvTypography>
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
@@ -101,6 +101,7 @@ function ProjectManagementView({ projectName, projectType }) {
               onClick={() => {
                 handleCreateProjectDialog(true);
               }}
+              id="newProject"
             >
               {" "}
               {t("NewProject")}
@@ -111,9 +112,9 @@ function ProjectManagementView({ projectName, projectType }) {
                 handleCreateProjectDialog={handleCreateProjectDialog}
               />
             )}
-            <HvInput type="search" placeholder="Search" onEnter={searchProjects} onChange={changeDetector} />
+            <HvInput id="search" type="search" placeholder="Search" onEnter={searchProjects} onChange={changeDetector} />
             <HvButton icon>
-              <Filters onClick={openFilterComponent} />
+              <Filters id="filterIcon" onClick={openFilterComponent} />
             </HvButton>
           </HvGrid>
         </HvGrid >
@@ -126,6 +127,7 @@ function ProjectManagementView({ projectName, projectType }) {
         {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} display={display} refetchSearchProjects={refetchSearchProjects} allProjectsData={allProjectsData} /> : ""}
       </HvGrid>
       <SnackBarView
+        id="snackBar"
         openSnack={openSnack}
         handleSnackClose={handleSnackClose}
         snackMessage={snackMessage}
