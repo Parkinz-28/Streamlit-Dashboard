@@ -137,7 +137,7 @@ function RoleManagementView(props) {
 				<HvTypography variant="xxxsTitle" component="h3" className={study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}>{study.short_name ? study.short_name.toUpperCase() : undefined}</HvTypography>
 				</HvAvatar>}>
 				<div className={classes.studyGroupTextStyleContainer}>
-					<div className={`${classes.studyGroupTextStyle} ${study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}`} >
+					<div id={"studyLabel_"+[study.study_id]} className={`${classes.studyGroupTextStyle} ${study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}`} >
 						<HvOverflowTooltip noWrap="true" data={study.name} placement="top" />
 					</div>
 				</div>	
@@ -154,7 +154,7 @@ function RoleManagementView(props) {
 					selected: classes.listSelected
 				}}
 				selected={role === roleContent}>
-					<HvTypography noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${role === roleContent ? classes.listSelectedColor : ''}`}>
+					<HvTypography id={"rolesLabel_"+[role.description.split("|")[1].replace(" ", "_")]} noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${role === roleContent ? classes.listSelectedColor : ''}`}>
 						{role.description.split("|")[1]}
 					</HvTypography>
 				</HvListItem>
@@ -164,7 +164,7 @@ function RoleManagementView(props) {
 	return (
 		<><HvGrid className={classes.container}>
 			<HvGrid className={classes.navigationItems}>
-				<HvTypography className={classes.sideNavBarTitle}>{t('Access')}</HvTypography>
+				<HvTypography id={"accessTitle"} className={classes.sideNavBarTitle}>{t('Access')}</HvTypography>
 				<HvListContainer className={classes.AccessNavigation} interactive>
 					<HvListItem
 						onClick={() => { handleRole("Application"); setSelectedAccess(t('ApplicationLabel')); } }
@@ -176,7 +176,7 @@ function RoleManagementView(props) {
 							<HvTypography variant="xxxsTitle" component="h3" className={selectedAccess === t('ApplicationLabel') ? classes.listSelectedColor : ''}>A</HvTypography>
 						</HvAvatar>}
 						selected={selectedAccess === t('ApplicationLabel')}>
-						<HvTypography noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${selectedAccess === t('ApplicationLabel') ? classes.listSelectedColor : ''}`}>
+						<HvTypography id={"applicationTitle"} noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${selectedAccess === t('ApplicationLabel') ? classes.listSelectedColor : ''}`}>
 							{t('ApplicationLabel')}
 						</HvTypography>
 					</HvListItem>
@@ -190,7 +190,7 @@ function RoleManagementView(props) {
 								<HvTypography variant="xxxsTitle" component="h3" className={selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}>S</HvTypography>
 							</HvAvatar>}
 							>
-							<HvTypography noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}`}>
+							<HvTypography id={"studiesLabel"} noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}`}>
 								{t('StudiesLabel')}
 							</HvTypography>
 						</HvListItem>
@@ -202,7 +202,7 @@ function RoleManagementView(props) {
 					</HvListContainer>}
 			</HvGrid>
 			<HvGrid className={classes.navigationItems}>
-				<HvTypography className={classes.sideNavBarTitle}>{t('Roles')}</HvTypography>
+				<HvTypography id={"rolesLabel"} className={classes.sideNavBarTitle}>{t('Roles')}</HvTypography>
 				<HvListContainer className={classes.rolesNavigation} interactive>
 					{roleData}
 				</HvListContainer>
@@ -213,7 +213,7 @@ function RoleManagementView(props) {
 						<HvGrid container className={classes.roleAssignmentContainer} >
 							<HvGrid item xs={6}>
 							<HvBadge icon={<People />} />
-							<HvTypography className={classes.titleFontHighlight}>{roleContent?.description?.split("|")[1]}</HvTypography>
+							<HvTypography id={"selectedRoleTitle"} className={classes.titleFontHighlight}>{roleContent?.description?.split("|")[1]}</HvTypography>
 							</HvGrid>
 							<HvGrid item xs={6} className={classes.rightBase}>
 								{!!privileges_data &&
@@ -228,7 +228,7 @@ function RoleManagementView(props) {
 									{t('NewItemMembersLabel')}
 								</HvButton>
 								}
-								<HvInput type="search" placeholder="Search" classes={{inputBorderContainer: classes.inputBorderContainer}} className={classes.inputBox} onEnter={(e, value) => onSearch(e, value)}/>
+								<HvInput id="userSearch" type="search" placeholder="Search" classes={{inputBorderContainer: classes.inputBorderContainer}} className={classes.inputBox} onEnter={(e, value) => onSearch(e, value)}/>
 
 							</HvGrid>
 						</HvGrid>

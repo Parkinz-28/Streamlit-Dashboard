@@ -1,6 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit'
 import workflowManagementReducer from '../pages/workflowManagement/workflowManagementSlice';
-import appReducer from "../components/appBar/appSlice";
+import appReducer from "../app/appSlice";
 
 export const store = configureStore({
   reducer: {

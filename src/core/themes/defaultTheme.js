@@ -11,6 +11,11 @@ export const defaultAppTheme = {
       },
       base: {
         base3: "#3c3c3c"
+      },
+      viz: {
+        categorical: {
+          cviz1: "#6EAFFF"
+        }
       }
     },
     typography: {

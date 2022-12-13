@@ -30,9 +30,9 @@ function LoginView() {
 					<img src={ICONS.LOGINPAGEIMAGE} alt={`${t('LandingImage')}`} className={pageStyles.imageSpecs} />
 				</HvGrid>
 				<HvGrid item xs={4} sm={4} textAlign="center">
-					<HvTypography variant="mTitle" className={pageStyles.topPadding}><strong>{t('WelcomeMessage')}</strong></HvTypography>
-					<HvTypography className={pageStyles.middlePadding} variant="xxsTitle">{t('SignInWith')}</HvTypography>
-					<HvButton className={pageStyles.loginButton} category="primary" onClick={onLogin}><HvTypography className={pageStyles.buttonTextStyle}>{t('AzureAD')}</HvTypography></HvButton>
+					<HvTypography variant="mTitle" className={pageStyles.topPadding} id="loginWelcome"><strong>{t('WelcomeMessage')}</strong></HvTypography>
+					<HvTypography className={pageStyles.middlePadding} variant="xxsTitle" id="loginSignIn">{t('SignInWith')}</HvTypography>
+					<HvButton className={pageStyles.loginButton} category="primary" onClick={onLogin} id="loginButton"><HvTypography className={pageStyles.buttonTextStyle}>{t('AzureAD')}</HvTypography></HvButton>
 				</HvGrid>
 			</HvGrid>
 		</HvContainer >

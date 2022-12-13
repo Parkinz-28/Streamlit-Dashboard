@@ -117,7 +117,7 @@ const appStyles = defaultAppStyles();
             
         <Controller name={"stationName" + [index]} control={control}  render={({ field: { name } }) => 
         ( 
-            <HvInput name={name} label={"stationName" + [index] === 'stationName0' ?  t("StationName") : null} disableClear 
+           <HvInput id={"stationName"+[index]} name={name} label={"stationName" + [index] === 'stationName0' ?  t("StationName") : null} disableClear 
               className={appStyles.inputDefaultStyle}
               status={parseStatus(name)}
               statusMessage={parseStatusMessage(name)}
@@ -172,8 +172,8 @@ const appStyles = defaultAppStyles();
         className={styling.dialogPopUp}
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
-            <HvDialogTitle className={styling.projectLabelIcon} customIcon={<HvAvatar size="XS"><HvTypography className={styling.hyphenStyling}>--</HvTypography></HvAvatar>}>{t("projectLabel")}</HvDialogTitle>
-          <HvDialogContent>{t("CreateProjectInstruction")}</HvDialogContent>
+            <HvDialogTitle  id="projectDialogTitle" className={styling.projectLabelIcon} customIcon={<HvAvatar size="XS"><HvTypography className={styling.hyphenStyling}>--</HvTypography></HvAvatar>}>{t("projectLabel")}</HvDialogTitle>
+          <HvDialogContent  id="projectDialogContent">{t("CreateProjectInstruction")}</HvDialogContent>
           <div className={styling.dialogHeaderBorder}></div>
 
           <div className={styling.nameInputs}>

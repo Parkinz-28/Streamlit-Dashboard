@@ -42,7 +42,7 @@ const useProjectManagement = (props) => {
    })
   const [selectedTagName, setSelectedTagName] = useState("")
 
-  useEffect(()=>{
+  useEffect(() => {
     if(roles?.application.length > 0){
       setApplicationRoles(roles?.application)
     }

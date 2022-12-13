@@ -50,16 +50,16 @@ function NotFoundView() {
 		!window.pageIsSigningOut  // This is work around solution to hide 404 page during sign out due to match with * route
 		&& <HvContainer>
 			<HvGrid item className={style.wrapper}>
-				<img className={style.gridStarLogo} src={ICONS.LOGO} alt=''/>
-				<HvTypography variant="5xlTitle" className={style.mainText}>{t('LogoLabel')}</HvTypography>
+				<img id="logo" className={style.gridStarLogo} src={ICONS.LOGO} alt=''/>
+				<HvTypography id="logoLabel" variant="5xlTitle" className={style.mainText}>{t('LogoLabel')}</HvTypography>
 			</HvGrid>
 			<HvGrid container spacing={2} item className={style.notFoundWrapper}>
 				<HvGrid item>
 					<img src={ICONS.NORESULT} alt=''/>
 				</HvGrid>
 				<HvGrid item className={style.notFoundContent}>
-					<HvTypography variant="xlTitle">{t('ERROR404')}</HvTypography>
-					<HvTypography className={style.notFoundContentInner} variant="sTitle">{t('ERRORTEXT')} {!isAuthenticated ? <span>{t('ClickHereLabel')} <a href="/">{t('LoginLabel')}</a></span> : '' }</HvTypography>
+					<HvTypography id="error404" variant="xlTitle">{t('ERROR404')}</HvTypography>
+					<HvTypography id="errorText" className={style.notFoundContentInner} variant="sTitle">{t('ERRORTEXT')} {!isAuthenticated ? <span id="clickHere">{t('ClickHereLabel')} <a href="/">{t('LoginLabel')}</a></span> : '' }</HvTypography>
 				</HvGrid>
 			</HvGrid>
 		</HvContainer>

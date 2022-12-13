@@ -1,29 +1,31 @@
-import { BrowserRouter as Router } from "react-router-dom";
 import { AuthenticatedTemplate, UnauthenticatedTemplate } from "@azure/msal-react";
 import { Routes, Route } from "react-router-dom";
 import AppRoutes from "./../routes/routes";
 import AppBarView from "../components/appBar/AppBarView";
 import { Login } from "../pages";
 import NotFoundView from "../pages/notFound/NotFoundView";
+import NoAccessView from "../pages/noAccess/NoAccessView";
 import { makeStyles, useTheme } from "@mui/styles";
 import { HEADER_FIXED_HEIGHT } from "./../core/constants";
+import useApp from "./useApp";
 
+const useStyles = makeStyles((theme) => ({
+  header: {
+    height: HEADER_FIXED_HEIGHT,
+    position: "relative",
+    zIndex: "1"
+  },
+  mainContainer: {
+    position: "relative",
+    zIndex: "0"
+  }
+}));
 
 function AppView() {
-  const useStyles = makeStyles((theme) => ({
-    header: {
-      height: HEADER_FIXED_HEIGHT,
-      position: "relative",
-      zIndex: "1"
-    },
-    mainContainer: {
-      position: "relative",
-      zIndex: "0"
-    }
-  }));
+  const { isNotAuthorised , loading} = useApp();
   const theme = useTheme();
-const classes = useStyles();
-  return (
+  const classes = useStyles();
+  return ( 
     <>
       <style>
       {`
@@ -39,26 +41,29 @@ const classes = useStyles();
         }
       `}
       </style>
-    <div className="App">
-      <Router>
-        <AuthenticatedTemplate>
-          <header className={classes.header}>
-            <AppBarView />
-          </header>
-        </AuthenticatedTemplate>
-        <main className={classes.mainContainer}>
+      {!loading &&
+        <div className="App">
           <AuthenticatedTemplate>
-            <AppRoutes />
+            {!isNotAuthorised &&
+              <header className={classes.header}>
+                <AppBarView />
+              </header>
+            }
           </AuthenticatedTemplate>
-          <UnauthenticatedTemplate>
-            <Routes>
-              <Route exact path="/" element={<Login />} />
-              <Route exact path="*" element={<NotFoundView />} />
-            </Routes>
-          </UnauthenticatedTemplate>
-        </main>
-      </Router>
-      </div>
+          <main className={classes.mainContainer}>
+            <AuthenticatedTemplate>
+              <AppRoutes isNotAuthorised={isNotAuthorised} />
+            </AuthenticatedTemplate>
+            <UnauthenticatedTemplate>
+              <Routes>
+                <Route exact path="/" element={<Login />} />
+                <Route exact path="*" element={<NotFoundView />} />
+                <Route exact path="401" element={<NoAccessView />} />
+              </Routes>
+            </UnauthenticatedTemplate>
+          </main>
+        </div>
+      }
       </>
   );
 }

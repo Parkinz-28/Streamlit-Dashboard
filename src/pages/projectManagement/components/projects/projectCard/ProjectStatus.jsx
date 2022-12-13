@@ -46,28 +46,28 @@ function ProjectStatus(props) {
             {props.data.status === projectStatus.DRAFT ?
                 <HvGrid className={containerStyles.commonStyles}>
                     <HvBadge icon={<StateIconView type={t("Draft")} />} className={containerStyles.badgeStyles} />
-                    <HvTypography className={containerStyles.draftTextStyles}>{t("Draft")}</HvTypography>
+                    <HvTypography id={"draft_"+[props.data.project_name]} className={containerStyles.draftTextStyles}>{t("Draft")}</HvTypography>
                 </HvGrid>
                 : props.data.status === projectStatus.ACTIVE ?
                     <HvGrid className={containerStyles.commonStyles}>
                         <HvBadge icon={<StateIconView type={t("Active")} />} className={containerStyles.badgeStyles} />
-                        <HvTypography className={containerStyles.activeTextStyles}>{t("Active")}</HvTypography>
+                        <HvTypography id={"active_"+[props.data.project_name]} className={containerStyles.activeTextStyles}>{t("Active")}</HvTypography>
                     </HvGrid>
                     :
                     props.data.status === projectStatus.COMPLETED ?
                         <HvGrid className={containerStyles.commonStyles}>
                             <HvBadge icon={<img src={ICONS.COMPLETED} />} className={containerStyles.badgeStyles} />
-                            <HvTypography className={containerStyles.completedTextStyles}>{t("Completed")}</HvTypography>
+                            <HvTypography id={"completed_"+[props.data.project_name]} className={containerStyles.completedTextStyles}>{t("Completed")}</HvTypography>
                         </HvGrid> :
                         props.data.status === projectStatus.ARCHIVED ?
                             <HvGrid className={containerStyles.commonStyles}>
                                 <HvBadge icon={<Archives />} />
-                                <HvTypography className={containerStyles.archiveLabel}>{t("ArchivedLabel")}</HvTypography>
+                                <HvTypography id={"archived_"+[props.data.project_name]} className={containerStyles.archiveLabel}>{t("ArchivedLabel")}</HvTypography>
                             </HvGrid> :
                             props.data.status === projectStatus.ON_HOLD ?
                                 <HvGrid className={containerStyles.commonStyles}>
                                     <HvBadge icon={<Pause />} />
-                                    <HvTypography className={containerStyles.archiveLabel} > {t("OnHold")}</HvTypography>
+                                    <HvTypography id={"onhold_"+[props.data.project_name]} className={containerStyles.archiveLabel} > {t("OnHold")}</HvTypography>
                                 </HvGrid> :
                                 ""
             }

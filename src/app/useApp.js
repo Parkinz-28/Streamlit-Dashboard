@@ -1,10 +1,11 @@
 import { GET_USER_ROLE_PRIVILEGES } from "../core/services/dataService/role/queries";
-import { useQuery } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client";
 import { useDispatch } from 'react-redux';
-import { useEffect } from "react";
 import { setPrivileges } from "./appSlice";
+import { useNavigate } from 'react-router-dom';
+import { useMsal } from "@azure/msal-react";
+import { EventType } from "@azure/msal-browser";
 
-// Every function must have comments
 /**
  * <Function description>
  * @param   {<type>} param1 <description>
@@ -14,6 +15,23 @@ import { setPrivileges } from "./appSlice";
  */
 
 const useApp = () => {
+
+	const { instance } = useMsal();
+	const [getLazyPrivilege, { called, loading, data }] = useLazyQuery(GET_USER_ROLE_PRIVILEGES, { fetchPolicy: 'network-only' });
+	const dispatch = useDispatch();
+	if (!called && !loading) {
+		if (data && data.get_my_privileges && data.get_my_privileges.length > 0) {
+			dispatch(setPrivileges(data));
+		}
+	}
+	if (!called) {
+		instance?.addEventCallback((message) => {
+			if (message.eventType === EventType.LOGIN_SUCCESS || message.eventType === EventType.HANDLE_REDIRECT_END) {
+				getLazyPrivilege();
+			}
+		});
+	}
+	return { isNotAuthorised: data?.get_my_privileges?.length === 0, loading};
 	
 };
 
