@@ -65,7 +65,7 @@ const useStyles = makeStyles((theme) => ({
   Active: { color: theme.hv.palette.semantic.sema1 },
   Draft: { color: theme.hv.palette.base.base2 },
   Archived: { color: theme.hv.palette.atmosphere.atmo5 },
-
+  Disabled: { color: theme.hv.palette.atmosphere.atmo5 },
   pageSizeOptions: {
     position: "relative",
     paddingTop: "16px"

@@ -65,7 +65,7 @@ const useStyles = makeStyles((theme) => ({
         fontSize: "14px",
         fontWeight: "600"
     },
-    rightBase: { display: 'flex', justifyContent: 'flex-end' },
+    rightBase: { display: 'flex', justifyContent: 'flex-end', marginLeft: '10px'},
     buttonMargin: { marginRight: '2.5%' },
     studyGroupTextStyleContainer: {
         display: "flex",
@@ -97,8 +97,9 @@ const useStyles = makeStyles((theme) => ({
         display: "flex",
     },
     studyGroupResourceBtnContainer: {
-        marginRight: "30px",
+        marginRight: "118px",
         marginTop: "1px",
+        marginLeft: "175px"
     },
     content: {
         backgroundColor: theme.hv.palette.atmosphere.atmo1,
@@ -235,7 +236,7 @@ function StudyGroupsView(props) {
                                                 <HvGrid item xs={2} sm={2} md={5} lg={5} xl={5}>
                                                     <HvInput className={appStyles.inputDefaultStyle} type="search" placeholder="Search" onEnter={searchResources} onChange={clearSearch} />
                                                 </HvGrid>
-                                                <HvGrid item xs={2} sm={2} md={1} lg={1} xl={1}>
+                                                <HvGrid item xs={2} sm={2} md={1} lg={1} xl={1} style={{marginLeft:"6px"}}>
                                                     <HvButton disabled icon><Filters /></HvButton>
                                                 </HvGrid>
                                             </HvStack>
@@ -251,7 +252,7 @@ function StudyGroupsView(props) {
                                         <div>
                                             <img className={classes.imagePadding} src={ICONS.DOC} />
                                             <HvTypography className={classes.resourceTextPadding} variant="disabledText" >
-                                                {t('NoResourceLabel')}
+                                                {t('NoResourceLabel').toUpperCase()}
                                             </HvTypography>
                                             <div className={classes.noResourceBtn}>
                                                 {
