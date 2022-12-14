@@ -12,6 +12,9 @@ const initialState = {
     initialState,
     reducers: {
         setPrivileges: (state, action) => {
+            state.application = [];
+            state.projects = [];
+            state.studies = [];
             action?.payload?.get_my_privileges.map((privilege) => {
                 if (privilege.privilege_scope === ROLE_ACCESS_APPLICATION.toUpperCase()) {
                     state.application.push(privilege);
