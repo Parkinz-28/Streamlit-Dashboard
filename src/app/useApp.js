@@ -19,7 +19,7 @@ const useApp = () => {
 	const { instance } = useMsal();
 	const [getLazyPrivilege, { called, loading, data }] = useLazyQuery(GET_USER_ROLE_PRIVILEGES, { fetchPolicy: 'network-only' });
 	const dispatch = useDispatch();
-	if (!called && !loading) {
+	if (called && !loading) {
 		if (data && data.get_my_privileges && data.get_my_privileges.length > 0) {
 			dispatch(setPrivileges(data));
 		}
