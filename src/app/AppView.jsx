@@ -1,13 +1,12 @@
 import { AuthenticatedTemplate, UnauthenticatedTemplate } from "@azure/msal-react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import AppRoutes from "./../routes/routes";
 import AppBarView from "../components/appBar/AppBarView";
 import { Login } from "../pages";
-import NotFoundView from "../pages/notFound/NotFoundView";
-import NoAccessView from "../pages/noAccess/NoAccessView";
 import { makeStyles, useTheme } from "@mui/styles";
 import { HEADER_FIXED_HEIGHT } from "./../core/constants";
 import useApp from "./useApp";
+import ROUTECONTANT  from "../core/routeConstants";
 
 const useStyles = makeStyles((theme) => ({
   header: {
@@ -57,8 +56,7 @@ function AppView() {
             <UnauthenticatedTemplate>
               <Routes>
                 <Route exact path="/" element={<Login />} />
-                <Route exact path="*" element={<NotFoundView />} />
-                <Route exact path="401" element={<NoAccessView />} />
+                <Route path="*" element={<Navigate to={`/`} />} />
               </Routes>
             </UnauthenticatedTemplate>
           </main>
