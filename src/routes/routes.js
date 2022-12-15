@@ -4,7 +4,7 @@ import {
   ProjectManagement,
   ProjectExecution,
   ProjectConfiguration,
-  WorkflowManagement,
+  WorkspaceManagement,
   StudyManagement,
   NotFound,
   RoleManagement,
@@ -17,7 +17,7 @@ const AppRoutes = (props) => (
     <Route path={`/${ROUTECONTANT.STUDY}`} element={props.isNotAuthorised ? <NoAccess /> : <StudyManagement />} />
     <Route path={`/${ROUTECONTANT.EXECUTION}`} element={props.isNotAuthorised ? <NoAccess /> : <ProjectExecution />} />
     <Route path={`/${ROUTECONTANT.CONFIGURATION}`} element={props.isNotAuthorised ? <NoAccess /> : <ProjectConfiguration />} />
-    <Route path={`/${ROUTECONTANT.WORKFLOW}`} element={props.isNotAuthorised ? <NoAccess /> : <WorkflowManagement />} />
+    <Route path={`/${ROUTECONTANT.WORKSPACE}`} element={props.isNotAuthorised ? <NoAccess /> : <WorkspaceManagement />} />
     <Route path={`/${ROUTECONTANT.ROLE}`} element={props.isNotAuthorised ? <NoAccess />:<RoleManagement />} />
     <Route exact path="*" element={ <NotFound/>} />
     <Route exact path={`/${ROUTECONTANT.NOTFOUND}`} element={ <NotFound/>} />

@@ -3,7 +3,7 @@ const ROUTECONTANT = {
   STUDY: "study",
   EXECUTION: "execution",
   CONFIGURATION: "configuration",
-  WORKFLOW: "workflow",
+  WORKSPACE: "workspace",
   ROLE: "roles",
   LOGIN : "login",
   NOTFOUND : "404",

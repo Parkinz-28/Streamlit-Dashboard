@@ -5,6 +5,6 @@ export { default as ProjectExecution } from "./projectExecution/ProjectExecution
 export { default as ProjectManagement } from "./projectManagement/ProjectManagementView.jsx";
 export { default as StudyManagement } from "./studyManagement/StudyManagementView.jsx";
 export { default as UnAuthorized } from "./unAuthorized/UnAuthorizedView.jsx";
-export { default as WorkflowManagement } from "./workflowManagement/WorkflowManagementView.jsx";
+export { default as WorkspaceManagement } from "./workflowManagement/WorkspaceManagementView.jsx";
 export { default as RoleManagement } from "./roleManagement/RoleManagementView.jsx";
 export { default as NoAccess } from "./noAccess/NoAccessView.jsx";
