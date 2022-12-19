@@ -55,7 +55,12 @@ const useStyles = makeStyles((theme) => ({
   tagAlignment: {
     display: 'flex',
     paddingLeft: 0
-  }
+  },
+  suggestInput: {
+    "& .HvSuggestions-popper": {
+      inset: "initial !important",
+    },
+  },
 }));
 
 const TagsView = (props) => {
@@ -125,6 +130,7 @@ const TagsView = (props) => {
                 inputRef={inputRef}
               />
               <HvSuggestions
+                className={classes.suggestInput}
                 expanded={openTagName}
                 anchorEl={inputRef?.current?.parentElement}
                 onClose={() => setTagNameOpen(false)}
@@ -149,6 +155,7 @@ const TagsView = (props) => {
                 inputRef={inputRefValue}
               />
               <HvSuggestions
+                className={classes.suggestInput}
                 expanded={openTagValue}
                 anchorEl={inputRefValue?.current?.parentElement}
                 onClose={() => setTagValueOpen(false)}

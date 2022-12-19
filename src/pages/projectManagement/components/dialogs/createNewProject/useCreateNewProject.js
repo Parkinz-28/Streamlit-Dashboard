@@ -29,37 +29,39 @@ const useCreateNewProject = (props) => {
   const [countryList, setCountryList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState([]);
   const [stations, setListOfStation] = useState([]);
-  const [isDirty, setIsDirty] = useState(false)
+  const [isDirty, setIsDirty] = useState(false);
+  const [stationCount, setStationCount] = useState();
   const { t } = useTranslation();
   const countryData = useQuery(GET_COUNTRIES);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { instance } = useMsal();
 
   const [createNewProject, { data, loading, error }] =
-  useMutation(CREATE_PROJECT, {
-    refetchQueries: [
-      {
-        query: GET_ALL_PROJECTS,
-        variables: {
-          objects: {
-            filter_status: null,
-            filter_fromdate: null,
-            filter_todate: null,
-            filter_tags: null,
-            filter_user_ids: null,
+    useMutation(CREATE_PROJECT, {
+      refetchQueries: [
+        {
+          query: GET_ALL_PROJECTS,
+          variables: {
+            objects: {
+              filter_status: null,
+              filter_fromdate: null,
+              filter_todate: null,
+              filter_tags: null,
+              filter_user_ids: null,
+            },
+            filter_limit: null,
+            filter_offset: null,
+            user_id: instance.getActiveAccount()?.idTokenClaims?.oid
           },
-          filter_limit: null,
-          filter_offset: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        }, 
-    }]
-  });
+        }]
+    });
 
   useEffect(() => {
     countryData.data?.country.map(
-      (data) => {return setCountryList(prevValue => [...prevValue, {label: data.country_name, selected: false }]) 
-  });
-    setListOfStation([{ stationName: "", stationCountry: countryList }]);
+      (data) => {
+        return setCountryList(prevValue => [...prevValue, { label: data.country_name, selected: false }])
+      });
+    setListOfStation([{ stationName: "", stationCountry: '' }]);
   }, [countryData]);
 
   /**
@@ -101,24 +103,67 @@ const useCreateNewProject = (props) => {
 
   const schema = yup.object().shape(schemaDetails);
 
- /**
- * Function to add stations dynamically
- */
-  
+  /**
+  * Function to add stations dynamically
+  */
+
   const addStation = () => {
     setListOfStation([
       ...stations,
-      { stationName: name, stationCountry: [...countryList] },
+      { stationName: '', stationCountry: '' },
     ]);
   };
-
+  const addStationName = (event, index) => {
+    const newStaion = stations.map((item, itemIndex) => {
+      if (parseInt(index) === parseInt(itemIndex)) {
+        return { ...item, stationName: event.target.value };
+      }
+      return item;
+    })
+    let count = checkStationCount(newStaion);
+    setStationCount(count)
+    setListOfStation(newStaion);
+  };
+  const addStationCountry = (value, index) => {
+    const newCountry = countryList.map((item) => {
+      if (item.label === value) {
+        return { ...item, label: value, selected: true };
+      }
+      return item;
+    })
+    const newStaion = stations.map((item, itemIndex) => {
+      if (parseInt(index) === parseInt(itemIndex)) {
+        return { ...item, stationCountry: newCountry };
+      }
+      return item;
+    })
+    let count = checkStationCount(newStaion);
+    setStationCount(count)
+    setListOfStation(newStaion);
+  };
+  const checkStationCount = (newStaion) => {
+    let count = 0;
+    newStaion.map(obj => {
+      if (obj.stationName && obj.stationName !== "" && obj.stationCountry !== "") {
+        count++;
+      }
+    });
+    return count;
+  }
+  const removeStation = (index) => {
+    setListOfStation(
+      stations.filter((item, itemIndex) => {
+        return index !== itemIndex;
+      })
+    );
+  }
   const {
     handleSubmit,
     formState: { errors },
     control,
     setValue,
-      reset,
-      getValues
+    reset,
+    getValues
   } = useForm({
     resolver: yupResolver(schema),
   });
@@ -143,54 +188,53 @@ const useCreateNewProject = (props) => {
   const onSubmit = (data) => {
     let stationsValue = []
     stations.map((item, index) => {
-      let obj = {station_name: data['stationName' + index], country_name: data['stationCountry' + index]}
+      let obj = { station_name: data['stationName' + index], country_name: data['stationCountry' + index] }
       stationsValue.push(obj)
     })
-
     if (errors.length) {
       return;
     }
-
-    const getNewProjectResponse = createNewProject({
-      variables: {
-        objects: {
-          project_name: data.name,
-          short_name: data.shortName,
-          status: "DRAFT",
-          project_stations: {
-            data: stationsValue
+    setStationCount(stationsValue?.length);
+    if (stationsValue?.length >= 2) {
+      const getNewProjectResponse = createNewProject({
+        variables: {
+          objects: {
+            project_name: data.name,
+            short_name: data.shortName,
+            status: "DRAFT",
+            project_stations: {
+              data: stationsValue
+            },
+            tags: { data: listOfTags },
           },
-          tags: { data: listOfTags },
         },
-      },
-    });
+      });
 
-    getNewProjectResponse.then(
-      (res) => {
-        props.handleCreateProjectDialog(false, true);
-      },
-      (err) => {
-        setVariant(ERROR);
-        setSnackMessage(t("CreateProjectFailedMessage"));
-        setOpenSnack(true);
-      }
-    );
-    return false;
-  };
-
-  
+      getNewProjectResponse.then(
+        (res) => {
+          props.handleCreateProjectDialog(false, true);
+        },
+        (err) => {
+          setVariant(ERROR);
+          setSnackMessage(t("CreateProjectFailedMessage"));
+          setOpenSnack(true);
+        }
+      );
+      return false;
+    };
+  }
   /**
    * Function to close the popup on cancel button.
    */
   const handleCancelDialog = () => {
     if (getValues(NAME_SCHEMA) || getValues(SHORT_NAME_SCHEMA) || isDirty === true) {
       setConfirmationDialog(true);
-    } 
+    }
     else {
       props.handleCreateProjectDialog(false);
       reset();
     }
-    
+
   };
 
 /**
@@ -230,7 +274,11 @@ const useCreateNewProject = (props) => {
     countryList,
     setIsDirty,
     openConfirmationDialog,
-    setConfirmationDialog
+    setConfirmationDialog,
+    removeStation,
+    addStationName,
+    addStationCountry,
+    stationCount
   };
 };
 

@@ -175,5 +175,6 @@
     "AddingMemberProject": "ASSIGN_PROJECT_ROLES",
     "RemovingMembersProject": "REVOKE_PROJECT_ROLES",
     "NewProjectCreator": "NEW_PROJECT",
-    "DataModelParametersDuplicateGroup": "Group must be unique."
+    "DataModelParametersDuplicateGroup": "Group must be unique.",
+    "MinStationRequiredMsg": "A minimum of 2 stations is required"
 }

@@ -13,9 +13,10 @@ import {
   HvDropdown,
   HvAvatar,
   HvTypography,
+  HvPanel
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
-import { Add } from "@hitachivantara/uikit-react-icons";
+import { Fail, Add, CloseXS } from "@hitachivantara/uikit-react-icons";
 import { TagsView, SnackBarView } from "../../../../../components";
 import useCreateNewProject from "./useCreateNewProject";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
@@ -62,7 +63,7 @@ const useStyles = makeStyles((theme) => ({
     borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
     paddingBottom: 12,
     "&.HvDialogContent-root": {
-        paddingTop: 9
+      paddingTop: 9
     }
   },
   dialogBorder: {
@@ -74,8 +75,32 @@ const useStyles = makeStyles((theme) => ({
     "&.HvTypography-normalText": {
       fontSize: '20px',
       paddingBottom: '4px',
-      color:theme.hv.palette.atmosphere.atmo1
+      color: theme.hv.palette.atmosphere.atmo1
     }
+  },
+  contentScrollStyle: {
+    height: "55vh",
+    overflowY: "scroll",
+    overflowX: "hidden"
+  },
+  errorStyle: {
+    marginLeft: "10px",
+    display: "flex",
+    alignItems: "center",
+    padding: "0px",
+    marginBottom: "10px",
+    "& .HvTypography-normalText": {
+      color: theme.hv.palette.accent.acce3
+    },
+    "& .color0": {
+      fill: theme.hv.palette.accent.acce3
+    }
+  },
+  parentGridStyle:{
+    display: "flex"
+  },
+  dropDownStyle:{
+    marginLeft: '20px'
   }
 }));
 
@@ -104,58 +129,70 @@ function CreateNewProject(props) {
     setIsDirty,
     openConfirmationDialog,
     setConfirmationDialog,
+    removeStation,
+    addStationName,
+    addStationCountry,
+    stationCount
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
-const appStyles = defaultAppStyles();
-
+  const appStyles = defaultAppStyles();
   const displayStation = () => {
-   return stations.map((element,index) => (
+    return stations.map((element, index) => (
 
-       <HvGrid container spacing={2} key={"stationName" + [index]}>
-        <HvGrid item md={6}>
-            
-        <Controller name={"stationName" + [index]} control={control}  render={({ field: { name } }) => 
-        ( 
-           <HvInput id={"stationName"+[index]} name={name} label={"stationName" + [index] === 'stationName0' ?  t("StationName") : null} disableClear 
-              className={appStyles.inputDefaultStyle}
-              status={parseStatus(name)}
-              statusMessage={parseStatusMessage(name)}
-              placeholder={t("TextAreaPlaceHolder")}
-              onBlur={(evt, value) =>{
-                setValue(name, value, { shouldValidate: true })
-                setName(value)
-                setIsDirty(true)
-              }
-              }
-            />
-             )}
-        />
-        <br />
-        </HvGrid>
-        <HvGrid item md={6}>
-            <Controller name={"stationCountry" + [index]} control={control} render={({ field: { name } }) => 
+      <HvGrid container spacing={2} key={"stationName" + [index]}>
+        <HvGrid item md={11} className={styling.parentGridStyle}>
+          <HvGrid item md={6}>
+
+            <Controller name={"stationName" + [index]} control={control} render={({ field: { name } }) =>
             (
-            <HvDropdown
-            height={200}
-            name={name}
-            label={"stationCountry" + [index] === 'stationCountry0' ? t("StationCountry") : null}
-            id={"stationCountry" + [index]}
-            values={countryList} 
-            onChange={(selection) =>
-              {
-                const value = selection?.label
-                setValue(name, value, {shouldValidate: true})
-                setIsDirty(true)
-              }
-            }
-            status={parseStatus(name)}
-            showSearch
-            statusMessage={parseStatusMessage(name)}
-            placeholder={t("DropdownDescriptionPlaceholder")}
-          />
+              <HvInput id={"stationName" + [index]} name={name} label={"stationName" + [index] === 'stationName0' ? t("StationName") : null} disableClear
+                className={appStyles.inputDefaultStyle}
+                status={parseStatus(name)}
+                statusMessage={parseStatusMessage(name)}
+                value={element?.stationName}
+                onChange={(evt) => { addStationName(evt, index) }}
+                placeholder={t("TextAreaPlaceHolder")}
+                onBlur={(evt, value) => {
+                  setValue(name, value, { shouldValidate: true })
+                  setName(value)
+                  setIsDirty(true)
+                }
+                }
+              />
             )}
-          />
+            />
+            <br />
+          </HvGrid>
+          <HvGrid item md={6} className={styling.dropDownStyle}>
+            <Controller name={"stationCountry" + [index]} control={control} render={({ field: { name } }) =>
+            (
+              <HvDropdown
+                height={200}
+                name={name}
+                label={"stationCountry" + [index] === 'stationCountry0' ? t("StationCountry") : null}
+                id={"stationCountry" + [index]}
+                values={element?.stationCountry ? element?.stationCountry : countryList}
+                onChange={(selection) => {
+                  const value = selection?.label
+                  addStationCountry(selection?.label, index);
+                  setValue(name, value, { shouldValidate: true })
+                  setIsDirty(true)
+                }
+                }
+                status={parseStatus(name)}
+                showSearch
+                statusMessage={parseStatusMessage(name)}
+                placeholder={t("DropdownDescriptionPlaceholder")}
+              />
+            )}
+            />
+          </HvGrid>
+        </HvGrid>
+        <HvGrid item md={1}>
+          <HvButton style={{ marginTop: index === 0 ? "20px" : null }} category="ghost" icon onClick={() => {
+            removeStation(index)
+          }}><CloseXS iconSize="s"></CloseXS></HvButton>
         </HvGrid>
       </HvGrid>
     ))
@@ -172,79 +209,86 @@ const appStyles = defaultAppStyles();
         className={styling.dialogPopUp}
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
-            <HvDialogTitle  id="projectDialogTitle" className={styling.projectLabelIcon} customIcon={<HvAvatar size="XS"><HvTypography className={styling.hyphenStyling}>--</HvTypography></HvAvatar>}>{t("projectLabel")}</HvDialogTitle>
-          <HvDialogContent  id="projectDialogContent">{t("CreateProjectInstruction")}</HvDialogContent>
+          <HvDialogTitle id="projectDialogTitle" className={styling.projectLabelIcon} customIcon={<HvAvatar size="XS"><HvTypography className={styling.hyphenStyling}>--</HvTypography></HvAvatar>}>{t("projectLabel")}</HvDialogTitle>
+          <HvDialogContent id="projectDialogContent">{t("CreateProjectInstruction")}</HvDialogContent>
           <div className={styling.dialogHeaderBorder}></div>
+          <div className={styling.contentScrollStyle}>
+            <div className={styling.nameInputs}>
+              <HvGrid container spacing={2}>
+                <HvGrid item md={9}>
+                  <Controller
+                    name="name"
+                    control={control}
+                    render={({ field: { name } }) => (
+                      <HvInput
+                        id="projectName"
+                        minCharQuantity={3}
+                        name={name}
+                        label={t("Title")}
+                        disableClear
+                        className={appStyles.inputDefaultStyle}
+                        placeholder={t("DescriptionAreaPlaceHolder")}
+                        status={parseStatus(name)}
+                        statusMessage={parseStatusMessage(name)}
+                        onBlur={(evt, value) =>
+                          setValue(name, value, { shouldValidate: true })
+                        }
+                      />
+                    )}
+                  />
+                  <br />
+                </HvGrid>
 
-          <div className={styling.nameInputs}>
-            <HvGrid container spacing={2}>
-              <HvGrid item md={9}>
-                <Controller
-                  name="name"
-                  control={control}
-                  render={({ field: { name } }) => (
-                    <HvInput
-                      id="projectName"
-                      minCharQuantity={3}
-                      name={name}
-                      label={t("Title")}
-                      disableClear
-                      className={appStyles.inputDefaultStyle}
-                      placeholder={t("DescriptionAreaPlaceHolder")}
-                      status={parseStatus(name)}
-                      statusMessage={parseStatusMessage(name)}
-                      onBlur={(evt, value) =>
-                        setValue(name, value, { shouldValidate: true })
-                      }
-                    />
-                  )}
-                />
-                <br />
+                <HvGrid item md={3}>
+                  <Controller
+                    id="projectShortName"
+                    name="shortName"
+                    control={control}
+                    render={({ field: { name } }) => (
+                      <HvInput
+                        name={name}
+                        label={t("ShortTitle")}
+                        disableClear
+                        className={appStyles.inputDefaultStyle}
+                        placeholder={t("DescriptionAreaPlaceHolder")}
+                        status={parseStatus(name)}
+                        statusMessage={parseStatusMessage(name)}
+                        onBlur={(evt, value) =>
+                          setValue(name, value, { shouldValidate: true })
+                        }
+                      />
+                    )}
+                  />
+                  <br />
+                </HvGrid>
               </HvGrid>
-
-              <HvGrid item md={3}>
-                <Controller
-                  id="projectShortName"
-                  name="shortName"
-                  control={control}
-                  render={({ field: { name } }) => (
-                    <HvInput
-                      name={name}
-                      label={t("ShortTitle")}
-                      disableClear
-                      className={appStyles.inputDefaultStyle}
-                      placeholder={t("DescriptionAreaPlaceHolder")}
-                      status={parseStatus(name)}
-                      statusMessage={parseStatusMessage(name)}
-                      onBlur={(evt, value) =>
-                        setValue(name, value, { shouldValidate: true })
-                      }
-                    />
-                  )}
-                />
-                <br />
-              </HvGrid>
-            </HvGrid>
+            </div>
+            <HvLabel className={styling.tagText} id="projectDialogBase" label={t("Tags")} />
+            <div className={styling.addButton}>
+              <TagsView
+                listOfTags={listOfTags}
+                onAddTagCallback={onAddTag}
+                onDeleteTagCallback={onDeleteTag}
+              />
+            </div>
+            <HvDialogTitle className={styling.dialogBorder}>{t("StationSettings")}</HvDialogTitle>
+            <div className={styling.stationSettings}>{displayStation()}</div>
+            <HvButton
+              id="AddStation"
+              category="ghost"
+              startIcon={<Add />}
+              className={styling.addStationBtn}
+              onClick={() => { addStation(name, selectedCountry) }}
+            >
+              {t("AddStation")}
+            </HvButton>
+            {
+              stationCount < 2 ?
+                <HvPanel className={styling.errorStyle}>
+                  <Fail></Fail>
+                  <HvTypography>{t("MinStationRequiredMsg")}</HvTypography>
+                </HvPanel> : ""}
           </div>
-          <HvLabel className={styling.tagText} id="projectDialogBase" label={t("Tags")} />
-          <div className={styling.addButton}>
-            <TagsView
-              listOfTags={listOfTags}
-              onAddTagCallback={onAddTag}
-              onDeleteTagCallback={onDeleteTag}
-            />
-          </div>
-          <HvDialogTitle className={styling.dialogBorder}>{t("StationSettings")}</HvDialogTitle>
-          <div className={styling.stationSettings}>{displayStation()}</div>
-          <HvButton
-            id="AddStation"
-            category="ghost"
-            startIcon={<Add />}
-            className={styling.addStationBtn}
-            onClick={()=>{addStation(name,selectedCountry)}}
-          >
-            {t("AddStation")}
-          </HvButton>
           <HvDialogActions>
             <HvButton
               id="cancel"
@@ -261,11 +305,11 @@ const appStyles = defaultAppStyles();
       </HvDialog>
       {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.handleCreateProjectDialog} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
       <SnackBarView
-				openSnack={openSnack}
-				handleSnackClose={handleSnackClose}
-				snackMessage={snackMessage}
-				variant={variant}
-			/>
+        openSnack={openSnack}
+        handleSnackClose={handleSnackClose}
+        snackMessage={snackMessage}
+        variant={variant}
+      />
     </>
   );
 }
