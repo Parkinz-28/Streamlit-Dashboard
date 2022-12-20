@@ -13,8 +13,40 @@ import { SnackBarView } from "../../../../../components";
 import ProjectMembers from '../../dialogs/projectMembers/projectMembersView'
 import ProjectStatus from './ProjectStatus'
 import ConfirmationDialogView from '../../../../../components/confirmationDialog/ConfimationDialogView'
+import { PRIVILEGES } from "./../../../../../core/constants";
 
 function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked }) {
+    const { t } = useTranslation();
+    const {
+        unPinnningProject,
+        pinningProject,
+        goToExpertGroup,
+        goToTender,
+        goToExecution,
+        openPanel,
+        anchorEl,
+        setAnchorEl,
+        handleSnackClose,
+        openSnack,
+        open,
+        tagEllipsis,
+        closeMemberDialog,
+        openDialog,
+        ellipsisDisplay,
+        mouseEnteringCard,
+        mouseLeavingCard,
+        openPinSnack,
+        handlePinSnackClose,
+        openConfirmationDialog,
+        setConfirmationDialog,
+        handleArchiveUpdate,
+        projectRoles,
+        applicationRoles,
+        keepOpened
+    } = useProjectCard();
+
+    let stateViewer = (applicationRoles && applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.EDIT_PROJECT_STATUS) || (projectRoles && projectRoles.map((e) => (e.scope_id)).includes(data.project_id)))
+
     const useStyles = makeStyles((theme) => ({
         tagLabel: {
             margin: "0px 2px 0px 2px",
@@ -109,7 +141,7 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
         dropDownFocus: {
             zIndex: "99",
             "& li:nth-child(2)": {
-                borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo3}`
+                borderBottom: `${stateViewer ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : ""}`
             }
         },
         avatarIcon: {
@@ -128,35 +160,6 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
                 data.status === projectStatus.ARCHIVED ? "0.4" : 1}`
         }
     }));
-
-    const {
-        unPinnningProject,
-        pinningProject,
-        goToExpertGroup,
-        goToTender,
-        goToExecution,
-        openPanel,
-        anchorEl,
-        setAnchorEl,
-        handleSnackClose,
-        openSnack,
-        open,
-        tagEllipsis,
-        closeMemberDialog,
-        openDialog,
-        ellipsisDisplay,
-        mouseEnteringCard,
-        mouseLeavingCard,
-        openPinSnack,
-        handlePinSnackClose,
-        openConfirmationDialog,
-        setConfirmationDialog,
-        handleArchiveUpdate,
-        projectRoles,
-        applicationRoles,
-        keepOpened
-    } = useProjectCard();
-    const { t } = useTranslation();
 
     const pageStyles = useStyles();
     const dropDownMenus = data.status === projectStatus.ARCHIVED ?
@@ -220,7 +223,7 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
                                 }}
                                 disablePortal={false}
                                 keepOpened={keepOpened}
-                                dataList={(applicationRoles[0]?.privileges.includes(t("ViewArchivingBtn")) || projectRoles[0]?.privileges.includes(t("ViewArchivingBtn"))) ? dropDownMenus : dropDownMenus.slice(0, 2)}
+                                dataList={stateViewer ? dropDownMenus : dropDownMenus.slice(0, 2)}
                                 onClickOutside={(e) => {
                                     setAnchorEl(null);
                                 }}

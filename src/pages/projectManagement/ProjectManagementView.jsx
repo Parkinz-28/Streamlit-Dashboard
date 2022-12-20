@@ -2,7 +2,7 @@ import React, { useState, useRef } from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import useProjectManagement from "./useProjectManagement";
-import { PROJECT } from "./../../core/constants";
+import { PROJECT, PRIVILEGES } from "./../../core/constants";
 
 import {
   HvButton,
@@ -76,8 +76,6 @@ function ProjectManagementView({ projectName, projectType }) {
     selectedTagName,
     setSelectedTagName,
     searchValue,
-    refetchSearchProjects,
-    projectRoles,
     applicationRoles,
     isPinnedClicked,
     setIsPinnedClicked
@@ -97,7 +95,7 @@ function ProjectManagementView({ projectName, projectType }) {
             </HvTypography>
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
-            {applicationRoles && applicationRoles[0]?.privileges.includes(t("NewProjectCreator")) ? <HvButton
+            {applicationRoles && applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.NEW_PROJECT) ? <HvButton
               startIcon={<Add color="white" />}
               category="primary"
               className={styling.buttonMargin}

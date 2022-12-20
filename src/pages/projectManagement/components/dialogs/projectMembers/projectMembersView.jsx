@@ -55,7 +55,7 @@ const useStyles = makeStyles((theme) => ({
   memberTable: {
     display: 'flex',
     overflowX: 'auto',
-    paddingBottom:'0px'
+    paddingBottom: '0px'
   },
   dialogActions: {
     margin: '0 20px',
@@ -64,9 +64,9 @@ const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },
   buttonMargin: { margin: "20px 20px 0 0" },
   projectGroupPanel: {
-    borderLeft:`3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
   },
-  roleButtons:{
+  roleButtons: {
     width: '110px'
   },
   roleLabel: {
@@ -115,18 +115,18 @@ function ProjectMembers(props) {
             </HvDialogTitle>
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
-          {(props.applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_PROJECT_ROLES) || props.projectRoles[0]?.privileges.includes(PRIVILEGES.PROJECTS.ASSIGN_PROJECT_ROLES)) ?
-            <HvButton
-              startIcon={<Add color="white" />}
-              category="primary"
-              id={"add_new_member"}
-              className={styling.buttonMargin}
-              onClick={showNewMember}
-            >
-              {" "}
-              {t('AddMember')}
-            </HvButton> 
-            : "" }
+            {(props.applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_PROJECT_ROLES) || (props.projectRoles && props.projectRoles.map((e) => (e.scope_id)).includes(props.projectId))) ?
+              <HvButton
+                startIcon={<Add color="white" />}
+                category="primary"
+                id={"add_new_member"}
+                className={styling.buttonMargin}
+                onClick={showNewMember}
+              >
+                {" "}
+                {t('AddMember')}
+              </HvButton>
+              : ""}
             <HvInput id="searchMember" type="search" placeholder="Search" className={`${appStyles.inputDefaultStyle} ${styling.searchBox}`} onEnter={(e, value) => onSearch(e, value)} />
           </HvGrid>
         </HvGrid>
@@ -145,9 +145,9 @@ function ProjectMembers(props) {
 
 
           <HvTableContainer className={styling.projectGroupPanel}>
-            <UserListView isSearched={isSearched} searchString={search} pagination={false} selectedAccess={selectedAccess} 
-            projectId={props.projectId} role={roleSelected} refreshState={refreshData} afterRefreshState={handleRefreshState}
-             applicationRoles={(props.applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_PROJECT_ROLES) || props.projectRoles[0]?.privileges.includes(PRIVILEGES.PROJECTS.ASSIGN_PROJECT_ROLES))} />
+            <UserListView isSearched={isSearched} searchString={search} pagination={false} selectedAccess={selectedAccess}
+              projectId={props.projectId} role={roleSelected} refreshState={refreshData} afterRefreshState={handleRefreshState}
+              applicationRoles={(props.applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_PROJECT_ROLES) || (props.projectRoles && props.projectRoles.map((e) => (e.scope_id)).includes(props.projectId)))} />
           </HvTableContainer>
 
         </HvPanel>

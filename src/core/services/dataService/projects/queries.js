@@ -67,8 +67,12 @@ query MyQuery($userid: uuid!) {
 `;
 
 export const SEARCH_PROJECTS = gql`
-query GetProjectByShortNameAndProjectName($projectName: String!, $shortName: String!, $user_id: uuid) {
-  project(where: {_or: [{project_name: {_ilike: $projectName}}, {short_name: {_ilike: $shortName}}]}, order_by: {updated_at: desc_nulls_last}) {
+query GetProjectByShortNameAndProjectName($projectName: String!, 
+  $shortName: String!, $user_id: uuid,
+  $status:[project_status_enum!]!
+) {
+  project(where: {_or: [{project_name: {_ilike: $projectName}}, {short_name: {_ilike: $shortName}}],
+    status: {_in: $status}}, order_by: {updated_at: desc_nulls_last}) {
     project_id
     project_name
     short_name

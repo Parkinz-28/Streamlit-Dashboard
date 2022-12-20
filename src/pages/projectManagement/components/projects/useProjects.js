@@ -30,7 +30,7 @@ const useProjects = () => {
     variables: {
       userid: instance.getActiveAccount()?.idTokenClaims?.oid,
     },
-  },[]);
+  });
 
     const fetchMore = ()=> {
       setCount(prev => prev + DISPLAY_PROJECTS_MAX)

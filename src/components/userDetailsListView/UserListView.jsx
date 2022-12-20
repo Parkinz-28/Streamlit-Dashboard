@@ -20,7 +20,6 @@ import useUserList from "./useUserList";
 import UserList from "./UserList";
 import ProfilePic from "../profilePic/ProfilePic";
 import { MAX_ITEMS_IN_PAGE } from "../../core/config";
-import { t } from "i18next";
 import RevokeMemberDialogView from "./revokeMember/RevokeMemberDialogView"
 import SnackBarView from "../snackBar/SnackBarView";
 import { PROJECT_MANAGER } from "../../core/constants";
@@ -91,7 +90,7 @@ const UserListView = (props) => {
                 Cell: (cellData) => {
                     return (
                         <>
-                            {props.applicationRoles && props.canRemoveUser?
+                            {(props.applicationRoles && props.canRemoveUser) ?
                                 cellData?.cell?.row?.original?.userID?.user_id === msal.instance?.getActiveAccount()?.idTokenClaims?.oid || (instance?.data?.length <= 1 && cellData?.cell?.row?.original.userID.role === PROJECT_MANAGER) ?
                                     <></>
                                     :
@@ -118,7 +117,7 @@ const UserListView = (props) => {
         useHvGlobalFilter,
         useHvPagination
     );
-   
+
     useEffect(() => {
         instance?.setGlobalFilter(props.searchString);
     }, [props.searchString, props.isSearched]);
