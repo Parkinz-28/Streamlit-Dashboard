@@ -115,4 +115,11 @@ export const PRIVILEGES = {
         REVOKE_STUDY_ROLES: "REVOKE_STUDY_ROLES"
     }
 }
+export const PROJECT_USERS = "PROJECT";
+export const DROPDOWN_MENU = "DROPDOWN_MENU"
+export const PROJECT_STATE_VERIFICATION = "{DRAFT, ACTIVE, COMPLETED, ON_HOLD}"
+export const PROJECT_ARCHIVED = "ARCHIVED"
+export const PROJECT_STATES = "states"
+export const PROJECT_TAGS = "ProjectTags"
+
 

@@ -11,47 +11,11 @@ import {
   HvInput,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import TagFiltersView from "../../components/tagFilters/TagFiltersView";
+import TagFilters from "../../components/tagFilters/TagFilters";
 import { Filters, Add } from "@hitachivantara/uikit-react-icons";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects"
 import { SnackBarView } from "../../components";
-
-const useStyles = makeStyles((theme) => ({
-  container: {
-    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-    padding: '15px 20px 15px 20px',
-    backgroundColor: theme.hv.palette.atmosphere.atmo1
-  },
-  rightBase: {
-    display: "flex",
-    justifyContent: "flex-end"
-  },
-  buttonMargin: {
-    marginRight: "2.5%"
-  },
-  containerStyling: {
-    padding: '0'
-  },
-  gridItemtopPadding: {
-    paddingTop: "10px",
-    overflowY: "auto",
-    overflowX: "hidden",
-  },
-  gridItemFilterPadding: {
-    paddingTop: "10px",
-    overflowY: "auto",
-    overflowX: "hidden",
-  },
-  panelStyling: {
-    zIndex: "9",
-    background: `${theme.hv.palette.atmosphere.atmo2}`,
-  },
-  panelStyling: { position: "fixed", zIndex: "9", background: `${theme.hv.palette.atmosphere.atmo2}`, padding: "10px 0 5px 0", maxWidth: "99%" },
-  filterContainerStyling: { position: "fixed", zIndex: "9", background: `${theme.hv.palette.atmosphere.atmo2}`, padding: "5px 0", marginTop: "45px", maxWidth: "99%" }
-}));
-
-
 function ProjectManagementView({ projectName, projectType }) {
 
   const {
@@ -77,16 +41,65 @@ function ProjectManagementView({ projectName, projectType }) {
     setSelectedTagName,
     searchValue,
     applicationRoles,
+    usersData,
+    stateData,
+    projectsTagData,
+    displayClearAll,
     isPinnedClicked,
-    setIsPinnedClicked
+    setIsPinnedClicked,
+    allProjectsLoading,
   } = useProjectManagement();
   const { t } = useTranslation();
+  const useStyles = makeStyles((theme) => ({
+    container: {
+      borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      padding: '15px 20px 15px 20px',
+      backgroundColor: theme.hv.palette.atmosphere.atmo1
+    },
+    rightBase: {
+      display: "flex",
+      justifyContent: "flex-end"
+    },
+    buttonMargin: {
+      marginRight: "2.5%"
+    },
+    containerStyling: {
+      padding: '0'
+    },
+    gridItemtopPadding: {
+      paddingTop: "10px",
+      overflowY: "auto",
+      overflowX: "hidden",
+    },
+    gridItemFilterPadding: {
+      paddingTop: "10px",
+      overflowY: "auto",
+      overflowX: "hidden",
+    },
+    panelStyling: {
+      zIndex: "9",
+      background: `${theme.hv.palette.atmosphere.atmo2}`,
+    },
+    panelStyling: {
+      zIndex: "9",
+      background: `${theme.hv.palette.atmosphere.atmo2}`,
+    },
+    filterContainerStyling: {
+      zIndex: "9",
+      background: `${theme.hv.palette.atmosphere.atmo2}`,
+    },
+    filterStyles: { paddingBottom: "10px" },
+    filterIcon: {
+      backgroundColor: `${displayClearAll ? theme.hv.palette.viz.sequential.cviz1_200 : ""}`
+    }
+  }));
+
   const styling = useStyles();
 
   return (
     <>
       <HvContainer className={styling.container}>
-        <HvGrid container>
+        <HvGrid container className={styling.filterStyles}>
           <HvGrid xs={6} item>
             <HvTypography id="projectTitle" variant="sTitle">
               {t("Projects")}{" "}
@@ -114,18 +127,15 @@ function ProjectManagementView({ projectName, projectType }) {
               />
             )}
             <HvInput id="search" type="search" placeholder="Search" onEnter={searchProjects} onChange={changeDetector} />
-            <HvButton icon>
+            <HvButton icon className={styling.filterIcon}>
               <Filters id="filterIcon" onClick={openFilterComponent} />
             </HvButton>
           </HvGrid>
         </HvGrid >
-        {display ? <HvContainer className={styling.containerStyling}>
-          <TagFiltersView selectedTagName={selectedTagName} setSelectedTagName={setSelectedTagName} applyFilterData={applyFilterData}
-            setApplyFilterData={setApplyFilterData} pageName={PROJECT} className={styling.tagFilterView} showUsers={true} showDate={true} showProjectTags={true} />
-        </HvContainer > : ""}
+        {display ? <TagFilters users={usersData?.search_users_for_assigned_roles} states={stateData} projectTags={projectsTagData?.view_project_tags} applyFilterData={applyFilterData} setApplyFilterData={setApplyFilterData} displayClearAll={displayClearAll} /> : ""}
       </HvContainer>
       <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
-        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} display={display} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsData={allProjectsData} /> : ""}
+        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} display={display} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsData={allProjectsData} allProjectsLoading={allProjectsLoading} /> : ""}
       </HvGrid>
       <SnackBarView
         id="snackBar"

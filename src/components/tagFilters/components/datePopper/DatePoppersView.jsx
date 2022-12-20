@@ -1,0 +1,85 @@
+import { useTranslation } from 'react-i18next'
+import { makeStyles } from '@mui/styles'
+import useDatePoppers from './useDatePoppers';
+import {
+  HvButton,
+  HvDatePicker,
+  HvTypography,
+  HvStack
+} from "@hitachivantara/uikit-react-core";
+
+const useStyles = makeStyles((theme) => ({
+  buttonsGroup: {
+    display: "flex",
+    gap: "10px",
+    marginTop: "20px"
+  },
+  dateTitle: {
+    marginBottom: "10px"
+  },
+  datePicker: {
+    "& .HvBaseDropdown-selection": {
+      padding: "0px 0px 0px 10px"
+    },
+    "& .HvDatePicker-icon": {
+      display: "none"
+    },
+    "& .HvActionBar-root": {
+      padding: "0px",
+      height: "35px"
+    },
+    "& .HvSingleCalendar-calendarWrapper": {
+      padding: "5px"
+    },
+    "& .HvCalendarHeader-root": {
+      marginTop: "0px"
+    },
+    "& .HvSingleCalendar-dateWrapper": {
+      height: "30px"
+    }, "& .HvCalendarWeekLabel-calendarDay": {
+      height: "30px"
+    },
+    "& .HvSingleCalendar-calendarDate": {
+      height: "25px"
+    },
+    "& .HvCalendarHeader-input": {
+      fontSize: "16px",
+      lineHeight: "20px"
+    },
+    "& .HvSingleCalendar-calendarContainer": {
+      minHeight: "300px"
+    },
+    "& .HvComposedNavigation-navigationContainer": {
+      padding: "0px 10px"
+    }
+  }
+}));
+const DatePopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl }) => {
+  const { t } = useTranslation();
+  const pageStyles = useStyles();
+  const {
+    dateChange,
+    applyDateHandler,
+    dateClearFilter,
+    startDate,
+    endDate,
+    dateError
+  } = useDatePoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl })
+
+  return (
+    <>
+      <HvTypography className={pageStyles.dateTitle} > {t('FromTo')} </HvTypography>
+      <HvDatePicker rangeMode className={pageStyles.datePicker} placeholder={t("DatePlaceHolderText")} statusMessage={t("DateStatusMessage")} startValue={startDate} endValue={endDate} onChange={dateChange} status={dateError} labels={{ applyLabel: t("DateApplyLabel"), cancelLabel: t("DateCancelLabel") }} />
+      <HvStack className={pageStyles.buttonsGroup} >
+        <HvButton category="secondary" onClick={dateClearFilter}>{t('Clear')}</HvButton>
+        <HvButton category="primary" onClick={() => applyDateHandler(setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl)}>{t('ApplyFilter')}</HvButton>
+      </HvStack>
+    </>
+  )
+}
+
+DatePopperView.propTypes = {
+
+}
+
+export { DatePopperView };

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "../../core/enums";
-import { SUCCESS, CLICK_AWAY, PRIVILEGES } from "../../core/constants";
+import { SUCCESS, CLICK_AWAY, PROJECT_USERS, PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED } from "../../core/constants";
 import { GET_ALL_PROJECTS, SEARCH_PROJECTS } from "../../core/services/dataService/projects/queries";
+import { GET_ALL_STATE, GET_TAG_LIST, GET_ALL_USERS } from "../../core/services/dataService/tags/queries";
 import { useQuery, useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
 import { useSelector } from "react-redux";
@@ -35,17 +36,27 @@ const useProjectManagement = (props) => {
   const roles = useSelector((appSlice)=>appSlice.appPrivileges);
   const [applyFilterData, setApplyFilterData] = useState({ 
     users : [],
-    ProjectState : [],
-    StudyState : [],
+    states : [],
     date : {},
     ProjectTags : {},
     StudyTags : {}
    })
   const [selectedTagName, setSelectedTagName] = useState("");
   const verifyingPrivileges = applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_APP_ROLES)
-  const allProjectsPrivileges = verifyingPrivileges ? null : "{DRAFT, ACTIVE, COMPLETED, ON_HOLD}"
-  const searchProjectsChecking = verifyingPrivileges ? Object.keys(projectStatus) : Object.keys(projectStatus).filter((e)=> e !== "ARCHIVED");
+  const searchProjectsChecking = verifyingPrivileges ? Object.keys(projectStatus) : Object.keys(projectStatus).filter((e)=> e !== PROJECT_ARCHIVED);
   const [isPinnedClicked, setIsPinnedClicked] = useState(false);
+  
+  const statusDetails = applyFilterData?.states?.filter((val) => (val.selected === true));
+  const filterStatusDetails = verifyingPrivileges ? (applyFilterData.states.length === 0 || statusDetails.length === 0) ? null : `{${statusDetails.map((e)=>(e.project_status)).join(",")}}` : (applyFilterData.states.length === 0 || statusDetails.length === 0) ? PROJECT_STATE_VERIFICATION : `{${statusDetails.map((e)=>(e.project_status)).join(",")}}`
+  const userDetails = applyFilterData?.users?.filter((val) => (val.selected === true));
+  const filterUserDetails = (applyFilterData.users.length === 0 || userDetails.length === 0) ? null : `{${userDetails.map((e)=>(e.user_id)).join(",")}}`;
+  const filterStartDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.startDate === null) ? null : `${applyFilterData.date.startDate.toISOString().slice(0, 10)}`
+  const filterEndDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.endDate === null) ? null : `${applyFilterData.date.endDate.toISOString().slice(0, 10)}`
+  let tagValues = Object.entries(applyFilterData.ProjectTags).map(entry => { return { [entry[0]]: entry[1] } })
+  const projectTags = tagValues.map((e)=> Object.values(e)[0].filter((e) => e.selected === true).length > 0 ? `"${Object.keys(e)}": [${Object.values(e)[0].filter((e) => e.selected === true).map((e)=>`"${e.label}"`)}]` : "");
+  const projectDetails = (applyFilterData.ProjectTags === null) ? null : JSON.parse(`{${projectTags.join(",")}}`);
+  const projectTagDetails = Object.keys(projectDetails).length > 0 ? projectDetails : null;
+  const displayClearAll = ((verifyingPrivileges ? filterStatusDetails !== null : filterStatusDetails !== PROJECT_STATE_VERIFICATION) || filterUserDetails !== null || filterStartDateDetails !== null || filterEndDateDetails !== null || projectTagDetails !== null) ? true : false;
 
   useEffect(() => {
     if(roles?.application.length > 0){
@@ -59,11 +70,22 @@ const useProjectManagement = (props) => {
   useEffect(()=>{
     allProjectsRefetch();
     refetchSearchProjects();
+    projectsTagRefetch();
   }, [isPinnedClicked])
 
-  const onProjectDisplayTypeChange = (displayType) => {
-    setProjectDisplayType(displayType);
-  };
+  const { data: usersData, refetch:usersRefetch } = useQuery(GET_ALL_USERS, {
+		variables:
+		{
+			objects :
+			{
+				role_type : PROJECT_USERS
+			}
+		}
+	})
+	const { data: initialStateData, refetch:stateRefetch } = useQuery(GET_ALL_STATE);
+	const { data: projectsTagData, refetch: projectsTagRefetch } = useQuery(GET_TAG_LIST);
+
+  const stateData = verifyingPrivileges ? initialStateData?.project_status : initialStateData?.project_status.filter((e)=>(e.project_status !== PROJECT_ARCHIVED))
 
   const {
     data: allProjectsData,
@@ -72,11 +94,11 @@ const useProjectManagement = (props) => {
   } = useQuery(GET_ALL_PROJECTS, {
     variables: {
       objects: {
-        filter_status: allProjectsPrivileges,
-        filter_fromdate: null,
-        filter_todate: null,
-        filter_tags: null,
-        filter_user_ids: null,
+        filter_status: filterStatusDetails,
+        filter_fromdate: filterStartDateDetails,
+        filter_todate: filterEndDateDetails,
+        filter_tags: projectTagDetails,
+        filter_user_ids: filterUserDetails,
       },
       filter_limit: null,
       filter_offset: null,
@@ -94,6 +116,10 @@ const useProjectManagement = (props) => {
         status: searchProjectsChecking
     }
   }, {fetchPolicy:'network-only'});
+
+  const onProjectDisplayTypeChange = (displayType) => {
+    setProjectDisplayType(displayType);
+  };
 
   /**
    * show study dialog and set snackbar
@@ -165,8 +191,14 @@ const useProjectManagement = (props) => {
     refetchSearchProjects,
     projectRoles,
     applicationRoles,
+    usersData,
+    stateData,
+    projectsTagData,
+    allProjectsLoading,
+    displayClearAll,
     isPinnedClicked,
-    setIsPinnedClicked
+    setIsPinnedClicked,
+    verifyingPrivileges
   };
 };
 

@@ -4,7 +4,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import Popper from '@mui/material/Popper';
 import {
- SIMPLE_POPPER,FLIP, RIGHT_START, VIEWPORT
+  SIMPLE_POPPER, FLIP, RIGHT_START, VIEWPORT
 } from "./../../core/constants";
 const useStyles = makeStyles((theme) => ({
   panel: {
@@ -21,15 +21,15 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 
-function PopperComponent({ anchorEl, children }) {
-  const anchorE1 = Boolean(anchorEl);
+function PopperComponent(props) {
+  const anchorE1 = Boolean(props.anchorEl);
   const pageStyles = useStyles();
   return (
     <Popper
-      id={anchorE1 ? { SIMPLE_POPPER } : undefined}
+      id={props.anchorEl ? { SIMPLE_POPPER } : undefined}
       open={anchorE1}
       placement={RIGHT_START}
-      anchorEl={anchorEl}
+      anchorEl={props.anchorEl}
       className={pageStyles.popperStyle}
       modifiers={[
         {
@@ -42,7 +42,7 @@ function PopperComponent({ anchorEl, children }) {
           },
         }]}>
       <HvContainer className={pageStyles.panel}>
-        {children}
+        {props.children}
       </HvContainer>
     </Popper>
   )

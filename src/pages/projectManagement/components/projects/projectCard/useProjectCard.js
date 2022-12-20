@@ -1,6 +1,6 @@
 import { INFO, MEMBER, UNIQUENESS_VIOLATION } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   PIN_PROJECTS,
   UNPIN_PROJECT,

@@ -15,6 +15,12 @@ export const defaultAppTheme = {
       viz: {
         categorical: {
           cviz1: "#6EAFFF"
+        },
+        sequential:{
+          cviz1_300: "#BAE3F1",
+          cviz1_100: "#E3F1F6",
+          cviz2:"#F4F7FB",
+          cviz1_200:"#CFEAF3"
         }
       }
     },
@@ -27,5 +33,10 @@ export const defaultAppTheme = {
         fontWeight: 700,
       },
     },
+  },
+  viz:{
+    palette:{
+
+    }
   }
 };
