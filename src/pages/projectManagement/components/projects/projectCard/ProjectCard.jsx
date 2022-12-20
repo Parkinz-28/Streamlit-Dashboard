@@ -14,7 +14,7 @@ import ProjectMembers from '../../dialogs/projectMembers/projectMembersView'
 import ProjectStatus from './ProjectStatus'
 import ConfirmationDialogView from '../../../../../components/confirmationDialog/ConfimationDialogView'
 
-function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
+function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked }) {
     const useStyles = makeStyles((theme) => ({
         tagLabel: {
             margin: "0px 2px 0px 2px",
@@ -167,21 +167,21 @@ function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
                 { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
         ]
         :
-        data.status === projectStatus.COMPLETED ? 
-        [
-            { id: INFO, label: t("ProjectInfoLabel"), icon: <Info /> },
-            { id: MEMBER, label: t("ProjectMemnerLabel"), icon: <People /> },
-            { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
-        ]
-        :
-        [
-            { id: INFO, label: t("ProjectInfoLabel"), icon: <Info /> },
-            { id: MEMBER, label: t("ProjectMemnerLabel"), icon: <People /> },
-            data.status === projectStatus.ON_HOLD ? { id: "resume", label: t("ResumeProjectLabel"), icon: <Play /> } :
-                { id: ON_HOLD_ID, label: t("PutProjectOnHoldLabel"), icon: <Pause /> },
-            data.status === projectStatus.ARCHIVED ? { id: UNARCHIVE, label: t("UnarchiveLabel"), icon: <ArchiveDropUp /> } :
+        data.status === projectStatus.COMPLETED ?
+            [
+                { id: INFO, label: t("ProjectInfoLabel"), icon: <Info /> },
+                { id: MEMBER, label: t("ProjectMemnerLabel"), icon: <People /> },
                 { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
-        ];
+            ]
+            :
+            [
+                { id: INFO, label: t("ProjectInfoLabel"), icon: <Info /> },
+                { id: MEMBER, label: t("ProjectMemnerLabel"), icon: <People /> },
+                data.status === projectStatus.ON_HOLD ? { id: "resume", label: t("ResumeProjectLabel"), icon: <Play /> } :
+                    { id: ON_HOLD_ID, label: t("PutProjectOnHoldLabel"), icon: <Pause /> },
+                data.status === projectStatus.ARCHIVED ? { id: UNARCHIVE, label: t("UnarchiveLabel"), icon: <ArchiveDropUp /> } :
+                    { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
+            ];
 
     const displayTags = (tagData, maxTagNum) => {
         let tagDetails = [];
@@ -200,15 +200,15 @@ function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
         <HvCard className={pageStyles.cardStyle} onMouseEnter={mouseEnteringCard} onMouseLeave={mouseLeavingCard}>
             <HvGrid container spacing={0} className={pageStyles.topContainer}>
                 <HvGrid item xs={2}>
-                    <HvAvatar className={pageStyles.avatarIcon} size='MD' backgroundColor="acce1" ><HvTypography id={"avatarShortName_"+[data.short_name.toUpperCase()]} variant="highlightText" className={pageStyles.avatarTextStyles}>{`${data.short_name.toUpperCase()}`}</HvTypography></HvAvatar>
+                    <HvAvatar className={pageStyles.avatarIcon} size='MD' backgroundColor="acce1" ><HvTypography id={"avatarShortName_" + [data.short_name.toUpperCase()]} variant="highlightText" className={pageStyles.avatarTextStyles}>{`${data.short_name.toUpperCase()}`}</HvTypography></HvAvatar>
                 </HvGrid>
                 <HvGrid item xs={10}>
                     <HvGrid spacing={0} container className={pageStyles.container}>
                         <HvGrid item xs={`${ellipsisDisplay ? 9 : 10}`} className={pageStyles.containerZeroPadding}>
-                            <HvTypography id={"projectName_"+[data.project_name]} variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
+                            <HvTypography id={"projectName_" + [data.project_name]} variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
                         </HvGrid>
                         <HvGrid item xs={`${ellipsisDisplay ? 3 : 2}`} className={pageStyles.rightContainer}>
-                            <HvButton id={"pinnedIcon_"+[data.project_name]} icon>{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? < Pin onClick={() => pinningProject(data, pinnedProjectsData, refetchSearchProjects)} /> : <PinSelected onClick={() => unPinnningProject(data, refetchSearchProjects)} />}</HvButton>
+                            <HvButton id={"pinnedIcon_" + [data.project_name]} icon>{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? < Pin onClick={() => pinningProject(data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked)} /> : <PinSelected onClick={() => unPinnningProject(data, isPinnedClicked, setIsPinnedClicked)} />}</HvButton>
                             {ellipsisDisplay ? <HvDropDownMenu
                                 className={pageStyles.moreActionsButton}
                                 classes={{ baseContainer: pageStyles.dropDownFocus }}
@@ -216,7 +216,7 @@ function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
                                 id={data.project_name}
                                 placement="left"
                                 onClick={(e, item) => {
-                                    openPanel(item, data,refetchSearchProjects);
+                                    openPanel(item, data, isPinnedClicked, setIsPinnedClicked);
                                 }}
                                 disablePortal={false}
                                 keepOpened={keepOpened}
@@ -244,15 +244,15 @@ function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
                 </HvGrid>
             </HvGrid>
             <HvCardContent className={pageStyles.middleContainer} key={data.project_name}>
-                <HvButton id={"expertGroupButton_"+[data.project_name]} category="secondary" className={pageStyles.buttonStyles} onClick={() => goToExpertGroup(data)}>{t("ExpertGroup")}</HvButton>
-                <HvButton id={"tenderButton_"+[data.project_name]} category="secondary" className={pageStyles.buttonStyles} onClick={() => goToTender(data)}>{t("Tender")}</HvButton>
-                <HvButton id={"executionButton_"+[data.project_name]} category="secondary" className={pageStyles.buttonStyles} onClick={() => goToExecution(data)}>{t("Execution")}</HvButton>
+                <HvButton id={"expertGroupButton_" + [data.project_name]} category="secondary" className={pageStyles.buttonStyles} onClick={() => goToExpertGroup(data)}>{t("ExpertGroup")}</HvButton>
+                <HvButton id={"tenderButton_" + [data.project_name]} category="secondary" className={pageStyles.buttonStyles} onClick={() => goToTender(data)}>{t("Tender")}</HvButton>
+                <HvButton id={"executionButton_" + [data.project_name]} category="secondary" className={pageStyles.buttonStyles} onClick={() => goToExecution(data)}>{t("Execution")}</HvButton>
             </HvCardContent>
             <HvActionBar className={pageStyles.actionCardStyles}>
-                <HvGrid className={pageStyles.bottomContainerLeft}><img src={ICONS.TIMEMINI} /><HvTypography id={"timeAgoText_"+[data.project_name]}><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography></HvGrid>
+                <HvGrid className={pageStyles.bottomContainerLeft}><img src={ICONS.TIMEMINI} /><HvTypography id={"timeAgoText_" + [data.project_name]}><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography></HvGrid>
                 <ProjectStatus data={data} />
             </HvActionBar>
-            {openConfirmationDialog && <ConfirmationDialogView isArchive={true} handleCreateStudyDialog={() => { handleArchiveUpdate(data,refetchSearchProjects) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+            {openConfirmationDialog && <ConfirmationDialogView isArchive={true} handleCreateStudyDialog={() => { handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView
                 openSnack={openSnack}
                 handleSnackClose={handleSnackClose}

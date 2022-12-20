@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "../../core/enums";
-import { SUCCESS, CLICK_AWAY } from "../../core/constants";
+import { SUCCESS, CLICK_AWAY, PRIVILEGES } from "../../core/constants";
 import { GET_ALL_PROJECTS, SEARCH_PROJECTS } from "../../core/services/dataService/projects/queries";
 import { useQuery, useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
 import { useSelector } from "react-redux";
+import { projectStatus } from "../../core/enums";
 
 // Every function must have comments
 /**
@@ -40,7 +41,11 @@ const useProjectManagement = (props) => {
     ProjectTags : {},
     StudyTags : {}
    })
-  const [selectedTagName, setSelectedTagName] = useState("")
+  const [selectedTagName, setSelectedTagName] = useState("");
+  const verifyingPrivileges = applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_APP_ROLES)
+  const allProjectsPrivileges = verifyingPrivileges ? null : "{DRAFT, ACTIVE, COMPLETED, ON_HOLD}"
+  const searchProjectsChecking = verifyingPrivileges ? Object.keys(projectStatus) : Object.keys(projectStatus).filter((e)=> e !== "ARCHIVED");
+  const [isPinnedClicked, setIsPinnedClicked] = useState(false);
 
   useEffect(() => {
     if(roles?.application.length > 0){
@@ -51,21 +56,23 @@ const useProjectManagement = (props) => {
     }
   })
 
+  useEffect(()=>{
+    allProjectsRefetch();
+    refetchSearchProjects();
+  }, [isPinnedClicked])
+
   const onProjectDisplayTypeChange = (displayType) => {
     setProjectDisplayType(displayType);
   };
 
-  const checking1 = applicationRoles[0]?.privileges.includes(t("ArchivingViewer"))
-  const checking = checking1 ? null : "{DRAFT, ACTIVE, COMPLETED, ON_HOLD}"
-
   const {
     data: allProjectsData,
     loading: allProjectsLoading,
-    error: allProjectsError,
+    refetch: allProjectsRefetch,
   } = useQuery(GET_ALL_PROJECTS, {
     variables: {
       objects: {
-        filter_status: checking,
+        filter_status: allProjectsPrivileges,
         filter_fromdate: null,
         filter_todate: null,
         filter_tags: null,
@@ -83,7 +90,8 @@ const useProjectManagement = (props) => {
       variables: {
         shortName: `%${searchValue}%`,
         projectName: `%${searchValue}%`,
-        user_id: instance.getActiveAccount()?.idTokenClaims?.oid
+        user_id: instance.getActiveAccount()?.idTokenClaims?.oid,
+        status: searchProjectsChecking
     }
   }, {fetchPolicy:'network-only'});
 
@@ -110,6 +118,7 @@ const useProjectManagement = (props) => {
       searchingProjects();
       setIntialDisplay(false);
       setSearchDisplay(true);
+      setIsPinnedClicked(!isPinnedClicked)
     }
   };
 
@@ -155,7 +164,9 @@ const useProjectManagement = (props) => {
     searchValue,
     refetchSearchProjects,
     projectRoles,
-    applicationRoles
+    applicationRoles,
+    isPinnedClicked,
+    setIsPinnedClicked
   };
 };
 

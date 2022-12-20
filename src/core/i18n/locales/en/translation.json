@@ -176,5 +176,6 @@
     "RemovingMembersProject": "REVOKE_PROJECT_ROLES",
     "NewProjectCreator": "NEW_PROJECT",
     "DataModelParametersDuplicateGroup": "Group must be unique.",
+    "UNIQUENESS_VIOLATION": "Uniqueness violation. duplicate key value violates unique constraint \"pinned_project_ukey\"",
     "MinStationRequiredMsg": "A minimum of 2 stations is required"
 }

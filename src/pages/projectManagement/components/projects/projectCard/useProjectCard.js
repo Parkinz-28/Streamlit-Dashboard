@@ -1,5 +1,5 @@
-import { INFO, MEMBER } from "../../../../../core/constants";
-
+import { INFO, MEMBER, UNIQUENESS_VIOLATION } from "../../../../../core/constants";
+import { useTranslation } from 'react-i18next';
 import React, { useState, useRef, useEffect } from "react";
 import {
   PIN_PROJECTS,
@@ -21,6 +21,7 @@ const useProjectCard = () => {
   /**
    * State displaying popper Menu,
    */
+  const { t } = useTranslation();
   const { instance } = useMsal();
   const [open, setOpen] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
@@ -76,7 +77,7 @@ const useProjectCard = () => {
       }
     },[])
   
-  const openPanel = (item, data,refetchSearchProjects) => {
+  const openPanel = (item, data,isPinnedClicked, setIsPinnedClicked) => {
     /**
      *  to get the context menu unique id for popper placement
      */
@@ -100,21 +101,21 @@ const useProjectCard = () => {
             }`
           }
         }).then(() => {
-          refetchSearchProjects()
+          setIsPinnedClicked(!isPinnedClicked)
         });
         setkeepOpened(false)
       }
     }
   };
 
-  const handleArchiveUpdate = (data,refetchSearchProjects) => {
+  const handleArchiveUpdate = (data,isPinnedClicked, setIsPinnedClicked) => {
     updateProjectStatus({
       variables: {
         projectid: data?.project_id,
         new_status: ARCHIVED,
       }
     }).then(() => {
-      refetchSearchProjects()
+      setIsPinnedClicked(!isPinnedClicked)
     });  }
 
   const [pinProjects] = useMutation(PIN_PROJECTS, {
@@ -188,7 +189,7 @@ const useProjectCard = () => {
   /**
    * unpinning the Project
    */
-  const unPinnningProject = (projectData, refetchSearchProjects) => {
+  const unPinnningProject = (projectData, isPinnedClicked, setIsPinnedClicked) => {
     const getUnPinProjectResponse = unPinProjects({
       variables: {
         userid: instance.getActiveAccount()?.idTokenClaims?.oid,
@@ -196,7 +197,7 @@ const useProjectCard = () => {
       },
     });
     getUnPinProjectResponse.then((res)=>{
-      refetchSearchProjects()
+      setIsPinnedClicked(!isPinnedClicked)
     })
   };
 
@@ -204,7 +205,7 @@ const useProjectCard = () => {
    * pinning the Project
    */
 
-  const pinningProject = (projectData, pinnedProjectsData,refetchSearchProjects) => {
+  const pinningProject = (projectData, pinnedProjectsData,isPinnedClicked, setIsPinnedClicked) => {
     if (pinnedProjectsData.pinned_project.length < MAX_PINNED_PROJECTS) {
       setIsIconDisabled(true);
       const getPinProjectResponse = pinProjects({
@@ -218,9 +219,10 @@ const useProjectCard = () => {
       })
       getPinProjectResponse.then(
         (res)=>{
-          refetchSearchProjects()
+          setIsPinnedClicked(!isPinnedClicked)
         },
         (err)=>{
+          if(err.message !== t("UNIQUENESS_VIOLATION"))
           setOpenPinSnack(true)
         })
     } else {

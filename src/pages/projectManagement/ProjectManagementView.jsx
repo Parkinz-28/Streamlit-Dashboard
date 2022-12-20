@@ -20,7 +20,8 @@ import { SnackBarView } from "../../components";
 const useStyles = makeStyles((theme) => ({
   container: {
     borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-    padding: '10px 20px 0px 20px',
+    padding: '15px 20px 15px 20px',
+    backgroundColor: theme.hv.palette.atmosphere.atmo1
   },
   rightBase: {
     display: "flex",
@@ -77,7 +78,9 @@ function ProjectManagementView({ projectName, projectType }) {
     searchValue,
     refetchSearchProjects,
     projectRoles,
-    applicationRoles
+    applicationRoles,
+    isPinnedClicked,
+    setIsPinnedClicked
   } = useProjectManagement();
   const { t } = useTranslation();
   const styling = useStyles();
@@ -90,7 +93,7 @@ function ProjectManagementView({ projectName, projectType }) {
             <HvTypography id="projectTitle" variant="sTitle">
               {t("Projects")}{" "}
               {initialDisplay ? allProjectsData?.search_projects.length === 0 || allProjectsData === undefined ? "" : <HvTypography id="projectLength" variant="xTitle">({allProjectsData?.search_projects.length})</HvTypography> :
-                loadingSearchProjects ? "" : dataSearchProjects?.project.length === 0 ? "" : <HvTypography variant="xTitle"  id="projectLength">({dataSearchProjects?.project.length})</HvTypography>}
+                loadingSearchProjects ? "" : dataSearchProjects?.project.length === 0 ? "" : <HvTypography variant="xTitle" id="projectLength">({dataSearchProjects?.project.length})</HvTypography>}
             </HvTypography>
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
@@ -124,7 +127,7 @@ function ProjectManagementView({ projectName, projectType }) {
         </HvContainer > : ""}
       </HvContainer>
       <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
-        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} display={display} refetchSearchProjects={refetchSearchProjects} allProjectsData={allProjectsData} /> : ""}
+        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} display={display} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsData={allProjectsData} /> : ""}
       </HvGrid>
       <SnackBarView
         id="snackBar"

@@ -9,75 +9,81 @@ import Separator from "./component/Separator";
 import { makeStyles } from "@mui/styles";
 
 const AppBarView = () => {
-    const { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate } = useAppBar();
+  const { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate } = useAppBar();
 
-    const useStyles = makeStyles((theme) => ({
-      appBorder: {
-        borderTop: `4px solid ${theme.hv.palette.accent.acce1}`,
-      },
-      separator: {
-        marginRight: "20px",
-        marginLeft: "20px",
-      },
-      noBoxShadow: {
-        boxShadow: "none",
-      },
-    }));
-    const classes = useStyles();
+  const useStyles = makeStyles((theme) => ({
+    appBorder: {
+      borderTop: `4px solid ${theme.hv.palette.accent.acce1}`,
+      "& .HvHeader-header": {
+        padding: "0px 10px"
+      }
+    },
+    separator: {
+      marginRight: "20px",
+      marginLeft: "20px",
+    },
+    noBoxShadow: {
+      boxShadow: "none",
+    },
+    gridStarIcon: {
+      padding: "0px 10px 0px 0px",
+    },
+  }));
+  const classes = useStyles();
 
-    return (
-      <>
-        <HvHeader
-          position="fixed"
-          className={classes.appBorder}
-          classes={{
-            header: classes.noBoxShadow,
-          }}
-        >
-          <HvButton category="ghost">
-            <HvBadge icon={<HitachiLogo />} onClick={onHome} />
+  return (
+    <>
+      <HvHeader
+        position="fixed"
+        className={classes.appBorder}
+        classes={{
+          header: classes.noBoxShadow,
+        }}
+      >
+        <HvButton category="ghost" className={classes.gridStarIcon}>
+          <HvBadge icon={<HitachiLogo />} onClick={onHome} />
+        </HvButton>
+        <div className={classes.separator}>
+          <Separator />
+        </div>
+        <HvButton icon onClick={onHome}>
+          <HvBadge
+            icon={<ProjectNavigation projectNavColor={projectNavColor} />}
+          />
+        </HvButton>
+        <HvHeaderActions>
+          <HvButton icon onClick={onRoleNavigate}>
+            <HvBadge icon={<People />} />
           </HvButton>
-          <div className={classes.separator}>
-            <Separator />
-          </div>
-          <HvButton icon onClick={onHome}>
-            <HvBadge
-              icon={<ProjectNavigation projectNavColor={projectNavColor} />}
+          <HvButton icon onClick={onStudy}>
+            <HvBadge icon={<StudyLogo />} />
+          </HvButton>
+          <HvButton icon disabled>
+            <HvBadge icon={<Settings />} />
+          </HvButton>
+          <HvButton icon disabled>
+            <HvBadge count={1} icon={<Alert />} />
+          </HvButton>
+          <HvButton icon overrideIconColors={false} onClick={onProfile}>
+            <HvAvatar
+              id="image"
+              alt=""
+              src={
+                "https://www.gravatar.com/avatar/205e460b479e2e5b48aec07710c08d50"
+              }
+              size="SM"
+              style={{ width: 32, borderRadius: 50 }}
             />
           </HvButton>
-          <HvHeaderActions>
-            <HvButton icon onClick={onRoleNavigate}>
-              <HvBadge icon={<People />} />
-            </HvButton>
-            <HvButton icon onClick={onStudy}>
-              <HvBadge icon={<StudyLogo />} />
-            </HvButton>
-            <HvButton icon disabled>
-              <HvBadge icon={<Settings />} />
-            </HvButton>
-            <HvButton icon disabled>
-              <HvBadge count={1} icon={<Alert />} />
-            </HvButton>
-            <HvButton icon overrideIconColors={false} onClick={onProfile}>
-              <HvAvatar
-                id="image"
-                alt=""
-                src={
-                  "https://www.gravatar.com/avatar/205e460b479e2e5b48aec07710c08d50"
-                }
-                size="SM"
-                style={{ width: 32, borderRadius: 50 }}
-              />
-            </HvButton>
-          </HvHeaderActions>
-        </HvHeader>
-        <ProfilePopup
-          onLogout={onLogout}
-          anchorEl={anchorEl}
-          setAnchorEl={setAnchorEl}
-        />
-      </>
-    );
+        </HvHeaderActions>
+      </HvHeader>
+      <ProfilePopup
+        onLogout={onLogout}
+        anchorEl={anchorEl}
+        setAnchorEl={setAnchorEl}
+      />
+    </>
+  );
 };
 
 export default AppBarView;
