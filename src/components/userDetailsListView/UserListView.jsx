@@ -121,7 +121,7 @@ const UserListView = (props) => {
    
     useEffect(() => {
         instance?.setGlobalFilter(props.searchString);
-    }, [props.searchString]);
+    }, [props.searchString, props.isSearched]);
 
     return (
         <>
@@ -162,10 +162,12 @@ const UserListView = (props) => {
 };
 UserListView.propTypes = {
     canRemoveUser: PropTypes.bool,
-    applicationRoles: PropTypes.bool
+    applicationRoles: PropTypes.bool,
+    isSearched: PropTypes.bool
 }
 UserListView.defaultProps = {
     canRemoveUser: true,
-    applicationRoles: true
+    applicationRoles: true,
+    isSearched: false
 }
 export default UserListView;

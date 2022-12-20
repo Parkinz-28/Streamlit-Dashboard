@@ -91,7 +91,8 @@ function ProjectMembers(props) {
     variant,
     handleSnackClose,
     refreshData,
-    handleRefreshState
+    handleRefreshState,
+    isSearched
   } = useProjectMembers(props);
 
   const { t } = useTranslation();
@@ -144,7 +145,7 @@ function ProjectMembers(props) {
 
 
           <HvTableContainer className={styling.projectGroupPanel}>
-            <UserListView searchString={search} pagination={false} selectedAccess={selectedAccess} 
+            <UserListView isSearched={isSearched} searchString={search} pagination={false} selectedAccess={selectedAccess} 
             projectId={props.projectId} role={roleSelected} refreshState={refreshData} afterRefreshState={handleRefreshState}
              applicationRoles={(props.applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_PROJECT_ROLES) || props.projectRoles[0]?.privileges.includes(PRIVILEGES.PROJECTS.ASSIGN_PROJECT_ROLES))} />
           </HvTableContainer>

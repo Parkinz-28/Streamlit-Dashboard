@@ -15,6 +15,7 @@ const useProjectMembers = (props) => {
   const [variant, setVariant] = useState("");
 	const [snackMessage, setSnackMessage] = useState("");
   const [openSnack, setOpenSnack] = useState(false);
+  const [isSearched, setIsSearched] = useState(false)
 
 	const { t } = useTranslation();
 
@@ -40,6 +41,7 @@ const useProjectMembers = (props) => {
 
     const onSearch = (e, value) => {
 		setOnSearch(value);
+    setIsSearched(!isSearched)
 	}
 
   const showNewMember = () => {
@@ -101,7 +103,8 @@ const useProjectMembers = (props) => {
       snackMessage,
       openSnack,
       handleSnackClose,
-      handleRefreshState
+      handleRefreshState,
+      isSearched
     };
 }
 

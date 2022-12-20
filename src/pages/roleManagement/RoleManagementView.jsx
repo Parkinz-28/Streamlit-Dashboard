@@ -21,7 +21,7 @@ import  NewMemberDialog  from "../../components/newMemberDialog/dialog/NewMember
 import { SnackBarView } from "./../../components";
 
 function RoleManagementView(props) {
-	const { selectedStudy, studiesData, selectedAccess, handleRole, handleStudy, setRoleContent, setSelectedAccess, roleContent, rolesData, onSearch, search, refreshData, openSnack, variant, snackMessage, showNewMemberDialog, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, applicationRoles, studiesRoles, studiesPrivileges } = useRoleManagement(props);
+	const { selectedStudy, studiesData, selectedAccess, handleRole, handleStudy, setRoleContent, setSelectedAccess, roleContent, rolesData, onSearch, search, refreshData, openSnack, variant, snackMessage, showNewMemberDialog, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, applicationRoles, studiesRoles, studiesPrivileges,isSearched } = useRoleManagement(props);
 	const useStyles = makeStyles((theme) => ({
 		container: {
 			display: "flex",
@@ -233,7 +233,7 @@ function RoleManagementView(props) {
 							</HvGrid>
 						</HvGrid>
 						<HvContainer className={classes.listContainer}>
-						<UserListView pagination={true} selectedAccess={selectedAccess} role={roleContent.role} studyId={selectedStudy?.study_id} searchString={search} refreshState={refreshData} afterRefreshState={handleRefreshState} canRemoveUser={!!privileges_data}/>
+						<UserListView isSearched={isSearched}  pagination={true} selectedAccess={selectedAccess} role={roleContent.role} studyId={selectedStudy?.study_id} searchString={search} refreshState={refreshData} afterRefreshState={handleRefreshState} canRemoveUser={!!privileges_data}/>
 						</HvContainer>	
 						</>
 				}

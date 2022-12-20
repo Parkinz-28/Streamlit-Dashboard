@@ -107,7 +107,10 @@ function ProjectCard({ data, pinnedProjectsData, refetchSearchProjects }) {
             justifyContent: "space-between"
         },
         dropDownFocus: {
-            zIndex: "99"
+            zIndex: "99",
+            "& li:nth-child(2)": {
+                borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo3}`
+            }
         },
         avatarIcon: {
             opacity: `${data.status === projectStatus.ON_HOLD ||

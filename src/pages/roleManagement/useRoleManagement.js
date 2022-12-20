@@ -37,6 +37,7 @@ const useRoleManagement = () => {
 	const [applicationRoles, setApplicationRoles] = useState("");
 	const [studiesRoles, setStudiesRoles] = useState("");
 	const [studiesPrivileges, setStudiesPrivileges] = useState("");
+	const [isSearched, setIsSearched] = useState(false);
 	
 	const { t } = useTranslation();
 
@@ -100,6 +101,7 @@ const useRoleManagement = () => {
 	 */
 	const onSearch = (e, value) => {
 		setOnSearch(value);
+		setIsSearched(!isSearched);
 	}
 
 	/**
@@ -142,7 +144,7 @@ const useRoleManagement = () => {
         setOpenSnack(false);
     }  
 	
-	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, openSnack, variant, snackMessage, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, studiesRoles, studiesPrivileges }
+	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, openSnack, variant, snackMessage, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, studiesRoles, studiesPrivileges,isSearched }
 };
 
 export default useRoleManagement;
