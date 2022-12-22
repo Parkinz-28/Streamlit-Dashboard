@@ -70,8 +70,12 @@ const useProjectManagement = (props) => {
   useEffect(()=>{
     allProjectsRefetch();
     refetchSearchProjects();
-    projectsTagRefetch();
   }, [isPinnedClicked])
+
+  useEffect(()=>{
+    usersRefetch();
+    projectsTagRefetch();
+  })
 
   const { data: usersData, refetch:usersRefetch } = useQuery(GET_ALL_USERS, {
 		variables:

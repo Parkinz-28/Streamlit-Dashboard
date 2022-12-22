@@ -9,13 +9,13 @@ function useFilterDisplay(props) {
   const [startDatePlaceHolder, setStartDatePlaceHolder] = useState(props.data.date?.startDate);
   const [endDatePlaceHolder, setEndDatePlaceHolder] = useState(props.data.date?.endDate);
   const [tagPlaceHolder, setTagPlaceHolder] = useState([]);
-  const [temporaryArray, setTemporaryArray] = useState([]);
+  const [currentFilterState, setCurrentFilterState] = useState([]);
   const [filterGroupOpen, setFilterGroupOpen] = useState(false);
   const [dateError, setDateError] = useState(VALID);
   const [tagIndex, setTagIndex] = useState();
 
   const filterChangeHandler = (event) => {
-    setTemporaryArray([...event]);
+    setCurrentFilterState([...event]);
 }
 
 const onUserCancelHandler = () => {
@@ -32,8 +32,14 @@ const onUserClearHandler = () => {
 }
 
 const onUserApplyHandler = () => {
-    props.setApplyFilterData({ ...props.applyFilterData, users: temporaryArray })
-    setFilterGroupOpen(false)
+    if(currentFilterState.length === 0){
+    props.setApplyFilterData({...props.applyFilterData});
+    setFilterGroupOpen(false);
+    } else {
+    props.setApplyFilterData({ ...props.applyFilterData, users: currentFilterState });
+    setFilterGroupOpen(false);
+    setCurrentFilterState([]);
+    }
 }
 
 const onStateCancelHandler = () => {
@@ -50,8 +56,14 @@ const onStateClearHandler = () => {
 }
 
 const onStateApplyHandler = () => {
-    props.setApplyFilterData({ ...props.applyFilterData, states: temporaryArray })
-    setFilterGroupOpen(false)
+    if(currentFilterState.length === 0){
+    props.setApplyFilterData({ ...props.applyFilterData});
+    setFilterGroupOpen(false);
+    } else {
+    props.setApplyFilterData({ ...props.applyFilterData, states: currentFilterState });
+    setFilterGroupOpen(false);
+    setCurrentFilterState([])
+    }
 }
 
 const formatData = (value) => {
@@ -114,12 +126,18 @@ const onTagCancelHandler = (keyValue) => {
 const onTagClearHandler = (keyValue) => {
     const tags = props.applyFilterData.ProjectTags[keyValue].map((e) => ({ ...e, selected: false }));
     setTagPlaceHolder([...tags]);
-    setTemporaryArray([...tags]);
+    setCurrentFilterState([...tags]);
 }
 
 const onTagApplyHandler = (keyValue) => {
-    props.setApplyFilterData({ ...props.applyFilterData, ProjectTags: { ...props.applyFilterData.ProjectTags, [`${keyValue}`]: temporaryArray } })
+    if(currentFilterState.length === 0){
+    props.setApplyFilterData({...props.applyFilterData});
     setFilterGroupOpen(false);
+    } else {
+    props.setApplyFilterData({ ...props.applyFilterData, ProjectTags: { ...props.applyFilterData.ProjectTags, [`${keyValue}`]: currentFilterState } })
+    setFilterGroupOpen(false);
+    setCurrentFilterState([]);
+    }
 }
 
     return { 
