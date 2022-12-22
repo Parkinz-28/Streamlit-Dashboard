@@ -13,7 +13,8 @@ import {
   HvDropdown,
   HvAvatar,
   HvTypography,
-  HvPanel
+  HvPanel,
+  HvCheckBox
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Fail, Add, CloseXS } from "@hitachivantara/uikit-react-icons";
@@ -96,11 +97,16 @@ const useStyles = makeStyles((theme) => ({
       fill: theme.hv.palette.accent.acce3
     }
   },
-  parentGridStyle:{
+  parentGridStyle: {
     display: "flex"
   },
-  dropDownStyle:{
+  dropDownStyle: {
     marginLeft: '20px'
+  },
+  checkBox: {
+    border: "1px solid rgba(65,65,65,0.12)",
+    marginLeft: '8px',
+    marginTop: "10px"
   }
 }));
 
@@ -132,11 +138,29 @@ function CreateNewProject(props) {
     removeStation,
     addStationName,
     addStationCountry,
-    stationCount
+    stationCount,
+    studyData,
+    studySelectionCheck,
+    studyCountCheck
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
   const appStyles = defaultAppStyles();
+  let studiesData = studyData?.map((study) => {
+    return (<Controller
+      name={''}
+      control={control}
+      render={({ field: { name } }) => (
+        <HvCheckBox
+          className={styling.checkBox}
+          label={study.name}
+          defaultChecked={study.checked}
+          onChange={(e) => {
+            studySelectionCheck(e, study?.name);
+          }} />
+      )}>
+    </Controller>)
+  });
   const displayStation = () => {
     return stations.map((element, index) => (
 
@@ -270,6 +294,17 @@ function CreateNewProject(props) {
                 onAddTagCallback={onAddTag}
                 onDeleteTagCallback={onDeleteTag}
               />
+            </div>
+            <HvDialogTitle className={styling.dialogBorder}>{t("StudiesLabel")}</HvDialogTitle>
+            <div>
+              {
+                studiesData
+              }
+              {studyCountCheck() < 1 ?
+                <HvPanel className={styling.errorStyle}>
+                  <Fail></Fail>
+                  <HvTypography>{t("NoStudySelectedMsg")}</HvTypography>
+                </HvPanel> : ''}
             </div>
             <HvDialogTitle className={styling.dialogBorder}>{t("StationSettings")}</HvDialogTitle>
             <div className={styling.stationSettings}>{displayStation()}</div>

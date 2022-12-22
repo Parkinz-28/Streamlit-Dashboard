@@ -176,9 +176,10 @@
     "RemovingMembersProject": "REVOKE_PROJECT_ROLES",
     "NewProjectCreator": "NEW_PROJECT",
     "DataModelParametersDuplicateGroup": "Group must be unique.",
+    "MinStationRequiredMsg": "A minimum of 2 stations is required",
+    "NoStudySelectedMsg": "At least one study must be selected",
     "UsersFilter": "Members",
     "StateFilter": "State",
     "DateFilter": "Date of Creation",
-    "UNIQUENESS_VIOLATION": "Uniqueness violation. duplicate key value violates unique constraint \"pinned_project_ukey\"",
-    "MinStationRequiredMsg": "A minimum of 2 stations is required"
+    "UNIQUENESS_VIOLATION": "Uniqueness violation. duplicate key value violates unique constraint \"pinned_project_ukey\""
 }

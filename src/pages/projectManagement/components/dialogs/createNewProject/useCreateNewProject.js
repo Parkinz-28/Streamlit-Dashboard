@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
 import { CREATE_PROJECT } from "../../../../../core/services/dataService/projects/mutations";
+import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries";
 import {
   INVALID,
   VALID,
@@ -31,12 +32,15 @@ const useCreateNewProject = (props) => {
   const [stations, setListOfStation] = useState([]);
   const [isDirty, setIsDirty] = useState(false);
   const [stationCount, setStationCount] = useState();
+  const [studyData, setStudyData] = useState();
   const { t } = useTranslation();
   const countryData = useQuery(GET_COUNTRIES);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { instance } = useMsal();
 
-  const [createNewProject, { data, loading, error }] =
+
+
+  const [createNewProject, { loading, error }] =
     useMutation(CREATE_PROJECT, {
       refetchQueries: [
         {
@@ -55,14 +59,20 @@ const useCreateNewProject = (props) => {
           },
         }]
     });
-
+  const { data } = useQuery(GET_ALL_STUDY);
   useEffect(() => {
     countryData.data?.country.map(
       (data) => {
         return setCountryList(prevValue => [...prevValue, { label: data.country_name, selected: false }])
       });
     setListOfStation([{ stationName: "", stationCountry: '' }]);
-  }, [countryData]);
+    if (!loading && data?.study?.length > 0) {
+      const studyData = data?.study.map((item, itemIndex) => {
+        return { name: item.name +" "+'('+item.short_name+')', checked: true, study_id: item.study_id };
+      });
+      setStudyData(studyData)
+    }
+  }, [countryData, data]);
 
   /**
  * Function to add tag
@@ -157,6 +167,33 @@ const useCreateNewProject = (props) => {
       })
     );
   }
+  const studySelectionCheck = (event, name) => {
+    const newStudyData = studyData.map((item) => {
+      if (name === item.name) {
+        return { ...item, checked: event.target.checked };
+      }
+      return item;
+    });
+    setStudyData(newStudyData);
+  }
+  const studyCountCheck = () => {
+    let count = 0;
+    studyData?.map(obj => {
+      if (obj.checked) {
+        count++;
+      }
+    });
+    return count;
+  }
+  const getFilteredStudyId = () => {
+    const study = [];
+    studyData?.filter((item) => {
+       if(item.checked === true){
+        study.push(item.study_id)
+       }
+    })
+    return study;
+  }
   const {
     handleSubmit,
     formState: { errors },
@@ -194,14 +231,16 @@ const useCreateNewProject = (props) => {
     if (errors.length) {
       return;
     }
+    let studiesId = getFilteredStudyId();
     setStationCount(stationsValue?.length);
-    if (stationsValue?.length >= 2) {
+    if (stationsValue?.length >= 2 && studiesId?.length >= 1) {
       const getNewProjectResponse = createNewProject({
         variables: {
           objects: {
             project_name: data.name,
             short_name: data.shortName,
             status: "DRAFT",
+            selected_studies: "{"+studiesId.join()+"}",
             project_stations: {
               data: stationsValue
             },
@@ -278,7 +317,10 @@ const useCreateNewProject = (props) => {
     removeStation,
     addStationName,
     addStationCountry,
-    stationCount
+    stationCount,
+    studyData,
+    studySelectionCheck,
+    studyCountCheck
   };
 };
 
