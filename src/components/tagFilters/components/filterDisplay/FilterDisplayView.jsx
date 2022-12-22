@@ -9,7 +9,7 @@ import {
 import { Close } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next'
-import { USERS, PROJECT_STATES, DATE, PROJECT_TAGS } from '../../../../core/constants';
+import { PROJECT_DISPLAY_USERS, PROJECT_STATES, PROJECT_DATE, PROJECT_TAGS } from '../../../../core/constants';
 
 import useFilterDisplay from "./useFilterDisplay"
 
@@ -44,7 +44,8 @@ function FilterDisplayView(props) {
         buttonsGroup: {
             display: "flex",
             gap: "10px",
-            marginTop: "10px"
+            marginTop: "10px",
+            justifyContent: "space-between"
         },
         datePicker: {
             "& .HvBaseDropdown-selection": {
@@ -124,11 +125,11 @@ function FilterDisplayView(props) {
 
     return (
         <>
-            {Object.keys(props.data).join("") === USERS ? (props.data.users.length !== 0 && props.data.users.filter((val) => (val.selected === true)).length > 0) ?
+            {Object.keys(props.data).join("") === PROJECT_DISPLAY_USERS ? (props.data.users.length !== 0 && props.data.users.filter((val) => (val.selected === true)).length > 0) ?
                 <HvBaseDropdown placeholder={`${t("UsersFilter")} | ${props.data?.users.filter((val) => (val.selected === true)).length > 1 ? `${props.data.users.filter((val) => (val.selected === true))[0].name} (+${props.data?.users.filter((val) => (val.selected === true)).length - 1})` : props.data?.users.filter((val) => (val.selected === true))[0].name}`} role="combobox" variableWidth expanded={filterGroupOpen} onToggle={handleToggle} style={{ paddingRight: "5px" }} className={containerStyles.dropDownStyles} adornment={<Close iconSize="XS" onClick={() => onUserCancelHandler()} />}>
                     <HvPanel className={containerStyles.tagList}>
                         <HvGrid className={containerStyles.contentGroup}>
-                            <HvList multiSelect useSelector selectable values={userPlaceHolder} onChange={(evt) => { filterChangeHandler(evt) }}></HvList>
+                            <HvList multiSelect useSelector maxContent selectable values={userPlaceHolder} onChange={(evt) => { filterChangeHandler(evt) }}></HvList>
                         </HvGrid>
                         <HvGrid className={containerStyles.buttonsGroup}>
                             <HvButton category="secondary" onClick={onUserClearHandler}>{t('Clear')}</HvButton>
@@ -148,7 +149,7 @@ function FilterDisplayView(props) {
                         </HvGrid>
                     </HvPanel>
                 </HvBaseDropdown> : "" : ""}
-            {Object.keys(props.data).join("") === DATE ? (Object.keys(props.data.date).length !== 0 && (props.data.date.startDate !== null && props.data.date.endDate !== null)) ?
+            {Object.keys(props.data).join("") === PROJECT_DATE ? (Object.keys(props.data.date).length !== 0 && (props.data.date.startDate !== null && props.data.date.endDate !== null)) ?
                 <HvBaseDropdown placeholder={`${t("DateFilter")} | ${formatData(props.data.date.startDate)} - ${formatData(props.data.date.endDate)}`} role="combobox" variableWidth expanded={filterGroupOpen} onToggle={handleToggle} style={{ paddingRight: "5px" }} className={containerStyles.dropDownStyles} adornment={<Close iconSize="XS" onClick={() => onDateCancelHandler()} />}>
                     <HvGrid style={{ backgroundColor: "white", padding: "10px" }}>
                         <HvDatePicker rangeMode className={containerStyles.datePicker} placeholder={t("DatePlaceHolderText")} statusMessage={t("DateStatusMessage")} startValue={new Date(startDatePlaceHolder)} endValue={new Date(endDatePlaceHolder)} onChange={dateChange} status={dateError} labels={{ applyLabel: t("DateApplyLabel"), cancelLabel: t("DateCancelLabel") }} style={{ paddingBottom: "10px" }} />

@@ -200,7 +200,7 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
     }
 
     return (
-        <HvCard className={pageStyles.cardStyle} onMouseEnter={mouseEnteringCard} onMouseLeave={mouseLeavingCard}>
+        <HvCard className={pageStyles.cardStyle} onMouseLeave={mouseLeavingCard} onMouseOver={mouseEnteringCard}>
             <HvGrid container spacing={0} className={pageStyles.topContainer}>
                 <HvGrid item xs={2}>
                     <HvAvatar className={pageStyles.avatarIcon} size='MD' backgroundColor="acce1" ><HvTypography id={"avatarShortName_" + [data.short_name.toUpperCase()]} variant="highlightText" className={pageStyles.avatarTextStyles}>{`${data.short_name.toUpperCase()}`}</HvTypography></HvAvatar>

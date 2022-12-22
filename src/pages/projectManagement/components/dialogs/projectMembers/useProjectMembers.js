@@ -44,6 +44,13 @@ const useProjectMembers = (props) => {
     setIsSearched(!isSearched)
 	}
 
+  const onSearchChange = (e, value)=>{
+		if(value.trim().length === 0){
+		setOnSearch(value);
+		setIsSearched(!isSearched);
+		}
+	}
+
   const showNewMember = () => {
     setShowNewMemberDailog(true);
   }
@@ -104,7 +111,8 @@ const useProjectMembers = (props) => {
       openSnack,
       handleSnackClose,
       handleRefreshState,
-      isSearched
+      isSearched,
+      onSearchChange
     };
 }
 

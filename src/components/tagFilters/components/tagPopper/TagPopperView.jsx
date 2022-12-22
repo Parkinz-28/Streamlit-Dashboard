@@ -12,10 +12,10 @@ const useStyles = makeStyles((theme) => ({
   buttonsGroup: {
     display: "flex",
     gap: "10px",
-    marginTop: "20px"
+    marginTop: "10px"
   },
   tagList: {
-    maxHeight: "200px",
+    maxHeight: "220px",
     overflowY: "auto",
     padding: "0"
   },

@@ -205,7 +205,7 @@ const useProjectCard = () => {
    * pinning the Project
    */
 
-  const pinningProject = (projectData, pinnedProjectsData,isPinnedClicked, setIsPinnedClicked) => {
+  const pinningProject = (projectData, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked) => {
     if (pinnedProjectsData.pinned_project.length < MAX_PINNED_PROJECTS) {
       setIsIconDisabled(true);
       const getPinProjectResponse = pinProjects({

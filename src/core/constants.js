@@ -121,5 +121,7 @@ export const PROJECT_STATE_VERIFICATION = "{DRAFT, ACTIVE, COMPLETED, ON_HOLD}"
 export const PROJECT_ARCHIVED = "ARCHIVED"
 export const PROJECT_STATES = "states"
 export const PROJECT_TAGS = "ProjectTags"
+export const PROJECT_DISPLAY_USERS = "users"
+export const PROJECT_DATE = "date"
 
 

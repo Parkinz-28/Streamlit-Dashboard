@@ -22,7 +22,7 @@ const useStyles = makeStyles((theme) => ({
     padding: "0"
   },
   topContainer: {
-    height: "170px",
+    maxHeight: "170px",
     overflowY: "auto"
   }
 }));

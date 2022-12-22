@@ -104,6 +104,13 @@ const useRoleManagement = () => {
 		setIsSearched(!isSearched);
 	}
 
+	const onSearchChange = (e, value)=>{
+		if(value.trim().length === 0){
+		setOnSearch(value);
+		setIsSearched(!isSearched);
+		}
+	}
+
 	/**
 	 * Function to hide or display add new member dialog
 	 */
@@ -144,7 +151,7 @@ const useRoleManagement = () => {
         setOpenSnack(false);
     }  
 	
-	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, openSnack, variant, snackMessage, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, studiesRoles, studiesPrivileges,isSearched }
+	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, openSnack, variant, snackMessage, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, studiesRoles, studiesPrivileges,isSearched, onSearchChange }
 };
 
 export default useRoleManagement;

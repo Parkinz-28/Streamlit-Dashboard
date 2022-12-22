@@ -92,7 +92,8 @@ function ProjectMembers(props) {
     handleSnackClose,
     refreshData,
     handleRefreshState,
-    isSearched
+    isSearched,
+    onSearchChange
   } = useProjectMembers(props);
 
   const { t } = useTranslation();
@@ -127,7 +128,7 @@ function ProjectMembers(props) {
                 {t('AddMember')}
               </HvButton>
               : ""}
-            <HvInput id="searchMember" type="search" placeholder="Search" className={`${appStyles.inputDefaultStyle} ${styling.searchBox}`} onEnter={(e, value) => onSearch(e, value)} />
+            <HvInput id="searchMember" type="search" placeholder="Search" className={`${appStyles.inputDefaultStyle} ${styling.searchBox}`} onEnter={(e, value) => onSearch(e, value)} onChange={(e, value) => onSearchChange(e, value)} />
           </HvGrid>
         </HvGrid>
 

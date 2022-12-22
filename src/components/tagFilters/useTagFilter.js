@@ -12,8 +12,8 @@ const useTagFilter = () => {
 	const [anchorEl, setAnchorEl] = useState(null);
 	const [showContextMenu, setShowContextMenu] = useState(false)
 	const [showPoppers, setShowPoppers] = useState(initialPoppersState);
-	const [selectedTagIndex, setSelectedTagIndex] = useState(0);
-	const [selectedTagName, setSelectedTagName] = useState("");
+	const [selectedTagIndex, setSelectedTagIndex] = useState();
+	const [selectedTagName, setSelectedTagName] = useState();
 
 	/*
 	*	addButtonClick function for showing context Menu Items
@@ -21,7 +21,9 @@ const useTagFilter = () => {
 	const addButtonClick = () => {
 		setShowContextMenu(!showContextMenu);
 		if(!showContextMenu){
-			setShowPoppers({...initialPoppersState})
+			setShowPoppers({...initialPoppersState});
+			setSelectedTagIndex();
+			setSelectedTagName();
 		}
 		setAnchorEl(null)
 	}

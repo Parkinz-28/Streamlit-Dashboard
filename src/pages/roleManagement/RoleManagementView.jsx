@@ -17,11 +17,11 @@ import {
 import { People, Add } from "@hitachivantara/uikit-react-icons";
 import UserListView from "../../components/userDetailsListView/UserListView";
 import { ROLE_ACCESS_STUDIES, PRIVILEGES } from "./../../core/constants";
-import  NewMemberDialog  from "../../components/newMemberDialog/dialog/NewMemberDialog";
+import NewMemberDialog from "../../components/newMemberDialog/dialog/NewMemberDialog";
 import { SnackBarView } from "./../../components";
 
 function RoleManagementView(props) {
-	const { selectedStudy, studiesData, selectedAccess, handleRole, handleStudy, setRoleContent, setSelectedAccess, roleContent, rolesData, onSearch, search, refreshData, openSnack, variant, snackMessage, showNewMemberDialog, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, applicationRoles, studiesRoles, studiesPrivileges,isSearched } = useRoleManagement(props);
+	const { selectedStudy, studiesData, selectedAccess, handleRole, handleStudy, setRoleContent, setSelectedAccess, roleContent, rolesData, onSearch, search, refreshData, openSnack, variant, snackMessage, showNewMemberDialog, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, applicationRoles, studiesRoles, studiesPrivileges, isSearched, onSearchChange } = useRoleManagement(props);
 	const useStyles = makeStyles((theme) => ({
 		container: {
 			display: "flex",
@@ -42,8 +42,8 @@ function RoleManagementView(props) {
 			width: "97%"
 		},
 		navigationItems: {
-			marginLeft : "5px",
-			paddingLeft : "5px",
+			marginLeft: "5px",
+			paddingLeft: "5px",
 			borderRight: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
 		},
 		AccessNavigation: {
@@ -134,13 +134,13 @@ function RoleManagementView(props) {
 					selected: classes.listSelected
 				}}
 				startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color={study.study_id === selectedStudy?.study_id ? "acce2" : "acce1"} status={study.study_id === selectedStudy?.study_id ? "acce2" : "acce1"}>
-				<HvTypography variant="xxxsTitle" component="h3" className={study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}>{study.short_name ? study.short_name.toUpperCase() : undefined}</HvTypography>
+					<HvTypography variant="xxxsTitle" component="h3" className={study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}>{study.short_name ? study.short_name.toUpperCase() : undefined}</HvTypography>
 				</HvAvatar>}>
 				<div className={classes.studyGroupTextStyleContainer}>
-					<div id={"studyLabel_"+[study.study_id]} className={`${classes.studyGroupTextStyle} ${study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}`} >
+					<div id={"studyLabel_" + [study.study_id]} className={`${classes.studyGroupTextStyle} ${study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}`} >
 						<HvOverflowTooltip noWrap="true" data={study.name} placement="top" />
 					</div>
-				</div>	
+				</div>
 			</HvListItem>
 		)
 	}) : null;
@@ -154,12 +154,12 @@ function RoleManagementView(props) {
 					selected: classes.listSelected
 				}}
 				selected={role === roleContent}>
-					<HvTypography id={"rolesLabel_"+[role.description.split("|")[1].replace(" ", "_")]} noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${role === roleContent ? classes.listSelectedColor : ''}`}>
-						{role.description.split("|")[1]}
-					</HvTypography>
-				</HvListItem>
+				<HvTypography id={"rolesLabel_" + [role.description.split("|")[1].replace(" ", "_")]} noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${role === roleContent ? classes.listSelectedColor : ''}`}>
+					{role.description.split("|")[1]}
+				</HvTypography>
+			</HvListItem>
 		)
-	}) : null; 
+	}) : null;
 
 	return (
 		<><HvGrid className={classes.container}>
@@ -167,7 +167,7 @@ function RoleManagementView(props) {
 				<HvTypography id={"accessTitle"} className={classes.sideNavBarTitle}>{t('Access')}</HvTypography>
 				<HvListContainer className={classes.AccessNavigation} interactive>
 					<HvListItem
-						onClick={() => { handleRole("Application"); setSelectedAccess(t('ApplicationLabel')); } }
+						onClick={() => { handleRole("Application"); setSelectedAccess(t('ApplicationLabel')); }}
 						className={classes.listItems}
 						classes={{
 							selected: classes.listSelected
@@ -189,14 +189,14 @@ function RoleManagementView(props) {
 							startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color={selectedAccess === t('StudiesLabel') ? "acce2" : "acce1"} status={selectedAccess === t('StudiesLabel') ? "acce2" : "acce1"}>
 								<HvTypography variant="xxxsTitle" component="h3" className={selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}>S</HvTypography>
 							</HvAvatar>}
-							>
+						>
 							<HvTypography id={"studiesLabel"} noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}`}>
 								{t('StudiesLabel')}
 							</HvTypography>
 						</HvListItem>
 						: <></>}
 				</HvListContainer>
-				{ 
+				{
 					<HvListContainer className={classes.studiesItems} interactive>
 						{studyData}
 					</HvListContainer>}
@@ -212,41 +212,41 @@ function RoleManagementView(props) {
 					<>
 						<HvGrid container className={classes.roleAssignmentContainer} >
 							<HvGrid item xs={6}>
-							<HvBadge icon={<People />} />
-							<HvTypography id={"selectedRoleTitle"} className={classes.titleFontHighlight}>{roleContent?.description?.split("|")[1]}</HvTypography>
+								<HvBadge icon={<People />} />
+								<HvTypography id={"selectedRoleTitle"} className={classes.titleFontHighlight}>{roleContent?.description?.split("|")[1]}</HvTypography>
 							</HvGrid>
 							<HvGrid item xs={6} className={classes.rightBase}>
 								{!!privileges_data &&
-								<HvButton
-									startIcon={<Add color="white" />}
-									category="primary"
-									id={"role_management_add_new_member"}
-									className={classes.buttonMargin}
-									onClick={showNewMember}
-								>
-									{" "}
-									{t('NewItemMembersLabel')}
-								</HvButton>
+									<HvButton
+										startIcon={<Add color="white" />}
+										category="primary"
+										id={"role_management_add_new_member"}
+										className={classes.buttonMargin}
+										onClick={showNewMember}
+									>
+										{" "}
+										{t('NewItemMembersLabel')}
+									</HvButton>
 								}
-								<HvInput id="userSearch" type="search" placeholder="Search" classes={{inputBorderContainer: classes.inputBorderContainer}} className={classes.inputBox} onEnter={(e, value) => onSearch(e, value)}/>
+								<HvInput id="userSearch" type="search" placeholder="Search" classes={{ inputBorderContainer: classes.inputBorderContainer }} className={classes.inputBox} onEnter={(e, value) => onSearch(e, value)} onChange={(e, value) => onSearchChange(e, value)} />
 
 							</HvGrid>
 						</HvGrid>
 						<HvContainer className={classes.listContainer}>
-						<UserListView isSearched={isSearched}  pagination={true} selectedAccess={selectedAccess} role={roleContent.role} studyId={selectedStudy?.study_id} searchString={search} refreshState={refreshData} afterRefreshState={handleRefreshState} canRemoveUser={!!privileges_data}/>
-						</HvContainer>	
-						</>
+							<UserListView isSearched={isSearched} pagination={true} selectedAccess={selectedAccess} role={roleContent.role} studyId={selectedStudy?.study_id} searchString={search} refreshState={refreshData} afterRefreshState={handleRefreshState} canRemoveUser={!!privileges_data} />
+						</HvContainer>
+					</>
 				}
 			</HvGrid>
-		</HvGrid>			
-		<SnackBarView
-			openSnack={openSnack}
-			handleSnackClose={handleSnackClose}
-			snackMessage={snackMessage}
-			variant={variant}
-		/>
+		</HvGrid>
+			<SnackBarView
+				openSnack={openSnack}
+				handleSnackClose={handleSnackClose}
+				snackMessage={snackMessage}
+				variant={variant}
+			/>
 			<>
-				{showNewMemberDialog && 
+				{showNewMemberDialog &&
 					<NewMemberDialog open={showNewMemberDialog} close={hideNewMemberDialog} refresh={updateExitingList} role={roleContent} studyDetails={selectedStudy}></NewMemberDialog>
 				}
 			</></>

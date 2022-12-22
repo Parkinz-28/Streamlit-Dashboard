@@ -55,7 +55,7 @@ function TagFilters(props) {
             borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
         },
         tagList: {
-            maxHeight: "200px",
+            maxHeight: "120px",
             overflowY: "auto",
             paddingRight: "10px",
             border: "none",
@@ -76,6 +76,10 @@ function TagFilters(props) {
             position: 'relative',
             width: "max-content",
             padding: "0"
+        },
+        filterDisplay: {
+            display: "flex",
+            overflow: "hidden"
         }
     }))
 
@@ -85,9 +89,11 @@ function TagFilters(props) {
 
     return (
         <HvGrid container spacing={0} className={styling.container}>
-            <HvGrid item>
-                <HvStack spacing={0} direction="row">
-                    {filterDataArray.map((data) => <FilterDisplayView data={data} applyFilterData={props.applyFilterData} setApplyFilterData={props.setApplyFilterData} />)}
+            <HvGrid item xs={11}>
+                <HvStack spacing={0} direction="row" >
+                    <HvGrid className={styling.filterDisplay}>
+                        {filterDataArray.map((data) => <FilterDisplayView data={data} applyFilterData={props.applyFilterData} setApplyFilterData={props.setApplyFilterData} />)}
+                    </HvGrid>
                     <HvButton icon id={DROPDOWN_MENU} onClick={addButtonClick}><Add /></HvButton>
                 </HvStack>
                 {showContextMenu ? <HvFormElement className={styling.formContainer}>
@@ -116,7 +122,7 @@ function TagFilters(props) {
                     </HvPanel>
                 </HvFormElement> : ""}
             </HvGrid>
-            <HvGrid item xs={2} className={styling.clearAllContainer}>
+            <HvGrid item xs={1} className={styling.clearAllContainer}>
                 {props.displayClearAll ? <HvButton category="ghost" onClick={() => clearAllFilter(props.setApplyFilterData)} startIcon={<Close />}>Clear All</HvButton> : ""}
             </HvGrid>
         </HvGrid >

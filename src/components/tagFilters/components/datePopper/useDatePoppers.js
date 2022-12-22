@@ -2,11 +2,11 @@ import { DEFAULT_DAY } from '../../../../core/config';
 import { useState } from 'react';
 import { VALID, INVALID } from '../../../../core/constants';
 
-function useDatePoppers() {
+function useDatePoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl }) {
     const [dateError, setDateError] = useState(VALID)
     const now = new Date();
-    const [startDate, setStartDate] = useState(new Date(now.getFullYear(), now.getMonth(), now.getDate() - DEFAULT_DAY));
-    const [endDate, setEndDate] = useState(new Date());
+    const [startDate, setStartDate] = useState((Object.keys(applyFilterData.date).length === 0 ? new Date(now.getFullYear(), now.getMonth(), now.getDate() - DEFAULT_DAY) : applyFilterData.date.startDate));
+    const [endDate, setEndDate] = useState((Object.keys(applyFilterData.date).length === 0 ? new Date() : applyFilterData.date.endDate));
 
     const clearDate = () => {
         setStartDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - DEFAULT_DAY));
