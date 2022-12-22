@@ -65,10 +65,10 @@ const useCreateNewProject = (props) => {
       (data) => {
         return setCountryList(prevValue => [...prevValue, { label: data.country_name, selected: false }])
       });
-    setListOfStation([{ stationName: "", stationCountry: '' }]);
+    setListOfStation([{ stationName: "", stationCountry: '' }, { stationName: "", stationCountry: '' }]);
     if (!loading && data?.study?.length > 0) {
       const studyData = data?.study.map((item, itemIndex) => {
-        return { name: item.name +" "+'('+item.short_name+')', checked: true, study_id: item.study_id };
+        return { name: item.name + " " + '(' + item.short_name + ')', checked: true, study_id: item.study_id };
       });
       setStudyData(studyData)
     }
@@ -130,8 +130,8 @@ const useCreateNewProject = (props) => {
       }
       return item;
     })
-    let count = checkStationCount(newStaion);
-    setStationCount(count)
+
+
     setListOfStation(newStaion);
   };
   const addStationCountry = (value, index) => {
@@ -147,8 +147,8 @@ const useCreateNewProject = (props) => {
       }
       return item;
     })
-    let count = checkStationCount(newStaion);
-    setStationCount(count)
+
+
     setListOfStation(newStaion);
   };
   const checkStationCount = (newStaion) => {
@@ -188,11 +188,32 @@ const useCreateNewProject = (props) => {
   const getFilteredStudyId = () => {
     const study = [];
     studyData?.filter((item) => {
-       if(item.checked === true){
+      if (item.checked === true) {
         study.push(item.study_id)
-       }
+      }
     })
     return study;
+  }
+  const filteredStations = () => {
+    const filteredStation = stations.filter((item, itemIndex) => {
+      return item.stationName !== '' && item.stationCountry !== "";
+    });
+    const newfilteredStation = filteredStation.map((item) => {
+      return { ...item, stationCountry: getStationCountry(item.stationCountry) };
+    });
+    const newStations = newfilteredStation.map((item) => {
+      return { station_name: item.stationName, country_name: item.stationCountry };
+    });
+    return newStations;
+  }
+  const getStationCountry = (stationCountry) => {
+    let label;
+    const newfilteredStation = stationCountry.map((item) => {
+      if (item.selected === true) {
+        label = item.label;
+      }
+    });
+    return label;
   }
   const {
     handleSubmit,
@@ -223,14 +244,10 @@ const useCreateNewProject = (props) => {
    * @param {object} data <store the study form data>
    */
   const onSubmit = (data) => {
-    let stationsValue = []
-    stations.map((item, index) => {
-      let obj = { station_name: data['stationName' + index], country_name: data['stationCountry' + index] }
-      stationsValue.push(obj)
-    })
     if (errors.length) {
       return;
     }
+    let stationsValue = filteredStations();
     let studiesId = getFilteredStudyId();
     setStationCount(stationsValue?.length);
     if (stationsValue?.length >= 2 && studiesId?.length >= 1) {
@@ -240,7 +257,7 @@ const useCreateNewProject = (props) => {
             project_name: data.name,
             short_name: data.shortName,
             status: "DRAFT",
-            selected_studies: "{"+studiesId.join()+"}",
+            selected_studies: "{" + studiesId.join() + "}",
             project_stations: {
               data: stationsValue
             },
