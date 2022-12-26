@@ -145,6 +145,7 @@
     "Date": "Date",
     "FromTo": "From - To",
     "DateStatusMessage": "Neither dates can be in the future",
+    "EndDateStatusMessage": "Please select end date to continue",
     "DatePlaceHolderText": "Select a range",
     "DateApplyLabel": "Apply",
     "DateCancelLabel": "Cancel",

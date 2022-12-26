@@ -34,7 +34,7 @@ const TagPopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterData
     tagsClearFilter,
     tagsApplyFilter
   } = useTagPoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data, pageName, tagIndex, tagName })
-
+  const isCheckboxSelected = tagFilterData.filter((val) => val.selected === true).length > 0;
   return (
     <>
       <HvPanel className={pageStyles.tagList}>
@@ -43,7 +43,11 @@ const TagPopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterData
         </HvGrid>
         <HvGrid className={pageStyles.buttonsGroup}>
           <HvButton category="secondary" onClick={tagsClearFilter}>{t('Clear')}</HvButton>
-          <HvButton category="primary" onClick={tagsApplyFilter}>{t('ApplyFilter')}</HvButton>
+          {
+          isCheckboxSelected ? <HvButton category="primary" onClick={tagsApplyFilter}>{t('ApplyFilter')}</HvButton>
+          :
+          <HvButton disabled>{t('ApplyFilter')}</HvButton>
+          }
         </HvGrid>
       </HvPanel>
     </>

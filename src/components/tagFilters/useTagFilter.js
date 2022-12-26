@@ -100,6 +100,7 @@ const useTagFilter = () => {
             ProjectTags: {},
             StudyTags: {}
         })
+		setShowContextMenu(false);
 	}
 
 	return {

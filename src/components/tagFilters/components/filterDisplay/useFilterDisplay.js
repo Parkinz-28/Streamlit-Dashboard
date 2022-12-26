@@ -114,7 +114,7 @@ const handleToggle = (evt, open, key, index) => {
     setEndDatePlaceHolder(props.data.date?.endDate);
     setTagPlaceHolder(props.data.ProjectTags?.[key])
     if (evt === null) return;
-    setFilterGroupOpen(open);
+    setFilterGroupOpen(!open);
     if (!open) { setFilterGroupOpen(false); setTagIndex() }
 }
 
