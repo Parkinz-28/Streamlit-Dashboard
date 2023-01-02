@@ -45,7 +45,7 @@ const UserList = ({ instance, isLoading }) => {
             {instance.page.map((row, i) => {
               instance.prepareRow(row);
               return (
-                <HvTableRow id={"row_"+[i]} key={i} classes={{ root: classes.boxOutline }}>
+                <HvTableRow tabIndex={0} id={"row_"+[i]} key={i} classes={{ root: classes.boxOutline }}>
                   {row.cells.map((cell, ind) => (
                     <HvTableCell id={"cell_"+[i]+"_"+[ind]} key={ind} classes={{root: classes.borderNone}} className={classes.cellContainer} {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
                   ))}
