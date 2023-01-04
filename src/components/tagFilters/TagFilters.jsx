@@ -41,6 +41,8 @@ function TagFilters(props) {
             display: "flex",
             gap: "5px",
             zIndex: "999",
+            boxShadow: `0 6px 14px ${theme.hv.palette.atmosphere.atmo3}`,
+            
         },
         selectionList: {
             backgroundColor: theme.hv.palette.base.base1,
@@ -66,7 +68,7 @@ function TagFilters(props) {
             backgroundColor: theme.hv.palette.viz.sequential.cviz2,
             padding: "10px",
             display: "flex",
-            justifyContent: "space-between"
+            justifyContent: "space-between",
         },
         clearAllContainer: {
             display: "flex",
