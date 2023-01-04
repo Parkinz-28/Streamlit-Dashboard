@@ -106,7 +106,7 @@ const useStyles = makeStyles((theme) => ({
   searchEmptyStyle:{
     paddingTop: "50px",
     "& .HvEmptyState-textContainer": {
-      maxWidth: "max-content",
+      wordWrap: "break-word",
     }
   }
 }));

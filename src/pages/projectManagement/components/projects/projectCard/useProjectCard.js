@@ -280,6 +280,7 @@ const useProjectCard = () => {
   }
 
   const mouseLeavingCard = () => {
+    setAnchorEl(null);
     setEllipsisDisplay(false)
   }
   return {
