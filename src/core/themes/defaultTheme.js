@@ -3,26 +3,29 @@ export const defaultAppTheme = {
     name: "gridstar",
     palette: {
       accent: {
-        acce5: "#f4f7fb"
+        acce5: "#f4f7fb",
       },
       atmosphere: {
         atom6: "#ffffff",
         atmo7: "#f7f7f7",
       },
       base: {
-        base3: "#3c3c3c"
+        base3: "#3c3c3c",
+      },
+      shadow:{
+        shad2: "rgba(32,84,164,1)"
       },
       viz: {
         categorical: {
-          cviz1: "#6EAFFF"
+          cviz1: "#6EAFFF",
         },
-        sequential:{
+        sequential: {
           cviz1_300: "#BAE3F1",
           cviz1_100: "#E3F1F6",
-          cviz2:"#F4F7FB",
-          cviz1_200:"#CFEAF3"
-        }
-      }
+          cviz2: "#F4F7FB",
+          cviz1_200: "#CFEAF3",
+        },
+      },
     },
     typography: {
       xxxsTitle: {
@@ -32,11 +35,10 @@ export const defaultAppTheme = {
         lineHeight: "8px",
         fontWeight: 700,
       },
-    },
-  },
-  viz:{
-    palette:{
-
     }
-  }
+    
+  },
+  viz: {
+    palette: {},
+  },
 };

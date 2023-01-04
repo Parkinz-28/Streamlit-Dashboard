@@ -46,7 +46,6 @@ import NoProperties from "./NoProperties.svg";
 import Doc from "./Doc.svg";
 import Completed from "./Completed.svg";
 import NoAccess from "./401-icon.svg";
-import Union from "./Union.svg";
 
 export const ICONS = {
   DOC:Doc,
@@ -97,5 +96,4 @@ export const ICONS = {
   WARNING: Warning,
   COMPLETED: Completed,
   NOACCESS: NoAccess,
-  UNION: Union
 };

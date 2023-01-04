@@ -1,4 +1,5 @@
-import {ICONS} from "../../assets/icons/icons.js";
+import { ICONS } from "../../assets/icons/icons.js";
+import { taskNodeStates } from "../../core/enums.js";
 
 // Every function must have comments
 /**
@@ -9,20 +10,34 @@ import {ICONS} from "../../assets/icons/icons.js";
  * @return  {<type>}        <description>
  */
 
-const useWorkspaceManagement = () => {
-	
-	const initialNodes = [
-		{
-		  id: "1",
-		  position: { x: 100, y: 250 },
-		  data: { label: "Tune rpn", icon: ICONS.UNION },
-		  type: "taskNode",
-		  sourcePosition: "right",
-		}
-	  ];
+const useWorkspaceManagement = (props) => {
+ 
+  const initialNodes = [
+    {
+      id: "1",
+      position: { x: 100, y: 250 },
+      data: {
+        label: "Tune rpn",
+        taskState:taskNodeStates.NotExecuted
+      },
+      type: "taskNode",
+      sourcePosition: "right",
+    },
+    {
+      id: "2",
+      position: { x: 300, y: 250 },
+      data: {
+        label: "Cable",
+        taskState:taskNodeStates.Executed
+      },
+      type: "taskNode",
+      sourcePosition: "right"
+    }
+  ];
 
-	return { initialNodes}
+  return {
+    initialNodes,
+  };
 };
-
 
 export default useWorkspaceManagement;

@@ -1,29 +1,38 @@
-import ReactFlow, { Controls, Background } from "reactflow";
- import 'reactflow/dist/style.css';
- import PropTypes from "prop-types";
- import TaskNode from "../workspaceNodes/taskNode/TaskNode";
+import ReactFlow, { Controls, Background, useNodesState } from "reactflow";
+import "reactflow/dist/style.css";
+import PropTypes from "prop-types";
+import TaskNode from "../workspaceNodes/taskNode/TaskNode";
 
 const nodeTypes = {
-  taskNode: TaskNode
+  taskNode: TaskNode,
 };
 
+const proOptions = {
+  hideAttribution: true,
+};
+
+
 const WorkSpaceCanvas = (props) => {
+  const [nodes, setNodes, onNodesChange] = useNodesState(props.intialNode);
+
   return (
-      <ReactFlow 
-        nodes={props.intialNode} 
-        nodeTypes={nodeTypes} 
-        attributionPosition="top-right">
-        <Background />
-        <Controls showInteractive={props.ableLock} position="bottom-right" />
-      </ReactFlow>
+    <ReactFlow
+      nodes={nodes}
+      nodeTypes={nodeTypes}
+      onNodesChange={onNodesChange}
+      proOptions={proOptions}
+    >
+      <Background />
+      <Controls showInteractive={props.ableLock} position="bottom-right" />
+    </ReactFlow>
   );
 };
 
 WorkSpaceCanvas.propTypes = {
   ableLock: PropTypes.bool,
-}
+};
 WorkSpaceCanvas.defaultProps = {
   ableLock: true,
-}
+};
 
 export default WorkSpaceCanvas;
