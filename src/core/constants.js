@@ -123,5 +123,6 @@ export const PROJECT_STATES = "states"
 export const PROJECT_TAGS = "ProjectTags"
 export const PROJECT_DISPLAY_USERS = "users"
 export const PROJECT_DATE = "date"
+export const PERMISSION_ERROR = "permission-error"
 
 

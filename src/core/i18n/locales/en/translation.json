@@ -182,5 +182,6 @@
     "UsersFilter": "Members",
     "StateFilter": "State",
     "DateFilter": "Date of Creation",
-    "UNIQUENESS_VIOLATION": "Uniqueness violation. duplicate key value violates unique constraint \"pinned_project_ukey\""
+    "UNIQUENESS_VIOLATION": "Uniqueness violation. duplicate key value violates unique constraint \"pinned_project_ukey\"",
+    "UNAUTHORISED_ACCESS": "You are not authorised to make this request"
 }

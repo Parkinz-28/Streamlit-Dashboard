@@ -53,9 +53,9 @@ function Projects({ initialDisplay, searchDisplay, dataSearchProjects, loadingSe
                 next={fetchMore}
                 scrollableTarget="scrollableDiv"
             >
-                {initialDisplay ? allProjectsLoading ? <HvLoading></HvLoading> : allProjectsData.search_projects.length === 0 ? <HvEmptyState title={`${t("YourSearch")} ${t("NotMatch")} `} icon={<Info />} /> :
+                {initialDisplay ? allProjectsLoading ? <HvLoading></HvLoading> : allProjectsData?.search_projects?.length === 0 ? <HvEmptyState title={`${t("YourSearch")} ${t("NotMatch")} `} icon={<Info />} /> :
                     <HvSimpleGrid breakpoints={[{ minWidth: 1090, cols: 4, spacing: "md" }, { minWidth: 980, cols: 3, spacing: "md" }, { minWidth: 755, cols: 2, spacing: "sm" }, { minWidth: 600, cols: 1, spacing: "sm" }]} spacing="sm">
-                        {allProjectsData.search_projects.slice(0, count).map((e) => { return <ProjectCard data={e} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} /> })}
+                        {allProjectsData?.search_projects.slice(0, count).map((e) => { return <ProjectCard data={e} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} /> })}
                     </HvSimpleGrid > : ""}
             </InfiniteScroll>}
             {searchDisplay ? loadingSearchProjects ? <HvLoading></HvLoading> : dataSearchProjects?.project.length == 0 ? <HvEmptyState title={`${t("YourSearch")} - "${searchValue}" - ${t("NotMatch")} `} icon={<Info />} /> :

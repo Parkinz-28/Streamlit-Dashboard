@@ -6,7 +6,6 @@ import { Login } from "../pages";
 import { makeStyles, useTheme } from "@mui/styles";
 import { HEADER_FIXED_HEIGHT } from "./../core/constants";
 import useApp from "./useApp";
-import ROUTECONTANT  from "../core/routeConstants";
 
 const useStyles = makeStyles((theme) => ({
   header: {
