@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
-function useUserPoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data }) {
+function useUserPoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data, setApplyHandler, setFilterGroupOpen }) {
 
-  const placeHolder = data.map((e) => ({ ...e, label: e.name }));
+  const placeHolder = data.map((e) => ({ ...e, label: e.name, id:e.user_id }));
   const [temporaryArray, setTemporaryArray] = useState(applyFilterData.users.length === 0 ? placeHolder : applyFilterData.users)
 
     const userClearData = () => {
@@ -13,6 +13,8 @@ function useUserPoppers({ setShowContextMenu, applyFilterData, setApplyFilterDat
         setApplyFilterData({ ...applyFilterData, users: temporaryArray });
         setAnchorEl(null);
         setShowContextMenu(false);
+        setApplyHandler(false);
+        setFilterGroupOpen(false);
     }
 
     return{

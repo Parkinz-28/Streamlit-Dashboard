@@ -11,7 +11,7 @@ import {
   HvInput,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import TagFilters from "../../components/tagFilters/TagFilters";
+import TagFilters from "../../components/tagFilters/Filters";
 import { Filters, Add } from "@hitachivantara/uikit-react-icons";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects"
@@ -37,8 +37,6 @@ function ProjectManagementView({ projectName, projectType }) {
     display,
     applyFilterData,
     setApplyFilterData,
-    selectedTagName,
-    setSelectedTagName,
     searchValue,
     applicationRoles,
     usersData,
@@ -61,7 +59,7 @@ function ProjectManagementView({ projectName, projectType }) {
       justifyContent: "flex-end"
     },
     buttonMargin: {
-      marginRight: "2.5%"
+      margin: "0px 10px"
     },
     containerStyling: {
       padding: '0'
@@ -111,7 +109,6 @@ function ProjectManagementView({ projectName, projectType }) {
             {applicationRoles && applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.NEW_PROJECT) ? <HvButton
               startIcon={<Add color="white" />}
               category="primary"
-              className={styling.buttonMargin}
               onClick={() => {
                 handleCreateProjectDialog(true);
               }}
@@ -126,7 +123,7 @@ function ProjectManagementView({ projectName, projectType }) {
                 handleCreateProjectDialog={handleCreateProjectDialog}
               />
             )}
-            <HvInput id="search" type="search" placeholder="Search" onEnter={searchProjects} onChange={changeDetector} />
+            <HvInput id="search" type="search" placeholder="Search" onEnter={searchProjects} onChange={changeDetector} className={styling.buttonMargin} />
             <HvButton icon className={styling.filterIcon}>
               <Filters id="filterIcon" onClick={openFilterComponent} />
             </HvButton>

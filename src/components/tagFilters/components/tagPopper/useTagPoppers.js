@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-function useTagPoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data, pageName, tagIndex, tagName }) {
+function useTagPoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data, pageName, tagIndex, tagName, setApplyHandler, setFilterGroupOpen }) {
   const placeHolder = data[tagIndex].values.map((e) => ({ label: e }));
   const [tagFilterData, setTagFilterData] = useState(placeHolder)
 
@@ -22,6 +22,8 @@ function useTagPoppers({ setShowContextMenu, applyFilterData, setApplyFilterData
       }
     })
     setAnchorEl(null)
+    setApplyHandler(false)
+    setFilterGroupOpen(false)
   }
 
     return{

@@ -27,7 +27,7 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 
-const UsersPopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data }) => {
+const UsersPopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data, setApplyHandler }) => {
   const { t } = useTranslation();
   const pageStyles = useStyles();
 
@@ -36,20 +36,16 @@ const UsersPopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterDa
     userApplyFilter,
     temporaryArray,
     setTemporaryArray
-  } = useUserPoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data })
-  const isCheckboxSelected = temporaryArray.filter((val) => val.selected === true).length > 0;
+  } = useUserPoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data, setApplyHandler })
+
   return (
-    <HvPanel className={pageStyles.tagList}>
+    <HvPanel className={pageStyles.tagList} >
       <HvGrid className={pageStyles.topContainer}>
         <HvList multiSelect useSelector selectable values={temporaryArray} onChange={(evt) => { setTemporaryArray(evt) }}></HvList>
       </HvGrid>
       <HvGrid className={pageStyles.buttonsGroup}>
         <HvButton category="secondary" onClick={() => userClearData()}> {t('Clear')}</HvButton>
-        {
-          isCheckboxSelected ? <HvButton category="primary" onClick={() => userApplyFilter()}> {t('ApplyFilter')}</HvButton> 
-          :
-          <HvButton disabled>{t('ApplyFilter')}</HvButton>
-        }
+        <HvButton category="primary" onClick={() => userApplyFilter()}> {t('ApplyFilter')}</HvButton>
       </HvGrid>
     </HvPanel>
   )

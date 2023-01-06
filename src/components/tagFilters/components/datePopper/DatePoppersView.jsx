@@ -54,7 +54,7 @@ const useStyles = makeStyles((theme) => ({
     }
   }
 }));
-const DatePopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl }) => {
+const DatePopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, setApplyHandler, setFilterGroupOpen }) => {
   const { t } = useTranslation();
   const pageStyles = useStyles();
   const {
@@ -64,7 +64,7 @@ const DatePopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterDat
     startDate,
     endDate,
     dateError
-  } = useDatePoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl })
+  } = useDatePoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, setApplyHandler, setFilterGroupOpen })
 
   return (
     <>

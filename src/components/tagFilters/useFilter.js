@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { FILTER_SELECTION_LIST, TAGS_CONTAINER, PROJECT } from "../../core/constants";
+import { FILTER_SELECTION_LIST, TAGS_CONTAINER, PROJECT, USERS, STATE, DATE, DROPDOWN_MENU } from "../../core/constants";
 
 
-const useTagFilter = () => {
+const useFilter = () => {
 	const initialPoppersState = {
 		users: false,
 		state: false,
@@ -14,10 +14,40 @@ const useTagFilter = () => {
 	const [showPoppers, setShowPoppers] = useState(initialPoppersState);
 	const [selectedTagIndex, setSelectedTagIndex] = useState();
 	const [selectedTagName, setSelectedTagName] = useState();
+	const [applyHandler, setApplyHandler] = useState(false);
+	const [filterGroupOpen, setFilterGroupOpen] = useState(false);
 
 	/*
 	*	addButtonClick function for showing context Menu Items
 	*/
+	const openPopper = (event, item) => {
+		if(item.id === USERS){
+			if(showPoppers.users){
+				showFilter(event, null);
+				setShowPoppers({ ...initialPoppersState, users: false });
+			} else {
+				showFilter(event, `${DROPDOWN_MENU}-children-container`);
+				setShowPoppers({ ...initialPoppersState, users: true })
+			}
+		} else if (item.id === STATE){
+			if(showPoppers.state){
+				showFilter(event, null)
+				setShowPoppers({ ...initialPoppersState, state: false })
+			} else {
+				showFilter(event, `${DROPDOWN_MENU}-children-container`)
+				setShowPoppers({ ...initialPoppersState, state: true })
+			}
+		} else if (item.id === DATE){
+			if(showPoppers.date){
+				showFilter(event, null)
+				setShowPoppers({ ...initialPoppersState, date: false })
+			} else {
+				showFilter(event, `${DROPDOWN_MENU}-children-container`)
+				setShowPoppers({ ...initialPoppersState, date: true })
+			}	
+		}
+	};
+
 	const addButtonClick = () => {
 		setShowContextMenu(!showContextMenu);
 		if(!showContextMenu){
@@ -103,6 +133,14 @@ const useTagFilter = () => {
 		setShowContextMenu(false);
 	}
 
+	const toggleContextMenu = (evt, open) => {
+		if(evt === null) return;
+		setApplyHandler(true)
+		setAnchorEl(null);
+		setShowPoppers({...initialPoppersState});
+		if(!open) setApplyHandler(false)
+	}
+
 	return {
 		anchorEl,
 		setAnchorEl,
@@ -116,9 +154,15 @@ const useTagFilter = () => {
 		dateClick,
 		tagItemsClick,
 		selectedTagName,
-		clearAllFilter
+		clearAllFilter,
+		openPopper,
+		toggleContextMenu,
+		applyHandler,
+		setApplyHandler,
+		filterGroupOpen,
+		setFilterGroupOpen
 	}
 };
 
 
-export default useTagFilter;
+export default useFilter;

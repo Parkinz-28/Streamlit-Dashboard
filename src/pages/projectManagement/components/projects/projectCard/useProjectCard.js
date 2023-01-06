@@ -1,4 +1,4 @@
-import { INFO, MEMBER, UNIQUENESS_VIOLATION } from "../../../../../core/constants";
+import { INFO, MEMBER } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from "react";
 import {

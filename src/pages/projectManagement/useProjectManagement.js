@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "../../core/enums";
 import { SUCCESS, CLICK_AWAY, PROJECT_USERS, PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED } from "../../core/constants";
 import { GET_ALL_PROJECTS, SEARCH_PROJECTS } from "../../core/services/dataService/projects/queries";
-import { GET_ALL_STATE, GET_TAG_LIST, GET_ALL_USERS } from "../../core/services/dataService/tags/queries";
+import { GET_ALL_STATE, GET_ALL_USERS, GET_TAG_LIST } from "../../core/services/dataService/tags/queries";
 import { useQuery, useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
 import { useSelector } from "react-redux";
@@ -86,8 +86,8 @@ const useProjectManagement = (props) => {
 			}
 		}
 	})
-	const { data: initialStateData, refetch:stateRefetch } = useQuery(GET_ALL_STATE);
-	const { data: projectsTagData, refetch: projectsTagRefetch } = useQuery(GET_TAG_LIST);
+	const { data: initialStateData } = useQuery(GET_ALL_STATE);
+  const { data: projectsTagData, refetch: projectsTagRefetch } = useQuery(GET_TAG_LIST);
 
   const stateData = verifyingPrivileges ? initialStateData?.project_status : initialStateData?.project_status.filter((e)=>(e.project_status !== PROJECT_ARCHIVED))
 

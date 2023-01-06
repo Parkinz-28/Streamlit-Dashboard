@@ -25,7 +25,7 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 
-const StatePopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data }) => {
+const StatePopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data, setApplyHandler, setFilterGroupOpen }) => {
   const { t } = useTranslation();
 
   const {
@@ -33,10 +33,9 @@ const StatePopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterDa
     stateApplyFilter,
     temporaryArray,
     setTemporaryArray
-  } = useStatePoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data })
+  } = useStatePoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data, setApplyHandler, setFilterGroupOpen })
 
   const pageStyles = useStyles();
-  const isCheckboxSelected = temporaryArray.filter((val) => val.selected === true).length > 0;
 
   return (
     <HvPanel className={pageStyles.tagList}>
@@ -45,12 +44,7 @@ const StatePopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterDa
       </HvGrid>
       <HvGrid className={pageStyles.buttonsGroup}>
         <HvButton category="secondary" onClick={() => stateClearData()}> {t('Clear')}</HvButton>
-        {
-          isCheckboxSelected ? <HvButton category="primary" onClick={() => stateApplyFilter()}> {t('ApplyFilter')}</HvButton>
-          :
-          <HvButton disabled> {t('ApplyFilter')}</HvButton>
-        }
-        
+        <HvButton category="primary" onClick={() => stateApplyFilter()}> {t('ApplyFilter')}</HvButton>
       </HvGrid>
     </HvPanel>
   )
