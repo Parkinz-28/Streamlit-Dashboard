@@ -141,7 +141,8 @@ function CreateNewProject(props) {
     stationCount,
     studyData,
     studySelectionCheck,
-    studyCountCheck
+    studyCount,
+    handleStationCheck
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
@@ -157,13 +158,14 @@ function CreateNewProject(props) {
           defaultChecked={study.checked}
           onChange={(e) => {
             studySelectionCheck(e, study?.name);
+            setIsDirty(true)
           }} />
       )}>
     </Controller>)
   });
   const displayStation = () => {
     return stations.map((element, index) => (
-
+     
       <HvGrid container spacing={2} key={"stationName" + [index]}>
         <HvGrid item md={11} className={styling.parentGridStyle}>
           <HvGrid item md={6}>
@@ -300,7 +302,7 @@ function CreateNewProject(props) {
               {
                 studiesData
               }
-              {studyCountCheck() < 1 ?
+              {studyCount < 1 ?
                 <HvPanel className={styling.errorStyle}>
                   <Fail></Fail>
                   <HvTypography>{t("NoStudySelectedMsg")}</HvTypography>
@@ -332,7 +334,7 @@ function CreateNewProject(props) {
             >
               {t("Cancel")}
             </HvButton>
-            <HvButton id="apply" category="primary" type="submit">
+            <HvButton id="apply" onClick={(e) => {handleStationCheck()}} category="primary" type="submit">
               {t("CreateProject")}
             </HvButton>
           </HvDialogActions>

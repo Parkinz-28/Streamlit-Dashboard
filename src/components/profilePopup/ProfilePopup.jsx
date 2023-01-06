@@ -1,4 +1,4 @@
-import { HvButton } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Avatar from '@mui/material/Avatar';
@@ -51,6 +51,9 @@ const ProfilePopup = (props) => {
       padding: "5px",
       borderRadius: "2px",
       border: "none",
+    },
+    fontStyle: {
+      fontSize: 'small'
     }
   }));
   const classes = useStyles();
@@ -72,7 +75,11 @@ const ProfilePopup = (props) => {
       anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
     >
       <MenuItem className={classes.row1}>
-        <Avatar src={"https://www.gravatar.com/avatar/205e460b479e2e5b48aec07710c08d50"} /> {t('Profile')}
+        <Avatar src={props.userInfo?.image} />
+        <div>
+          <HvTypography variant="xsTitle">{props.userInfo?.name}</HvTypography>
+          <HvTypography variant="normalText" className={classes.fontStyle}>{props.userInfo?.userName}</HvTypography>
+        </div>
       </MenuItem>
       <Divider />
       <MenuItem className={classes.row2}>

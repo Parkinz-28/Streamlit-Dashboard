@@ -33,6 +33,8 @@ const useCreateNewProject = (props) => {
   const [isDirty, setIsDirty] = useState(false);
   const [stationCount, setStationCount] = useState();
   const [studyData, setStudyData] = useState();
+  const [createProjectFlag, setCreateProjectFlag] = useState();
+  const [studyCount, setStudyCount] = useState();
   const { t } = useTranslation();
   const countryData = useQuery(GET_COUNTRIES);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
@@ -73,6 +75,11 @@ const useCreateNewProject = (props) => {
       setStudyData(studyData)
     }
   }, [countryData, data]);
+  useEffect(() => {
+    if (createProjectFlag) {
+      handleStationCheck();
+    }
+  }, [stations, studyData]);
 
   /**
  * Function to add tag
@@ -151,16 +158,7 @@ const useCreateNewProject = (props) => {
 
     setListOfStation(newStaion);
   };
-  const checkStationCount = (newStaion) => {
-    let count = 0;
-    newStaion.map(obj => {
-      if (obj.stationName && obj.stationName !== "" && obj.stationCountry !== "") {
-        count++;
-      }
-    });
-    return count;
-  }
-  const removeStation = (index) => {
+  const removeStation = (index) => { 
     setListOfStation(
       stations.filter((item, itemIndex) => {
         return index !== itemIndex;
@@ -238,7 +236,13 @@ const useCreateNewProject = (props) => {
    */  const parseStatusMessage = (name) => {
     return errors?.[name]?.message || "";
   };
-
+  const handleStationCheck = () => {
+    setCreateProjectFlag(true);
+    let stationsValue = filteredStations();
+    setStationCount(stationsValue?.length);
+    let studyCount = studyCountCheck();
+    setStudyCount(studyCount);
+  }
   /**
    * send Study data from to server.
    * @param {object} data <store the study form data>
@@ -249,7 +253,6 @@ const useCreateNewProject = (props) => {
     }
     let stationsValue = filteredStations();
     let studiesId = getFilteredStudyId();
-    setStationCount(stationsValue?.length);
     if (stationsValue?.length >= 2 && studiesId?.length >= 1) {
       const getNewProjectResponse = createNewProject({
         variables: {
@@ -337,7 +340,9 @@ const useCreateNewProject = (props) => {
     stationCount,
     studyData,
     studySelectionCheck,
-    studyCountCheck
+    studyCountCheck,
+    handleStationCheck,
+    studyCount
   };
 };
 

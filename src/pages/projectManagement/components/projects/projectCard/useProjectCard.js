@@ -7,7 +7,7 @@ import {
   UPDATE_PROJECT_STATUS,
 } from "../../../../../core/services/dataService/projects/mutations";
 import { useMutation } from "@apollo/client";
-import { CLICK_AWAY, ON_HOLD_ID, ON_HOLD, ARCHIVED, RESUME, ARCHIVE, UNARCHIVE } from "../../../../../core/constants";
+import { CLICK_AWAY, ARCHIVED, ARCHIVE, UNARCHIVE } from "../../../../../core/constants";
 import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "../../../../../core/config";
 import {
   GET_ALL_PROJECTS,
@@ -93,12 +93,11 @@ const useProjectCard = () => {
       handleArchiveUpdate();
     }
     else {
-      if(item.id === ON_HOLD_ID || item.id === RESUME || item.id === UNARCHIVE) {
+      if(item.id === UNARCHIVE) {
         updateProjectStatus({
           variables: {
             projectid: data.project_id,
-            new_status: `${item.id === ON_HOLD_ID ? ON_HOLD : data.previous_status
-            }`
+            new_status: data.previous_status
           }
         }).then(() => {
           setIsPinnedClicked(!isPinnedClicked)

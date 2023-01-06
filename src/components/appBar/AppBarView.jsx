@@ -9,8 +9,7 @@ import Separator from "./component/Separator";
 import { makeStyles } from "@mui/styles";
 
 const AppBarView = () => {
-  const { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate } = useAppBar();
-
+  const { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
       borderTop: `4px solid ${theme.hv.palette.accent.acce1}`,
@@ -69,7 +68,7 @@ const AppBarView = () => {
               id="image"
               alt=""
               src={
-                "https://www.gravatar.com/avatar/205e460b479e2e5b48aec07710c08d50"
+                userInfo?.image
               }
               size="SM"
               style={{ width: 32, borderRadius: 50 }}
@@ -81,6 +80,7 @@ const AppBarView = () => {
         onLogout={onLogout}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
+        userInfo={userInfo}
       />
     </>
   );

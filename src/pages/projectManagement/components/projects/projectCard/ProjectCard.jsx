@@ -67,10 +67,8 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
-            opacity: `${data.status === projectStatus.ON_HOLD ||
-                data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
-            pointerEvents: `${data.status === projectStatus.ON_HOLD ||
-                data.status === projectStatus.ARCHIVED ? "none" : 1}`
+            opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
+            pointerEvents: `${data.status === projectStatus.ARCHIVED ? "none" : 1}`
         },
         container: {
             display: "flex",
@@ -145,10 +143,8 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
             }
         },
         avatarIcon: {
-            opacity: `${data.status === projectStatus.ON_HOLD ||
-                data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
-            pointerEvents: `${data.status === projectStatus.ON_HOLD ||
-                data.status === projectStatus.ARCHIVED ? "none" : 1}`
+            opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
+            pointerEvents: `${data.status === projectStatus.ARCHIVED ? "none" : 1}`
         },
         rightContainer: {
             display: "flex",
@@ -156,8 +152,7 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
             justifyContent: "flex-end"
         },
         fadedTags: {
-            opacity: `${data.status === projectStatus.ON_HOLD ||
-                data.status === projectStatus.ARCHIVED ? "0.4" : 1}`
+            opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`
         }
     }));
 
@@ -180,8 +175,6 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
             [
                 { id: INFO, label: t("ProjectInfoLabel"), icon: <Info /> },
                 { id: MEMBER, label: t("ProjectMemnerLabel"), icon: <People /> },
-                data.status === projectStatus.ON_HOLD ? { id: "resume", label: t("ResumeProjectLabel"), icon: <Play /> } :
-                    { id: ON_HOLD_ID, label: t("PutProjectOnHoldLabel"), icon: <Pause /> },
                 data.status === projectStatus.ARCHIVED ? { id: UNARCHIVE, label: t("UnarchiveLabel"), icon: <ArchiveDropUp /> } :
                     { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
             ];
@@ -252,7 +245,7 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
                 <HvButton id={"executionButton_" + [data.project_name]} category="secondary" className={pageStyles.buttonStyles} onClick={() => goToExecution(data)}>{t("Execution")}</HvButton>
             </HvCardContent>
             <HvActionBar className={pageStyles.actionCardStyles}>
-                <HvGrid className={pageStyles.bottomContainerLeft}><img src={ICONS.TIMEMINI} /><HvTypography id={"timeAgoText_" + [data.project_name]}><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography></HvGrid>
+            <HvGrid className={pageStyles.bottomContainerLeft}><img src={ICONS.TIMEMINI} /><HvTypography id={"timeAgoText_" + [data.project_name]}><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography></HvGrid>
                 <ProjectStatus data={data} />
             </HvActionBar>
             {openConfirmationDialog && <ConfirmationDialogView isArchive={true} handleCreateStudyDialog={() => { handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
