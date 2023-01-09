@@ -16,11 +16,14 @@ import {
 } from "../../../../../core/services/dataService/projects/queries";
 import { useMsal } from "@azure/msal-react";
 import { useSelector } from "react-redux";
+import { useNavigate } from 'react-router-dom';
+import ROUTECONTANT from "../../../../../core/routeConstants";
 
 const useProjectCard = () => {
   /**
    * State displaying popper Menu,
    */
+  const Navigate = useNavigate();
   const { t } = useTranslation();
   const { instance } = useMsal();
   const [open, setOpen] = useState([]);
@@ -33,7 +36,7 @@ const useProjectCard = () => {
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [projectRoles, setProjectRoles] = useState("");
   const [applicationRoles, setApplicationRoles] = useState("")
-  const roles = useSelector((appSlice)=>appSlice.appPrivileges);
+  const roles = useSelector((appSlice) => appSlice.appPrivileges);
   const [keepOpened, setkeepOpened] = useState(true);
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
@@ -60,24 +63,25 @@ const useProjectCard = () => {
       },
       {
         query: SEARCH_PROJECTS,
-        variables:{
+        variables: {
           shortName: null,
           projectName: null,
           user_id: instance.getActiveAccount()?.idTokenClaims?.oid
+        }
       }
-      }
-    ]})
+    ]
+  })
 
-    useEffect(()=>{
-      if(roles?.application.length > 0){
-        setApplicationRoles(roles?.application)
-      }
-      if(roles?.projects.length > 0){
-        setProjectRoles(roles?.projects)
-      }
-    },[])
-  
-  const openPanel = (item, data,isPinnedClicked, setIsPinnedClicked) => {
+  useEffect(() => {
+    if (roles?.application.length > 0) {
+      setApplicationRoles(roles?.application)
+    }
+    if (roles?.projects.length > 0) {
+      setProjectRoles(roles?.projects)
+    }
+  }, [])
+
+  const openPanel = (item, data, isPinnedClicked, setIsPinnedClicked) => {
     /**
      *  to get the context menu unique id for popper placement
      */
@@ -88,12 +92,12 @@ const useProjectCard = () => {
     setAnchorEl(item.id === INFO ? ancho : null);
     setOpenDialog(item.id === MEMBER ? true : null)
 
-    if(item.id === ARCHIVE) {
+    if (item.id === ARCHIVE) {
       setConfirmationDialog(true);
       handleArchiveUpdate();
     }
     else {
-      if(item.id === UNARCHIVE) {
+      if (item.id === UNARCHIVE) {
         updateProjectStatus({
           variables: {
             projectid: data.project_id,
@@ -107,7 +111,7 @@ const useProjectCard = () => {
     }
   };
 
-  const handleArchiveUpdate = (data,isPinnedClicked, setIsPinnedClicked) => {
+  const handleArchiveUpdate = (data, isPinnedClicked, setIsPinnedClicked) => {
     updateProjectStatus({
       variables: {
         projectid: data?.project_id,
@@ -115,7 +119,8 @@ const useProjectCard = () => {
       }
     }).then(() => {
       setIsPinnedClicked(!isPinnedClicked)
-    });  }
+    });
+  }
 
   const [pinProjects] = useMutation(PIN_PROJECTS, {
     refetchQueries: [
@@ -142,11 +147,11 @@ const useProjectCard = () => {
       },
       {
         query: SEARCH_PROJECTS,
-        variables:{
+        variables: {
           shortName: null,
           projectName: null,
           user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-      }
+        }
       }
     ],
   });
@@ -176,11 +181,11 @@ const useProjectCard = () => {
       },
       {
         query: SEARCH_PROJECTS,
-        variables:{
+        variables: {
           shortName: null,
           projectName: null,
           user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-      }
+        }
       }
     ],
   });
@@ -195,7 +200,7 @@ const useProjectCard = () => {
         projectid: projectData.project_id,
       },
     });
-    getUnPinProjectResponse.then((res)=>{
+    getUnPinProjectResponse.then((res) => {
       setIsPinnedClicked(!isPinnedClicked)
     })
   };
@@ -217,21 +222,21 @@ const useProjectCard = () => {
         },
       })
       getPinProjectResponse.then(
-        (res)=>{
+        (res) => {
           setIsPinnedClicked(!isPinnedClicked)
         },
-        (err)=>{
-          if(err.message !== t("UNIQUENESS_VIOLATION"))
-          setOpenPinSnack(true)
+        (err) => {
+          if (err.message !== t("UNIQUENESS_VIOLATION"))
+            setOpenPinSnack(true)
         })
     } else {
       setOpenSnack(true);
     }
   };
 
-   /**
-   * Function to close the Project Member dialog
-   */
+  /**
+  * Function to close the Project Member dialog
+  */
   const closeMemberDialog = () => {
     setOpenDialog(false)
   }
@@ -241,6 +246,7 @@ const useProjectCard = () => {
    */
   const goToExpertGroup = (data) => {
     alert(`Workspaces not implemented yet`);
+    Navigate(`/${ROUTECONTANT.WORKSPACE}`)
   };
 
   /**
@@ -248,6 +254,7 @@ const useProjectCard = () => {
    */
   const goToTender = (data) => {
     alert(`Workspaces not implemented yet`);
+    Navigate(`/${ROUTECONTANT.WORKSPACE}`)
   };
 
   /**
@@ -255,6 +262,7 @@ const useProjectCard = () => {
    */
   const goToExecution = (data) => {
     alert(`Workspaces not implemented yet`);
+    Navigate(`/${ROUTECONTANT.WORKSPACE}`)
   };
 
   /**
@@ -266,7 +274,7 @@ const useProjectCard = () => {
   };
 
   const tagEllipsis = (tagData) => {
-    return tagData.length < CARD_TAG_MAX_LENGTH ? tagData : tagData.substr(0,CARD_TAG_MAX_LENGTH) + "..."
+    return tagData.length < CARD_TAG_MAX_LENGTH ? tagData : tagData.substr(0, CARD_TAG_MAX_LENGTH) + "..."
   }
 
   const handlePinSnackClose = (event, reason) => {

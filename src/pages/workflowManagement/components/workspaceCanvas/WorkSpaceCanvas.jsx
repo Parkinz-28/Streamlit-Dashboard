@@ -2,6 +2,7 @@ import ReactFlow, { Controls, Background, useNodesState } from "reactflow";
 import "reactflow/dist/style.css";
 import PropTypes from "prop-types";
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
+import WorkspaceHeader from "../workspaveHeader/WorkspaceHeader";
 
 const nodeTypes = {
   taskNode: TaskNode,
@@ -16,15 +17,18 @@ const WorkSpaceCanvas = (props) => {
   const [nodes, setNodes, onNodesChange] = useNodesState(props.intialNode);
 
   return (
-    <ReactFlow
-      nodes={nodes}
-      nodeTypes={nodeTypes}
-      onNodesChange={onNodesChange}
-      proOptions={proOptions}
-    >
-      <Background />
-      <Controls showInteractive={props.ableLock} position="bottom-right" />
-    </ReactFlow>
+    <>
+      <WorkspaceHeader />
+      <ReactFlow
+        nodes={nodes}
+        nodeTypes={nodeTypes}
+        onNodesChange={onNodesChange}
+        proOptions={proOptions}
+      >
+        <Background />
+        <Controls showInteractive={props.ableLock} position="bottom-right" />
+      </ReactFlow>
+    </>
   );
 };
 
