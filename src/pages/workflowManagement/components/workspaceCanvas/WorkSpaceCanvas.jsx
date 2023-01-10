@@ -17,6 +17,7 @@ const WorkSpaceCanvas = (props) => {
 
   return (
     <ReactFlow
+      onNodeClick = {(event,node)=>{props.nodeSelection(node)}}
       nodes={nodes}
       nodeTypes={nodeTypes}
       onNodesChange={onNodesChange}

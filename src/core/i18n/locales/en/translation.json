@@ -183,5 +183,11 @@
     "StateFilter": "State",
     "DateFilter": "Date of Creation",
     "UNIQUENESS_VIOLATION": "Uniqueness violation. duplicate key value violates unique constraint \"pinned_project_ukey\"",
-    "UNAUTHORISED_ACCESS": "You are not authorised to make this request"
+    "UNAUTHORISED_ACCESS": "You are not authorised to make this request",
+    "Inputs": "Inputs",
+    "Outputs": "Outputs",
+    "VectorGenerator": "Vector Generator",
+    "Calculate": "Calculate",
+    "Download": "Download",
+    "Calculating": "Calculating..."
 }

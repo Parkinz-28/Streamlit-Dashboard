@@ -46,6 +46,10 @@ import NoProperties from "./NoProperties.svg";
 import Doc from "./Doc.svg";
 import Completed from "./Completed.svg";
 import NoAccess from "./401-icon.svg";
+import Expand from "./Expand.svg";
+import Collapse from "./Collapse.svg";
+import TaskNode from "./TaskNode.svg";
+import Rename from "./Rename.svg";
 
 export const ICONS = {
   DOC:Doc,
@@ -96,4 +100,8 @@ export const ICONS = {
   WARNING: Warning,
   COMPLETED: Completed,
   NOACCESS: NoAccess,
+  EXPAND: Expand,
+  COLLAPSE: Collapse,
+  TASKNODE: TaskNode,
+  RENAME: Rename,
 };
