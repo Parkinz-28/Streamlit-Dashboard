@@ -1,4 +1,4 @@
-import { HvHeader, HvTabs, HvTab, HvButton, HvDropdown, HvGrid, HvMultiButton } from "@hitachivantara/uikit-react-core";
+import { HvHeader, HvLoading, HvButton, HvDropdown, HvGrid, HvMultiButton } from "@hitachivantara/uikit-react-core";
 import { CompletedStep, CheckboxCheck } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import useWorkspaceHeader from "./useWorkspaceHeader";
@@ -42,32 +42,37 @@ const WorkspaceHeaderView = () => {
   const classes = useStyles();
   const { stage, selection, handleStudyTabsChange, slectedStudies } = useWorkspaceHeader();
   return (
-    <HvHeader
-      position="absolute"
-      className={classes.appBorder}
-      classes={{
-        header: classes.noBoxShadow,
-      }}>
-      <HvGrid container spacing={1}>
-        <HvGrid container item xs={11} spacing={1}>
-          <HvGrid item xs={2}>
-            <HvDropdown
-              values={stage}
-            />
+    <>
+      {!loading ?
+        <HvHeader
+          position="absolute"
+          className={classes.appBorder}
+          classes={{
+            header: classes.noBoxShadow,
+          }}>
+          <HvGrid container spacing={1}>
+            <HvGrid container item xs={11} spacing={1}>
+              <HvGrid item xs={2}>
+                <HvDropdown
+                  values={stage}
+                />
+              </HvGrid>
+              <HvGrid item xs={10} className={classes.studyStyle}>
+                <HvMultiButton id="tabs-main" className={classes.studyTabStyle}>
+                  {slectedStudies?.study?.map((data, index) => (
+                    <HvButton id={index} className={classes.studyTabStyle} selected={selection === index} onClick={(e) => handleStudyTabsChange(e, index)}>{data?.short_name}</HvButton>
+                  ))}
+                </HvMultiButton>
+              </HvGrid>
+            </HvGrid>
+            <HvGrid item xs={1} className={classes.saveBtnStyle}>
+              <HvButton startIcon={<CompletedStep color={'atmo1'} />}>Save</HvButton>
+            </HvGrid>
           </HvGrid>
-          <HvGrid item xs={10} className={classes.studyStyle}>
-            <HvMultiButton id="tabs-main" className={classes.studyTabStyle}>
-              {slectedStudies?.study?.map((data, index) => (
-                <HvButton id={index} className={classes.studyTabStyle} selected={selection === index} onClick={(e) => handleStudyTabsChange(e, index)}>{data?.short_name}</HvButton>
-              ))}
-            </HvMultiButton>
-          </HvGrid>
-        </HvGrid>
-        <HvGrid item xs={1} className={classes.saveBtnStyle}>
-          <HvButton startIcon={<CompletedStep color={'atmo1'} />}>Save</HvButton>
-        </HvGrid>
-      </HvGrid>
-    </HvHeader>
+        </HvHeader>
+        : <HvLoading small className={classes.loaderWrapper} />
+      }
+    </>
   )
 };
 export default WorkspaceHeaderView; 

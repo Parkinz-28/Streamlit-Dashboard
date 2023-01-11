@@ -2,7 +2,7 @@ import ReactFlow, { Controls, Background, useNodesState } from "reactflow";
 import "reactflow/dist/style.css";
 import PropTypes from "prop-types";
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
-import WorkspaceHeaderView from "../workspaveHeader/WorkspaceHeaderView";
+import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
 
 const nodeTypes = {
   taskNode: TaskNode,
