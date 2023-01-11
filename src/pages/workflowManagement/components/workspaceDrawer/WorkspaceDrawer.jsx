@@ -1,0 +1,126 @@
+import { Add, Close } from "@hitachivantara/uikit-react-icons"
+import { HvLabel, HvPanel, HvInput, HvAccordion, HvListContainer, HvListItem, HvButton, HvLoading, HvTypography } from "@hitachivantara/uikit-react-core"
+import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
+import { makeStyles } from "@mui/styles";
+import { ICONS } from "../../../../assets/icons/icons";
+import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
+import { COMPUTING } from "../../../../core/constants";
+import { useTranslation } from 'react-i18next';
+
+const useStyles = makeStyles((theme) => ({
+  headerStyle: {
+    display: "flex",
+    justifyContent: "space-between",
+    marginBottom: "10px"
+  },
+  headerContent: {
+    display: "flex",
+    alignItems: "center",
+  },
+  listPostion: {
+    "& .HvListItem-gutters": {
+      padding: 0
+    }
+  },
+  accodionStyle: {
+    marginTop: "10px",
+    "& .HvAccordion-label": {
+      flexDirection: 'row-reverse',
+      justifyContent: "space-between"
+    }
+  },
+  listStyle: {
+    display: "flex",
+    alignItems: "top",
+    alignContent: "top"
+  },
+  loaderContainer: {
+    display: "flex",
+    justifyContent: "center",
+    top: "50%",
+    left: "45%",
+    textAlign: "center",
+    position: "absolute",
+    backgroundColor: theme.hv.palette.atmosphere.atmo1
+  },
+  closeBtnStyle: {
+    "& .HvButton-root": {
+      padding: 0,
+    },
+    "& .HvButton-startIcon": {
+      marginLeft: "20px",
+      marginRight: "-20px",
+    }
+  },
+  panelStyle: {
+    height: "100%",
+    float: "right",
+    minWidth: "270px",
+    "& .HvPanel-root": {
+      padding: "10px"
+    }
+  }
+}));
+
+const WorkspaceDrawer = (props) => {
+  const classes = useStyles();
+  const appStyles = defaultAppStyles();
+  const { t } = useTranslation();
+  const { handleCloseDrawer, resourceData, resourceLoading } = useWorkSpaceDrawer(props);
+  return (
+    <aside className={classes.panelStyle}>
+      <HvPanel className={classes.panelStyle}>
+        {resourceLoading ? <HvLoading label="Loading" className={classes.loaderContainer} /> :
+          <>
+            <div className={classes.headerStyle}>
+              <div className={classes.headerContent}>
+                <Add
+                  id="plusBtn"
+                  iconSize="S"
+                />
+                <HvTypography variant="xxsTitle">{t('AddTask')}</HvTypography>
+              </div>
+              <HvButton startIcon={
+                <Close
+                  id="closeBtn"
+                  iconSize="S"
+                />} category="semantic" className={classes.closeBtnStyle} onClick={handleCloseDrawer} />
+            </div>
+            <HvInput
+              className={appStyles.inputDefaultStyle}
+              type="search"
+              aria-label="Select country"
+              placeholder="Search"
+            />
+            <>
+              {Object.keys(resourceData).length !== 0 && Object.values(resourceData.study_resource_group).map((data, index) => (
+                < HvAccordion id="item1" label={data?.name} headingLevel={3} className={classes.accodionStyle} defaultExpanded={true}>
+                  <HvListContainer interactive condensed className={classes.listPostion}>
+                    {data?.tasks?.length !== 0 ? data?.tasks?.map((insideData) => (
+                      <>
+                        <HvListItem>
+                          <div className={classes.listStyle}>
+                            <img src={ICONS.COMPUTINGTASK}></img>
+                            <HvLabel>{insideData.task_name ? insideData.task_name : t('NoTaskFound')}</HvLabel>
+                          </div>
+                        </HvListItem>
+                        {insideData.description !== "" && <HvListItem>{insideData.description}</HvListItem>}
+                      </>
+                    )) : <HvListItem>
+                      <div className={classes.listStyle} >
+                        <img src={ICONS.COMPUTINGTASK}></img>
+                        <HvLabel>{t('NoTaskFound')}</HvLabel>
+                      </div>
+                    </HvListItem>}
+                  </HvListContainer>
+                </HvAccordion>
+              ))}
+            </>
+          </>
+        }
+      </HvPanel >
+    </aside >
+  );
+};
+
+export default WorkspaceDrawer;

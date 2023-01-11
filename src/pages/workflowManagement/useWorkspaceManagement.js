@@ -1,17 +1,8 @@
-import { ICONS } from "../../assets/icons/icons.js";
+import { useState } from "react";
 import { taskNodeStates } from "../../core/enums.js";
 
-// Every function must have comments
-/**
- * <Function description>
- * @param   {<type>} param1 <description>
- * @param   {<type>} param2 <description>
- * @param   {<type>} param3 <description>
- * @return  {<type>}        <description>
- */
-
 const useWorkspaceManagement = (props) => {
- 
+  const [node, setNode] = useState(null);
   const initialNodes = [
     {
       id: "1",
@@ -35,8 +26,12 @@ const useWorkspaceManagement = (props) => {
     }
   ];
 
+  const handleNodeSelection = (node) => {
+    setNode(node);
+  }
+
   return {
-    initialNodes,
+    initialNodes, node, handleNodeSelection
   };
 };
 

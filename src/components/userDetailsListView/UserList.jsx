@@ -20,7 +20,7 @@ import {
 const UserList = ({ instance, isLoading }) => {
 
   const useStyles = makeStyles((theme) => ({
-     boxOutline: {
+    boxOutline: {
       outline: `2px solid ${theme.hv.palette.atmosphere.atmo3}`
     },
     loaderContainer: {
@@ -32,29 +32,30 @@ const UserList = ({ instance, isLoading }) => {
     borderNone: {
       border: "none"
     },
-    tableRoot:{
-      borderSpacing: "revert !important"
+    tableRoot: {
+      borderSpacing: "revert !important",
+      left: "-2px"
     }
   }));
 
   const classes = useStyles();
   return (
     <HvTableContainer className={classes.tableContainer}>
-      <HvTable classes={{root: classes.tableRoot}} {...instance.getTableProps()}>
-          <HvTableBody withNavigation {...instance.getTableBodyProps()}>
-            {instance.page.map((row, i) => {
-              instance.prepareRow(row);
-              return (
-                <HvTableRow tabIndex={0} id={"row_"+[i]} key={i} classes={{ root: classes.boxOutline }}>
-                  {row.cells.map((cell, ind) => (
-                    <HvTableCell id={"cell_"+[i]+"_"+[ind]} key={ind} classes={{root: classes.borderNone}} className={classes.cellContainer} {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
-                  ))}
-                </HvTableRow>
-              );
-            })}
-          </HvTableBody>
+      <HvTable classes={{ root: classes.tableRoot }} {...instance.getTableProps()}>
+        <HvTableBody withNavigation {...instance.getTableBodyProps()}>
+          {instance.page.map((row, i) => {
+            instance.prepareRow(row);
+            return (
+              <HvTableRow tabIndex={0} id={"row_" + [i]} key={i} classes={{ root: classes.boxOutline }}>
+                {row.cells.map((cell, ind) => (
+                  <HvTableCell id={"cell_" + [i] + "_" + [ind]} key={ind} classes={{ root: classes.borderNone }} className={classes.cellContainer} {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
+                ))}
+              </HvTableRow>
+            );
+          })}
+        </HvTableBody>
       </HvTable>
-    </HvTableContainer> 
+    </HvTableContainer>
   );
 };
 

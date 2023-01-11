@@ -25,8 +25,8 @@ const useStyles = makeStyles((theme) => ({
     borderRight: `3px solid ${theme.hv.palette.atmosphere.atmo3}`,
   },
   dialogBorder: {
-    borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-    borderRight: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    borderTop: `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    borderRight: `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
     width: 'auto'
   },
   groups: {
@@ -47,7 +47,7 @@ const useStyles = makeStyles((theme) => ({
       justifyContent: "flex-end",
       minWidth: '0px',
     },
-    "& .HvDialogTitle-root":{
+    "& .HvDialogTitle-root": {
       padding: "18px"
     }
   },
@@ -70,7 +70,8 @@ const useStyles = makeStyles((theme) => ({
     overflowX: "hidden",
     overflowY: "scroll",
     paddingTop: "0px",
-    padding: "0px",
+    paddingRight: "0px",
+    paddingBottom: "0px",
   },
   dialogActions: {
     margin: '0 20px',

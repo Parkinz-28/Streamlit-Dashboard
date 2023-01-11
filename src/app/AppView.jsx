@@ -29,6 +29,7 @@ function AppView() {
       {`
         ::-webkit-scrollbar {
           width: 7px;
+          height: 7px;
         }        
         ::-webkit-scrollbar-thumb {
           border-radius: 5px;

@@ -178,10 +178,18 @@
     "NewProjectCreator": "NEW_PROJECT",
     "DataModelParametersDuplicateGroup": "Group must be unique.",
     "MinStationRequiredMsg": "A minimum of 2 stations is required",
+    "NoTaskFound": "NO TASKS FOUND",
+    "AddTask": "Add Tasks",
     "NoStudySelectedMsg": "At least one study must be selected",
     "UsersFilter": "Members",
     "StateFilter": "State",
     "DateFilter": "Date of Creation",
     "UNIQUENESS_VIOLATION": "Uniqueness violation. duplicate key value violates unique constraint \"pinned_project_ukey\"",
-    "UNAUTHORISED_ACCESS": "You are not authorised to make this request"
+    "UNAUTHORISED_ACCESS": "You are not authorised to make this request",
+    "Inputs": "Inputs",
+    "Outputs": "Outputs",
+    "VectorGenerator": "Vector Generator",
+    "Calculate": "Calculate",
+    "Download": "Download",
+    "Calculating": "Calculating..."
 }
