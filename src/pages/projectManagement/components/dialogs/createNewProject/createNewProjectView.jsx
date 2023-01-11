@@ -22,6 +22,7 @@ import { TagsView, SnackBarView } from "../../../../../components";
 import useCreateNewProject from "./useCreateNewProject";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
+import { SHOW_TAGS } from "../../../../../core/config";
 
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },
@@ -105,8 +106,7 @@ const useStyles = makeStyles((theme) => ({
   },
   checkBox: {
     border: "1px solid rgba(65,65,65,0.12)",
-    marginLeft: '8px',
-    marginTop: "10px"
+    margin: '0px 0px 0px 16px',
   }
 }));
 
@@ -165,7 +165,7 @@ function CreateNewProject(props) {
   });
   const displayStation = () => {
     return stations.map((element, index) => (
-     
+
       <HvGrid container spacing={2} key={"stationName" + [index]}>
         <HvGrid item md={11} className={styling.parentGridStyle}>
           <HvGrid item md={6}>
@@ -289,14 +289,15 @@ function CreateNewProject(props) {
                 </HvGrid>
               </HvGrid>
             </div>
-            <HvLabel className={styling.tagText} id="projectDialogBase" label={t("Tags")} />
-            <div className={styling.addButton}>
-              <TagsView
-                listOfTags={listOfTags}
-                onAddTagCallback={onAddTag}
-                onDeleteTagCallback={onDeleteTag}
-              />
-            </div>
+            {SHOW_TAGS ?
+              <><HvLabel className={styling.tagText} id="projectDialogBase" label={t("Tags")} />
+                <div className={styling.addButton}>
+                  <TagsView
+                    listOfTags={listOfTags}
+                    onAddTagCallback={onAddTag}
+                    onDeleteTagCallback={onDeleteTag}
+                  />
+                </div></> : <></>}
             <HvDialogTitle className={styling.dialogBorder}>{t("StudiesLabel")}</HvDialogTitle>
             <div>
               {
@@ -334,7 +335,7 @@ function CreateNewProject(props) {
             >
               {t("Cancel")}
             </HvButton>
-            <HvButton id="apply" onClick={(e) => {handleStationCheck()}} category="primary" type="submit">
+            <HvButton id="apply" onClick={(e) => { handleStationCheck() }} category="primary" type="submit">
               {t("CreateProject")}
             </HvButton>
           </HvDialogActions>

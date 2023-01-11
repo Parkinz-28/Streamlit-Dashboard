@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FILTER_SELECTION_LIST, TAGS_CONTAINER, PROJECT, USERS, STATE, DATE, DROPDOWN_MENU } from "../../core/constants";
+import { FILTER_SELECTION_LIST, TAGS_CONTAINER } from "../../core/constants";
 
 
 const useFilter = () => {
@@ -16,38 +16,11 @@ const useFilter = () => {
 	const [selectedTagName, setSelectedTagName] = useState();
 	const [applyHandler, setApplyHandler] = useState(false);
 	const [filterGroupOpen, setFilterGroupOpen] = useState(false);
+	const [selectedFilter, setSelectedFilter] = useState();
 
 	/*
 	*	addButtonClick function for showing context Menu Items
 	*/
-	const openPopper = (event, item) => {
-		if(item.id === USERS){
-			if(showPoppers.users){
-				showFilter(event, null);
-				setShowPoppers({ ...initialPoppersState, users: false });
-			} else {
-				showFilter(event, `${DROPDOWN_MENU}-children-container`);
-				setShowPoppers({ ...initialPoppersState, users: true })
-			}
-		} else if (item.id === STATE){
-			if(showPoppers.state){
-				showFilter(event, null)
-				setShowPoppers({ ...initialPoppersState, state: false })
-			} else {
-				showFilter(event, `${DROPDOWN_MENU}-children-container`)
-				setShowPoppers({ ...initialPoppersState, state: true })
-			}
-		} else if (item.id === DATE){
-			if(showPoppers.date){
-				showFilter(event, null)
-				setShowPoppers({ ...initialPoppersState, date: false })
-			} else {
-				showFilter(event, `${DROPDOWN_MENU}-children-container`)
-				setShowPoppers({ ...initialPoppersState, date: true })
-			}	
-		}
-	};
-
 	const addButtonClick = () => {
 		setShowContextMenu(!showContextMenu);
 		if(!showContextMenu){
@@ -141,6 +114,13 @@ const useFilter = () => {
 		if(!open) setApplyHandler(false)
 	}
 
+	const tagsTextClick = (event) => {
+		setShowPoppers({...initialPoppersState});
+		showFilter(event, null);
+		setSelectedTagIndex();
+		setSelectedTagName("");
+	}
+
 	return {
 		anchorEl,
 		setAnchorEl,
@@ -155,12 +135,14 @@ const useFilter = () => {
 		tagItemsClick,
 		selectedTagName,
 		clearAllFilter,
-		openPopper,
 		toggleContextMenu,
 		applyHandler,
 		setApplyHandler,
 		filterGroupOpen,
-		setFilterGroupOpen
+		setFilterGroupOpen,
+		tagsTextClick,
+		selectedFilter,
+		setSelectedFilter
 	}
 };
 

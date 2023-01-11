@@ -1,9 +1,9 @@
-import React, { useState, useRef } from "react";
+import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import useProjectManagement from "./useProjectManagement";
-import { PROJECT, PRIVILEGES } from "./../../core/constants";
-
+import { PRIVILEGES } from "./../../core/constants";
+import PropTypes from "prop-types";
 import {
   HvButton,
   HvContainer,
@@ -16,7 +16,8 @@ import { Filters, Add } from "@hitachivantara/uikit-react-icons";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects"
 import { SnackBarView } from "../../components";
-function ProjectManagementView({ projectName, projectType }) {
+
+function ProjectManagementView(props) {
 
   const {
     projectDisplayType,
@@ -129,10 +130,10 @@ function ProjectManagementView({ projectName, projectType }) {
             </HvButton>
           </HvGrid>
         </HvGrid >
-        {display ? <TagFilters users={usersData?.search_users_for_assigned_roles} states={stateData} projectTags={projectsTagData?.view_project_tags} applyFilterData={applyFilterData} setApplyFilterData={setApplyFilterData} displayClearAll={displayClearAll} /> : ""}
+        {display ? <TagFilters users={usersData?.search_users_for_assigned_roles} states={stateData} projectTags={projectsTagData?.view_project_tags} applyFilterData={applyFilterData} setApplyFilterData={setApplyFilterData} displayClearAll={displayClearAll} studyTags={props.studyTags} /> : ""}
       </HvContainer>
       <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
-        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} display={display} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsData={allProjectsData} allProjectsLoading={allProjectsLoading} /> : ""}
+        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} display={display} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsData={allProjectsData} allProjectsLoading={allProjectsLoading} displayClearAll={displayClearAll} /> : ""}
       </HvGrid>
       <SnackBarView
         id="snackBar"
@@ -146,11 +147,11 @@ function ProjectManagementView({ projectName, projectType }) {
 };
 
 ProjectManagementView.propTypes = {
-
+  studyTags: PropTypes.array,
 }
 
 ProjectManagementView.defaultProps = {
-
+  studyTags: [],
 }
 
 
