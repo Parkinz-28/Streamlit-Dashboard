@@ -55,6 +55,7 @@ const useStyles = makeStyles((theme) => ({
   panelStyle: {
     height: "100%",
     float: "right",
+    marginTop: "23px",
     minWidth: "270px",
     "& .HvPanel-root": {
       padding: "10px"

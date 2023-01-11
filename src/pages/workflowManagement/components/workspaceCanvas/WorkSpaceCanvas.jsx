@@ -17,7 +17,7 @@ const useStyles = makeStyles((theme) => ({
   fabStyle: {
     float: "right",
     marginRight: "20px",
-    marginTop: "5px",
+    marginTop: "55px",
     marginBottom: "5px",
     background: theme.hv.palette.atmosphere.atmo1,
     boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
@@ -30,7 +30,7 @@ const useStyles = makeStyles((theme) => ({
     width: "100%",
     display: "flex",
     flexDirection: "row",
-    flexGrow: 1
+    flexGrow: 1,
   },
   flowStyle: {
     flexGrow: 1,
@@ -50,27 +50,29 @@ const WorkSpaceCanvas = (props) => {
     setOpenDrawer(true);
   }
   return (
-    <ReactFlowProvider >
+    <>
       <WorkspaceHeaderView />
-      <div className={classes.wrapperStyle}>
-        <div className={classes.flowStyle}>
-          <ReactFlow
-            onNodeClick={(event, node) => { props.nodeSelection(node) }}
-            nodes={nodes}
-            nodeTypes={nodeTypes}
-            onNodesChange={onNodesChange}
-            proOptions={proOptions}
-          >
-            <Background />
-            <Controls showInteractive={props.ableLock} position="bottom-right" />
-            {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
-              <Add />
-            </Fab>}
-          </ReactFlow>
+      <ReactFlowProvider >
+        <div className={classes.wrapperStyle}>
+          <div className={classes.flowStyle}>
+            <ReactFlow
+              onNodeClick={(event, node) => { props.nodeSelection(node) }}
+              nodes={nodes}
+              nodeTypes={nodeTypes}
+              onNodesChange={onNodesChange}
+              proOptions={proOptions}
+            >
+              <Background />
+              <Controls showInteractive={props.ableLock} position="bottom-right" />
+              {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
+                <Add />
+              </Fab>}
+            </ReactFlow>
+          </div>
+          {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} ></WorkspaceDrawer>}
         </div>
-        {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} ></WorkspaceDrawer>}
-      </div>
-    </ReactFlowProvider>
+      </ReactFlowProvider>
+    </>
   );
 };
 

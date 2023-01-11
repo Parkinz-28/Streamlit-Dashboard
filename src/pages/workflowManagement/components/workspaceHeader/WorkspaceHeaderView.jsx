@@ -6,6 +6,7 @@ import useWorkspaceHeader from "./useWorkspaceHeader";
 const useStyles = makeStyles((theme) => ({
   appBorder: {
     borderTop: `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
     "& .HvHeader-header": {
       padding: "0px 10px"
     }
@@ -29,6 +30,9 @@ const useStyles = makeStyles((theme) => ({
   studyTabStyle: {
     "& button.HvMultiButton-button": {
       maxWidth: "100px"
+    },
+    "& button.HvMultiButton-button.HvMultiButton-selected": {
+      border: `1px solid ${theme.hv.palette.atmosphere.atmo2}`
     }
   },
   saveBtnStyle: {
