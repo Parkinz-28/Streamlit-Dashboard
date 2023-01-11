@@ -16,7 +16,7 @@ import {
 } from "../../../../../core/services/dataService/projects/queries";
 import { useMsal } from "@azure/msal-react";
 import { useSelector } from "react-redux";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, createSearchParams } from 'react-router-dom';
 import ROUTECONTANT from "../../../../../core/routeConstants";
 
 const useProjectCard = () => {
@@ -245,24 +245,22 @@ const useProjectCard = () => {
    * Displaying expert group popup
    */
   const goToExpertGroup = (data) => {
-    alert(`Workspaces not implemented yet`);
-    Navigate(`/${ROUTECONTANT.WORKSPACE}`)
+    Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: "Expert Group", projectId: data?.project_id }).toString() })
   };
 
   /**
    * Displaying tender group popup
    */
   const goToTender = (data) => {
-    alert(`Workspaces not implemented yet`);
-    Navigate(`/${ROUTECONTANT.WORKSPACE}`)
+    console.log(data);
+    Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: "Tender", projectId: data?.project_id }).toString() })
   };
 
   /**
    * Displaying goToExecution popup
    */
   const goToExecution = (data) => {
-    alert(`Workspaces not implemented yet`);
-    Navigate(`/${ROUTECONTANT.WORKSPACE}`)
+    Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: "Execution", projectId: data?.project_id }).toString() })
   };
 
   /**
