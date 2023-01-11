@@ -39,8 +39,8 @@ const useStudyGroups = (props) => {
         setSelectedStudyGroup(studyGroup);
         getResourceList(studyGroup);
     };
-    
-    const getResourceList = (studyGroup,searchValue='') => {
+
+    const getResourceList = (studyGroup, searchValue = '') => {
         const studyGropusResourceResp = getStudyGroupsResources({
             variables: {
                 "studyResourceGroupId": studyGroup.study_resource_group_id,
@@ -68,7 +68,7 @@ const useStudyGroups = (props) => {
 
     };
     const clearSearch = (e, value) => {
-        if(value === '' || value === null){
+        if (value === '' || value === null) {
             getResourceList(selectedStudyGroup)
         }
     }
@@ -152,7 +152,7 @@ const useStudyGroups = (props) => {
         if (reason === CLICK_AWAY) return;
         setOpenSnack(false);
     };
-    
+
     return {
         selectedStudyGroup,
         setOpenDialog,

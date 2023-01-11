@@ -21,7 +21,7 @@ const useStudyManagement = () => {
 
 	useEffect(() => {
 		if (!loading && data?.study?.length > 0) {
-			setSelectedStudyData(selectedStudyData.name ? selectedStudyData: data.study[0])
+			setSelectedStudyData(selectedStudyData.name ? selectedStudyData : data.study[0])
 		}
 	}, [data]);
 
@@ -30,11 +30,11 @@ const useStudyManagement = () => {
 	/**
 	 * show study dialog and set snackbar
 	 */
-	const createStudyDialog= ()=>{
+	const createStudyDialog = () => {
 		setEditStudy(false);
 		handleCreateStudyDialog(true);
 	};
-	const editStudyDialog= ()=>{
+	const editStudyDialog = () => {
 		setEditStudy(true);
 		handleCreateStudyDialog(true);
 	};

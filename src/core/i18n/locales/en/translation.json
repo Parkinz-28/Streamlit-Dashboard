@@ -178,6 +178,8 @@
     "NewProjectCreator": "NEW_PROJECT",
     "DataModelParametersDuplicateGroup": "Group must be unique.",
     "MinStationRequiredMsg": "A minimum of 2 stations is required",
+    "NoTaskFound": "NO TASKS FOUND",
+    "AddTask": "Add Tasks",
     "NoStudySelectedMsg": "At least one study must be selected",
     "UsersFilter": "Members",
     "StateFilter": "State",
