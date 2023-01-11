@@ -7,7 +7,7 @@ const useWorkspaceHeader = () => {
   const selectedStage = search.get("type")?.toString();
   const projectId = search.get("projectId")?.toString();
   const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
-  const { data: slectedStudies } = useQuery(GET_PROJECT_SELECTED_STUDIES, {
+  const { loading: studyLoading, error: studyError, data: slectedStudies } = useQuery(GET_PROJECT_SELECTED_STUDIES, {
     variables:
     {
       project_id: projectId
@@ -22,6 +22,6 @@ const useWorkspaceHeader = () => {
       selected: data.description === selectedStage
     });
   })
-  return { stage, selection, handleStudyTabsChange, slectedStudies };
+  return { stage, selection, handleStudyTabsChange, slectedStudies, studyLoading };
 }
 export default useWorkspaceHeader;

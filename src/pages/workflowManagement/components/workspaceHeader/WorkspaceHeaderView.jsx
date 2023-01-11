@@ -35,15 +35,22 @@ const useStyles = makeStyles((theme) => ({
     "& .HvButton-root": {
       minWidth: "95px"
     }
-  }
+  },
+  loaderContainer: {
+    display: "flex",
+    justifyContent: "center",
+    left: "50%",
+    textAlign: "center",
+    position: "absolute",
+  },
 }));
 
 const WorkspaceHeaderView = () => {
   const classes = useStyles();
-  const { stage, selection, handleStudyTabsChange, slectedStudies } = useWorkspaceHeader();
+  const { stage, selection, handleStudyTabsChange, slectedStudies, studyLoading } = useWorkspaceHeader();
   return (
     <>
-      {!loading ?
+      {!studyLoading ?
         <HvHeader
           position="absolute"
           className={classes.appBorder}
@@ -70,7 +77,7 @@ const WorkspaceHeaderView = () => {
             </HvGrid>
           </HvGrid>
         </HvHeader>
-        : <HvLoading small className={classes.loaderWrapper} />
+        : <HvLoading className={classes.loaderContainer} />
       }
     </>
   )
