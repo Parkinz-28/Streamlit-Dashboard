@@ -7,9 +7,6 @@ const useStyles = makeStyles((theme) => ({
   appBorder: {
     borderTop: `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
     boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
-    "& .HvHeader-header": {
-      padding: "0px 10px"
-    },
     height: 55,
     display: "flex",
     alignItems: "center",
