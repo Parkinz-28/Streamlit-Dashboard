@@ -12,21 +12,8 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     backgroundColor: theme.hv.palette.atmosphere.atmo1
   },
-  separator: {
-    marginRight: "20px",
-    marginLeft: "20px",
-  },
   noBoxShadow: {
     boxShadow: "none",
-  },
-  studyStyle: {
-    "& .HvMultiButton-root": {
-      background: "none",
-    },
-    "& .HvMultiButton-button": {
-      background: '#CCCED0',
-      maxWidth: "100px"
-    }
   },
   studyTabStyle: {
     "& button.HvMultiButton-button": {
@@ -34,11 +21,6 @@ const useStyles = makeStyles((theme) => ({
     },
     "& button.HvMultiButton-button.HvMultiButton-selected": {
       border: `1px solid ${theme.hv.palette.atmosphere.atmo2}`
-    }
-  },
-  saveBtnStyle: {
-    "& .HvButton-root": {
-      minWidth: "95px"
     }
   },
   loaderContainer: {
