@@ -4,7 +4,7 @@ import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
 import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
 import useWorkspaceManagement from "./useWorkspaceManagement";
-import {WorkSpaceCanvas, ComputingTaskControlPanelView} from "./components";
+import { WorkSpaceCanvas, ComputingTaskControlPanelView } from "./components";
 
 function WorkspaceManagementView(props) {
 	const { initialNodes, node, handleNodeSelection } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
