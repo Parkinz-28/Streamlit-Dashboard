@@ -1,5 +1,5 @@
-import { HvHeader, HvLoading, HvButton, HvDropdown, HvGrid, HvMultiButton, HvContainer } from "@hitachivantara/uikit-react-core";
-import { CompletedStep, CheckboxCheck } from "@hitachivantara/uikit-react-icons";
+import { HvLoading, HvButton, HvDropdown, HvGrid, HvMultiButton, HvContainer } from "@hitachivantara/uikit-react-core";
+import { CompletedStep } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import useWorkspaceHeader from "./useWorkspaceHeader";
 
