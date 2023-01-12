@@ -1,10 +1,12 @@
 import { GET_USER_ROLE_PRIVILEGES } from "../core/services/dataService/role/queries";
-import { useLazyQuery } from "@apollo/client";
+import { ASSIGN_MEMBER } from "../core/services/dataService/role/mutations";
+import { useLazyQuery, useMutation } from "@apollo/client";
 import { useDispatch } from 'react-redux';
 import { setPrivileges } from "./appSlice";
 import { useNavigate } from 'react-router-dom';
 import { useMsal } from "@azure/msal-react";
 import { EventType } from "@azure/msal-browser";
+import { useState } from "react";
 
 /**
  * <Function description>
@@ -15,10 +17,27 @@ import { EventType } from "@azure/msal-browser";
  */
 
 const useApp = () => {
-
 	const { instance } = useMsal();
 	const [getLazyPrivilege, { called, loading, data }] = useLazyQuery(GET_USER_ROLE_PRIVILEGES, { fetchPolicy: 'network-only' });
 	const dispatch = useDispatch();
+	const [updateRole] = useMutation(ASSIGN_MEMBER);
+	const userDetails = instance.getActiveAccount();
+	const nameSplit = userDetails?.name.split(' ');
+	const userInfo = {
+		email_id: userDetails?.username,
+		user_id: userDetails?.idTokenClaims?.oid,
+		given_name: nameSplit?.length > 0 ? nameSplit[0] : '',
+		family_name: nameSplit?.length > 0 ? nameSplit[1] : '',
+		my_roles: {
+			data: {
+				role: "APPLICATION_ADMINISTRATOR"
+			},
+			on_conflict: {
+				constraint: "user_role_ukey",
+				update_columns: []
+			}
+		}
+	};
 	if (called && !loading) {
 		if (data && data.get_my_privileges && data.get_my_privileges.length > 0) {
 			dispatch(setPrivileges(data));
@@ -27,12 +46,18 @@ const useApp = () => {
 	if (!called) {
 		instance?.addEventCallback((message) => {
 			if (message.eventType === EventType.LOGIN_SUCCESS || message.eventType === EventType.HANDLE_REDIRECT_END) {
-				getLazyPrivilege();
+				updateRole({
+					variables: {
+						"Objects": userInfo
+					}
+				}).then((res) => {
+					getLazyPrivilege();
+				});
 			}
 		});
 	}
-	return { isNotAuthorised: data?.get_my_privileges?.length === 0, loading};
-	
+	return { isNotAuthorised: data?.get_my_privileges?.length === 0, loading };
+
 };
 
 export default useApp;
