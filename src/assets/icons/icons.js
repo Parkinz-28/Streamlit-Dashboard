@@ -50,13 +50,15 @@ import Expand from "./Expand.svg";
 import Collapse from "./Collapse.svg";
 import TaskNode from "./TaskNode.svg";
 import Rename from "./Rename.svg";
+import Flow from "./Flow.svg";
+import Text from "./Text.svg";
 
 export const ICONS = {
-  DOC:Doc,
-  NOPROPERTIES:NoProperties,
-  COMPUTINGTASK:ComputingTask,
-  WORKFLOW:WorkFlow,
-  DATAMODEL:DataModel,
+  DOC: Doc,
+  NOPROPERTIES: NoProperties,
+  COMPUTINGTASK: ComputingTask,
+  WORKFLOW: WorkFlow,
+  DATAMODEL: DataModel,
   LOGO: Logo,
   NOSTUDIESIMAGE: NoStudiesImage,
   LOGINPAGEIMAGE: LoginPageImage,
@@ -104,4 +106,6 @@ export const ICONS = {
   COLLAPSE: Collapse,
   TASKNODE: TaskNode,
   RENAME: Rename,
+  FLOW: Flow,
+  TEXT: Text
 };
