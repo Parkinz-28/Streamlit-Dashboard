@@ -26,7 +26,7 @@ const useStyles = makeStyles((theme) => ({
     height: '100%'
   },
   wrapperStyle: {
-    height: "100%",
+    height: "calc(100vh - 100px)",
     width: "100%",
     display: "flex",
     flexDirection: "row",

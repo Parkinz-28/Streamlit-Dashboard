@@ -1,5 +1,5 @@
 import { Add, Close } from "@hitachivantara/uikit-react-icons"
-import { HvLabel, HvPanel, HvInput, HvAccordion, HvListContainer, HvListItem, HvButton, HvLoading, HvTypography } from "@hitachivantara/uikit-react-core"
+import { HvLabel, HvPanel, HvInput, HvAccordion, HvListContainer, HvListItem, HvButton, HvLoading, HvTypography, HvContainer } from "@hitachivantara/uikit-react-core"
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import { makeStyles } from "@mui/styles";
 import { ICONS } from "../../../../assets/icons/icons";
@@ -53,13 +53,17 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   panelStyle: {
-    height: "100%",
-    float: "right",
-    marginTop: "23px",
-    minWidth: "270px",
+    height: "calc(100vh - 101px)",
+    width: "calc(100vh / 2)",
+    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     "& .HvPanel-root": {
       padding: "10px"
     }
+  },
+  drawerContent: {
+    padding: 0,
+    height: "calc(100vh - 210px)",
+    overflow: "auto"
   }
 }));
 
@@ -93,7 +97,7 @@ const WorkspaceDrawer = (props) => {
               aria-label="Select country"
               placeholder="Search"
             />
-            <>
+            <HvContainer className={classes.drawerContent}>
               {Object.keys(resourceData).length !== 0 && Object.values(resourceData.study_resource_group).map((data, index) => (
                 < HvAccordion id="item1" label={data?.name} headingLevel={3} className={classes.accodionStyle} defaultExpanded={true}>
                   <HvListContainer interactive condensed className={classes.listPostion}>
@@ -116,7 +120,7 @@ const WorkspaceDrawer = (props) => {
                   </HvListContainer>
                 </HvAccordion>
               ))}
-            </>
+            </HvContainer>
           </>
         }
       </HvPanel >

@@ -1,4 +1,4 @@
-import { HvHeader, HvLoading, HvButton, HvDropdown, HvGrid, HvMultiButton } from "@hitachivantara/uikit-react-core";
+import { HvHeader, HvLoading, HvButton, HvDropdown, HvGrid, HvMultiButton, HvContainer } from "@hitachivantara/uikit-react-core";
 import { CompletedStep, CheckboxCheck } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import useWorkspaceHeader from "./useWorkspaceHeader";
@@ -9,7 +9,11 @@ const useStyles = makeStyles((theme) => ({
     boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
     "& .HvHeader-header": {
       padding: "0px 10px"
-    }
+    },
+    height: 55,
+    display: "flex",
+    alignItems: "center",
+    backgroundColor: theme.hv.palette.atmosphere.atmo1
   },
   separator: {
     marginRight: "20px",
@@ -47,6 +51,37 @@ const useStyles = makeStyles((theme) => ({
     textAlign: "center",
     position: "absolute",
   },
+  dropHeader: {
+    border: "0 !important",
+    "& :hover": {
+      border: 0
+    }, 
+    "& .HvBaseDropdown-selection": {
+      "& .HvTypography-normalText": {
+        fontSize: 18,
+        lineHeight: 21
+      },
+    }
+  },
+  dropRootList: {
+    minWidth: 140
+  },
+  labelSelected: {
+    fontSize: 18
+  },
+  workspaceDetailsLeft: {
+    display: "flex",
+    alignItems: "center"
+  },
+  multiButtonRoot: {
+    marginLeft: 15
+  },
+  multiButtonClass: {
+    padding: "0 15px !important"
+  },
+  workspaceSave: {
+    marginLeft: "auto"
+  }
 }));
 
 const WorkspaceHeaderView = () => {
@@ -55,32 +90,30 @@ const WorkspaceHeaderView = () => {
   return (
     <>
       {!studyLoading ?
-        <HvHeader
-          position="absolute"
+        <HvContainer
           className={classes.appBorder}
           classes={{
             header: classes.noBoxShadow,
           }}>
-          <HvGrid container spacing={1}>
-            <HvGrid container item xs={11} spacing={1}>
-              <HvGrid item xs={2}>
-                <HvDropdown
-                  values={stage}
-                />
-              </HvGrid>
-              <HvGrid item xs={10} className={classes.studyStyle}>
-                <HvMultiButton id="tabs-main" className={classes.studyTabStyle}>
+          <div className={classes.workspaceDetailsLeft}>
+            <HvDropdown values={stage} classes={{
+              dropdownHeader: classes.dropHeader,
+              rootList: classes.dropRootList,
+              label: classes.labelSelected
+            }} />
+            <HvMultiButton id="tabs-main" className={classes.studyTabStyle} classes={{
+              button: classes.multiButtonClass,
+              root: classes.multiButtonRoot
+            }}>
                   {slectedStudies?.study?.map((data, index) => (
                     <HvButton id={index} className={classes.studyTabStyle} selected={selection === index} onClick={(e) => handleStudyTabsChange(e, index)}>{data?.short_name}</HvButton>
                   ))}
-                </HvMultiButton>
-              </HvGrid>
-            </HvGrid>
-            <HvGrid item xs={1} className={classes.saveBtnStyle}>
-              <HvButton startIcon={<CompletedStep color={'atmo1'} />}>Save</HvButton>
-            </HvGrid>
-          </HvGrid>
-        </HvHeader>
+            </HvMultiButton>
+          </div>
+          <div className={classes.workspaceSave}>
+            <HvButton startIcon={<CompletedStep color={'atmo1'} />}>Save</HvButton>
+          </div>
+        </HvContainer>
         : <HvLoading className={classes.loaderContainer} />
       }
     </>
