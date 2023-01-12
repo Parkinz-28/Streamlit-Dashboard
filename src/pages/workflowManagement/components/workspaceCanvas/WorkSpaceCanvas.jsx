@@ -56,13 +56,14 @@ const proOptions = {
 const WorkSpaceCanvas = (props) => {
   const [openDrawer, setOpenDrawer] = useState(false);
   const [nodes, setNodes, onNodesChange] = useNodesState(props.intialNode);
+  const [studyId, setStudyId] = useState(null);
   const classes = useStyles();
   const handleOpenDrawer = () => {
     setOpenDrawer(true);
   }
   return (
     <>
-      <WorkspaceHeaderView />
+      <WorkspaceHeaderView setStudyId={setStudyId} />
       <ReactFlowProvider >
         <div className={classes.wrapperStyle}>
           <div className={classes.flowStyle}>
@@ -86,7 +87,7 @@ const WorkSpaceCanvas = (props) => {
               </Fab>
             </ReactFlow>
           </div>
-          {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} />}
+          {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} studyId={studyId} />}
         </div>
       </ReactFlowProvider>
     </>

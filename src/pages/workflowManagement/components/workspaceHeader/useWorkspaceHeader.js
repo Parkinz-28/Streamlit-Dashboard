@@ -1,8 +1,8 @@
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useLazyQuery } from "@apollo/client";
 import { GET_ALL_PROJECTS_STAGES, GET_PROJECT_SELECTED_STUDIES } from "../../../../core/services/dataService/workSpace/queries";
-import { useState } from "react";
-const useWorkspaceHeader = () => {
+import { useEffect, useState } from "react";
+const useWorkspaceHeader = (props) => {
   const [search] = useSearchParams();
   const selectedStage = search.get("type")?.toString();
   const projectId = search.get("projectId")?.toString();
@@ -14,7 +14,13 @@ const useWorkspaceHeader = () => {
     }
   });
   const [selection, setSelection] = useState(0);
-  const handleStudyTabsChange = (e, index) => { setSelection(index) };
+  useEffect(() => {
+    props.setStudyId(slectedStudies?.study[0]?.study_id);
+  }, [slectedStudies])
+  const handleStudyTabsChange = (e, data, index) => {
+    props.setStudyId(data.study_id);
+    setSelection(index)
+  };
   const stage = [];
   stageData?.project_stage.map((data) => {
     stage.push({

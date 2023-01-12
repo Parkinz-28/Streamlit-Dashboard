@@ -55,7 +55,7 @@ const useStyles = makeStyles((theme) => ({
     border: "0 !important",
     "& :hover": {
       border: 0
-    }, 
+    },
     "& .HvBaseDropdown-selection": {
       "& .HvTypography-normalText": {
         fontSize: 18,
@@ -84,9 +84,9 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 
-const WorkspaceHeaderView = () => {
+const WorkspaceHeaderView = (props) => {
   const classes = useStyles();
-  const { stage, selection, handleStudyTabsChange, slectedStudies, studyLoading } = useWorkspaceHeader();
+  const { stage, selection, handleStudyTabsChange, slectedStudies, studyLoading } = useWorkspaceHeader(props);
   return (
     <>
       {!studyLoading ?
@@ -105,9 +105,9 @@ const WorkspaceHeaderView = () => {
               button: classes.multiButtonClass,
               root: classes.multiButtonRoot
             }}>
-                  {slectedStudies?.study?.map((data, index) => (
-                    <HvButton id={index} className={classes.studyTabStyle} selected={selection === index} onClick={(e) => handleStudyTabsChange(e, index)}>{data?.short_name}</HvButton>
-                  ))}
+              {slectedStudies?.study?.map((data, index) => (
+                <HvButton id={index} className={classes.studyTabStyle} selected={selection === index} onClick={(e) => handleStudyTabsChange(e, data, index)}>{data?.short_name}</HvButton>
+              ))}
             </HvMultiButton>
           </div>
           <div className={classes.workspaceSave}>

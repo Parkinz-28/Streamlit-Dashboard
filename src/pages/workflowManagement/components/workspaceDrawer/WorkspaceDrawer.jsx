@@ -4,7 +4,6 @@ import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import { makeStyles } from "@mui/styles";
 import { ICONS } from "../../../../assets/icons/icons";
 import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
-import { COMPUTING } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 
 const useStyles = makeStyles((theme) => ({

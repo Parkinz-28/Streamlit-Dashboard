@@ -5,7 +5,7 @@ const useWorkSpaceDrawer = (props) => {
   const { loading: resourceLoading, error: resourceError, data: resourceData = {} } = useQuery(GET_RESOURCE_BY_STUDYID, {
     variables:
     {
-      study_id: 1
+      study_id: props.studyId
     }
   })
   const handleCloseDrawer = () => {
