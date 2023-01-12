@@ -27,6 +27,7 @@ function FilterDisplayView(props) {
             "& .HvTypography-placeholderText": {
                 color: theme.hv.palette.accent.acce1
             },
+            paddingRight: "5px"
         },
         dropDownTagStyles: {
             "& .HvBaseDropdown-header": {
@@ -81,7 +82,7 @@ function FilterDisplayView(props) {
             },
             "& .HvComposedNavigation-navigationContainer": {
                 padding: "0px 10px"
-            }
+            },
         },
         tagList: {
             maxHeight: "250px",
@@ -91,6 +92,10 @@ function FilterDisplayView(props) {
         contentGroup: {
             maxHeight: "170px",
             overflowY: "auto"
+        },
+        dateStyles: {
+            backgroundColor: "white",
+            padding: "10px"
         }
     }));
     const containerStyles = useStyles()
@@ -118,7 +123,7 @@ function FilterDisplayView(props) {
         onTagCancelHandler,
         tagIndex,
         onTagClearHandler,
-        onTagApplyHandler
+        onTagApplyHandler,
     } = useFilterDisplay(props)
 
     let tagValues = Object.entries(props.applyFilterData.ProjectTags).map(entry => { return { [entry[0]]: entry[1] } })
@@ -126,7 +131,7 @@ function FilterDisplayView(props) {
     return (
         <>
             {Object.keys(props.data).join("") === PROJECT_DISPLAY_USERS ? (props.data.users.length !== 0 && props.data.users.filter((val) => (val.selected === true)).length > 0) ?
-                <HvBaseDropdown placeholder={`${t("UsersFilter")} | ${props.data?.users.filter((val) => (val.selected === true)).length > 1 ? `${props.data.users.filter((val) => (val.selected === true))[0].name} (+${props.data?.users.filter((val) => (val.selected === true)).length - 1})` : props.data?.users.filter((val) => (val.selected === true))[0].name}`} role="combobox" variableWidth expanded={filterGroupOpen} onToggle={handleToggle} style={{ paddingRight: "5px" }} className={containerStyles.dropDownStyles} adornment={<Close iconSize="XS" onClick={() => onUserCancelHandler()} />}>
+                <HvBaseDropdown placeholder={`${t("UsersFilter")} | ${props.data?.users.filter((val) => (val.selected === true)).length > 1 ? `${props.data.users.filter((val) => (val.selected === true))[0].name} (+${props.data?.users.filter((val) => (val.selected === true)).length - 1})` : props.data?.users.filter((val) => (val.selected === true))[0].name}`} role="combobox" variableWidth expanded={(props.filterGroupOpen && props.selectedFilter === PROJECT_DISPLAY_USERS)} onToggle={(evt, open) => { handleToggle(evt, open, PROJECT_DISPLAY_USERS) }} className={containerStyles.dropDownStyles} adornment={<Close iconSize="XS" onClick={() => onUserCancelHandler()} />}>
                     <HvPanel className={containerStyles.tagList}>
                         <HvGrid className={containerStyles.contentGroup}>
                             <HvList multiSelect useSelector maxContent selectable values={userPlaceHolder} onChange={(evt) => { filterChangeHandler(evt) }}></HvList>
@@ -138,7 +143,7 @@ function FilterDisplayView(props) {
                     </HvPanel>
                 </HvBaseDropdown> : "" : ""}
             {Object.keys(props.data).join("") === PROJECT_STATES ? (props.data.states.length !== 0 && props.data.states.filter((val) => (val.selected === true)).length > 0) ?
-                <HvBaseDropdown placeholder={`${t("StateFilter")} | ${props.data?.states.filter((val) => (val.selected === true)).length > 1 ? `${props.data.states.filter((val) => (val.selected === true))[0].description} (+${props.data?.states.filter((val) => (val.selected === true)).length - 1})` : props.data?.states.filter((val) => (val.selected === true))[0].description}`} role="combobox" variableWidth expanded={filterGroupOpen} onToggle={handleToggle} style={{ paddingRight: "5px" }} className={containerStyles.dropDownStyles} adornment={<Close iconSize="XS" onClick={() => onStateCancelHandler()} />}>
+                <HvBaseDropdown id={t("StateFilter")} placeholder={`${t("StateFilter")} | ${props.data?.states.filter((val) => (val.selected === true)).length > 1 ? `${props.data.states.filter((val) => (val.selected === true))[0].description} (+${props.data?.states.filter((val) => (val.selected === true)).length - 1})` : props.data?.states.filter((val) => (val.selected === true))[0].description}`} role="combobox" variableWidth expanded={(props.filterGroupOpen && props.selectedFilter === PROJECT_STATES)} onToggle={(evt, open) => { handleToggle(evt, open, PROJECT_STATES) }} className={containerStyles.dropDownStyles} adornment={<Close iconSize="XS" onClick={() => onStateCancelHandler()} />}>
                     <HvPanel className={containerStyles.tagList}>
                         <HvGrid className={containerStyles.contentGroup}>
                             <HvList multiSelect useSelector selectable values={statePlaceHolder} onChange={(evt) => { filterChangeHandler(evt) }}></HvList>
@@ -150,17 +155,17 @@ function FilterDisplayView(props) {
                     </HvPanel>
                 </HvBaseDropdown> : "" : ""}
             {Object.keys(props.data).join("") === PROJECT_DATE ? (Object.keys(props.data.date).length !== 0 && (props.data.date.startDate !== null && props.data.date.endDate !== null)) ?
-                <HvBaseDropdown placeholder={`${t("DateFilter")} | ${formatData(props.data.date.startDate)} - ${formatData(props.data.date.endDate)}`} role="combobox" variableWidth expanded={filterGroupOpen} onToggle={handleToggle} style={{ paddingRight: "5px" }} className={containerStyles.dropDownStyles} adornment={<Close iconSize="XS" onClick={() => onDateCancelHandler()} />}>
-                    <HvGrid style={{ backgroundColor: "white", padding: "10px" }}>
-                        <HvDatePicker rangeMode className={containerStyles.datePicker} placeholder={t("DatePlaceHolderText")} statusMessage={t("DateStatusMessage")} startValue={new Date(startDatePlaceHolder)} endValue={new Date(endDatePlaceHolder)} onChange={dateChange} status={dateError} labels={{ applyLabel: t("DateApplyLabel"), cancelLabel: t("DateCancelLabel") }} style={{ paddingBottom: "10px" }} />
-                        <HvGrid style={{ display: "flex", justifyContent: "space-between", backgroundColor: "white" }}>
+                <HvBaseDropdown placeholder={`${t("DateFilter")} | ${formatData(props.data.date.startDate)} - ${formatData(props.data.date.endDate)}`} role="combobox" variableWidth expanded={(props.filterGroupOpen && props.selectedFilter === PROJECT_DATE)} onToggle={(evt, open) => { handleToggle(evt, open, PROJECT_DATE) }} className={containerStyles.dropDownStyles} adornment={<Close iconSize="XS" onClick={() => onDateCancelHandler()} />}>
+                    <HvGrid className={containerStyles.dateStyles}>
+                        <HvDatePicker rangeMode className={containerStyles.datePicker} placeholder={t("DatePlaceHolderText")} statusMessage={t("DateStatusMessage")} startValue={new Date(startDatePlaceHolder)} endValue={new Date(endDatePlaceHolder)} onChange={dateChange} status={dateError} labels={{ applyLabel: t("DateApplyLabel"), cancelLabel: t("DateCancelLabel") }} />
+                        <HvGrid className={containerStyles.buttonsGroup}>
                             <HvButton category="secondary" onClick={onDateClearHandler}>{t('Clear')}</HvButton>
                             <HvButton category="primary" onClick={onDateApplyHandler}>{t("ApplyFilter")}</HvButton>
                         </HvGrid>
                     </HvGrid>
                 </HvBaseDropdown> : "" : ""}
             {Object.keys(props.data).join("") === PROJECT_TAGS ? (Object.keys(props.data.ProjectTags).length !== 0) ? tagValues.map((e, index) => Object.values(e)[0].filter((e) => e.selected === true).length > 0 &&
-                <HvBaseDropdown placeholder={`${Object.keys(e)} | ${Object.values(e)[0].filter((e) => e.selected === true).length > 1 ? `${Object.values(e)[0].filter((e) => e.selected === true)[0].label} (+${Object.values(e)[0].filter((e) => e.selected === true).length - 1})` : Object.values(e)[0].filter((e) => e.selected === true)[0].label}`} adornment={<Close iconSize="XS" onClick={() => onTagCancelHandler(Object.keys(e))} />} className={containerStyles.dropDownTagStyles} role="combobox" variableWidth expanded={(filterGroupOpen && index === tagIndex)} onToggle={(evt) => handleToggle(evt, !filterGroupOpen, Object.keys(e), index)}>
+                <HvBaseDropdown placeholder={`${Object.keys(e)} | ${Object.values(e)[0].filter((e) => e.selected === true).length > 1 ? `${Object.values(e)[0].filter((e) => e.selected === true)[0].label} (+${Object.values(e)[0].filter((e) => e.selected === true).length - 1})` : Object.values(e)[0].filter((e) => e.selected === true)[0].label}`} adornment={<Close iconSize="XS" onClick={() => onTagCancelHandler(Object.keys(e))} />} className={containerStyles.dropDownTagStyles} role="combobox" variableWidth expanded={(props.filterGroupOpen && index === tagIndex)} onToggle={(evt) => handleToggle(evt, !filterGroupOpen, Object.keys(e), index)}>
                     <HvPanel className={containerStyles.tagList}>
                         <HvGrid className={containerStyles.contentGroup}>
                             <HvList multiSelect useSelector selectable values={tagPlaceHolder} onChange={(evt) => { filterChangeHandler(evt) }}></HvList>

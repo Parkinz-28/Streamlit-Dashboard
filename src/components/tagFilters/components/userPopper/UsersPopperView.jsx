@@ -27,7 +27,7 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 
-const UsersPopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data, setApplyHandler }) => {
+const UsersPopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data, setApplyHandler, setFilterGroupOpen }) => {
   const { t } = useTranslation();
   const pageStyles = useStyles();
 
@@ -36,7 +36,7 @@ const UsersPopperView = ({ setShowContextMenu, applyFilterData, setApplyFilterDa
     userApplyFilter,
     temporaryArray,
     setTemporaryArray
-  } = useUserPoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data, setApplyHandler })
+  } = useUserPoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data, setApplyHandler, setFilterGroupOpen })
 
   return (
     <HvPanel className={pageStyles.tagList} >

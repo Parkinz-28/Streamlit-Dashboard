@@ -13,6 +13,7 @@ function useFilterDisplay(props) {
   const [dateError, setDateError] = useState(VALID);
   const [tagIndex, setTagIndex] = useState();
 
+
   const filterChangeHandler = (event) => {
     setCurrentFilterState([...event]);
 }
@@ -106,7 +107,8 @@ const onDateApplyHandler = () => {
 }
 
 const handleToggle = (evt, open, key, index) => {
-    setTagIndex(index)
+    setTagIndex(index);
+    props.setSelectedFilter(key);
     setUserPlaceHolder(props.data.users);
     setStatePlaceHolder(props.data.states);
     setStartDatePlaceHolder(props.data.date?.startDate);
@@ -114,7 +116,7 @@ const handleToggle = (evt, open, key, index) => {
     setTagPlaceHolder(props.data.ProjectTags?.[key])
     if (evt === null) return;
     props.setFilterGroupOpen(open);
-    if (!open) { props.setFilterGroupOpen(false); setTagIndex() }
+    if (!open) { props.setFilterGroupOpen(false); setTagIndex(); props.setSelectedFilter() }
 }
 
 const onTagCancelHandler = (keyValue) => {
@@ -162,7 +164,7 @@ const onTagApplyHandler = (keyValue) => {
         onTagCancelHandler,
         tagIndex,
         onTagClearHandler,
-        onTagApplyHandler
+        onTagApplyHandler,
       };
 }
 

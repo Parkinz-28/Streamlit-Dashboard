@@ -48,5 +48,8 @@ export const defaultAppStyles = makeStyles((theme) => ({
         minHeight: "100px",
         maxHeight: "calc(100vh - 220px)",
         height: "100%"
+    },
+    hidingTagDetails:{
+        display:"none"
     }
 }));

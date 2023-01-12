@@ -14,6 +14,8 @@ import ProjectMembers from '../../dialogs/projectMembers/projectMembersView'
 import ProjectStatus from './ProjectStatus'
 import ConfirmationDialogView from '../../../../../components/confirmationDialog/ConfimationDialogView'
 import { PRIVILEGES } from "./../../../../../core/constants";
+import { defaultAppStyles } from "./../../../../../core/themes/defaultAppStyles";
+import { SHOW_TAGS } from "../../../../../core/config"
 
 function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked }) {
     const { t } = useTranslation();
@@ -156,6 +158,7 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
         }
     }));
 
+    const defaultStyles = defaultAppStyles()
     const pageStyles = useStyles();
     const dropDownMenus = data.status === projectStatus.ARCHIVED ?
         [
@@ -198,7 +201,7 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
                 <HvGrid item xs={2}>
                     <HvAvatar className={pageStyles.avatarIcon} size='MD' backgroundColor="acce1" ><HvTypography id={"avatarShortName_" + [data.short_name.toUpperCase()]} variant="highlightText" className={pageStyles.avatarTextStyles}>{`${data.short_name.toUpperCase()}`}</HvTypography></HvAvatar>
                 </HvGrid>
-                <HvGrid item xs={10}>
+                <HvGrid item xs={10} className={pageStyles.topContainer}>
                     <HvGrid spacing={0} container className={pageStyles.container}>
                         <HvGrid item xs={`${ellipsisDisplay ? 9 : 10}`} className={pageStyles.containerZeroPadding}>
                             <HvTypography id={"projectName_" + [data.project_name]} variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
@@ -234,9 +237,9 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
                             <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data} />
                         </HvGrid>
                     </HvGrid>
-                    <HvGrid className={pageStyles.fadedTags}>
+                    {SHOW_TAGS ? <HvGrid className={pageStyles.fadedTags}>
                         {displayTags(data && data.tags, MAX_TAGS)}
-                    </HvGrid>
+                    </HvGrid> : <></>}
                 </HvGrid>
             </HvGrid>
             <HvCardContent className={pageStyles.middleContainer} key={data.project_name}>
@@ -245,7 +248,7 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
                 <HvButton id={"executionButton_" + [data.project_name]} category="secondary" className={pageStyles.buttonStyles} onClick={() => goToExecution(data)}>{t("Execution")}</HvButton>
             </HvCardContent>
             <HvActionBar className={pageStyles.actionCardStyles}>
-            <HvGrid className={pageStyles.bottomContainerLeft}><img src={ICONS.TIMEMINI} /><HvTypography id={"timeAgoText_" + [data.project_name]}><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography></HvGrid>
+                <HvGrid className={pageStyles.bottomContainerLeft}><img src={ICONS.TIMEMINI} /><HvTypography id={"timeAgoText_" + [data.project_name]}><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography></HvGrid>
                 <ProjectStatus data={data} />
             </HvActionBar>
             {openConfirmationDialog && <ConfirmationDialogView isArchive={true} handleCreateStudyDialog={() => { handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
