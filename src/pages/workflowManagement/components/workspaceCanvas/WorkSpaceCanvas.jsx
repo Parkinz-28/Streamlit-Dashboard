@@ -60,6 +60,7 @@ const WorkSpaceCanvas = (props) => {
   const classes = useStyles();
   const handleOpenDrawer = () => {
     setOpenDrawer(true);
+    props.nodeSelection(null);
   }
   return (
     <>
@@ -68,7 +69,10 @@ const WorkSpaceCanvas = (props) => {
         <div className={classes.wrapperStyle}>
           <div className={classes.flowStyle}>
             <ReactFlow
-              onNodeClick={(event, node) => { props.nodeSelection(node) }}
+              onNodeClick={(event, node) => {
+                props.nodeSelection(node);
+                setOpenDrawer(false);
+              }}
               nodes={nodes}
               nodeTypes={nodeTypes}
               onNodesChange={onNodesChange}

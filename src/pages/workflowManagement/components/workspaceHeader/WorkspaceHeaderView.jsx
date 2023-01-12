@@ -50,6 +50,7 @@ const useStyles = makeStyles((theme) => ({
   },
   dropHeader: {
     border: "0 !important",
+    minWidth: 160,
     "& :hover": {
       border: 0
     },
@@ -96,7 +97,7 @@ const WorkspaceHeaderView = (props) => {
             <HvDropdown values={stage} classes={{
               dropdownHeader: classes.dropHeader,
               rootList: classes.dropRootList,
-              label: classes.labelSelected
+              label: classes.labelSelected,
             }} />
             <HvMultiButton id="tabs-main" className={classes.studyTabStyle} classes={{
               button: classes.multiButtonClass,
