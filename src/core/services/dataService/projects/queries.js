@@ -20,11 +20,6 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
       name
       value
     }
-    project_workspaces {
-      name
-      execution_order
-      status
-    }
     pinned_projects(where: {user_id: {_eq: $user_id}}) {
       project_id
       pinned_at
@@ -58,10 +53,6 @@ query MyQuery($userid: uuid!) {
         name
         value
       }
-      project_workspaces {
-        name
-       execution_order
-      }
     }
   }
 }
@@ -89,11 +80,6 @@ query GetProjectByShortNameAndProjectName($projectName: String!,
     tags {
       name
       value
-    }
-    project_workspaces {
-      name
-      execution_order
-      status
     }
     pinned_projects(where: {user_id: {_eq: $user_id}}) {
       project_id

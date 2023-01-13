@@ -14,7 +14,7 @@ export const GET_PROJECT_SELECTED_STUDIES = gql`
     project_id
     selected_studies
   }
-  study(order_by: {short_name: asc}) {
+  study(order_by: {short_name: desc}) {
     short_name
     study_id
   }

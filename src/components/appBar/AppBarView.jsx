@@ -51,10 +51,10 @@ const AppBarView = () => {
           />
         </HvButton>
         <HvHeaderActions>
-          <HvButton icon onClick={onRoleNavigate}>
-            <HvBadge icon={<People />} />
+          <HvButton icon onClick={onRoleNavigate} disabled>
+            <HvBadge icon={<People />}  />
           </HvButton>
-          <HvButton icon onClick={onStudy}>
+          <HvButton icon onClick={onStudy} disabled>
             <HvBadge icon={<StudyLogo />} />
           </HvButton>
           <HvButton icon disabled>

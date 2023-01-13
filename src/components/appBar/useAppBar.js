@@ -13,7 +13,7 @@ const useAppBar = () => {
   const value = { user_id: userDetails?.idTokenClaims?.oid }
   const data = { value };
   const { image } = useProfilePic(data);
-  const userInfo = { 'name': userDetails?.name, 'userName': userDetails?.userName, 'image': image }
+  const userInfo = { 'name': userDetails?.name, 'userName': userDetails?.username, 'image': image }
   const [anchorEl, setAnchorEl] = useState(null);
   const [projectNavColor, setProjectNav] = useState(false);
   /**
