@@ -124,5 +124,16 @@ export const PROJECT_TAGS = "ProjectTags"
 export const PROJECT_DISPLAY_USERS = "users"
 export const PROJECT_DATE = "date"
 export const PERMISSION_ERROR = "permission-error"
+export const TEXT_NODE="textNode"
+export const ENTER="Enter"
+export const ESCAPE="Escape"
+export const FONT_SIZE="Font Size"
+export const MID="mid"
+export const SMALL="small"
+export const BIG="big"
+export const TEXTNODE="text node"
+
+
+
 
 

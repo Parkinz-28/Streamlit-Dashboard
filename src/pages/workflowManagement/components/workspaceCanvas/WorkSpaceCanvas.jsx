@@ -1,7 +1,6 @@
 import ReactFlow, { Controls, Background, useNodesState, ReactFlowProvider } from "reactflow";
 import 'reactflow/dist/style.css';
 import PropTypes from "prop-types";
-import TaskNode from "../workspaceNodes/taskNode/TaskNode";
 import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "../../../../assets/icons/icons";
@@ -9,25 +8,23 @@ import { useState } from "react";
 import { makeStyles } from "@mui/styles";
 import WorkspaceDrawer from "../workspaceDrawer/WorkspaceDrawer";
 import Fab from '@mui/material/Fab';
-
-const nodeTypes = {
-  taskNode: TaskNode,
-};
+import useWorkspaceCanvas from "./useWorkspaceCanvas";
+import { TEXT_NODE } from "../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
     float: "right",
     marginRight: "20px",
-    marginTop: "30px",
+    marginTop: "15px",
     marginBottom: "5px",
     background: theme.hv.palette.atmosphere.atmo1,
     boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
   },
-  
+
   flowTxtBtnStyle: {
     float: "right",
     marginRight: "10px",
-    marginTop: "39px",
+    marginTop: "28px",
     marginBottom: "5px",
     width: "36px",
     height: "36px",
@@ -50,51 +47,71 @@ const useStyles = makeStyles((theme) => ({
     width: "100%"
   },
 }));
-const proOptions = {
-  hideAttribution: true,
-};
 
 const WorkSpaceCanvas = (props) => {
-  const [openDrawer, setOpenDrawer] = useState(false);
-  const [nodes, setNodes, onNodesChange] = useNodesState(props.intialNode);
-  const [studyId, setStudyId] = useState(null);
+  const {
+    reactFlowWrapper,
+    onRightClick,
+    nodes,
+    onNodesChange,
+    setReactFlowInstance,
+    nodeTypes,
+    proOptions,
+    addText,
+    setAddText,
+    openDrawer,
+    setOpenDrawer,
+    studyId,
+    setStudyId,
+    handleOpenDrawer
+  } = useWorkspaceCanvas(props);
+
   const classes = useStyles();
-  const handleOpenDrawer = () => {
-    setOpenDrawer(true);
-    props.nodeSelection(null);
+
+  const openControlPanelClick = (event, node) => {
+    if (node.type == TEXT_NODE) {
+      return
+    }
+    props.nodeSelection(node);
+    setOpenDrawer(false);
   }
+
   return (
     <>
-      <WorkspaceHeaderView setStudyId={setStudyId} />
-      <ReactFlowProvider >
-        <div className={classes.wrapperStyle}>
-          <div className={classes.flowStyle}>
-            <ReactFlow
-              onNodeClick={(event, node) => {
-                props.nodeSelection(node);
-                setOpenDrawer(false);
-              }}
-              nodes={nodes}
-              nodeTypes={nodeTypes}
-              onNodesChange={onNodesChange}
-              proOptions={proOptions}
-            >
-              <Background />
-              <Controls showInteractive={props.ableLock} position="bottom-right" />
-              {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
-                <Add />
-              </Fab>}
-              <Fab className={classes.flowTxtBtnStyle}>
-                <img src={ICONS.FLOW} />
-              </Fab>
-              <Fab className={classes.flowTxtBtnStyle}>
-                <img src={ICONS.TEXT} />
-              </Fab>
-            </ReactFlow>
+      <div className={classes.mainWrapper} ref={reactFlowWrapper}>
+        <WorkspaceHeaderView setStudyId={setStudyId} />
+        <ReactFlowProvider >
+          <div className={classes.wrapperStyle}>
+            <div className={classes.flowStyle}>
+              <ReactFlow
+                onNodeClick={(event, node) => {
+                  openControlPanelClick(event, node)
+                }}
+                onPaneClick={onRightClick}
+                nodes={nodes}
+                nodeTypes={nodeTypes}
+                onNodesChange={onNodesChange}
+                proOptions={proOptions}
+                onInit={setReactFlowInstance}
+                attributionPosition="top-right"
+              >
+                <Background />
+                <Controls showInteractive={props.ableLock} position="bottom-right" />
+                {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
+                  <Add />
+                </Fab>}
+                <Fab className={classes.flowTxtBtnStyle}>
+                  <img src={ICONS.FLOW} />
+                </Fab>
+                <Fab disabled={addText ? true : false} onClick={() => setAddText(true)} className={classes.flowTxtBtnStyle}>
+                  <img src={ICONS.TEXT} />
+                </Fab>
+              </ReactFlow>
+            </div>
+            {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} studyId={studyId} />}
           </div>
-          {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} studyId={studyId} />}
-        </div>
-      </ReactFlowProvider>
+        </ReactFlowProvider>
+      </div>
     </>
   );
 };
