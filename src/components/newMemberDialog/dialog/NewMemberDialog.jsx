@@ -13,6 +13,7 @@ function NewMemberDialog(props) {
 		userResults,
 		control,
 		filterValue,
+		tempFilterValue,
 		handleSubmit,
 		handleSearch,
 		handleCancelDialog,
@@ -73,7 +74,7 @@ function NewMemberDialog(props) {
 			}
 		},
 		dialogContentScroller: {
-			height: "180px"
+			height: "110px"
 		}
 	}));
 
@@ -106,6 +107,7 @@ function NewMemberDialog(props) {
 								onChange={handleSearch}
 								onDelete={() => {
 									setValue("mail", null);
+									filteredList(tempFilterValue);
 								}}
 								required="true"
 								placeholder={t("AddMemberError")}
@@ -122,7 +124,7 @@ function NewMemberDialog(props) {
 						{userResults && userResults.length > 0 && 
 							<HvPanel classes={{root: classes.panelRoot}}>
 								<HvSelectionList classes={{root: classes.selectionListRoot}} id="selectionList" onChange={handleSelectionChange}>
-									{userResults.map((item, i) => (
+									{userResults?.map((item, i) => (
 										<HvListItem key={i} value={item}>{item.displayName} ({item.mail})</HvListItem>
 									))}
 								</HvSelectionList>

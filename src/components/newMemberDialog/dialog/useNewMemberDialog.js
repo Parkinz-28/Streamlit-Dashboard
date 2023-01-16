@@ -1,5 +1,5 @@
 import { useMsal } from "@azure/msal-react";
-import { useEffect, useState } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { useMutation } from "@apollo/client";
 import getActiveDirectoryUsers from "../../../core/services/userService/userService.js";
 import { getToken } from "../../../core/services/authService/authService";
@@ -19,7 +19,7 @@ const useNewMemberDialog = (props) => {
     const [adToken, setAdToken] = useState();
     const [addMemberData, setAddMemberData] = useState();
     const [isSaveinProcess, setIsSaveinProcess] = useState(false);
-
+    const [tempFilterValue, setTempFilterValue] = useState();
 
     const { t } = useTranslation();
     const [addMember] = useMutation(ADD_MEMBER);
@@ -68,6 +68,7 @@ const useNewMemberDialog = (props) => {
      * @returns 
      */
     const filteredList = (val) => {
+        setTempFilterValue(val);
         clearErrors();
         let resul = "";
         if (val == null || val.length === 0) {
@@ -162,7 +163,7 @@ const useNewMemberDialog = (props) => {
 
 
 
-    return { userResults, control, addMemberData, filterValue, setValue, handleSearch, handleCancelDialog, filteredList, onSubmit, parseStatus, parseStatusMessage, handleSubmit, handleSelectionChange }
+    return { userResults, control, addMemberData, filterValue, tempFilterValue, setValue, handleSearch, handleCancelDialog, filteredList, onSubmit, parseStatus, parseStatusMessage, handleSubmit, handleSelectionChange }
 };
 
 
