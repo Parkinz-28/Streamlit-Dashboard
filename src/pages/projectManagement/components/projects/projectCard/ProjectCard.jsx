@@ -1,6 +1,6 @@
-import { HvAvatar, HvButton, HvContainer, HvTag, HvTypography, HvCard, HvBadge, HvFilterGroup, HvDropDownMenu, HvActionBar, HvCardContent, HvCardHeader, HvGrid } from '@hitachivantara/uikit-react-core'
-import { Pin, Pause, PinSelected, People, Info, Archives, Play, ArchiveDropUp } from "@hitachivantara/uikit-react-icons"
-import React, { useRef } from 'react'
+import { HvAvatar, HvButton, HvTag, HvTypography, HvCard, HvDropDownMenu, HvActionBar, HvCardContent, HvGrid } from '@hitachivantara/uikit-react-core'
+import { Pin, PinSelected, Info, Archives, ArchiveDropUp } from "@hitachivantara/uikit-react-icons"
+import React from 'react'
 import { makeStyles } from '@mui/styles'
 import { useTranslation } from 'react-i18next'
 import { projectStatus } from "../../../../../core/enums"
@@ -8,13 +8,12 @@ import useProjectCard from './useProjectCard'
 import PopperComponent from "./PopperComponent";
 import { ICONS } from "../../../../../assets/icons/icons"
 import { HvTimeAgo } from "@hitachivantara/uikit-react-lab"
-import { MAX_TAGS, INFO, MEMBER, UNARCHIVE, ARCHIVE, ON_HOLD_ID } from "./../../../../../core/constants";
+import { MAX_TAGS, INFO, UNARCHIVE, ARCHIVE } from "./../../../../../core/constants";
 import { SnackBarView } from "../../../../../components";
 import ProjectMembers from '../../dialogs/projectMembers/projectMembersView'
 import ProjectStatus from './ProjectStatus'
 import ConfirmationDialogView from '../../../../../components/confirmationDialog/ConfimationDialogView'
 import { PRIVILEGES } from "./../../../../../core/constants";
-import { defaultAppStyles } from "./../../../../../core/themes/defaultAppStyles";
 import { SHOW_TAGS } from "../../../../../core/config"
 
 function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked }) {
@@ -154,12 +153,10 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
         }
     }));
 
-    const defaultStyles = defaultAppStyles()
     const pageStyles = useStyles();
     const dropDownMenus = data.status === projectStatus.ARCHIVED ?
         [
             { id: INFO, label: t("ProjectInfoLabel"), icon: <Info /> },
-            { id: MEMBER, label: t("ProjectMemnerLabel"), icon: <People /> },
             data.status === projectStatus.ARCHIVED ? { id: UNARCHIVE, label: t("UnarchiveLabel"), icon: <ArchiveDropUp /> } :
                 { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
         ]
@@ -167,13 +164,11 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
         data.status === projectStatus.COMPLETED ?
             [
                 { id: INFO, label: t("ProjectInfoLabel"), icon: <Info /> },
-                { id: MEMBER, label: t("ProjectMemnerLabel"), icon: <People /> },
                 { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
             ]
             :
             [
                 { id: INFO, label: t("ProjectInfoLabel"), icon: <Info /> },
-                { id: MEMBER, label: t("ProjectMemnerLabel"), icon: <People /> },
                 data.status === projectStatus.ARCHIVED ? { id: UNARCHIVE, label: t("UnarchiveLabel"), icon: <ArchiveDropUp /> } :
                     { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
             ];
@@ -210,7 +205,6 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
                             <HvButton id={"pinnedIcon_" + [data.project_name]} icon>{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? < Pin onClick={() => pinningProject(data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked)} /> : <PinSelected onClick={() => unPinnningProject(data, isPinnedClicked, setIsPinnedClicked)} />}</HvButton>
                             {ellipsisDisplay ? <HvDropDownMenu
                                 className={pageStyles.moreActionsButton}
-                                classes={{ baseContainer: pageStyles.dropDownFocus }}
                                 key={data.project_name}
                                 id={data.project_name}
                                 placement="left"

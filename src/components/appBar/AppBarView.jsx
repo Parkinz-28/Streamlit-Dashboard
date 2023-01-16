@@ -27,6 +27,9 @@ const AppBarView = () => {
     gridStarIcon: {
       padding: "0px 10px 0px 0px",
     },
+    disabledStudy: {
+      opacity: "0.4"
+    }
   }));
   const classes = useStyles();
 
@@ -52,9 +55,9 @@ const AppBarView = () => {
         </HvButton>
         <HvHeaderActions>
           <HvButton icon onClick={onRoleNavigate} disabled>
-            <HvBadge icon={<People />}  />
+            <HvBadge icon={<People />} />
           </HvButton>
-          <HvButton icon onClick={onStudy} disabled>
+          <HvButton icon onClick={onStudy} disabled className={classes.disabledStudy}>
             <HvBadge icon={<StudyLogo />} />
           </HvButton>
           <HvButton icon disabled>

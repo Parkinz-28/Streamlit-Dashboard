@@ -51,9 +51,8 @@ function ProjectManagementView(props) {
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
     container: {
-      borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      padding: '15px 20px 15px 20px',
-      backgroundColor: theme.hv.palette.atmosphere.atmo1
+      padding: '15px 20px 0px 20px',
+      backgroundColor: theme.hv.palette.atmosphere.atmo2
     },
     rightBase: {
       display: "flex",

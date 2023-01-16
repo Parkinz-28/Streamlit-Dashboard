@@ -17,7 +17,7 @@ function Projects({ initialDisplay, searchDisplay, dataSearchProjects, loadingSe
         },
         containerStyle: {
             padding: '0px 20px 0px 20px',
-            height: `calc(100vh - ${display ? '185px' : '135px'}) `,
+            height: `calc(100vh - ${display ? '170px' : '120px'}) `,
             overflowY: "scroll"
         },
         textStyles: {
