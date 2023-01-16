@@ -88,3 +88,12 @@ query GetProjectByShortNameAndProjectName($projectName: String!,
   }
 }
 `;
+
+export const GET_ALL_PROJECT_STAGES = gql`
+  query get_all_project_stages {
+    project_stage {
+      description,
+      name
+    }
+  }
+`;

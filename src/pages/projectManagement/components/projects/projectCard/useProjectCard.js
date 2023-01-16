@@ -1,10 +1,11 @@
 import { INFO, MEMBER } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
+import { useQuery } from "@apollo/client";
 import { useState, useEffect } from "react";
 import {
   PIN_PROJECTS,
   UNPIN_PROJECT,
-  UPDATE_PROJECT_STATUS,
+  UPDATE_PROJECT_STATUS
 } from "../../../../../core/services/dataService/projects/mutations";
 import { useMutation } from "@apollo/client";
 import { CLICK_AWAY, ARCHIVED, ARCHIVE, UNARCHIVE } from "../../../../../core/constants";
@@ -18,7 +19,7 @@ import { useMsal } from "@azure/msal-react";
 import { useSelector } from "react-redux";
 import { useNavigate, createSearchParams } from 'react-router-dom';
 import ROUTECONTANT from "../../../../../core/routeConstants";
-
+import { EXECUTION_GROUP, TENDER_GROUP, EXPORT_GROUP } from "../../../../../core/constants";
 const useProjectCard = () => {
   /**
    * State displaying popper Menu,
@@ -244,25 +245,17 @@ const useProjectCard = () => {
   /**
    * Displaying expert group popup
    */
-  const goToExpertGroup = (data) => {
-    Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: "Expert Group", projectId: data?.project_id }).toString() })
+  const handleGropus = (label, data) => {
+    if(label === EXPORT_GROUP){
+      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: "Expert Group", projectId: data?.project_id }).toString() })
+    }
+    if(label === TENDER_GROUP){
+      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: "Tender", projectId: data?.project_id }).toString() })
+    }
+    if(label === EXECUTION_GROUP){
+      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: "Execution", projectId: data?.project_id }).toString() })
+    }
   };
-
-  /**
-   * Displaying tender group popup
-   */
-  const goToTender = (data) => {
-    console.log(data);
-    Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: "Tender", projectId: data?.project_id }).toString() })
-  };
-
-  /**
-   * Displaying goToExecution popup
-   */
-  const goToExecution = (data) => {
-    Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: "Execution", projectId: data?.project_id }).toString() })
-  };
-
   /**
    * Handling Snackbar Popup
    */
@@ -291,9 +284,6 @@ const useProjectCard = () => {
   return {
     unPinnningProject,
     pinningProject,
-    goToExpertGroup,
-    goToTender,
-    goToExecution,
     open,
     setOpen,
     openPanel,
@@ -316,7 +306,8 @@ const useProjectCard = () => {
     handlePinSnackClose,
     projectRoles,
     applicationRoles,
-    keepOpened
+    keepOpened,
+    handleGropus
   };
 };
 

@@ -1,15 +1,16 @@
 import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
-import Avatar from '@mui/material/Avatar';
 import { makeStyles } from "@mui/styles";
 import Divider from '@mui/material/Divider';
 import { LogOut } from "@hitachivantara/uikit-react-icons"
 import { useTranslation } from 'react-i18next';
 import { flexbox } from "@mui/system";
-
+import ProfilePic from "../profilePic/ProfilePic";
+import { useTheme } from "@mui/styles";
 
 const ProfilePopup = (props) => {
+  const theme = useTheme();
   const open = Boolean(props.anchorEl);
   const { t } = useTranslation();
   const stylePopUp = {
@@ -75,7 +76,7 @@ const ProfilePopup = (props) => {
       anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
     >
       <MenuItem className={classes.row1}>
-        <Avatar src={props.userInfo?.image} />
+        <ProfilePic value={props.userInfo?.value} size="LG" bgColor={theme.hv.palette.atmosphere.atmo3}></ProfilePic>
         <div>
           <HvTypography variant="xsTitle">{props.userInfo?.name}</HvTypography>
           <HvTypography variant="normalText" className={classes.fontStyle}>{props.userInfo?.userName}</HvTypography>

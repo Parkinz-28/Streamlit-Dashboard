@@ -17,14 +17,11 @@ import { PRIVILEGES } from "./../../../../../core/constants";
 import { defaultAppStyles } from "./../../../../../core/themes/defaultAppStyles";
 import { SHOW_TAGS } from "../../../../../core/config"
 
-function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked }) {
+function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked }) {
     const { t } = useTranslation();
     const {
         unPinnningProject,
         pinningProject,
-        goToExpertGroup,
-        goToTender,
-        goToExecution,
         openPanel,
         anchorEl,
         setAnchorEl,
@@ -44,11 +41,10 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
         handleArchiveUpdate,
         projectRoles,
         applicationRoles,
-        keepOpened
+        keepOpened,
+        handleGropus
     } = useProjectCard();
-
     let stateViewer = (applicationRoles && applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.EDIT_PROJECT_STATUS) || (projectRoles && projectRoles.map((e) => (e.scope_id)).includes(data.project_id)))
-
     const useStyles = makeStyles((theme) => ({
         tagLabel: {
             margin: "0px 2px 0px 2px",
@@ -194,7 +190,11 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
         }
         return tagDetails
     }
-
+    const generateStatusButtons = (data) => {
+        return projectStatusInfo?.map((element, index) => (
+            <HvButton id={index} category="secondary" className={pageStyles.buttonStyles} onClick={() => handleGropus(element?.description, data)}>{element?.description}</HvButton>
+        ))
+    };
     return (
         <HvCard className={pageStyles.cardStyle} onMouseLeave={mouseLeavingCard} onMouseOver={mouseEnteringCard}>
             <HvGrid container spacing={0} className={pageStyles.topContainer}>
@@ -243,12 +243,10 @@ function ProjectCard({ data, pinnedProjectsData, isPinnedClicked, setIsPinnedCli
                 </HvGrid>
             </HvGrid>
             <HvCardContent className={pageStyles.middleContainer} key={data.project_name}>
-                <HvButton id={"expertGroupButton_" + [data.project_name]} category="secondary" className={pageStyles.buttonStyles} onClick={() => goToExpertGroup(data)}>{t("ExpertGroup")}</HvButton>
-                <HvButton id={"tenderButton_" + [data.project_name]} category="secondary" className={pageStyles.buttonStyles} onClick={() => goToTender(data)}>{t("Tender")}</HvButton>
-                <HvButton id={"executionButton_" + [data.project_name]} category="secondary" className={pageStyles.buttonStyles} onClick={() => goToExecution(data)}>{t("Execution")}</HvButton>
+                {generateStatusButtons(data)}
             </HvCardContent>
             <HvActionBar className={pageStyles.actionCardStyles}>
-                <HvGrid className={pageStyles.bottomContainerLeft}><img src={ICONS.TIMEMINI} /><HvTypography id={"timeAgoText_" + [data.project_name]}><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography></HvGrid>
+            <HvGrid className={pageStyles.bottomContainerLeft}><img src={ICONS.TIMEMINI} /><HvTypography id={"timeAgoText_" + [data.project_name]}><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography></HvGrid>
                 <ProjectStatus data={data} />
             </HvActionBar>
             {openConfirmationDialog && <ConfirmationDialogView isArchive={true} handleCreateStudyDialog={() => { handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}

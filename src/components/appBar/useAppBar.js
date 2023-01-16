@@ -4,16 +4,16 @@ import ROUTECONTANT from "../../core/routeConstants";
 import { handleLogout } from "../../core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
 import { useLocation } from 'react-router-dom';
-import useProfilePic from "../profilePic/useProfilePic";
 const useAppBar = () => {
   const location = useLocation();
   const Navigate = useNavigate();
   const { instance } = useMsal();
   const userDetails = instance.getActiveAccount();
-  const value = { user_id: userDetails?.idTokenClaims?.oid }
-  const data = { value };
-  const { image } = useProfilePic(data);
-  const userInfo = { 'name': userDetails?.name, 'userName': userDetails?.username, 'image': image }
+  const userNameInfo = userDetails?.name.split(' ');
+  const given_name = userNameInfo[0];
+  const family_name = userNameInfo[1];
+  const value = {user_id: userDetails?.idTokenClaims?.oid, given_name: given_name, family_name: family_name};
+  const userInfo = {'value': value, 'name': userDetails?.name, 'userName': userDetails?.username }
   const [anchorEl, setAnchorEl] = useState(null);
   const [projectNavColor, setProjectNav] = useState(false);
   /**
@@ -55,9 +55,7 @@ const useAppBar = () => {
     setProjectNav(false);
     Navigate(`/${ROUTECONTANT.ROLE}`)
   };
-
-
-  return { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo }
+  return {anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo}
 };
 
 export default useAppBar;

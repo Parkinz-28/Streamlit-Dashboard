@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  GET_PINNED_PROJECTS,
+  GET_PINNED_PROJECTS, GET_ALL_PROJECT_STAGES
 } from "../../../../core/services/dataService/projects/queries";
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { DISPLAY_PROJECTS_MAX } from "../../../../core/config";
@@ -18,7 +18,8 @@ import { useMsal } from "@azure/msal-react";
 const useProjects = () => {
   const { instance } = useMsal();
   const [count, setCount] = useState(DISPLAY_PROJECTS_MAX)
-  
+  const { data } = useQuery(GET_ALL_PROJECT_STAGES);
+  const projectStatusInfo = data?.project_stage;
   /**
    * Get pinned projects from database
    */
@@ -39,7 +40,8 @@ const useProjects = () => {
   return {
     pinnedProjectsData,
     count,
-    fetchMore
+    fetchMore,
+    projectStatusInfo
   };
 };
 

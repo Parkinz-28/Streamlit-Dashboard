@@ -7,9 +7,9 @@ import HitachiLogo from "./component/HitachiLogo";
 import ProjectNavigation from "./component/ProjectNavigation";
 import Separator from "./component/Separator";
 import { makeStyles } from "@mui/styles";
-
+import ProfilePic from "../profilePic/ProfilePic";
 const AppBarView = () => {
-  const { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo } = useAppBar();
+  const { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo, getStatusIcon } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
       borderTop: `4px solid ${theme.hv.palette.accent.acce1}`,
@@ -64,15 +64,7 @@ const AppBarView = () => {
             <HvBadge count={1} icon={<Alert />} />
           </HvButton>
           <HvButton icon overrideIconColors={false} onClick={onProfile}>
-            <HvAvatar
-              id="image"
-              alt=""
-              src={
-                userInfo?.image
-              }
-              size="SM"
-              style={{ width: 32, borderRadius: 50 }}
-            />
+            <ProfilePic value={userInfo?.value}></ProfilePic>
           </HvButton>
         </HvHeaderActions>
       </HvHeader>
@@ -87,4 +79,3 @@ const AppBarView = () => {
 };
 
 export default AppBarView;
-
