@@ -1,4 +1,4 @@
-import { Add, Close } from "@hitachivantara/uikit-react-icons"
+import { Add, Close, Info } from "@hitachivantara/uikit-react-icons"
 import { HvLabel, HvPanel, HvInput, HvAccordion, HvListContainer, HvListItem, HvButton, HvLoading, HvTypography, HvContainer } from "@hitachivantara/uikit-react-core"
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import { makeStyles } from "@mui/styles";
@@ -56,7 +56,7 @@ const useStyles = makeStyles((theme) => ({
     width: "calc(100vh / 2)",
     borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     "& .HvPanel-root": {
-      padding: "10px"
+      padding: "12px"
     }
   },
   drawerContent: {
@@ -110,12 +110,11 @@ const WorkspaceDrawer = (props) => {
                         </HvListItem>
                         {insideData.description !== "" && <HvListItem>{insideData.description}</HvListItem>}
                       </>
-                    )) : <HvListItem>
-                      <div className={classes.listStyle} >
-                        <img src={ICONS.COMPUTINGTASK}></img>
-                        <HvLabel>{t('NoTaskFound')}</HvLabel>
-                      </div>
-                    </HvListItem>}
+                    )) :
+                      <div className={classes.headerContent} >
+                        <Info />
+                        <HvLabel>{`${t('NoTaskFound')} ${data?.name}`}</HvLabel>
+                      </div>}
                   </HvListContainer>
                 </HvAccordion>
               ))}
