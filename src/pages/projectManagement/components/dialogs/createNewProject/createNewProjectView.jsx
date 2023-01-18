@@ -14,7 +14,8 @@ import {
   HvAvatar,
   HvTypography,
   HvPanel,
-  HvCheckBox
+  HvCheckBox,
+  HvStack
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Fail, Add, CloseXS } from "@hitachivantara/uikit-react-icons";
@@ -107,6 +108,19 @@ const useStyles = makeStyles((theme) => ({
   checkBox: {
     border: "1px solid rgba(65,65,65,0.12)",
     margin: '0px 0px 0px 16px',
+  },
+  avatarIcon: {
+    opacity: 1,
+    pointerEvents: 1
+  },
+  avatarTextStyles: {
+    color: theme.hv.palette.atmosphere.atmo1
+  },
+  avatarPosition: {
+    paddingTop: '20px'
+  },
+  shortNameDisplay: {
+    display: 'flex'
   }
 }));
 
@@ -156,6 +170,7 @@ function CreateNewProject(props) {
           className={styling.checkBox}
           label={study.name}
           defaultChecked={study.checked}
+          disabled={Object.keys(props?.selectedProjectData || {}).length ? true : false}
           onChange={(e) => {
             studySelectionCheck(e, study?.name);
             setIsDirty(true)
@@ -163,9 +178,9 @@ function CreateNewProject(props) {
       )}>
     </Controller>)
   });
+
   const displayStation = () => {
     return stations.map((element, index) => (
-
       <HvGrid container spacing={2} key={"stationName" + [index]}>
         <HvGrid item md={11} className={styling.parentGridStyle}>
           <HvGrid item md={6}>
@@ -229,19 +244,24 @@ function CreateNewProject(props) {
       <HvDialog
         disableBackdropClick
         id="projectDialog"
-        open={props.open}
+        open={props.open || props.openEditProject}
         onClose={handleCancelDialog}
         firstFocusable="projectName"
         className={styling.dialogPopUp}
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
+          {
+            Object.keys(props?.selectedProjectData || {}).length ?
+          <HvDialogTitle id="projectDialogTitle">{t("projectLabel")}</HvDialogTitle>
+          :
           <HvDialogTitle id="projectDialogTitle" className={styling.projectLabelIcon} customIcon={<HvAvatar size="XS"><HvTypography className={styling.hyphenStyling}>--</HvTypography></HvAvatar>}>{t("projectLabel")}</HvDialogTitle>
+          }
           <HvDialogContent id="projectDialogContent">{t("CreateProjectInstruction")}</HvDialogContent>
           <div className={styling.dialogHeaderBorder}></div>
           <div className={styling.contentScrollStyle}>
             <div className={styling.nameInputs}>
               <HvGrid container spacing={2}>
-                <HvGrid item md={9}>
+                <HvGrid item md={Object.keys(props?.selectedProjectData || {}).length ? 8 : 9}>
                   <Controller
                     name="name"
                     control={control}
@@ -254,6 +274,7 @@ function CreateNewProject(props) {
                         disableClear
                         className={appStyles.inputDefaultStyle}
                         placeholder={t("DescriptionAreaPlaceHolder")}
+                        defaultValue={props?.selectedProjectData?.project_name}
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
                         onBlur={(evt, value) =>
@@ -265,7 +286,8 @@ function CreateNewProject(props) {
                   <br />
                 </HvGrid>
 
-                <HvGrid item md={3}>
+                <HvGrid item md={Object.keys(props?.selectedProjectData || {}).length ? 4 : 3} className={Object.keys(props?.selectedProjectData || {}).length ? styling.shortNameDisplay : null}>
+                  <HvStack>
                   <Controller
                     id="projectShortName"
                     name="shortName"
@@ -275,8 +297,10 @@ function CreateNewProject(props) {
                         name={name}
                         label={t("ShortTitle")}
                         disableClear
+                        disabled={Object.keys(props?.selectedProjectData || {}).length ? true : false}
                         className={appStyles.inputDefaultStyle}
                         placeholder={t("DescriptionAreaPlaceHolder")}
+                        defaultValue={props?.selectedProjectData?.short_name}
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
                         onBlur={(evt, value) =>
@@ -285,6 +309,14 @@ function CreateNewProject(props) {
                       />
                     )}
                   />
+                  </HvStack>
+                  <HvStack className={styling.avatarPosition}>
+                  {
+                    Object.keys(props?.selectedProjectData || {}).length ? 
+                    <HvAvatar className={styling.avatarIcon} size='XS' backgroundColor="acce1" ><HvTypography variant="highlightText" className={styling.avatarTextStyles}>{`${props?.selectedProjectData?.short_name.toUpperCase()}`}</HvTypography></HvAvatar>
+                    : null
+                  }
+                  </HvStack>
                   <br />
                 </HvGrid>
               </HvGrid>

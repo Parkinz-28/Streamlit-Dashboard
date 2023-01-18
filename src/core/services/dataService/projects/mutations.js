@@ -47,3 +47,27 @@ export const UPDATE_PROJECT_STATUS = gql`mutation UpdateProjectStatus($projectid
     }
   }
 }`;
+
+export const EDIT_PROJECT = gql`
+mutation UpdateProjectWithStation($projectid:Int,
+  $projectname:String!,
+  $objects:[project_station_insert_input!]! 
+)
+{
+  update_project(_set: {project_name:$projectname},
+  where:{project_id:{_eq:$projectid}})
+  {
+    returning{
+      project_id
+    }
+  }
+  delete_project_station(where:{project_id:{_eq:$projectid}})
+  {
+    affected_rows
+  }  
+  insert_project_station(objects:$objects)
+  {
+    affected_rows
+  }
+}
+`;

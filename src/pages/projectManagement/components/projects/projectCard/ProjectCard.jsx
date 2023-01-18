@@ -1,5 +1,5 @@
 import { HvAvatar, HvButton, HvTag, HvTypography, HvCard, HvDropDownMenu, HvActionBar, HvCardContent, HvGrid } from '@hitachivantara/uikit-react-core'
-import { Pin, PinSelected, Info, Archives, ArchiveDropUp } from "@hitachivantara/uikit-react-icons"
+import { Pin, PinSelected, Archives, ArchiveDropUp, Edit } from "@hitachivantara/uikit-react-icons"
 import React from 'react'
 import { makeStyles } from '@mui/styles'
 import { useTranslation } from 'react-i18next'
@@ -8,15 +8,16 @@ import useProjectCard from './useProjectCard'
 import PopperComponent from "./PopperComponent";
 import { ICONS } from "../../../../../assets/icons/icons"
 import { HvTimeAgo } from "@hitachivantara/uikit-react-lab"
-import { MAX_TAGS, INFO, UNARCHIVE, ARCHIVE } from "./../../../../../core/constants";
+import { MAX_TAGS, UNARCHIVE, ARCHIVE, EDIT_PROJECT } from "./../../../../../core/constants";
 import { SnackBarView } from "../../../../../components";
 import ProjectMembers from '../../dialogs/projectMembers/projectMembersView'
 import ProjectStatus from './ProjectStatus'
 import ConfirmationDialogView from '../../../../../components/confirmationDialog/ConfimationDialogView'
 import { PRIVILEGES } from "./../../../../../core/constants";
+import CreateNewProject from '../../dialogs/createNewProject/createNewProjectView'
 import { SHOW_TAGS } from "../../../../../core/config"
 
-function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked }) {
+function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked, editProject, selectedProject }) {
     const { t } = useTranslation();
     const {
         unPinnningProject,
@@ -27,7 +28,6 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
         handleSnackClose,
         openSnack,
         open,
-        tagEllipsis,
         closeMemberDialog,
         openDialog,
         ellipsisDisplay,
@@ -40,7 +40,13 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
         handleArchiveUpdate,
         projectRoles,
         applicationRoles,
-        keepOpened,
+        openEditProject,
+        selectedProjectData,
+        handleCreateProjectDialog,
+        variant,
+        snackMessage,
+        openEditProjectSnack,
+        handleEditProjectSnackClose,
         handleGropus
     } = useProjectCard();
     let stateViewer = (applicationRoles && applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.EDIT_PROJECT_STATUS) || (projectRoles && projectRoles.map((e) => (e.scope_id)).includes(data.project_id)))
@@ -156,19 +162,19 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
     const pageStyles = useStyles();
     const dropDownMenus = data.status === projectStatus.ARCHIVED ?
         [
-            { id: INFO, label: t("ProjectInfoLabel"), icon: <Info /> },
+            { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
             data.status === projectStatus.ARCHIVED ? { id: UNARCHIVE, label: t("UnarchiveLabel"), icon: <ArchiveDropUp /> } :
                 { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
         ]
         :
         data.status === projectStatus.COMPLETED ?
             [
-                { id: INFO, label: t("ProjectInfoLabel"), icon: <Info /> },
+                { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
                 { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
             ]
             :
             [
-                { id: INFO, label: t("ProjectInfoLabel"), icon: <Info /> },
+                { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
                 data.status === projectStatus.ARCHIVED ? { id: UNARCHIVE, label: t("UnarchiveLabel"), icon: <ArchiveDropUp /> } :
                     { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
             ];
@@ -212,7 +218,7 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
                                     openPanel(item, data, isPinnedClicked, setIsPinnedClicked);
                                 }}
                                 disablePortal={false}
-                                keepOpened={keepOpened}
+                                keepOpened={false}
                                 dataList={stateViewer ? dropDownMenus : dropDownMenus.slice(0, 2)}
                                 onClickOutside={(e) => {
                                     setAnchorEl(null);
@@ -226,6 +232,11 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
                                 openDialog && (
                                     <ProjectMembers projectId={data.project_id} openDialog={openDialog}
                                         closeMemberDialog={closeMemberDialog} projectRoles={projectRoles} applicationRoles={applicationRoles} />
+                                )
+                            }
+                            {
+                                openEditProject && (
+                                    <CreateNewProject handleCreateProjectDialog={handleCreateProjectDialog} selectedProjectData={selectedProjectData} projectId={data.project_id} openEditProject={openEditProject}/>
                                 )
                             }
                             <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data} />
@@ -255,6 +266,12 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
                 handleSnackClose={handlePinSnackClose}
                 snackMessage={t("FailedToPinProject")}
                 variant="error"
+            />
+            <SnackBarView
+                openSnack={openEditProjectSnack}
+                handleSnackClose={handleEditProjectSnackClose}
+                snackMessage={snackMessage}
+                variant={variant}
             />
         </HvCard >
     )

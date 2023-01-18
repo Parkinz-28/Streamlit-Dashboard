@@ -4,7 +4,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
-import { CREATE_PROJECT } from "../../../../../core/services/dataService/projects/mutations";
+import { CREATE_PROJECT,EDIT_PROJECT } from "../../../../../core/services/dataService/projects/mutations";
 import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries";
 import {
   INVALID,
@@ -39,8 +39,7 @@ const useCreateNewProject = (props) => {
   const countryData = useQuery(GET_COUNTRIES);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { instance } = useMsal();
-
-
+  const [defaultValues, setDefaultValue] = useState({});
 
   const [createNewProject, { loading, error }] =
     useMutation(CREATE_PROJECT, {
@@ -61,13 +60,31 @@ const useCreateNewProject = (props) => {
           },
         }]
     });
+
+  const [updateProject] = useMutation(EDIT_PROJECT, {
+    refetchQueries: [
+      {
+        query: GET_ALL_PROJECTS,
+        variables: {
+          objects: {
+            filter_status: null,
+            filter_fromdate: null,
+            filter_todate: null,
+            filter_tags: null,
+            filter_user_ids: null,
+          },
+          filter_limit: null,
+          filter_offset: null,
+          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
+        },
+      }]
+  })
   const { data } = useQuery(GET_ALL_STUDY);
   useEffect(() => {
-    countryData.data?.country.map(
-      (data) => {
-        return setCountryList(prevValue => [...prevValue, { label: data.country_name, selected: false }])
-      });
-    setListOfStation([{ stationName: "", stationCountry: '' }, { stationName: "", stationCountry: '' }]);
+      countryData.data?.country.map(
+        (data) => {
+          return setCountryList(prevValue => [...prevValue, { label: data.country_name, selected: false }])
+        });    
     if (!loading && data?.study?.length > 0) {
       const studyData = data?.study.map((item, itemIndex) => {
         return { name: item.name + " " + '(' + item.short_name + ')', checked: true, study_id: item.study_id };
@@ -80,6 +97,39 @@ const useCreateNewProject = (props) => {
       handleStationCheck();
     }
   }, [stations, studyData]);
+
+  useEffect(() => {
+    if(Object.keys(props?.selectedProjectData || {}).length !== 0 && countryList?.length > 0) {
+      setDefaultValue({
+        name: props?.selectedProjectData?.project_name,
+        shortName: props?.selectedProjectData?.short_name,
+        stationName: props?.selectedProjectData?.project_stations.map(i => i.station_name),
+        stationCountry: props?.selectedProjectData?.project_stations.map(i => i.country_name)
+      })
+      setValue(NAME_SCHEMA, props?.selectedProjectData?.project_name);
+      setValue(SHORT_NAME_SCHEMA, props?.selectedProjectData?.short_name);
+      props?.selectedProjectData?.project_stations.map((i,index) => setValue("stationName" + index, i.station_name));
+      props?.selectedProjectData?.project_stations.map((i,index) => setValue("stationCountry" + index, i.country_name));
+
+      const stationData = props?.selectedProjectData?.project_stations ;
+      stationData?.map(i => i.station_name)
+      const newStations = stationData?.map((item, index) => {
+        let tempCountryList = countryData.data?.country.map(
+          (data) => {
+            return { label: data.country_name, selected: false }
+          });
+        let ind = tempCountryList.findIndex((val) => {
+          return val.label === item.country_name
+        });
+        tempCountryList[ind].selected = true;
+        return { stationName: item?.station_name, stationCountry: tempCountryList}
+      })
+      setListOfStation([...newStations]);
+    } else {
+      setListOfStation([{ stationName: "", stationCountry: '' }, { stationName: "", stationCountry: '' }]);
+
+    }
+  },[countryList])
 
   /**
  * Function to add tag
@@ -248,27 +298,45 @@ const useCreateNewProject = (props) => {
    * @param {object} data <store the study form data>
    */
   const onSubmit = (data) => {
-    if (errors.length) {
-      return;
-    }
-    let stationsValue = filteredStations();
-    let studiesId = getFilteredStudyId();
-    if (stationsValue?.length >= 2 && studiesId?.length >= 1) {
-      const getNewProjectResponse = createNewProject({
-        variables: {
-          objects: {
-            project_name: data.name,
-            short_name: data.shortName,
-            status: "DRAFT",
-            selected_studies: "{" + studiesId.join() + "}",
-            project_stations: {
-              data: stationsValue
+      if (errors.length) {
+        return;
+      }
+      let stationsValue = filteredStations();
+      let studiesId = getFilteredStudyId();
+      let getNewProjectResponse;
+      if (stationsValue?.length >= 2 && studiesId?.length >= 1) {
+        if(Object.keys(props?.selectedProjectData || {}).length === 0) {
+        getNewProjectResponse = createNewProject({
+          variables: {
+            objects: {
+              project_name: data.name,
+              short_name: data.shortName,
+              status: "DRAFT",
+              selected_studies: "{" + studiesId.join() + "}",
+              project_stations: {
+                data: stationsValue
+              },
+              tags: { data: listOfTags },
             },
-            tags: { data: listOfTags },
           },
-        },
-      });
-
+        });
+      }
+      else {
+        let stationsValue = []
+        stations.map((_, index) => {
+          let obj = {station_name: data['stationName' + index], country_name: data['stationCountry' + index], project_id : props.projectId}
+          stationsValue.push(obj)
+        })
+        getNewProjectResponse = updateProject({
+          variables: {
+            projectid: props.projectId,
+            projectname: data.name,
+            objects: 
+              stationsValue
+          },
+        });
+      }
+      }
       getNewProjectResponse.then(
         (res) => {
           props.handleCreateProjectDialog(false, true);
@@ -279,14 +347,12 @@ const useCreateNewProject = (props) => {
           setOpenSnack(true);
         }
       );
-      return false;
-    };
-  }
+    }
   /**
    * Function to close the popup on cancel button.
    */
   const handleCancelDialog = () => {
-    if (getValues(NAME_SCHEMA) || getValues(SHORT_NAME_SCHEMA) || isDirty === true) {
+    if (defaultValues.name != getValues(NAME_SCHEMA) || defaultValues.shortName != getValues(SHORT_NAME_SCHEMA) || isDirty === true) {
       setConfirmationDialog(true);
     }
     else {

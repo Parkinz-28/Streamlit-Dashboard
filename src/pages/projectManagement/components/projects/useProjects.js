@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   GET_PINNED_PROJECTS, GET_ALL_PROJECT_STAGES
 } from "../../../../core/services/dataService/projects/queries";
@@ -20,6 +20,8 @@ const useProjects = () => {
   const [count, setCount] = useState(DISPLAY_PROJECTS_MAX)
   const { data } = useQuery(GET_ALL_PROJECT_STAGES);
   const projectStatusInfo = data?.project_stage;
+
+  useEffect(() => pinnedProjectRefetch())
   /**
    * Get pinned projects from database
    */
@@ -27,6 +29,7 @@ const useProjects = () => {
     data: pinnedProjectsData,
     loading: pinnedProjectsLoading,
     error: pinnedProjectsError,
+    refetch: pinnedProjectRefetch
   } = useQuery(GET_PINNED_PROJECTS, {
     variables: {
       userid: instance.getActiveAccount()?.idTokenClaims?.oid,

@@ -1,18 +1,18 @@
-import { INFO, MEMBER } from "../../../../../core/constants";
+import { EDIT_PROJECT, MEMBER, SUCCESS } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
-import { useQuery } from "@apollo/client";
 import { useState, useEffect } from "react";
 import {
   PIN_PROJECTS,
   UNPIN_PROJECT,
   UPDATE_PROJECT_STATUS
 } from "../../../../../core/services/dataService/projects/mutations";
-import { useMutation } from "@apollo/client";
+import { useMutation,useLazyQuery } from "@apollo/client";
 import { CLICK_AWAY, ARCHIVED, ARCHIVE, UNARCHIVE } from "../../../../../core/constants";
 import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "../../../../../core/config";
 import {
   GET_ALL_PROJECTS,
   GET_PINNED_PROJECTS,
+  GET_PROJECT_DETAILS,
   SEARCH_PROJECTS
 } from "../../../../../core/services/dataService/projects/queries";
 import { useMsal } from "@azure/msal-react";
@@ -38,7 +38,13 @@ const useProjectCard = () => {
   const [projectRoles, setProjectRoles] = useState("");
   const [applicationRoles, setApplicationRoles] = useState("")
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
-  const [keepOpened, setkeepOpened] = useState(true);
+  const [openEditProject, setOpenEditProject] = useState(false);
+  const [getProjectDetails, {refetch}] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
+  const [selectedProjectData,setSelectedProjectData] = useState({});
+  const [variant, setVariant] = useState("");
+  const [snackMessage, setSnackMessage] = useState("");
+  const [openEditProjectSnack, setOpenEditProjectSnack] = useState(false);
+
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
       {
@@ -73,24 +79,24 @@ const useProjectCard = () => {
     ]
   })
 
-  useEffect(() => {
-    if (roles?.application.length > 0) {
-      setApplicationRoles(roles?.application)
-    }
-    if (roles?.projects.length > 0) {
-      setProjectRoles(roles?.projects)
-    }
-  }, [])
-
-  const openPanel = (item, data, isPinnedClicked, setIsPinnedClicked) => {
+    useEffect(()=>{
+      if(roles?.application.length > 0){
+        setApplicationRoles(roles?.application)
+      }
+      if(roles?.projects.length > 0){
+        setProjectRoles(roles?.projects)
+      }
+    },[])
+  const openPanel = (item, data,isPinnedClicked, setIsPinnedClicked) => {
     /**
      *  to get the context menu unique id for popper placement
      */
-    const ancho = document.getElementById(
-      `${data.project_name}-children-container`
-    );
-    setOpen([item.id]);
-    setAnchorEl(item.id === INFO ? ancho : null);
+    // setOpen([item.id]);
+    if(item.id === EDIT_PROJECT) {
+      getProjectDetails({ variables: {projectid: data?.project_id}})
+      .then(res => {setSelectedProjectData(res?.data?.project[0]); setOpenEditProject(true);})
+      refetch();
+    }
     setOpenDialog(item.id === MEMBER ? true : null)
 
     if (item.id === ARCHIVE) {
@@ -107,7 +113,6 @@ const useProjectCard = () => {
         }).then(() => {
           setIsPinnedClicked(!isPinnedClicked)
         });
-        setkeepOpened(false)
       }
     }
   };
@@ -122,6 +127,15 @@ const useProjectCard = () => {
       setIsPinnedClicked(!isPinnedClicked)
     });
   }
+
+  const handleCreateProjectDialog = (openEditProject, successEditProject = false) => {
+    setOpenEditProject(openEditProject);
+    if (successEditProject) {
+      setVariant(SUCCESS);
+      setSnackMessage(t("CreateProjectSuccesMessage"));
+      setOpenEditProjectSnack(true);
+    }
+  };
 
   const [pinProjects] = useMutation(PIN_PROJECTS, {
     refetchQueries: [
@@ -281,6 +295,15 @@ const useProjectCard = () => {
     setAnchorEl(null);
     setEllipsisDisplay(false)
   }
+
+  const closeEditProject = () => {
+    setOpenEditProject(false);
+  }
+
+  const handleEditProjectSnackClose = (event, reason) => {
+    if (reason === CLICK_AWAY) return;
+    setOpenEditProjectSnack(false);
+  };
   return {
     unPinnningProject,
     pinningProject,
@@ -306,7 +329,14 @@ const useProjectCard = () => {
     handlePinSnackClose,
     projectRoles,
     applicationRoles,
-    keepOpened,
+    openEditProject,
+    closeEditProject,
+    selectedProjectData,
+    handleCreateProjectDialog,
+    variant,
+    snackMessage,
+    openEditProjectSnack,
+    handleEditProjectSnackClose,
     handleGropus
   };
 };

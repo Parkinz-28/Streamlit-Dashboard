@@ -89,6 +89,22 @@ query GetProjectByShortNameAndProjectName($projectName: String!,
 }
 `;
 
+export const GET_PROJECT_DETAILS = gql`
+query GetProjectDetail($projectid : Int!)
+{
+  project(where:{project_id:{_eq:$projectid}})
+  {
+    project_id,
+    project_name,
+    short_name,
+    selected_studies,
+    status
+    project_stations{
+      station_name,
+      country_name
+    }
+  }
+}`;
 export const GET_ALL_PROJECT_STAGES = gql`
   query get_all_project_stages {
     project_stage {
