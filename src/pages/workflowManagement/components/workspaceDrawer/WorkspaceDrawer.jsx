@@ -98,7 +98,7 @@ const WorkspaceDrawer = (props) => {
             />
             <HvContainer className={classes.drawerContent}>
               {Object.keys(resourceData).length !== 0 && Object.values(resourceData.study_resource_group).map((data, index) => (
-                < HvAccordion id="item1" label={data?.name} headingLevel={3} className={classes.accodionStyle} defaultExpanded={true}>
+                < HvAccordion id={"item1" + [index]} label={data?.name} headingLevel={3} className={classes.accodionStyle} defaultExpanded={true}>
                   <HvListContainer interactive condensed className={classes.listPostion}>
                     {data?.tasks?.length !== 0 ? data?.tasks?.map((insideData) => (
                       <>

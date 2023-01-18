@@ -22,7 +22,7 @@ import { useMsal } from "@azure/msal-react";
 const useCreateNewProject = (props) => {
   const [open, setOpen] = useState(false);
   const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState("");
+  const [variant, setVariant] = useState('default');
   const [snackMessage, setSnackMessage] = useState("");
 
   const [listOfTags, setListOfTags] = useState([]);

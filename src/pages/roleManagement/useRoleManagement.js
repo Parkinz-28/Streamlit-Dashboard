@@ -32,10 +32,10 @@ const useRoleManagement = () => {
 	const [search, setOnSearch] = useState("");
 	const [refreshData, setRefreshData] = useState(false);
     const [openSnack, setOpenSnack] = useState(false);
-    const [variant, setVariant] = useState("");
+    const [variant, setVariant] = useState("default");
 	const [snackMessage, setSnackMessage] = useState("");
 	const [applicationRoles, setApplicationRoles] = useState("");
-	const [studiesRoles, setStudiesRoles] = useState("");
+	const [studiesRoles, setStudiesRoles] = useState([]);
 	const [studiesPrivileges, setStudiesPrivileges] = useState("");
 	const [isSearched, setIsSearched] = useState(false);
 	
@@ -59,7 +59,7 @@ const useRoleManagement = () => {
 	const handleRole = (study) => {
 		const roleList = getRoleList({ variables: { roleType: study && study.name ? ROLE_ACCESS_STUDY + "%" : study + "%" } });
 		roleList.then(data => {
-			if (data.data.role.length > 0) {
+			if (data?.data?.role?.length > 0) {
 				setRolesData(data.data.role)
 				setRoleContent(data.data.role[0]);
 				setSelectedStudy(study);

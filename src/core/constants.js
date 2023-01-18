@@ -136,6 +136,9 @@ export const MID="mid"
 export const SMALL="small"
 export const BIG="big"
 export const TEXTNODE="text node"
+export const PARAMETER="Parameter"
+export const NODES="nodes"
+export const PROPS="props"
 
 
 

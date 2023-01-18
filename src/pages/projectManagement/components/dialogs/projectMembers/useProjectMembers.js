@@ -12,7 +12,7 @@ const useProjectMembers = (props) => {
 	const [ search, setOnSearch ] = useState("");
   const [showNewMemberDialog, setShowNewMemberDailog] = useState(false);
 	const [refreshData, setRefreshData] = useState(false);
-  const [variant, setVariant] = useState("");
+  const [variant, setVariant] = useState('default');
 	const [snackMessage, setSnackMessage] = useState("");
   const [openSnack, setOpenSnack] = useState(false);
   const [isSearched, setIsSearched] = useState(false)

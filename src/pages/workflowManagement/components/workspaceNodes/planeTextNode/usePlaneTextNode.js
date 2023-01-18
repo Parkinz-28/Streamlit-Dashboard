@@ -21,7 +21,6 @@ const usePlaneTextNode = (props) => {
 
     if (item.label == DELETE) {
       setAnchorEl(false)
-      //   console.log(props.intialNode, "nodewa");
     }
   };
 

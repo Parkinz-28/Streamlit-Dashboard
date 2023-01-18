@@ -50,6 +50,7 @@ import Expand from "./Expand.svg";
 import Collapse from "./Collapse.svg";
 import TaskNode from "./TaskNode.svg";
 import Rename from "./Rename.svg";
+import WarningTriangle from "./WarningTriangle.svg";
 import Flow from "./Flow.svg";
 import Text from "./Text.svg";
 
@@ -106,6 +107,7 @@ export const ICONS = {
   COLLAPSE: Collapse,
   TASKNODE: TaskNode,
   RENAME: Rename,
+  WARNINGTRIANGLE: WarningTriangle,
   FLOW: Flow,
   TEXT: Text
 };

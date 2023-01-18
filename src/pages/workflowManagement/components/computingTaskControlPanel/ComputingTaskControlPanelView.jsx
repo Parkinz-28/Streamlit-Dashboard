@@ -11,9 +11,10 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Close, Download, Play, Info, Search } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
+import { DataModelView } from "../../../../components";
 
 function ComputingTaskControlPanelView(props) {
-	const { anchorEl, open, panelToggle, calutating, displayPanel, setDisplayPanel, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
+	const { _modelData,anchorEl, open, panelToggle, calutating, displayPanel, setPanelToggle, setDisplayPanel, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
 	
 	const useStyles = makeStyles((theme) => ({
 		panelRoot: {
@@ -27,7 +28,7 @@ function ComputingTaskControlPanelView(props) {
 			width: "calc(100% - 16px)"
 		},
 		expanded: {
-			height: "calc(100vh - 45px)"
+			height: "calc(100vh - 105px)"
 		},
 		panelHeader: {
 			display: "flex",
@@ -91,7 +92,6 @@ function ComputingTaskControlPanelView(props) {
 		},
 		inputOutputContent: {
 			overflow: "auto",
-			padding: "10px 15px",
 			height: "calc(100% - 34px)"
 		}
 	}));
@@ -155,7 +155,7 @@ function ComputingTaskControlPanelView(props) {
 							<HvButton icon aria-label="Expand/Collapse">
 								<img src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
 							</HvButton>
-							<HvButton onClick={() => setDisplayPanel(false)} icon aria-label="Actions">
+							<HvButton onClick={() => { setDisplayPanel(false); setPanelToggle(false); }} icon aria-label="Actions">
 								<Close />
 							</HvButton>
 						</div>
@@ -171,7 +171,7 @@ function ComputingTaskControlPanelView(props) {
 								<Search className={classes.marginAlign} />
 							</div>
 							<div className={classes.inputOutputContent}>
-							
+								<DataModelView modelData={_modelData.input} />
 							</div>
 						</div>
 						<div className={classes.inputOutputItem}>
@@ -181,6 +181,7 @@ function ComputingTaskControlPanelView(props) {
 								<Search className={classes.alignRight} />
 							</div>
 							<div className={classes.inputOutputContent}>
+								<DataModelView modelData={_modelData.output} />
 							</div>
 						</div>
 					</div>

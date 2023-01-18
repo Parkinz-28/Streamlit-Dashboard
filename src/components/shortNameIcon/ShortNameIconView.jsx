@@ -74,6 +74,9 @@ const useStyles = makeStyles((theme) => ({
         background: theme.hv.palette.atmosphere.atmo5,
         padding: "4px 4px"
     },
+    h3Typo: {
+        fontSize: "1.17em"
+    }
 }));
 function ShortNameIconView(props) {
     const classes = useStyles();
@@ -81,7 +84,7 @@ function ShortNameIconView(props) {
         <>
             {props.iconType === shortNameIconType.Light ?
                 <div id='studyIcon' className={props.selected ? classes.colorCircle : classes.lightCircle}>
-                    <HvTypography variant="xxxsTitle" component="h6" className={props.selected ? classes.colorText : classes.lightText}>
+                    <HvTypography component="h6" className={[props.selected ? classes.colorText : classes.lightText, classes.h3Typo ]}>
                         {props.shortTitle}
                     </HvTypography>
                 </div> : props.iconType === shortNameIconType.Dark ?

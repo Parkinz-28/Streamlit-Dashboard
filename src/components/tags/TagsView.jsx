@@ -121,7 +121,7 @@ const TagsView = (props) => {
                 id="tagNameId"
                 inputProps={{ maxLength: 30 }}
                 disableClear
-                value={name}
+                value={name.toString()}
                 onChange={tagNameChange}
                 placeholder={t("EnterName")}
                 status={isTagPresent(name)}
@@ -146,7 +146,7 @@ const TagsView = (props) => {
                 id="tagValueId"
                 inputProps={{ maxLength: 30 }}
                 disableClear
-                value={value}
+                value={value.toString()}
                 onChange={tagValueChange}
                 status={isTagPresent(value)}
                 placeholder={t("EnterValue")}

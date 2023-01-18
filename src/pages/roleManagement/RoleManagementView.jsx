@@ -118,15 +118,19 @@ function RoleManagementView(props) {
 		},
 		inputBorderContainer: {
 			width: 0
+		},
+		h3Typo: {
+			fontSize: "1.17em"
 		}
 	}));
 
 	const classes = useStyles();
 	const { t } = useTranslation();
 	const privileges_data = (applicationRoles && applicationRoles.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_APP_ROLES)) || (studiesPrivileges && studiesPrivileges.privileges.includes(PRIVILEGES.STUDIES.ASSIGN_STUDY_ROLES));
-	let studyData = studiesData ? studiesData.map((study) => {
+	let studyData = studiesData ? studiesData.map((study, index) => {
 		return (
 			<HvListItem
+				key={index}
 				onClick={() => { handleRole(study); setSelectedAccess(t('StudiesLabel')) }}
 				selected={study.study_id === selectedStudy?.study_id}
 				className={classes.listItems}
@@ -134,11 +138,11 @@ function RoleManagementView(props) {
 					selected: classes.listSelected
 				}}
 				startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color={study.study_id === selectedStudy?.study_id ? "acce2" : "acce1"} status={study.study_id === selectedStudy?.study_id ? "acce2" : "acce1"}>
-					<HvTypography variant="xxxsTitle" component="h3" className={study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}>{study.short_name ? study.short_name.toUpperCase() : undefined}</HvTypography>
+					<HvTypography component="h3" className={[study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : '', classes.h3Typo ]}>{study.short_name ? study.short_name.toUpperCase() : undefined}</HvTypography>
 				</HvAvatar>}>
 				<div className={classes.studyGroupTextStyleContainer}>
 					<div id={"studyLabel_" + [study.study_id]} className={`${classes.studyGroupTextStyle} ${study.study_id === selectedStudy?.study_id ? classes.listSelectedColor : ''}`} >
-						<HvOverflowTooltip noWrap="true" data={study.name} placement="top" />
+						<HvOverflowTooltip noWrap={true} data={study.name} placement="top" />
 					</div>
 				</div>
 			</HvListItem>
@@ -148,13 +152,14 @@ function RoleManagementView(props) {
 	let roleData = rolesData ? rolesData.map((role, index) => {
 		return (
 			<HvListItem
+				key={index}
 				onClick={() => setRoleContent(role)}
 				className={classes.listItems}
 				classes={{
 					selected: classes.listSelected
 				}}
 				selected={role === roleContent}>
-				<HvTypography id={"rolesLabel_" + [role.description.split("|")[1].replace(" ", "_")]} noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${role === roleContent ? classes.listSelectedColor : ''}`}>
+				<HvTypography id={"rolesLabel_" + [role.description.split("|")[1].replace(" ", "_")]} noWrap={true} className={`${classes.studyTextStyle} ${classes.titleHighlight} ${role === roleContent ? classes.listSelectedColor : ''}`}>
 					{role.description.split("|")[1]}
 				</HvTypography>
 			</HvListItem>
@@ -173,10 +178,10 @@ function RoleManagementView(props) {
 							selected: classes.listSelected
 						}}
 						startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color={selectedAccess === t('ApplicationLabel') ? "acce2" : "acce1"} status={selectedAccess === t('ApplicationLabel') ? "acce2" : "acce1"}>
-							<HvTypography variant="xxxsTitle" component="h3" className={selectedAccess === t('ApplicationLabel') ? classes.listSelectedColor : ''}>A</HvTypography>
+							<HvTypography component="h3" className={[selectedAccess === t('ApplicationLabel') ? classes.listSelectedColor : '', classes.h3Typo ]}>A</HvTypography>
 						</HvAvatar>}
 						selected={selectedAccess === t('ApplicationLabel')}>
-						<HvTypography id={"applicationTitle"} noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${selectedAccess === t('ApplicationLabel') ? classes.listSelectedColor : ''}`}>
+						<HvTypography id={"applicationTitle"} noWrap={true} className={`${classes.studyTextStyle} ${classes.titleHighlight} ${selectedAccess === t('ApplicationLabel') ? classes.listSelectedColor : ''}`}>
 							{t('ApplicationLabel')}
 						</HvTypography>
 					</HvListItem>
@@ -187,10 +192,10 @@ function RoleManagementView(props) {
 								selected: classes.listSelected
 							}}
 							startAdornment={<HvAvatar backgroundColor="transparent" size="XS" color={selectedAccess === t('StudiesLabel') ? "acce2" : "acce1"} status={selectedAccess === t('StudiesLabel') ? "acce2" : "acce1"}>
-								<HvTypography variant="xxxsTitle" component="h3" className={selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}>S</HvTypography>
+								<HvTypography component="h3" className={[selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : '', classes.h3Typo ]}>S</HvTypography>
 							</HvAvatar>}
 						>
-							<HvTypography id={"studiesLabel"} noWrap="true" className={`${classes.studyTextStyle} ${classes.titleHighlight} ${selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}`}>
+							<HvTypography id={"studiesLabel"} noWrap={true} className={`${classes.studyTextStyle} ${classes.titleHighlight} ${selectedAccess === t('StudiesLabel') ? classes.listSelectedColor : ''}`}>
 								{t('StudiesLabel')}
 							</HvTypography>
 						</HvListItem>

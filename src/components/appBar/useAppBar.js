@@ -28,7 +28,7 @@ const useAppBar = () => {
     if (param[1] === ROUTECONTANT.PROJECT || param[1] === '') {
       setProjectNav(true);
     }
-  }, []);
+  }, [projectNavColor]);
 
 
   /**

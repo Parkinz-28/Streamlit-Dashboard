@@ -31,7 +31,6 @@ const useStudies = (props) => {
     const [editStudyRoles, setEditStudyRoles] = useState(false);
     const [newGroupsRoles, setNewGroupsRoles] = useState("");
     const roles = useSelector((appSlice) => appSlice.appPrivileges);
-    console.log('roles', roles);
     const cancelStudyMembersDialog = () => {
         setOpenStudyMembersDialog(false)
     };
