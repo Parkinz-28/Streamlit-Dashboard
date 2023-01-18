@@ -6,6 +6,7 @@ import { Login } from "../pages";
 import { makeStyles, useTheme } from "@mui/styles";
 import { HEADER_FIXED_HEIGHT } from "./../core/constants";
 import useApp from "./useApp";
+import { HvLoading } from "@hitachivantara/uikit-react-core";
 
 const useStyles = makeStyles((theme) => ({
   header: {
@@ -16,17 +17,21 @@ const useStyles = makeStyles((theme) => ({
   mainContainer: {
     position: "relative",
     zIndex: "0"
+  },
+  centerLoading: {
+    height: "calc(100vh - 50px)"
   }
 }));
 
 function AppView() {
-  const { isNotAuthorised , loading} = useApp();
+  const { isNotAuthorised, loadMainPage, userDetails } = useApp();
   const theme = useTheme();
   const classes = useStyles();
-  return ( 
+
+  return (
     <>
       <style>
-      {`
+        {`
         ::-webkit-scrollbar {
           width: 7px;
           height: 7px;
@@ -40,29 +45,27 @@ function AppView() {
         }
       `}
       </style>
-      {!loading &&
-        <div className="App">
+      <div className="App">
+        {loadMainPage &&
           <AuthenticatedTemplate>
-            {!isNotAuthorised &&
-              <header className={classes.header}>
-                <AppBarView />
-              </header>
-            }
-          </AuthenticatedTemplate>
-          <main className={classes.mainContainer}>
+            {!isNotAuthorised && <header className={classes.header}>
+              <AppBarView />
+            </header>}
+          </AuthenticatedTemplate>}
+        <main className={classes.mainContainer}>
+          {userDetails !== null ? loadMainPage ?
             <AuthenticatedTemplate>
               <AppRoutes isNotAuthorised={isNotAuthorised} />
-            </AuthenticatedTemplate>
-            <UnauthenticatedTemplate>
-              <Routes>
-                <Route exact path="/" element={<Login />} />
-                <Route path="*" element={<Navigate to={`/`} />} />
-              </Routes>
-            </UnauthenticatedTemplate>
-          </main>
-        </div>
-      }
-      </>
+            </AuthenticatedTemplate> : <HvLoading className={classes.centerLoading} /> : <></>}
+          <UnauthenticatedTemplate>
+            <Routes>
+              <Route exact path="/" element={<Login />} />
+              <Route path="*" element={<Navigate to={`/`} />} />
+            </Routes>
+          </UnauthenticatedTemplate>
+        </main>
+      </div>
+    </>
   );
 }
 

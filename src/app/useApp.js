@@ -3,7 +3,6 @@ import { ASSIGN_MEMBER } from "../core/services/dataService/role/mutations";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { useDispatch } from 'react-redux';
 import { setPrivileges } from "./appSlice";
-import { useNavigate } from 'react-router-dom';
 import { useMsal } from "@azure/msal-react";
 import { EventType } from "@azure/msal-browser";
 import { useState } from "react";
@@ -20,6 +19,7 @@ const useApp = () => {
 	const { instance } = useMsal();
 	const [getLazyPrivilege, { called, loading, data }] = useLazyQuery(GET_USER_ROLE_PRIVILEGES, { fetchPolicy: 'network-only' });
 	const dispatch = useDispatch();
+	const [loadMainPage, setLoadMainPage] = useState(false);
 	const [updateRole] = useMutation(ASSIGN_MEMBER);
 	const userDetails = instance.getActiveAccount();
 	const nameSplit = userDetails?.name.split(' ');
@@ -38,11 +38,13 @@ const useApp = () => {
 			}
 		}
 	};
+
 	if (called && !loading) {
 		if (data && data.get_my_privileges && data.get_my_privileges.length > 0) {
 			dispatch(setPrivileges(data));
 		}
 	}
+
 	if (!called) {
 		instance?.addEventCallback((message) => {
 			if (message.eventType === EventType.LOGIN_SUCCESS || message.eventType === EventType.HANDLE_REDIRECT_END) {
@@ -52,11 +54,12 @@ const useApp = () => {
 					}
 				}).then((res) => {
 					getLazyPrivilege();
+					setLoadMainPage(true);
 				});
 			}
 		});
 	}
-	return { isNotAuthorised: data?.get_my_privileges?.length === 0, loading };
+	return { isNotAuthorised: data?.get_my_privileges?.length === 0, loadMainPage, userDetails };
 
 };
 
