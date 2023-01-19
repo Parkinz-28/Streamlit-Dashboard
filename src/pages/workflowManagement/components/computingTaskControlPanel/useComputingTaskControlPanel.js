@@ -14,93 +14,93 @@ const useComputingTaskControlPanel = (props) => {
         "type": "Group",
         "displayName": "General",
         "calculation_settings": {
-            "type": "Group",
-            "displayName": "Calculation Settings",
+          "type": "Group",
+          "displayName": "Calculation Settings",
+          "calc_typedat": {
+            "type": "Parameter",
+            "displayName": "Calculation Type",
+            "description": "Calculation Type",
             "calc_typedat": {
-                "type": "Parameter",
-                "displayName": "Calculation Type",
-                "description": "Calculation Type",
-                "calc_typedat": {
-                    "type": "Property",
-                    "ui_type": "Dropdown",
-                    "value": "PQ capability",
-                    "options": [
-                        "PQ pairs",
-                        "PQ capability"
-                    ]
-                }
+              "type": "Property",
+              "ui_type": "Dropdown",
+              "value": "PQ capability",
+              "options": [
+                "PQ pairs",
+                "PQ capability"
+              ]
             }
+          }
         },
         "basic_data": {
-            "type": "Group",
-            "displayName": "Basic data",
-            "stationname": {
-                "type": "Parameter",
-                "displayName": "Station Name",
-                "description": "Station Name",
-                "value": {
-                    "type": "Property",
-                    "ui_type": "Textbox",
-                    "isEnabled": true,
-                    "value": "SwedenA",
-                    "value_type": "string"
-                }
-            },
-            "freq": {
-                "type": "Parameter",
-                "displayName": "freq",
-                "description": "Actual System Frequency",
-                "guiunit": {
-                    "type": "Property",
-                    "ui_type": "Dropdown",
-                    "isEnabled": true,
-                    "value": "Hz",
-                    "options": [
-                        "Hz"
-                    ]
-                },
-                "value": {
-                    "type": "Property",
-                    "ui_type": "Textbox",
-                    "isEnabled": true,
-                    "value": [],
-                    "value_type": "Array"
-                }
-            },
-            "udref": {
-                "type": "Parameter",
-                "displayName": "udref",
-                "description": "DC Voltage Reference",
-                "udrefdat": {
-                    "type": "Property",
-                    "ui_type": "Dropdown",
-                    "isEnabled": true,
-                    "value": "Ud=UdmaxrefN",
-                    "options": [
-                        "Ud=UdmaxrefN",
-                        "Ud=UdrefN",
-                        "Ud=UdrefN(oths)"
-                    ]
-                },
-                "guiunit": {
-                    "type": "Property",
-                    "ui_type": "Dropdown",
-                    "isEnabled": true,
-                    "value": "pu UdN",
-                    "options": [
-                        "pu UdN"
-                    ]
-                },
-                "value": {
-                    "type": "Property",
-                    "ui_type": "Textbox",
-                    "isEnabled": true,
-                    "value": [],
-                    "value_type": "Array"
-                }
+          "type": "Group",
+          "displayName": "Basic data",
+          "stationname": {
+            "type": "Parameter",
+            "displayName": "Station Name",
+            "description": "Station Name",
+            "value": {
+              "type": "Property",
+              "ui_type": "Textbox",
+              "isEnabled": true,
+              "value": "SwedenA",
+              "value_type": "string"
             }
+          },
+          "freq": {
+            "type": "Parameter",
+            "displayName": "freq",
+            "description": "Actual System Frequency",
+            "guiunit": {
+              "type": "Property",
+              "ui_type": "Dropdown",
+              "isEnabled": true,
+              "value": "Hz",
+              "options": [
+                "Hz"
+              ]
+            },
+            "value": {
+              "type": "Property",
+              "ui_type": "Textbox",
+              "isEnabled": true,
+              "value": [],
+              "value_type": "Array"
+            }
+          },
+          "udref": {
+            "type": "Parameter",
+            "displayName": "udref",
+            "description": "DC Voltage Reference",
+            "udrefdat": {
+              "type": "Property",
+              "ui_type": "Dropdown",
+              "isEnabled": true,
+              "value": "Ud=UdmaxrefN",
+              "options": [
+                "Ud=UdmaxrefN",
+                "Ud=UdrefN",
+                "Ud=UdrefN(oths)"
+              ]
+            },
+            "guiunit": {
+              "type": "Property",
+              "ui_type": "Dropdown",
+              "isEnabled": true,
+              "value": "pu UdN",
+              "options": [
+                "pu UdN"
+              ]
+            },
+            "value": {
+              "type": "Property",
+              "ui_type": "Textbox",
+              "isEnabled": true,
+              "value": [],
+              "value_type": "Array"
+            }
+          }
         }
-    },
+      },
       pcc_and_ac: {
         type: 'Group',
         displayName: 'PCC and AC',
@@ -160,7 +160,7 @@ const useComputingTaskControlPanel = (props) => {
       constraints: {},
       calculation: {},
     },
-    output:{
+    output: {
       general: {
         type: 'Group',
         displayName: 'General',
@@ -249,25 +249,25 @@ const useComputingTaskControlPanel = (props) => {
       constraints: {},
       calculation: {},
     }
-    
+
   };
 
-    useEffect(() => {
-        if (props.node) {
-            setDisplayPanel(true);
-        } else {
-            setDisplayPanel(false);
-      }
-    }, [props]);
-    
+  useEffect(() => {
+    if (props.node) {
+      setDisplayPanel(true);
+    } else {
+      setDisplayPanel(false);
+    }
+  }, [props]);
+
   /**
    * 
    * @param {*} event 
    * Click event to handle expand collapse the config panel
    */
   const handleExpandPanel = (event) => {
-		setPanelToggle(event);
-	}
+    setPanelToggle(event);
+  }
 
   /**
    * Click event to handle to start the calculating
@@ -306,8 +306,15 @@ const useComputingTaskControlPanel = (props) => {
     setOpen(false);
   };
 
+  const handlePanelClose = () => {
+    setDisplayPanel(false);
+    setPanelToggle(false);
+ //   props.handlePanelClose();
+
+  }
+
   return {
-   _modelData, anchorEl, open, panelToggle, calutating, displayPanel, setDisplayPanel, setPanelToggle, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate
+    _modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate
   };
 };
 

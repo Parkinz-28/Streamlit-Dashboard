@@ -1,7 +1,6 @@
 import ReactFlow, { Controls, Background, useNodesState, ReactFlowProvider } from "reactflow";
 import 'reactflow/dist/style.css';
 import PropTypes from "prop-types";
-import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "../../../../assets/icons/icons";
 import { useState } from "react";
@@ -9,7 +8,9 @@ import { makeStyles } from "@mui/styles";
 import WorkspaceDrawer from "../workspaceDrawer/WorkspaceDrawer";
 import Fab from '@mui/material/Fab';
 import useWorkspaceCanvas from "./useWorkspaceCanvas";
-import { TEXT_NODE } from "../../../../core/constants";
+import { taskNodeTypes } from "../../../../core/enums";
+import ComputingTaskControlPanelView from "../computingTaskControlPanel/ComputingTaskControlPanelView";
+import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
@@ -53,6 +54,7 @@ const WorkSpaceCanvas = (props) => {
     reactFlowWrapper,
     onRightClick,
     nodes,
+    edges,
     onNodesChange,
     setReactFlowInstance,
     nodeTypes,
@@ -61,15 +63,17 @@ const WorkSpaceCanvas = (props) => {
     setAddText,
     openDrawer,
     setOpenDrawer,
-    studyId,
-    setStudyId,
-    handleOpenDrawer
+    handleOpenDrawer,
+    onDragOver,
+    onDrop,
+    unSelectAllNodes,
+    handleSaveClick
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
 
   const openControlPanelClick = (event, node) => {
-    if (node.type == TEXT_NODE) {
+    if (node.type == taskNodeTypes.text) {
       return
     }
     props.nodeSelection(node);
@@ -79,7 +83,7 @@ const WorkSpaceCanvas = (props) => {
   return (
     <>
       <div className={classes.mainWrapper} ref={reactFlowWrapper}>
-        <WorkspaceHeaderView setStudyId={setStudyId} />
+			<WorkspaceHeaderView setStudyId={props.setStudyId} handleSaveClick={handleSaveClick} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage}/>
         <ReactFlowProvider >
           <div className={classes.wrapperStyle}>
             <div className={classes.flowStyle}>
@@ -89,11 +93,14 @@ const WorkSpaceCanvas = (props) => {
                 }}
                 onPaneClick={onRightClick}
                 nodes={nodes}
+                edges={edges}
                 nodeTypes={nodeTypes}
                 onNodesChange={onNodesChange}
                 proOptions={proOptions}
                 onInit={setReactFlowInstance}
                 attributionPosition="top-right"
+                onDragOver={onDragOver}
+                onDrop={onDrop}
               >
                 <Background />
                 <Controls showInteractive={props.ableLock} position="bottom-right" />
@@ -108,7 +115,8 @@ const WorkSpaceCanvas = (props) => {
                 </Fab>
               </ReactFlow>
             </div>
-            {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} studyId={studyId} />}
+            {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
+            <ComputingTaskControlPanelView node={props.selectedNode} handlePanelClose = {unSelectAllNodes} />
           </div>
         </ReactFlowProvider>
       </div>

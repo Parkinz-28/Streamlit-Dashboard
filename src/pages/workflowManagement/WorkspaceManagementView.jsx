@@ -4,23 +4,32 @@ import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
 import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
 import useWorkspaceManagement from "./useWorkspaceManagement";
-import { WorkSpaceCanvas, ComputingTaskControlPanelView } from "./components";
+import { WorkSpaceCanvas } from "./components";
+
+const useStyles = makeStyles((theme) => ({
+	mainWrapper: {
+		height: 'calc(100vh - 50px)',
+	}
+}));
 
 function WorkspaceManagementView(props) {
-	const { initialNodes, node, handleNodeSelection } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
-
-	const useStyles = makeStyles((theme) => ({
-		mainWrapper: {
-			height: 'calc(100vh - 50px)',
-		}
-	}));
+	const { node, handleNodeSelection, handleStudyChange, handleStageChange, studyId,stage, selectedStudies, currentWorkspace, setCurrentWorkspace} = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
 	const classes = useStyles();
 	const { t } = useTranslation();
 
 	return (
 		<div className={classes.mainWrapper}>
-			<WorkSpaceCanvas ableLock={false} intialNode={initialNodes} nodeSelection={handleNodeSelection} />
-			<ComputingTaskControlPanelView node={node} />
+			<WorkSpaceCanvas
+				ableLock={false}
+				setStudyId={handleStudyChange}
+				setStage={handleStageChange}
+				studyId={studyId}
+				stage={stage}
+				selectedNode={node}
+				selectedStudies = {selectedStudies}
+				currentWorkspace = {currentWorkspace}
+				setCurrentWorkspace = {setCurrentWorkspace}
+				nodeSelection={handleNodeSelection} />
 		</div>
 	);
 };

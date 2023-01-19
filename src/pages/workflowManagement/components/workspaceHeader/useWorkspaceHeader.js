@@ -4,30 +4,28 @@ import { GET_ALL_PROJECTS_STAGES, GET_PROJECT_SELECTED_STUDIES } from "../../../
 import { useEffect, useState } from "react";
 const useWorkspaceHeader = (props) => {
   const [search] = useSearchParams();
-  const selectedStage = search.get("type")?.toString();
-  const projectId = search.get("projectId")?.toString();
-  const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
-  const { loading: studyLoading, error: studyError, data: slectedStudies } = useQuery(GET_PROJECT_SELECTED_STUDIES, {
-    variables:
-    {
-      project_id: projectId
-    }
-  });
   const [selection, setSelection] = useState(0);
-  useEffect(() => {
-    props.setStudyId(slectedStudies?.study[0]?.study_id);
-  }, [slectedStudies])
+  const selectedStage = search.get("type")?.toString();
+  const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
+  const stages = [];
+ 
   const handleStudyTabsChange = (e, data, index) => {
     props.setStudyId(data.study_id);
     setSelection(index)
   };
-  const stage = [];
+
+  const handleStageChange = (value) => {
+    props.setStage(value);
+  };
+  
   stageData?.project_stage.map((data) => {
-    stage.push({
+    stages.push({
       label: data.description,
-      selected: data.description === selectedStage
+      data:data.name,
+      selected: data.name === selectedStage
     });
-  })
-  return { stage, selection, handleStudyTabsChange, slectedStudies, studyLoading };
+  });
+
+  return { stages, selection, handleStudyTabsChange,handleStageChange };
 }
 export default useWorkspaceHeader;

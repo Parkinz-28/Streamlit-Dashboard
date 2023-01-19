@@ -14,7 +14,7 @@ import Popper from '@mui/material/Popper';
 import { DataModelView } from "../../../../components";
 
 function ComputingTaskControlPanelView(props) {
-	const { _modelData,anchorEl, open, panelToggle, calutating, displayPanel, setPanelToggle, setDisplayPanel, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
+	const { _modelData,anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
 	
 	const useStyles = makeStyles((theme) => ({
 		panelRoot: {
@@ -109,7 +109,7 @@ function ComputingTaskControlPanelView(props) {
 							<img className={classes.nodeImage} src={ICONS.TASKNODE} alt="tasknode" />
 							<HvTypography variant="xxsTitle" component="p" classes={{
 								xxsTitle: classes.nodeTileStyle
-							}}>Calc Average</HvTypography>
+							}}>{props?.node?.data?.label}</HvTypography>
 							<HvButton category="semantic" icon aria-label="Info" onMouseLeave={handleClickInfoLeave} onMouseOver={handleClickInfoEnter}>
 								<Info />
 							</HvButton>
@@ -155,7 +155,7 @@ function ComputingTaskControlPanelView(props) {
 							<HvButton icon aria-label="Expand/Collapse">
 								<img src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
 							</HvButton>
-							<HvButton onClick={() => { setDisplayPanel(false); setPanelToggle(false); }} icon aria-label="Actions">
+							<HvButton onClick={() => { handlePanelClose();}} icon aria-label="Actions">
 								<Close />
 							</HvButton>
 						</div>

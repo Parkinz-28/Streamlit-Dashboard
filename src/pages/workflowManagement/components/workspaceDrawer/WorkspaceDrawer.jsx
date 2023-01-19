@@ -70,7 +70,9 @@ const WorkspaceDrawer = (props) => {
   const classes = useStyles();
   const appStyles = defaultAppStyles();
   const { t } = useTranslation();
-  const { handleCloseDrawer, resourceData, resourceLoading } = useWorkSpaceDrawer(props);
+  const { handleCloseDrawer, resourceData, resourceLoading, onDragStart } = useWorkSpaceDrawer(props);
+  ;
+
   return (
     <aside className={classes.panelStyle}>
       <HvPanel className={classes.panelStyle}>
@@ -102,8 +104,8 @@ const WorkspaceDrawer = (props) => {
                   <HvListContainer interactive condensed className={classes.listPostion}>
                     {data?.tasks?.length !== 0 ? data?.tasks?.map((insideData) => (
                       <>
-                        <HvListItem>
-                          <div className={classes.listStyle}>
+                        <HvListItem >
+                          <div className={classes.listStyle} onDragStart={(event) => onDragStart(event, JSON.stringify(insideData))}>
                             <img src={ICONS.COMPUTINGTASK}></img>
                             <HvLabel>{insideData.task_name ? insideData.task_name : t('NoTaskFound')}</HvLabel>
                           </div>

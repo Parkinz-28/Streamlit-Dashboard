@@ -20,6 +20,7 @@ import { useSelector } from "react-redux";
 import { useNavigate, createSearchParams } from 'react-router-dom';
 import ROUTECONTANT from "../../../../../core/routeConstants";
 import { EXECUTION_GROUP, TENDER_GROUP, EXPORT_GROUP } from "../../../../../core/constants";
+import { workspaceStageType } from "../../../../../core/enums";
 const useProjectCard = () => {
   /**
    * State displaying popper Menu,
@@ -261,13 +262,13 @@ const useProjectCard = () => {
    */
   const handleGropus = (label, data) => {
     if(label === EXPORT_GROUP){
-      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: "Expert Group", projectId: data?.project_id }).toString() })
+      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: workspaceStageType.EXPERT_GROUP, projectId: data?.project_id }).toString() })
     }
     if(label === TENDER_GROUP){
-      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: "Tender", projectId: data?.project_id }).toString() })
+      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: workspaceStageType.TENDER, projectId: data?.project_id }).toString() })
     }
     if(label === EXECUTION_GROUP){
-      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: "Execution", projectId: data?.project_id }).toString() })
+      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: workspaceStageType.EXECUTION, projectId: data?.project_id }).toString() })
     }
   };
   /**

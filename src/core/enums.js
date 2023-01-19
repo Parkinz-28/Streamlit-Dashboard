@@ -1,7 +1,5 @@
 import { createEnum } from "./utilities/misc";
 
-
-
 export const projectStatus = createEnum(['DRAFT', 'ACTIVE', 'COMPLETED', 'ARCHIVED']);
 export const projectListDisplayType = createEnum(['Grid', 'List']);
 export const shortNameIconType = createEnum(['Dark', 'Light', 'DarkSmall']);
@@ -11,4 +9,6 @@ export const computingApplicationEnum = createEnum(['Matlab', 'Python']);
 export const computingOSEnum = createEnum(['Window', 'Linux']);
 export const computingMesureEnum = createEnum(['Milliseconds', 'Seconds', 'Minutes', 'Hours']);
 export const taskNodeStates = createEnum(['Executed', 'NotExecuted', 'InProgress']);
+export const taskNodeTypes = createEnum(['text', 'task']);
+export const workspaceStageType = createEnum(['TENDER', 'EXPERT_GROUP','EXECUTION']);
 export const dataModelInputTypeEnum = createEnum(['checkBox', 'Number', 'Dropdown','Textbox']);

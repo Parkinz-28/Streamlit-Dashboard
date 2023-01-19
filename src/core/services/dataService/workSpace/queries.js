@@ -35,3 +35,14 @@ query GetGroupTasksByStudyId($study_id: Int!) {
     }
   }
 }`;
+
+export const GET_WORKSPACE_DETAIL = gql`
+query GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,
+  $stageName:String!) {
+  workspace(where:{_and:[{project_id:{_eq:$projectid}},
+    {study_id:{_eq:$studyid}},{stage_name:{_eq:$stageName}}]})
+    {
+      workspace_id,
+      workspace_jsonb
+    }
+  }`

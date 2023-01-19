@@ -66,36 +66,31 @@ const useStyles = makeStyles((theme) => ({
 
 const WorkspaceHeaderView = (props) => {
   const classes = useStyles();
-  const { stage, selection, handleStudyTabsChange, slectedStudies, studyLoading } = useWorkspaceHeader(props);
+  const { stages, selection, handleStudyTabsChange, handleStageChange } = useWorkspaceHeader(props);
   return (
     <>
-      {!studyLoading ?
         <HvContainer
-          className={classes.appBorder}
-          classes={{
-            header: classes.noBoxShadow,
-          }}>
+          className={classes.appBorder}>
           <div className={classes.workspaceDetailsLeft}>
-            <HvDropdown values={stage} classes={{
+            <HvDropdown values={stages} classes={{
               dropdownHeader: classes.dropHeader,
               rootList: classes.dropRootList,
               label: classes.labelSelected,
-            }} />
+            }} onChange={handleStageChange} value={props.stage} />
+
             <HvMultiButton id="tabs-main" className={classes.studyTabStyle} classes={{
               button: classes.multiButtonClass,
               root: classes.multiButtonRoot
             }}>
-              {slectedStudies?.study?.map((data, index) => (
+              {props.selectedStudies?.study?.map((data, index) => (
                 <HvButton key={index} id={index} className={classes.studyTabStyle} selected={selection === index} onClick={(e) => handleStudyTabsChange(e, data, index)}>{data?.short_name}</HvButton>
               ))}
             </HvMultiButton>
           </div>
           <div className={classes.workspaceSave}>
-            <HvButton startIcon={<CompletedStep color={'atmo1'} />}>Save</HvButton>
+            <HvButton startIcon={<CompletedStep color={'atmo1'} />} onClick={props.handleSaveClick}>Save</HvButton>
           </div>
         </HvContainer>
-        : <HvLoading className={classes.loaderContainer} />
-      }
     </>
   )
 };

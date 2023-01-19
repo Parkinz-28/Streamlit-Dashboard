@@ -7,10 +7,17 @@ const useWorkSpaceDrawer = (props) => {
     {
       study_id: props.studyId
     }
-  })
+  });
+
   const handleCloseDrawer = () => {
     props.setOpenDrawer(false);
   }
-  return { handleCloseDrawer, resourceData, resourceLoading };
+
+  const onDragStart = (event,label) => {
+    event.dataTransfer.setData('application/reactflow', label);
+    event.dataTransfer.effectAllowed = 'move';
+  }
+
+  return { handleCloseDrawer, resourceData, resourceLoading,onDragStart };
 };
 export default useWorkSpaceDrawer;
