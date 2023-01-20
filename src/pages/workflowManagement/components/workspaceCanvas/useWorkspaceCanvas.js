@@ -19,6 +19,7 @@ const useWorkspaceCanvas = (props) => {
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
   const [addText, setAddText] = useState(false);
   const [openDrawer, setOpenDrawer] = useState(false);
+  const [panel, setPanel] = useState(false);
   const [createWorkSpace] = useMutation(CREATE_WORKSPACE);
   const [updateWorkSpace] = useMutation(UPDATE_WORKSPACE);
   const [searchParams] = useSearchParams();
@@ -178,6 +179,12 @@ const useWorkspaceCanvas = (props) => {
     });
   }
 
+  /**
+   * Handling the bottom drawer for show zoom in out control in UI
+   */
+  const handleOpenPanel = () => {
+    setPanel(true);
+  }
 
   return {
     reactFlowWrapper,
@@ -196,7 +203,10 @@ const useWorkspaceCanvas = (props) => {
     onDragOver,
     onDrop,
     unSelectAllNodes,
-    handleSaveClick
+    handleSaveClick,    
+    panel,
+    setPanel,
+    handleOpenPanel
   };
 };
 
