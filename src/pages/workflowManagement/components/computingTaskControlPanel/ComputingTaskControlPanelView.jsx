@@ -7,7 +7,8 @@ import {
 	HvTypography,
 	HvButton,
 	HvContainer,
-	HvPanel
+	HvPanel,
+	HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import { Close, Download, Play, Info, Search } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
@@ -155,9 +156,11 @@ function ComputingTaskControlPanelView(props) {
 							<HvButton icon aria-label="Expand/Collapse">
 								<img src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
 							</HvButton>
+							<HvTooltip placement="bottom" title={<HvTypography position="bottom">Close</HvTypography>}>
 							<HvButton onClick={() => { handlePanelClose();}} icon aria-label="Actions">
 								<Close />
 							</HvButton>
+							</HvTooltip>
 						</div>
 					</HvContainer>
 					<div className={classes.inputOutputContainer}>
