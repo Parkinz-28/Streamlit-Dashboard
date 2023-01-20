@@ -309,8 +309,8 @@ const useComputingTaskControlPanel = (props) => {
   const handlePanelClose = () => {
     setDisplayPanel(false);
     setPanelToggle(false);
- //   props.handlePanelClose();
-
+    props.setPanel(false);
+    props.unSelectNode();
   }
 
   return {

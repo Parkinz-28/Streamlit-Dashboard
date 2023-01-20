@@ -76,6 +76,7 @@ function ComputingTaskControlPanelView(props) {
 		},
 		inputOutputItem: {
 			minWidth: "calc(100vh - -25px)",
+			maxWidth: "100%",
 			"&:first-child": {
 				borderRight: `2px solid  ${theme.hv.palette.atmosphere.atmo3}`
 			}
@@ -116,7 +117,7 @@ function ComputingTaskControlPanelView(props) {
 							<Popper
 								open={open}
 								anchorEl={anchorEl}
-								placement="right-start"
+								placement="bottom-end"
 								className={classes.popperStyle}
 								modifiers={[
 									{
@@ -137,7 +138,7 @@ function ComputingTaskControlPanelView(props) {
 								{t("Download")}
 							</HvButton>
 							{!calutating &&
-								<HvButton category="ghost" startIcon={<Play />} aria-label="Play" onClick={handleCalculate}>
+								<HvButton disabled category="ghost" startIcon={<Play />} aria-label="Play" onClick={handleCalculate}>
 									{t("Calculate")}
 								</HvButton>
 							}

@@ -47,6 +47,10 @@ const useStyles = makeStyles((theme) => ({
     height: "100%",
     width: "100%"
   },
+  controlPosition: {
+    bottom: 260,
+    top: "auto !important"
+  }
 }));
 
 const WorkSpaceCanvas = (props) => {
@@ -67,7 +71,10 @@ const WorkSpaceCanvas = (props) => {
     onDragOver,
     onDrop,
     unSelectAllNodes,
-    handleSaveClick
+    handleSaveClick,    
+    panel,
+    setPanel,
+    handleOpenPanel
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
@@ -78,6 +85,7 @@ const WorkSpaceCanvas = (props) => {
     }
     props.nodeSelection(node);
     setOpenDrawer(false);
+    handleOpenPanel();
   }
 
   return (
@@ -103,7 +111,7 @@ const WorkSpaceCanvas = (props) => {
                 onDrop={onDrop}
               >
                 <Background />
-                <Controls showInteractive={props.ableLock} position="bottom-right" />
+                <Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
                 {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
                   <Add />
                 </Fab>}
@@ -116,7 +124,7 @@ const WorkSpaceCanvas = (props) => {
               </ReactFlow>
             </div>
             {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
-            <ComputingTaskControlPanelView node={props.selectedNode} handlePanelClose = {unSelectAllNodes} />
+            {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} />}
           </div>
         </ReactFlowProvider>
       </div>
