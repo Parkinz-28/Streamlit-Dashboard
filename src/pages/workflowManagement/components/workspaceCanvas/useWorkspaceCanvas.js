@@ -3,14 +3,11 @@ import TaskNode from "../workspaceNodes/taskNode/TaskNode";
 import TextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { useEdgesState, useNodesState, useReactFlow } from "reactflow";
 import { taskNodeTypes } from "../../../../core/enums";
-import {
-  CREATE_WORKSPACE,
-  UPDATE_WORKSPACE,
-} from "../../../../core/services/dataService/workSpace/mutations";
-import { useParams } from "react-router-dom";
+import { CREATE_WORKSPACE, UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
+import { useParams } from 'react-router-dom'
 import { useMutation } from "@apollo/client";
 import { SUCCESS, ERROR, CLICK_AWAY } from "../../../../core/constants";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 
 const nodeTypes = {
   text: TextNode,
@@ -19,12 +16,8 @@ const nodeTypes = {
 
 const useWorkspaceCanvas = (props) => {
   const reactFlowWrapper = useRef(null);
-  const [nodes, setNodes, onNodesChange] = useNodesState(
-    props.currentWorkspace.nodes
-  );
-  const [edges, setEdges, onEdgesChange] = useEdgesState(
-    props.currentWorkspace.edges
-  );
+  const [nodes, setNodes, onNodesChange] = useNodesState(props.currentWorkspace.nodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(props.currentWorkspace.edges);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
   const [addText, setAddText] = useState(false);
   const [openDrawer, setOpenDrawer] = useState(false);
@@ -39,7 +32,7 @@ const useWorkspaceCanvas = (props) => {
 
   const keydownHandler = (event) => {
     let charCode = String.fromCharCode(event.which).toLowerCase();
-    if ((event.ctrlKey || event.metaKey) && charCode === "s") {
+    if ((event.ctrlKey || event.metaKey) && charCode === 's') {
       event.preventDefault();
       handleSaveClick();
     }
@@ -47,48 +40,46 @@ const useWorkspaceCanvas = (props) => {
 
   useEffect(() => {
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
-      onRestore(
-        JSON.parse(
-          JSON.stringify({ ...props.currentWorkspace.workspace_jsonb })
-        )
-      );
+      onRestore(JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb })));
     }
   }, [props.currentWorkspace.workspace_jsonb, reactFlowInstance]);
 
   const getId = () => `${reactFlowInstance.getNodes().length + 1}`;
 
-  const onRightClick = (event) => {
-    event.preventDefault();
-    let nodeId = getId(props.currentWorkspace.workspace_jsonb.nodes.length);
-    const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+  const onRightClick = (
+    (event) => {
+      event.preventDefault();
+      let nodeId = getId(props.currentWorkspace.workspace_jsonb.nodes.length);
+      const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
 
-    // check if the dropped element is valid
-    const position = reactFlowInstance.project({
-      x: event.clientX - reactFlowBounds.left,
-      y: event.clientY - 85 - reactFlowBounds.top,
-    });
+      // check if the dropped element is valid
+      const position = reactFlowInstance.project({
+        x: event.clientX - reactFlowBounds.left,
+        y: event.clientY - 85 - reactFlowBounds.top,
+      });
 
-    const newNode = {
-      id: nodeId,
-      type: taskNodeTypes.text,
-      position,
-      data: { id: nodeId },
-    };
+      const newNode = {
+        id: nodeId,
+        type: taskNodeTypes.text,
+        position,
+        data: { id: nodeId },
+      };
 
-    if (addText) {
-      reactFlowInstance.addNodes(newNode);
-      setAddText(false);
+      if (addText) {
+        reactFlowInstance.addNodes(newNode);
+        setAddText(false);
+      }
     }
-  };
+
+  );
+
 
   const unSelectAllNodes = () => {
-    reactFlowInstance.setNodes(
-      reactFlowInstance.getNodes().map((value, index) => {
-        value.selected = false;
-        return value;
-      })
-    );
-  };
+    reactFlowInstance.setNodes(reactFlowInstance.getNodes().map((value, index) => {
+      value.selected = false;
+      return value;
+    }));
+  }
 
   const handleOpenDrawer = () => {
     setOpenDrawer(true);
@@ -109,54 +100,49 @@ const useWorkspaceCanvas = (props) => {
     event.dataTransfer.dropEffect = "move";
   }, []);
 
-  const onDrop = (event) => {
-    event.preventDefault();
-    let nodeId = getId(props.currentWorkspace.workspace_jsonb.nodes.length);
-    const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
-    const data = JSON.parse(
-      event.dataTransfer.getData("application/reactflow")
-    );
+  const onDrop = (
+    (event) => {
+      event.preventDefault();
+      let nodeId = getId(props.currentWorkspace.workspace_jsonb.nodes.length);
+      const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+      const data = JSON.parse(event.dataTransfer.getData("application/reactflow"));
 
-    const position = reactFlowInstance.project({
-      x: event.clientX - reactFlowBounds.left,
-      y: event.clientY - 85 - reactFlowBounds.top,
-    });
+      const position = reactFlowInstance.project({
+        x: event.clientX - reactFlowBounds.left,
+        y: event.clientY - 85 - reactFlowBounds.top,
+      });
 
-    const newNode = {
-      id: nodeId,
-      type: taskNodeTypes.task,
-      position,
-      data: { label: data?.task_name, id: nodeId, taskId: data?.task_id },
-    };
-    reactFlowInstance.addNodes(newNode);
-  };
+      const newNode = {
+        id: nodeId,
+        type: taskNodeTypes.task,
+        position,
+        data: { label: data?.task_name, id: nodeId, taskId: data?.task_id },
+      };
+      reactFlowInstance.addNodes(newNode);
+    }
 
-  const onRestore = (flow) => {
+  );
+
+  const onRestore = ((flow) => {
     const restoreFlow = async () => {
       if (flow) {
-        const {
-          x = 0,
-          y = 0,
-          zoom = 1,
-        } = flow.viewport ? flow.viewport : { x: 0, y: 0, zoom: 1 };
+        const { x = 0, y = 0, zoom = 1 } = flow.viewport ? flow.viewport : { x: 0, y: 0, zoom: 1 };
         setNodes(flow.nodes || []);
         setEdges(flow.edges || []);
         reactFlowInstance.setViewport({ x, y, zoom });
       }
     };
     restoreFlow();
-  };
+  });
 
-  const onSave = useCallback(
-    (handleSaveCallback) => {
-      if (reactFlowInstance) {
-        const flow = reactFlowInstance.toObject();
-        if (handleSaveCallback)
-          handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
-      }
-    },
-    [reactFlowInstance]
-  );
+  const onSave = useCallback((handleSaveCallback) => {
+    if (reactFlowInstance) {
+      const flow = reactFlowInstance.toObject();
+      if (handleSaveCallback)
+        handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
+    }
+  }, [reactFlowInstance])
+
 
   const handleSaveClick = () => {
     onSave((nodes, edges, viewport) => {
@@ -166,62 +152,49 @@ const useWorkspaceCanvas = (props) => {
             objects: {
               study_id: props.studyId,
               stage_name: props.stage,
-              project_id: urlProjectId,
-            },
-          },
-        })
-          .then((res) => {
-            var workspace = { ...props.currentWorkspace };
-            workspace.workspace_id = res.data.insert_workspace.returning[0];
-            props.setCurrentWorkspace(workspace);
-            updateWorkspaceData(
-              res.data.insert_workspace.returning[0].workspace_id,
-              nodes,
-              edges,
-              viewport
-            );
-          })
-          .catch((error) => {
-            setVariant(ERROR);
-            setSnackMessage(t("WorkspaceFailedMsg"));
-            setOpenSnack(true);
-          });
+              project_id: urlProjectId
+            }
+          }
+        }).then(res => {
+          var workspace = { ...props.currentWorkspace };
+          workspace.workspace_id = res.data.insert_workspace.returning[0];
+          props.setCurrentWorkspace(workspace);
+          updateWorkspaceData(res.data.insert_workspace.returning[0].workspace_id, nodes, edges, viewport);
+        }).catch(error => {
+          setVariant(ERROR);
+          setSnackMessage(t("WorkspaceFailedMsg"));
+          setOpenSnack(true);
+        });
       } else {
-        updateWorkspaceData(
-          props?.currentWorkspace?.workspace_id,
-          nodes,
-          edges,
-          viewport
-        );
+        updateWorkspaceData(props?.currentWorkspace?.workspace_id, nodes, edges, viewport);
       }
     });
-  };
+  }
+
 
   const updateWorkspaceData = (workSpaceId, nodes, edges, viewport) => {
     updateWorkSpace({
       variables: {
-        workspaceid: workSpaceId,
-        workspacejson: {
-          project_id: urlProjectId,
-          workspaceId: workSpaceId,
-          stageName: props.stage,
-          study_id: props.studyId,
-          nodes: nodes,
-          edges: edges,
-          viewport: viewport,
-        },
-      },
-    })
-      .then((res) => {
-        setVariant(SUCCESS);
-        setSnackMessage(t("WorkspaceSuccessMsg"));
-        setOpenSnack(true);
-      })
-      .catch((error) => {
-        setVariant(ERROR);
-        setSnackMessage(t("WorkspaceFailedMsg"));
-        setOpenSnack(true);
-      });
+        "workspaceid": workSpaceId,
+        "workspacejson": {
+          "project_id": urlProjectId,
+          "workspaceId": workSpaceId,
+          "stageName": props.stage,
+          "study_id": props.studyId,
+          "nodes": nodes,
+          "edges": edges,
+          "viewport": viewport
+        }
+      }
+    }).then(res => {
+      setVariant(SUCCESS);
+      setSnackMessage(t("WorkspaceSuccessMsg"));
+      setOpenSnack(true);
+    }).catch(error => {
+      setVariant(ERROR);
+      setSnackMessage(t("WorkspaceFailedMsg"));
+      setOpenSnack(true);
+    });
   };
 
   const handleSnackClose = (event, reason) => {
@@ -233,7 +206,7 @@ const useWorkspaceCanvas = (props) => {
    */
   const handleOpenPanel = () => {
     setPanel(true);
-  };
+  }
 
   return {
     reactFlowWrapper,
@@ -263,7 +236,7 @@ const useWorkspaceCanvas = (props) => {
     keydownHandler,
     panel,
     setPanel,
-    handleOpenPanel,
+    handleOpenPanel
   };
 };
 
