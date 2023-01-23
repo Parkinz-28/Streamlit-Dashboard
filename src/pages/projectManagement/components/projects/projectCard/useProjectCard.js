@@ -6,7 +6,7 @@ import {
   UNPIN_PROJECT,
   UPDATE_PROJECT_STATUS
 } from "../../../../../core/services/dataService/projects/mutations";
-import { useMutation,useLazyQuery } from "@apollo/client";
+import { useMutation, useLazyQuery } from "@apollo/client";
 import { CLICK_AWAY, ARCHIVED, ARCHIVE, UNARCHIVE } from "../../../../../core/constants";
 import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "../../../../../core/config";
 import {
@@ -40,8 +40,8 @@ const useProjectCard = () => {
   const [applicationRoles, setApplicationRoles] = useState("")
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
   const [openEditProject, setOpenEditProject] = useState(false);
-  const [getProjectDetails, {refetch}] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
-  const [selectedProjectData,setSelectedProjectData] = useState({});
+  const [getProjectDetails, { refetch }] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
+  const [selectedProjectData, setSelectedProjectData] = useState({});
   const [variant, setVariant] = useState("");
   const [snackMessage, setSnackMessage] = useState("");
   const [openEditProjectSnack, setOpenEditProjectSnack] = useState(false);
@@ -80,22 +80,22 @@ const useProjectCard = () => {
     ]
   })
 
-    useEffect(()=>{
-      if(roles?.application.length > 0){
-        setApplicationRoles(roles?.application)
-      }
-      if(roles?.projects.length > 0){
-        setProjectRoles(roles?.projects)
-      }
-    },[])
-  const openPanel = (item, data,isPinnedClicked, setIsPinnedClicked) => {
+  useEffect(() => {
+    if (roles?.application.length > 0) {
+      setApplicationRoles(roles?.application)
+    }
+    if (roles?.projects.length > 0) {
+      setProjectRoles(roles?.projects)
+    }
+  }, [])
+  const openPanel = (item, data, isPinnedClicked, setIsPinnedClicked) => {
     /**
      *  to get the context menu unique id for popper placement
      */
     // setOpen([item.id]);
-    if(item.id === EDIT_PROJECT) {
-      getProjectDetails({ variables: {projectid: data?.project_id}})
-      .then(res => {setSelectedProjectData(res?.data?.project[0]); setOpenEditProject(true);})
+    if (item.id === EDIT_PROJECT) {
+      getProjectDetails({ variables: { projectid: data?.project_id } })
+        .then(res => { setSelectedProjectData(res?.data?.project[0]); setOpenEditProject(true); })
       refetch();
     }
     setOpenDialog(item.id === MEMBER ? true : null)
@@ -261,14 +261,14 @@ const useProjectCard = () => {
    * Displaying expert group popup
    */
   const handleGropus = (label, data) => {
-    if(label === EXPORT_GROUP){
-      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: workspaceStageType.EXPERT_GROUP, projectId: data?.project_id }).toString() })
+    if (label === EXPORT_GROUP) {
+      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}/${workspaceStageType.EXPERT_GROUP}` })
     }
-    if(label === TENDER_GROUP){
-      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: workspaceStageType.TENDER, projectId: data?.project_id }).toString() })
+    if (label === TENDER_GROUP) {
+      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}/${workspaceStageType.TENDER}` })
     }
-    if(label === EXECUTION_GROUP){
-      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}`, search: createSearchParams({ type: workspaceStageType.EXECUTION, projectId: data?.project_id }).toString() })
+    if (label === EXECUTION_GROUP) {
+      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}/${workspaceStageType.EXECUTION}` })
     }
   };
   /**

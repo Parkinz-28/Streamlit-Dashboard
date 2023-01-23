@@ -29,9 +29,7 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   listStyle: {
-    display: "flex",
-    alignItems: "top",
-    alignContent: "top"
+    fontWeight: 'bold',
   },
   loaderContainer: {
     display: "flex",
@@ -68,6 +66,17 @@ const useStyles = makeStyles((theme) => ({
     padding: 0,
     height: "calc(100vh - 210px)",
     overflow: "auto"
+  },
+  descriptionStyle: {
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    lineHeight: "12px",
+    paddingLeft: "32px",
+    marginLeft: "6px"
+  },
+  iconStyle: {
+    marginRight: "5px"
   }
 }));
 
@@ -92,12 +101,12 @@ const WorkspaceDrawer = (props) => {
                 <HvTypography variant="xxsTitle">{t('AddTask')}</HvTypography>
               </div>
               <HvTooltip placement="bottom" title={<HvTypography position="bottom">{t("Close")}</HvTypography>}>
-              <HvButton startIcon={
-                <Close
-                  id="closeBtn"
-                  iconSize="S"
-                />} category="semantic" className={classes.closeBtnStyle} onClick={handleCloseDrawer} />
-                </HvTooltip>
+                <HvButton startIcon={
+                  <Close
+                    id="closeBtn"
+                    iconSize="S"
+                  />} category="semantic" className={classes.closeBtnStyle} onClick={handleCloseDrawer} />
+              </HvTooltip>
             </div>
             <HvInput
               className={appStyles.inputDefaultStyle}
@@ -111,13 +120,23 @@ const WorkspaceDrawer = (props) => {
                   <HvListContainer interactive condensed className={classes.listPostion}>
                     {data?.tasks?.length !== 0 ? data?.tasks?.map((insideData) => (
                       <>
-                        <HvListItem >
-                          <div className={classes.listStyle} onDragStart={(event) => onDragStart(event, JSON.stringify(insideData))}>
-                            <img src={ICONS.COMPUTINGTASK}></img>
-                            <HvLabel>{insideData.task_name ? insideData.task_name : t('NoTaskFound')}</HvLabel>
-                          </div>
+                        <HvListItem startAdornment={<img src={ICONS.COMPUTINGTASK} className={classes.iconStyle}></img>} onDragStart={(event) => onDragStart(event, JSON.stringify(insideData))} className={classes.listStyle}>
+                          {insideData.task_name ? insideData.task_name : t('NoTaskFound')}
                         </HvListItem>
-                        {insideData.description !== "" && <HvListItem>{insideData.description}</HvListItem>}
+                        {insideData.description !== "" &&
+                          <HvListItem>
+                            <HvTooltip
+                              title={
+                                <HvTypography>
+                                  {insideData.description}
+                                </HvTypography>
+                              }
+                            >
+                              <HvTypography className={classes.descriptionStyle} component="div" variant="vizText">
+                                {insideData.description}
+                              </HvTypography>
+                            </HvTooltip>
+                          </HvListItem>}
                       </>
                     )) :
                       <div className={classes.headerContent} >

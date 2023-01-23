@@ -1,31 +1,45 @@
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useLazyQuery } from "@apollo/client";
 import { GET_ALL_PROJECTS_STAGES, GET_PROJECT_SELECTED_STUDIES } from "../../../../core/services/dataService/workSpace/queries";
 import { useEffect, useState } from "react";
+import ROUTECONTANT from "../../../../core/routeConstants";
+
 const useWorkspaceHeader = (props) => {
-  const [search] = useSearchParams();
+  const [selectedStudyData, setSelectedStudyData] = useState([]);
+  const { urlProjectId, urlProjectStage } = useParams();
+  let navigate = useNavigate();
   const [selection, setSelection] = useState(0);
-  const selectedStage = search.get("type")?.toString();
   const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
   const stages = [];
- 
+  useEffect(() => {
+    props.selectedStudies?.project[0]?.selected_studies?.map((data) => {
+      props.selectedStudies?.study?.map((studyData, index) => {
+        if (data === studyData.study_id) {
+          setSelectedStudyData(oldValue => [...oldValue, studyData]);
+        }
+      })
+    });
+  }, [props.selectedStudies]);
+
   const handleStudyTabsChange = (e, data, index) => {
     props.setStudyId(data.study_id);
     setSelection(index)
   };
 
-  const handleStageChange = (value) => {
-    props.setStage(value);
+  const handleStageChange = (selection) => {
+    stages.map(obj => selection.label === obj.label);
+    props.setStage(selection.data);
+    navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}`)
   };
-  
+
   stageData?.project_stage.map((data) => {
     stages.push({
       label: data.description,
-      data:data.name,
-      selected: data.name === selectedStage
+      data: data.name,
+      selected: data.name === props.stage
     });
   });
 
-  return { stages, selection, handleStudyTabsChange,handleStageChange };
+  return { stages, selection, handleStudyTabsChange, handleStageChange, selectedStudyData };
 }
 export default useWorkspaceHeader;

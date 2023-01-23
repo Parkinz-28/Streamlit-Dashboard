@@ -11,6 +11,7 @@ import useWorkspaceCanvas from "./useWorkspaceCanvas";
 import { taskNodeTypes } from "../../../../core/enums";
 import ComputingTaskControlPanelView from "../computingTaskControlPanel/ComputingTaskControlPanelView";
 import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
+import { SnackBarView } from "../../../../components";
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
@@ -71,7 +72,15 @@ const WorkSpaceCanvas = (props) => {
     onDragOver,
     onDrop,
     unSelectAllNodes,
-    handleSaveClick,    
+    handleSaveClick,
+    openSnack,
+    setOpenSnack,
+    variant,
+    setVariant,
+    snackMessage,
+    setSnackMessage,
+    handleSnackClose,
+    keydownHandler,
     panel,
     setPanel,
     handleOpenPanel
@@ -90,8 +99,8 @@ const WorkSpaceCanvas = (props) => {
 
   return (
     <>
-      <div className={classes.mainWrapper} ref={reactFlowWrapper}>
-			<WorkspaceHeaderView setStudyId={props.setStudyId} handleSaveClick={handleSaveClick} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage}/>
+      <div className={classes.mainWrapper} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
+        <WorkspaceHeaderView setStudyId={props.setStudyId} handleSaveClick={handleSaveClick} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} />
         <ReactFlowProvider >
           <div className={classes.wrapperStyle}>
             <div className={classes.flowStyle}>
@@ -127,6 +136,12 @@ const WorkSpaceCanvas = (props) => {
             {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} />}
           </div>
         </ReactFlowProvider>
+        <SnackBarView
+          openSnack={openSnack}
+          handleSnackClose={handleSnackClose}
+          snackMessage={snackMessage}
+          variant={variant}
+        />
       </div>
     </>
   );

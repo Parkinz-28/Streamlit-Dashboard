@@ -1,7 +1,8 @@
-import { HvLoading, HvButton, HvDropdown, HvGrid, HvMultiButton, HvContainer } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvDropdown, HvMultiButton, HvContainer } from "@hitachivantara/uikit-react-core";
 import { CompletedStep } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import useWorkspaceHeader from "./useWorkspaceHeader";
+import { useTranslation } from 'react-i18next';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -66,31 +67,33 @@ const useStyles = makeStyles((theme) => ({
 
 const WorkspaceHeaderView = (props) => {
   const classes = useStyles();
-  const { stages, selection, handleStudyTabsChange, handleStageChange } = useWorkspaceHeader(props);
+  const { stages, selection, handleStudyTabsChange, handleStageChange, selectedStudyData } = useWorkspaceHeader(props);
+  const { t } = useTranslation();
+
   return (
     <>
-        <HvContainer
-          className={classes.appBorder}>
-          <div className={classes.workspaceDetailsLeft}>
-            <HvDropdown values={stages} classes={{
-              dropdownHeader: classes.dropHeader,
-              rootList: classes.dropRootList,
-              label: classes.labelSelected,
-            }} onChange={handleStageChange} value={props.stage} />
+      <HvContainer
+        className={classes.appBorder}>
+        <div className={classes.workspaceDetailsLeft}>
+          <HvDropdown values={stages} classes={{
+            dropdownHeader: classes.dropHeader,
+            rootList: classes.dropRootList,
+            label: classes.labelSelected,
+          }} onChange={handleStageChange} />
 
-            <HvMultiButton id="tabs-main" className={classes.studyTabStyle} classes={{
-              button: classes.multiButtonClass,
-              root: classes.multiButtonRoot
-            }}>
-              {props.selectedStudies?.study?.map((data, index) => (
-                <HvButton key={index} id={index} className={classes.studyTabStyle} selected={selection === index} onClick={(e) => handleStudyTabsChange(e, data, index)}>{data?.short_name}</HvButton>
-              ))}
-            </HvMultiButton>
-          </div>
-          <div className={classes.workspaceSave}>
-            <HvButton startIcon={<CompletedStep color={'atmo1'} />} onClick={props.handleSaveClick}>Save</HvButton>
-          </div>
-        </HvContainer>
+          <HvMultiButton id="tabs-main" className={classes.studyTabStyle} classes={{
+            button: classes.multiButtonClass,
+            root: classes.multiButtonRoot
+          }}>
+            {selectedStudyData?.map((data, index) => (
+              <HvButton key={index} id={index} className={classes.studyTabStyle} selected={selection === index} onClick={(e) => handleStudyTabsChange(e, data, index)}>{data?.short_name}</HvButton>
+            ))}
+          </HvMultiButton>
+        </div>
+        <div className={classes.workspaceSave}>
+          <HvButton startIcon={<CompletedStep color={'atmo1'} />} onClick={props.handleSaveClick}>{t('Save')}</HvButton>
+        </div>
+      </HvContainer>
     </>
   )
 };

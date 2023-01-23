@@ -4,8 +4,10 @@ import TextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { useEdgesState, useNodesState, useReactFlow } from "reactflow";
 import { taskNodeTypes } from "../../../../core/enums";
 import { CREATE_WORKSPACE, UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
-import { useSearchParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useMutation } from "@apollo/client";
+import { SUCCESS, ERROR, CLICK_AWAY } from "../../../../core/constants";
+import { useTranslation } from 'react-i18next';
 
 const nodeTypes = {
   text: TextNode,
@@ -22,11 +24,23 @@ const useWorkspaceCanvas = (props) => {
   const [panel, setPanel] = useState(false);
   const [createWorkSpace] = useMutation(CREATE_WORKSPACE);
   const [updateWorkSpace] = useMutation(UPDATE_WORKSPACE);
-  const [searchParams] = useSearchParams();
+  const { urlProjectId, urlProjectStage } = useParams();
+  const [openSnack, setOpenSnack] = useState(false);
+  const [variant, setVariant] = useState("default");
+  const [snackMessage, setSnackMessage] = useState("");
+  const { t } = useTranslation();
+
+  const keydownHandler = (event) => {
+    event.preventDefault();
+    let charCode = String.fromCharCode(event.which).toLowerCase();
+    if ((event.ctrlKey || event.metaKey) && charCode === 's') {
+      handleSaveClick();
+    }
+  };
 
   useEffect(() => {
-    if (reactFlowInstance && props.currentWorkspace.workspace_jsonb){
-      onRestore(JSON.parse(JSON.stringify({...props.currentWorkspace.workspace_jsonb})));
+    if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
+      onRestore(JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb })));
     }
   }, [props.currentWorkspace.workspace_jsonb, reactFlowInstance]);
 
@@ -56,7 +70,7 @@ const useWorkspaceCanvas = (props) => {
         setAddText(false);
       }
     }
-    
+
   );
 
 
@@ -106,13 +120,13 @@ const useWorkspaceCanvas = (props) => {
       };
       reactFlowInstance.addNodes(newNode);
     }
-   
+
   );
 
   const onRestore = ((flow) => {
     const restoreFlow = async () => {
       if (flow) {
-        const { x = 0, y = 0, zoom = 1 } = flow.viewport ? flow.viewport :{ x:0, y:0, zoom:1 };
+        const { x = 0, y = 0, zoom = 1 } = flow.viewport ? flow.viewport : { x: 0, y: 0, zoom: 1 };
         setNodes(flow.nodes || []);
         setEdges(flow.edges || []);
         reactFlowInstance.setViewport({ x, y, zoom });
@@ -137,8 +151,8 @@ const useWorkspaceCanvas = (props) => {
           variables: {
             objects: {
               study_id: props.studyId,
-              stage_name: props.stage.data,
-              project_id: searchParams.get("projectId")
+              stage_name: props.stage,
+              project_id: urlProjectId
             }
           }
         }).then(res => {
@@ -146,9 +160,10 @@ const useWorkspaceCanvas = (props) => {
           workspace.workspace_id = res.data.insert_workspace.returning[0];
           props.setCurrentWorkspace(workspace);
           updateWorkspaceData(res.data.insert_workspace.returning[0].workspace_id, nodes, edges, viewport);
-          console.log(res);
         }).catch(error => {
-          console.log(error);
+          setVariant(ERROR);
+          setSnackMessage(t("WorkspaceFailedMsg"));
+          setOpenSnack(true);
         });
       } else {
         updateWorkspaceData(props?.currentWorkspace?.workspace_id, nodes, edges, viewport);
@@ -162,9 +177,9 @@ const useWorkspaceCanvas = (props) => {
       variables: {
         "workspaceid": workSpaceId,
         "workspacejson": {
-          "project_id": searchParams.get("projectId"),
+          "project_id": urlProjectId,
           "workspaceId": workSpaceId,
-          "stageName": props.stage.data,
+          "stageName": props.stage,
           "study_id": props.studyId,
           "nodes": nodes,
           "edges": edges,
@@ -172,13 +187,20 @@ const useWorkspaceCanvas = (props) => {
         }
       }
     }).then(res => {
-     
-      console.log(res);
+      setVariant(SUCCESS);
+      setSnackMessage(t("WorkspaceSuccessMsg"));
+      setOpenSnack(true);
     }).catch(error => {
-      console.log(error);
+      setVariant(ERROR);
+      setSnackMessage(t("WorkspaceFailedMsg"));
+      setOpenSnack(true);
     });
-  }
+  };
 
+  const handleSnackClose = (event, reason) => {
+    if (reason === CLICK_AWAY) return;
+    setOpenSnack(false);
+  };
   /**
    * Handling the bottom drawer for show zoom in out control in UI
    */
@@ -203,7 +225,15 @@ const useWorkspaceCanvas = (props) => {
     onDragOver,
     onDrop,
     unSelectAllNodes,
-    handleSaveClick,    
+    handleSaveClick,
+    openSnack,
+    setOpenSnack,
+    variant,
+    setVariant,
+    snackMessage,
+    setSnackMessage,
+    handleSnackClose,
+    keydownHandler,
     panel,
     setPanel,
     handleOpenPanel

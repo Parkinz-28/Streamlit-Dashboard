@@ -199,5 +199,7 @@
     "Calculate": "Calculate",
     "Download": "Download",
     "Calculating": "Calculating...",
-    "EDITPROJECT": "Edit"
+    "EDITPROJECT": "Edit",
+    "WorkspaceSuccessMsg": "Workspace Saved",
+    "WorkspaceFailedMsg": "Failed to save Workspace"
 }
