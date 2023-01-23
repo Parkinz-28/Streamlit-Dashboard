@@ -156,7 +156,7 @@ function ComputingTaskControlPanelView(props) {
 							<HvButton icon aria-label="Expand/Collapse">
 								<img src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
 							</HvButton>
-							<HvTooltip placement="bottom" title={<HvTypography position="bottom">Close</HvTypography>}>
+							<HvTooltip placement="bottom" title={<HvTypography position="bottom">{t("Close")}</HvTypography>}>
 							<HvButton onClick={() => { handlePanelClose();}} icon aria-label="Actions">
 								<Close />
 							</HvButton>

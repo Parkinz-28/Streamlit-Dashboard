@@ -91,7 +91,7 @@ const WorkspaceDrawer = (props) => {
                 />
                 <HvTypography variant="xxsTitle">{t('AddTask')}</HvTypography>
               </div>
-              <HvTooltip placement="bottom" title={<HvTypography position="bottom">Close</HvTypography>}>
+              <HvTooltip placement="bottom" title={<HvTypography position="bottom">{t("Close")}</HvTypography>}>
               <HvButton startIcon={
                 <Close
                   id="closeBtn"
