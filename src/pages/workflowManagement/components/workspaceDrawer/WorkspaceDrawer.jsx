@@ -1,5 +1,5 @@
 import { Add, Close, Info } from "@hitachivantara/uikit-react-icons"
-import { HvLabel, HvPanel, HvInput, HvAccordion, HvListContainer, HvListItem, HvButton, HvLoading, HvTypography, HvContainer } from "@hitachivantara/uikit-react-core"
+import { HvLabel, HvPanel, HvInput, HvAccordion, HvListContainer, HvListItem, HvButton, HvLoading, HvTypography, HvContainer, HvTooltip } from "@hitachivantara/uikit-react-core"
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import { makeStyles } from "@mui/styles";
 import { ICONS } from "../../../../assets/icons/icons";
@@ -43,6 +43,11 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.hv.palette.atmosphere.atmo1
   },
   closeBtnStyle: {
+    "& .HvIconBase-s": {
+      "&:hover": {
+        backgroundColor: theme.hv.palette.atmosphere.atmo3
+      }
+    },
     "& .HvButton-root": {
       padding: 0,
     },
@@ -86,11 +91,13 @@ const WorkspaceDrawer = (props) => {
                 />
                 <HvTypography variant="xxsTitle">{t('AddTask')}</HvTypography>
               </div>
+              <HvTooltip placement="bottom" title={<HvTypography position="bottom">{t("Close")}</HvTypography>}>
               <HvButton startIcon={
                 <Close
                   id="closeBtn"
                   iconSize="S"
                 />} category="semantic" className={classes.closeBtnStyle} onClick={handleCloseDrawer} />
+                </HvTooltip>
             </div>
             <HvInput
               className={appStyles.inputDefaultStyle}
