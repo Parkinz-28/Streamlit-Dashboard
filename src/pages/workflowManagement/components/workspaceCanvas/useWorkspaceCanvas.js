@@ -31,9 +31,9 @@ const useWorkspaceCanvas = (props) => {
   const { t } = useTranslation();
 
   const keydownHandler = (event) => {
-    event.preventDefault();
     let charCode = String.fromCharCode(event.which).toLowerCase();
     if ((event.ctrlKey || event.metaKey) && charCode === 's') {
+      event.preventDefault();
       handleSaveClick();
     }
   };
