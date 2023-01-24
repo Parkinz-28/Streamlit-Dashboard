@@ -103,6 +103,7 @@ const getAccordion = (updateModelJson, getFilterData, data, classes, t, appStyle
             <Accordion
               className={[classes.accordionHeader, borderIndex ? classes.gapContent : "no-gape"].join(" ")}
               classes={{ root: classes.accordionRoot }}
+              expanded={true}
             >
               <AccordionSummary
                 expandIcon={<Down />}
