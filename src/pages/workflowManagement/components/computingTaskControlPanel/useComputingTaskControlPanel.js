@@ -18,9 +18,11 @@ const useComputingTaskControlPanel = (props) => {
   useEffect(() => {
     getTaskDetails({
       variables: {
-        "workspace_id": props.workspaceId,
-        "task_instance_id": props.taskInstanceId,
-        "task_id": props.taskId,
+        "objects": {
+          "workspace_id": props.workspaceId,
+          "task_instance_id": props.taskInstanceId,
+          "task_id": props.taskId,
+        }
       }
     }, {
       fetchPolicy: 'network-only'
