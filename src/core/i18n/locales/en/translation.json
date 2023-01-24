@@ -200,6 +200,7 @@
     "Download": "Download",
     "Calculating": "Calculating...",
     "EDITPROJECT": "Edit",
+    "Signout": "Sign Out",
     "WorkspaceSuccessMsg": "Workspace Saved",
     "WorkspaceFailedMsg": "Failed to save Workspace"
 }

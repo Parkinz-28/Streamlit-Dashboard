@@ -1,5 +1,4 @@
 import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
-import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { makeStyles } from "@mui/styles";
 import Divider from '@mui/material/Divider';
@@ -8,35 +7,17 @@ import { useTranslation } from 'react-i18next';
 import { flexbox } from "@mui/system";
 import ProfilePic from "../profilePic/ProfilePic";
 import { useTheme } from "@mui/styles";
+import Popper from '@mui/material/Popper';
+import Paper from '@mui/material/Paper';
+import ClickAwayListener from '@mui/material/ClickAwayListener';
+import MenuList from '@mui/material/MenuList';
+import { ESCAPE } from "../../core/constants";
 
 const ProfilePopup = (props) => {
   const theme = useTheme();
   const open = Boolean(props.anchorEl);
   const { t } = useTranslation();
-  const stylePopUp = {
-    overflow: 'visible',
-    width: "415px",
-    height: "319px",
-    filter: 'drop-shadow(0px 2px 8px rgba(0,0,0,0.32))',
-    mt: 1.5,
-    '& .MuiAvatar-root': {
-      width: 80,
-      height: 80,
-      ml: -0.5,
-      mr: 1,
-    },
-    '&:before': {
-      content: '""',
-      display: 'block',
-      position: 'absolute',
-      top: 0,
-      right: 14,
-      width: 10,
-      height: 10,
-      bgcolor: 'background.paper',
-      zIndex: 0,
-    }
-  }
+
   const useStyles = makeStyles((theme) => ({
     row1: {
       height: '80px',
@@ -46,7 +27,10 @@ const ProfilePopup = (props) => {
     },
     row3: {
       display: flexbox,
-      flexDirection: 'row-reverse'
+      flexDirection: 'row-reverse',
+      "&:hover": {
+        background: "none"
+      }
     },
     logout: {
       padding: "5px",
@@ -55,48 +39,69 @@ const ProfilePopup = (props) => {
     },
     fontStyle: {
       fontSize: 'small'
+    },
+    popperProfile: {
+      paddingTop: '48px',
+      right: '16px',
+      left: 'auto !important'
+    },
+    profilePaper: {
+      width: '400px',
+      boxShadow: "0 2px 12px rgb(65 65 65 / 30%)"
+    },
+    userInfoDetails: {
+      paddingLeft: '10px'
     }
   }));
   const classes = useStyles();
   const handleClose = () => {
     props.setAnchorEl(null);
   };
+  const keydownHandler = (event) => {
+    if(event.key === ESCAPE) {
+      handleClose();
+    }
+  };
   return (
-    <Menu
+    <Popper
       anchorEl={props.anchorEl}
-      id="account-menu"
+      id="account-popper"
       open={open}
-      onClose={handleClose}
-      onClick={handleClose}
-      PaperProps={{
-        elevation: 0,
-        sx: stylePopUp,
-      }}
-      transformOrigin={{ horizontal: 'right', vertical: 'top' }}
-      anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+      transition
+      className={classes.popperProfile}
+      onKeyDown={(e) => { keydownHandler(e) }}
     >
-      <MenuItem className={classes.row1}>
-        <ProfilePic value={props.userInfo?.value} size="LG" bgColor={theme.hv.palette.atmosphere.atmo3}></ProfilePic>
-        <div>
-          <HvTypography variant="xsTitle">{props.userInfo?.name}</HvTypography>
-          <HvTypography variant="normalText" className={classes.fontStyle}>{props.userInfo?.userName}</HvTypography>
-        </div>
-      </MenuItem>
-      <Divider />
-      <MenuItem className={classes.row2}>
-      </MenuItem>
-      <MenuItem className={classes.row3}>
-        <HvButton
-          icon
-          startIcon={<LogOut />}
-          category="secondary"
-          className={classes.logout}
-          onClick={props.onLogout}
-        >
-          {t('Logout')}
-        </HvButton>
-      </MenuItem>
-    </Menu>
+      <Paper className={classes.profilePaper}>
+        <ClickAwayListener onClickAway={handleClose}>
+          <MenuList
+            autoFocusItem={open}
+            id="account-menuList"
+          >
+            <MenuItem className={classes.row1}>
+              <ProfilePic value={props.userInfo?.value} size="LG" bgColor={theme.hv.palette.base.base2}></ProfilePic>
+              <div className={classes.userInfoDetails}>
+                <HvTypography variant="xsTitle">{props.userInfo?.name}</HvTypography>
+                <HvTypography variant="normalText" className={classes.fontStyle}>{props.userInfo?.userName}</HvTypography>
+              </div>
+            </MenuItem>
+            <Divider />
+            <MenuItem className={classes.row2}>
+            </MenuItem>
+            <MenuItem className={classes.row3}>
+              <HvButton
+                icon
+                startIcon={<LogOut />}
+                category="secondary"
+                className={classes.logout}
+                onClick={props.onLogout}
+              >
+                {t('Signout')}
+              </HvButton>
+            </MenuItem>
+          </MenuList>
+        </ClickAwayListener>
+      </Paper>
+    </Popper>
   );
 }
 export default ProfilePopup;
