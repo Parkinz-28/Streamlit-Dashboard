@@ -33,7 +33,7 @@ const useWorkspaceCanvas = (props) => {
   const [saveButton, setSaveButton] = useState(true);
   const keydownHandler = (event) => {
     let charCode = String.fromCharCode(event.which).toLowerCase();
-    if ((event.ctrlKey || event.metaKey) && charCode === 's') {
+    if ((event.ctrlKey || event.metaKey) && charCode === 's' && !saveButton) {
       event.preventDefault();
       handleSaveClick();
     }
@@ -105,13 +105,13 @@ const useWorkspaceCanvas = (props) => {
 
   const onNodeDrag = useCallback((event) => {
     event.preventDefault();
-     setSaveButton(false);
+    setSaveButton(false);
   }, []);
 
   const onDrop = (
     (event) => {
       event.preventDefault();
-      
+
       let nodeId = getId(props.currentWorkspace.workspace_jsonb.nodes.length);
       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
       const data = JSON.parse(event.dataTransfer.getData("application/reactflow"));
@@ -176,14 +176,14 @@ const useWorkspaceCanvas = (props) => {
           setOpenSnack(true);
         });
       } else {
-        updateWorkspaceData(props?.currentWorkspace?.workspace_id, nodes, edges, viewport,onSuccess);
+        updateWorkspaceData(props?.currentWorkspace?.workspace_id, nodes, edges, viewport, onSuccess);
         setSaveButton(true);
       }
     });
   }
 
 
-  const updateWorkspaceData = (workSpaceId, nodes, edges, viewport,onSuccess) => {
+  const updateWorkspaceData = (workSpaceId, nodes, edges, viewport, onSuccess) => {
     updateWorkSpace({
       variables: {
         "workspaceid": workSpaceId,
