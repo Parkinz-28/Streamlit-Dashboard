@@ -13,22 +13,23 @@ const useComputingTaskControlPanel = (props) => {
   const [inputData, setInputData] = useState({});
   const [outputData, setOutputData] = useState({});
   const [getTaskDetails, { loading }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
-  const initialData = { "input": {}, "output": {} }
+  const initialData = { "input": {}, "output": {} };
   const [modelData, setModelData] = useState(initialData)
 
   useEffect(() => {
+    setModelData(initialData);
     getTaskDetails({
       variables: {
         "objects": {
-        "workspace_id": props.workspaceId,
-        "task_instance_id": props.taskInstanceId,
-        "task_id": props.taskId,
+          "workspace_id": props.workspaceId,
+          "task_instance_id": props.taskInstanceId,
+          "task_id": props.taskId,
+        }
       }
-    }
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
-      if (res.data.get_task_instance_data.length !== 0) {
+      if (res?.data?.get_task_instance_data?.length !== 0) {
         setModelData({ "input": res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb })
       } else {
         setModelData(initialData);
@@ -36,7 +37,7 @@ const useComputingTaskControlPanel = (props) => {
     }).catch((err) => {
       setModelData(initialData);
     })
-  }, [props.workspaceId, props.taskInstanceId, props.taskId])
+  }, [props.workspaceId, props.taskInstanceId, props.taskId]);
 
   useEffect(() => {
     if (props.node) {
