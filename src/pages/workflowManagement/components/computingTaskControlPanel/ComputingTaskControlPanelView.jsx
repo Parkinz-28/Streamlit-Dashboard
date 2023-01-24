@@ -98,6 +98,9 @@ function ComputingTaskControlPanelView(props) {
     inputOutputContent: {
       overflow: "auto",
       height: "calc(100% - 34px)"
+    },
+    loader: {
+      height: "100%"
     }
   }));
   const classes = useStyles();
