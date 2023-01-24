@@ -11,7 +11,8 @@ const useStyles = makeStyles((theme) => ({
     height: 55,
     display: "flex",
     alignItems: "center",
-    backgroundColor: theme.hv.palette.atmosphere.atmo1
+    backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    maxWidth: "100%"
   },
   noBoxShadow: {
     boxShadow: "none",

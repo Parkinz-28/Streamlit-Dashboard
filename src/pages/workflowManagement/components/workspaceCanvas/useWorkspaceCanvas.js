@@ -125,7 +125,7 @@ const useWorkspaceCanvas = (props) => {
         id: nodeId,
         type: taskNodeTypes.task,
         position,
-        data: { label: data?.task_name, id: nodeId, taskId: data?.task_id },
+        data: { label: data?.task_name, id: nodeId, taskId: data?.task_id, description: data?.description, groupName: data?.task_name },
       };
       setSaveButton(false);
       reactFlowInstance.addNodes(newNode);
