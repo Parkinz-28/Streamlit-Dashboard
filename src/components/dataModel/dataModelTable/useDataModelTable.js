@@ -8,9 +8,9 @@ import { ICONS } from "../../../assets/icons/icons";
 const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
 
-    const { tableData } = props;
+    const { tableData, updateModel } = props;
     const [data, setData] = useState(tableData ?? []);
-    
+
     const tableRowsColumns = () => [
         hvTextColumn({
             id: "dragAndDrop",
@@ -74,9 +74,12 @@ const useDataModelTable = (props, classes) => {
                                         {prop.ui_type == dataModelInputTypeEnum.Textbox && <div className={classes.inputProperty}>
                                             <HvInput
                                                 disabled={!prop.isEnabled}
-                                                disableClear
                                                 value={prop.value}
                                                 placeholder={t('TextAreaPlaceHolder')}
+                                                onChange={(e) => {
+                                                    const value = e.target.value;
+                                                    updateModel(prop.path, value);
+                                                }}
                                             />
                                         </div>}
                                         {prop.ui_type == dataModelInputTypeEnum.Dropdown && <div className={classes.dropdownProperty}>
@@ -90,6 +93,10 @@ const useDataModelTable = (props, classes) => {
                                                     rootList: classes.dropdownListContainerInner
                                                 }}
                                                 hasTooltips={true}
+                                                onChange={(e) => {
+                                                    const value = e.label;
+                                                    updateModel(prop.path, value);
+                                                }}
                                             />
                                         </div>}
                                     </div>

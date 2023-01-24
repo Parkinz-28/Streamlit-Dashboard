@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { GET_TASK_DETAILS } from "../../../../core/services/dataService/workSpace/queries";
+import { useLazyQuery } from "@apollo/client";
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -7,250 +9,31 @@ const useComputingTaskControlPanel = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [open, setOpen] = useState(false);
   const [calutating, setCalutating] = useState(false);
+  const [inputData, setInputData] = useState({});
+  const [outputData, setOutputData] = useState({});
+  const [getTaskDetails, { loading }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
+  const initialData = { "input": {}, "output": {} }
+  const [modelData, setModelData] = useState(initialData)
 
-  const _modelData = {
-    input: {
-      general: {
-        "type": "Group",
-        "displayName": "General",
-        "calculation_settings": {
-          "type": "Group",
-          "displayName": "Calculation Settings",
-          "calc_typedat": {
-            "type": "Parameter",
-            "displayName": "Calculation Type",
-            "description": "Calculation Type",
-            "calc_typedat": {
-              "type": "Property",
-              "ui_type": "Dropdown",
-              "value": "PQ capability",
-              "options": [
-                "PQ pairs",
-                "PQ capability"
-              ]
-            }
-          }
-        },
-        "basic_data": {
-          "type": "Group",
-          "displayName": "Basic data",
-          "stationname": {
-            "type": "Parameter",
-            "displayName": "Station Name",
-            "description": "Station Name",
-            "value": {
-              "type": "Property",
-              "ui_type": "Textbox",
-              "isEnabled": true,
-              "value": "SwedenA",
-              "value_type": "string"
-            }
-          },
-          "freq": {
-            "type": "Parameter",
-            "displayName": "freq",
-            "description": "Actual System Frequency",
-            "guiunit": {
-              "type": "Property",
-              "ui_type": "Dropdown",
-              "isEnabled": true,
-              "value": "Hz",
-              "options": [
-                "Hz"
-              ]
-            },
-            "value": {
-              "type": "Property",
-              "ui_type": "Textbox",
-              "isEnabled": true,
-              "value": [],
-              "value_type": "Array"
-            }
-          },
-          "udref": {
-            "type": "Parameter",
-            "displayName": "udref",
-            "description": "DC Voltage Reference",
-            "udrefdat": {
-              "type": "Property",
-              "ui_type": "Dropdown",
-              "isEnabled": true,
-              "value": "Ud=UdmaxrefN",
-              "options": [
-                "Ud=UdmaxrefN",
-                "Ud=UdrefN",
-                "Ud=UdrefN(oths)"
-              ]
-            },
-            "guiunit": {
-              "type": "Property",
-              "ui_type": "Dropdown",
-              "isEnabled": true,
-              "value": "pu UdN",
-              "options": [
-                "pu UdN"
-              ]
-            },
-            "value": {
-              "type": "Property",
-              "ui_type": "Textbox",
-              "isEnabled": true,
-              "value": [],
-              "value_type": "Array"
-            }
-          }
-        }
-      },
-      pcc_and_ac: {
-        type: 'Group',
-        displayName: 'PCC and AC',
-        angle_ipcc: {
-          type: 'Parameter',
-          displayName: 'angle_ipcc',
-          description: 'PCC Current Angle (With Respec to Upcc)',
-          angle_ipccdat: {
-            type: 'Property',
-            ui_type: 'Dropdown',
-            isEnabled: true,
-            value: 'Default range',
-            options: ['Default range', 'User defined operation', 'PQ pairs'],
-            rules: [
-              {
-                condition: {
-                  if: [
-                    {
-                      '==': [
-                        {
-                          var: 'value',
-                        },
-                        'User defined operation',
-                      ],
-                    },
-                    true,
-                    false,
-                  ],
-                },
-                target: [
-                  'pcc_and_ac.angle_ipcc.value.isEnabled',
-                  'pcc_and_ac.angle_ipcc.guiunit.isEnabled',
-                ],
-              },
-            ],
-          },
-          guiunit: {
-            type: 'Property',
-            ui_type: 'Dropdown',
-            isEnabled: false,
-            value: 'deg',
-            options: ['deg'],
-          },
-          value: {
-            type: 'Property',
-            ui_type: 'Textbox',
-            isEnabled: false,
-            value: [],
-            value_type: 'Array',
-          },
-        },
-      },
-      filters: {},
-      transformer: {},
-      converter: {},
-      control: {},
-      constraints: {},
-      calculation: {},
-    },
-    output: {
-      general: {
-        type: 'Group',
-        displayName: 'General',
-        calculation_settings: {
-          type: 'Group',
-          displayName: 'Calculation Settings',
-          calc_typedat: {
-            type: 'Parameter',
-            displayName: 'Calculation Type',
-            description: 'Calculation Type',
-            calc_typedat: {
-              type: 'Property',
-              ui_type: 'Dropdown',
-              value: 'PQ capability',
-              options: ['PQ pairs', 'PQ capability'],
-            },
-          },
-        },
-        basic_data: {
-          type: 'Group',
-          displayName: 'Basic data',
-          stationname: {
-            type: 'Parameter',
-            displayName: 'Station Name',
-            description: 'Station Name',
-            value: {
-              type: 'Property',
-              ui_type: 'Textbox',
-              isEnabled: true,
-              value: 'SwedenA',
-              value_type: 'string',
-            },
-          },
-          freq: {
-            type: 'Parameter',
-            displayName: 'freq',
-            description: 'Actual System Frequency',
-            guiunit: {
-              type: 'Property',
-              ui_type: 'Dropdown',
-              isEnabled: true,
-              value: 'Hz',
-              options: ['Hz'],
-            },
-            value: {
-              type: 'Property',
-              ui_type: 'Textbox',
-              isEnabled: true,
-              value: [],
-              value_type: 'Array',
-            },
-          },
-          udref: {
-            type: 'Parameter',
-            displayName: 'udref',
-            description: 'DC Voltage Reference',
-            udrefdat: {
-              type: 'Property',
-              ui_type: 'Dropdown',
-              isEnabled: true,
-              value: 'Ud=UdmaxrefN',
-              options: ['Ud=UdmaxrefN', 'Ud=UdrefN', 'Ud=UdrefN(oths)'],
-            },
-            guiunit: {
-              type: 'Property',
-              ui_type: 'Dropdown',
-              isEnabled: true,
-              value: 'pu UdN',
-              options: ['pu UdN'],
-            },
-            value: {
-              type: 'Property',
-              ui_type: 'Textbox',
-              isEnabled: true,
-              value: [],
-              value_type: 'Array',
-            },
-          },
-        },
-      },
-      pcc_and_ac: {},
-      filters: {},
-      transformer: {},
-      converter: {},
-      control: {},
-      constraints: {},
-      calculation: {},
-    }
-
-  };
+  useEffect(() => {
+    getTaskDetails({
+      variables: {
+        "workspace_id": props.workspaceId,
+        "task_instance_id": props.taskInstanceId,
+        "task_id": props.taskId,
+      }
+    }, {
+      fetchPolicy: 'network-only'
+    }).then((res) => {
+      if (res.data.get_task_instance_data.length !== 0) {
+        setModelData({ "input": res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb })
+      } else {
+        setModelData(initialData);
+      }
+    }).catch((err) => {
+      setModelData(initialData);
+    })
+  }, [props.workspaceId, props.taskInstanceId, props.taskId])
 
   useEffect(() => {
     if (props.node) {
@@ -274,6 +57,7 @@ const useComputingTaskControlPanel = (props) => {
    */
   const handleCalculate = () => {
     setCalutating(true);
+    console.log(inputData);
     setTimeout(() => {
       setCalutating(false);
     }, 10000)
@@ -314,7 +98,7 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   return {
-    _modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate
+    modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loading
   };
 };
 

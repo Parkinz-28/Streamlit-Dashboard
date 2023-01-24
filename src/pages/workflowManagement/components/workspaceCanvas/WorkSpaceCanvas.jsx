@@ -133,7 +133,7 @@ const WorkSpaceCanvas = (props) => {
               </ReactFlow>
             </div>
             {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
-            {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} />}
+            {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspace_id} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} />}
           </div>
         </ReactFlowProvider>
         <SnackBarView

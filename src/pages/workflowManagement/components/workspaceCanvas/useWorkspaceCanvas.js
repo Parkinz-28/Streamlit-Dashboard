@@ -49,6 +49,7 @@ const useWorkspaceCanvas = (props) => {
   const onRightClick = (
     (event) => {
       event.preventDefault();
+      setPanel(false);
       let nodeId = getId(props.currentWorkspace.workspace_jsonb.nodes.length);
       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
 
@@ -236,7 +237,7 @@ const useWorkspaceCanvas = (props) => {
     keydownHandler,
     panel,
     setPanel,
-    handleOpenPanel
+    handleOpenPanel,
   };
 };
 

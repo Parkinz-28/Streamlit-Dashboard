@@ -46,3 +46,12 @@ query GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,
       workspace_jsonb
     }
   }`
+
+export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($task_instance_id:Int!, $workspace_id:Int!,$task_id:Int!) {
+  get_task_instance_data(args: {task_instance_id: $task_instance_id,
+    workspace_id: $workspace_id, task_id:$task_id}) {
+    last_execution_status
+    in_jsonb
+    out_jsonb
+  }
+}`

@@ -1,42 +1,66 @@
 import { PARAMETER, NODES, PROPS } from "../../core/constants";
+import { useState } from "react";
 
 const useDataModel = (props) => {
+  const { modelData, setdata } = props;
 
-    const processObjectToArray = (_modelData) => {
-        let output = [];
-    
-        for (const variable in _modelData) {
-          if (Object.keys(_modelData[variable]).length) {
-            output.push(processNode(_modelData[variable]));
-          }
+  const processObjectToArray = (modelData) => {
+    let output = [];
+    Object.entries(modelData).forEach(item => {
+      const [key, value] = item;
+      if (Object.keys(value).length) {
+        output.push(processNode(value, key));
+      }
+    })
+    return output;
+  };
+
+  const processNode = (pNode, path) => {
+    let nodeKey = pNode['type'] !== PARAMETER ? NODES : PROPS;
+    Object.entries(pNode).forEach(item => {
+      const [key, value] = item;
+      if (typeof value !== 'string' && !value.length) {
+        if (!pNode[nodeKey]) {
+          pNode[nodeKey] = [];
         }
-        return output;
-      };
-    
-      const processNode = (pNode) => {
-        let nodeKey = pNode['type'] !== PARAMETER ? NODES : PROPS;
-        for (const variable in pNode) {
-          if (typeof pNode[variable] !== 'string' && !pNode[variable].length) {
-            if (!pNode[nodeKey]) {
-              pNode[nodeKey] = [];
-            }
-            let processedNode = processNode(pNode[variable]);
-            if(pNode[nodeKey].indexOf(processedNode) === -1)
-                pNode[nodeKey].push(processedNode);
-          }
-        }
-        return pNode;
-      };
+        let processedNode = processNode(value, path + '.' + key);
+        if (pNode[nodeKey].indexOf(processedNode) === -1)
+          pNode[nodeKey].push(processedNode);
+      }
+    });
 
-    const getFilterData = (data,key) => {
-        let output = data.filter(item=>{return item.type===key});
-        return output;
-    }
+    if (typeof pNode === 'object') pNode['path'] = path;
+    return pNode;
+  };
 
-    return {
-        getFilterData,
-        processObjectToArray
-    };
+  const updateModelJson = (path, value) => {
+    let sPath = path.split('.');
+    let updateModel = modelData;
+    sPath.forEach((item, index) => {
+      updateModel = updateModel[item];
+      if (index + 1 === sPath.length) {
+        updateModel['value'] = value;
+      }
+    })
+    setProcessedJson(processObjectToArray(modelData));
+    setdata(modelData);
+  };
+
+  const [processedJson, setProcessedJson] = useState(processObjectToArray(modelData));
+  const displayJson = processObjectToArray(props.modelData);
+
+
+  const getFilterData = (data, key) => {
+    let output = data.filter(item => { return item.type === key });
+    return output;
+  }
+
+  return {
+    getFilterData,
+    updateModelJson,
+    processedJson,
+    displayJson
+  };
 };
 
 export default useDataModel;
