@@ -57,3 +57,10 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
    out_jsonb
    }
 }`
+
+export const GET_ALL_PROJECT_ID = gql`
+query GetProjectIds {
+  project {
+    project_id
+  }
+}`;

@@ -1,14 +1,29 @@
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { GET_PROJECT_SELECTED_STUDIES, GET_RESOURCE_BY_STUDYID, GET_WORKSPACE_DETAIL } from "../../core/services/dataService/workSpace/queries.js";
+import { GET_PROJECT_SELECTED_STUDIES, GET_RESOURCE_BY_STUDYID, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID } from "../../core/services/dataService/workSpace/queries.js";
+import ROUTECONTANT from "../../core/routeConstants.js";
+import { useNavigate } from "react-router-dom";
+import { workspaceStageType } from "../../core/enums.js";
 
 const useWorkspaceManagement = (props) => {
   const { urlProjectId, urlProjectStage } = useParams();
   const [node, setNode] = useState(null);
   const [studyId, setStudyId] = useState(null);
   const [stage, setStage] = useState(urlProjectStage);
-  const [getWorkspaceData] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
+  const [getWorkspaceData, { data, loading, error }] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
+  const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
+  const Navigate = useNavigate();
+
+  useEffect(() => {
+    getAllProjectId().then((res) => {
+      if (res.data.project.filter((data) => {
+        return data.project_id == parseInt(urlProjectId) && data.project_id;
+      }).length === 0 || !Object.values(workspaceStageType).includes(urlProjectStage)) {
+        Navigate(`/${ROUTECONTANT.NOTFOUND}`);
+      };
+    })
+  }, [urlProjectId, urlProjectStage])
 
   let initialWorkspaceState = {
     "workspaceid": null,
@@ -68,7 +83,7 @@ const useWorkspaceManagement = (props) => {
   }
 
   return {
-    node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace
+    node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, loading, projectloading
   };
 };
 
