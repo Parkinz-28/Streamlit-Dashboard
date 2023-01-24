@@ -94,7 +94,7 @@ function CreateGroupDialog(props) {
                 snackMessage={t('DataModelParametersDuplicateGroup')}
                 variant={ERROR}
             />
-            {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={() => { closeDialog(CLOSE) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+            {openConfirmationDialog && <ConfirmationDialogView onConfirmation={() => { closeDialog(CLOSE) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
         </>
     )
 }

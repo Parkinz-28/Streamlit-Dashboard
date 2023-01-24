@@ -373,7 +373,7 @@ function CreateNewProject(props) {
           </HvDialogActions>
         </form>
       </HvDialog>
-      {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.handleCreateProjectDialog} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+      {openConfirmationDialog && <ConfirmationDialogView onConfirmation={props.handleCreateProjectDialog} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
       <SnackBarView
         openSnack={openSnack}
         handleSnackClose={handleSnackClose}

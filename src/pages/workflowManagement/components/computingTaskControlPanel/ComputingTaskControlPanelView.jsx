@@ -4,19 +4,22 @@ import { useTranslation } from 'react-i18next';
 import useComputingTaskControlPanel from "./useComputingTaskControlPanel";
 import { ICONS } from "../../../../assets/icons/icons";
 import {
-  HvTypography,
-  HvButton,
-  HvContainer,
-  HvPanel,
-  HvTooltip,
-  HvLoading
+	HvTypography,
+	HvButton,
+	HvContainer,
+	HvPanel,
+	HvTooltip,
+	HvLoading
 } from "@hitachivantara/uikit-react-core";
+import { t } from "i18next";
 import { Close, Download, Play, Info, Search } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
 import { DataModelView } from "../../../../components";
 
+import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
+
 function ComputingTaskControlPanelView(props) {
-  const { modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loading, } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
+	const { modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loading, } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
 
   const useStyles = makeStyles((theme) => ({
     panelRoot: {
@@ -135,64 +138,49 @@ function ComputingTaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.alignRight}>
-              <HvButton category="ghost" startIcon={<Download />} aria-label="Download">
-                {t("Download")}
-              </HvButton>
-              {!calutating &&
-                <HvButton category="ghost" startIcon={<Play />} aria-label="Play" onClick={handleCalculate}>
-                  {t("Calculate")}
-                </HvButton>
-              }
-              {calutating &&
-                <><HvButton category="semantic">
-                  {t("Calculating")}
-                </HvButton>
-                  <HvButton category="ghost" aria-label="Play" onClick={handleCancelCalculate}>
-                    {t("Cancel")}
-                  </HvButton></>
-              }
+			<CalculateButton handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskInstanceId={props.taskInstanceId} inputData={modelData.input}  saveButtonStatus={props.saveButton}/>
               <HvButton category="semantic" className={classes.splitter}>
 
-              </HvButton>
-              <HvButton icon aria-label="Expand/Collapse">
-                <img src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
-              </HvButton>
-              <HvTooltip placement="bottom" title={<HvTypography position="bottom">{t("Close")}</HvTypography>}>
-                <HvButton onClick={() => { handlePanelClose() }} icon aria-label="Actions">
-                  <Close />
-                </HvButton>
-              </HvTooltip>
-            </div>
-          </HvContainer>
-          <div className={classes.inputOutputContainer}>
-            <div className={classes.inputOutputItem}>
-              <div className={classes.inputOutputHeader}>
-                <img src={ICONS.INPUT} alt="tasknode" />
-                <HvTypography>{t("Inputs")}</HvTypography>
-                <HvButton className={classes.alignRight} category="semantic" startIcon={<img src={ICONS.VECTORGENERATOR} alt="tasknode" />} aria-label="Play">
-                  {t("VectorGenerator")}
-                </HvButton>
-                <Search className={classes.marginAlign} />
-              </div>
-              <div className={classes.inputOutputContent}>
-                {!loading ? <DataModelView modelData={modelData.input} setdata={setInputData} /> : (<HvLoading className={classes.loader} />)}
-              </div>
-            </div>
-            <div className={classes.inputOutputItem}>
-              <div className={classes.inputOutputHeader}>
-                <img src={ICONS.OUTPUT} alt="tasknode" />
-                <HvTypography>{t("Outputs")}</HvTypography>
-                <Search className={classes.alignRight} />
-              </div>
-              <div className={classes.inputOutputContent}>
-                {!loading ? (<DataModelView setdata={setOutputData} modelData={modelData.output} />) : (<HvLoading className={classes.loader} />)}
-              </div>
-            </div>
-          </div>
-        </HvPanel>
-      }
-    </>
-  );
+							</HvButton>
+							<HvButton icon aria-label="Expand/Collapse">
+								<img src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
+							</HvButton>
+							<HvTooltip placement="bottom" title={<HvTypography position="bottom">{t("Close")}</HvTypography>}>
+								<HvButton onClick={() => { handlePanelClose() }} icon aria-label="Actions">
+									<Close />
+								</HvButton>
+							</HvTooltip>
+						</div>
+					</HvContainer>
+					<div className={classes.inputOutputContainer}>
+						<div className={classes.inputOutputItem}>
+							<div className={classes.inputOutputHeader}>
+								<img src={ICONS.INPUT} alt="tasknode" />
+								<HvTypography>{t("Inputs")}</HvTypography>
+								<HvButton className={classes.alignRight} category="semantic" startIcon={<img src={ICONS.VECTORGENERATOR} alt="tasknode" />} aria-label="Play">
+									{t("VectorGenerator")}
+								</HvButton>
+								<Search className={classes.marginAlign} />
+							</div>
+							<div className={classes.inputOutputContent}>
+								{!loading ? <DataModelView modelData={modelData.input} setdata={setInputData} /> : (<HvLoading className={classes.loader} />)}
+							</div>
+						</div>
+						<div className={classes.inputOutputItem}>
+							<div className={classes.inputOutputHeader}>
+								<img src={ICONS.OUTPUT} alt="tasknode" />
+								<HvTypography>{t("Outputs")}</HvTypography>
+								<Search className={classes.alignRight} />
+							</div>
+							<div className={classes.inputOutputContent}>
+								{!loading ? (<DataModelView setdata={setOutputData} modelData={modelData.output} />) : (<HvLoading className={classes.loader} />)}
+							</div>
+						</div>
+					</div>
+				</HvPanel>
+			}
+		</>
+	);
 };
 
 export default ComputingTaskControlPanelView;

@@ -67,9 +67,8 @@ const useStyles = makeStyles((theme) => ({
 
 const WorkspaceHeaderView = (props) => {
   const classes = useStyles();
-  const { stages, selection, handleStudyTabsChange, handleStageChange, selectedStudyData } = useWorkspaceHeader(props);
+  const { stages, selection, handleStudyTabsChange, handleStageChange, saveButton, setSaveButton, selectedStudyData } = useWorkspaceHeader(props);
   const { t } = useTranslation();
-
   return (
     <>
       <HvContainer
@@ -91,7 +90,7 @@ const WorkspaceHeaderView = (props) => {
           </HvMultiButton>
         </div>
         <div className={classes.workspaceSave}>
-          <HvButton startIcon={<CompletedStep color={'atmo1'} />} onClick={props.handleSaveClick}>{t('Save')}</HvButton>
+          <HvButton startIcon={<CompletedStep color={'atmo1'} />} disabled={props.saveButton} onClick={props.handleSaveClick}>{t('Save')}</HvButton>
         </div>
       </HvContainer>
     </>

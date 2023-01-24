@@ -199,6 +199,7 @@
     "Calculate": "Calculate",
     "Download": "Download",
     "Calculating": "Calculating...",
+    "UnSavedCanvas": "Workspace has unsaved changes, Do you want to save and continue?",
     "EDITPROJECT": "Edit",
     "Signout": "Sign Out",
     "WorkspaceSuccessMsg": "Workspace Saved",

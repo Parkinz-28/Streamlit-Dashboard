@@ -225,7 +225,7 @@ const DataModelView = (props) => {
                     </HvDialogActions>
                 </form>
             </HvDialog>
-            {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setDataModel} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+            {openConfirmationDialog && <ConfirmationDialogView onConfirmation={props.setDataModel} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             {newGroupState && <CreateGroupDialogView modelData={modelData} closeDialog={handleClose} />}
             {createParameter && <CreateParameterDialogView modelData={modelData} closeDialog={handleCloseCreateParameter} />}
         </>

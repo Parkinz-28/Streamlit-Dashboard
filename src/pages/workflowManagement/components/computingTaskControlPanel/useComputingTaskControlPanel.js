@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { GET_TASK_DETAILS } from "../../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
 
+
 const useComputingTaskControlPanel = (props) => {
 
   const [displayPanel, setDisplayPanel] = useState(false);
@@ -19,11 +20,11 @@ const useComputingTaskControlPanel = (props) => {
     getTaskDetails({
       variables: {
         "objects": {
-          "workspace_id": props.workspaceId,
-          "task_instance_id": props.taskInstanceId,
-          "task_id": props.taskId,
-        }
+        "workspace_id": props.workspaceId,
+        "task_instance_id": props.taskInstanceId,
+        "task_id": props.taskId,
       }
+    }
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {

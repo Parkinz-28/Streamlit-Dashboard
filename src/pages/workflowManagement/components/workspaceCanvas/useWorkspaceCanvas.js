@@ -9,6 +9,7 @@ import { useMutation } from "@apollo/client";
 import { SUCCESS, ERROR, CLICK_AWAY } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 
+
 const nodeTypes = {
   text: TextNode,
   task: TaskNode,
@@ -29,7 +30,7 @@ const useWorkspaceCanvas = (props) => {
   const [variant, setVariant] = useState("default");
   const [snackMessage, setSnackMessage] = useState("");
   const { t } = useTranslation();
-
+  const [saveButton, setSaveButton] = useState(true);
   const keydownHandler = (event) => {
     let charCode = String.fromCharCode(event.which).toLowerCase();
     if ((event.ctrlKey || event.metaKey) && charCode === 's') {
@@ -65,7 +66,7 @@ const useWorkspaceCanvas = (props) => {
         position,
         data: { id: nodeId },
       };
-
+      setSaveButton(false);
       if (addText) {
         reactFlowInstance.addNodes(newNode);
         setAddText(false);
@@ -98,12 +99,19 @@ const useWorkspaceCanvas = (props) => {
 
   const onDragOver = useCallback((event) => {
     event.preventDefault();
+    setSaveButton(false);
     event.dataTransfer.dropEffect = "move";
+  }, []);
+
+  const onNodeDrag = useCallback((event) => {
+    event.preventDefault();
+     setSaveButton(false);
   }, []);
 
   const onDrop = (
     (event) => {
       event.preventDefault();
+      
       let nodeId = getId(props.currentWorkspace.workspace_jsonb.nodes.length);
       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
       const data = JSON.parse(event.dataTransfer.getData("application/reactflow"));
@@ -119,6 +127,7 @@ const useWorkspaceCanvas = (props) => {
         position,
         data: { label: data?.task_name, id: nodeId, taskId: data?.task_id },
       };
+      setSaveButton(false);
       reactFlowInstance.addNodes(newNode);
     }
 
@@ -145,7 +154,7 @@ const useWorkspaceCanvas = (props) => {
   }, [reactFlowInstance])
 
 
-  const handleSaveClick = () => {
+  const handleSaveClick = (onSuccess) => {
     onSave((nodes, edges, viewport) => {
       if (!props?.currentWorkspace?.workspace_id) {
         createWorkSpace({
@@ -167,13 +176,14 @@ const useWorkspaceCanvas = (props) => {
           setOpenSnack(true);
         });
       } else {
-        updateWorkspaceData(props?.currentWorkspace?.workspace_id, nodes, edges, viewport);
+        updateWorkspaceData(props?.currentWorkspace?.workspace_id, nodes, edges, viewport,onSuccess);
+        setSaveButton(true);
       }
     });
   }
 
 
-  const updateWorkspaceData = (workSpaceId, nodes, edges, viewport) => {
+  const updateWorkspaceData = (workSpaceId, nodes, edges, viewport,onSuccess) => {
     updateWorkSpace({
       variables: {
         "workspaceid": workSpaceId,
@@ -238,6 +248,8 @@ const useWorkspaceCanvas = (props) => {
     panel,
     setPanel,
     handleOpenPanel,
+    saveButton,
+    onNodeDrag
   };
 };
 

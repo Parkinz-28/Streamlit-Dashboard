@@ -148,7 +148,7 @@ const CreateEditStudyView = (props) => {
                     </HvDialogActions>
                 </form>
             </HvDialog>
-            {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.handleCreateStudyDialog} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+            {openConfirmationDialog && <ConfirmationDialogView onConfirmation={props.handleCreateStudyDialog} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView
                 openSnack={openSnack}
                 handleSnackClose={handleSnackClose}

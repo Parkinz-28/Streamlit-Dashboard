@@ -374,7 +374,7 @@ const ComputingTaskView = (props) => {
                     {isLoading && <HvPanel className={classes.modal}><HvLoading className={classes.loaderContainer} /></HvPanel>}
                 </>
             </HvDialog>
-            {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={props.setComputingTask} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+            {openConfirmationDialog && <ConfirmationDialogView onConfirmation={props.setComputingTask} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView
                 openSnack={openSnack}
                 handleSnackClose={handleSnackClose}
