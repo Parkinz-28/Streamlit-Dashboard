@@ -72,13 +72,10 @@ const useStyles = makeStyles((theme) => ({
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
     lineHeight: "12px",
-    height: "20px",
+    height: "16px",
     marginLeft: "36px",
-    marginTop: "2px",
-    marginBottom: "2px",
-    "& .HvListItem-root": {
-      height: "20px",
-    },
+    marginTop: "1px",
+    marginBottom: "4px"
   },
   iconStyle: {
     marginRight: "5px"
