@@ -24,10 +24,10 @@ function ComputingTaskControlPanelView(props) {
       bottom: 0,
       height: "calc(100% / 2.5)",
       padding: 0,
-      margin: "8px 8px 0px 8px",
+      margin: "8px 0px 0px 0px",
       borderTopLeftRadius: 4,
       borderTopRightRadius: 4,
-      width: "calc(100% - 16px)"
+      width: "100%"
     },
     expanded: {
       height: "calc(100vh - 105px)"
