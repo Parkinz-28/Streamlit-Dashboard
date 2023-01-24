@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { GET_TASK_DETAILS } from "../../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
 
+
 const useComputingTaskControlPanel = (props) => {
 
   const [displayPanel, setDisplayPanel] = useState(false);
@@ -12,10 +13,11 @@ const useComputingTaskControlPanel = (props) => {
   const [inputData, setInputData] = useState({});
   const [outputData, setOutputData] = useState({});
   const [getTaskDetails, { loading }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
-  const initialData = { "input": {}, "output": {} }
+  const initialData = { "input": {}, "output": {} };
   const [modelData, setModelData] = useState(initialData)
 
   useEffect(() => {
+    setModelData(initialData);
     getTaskDetails({
       variables: {
         "objects": {
@@ -27,7 +29,7 @@ const useComputingTaskControlPanel = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
-      if (res.data.get_task_instance_data.length !== 0) {
+      if (res?.data?.get_task_instance_data?.length !== 0) {
         setModelData({ "input": res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb })
       } else {
         setModelData(initialData);
@@ -35,7 +37,7 @@ const useComputingTaskControlPanel = (props) => {
     }).catch((err) => {
       setModelData(initialData);
     })
-  }, [props.workspaceId, props.taskInstanceId, props.taskId])
+  }, [props.workspaceId, props.taskInstanceId, props.taskId]);
 
   useEffect(() => {
     if (props.node) {

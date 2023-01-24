@@ -113,7 +113,7 @@ const getAccordion = (updateModelJson, getFilterData, data, classes, t, appStyle
               >
                 <HvGrid container spacing={0}>
                   <HvGrid item xs={2} sm={2} md={6} lg={6} xl={6}>
-                    <HvTypography className={classes.groupTitle}> {groupItem.displayName}</HvTypography>
+                    <HvTypography variant="highlightText" className={classes.groupTitle}> {groupItem.displayName}</HvTypography>
                   </HvGrid>
                   <HvGrid item xs={2} sm={2} md={6} lg={6} xl={6}></HvGrid>
                 </HvGrid>

@@ -306,7 +306,7 @@ function CreateParameterDialogView(props) {
                     </HvDialogActions>
                 </form>
             </HvDialog>
-            {openConfirmationDialog && <ConfirmationDialogView handleCreateStudyDialog={() => { closeDialog(CLOSE) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+            {openConfirmationDialog && <ConfirmationDialogView onConfirmation={() => { closeDialog(CLOSE) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
         </>
     )
 }

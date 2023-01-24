@@ -254,7 +254,7 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
             <HvGrid className={pageStyles.bottomContainerLeft}><img src={ICONS.TIMEMINI} /><HvTypography id={"timeAgoText_" + [data.project_name]}><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography></HvGrid>
                 <ProjectStatus data={data} />
             </HvActionBar>
-            {openConfirmationDialog && <ConfirmationDialogView isArchive={true} handleCreateStudyDialog={() => { handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+            {openConfirmationDialog && <ConfirmationDialogView isArchive={true} onConfirmation={() => { handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
             <SnackBarView
                 openSnack={openSnack}
                 handleSnackClose={handleSnackClose}
