@@ -39,6 +39,7 @@ function ComputingTaskControlPanelView(props) {
       display: "flex",
       borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
       padding: 5,
+      maxWidth: "100%"
     },
     gridItemRight: {
       textAlign: "right"
@@ -51,7 +52,8 @@ function ComputingTaskControlPanelView(props) {
       alignItems: "center"
     },
     nodeTileStyle: {
-      fontSize: 14
+      fontSize: 14,
+      fontWeight: "bold"
     },
     alignRight: {
       marginLeft: "auto"
@@ -136,8 +138,8 @@ function ComputingTaskControlPanelView(props) {
                       padding: 8,
                     },
                   }]}>
-                <HvTypography className={classes.taskGroupTitle} variant="highlightText">Task Group: Group</HvTypography>
-                <HvTypography variant="normalText">Description of the selected task node. asdf adfljadls jlkadj flkaj dsflkajdsklfa jlkasjdfklaj f</HvTypography>
+                <HvTypography className={classes.taskGroupTitle} variant="highlightText">Task Group: {props?.node?.data?.groupName}</HvTypography>
+                <HvTypography variant="normalText">{props?.node?.data?.description}</HvTypography>
               </Popper>
             </div>
             <div className={classes.alignRight}>

@@ -45,6 +45,11 @@ const useWorkspaceManagement = (props) => {
       {
         fetchPolicy: 'network-only'
       }).then((res) => {
+        if (res?.data?.workspace[0]?.workspace_jsonb?.nodes?.length > 0) {
+          res?.data?.workspace[0]?.workspace_jsonb?.nodes.map((val) => {
+            val.selected = false
+          }) 
+        }
         setCurrentWorkspace(res?.data?.workspace && res?.data?.workspace?.length > 0 && res?.data?.workspace[0]?.workspace_jsonb ? res?.data?.workspace[0] : initialWorkspaceState);
       });
   }, [studyId, stage]);
