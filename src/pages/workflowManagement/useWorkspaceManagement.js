@@ -11,10 +11,9 @@ const useWorkspaceManagement = (props) => {
   const [node, setNode] = useState(null);
   const [studyId, setStudyId] = useState(null);
   const [stage, setStage] = useState(urlProjectStage);
-  const [getWorkspaceData, { data, loading, error }] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
+  const [getWorkspaceData] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
   const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const Navigate = useNavigate();
-
   useEffect(() => {
     getAllProjectId().then((res) => {
       if (res.data.project.filter((data) => {
@@ -46,7 +45,15 @@ const useWorkspaceManagement = (props) => {
   });
 
   useEffect(() => {
-    setStudyId(selectedStudies?.study[0]?.study_id);
+    const id = []
+    selectedStudies?.project[0]?.selected_studies?.map((data) => {
+      selectedStudies?.study?.map((studyData, index) => {
+        if (data === studyData.study_id) {
+          id.push(studyData.study_id);
+        }
+      })
+    });
+    setStudyId(id[0]);
   }, [studyLoading]);
 
   useEffect(() => {
@@ -63,7 +70,7 @@ const useWorkspaceManagement = (props) => {
         if (res?.data?.workspace[0]?.workspace_jsonb?.nodes?.length > 0) {
           res?.data?.workspace[0]?.workspace_jsonb?.nodes.map((val) => {
             val.selected = false
-          }) 
+          })
         }
         setCurrentWorkspace(res?.data?.workspace && res?.data?.workspace?.length > 0 && res?.data?.workspace[0]?.workspace_jsonb ? res?.data?.workspace[0] : initialWorkspaceState);
       });
@@ -88,7 +95,7 @@ const useWorkspaceManagement = (props) => {
   }
 
   return {
-    node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, loading, projectloading
+    node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading
   };
 };
 

@@ -14,7 +14,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 function WorkspaceManagementView(props) {
-	const { node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, loading, projectloading } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
+	const { node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
 	const classes = useStyles();
 	const { t } = useTranslation();
 
@@ -33,8 +33,7 @@ function WorkspaceManagementView(props) {
 						currentWorkspace={currentWorkspace}
 						setCurrentWorkspace={setCurrentWorkspace}
 						nodeSelection={handleNodeSelection} />
-				</div>
-			}
+				</div>}
 		</>
 	);
 };
