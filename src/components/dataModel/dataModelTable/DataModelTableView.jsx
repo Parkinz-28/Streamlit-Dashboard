@@ -65,6 +65,7 @@ const useStyles = makeStyles((theme) => ({
     },
     dropdownProperty: {
         marginLeft: "0px",
+        width: 100,
         "& .HvBaseDropdown-header": {
             border: "none",
             height: "32px",

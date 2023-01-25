@@ -86,6 +86,7 @@ const useWorkspaceCanvas = (props) => {
   const handleOpenDrawer = () => {
     setOpenDrawer(true);
     unSelectAllNodes();
+    setPanel(false);
     props.nodeSelection(null);
   };
 
