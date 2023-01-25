@@ -39,7 +39,13 @@ const useDataModel = (props) => {
     sPath.forEach((item, index) => {
       updateModel = updateModel[item];
       if (index + 1 === sPath.length) {
-        updateModel['value'] = value;
+        if (updateModel['value_type'] === "int") {
+          updateModel['value'] = parseInt(value);
+        } else if (updateModel['value_type'] === "float") {
+          updateModel['value'] = parseFloat(value);
+        } else {
+          updateModel['value'] = value;
+        }
       }
     })
     setProcessedJson(processObjectToArray(modelData));
