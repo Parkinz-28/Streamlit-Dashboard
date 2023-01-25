@@ -167,7 +167,7 @@ const useWorkspaceCanvas = (props) => {
           }
         }).then(res => {
           var workspace = { ...props.currentWorkspace };
-          workspace.workspace_id = res.data.insert_workspace.returning[0];
+          workspace.workspace_id = res.data.insert_workspace.returning[0].workspace_id;
           props.setCurrentWorkspace(workspace);
           updateWorkspaceData(res.data.insert_workspace.returning[0].workspace_id, nodes, edges, viewport);
         }).catch(error => {
