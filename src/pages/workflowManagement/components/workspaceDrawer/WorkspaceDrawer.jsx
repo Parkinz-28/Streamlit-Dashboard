@@ -67,13 +67,15 @@ const useStyles = makeStyles((theme) => ({
     height: "calc(100vh - 210px)",
     overflow: "auto"
   },
-  descriptionStyle: {
+  descriptionListStyle: {
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
     lineHeight: "12px",
-    paddingLeft: "32px",
-    marginLeft: "6px"
+    height: "16px",
+    marginLeft: "36px",
+    marginTop: "1px",
+    marginBottom: "4px"
   },
   iconStyle: {
     marginRight: "5px"
@@ -124,7 +126,7 @@ const WorkspaceDrawer = (props) => {
                           {insideData.task_name ? insideData.task_name : t('NoTaskFound')}
                         </HvListItem>
                         {insideData.description !== "" &&
-                          <HvListItem>
+                          <HvListItem className={classes.descriptionListStyle}>
                             <HvTooltip
                               title={
                                 <HvTypography>
@@ -132,7 +134,7 @@ const WorkspaceDrawer = (props) => {
                                 </HvTypography>
                               }
                             >
-                              <HvTypography className={classes.descriptionStyle} component="div" variant="vizText">
+                              <HvTypography component="div" variant="vizText" className={classes.descriptionStyle}>
                                 {insideData.description}
                               </HvTypography>
                             </HvTooltip>

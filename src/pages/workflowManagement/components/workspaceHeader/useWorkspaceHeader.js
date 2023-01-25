@@ -24,11 +24,15 @@ const useWorkspaceHeader = (props) => {
   const handleStudyTabsChange = (e, data, index) => {
     props.setStudyId(data.study_id);
     setSelection(index)
+    props.setOpenDrawer(false);
+    props.setPanel(false);
   };
 
   const handleStageChange = (selection) => {
     stages.map(obj => selection.label === obj.label);
     props.setStage(selection.data);
+    props.setOpenDrawer(false);
+    props.setPanel(false)
     navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}`)
   };
 

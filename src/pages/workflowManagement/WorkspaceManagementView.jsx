@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
 import useWorkspaceManagement from "./useWorkspaceManagement";
 import { WorkSpaceCanvas } from "./components";
+import { HvLoading } from "@hitachivantara/uikit-react-core";
 
 const useStyles = makeStyles((theme) => ({
 	mainWrapper: {
@@ -13,24 +14,27 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 function WorkspaceManagementView(props) {
-	const { node, handleNodeSelection, handleStudyChange, handleStageChange, studyId,stage, selectedStudies, currentWorkspace, setCurrentWorkspace} = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
+	const { node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
 	const classes = useStyles();
 	const { t } = useTranslation();
 
 	return (
-		<div className={classes.mainWrapper}>
-			<WorkSpaceCanvas
-				ableLock={false}
-				setStudyId={handleStudyChange}
-				setStage={handleStageChange}
-				studyId={studyId}
-				stage={stage}
-				selectedNode={node}
-				selectedStudies = {selectedStudies}
-				currentWorkspace = {currentWorkspace}
-				setCurrentWorkspace = {setCurrentWorkspace}
-				nodeSelection={handleNodeSelection} />
-		</div>
+		<>
+			{projectloading ? <HvLoading label="Loading" className={classes.loaderContainer} /> :
+				<div className={classes.mainWrapper}>
+					<WorkSpaceCanvas
+						ableLock={false}
+						setStudyId={handleStudyChange}
+						setStage={handleStageChange}
+						studyId={studyId}
+						stage={stage}
+						selectedNode={node}
+						selectedStudies={selectedStudies}
+						currentWorkspace={currentWorkspace}
+						setCurrentWorkspace={setCurrentWorkspace}
+						nodeSelection={handleNodeSelection} />
+				</div>}
+		</>
 	);
 };
 

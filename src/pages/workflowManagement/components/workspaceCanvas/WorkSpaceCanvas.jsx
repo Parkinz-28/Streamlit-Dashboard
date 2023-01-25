@@ -83,7 +83,8 @@ const WorkSpaceCanvas = (props) => {
     variant,
     handleOpenPanel,
     handleSnackClose,
-    snackMessage
+    snackMessage,
+    keydownHandler
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
@@ -99,8 +100,8 @@ const WorkSpaceCanvas = (props) => {
 
   return (
     <>
-      <div className={classes.mainWrapper} ref={reactFlowWrapper}>
-			<WorkspaceHeaderView setStudyId={props.setStudyId} handleSaveClick={handleSaveClick} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} saveButton={saveButton}/>
+      <div className={classes.mainWrapper} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
+        <WorkspaceHeaderView setStudyId={props.setStudyId} handleSaveClick={handleSaveClick} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={saveButton} />
         <ReactFlowProvider >
           <div className={classes.wrapperStyle}>
             <div className={classes.flowStyle}>
@@ -108,12 +109,12 @@ const WorkSpaceCanvas = (props) => {
                 onNodeClick={(event, node) => {
                   openControlPanelClick(event, node)
                 }}
-                
+
                 onPaneClick={onRightClick}
                 nodes={nodes}
                 edges={edges}
                 nodeTypes={nodeTypes}
-                onNodesChange={onNodesChange }
+                onNodesChange={onNodesChange}
                 proOptions={proOptions}
                 onInit={setReactFlowInstance}
                 attributionPosition="top-right"
@@ -135,7 +136,7 @@ const WorkSpaceCanvas = (props) => {
               </ReactFlow>
             </div>
             {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
-            {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspace_id} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={saveButton}/>}
+            {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspace_id} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={saveButton} />}
           </div>
         </ReactFlowProvider>
         <SnackBarView
