@@ -33,27 +33,41 @@ const useDataModel = (props) => {
     return pNode;
   };
 
+  const [processedJson, setProcessedJson] = useState(processObjectToArray(modelData));
+
   const updateModelJson = (path, value) => {
     let sPath = path.split('.');
     let updateModel = modelData;
     sPath.forEach((item, index) => {
       updateModel = updateModel[item];
       if (index + 1 === sPath.length) {
+
         if (updateModel['value_type'] === "int") {
-          updateModel['value'] = parseInt(value);
+          if (isNaN(parseInt(value))) {
+            updateModel['value'] = value;
+          }
+          else {
+            updateModel['value'] = parseInt(value);
+          } 
         } else if (updateModel['value_type'] === "float") {
-          updateModel['value'] = parseFloat(value);
+          if (isNaN(parseFloat(value))) {
+            updateModel['value'] = value;
+          }
+          else {
+            updateModel['value'] = parseFloat(value);
+          }
         } else {
           updateModel['value'] = value;
         }
       }
-    })
+    });
     setProcessedJson(processObjectToArray(modelData));
     setdata(modelData);
   };
 
-  const [processedJson, setProcessedJson] = useState(processObjectToArray(modelData));
+
   const displayJson = processObjectToArray(props.modelData);
+
 
 
   const getFilterData = (data, key) => {
@@ -64,7 +78,6 @@ const useDataModel = (props) => {
   return {
     getFilterData,
     updateModelJson,
-    processedJson,
     displayJson
   };
 };
