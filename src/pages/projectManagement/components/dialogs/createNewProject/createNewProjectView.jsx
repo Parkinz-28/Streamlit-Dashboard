@@ -170,11 +170,25 @@ function CreateNewProject(props) {
           className={styling.checkBox}
           label={study.name}
           defaultChecked={study.checked}
-          disabled={Object.keys(props?.selectedProjectData || {}).length ? true : false}
           onChange={(e) => {
             studySelectionCheck(e, study?.name);
             setIsDirty(true)
           }} />
+      )}>
+    </Controller>)
+  });
+    
+  let editStudyData = studyData?.map((study,index) => {
+    return (<Controller
+      name={''}
+      control={control}
+      render={({ field: { name } }) => (
+        <HvCheckBox
+          id={index + 1}
+          className={styling.checkBox}
+          label={study.name}
+          defaultChecked={props?.selectedProjectData.selected_studies.includes(index+1)}
+          disabled={true} />
       )}>
     </Controller>)
   });
@@ -333,6 +347,8 @@ function CreateNewProject(props) {
             <HvDialogTitle className={styling.dialogBorder}>{t("StudiesLabel")}</HvDialogTitle>
             <div>
               {
+                Object.keys(props?.selectedProjectData || {}).length ? 
+                editStudyData :
                 studiesData
               }
               {studyCount < 1 ?

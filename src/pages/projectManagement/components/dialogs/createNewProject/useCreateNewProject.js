@@ -254,6 +254,19 @@ const useCreateNewProject = (props) => {
     });
     return newStations;
   }
+
+  const filteredEditStations = () => {
+    const filteredStation = stations.filter((item, itemIndex) => {
+      return item.stationName !== '' && item.stationCountry !== "";
+    });
+    const newfilteredStation = filteredStation.map((item) => {
+      return { ...item, stationCountry: getStationCountry(item.stationCountry) };
+    });
+    const newStations = newfilteredStation.map((item) => {
+      return { station_name: item.stationName, country_name: item.stationCountry, project_id : props.projectId };
+    });
+    return newStations;
+  }
   const getStationCountry = (stationCountry) => {
     let label;
     const newfilteredStation = stationCountry.map((item) => {
@@ -322,11 +335,7 @@ const useCreateNewProject = (props) => {
         });
       }
       else {
-        let stationsValue = []
-        stations.map((_, index) => {
-          let obj = {station_name: data['stationName' + index], country_name: data['stationCountry' + index], project_id : props.projectId}
-          stationsValue.push(obj)
-        })
+        let stationsValue = filteredEditStations();
         getNewProjectResponse = updateProject({
           variables: {
             projectid: props.projectId,
