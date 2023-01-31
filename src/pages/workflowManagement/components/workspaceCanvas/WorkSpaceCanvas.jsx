@@ -125,7 +125,7 @@ const WorkSpaceCanvas = (props) => {
                 <Background />
                 <Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
                 {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
-                  <Add />
+                  <img src={ICONS.COMPUTINGTASK} />
                 </Fab>}
                 <Fab className={classes.flowTxtBtnStyle}>
                   <img src={ICONS.FLOW} />
