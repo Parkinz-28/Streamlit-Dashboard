@@ -1,22 +1,23 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
-import TextNode from "../workspaceNodes/planeTextNode/planeTextNode";
-import { useEdgesState, useNodesState, useReactFlow } from "reactflow";
+import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
+import { useEdgesState, useNodesState } from "reactflow";
 import { taskNodeTypes } from "../../../../core/enums";
 import { CREATE_WORKSPACE, UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
-import { useParams } from 'react-router-dom'
+import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
 import { SUCCESS, ERROR, CLICK_AWAY } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 
 
 const nodeTypes = {
-  text: TextNode,
+  text: planeTextNode,
   task: TaskNode,
 };
 
 const useWorkspaceCanvas = (props) => {
   const reactFlowWrapper = useRef(null);
+
   const [nodes, setNodes, onNodesChange] = useNodesState(props.currentWorkspace.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(props.currentWorkspace.edges);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
@@ -25,12 +26,22 @@ const useWorkspaceCanvas = (props) => {
   const [panel, setPanel] = useState(false);
   const [createWorkSpace] = useMutation(CREATE_WORKSPACE);
   const [updateWorkSpace] = useMutation(UPDATE_WORKSPACE);
+  const [nodeText, setNodeText] = useState("");
+  const [textNodeId, setTextNodeId] = useState("");
+  const [fontSize, setFontSize] = useState("");
   const { urlProjectId, urlProjectStage } = useParams();
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState("default");
   const [snackMessage, setSnackMessage] = useState("");
+  const [position, setPosition] = useState({ x: 0, y: 0 })
+  const [openContext, setOpenContext] = useState(false);
+  const [anchorEl, setAnchorEl] = useState(null);
+
+  const openPopper = Boolean(anchorEl);
+  const popperId = openPopper ? "simple-popper" : undefined;
   const { t } = useTranslation();
   const [saveButton, setSaveButton] = useState(true);
+
   const keydownHandler = (event) => {
     let charCode = String.fromCharCode(event.which).toLowerCase();
     if ((event.ctrlKey || event.metaKey) && charCode === 's' && !saveButton) {
@@ -45,9 +56,30 @@ const useWorkspaceCanvas = (props) => {
     }
   }, [props.currentWorkspace.workspace_jsonb, reactFlowInstance]);
 
+  useEffect(() => {
+    if (textNodeId) {
+      setNodes((nds) =>
+        nds.map((node) => {
+          if (node.id !== textNodeId) {
+            return node;
+          }
+
+          return {
+            ...node,
+            data: {
+              textValue: nodeText,
+              textNodeHandler,
+              fontSize,
+            },
+          };
+        })
+      );
+    }
+  }, [nodeText, textNodeId, setNodes, fontSize]);
+
   const getId = () => `${reactFlowInstance.getNodes().length + 1}`;
 
-  const onRightClick = (
+  const addTextNode = (
     (event) => {
       event.preventDefault();
       setPanel(false);
@@ -64,17 +96,22 @@ const useWorkspaceCanvas = (props) => {
         id: nodeId,
         type: taskNodeTypes.text,
         position,
-        data: { id: nodeId },
+        data: {
+          textValue: "",
+          textNodeHandler,
+          fontSize: "small",
+          setFontSize,
+        },
       };
       setSaveButton(false);
       if (addText) {
         reactFlowInstance.addNodes(newNode);
         setAddText(false);
+        setNodeText("")
+        setFontSize("")
       }
-    }
-
-  );
-
+      setTextNodeId(nodeId);
+    });
 
   const unSelectAllNodes = () => {
     reactFlowInstance.setNodes(reactFlowInstance.getNodes().map((value, index) => {
@@ -82,7 +119,6 @@ const useWorkspaceCanvas = (props) => {
       return value;
     }));
   }
-
   const handleOpenDrawer = () => {
     setOpenDrawer(true);
     unSelectAllNodes();
@@ -90,9 +126,20 @@ const useWorkspaceCanvas = (props) => {
     props.nodeSelection(null);
   };
 
-  const onNodeDelete = useCallback((event) => {
-    event.preventDefault();
-  }, []);
+  const openControlPanelClick = (event, node) => {
+
+    if (node.type === taskNodeTypes.text) {
+      event.preventDefault();
+      event.stopPropagation();
+      return
+
+    } else {
+      props.nodeSelection(node);
+      setOpenDrawer(false);
+      handleOpenPanel();
+    }
+  };
+
 
   const proOptions = {
     hideAttribution: true,
@@ -107,6 +154,8 @@ const useWorkspaceCanvas = (props) => {
   const onNodeDrag = useCallback((event) => {
     event.preventDefault();
     setSaveButton(false);
+    setOpenContext(false)
+    setAnchorEl(null)
   }, []);
 
   const onDrop = (
@@ -130,9 +179,7 @@ const useWorkspaceCanvas = (props) => {
       };
       setSaveButton(false);
       reactFlowInstance.addNodes(newNode);
-    }
-
-  );
+    })
 
   const onRestore = ((flow) => {
     const restoreFlow = async () => {
@@ -146,6 +193,7 @@ const useWorkspaceCanvas = (props) => {
     restoreFlow();
   });
 
+
   const onSave = useCallback((handleSaveCallback) => {
     if (reactFlowInstance) {
       const flow = reactFlowInstance.toObject();
@@ -153,7 +201,6 @@ const useWorkspaceCanvas = (props) => {
         handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
     }
   }, [reactFlowInstance])
-
 
   const handleSaveClick = (onSuccess) => {
     onSave((nodes, edges, viewport) => {
@@ -181,8 +228,7 @@ const useWorkspaceCanvas = (props) => {
         setSaveButton(true);
       }
     });
-  }
-
+  };
 
   const updateWorkspaceData = (workSpaceId, nodes, edges, viewport, onSuccess) => {
     updateWorkSpace({
@@ -196,8 +242,8 @@ const useWorkspaceCanvas = (props) => {
           "nodes": nodes,
           "edges": edges,
           "viewport": viewport
-        }
-      }
+        },
+      },
     }).then(res => {
       setVariant(SUCCESS);
       setSnackMessage(t("WorkspaceSuccessMsg"));
@@ -218,11 +264,51 @@ const useWorkspaceCanvas = (props) => {
    */
   const handleOpenPanel = () => {
     setPanel(true);
+  };
+
+  //on opening context menu previous states will be saved to the state
+  const contextHandler = (e, node) => {
+    if (node.type === "text") {
+      e.preventDefault()
+      setPosition({ x: e.clientX, y: e.clientY })
+      setOpenContext(true)
+      setAnchorEl(null)
+      setTextNodeId(node.id)
+      setFontSize(node.data.fontSize)
+      setNodeText(node.data.textValue)
+    }
+  }
+
+  const handleDropdownClick = (event, item) => {
+    if (item.id === 2) {
+      setAnchorEl(anchorEl ? null : event.currentTarget);
+    }
+  };
+
+  const onPanMovement = () => {
+    setOpenContext(false)
+    setAnchorEl(null)
+  }
+
+
+  const openTextNode = (event, node) => {
+    if (node.type === taskNodeTypes.text) {
+      event.preventDefault()
+      const nodeId = node.id;
+      setTextNodeId(nodeId);
+      setNodeText(node.data.textValue);
+      setFontSize(node.data.fontSize)
+    }
+  }
+
+  const textNodeHandler = (e, data) => {
+    setNodeText(e.target.value)
+    setSaveButton(false)
   }
 
   return {
     reactFlowWrapper,
-    onRightClick,
+    addTextNode,
     nodes,
     edges,
     onNodesChange,
@@ -249,8 +335,23 @@ const useWorkspaceCanvas = (props) => {
     panel,
     setPanel,
     handleOpenPanel,
+    openControlPanelClick,
+    contextHandler,
+    position,
+    openContext,
+    setOpenContext,
+    popperId,
+    openPopper,
+    handleDropdownClick,
+    anchorEl,
+    setAnchorEl,
+    setFontSize,
     saveButton,
-    onNodeDrag
+    onNodeDrag,
+    onPanMovement,
+    openTextNode,
+    setSaveButton,
+    textNodeHandler
   };
 };
 
