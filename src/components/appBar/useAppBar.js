@@ -4,6 +4,8 @@ import ROUTECONTANT from "../../core/routeConstants";
 import { handleLogout } from "../../core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
 import { useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+
 const useAppBar = () => {
   const location = useLocation();
   const Navigate = useNavigate();
@@ -16,6 +18,9 @@ const useAppBar = () => {
   const userInfo = {'value': value, 'name': userDetails?.name, 'userName': userDetails?.username }
   const [anchorEl, setAnchorEl] = useState(null);
   const [projectNavColor, setProjectNav] = useState(false);
+  const getProjectName = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workspaceProjectName);
+  let param = location.pathname.split('/');
+  const isWorkspacePage = param[1] === ROUTECONTANT.WORKSPACE ? true : false
   /**
    * Redirect to home page
    */
@@ -55,7 +60,7 @@ const useAppBar = () => {
     setProjectNav(false);
     Navigate(`/${ROUTECONTANT.ROLE}`)
   };
-  return {anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo}
+  return {anchorEl, getProjectName, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo}
 };
 
 export default useAppBar;

@@ -43,7 +43,10 @@ query GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,
     {study_id:{_eq:$studyid}},{stage_name:{_eq:$stageName}}]})
     {
       workspace_id,
-      workspace_jsonb
+      workspace_jsonb,
+      project{
+        project_name
+      }
     }
   }`
 
