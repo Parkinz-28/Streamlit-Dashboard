@@ -36,7 +36,10 @@ const ProfilePopup = (props) => {
       padding: "5px",
       borderRadius: "2px",
       border: "none",
-    },
+      "&:hover" : {
+        border: "0"
+    }
+  },
     fontStyle: {
       fontSize: 'small'
     },
