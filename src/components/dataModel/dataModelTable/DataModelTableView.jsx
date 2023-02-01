@@ -40,6 +40,9 @@ const useStyles = makeStyles((theme) => ({
         "&.HvTableCell-root": {
             padding: "0",
         },
+        "&:hover": {
+            cursor: "pointer"
+        }
     },
     dataAccordionTable: {
         paddingLeft: "45px",
