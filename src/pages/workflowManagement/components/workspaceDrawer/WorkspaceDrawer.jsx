@@ -96,11 +96,8 @@ const WorkspaceDrawer = (props) => {
           <>
             <div className={classes.headerStyle}>
               <div className={classes.headerContent}>
-                <Add
-                  id="plusBtn"
-                  iconSize="S"
-                />
-                <HvTypography variant="xxsTitle">{t('AddTask')}</HvTypography>
+                <img src={ICONS.COMPUTINGTASK} className={classes.iconStyle} />
+                <HvTypography variant="xxsTitle">{t('TaskDrawer')}</HvTypography>
               </div>
               <HvTooltip placement="bottom" title={<HvTypography position="bottom">{t("Close")}</HvTypography>}>
                 <HvButton startIcon={

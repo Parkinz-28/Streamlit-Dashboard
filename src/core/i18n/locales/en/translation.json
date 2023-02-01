@@ -179,7 +179,7 @@
     "DataModelParametersDuplicateGroup": "Group must be unique.",
     "MinStationRequiredMsg": "A minimum of 2 stations is required",
     "NoTaskFound": "There are no tasks found in group",
-    "AddTask": "Add Tasks",
+    "TaskDrawer": "Task Drawer",
     "NoStudySelectedMsg": "At least one study must be selected",
     "UsersFilter": "Members",
     "StateFilter": "State",
