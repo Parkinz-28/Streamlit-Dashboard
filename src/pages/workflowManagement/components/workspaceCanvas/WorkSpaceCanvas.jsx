@@ -12,6 +12,7 @@ import { taskNodeTypes } from "../../../../core/enums";
 import ComputingTaskControlPanelView from "../computingTaskControlPanel/ComputingTaskControlPanelView";
 import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
 import { SnackBarView } from "../../../../components";
+import DataBindingView from "../../../../components/dataModel/dataBinding/DataBindingView";
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
@@ -87,9 +88,11 @@ const WorkSpaceCanvas = (props) => {
     keydownHandler
   } = useWorkspaceCanvas(props);
 
+  const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
   const classes = useStyles();
 
   const openControlPanelClick = (event, node) => {
+    console.log("node", node);
     if (node.type == taskNodeTypes.text) {
       return
     }
@@ -97,7 +100,9 @@ const WorkSpaceCanvas = (props) => {
     setOpenDrawer(false);
     handleOpenPanel();
   }
-
+  const handleDataBinding = () => {
+    setOpenDataBindingDialog(true);
+  }
   return (
     <>
       <div className={classes.mainWrapper} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
@@ -127,7 +132,7 @@ const WorkSpaceCanvas = (props) => {
                 {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
                   <Add />
                 </Fab>}
-                <Fab className={classes.flowTxtBtnStyle}>
+                <Fab className={classes.flowTxtBtnStyle} onClick={handleDataBinding}>
                   <img src={ICONS.FLOW} />
                 </Fab>
                 <Fab disabled={addText ? true : false} onClick={() => setAddText(true)} className={classes.flowTxtBtnStyle}>
@@ -139,6 +144,7 @@ const WorkSpaceCanvas = (props) => {
             {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspace_id} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={saveButton} />}
           </div>
         </ReactFlowProvider>
+        {openDataBindingDialog && <DataBindingView nodesdata={nodes} currentWorkSpaceDetails={props.currentWorkspace}></DataBindingView>}
         <SnackBarView
           openSnack={openSnack}
           handleSnackClose={handleSnackClose}

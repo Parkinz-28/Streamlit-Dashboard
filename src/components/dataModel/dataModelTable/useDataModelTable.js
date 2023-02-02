@@ -53,6 +53,9 @@ const useDataModelTable = (props, classes) => {
                     <>
                         <img className={classes.WarningImg} src={ICONS.ADDLINK} />
                         <img className={classes.linkImg} src={ICONS.LINKBROKEN} />
+                        <img className={classes.WarningImg} src={ICONS.BIND} onClick={() => {
+                            alert("function clicked");
+                        }} />
                     </>
                 );
             }

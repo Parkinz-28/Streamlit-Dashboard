@@ -17,7 +17,9 @@ const useComputingTaskControlPanel = (props) => {
   const [modelData, setModelData] = useState(initialData)
 
   useEffect(() => {
-    setModelData(initialData);
+    if (!props.workspaceId) {
+      setModelData(initialData);
+    }
     getTaskDetails({
       variables: {
         "objects": {
