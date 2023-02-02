@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { HvButton, HvCheckBox, HvDropdown, HvInput, HvStack, hvTextColumn } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
-import { Drag } from "@hitachivantara/uikit-react-icons"
+import { Drag, DropRightXS } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
 
@@ -65,29 +65,34 @@ const useDataModelTable = (props, classes) => {
                 return (
                     <>
                         <HvStack item direction="row" spacing={0} className={classes.rightBase}>
-                            {cellData.row.original.props.map(prop => {
+                            {cellData.row.original.props.map((item, index) => {
                                 return (
-                                    <div>
-                                        {prop.ui_type == dataModelInputTypeEnum.checkBox && <div style={{ marginLeft: "5px" }}>
-                                            <HvCheckBox checked disabled={!prop.isEnabled} />
+                                    <div className={classes.inputInlineEdit} key={index}>
+                                        {item.ui_type == dataModelInputTypeEnum.checkBox && <div className={classes.checkBoxProperty}>
+                                            <HvCheckBox checked disabled={!item.isEnabled} />
                                         </div>}
-                                        {prop.ui_type == dataModelInputTypeEnum.Textbox && <div className={classes.inputProperty}>
+                                        {item.ui_type == dataModelInputTypeEnum.Textbox && <div className={classes.inputProperty}>
                                             <HvInput
-                                                disabled={!prop.isEnabled}
-                                                value={prop.value}
+                                                className={classes.modelInputStyle}
+                                                disabled={!item.isEnabled}
+                                                value={item.value}
                                                 placeholder={t('TextAreaPlaceHolder')}
                                                 onChange={(e) => {
                                                     const value = e.target.value;
-                                                    updateModel(prop.path, value);
+                                                    updateModel(item.path, value);
                                                 }}
+                                                disableClear={true}
+                                                endAdornment={<DropRightXS className={classes.inputEditIconStyle} onClick={() => {
+                                                    props.handleEditTextClick(item.path, item);
+                                                }} />}
                                             />
                                         </div>}
-                                        {prop.ui_type == dataModelInputTypeEnum.Dropdown && <div className={classes.dropdownProperty}>
+                                        {item.ui_type == dataModelInputTypeEnum.Dropdown && <div className={classes.dropdownProperty}>
                                             <HvDropdown
-                                                disabled={!prop.isEnabled}
-                                                value={prop.value}
-                                                values={prop.options.map(option => {
-                                                    return { label: option, selected: option === prop.value }
+                                                disabled={!item.isEnabled}
+                                                value={item.value}
+                                                values={item.options.map(option => {
+                                                    return { label: option, selected: option === item.value }
                                                 })}
                                                 classes={{
                                                     rootList: classes.dropdownListContainerInner
@@ -95,7 +100,7 @@ const useDataModelTable = (props, classes) => {
                                                 hasTooltips={true}
                                                 onChange={(e) => {
                                                     const value = e.label;
-                                                    updateModel(prop.path, value);
+                                                    updateModel(item.path, value);
                                                 }}
                                             />
                                         </div>}

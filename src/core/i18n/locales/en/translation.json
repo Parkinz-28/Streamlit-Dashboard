@@ -203,6 +203,7 @@
     "Signout": "Sign Out",
     "WorkspaceSuccessMsg": "Workspace Saved",
     "WorkspaceFailedMsg": "Failed to save Workspace",
+    "OK": "OK",
     "Initiated" :"Initiated",
     "FailedToInitiate":"Failed to initiate",
     "Queued":"Queued",

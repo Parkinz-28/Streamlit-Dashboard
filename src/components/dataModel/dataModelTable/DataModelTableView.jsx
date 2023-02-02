@@ -35,7 +35,6 @@ const useStyles = makeStyles((theme) => ({
             top: "-1px",
         },
     },
-
     tableCellStyles: {
         "&.HvTableCell-root": {
             padding: "0",
@@ -56,15 +55,35 @@ const useStyles = makeStyles((theme) => ({
             visibility: "visible",
         },
     },
+    inputInlineEdit: {
+        display: "flex",
+    },
     inputProperty: {
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        width: "85px",
-        marginLeft: "0px",
+        width: "100px",
         height: "32px",
+        paddingRight: "2px",
         "& .HvBaseInput-inputBorderContainer": {
             display: "none",
             backgroundColor: "none",
         },
+    },
+    inputEditIconStyle: {
+        cursor: 'pointer',
+        visibility: 'hidden',
+        "&:hover": {
+            visibility: "visible",
+        }
+    },
+    modelInputStyle: {
+        "&:hover": {
+            "& $inputEditIconStyle": {
+                visibility: "visible",
+            },
+        }
+    },
+    checkBoxProperty: {
+        marginLeft: "5px"
     },
     dropdownProperty: {
         marginLeft: "0px",
@@ -92,11 +111,11 @@ function DataModelTableView(props) {
     const theme = useTheme();
     const classes = useStyles();
     const { t } = useTranslation();
-
-    const { data, columns } = useDataModelTable(props, classes);
+    const { data, columns, handleEditTextClick } = useDataModelTable(props, classes);
     const { getTableProps, getTableBodyProps, rows, prepareRow } =
         useHvData(
             {
+                handleEditTextClick,
                 columns,
                 data,
                 stickyHeader: true,

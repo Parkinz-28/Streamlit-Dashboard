@@ -1,0 +1,52 @@
+import React from "react";
+import { makeStyles } from "@mui/styles";
+import { useTranslation } from "react-i18next";
+import { HvButton, HvTypography, HvDialog, HvDialogTitle, HvDialogContent, HvTextArea, HvDialogActions } from "@hitachivantara/uikit-react-core";
+const useStyles = makeStyles((theme) => ({
+    dialogPopUp: {
+        "& .HvDialog-paper": {
+            width: "50%"
+        },
+        "& .HvDialog-closeButton": {
+            top: '13px'
+        }
+    },
+    okBtnStyle: {
+        marginRight: "253px"
+    },
+    dialogAction: {
+        padding: "6px"
+    }
+}));
+const EditTextModelPopUp = (props) => {
+    const styling = useStyles();
+    const { t } = useTranslation();
+    const modelTitle = props.editInputInfo.path.split('.');
+    return (
+        <div>
+            <HvDialog open={props.showTextModel} className={styling.dialogPopUp} onClose={props.handleCancelDialog}>
+                <HvDialogTitle><HvTypography variant="highlightText" component="h6">{modelTitle[1]}</HvTypography></HvDialogTitle>
+                <HvDialogContent>
+                    <form
+                        id="dialog-form"
+                        onSubmit={(evt) => {
+                            evt.preventDefault();
+                            const formData = new FormData(evt.target);
+                            props.updateJson(formData.get('body'), props.editInputInfo.path);
+                            props.setShowTextModel(false);
+                        }}
+                    >
+                        <HvTextArea name="body" disabled={!props.editInputInfo.isEnabled} defaultValue={props.editInputInfo.value} placeholder="Enter text" rows={6} />
+                    </form>
+                </HvDialogContent>
+                <HvDialogActions className={styling.dialogAction}>
+                    <HvButton className={styling.okBtnStyle} type="submit" form="dialog-form" category="ghost">
+                        {t("OK")}
+                    </HvButton>
+                </HvDialogActions>
+            </HvDialog>
+        </div>
+    );
+}
+
+export default EditTextModelPopUp;

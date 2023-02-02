@@ -1,8 +1,13 @@
 import { PARAMETER, NODES, PROPS } from "../../core/constants";
 import { useState } from "react";
+import * as yup from "yup";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useForm } from "react-hook-form";
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
+  const [showTextModel, setShowTextModel] = useState(false);
+  const [editInputInfo, setEditInputInfo] = useState();
 
   const processObjectToArray = (modelData) => {
     let output = [];
@@ -74,11 +79,32 @@ const useDataModel = (props) => {
     let output = data.filter(item => { return item.type === key });
     return output;
   }
-
+  const handleEditTextClick = (path, obj) => {
+    const info = {
+      path: path,
+      value: obj.value,
+      isEnabled: obj.isEnabled
+    }
+    setEditInputInfo(info);
+    setShowTextModel(true);
+  }
+  const handleCancelDialog = () => {
+    setShowTextModel(false);
+  }
+  const updateJson = (value, path) => {
+    updateModelJson(path, value);
+  }
   return {
     getFilterData,
     updateModelJson,
-    displayJson
+    processedJson,
+    displayJson,
+    handleEditTextClick,
+    showTextModel,
+    handleCancelDialog,
+    editInputInfo,
+    setShowTextModel,
+    updateJson
   };
 };
 
