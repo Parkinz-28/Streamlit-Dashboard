@@ -22,10 +22,10 @@ const useWorkspaceHeader = (props) => {
   }, [props.selectedStudies]);
 
   const handleStudyTabsChange = (e, data, index) => {
-    props.setStudyId(data.study_id);
-    setSelection(index)
     props.setOpenDrawer(false);
     props.setPanel(false);
+    props.setStudyId(data.study_id);
+    setSelection(index)
   };
 
   const handleStageChange = (selection) => {

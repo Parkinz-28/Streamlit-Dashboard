@@ -4,13 +4,25 @@ import postQueueExecutionRequest from "../../../../../../core/services/execution
 import { useMsal } from "@azure/msal-react";
 import { getToken } from "../../../../../../core/services/authService/authService";
 import { sasApiRequest } from "../../../../../../core/services/authService/authConfig";
+import { taskExecutionStatus } from "../../../../../../core/enums";
 
 const useCalculateButton = (props) => {
   const [calutating, setCalutating] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
-
+  const [executionStatus, setExecutionStatus] = useState(props?.executionStatus);
   const { instance } = useMsal();
   
+  useEffect(()=>{
+    if(props?.executionStatus == taskExecutionStatus.Success
+       || props?.executionStatus == taskExecutionStatus.Failed){
+        setCalutating(false);
+       }else if(props?.executionStatus == taskExecutionStatus.Queued
+        || props?.executionStatus == taskExecutionStatus.Calculating){
+        setCalutating(true);
+       }
+       setExecutionStatus(props?.executionStatus);
+  },[props?.executionStatus]);
+
   const payload = {
     "workspaceId": props?.workspaceId,
     "taskInstanceId": props.taskInstanceId,
@@ -49,16 +61,19 @@ const cleanInput = (obj) =>{
 
   
   const onCalculate = useCallback(() => {
+   setCalutating(true);
+   setExecutionStatus(taskExecutionStatus.Initiated);
    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.inputData)));
    payload["executionInputJson"] = cleanedInputData;
     getToken(instance, sasApiRequest).then((data) => {
       const token = data?.accessToken;
       postQueueExecutionRequest(token, payload)
         .then(res => {
-          setCalutating(false);
+          setExecutionStatus(taskExecutionStatus.Queued);
         });
     }).catch(error => {
       setCalutating(false);
+      setExecutionStatus(taskExecutionStatus.FailedToInitiate);
     });
   });
 
@@ -74,7 +89,7 @@ const cleanInput = (obj) =>{
   }
 
   return {
-    handleCalculate, calutating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation
+    handleCalculate, calutating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus
   };
 };
 

@@ -16,7 +16,7 @@ const useStyles = makeStyles((theme) => ({
             "& $actionsDropdown": {
                 visibility: "visible",
             },
-        } 
+        }
     },
 
     tableBodyStyles: {
@@ -35,11 +35,13 @@ const useStyles = makeStyles((theme) => ({
             top: "-1px",
         },
     },
-
     tableCellStyles: {
         "&.HvTableCell-root": {
             padding: "0",
         },
+        "&:hover": {
+            cursor: "pointer"
+        }
     },
     dataAccordionTable: {
         paddingLeft: "45px",
@@ -53,15 +55,35 @@ const useStyles = makeStyles((theme) => ({
             visibility: "visible",
         },
     },
+    inputInlineEdit: {
+        display: "flex",
+    },
     inputProperty: {
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        width: "85px", 
-        marginLeft: "0px", 
+        width: "100px",
         height: "32px",
+        paddingRight: "2px",
         "& .HvBaseInput-inputBorderContainer": {
             display: "none",
             backgroundColor: "none",
         },
+    },
+    inputEditIconStyle: {
+        cursor: 'pointer',
+        visibility: 'hidden',
+        "&:hover": {
+            visibility: "visible",
+        }
+    },
+    modelInputStyle: {
+        "&:hover": {
+            "& $inputEditIconStyle": {
+                visibility: "visible",
+            },
+        }
+    },
+    checkBoxProperty: {
+        marginLeft: "5px"
     },
     dropdownProperty: {
         marginLeft: "0px",
@@ -71,6 +93,7 @@ const useStyles = makeStyles((theme) => ({
             height: "32px",
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         },
+        width: "100px",
     },
     actionsDropdown: {
         visibility: "hidden",
@@ -88,11 +111,11 @@ function DataModelTableView(props) {
     const theme = useTheme();
     const classes = useStyles();
     const { t } = useTranslation();
-
-    const { data,columns } = useDataModelTable(props, classes);
+    const { data, columns, handleEditTextClick } = useDataModelTable(props, classes);
     const { getTableProps, getTableBodyProps, rows, prepareRow } =
         useHvData(
             {
+                handleEditTextClick,
                 columns,
                 data,
                 stickyHeader: true,

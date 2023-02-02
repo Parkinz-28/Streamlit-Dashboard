@@ -179,7 +179,7 @@
     "DataModelParametersDuplicateGroup": "Group must be unique.",
     "MinStationRequiredMsg": "A minimum of 2 stations is required",
     "NoTaskFound": "There are no tasks found in group",
-    "AddTask": "Add Tasks",
+    "TaskDrawer": "Task Drawer",
     "NoStudySelectedMsg": "At least one study must be selected",
     "UsersFilter": "Members",
     "StateFilter": "State",
@@ -198,10 +198,16 @@
     "VectorGenerator": "Vector Generator",
     "Calculate": "Calculate",
     "Download": "Download",
-    "Calculating": "Calculating...",
     "UnSavedCanvas": "Workspace has unsaved changes, Do you want to save and continue?",
     "EDITPROJECT": "Edit",
     "Signout": "Sign Out",
     "WorkspaceSuccessMsg": "Workspace Saved",
-    "WorkspaceFailedMsg": "Failed to save Workspace"
+    "WorkspaceFailedMsg": "Failed to save Workspace",
+    "OK": "OK",
+    "Initiated" :"Initiated",
+    "FailedToInitiate":"Failed to initiate",
+    "Queued":"Queued",
+    "Calculating": "Calculating...",
+    "ExecutationSuccess":"Execution Completed",
+    "ExecutationFailed":"Execution Failed"
 }

@@ -21,6 +21,9 @@ import { useNavigate, createSearchParams } from 'react-router-dom';
 import ROUTECONTANT from "../../../../../core/routeConstants";
 import { EXECUTION_GROUP, TENDER_GROUP, EXPORT_GROUP } from "../../../../../core/constants";
 import { workspaceStageType } from "../../../../../core/enums";
+import { useDispatch } from 'react-redux';
+import { setProjectName } from "../../../../workflowManagement/useWorkspaceManagementSlice";
+
 const useProjectCard = () => {
   /**
    * State displaying popper Menu,
@@ -45,6 +48,7 @@ const useProjectCard = () => {
   const [variant, setVariant] = useState("");
   const [snackMessage, setSnackMessage] = useState("");
   const [openEditProjectSnack, setOpenEditProjectSnack] = useState(false);
+  const dispatch = useDispatch();
 
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
@@ -261,6 +265,7 @@ const useProjectCard = () => {
    * Displaying expert group popup
    */
   const handleGropus = (label, data) => {
+    dispatch(setProjectName(data))
     if (label === EXPORT_GROUP) {
       Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}/${workspaceStageType.EXPERT_GROUP}` })
     }

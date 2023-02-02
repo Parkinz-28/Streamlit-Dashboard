@@ -41,10 +41,15 @@ const useStyles = makeStyles((theme) => ({
     "& .HvDialog-paper": {
       width: "100%",
       maxHeight: "100%",
+      minWidth: "50%"
+    },
+    "& .HvDialog-closeButton": {
+      minWidth: "auto ",
     },
   },
   nameInputs: {
     margin: "0 15px 0px 15px",
+    maxHeight: "70px",
   },
   stationSettings: {
     margin: "0 15px 0px 15px",
@@ -117,10 +122,11 @@ const useStyles = makeStyles((theme) => ({
     color: theme.hv.palette.atmosphere.atmo1
   },
   avatarPosition: {
-    paddingTop: '20px'
+    paddingTop: '14px'
   },
   shortNameDisplay: {
-    display: 'flex'
+    display: 'flex',
+    justifyContent: "center"
   }
 }));
 
@@ -266,9 +272,9 @@ function CreateNewProject(props) {
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
           {
             Object.keys(props?.selectedProjectData || {}).length ?
-          <HvDialogTitle id="projectDialogTitle">{t("projectLabel")}</HvDialogTitle>
-          :
-          <HvDialogTitle id="projectDialogTitle" className={styling.projectLabelIcon} customIcon={<HvAvatar size="XS"><HvTypography className={styling.hyphenStyling}>--</HvTypography></HvAvatar>}>{t("projectLabel")}</HvDialogTitle>
+              <HvDialogTitle id="projectDialogTitle">{t("projectLabel")}</HvDialogTitle>
+              :
+              <HvDialogTitle id="projectDialogTitle" className={styling.projectLabelIcon} customIcon={<HvAvatar size="XS"><HvTypography className={styling.hyphenStyling}>--</HvTypography></HvAvatar>}>{t("projectLabel")}</HvDialogTitle>
           }
           <HvDialogContent id="projectDialogContent">{t("CreateProjectInstruction")}</HvDialogContent>
           <div className={styling.dialogHeaderBorder}></div>
@@ -302,34 +308,34 @@ function CreateNewProject(props) {
 
                 <HvGrid item md={Object.keys(props?.selectedProjectData || {}).length ? 4 : 3} className={Object.keys(props?.selectedProjectData || {}).length ? styling.shortNameDisplay : null}>
                   <HvStack>
-                  <Controller
-                    id="projectShortName"
-                    name="shortName"
-                    control={control}
-                    render={({ field: { name } }) => (
-                      <HvInput
-                        name={name}
-                        label={t("ShortTitle")}
-                        disableClear
-                        disabled={Object.keys(props?.selectedProjectData || {}).length ? true : false}
-                        className={appStyles.inputDefaultStyle}
-                        placeholder={t("DescriptionAreaPlaceHolder")}
-                        defaultValue={props?.selectedProjectData?.short_name}
-                        status={parseStatus(name)}
-                        statusMessage={parseStatusMessage(name)}
-                        onBlur={(evt, value) =>
-                          setValue(name, value, { shouldValidate: true })
-                        }
-                      />
-                    )}
-                  />
+                    <Controller
+                      id="projectShortName"
+                      name="shortName"
+                      control={control}
+                      render={({ field: { name } }) => (
+                        <HvInput
+                          name={name}
+                          label={t("ShortTitle")}
+                          disableClear
+                          disabled={Object.keys(props?.selectedProjectData || {}).length ? true : false}
+                          className={appStyles.inputDefaultStyle}
+                          placeholder={t("DescriptionAreaPlaceHolder")}
+                          defaultValue={props?.selectedProjectData?.short_name}
+                          status={parseStatus(name)}
+                          statusMessage={parseStatusMessage(name)}
+                          onBlur={(evt, value) =>
+                            setValue(name, value, { shouldValidate: true })
+                          }
+                        />
+                      )}
+                    />
                   </HvStack>
                   <HvStack className={styling.avatarPosition}>
-                  {
-                    Object.keys(props?.selectedProjectData || {}).length ? 
-                    <HvAvatar className={styling.avatarIcon} size='XS' backgroundColor="acce1" ><HvTypography variant="highlightText" className={styling.avatarTextStyles}>{`${props?.selectedProjectData?.short_name.toUpperCase()}`}</HvTypography></HvAvatar>
-                    : null
-                  }
+                    {
+                      Object.keys(props?.selectedProjectData || {}).length ?
+                        <HvAvatar className={styling.avatarIcon} size='M' backgroundColor="acce1" ><HvTypography variant="highlightText" className={styling.avatarTextStyles}>{`${props?.selectedProjectData?.short_name.toUpperCase()}`}</HvTypography></HvAvatar>
+                        : null
+                    }
                   </HvStack>
                   <br />
                 </HvGrid>

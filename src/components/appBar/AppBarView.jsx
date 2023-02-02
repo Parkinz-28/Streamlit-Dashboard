@@ -1,5 +1,5 @@
 import { People, Alert, Settings } from "@hitachivantara/uikit-react-icons"
-import { HvHeader, HvButton, HvBadge, HvHeaderBrand, HvHeaderActions, HvAvatar, HvContainer } from "@hitachivantara/uikit-react-core";
+import { HvHeader, HvButton, HvBadge, HvStack, HvHeaderActions, HvAvatar, HvTypography } from "@hitachivantara/uikit-react-core";
 import useAppBar from "./useAppBar";
 import ProfilePopup from "../profilePopup/ProfilePopup";
 import StudyLogo from "./component/StudyLogo"
@@ -8,8 +8,9 @@ import ProjectNavigation from "./component/ProjectNavigation";
 import Separator from "./component/Separator";
 import { makeStyles } from "@mui/styles";
 import ProfilePic from "../profilePic/ProfilePic";
+
 const AppBarView = () => {
-  const { anchorEl, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo, getStatusIcon } = useAppBar();
+  const { anchorEl, getProjectName, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, onRoleNavigate, userInfo } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
       borderTop: `4px solid ${theme.hv.palette.accent.acce1}`,
@@ -29,6 +30,29 @@ const AppBarView = () => {
     },
     disabledStudy: {
       opacity: "0.4"
+    },
+    avatarIcon: {
+      opacity: 1,
+      pointerEvents: 1
+    },
+    avatarTextStyles: {
+      color: theme.hv.palette.base.base1,
+      fontSize: '9px'
+    },
+    projectNameText: {
+      fontSize: '12px',
+      lineHeight: '18px',
+      fontWeight: "600",
+      color: theme.hv.palette.accent.acce2,
+      padding: '10px 0 0 8px',
+    },
+    projectDetails: {
+      display: 'flex',
+      flexDirection: 'row',
+      gap: 0,
+      background: theme.hv.palette.accent.acce5,
+      marginLeft: '20px',
+      padding: '0 10px'
     }
   }));
   const classes = useStyles();
@@ -53,6 +77,18 @@ const AppBarView = () => {
             icon={<ProjectNavigation projectNavColor={projectNavColor} />}
           />
         </HvButton>
+        {
+          isWorkspacePage ? 
+          <HvStack className={classes.projectDetails}>
+          <HvAvatar className={classes.avatarIcon} size='SM' backgroundColor="acce2" >
+            <HvTypography variant="highlightText" className={classes.avatarTextStyles}>
+              {`${getProjectName.shortName.toUpperCase()}`}
+            </HvTypography>
+          </HvAvatar>
+          <div className={classes.projectNameText}>{getProjectName.projectName}</div>
+        </HvStack> : null
+        }
+        
         <HvHeaderActions>
           <HvButton icon onClick={onRoleNavigate} disabled>
             <HvBadge icon={<People />} />

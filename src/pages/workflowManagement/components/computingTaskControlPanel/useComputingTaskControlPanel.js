@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { GET_TASK_DETAILS } from "../../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
+import { taskExecutionStatus } from "../../../../core/enums";
 
 
 const useComputingTaskControlPanel = (props) => {
@@ -14,7 +15,8 @@ const useComputingTaskControlPanel = (props) => {
   const [outputData, setOutputData] = useState({});
   const [getTaskDetails, { loading }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
   const initialData = { "input": {}, "output": {} };
-  const [modelData, setModelData] = useState(initialData)
+  const [modelData, setModelData] = useState(initialData);
+  const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
 
   useEffect(() => {
     if (!props.workspaceId) {
@@ -32,7 +34,8 @@ const useComputingTaskControlPanel = (props) => {
       fetchPolicy: 'network-only'
     }).then((res) => {
       if (res?.data?.get_task_instance_data?.length !== 0) {
-        setModelData({ "input": res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb })
+        setModelData({ "input": res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
+        setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
       } else {
         setModelData(initialData);
       }
@@ -104,7 +107,7 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   return {
-    modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loading
+    modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loading,executionStatus
   };
 };
 

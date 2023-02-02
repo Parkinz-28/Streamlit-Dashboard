@@ -10,7 +10,7 @@ import DataModelTableView from "./dataModelTable/DataModelTableView";
 import { ICONS } from "../../assets/icons/icons";
 import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
 import { PARAMETER, GROUP, PANEL_CONTENT, PANEL_HEADER } from "../../core/constants";
-
+import EditTextModelPopUp from "./dataModelTable/EditTextModelPopUp";
 const useStyles = makeStyles((theme) => ({
   accordionContainer: {
     width: "100%",
@@ -94,7 +94,7 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 
-const getAccordion = (updateModelJson, getFilterData, data, classes, t, appStyles, props, borderIndex) => {
+const getAccordion = (handleEditTextClick, updateModelJson, getFilterData, data, classes, t, appStyles, props, borderIndex) => {
   return (
     <>
       {getFilterData(data, GROUP).map((groupItem, index) => {
@@ -103,7 +103,7 @@ const getAccordion = (updateModelJson, getFilterData, data, classes, t, appStyle
             <Accordion
               className={[classes.accordionHeader, borderIndex ? classes.gapContent : "no-gape"].join(" ")}
               classes={{ root: classes.accordionRoot }}
-              expanded={true}
+              defaultExpanded
             >
               <AccordionSummary
                 expandIcon={<Down />}
@@ -119,7 +119,7 @@ const getAccordion = (updateModelJson, getFilterData, data, classes, t, appStyle
                 </HvGrid>
               </AccordionSummary>
               <AccordionDetails className={classes.dataAccordionTable}>
-                {groupItem?.nodes?.length ? (getAccordion(updateModelJson, getFilterData, groupItem.nodes, classes, t, appStyles, props, borderIndex + 1)) : (
+                {groupItem?.nodes?.length ? (getAccordion(handleEditTextClick, updateModelJson, getFilterData, groupItem.nodes, classes, t, appStyles, props, borderIndex + 1)) : (
                   <div>
                     <HvPanel className={classes.groupPanelCss}>
                       <div className={classes.content}>
@@ -132,7 +132,7 @@ const getAccordion = (updateModelJson, getFilterData, data, classes, t, appStyle
           </div>
         );
       })}
-      <DataModelTableView updateModel={updateModelJson} tableData={getFilterData(data, PARAMETER)} />
+      <DataModelTableView handleEditTextClick={handleEditTextClick} updateModel={updateModelJson} tableData={getFilterData(data, PARAMETER)} />
     </>
   );
 };
@@ -142,21 +142,22 @@ function DataModelView(props) {
   const { t } = useTranslation();
   const appStyles = defaultAppStyles();
 
-  const { getFilterData, updateModelJson, displayJson } = useDataModel(props);
-
+  const { getFilterData, updateModelJson, displayJson, showTextModel, handleEditTextClick, handleCancelDialog, editInputInfo, setShowTextModel, updateJson } = useDataModel(props);
   return (
     <div className={classes.accordionContainerParent}>
-      {displayJson?.length ? (getAccordion(updateModelJson, getFilterData, displayJson, classes, t, appStyles, props, 0)) : (
+      {displayJson?.length ? (getAccordion(handleEditTextClick, updateModelJson, getFilterData, displayJson, classes, t, appStyles, props, 0)) : (
         <div>
           <HvPanel className={classes.groupPanelCss}>
             <div></div>
           </HvPanel>
         </div>
       )}
+      {
+        showTextModel ? <EditTextModelPopUp setShowTextModel={setShowTextModel} updateJson={updateJson} editInputInfo={editInputInfo} showTextModel={showTextModel} handleCancelDialog={handleCancelDialog} /> : null
+      }
     </div>
   );
 }
-
 DataModelView.propTypes = {
   newGroupName: PropTypes.string,
   handleCreateParameter: PropTypes.func,
