@@ -16,7 +16,7 @@ const useStyles = makeStyles((theme) => ({
             "& $actionsDropdown": {
                 visibility: "visible",
             },
-        } 
+        }
     },
 
     tableBodyStyles: {
@@ -58,8 +58,8 @@ const useStyles = makeStyles((theme) => ({
     },
     inputProperty: {
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        width: "85px", 
-        marginLeft: "0px", 
+        width: "85px",
+        marginLeft: "0px",
         height: "32px",
         "& .HvBaseInput-inputBorderContainer": {
             display: "none",
@@ -74,6 +74,7 @@ const useStyles = makeStyles((theme) => ({
             height: "32px",
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         },
+        width: "100px",
     },
     actionsDropdown: {
         visibility: "hidden",
@@ -92,7 +93,7 @@ function DataModelTableView(props) {
     const classes = useStyles();
     const { t } = useTranslation();
 
-    const { data,columns } = useDataModelTable(props, classes);
+    const { data, columns } = useDataModelTable(props, classes);
     const { getTableProps, getTableBodyProps, rows, prepareRow } =
         useHvData(
             {
