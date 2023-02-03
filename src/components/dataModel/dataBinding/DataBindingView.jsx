@@ -73,15 +73,16 @@ const DataBindingView = (props) => {
   const classes = useStyles();
   const appStyles = defaultAppStyles();
   const { handleChange, handleSelection, open, suggestionList, setSuggestionList, value, paramValue, openParam,
-    inputRef, setOpen, setValue, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList, setOpenParam } = useDataBinding(props);
+    inputRef, setOpen, setValue, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
+    setOpenParam, handleClose } = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.label, taskId: data.taskId })).slice(0, 6);
   const paramValues = suggestionParamList.map((label, id) => ({ id: String(id), label })).slice(0, 6);
 
   return (
     <HvDialog
-      open={true}
-      // onClose={handleClose}
+      open={props.openDataBindingDialog}
+      onClose={handleClose}
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
       className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
@@ -93,22 +94,14 @@ const DataBindingView = (props) => {
           </HvDialogTitle>
           <HvDialogContent className={classes.contentStyle} >
             <div className={classes.unitConversionStyle}>
-              {/* <HvGrid container >
-              <HvGrid item xs={5}> */}
               <HvTypography variant="xxsTitle" style={{ flexGrow: 3 }}>Source</HvTypography>
-              {/* </HvGrid>
-              <HvGrid item xs={2}> */}
-              <HvTypography variant="xxsTitle" style={{ gap: 1 }}>Target</HvTypography>
-              {/* </HvGrid>
-              <HvGrid item xs={5} className={classes.unitConversionStyle}> */}
+              <HvTypography variant="xxsTitle">Target</HvTypography>
               <HvSwitch
                 id="engine-control"
                 aria-label="Engine Control"
                 style={{ gap: 1 }}
               />
               <HvTypography variant="xxsTitle">Unit conversion</HvTypography>
-              {/* </HvGrid>
-            </HvGrid> */}
             </div>
             <HvGrid container spacing={1}>
               <HvGrid item xs={7}>
@@ -187,8 +180,8 @@ const DataBindingView = (props) => {
             </HvGrid>
           </HvDialogContent>
           <HvDialogActions className={classes.actionStyle}>
-            <HvButton category="ghost">Submit</HvButton>
-            <HvButton>CANCEL</HvButton>
+            <HvButton category="ghost" onClick={handleClose}>Cancel</HvButton>
+            <HvButton type="submit" id={"data_Binding_submit"} category="primary" >Submit</HvButton>
           </HvDialogActions>
         </form>
       </>

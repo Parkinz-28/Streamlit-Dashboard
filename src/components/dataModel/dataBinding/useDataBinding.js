@@ -31,7 +31,6 @@ const useDataBinding = (props) => {
     setSuggestionList(newList);
     setOpen(newList.length > 0);
     setValue(val);
-    console.log("habdel chnage", val);
   };
 
   const handleParamChange = (e, val) => {
@@ -43,14 +42,12 @@ const useDataBinding = (props) => {
   };
 
   const handleParamSelection = (e, val) => {
-    console.log(val);
     setOpenParam(false);
     setParamValue(val.label);
     inputParamRef?.current?.focus();
   };
 
   const handleSelection = (e, val) => {
-    console.log("handle selection", val);
     setOpen(false);
     setValue(val.label);
     inputRef?.current?.focus();
@@ -66,33 +63,19 @@ const useDataBinding = (props) => {
       fetchPolicy: 'network-only'
     }).then((res) => {
       console.log(res)
-      // if (res?.data?.get_task_instance_data?.length !== 0) {
-      //   setModelData({ "input": res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb })
-      // } else {
-      //   setModelData(initialData);
-      // }
     }).catch((err) => {
       console.log(err)
-      // setModelData(initialData);
     })
   };
 
-  // const handleSuggestionsKey = (evt) => {
-  //   if (isKeypress(evt, Esc)) {
-  //     inputRef?.current?.focus();
-  //     setOpen(false);
-  //   } else if (isKeypress(evt, Tab)) {
-  //     if (evt.shiftKey) {
-  //       setTimeout(() => inputRef?.current?.focus());
-  //     } else {
-  //       setOpen(false);
-  //     }
-  //   }
-  // };
+  const handleClose = () => {
+    props.setOpenDataBindingDialog(false);
+  }
 
   return {
-    handleChange, handleSelection, suggestions, open, suggestionList, setSuggestionList, value, openParam, setOpenParam,
-    setValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList
+    handleChange, handleSelection, suggestions, open, suggestionList, setSuggestionList, value, openParam,
+    setOpenParam, setValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange,
+    handleParamSelection, suggestionParamList, handleClose
   };
 };
 export default useDataBinding;

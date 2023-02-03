@@ -99,15 +99,13 @@ const WorkSpaceCanvas = (props) => {
     snackMessage,
     keydownHandler,
     onPanMovement,
-    openTextNode
+    openTextNode,
+    handleDataBinding,
+    setOpenDataBindingDialog,
+    openDataBindingDialog
   } = useWorkspaceCanvas(props);
 
-  const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
   const classes = useStyles();
-
-  const handleDataBinding = () => {
-    setOpenDataBindingDialog(true);
-  }
 
   return (
     <>
@@ -153,7 +151,8 @@ const WorkSpaceCanvas = (props) => {
             {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspace_id} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={saveButton} />}
           </div>
         </ReactFlowProvider>
-        {openDataBindingDialog && <DataBindingView nodesdata={nodes} currentWorkSpaceDetails={props.currentWorkspace}></DataBindingView>}
+        {openDataBindingDialog && <DataBindingView currentWorkSpaceDetails={props.currentWorkspace} setOpenDataBindingDialog={setOpenDataBindingDialog}
+          openDataBindingDialog={openDataBindingDialog} ></DataBindingView>}
         <SnackBarView
           openSnack={openSnack}
           handleSnackClose={handleSnackClose}
