@@ -171,11 +171,22 @@ const useWorkspaceCanvas = (props) => {
         y: event.clientY - 85 - reactFlowBounds.top,
       });
 
+
+      const allNodes = reactFlowInstance.getNodes()
+      let count = 0
+
+
+      allNodes.map((n) => {
+        if (data.task_name === n.data.groupName) {
+          count = count + 1
+        }
+      })
+
       const newNode = {
         id: nodeId,
         type: taskNodeTypes.task,
         position,
-        data: { label: data?.task_name, id: nodeId, taskId: data?.task_id, description: data?.description, groupName: data?.task_name },
+        data: { label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, groupName: data?.task_name },
       };
       setSaveButton(false);
       reactFlowInstance.addNodes(newNode);
