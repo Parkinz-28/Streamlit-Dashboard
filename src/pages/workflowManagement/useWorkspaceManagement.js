@@ -5,6 +5,8 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_RESOURCE_BY_STUDYID, GET_WORKSPACE_DE
 import ROUTECONTANT from "../../core/routeConstants.js";
 import { useNavigate } from "react-router-dom";
 import { workspaceStageType } from "../../core/enums.js";
+import { setProjectName } from "./useWorkspaceManagementSlice.js";
+import { useDispatch } from 'react-redux';
 
 const useWorkspaceManagement = (props) => {
   const { urlProjectId, urlProjectStage } = useParams();
@@ -14,11 +16,13 @@ const useWorkspaceManagement = (props) => {
   const [getWorkspaceData] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
   const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const Navigate = useNavigate();
+  const dispatch = useDispatch();
+  const urlParam = urlProjectStage.toUpperCase();
   useEffect(() => {
     getAllProjectId().then((res) => {
       if (res.data.project.filter((data) => {
         return data.project_id == parseInt(urlProjectId) && data.project_id;
-      }).length === 0 || !Object.values(workspaceStageType).includes(urlProjectStage)) {
+      }).length === 0 || !Object.values(workspaceStageType).includes(urlParam)) {
         Navigate(`/${ROUTECONTANT.NOTFOUND}`);
       };
     })
@@ -72,9 +76,10 @@ const useWorkspaceManagement = (props) => {
             val.selected = false
           })
         }
+        dispatch(setProjectName(res?.data?.workspace[0]?.project))
         setCurrentWorkspace(res?.data?.workspace && res?.data?.workspace?.length > 0 && res?.data?.workspace[0]?.workspace_jsonb ? res?.data?.workspace[0] : initialWorkspaceState);
       });
-  }, [studyId, stage]);
+  }, [studyId, stage, urlProjectId]);
 
   const handleStudyChange = (id) => {
     setStudyId(id);
