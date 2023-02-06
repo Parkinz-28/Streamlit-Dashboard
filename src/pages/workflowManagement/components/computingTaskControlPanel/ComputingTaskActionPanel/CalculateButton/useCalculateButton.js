@@ -7,7 +7,7 @@ import { sasApiRequest } from "../../../../../../core/services/authService/authC
 import { taskExecutionStatus } from "../../../../../../core/enums";
 
 const useCalculateButton = (props) => {
-  const [calutating, setCalutating] = useState(false);
+  const [calculating, setCalculating] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(props?.executionStatus);
   const { instance } = useMsal();
@@ -15,10 +15,10 @@ const useCalculateButton = (props) => {
   useEffect(()=>{
     if(props?.executionStatus == taskExecutionStatus.Success
        || props?.executionStatus == taskExecutionStatus.Failed){
-        setCalutating(false);
+        setCalculating(false);
        }else if(props?.executionStatus == taskExecutionStatus.Queued
         || props?.executionStatus == taskExecutionStatus.Calculating){
-        setCalutating(true);
+        setCalculating(true);
        }
        setExecutionStatus(props?.executionStatus);
   },[props?.executionStatus]);
@@ -32,7 +32,7 @@ const useCalculateButton = (props) => {
     if (!props.saveButtonStatus) {
       setConfirmationDialog(!props.saveButtonStatus);
     } else {
-      setCalutating(true);
+      setCalculating(true);
       onCalculate();
     }
   }
@@ -61,7 +61,7 @@ const cleanInput = (obj) =>{
 
   
   const onCalculate = useCallback(() => {
-   setCalutating(true);
+   setCalculating(true);
    setExecutionStatus(taskExecutionStatus.Initiated);
    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.inputData)));
    payload["executionInputJson"] = cleanedInputData;
@@ -72,13 +72,13 @@ const cleanInput = (obj) =>{
           setExecutionStatus(taskExecutionStatus.Queued);
         });
     }).catch(error => {
-      setCalutating(false);
+      setCalculating(false);
       setExecutionStatus(taskExecutionStatus.FailedToInitiate);
     });
   });
 
   const handleCancelCalculate = () => {
-    setCalutating(false);
+    setCalculating(false);
   }
 
   const handleSaveConfirmation = () => {
@@ -89,7 +89,7 @@ const cleanInput = (obj) =>{
   }
 
   return {
-    handleCalculate, calutating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus
+    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus
   };
 };
 
