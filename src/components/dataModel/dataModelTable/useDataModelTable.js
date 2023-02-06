@@ -11,7 +11,7 @@ const useDataModelTable = (props, classes) => {
     const { tableData, updateModel } = props;
     const [data, setData] = useState(tableData ?? []);
 
-    const tableRowsColumns = () => [
+    const inputRowsColumns = () => [
         hvTextColumn({
             id: "dragAndDrop",
             variant: "Checkbox",
@@ -128,8 +128,112 @@ const useDataModelTable = (props, classes) => {
         }),
 
     ];
-
-    const columns = useMemo(() => tableRowsColumns(), []);
+    const outputRowsColumns = () => [
+        hvTextColumn({
+          id: "dragAndDrop",
+          variant: "Checkbox",
+          align: "left",
+          style: {
+            borderLeft: "none",
+            padding: 0,
+            width: 34,
+            maxWidth: 34,
+          },
+          Cell: ({ dragHandleProps }) => {
+            return (
+              <HvButton
+                icon
+                className={classes.dragBase}
+                category="ghost"
+                aria-label="Drag"
+                {...{ component: "div" }}
+                {...dragHandleProps}
+              >
+                <Drag />
+              </HvButton>
+            );
+          },
+        }),
+        hvTextColumn({
+          Header: "Title",
+          accessor: "displayName",
+          variant: "Checkbox",
+          style: { minWidth: 120, paddingLeft: "23px" },
+        }),
+        hvTextColumn({
+          Header: "Description",
+          accessor: "description",
+          cellType: "alpha-numeric",
+          Cell: (cellData) => {
+            return (
+              <>
+                <HvStack
+                  item
+                  direction="row"
+                  spacing={0}
+                  className={classes.rightBase}
+                >
+                  {cellData.row.original.props.map((prop) => {
+                    return (
+                      <div>
+                        {prop.ui_type == dataModelInputTypeEnum.checkBox && (
+                          <div>
+                            <HvCheckBox checked disabled={!prop.isEnabled} />
+                          </div>
+                        )}
+                        {prop.ui_type == dataModelInputTypeEnum.Textbox && (
+                          <div className={classes.inputProperty}>
+                            <HvInput
+                              disabled={!prop.isEnabled}
+                              readOnly
+                              value={prop.value}
+                              placeholder={t("TextAreaPlaceHolder")}
+                              onChange={(e) => {
+                                const value = e.target.value;
+                                updateModel(prop.path, value);
+                              }}
+                            />
+                          </div>
+                        )}
+                        {prop.ui_type == dataModelInputTypeEnum.Dropdown && (
+                          <div className={classes.dropdownProperty}>
+                            <HvDropdown
+                              disabled={!prop.isEnabled}
+                              readOnly
+                              value={prop.value}
+                              values={prop.options.map((option) => {
+                                return {
+                                  label: option,
+                                  selected: option === prop.value,
+                                };
+                              })}
+                              classes={{
+                                rootList: classes.dropdownListContainerInner,
+                              }}
+                              hasTooltips={true}
+                              onChange={(e) => {
+                                const value = e.label;
+                                updateModel(prop.path, value);
+                              }}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </HvStack>
+              </>
+            );
+          },
+        }),
+      ];
+    const columns = useMemo(() => {
+        if (props.type === "output") {
+          return outputRowsColumns();
+        } else {
+          return inputRowsColumns();
+        }
+      }, []);
 
     return { columns, data };
 };

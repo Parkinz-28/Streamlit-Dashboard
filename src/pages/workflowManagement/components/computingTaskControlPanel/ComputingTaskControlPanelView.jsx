@@ -178,7 +178,7 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.alignRight} />
               </div>
               <div className={classes.inputOutputContent}>
-                {!loading ? (<DataModelView setdata={setOutputData} modelData={modelData.output} />) : (<HvLoading className={classes.loader} />)}
+                {!loading ? (<DataModelView setdata={setOutputData} modelData={modelData.output} type={"output"} />) : (<HvLoading className={classes.loader} />)}
               </div>
             </div>
           </div>
