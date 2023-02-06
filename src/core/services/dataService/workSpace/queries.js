@@ -40,12 +40,13 @@ export const GET_WORKSPACE_DETAIL = gql`
 query GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,
   $stageName:String!) {
   workspace(where:{_and:[{project_id:{_eq:$projectid}},
-    {study_id:{_eq:$studyid}},{stage_name:{_eq:$stageName}}]})
+    {study_id:{_eq:$studyid}},{stage_name:{_ilike:$stageName}}]})
     {
       workspace_id,
       workspace_jsonb,
       project{
         project_name
+        short_name
       }
     }
   }`

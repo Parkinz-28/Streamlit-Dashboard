@@ -82,7 +82,7 @@ const AppBarView = () => {
           <HvStack className={classes.projectDetails}>
           <HvAvatar className={classes.avatarIcon} size='SM' backgroundColor="acce2" >
             <HvTypography variant="highlightText" className={classes.avatarTextStyles}>
-              {`${getProjectName.shortName.toUpperCase()}`}
+              {`${getProjectName?.shortName?.toUpperCase()}`}
             </HvTypography>
           </HvAvatar>
           <div className={classes.projectNameText}>{getProjectName.projectName}</div>
