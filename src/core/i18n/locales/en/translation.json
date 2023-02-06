@@ -204,10 +204,16 @@
     "WorkspaceSuccessMsg": "Workspace Saved",
     "WorkspaceFailedMsg": "Failed to save Workspace",
     "OK": "OK",
-    "Initiated" :"Initiated",
-    "FailedToInitiate":"Failed to initiate",
-    "Queued":"Queued",
+    "Initiated": "Initiated",
+    "FailedToInitiate": "Failed to initiate",
+    "Queued": "Queued",
     "Calculating": "Calculating...",
-    "ExecutationSuccess":"Execution Completed",
-    "ExecutationFailed":"Execution Failed"
+    "ExecutationSuccess": "Execution Completed",
+    "ExecutationFailed": "Execution Failed",
+    "BindingTitle": "Data Binding to Udn",
+    "Task": "Task",
+    "Parameter": "Parameter",
+    "Target": "Target",
+    "Source": "Source",
+    "UnitConversion": "Unit Conversion"
 }

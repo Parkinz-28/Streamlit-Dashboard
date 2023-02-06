@@ -21,7 +21,7 @@ function WorkspaceManagementView(props) {
 	return (
 		<>
 			{projectloading ? <HvLoading label="Loading" className={classes.loaderContainer} /> :
-				<div className={classes.mainWrapper}>
+				<div className={classes.mainWrapper} >
 					<WorkSpaceCanvas
 						ableLock={false}
 						setStudyId={handleStudyChange}

@@ -21,6 +21,7 @@ import PropTypes from "prop-types";
 import { t } from "i18next";
 import { ICONS } from "../../../assets/icons/icons";
 import { defaultAppStyles } from "../../../core/themes/defaultAppStyles";
+import { Controller } from "react-hook-form";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -65,16 +66,22 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     gap: 5,
     marginBottom: 10
-  }
+  },
+  // suggestionStyle: {
+  //   "& .HvSelectionList-listbox": {
+  //     borderLeft: "1px solid #F0F0F0"
+  //   }
+  // }
 }));
 
 const DataBindingView = (props) => {
   const { t } = useTranslation();
   const classes = useStyles();
   const appStyles = defaultAppStyles();
-  const { handleChange, handleSelection, open, suggestionList, setSuggestionList, value, paramValue, openParam,
-    inputRef, setOpen, setValue, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
-    setOpenParam, handleClose } = useDataBinding(props);
+  const { handleChange, handleSelection, open, suggestionList, setSuggestionList, taskValue, paramValue, openParam,
+    inputRef, setOpen, setTaskValue, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
+    setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus,
+    onSubmit, control, setValue, } = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.label, taskId: data.taskId })).slice(0, 6);
   const paramValues = suggestionParamList.map((label, id) => ({ id: String(id), label })).slice(0, 6);
@@ -87,104 +94,115 @@ const DataBindingView = (props) => {
       aria-describedby="alert-dialog-description"
       className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
     >
-      <>
-        <form>
-          <HvDialogTitle id="data-binding-title" customIcon={<img src={ICONS.BINDTITLE} />} className={classes.titleStyle}>
-            {"Data Binding to Udn"}
-          </HvDialogTitle>
-          <HvDialogContent className={classes.contentStyle} >
-            <div className={classes.unitConversionStyle}>
-              <HvTypography variant="xxsTitle" style={{ flexGrow: 3 }}>Source</HvTypography>
-              <HvTypography variant="xxsTitle">Target</HvTypography>
-              <HvSwitch
-                id="engine-control"
-                aria-label="Engine Control"
-                style={{ gap: 1 }}
-              />
-              <HvTypography variant="xxsTitle">Unit conversion</HvTypography>
-            </div>
-            <HvGrid container spacing={1}>
-              <HvGrid item xs={7}>
-                <HvGrid container spacing={1}>
-                  <HvGrid item xs={6}>
-                    <HvFormElement className={classes.suggestionStyle}>
-                      <HvLabel id="countries" label="Task">
-                        <HvBaseInput
-                          value={value}
-                          inputRef={inputRef}
-                          placeholder="Task"
-                          onChange={handleChange}
-                          // inputProps={{ "aria-labelledby": "countries" }}
-                          className={appStyles.inputDefaultStyle}
-                        />
-                        <HvSuggestions
-                          expanded={open}
-                          anchorEl={inputRef.current?.parentElement}
-                          onClose={() => setOpen(false)}
-                          // onKeyDown={handleSuggestionsKey}
-                          onSuggestionSelected={handleSelection}
-                          suggestionValues={values}
-                        />
-                      </HvLabel>
-                    </HvFormElement>
-                  </HvGrid>
-                  <HvGrid item xs={6}>
-                    <HvFormElement className={classes.suggestionStyle}>
-                      <HvLabel id="countries" label="Parameter">
-                        <HvBaseInput
-                          value={paramValue}
-                          inputRef={inputParamRef}
-                          placeholder="Parameter"
-                          onChange={handleParamChange}
-                          className={appStyles.inputDefaultStyle}
-                        // inputProps={{ "aria-labelledby": "countries" }}
-                        />
-                        <HvSuggestions
-                          expanded={openParam}
-                          anchorEl={inputParamRef.current?.parentElement}
-                          onClose={() => setOpenParam(false)}
-                          // onKeyDown={handleSuggestionsKey}
-                          onSuggestionSelected={handleParamSelection}
-                          suggestionValues={paramValues}
-                        />
-                      </HvLabel>
-                    </HvFormElement>
-                  </HvGrid>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <HvDialogTitle id="data-binding-title" customIcon={<img src={ICONS.BINDTITLE} />} className={classes.titleStyle}>
+          {t("BindingTitle")}
+        </HvDialogTitle>
+        <HvDialogContent className={classes.contentStyle} >
+          <div className={classes.unitConversionStyle}>
+            <HvTypography variant="xxsTitle" style={{ flexGrow: 3 }}>{t("Source")}</HvTypography>
+            <HvTypography variant="xxsTitle">{t("Target")}</HvTypography>
+            <HvSwitch
+              id="engine-control"
+              aria-label="Engine Control"
+              style={{ gap: 1 }}
+            />
+            <HvTypography variant="xxsTitle">{t("UnitConversion")}</HvTypography>
+          </div>
+          <HvGrid container spacing={1}>
+            <HvGrid item xs={7}>
+              <HvGrid container spacing={1}>
+                <HvGrid item xs={6}>
+                  <HvFormElement className={classes.suggestionStyle}>
+                    <HvLabel id="countries" label={t("Task")}>
+                      <Controller
+                        name={"task"}
+                        control={control}
+                        render={({ field: { name } }) => (
+                          <HvInput
+                            name={name}
+                            value={taskValue}
+                            inputRef={inputRef}
+                            placeholder={t("Task")}
+                            onChange={handleChange}
+                            className={appStyles.inputDefaultStyle}
+                            status={parseStatus(name)}
+                            statusMessage={parseStatusMessage(name)}
+                            onBlur={(evt, value) =>
+                              setValue(name, value, { shouldValidate: true })
+                            }
+
+                          />
+                        )}
+                      />
+                      <HvSuggestions
+                        expanded={open}
+                        anchorEl={inputRef.current?.parentElement}
+                        onClose={() => setOpen(false)}
+                        // onKeyDown={handleSuggestionsKey}
+                        onSuggestionSelected={handleSelection}
+                        suggestionValues={values}
+                      // className={classes.suggestionStyle}
+                      />
+                    </HvLabel>
+                  </HvFormElement>
                 </HvGrid>
-              </HvGrid>
-              <HvGrid item xs={5}>
-                <HvGrid container spacing={.5}>
-                  <HvGrid item xs={6} className={classes.outPutStyle}>
-                    <HvInput
-                      id={""}
-                      // defaultValue={props.computingSelectedRowData.task_name}
-                      className={appStyles.inputDefaultStyle}
-                      placeholder={t('No Data Bound')}
-                      disabled
-                    />
-                  </HvGrid>
-                  <HvGrid item xs={6} className={classes.dropDownStyle}>
-                    <HvDropdown
-                      id="dropdown7"
-                      aria-label="Single selection"
-                      onChange={(item) => console.log(item)}
-                      values={[
-                        { id: "id-1", label: "h.v.", selected: true },
-                        { id: "id-2", label: "kvh" },
-                        { id: "id-3", label: "p.v" },
-                      ]}
-                    />
-                  </HvGrid>
+                <HvGrid item xs={6}>
+                  <HvFormElement className={classes.suggestionStyle}>
+                    <HvLabel id="countries" label={t("Parameter")}>
+                      <HvBaseInput
+                        value={paramValue}
+                        inputRef={inputParamRef}
+                        placeholder={t("Parameter")}
+                        onChange={handleParamChange}
+                        className={appStyles.inputDefaultStyle}
+                      // inputProps={{ "aria-labelledby": "countries" }}
+                      />
+                      <HvSuggestions
+                        expanded={openParam}
+                        anchorEl={inputParamRef.current?.parentElement}
+                        onClose={() => setOpenParam(false)}
+                        // onKeyDown={handleSuggestionsKey}
+                        onSuggestionSelected={handleParamSelection}
+                        suggestionValues={paramValues}
+                      />
+                    </HvLabel>
+                  </HvFormElement>
                 </HvGrid>
               </HvGrid>
             </HvGrid>
-          </HvDialogContent>
-          <HvDialogActions className={classes.actionStyle}>
-            <HvButton category="ghost" onClick={handleClose}>Cancel</HvButton>
-            <HvButton type="submit" id={"data_Binding_submit"} category="primary" >Submit</HvButton>
-          </HvDialogActions>
-        </form>
-      </>
+            <HvGrid item xs={5}>
+              <HvGrid container spacing={.5}>
+                <HvGrid item xs={6} className={classes.outPutStyle}>
+                  <HvInput
+                    id={""}
+                    // defaultValue={props.computingSelectedRowData.task_name}
+                    className={appStyles.inputDefaultStyle}
+                    placeholder={t('No Data Bound')}
+                    disabled
+                  />
+                </HvGrid>
+                <HvGrid item xs={6} className={classes.dropDownStyle}>
+                  <HvDropdown
+                    id="dropdown7"
+                    aria-label="Single selection"
+                    onChange={(item) => console.log(item)}
+                    values={[
+                      { id: "id-1", label: "h.v.", selected: true },
+                      { id: "id-2", label: "kvh" },
+                      { id: "id-3", label: "p.v" },
+                    ]}
+                  />
+                </HvGrid>
+              </HvGrid>
+            </HvGrid>
+          </HvGrid>
+        </HvDialogContent>
+        <HvDialogActions className={classes.actionStyle}>
+          <HvButton category="ghost" onClick={handleClose}>{t("Cancel")}</HvButton>
+          <HvButton type="submit" id={"data_Binding_submit"} category="primary" >{t("Submit")}</HvButton>
+        </HvDialogActions>
+      </form>
     </HvDialog >
   );
 }
