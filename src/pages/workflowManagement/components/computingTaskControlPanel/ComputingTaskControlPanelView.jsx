@@ -143,7 +143,7 @@ function ComputingTaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.alignRight}>
-            {!loading && <CalculateButton handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskInstanceId={props.taskInstanceId} inputData={modelData.input} saveButtonStatus={props.saveButton} executionStatus={executionStatus} />}
+              {!loading && <CalculateButton handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskInstanceId={props.taskInstanceId} inputData={modelData.input} saveButtonStatus={props.saveButton} executionStatus={executionStatus} />}
               <HvButton category="semantic" className={classes.splitter}>
 
               </HvButton>
@@ -168,7 +168,7 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.marginAlign} />
               </div>
               <div className={classes.inputOutputContent}>
-                {!loading ? <DataModelView modelData={modelData.input} setdata={setInputData} /> : (<HvLoading className={classes.loader} />)}
+                {!loading ? <DataModelView modelData={modelData.input} setdata={setInputData} currentWorkspace={props.currentWorkspace} type={'input'} /> : (<HvLoading className={classes.loader} />)}
               </div>
             </div>
             <div className={classes.inputOutputItem}>
@@ -178,7 +178,7 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.alignRight} />
               </div>
               <div className={classes.inputOutputContent}>
-                {!loading ? (<DataModelView setdata={setOutputData} modelData={modelData.output} />) : (<HvLoading className={classes.loader} />)}
+                {!loading ? (<DataModelView setdata={setOutputData} modelData={modelData.output} type={'output'} />) : (<HvLoading className={classes.loader} />)}
               </div>
             </div>
           </div>

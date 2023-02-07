@@ -8,8 +8,16 @@ import { ICONS } from "../../../assets/icons/icons";
 const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
 
-    const { tableData, updateModel } = props;
+    const { tableData, updateModel, type } = props;
     const [data, setData] = useState(tableData ?? []);
+    const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
+    const [unitValue, setUnitValue] = useState([]);
+    const [title, setTitle] = useState("");
+    const [boundResult, setBoundResult] = useState({});
+
+    const handleDataBinding = () => {
+        setOpenDataBindingDialog(true);
+    }
 
     const tableRowsColumns = () => [
         hvTextColumn({
@@ -48,17 +56,56 @@ const useDataModelTable = (props, classes) => {
             variant: "Checkbox",
             cellType: "alpha-numeric",
             style: { minWidth: 120, paddingLeft: "23px" },
-            Cell: () => {
+            Cell: (cellData) => {
                 return (
                     <>
                         <img className={classes.WarningImg} src={ICONS.ADDLINK} />
                         <img className={classes.linkImg} src={ICONS.LINKBROKEN} />
-                        <img className={classes.WarningImg} src={ICONS.BIND} onClick={() => {
-                            alert("function clicked");
-                        }} />
+                        {/* {type == 'input' &&
+                            <img className={classes.WarningImg} src={ICONS.BIND} onClick={() => {
+                                handleDataBinding();
+                                setTitle(cellData.cell.row.original.displayName);
+                                cellData.cell.row.original.guiunit.options.map((val, index) => {
+                                    setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
+                                });
+                            }} />
+                        } */}
                     </>
                 );
             }
+        }),
+        hvTextColumn({
+            Header: "boundBtn",
+            variant: "Checkbox",
+            cellType: "alpha-numeric",
+            style: {
+                borderLeft: "none",
+                width: 30,
+                maxWidth: 60,
+            },
+            Cell: (cellData) => {
+                console.log("cellData=>", cellData)
+                return (
+                    <>
+                        {type == 'input' && <div className={classes.bindingBtnStyle}>
+                            {/* {Object.keys(boundResult).length === 0 */}
+                            <HvButton
+                                category="ghost"
+                                startIcon={<img src={ICONS.BIND} />}
+                                onClick={() => {
+                                    handleDataBinding();
+                                    setTitle(cellData.cell.row.original.displayName);
+                                    cellData.cell.row.original.guiunit.options.map((val, index) => {
+                                        setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
+                                    });
+                                }}
+                            >
+                            </HvButton>
+
+                        </div>}
+                    </>
+                );
+            },
         }),
         hvTextColumn({
             Header: "Description",
@@ -134,7 +181,7 @@ const useDataModelTable = (props, classes) => {
 
     const columns = useMemo(() => tableRowsColumns(), []);
 
-    return { columns, data };
+    return { columns, data, openDataBindingDialog, setOpenDataBindingDialog, handleDataBinding, unitValue, setUnitValue, title, setBoundResult };
 };
 
 export default useDataModelTable;

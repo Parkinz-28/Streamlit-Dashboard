@@ -64,7 +64,7 @@ const useStyles = makeStyles((theme) => ({
   },
   unitConversionStyle: {
     display: "flex",
-    gap: 5,
+    // // gap: "55%",
     marginBottom: 10
   },
   // suggestionStyle: {
@@ -81,11 +81,11 @@ const DataBindingView = (props) => {
   const { handleChange, handleSelection, open, suggestionList, setSuggestionList, taskValue, paramValue, openParam,
     inputRef, setOpen, setTaskValue, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus,
-    onSubmit, control, setValue, } = useDataBinding(props);
+    onSubmit, control, setValue, targetValue } = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.label, taskId: data.taskId })).slice(0, 6);
   const paramValues = suggestionParamList.map((label, id) => ({ id: String(id), label })).slice(0, 6);
-
+  //console.log("props.unitVlaue", props.unitValue);
   return (
     <HvDialog
       open={props.openDataBindingDialog}
@@ -96,18 +96,18 @@ const DataBindingView = (props) => {
     >
       <form onSubmit={handleSubmit(onSubmit)}>
         <HvDialogTitle id="data-binding-title" customIcon={<img src={ICONS.BINDTITLE} />} className={classes.titleStyle}>
-          {t("BindingTitle")}
+          {`${t("BindingTitle")}${props.title}`}
         </HvDialogTitle>
         <HvDialogContent className={classes.contentStyle} >
           <div className={classes.unitConversionStyle}>
-            <HvTypography variant="xxsTitle" style={{ flexGrow: 3 }}>{t("Source")}</HvTypography>
-            <HvTypography variant="xxsTitle">{t("Target")}</HvTypography>
-            <HvSwitch
+            <HvTypography variant="xxsTitle" style={{ flexGrow: 3 }} >{t("Source")}</HvTypography>
+            <HvTypography variant="xxsTitle" style={{ flexGrow: 2 }}>{t("Target")}</HvTypography>
+            {/* <HvSwitch
               id="engine-control"
               aria-label="Engine Control"
               style={{ gap: 1 }}
             />
-            <HvTypography variant="xxsTitle">{t("UnitConversion")}</HvTypography>
+            <HvTypography variant="xxsTitle">{t("UnitConversion")}</HvTypography> */}
           </div>
           <HvGrid container spacing={1}>
             <HvGrid item xs={7}>
@@ -131,7 +131,6 @@ const DataBindingView = (props) => {
                             onBlur={(evt, value) =>
                               setValue(name, value, { shouldValidate: true })
                             }
-
                           />
                         )}
                       />
@@ -150,19 +149,29 @@ const DataBindingView = (props) => {
                 <HvGrid item xs={6}>
                   <HvFormElement className={classes.suggestionStyle}>
                     <HvLabel id="countries" label={t("Parameter")}>
-                      <HvBaseInput
-                        value={paramValue}
-                        inputRef={inputParamRef}
-                        placeholder={t("Parameter")}
-                        onChange={handleParamChange}
-                        className={appStyles.inputDefaultStyle}
-                      // inputProps={{ "aria-labelledby": "countries" }}
+                      <Controller
+                        name={"parameter"}
+                        control={control}
+                        render={({ field: { name } }) => (
+                          <HvInput
+                            name={name}
+                            value={paramValue}
+                            inputRef={inputParamRef}
+                            placeholder={t("Parameter")}
+                            onChange={handleParamChange}
+                            className={appStyles.inputDefaultStyle}
+                            status={parseStatus(name)}
+                            statusMessage={parseStatusMessage(name)}
+                            onBlur={(evt, value) =>
+                              setValue(name, value, { shouldValidate: true })
+                            }
+                          />
+                        )}
                       />
                       <HvSuggestions
                         expanded={openParam}
                         anchorEl={inputParamRef.current?.parentElement}
                         onClose={() => setOpenParam(false)}
-                        // onKeyDown={handleSuggestionsKey}
                         onSuggestionSelected={handleParamSelection}
                         suggestionValues={paramValues}
                       />
@@ -174,25 +183,39 @@ const DataBindingView = (props) => {
             <HvGrid item xs={5}>
               <HvGrid container spacing={.5}>
                 <HvGrid item xs={6} className={classes.outPutStyle}>
-                  <HvInput
-                    id={""}
-                    // defaultValue={props.computingSelectedRowData.task_name}
-                    className={appStyles.inputDefaultStyle}
-                    placeholder={t('No Data Bound')}
-                    disabled
-                  />
+                  <Controller
+                    name={"boundValue"}
+                    control={control}
+                    render={({ field: { name } }) => (
+                      <HvInput
+                        name={name}
+                        value={targetValue ? targetValue : "no data bound"}
+                        id={""}
+                        className={appStyles.inputDefaultStyle}
+                        status={parseStatus(name)}
+                        statusMessage={parseStatusMessage(name)}
+                        disabled
+                      />
+                    )} />
                 </HvGrid>
                 <HvGrid item xs={6} className={classes.dropDownStyle}>
-                  <HvDropdown
-                    id="dropdown7"
-                    aria-label="Single selection"
-                    onChange={(item) => console.log(item)}
-                    values={[
-                      { id: "id-1", label: "h.v.", selected: true },
-                      { id: "id-2", label: "kvh" },
-                      { id: "id-3", label: "p.v" },
-                    ]}
-                  />
+                  <Controller
+                    name={"unit"}
+                    control={control}
+                    render={({ field: { name } }) => (
+                      <HvDropdown
+                        id="dropdown7"
+                        aria-label="Single selection"
+                        onChange={(item) => console.log(item)}
+                        values={props.unitValue}
+                        onChange={(selection) => {
+                          const value = selection?.label;
+                          setValue(name, value, { shouldValidate: true });
+                        }}
+                        status={parseStatus(name)}
+                        statusMessage={parseStatusMessage(name)}
+                      />
+                    )} />
                 </HvGrid>
               </HvGrid>
             </HvGrid>

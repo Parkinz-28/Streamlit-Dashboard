@@ -1,10 +1,11 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { GET_TASK_DETAILS } from "../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { VALID, INVALID, TASK } from "../../../core/constants";
+import { createParameters } from "../../../core/utilities/datamodelutilities";
 
 const useDataBinding = (props) => {
   const suggestions = [];
@@ -19,7 +20,7 @@ const useDataBinding = (props) => {
     }
   });
 
-  const parameter = ["udc-100kv", "udc-50p.u.", "udc---kv"];
+  const [parameter, setParameter] = useState([]);
   const [open, setOpen] = useState(false);
   const [openParam, setOpenParam] = useState(false);
   const [suggestionList, setSuggestionList] = useState([]);
@@ -29,9 +30,14 @@ const useDataBinding = (props) => {
   const inputRef = useRef(null);
   const inputParamRef = useRef(null);
   const [getTaskDetails, { loading }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
+  const [output, setOutput] = useState({});
+  const [targetValue, setTargetValue] = useState("");
 
   const schema = yup.object().shape({
-    task: yup.string().required("Task is required")
+    task: yup.string().required("Task is required"),
+    parameter: yup.string().required("Parameter is required"),
+    unit: yup.string().required("Unit is required"),
+    boundValue: yup.string().required("Target Value is required")
   });
 
   const {
@@ -45,6 +51,10 @@ const useDataBinding = (props) => {
     resolver: yupResolver(schema)
   });
 
+  useEffect(() => {
+    console.log("inside effect", props);
+    setValue("unit", props.unitValue[0]?.label);
+  }, [])
   const parseStatus = (name) => {
     return errors?.[name] ? INVALID : VALID;
   };
@@ -62,6 +72,7 @@ const useDataBinding = (props) => {
   };
 
   const handleParamChange = (e, val) => {
+    //console.log(parameter, "parameter");
     const matches = parameter.filter((v) => v.toUpperCase().startsWith(val.toUpperCase()));
     const newList = val.length >= 1 ? matches : [];
     setSuggestionParamList(newList);
@@ -73,6 +84,13 @@ const useDataBinding = (props) => {
     setOpenParam(false);
     setParamValue(val.label);
     inputParamRef?.current?.focus();
+    // console.log("output on suggestion selection", output, "val=>", val);
+
+    if (output.hasOwnProperty(val.label)) {
+      console.log("output=>", output);
+      setValue("boundValue", output[val.label].guiunit, { shouldValidate: true });
+      setTargetValue(output[val.label].guiunit);
+    }
   };
 
   const handleSelection = (e, val) => {
@@ -90,7 +108,12 @@ const useDataBinding = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
-      console.log(res)
+      let outputData = {};
+      let taskName = val.label;
+      createParameters(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
+      setOutput(outputData);
+      const result = Object.keys(outputData);
+      setParameter(result);
     }).catch((err) => {
       console.log(err)
     })
@@ -98,23 +121,24 @@ const useDataBinding = (props) => {
 
   const handleClose = () => {
     props.setOpenDataBindingDialog(false);
+    props.setUnitValue([]);
   };
 
   const onSubmit = (data) => {
+    console.log("data", data);
+    props.setBoundResult(data);
     if (errors.length) {
       console.log("data", data);
       debugger;
       return;
     }
-    console.log("qwert");
-    console.log("data", data);
   }
 
   return {
     handleChange, handleSelection, suggestions, open, suggestionList, setSuggestionList, taskValue, openParam,
     setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
-    onSubmit, control, setValue,
+    onSubmit, control, setValue, targetValue
   };
 };
 export default useDataBinding;

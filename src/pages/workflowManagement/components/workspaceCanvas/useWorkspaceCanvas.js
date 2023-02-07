@@ -36,7 +36,6 @@ const useWorkspaceCanvas = (props) => {
   const [position, setPosition] = useState({ x: 0, y: 0 })
   const [openContext, setOpenContext] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
-  const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? "simple-popper" : undefined;
   const { t } = useTranslation();
@@ -317,10 +316,6 @@ const useWorkspaceCanvas = (props) => {
     setSaveButton(false)
   }
 
-  const handleDataBinding = () => {
-    setOpenDataBindingDialog(true);
-  }
-
   return {
     reactFlowWrapper,
     addTextNode,
@@ -366,10 +361,7 @@ const useWorkspaceCanvas = (props) => {
     onPanMovement,
     openTextNode,
     setSaveButton,
-    textNodeHandler,
-    handleDataBinding,
-    setOpenDataBindingDialog,
-    openDataBindingDialog
+    textNodeHandler
   };
 };
 

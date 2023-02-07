@@ -4,7 +4,7 @@ import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
 import useDataModelTable from "./useDataModelTable";
-
+import DataBindingView from "../dataBinding/DataBindingView";
 
 const useStyles = makeStyles((theme) => ({
     rightBase: { display: "flex", justifyContent: 'flex-end', height: "32px" },
@@ -103,6 +103,10 @@ const useStyles = makeStyles((theme) => ({
         "& .HvDropdownList-listContainer": {
             padding: 5
         }
+    },
+    bindingBtnStyle: {
+        width: 40,
+        maxWidth: 60
     }
 }));
 
@@ -111,7 +115,9 @@ function DataModelTableView(props) {
     const theme = useTheme();
     const classes = useStyles();
     const { t } = useTranslation();
-    const { data, columns, handleEditTextClick } = useDataModelTable(props, classes);
+    const { data, columns, handleEditTextClick, handleDataBinding, setOpenDataBindingDialog,
+        openDataBindingDialog, unitValue, setUnitValue, title, setBoundResult } = useDataModelTable(props, classes);
+
     const { getTableProps, getTableBodyProps, rows, prepareRow } =
         useHvData(
             {
@@ -141,7 +147,9 @@ function DataModelTableView(props) {
                     })}
                 </HvTableBody>
             </HvTable>
-        </div>
+            {openDataBindingDialog && <DataBindingView currentWorkSpaceDetails={props.currentWorkSpaceDetails} setOpenDataBindingDialog={setOpenDataBindingDialog}
+                openDataBindingDialog={openDataBindingDialog} unitValue={unitValue} setUnitValue={setUnitValue} title={title} setBoundResult={setBoundResult}></DataBindingView>}
+        </div >
     );
 }
 

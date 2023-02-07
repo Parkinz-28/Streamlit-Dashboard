@@ -99,10 +99,7 @@ const WorkSpaceCanvas = (props) => {
     snackMessage,
     keydownHandler,
     onPanMovement,
-    openTextNode,
-    handleDataBinding,
-    setOpenDataBindingDialog,
-    openDataBindingDialog
+    openTextNode
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
@@ -139,7 +136,7 @@ const WorkSpaceCanvas = (props) => {
                 {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
                   <img src={ICONS.COMPUTINGTASK} />
                 </Fab>}
-                <Fab className={classes.flowTxtBtnStyle} onClick={handleDataBinding}>
+                <Fab className={classes.flowTxtBtnStyle}>
                   <img src={ICONS.FLOW} alt="flowicon" />
                 </Fab>
                 <Fab disabled={addText ? true : false} onClick={() => setAddText(true)} className={classes.flowTxtBtnStyle}>
@@ -148,11 +145,9 @@ const WorkSpaceCanvas = (props) => {
               </ReactFlow>
             </div>
             {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
-            {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspace_id} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={saveButton} />}
+            {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspace_id} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={saveButton} currentWorkspace={props.currentWorkspace} />}
           </div>
         </ReactFlowProvider>
-        {openDataBindingDialog && <DataBindingView currentWorkSpaceDetails={props.currentWorkspace} setOpenDataBindingDialog={setOpenDataBindingDialog}
-          openDataBindingDialog={openDataBindingDialog} ></DataBindingView>}
         <SnackBarView
           openSnack={openSnack}
           handleSnackClose={handleSnackClose}
