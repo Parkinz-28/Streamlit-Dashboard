@@ -46,12 +46,16 @@ const useDataModelTable = (props, classes) => {
             Header: "link",
             variant: "Checkbox",
             cellType: "alpha-numeric",
-            style: { minWidth: 120, paddingLeft: "23px",display:props.type==="output"?"none":''},
+            style: { minWidth: 120, paddingLeft: "23px"},
             Cell: () => {
                 return (
                       <>
+                      {props.type !== "output" &&
+                      <>
                         <img className={classes.WarningImg} src={ICONS.ADDLINK} />
                         <img className={classes.linkImg} src={ICONS.LINKBROKEN} />
+                        </>
+            }
                       </>       
                 );
             }
@@ -115,12 +119,16 @@ const useDataModelTable = (props, classes) => {
         hvTextColumn({
             id: "secundaryActions",
             variant: "actions",
-            style:{ minWidth: 90, paddingLeft: "23px", display:props.type==="output"?"none":''},
+            style:{ minWidth: props.type === "output"?0:90 , paddingLeft: "23px"},
             Cell: () => {
                 return (
                       <>
+                      {props.type !== "output" &&
+                      <>
                         <img className={classes.WarningImg} src={ICONS.LINKBROKEN}/>
                         <img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE}/>
+                        </>
+                    }
                       </>
                 );
             },
