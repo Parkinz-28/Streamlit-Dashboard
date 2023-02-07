@@ -76,7 +76,6 @@ const useWorkspaceManagement = (props) => {
             val.selected = false
           })
         }
-        dispatch(setProjectName(res?.data?.workspace[0]?.project))
         setCurrentWorkspace(res?.data?.workspace && res?.data?.workspace?.length > 0 && res?.data?.workspace[0]?.workspace_jsonb ? res?.data?.workspace[0] : initialWorkspaceState);
       });
   }, [studyId, stage, urlProjectId]);

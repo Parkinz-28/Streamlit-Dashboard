@@ -5,6 +5,10 @@ import { handleLogout } from "../../core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import { setProjectName } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
+import { useLazyQuery, useQuery } from "@apollo/client";
+import { GET_PROJECT_SELECTED_STUDIES, GET_WORKSPACE_DETAIL } from "../../core/services/dataService/workSpace/queries";
 
 const useAppBar = () => {
   const location = useLocation();
@@ -21,6 +25,13 @@ const useAppBar = () => {
   const getProjectName = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workspaceProjectName);
   let param = location.pathname.split('/');
   const isWorkspacePage = param[1] === ROUTECONTANT.WORKSPACE ? true : false
+  const dispatch = useDispatch();
+  const [getWorkspaceData] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
+  const { data: selectedStudies, loading: studiesLoading } = useQuery(GET_PROJECT_SELECTED_STUDIES, {
+    variables: {
+      project_id: param[2]
+    }
+  });
   /**
    * Redirect to home page
    */
@@ -34,6 +45,36 @@ const useAppBar = () => {
       setProjectNav(true);
     }
   }, [projectNavColor]);
+
+  const projectId = param[2]
+  useEffect(() => {
+    if (selectedStudies && !studiesLoading) {
+      const id = []
+      selectedStudies?.project[0]?.selected_studies?.map((data) => {
+        selectedStudies?.study?.map((studyData, index) => {
+          if (data === studyData.study_id) {
+            id.push(studyData.study_id);
+          }
+        })
+      });
+
+      getWorkspaceData({
+        variables: {
+          projectid: projectId,
+          stageName: param[3],
+          studyid: id[0]
+        }
+      },
+        {
+          fetchPolicy: 'network-only'
+        }).then((res) => {
+          if (res) {
+            dispatch(setProjectName(res?.data?.workspace[0]?.project));
+          }
+        });
+    }
+
+  }, [studiesLoading, selectedStudies]);
 
 
   /**
