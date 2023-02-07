@@ -115,7 +115,7 @@ const WorkSpaceCanvas = (props) => {
                   openControlPanelClick(event, node)
                 }}
 
-                onPaneClick={addTextNode}
+                onPaneClick={addText ? addTextNode : null}
                 nodes={nodes}
                 edges={edges}
                 nodeTypes={nodeTypes}

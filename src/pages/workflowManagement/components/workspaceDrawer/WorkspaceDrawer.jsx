@@ -18,18 +18,25 @@ const useStyles = makeStyles((theme) => ({
   },
   listPostion: {
     "& .HvListItem-gutters": {
-      padding: 0
+      padding: 0,
+      userSelect:'none',
     }
   },
   accodionStyle: {
-    marginTop: "10px",
+    marginTop: "1px",
     "& .HvAccordion-label": {
       flexDirection: 'row-reverse',
       justifyContent: "space-between"
     }
   },
   listStyle: {
-    fontWeight: 'bold',
+    height:'43px',
+    margin:'4px'
+  },
+  taskName:{
+    fontWeight:"bold",
+    paddingTop:"6px",
+    margin:'0',
   },
   loaderContainer: {
     display: "flex",
@@ -68,19 +75,25 @@ const useStyles = makeStyles((theme) => ({
     overflow: "auto"
   },
   descriptionListStyle: {
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-    lineHeight: "12px",
+    lineHeight: "16px",
     height: "16px",
     marginLeft: "36px",
-    marginTop: "1px",
-    marginBottom: "4px"
+    marginTop: "0",
+    marginBottom: "4px",
+    width:"200px",
   },
   iconStyle: {
-    marginRight: "5px"
+    marginRight: "5px",
+    width: "40px",
+    paddingTop: "2px",
+  },
+  descriptionStyle:{   
+    textOverflow: 'ellipsis',
+    overflow: "hidden",
+    whiteSpace: 'nowrap',
   }
 }));
+
 
 const WorkspaceDrawer = (props) => {
   const classes = useStyles();
@@ -119,11 +132,11 @@ const WorkspaceDrawer = (props) => {
                   <HvListContainer interactive condensed className={classes.listPostion}>
                     {data?.tasks?.length !== 0 ? data?.tasks?.map((insideData) => (
                       <>
-                        <HvListItem startAdornment={<img src={ICONS.COMPUTINGTASK} className={classes.iconStyle}></img>} onDragStart={(event) => onDragStart(event, JSON.stringify(insideData))} className={classes.listStyle}>
-                          {insideData.task_name ? insideData.task_name : t('NoTaskFound')}
-                        </HvListItem>
+                        <HvListItem draggable startAdornment={<img src={ICONS.COMPUTINGTASK} className={classes.iconStyle}></img>} onDragStart={(event) => onDragStart(event, JSON.stringify(insideData))} className={classes.listStyle}>
+                         <HvTypography   className={classes.taskName}>{insideData.task_name ? insideData.task_name : t('NoTaskFound')} </HvTypography> 
+                        
                         {insideData.description !== "" &&
-                          <HvListItem className={classes.descriptionListStyle}>
+                          <div className={classes.descriptionListStyle}>
                             <HvTooltip
                               title={
                                 <HvTypography>
@@ -131,11 +144,12 @@ const WorkspaceDrawer = (props) => {
                                 </HvTypography>
                               }
                             >
-                              <HvTypography component="div" variant="vizText" className={classes.descriptionStyle}>
+                              <HvTypography  variant="vizText" className={classes.descriptionStyle}>
                                 {insideData.description}
                               </HvTypography>
                             </HvTooltip>
-                          </HvListItem>}
+                          </div>}
+                          </HvListItem>
                       </>
                     )) :
                       <div className={classes.headerContent} >
