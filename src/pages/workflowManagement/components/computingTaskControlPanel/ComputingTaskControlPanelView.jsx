@@ -138,7 +138,7 @@ function ComputingTaskControlPanelView(props) {
                       padding: 8,
                     },
                   }]}>
-                <HvTypography className={classes.taskGroupTitle} variant="highlightText">Task Group: {props?.node?.data?.groupName}</HvTypography>
+                <HvTypography className={classes.taskGroupTitle} variant="highlightText">{t("DerivedFrom")}: {props?.node?.data?.taskName}</HvTypography>
                 <HvTypography variant="normalText">{props?.node?.data?.description}</HvTypography>
               </Popper>
             </div>

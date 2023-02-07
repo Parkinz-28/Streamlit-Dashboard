@@ -204,10 +204,14 @@
     "WorkspaceSuccessMsg": "Workspace Saved",
     "WorkspaceFailedMsg": "Failed to save Workspace",
     "OK": "OK",
-    "Initiated" :"Initiated",
-    "FailedToInitiate":"Failed to initiate",
-    "Queued":"Queued",
+    "Initiated": "Initiated",
+    "FailedToInitiate": "Failed to initiate",
+    "Queued": "Queued",
     "Calculating": "Calculating...",
-    "ExecutationSuccess":"Execution Completed",
-    "ExecutationFailed":"Execution Failed"
+    "ExecutationSuccess": "Execution Completed",
+    "ExecutationFailed": "Execution Failed",
+    "EnterLabel": "Enter Label",
+    "NodeEmpty": "Node name cannot be empty",
+    "DerivedFrom": "Derived From",
+    "NameAlreadyTaken":"That name is already taken, a Node name needs to be unique within the Workspace"
 }
