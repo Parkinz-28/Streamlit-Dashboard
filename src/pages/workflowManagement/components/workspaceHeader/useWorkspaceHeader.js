@@ -47,7 +47,7 @@ const useWorkspaceHeader = (props) => {
 
   stageData?.project_stage.map((data) => {
     stages.push({
-      label: data?.description?.toUpperCase(),
+      label: data?.description,
       data: data.name,
       selected: data.name === props?.stage?.toUpperCase()
     });

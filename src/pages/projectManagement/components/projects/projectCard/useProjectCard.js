@@ -35,7 +35,6 @@ const useProjectCard = () => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [openSnack, setOpenSnack] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
-  const [ellipsisDisplay, setEllipsisDisplay] = useState(false);
   const [isIconDisabled, setIsIconDisabled] = useState(false);
   const [openPinSnack, setOpenPinSnack] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
@@ -293,14 +292,7 @@ const useProjectCard = () => {
     setOpenPinSnack(false);
   };
 
-  const mouseEnteringCard = () => {
-    setEllipsisDisplay(true)
-  }
 
-  const mouseLeavingCard = () => {
-    setAnchorEl(null);
-    setEllipsisDisplay(false)
-  }
 
   const closeEditProject = () => {
     setOpenEditProject(false);
@@ -324,9 +316,6 @@ const useProjectCard = () => {
     setOpenDialog,
     closeMemberDialog,
     tagEllipsis,
-    ellipsisDisplay,
-    mouseEnteringCard,
-    mouseLeavingCard,
     isIconDisabled,
     openConfirmationDialog,
     setConfirmationDialog,

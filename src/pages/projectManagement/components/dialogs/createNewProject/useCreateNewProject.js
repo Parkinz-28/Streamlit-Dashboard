@@ -11,8 +11,7 @@ import {
   VALID,
   ERROR,
   CLICK_AWAY,
-  NAME_SCHEMA,
-  SHORT_NAME_SCHEMA,
+  NAME_SCHEMA
 } from "../../../../../core/constants";
 import { useEffect } from "react";
 import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/queries";
@@ -102,12 +101,10 @@ const useCreateNewProject = (props) => {
     if(Object.keys(props?.selectedProjectData || {}).length !== 0 && countryList?.length > 0) {
       setDefaultValue({
         name: props?.selectedProjectData?.project_name,
-        shortName: props?.selectedProjectData?.short_name,
         stationName: props?.selectedProjectData?.project_stations.map(i => i.station_name),
         stationCountry: props?.selectedProjectData?.project_stations.map(i => i.country_name)
       })
       setValue(NAME_SCHEMA, props?.selectedProjectData?.project_name);
-      setValue(SHORT_NAME_SCHEMA, props?.selectedProjectData?.short_name);
       props?.selectedProjectData?.project_stations.map((i,index) => setValue("stationName" + index, i.station_name));
       props?.selectedProjectData?.project_stations.map((i,index) => setValue("stationCountry" + index, i.country_name));
 
@@ -157,8 +154,7 @@ const useCreateNewProject = (props) => {
  * Schema to display validation message
  */
   let schemaDetails = {
-    name: yup.string().required(t("ProjectTitleReqMessage")).max(50, t('TitleLimitErrMessage')).trim(),
-    shortName: yup.string().required(t("ProjectShortTitleReqMessage")).max(4, t('ShortTitleLimitErrMessage')).trim(),
+    name: yup.string().required(t("ProjectTitleReqMessage")).max(50, t('TitleLimitErrMessage')).trim()
   };
 
   stations.map((element, index) => {
@@ -323,7 +319,6 @@ const useCreateNewProject = (props) => {
           variables: {
             objects: {
               project_name: data.name,
-              short_name: data.shortName,
               status: "DRAFT",
               selected_studies: "{" + studiesId.join() + "}",
               project_stations: {
@@ -361,7 +356,7 @@ const useCreateNewProject = (props) => {
    * Function to close the popup on cancel button.
    */
   const handleCancelDialog = () => {
-    if (defaultValues.name != getValues(NAME_SCHEMA) || defaultValues.shortName != getValues(SHORT_NAME_SCHEMA) || isDirty === true) {
+    if (defaultValues.name != getValues(NAME_SCHEMA) || isDirty === true) {
       setConfirmationDialog(true);
     }
     else {

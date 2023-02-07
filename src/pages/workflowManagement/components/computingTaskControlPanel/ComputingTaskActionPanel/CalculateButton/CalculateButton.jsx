@@ -11,7 +11,7 @@ import { taskExecutionStatus } from "../../../../../../core/enums";
 
 function CalculateButton(props) {
     const { t } = useTranslation();
-    const { handleCalculate, calutating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus } = useCalculateButton(props);
+    const { handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus } = useCalculateButton(props);
 
     const getExecutionMessage = (executionStatus) => {
         let message = "";
@@ -40,7 +40,7 @@ function CalculateButton(props) {
 
     return (
         <>
-            {!calutating && <>
+            {!calculating && <>
                 <HvButton category="ghost" startIcon={<Download />} aria-label="Download">
                     {t("Download")}
                 </HvButton>
@@ -49,7 +49,7 @@ function CalculateButton(props) {
                 </HvButton>
             </>
             }
-            {calutating &&
+            {calculating &&
                 <><HvButton category="semantic">
                     {getExecutionMessage(executionStatus)}
                 </HvButton>
@@ -58,7 +58,7 @@ function CalculateButton(props) {
                     </HvButton> */}
                     </>
             }
-            {openConfirmationDialog && <ConfirmationDialogView onConfirmation={handleSaveConfirmation} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} />}
+            {openConfirmationDialog && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} />}
         </>
     )
 }

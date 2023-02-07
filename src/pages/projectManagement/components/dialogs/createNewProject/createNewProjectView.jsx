@@ -306,30 +306,7 @@ function CreateNewProject(props) {
                   <br />
                 </HvGrid>
 
-                <HvGrid item md={Object.keys(props?.selectedProjectData || {}).length ? 4 : 3} className={Object.keys(props?.selectedProjectData || {}).length ? styling.shortNameDisplay : null}>
-                  <HvStack>
-                    <Controller
-                      id="projectShortName"
-                      name="shortName"
-                      control={control}
-                      render={({ field: { name } }) => (
-                        <HvInput
-                          name={name}
-                          label={t("ShortTitle")}
-                          disableClear
-                          disabled={Object.keys(props?.selectedProjectData || {}).length ? true : false}
-                          className={appStyles.inputDefaultStyle}
-                          placeholder={t("DescriptionAreaPlaceHolder")}
-                          defaultValue={props?.selectedProjectData?.short_name}
-                          status={parseStatus(name)}
-                          statusMessage={parseStatusMessage(name)}
-                          onBlur={(evt, value) =>
-                            setValue(name, value, { shouldValidate: true })
-                          }
-                        />
-                      )}
-                    />
-                  </HvStack>
+                <HvGrid item className={Object.keys(props?.selectedProjectData || {}).length ? styling.shortNameDisplay : null}>
                   <HvStack className={styling.avatarPosition}>
                     {
                       Object.keys(props?.selectedProjectData || {}).length ?

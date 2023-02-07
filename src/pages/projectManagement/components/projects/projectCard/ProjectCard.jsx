@@ -31,8 +31,7 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
         closeMemberDialog,
         openDialog,
         ellipsisDisplay,
-        mouseEnteringCard,
-        mouseLeavingCard,
+        
         openPinSnack,
         handlePinSnackClose,
         openConfirmationDialog,
@@ -197,19 +196,19 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
         ))
     };
     return (
-        <HvCard className={pageStyles.cardStyle} onMouseLeave={mouseLeavingCard} onMouseOver={mouseEnteringCard}>
+        <HvCard className={pageStyles.cardStyle} >
             <HvGrid container spacing={0} className={pageStyles.topContainer}>
                 <HvGrid item xs={2}>
                     <HvAvatar className={pageStyles.avatarIcon} size='MD' backgroundColor="acce1" ><HvTypography id={"avatarShortName_" + [data.short_name.toUpperCase()]} variant="highlightText" className={pageStyles.avatarTextStyles}>{`${data.short_name.toUpperCase()}`}</HvTypography></HvAvatar>
                 </HvGrid>
                 <HvGrid item xs={10} className={pageStyles.topContainer}>
                     <HvGrid spacing={0} container className={pageStyles.container}>
-                        <HvGrid item xs={`${ellipsisDisplay ? 9 : 10}`} className={pageStyles.containerZeroPadding}>
+                        <HvGrid item xs={9} className={pageStyles.containerZeroPadding}>
                             <HvTypography id={"projectName_" + [data.project_name]} variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
                         </HvGrid>
-                        <HvGrid item xs={`${ellipsisDisplay ? 3 : 2}`} className={pageStyles.rightContainer}>
+                        <HvGrid item xs={3} className={pageStyles.rightContainer}>
                             <HvButton id={"pinnedIcon_" + [data.project_name]} icon>{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? < Pin onClick={() => pinningProject(data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked)} /> : <PinSelected onClick={() => unPinnningProject(data, isPinnedClicked, setIsPinnedClicked)} />}</HvButton>
-                            {ellipsisDisplay ? <HvDropDownMenu
+                            { <HvDropDownMenu
                                 className={pageStyles.moreActionsButton}
                                 key={data.project_name}
                                 id={data.project_name}
@@ -227,7 +226,7 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
                                     setAnchorEl(null);
                                 }}
                                 onContainerCreation={""}
-                            /> : ""}
+                            />}
                             {
                                 openDialog && (
                                     <ProjectMembers projectId={data.project_id} openDialog={openDialog}
