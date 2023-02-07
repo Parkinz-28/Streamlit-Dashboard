@@ -19,9 +19,7 @@ const useComputingTaskControlPanel = (props) => {
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
 
   useEffect(() => {
-    if (!props.workspaceId) {
-      setModelData(initialData);
-    }
+    setModelData(initialData);
     getTaskDetails({
       variables: {
         "objects": {

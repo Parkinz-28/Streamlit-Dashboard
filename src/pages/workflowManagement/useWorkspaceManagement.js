@@ -61,6 +61,7 @@ const useWorkspaceManagement = (props) => {
   }, [studyLoading]);
 
   useEffect(() => {
+    setCurrentWorkspace(initialWorkspaceState)
     getWorkspaceData({
       variables: {
         projectid: urlProjectId,
