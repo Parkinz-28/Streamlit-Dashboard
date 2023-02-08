@@ -61,8 +61,8 @@ const useStyles = makeStyles((theme) => ({
     inputProperty: {
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         width: "100px",
+        marginLeft:0,
         height: "32px",
-        paddingRight: "2px",
         "& .HvBaseInput-inputBorderContainer": {
             display: "none",
             backgroundColor: "none",

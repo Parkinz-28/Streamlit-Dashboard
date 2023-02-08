@@ -155,7 +155,6 @@ const useWorkspaceCanvas = (props) => {
           setFontSize,
         },
       };
-      setSaveButton(false);
       if (addText) {
         reactFlowInstance.addNodes(newNode);
         setAddText(false);

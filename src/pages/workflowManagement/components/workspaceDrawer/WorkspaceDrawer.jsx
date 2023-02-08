@@ -27,7 +27,7 @@ const useStyles = makeStyles((theme) => ({
     "& .HvAccordion-label": {
       flexDirection: 'row-reverse',
       justifyContent: "space-between"
-    }
+    },
   },
   listStyle: {
     height:'43px',
