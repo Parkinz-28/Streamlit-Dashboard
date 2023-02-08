@@ -6,6 +6,7 @@ import PropTypes from "prop-types";
 import useWorkspaceManagement from "./useWorkspaceManagement";
 import { WorkSpaceCanvas } from "./components";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
+import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
 	mainWrapper: {
@@ -14,7 +15,8 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 function WorkspaceManagementView(props) {
-	const { node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
+	const { node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading,
+		 saveButton, setSaveButton, studyFlag, setStudyFlag } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
 	const classes = useStyles();
 	const { t } = useTranslation();
 
@@ -32,8 +34,14 @@ function WorkspaceManagementView(props) {
 						selectedStudies={selectedStudies}
 						currentWorkspace={currentWorkspace}
 						setCurrentWorkspace={setCurrentWorkspace}
-						nodeSelection={handleNodeSelection} />
-				</div>}
+						nodeSelection={handleNodeSelection}
+						saveButton={saveButton}
+						setSaveButton={setSaveButton}
+						studyFlag={studyFlag}
+						setStudyFlag={setStudyFlag}
+					/>
+				</div>
+			}
 		</>
 	);
 };

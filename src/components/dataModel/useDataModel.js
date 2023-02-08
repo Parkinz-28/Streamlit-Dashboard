@@ -59,7 +59,7 @@ const useDataModel = (props) => {
             updateModel['value'] = value;
           }
           else {
-            updateModel['value'] = parseFloat(value);
+            updateModel['value'] = value;
           }
         } else {
           updateModel['value'] = value;

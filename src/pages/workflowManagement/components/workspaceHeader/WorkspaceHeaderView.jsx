@@ -68,7 +68,7 @@ const useStyles = makeStyles((theme) => ({
 
 const WorkspaceHeaderView = (props) => {
   const classes = useStyles();
-  const { stages, selection, handleStudyTabsChange, handleStageChange, saveButton, setSaveButton, selectedStudyData } = useWorkspaceHeader(props);
+  const { stages, handleStudyTabsChange, handleStageChange, saveButton, setSaveButton, selectedStudyData } = useWorkspaceHeader(props);
   const { t } = useTranslation();
   return (
     <>
@@ -86,7 +86,7 @@ const WorkspaceHeaderView = (props) => {
             root: classes.multiButtonRoot
           }}>
             {selectedStudyData?.map((data, index) => (
-              <HvButton key={index} id={index} className={classes.studyTabStyle} selected={selection === index} onClick={(e) => handleStudyTabsChange(e, data, index)}>{data?.short_name}</HvButton>
+              <HvButton key={index} id={index} className={classes.studyTabStyle} selected={props.selection === index} onClick={(e) => handleStudyTabsChange(e, data, index)}>{data?.short_name}</HvButton>
             ))}
           </HvMultiButton>
         </div>

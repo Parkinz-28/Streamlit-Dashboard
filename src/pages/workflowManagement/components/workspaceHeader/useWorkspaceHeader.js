@@ -8,7 +8,6 @@ const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
   const { urlProjectId, urlProjectStage } = useParams();
   let navigate = useNavigate();
-  const [selection, setSelection] = useState(0);
   const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
   const stages = [];
   useEffect(() => {
@@ -24,15 +23,27 @@ const useWorkspaceHeader = (props) => {
   const handleStudyTabsChange = (e, data, index) => {
     props.setOpenDrawer(false);
     props.setPanel(false);
-    props.setStudyId(data.study_id);
-    setSelection(index)
+    props.setStudy(data);
+    if (!props.saveButton) {
+      props.studyOrStageChange();
+      props.setIndex(index)
+    } else {
+      props.setSelection(index)
+      props.setStudyId(data.study_id);
+    }
   };
 
   const handleStageChange = (selection) => {
     stages.map(obj => selection.label === obj.label);
     props.setStage(selection.data);
+    if (!props.saveButton) {
+      props.studyOrStageChange();
+    } else{
+       props.setStudyFlag(!props.studyFlag);
+    }
     props.setOpenDrawer(false);
     props.setPanel(false)
+   
     navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}`)
   };
 
@@ -44,6 +55,6 @@ const useWorkspaceHeader = (props) => {
     });
   });
 
-  return { stages, selection, handleStudyTabsChange, handleStageChange, selectedStudyData };
+  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData };
 }
 export default useWorkspaceHeader;
