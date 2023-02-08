@@ -8,17 +8,15 @@ import {
   HvSwitch,
   HvFormElement,
   HvLabel,
-  HvBaseInput,
   HvSuggestions,
   HvGrid,
   HvInput,
-  HvDropdown
+  HvDropdown,
+  HvWarningText
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import useDataBinding from './useDataBinding';
 import { makeStyles } from "@mui/styles";
-import PropTypes from "prop-types";
-import { t } from "i18next";
 import { ICONS } from "../../../assets/icons/icons";
 import { defaultAppStyles } from "../../../core/themes/defaultAppStyles";
 import { Controller } from "react-hook-form";
@@ -64,14 +62,11 @@ const useStyles = makeStyles((theme) => ({
   },
   unitConversionStyle: {
     display: "flex",
-    // // gap: "55%",
     marginBottom: 10
   },
-  // suggestionStyle: {
-  //   "& .HvSelectionList-listbox": {
-  //     borderLeft: "1px solid #F0F0F0"
-  //   }
-  // }
+  targetValueStyle: {
+    marginTop: 30
+  }
 }));
 
 const DataBindingView = (props) => {
@@ -85,7 +80,7 @@ const DataBindingView = (props) => {
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.label, taskId: data.taskId })).slice(0, 6);
   const paramValues = suggestionParamList.map((label, id) => ({ id: String(id), label })).slice(0, 6);
-  //console.log("props.unitVlaue", props.unitValue);
+
   return (
     <HvDialog
       open={props.openDataBindingDialog}
@@ -189,7 +184,7 @@ const DataBindingView = (props) => {
                     render={({ field: { name } }) => (
                       <HvInput
                         name={name}
-                        value={targetValue ? targetValue : "no data bound"}
+                        value={targetValue}
                         id={""}
                         className={appStyles.inputDefaultStyle}
                         status={parseStatus(name)}
@@ -198,28 +193,30 @@ const DataBindingView = (props) => {
                       />
                     )} />
                 </HvGrid>
-                <HvGrid item xs={6} className={classes.dropDownStyle}>
-                  <Controller
-                    name={"unit"}
-                    control={control}
-                    render={({ field: { name } }) => (
-                      <HvDropdown
-                        id="dropdown7"
-                        aria-label="Single selection"
-                        onChange={(item) => console.log(item)}
-                        values={props.unitValue}
-                        onChange={(selection) => {
-                          const value = selection?.label;
-                          setValue(name, value, { shouldValidate: true });
-                        }}
-                        status={parseStatus(name)}
-                        statusMessage={parseStatusMessage(name)}
-                      />
-                    )} />
-                </HvGrid>
+                {props.unitValue.length !== 0 &&
+                  <HvGrid item xs={6} className={classes.dropDownStyle}>
+                    <Controller
+                      name={"unit"}
+                      control={control}
+                      render={({ field: { name } }) => (
+                        <HvDropdown
+                          id="dropdown7"
+                          aria-label="Single selection"
+                          values={props.unitValue}
+                          onChange={(selection) => {
+                            const value = selection?.label;
+                            setValue(name, value, { shouldValidate: true });
+                          }}
+                          status={parseStatus(name)}
+                          statusMessage={parseStatusMessage(name)}
+                        />
+                      )} />
+                  </HvGrid>}
               </HvGrid>
             </HvGrid>
           </HvGrid>
+          {targetValue === "--" &&
+            <HvWarningText id="warningText-disabled" isVisible disableBorder={true} className={classes.targetValueStyle}>No value on the Source Parameter</HvWarningText>}
         </HvDialogContent>
         <HvDialogActions className={classes.actionStyle}>
           <HvButton category="ghost" onClick={handleClose}>{t("Cancel")}</HvButton>
@@ -228,16 +225,6 @@ const DataBindingView = (props) => {
       </form>
     </HvDialog >
   );
-}
-
-DataBindingView.propTypes = {
-  // messageId: PropTypes.string.isRequired,
-  // titleId: PropTypes.string.isRequired,
-}
-
-DataBindingView.defaultProps = {
-  // messageId: 'OnCancelConfimationMessage',
-  // titleId: 'Confirmation',
 }
 
 export default DataBindingView;

@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { HvButton, HvCheckBox, HvDropdown, HvInput, HvStack, hvTextColumn } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvCheckBox, HvDropdown, HvInput, HvStack, hvTextColumn, HvTypography } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import { Drag, DropRightXS } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
@@ -14,6 +14,7 @@ const useDataModelTable = (props, classes) => {
     const [unitValue, setUnitValue] = useState([]);
     const [title, setTitle] = useState("");
     const [boundResult, setBoundResult] = useState({});
+    const [selectedCellId, setSelectedCellId] = useState(null);
 
     const handleDataBinding = () => {
         setOpenDataBindingDialog(true);
@@ -80,27 +81,30 @@ const useDataModelTable = (props, classes) => {
             cellType: "alpha-numeric",
             style: {
                 borderLeft: "none",
-                width: 30,
+                width: 60,
                 maxWidth: 60,
             },
             Cell: (cellData) => {
-                console.log("cellData=>", cellData)
                 return (
                     <>
                         {type == 'input' && <div className={classes.bindingBtnStyle}>
-                            {/* {Object.keys(boundResult).length === 0 */}
-                            <HvButton
-                                category="ghost"
-                                startIcon={<img src={ICONS.BIND} />}
-                                onClick={() => {
-                                    handleDataBinding();
-                                    setTitle(cellData.cell.row.original.displayName);
-                                    cellData.cell.row.original.guiunit.options.map((val, index) => {
-                                        setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
-                                    });
-                                }}
-                            >
-                            </HvButton>
+                            {/* {console.log(Object.keys(boundResult).length !== 0 && selectedCellId === cellData.cell.row.id, boundResult, selectedCellId, cellData.cell.row.id)} */}
+                            {Object.keys(boundResult).length !== 0 && selectedCellId === cellData.cell.row.id ?
+                                (
+                                    <HvTypography variant="vizText" customIcon={<img src={ICONS.BINDTITLE} />} > Data Bounded</HvTypography>
+                                ) : (<HvButton
+                                    category="ghost"
+                                    startIcon={<img src={ICONS.BIND} />}
+                                    onClick={() => {
+                                        handleDataBinding();
+                                        setSelectedCellId(cellData.cell.row.id);
+                                        setTitle(cellData.cell.row.original.displayName);
+                                        cellData.cell.row.original.guiunit.options.map((val, index) => {
+                                            setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
+                                        });
+                                    }}
+                                >
+                                </HvButton>)}
 
                         </div>}
                     </>

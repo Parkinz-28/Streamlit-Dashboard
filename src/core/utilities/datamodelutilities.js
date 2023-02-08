@@ -5,7 +5,6 @@ export function createParameters(dataModel, output, taskName) {
     if (typeof element === "object") {
       path += "." + key;
       if (element.type === "Group") {
-
         createParameters(element, output, path);
       }
       else if (element.type === "Parameter") {
@@ -37,9 +36,3 @@ export function createParameters(dataModel, output, taskName) {
   }
   return output;
 }
-
-
-// let output = {};
-// let taskName = "task1";
-// createParameters(json, output,taskName);
-// console.log(output);

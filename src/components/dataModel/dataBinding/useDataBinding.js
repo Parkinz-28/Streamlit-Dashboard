@@ -9,7 +9,6 @@ import { createParameters } from "../../../core/utilities/datamodelutilities";
 
 const useDataBinding = (props) => {
   const suggestions = [];
-  // console.log("props.currentWorkSpaceDetails", props.currentWorkSpaceDetails);
   props.currentWorkSpaceDetails?.workspace_jsonb?.nodes?.filter((data) => {
     if (data.type === TASK.toLowerCase()) {
       suggestions.push({
@@ -31,13 +30,13 @@ const useDataBinding = (props) => {
   const inputParamRef = useRef(null);
   const [getTaskDetails, { loading }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
   const [output, setOutput] = useState({});
-  const [targetValue, setTargetValue] = useState("");
+  const [targetValue, setTargetValue] = useState("No Data Bound");
 
   const schema = yup.object().shape({
     task: yup.string().required("Task is required"),
     parameter: yup.string().required("Parameter is required"),
-    unit: yup.string().required("Unit is required"),
-    boundValue: yup.string().required("Target Value is required")
+    // unit: yup.string(),
+    // boundValue: yup.string().required("Target Value is required")
   });
 
   const {
@@ -52,7 +51,6 @@ const useDataBinding = (props) => {
   });
 
   useEffect(() => {
-    console.log("inside effect", props);
     setValue("unit", props.unitValue[0]?.label);
   }, [])
   const parseStatus = (name) => {
@@ -72,7 +70,6 @@ const useDataBinding = (props) => {
   };
 
   const handleParamChange = (e, val) => {
-    //console.log(parameter, "parameter");
     const matches = parameter.filter((v) => v.toUpperCase().startsWith(val.toUpperCase()));
     const newList = val.length >= 1 ? matches : [];
     setSuggestionParamList(newList);
@@ -84,12 +81,11 @@ const useDataBinding = (props) => {
     setOpenParam(false);
     setParamValue(val.label);
     inputParamRef?.current?.focus();
-    // console.log("output on suggestion selection", output, "val=>", val);
-
-    if (output.hasOwnProperty(val.label)) {
-      console.log("output=>", output);
-      setValue("boundValue", output[val.label].guiunit, { shouldValidate: true });
-      setTargetValue(output[val.label].guiunit);
+    const pVal = val.label.split("(")[0].trim();
+    console.log("output[pVal]", output[pVal]);
+    if (output.hasOwnProperty(pVal)) {
+      setValue("boundValue", output[pVal].value);
+      setTargetValue(output[pVal].value ? output[pVal].value : "--");
     }
   };
 
@@ -112,7 +108,9 @@ const useDataBinding = (props) => {
       let taskName = val.label;
       createParameters(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
       setOutput(outputData);
-      const result = Object.keys(outputData);
+      const result = Object.entries(outputData).map((data) => {
+        return `${data[0]} (${data[1].value ? data[1].value : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`
+      });
       setParameter(result);
     }).catch((err) => {
       console.log(err)
@@ -125,13 +123,9 @@ const useDataBinding = (props) => {
   };
 
   const onSubmit = (data) => {
-    console.log("data", data);
     props.setBoundResult(data);
-    if (errors.length) {
-      console.log("data", data);
-      debugger;
-      return;
-    }
+    props.setOpenDataBindingDialog(false);
+    props.setUnitValue([]);
   }
 
   return {
