@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Drag, DropRightXS } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
+import { OUTPUT } from "../../../core/constants";
 
 const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
@@ -50,7 +51,7 @@ const useDataModelTable = (props, classes) => {
             Cell: () => {
                 return (
                       <>
-                      {props.type !== "output" &&
+                      {props.type !== OUTPUT &&
                       <>
                         <img className={classes.WarningImg} src={ICONS.ADDLINK} />
                         <img className={classes.linkImg} src={ICONS.LINKBROKEN} />
@@ -120,11 +121,11 @@ const useDataModelTable = (props, classes) => {
         hvTextColumn({
             id: "secundaryActions",
             variant: "actions",
-            style:{ minWidth: props.type === "output"?0:90 , paddingLeft: "23px"},
+            style:{ minWidth: props.type === OUTPUT?0:90 , paddingLeft: "23px"},
             Cell: () => {
                 return (
                       <>
-                      {props.type !== "output" &&
+                      {props.type !== OUTPUT &&
                       <>
                         <img className={classes.WarningImg} src={ICONS.LINKBROKEN}/>
                         <img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE}/>

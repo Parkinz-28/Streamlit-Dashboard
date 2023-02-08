@@ -77,6 +77,7 @@ export const UPLOAD_SPEED = "200000";
 export const EDIT = "Edit";
 export const DUPLICATE = "Duplicate";
 export const DELETE = "Delete";
+export const OUTPUT = "Output";
 export const PRIVILEGES = {
     APPLICATION: {
         ASSIGN_APP_ROLES: "ASSIGN_APP_ROLES",
