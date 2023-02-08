@@ -83,7 +83,6 @@ const useWorkspaceCanvas = (props) => {
     (event) => {
       event.preventDefault();
       setPanel(false);
-      setSaveButton(true);
       let nodeId = getId(props.currentWorkspace.workspace_jsonb.nodes.length);
       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
 
