@@ -215,5 +215,9 @@
     "Parameter": "Parameter",
     "Target": "Target",
     "Source": "Source",
-    "UnitConversion": "Unit Conversion"
+    "UnitConversion": "Unit Conversion",
+    "EnterLabel": "Enter Label",
+    "NodeEmpty": "Node name cannot be empty",
+    "DerivedFrom": "Derived From",
+    "NameAlreadyTaken": "That name is already taken, a Node name needs to be unique within the Workspace"
 }

@@ -36,6 +36,10 @@ const useWorkspaceCanvas = (props) => {
   const [position, setPosition] = useState({ x: 0, y: 0 })
   const [openContext, setOpenContext] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
+  const [taskNodeText, setTaskNodeText] = useState("")
+  const [taskNodeId, setTaskNodeId] = useState("")
+  const [reverseValue, setReverseValue] = useState(false)
+
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? "simple-popper" : undefined;
   const { t } = useTranslation();
@@ -50,8 +54,27 @@ const useWorkspaceCanvas = (props) => {
   };
 
   useEffect(() => {
+
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
-      onRestore(JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb })));
+      const allTaskNodes = JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb }))
+
+      const addCustom = allTaskNodes.nodes.map(
+        element =>
+        (
+          { ...element, data: { ...element.data, setTaskNodeText, setTaskNodeId } })
+      )
+
+      const newWorkSpaceObj = {
+        edges: allTaskNodes.edges,
+        nodes: addCustom,
+        project_id: allTaskNodes.project_id,
+        stageName: allTaskNodes.stageName,
+        study_id: allTaskNodes.study_id,
+        viewport: allTaskNodes.viewport,
+        workspaceId: allTaskNodes.workspaceId,
+      }
+
+      onRestore(newWorkSpaceObj);
     }
   }, [props.currentWorkspace.workspace_jsonb, reactFlowInstance]);
 
@@ -74,7 +97,37 @@ const useWorkspaceCanvas = (props) => {
         })
       );
     }
-  }, [nodeText, textNodeId, setNodes, fontSize]);
+  }, [nodeText, textNodeId, fontSize, setNodes]);
+
+  //useEffect for TASK nodes when task nodes text or id changes 
+  useEffect(() => {
+    if (taskNodeId) {
+      setNodes((nds) =>
+        nds.map((node) => {
+          if (node.id !== taskNodeId) {
+            return node;
+          }
+
+          return {
+            ...node,
+            data: {
+              description: node.data.description,
+              taskName: node.data.taskName,
+              id: node.id,
+              label: taskNodeText,
+              taskId: node.data.taskId,
+              setTaskNodeText,
+              findDuplicate,
+              reverseValue,
+              taskNodeText,
+              setReverseValue,
+              setSaveButton
+            },
+          };
+        })
+      );
+    }
+  }, [taskNodeId, taskNodeText, setNodes, reverseValue]);
 
   const getId = () => `${reactFlowInstance.getNodes().length + 1}`;
 
@@ -126,6 +179,8 @@ const useWorkspaceCanvas = (props) => {
   };
 
   const openControlPanelClick = (event, node) => {
+    event.stopPropagation();
+    props.nodeSelection(node);
 
     if (node.type === taskNodeTypes.text) {
       event.preventDefault();
@@ -133,7 +188,7 @@ const useWorkspaceCanvas = (props) => {
       return
 
     } else {
-      props.nodeSelection(node);
+      event.preventDefault();
       setOpenDrawer(false);
       handleOpenPanel();
     }
@@ -176,7 +231,7 @@ const useWorkspaceCanvas = (props) => {
 
 
       allNodes.map((n) => {
-        if (data.task_name === n.data.groupName) {
+        if (data.task_name === n.data.taskName) {
           count = count + 1
         }
       })
@@ -185,13 +240,14 @@ const useWorkspaceCanvas = (props) => {
         id: nodeId,
         type: taskNodeTypes.task,
         position,
-        data: { label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, groupName: data?.task_name },
+        data: { label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name },
       };
       setSaveButton(false);
       reactFlowInstance.addNodes(newNode);
     })
 
   const onRestore = ((flow) => {
+
     const restoreFlow = async () => {
       if (flow) {
         const { x = 0, y = 0, zoom = 1 } = flow.viewport ? flow.viewport : { x: 0, y: 0, zoom: 1 };
@@ -211,6 +267,7 @@ const useWorkspaceCanvas = (props) => {
         handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
     }
   }, [reactFlowInstance])
+
 
   const handleSaveClick = (onSuccess) => {
     onSave((nodes, edges, viewport) => {
@@ -302,18 +359,48 @@ const useWorkspaceCanvas = (props) => {
 
 
   const openTextNode = (event, node) => {
+    event.preventDefault()
+    event.stopPropagation()
     if (node.type === taskNodeTypes.text) {
       event.preventDefault()
+      event.stopPropagation()
       const nodeId = node.id;
       setTextNodeId(nodeId);
       setNodeText(node.data.textValue);
       setFontSize(node.data.fontSize)
     }
+
+    if (node.type === taskNodeTypes.task) {
+      event.preventDefault()
+      event.stopPropagation()
+      setTaskNodeId(node.id)
+      setTaskNodeText(node.data.label);
+      setReverseValue(false)
+    }
+    else return
   }
 
   const textNodeHandler = (e, data) => {
     setNodeText(e.target.value)
     setSaveButton(false)
+  }
+
+
+  const findDuplicate = () => {
+    const getInitalNodes = reactFlowInstance.getNodes()
+    var initialNodeArr = getInitalNodes.map((item) => item.data.label);
+    var isDuplicate = initialNodeArr.some(function (item, idx) {
+      return initialNodeArr.indexOf(item) != idx
+    });
+
+    if (isDuplicate) {
+      setReverseValue(true)
+      setVariant(ERROR);
+      setSnackMessage(t("NameAlreadyTaken"));
+      setOpenSnack(true);
+    } else {
+      setReverseValue(false)
+    }
   }
 
   return {

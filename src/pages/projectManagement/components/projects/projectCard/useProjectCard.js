@@ -264,7 +264,6 @@ const useProjectCard = () => {
    * Displaying expert group popup
    */
   const handleGropus = (label, data) => {
-    dispatch(setProjectName(data))
     if (label === EXPORT_GROUP) {
       Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}/${workspaceStageType.EXPERT_GROUP}` })
     }
