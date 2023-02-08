@@ -77,7 +77,8 @@ const useDataModelTable = (props, classes) => {
                                         {item.ui_type == dataModelInputTypeEnum.Textbox && <div className={classes.inputProperty}>
                                             <HvInput
                                                 className={classes.modelInputStyle}
-                                                disabled={!item.isEnabled}
+                                                readOnly = {!item.isEnabled}
+                                                
                                                 value={item.value}
                                                 placeholder={t('TextAreaPlaceHolder')}
                                                 onChange={(e) => {
@@ -92,7 +93,7 @@ const useDataModelTable = (props, classes) => {
                                         </div>}
                                         {item.ui_type == dataModelInputTypeEnum.Dropdown && <div className={classes.dropdownProperty}>
                                             <HvDropdown
-                                                disabled={!item.isEnabled}
+                                                readOnly = {!item.isEnabled}
                                                 value={item.value}
                                                 values={item.options.map(option => {
                                                     return { label: option, selected: option === item.value }
