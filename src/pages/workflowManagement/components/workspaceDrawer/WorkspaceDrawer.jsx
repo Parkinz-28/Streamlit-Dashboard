@@ -99,7 +99,7 @@ const WorkspaceDrawer = (props) => {
   const classes = useStyles();
   const appStyles = defaultAppStyles();
   const { t } = useTranslation();
-  const { handleCloseDrawer, resourceData, resourceLoading, onDragStart } = useWorkSpaceDrawer(props);
+  const { handleCloseDrawer, resourceData, resourceLoading, onDragStart,handleDragEnd,tooltipVisibility,setTooltipVisibility } = useWorkSpaceDrawer(props);
   ;
 
   return (
@@ -132,13 +132,13 @@ const WorkspaceDrawer = (props) => {
                   <HvListContainer interactive condensed className={classes.listPostion}>
                     {data?.tasks?.length !== 0 ? data?.tasks?.map((insideData) => (
                       <>
-                        <HvListItem draggable startAdornment={<img src={ICONS.COMPUTINGTASK} className={classes.iconStyle}></img>} onDragStart={(event) => onDragStart(event, JSON.stringify(insideData))} className={classes.listStyle}>
+                        <HvListItem draggable startAdornment={<img src={ICONS.COMPUTINGTASK} className={classes.iconStyle}></img>} onDragStart={(event) => {onDragStart(event, JSON.stringify(insideData)); handleDragEnd()}} className={classes.listStyle}>
                          <HvTypography   className={classes.taskName}>{insideData.task_name ? insideData.task_name : t('NoTaskFound')} </HvTypography> 
                         
                         {insideData.description !== "" &&
-                          <div className={classes.descriptionListStyle}>
+                          <div className={classes.descriptionListStyle} onMouseMove={() => setTooltipVisibility(true)}>
                             <HvTooltip
-                              title={
+                              title={ tooltipVisibility &&
                                 <HvTypography>
                                   {insideData.description}
                                 </HvTypography>
