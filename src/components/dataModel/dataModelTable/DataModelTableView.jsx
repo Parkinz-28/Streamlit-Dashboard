@@ -61,7 +61,7 @@ const useStyles = makeStyles((theme) => ({
     inputProperty: {
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         width: "100px",
-        marginLeft:0,
+        marginLeft: 0,
         height: "32px",
         "& .HvBaseInput-inputBorderContainer": {
             display: "none",
@@ -103,7 +103,16 @@ const useStyles = makeStyles((theme) => ({
         "& .HvDropdownList-listContainer": {
             padding: 5
         }
-    }
+    },
+    headerStyles: {
+        display: "flex",
+        alignItems: "center",
+        paddingBottom: "10px"
+    },
+    bodyStyles: {
+        border: "1px solid red"
+    },
+    bodyTextStyles: { color: "red", padding: "5px" }
 }));
 
 

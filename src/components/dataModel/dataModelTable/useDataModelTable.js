@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
-import { HvButton, HvCheckBox, HvDropdown, HvInput, HvStack, hvTextColumn } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvCheckBox, HvDropdown, HvInput, HvStack, hvTextColumn, HvTooltip, HvTypography } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
-import { Drag, DropRightXS } from "@hitachivantara/uikit-react-icons"
+import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
 import { OUTPUT } from "../../../core/constants";
@@ -10,6 +10,12 @@ const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
     const { tableData, updateModel } = props;
     const [data, setData] = useState(tableData ?? []);
+
+    const toolTipData = <div>
+        <div className={classes.headerStyles}><Caution /><HvTypography>Data Validation</HvTypography></div>
+        <div className={classes.bodyStyles}><HvTypography className={classes.bodyTextStyles}>This field is required</HvTypography></div>
+    </div>;
+
 
     const tableRowsColumns = () => [
         hvTextColumn({
@@ -47,17 +53,17 @@ const useDataModelTable = (props, classes) => {
             Header: "link",
             variant: "Checkbox",
             cellType: "alpha-numeric",
-            style: { minWidth: 120, paddingLeft: "23px"},
+            style: { minWidth: 120, paddingLeft: "23px" },
             Cell: () => {
                 return (
-                      <>
-                      {props.type !== OUTPUT &&
-                      <>
-                        <img className={classes.WarningImg} src={ICONS.ADDLINK} />
-                        <img className={classes.linkImg} src={ICONS.LINKBROKEN} />
-                        </>
-            }
-                      </>       
+                    <>
+                        {props.type !== OUTPUT &&
+                            <>
+                                <img className={classes.WarningImg} src={ICONS.ADDLINK} />
+                                <img className={classes.linkImg} src={ICONS.LINKBROKEN} />
+                            </>
+                        }
+                    </>
                 );
             }
         }),
@@ -78,8 +84,8 @@ const useDataModelTable = (props, classes) => {
                                         {item.ui_type == dataModelInputTypeEnum.Textbox && <div className={classes.inputProperty}>
                                             <HvInput
                                                 className={classes.modelInputStyle}
-                                                readOnly = {!item.isEnabled}
-                                                
+                                                readOnly={!item.isEnabled}
+
                                                 value={item.value}
                                                 placeholder={t('TextAreaPlaceHolder')}
                                                 onChange={(e) => {
@@ -94,7 +100,7 @@ const useDataModelTable = (props, classes) => {
                                         </div>}
                                         {item.ui_type == dataModelInputTypeEnum.Dropdown && <div className={classes.dropdownProperty}>
                                             <HvDropdown
-                                                readOnly = {!item.isEnabled}
+                                                readOnly={!item.isEnabled}
                                                 value={item.value}
                                                 values={item.options.map(option => {
                                                     return { label: option, selected: option === item.value }
@@ -121,17 +127,19 @@ const useDataModelTable = (props, classes) => {
         hvTextColumn({
             id: "secundaryActions",
             variant: "actions",
-            style:{ minWidth: props.type === OUTPUT?0:90 , paddingLeft: "23px"},
+            style: { minWidth: props.type === OUTPUT ? 0 : 90, paddingLeft: "23px" },
             Cell: () => {
                 return (
-                      <>
-                      {props.type !== OUTPUT &&
-                      <>
-                        <img className={classes.WarningImg} src={ICONS.LINKBROKEN}/>
-                        <img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE}/>
-                        </>
-                    }
-                      </>
+                    <>
+                        {props.type !== OUTPUT &&
+                            <>
+                                <img className={classes.WarningImg} src={ICONS.LINKBROKEN} />
+                                <HvTooltip title={toolTipData}>
+                                    <img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} />
+                                </HvTooltip>
+                            </>
+                        }
+                    </>
                 );
             },
         }),
