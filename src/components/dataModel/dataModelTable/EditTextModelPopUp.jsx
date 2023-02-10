@@ -16,7 +16,10 @@ const useStyles = makeStyles((theme) => ({
     },
     dialogAction: {
         padding: "6px"
-    }
+    },
+    editTextAreaStyle: {
+        border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    },
 }));
 const EditTextModelPopUp = (props) => {
     const styling = useStyles();
@@ -37,7 +40,7 @@ const EditTextModelPopUp = (props) => {
                             props.setShowTextModel(false);
                         }}
                     >
-                        <HvTextArea name="body" disabled={!props.editInputInfo.isEnabled} defaultValue={value} placeholder="Enter text" rows={6} />
+                        <HvTextArea className={!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ''} name="body" readOnly={!props.editInputInfo.isEnabled} defaultValue={value} placeholder={t("DescriptionAreaPlaceHolder")} rows={6} />
                     </form>
                 </HvDialogContent>
                 <HvDialogActions className={styling.dialogAction}>

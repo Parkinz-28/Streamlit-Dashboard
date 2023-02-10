@@ -117,7 +117,7 @@ const WorkSpaceCanvas = (props) => {
     <>
       <div className={classes.mainWrapper} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
         <WorkspaceHeaderView studyFlag={props.studyFlag}
-						setStudyFlag={props.setStudyFlag} setStudy={setStudy} studyOrStageChange={studyOrStageChange} setStudyId={props.setStudyId} handleSaveClick={handleSaveClick} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex}/>
+						setStudyFlag={props.setStudyFlag} setStudy={setStudy} studyOrStageChange={studyOrStageChange} setStudyId={props.setStudyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex}/>
         <ReactFlowProvider >
           <div className={classes.wrapperStyle}>
             <div className={classes.flowStyle}>

@@ -1,7 +1,9 @@
 import { GET_RESOURCE_BY_STUDYID } from "../../../../core/services/dataService/workSpace/queries";
 import { useQuery } from "@apollo/client";
+import { useState } from "react";
 
 const useWorkSpaceDrawer = (props) => {
+  const [tooltipVisibility, setTooltipVisibility] = useState(true);
   const { loading: resourceLoading, error: resourceError, data: resourceData = {} } = useQuery(GET_RESOURCE_BY_STUDYID, {
     variables:
     {
@@ -17,7 +19,10 @@ const useWorkSpaceDrawer = (props) => {
     event.dataTransfer.setData('application/reactflow', label);
     event.dataTransfer.effectAllowed = 'move';
   }
-
-  return { handleCloseDrawer, resourceData, resourceLoading,onDragStart };
+   
+  const handleDragEnd = () => { 
+    setTooltipVisibility(false); 
+  }
+  return { handleCloseDrawer, resourceData, resourceLoading,onDragStart,handleDragEnd,tooltipVisibility,setTooltipVisibility };
 };
 export default useWorkSpaceDrawer;

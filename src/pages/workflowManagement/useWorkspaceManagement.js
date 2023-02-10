@@ -1,12 +1,12 @@
-import { useLazyQuery, useQuery } from "@apollo/client";
+import { useLazyQuery, useQuery, useMutation } from "@apollo/client";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { GET_PROJECT_SELECTED_STUDIES, GET_RESOURCE_BY_STUDYID, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID } from "../../core/services/dataService/workSpace/queries.js";
 import ROUTECONTANT from "../../core/routeConstants.js";
 import { useNavigate } from "react-router-dom";
 import { workspaceStageType } from "../../core/enums.js";
-import { setProjectName } from "./useWorkspaceManagementSlice.js";
-import { useDispatch } from 'react-redux';
+import { CREATE_WORKSPACE } from "../../core/services/dataService/workSpace/mutations";
+
 
 const useWorkspaceManagement = (props) => {
   const { urlProjectId, urlProjectStage } = useParams();
@@ -19,8 +19,9 @@ const useWorkspaceManagement = (props) => {
   const [getWorkspaceData] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
   const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const Navigate = useNavigate();
-  const dispatch = useDispatch();
+  const [createWorkSpace] = useMutation(CREATE_WORKSPACE);
   const urlParam = urlProjectStage.toUpperCase();
+
   useEffect(() => {
     getAllProjectId().then((res) => {
       if (res.data.project.filter((data) => {
@@ -31,8 +32,9 @@ const useWorkspaceManagement = (props) => {
     })
   }, [urlProjectId])
 
+
   let initialWorkspaceState = {
-    "workspaceid": null,
+    "workspaceId": null,
     "workspace_jsonb": {
       "project_id": null,
       "workspaceId": null,
@@ -62,7 +64,7 @@ const useWorkspaceManagement = (props) => {
     });
     setStudyId(id[0]);
   }, [selectedStudies]);
-
+  
   useEffect(() => {
     setCurrentWorkspace(initialWorkspaceState)
     getWorkspaceData({
@@ -80,9 +82,40 @@ const useWorkspaceManagement = (props) => {
             val.selected = false
           })
         }
-        setCurrentWorkspace(res?.data?.workspace && res?.data?.workspace?.length > 0 && res?.data?.workspace[0]?.workspace_jsonb ? res?.data?.workspace[0] : initialWorkspaceState);
+        if(res?.data?.workspace?.length > 0){
+        setCurrentWorkspace(prevItems => {
+          let newItems = {...prevItems};
+          res?.data?.workspace && res?.data?.workspace?.length > 0 
+          && res?.data?.workspace[0]?.workspace_jsonb 
+          ? newItems = {...res?.data?.workspace[0], workspaceId: res?.data?.workspace[0].workspace_id }
+          : newItems = {...initialWorkspaceState, workspaceId: res?.data?.workspace[0].workspace_id };
+          return newItems;
+        })
+      } else {
+        getCreatedWorkSpace(res?.data?.workspace);
+      }
       });
   }, [studyId, studyFlag]);
+
+  const getCreatedWorkSpace = (data) => {
+      createWorkSpace({
+        variables: {
+          objects: {
+            project_id: urlProjectId,
+            stage_name: stage,
+            study_id: studyId
+          }
+        }
+      }).then(res => {
+        let workspace = { ...currentWorkspace };
+        workspace.workspaceId = res.data.insert_workspace.returning[0].workspace_id;
+        setCurrentWorkspace(workspace);
+      }).catch(error => {
+       
+      });
+  }
+
+
   const handleStudyChange = (id) => {
     setStudyId(id);
     refetch({

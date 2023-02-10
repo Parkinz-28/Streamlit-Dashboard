@@ -69,6 +69,14 @@ const useComputingTaskControlPanel = (props) => {
     });
   }
 
+  useEffect(() => {
+    if (props.node) {
+      setDisplayPanel(true);
+    } else {
+      setDisplayPanel(false);
+    }
+  }, [props]);
+
   /**
    * 
    * @param {*} event 

@@ -23,11 +23,7 @@ const useCalculateButton = (props) => {
        setExecutionStatus(props?.executionStatus);
   },[props?.executionStatus]);
 
-  const payload = {
-    "workspaceId": props?.workspaceId,
-    "taskInstanceId": props.taskInstanceId,
-    "executionInputJson": props.inputData
-  }
+
   const handleCalculate = () => {
     if (!props.saveButtonStatus) {
       setConfirmationDialog(!props.saveButtonStatus);
@@ -58,9 +54,12 @@ const useCalculateButton = (props) => {
   return obj;
 }
 
-
-  
   const onCalculate = useCallback(() => {
+    const payload = {
+      "workspaceId": props.workspaceId,
+      "taskInstanceId": props.taskInstanceId,
+      "executionInputJson": props.inputData
+    }
    setCalculating(true);
    setExecutionStatus(taskExecutionStatus.Initiated);
    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.inputData)));
@@ -83,10 +82,7 @@ const useCalculateButton = (props) => {
   }
 
   const handleSaveConfirmation = () => {
-    props.handleSaveClick(() => {
-      props.setSaveButton(true);
-    });
-    onCalculate();
+      props.handleSaveClick(onCalculate);
   }
 
   return {

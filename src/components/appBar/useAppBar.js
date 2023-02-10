@@ -6,7 +6,6 @@ import { useMsal } from "@azure/msal-react";
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
-import { setProjectName } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { GET_PROJECT_SELECTED_STUDIES, GET_WORKSPACE_DETAIL } from "../../core/services/dataService/workSpace/queries";
 
@@ -22,11 +21,11 @@ const useAppBar = () => {
   const userInfo = {'value': value, 'name': userDetails?.name, 'userName': userDetails?.username }
   const [anchorEl, setAnchorEl] = useState(null);
   const [projectNavColor, setProjectNav] = useState(false);
-  const getProjectName = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workspaceProjectName);
   let param = location.pathname.split('/');
   const isWorkspacePage = param[1] === ROUTECONTANT.WORKSPACE ? true : false
   const dispatch = useDispatch();
   const [getWorkspaceData] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
+  const [projectDetail, setProjectName] = useState();
   const { data: selectedStudies, loading: studiesLoading } = useQuery(GET_PROJECT_SELECTED_STUDIES, {
     variables: {
       project_id: param[2]
@@ -48,6 +47,7 @@ const useAppBar = () => {
 
   const projectId = param[2]
   useEffect(() => {
+    setProjectName();
     if (selectedStudies && !studiesLoading) {
       const id = []
       selectedStudies?.project[0]?.selected_studies?.map((data) => {
@@ -69,7 +69,7 @@ const useAppBar = () => {
           fetchPolicy: 'network-only'
         }).then((res) => {
           if (res) {
-            dispatch(setProjectName(res?.data?.workspace[0]?.project));
+            setProjectName(res?.data?.workspace[0]?.project);
           }
         });
     }
@@ -101,7 +101,7 @@ const useAppBar = () => {
     setProjectNav(false);
     Navigate(`/${ROUTECONTANT.ROLE}`)
   };
-  return {anchorEl, getProjectName, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo}
+  return {anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo, projectDetail}
 };
 
 export default useAppBar;
