@@ -41,7 +41,8 @@ const useWorkspaceCanvas = (props) => {
   const [index, setIndex] = useState(0);
   const [taskNodeText, setTaskNodeText] = useState("")
   const [taskNodeId, setTaskNodeId] = useState("")
-  const [reverseValue, setReverseValue] = useState(false)
+  const [reverseValue, setReverseValue] = useState(false);
+  const [taskNodeStatus, setTaskNodeStatus] = useState();
 
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? "simple-popper" : undefined;
@@ -62,14 +63,13 @@ const useWorkspaceCanvas = (props) => {
   }, []);
 
   useEffect(() => {
-
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
       const allTaskNodes = JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb }))
 
       const addCustom = allTaskNodes.nodes.map(
         element =>
         (
-          { ...element, data: { ...element.data, setTaskNodeText, setTaskNodeId } })
+          { ...element, data: { ...element.data, setTaskNodeText, setTaskNodeId, setTaskNodeStatus } })
       )
 
       const newWorkSpaceObj = {
@@ -129,18 +129,26 @@ const useWorkspaceCanvas = (props) => {
               id: node.id,
               label: taskNodeText,
               taskId: node.data.taskId,
+              workspaceId: props.currentWorkspace.workspace_id,
               setTaskNodeText,
               findDuplicate,
               reverseValue,
               taskNodeText,
               setReverseValue,
-              setSaveButton: props.setSaveButton
+              setSaveButton: props.setSaveButton,
+              setTaskNodeStatus
             },
           };
         })
       );
     }
   }, [taskNodeId, taskNodeText, setNodes, reverseValue]);
+
+  useEffect(() => {
+    if (taskNodeStatus) {
+      console.log("taskNodeStatus", taskNodeStatus);
+    }
+  }, [taskNodeStatus])
 
   const getId = () => `${reactFlowInstance.getNodes().length + 1}`;
 
@@ -248,12 +256,12 @@ const useWorkspaceCanvas = (props) => {
           count = count + 1
         }
       })
-
       const newNode = {
         id: nodeId,
         type: taskNodeTypes.task,
         position,
-        data: { label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name },
+        data: { label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name, 
+        workspaceId: props.currentWorkspace.workspace_id, setTaskNodeStatus },
       };
       props.setSaveButton(false);
       reactFlowInstance.addNodes(newNode);
@@ -489,7 +497,8 @@ const useWorkspaceCanvas = (props) => {
     setStudy,
     selection,
     setSelection,
-    setIndex
+    setIndex,
+    taskNodeStatus
   };
 };
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { GET_TASK_DETAILS } from "../../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
-
+import { useTranslation } from "react-i18next";
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -20,6 +20,31 @@ const useComputingTaskControlPanel = (props) => {
 
   useEffect(() => {
     setModelData(initialData);
+    getTaskDetailsFunction();
+  }, [props.workspaceId, props.taskInstanceId, props.taskId]);
+
+  useEffect(() => {
+    if (props.node) {
+      setDisplayPanel(true);
+    } else {
+      setDisplayPanel(false);
+    }
+  }, [props]);
+
+  useEffect(() => {
+    if (props?.getTaskNodeStatus && props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
+      setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
+      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success) {
+        getTaskDetailsFunction();
+      }
+    }
+  }, [props.getTaskNodeStatus]);
+
+  /**
+   * Get Task Details for initial and well when status is success
+   * 
+   */
+  const getTaskDetailsFunction = () => {    
     getTaskDetails({
       variables: {
         "objects": {
@@ -33,22 +58,16 @@ const useComputingTaskControlPanel = (props) => {
     }).then((res) => {
       if (res?.data?.get_task_instance_data?.length !== 0) {
         setModelData({ "input": res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
-        setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
+        if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
+          setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
+        }
       } else {
         setModelData(initialData);
       }
     }).catch((err) => {
       setModelData(initialData);
-    })
-  }, [props.workspaceId, props.taskInstanceId, props.taskId]);
-
-  useEffect(() => {
-    if (props.node) {
-      setDisplayPanel(true);
-    } else {
-      setDisplayPanel(false);
-    }
-  }, [props]);
+    });
+  }
 
   /**
    * 

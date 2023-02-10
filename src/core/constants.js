@@ -142,6 +142,8 @@ export const PROPS = "props"
 export const GROUP = "Group"
 export const PANEL_HEADER = "panel1bh-header"
 export const PANEL_CONTENT = "panel1bh-content"
+export const TASK_STATUS_FAILED = "Failed"
+export const TASK_STATUS_CALCULATING = "Calculating"
 
 
 

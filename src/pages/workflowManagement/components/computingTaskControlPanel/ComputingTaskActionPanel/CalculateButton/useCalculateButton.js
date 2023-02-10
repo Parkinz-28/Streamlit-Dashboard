@@ -37,7 +37,7 @@ const useCalculateButton = (props) => {
     }
   }
 
-const cleanInput = (obj) =>{
+  const cleanInput = (obj) => {
   Object.entries(obj).forEach(item => {
     const [key, value] = item;
     if(value['type'] === "Group"){
@@ -65,6 +65,7 @@ const cleanInput = (obj) =>{
    setExecutionStatus(taskExecutionStatus.Initiated);
    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.inputData)));
    payload["executionInputJson"] = cleanedInputData;
+    debugger;
     getToken(instance, sasApiRequest).then((data) => {
       const token = data?.accessToken;
       postQueueExecutionRequest(token, payload)
