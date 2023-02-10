@@ -110,9 +110,13 @@ const useStyles = makeStyles((theme) => ({
         paddingBottom: "10px"
     },
     bodyStyles: {
-        border: "1px solid red"
+        border: `1px solid ${theme.hv.palette.accent.acce3}`,
+        display: "flex",
     },
-    bodyTextStyles: { color: "red", padding: "5px" }
+    bodyTextStyles: {
+        color: theme.hv.palette.accent.acce3,
+        padding: "5px",
+    },
 }));
 
 

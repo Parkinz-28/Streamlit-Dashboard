@@ -12,8 +12,8 @@ const useDataModelTable = (props, classes) => {
     const [data, setData] = useState(tableData ?? []);
 
     const toolTipData = <div>
-        <div className={classes.headerStyles}><Caution /><HvTypography>Data Validation</HvTypography></div>
-        <div className={classes.bodyStyles}><HvTypography className={classes.bodyTextStyles}>This field is required</HvTypography></div>
+        <div className={classes.headerStyles}><Caution /><HvTypography variant="xsTitle">Data Validation</HvTypography></div>
+        <div className={classes.bodyStyles}><HvTypography style={{ color: "#CC0000" }} className={classes.bodyTextStyles}>This field is required</HvTypography></div>
     </div>;
 
 
