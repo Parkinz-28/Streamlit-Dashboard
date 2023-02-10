@@ -240,7 +240,7 @@ const useWorkspaceCanvas = (props) => {
         id: nodeId,
         type: taskNodeTypes.task,
         position,
-        data: { label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name },
+        data: { label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name, executionStatus: "Not Executed" },
       };
       setSaveButton(false);
       reactFlowInstance.addNodes(newNode);
@@ -284,6 +284,7 @@ const useWorkspaceCanvas = (props) => {
           var workspace = { ...props.currentWorkspace };
           workspace.workspace_id = res.data.insert_workspace.returning[0].workspace_id;
           props.setCurrentWorkspace(workspace);
+          console.log(workspace, "<===workspace");
           updateWorkspaceData(res.data.insert_workspace.returning[0].workspace_id, nodes, edges, viewport);
         }).catch(error => {
           setVariant(ERROR);
@@ -291,6 +292,9 @@ const useWorkspaceCanvas = (props) => {
           setOpenSnack(true);
         });
       } else {
+        var workspace = { ...props.currentWorkspace };
+        props.setCurrentWorkspace(workspace);
+        console.log(workspace, "workspace");
         updateWorkspaceData(props?.currentWorkspace?.workspace_id, nodes, edges, viewport, onSuccess);
         setSaveButton(true);
       }

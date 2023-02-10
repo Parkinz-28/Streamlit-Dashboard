@@ -7,7 +7,7 @@ import useDataModelTable from "./useDataModelTable";
 import DataBindingView from "../dataBinding/DataBindingView";
 
 const useStyles = makeStyles((theme) => ({
-    rightBase: { display: "flex", justifyContent: 'flex-end', height: "32px" },
+    rightBase: { display: "flex", justifyContent: 'flex-end', height: "32px", alignItems: 'center' },
     tableRowStyles: {
         "& .HvTableCell-variantCheckbox": {
             borderRight: "none",
@@ -59,7 +59,6 @@ const useStyles = makeStyles((theme) => ({
         display: "flex",
     },
     inputProperty: {
-        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         width: "100px",
         height: "32px",
         paddingRight: "2px",
@@ -67,6 +66,36 @@ const useStyles = makeStyles((theme) => ({
             display: "none",
             backgroundColor: "none",
         },
+    },
+    inputBindingProperty: {
+        width: "100px",
+        height: "32px",
+        paddingRight: "2px",
+        paddingLeft: "22px",
+        "& .HvBaseInput-inputBorderContainer": {
+            display: "none",
+            backgroundColor: "none",
+        },
+    },
+    inputBindingPro: {
+        width: "100px",
+        height: "34px",
+        paddingRight: "2px",
+        paddingTop: 8,
+        paddingLeft: "30px",
+        fontWeight: "bold",
+        backgroundColor: "#D3E3F6",
+        "& .HvBaseInput-inputRoot": {
+            // display: "none",
+            backgroundColor: "#D3E3F6",
+        },
+        "& .HvBaseInput-inputBorderContainer": {
+            display: "none",
+            backgroundColor: "#D3E3F6",
+        },
+        "& .HvTypography-link": {
+            textDecoration: "none"
+        }
     },
     inputEditIconStyle: {
         cursor: 'pointer',
@@ -93,7 +122,7 @@ const useStyles = makeStyles((theme) => ({
             height: "32px",
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         },
-        width: "100px",
+        // width: "100px",
     },
     actionsDropdown: {
         visibility: "hidden",
@@ -105,8 +134,23 @@ const useStyles = makeStyles((theme) => ({
         }
     },
     bindingBtnStyle: {
-        width: 40,
-        maxWidth: 60
+        width: 100,
+        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        backgroundColor: "none",
+        "& .HvButton-startIcon": {
+            marginRight: 60
+        }
+
+    },
+    bindingStyle: {
+        paddingTop: 8,
+        paddingLeft: 4,
+        paddingBottom: 10,
+        width: 100,
+        fontWeight: "bold",
+        backgroundColor: "#D3E3F6",
+        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        textDecoration: "none"
     }
 }));
 
@@ -116,7 +160,7 @@ function DataModelTableView(props) {
     const classes = useStyles();
     const { t } = useTranslation();
     const { data, columns, handleEditTextClick, handleDataBinding, setOpenDataBindingDialog,
-        openDataBindingDialog, unitValue, setUnitValue, title, setBoundResult } = useDataModelTable(props, classes);
+        openDataBindingDialog, unitValue, setUnitValue, title, boundDataCallBack } = useDataModelTable(props, classes);
 
     const { getTableProps, getTableBodyProps, rows, prepareRow } =
         useHvData(
@@ -148,7 +192,7 @@ function DataModelTableView(props) {
                 </HvTableBody>
             </HvTable>
             {openDataBindingDialog && <DataBindingView currentWorkSpaceDetails={props.currentWorkSpaceDetails} setOpenDataBindingDialog={setOpenDataBindingDialog}
-                openDataBindingDialog={openDataBindingDialog} unitValue={unitValue} setUnitValue={setUnitValue} title={title} setBoundResult={setBoundResult}></DataBindingView>}
+                openDataBindingDialog={openDataBindingDialog} unitValue={unitValue} setUnitValue={setUnitValue} title={title} boundDataCallBack={boundDataCallBack}></DataBindingView>}
         </div >
     );
 }

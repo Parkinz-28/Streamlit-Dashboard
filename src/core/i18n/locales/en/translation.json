@@ -219,5 +219,6 @@
     "EnterLabel": "Enter Label",
     "NodeEmpty": "Node name cannot be empty",
     "DerivedFrom": "Derived From",
-    "NameAlreadyTaken": "That name is already taken, a Node name needs to be unique within the Workspace"
+    "NameAlreadyTaken": "That name is already taken, a Node name needs to be unique within the Workspace",
+    "BoundDataMsg": "No Data Bound"
 }

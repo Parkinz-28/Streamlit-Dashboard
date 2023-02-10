@@ -6,19 +6,11 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { VALID, INVALID, TASK } from "../../../core/constants";
 import { createParameters } from "../../../core/utilities/datamodelutilities";
+import { useTranslation } from 'react-i18next';
 
 const useDataBinding = (props) => {
   const suggestions = [];
-  props.currentWorkSpaceDetails?.workspace_jsonb?.nodes?.filter((data) => {
-    if (data.type === TASK.toLowerCase()) {
-      suggestions.push({
-        id: data.id,
-        label: data.data.label,
-        taskId: data.data.taskId
-      });
-    }
-  });
-
+  const { t } = useTranslation();
   const [parameter, setParameter] = useState([]);
   const [open, setOpen] = useState(false);
   const [openParam, setOpenParam] = useState(false);
@@ -30,13 +22,23 @@ const useDataBinding = (props) => {
   const inputParamRef = useRef(null);
   const [getTaskDetails, { loading }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
   const [output, setOutput] = useState({});
-  const [targetValue, setTargetValue] = useState("No Data Bound");
+  const [targetValue, setTargetValue] = useState(t("BoundDataMsg"));
+  const [sourceTargetUnit, setSourceTargetUnit] = useState(false);
+
+  console.log("currentWorkSpaceDetails", props.currentWorkSpaceDetails);
+  props.currentWorkSpaceDetails?.workspace_jsonb?.nodes?.filter((data) => {
+    if (data.type === TASK.toLowerCase()) {
+      suggestions.push({
+        id: data.id,
+        label: data.data.label,
+        taskId: data.data.taskId
+      });
+    }
+  });
 
   const schema = yup.object().shape({
     task: yup.string().required("Task is required"),
     parameter: yup.string().required("Parameter is required"),
-    // unit: yup.string(),
-    // boundValue: yup.string().required("Target Value is required")
   });
 
   const {
@@ -52,7 +54,8 @@ const useDataBinding = (props) => {
 
   useEffect(() => {
     setValue("unit", props.unitValue[0]?.label);
-  }, [])
+  }, []);
+
   const parseStatus = (name) => {
     return errors?.[name] ? INVALID : VALID;
   };
@@ -81,11 +84,13 @@ const useDataBinding = (props) => {
     setOpenParam(false);
     setParamValue(val.label);
     inputParamRef?.current?.focus();
-    const pVal = val.label.split("(")[0].trim();
-    console.log("output[pVal]", output[pVal]);
+    const pVal = val.label?.split("(")[0]?.trim();
     if (output.hasOwnProperty(pVal)) {
       setValue("boundValue", output[pVal].value);
       setTargetValue(output[pVal].value ? output[pVal].value : "--");
+      if (props.unitValue[0].label !== output[pVal].guiunit) {
+        setSourceTargetUnit(true);
+      }
     }
   };
 
@@ -123,7 +128,7 @@ const useDataBinding = (props) => {
   };
 
   const onSubmit = (data) => {
-    props.setBoundResult(data);
+    props.boundDataCallBack(data);
     props.setOpenDataBindingDialog(false);
     props.setUnitValue([]);
   }
@@ -132,7 +137,7 @@ const useDataBinding = (props) => {
     handleChange, handleSelection, suggestions, open, suggestionList, setSuggestionList, taskValue, openParam,
     setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
-    onSubmit, control, setValue, targetValue
+    onSubmit, control, setValue, targetValue, sourceTargetUnit
   };
 };
 export default useDataBinding;

@@ -103,7 +103,6 @@ const WorkSpaceCanvas = (props) => {
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
-
   return (
     <>
       <div className={classes.mainWrapper} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >

@@ -40,7 +40,7 @@ const useDataModel = (props) => {
 
   const [processedJson, setProcessedJson] = useState(processObjectToArray(modelData));
 
-  const updateModelJson = (path, value) => {
+  const updateModelJson = (path, value, fieldName = 'value') => {
     let sPath = path.split('.');
     let updateModel = modelData;
     sPath.forEach((item, index) => {
@@ -49,20 +49,20 @@ const useDataModel = (props) => {
 
         if (updateModel['value_type'] === "int") {
           if (isNaN(parseInt(value))) {
-            updateModel['value'] = value;
+            updateModel[fieldName] = value;
           }
           else {
-            updateModel['value'] = parseInt(value);
-          } 
+            updateModel[fieldName] = parseInt(value);
+          }
         } else if (updateModel['value_type'] === "float") {
           if (isNaN(parseFloat(value))) {
-            updateModel['value'] = value;
+            updateModel[fieldName] = value;
           }
           else {
-            updateModel['value'] = parseFloat(value);
+            updateModel[fieldName] = parseFloat(value);
           }
         } else {
-          updateModel['value'] = value;
+          updateModel[fieldName] = value;
         }
       }
     });

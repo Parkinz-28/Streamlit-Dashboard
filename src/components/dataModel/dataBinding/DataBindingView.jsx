@@ -76,7 +76,7 @@ const DataBindingView = (props) => {
   const { handleChange, handleSelection, open, suggestionList, setSuggestionList, taskValue, paramValue, openParam,
     inputRef, setOpen, setTaskValue, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus,
-    onSubmit, control, setValue, targetValue } = useDataBinding(props);
+    onSubmit, control, setValue, targetValue, sourceTargetUnit } = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.label, taskId: data.taskId })).slice(0, 6);
   const paramValues = suggestionParamList.map((label, id) => ({ id: String(id), label })).slice(0, 6);
@@ -87,6 +87,7 @@ const DataBindingView = (props) => {
       onClose={handleClose}
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
+      disableBackdropClick
       className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
     >
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -215,8 +216,9 @@ const DataBindingView = (props) => {
               </HvGrid>
             </HvGrid>
           </HvGrid>
+          {sourceTargetUnit && <HvWarningText id="warningText-disabled" isVisible disableBorder={true} className={classes.targetValueStyle}>Source units don't match the target unit</HvWarningText>}
           {targetValue === "--" &&
-            <HvWarningText id="warningText-disabled" isVisible disableBorder={true} className={classes.targetValueStyle}>No value on the Source Parameter</HvWarningText>}
+            <HvWarningText id="warningText-disabled" isVisible disableBorder={true}>No value on the Source Parameter</HvWarningText>}
         </HvDialogContent>
         <HvDialogActions className={classes.actionStyle}>
           <HvButton category="ghost" onClick={handleClose}>{t("Cancel")}</HvButton>
