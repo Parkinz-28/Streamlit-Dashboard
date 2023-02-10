@@ -199,6 +199,10 @@ function CreateNewProject(props) {
     </Controller>)
   });
 
+  const uniqueCountryListObject = countryList.map(JSON.stringify);
+  const uniqueSet = new Set(uniqueCountryListObject);
+  const uniqueArray = Array.from(uniqueSet).map(JSON.parse);
+
   const displayStation = () => {
     return stations.map((element, index) => (
       <HvGrid container spacing={2} key={"stationName" + [index]}>
@@ -233,7 +237,7 @@ function CreateNewProject(props) {
                 name={name}
                 label={"stationCountry" + [index] === 'stationCountry0' ? t("StationCountry") : null}
                 id={"stationCountry" + [index]}
-                values={element?.stationCountry ? element?.stationCountry : countryList}
+                values={element?.stationCountry ? element?.stationCountry : uniqueArray}
                 onChange={(selection) => {
                   const value = selection?.label
                   addStationCountry(selection?.label, index);

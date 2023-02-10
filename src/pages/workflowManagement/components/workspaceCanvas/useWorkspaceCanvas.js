@@ -282,31 +282,9 @@ const useWorkspaceCanvas = (props) => {
   }, [reactFlowInstance])
 
 
-  const handleSaveClick = (onSuccess) => {
+  const handleSaveClick = (onSuccess?) => {
     onSave((nodes, edges, viewport) => {
-      if (!props?.currentWorkspace?.workspace_id) {
-        createWorkSpace({
-          variables: {
-            objects: {
-              study_id: props.studyId,
-              stage_name: props.stage,
-              project_id: urlProjectId
-            }
-          }
-        }).then(res => {
-          var workspace = { ...props.currentWorkspace };
-          workspace.workspace_id = res.data.insert_workspace.returning[0].workspace_id;
-          props.setCurrentWorkspace(workspace);
-          updateWorkspaceData(res.data.insert_workspace.returning[0].workspace_id, nodes, edges, viewport);
-        }).catch(error => {
-          setVariant(ERROR);
-          setSnackMessage(t("WorkspaceFailedMsg"));
-          setOpenSnack(true);
-        });
-      } else {
-        updateWorkspaceData(props?.currentWorkspace?.workspace_id, nodes, edges, viewport, onSuccess);
-        props.setSaveButton(true);
-      }
+        updateWorkspaceData(props?.currentWorkspace?.workspaceId, nodes, edges, viewport, onSuccess);
     });
   };
 
@@ -328,10 +306,14 @@ const useWorkspaceCanvas = (props) => {
       setVariant(SUCCESS);
       setSnackMessage(t("WorkspaceSuccessMsg"));
       setOpenSnack(true);
+      props.setSaveButton(true);
+      if(!onSuccess) return 
+      onSuccess();
     }).catch(error => {
       setVariant(ERROR);
       setSnackMessage(t("WorkspaceFailedMsg"));
       setOpenSnack(true);
+      props.setSaveButton(false);
     });
   };
   const handleSnackClose = (event, reason) => {
