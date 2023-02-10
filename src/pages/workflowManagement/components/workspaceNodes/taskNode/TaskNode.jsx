@@ -58,7 +58,6 @@ const useStyles = makeStyles((theme) => ({
     left: "-28px",
     textAlign: "center",
     backgroundColor: "transparent",
-    // paddingRight: "10px",
     resize: "none",
     border: "none",
     outline: "none",

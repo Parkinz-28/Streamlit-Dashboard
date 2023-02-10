@@ -33,9 +33,9 @@ const useStyles = makeStyles((theme) => ({
     height:'43px',
     margin:'4px',
     "&:focus":{
-      background: "#FBFCFC",
-      boxShadow: "0 0 0 1px #52A8EC, 0 0 0 4px rgba(29,155,209,.3)",
-      outlineColor: "#52A8EC",
+      background: `${theme.hv.palette.atmosphere.atmo1}`,
+      boxShadow: `0 0 0 1px ${theme.hv.viz.palette.categorical.cviz16}, 0 0 0 4px rgba(29,155,209,.3)`,
+      outlineColor: `${theme.hv.viz.palette.categorical.cviz16}`,
       outlineStyle: "solid",
       outlineWidth: "0px",
       outlineOffset: "-1px"
