@@ -58,7 +58,7 @@ const useStyles = makeStyles((theme) => ({
     left: "-28px",
     textAlign: "center",
     backgroundColor: "transparent",
-    paddingRight: "10px",
+    // paddingRight: "10px",
     resize: "none",
     border: "none",
     outline: "none",
@@ -107,7 +107,7 @@ const TaskNode = (props) => {
   const classes = useStyles();
 
   useEffect(() => {
-    setInitialText(props.data.label)
+    setInitialText(props.data.label);
   }, [])
 
   useEffect(() => {
@@ -116,9 +116,10 @@ const TaskNode = (props) => {
     }
   }, [initialText, props.data])
 
-  const onBlurhandler = () => {
-    showBorder(false)
-    setDisabled(true)
+  const onBlurhandler = (e) => {
+    showBorder(false);
+    setDisabled(true);
+    props?.data?.setTaskNodeText(e.target.value.trim());
     if (props.data.findDuplicate) {
       props.data.findDuplicate();
     }
@@ -170,7 +171,7 @@ const TaskNode = (props) => {
           }
           readOnly={disabled}
           onDoubleClick={() => onDoubleClick()}
-          onBlur={() => onBlurhandler()}
+          onBlur={(e) => onBlurhandler(e)}
           rows={props.data.label.length <= 15 ? 1 : props.data.label.length < 30 ? 2 : 3}
           spellCheck="false"
         />

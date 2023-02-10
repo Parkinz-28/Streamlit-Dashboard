@@ -9,7 +9,21 @@ const useStyles = makeStyles((theme) => ({
         },
         "& .HvDialog-closeButton": {
             top: '13px'
-        }
+        },
+        "& .HvDialogContent-root":{
+            paddingTop:"4px"
+        },
+        "& .HvBaseInput-readOnly":{
+            "& .HvBaseInput-inputRootFocused":{
+                boxShadow:"none",
+                outline:"none"
+            },
+            "& .HvBaseInput-inputRootMultiline":{
+                "& .HvBaseInput-input":{
+                    border:"1px solid #CCCED0"
+                }
+            }
+        }     
     },
     okBtnStyle: {
         marginRight: "253px"
@@ -37,7 +51,7 @@ const EditTextModelPopUp = (props) => {
                             props.setShowTextModel(false);
                         }}
                     >
-                        <HvTextArea name="body" disabled={!props.editInputInfo.isEnabled} defaultValue={value} placeholder="Enter text" rows={6} />
+                        <HvTextArea name="body" readOnly={!props.editInputInfo.isEnabled} defaultValue={value} placeholder={!props.editInputInfo.isEnabled?"":"Enter text"}rows={6} />
                     </form>
                 </HvDialogContent>
                 <HvDialogActions className={styling.dialogAction}>

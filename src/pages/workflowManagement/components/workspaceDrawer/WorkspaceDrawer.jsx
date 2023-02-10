@@ -31,7 +31,15 @@ const useStyles = makeStyles((theme) => ({
   },
   listStyle: {
     height:'43px',
-    margin:'4px'
+    margin:'4px',
+    "&:focus":{
+      background: "#FBFCFC",
+      boxShadow: "0 0 0 1px #52A8EC, 0 0 0 4px rgba(29,155,209,.3)",
+      outlineColor: "#52A8EC",
+      outlineStyle: "solid",
+      outlineWidth: "0px",
+      outlineOffset: "-1px"
+    }
   },
   taskName:{
     fontWeight:"bold",
