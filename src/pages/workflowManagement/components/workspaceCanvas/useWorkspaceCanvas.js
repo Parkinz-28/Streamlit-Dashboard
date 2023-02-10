@@ -358,9 +358,24 @@ const useWorkspaceCanvas = (props) => {
     }
   }
 
-  const handleDropdownClick = (event, item) => {
+  const handleDropdownClick = (event, item, node) => {
     if (item.id === 2) {
       setAnchorEl(anchorEl ? null : event.currentTarget);
+    }
+    if (item.id === 3) {
+      let deleteNodeId = ""
+      if (taskNodeId !== "") {
+        deleteNodeId = taskNodeId
+      } if (textNodeId !== "") {
+        deleteNodeId = textNodeId
+      }
+      if (deleteNodeId !== "") {
+        reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== deleteNodeId))
+      }
+
+      props.setSaveButton(false)
+      setOpenContext(false)
+      setAnchorEl(false)
     }
   };
 
@@ -399,12 +414,12 @@ const useWorkspaceCanvas = (props) => {
   const studyOrStageChange = () => {
     setConfirmationDialog(true);
   }
-  
+
   // handle Save confirmation Dialog  and save the workspace details
   const handleSaveConfirmation = () => {
     handleSaveClick();
     setSelection(index);
-    if(study?.study_id){
+    if (study?.study_id) {
       props.setStudyId(study.study_id);
     }
     props.setStudyFlag(!props.studyFlag)
@@ -414,15 +429,15 @@ const useWorkspaceCanvas = (props) => {
     props.setSaveButton(true)
     setSelection(index);
     props.setStudyId(study.study_id);
-    if(study?.study_id){
+    if (study?.study_id) {
       props.setStudyId(study.study_id);
     }
     props.setStudyFlag(!props.studyFlag)
   }
-  
+
   const findDuplicate = () => {
     const getInitalNodes = reactFlowInstance.getNodes()
-    var initialNodeArr = getInitalNodes.map((item) =>  item.data.label);
+    var initialNodeArr = getInitalNodes.map((item) => item.data.label);
     var isDuplicate = initialNodeArr.some(function (item, idx) {
       return initialNodeArr.indexOf(item) != idx
     });
