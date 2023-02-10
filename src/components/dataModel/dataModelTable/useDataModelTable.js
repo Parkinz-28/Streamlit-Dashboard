@@ -10,10 +10,11 @@ const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
     const { tableData, updateModel } = props;
     const [data, setData] = useState(tableData ?? []);
+    const errorMessages = ["This field is required", "The value should be between -500 to +500", "Data type should be int/decimal", "The value should not be wqual to 0", "Must be like [1,2,3,4] \n Or like [1;2;3;4]"]
 
     const toolTipData = <div>
         <div className={classes.headerStyles}><Caution /><HvTypography variant="xsTitle">Data Validation</HvTypography></div>
-        <div className={classes.bodyStyles}><HvTypography style={{ color: "#CC0000" }} className={classes.bodyTextStyles}>This field is required</HvTypography></div>
+        {errorMessages.map((e) => (<div className={classes.bodyStyles}><HvTypography style={{ color: "#CC0000" }} className={classes.bodyTextStyles}>{e}</HvTypography></div>))}
     </div>;
 
 
