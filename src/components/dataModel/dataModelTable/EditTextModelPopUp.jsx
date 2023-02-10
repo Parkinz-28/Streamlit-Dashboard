@@ -22,6 +22,7 @@ const EditTextModelPopUp = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
     const modelTitle = props.editInputInfo.path.split('.');
+    const value = props.editInputInfo.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n");
     return (
         <div>
             <HvDialog open={props.showTextModel} className={styling.dialogPopUp} onClose={props.handleCancelDialog}>
@@ -36,7 +37,7 @@ const EditTextModelPopUp = (props) => {
                             props.setShowTextModel(false);
                         }}
                     >
-                        <HvTextArea name="body" disabled={!props.editInputInfo.isEnabled} defaultValue={props.editInputInfo.value} placeholder="Enter text" rows={6} />
+                        <HvTextArea name="body" disabled={!props.editInputInfo.isEnabled} defaultValue={value} placeholder="Enter text" rows={6} />
                     </form>
                 </HvDialogContent>
                 <HvDialogActions className={styling.dialogAction}>

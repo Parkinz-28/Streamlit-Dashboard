@@ -17,6 +17,7 @@ import Popper from '@mui/material/Popper';
 import { DataModelView } from "../../../../components";
 
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
+import { OUTPUT } from "../../../../core/constants";
 
 function ComputingTaskControlPanelView(props) {
   const { modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loading, executionStatus } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
@@ -178,7 +179,7 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.alignRight} />
               </div>
               <div className={classes.inputOutputContent}>
-                {!loading ? (<DataModelView setdata={setOutputData} modelData={modelData.output} type={'output'} />) : (<HvLoading className={classes.loader} />)}
+                {!loading ? (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} />) : (<HvLoading className={classes.loader} />)}
               </div>
             </div>
           </div>

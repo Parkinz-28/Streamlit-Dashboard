@@ -6,7 +6,7 @@ import { taskNodeTypes } from "../../../../core/enums";
 import { CREATE_WORKSPACE, UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
-import { SUCCESS, ERROR, CLICK_AWAY } from "../../../../core/constants";
+import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 
 
@@ -17,7 +17,8 @@ const nodeTypes = {
 
 const useWorkspaceCanvas = (props) => {
   const reactFlowWrapper = useRef(null);
-
+  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+  const [study, setStudy] = useState();
   const [nodes, setNodes, onNodesChange] = useNodesState(props.currentWorkspace.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(props.currentWorkspace.edges);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
@@ -36,6 +37,8 @@ const useWorkspaceCanvas = (props) => {
   const [position, setPosition] = useState({ x: 0, y: 0 })
   const [openContext, setOpenContext] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
+  const [selection, setSelection] = useState(0);
+  const [index, setIndex] = useState(0);
   const [taskNodeText, setTaskNodeText] = useState("")
   const [taskNodeId, setTaskNodeId] = useState("")
   const [reverseValue, setReverseValue] = useState(false)
@@ -43,15 +46,20 @@ const useWorkspaceCanvas = (props) => {
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? "simple-popper" : undefined;
   const { t } = useTranslation();
-  const [saveButton, setSaveButton] = useState(true);
 
   const keydownHandler = (event) => {
     let charCode = String.fromCharCode(event.which).toLowerCase();
-    if ((event.ctrlKey || event.metaKey) && charCode === 's' && !saveButton) {
+    if ((event.ctrlKey || event.metaKey) && charCode === 's' && !props.saveButton) {
       event.preventDefault();
       handleSaveClick();
     }
   };
+  const escFunction = useCallback((event) => {
+    if (event.key === ESCAPE) {
+      setOpenDrawer(false);
+      setPanel(false)
+    }
+  }, []);
 
   useEffect(() => {
 
@@ -98,7 +106,12 @@ const useWorkspaceCanvas = (props) => {
       );
     }
   }, [nodeText, textNodeId, fontSize, setNodes]);
-
+  useEffect(() => {
+    document.addEventListener("keydown", escFunction, false);
+    return () => {
+      document.removeEventListener("keydown", escFunction, false);
+    };
+  }, [escFunction])
   //useEffect for TASK nodes when task nodes text or id changes 
   useEffect(() => {
     if (taskNodeId) {
@@ -121,7 +134,7 @@ const useWorkspaceCanvas = (props) => {
               reverseValue,
               taskNodeText,
               setReverseValue,
-              setSaveButton
+              setSaveButton: props.setSaveButton
             },
           };
         })
@@ -155,12 +168,12 @@ const useWorkspaceCanvas = (props) => {
           setFontSize,
         },
       };
-      setSaveButton(false);
       if (addText) {
         reactFlowInstance.addNodes(newNode);
         setAddText(false);
         setNodeText("")
         setFontSize("")
+        props.setSaveButton(false);
       }
       setTextNodeId(nodeId);
     });
@@ -201,13 +214,13 @@ const useWorkspaceCanvas = (props) => {
 
   const onDragOver = useCallback((event) => {
     event.preventDefault();
-    setSaveButton(false);
+    props.setSaveButton(false);
     event.dataTransfer.dropEffect = "move";
   }, []);
 
   const onNodeDrag = useCallback((event) => {
     event.preventDefault();
-    setSaveButton(false);
+    props.setSaveButton(false);
     setOpenContext(false)
     setAnchorEl(null)
   }, []);
@@ -242,7 +255,7 @@ const useWorkspaceCanvas = (props) => {
         position,
         data: { label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name, executionStatus: "Not Executed" },
       };
-      setSaveButton(false);
+      props.setSaveButton(false);
       reactFlowInstance.addNodes(newNode);
     })
 
@@ -296,7 +309,7 @@ const useWorkspaceCanvas = (props) => {
         props.setCurrentWorkspace(workspace);
         console.log(workspace, "workspace");
         updateWorkspaceData(props?.currentWorkspace?.workspace_id, nodes, edges, viewport, onSuccess);
-        setSaveButton(true);
+        props.setSaveButton(true);
       }
     });
   };
@@ -325,7 +338,6 @@ const useWorkspaceCanvas = (props) => {
       setOpenSnack(true);
     });
   };
-
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
     setOpenSnack(false);
@@ -386,10 +398,32 @@ const useWorkspaceCanvas = (props) => {
 
   const textNodeHandler = (e, data) => {
     setNodeText(e.target.value)
-    setSaveButton(false)
+    props.setSaveButton(false)
   }
-
-
+  const studyOrStageChange = () => {
+    setConfirmationDialog(true);
+  }
+  
+  // handle Save confirmation Dialog  and save the workspace details
+  const handleSaveConfirmation = () => {
+    handleSaveClick();
+    setSelection(index);
+    if(study?.study_id){
+      props.setStudyId(study.study_id);
+    }
+    props.setStudyFlag(!props.studyFlag)
+  }
+  // handle cancel confirmation Dialog Close and refetch the workspace details
+  const confirmationDialogClose = () => {
+    props.setSaveButton(true)
+    setSelection(index);
+    props.setStudyId(study.study_id);
+    if(study?.study_id){
+      props.setStudyId(study.study_id);
+    }
+    props.setStudyFlag(!props.studyFlag)
+  }
+  
   const findDuplicate = () => {
     const getInitalNodes = reactFlowInstance.getNodes()
     var initialNodeArr = getInitalNodes.map((item) => item.data.label);
@@ -447,12 +481,19 @@ const useWorkspaceCanvas = (props) => {
     anchorEl,
     setAnchorEl,
     setFontSize,
-    saveButton,
     onNodeDrag,
     onPanMovement,
     openTextNode,
-    setSaveButton,
-    textNodeHandler
+    textNodeHandler,
+    studyOrStageChange,
+    openConfirmationDialog,
+    setConfirmationDialog,
+    handleSaveConfirmation,
+    confirmationDialogClose,
+    setStudy,
+    selection,
+    setSelection,
+    setIndex
   };
 };
 

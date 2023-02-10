@@ -13,6 +13,8 @@ import { SnackBarView } from "../../../../components";
 import DataBindingView from "../../../../components/dataModel/dataBinding/DataBindingView";
 import PlaneTextNodeContext from "../workspaceNodes/planeTextNode/PlaneTextNodeContext";
 import { useState } from "react";
+import ConfirmationDialogView from "../../../../components/confirmationDialog/ConfimationDialogView";
+import { useTranslation } from 'react-i18next';
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
@@ -74,8 +76,6 @@ const WorkSpaceCanvas = (props) => {
     onDrop,
     unSelectAllNodes,
     handleSaveClick,
-    saveButton,
-    setSaveButton,
     onSave,
     onNodeDrag,
     panel,
@@ -99,14 +99,26 @@ const WorkSpaceCanvas = (props) => {
     snackMessage,
     keydownHandler,
     onPanMovement,
-    openTextNode
+    openTextNode,
+    studyOrStageChange,
+    openConfirmationDialog,
+    setConfirmationDialog,
+    handleSaveConfirmation,
+    confirmationDialogClose,
+    setStudy,
+    selection,
+    setSelection,
+    setIndex
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
+  const { t } = useTranslation();
+
   return (
     <>
       <div className={classes.mainWrapper} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
-        <WorkspaceHeaderView setStudyId={props.setStudyId} handleSaveClick={handleSaveClick} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={saveButton} />
+        <WorkspaceHeaderView studyFlag={props.studyFlag}
+          setStudyFlag={props.setStudyFlag} setStudy={setStudy} studyOrStageChange={studyOrStageChange} setStudyId={props.setStudyId} handleSaveClick={handleSaveClick} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} />
         <ReactFlowProvider >
           <div className={classes.wrapperStyle}>
             <div className={classes.flowStyle}>
@@ -115,7 +127,7 @@ const WorkSpaceCanvas = (props) => {
                   openControlPanelClick(event, node)
                 }}
 
-                onPaneClick={addText ? addTextNode : null}
+                onPaneClick={addTextNode}
                 nodes={nodes}
                 edges={edges}
                 nodeTypes={nodeTypes}
@@ -144,9 +156,10 @@ const WorkSpaceCanvas = (props) => {
               </ReactFlow>
             </div>
             {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
-            {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspace_id} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={saveButton} currentWorkspace={props.currentWorkspace} />}
+            {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspace_id} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} currentWorkspace={props.currentWorkspace} />}
           </div>
         </ReactFlowProvider>
+        {openConfirmationDialog && <ConfirmationDialogView onConfirmation={() => handleSaveConfirmation(true)} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} confirmationDialogClose={confirmationDialogClose} />}
         <SnackBarView
           openSnack={openSnack}
           handleSnackClose={handleSnackClose}
@@ -164,7 +177,7 @@ const WorkSpaceCanvas = (props) => {
           anchorEl={anchorEl}
           setAnchorEl={setAnchorEl}
           setFontSize={setFontSize}
-          setSaveButton={setSaveButton}
+          setSaveButton={props.setSaveButton}
         />
       </div>
     </>

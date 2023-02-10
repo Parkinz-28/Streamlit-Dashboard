@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Drag, DropRightXS } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
+import { OUTPUT } from "../../../core/constants";
 
 const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
@@ -59,6 +60,24 @@ const useDataModelTable = (props, classes) => {
             style: { minWidth: 120, paddingLeft: "23px", marginRight: 1 },
         }),
         hvTextColumn({
+            Header: "link",
+            variant: "Checkbox",
+            cellType: "alpha-numeric",
+            style: { minWidth: 120, paddingLeft: "23px" },
+            Cell: () => {
+                return (
+                    <>
+                        {props.type !== OUTPUT &&
+                            <>
+                                <img className={classes.WarningImg} src={ICONS.ADDLINK} />
+                                <img className={classes.linkImg} src={ICONS.LINKBROKEN} />
+                            </>
+                        }
+                    </>
+                );
+            }
+        }),
+        hvTextColumn({
             Header: "Description",
             accessor: "description",
             cellType: "alpha-numeric",
@@ -72,7 +91,8 @@ const useDataModelTable = (props, classes) => {
                                         {item.ui_type == dataModelInputTypeEnum.checkBox && <div className={classes.checkBoxProperty}>
                                             <HvCheckBox checked disabled={!item.isEnabled} />
                                         </div>}
-                                        {item.ui_type == dataModelInputTypeEnum.Textbox &&
+                                        {
+                                            item.ui_type == dataModelInputTypeEnum.Textbox &&
                                             <>
                                                 {type == 'input' && <div>
                                                     {item.binding_expression === "" ?
@@ -100,7 +120,7 @@ const useDataModelTable = (props, classes) => {
                                                     {item.binding_expression === "" ?
                                                         (<HvInput
                                                             className={classes.modelInputStyle}
-                                                            disabled={!item.isEnabled}
+                                                            readOnly={!item.isEnabled}
                                                             value={item.value}
                                                             placeholder={t('TextAreaPlaceHolder')}
                                                             onChange={(e) => {
@@ -117,28 +137,30 @@ const useDataModelTable = (props, classes) => {
                                                 </div>
                                             </>
                                         }
-                                        {item.ui_type == dataModelInputTypeEnum.Dropdown && <div className={classes.dropdownProperty}>
-                                            <HvDropdown
-                                                disabled={!item.isEnabled}
-                                                value={item.value}
-                                                values={item.options.map(option => {
-                                                    return { label: option, selected: option === item.value }
-                                                })}
-                                                classes={{
-                                                    rootList: classes.dropdownListContainerInner
-                                                }}
-                                                hasTooltips={true}
-                                                onChange={(e) => {
-                                                    const value = e.label;
-                                                    updateModel(item.path, value);
-                                                }}
-                                            />
-                                        </div>}
-                                    </div>
+                                        {
+                                            item.ui_type == dataModelInputTypeEnum.Dropdown && <div className={classes.dropdownProperty}>
+                                                <HvDropdown
+                                                    readOnly={!item.isEnabled}
+                                                    value={item.value}
+                                                    values={item.options.map(option => {
+                                                        return { label: option, selected: option === item.value }
+                                                    })}
+                                                    classes={{
+                                                        rootList: classes.dropdownListContainerInner
+                                                    }}
+                                                    hasTooltips={true}
+                                                    onChange={(e) => {
+                                                        const value = e.label;
+                                                        updateModel(item.path, value);
+                                                    }}
+                                                />
+                                            </div>
+                                        }
+                                    </div >
                                 )
                             })}
 
-                        </HvStack>
+                        </HvStack >
                     </>
                 );
             }
@@ -146,19 +168,22 @@ const useDataModelTable = (props, classes) => {
         hvTextColumn({
             id: "secundaryActions",
             variant: "actions",
-            style: { minWidth: 90, paddingLeft: "23px" },
+            style: { minWidth: props.type === OUTPUT ? 0 : 90, paddingLeft: "23px" },
             Cell: () => {
                 return (
                     <>
-                        <img className={classes.WarningImg} src={ICONS.LINKBROKEN} />
-                        <img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} />
+                        {props.type !== OUTPUT &&
+                            <>
+                                <img className={classes.WarningImg} src={ICONS.LINKBROKEN} />
+                                <img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} />
+                            </>
+                        }
                     </>
                 );
             },
         }),
 
     ];
-
     const columns = useMemo(() => tableRowsColumns(), []);
 
     return { columns, data, openDataBindingDialog, setOpenDataBindingDialog, handleDataBinding, unitValue, setUnitValue, title, boundDataCallBack };

@@ -60,8 +60,8 @@ const useStyles = makeStyles((theme) => ({
     },
     inputProperty: {
         width: "100px",
+        marginLeft:0,
         height: "32px",
-        paddingRight: "2px",
         "& .HvBaseInput-inputBorderContainer": {
             display: "none",
             backgroundColor: "none",

@@ -11,6 +11,9 @@ import { useDispatch } from 'react-redux';
 const useWorkspaceManagement = (props) => {
   const { urlProjectId, urlProjectStage } = useParams();
   const [node, setNode] = useState(null);
+  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+  const [saveButton, setSaveButton] = useState(true);
+  const [studyFlag, setStudyFlag] = useState(false);
   const [studyId, setStudyId] = useState(null);
   const [stage, setStage] = useState(urlProjectStage);
   const [getWorkspaceData] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
@@ -26,7 +29,7 @@ const useWorkspaceManagement = (props) => {
         Navigate(`/${ROUTECONTANT.NOTFOUND}`);
       };
     })
-  }, [urlProjectId, urlProjectStage])
+  }, [urlProjectId])
 
   let initialWorkspaceState = {
     "workspaceid": null,
@@ -58,7 +61,7 @@ const useWorkspaceManagement = (props) => {
       })
     });
     setStudyId(id[0]);
-  }, [studyLoading]);
+  }, [selectedStudies]);
 
   useEffect(() => {
     setCurrentWorkspace(initialWorkspaceState)
@@ -79,28 +82,22 @@ const useWorkspaceManagement = (props) => {
         }
         setCurrentWorkspace(res?.data?.workspace && res?.data?.workspace?.length > 0 && res?.data?.workspace[0]?.workspace_jsonb ? res?.data?.workspace[0] : initialWorkspaceState);
       });
-  }, [studyId, stage, urlProjectId]);
-
+  }, [studyId, studyFlag]);
   const handleStudyChange = (id) => {
     setStudyId(id);
     refetch({
       project_id: urlProjectId
     });
   }
-
   const handleStageChange = (stage) => {
     setStage(stage);
-    refetch({
-      project_id: urlProjectId
-    });
   }
-
   const handleNodeSelection = (newNode) => {
     setNode(newNode);
   }
-
   return {
-    node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading
+    node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading,
+    saveButton, setSaveButton, studyFlag, setStudyFlag
   };
 };
 
