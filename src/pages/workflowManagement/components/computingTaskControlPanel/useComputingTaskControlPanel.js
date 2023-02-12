@@ -40,7 +40,7 @@ const useComputingTaskControlPanel = (props) => {
     }).catch((err) => {
       setModelData(initialData);
     })
-  }, [props.workspaceId, props.taskInstanceId, props.taskId]);
+  }, [props.taskInstanceId, props.taskId]);
 
   useEffect(() => {
     if (props.node) {
