@@ -13,6 +13,7 @@ import { SnackBarView } from "../../../../components";
 import PlaneTextNodeContext from "../workspaceNodes/planeTextNode/PlaneTextNodeContext";
 import ConfirmationDialogView from "../../../../components/confirmationDialog/ConfimationDialogView";
 import { useTranslation } from 'react-i18next';
+import {useRef,useEffect} from "react"
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
@@ -106,11 +107,15 @@ const WorkSpaceCanvas = (props) => {
     setStudy,
     selection,
     setSelection,
-    setIndex
+    setIndex,
+    useCloseIfOutsideWindow
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
   const { t } = useTranslation();
+  const wrapperRef = useRef(null);
+  useCloseIfOutsideWindow(wrapperRef);
+
 
   return (
     <>
@@ -148,7 +153,7 @@ const WorkSpaceCanvas = (props) => {
                 <Fab className={classes.flowTxtBtnStyle}>
                   <img src={ICONS.FLOW} alt="flowicon" />
                 </Fab>
-                <Fab disabled={addText ? true : false} onClick={() => setAddText(true)} className={classes.flowTxtBtnStyle}>
+                <Fab ref={wrapperRef} disabled={addText ? true : false} onClick={() => setAddText(!addText)} className={classes.flowTxtBtnStyle}>
                   <img src={ICONS.TEXT} alt="texticon" />
                 </Fab>
               </ReactFlow>

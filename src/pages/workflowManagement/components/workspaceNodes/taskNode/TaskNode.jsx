@@ -65,7 +65,8 @@ const useStyles = makeStyles((theme) => ({
     fontSize: "12px",
     fontWeight: "600",
     lineHeight: "16px",
-    fontFamily: "unset"
+    fontFamily: "unset",
+    overflow: "hidden"
   },
   selectedNotExecutedNode: {
     boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
@@ -126,7 +127,10 @@ const TaskNode = (props) => {
       props?.data?.setTaskNodeText(initialText)
       setOpenSnack(true)
     }
-    props.data.setSaveButton(false)
+    if (props.data.setSaveButton) {
+      props.data.setSaveButton(false)
+    }
+    props.data.removeAllWhiteSpace()
   }
 
   const onDoubleClick = () => {
@@ -153,14 +157,16 @@ const TaskNode = (props) => {
           className={classes.leftHandleWrapper}
           type="target"
           position="left"
+          onClick={(e) => e.stopPropagation()}
         />
         <Handle
           className={classes.rightHandleWrapper}
           type="source"
           position="right"
+          onClick={(e) => e.stopPropagation()}
         />
         <textarea
-          defaultValue={props.data.taskNodeText}
+          //defaultValue={props.data.taskNodeText}
           className={`${classes.labelWrapper} ${border ? classes.inputBorder : classes.borderNone}`}
           value={props.data.label}
           placeholder={t("EnterLabel")}
@@ -171,7 +177,7 @@ const TaskNode = (props) => {
           readOnly={disabled}
           onDoubleClick={() => onDoubleClick()}
           onBlur={() => onBlurhandler()}
-          rows={props.data.label.length <= 15 ? 1 : props.data.label.length < 30 ? 2 : 3}
+          rows={props.data.label.length < 20 ? 1 : props.data.label.length < 29 ? 2 : 3}
           spellCheck="false"
         />
       </div>

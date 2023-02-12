@@ -39,9 +39,9 @@ const useWorkspaceCanvas = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [selection, setSelection] = useState(0);
   const [index, setIndex] = useState(0);
-  const [taskNodeText, setTaskNodeText] = useState("")
-  const [taskNodeId, setTaskNodeId] = useState("")
-  const [reverseValue, setReverseValue] = useState(false)
+  const [taskNodeText, setTaskNodeText] = useState("");
+  const [taskNodeId, setTaskNodeId] = useState("");
+  const [reverseValue, setReverseValue] = useState(false);
 
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? "simple-popper" : undefined;
@@ -106,12 +106,14 @@ const useWorkspaceCanvas = (props) => {
       );
     }
   }, [nodeText, textNodeId, fontSize, setNodes]);
+
   useEffect(() => {
     document.addEventListener("keydown", escFunction, false);
     return () => {
       document.removeEventListener("keydown", escFunction, false);
     };
   }, [escFunction])
+
   //useEffect for TASK nodes when task nodes text or id changes 
   useEffect(() => {
     if (taskNodeId) {
@@ -134,13 +136,15 @@ const useWorkspaceCanvas = (props) => {
               reverseValue,
               taskNodeText,
               setReverseValue,
-              setSaveButton: props.setSaveButton
+              setSaveButton: props.setSaveButton,
+              removeAllWhiteSpace
             },
           };
         })
       );
     }
   }, [taskNodeId, taskNodeText, setNodes, reverseValue]);
+
 
   const getId = () => `${reactFlowInstance.getNodes().length + 1}`;
 
@@ -228,7 +232,6 @@ const useWorkspaceCanvas = (props) => {
   const onDrop = (
     (event) => {
       event.preventDefault();
-
       let nodeId = getId(props.currentWorkspace.workspace_jsonb.nodes.length);
       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
       const data = JSON.parse(event.dataTransfer.getData("application/reactflow"));
@@ -436,9 +439,10 @@ const useWorkspaceCanvas = (props) => {
   }
 
   const findDuplicate = () => {
-    const getInitalNodes = reactFlowInstance.getNodes()
-    var initialNodeArr = getInitalNodes.map((item) => item.data.label);
-    var isDuplicate = initialNodeArr.some(function (item, idx) {
+    let getInitalNodes = reactFlowInstance.getNodes()
+    let filteredTaskNodes = getInitalNodes.filter((node) => node.type === "task")
+    let initialNodeArr = filteredTaskNodes.map((item) => item.data.label.toLowerCase());
+    let isDuplicate = initialNodeArr.some(function (item, idx) {
       return initialNodeArr.indexOf(item) != idx
     });
 
@@ -449,6 +453,31 @@ const useWorkspaceCanvas = (props) => {
       setOpenSnack(true);
     } else {
       setReverseValue(false)
+    }
+  }
+
+
+  function useCloseIfOutsideWindow(ref) {
+    useEffect(() => {
+
+      function handleClickOutside(event) {
+        if (ref.current && !ref.current.contains(event.target) && addText === true) {
+          setAddText(false)
+        }
+      }
+      document.addEventListener("mousedown", handleClickOutside);
+      return () => {
+        document.removeEventListener("mousedown", handleClickOutside);
+      };
+    }, [ref, addText]);
+  }
+
+  const removeAllWhiteSpace = () => {
+    if (taskNodeText !== "") {
+      setTaskNodeText(taskNodeText.replace(/  +/g, ' ').trim());
+      setTimeout(() => {
+        findDuplicate();
+      }, 100);
     }
   }
 
@@ -504,7 +533,8 @@ const useWorkspaceCanvas = (props) => {
     setStudy,
     selection,
     setSelection,
-    setIndex
+    setIndex,
+    useCloseIfOutsideWindow
   };
 };
 
