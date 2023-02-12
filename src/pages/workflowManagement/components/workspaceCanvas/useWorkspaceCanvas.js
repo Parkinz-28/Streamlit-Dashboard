@@ -42,6 +42,8 @@ const useWorkspaceCanvas = (props) => {
   const [taskNodeText, setTaskNodeText] = useState("");
   const [taskNodeId, setTaskNodeId] = useState("");
   const [reverseValue, setReverseValue] = useState(false);
+  const [contextNode, setcontextNode] = useState()
+
 
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? "simple-popper" : undefined;
@@ -136,8 +138,7 @@ const useWorkspaceCanvas = (props) => {
               reverseValue,
               taskNodeText,
               setReverseValue,
-              setSaveButton: props.setSaveButton,
-              removeAllWhiteSpace
+              setSaveButton: props.setSaveButton
             },
           };
         })
@@ -285,9 +286,9 @@ const useWorkspaceCanvas = (props) => {
   }, [reactFlowInstance])
 
 
-  const handleSaveClick = (onSuccess?) => {
+  const handleSaveClick = (onSuccess) => {
     onSave((nodes, edges, viewport) => {
-        updateWorkspaceData(props?.currentWorkspace?.workspaceId, nodes, edges, viewport, onSuccess);
+      updateWorkspaceData(props?.currentWorkspace?.workspaceId, nodes, edges, viewport, onSuccess);
     });
   };
 
@@ -310,7 +311,7 @@ const useWorkspaceCanvas = (props) => {
       setSnackMessage(t("WorkspaceSuccessMsg"));
       setOpenSnack(true);
       props.setSaveButton(true);
-      if(!onSuccess) return 
+      if(!onSuccess) return
       onSuccess();
     }).catch(error => {
       setVariant(ERROR);
@@ -332,6 +333,9 @@ const useWorkspaceCanvas = (props) => {
 
   //on opening context menu previous states will be saved to the state
   const contextHandler = (e, node) => {
+
+    setcontextNode(node)
+
     if (node.type === "text") {
       e.preventDefault()
       setPosition({ x: e.clientX, y: e.clientY })
@@ -340,27 +344,43 @@ const useWorkspaceCanvas = (props) => {
       setTextNodeId(node.id)
       setFontSize(node.data.fontSize)
       setNodeText(node.data.textValue)
+      setPosition({ x: e.clientX, y: e.clientY })
+    }
+
+    if (node.type === "task") {
+      setPosition({ x: e.clientX, y: e.clientY })
+      setOpenContext(true)
+      setTaskNodeId(node.id)
     }
   }
 
-  const handleDropdownClick = (event, item, node) => {
+
+  const paneContextHandler = (e) => {
+    // e.preventDefault()
+    // setPosition({ x: e.clientX, y: e.clientY })
+    // setcontextNode({ type: "pan" })
+    // setOpenContext(true)
+    // setAnchorEl(null)
+  }
+
+  const handleDropdownClick = (event, item) => {
+
+    const commonFunction = () => {
+      props.setSaveButton(false)
+      setOpenContext(false)
+      setAnchorEl(false)
+    }
+
     if (item.id === 2) {
       setAnchorEl(anchorEl ? null : event.currentTarget);
     }
     if (item.id === 3) {
-      let deleteNodeId = ""
-      if (taskNodeId !== "") {
-        deleteNodeId = taskNodeId
-      } if (textNodeId !== "") {
-        deleteNodeId = textNodeId
-      }
-      if (deleteNodeId !== "") {
-        reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== deleteNodeId))
-      }
-
-      props.setSaveButton(false)
-      setOpenContext(false)
-      setAnchorEl(false)
+      reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== textNodeId))
+      commonFunction()
+    }
+    if (item.id === 6) {
+      reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== taskNodeId));
+      commonFunction()
     }
   };
 
@@ -425,7 +445,7 @@ const useWorkspaceCanvas = (props) => {
     let filteredTaskNodes = getInitalNodes.filter((node) => node.type === "task")
     let initialNodeArr = filteredTaskNodes.map((item) => item.data.label.toLowerCase());
     let isDuplicate = initialNodeArr.some(function (item, idx) {
-      return initialNodeArr.indexOf(item) != idx
+      return initialNodeArr.indexOf(item) !== idx
     });
 
     if (isDuplicate) {
@@ -452,15 +472,6 @@ const useWorkspaceCanvas = (props) => {
         document.removeEventListener("mousedown", handleClickOutside);
       };
     }, [ref, addText]);
-  }
-
-  const removeAllWhiteSpace = () => {
-    if (taskNodeText !== "") {
-      setTaskNodeText(taskNodeText.replace(/  +/g, ' ').trim());
-      setTimeout(() => {
-        findDuplicate();
-      }, 100);
-    }
   }
 
   return {
@@ -516,7 +527,9 @@ const useWorkspaceCanvas = (props) => {
     selection,
     setSelection,
     setIndex,
-    useCloseIfOutsideWindow
+    useCloseIfOutsideWindow,
+    paneContextHandler,
+    contextNode
   };
 };
 

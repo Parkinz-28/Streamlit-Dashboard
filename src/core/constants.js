@@ -142,6 +142,11 @@ export const PROPS = "props"
 export const GROUP = "Group"
 export const PANEL_HEADER = "panel1bh-header"
 export const PANEL_CONTENT = "panel1bh-content"
+export const ROWS = {
+    ONE_ROW:1,
+    TWO_ROW:2,
+    THREE_ROW:3
+}
 
 
 
