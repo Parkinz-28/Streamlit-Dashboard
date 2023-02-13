@@ -58,6 +58,7 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvListItem-root": {
       borderLeft: "1px solid #F0F0F0",
+      marginBottom: 2
     }
   },
   suggestionParamStyle: {
