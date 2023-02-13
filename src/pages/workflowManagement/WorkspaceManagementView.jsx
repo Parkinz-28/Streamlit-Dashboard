@@ -16,7 +16,7 @@ const useStyles = makeStyles((theme) => ({
 
 function WorkspaceManagementView(props) {
 	const { node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading,
-		 saveButton, setSaveButton, studyFlag, setStudyFlag } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
+		isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
 	const classes = useStyles();
 	const { t } = useTranslation();
 
@@ -35,8 +35,8 @@ function WorkspaceManagementView(props) {
 						currentWorkspace={currentWorkspace}
 						setCurrentWorkspace={setCurrentWorkspace}
 						nodeSelection={handleNodeSelection}
-						saveButton={saveButton}
-						setSaveButton={setSaveButton}
+						saveButton={isWorkSpaceSavedOrNot}
+						setSaveButton={setWorkSpaceState}
 						studyFlag={studyFlag}
 						setStudyFlag={setStudyFlag}
 					/>

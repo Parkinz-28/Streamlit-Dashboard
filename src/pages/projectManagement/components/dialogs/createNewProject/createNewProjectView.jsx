@@ -77,7 +77,7 @@ const useStyles = makeStyles((theme) => ({
   dialogBorder: {
     borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
     padding: 15,
-    marginTop: 20,
+    marginTop: 30,
   },
   hyphenStyling: {
     "&.HvTypography-normalText": {
@@ -162,7 +162,8 @@ function CreateNewProject(props) {
     studyData,
     studySelectionCheck,
     studyCount,
-    handleStationCheck
+    handleStationCheck,
+    onKeyDownInput
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
@@ -293,6 +294,7 @@ function CreateNewProject(props) {
                       <HvInput
                         id="projectName"
                         minCharQuantity={3}
+                        onKeyDown={onKeyDownInput} 
                         name={name}
                         label={t("Title")}
                         disableClear

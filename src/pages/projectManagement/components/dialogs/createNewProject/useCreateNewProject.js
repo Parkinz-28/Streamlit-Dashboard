@@ -11,7 +11,8 @@ import {
   VALID,
   ERROR,
   CLICK_AWAY,
-  NAME_SCHEMA
+  NAME_SCHEMA,
+  ENTER
 } from "../../../../../core/constants";
 import { useEffect } from "react";
 import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/queries";
@@ -39,6 +40,7 @@ const useCreateNewProject = (props) => {
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { instance } = useMsal();
   const [defaultValues, setDefaultValue] = useState({});
+  const [keyDownValue, setKeyDownValue] = useState('');
 
   const [createNewProject, { loading, error }] =
     useMutation(CREATE_PROJECT, {
@@ -291,6 +293,15 @@ const useCreateNewProject = (props) => {
   };
 
   /**
+   * Function to handle form changes on enter button.
+   */
+  const onKeyDownInput = (event) => {
+    if (event.key === ENTER) {
+      setKeyDownValue(event.target.value);
+      handleSubmit(onSubmit());
+    }
+  };
+  /**
    * Function to display error message
    */  const parseStatusMessage = (name) => {
     return errors?.[name]?.message || "";
@@ -334,11 +345,12 @@ const useCreateNewProject = (props) => {
         getNewProjectResponse = updateProject({
           variables: {
             projectid: props.projectId,
-            projectname: data.name,
+            projectname: keyDownValue.length > 0 ? keyDownValue : data.name,
             objects: 
               stationsValue
           },
         });
+        setKeyDownValue('');
       }
       }
       getNewProjectResponse.then(
@@ -412,7 +424,8 @@ const useCreateNewProject = (props) => {
     studySelectionCheck,
     studyCountCheck,
     handleStationCheck,
-    studyCount
+    studyCount,
+    onKeyDownInput
   };
 };
 

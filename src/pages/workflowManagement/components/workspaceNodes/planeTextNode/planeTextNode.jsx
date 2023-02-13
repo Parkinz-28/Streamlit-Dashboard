@@ -112,7 +112,6 @@ const PlaneTextNode = (props) => {
         inputRef={inputRef}
         rows={0}
         onChange={(e) => props.data.textNodeHandler(e, props.data)}
-        style={{ width: `${props?.data?.textValue}ch` }}
         defaultValue={props?.data?.textValue ? props.data.textValue : ""}
         className={`${classes.nodeWrapper} ${props?.data?.fontSize === BIG
           ? classes.fontSizeBig
