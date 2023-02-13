@@ -311,7 +311,7 @@ const useWorkspaceCanvas = (props) => {
       setSnackMessage(t("WorkspaceSuccessMsg"));
       setOpenSnack(true);
       props.setSaveButton(true);
-      if(!onSuccess) return
+      if (!onSuccess) return
       onSuccess();
     }).catch(error => {
       setVariant(ERROR);
@@ -365,7 +365,8 @@ const useWorkspaceCanvas = (props) => {
 
   const handleDropdownClick = (event, item) => {
 
-    const commonFunction = () => {
+    const commonFunction = (nodeID) => {
+      reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID))
       props.setSaveButton(false)
       setOpenContext(false)
       setAnchorEl(false)
@@ -375,12 +376,10 @@ const useWorkspaceCanvas = (props) => {
       setAnchorEl(anchorEl ? null : event.currentTarget);
     }
     if (item.id === 3) {
-      reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== textNodeId))
-      commonFunction()
+      commonFunction(textNodeId)
     }
     if (item.id === 6) {
-      reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== taskNodeId));
-      commonFunction()
+      commonFunction(taskNodeId)
     }
   };
 
