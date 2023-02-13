@@ -3,7 +3,7 @@ import TaskNode from "../workspaceNodes/taskNode/TaskNode";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { useEdgesState, useNodesState } from "reactflow";
 import { taskNodeTypes } from "../../../../core/enums";
-import { CREATE_WORKSPACE, UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
+import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
 import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE } from "../../../../core/constants";
