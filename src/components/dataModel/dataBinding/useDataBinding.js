@@ -76,9 +76,6 @@ const useDataBinding = (props) => {
     if (output.hasOwnProperty(pVal)) {
       setValue("boundValue", output[pVal].value);
       setTargetValue(output[pVal].value ? output[pVal].value : EMPTY_VAL);
-      if (props.unitValue[0].label !== output[pVal].guiunit) {
-        setSourceTargetUnit(true);
-      }
     }
   }, [paramValue])
 

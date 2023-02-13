@@ -222,5 +222,6 @@
     "NameAlreadyTaken": "That name is already taken, a Node name needs to be unique within the Workspace",
     "BoundDataMsg": "No Data Bound",
     "TaskMsg": "Task is required",
-    "ParamMsg": "Parameter is required"
+    "ParamMsg": "Parameter is required",
+    "NoValue": "No value on the Source Parameter"
 }

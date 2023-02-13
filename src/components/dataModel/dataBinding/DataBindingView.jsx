@@ -80,7 +80,10 @@ const useStyles = makeStyles((theme) => ({
   },
   targetValueStyle: {
     marginTop: 30,
-    "& .HvWarningText-warningText": {
+    color: '#DB6B22',
+    display: "flex",
+    gap: 5,
+    "& .HvTypography-normalText": {
       color: '#DB6B22'
     }
   },
@@ -263,7 +266,10 @@ const DataBindingView = (props) => {
           </HvGrid>
           {sourceTargetUnit && <HvWarningText id="warningText-disabled" isVisible disableBorder={true} className={classes.targetValueStyle}>Source units don't match the target unit</HvWarningText>}
           {targetValue === EMPTY_VAL &&
-            <HvWarningText id="warningText-disabled" isVisible disableBorder={true}>No value on the Source Parameter</HvWarningText>}
+            <div className={classes.targetValueStyle}>
+              <img src={ICONS.INFORMATION}></img>
+              <HvTypography>{t("NoValue")}</HvTypography>
+            </div>}
         </HvDialogContent>
         <HvDialogActions className={classes.actionStyle}>
           <HvButton category="ghost" onClick={handleClose}>{t("Cancel")}</HvButton>
