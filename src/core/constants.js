@@ -146,6 +146,14 @@ export const BIND_TASK = "task"
 export const BIND_PARAM = "parameter"
 export const BIND_VALUE = "boundValue"
 export const EMPTY_VAL = "--"
+export const NODE_TEXT = "text"
+export const NODE_TASK = "task"
+export const ROWS = {
+    ONE_ROW: 1,
+    TWO_ROW: 2,
+    THREE_ROW: 3
+}
+export const DROP_EFFECT = "move"
 
 
 
