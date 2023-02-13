@@ -142,6 +142,10 @@ export const PROPS = "props"
 export const GROUP = "Group"
 export const PANEL_HEADER = "panel1bh-header"
 export const PANEL_CONTENT = "panel1bh-content"
+export const BIND_TASK = "task"
+export const BIND_PARAM = "parameter"
+export const BIND_VALUE = "boundValue"
+export const EMPTY_VAL = "--"
 
 
 

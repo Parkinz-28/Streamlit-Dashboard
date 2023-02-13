@@ -87,17 +87,7 @@ const useStyles = makeStyles((theme) => ({
         paddingTop: 8,
         paddingLeft: "20px",
         fontWeight: "bold",
-        backgroundColor: "#D3E3F6",
-        "& .HvBaseInput-inputRoot": {
-            backgroundColor: "#D3E3F6",
-        },
-        "& .HvBaseInput-inputBorderContainer": {
-            display: "none",
-            backgroundColor: "#D3E3F6",
-        },
-        "& .HvTypography-link": {
-            textDecoration: "none"
-        }
+        backgroundColor: `${theme.hv.palette.semantic.sema7}`,
     },
     inputEditIconStyle: {
         cursor: 'pointer',
@@ -124,7 +114,6 @@ const useStyles = makeStyles((theme) => ({
             height: "32px",
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         },
-        // width: "100px",
     },
     actionsDropdown: {
         visibility: "hidden",
@@ -153,7 +142,7 @@ const useStyles = makeStyles((theme) => ({
         paddingBottom: 10,
         width: 190,
         fontWeight: "bold",
-        backgroundColor: "#D3E3F6",
+        backgroundColor: `${theme.hv.palette.semantic.sema7}`,
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         textDecoration: "none"
     }

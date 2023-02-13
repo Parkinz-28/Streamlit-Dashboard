@@ -20,6 +20,7 @@ import { makeStyles } from "@mui/styles";
 import { ICONS } from "../../../assets/icons/icons";
 import { defaultAppStyles } from "../../../core/themes/defaultAppStyles";
 import { Controller } from "react-hook-form";
+import { BIND_TASK, BIND_PARAM, BIND_VALUE, EMPTY_VAL } from "../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -85,7 +86,7 @@ const useStyles = makeStyles((theme) => ({
   },
   targetValueDailogStyle: {
     "& .HvBaseInput-inputRoot": {
-      backgroundColor: "#D3E3F6"
+      backgroundColor: `${theme.hv.palette.semantic.sema7}`
     }
   }
 }));
@@ -120,12 +121,6 @@ const DataBindingView = (props) => {
           <div className={classes.unitConversionStyle}>
             <HvTypography variant="xxsTitle" style={{ flexGrow: 3 }} >{t("Source")}</HvTypography>
             <HvTypography variant="xxsTitle" style={{ flexGrow: 2 }}>{t("Target")}</HvTypography>
-            {/* <HvSwitch
-              id="engine-control"
-              aria-label="Engine Control"
-              style={{ gap: 1 }}
-            />
-            <HvTypography variant="xxsTitle">{t("UnitConversion")}</HvTypography> */}
           </div>
           <HvGrid container spacing={1}>
             <HvGrid item xs={7}>
@@ -134,7 +129,7 @@ const DataBindingView = (props) => {
                   <HvFormElement className={classes.suggestionTaskStyle}>
                     <HvLabel id="countries" label={t("Task")}>
                       <Controller
-                        name={"task"}
+                        name={BIND_TASK}
                         control={control}
                         render={({ field: { name } }) => (
                           <HvInput
@@ -166,7 +161,7 @@ const DataBindingView = (props) => {
                   <HvFormElement className={classes.suggestionParamStyle}>
                     <HvLabel id="countries" label={t("Parameter")}>
                       <Controller
-                        name={"parameter"}
+                        name={BIND_PARAM}
                         control={control}
                         render={({ field: { name } }) => (
                           <HvInput
@@ -230,7 +225,7 @@ const DataBindingView = (props) => {
                 }
                 <HvGrid item xs={6} className={classes.outPutStyle}>
                   <Controller
-                    name={"boundValue"}
+                    name={BIND_VALUE}
                     control={control}
                     render={({ field: { name } }) => (
                       <HvInput
@@ -267,7 +262,7 @@ const DataBindingView = (props) => {
             </HvGrid>
           </HvGrid>
           {sourceTargetUnit && <HvWarningText id="warningText-disabled" isVisible disableBorder={true} className={classes.targetValueStyle}>Source units don't match the target unit</HvWarningText>}
-          {targetValue === "--" &&
+          {targetValue === EMPTY_VAL &&
             <HvWarningText id="warningText-disabled" isVisible disableBorder={true}>No value on the Source Parameter</HvWarningText>}
         </HvDialogContent>
         <HvDialogActions className={classes.actionStyle}>

@@ -4,7 +4,7 @@ import { useLazyQuery } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { VALID, INVALID, TASK } from "../../../core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL } from "../../../core/constants";
 import { createParameters } from "../../../core/utilities/datamodelutilities";
 import { useTranslation } from 'react-i18next';
 
@@ -44,8 +44,8 @@ const useDataBinding = (props) => {
   });
 
   const schema = yup.object().shape({
-    task: yup.string().required("Task is required"),
-    parameter: yup.string().required("Parameter is required"),
+    task: yup.string().required(t("TaskMsg")),
+    parameter: yup.string().required(t("ParamMsg")),
   });
 
   const {
@@ -75,7 +75,7 @@ const useDataBinding = (props) => {
     }
     if (output.hasOwnProperty(pVal)) {
       setValue("boundValue", output[pVal].value);
-      setTargetValue(output[pVal].value ? output[pVal].value : "--");
+      setTargetValue(output[pVal].value ? output[pVal].value : EMPTY_VAL);
       if (props.unitValue[0].label !== output[pVal].guiunit) {
         setSourceTargetUnit(true);
       }
@@ -157,5 +157,6 @@ const useDataBinding = (props) => {
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
     onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, value
   };
+
 };
 export default useDataBinding;
