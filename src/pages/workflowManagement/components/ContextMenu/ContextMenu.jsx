@@ -10,7 +10,7 @@ import { Duplicate, Delete, FontSize } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 import { useTranslation } from 'react-i18next'
 import PropTypes from "prop-types";
-import { SMALL, BIG, MID } from '../../../../core/constants';
+import { SMALL, BIG, MID, NODE_TEXT, NODE_TASK } from '../../../../core/constants';
 
 const useStyles = makeStyles((theme) => ({
 
@@ -90,7 +90,7 @@ const ContextMenu = (props) => {
 
     let nodeDataList = []
 
-    if (contextNode && contextNode.type === "text") {
+    if (contextNode && contextNode.type === NODE_TEXT) {
         nodeDataList = [
             { label: t("Copy"), id: 1, icon: <Duplicate /> },
             { label: t("FontSize"), id: 2, showNavIcon: true, icon: <FontSize /> },
@@ -99,7 +99,7 @@ const ContextMenu = (props) => {
         ]
     }
 
-    else if (contextNode && contextNode.type === "task") {
+    else if (contextNode && contextNode.type === NODE_TASK) {
         nodeDataList = [
             { label: t("Copy"), id: 4, icon: <Duplicate /> },
             // { label: t("EDITPROJECT"), id: 5, icon: <Edit /> },
@@ -172,7 +172,7 @@ const ContextMenu = (props) => {
                         setAnchorEl(false);
                     }}
                 />
-                {contextNode && contextNode.type === "text" ? textNodePopper : ""}
+                {contextNode && contextNode.type === NODE_TEXT ? textNodePopper : ""}
             </div>
         </>
     )
