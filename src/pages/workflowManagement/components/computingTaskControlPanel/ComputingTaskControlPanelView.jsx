@@ -109,7 +109,6 @@ function ComputingTaskControlPanelView(props) {
   }));
   const classes = useStyles();
   const { t } = useTranslation();
-  let executionStatusProps = props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status;
   return (
     <>
       {displayPanel &&
