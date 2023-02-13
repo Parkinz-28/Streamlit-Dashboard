@@ -21,8 +21,7 @@ import { useNavigate, createSearchParams } from 'react-router-dom';
 import ROUTECONTANT from "../../../../../core/routeConstants";
 import { EXECUTION_GROUP, TENDER_GROUP, EXPORT_GROUP } from "../../../../../core/constants";
 import { workspaceStageType } from "../../../../../core/enums";
-import { useDispatch } from 'react-redux';
-import { setProjectName } from "../../../../workflowManagement/useWorkspaceManagementSlice";
+
 
 const useProjectCard = () => {
   /**
@@ -47,7 +46,6 @@ const useProjectCard = () => {
   const [variant, setVariant] = useState("");
   const [snackMessage, setSnackMessage] = useState("");
   const [openEditProjectSnack, setOpenEditProjectSnack] = useState(false);
-  const dispatch = useDispatch();
 
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [

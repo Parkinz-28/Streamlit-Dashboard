@@ -10,7 +10,7 @@ import { makeStyles } from "@mui/styles";
 import ProfilePic from "../profilePic/ProfilePic";
 
 const AppBarView = () => {
-  const { anchorEl, getProjectName, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, onRoleNavigate, userInfo } = useAppBar();
+  const { anchorEl, getProjectName, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, onRoleNavigate, userInfo, projectDetail } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
       borderTop: `4px solid ${theme.hv.palette.accent.acce1}`,
@@ -78,14 +78,14 @@ const AppBarView = () => {
           />
         </HvButton>
         {
-          isWorkspacePage ? 
+          isWorkspacePage && projectDetail ? 
           <HvStack className={classes.projectDetails}>
           <HvAvatar className={classes.avatarIcon} size='SM' backgroundColor="acce2" >
             <HvTypography variant="highlightText" className={classes.avatarTextStyles}>
-              {`${getProjectName?.shortName?.toUpperCase()}`}
+              {`${projectDetail?.short_name?.toUpperCase()}`}
             </HvTypography>
           </HvAvatar>
-          <div className={classes.projectNameText}>{getProjectName.projectName}</div>
+          <div className={classes.projectNameText}>{projectDetail?.project_name}</div>
         </HvStack> : null
         }
         

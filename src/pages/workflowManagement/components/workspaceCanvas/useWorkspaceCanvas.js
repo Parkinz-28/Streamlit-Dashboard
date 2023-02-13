@@ -282,35 +282,9 @@ const useWorkspaceCanvas = (props) => {
   }, [reactFlowInstance])
 
 
-  const handleSaveClick = (onSuccess) => {
+  const handleSaveClick = (onSuccess?) => {
     onSave((nodes, edges, viewport) => {
-      if (!props?.currentWorkspace?.workspace_id) {
-        createWorkSpace({
-          variables: {
-            objects: {
-              study_id: props.studyId,
-              stage_name: props.stage,
-              project_id: urlProjectId
-            }
-          }
-        }).then(res => {
-          var workspace = { ...props.currentWorkspace };
-          workspace.workspace_id = res.data.insert_workspace.returning[0].workspace_id;
-          props.setCurrentWorkspace(workspace);
-          console.log(workspace, "<===workspace");
-          updateWorkspaceData(res.data.insert_workspace.returning[0].workspace_id, nodes, edges, viewport);
-        }).catch(error => {
-          setVariant(ERROR);
-          setSnackMessage(t("WorkspaceFailedMsg"));
-          setOpenSnack(true);
-        });
-      } else {
-        var workspace = { ...props.currentWorkspace };
-        props.setCurrentWorkspace(workspace);
-        console.log(workspace, "workspace");
-        updateWorkspaceData(props?.currentWorkspace?.workspace_id, nodes, edges, viewport, onSuccess);
-        props.setSaveButton(true);
-      }
+      updateWorkspaceData(props?.currentWorkspace?.workspaceId, nodes, edges, viewport, onSuccess);
     });
   };
 
@@ -332,10 +306,14 @@ const useWorkspaceCanvas = (props) => {
       setVariant(SUCCESS);
       setSnackMessage(t("WorkspaceSuccessMsg"));
       setOpenSnack(true);
+      props.setSaveButton(true);
+      if (!onSuccess) return
+      onSuccess();
     }).catch(error => {
       setVariant(ERROR);
       setSnackMessage(t("WorkspaceFailedMsg"));
       setOpenSnack(true);
+      props.setSaveButton(false);
     });
   };
   const handleSnackClose = (event, reason) => {
@@ -403,12 +381,12 @@ const useWorkspaceCanvas = (props) => {
   const studyOrStageChange = () => {
     setConfirmationDialog(true);
   }
-  
+
   // handle Save confirmation Dialog  and save the workspace details
   const handleSaveConfirmation = () => {
     handleSaveClick();
     setSelection(index);
-    if(study?.study_id){
+    if (study?.study_id) {
       props.setStudyId(study.study_id);
     }
     props.setStudyFlag(!props.studyFlag)
@@ -418,12 +396,12 @@ const useWorkspaceCanvas = (props) => {
     props.setSaveButton(true)
     setSelection(index);
     props.setStudyId(study.study_id);
-    if(study?.study_id){
+    if (study?.study_id) {
       props.setStudyId(study.study_id);
     }
     props.setStudyFlag(!props.studyFlag)
   }
-  
+
   const findDuplicate = () => {
     const getInitalNodes = reactFlowInstance.getNodes()
     var initialNodeArr = getInitalNodes.map((item) => item.data.label);
