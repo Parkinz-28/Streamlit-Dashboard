@@ -57,7 +57,6 @@ const GridstarApolloProvider = ({ instance, showError }) => {
     typeof window !== "undefined"
         ? new GraphQLWsLink(
                 createClient({
-                    // url: "wss://dev.gridstar.ml/dataservice/v1/graphql",
                     url: process.env.REACT_APP_HASURA_ENDPOINT_WSS,
                     connectionParams: async () => {
                         const token = await getAuthLink();
