@@ -6,13 +6,13 @@ import ROUTECONTANT from "../../core/routeConstants.js";
 import { useNavigate } from "react-router-dom";
 import { workspaceStageType } from "../../core/enums.js";
 import { CREATE_WORKSPACE } from "../../core/services/dataService/workSpace/mutations";
-
+import { setWorkSpaceStatus } from "./useWorkspaceManagementSlice.js";
+import { useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 
 const useWorkspaceManagement = (props) => {
   const { urlProjectId, urlProjectStage } = useParams();
   const [node, setNode] = useState(null);
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
-  const [saveButton, setSaveButton] = useState(true);
   const [studyFlag, setStudyFlag] = useState(false);
   const [studyId, setStudyId] = useState(null);
   const [stage, setStage] = useState(urlProjectStage);
@@ -21,7 +21,12 @@ const useWorkspaceManagement = (props) => {
   const Navigate = useNavigate();
   const [createWorkSpace] = useMutation(CREATE_WORKSPACE);
   const urlParam = urlProjectStage.toUpperCase();
-
+  const dispatch = useDispatch();
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const isWorkSpaceSavedOrNot = workSpaceSliceInfo.isWorkSpaceSavedOrNot;
+  const setWorkSpaceState = (state) => {
+    dispatch(setWorkSpaceStatus(state));
+  }
   useEffect(() => {
     getAllProjectId().then((res) => {
       if (res.data.project.filter((data) => {
@@ -130,7 +135,7 @@ const useWorkspaceManagement = (props) => {
   }
   return {
     node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading,
-    saveButton, setSaveButton, studyFlag, setStudyFlag
+    isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag
   };
 };
 

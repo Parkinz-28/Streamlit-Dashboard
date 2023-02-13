@@ -1,12 +1,13 @@
-import React, { memo, useState, useEffect } from "react";
+import React, { memo } from "react";
 import { Handle } from "reactflow";
 import { makeStyles } from "@mui/styles";
 import TaskNodeSvg from "../TaskNodeSvg";
 import PropTypes from "prop-types";
 import { taskNodeStates } from "../../../../../core/enums";
 import { SnackBarView } from "../../../../../components";
-import { CLICK_AWAY, ERROR } from "../../../../../core/constants";
+import { ERROR, ROWS } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
+import useTaskNode from "./useTaskNode";
 
 const useStyles = makeStyles((theme) => ({
   executedStyle: {
@@ -64,7 +65,8 @@ const useStyles = makeStyles((theme) => ({
     fontSize: "12px",
     fontWeight: "600",
     lineHeight: "16px",
-    fontFamily: "unset"
+    fontFamily: "unset",
+    overflow: "hidden"
   },
   selectedNotExecutedNode: {
     boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
@@ -91,52 +93,20 @@ const useStyles = makeStyles((theme) => ({
 
 const TaskNode = (props) => {
 
-  const [disabled, setDisabled] = useState(true)
-  const [initialText, setInitialText] = useState("")
-  const [openSnack, setOpenSnack] = useState(false);
-  const [border, showBorder] = useState(false)
+  const {
+    disabled,
+    openSnack,
+    border,
+    onDoubleClick,
+    onClickEvnt,
+    onBlurhandler,
+    handleSnackClose
+  } = useTaskNode(props)
+
 
   const { t } = useTranslation();
 
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-  };
-
   const classes = useStyles();
-
-  useEffect(() => {
-    setInitialText(props.data.label);
-  }, [])
-
-  useEffect(() => {
-    if (props.data.reverseValue === true) {
-      props?.data?.setTaskNodeText(initialText)
-    }
-  }, [initialText, props.data])
-
-  const onBlurhandler = (e) => {
-    showBorder(false);
-    setDisabled(true);
-    props?.data?.setTaskNodeText(e.target.value.trim());
-    if (props.data.findDuplicate) {
-      props.data.findDuplicate();
-    }
-    if (props.data.taskNodeText === "") {
-      props?.data?.setTaskNodeText(initialText)
-      setOpenSnack(true)
-    }
-    props.data.setSaveButton(false)
-  }
-
-  const onDoubleClick = () => {
-    setDisabled(false);
-    showBorder(true)
-  }
-
-  const onClickEvnt = (e) => {
-    e.stopPropagation()
-  }
 
   return (
     <>
@@ -144,7 +114,9 @@ const TaskNode = (props) => {
         className={
           props.data.taskState === taskNodeStates.Executed ? `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""}` : `${classes.notExecutedStyle} ${props.selected ? classes.selectedNotExecutedNode : ""}`
         }
-        selected={props.selected}>
+        selected={props.selected}
+        onContextMenu={(e) => e.preventDefault()}>
+
         <TaskNodeSvg
           className={classes.iconWrapper}
           taskState={props.data.taskState}
@@ -153,25 +125,30 @@ const TaskNode = (props) => {
           className={classes.leftHandleWrapper}
           type="target"
           position="left"
+          onClick={(e) => e.stopPropagation()}
         />
         <Handle
           className={classes.rightHandleWrapper}
           type="source"
           position="right"
+          onClick={(e) => e.stopPropagation()}
         />
         <textarea
-          defaultValue={props.data.taskNodeText}
           className={`${classes.labelWrapper} ${border ? classes.inputBorder : classes.borderNone}`}
           value={props.data.label}
           placeholder={t("EnterLabel")}
           onClick={(e) => onClickEvnt(e)}
-          onChange={(e) =>
-            props?.data?.setTaskNodeText(e.target.value)
+          onChange={(e) => { props?.data?.setTaskNodeText(e.target.value); props.data.setSaveButton(false) }
           }
           readOnly={disabled}
           onDoubleClick={() => onDoubleClick()}
           onBlur={(e) => onBlurhandler(e)}
-          rows={props.data.label.length <= 15 ? 1 : props.data.label.length < 30 ? 2 : 3}
+          rows={
+            props?.data?.label?.length <= 16
+              ? ROWS.ONE_ROW
+              : props?.data?.label?.length <= 32
+                ? ROWS.TWO_ROW : ROWS.THREE_ROW
+          }
           spellCheck="false"
         />
       </div>
