@@ -106,7 +106,11 @@ const WorkSpaceCanvas = (props) => {
     setIndex,
     useCloseIfOutsideWindow,
     contextNode,
-    paneContextHandler
+    paneContextHandler,
+    deleteNodeConfirmation,
+    setDeleteNodeConfirmation,
+    deletNodeConfirmation,
+    deleteNodeConfirmationClose
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
@@ -181,6 +185,10 @@ const WorkSpaceCanvas = (props) => {
           setFontSize={setFontSize}
           setSaveButton={props.setSaveButton}
           contextNode={contextNode}
+          setDeleteNodeConfirmation={setDeleteNodeConfirmation}
+          deleteNodeConfirmation={deleteNodeConfirmation}
+          deletNodeConfirmation={deletNodeConfirmation}
+          deleteNodeConfirmationClose={deleteNodeConfirmationClose}
         />
       </div>
     </>
@@ -199,7 +207,7 @@ WorkSpaceCanvas.propTypes = {
   popperId: PropTypes.string,
   anchorEl: PropTypes.oneOfType([PropTypes.object, PropTypes.bool]),
   contextNode: PropTypes.object,
-  paneContextHandler: PropTypes.func
+  paneContextHandler: PropTypes.func,
 };
 WorkSpaceCanvas.defaultProps = {
   ableLock: true,

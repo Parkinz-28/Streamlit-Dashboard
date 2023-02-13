@@ -7,7 +7,7 @@ import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpac
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
 import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK } from "../../../../core/constants";
-import { useSelector ,useDispatch} from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { setProjectIconClick, setWorkSpaceMsg } from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -45,6 +45,7 @@ const useWorkspaceCanvas = (props) => {
   const [taskNodeId, setTaskNodeId] = useState("");
   const [reverseValue, setReverseValue] = useState(false);
   const [contextNode, setcontextNode] = useState()
+  const [deleteNodeConfirmation, setDeleteNodeConfirmation] = useState(false)
 
 
   const Navigate = useNavigate();
@@ -377,25 +378,37 @@ const useWorkspaceCanvas = (props) => {
     // setAnchorEl(null)
   }
 
+  const deleteNodes = (nodeID) => {
+    reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID))
+    props.setSaveButton(false)
+    setOpenContext(false)
+    setAnchorEl(false)
+  }
+
+
   const handleDropdownClick = (event, item) => {
-
-    const commonFunction = (nodeID) => {
-      reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID))
-      props.setSaveButton(false)
-      setOpenContext(false)
-      setAnchorEl(false)
-    }
-
     if (item.id === 2) {
       setAnchorEl(anchorEl ? null : event.currentTarget);
     }
     if (item.id === 3) {
-      commonFunction(textNodeId)
+      deleteNodes(textNodeId)
     }
     if (item.id === 6) {
-      commonFunction(taskNodeId)
+      setDeleteNodeConfirmation(true)
     }
   };
+
+
+  const deletNodeConfirmation = () => {
+    deleteNodes(taskNodeId)
+    setVariant(SUCCESS);
+    setSnackMessage(t("taskDeleted"));
+    setOpenSnack(true);
+  }
+
+  const deleteNodeConfirmationClose = () => {
+    return
+  }
 
   const onPanMovement = () => {
     setOpenContext(false)
@@ -550,7 +563,11 @@ const useWorkspaceCanvas = (props) => {
     setIndex,
     useCloseIfOutsideWindow,
     paneContextHandler,
-    contextNode
+    contextNode,
+    setDeleteNodeConfirmation,
+    deleteNodeConfirmation,
+    deletNodeConfirmation,
+    deleteNodeConfirmationClose
   };
 };
 

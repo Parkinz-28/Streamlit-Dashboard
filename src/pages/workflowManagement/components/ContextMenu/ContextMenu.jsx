@@ -11,6 +11,7 @@ import Popper from "@mui/material/Popper";
 import { useTranslation } from 'react-i18next'
 import PropTypes from "prop-types";
 import { SMALL, BIG, MID, NODE_TEXT, NODE_TASK } from '../../../../core/constants';
+import ConfirmationDialogView from '../../../../components/confirmationDialog/ConfimationDialogView';
 
 const useStyles = makeStyles((theme) => ({
 
@@ -174,6 +175,14 @@ const ContextMenu = (props) => {
                     }}
                 />
                 {contextNode && contextNode.type === NODE_TEXT ? textNodePopper : ""}
+                <ConfirmationDialogView
+                    //nConfirmation={() => handleSaveConfirmation(true)}
+                    confirmationMsg={props.deleteNodeConfirmation}
+                    setConfirmationMsg={props.setDeleteNodeConfirmation}
+                    messageId={t("deleteNodeWarning")}
+                    onConfirmation={props.deletNodeConfirmation}
+                    confirmationDialogClose={props.deleteNodeConfirmationClose} 
+                />
             </div>
         </>
     )
