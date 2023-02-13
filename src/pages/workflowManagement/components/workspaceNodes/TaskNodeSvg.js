@@ -1,13 +1,13 @@
 import { useTheme } from "@mui/styles";
 import React from "react";
-import { taskNodeStates } from "../../../../core/enums";
+import { taskNodeStates, taskExecutionStatus } from "../../../../core/enums";
 
 const TaskNodeSvg = (props) => {
   const theme = useTheme();
   var color =
     props.taskState === taskNodeStates.Executed
-      ? theme.hv.palette.atmosphere.atmo1
-      : theme.hv.palette.accent.acce1;
+      ? theme.hv.palette.atmosphere.atmo1 : props.taskState === taskExecutionStatus.Success
+      ? theme.hv.palette.atmosphere.atom6 : theme.hv.palette.accent.acce1;
   return (
     <svg
       width="30"

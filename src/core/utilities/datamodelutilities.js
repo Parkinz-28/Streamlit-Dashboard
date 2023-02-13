@@ -43,5 +43,4 @@ function createParameters(dataModel, output,taskName) {
   let output = {};
   let taskName = "task1";
   createParameters(json, output,taskName);
-  console.log(output);
   
