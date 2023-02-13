@@ -1,7 +1,6 @@
 import ReactFlow, { Controls, Background, ReactFlowProvider } from "reactflow";
 import 'reactflow/dist/style.css';
 import PropTypes from "prop-types";
-import { Add } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "../../../../assets/icons/icons";
 import { makeStyles } from "@mui/styles";
 import WorkspaceDrawer from "../workspaceDrawer/WorkspaceDrawer";
@@ -10,9 +9,10 @@ import useWorkspaceCanvas from "./useWorkspaceCanvas";
 import ComputingTaskControlPanelView from "../computingTaskControlPanel/ComputingTaskControlPanelView";
 import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
 import { SnackBarView } from "../../../../components";
-import PlaneTextNodeContext from "../workspaceNodes/planeTextNode/PlaneTextNodeContext";
 import ConfirmationDialogView from "../../../../components/confirmationDialog/ConfimationDialogView";
 import { useTranslation } from 'react-i18next';
+import { useRef } from "react"
+import ContextMenu from "../ContextMenu/ContextMenu";
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
@@ -74,7 +74,6 @@ const WorkSpaceCanvas = (props) => {
     onDrop,
     unSelectAllNodes,
     handleSaveClick,
-    onSave,
     onNodeDrag,
     panel,
     setPanel,
@@ -89,10 +88,8 @@ const WorkSpaceCanvas = (props) => {
     anchorEl,
     setAnchorEl,
     setFontSize,
-    mouseData,
     openSnack,
     variant,
-    handleOpenPanel,
     handleSnackClose,
     snackMessage,
     keydownHandler,
@@ -107,11 +104,17 @@ const WorkSpaceCanvas = (props) => {
     selection,
     setSelection,
     setIndex,
-    taskNodeStatus
+    taskNodeStatus,
+    useCloseIfOutsideWindow,
+    contextNode,
+    paneContextHandler
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
   const { t } = useTranslation();
+  const wrapperRef = useRef(null);
+  useCloseIfOutsideWindow(wrapperRef);
+
 
   return (
     <>
@@ -140,17 +143,18 @@ const WorkSpaceCanvas = (props) => {
                 onNodeDrag={onNodeDrag}
                 onMove={onPanMovement}
                 onNodeDoubleClick={(event, node) => openTextNode(event, node)}
+                onPaneContextMenu={paneContextHandler}
               >
                 <Background />
                 <Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
                 {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
-                  <img src={ICONS.COMPUTINGTASK} />
+                  <img src={ICONS.COMPUTINGTASK} alt="computing task"/>
                 </Fab>}
                 <Fab className={classes.flowTxtBtnStyle}>
-                  <img src={ICONS.FLOW} alt="flowicon" />
+                  <img src={ICONS.FLOW} alt="flowIcon" />
                 </Fab>
-                <Fab disabled={addText ? true : false} onClick={() => setAddText(true)} className={classes.flowTxtBtnStyle}>
-                  <img src={ICONS.TEXT} alt="texticon" />
+                <Fab ref={wrapperRef} disabled={addText ? true : false} onClick={() => setAddText(!addText)} className={classes.flowTxtBtnStyle}>
+                  <img src={ICONS.TEXT} alt="textIcon" />
                 </Fab>
               </ReactFlow>
             </div>
@@ -165,8 +169,8 @@ const WorkSpaceCanvas = (props) => {
           snackMessage={snackMessage}
           variant={variant}
         />
-        {/* TEXT NODE CONTEXT MENU */}
-        <PlaneTextNodeContext
+        {/* Node and Canvas context menu */}
+        <ContextMenu
           position={position}
           openContext={openContext}
           setOpenContext={setOpenContext}
@@ -177,6 +181,7 @@ const WorkSpaceCanvas = (props) => {
           setAnchorEl={setAnchorEl}
           setFontSize={setFontSize}
           setSaveButton={props.setSaveButton}
+          contextNode={contextNode}
         />
       </div>
     </>
@@ -193,7 +198,9 @@ WorkSpaceCanvas.propTypes = {
   setFontSize: PropTypes.func,
   openPopper: PropTypes.bool,
   popperId: PropTypes.string,
-  anchorEl: PropTypes.oneOfType([PropTypes.object, PropTypes.bool])
+  anchorEl: PropTypes.oneOfType([PropTypes.object, PropTypes.bool]),
+  contextNode: PropTypes.object,
+  paneContextHandler: PropTypes.func
 };
 WorkSpaceCanvas.defaultProps = {
   ableLock: true,

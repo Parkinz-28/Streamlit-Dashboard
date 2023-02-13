@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
 import { GET_NODE_STATUS_ID } from "../../../../../core/services/dataService/workSpace/subscription.js";
 import { useSubscription } from "@apollo/client";
+import { CLICK_AWAY } from "../../../../../core/constants";
 
 const useTaskNode = (props) => {
   
   const [open, setOpen] = useState(false);
-  const [anchorEl, setAnchorEl] = useState(null);
+  const [anchorEl, setAnchorEl] = useState(null);  
+  const [disabled, setDisabled] = useState(true);
+  const [initialText, setInitialText] = useState("");
+  const [openSnack, setOpenSnack] = useState(false);
+  const [border, showBorder] = useState(false);
   const { data: statusData, loading: statusLoading } = useSubscription(GET_NODE_STATUS_ID, {
     variables: {
       "workspace_id": parseInt(props.data.workspaceId),
@@ -21,6 +26,44 @@ const useTaskNode = (props) => {
     }
   }, [statusData, statusLoading]);
   
+  useEffect(() => {
+    setInitialText(props.data.label)
+  }, []);
+  
+  
+  useEffect(() => {
+    if (props.data.reverseValue === true) {
+      props?.data?.setTaskNodeText(initialText)
+    }
+  }, [initialText, props.data])
+
+  const handleSnackClose = (event, reason) => {
+    if (reason === CLICK_AWAY) return;
+    setOpenSnack(false);
+  };
+
+  const onBlurhandler = () => {
+    showBorder(false)
+    setDisabled(true)
+    if (props.data.findDuplicate) {
+      props.data.findDuplicate();
+    }
+    if (props.data.taskNodeText === "") {
+      props?.data?.setTaskNodeText(initialText)
+      setOpenSnack(true)
+    }
+  }
+
+
+  const onDoubleClick = () => {
+    setDisabled(false);
+    showBorder(true)
+  }
+
+  const onClickEvnt = (e) => {
+    e.stopPropagation()
+  }
+
   /**
    * 
    * @param {*} event 
@@ -41,7 +84,19 @@ const useTaskNode = (props) => {
     setOpen(false);
   };
   
-  return { statusData, statusLoading, open, anchorEl, handleClickInfoLeave, handleClickInfoEnter };
+  return { statusData, statusLoading, open, anchorEl, handleClickInfoLeave, handleClickInfoEnter, disabled,
+    setDisabled,
+    initialText,
+    setInitialText,
+    openSnack,
+    setOpenSnack,
+    border,
+    showBorder,
+    handleSnackClose,
+    onBlurhandler,
+    onDoubleClick,
+    onClickEvnt };
+
 };
 
 export default useTaskNode;

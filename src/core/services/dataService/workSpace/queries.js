@@ -78,3 +78,11 @@ query GetProjectIds {
     project_id
   }
 }`;
+
+export const GET_PROJECT_NAME = gql`
+query GetProjectNames($project_id:Int!) {
+  project(where: {project_id: {_eq: $project_id}}) {
+    project_name
+    short_name
+  }
+}`
