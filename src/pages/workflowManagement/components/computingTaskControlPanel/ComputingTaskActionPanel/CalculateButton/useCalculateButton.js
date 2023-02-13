@@ -64,7 +64,6 @@ const useCalculateButton = (props) => {
    setExecutionStatus(taskExecutionStatus.Initiated);
    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.inputData)));
    payload["executionInputJson"] = cleanedInputData;
-    debugger;
     getToken(instance, sasApiRequest).then((data) => {
       const token = data?.accessToken;
       postQueueExecutionRequest(token, payload)

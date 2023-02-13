@@ -91,7 +91,6 @@ const useComputingTaskControlPanel = (props) => {
    */
   const handleCalculate = () => {
     setCalutating(true);
-    console.log(inputData);
     setTimeout(() => {
       setCalutating(false);
     }, 10000)
