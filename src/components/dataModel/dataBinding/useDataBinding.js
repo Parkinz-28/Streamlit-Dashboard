@@ -24,8 +24,15 @@ const useDataBinding = (props) => {
   const [output, setOutput] = useState({});
   const [targetValue, setTargetValue] = useState(t("BoundDataMsg"));
   const [sourceTargetUnit, setSourceTargetUnit] = useState(false);
+  const [unitTargetValue, setUnitTargetValue] = useState(1);
+  const [operator, setOperator] = useState('*');
+  const value = [
+    { id: "id-1", label: "*", selected: true },
+    { id: "id-2", label: "/" },
+    { id: "id-3", label: "+" },
+    { id: "id-4", label: "-" },
+  ];
 
-  console.log("currentWorkSpaceDetails", props.currentWorkSpaceDetails);
   props.currentWorkSpaceDetails?.workspace_jsonb?.nodes?.filter((data) => {
     if (data.type === TASK.toLowerCase()) {
       suggestions.push({
@@ -55,6 +62,10 @@ const useDataBinding = (props) => {
   useEffect(() => {
     setValue("unit", props.unitValue[0]?.label);
   }, []);
+
+  useEffect(() => {
+    console.log(eval(`100 ${operator} ${unitTargetValue}`));
+  }, [unitTargetValue, operator])
 
   const parseStatus = (name) => {
     return errors?.[name] ? INVALID : VALID;
@@ -135,9 +146,9 @@ const useDataBinding = (props) => {
 
   return {
     handleChange, handleSelection, suggestions, open, suggestionList, setSuggestionList, taskValue, openParam,
-    setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange,
+    setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, setUnitTargetValue,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
-    onSubmit, control, setValue, targetValue, sourceTargetUnit
+    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, value
   };
 };
 export default useDataBinding;

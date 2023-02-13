@@ -65,7 +65,10 @@ const useStyles = makeStyles((theme) => ({
     marginBottom: 10
   },
   targetValueStyle: {
-    marginTop: 30
+    marginTop: 30,
+    "& .HvWarningText-warningText": {
+      color: '#DB6B22'
+    }
   }
 }));
 
@@ -75,8 +78,9 @@ const DataBindingView = (props) => {
   const appStyles = defaultAppStyles();
   const { handleChange, handleSelection, open, suggestionList, setSuggestionList, taskValue, paramValue, openParam,
     inputRef, setOpen, setTaskValue, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
-    setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus,
-    onSubmit, control, setValue, targetValue, sourceTargetUnit } = useDataBinding(props);
+    setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, setOperator,
+    onSubmit, control, setValue, targetValue, sourceTargetUnit, value
+  } = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.label, taskId: data.taskId })).slice(0, 6);
   const paramValues = suggestionParamList.map((label, id) => ({ id: String(id), label })).slice(0, 6);
@@ -178,6 +182,36 @@ const DataBindingView = (props) => {
             </HvGrid>
             <HvGrid item xs={5}>
               <HvGrid container spacing={.5}>
+                {sourceTargetUnit &&
+                  <>
+                    <HvGrid item xs={6} className={classes.dropDownStyle}>
+                      <Controller
+                        name={"targetUnitValue"}
+                        control={control}
+                        render={({ field: { name } }) => (
+                          <HvDropdown
+                            name={name}
+                            id="dropdownOperator"
+                            aria-label="Single selection"
+                            onChange={(selection) => {
+                              setOperator(selection?.label);
+                              const value = selection?.label;
+                              setValue(name, value, { shouldValidate: true });
+                            }}
+                            values={value}
+                          />)
+                        } />
+                    </HvGrid>
+                    <HvGrid item xs={6} className={classes.outPutStyle}>
+                      <HvInput
+                        defaultValue={1}
+                        id={"unitConversionInput"}
+                        className={appStyles.inputDefaultStyle}
+                        onChange={(e) => { setUnitTargetValue(e.target.value) }}
+                      />
+                    </HvGrid>
+                  </>
+                }
                 <HvGrid item xs={6} className={classes.outPutStyle}>
                   <Controller
                     name={"boundValue"}
@@ -190,7 +224,7 @@ const DataBindingView = (props) => {
                         className={appStyles.inputDefaultStyle}
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
-                        disabled
+                        readOnly
                       />
                     )} />
                 </HvGrid>

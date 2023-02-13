@@ -59,24 +59,24 @@ const useDataModelTable = (props, classes) => {
             variant: "Checkbox",
             style: { minWidth: 120, paddingLeft: "23px", marginRight: 1 },
         }),
-        hvTextColumn({
-            Header: "link",
-            variant: "Checkbox",
-            cellType: "alpha-numeric",
-            style: { minWidth: 120, paddingLeft: "23px" },
-            Cell: () => {
-                return (
-                    <>
-                        {props.type !== OUTPUT &&
-                            <>
-                                <img className={classes.WarningImg} src={ICONS.ADDLINK} />
-                                <img className={classes.linkImg} src={ICONS.LINKBROKEN} />
-                            </>
-                        }
-                    </>
-                );
-            }
-        }),
+        // hvTextColumn({
+        //     Header: "link",
+        //     variant: "Checkbox",
+        //     cellType: "alpha-numeric",
+        //     style: { minWidth: 120, paddingLeft: "23px" },
+        //     Cell: () => {
+        //         return (
+        //             <>
+        //                 {props.type !== OUTPUT &&
+        //                     <>
+        //                         <img className={classes.WarningImg} src={ICONS.ADDLINK} />
+        //                         <img className={classes.linkImg} src={ICONS.LINKBROKEN} />
+        //                     </>
+        //                 }
+        //             </>
+        //         );
+        //     }
+        // }),
         hvTextColumn({
             Header: "Description",
             accessor: "description",
@@ -174,7 +174,7 @@ const useDataModelTable = (props, classes) => {
                     <>
                         {props.type !== OUTPUT &&
                             <>
-                                <img className={classes.WarningImg} src={ICONS.LINKBROKEN} />
+                                {/* <img className={classes.WarningImg} src={ICONS.LINKBROKEN} /> */}
                                 <img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} />
                             </>
                         }

@@ -60,7 +60,7 @@ const useStyles = makeStyles((theme) => ({
     },
     inputProperty: {
         width: "100px",
-        marginLeft:0,
+        marginLeft: 0,
         height: "32px",
         "& .HvBaseInput-inputBorderContainer": {
             display: "none",
@@ -68,7 +68,7 @@ const useStyles = makeStyles((theme) => ({
         },
     },
     inputBindingProperty: {
-        width: "100px",
+        width: "190px",
         height: "32px",
         paddingRight: "2px",
         paddingLeft: "22px",
@@ -76,17 +76,19 @@ const useStyles = makeStyles((theme) => ({
             display: "none",
             backgroundColor: "none",
         },
+        "& .HvBaseInput-input": {
+            textAlign: "right",
+        }
     },
     inputBindingPro: {
-        width: "100px",
+        width: "70px",
         height: "34px",
         paddingRight: "2px",
         paddingTop: 8,
-        paddingLeft: "30px",
+        paddingLeft: "20px",
         fontWeight: "bold",
         backgroundColor: "#D3E3F6",
         "& .HvBaseInput-inputRoot": {
-            // display: "none",
             backgroundColor: "#D3E3F6",
         },
         "& .HvBaseInput-inputBorderContainer": {
@@ -134,11 +136,14 @@ const useStyles = makeStyles((theme) => ({
         }
     },
     bindingBtnStyle: {
-        width: 100,
+        width: 20,
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         backgroundColor: "none",
         "& .HvButton-startIcon": {
-            marginRight: 60
+            marginRight: -20
+        },
+        "& .HvButton-root": {
+            minWidth: 20
         }
 
     },
@@ -146,7 +151,7 @@ const useStyles = makeStyles((theme) => ({
         paddingTop: 8,
         paddingLeft: 4,
         paddingBottom: 10,
-        width: 100,
+        width: 140,
         fontWeight: "bold",
         backgroundColor: "#D3E3F6",
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
