@@ -18,6 +18,7 @@ import { DataModelView } from "../../../../components";
 
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
 import { OUTPUT } from "../../../../core/constants";
+import { taskExecutionStatus } from "../../../../core/enums";
 
 function ComputingTaskControlPanelView(props) {
   const { modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
@@ -108,6 +109,7 @@ function ComputingTaskControlPanelView(props) {
   }));
   const classes = useStyles();
   const { t } = useTranslation();
+  let executionStatusProps = props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status;
   return (
     <>
       {displayPanel &&
@@ -179,8 +181,7 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.alignRight} />
               </div>
               <div className={classes.inputOutputContent}>
-                {!loadingInOut || loadingOut ? (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} />) : (<HvLoading className={classes.loader} />)}
-                {!loadingOut || loadingInOut ? (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} />) : (<HvLoading className={classes.loader} />)}
+                {executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut ? (<HvLoading className={classes.loader} />) : (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} />)}
               </div>
             </div>
           </div>
