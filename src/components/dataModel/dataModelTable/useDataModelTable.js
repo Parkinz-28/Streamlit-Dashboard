@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Drag, DropRightXS } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
-import { OUTPUT } from "../../../core/constants";
+import { OUTPUT, ERROR, CLICK_AWAY } from "../../../core/constants";
 
 const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
@@ -16,6 +16,9 @@ const useDataModelTable = (props, classes) => {
     const [boundResult, setBoundResult] = useState({});
     const [selectedCellId, setSelectedCellId] = useState(null);
     const [boundedPath, setBoundedPath] = useState({});
+    const [openSnack, setOpenSnack] = useState(false);
+    const [variant, setVariant] = useState('default');
+    const [snackMessage, setSnackMessage] = useState('');
 
     const boundDataCallBack = (data) => {
         const value = data.parameter.split("(")[1];
@@ -84,13 +87,19 @@ const useDataModelTable = (props, classes) => {
                                                             className={classes.bindingBtnStyle}
                                                             startIcon={<img src={ICONS.BIND} />}
                                                             onClick={() => {
-                                                                setBoundedPath(item.path)
-                                                                handleDataBinding();
-                                                                setSelectedCellId(cellData.cell.row.id);
-                                                                setTitle(cellData.cell.row.original.displayName);
-                                                                cellData.cell.row.original.guiunit.options.map((val, index) => {
-                                                                    setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
-                                                                });
+                                                                if (item.value_type == "vector") {
+                                                                    setVariant(ERROR);
+                                                                    setSnackMessage(t("BindingDataTypeErrorMsg"));
+                                                                    setOpenSnack(true);
+                                                                } else {
+                                                                    setBoundedPath(item.path)
+                                                                    handleDataBinding();
+                                                                    setSelectedCellId(cellData.cell.row.id);
+                                                                    setTitle(cellData.cell.row.original.displayName);
+                                                                    cellData.cell.row.original.guiunit.options.map((val, index) => {
+                                                                        setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
+                                                                    });
+                                                                }
                                                             }}
                                                         >
                                                         </HvButton>) : (
@@ -166,8 +175,17 @@ const useDataModelTable = (props, classes) => {
         }),
 
     ];
+
+    const handleSnackClose = (event, reason) => {
+        if (reason === CLICK_AWAY) return;
+        setOpenSnack(false);
+    };
+
     const columns = useMemo(() => tableRowsColumns(), []);
-    return { columns, data, openDataBindingDialog, setOpenDataBindingDialog, handleDataBinding, unitValue, setUnitValue, title, boundDataCallBack };
+    return {
+        columns, data, openDataBindingDialog, setOpenDataBindingDialog, handleDataBinding, unitValue, setUnitValue, title, boundDataCallBack, handleSnackClose, openSnack, variant,
+        snackMessage,
+    };
 };
 
 export default useDataModelTable;

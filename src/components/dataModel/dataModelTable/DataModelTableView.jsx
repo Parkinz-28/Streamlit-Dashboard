@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
 import useDataModelTable from "./useDataModelTable";
 import DataBindingView from "../dataBinding/DataBindingView";
+import SnackBarView from "../../snackBar/SnackBarView";
 
 const useStyles = makeStyles((theme) => ({
     rightBase: { display: "flex", justifyContent: 'flex-end', height: "32px", alignItems: 'center' },
@@ -154,7 +155,8 @@ function DataModelTableView(props) {
     const classes = useStyles();
     const { t } = useTranslation();
     const { data, columns, handleEditTextClick, handleDataBinding, setOpenDataBindingDialog,
-        openDataBindingDialog, unitValue, setUnitValue, title, boundDataCallBack } = useDataModelTable(props, classes);
+        openDataBindingDialog, unitValue, setUnitValue, title, boundDataCallBack,
+        handleSnackClose, openSnack, variant, snackMessage, } = useDataModelTable(props, classes);
 
     const { getTableProps, getTableBodyProps, rows, prepareRow } =
         useHvData(
@@ -187,6 +189,12 @@ function DataModelTableView(props) {
             </HvTable>
             {openDataBindingDialog && <DataBindingView nodes={props.nodes} setOpenDataBindingDialog={setOpenDataBindingDialog} workspaceId={props.workspaceId}
                 openDataBindingDialog={openDataBindingDialog} unitValue={unitValue} setUnitValue={setUnitValue} title={title} boundDataCallBack={boundDataCallBack}></DataBindingView>}
+            <SnackBarView
+                openSnack={openSnack}
+                handleSnackClose={handleSnackClose}
+                snackMessage={snackMessage}
+                variant={variant}
+            />
         </div >
     );
 }

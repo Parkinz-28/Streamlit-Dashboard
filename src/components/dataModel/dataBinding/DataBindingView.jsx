@@ -24,8 +24,8 @@ import { BIND_TASK, BIND_PARAM, BIND_VALUE, EMPTY_VAL } from "../../../core/cons
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
-    "& .MuiDialog-root": {
-      minWidth: "70%",
+    "& .HvDialog-paper:not(.fullscreen)": {
+      width: 620,
     }
   },
   titleStyle: {
@@ -57,7 +57,7 @@ const useStyles = makeStyles((theme) => ({
       padding: 5
     },
     "& .HvListItem-root": {
-      borderLeft: "1px solid #F0F0F0",
+      borderLeft: "3px solid #F0F0F0",
       marginBottom: 2
     }
   },
@@ -91,6 +91,9 @@ const useStyles = makeStyles((theme) => ({
   targetValueDailogStyle: {
     "& .HvBaseInput-inputRoot": {
       backgroundColor: `${theme.hv.palette.semantic.sema7}`
+    },
+    "& .HvBaseInput-input": {
+      color: `${theme.hv.palette.atmosphere.atmo5}`,
     }
   }
 }));
