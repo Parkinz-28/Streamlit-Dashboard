@@ -21,7 +21,7 @@ const useComputingTaskControlPanel = (props) => {
 
   useEffect(() => {
     setModelData(initialData);
-    getTaskDetailsFunction();
+    getTaskDetailsInOut();
   }, [props.workspaceId, props.taskInstanceId, props.taskId]);
 
   useEffect(() => {
@@ -45,7 +45,7 @@ const useComputingTaskControlPanel = (props) => {
    * Get Task Details for initial and well when status is success
    * 
    */
-  const getTaskDetailsFunction = () => {    
+  const getTaskDetailsInOut = () => {
     setModelData(initialData);
     getTaskDetails({
       variables: {
@@ -58,16 +58,7 @@ const useComputingTaskControlPanel = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
-      if (res?.data?.get_task_instance_data?.length !== 0) {
-        setModelData({ "input": res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
-        if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
-          setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
-        } else {
-          setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
-        }
-      } else {
-        setModelData(initialData);
-      }
+      handlePanelResponseData(res, null);
     }).catch((err) => {
       setModelData(initialData);
     });
@@ -90,17 +81,28 @@ const useComputingTaskControlPanel = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
-      if (res?.data?.get_task_instance_data?.length !== 0) {
-        setModelData({ "input": input, "output": res.data.get_task_instance_data[0].out_jsonb });
-        if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
-          setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
-        }
-      } else {
-        setModelData(initialData);
-      }
+      handlePanelResponseData(res, input);
     }).catch((err) => {
       setModelData(initialData);
     });
+  }
+  
+  /**
+   * 
+   * @param {*} res
+   * Handling the response for input and output seperate API calls  
+   */
+  const handlePanelResponseData = (res, input) => {  
+    if (res?.data?.get_task_instance_data?.length !== 0) {
+      setModelData({ "input": input ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
+      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
+        setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
+      } else {
+        setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
+      }      
+    } else {
+      setModelData(initialData);
+    }
   }
 
   useEffect(() => {
