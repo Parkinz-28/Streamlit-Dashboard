@@ -8,9 +8,9 @@ import ProjectNavigation from "./component/ProjectNavigation";
 import Separator from "./component/Separator";
 import { makeStyles } from "@mui/styles";
 import ProfilePic from "../profilePic/ProfilePic";
-
+import SnackBarView from "../snackBar/SnackBarView";
 const AppBarView = () => {
-  const { anchorEl, getProjectName, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, onRoleNavigate, userInfo, projectDetail } = useAppBar();
+  const { variant, snackMessage, openSnack, handleSnackClose, anchorEl, getProjectName, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, onRoleNavigate, userInfo, projectDetail } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
       borderTop: `4px solid ${theme.hv.palette.accent.acce1}`,
@@ -106,6 +106,12 @@ const AppBarView = () => {
             <ProfilePic value={userInfo?.value}></ProfilePic>
           </HvButton>
         </HvHeaderActions>
+        <SnackBarView
+          openSnack={openSnack}
+          handleSnackClose={handleSnackClose}
+          snackMessage={snackMessage}
+          variant={variant}
+        />
       </HvHeader>
       <ProfilePopup
         onLogout={onLogout}
