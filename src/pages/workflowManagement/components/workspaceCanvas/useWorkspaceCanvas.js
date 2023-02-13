@@ -351,11 +351,13 @@ const useWorkspaceCanvas = (props) => {
       setPosition({ x: e.clientX, y: e.clientY })
       setOpenContext(true)
       setTaskNodeId(node.id)
+      setTaskNodeText(node.data.label);
     }
   }
 
 
   const paneContextHandler = (e) => {
+    //FOR FUTURE REFRENCE added function to open context on right click on pan
     // e.preventDefault()
     // setPosition({ x: e.clientX, y: e.clientY })
     // setcontextNode({ type: "pan" })

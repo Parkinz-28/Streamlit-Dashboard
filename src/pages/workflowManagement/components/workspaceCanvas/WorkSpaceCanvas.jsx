@@ -1,7 +1,6 @@
 import ReactFlow, { Controls, Background, ReactFlowProvider } from "reactflow";
 import 'reactflow/dist/style.css';
 import PropTypes from "prop-types";
-import { Add } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "../../../../assets/icons/icons";
 import { makeStyles } from "@mui/styles";
 import WorkspaceDrawer from "../workspaceDrawer/WorkspaceDrawer";
@@ -75,7 +74,6 @@ const WorkSpaceCanvas = (props) => {
     onDrop,
     unSelectAllNodes,
     handleSaveClick,
-    onSave,
     onNodeDrag,
     panel,
     setPanel,
@@ -90,10 +88,8 @@ const WorkSpaceCanvas = (props) => {
     anchorEl,
     setAnchorEl,
     setFontSize,
-    mouseData,
     openSnack,
     variant,
-    handleOpenPanel,
     handleSnackClose,
     snackMessage,
     keydownHandler,

@@ -107,6 +107,7 @@ const ContextMenu = (props) => {
         ]
     }
 
+    // FOR FUTURE REFRENCE added function to open context on right click on pan
 
     // else if (contextNode && contextNode.type === "pan") {
     //     nodeDataList = [
