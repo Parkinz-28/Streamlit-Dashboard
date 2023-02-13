@@ -20,7 +20,7 @@ const useStyles = makeStyles((theme) => ({
             },
             "& .HvBaseInput-inputRootMultiline":{
                 "& .HvBaseInput-input":{
-                    border:`1px solid ${theme.hv.atmosphere.atmo4}`
+                    border:`1px solid ${theme.hv.palette.atmosphere.atmo4}`
                 }
             }
         }     
