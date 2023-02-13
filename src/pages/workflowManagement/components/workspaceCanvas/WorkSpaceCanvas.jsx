@@ -147,13 +147,13 @@ const WorkSpaceCanvas = (props) => {
                 <Background />
                 <Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
                 {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
-                  <img src={ICONS.COMPUTINGTASK} alt="comuting task"/>
+                  <img src={ICONS.COMPUTINGTASK} alt="computing task"/>
                 </Fab>}
                 <Fab className={classes.flowTxtBtnStyle}>
-                  <img src={ICONS.FLOW} alt="flowicon" />
+                  <img src={ICONS.FLOW} alt="flowIcon" />
                 </Fab>
                 <Fab ref={wrapperRef} disabled={addText ? true : false} onClick={() => setAddText(!addText)} className={classes.flowTxtBtnStyle}>
-                  <img src={ICONS.TEXT} alt="texticon" />
+                  <img src={ICONS.TEXT} alt="textIcon" />
                 </Fab>
               </ReactFlow>
             </div>

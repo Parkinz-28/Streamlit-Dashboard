@@ -117,7 +117,7 @@ const TaskNode = (props) => {
         }
         selected={props.selected}
         onContextMenu={(e) => e.preventDefault()}>
-          
+
         <TaskNodeSvg
           className={classes.iconWrapper}
           taskState={props.data.taskState}
@@ -139,13 +139,17 @@ const TaskNode = (props) => {
           value={props.data.label}
           placeholder={t("EnterLabel")}
           onClick={(e) => onClickEvnt(e)}
-          onChange={(e) =>
-            {props?.data?.setTaskNodeText(e.target.value);props.data.setSaveButton(false)}
+          onChange={(e) => { props?.data?.setTaskNodeText(e.target.value); props.data.setSaveButton(false) }
           }
           readOnly={disabled}
           onDoubleClick={() => onDoubleClick()}
           onBlur={() => onBlurhandler()}
-          rows={props.data.label.length <= 16 ? ROWS.ONE_ROW : props.data.label.length <= 32 ? ROWS.TWO_ROW : ROWS.THREE_ROW}
+          rows={
+            props?.data?.label?.length <= 16
+              ? ROWS.ONE_ROW
+              : props?.data?.label?.length <= 32
+                ? ROWS.TWO_ROW : ROWS.THREE_ROW
+          }
           spellCheck="false"
         />
       </div>

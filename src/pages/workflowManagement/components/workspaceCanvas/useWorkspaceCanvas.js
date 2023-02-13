@@ -6,7 +6,7 @@ import { taskNodeTypes } from "../../../../core/enums";
 import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
-import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE } from "../../../../core/constants";
+import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 
 
@@ -45,7 +45,7 @@ const useWorkspaceCanvas = (props) => {
 
 
   const openPopper = Boolean(anchorEl);
-  const popperId = openPopper ? "simple-popper" : undefined;
+  const popperId = openPopper ? SIMPLE_POPPER : undefined;
   const { t } = useTranslation();
 
   const keydownHandler = (event) => {
@@ -168,7 +168,7 @@ const useWorkspaceCanvas = (props) => {
         data: {
           textValue: "",
           textNodeHandler,
-          fontSize: "small",
+          fontSize: SMALL,
           setFontSize,
         },
       };
@@ -219,7 +219,7 @@ const useWorkspaceCanvas = (props) => {
   const onDragOver = useCallback((event) => {
     event.preventDefault();
     props.setSaveButton(false);
-    event.dataTransfer.dropEffect = "move";
+    event.dataTransfer.dropEffect = DROP_EFFECT;
   }, []);
 
   const onNodeDrag = useCallback((event) => {
@@ -335,7 +335,7 @@ const useWorkspaceCanvas = (props) => {
 
     setcontextNode(node)
 
-    if (node.type === "text") {
+    if (node.type === NODE_TEXT) {
       e.preventDefault()
       setPosition({ x: e.clientX, y: e.clientY })
       setOpenContext(true)
@@ -346,7 +346,7 @@ const useWorkspaceCanvas = (props) => {
       setPosition({ x: e.clientX, y: e.clientY })
     }
 
-    if (node.type === "task") {
+    if (node.type === NODE_TASK) {
       setPosition({ x: e.clientX, y: e.clientY })
       setOpenContext(true)
       setTaskNodeId(node.id)
@@ -442,7 +442,7 @@ const useWorkspaceCanvas = (props) => {
 
   const findDuplicate = () => {
     let getInitalNodes = reactFlowInstance.getNodes()
-    let filteredTaskNodes = getInitalNodes.filter((node) => node.type === "task")
+    let filteredTaskNodes = getInitalNodes.filter((node) => node.type === NODE_TASK)
     let initialNodeArr = filteredTaskNodes.map((item) => item.data.label.toLowerCase());
     let isDuplicate = initialNodeArr.some(function (item, idx) {
       return initialNodeArr.indexOf(item) !== idx

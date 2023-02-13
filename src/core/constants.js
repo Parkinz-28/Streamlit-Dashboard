@@ -149,6 +149,7 @@ export const ROWS = {
     TWO_ROW:2,
     THREE_ROW:3
 }
+export const DROP_EFFECT = "move"
 
 
 
