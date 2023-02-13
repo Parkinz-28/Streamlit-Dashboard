@@ -6,9 +6,13 @@ import { taskNodeTypes } from "../../../../core/enums";
 import { CREATE_WORKSPACE, UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
+import { useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE } from "../../../../core/constants";
+import { setProjectIconClick, setWorkSpaceMsg } from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
-
+import { useNavigate } from 'react-router-dom';
+import ROUTECONTANT from "../../../../core/routeConstants";
 
 const nodeTypes = {
   text: planeTextNode,
@@ -44,9 +48,17 @@ const useWorkspaceCanvas = (props) => {
   const [reverseValue, setReverseValue] = useState(false);
   const [taskNodeStatus, setTaskNodeStatus] = useState();
 
+  const Navigate = useNavigate();
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? "simple-popper" : undefined;
   const { t } = useTranslation();
+  const dispatch = useDispatch();
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  useEffect(() => {
+    if (workSpaceSliceInfo.projectIconClick) {
+      setConfirmationDialog(true);
+    }
+  }, [workSpaceSliceInfo.projectIconClick]);
 
   const keydownHandler = (event) => {
     let charCode = String.fromCharCode(event.which).toLowerCase();
@@ -307,12 +319,14 @@ const useWorkspaceCanvas = (props) => {
     }).then(res => {
       setVariant(SUCCESS);
       setSnackMessage(t("WorkspaceSuccessMsg"));
+      dispatch(setWorkSpaceMsg({ workSpaceMsg: t("WorkspaceSuccessMsg"), showWorkSpaceMsg: true, variant: SUCCESS }));
       setOpenSnack(true);
       props.setSaveButton(true);
       if(!onSuccess) return 
       onSuccess();
     }).catch(error => {
       setVariant(ERROR);
+      dispatch(setWorkSpaceMsg({ workSpaceMsg: t("WorkspaceFailedMsg"), showWorkSpaceMsg: true, variant: ERROR }));
       setSnackMessage(t("WorkspaceFailedMsg"));
       setOpenSnack(true);
       props.setSaveButton(false);
@@ -383,30 +397,38 @@ const useWorkspaceCanvas = (props) => {
   const studyOrStageChange = () => {
     setConfirmationDialog(true);
   }
-  
+
   // handle Save confirmation Dialog  and save the workspace details
   const handleSaveConfirmation = () => {
     handleSaveClick();
     setSelection(index);
-    if(study?.study_id){
+    if (study?.study_id) {
       props.setStudyId(study.study_id);
     }
     props.setStudyFlag(!props.studyFlag)
+    if (workSpaceSliceInfo.projectIconClick) {
+      Navigate(`/${ROUTECONTANT.PROJECT}`)
+    }
+    dispatch(setProjectIconClick(false));
   }
   // handle cancel confirmation Dialog Close and refetch the workspace details
   const confirmationDialogClose = () => {
     props.setSaveButton(true)
     setSelection(index);
-    props.setStudyId(study.study_id);
-    if(study?.study_id){
-      props.setStudyId(study.study_id);
+    props.setStudyId(study?.study_id);
+    if (study?.study_id) {
+      props.setStudyId(study?.study_id);
     }
     props.setStudyFlag(!props.studyFlag)
+    if (workSpaceSliceInfo.projectIconClick) {
+      Navigate(`/${ROUTECONTANT.PROJECT}`)
+    }
+    dispatch(setProjectIconClick(false));
   }
-  
+
   const findDuplicate = () => {
     const getInitalNodes = reactFlowInstance.getNodes()
-    var initialNodeArr = getInitalNodes.map((item) =>  item.data.label);
+    var initialNodeArr = getInitalNodes.map((item) => item.data.label);
     var isDuplicate = initialNodeArr.some(function (item, idx) {
       return initialNodeArr.indexOf(item) != idx
     });
