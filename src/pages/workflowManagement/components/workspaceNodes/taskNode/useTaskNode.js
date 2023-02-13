@@ -34,11 +34,6 @@ const useTaskNode = (props) => {
       props?.data?.setTaskNodeText(initialText)
       setOpenSnack(true)
     }
-
-    // if (props.data.taskNodeText !== "") {
-    //   props?.data?.setTaskNodeText(props.data.label.replace(/  +/g, ' ').trim())
-    //   props.data.findDuplicate();
-    // }
   }
 
 
