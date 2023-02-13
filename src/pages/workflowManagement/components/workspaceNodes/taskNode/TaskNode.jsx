@@ -116,8 +116,8 @@ const TaskNode = (props) => {
           props.data.taskState === taskNodeStates.Executed ? `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""}` : `${classes.notExecutedStyle} ${props.selected ? classes.selectedNotExecutedNode : ""}`
         }
         selected={props.selected}
-        onContextMenu={(e) => e.preventDefault()}
-      >
+        onContextMenu={(e) => e.preventDefault()}>
+          
         <TaskNodeSvg
           className={classes.iconWrapper}
           taskState={props.data.taskState}
