@@ -169,7 +169,7 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.marginAlign} />
               </div>
               <div className={classes.inputOutputContent}>
-                {!loading ? <DataModelView modelData={modelData.input} setdata={setInputData} currentWorkspace={props.currentWorkspace} type={'input'} /> : (<HvLoading className={classes.loader} />)}
+                {!loading ? <DataModelView modelData={modelData.input} setdata={setInputData} nodes={props.nodes} type={'input'} workspaceId={props.workspaceId} /> : (<HvLoading className={classes.loader} />)}
               </div>
             </div>
             <div className={classes.inputOutputItem}>
@@ -179,7 +179,7 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.alignRight} />
               </div>
               <div className={classes.inputOutputContent}>
-                {!loading ? (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} />) : (<HvLoading className={classes.loader} />)}
+                {!loading ? (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} nodes={props.nodes} workspaceId={props.workspaceId} />) : (<HvLoading className={classes.loader} />)}
               </div>
             </div>
           </div>

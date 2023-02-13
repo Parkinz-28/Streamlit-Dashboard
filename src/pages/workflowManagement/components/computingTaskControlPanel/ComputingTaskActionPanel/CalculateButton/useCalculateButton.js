@@ -11,17 +11,17 @@ const useCalculateButton = (props) => {
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(props?.executionStatus);
   const { instance } = useMsal();
-  
-  useEffect(()=>{
-    if(props?.executionStatus == taskExecutionStatus.Success
-       || props?.executionStatus == taskExecutionStatus.Failed){
-        setCalculating(false);
-       }else if(props?.executionStatus == taskExecutionStatus.Queued
-        || props?.executionStatus == taskExecutionStatus.Calculating){
-        setCalculating(true);
-       }
-       setExecutionStatus(props?.executionStatus);
-  },[props?.executionStatus]);
+
+  useEffect(() => {
+    if (props?.executionStatus == taskExecutionStatus.Success
+      || props?.executionStatus == taskExecutionStatus.Failed) {
+      setCalculating(false);
+    } else if (props?.executionStatus == taskExecutionStatus.Queued
+      || props?.executionStatus == taskExecutionStatus.Calculating) {
+      setCalculating(true);
+    }
+    setExecutionStatus(props?.executionStatus);
+  }, [props?.executionStatus]);
 
 
   const handleCalculate = () => {
@@ -33,26 +33,26 @@ const useCalculateButton = (props) => {
     }
   }
 
-const cleanInput = (obj) =>{
-  Object.entries(obj).forEach(item => {
-    const [key, value] = item;
-    if(value['type'] === "Group"){
-      delete value.nodes;
-      delete value.path;
-      cleanInput(value);
-    }
-    else if(value['type'] === "Parameter"){
-      delete value.props;
-      delete value.path;
-      cleanInput(value);
-    }
-    else if(value['type'] === "Property"){
-      delete value.nodes;
-      delete value.path;
-    }
-  });
-  return obj;
-}
+  const cleanInput = (obj) => {
+    Object.entries(obj).forEach(item => {
+      const [key, value] = item;
+      if (value['type'] === "Group") {
+        delete value.nodes;
+        delete value.path;
+        cleanInput(value);
+      }
+      else if (value['type'] === "Parameter") {
+        delete value.props;
+        delete value.path;
+        cleanInput(value);
+      }
+      else if (value['type'] === "Property") {
+        delete value.nodes;
+        delete value.path;
+      }
+    });
+    return obj;
+  }
 
   const onCalculate = useCallback(() => {
     const payload = {
@@ -60,10 +60,10 @@ const cleanInput = (obj) =>{
       "taskInstanceId": props.taskInstanceId,
       "executionInputJson": props.inputData
     }
-   setCalculating(true);
-   setExecutionStatus(taskExecutionStatus.Initiated);
-   var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.inputData)));
-   payload["executionInputJson"] = cleanedInputData;
+    setCalculating(true);
+    setExecutionStatus(taskExecutionStatus.Initiated);
+    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify(props.inputData)));
+    payload["executionInputJson"] = cleanedInputData;
     getToken(instance, sasApiRequest).then((data) => {
       const token = data?.accessToken;
       postQueueExecutionRequest(token, payload)
@@ -81,11 +81,11 @@ const cleanInput = (obj) =>{
   }
 
   const handleSaveConfirmation = () => {
-      props.handleSaveClick(onCalculate);
+    props.handleSaveClick(onCalculate);
   }
 
   return {
-    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus
+    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus
   };
 };
 

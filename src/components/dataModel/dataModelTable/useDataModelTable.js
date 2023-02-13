@@ -185,7 +185,6 @@ const useDataModelTable = (props, classes) => {
 
     ];
     const columns = useMemo(() => tableRowsColumns(), []);
-
     return { columns, data, openDataBindingDialog, setOpenDataBindingDialog, handleDataBinding, unitValue, setUnitValue, title, boundDataCallBack };
 };
 

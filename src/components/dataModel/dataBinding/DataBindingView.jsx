@@ -48,16 +48,29 @@ const useStyles = makeStyles((theme) => ({
       position: "relative"
     }
   },
-  suggestionStyle: {
+  suggestionTaskStyle: {
     "& .HvSuggestions-root": {
       position: "absolute",
-      width: "27%",
-      boxShadow: "0 2px 12px rgb(65 65 65 / 12 %)"
+      width: "60%",
+      boxShadow: "0 2px 12px rgb(65 65 65 / 12 %)",
+      padding: 5
+    },
+    "& .HvListItem-root": {
+      borderLeft: "1px solid #F0F0F0",
     }
+  },
+  suggestionParamStyle: {
+    "& .HvSuggestions-root": {
+      position: "absolute",
+      width: "60%",
+      boxShadow: "0 2px 12px rgb(65 65 65 / 12 %)",
+      padding: 5
+    },
   },
   actionStyle: {
     "& .HvDialogActions-root": {
-      borderTop: "none"
+      borderTop: "none",
+      height: 75
     }
   },
   unitConversionStyle: {
@@ -68,6 +81,11 @@ const useStyles = makeStyles((theme) => ({
     marginTop: 30,
     "& .HvWarningText-warningText": {
       color: '#DB6B22'
+    }
+  },
+  targetValueDailogStyle: {
+    "& .HvBaseInput-inputRoot": {
+      backgroundColor: "#D3E3F6"
     }
   }
 }));
@@ -113,7 +131,7 @@ const DataBindingView = (props) => {
             <HvGrid item xs={7}>
               <HvGrid container spacing={1}>
                 <HvGrid item xs={6}>
-                  <HvFormElement className={classes.suggestionStyle}>
+                  <HvFormElement className={classes.suggestionTaskStyle}>
                     <HvLabel id="countries" label={t("Task")}>
                       <Controller
                         name={"task"}
@@ -138,16 +156,14 @@ const DataBindingView = (props) => {
                         expanded={open}
                         anchorEl={inputRef.current?.parentElement}
                         onClose={() => setOpen(false)}
-                        // onKeyDown={handleSuggestionsKey}
                         onSuggestionSelected={handleSelection}
                         suggestionValues={values}
-                      // className={classes.suggestionStyle}
                       />
                     </HvLabel>
                   </HvFormElement>
                 </HvGrid>
                 <HvGrid item xs={6}>
-                  <HvFormElement className={classes.suggestionStyle}>
+                  <HvFormElement className={classes.suggestionParamStyle}>
                     <HvLabel id="countries" label={t("Parameter")}>
                       <Controller
                         name={"parameter"}
@@ -221,7 +237,7 @@ const DataBindingView = (props) => {
                         name={name}
                         value={targetValue}
                         id={""}
-                        className={appStyles.inputDefaultStyle}
+                        className={`${appStyles.inputDefaultStyle} ${classes.targetValueDailogStyle}`}
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
                         readOnly

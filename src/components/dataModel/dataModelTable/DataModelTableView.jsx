@@ -151,7 +151,7 @@ const useStyles = makeStyles((theme) => ({
         paddingTop: 8,
         paddingLeft: 4,
         paddingBottom: 10,
-        width: 140,
+        width: 190,
         fontWeight: "bold",
         backgroundColor: "#D3E3F6",
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -196,7 +196,7 @@ function DataModelTableView(props) {
                     })}
                 </HvTableBody>
             </HvTable>
-            {openDataBindingDialog && <DataBindingView currentWorkSpaceDetails={props.currentWorkSpaceDetails} setOpenDataBindingDialog={setOpenDataBindingDialog}
+            {openDataBindingDialog && <DataBindingView nodes={props.nodes} setOpenDataBindingDialog={setOpenDataBindingDialog} workspaceId={props.workspaceId}
                 openDataBindingDialog={openDataBindingDialog} unitValue={unitValue} setUnitValue={setUnitValue} title={title} boundDataCallBack={boundDataCallBack}></DataBindingView>}
         </div >
     );

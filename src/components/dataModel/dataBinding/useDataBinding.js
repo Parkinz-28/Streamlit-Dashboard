@@ -33,8 +33,8 @@ const useDataBinding = (props) => {
     { id: "id-4", label: "-" },
   ];
 
-  props.currentWorkSpaceDetails?.workspace_jsonb?.nodes?.filter((data) => {
-    if (data.type === TASK.toLowerCase()) {
+  props.nodes?.filter((data) => {
+    if (data.type === TASK.toLowerCase() && !data.selected) {
       suggestions.push({
         id: data.id,
         label: data.data.label,
@@ -65,7 +65,22 @@ const useDataBinding = (props) => {
 
   useEffect(() => {
     console.log(eval(`100 ${operator} ${unitTargetValue}`));
-  }, [unitTargetValue, operator])
+  }, [unitTargetValue, operator]);
+
+  useEffect(() => {
+    const pVal = paramValue?.split("(")[0]?.trim();
+    if (pVal === "") {
+      setSourceTargetUnit(false);
+      setTargetValue(t("BoundDataMsg"));
+    }
+    if (output.hasOwnProperty(pVal)) {
+      setValue("boundValue", output[pVal].value);
+      setTargetValue(output[pVal].value ? output[pVal].value : "--");
+      if (props.unitValue[0].label !== output[pVal].guiunit) {
+        setSourceTargetUnit(true);
+      }
+    }
+  }, [paramValue])
 
   const parseStatus = (name) => {
     return errors?.[name] ? INVALID : VALID;
@@ -95,14 +110,6 @@ const useDataBinding = (props) => {
     setOpenParam(false);
     setParamValue(val.label);
     inputParamRef?.current?.focus();
-    const pVal = val.label?.split("(")[0]?.trim();
-    if (output.hasOwnProperty(pVal)) {
-      setValue("boundValue", output[pVal].value);
-      setTargetValue(output[pVal].value ? output[pVal].value : "--");
-      if (props.unitValue[0].label !== output[pVal].guiunit) {
-        setSourceTargetUnit(true);
-      }
-    }
   };
 
   const handleSelection = (e, val) => {
@@ -112,7 +119,7 @@ const useDataBinding = (props) => {
     getTaskDetails({
       variables: {
         "objects": {
-          "workspace_id": props.currentWorkSpaceDetails?.workspace_id,
+          "workspace_id": props.workspaceId,
           "task_instance_id": val.id,
           "task_id": val.taskId,
         }
