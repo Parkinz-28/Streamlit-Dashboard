@@ -12,6 +12,7 @@ import { TASK_STATUS_FAILED, TASK_STATUS_CALCULATING } from "./../../../../../co
 import { CurrentStep } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
 import { HvTypography } from "@hitachivantara/uikit-react-core";
+import { taskExecutionStatus } from "../../../../../core/enums";
 
 const useStyles = makeStyles((theme) => ({
   executedStyle: {
@@ -84,17 +85,18 @@ const useStyles = makeStyles((theme) => ({
       marginTop: "4px",
     },
   },
-  selectedCalculatingNode: {
-    width: 60,
-    fontSize: 6,
-    textAlign: "center",
-    lineHeight: "60px",
-    borderRadius: "10%",
+  calculatingNode: {
     backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
     boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
     "& $labelWrapper": {
       marginTop: "4px",
     },
+    "&:hover": {
+      backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+    },
+  },
+  successfulNode: {
+    backgroundColor: `${theme.hv.palette.accent.acce2}`
   },
   inputBorder: {
     border: `1px solid${theme.hv.palette.atmosphere.atmo5}`
@@ -175,12 +177,12 @@ const TaskNode = (props) => {
   const onClickEvnt = (e) => {
     e.stopPropagation()
   }
-
+  
   return (
     <>
       <div
         className={
-          props.data.taskState === taskNodeStates.Executed ? `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}` : statusData?.task_instance_execution[0]?.execution_status === TASK_STATUS_CALCULATING ? `${classes.selectedCalculatingNode}` : `${classes.notExecutedStyle} ${props.selected ? classes.selectedNotExecutedNode : ""}`
+          props.data.taskState === taskNodeStates.Executed ? `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}` : statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating ? `${classes.executedStyle} ${classes.calculatingNode}` : statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success ? `${classes.executedStyle} ${classes.successfulNode} ${props.selected ? classes.selectedExecutedNode : ""} ` : `${classes.notExecutedStyle} ${props.selected ? classes.selectedNotExecutedNode : ""}`
         }
         selected={props.selected}>
         {!statusLoading && statusData && statusData?.task_instance_execution?.length > 0 && statusData?.task_instance_execution[0]?.execution_status === TASK_STATUS_FAILED &&
@@ -206,7 +208,7 @@ const TaskNode = (props) => {
         </Popper>
         <TaskNodeSvg
           className={classes.iconWrapper}
-          taskState={props.data.taskState}
+          taskState={props.data.taskState ? props.data.taskState : statusData?.task_instance_execution[0]?.execution_status}
         />
         <Handle
           className={classes.leftHandleWrapper}

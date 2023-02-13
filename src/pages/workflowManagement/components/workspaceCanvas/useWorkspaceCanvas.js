@@ -144,12 +144,6 @@ const useWorkspaceCanvas = (props) => {
     }
   }, [taskNodeId, taskNodeText, setNodes, reverseValue]);
 
-  useEffect(() => {
-    if (taskNodeStatus) {
-      console.log("taskNodeStatus", taskNodeStatus);
-    }
-  }, [taskNodeStatus])
-
   const getId = () => `${reactFlowInstance.getNodes().length + 1}`;
 
   const addTextNode = (

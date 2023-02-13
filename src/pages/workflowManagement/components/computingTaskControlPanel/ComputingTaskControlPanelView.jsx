@@ -20,7 +20,7 @@ import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/Calculat
 import { OUTPUT } from "../../../../core/constants";
 
 function ComputingTaskControlPanelView(props) {
-  const { modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loading, executionStatus } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
+  const { modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
 
   const useStyles = makeStyles((theme) => ({
     panelRoot: {
@@ -144,7 +144,7 @@ function ComputingTaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.alignRight}>
-            {!loading && <CalculateButton handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskInstanceId={props.taskInstanceId} inputData={modelData.input} saveButtonStatus={props.saveButton} executionStatus={executionStatus} />}
+            {!loadingInOut && <CalculateButton handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskInstanceId={props.taskInstanceId} inputData={modelData.input} saveButtonStatus={props.saveButton} executionStatus={executionStatus} />}
               <HvButton category="semantic" className={classes.splitter}>
 
               </HvButton>
@@ -169,7 +169,7 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.marginAlign} />
               </div>
               <div className={classes.inputOutputContent}>
-                {!loading ? <DataModelView modelData={modelData.input} setdata={setInputData} /> : (<HvLoading className={classes.loader} />)}
+                {!loadingInOut ? <DataModelView modelData={modelData.input} setdata={setInputData} /> : (<HvLoading className={classes.loader} />)}
               </div>
             </div>
             <div className={classes.inputOutputItem}>
@@ -179,7 +179,8 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.alignRight} />
               </div>
               <div className={classes.inputOutputContent}>
-                {!loading ? (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} />) : (<HvLoading className={classes.loader} />)}
+                {!loadingInOut || loadingOut ? (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} />) : (<HvLoading className={classes.loader} />)}
+                {!loadingOut || loadingInOut ? (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} />) : (<HvLoading className={classes.loader} />)}
               </div>
             </div>
           </div>

@@ -51,16 +51,26 @@ query GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,
     }
   }`
 
-export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
-   $objects: get_task_instance_data_args!)
-  {
-   get_task_instance_data(args: $objects)
-  {
-   last_execution_status
-   in_jsonb
-   out_jsonb
-   }
-}`
+  export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
+     $objects: get_task_instance_data_args!)
+    {
+     get_task_instance_data(args: $objects)
+    {
+     last_execution_status
+     in_jsonb
+     out_jsonb
+     }
+  }`
+
+  export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
+     $objects: get_task_instance_data_args!)
+    {
+     get_task_instance_data(args: $objects)
+    {
+     last_execution_status
+     out_jsonb
+     }
+  }`
 
 export const GET_ALL_PROJECT_ID = gql`
 query GetProjectIds {

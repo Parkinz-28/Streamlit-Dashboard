@@ -14,11 +14,8 @@ const useTaskNode = (props) => {
   });
  
   useEffect(() => {
-    console.log(props.data)
     if (!statusLoading && statusData) {
-      console.log("status", statusData);
       if (statusData?.task_instance_execution?.length > 0) {
-        console.log("setTaskStatus", statusData)
         props?.data?.setTaskNodeStatus(statusData);
       }
     }
