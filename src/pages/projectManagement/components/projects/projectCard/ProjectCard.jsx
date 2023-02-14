@@ -216,7 +216,7 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
                                 onClick={(e, item) => {
                                     openPanel(item, data, isPinnedClicked, setIsPinnedClicked);
                                 }}
-                                disablePortal={false}
+                                disablePortal={true}
                                 keepOpened={false}
                                 dataList={stateViewer ? dropDownMenus : dropDownMenus.slice(0, 2)}
                                 onClickOutside={(e) => {
