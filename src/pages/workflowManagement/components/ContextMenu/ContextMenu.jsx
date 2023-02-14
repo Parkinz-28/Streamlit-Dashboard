@@ -78,7 +78,23 @@ const useStyles = makeStyles((theme) => ({
 
 const ContextMenu = (props) => {
 
-    const { contextNode, popperId, openPopper, anchorEl, setAnchorEl, setFontSize, setSaveButton, position, setOpenContext, openContext, handleDropdownClick } = props
+    const {
+        contextNode,
+        popperId,
+        openPopper,
+        anchorEl,
+        setAnchorEl,
+        setFontSize,
+        setSaveButton,
+        position,
+        setOpenContext,
+        openContext,
+        handleDropdownClick,
+        deleteNodeConfirmation,
+        setDeleteNodeConfirmation,
+        deletNodeConfirmation,
+        deleteNodeConfirmationClose
+    } = props
 
     const classes = useStyles();
     const { t } = useTranslation();
@@ -175,13 +191,13 @@ const ContextMenu = (props) => {
                     }}
                 />
                 {contextNode && contextNode.type === NODE_TEXT ? textNodePopper : ""}
+
                 <ConfirmationDialogView
-                    //nConfirmation={() => handleSaveConfirmation(true)}
-                    confirmationMsg={props.deleteNodeConfirmation}
-                    setConfirmationMsg={props.setDeleteNodeConfirmation}
-                    messageId={t("DeleteNodeWarning")}
-                    onConfirmation={props.deletNodeConfirmation}
-                    confirmationDialogClose={props.deleteNodeConfirmationClose} 
+                    confirmationMsg={deleteNodeConfirmation}
+                    setConfirmationMsg={setDeleteNodeConfirmation}
+                    messageId={"DeleteNodeWarning"}
+                    onConfirmation={deletNodeConfirmation}
+                    confirmationDialogClose={deleteNodeConfirmationClose}
                 />
             </div>
         </>

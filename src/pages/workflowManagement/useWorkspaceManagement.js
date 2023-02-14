@@ -47,7 +47,7 @@ const useWorkspaceManagement = (props) => {
       "study_id": null,
       "nodes": [],
       "edges": [],
-      "viewport": {}
+      "viewport": {},
     }
   };
   const [currentWorkspace, setCurrentWorkspace] = useState(initialWorkspaceState);

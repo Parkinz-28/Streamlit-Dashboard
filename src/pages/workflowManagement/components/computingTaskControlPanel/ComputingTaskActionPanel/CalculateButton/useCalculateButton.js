@@ -33,7 +33,7 @@ const useCalculateButton = (props) => {
     }
   }
 
-const cleanInput = (obj) =>{
+  const cleanInput = (obj) => {
   Object.entries(obj).forEach(item => {
     const [key, value] = item;
     if(value['type'] === "Group"){

@@ -8,6 +8,11 @@ import { SnackBarView } from "../../../../../components";
 import { ERROR, ROWS } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import useTaskNode from "./useTaskNode";
+import { TASK_STATUS_FAILED, TASK_STATUS_CALCULATING } from "./../../../../../core/constants";
+import { CurrentStep } from "@hitachivantara/uikit-react-icons";
+import Popper from '@mui/material/Popper';
+import { HvTypography } from "@hitachivantara/uikit-react-core";
+import { taskExecutionStatus } from "../../../../../core/enums";
 
 const useStyles = makeStyles((theme) => ({
   executedStyle: {
@@ -81,46 +86,96 @@ const useStyles = makeStyles((theme) => ({
       marginTop: "4px",
     },
   },
-
+  calculatingNode: {
+    backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
+    boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
+    "& $labelWrapper": {
+      marginTop: "4px",
+    },
+    "&:hover": {
+      backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+    },
+  },
+  successfulNode: {
+    backgroundColor: `${theme.hv.palette.accent.acce2}`
+  },
   inputBorder: {
     border: `1px solid${theme.hv.palette.atmosphere.atmo5}`
   },
-
   borderNone: {
     border: "none"
+  },
+  statusIcon: {
+    position: "absolute",
+    right: "-15px",
+    top: "-15px",
+    "& .color0": {
+      fill: theme.hv.palette.accent.acce3
+    }
+  },
+  popperStyle: {
+    boxShadow: "0 2px 12px rgb(65 65 65 / 12%)",
+    borderRadius: 4,
+    width: 250,
+    backgroundColor: theme.hv.palette.atmosphere.atmo1
+  },
+  taskErrorTitle: {
+    padding: 15,
+    borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo4}`
+  },
+  taskErrorMsg: {
+    padding: 15
+  },
+  nodeWrapper: {
+    position: "relative"
   }
-
 }));
 
 const TaskNode = (props) => {
-
-  const {
-    disabled,
+  const { statusData, statusLoading, open, anchorEl, handleClickInfoLeave, handleClickInfoEnter, disabled,
     openSnack,
     border,
     onDoubleClick,
     onClickEvnt,
     onBlurhandler,
-    handleSnackClose
-  } = useTaskNode(props)
-
+    handleSnackClose } = useTaskNode(props);
 
   const { t } = useTranslation();
 
   const classes = useStyles();
-
+ 
   return (
     <>
       <div
         className={
-          props.data.taskState === taskNodeStates.Executed ? `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""}` : `${classes.notExecutedStyle} ${props.selected ? classes.selectedNotExecutedNode : ""}`
+          props.data.taskState === taskNodeStates.Executed ? `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}` : statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating ? `${classes.executedStyle} ${classes.calculatingNode}` : statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success ? `${classes.executedStyle} ${classes.successfulNode} ${props.selected ? classes.selectedExecutedNode : ""} ` : `${classes.notExecutedStyle} ${props.selected ? classes.selectedNotExecutedNode : ""}`
         }
         selected={props.selected}
         onContextMenu={(e) => e.preventDefault()}>
-
+        {!statusLoading && statusData && statusData?.task_instance_execution?.length > 0 && statusData?.task_instance_execution[0]?.execution_status === TASK_STATUS_FAILED &&
+        <CurrentStep className={classes.statusIcon} onMouseLeave={handleClickInfoLeave} onMouseOver={handleClickInfoEnter} />
+        }
+        <Popper
+          open={open}
+          anchorEl={anchorEl}
+          placement="bottom-start"
+          className={classes.popperStyle}
+          modifiers={[
+            {
+              name: 'flip',
+              enabled: true,
+              options: {
+                altBoundary: false,
+                rootBoundary: 'viewport',
+                padding: 8,
+              },
+            }]}>
+          <HvTypography variant="selectedNavText" className={classes.taskErrorTitle}>{t("TaskErrorTitle")}</HvTypography>
+          <HvTypography variant="normalText" className={classes.taskErrorMsg}>{t("TaskErrorMessage")}</HvTypography>
+        </Popper>
         <TaskNodeSvg
           className={classes.iconWrapper}
-          taskState={props.data.taskState}
+          taskState={props.data.taskState ? props.data.taskState : statusData?.task_instance_execution[0]?.execution_status}
         />
         <Handle
           className={classes.leftHandleWrapper}

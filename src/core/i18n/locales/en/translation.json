@@ -215,5 +215,7 @@
     "DerivedFrom": "Derived From",
     "NameAlreadyTaken":"That name is already taken, a Node name needs to be unique within the Workspace",
     "DeleteNodeWarning": "Deleting this Task will permanently delete all input and output data, are you sure you would like to continue?",
-    "taskDeleted":"Task deleted"
+    "taskDeleted":"Task deleted",
+    "TaskErrorTitle": "Calculate error",
+    "TaskErrorMessage": "An error happened during the calculation of the task. Could not produce desired result."
 }
