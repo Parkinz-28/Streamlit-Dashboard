@@ -21,15 +21,17 @@ const useWorkspaceHeader = (props) => {
   }, [props.selectedStudies]);
 
   const handleStudyTabsChange = (e, data, index) => {
-    props.setOpenDrawer(false);
-    props.setPanel(false);
-    props.setStudy(data);
-    if (!props.saveButton) {
-      props.studyOrStageChange();
-      props.setIndex(index)
-    } else {
-      props.setSelection(index)
-      props.setStudyId(data.study_id);
+    if (props.studyId !== data.study_id) {
+      props.setOpenDrawer(false);
+      props.setPanel(false);
+      props.setStudy(data);
+      if (!props.saveButton) {
+        props.studyOrStageChange();
+        props.setIndex(index)
+      } else {
+        props.setSelection(index)
+        props.setStudyId(data.study_id);
+      }
     }
   };
 

@@ -41,9 +41,10 @@ const useWorkspaceCanvas = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [selection, setSelection] = useState(0);
   const [index, setIndex] = useState(0);
-  const [taskNodeText, setTaskNodeText] = useState("");
-  const [taskNodeId, setTaskNodeId] = useState("");
+  const [taskNodeText, setTaskNodeText] = useState("")
+  const [taskNodeId, setTaskNodeId] = useState("")
   const [reverseValue, setReverseValue] = useState(false);
+  const [taskNodeStatus, setTaskNodeStatus] = useState();
   const [contextNode, setcontextNode] = useState()
 
 
@@ -74,14 +75,13 @@ const useWorkspaceCanvas = (props) => {
   }, []);
 
   useEffect(() => {
-
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
       const allTaskNodes = JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb }))
 
       const addCustom = allTaskNodes.nodes.map(
         element =>
         (
-          { ...element, data: { ...element.data, setTaskNodeText, setTaskNodeId } })
+          { ...element, data: { ...element.data, setTaskNodeText, setTaskNodeId, setTaskNodeStatus } })
       )
 
       const newWorkSpaceObj = {
@@ -143,12 +143,14 @@ const useWorkspaceCanvas = (props) => {
               id: node.id,
               label: taskNodeText,
               taskId: node.data.taskId,
+              workspaceId: props.currentWorkspace.workspace_id,
               setTaskNodeText,
               findDuplicate,
               reverseValue,
               taskNodeText,
               setReverseValue,
-              setSaveButton: props.setSaveButton
+              setSaveButton: props.setSaveButton,
+              setTaskNodeStatus
             },
           };
         })
@@ -262,12 +264,14 @@ const useWorkspaceCanvas = (props) => {
           count = count + 1
         }
       })
-
       const newNode = {
         id: nodeId,
         type: taskNodeTypes.task,
         position,
-        data: { label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name, executionStatus: "Not Executed" },
+        data: {
+          label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name,
+          workspaceId: props.currentWorkspace.workspace_id, setTaskNodeStatus
+        },
       };
       props.setSaveButton(false);
       reactFlowInstance.addNodes(newNode);
@@ -548,6 +552,7 @@ const useWorkspaceCanvas = (props) => {
     selection,
     setSelection,
     setIndex,
+    taskNodeStatus,
     useCloseIfOutsideWindow,
     paneContextHandler,
     contextNode

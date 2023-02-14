@@ -219,10 +219,12 @@
     "EnterLabel": "Enter Label",
     "NodeEmpty": "Node name cannot be empty",
     "DerivedFrom": "Derived From",
-    "NameAlreadyTaken": "That name is already taken, a Node name needs to be unique within the Workspace",
     "BoundDataMsg": "No data bound",
     "TaskMsg": "Task is required",
     "ParamMsg": "Parameter is required",
     "NoValue": "No value on the Source Parameter",
-    "BindingDataTypeErrorMsg": "Data type not supported yet"
+    "BindingDataTypeErrorMsg": "Data type not supported yet",
+    "NameAlreadyTaken": "That name is already taken, a Node name needs to be unique within the Workspace",
+    "TaskErrorTitle": "Calculate error",
+    "TaskErrorMessage": "An error happened during the calculation of the task. Could not produce desired result."
 }
