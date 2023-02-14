@@ -20,9 +20,10 @@ const useDataModelTable = (props, classes) => {
     const [variant, setVariant] = useState('default');
     const [snackMessage, setSnackMessage] = useState('');
 
-    const boundDataCallBack = (data) => {
+    const boundDataCallBack = (data, path) => {
         const value = data.boundValue ? data.boundValue : null;
-        const boundValue = `@${data.task}(${value} ${data.unit})`;
+        const boundValue = `@${path}(${value} ${data.unit})`;
+        updateModel(boundedPath, value);
         updateModel(boundedPath, boundValue, 'binding_expression');
     }
 
@@ -60,7 +61,7 @@ const useDataModelTable = (props, classes) => {
             Header: "Title",
             accessor: "displayName",
             variant: "Checkbox",
-            style: { minWidth: 120, paddingLeft: "23px", marginRight: 1 },
+            style: { minWidth: 80, paddingLeft: "10px", marginRight: 1 },
         }),
 
         hvTextColumn({
@@ -123,9 +124,9 @@ const useDataModelTable = (props, classes) => {
                                                             endAdornment={<DropRightXS className={classes.inputEditIconStyle} onClick={() => {
                                                                 props.handleEditTextClick(item.path, item);
                                                             }} />}
-                                                        />) : (
-                                                            <HvTypography variant="link">{item.value}</HvTypography>
-                                                        )}
+                                                        />) : (<HvTypography variant="link" className={classes.linkStyle}>
+                                                            <HvOverflowTooltip data={item.value} />
+                                                        </HvTypography>)}
                                                 </div>
                                             </>
                                         }
@@ -160,7 +161,7 @@ const useDataModelTable = (props, classes) => {
         hvTextColumn({
             id: "secundaryActions",
             variant: "actions",
-            style: { minWidth: props.type === OUTPUT ? 0 : 90, paddingLeft: "23px" },
+            style: { minWidth: props.type === OUTPUT ? 0 : 20, paddingLeft: "2px" },
             Cell: () => {
                 return (
                     <>

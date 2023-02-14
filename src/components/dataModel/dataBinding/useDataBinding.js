@@ -27,6 +27,9 @@ const useDataBinding = (props) => {
   const [sourceTargetUnit, setSourceTargetUnit] = useState(false);
   const [unitTargetValue, setUnitTargetValue] = useState(1);
   const [operator, setOperator] = useState('*');
+  const [path, setPath] = useState("");
+  const [taskError, setTaskError] = useState(false);
+
   const value = [
     { id: "id-1", label: "*", selected: true },
     { id: "id-2", label: "/" },
@@ -45,7 +48,9 @@ const useDataBinding = (props) => {
   });
 
   const schema = yup.object().shape({
-    task: yup.string().required(t("TaskMsg")),
+    task: yup
+      .string()
+      .required(t("TaskMsg")),
     parameter: yup.string().required(t("ParamMsg")),
   });
 
@@ -65,6 +70,7 @@ const useDataBinding = (props) => {
   }, []);
 
   useEffect(() => {
+    setTaskError(false);
     if (paramValue !== "") {
       setParamValue("");
       setTargetValue(t("BoundDataMsg"));
@@ -77,11 +83,13 @@ const useDataBinding = (props) => {
 
   useEffect(() => {
     const pVal = paramValue?.split("(")[0]?.trim();
+    console.log("pVal", pVal);
     if (pVal === "") {
       setSourceTargetUnit(false);
       setTargetValue(t("BoundDataMsg"));
     }
     if (output.hasOwnProperty(pVal)) {
+      setPath(output[pVal].path);
       setValue("boundValue", output[pVal].value);
       setTargetValue(output[pVal].value ? output[pVal].value : EMPTY_VAL);
     }
@@ -112,6 +120,7 @@ const useDataBinding = (props) => {
   };
 
   const handleParamSelection = (e, val) => {
+    console.log("param", val.label);
     setOpenParam(false);
     setParamValue(val.label);
     inputParamRef?.current?.focus();
@@ -137,6 +146,7 @@ const useDataBinding = (props) => {
       let taskName = val.label;
       createParameters(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
       setOutput(outputData);
+      console.log(outputData);
       const result = Object.entries(outputData).map((data) => {
         return `${data[0]} (${data[1].value ? data[1].value : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`
       });
@@ -153,7 +163,7 @@ const useDataBinding = (props) => {
   };
 
   const onSubmit = (data) => {
-    props.boundDataCallBack(data);
+    props.boundDataCallBack(data, path);
     props.setOpenDataBindingDialog(false);
     props.setUnitValue([]);
   }
@@ -162,7 +172,7 @@ const useDataBinding = (props) => {
     handleChange, handleSelection, suggestions, open, suggestionList, setSuggestionList, taskValue, openParam,
     setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, setUnitTargetValue,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
-    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, value
+    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, value, taskError, setTaskError
   };
 
 };

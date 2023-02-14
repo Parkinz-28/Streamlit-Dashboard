@@ -54,7 +54,8 @@ const useStyles = makeStyles((theme) => ({
       position: "absolute",
       width: "60%",
       boxShadow: "0 2px 12px rgb(65 65 65 / 12 %)",
-      padding: 5
+      padding: 5,
+      marginTop: 4
     },
     "& .HvListItem-root": {
       borderLeft: "3px solid #F0F0F0",
@@ -66,7 +67,8 @@ const useStyles = makeStyles((theme) => ({
       position: "absolute",
       width: "60%",
       boxShadow: "0 2px 12px rgb(65 65 65 / 12 %)",
-      padding: 5
+      padding: 5,
+      marginTop: 4
     },
   },
   actionStyle: {
@@ -102,10 +104,10 @@ const DataBindingView = (props) => {
   const { t } = useTranslation();
   const classes = useStyles();
   const appStyles = defaultAppStyles();
-  const { handleChange, handleSelection, open, suggestionList, setSuggestionList, taskValue, paramValue, openParam,
-    inputRef, setOpen, setTaskValue, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
+  const { handleChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
+    inputRef, setOpen, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, setOperator,
-    onSubmit, control, setValue, targetValue, sourceTargetUnit, value
+    onSubmit, control, setValue, targetValue, sourceTargetUnit, value, suggestions, taskError, setTaskError
   } = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.label, taskId: data.taskId })).slice(0, 6);
@@ -148,8 +150,16 @@ const DataBindingView = (props) => {
                             className={appStyles.inputDefaultStyle}
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}
-                            onBlur={(evt, value) =>
+                            onBlur={(evt, value) => {
+                              suggestions.map((data) => {
+                                if (data.label !== value && value) {
+                                  setTaskError(true);
+                                } else {
+                                  setTaskError(false);
+                                }
+                              })
                               setValue(name, value, { shouldValidate: true })
+                            }
                             }
                           />
                         )}
@@ -180,8 +190,10 @@ const DataBindingView = (props) => {
                             className={appStyles.inputDefaultStyle}
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}
-                            onBlur={(evt, value) =>
-                              setValue(name, value, { shouldValidate: true })
+                            onBlur={(evt, value) => {
+                              console.log(value);
+                              setValue(name, value, { shouldValidate: true });
+                            }
                             }
                           />
                         )}
@@ -268,6 +280,7 @@ const DataBindingView = (props) => {
               </HvGrid>
             </HvGrid>
           </HvGrid>
+          {taskError && <HvWarningText id="warningText-disabled" isVisible disableBorder={true} >Task is not Valid</HvWarningText>}
           {sourceTargetUnit && <HvWarningText id="warningText-disabled" isVisible disableBorder={true} className={classes.targetValueStyle}>Source units don't match the target unit</HvWarningText>}
           {targetValue === EMPTY_VAL &&
             <div className={classes.targetValueStyle}>

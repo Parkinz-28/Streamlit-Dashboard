@@ -69,9 +69,8 @@ const useStyles = makeStyles((theme) => ({
         },
     },
     inputBindingProperty: {
-        width: "190px",
+        width: "290px",
         height: "32px",
-        paddingRight: "2px",
         paddingLeft: "22px",
         "& .HvBaseInput-inputBorderContainer": {
             display: "none",
@@ -79,16 +78,18 @@ const useStyles = makeStyles((theme) => ({
         },
         "& .HvBaseInput-input": {
             textAlign: "right",
+            marginRight: "-8px"
         }
     },
     inputBindingPro: {
-        width: "70px",
+        width: "120px",
         height: "34px",
-        paddingRight: "2px",
+        paddingRight: "22px",
         paddingTop: 8,
         paddingLeft: "20px",
         fontWeight: "bold",
         backgroundColor: `${theme.hv.palette.semantic.sema7}`,
+        textAlign: 'right'
     },
     inputEditIconStyle: {
         cursor: 'pointer',
@@ -127,6 +128,7 @@ const useStyles = makeStyles((theme) => ({
     },
     bindingBtnStyle: {
         width: 20,
+        minWidth: 20,
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         backgroundColor: "none",
         "& .HvButton-startIcon": {
@@ -145,6 +147,9 @@ const useStyles = makeStyles((theme) => ({
         fontWeight: "bold",
         backgroundColor: `${theme.hv.palette.semantic.sema7}`,
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        textDecoration: "none"
+    },
+    linkStyle: {
         textDecoration: "none"
     }
 }));
