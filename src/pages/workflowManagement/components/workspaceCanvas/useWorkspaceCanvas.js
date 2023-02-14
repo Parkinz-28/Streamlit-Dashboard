@@ -398,14 +398,14 @@ const useWorkspaceCanvas = (props) => {
     }
   };
 
-
+//confermation ok popup for deleting node
   const deletNodeConfirmation = () => {
     deleteNodes(taskNodeId)
     setVariant(SUCCESS);
     setSnackMessage(t("taskDeleted"));
     setOpenSnack(true);
   }
-
+//confermation close popup for deleting node
   const deleteNodeConfirmationClose = () => {
     return
   }

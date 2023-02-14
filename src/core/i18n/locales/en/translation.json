@@ -214,6 +214,6 @@
     "NodeEmpty": "Node name cannot be empty",
     "DerivedFrom": "Derived From",
     "NameAlreadyTaken":"That name is already taken, a Node name needs to be unique within the Workspace",
-    "deleteNodeWarning":"Deleting this Task will permanently delete all input and output data, are you sure you would like to continue?",
+    "DeleteNodeWarning": "Deleting this Task will permanently delete all input and output data, are you sure you would like to continue?",
     "taskDeleted":"Task deleted"
 }

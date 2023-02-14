@@ -179,7 +179,7 @@ const ContextMenu = (props) => {
                     //nConfirmation={() => handleSaveConfirmation(true)}
                     confirmationMsg={props.deleteNodeConfirmation}
                     setConfirmationMsg={props.setDeleteNodeConfirmation}
-                    messageId={t("deleteNodeWarning")}
+                    messageId={t("DeleteNodeWarning")}
                     onConfirmation={props.deletNodeConfirmation}
                     confirmationDialogClose={props.deleteNodeConfirmationClose} 
                 />
