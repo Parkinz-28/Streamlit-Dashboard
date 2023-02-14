@@ -8,7 +8,7 @@ import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import { setProjectIconClick, setWorkSpaceMsg } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { useLazyQuery, useQuery } from "@apollo/client";
-import { GET_PROJECT_SELECTED_STUDIES, GET_WORKSPACE_DETAIL } from "../../core/services/dataService/workSpace/queries";
+import { GET_PROJECT_SELECTED_STUDIES, GET_WORKSPACE_DETAIL, GET_PROJECT_NAME } from "../../core/services/dataService/workSpace/queries";
 import { CLICK_AWAY, SUCCESS, ERROR } from "../../core/constants";
 
 const useAppBar = () => {
@@ -26,11 +26,11 @@ const useAppBar = () => {
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   let param = location.pathname.split('/');
   const isWorkspacePage = param[1] === ROUTECONTANT.WORKSPACE ? true : false
+  const [getProjectNameInWorkspace] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const dispatch = useDispatch();
   const [openSnack, setOpenSnack] = useState(false);
   const [snackMessage, setSnackMessage] = useState("");
   const [variant, setVariant] = useState("default");
-  const [getWorkspaceData] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
   const [projectDetail, setProjectName] = useState();
   const { data: selectedStudies, loading: studiesLoading } = useQuery(GET_PROJECT_SELECTED_STUDIES, {
     variables: {
@@ -86,18 +86,16 @@ const useAppBar = () => {
         })
       });
 
-      getWorkspaceData({
+      getProjectNameInWorkspace({
         variables: {
-          projectid: projectId,
-          stageName: param[3],
-          studyid: id[0]
+          project_id: projectId
         }
       },
         {
           fetchPolicy: 'network-only'
         }).then((res) => {
           if (res) {
-            setProjectName(res?.data?.workspace[0]?.project);
+            setProjectName(res?.data?.project[0]);
           }
         });
     }
