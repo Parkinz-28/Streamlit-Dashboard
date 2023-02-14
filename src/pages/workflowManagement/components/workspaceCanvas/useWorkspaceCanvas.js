@@ -143,7 +143,7 @@ const useWorkspaceCanvas = (props) => {
               id: node.id,
               label: taskNodeText,
               taskId: node.data.taskId,
-              workspaceId: props.currentWorkspace.workspace_id,
+              workspaceId: props.currentWorkspace.workspaceId,
               setTaskNodeText,
               findDuplicate,
               reverseValue,
@@ -269,7 +269,7 @@ const useWorkspaceCanvas = (props) => {
         type: taskNodeTypes.task,
         position,
         data: { label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name, 
-        workspaceId: props.currentWorkspace.workspace_id, setTaskNodeStatus },
+        workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus },
       };
       props.setSaveButton(false);
       reactFlowInstance.addNodes(newNode);
