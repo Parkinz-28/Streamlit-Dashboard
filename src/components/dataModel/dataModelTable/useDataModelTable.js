@@ -21,8 +21,8 @@ const useDataModelTable = (props, classes) => {
     const [snackMessage, setSnackMessage] = useState('');
 
     const boundDataCallBack = (data) => {
-        const value = data.parameter.split("(")[1];
-        const boundValue = `@${data.task}(${value}`
+        const value = data.boundValue ? data.boundValue : null;
+        const boundValue = `@${data.task}(${value} ${data.unit})`;
         updateModel(boundedPath, boundValue, 'binding_expression');
     }
 
@@ -104,7 +104,7 @@ const useDataModelTable = (props, classes) => {
                                                         >
                                                         </HvButton>) : (
                                                             <HvTypography variant="link" className={classes.bindingStyle}>
-                                                                <HvOverflowTooltip data={item.binding_expression} />
+                                                                <HvOverflowTooltip data={item.binding_expression.replace(/null/g, "--")} />
                                                             </HvTypography>
                                                         )}
                                                 </div>}

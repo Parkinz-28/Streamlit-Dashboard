@@ -6,6 +6,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { VALID, INVALID, TASK, EMPTY_VAL } from "../../../core/constants";
 import { createParameters } from "../../../core/utilities/datamodelutilities";
+import { focusNextElement } from "../../../core/utilities/focusNextElement";
 import { useTranslation } from 'react-i18next';
 
 const useDataBinding = (props) => {
@@ -64,8 +65,15 @@ const useDataBinding = (props) => {
   }, []);
 
   useEffect(() => {
-    console.log(eval(`100 ${operator} ${unitTargetValue}`));
-  }, [unitTargetValue, operator]);
+    if (paramValue !== "") {
+      setParamValue("");
+      setTargetValue(t("BoundDataMsg"));
+    }
+  }, [taskValue]);
+
+  // useEffect(() => {
+  //   console.log(eval(`100 ${operator} ${unitTargetValue}`));
+  // }, [unitTargetValue, operator]);
 
   useEffect(() => {
     const pVal = paramValue?.split("(")[0]?.trim();
@@ -107,6 +115,7 @@ const useDataBinding = (props) => {
     setOpenParam(false);
     setParamValue(val.label);
     inputParamRef?.current?.focus();
+    focusNextElement();
   };
 
   const handleSelection = (e, val) => {
@@ -132,6 +141,7 @@ const useDataBinding = (props) => {
         return `${data[0]} (${data[1].value ? data[1].value : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`
       });
       setParameter(result);
+      focusNextElement();
     }).catch((err) => {
       console.log(err)
     })
