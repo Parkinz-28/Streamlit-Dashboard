@@ -152,7 +152,10 @@ export const ROWS = {
     THREE_ROW:3
 }
 export const DROP_EFFECT = "move"
-
+export const GUIUNIT = "guiunit"
+export const VALUE = "value"
+export const OBJECT = "object"
+export const CHECKBOX = "Checkbox"
 
 
 
