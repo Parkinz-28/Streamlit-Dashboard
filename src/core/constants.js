@@ -156,7 +156,11 @@ export const ROWS = {
     THREE_ROW: 3
 }
 export const DROP_EFFECT = "move"
-
+export const FLOAT = "float"
+export const VECTOR = "vector"
+export const COMPLEX = "complex"
+export const INVALID_VALUE = "invalid value"
+export const STRING = "string"
 
 
 

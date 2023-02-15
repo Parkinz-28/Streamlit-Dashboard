@@ -226,5 +226,8 @@
     "BindingDataTypeErrorMsg": "Data type not supported yet",
     "NameAlreadyTaken": "That name is already taken, a Node name needs to be unique within the Workspace",
     "TaskErrorTitle": "Calculate error",
-    "TaskErrorMessage": "An error happened during the calculation of the task. Could not produce desired result."
+    "TaskErrorMessage": "An error happened during the calculation of the task. Could not produce desired result.",
+    "UnitMismatchMessage": "Source units don't match the target unit",
+    "InvalidTaskMessage": "Task is not valid",
+    "InvalidParameterMessage": "Parameter is not valid"
 }

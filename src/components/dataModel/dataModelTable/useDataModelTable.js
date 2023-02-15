@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Drag, DropRightXS } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
-import { OUTPUT, ERROR, CLICK_AWAY } from "../../../core/constants";
+import { OUTPUT, ERROR, CLICK_AWAY, VECTOR } from "../../../core/constants";
+import { checkInputType } from "../../../core/utilities/valueTypeValidation";
 
 const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
@@ -88,7 +89,7 @@ const useDataModelTable = (props, classes) => {
                                                             className={classes.bindingBtnStyle}
                                                             startIcon={<img src={ICONS.BIND} />}
                                                             onClick={() => {
-                                                                if (item.value_type == "vector") {
+                                                                if (checkInputType(item.value) == VECTOR) {
                                                                     setVariant(ERROR);
                                                                     setSnackMessage(t("BindingDataTypeErrorMsg"));
                                                                     setOpenSnack(true);

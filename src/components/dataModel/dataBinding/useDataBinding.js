@@ -28,7 +28,6 @@ const useDataBinding = (props) => {
   const [unitTargetValue, setUnitTargetValue] = useState(1);
   const [operator, setOperator] = useState('*');
   const [path, setPath] = useState("");
-  const [taskError, setTaskError] = useState(false);
 
   const value = [
     { id: "id-1", label: "*", selected: true },
@@ -51,7 +50,9 @@ const useDataBinding = (props) => {
     task: yup
       .string()
       .required(t("TaskMsg")),
-    parameter: yup.string().required(t("ParamMsg")),
+    parameter: yup
+      .string()
+      .required(t("ParamMsg")),
   });
 
   const {
@@ -70,20 +71,14 @@ const useDataBinding = (props) => {
   }, []);
 
   useEffect(() => {
-    setTaskError(false);
     if (paramValue !== "") {
       setParamValue("");
       setTargetValue(t("BoundDataMsg"));
     }
   }, [taskValue]);
 
-  // useEffect(() => {
-  //   console.log(eval(`100 ${operator} ${unitTargetValue}`));
-  // }, [unitTargetValue, operator]);
-
   useEffect(() => {
     const pVal = paramValue?.split("(")[0]?.trim();
-    console.log("pVal", pVal);
     if (pVal === "") {
       setSourceTargetUnit(false);
       setTargetValue(t("BoundDataMsg"));
@@ -120,7 +115,6 @@ const useDataBinding = (props) => {
   };
 
   const handleParamSelection = (e, val) => {
-    console.log("param", val.label);
     setOpenParam(false);
     setParamValue(val.label);
     inputParamRef?.current?.focus();
@@ -146,7 +140,6 @@ const useDataBinding = (props) => {
       let taskName = val.label;
       createParameters(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
       setOutput(outputData);
-      console.log(outputData);
       const result = Object.entries(outputData).map((data) => {
         return `${data[0]} (${data[1].value ? data[1].value : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`
       });
@@ -169,10 +162,10 @@ const useDataBinding = (props) => {
   }
 
   return {
-    handleChange, handleSelection, suggestions, open, suggestionList, setSuggestionList, taskValue, openParam,
+    handleChange, handleSelection, open, suggestionList, setSuggestionList, taskValue, openParam,
     setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, setUnitTargetValue,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
-    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, value, taskError, setTaskError
+    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, value
   };
 
 };

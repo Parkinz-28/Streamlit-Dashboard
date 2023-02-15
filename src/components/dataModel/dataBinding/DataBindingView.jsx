@@ -5,14 +5,14 @@ import {
   HvDialogActions,
   HvButton,
   HvTypography,
-  HvSwitch,
   HvFormElement,
   HvLabel,
   HvSuggestions,
   HvGrid,
   HvInput,
   HvDropdown,
-  HvWarningText
+  HvWarningText,
+  HvEmptyState
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import useDataBinding from './useDataBinding';
@@ -82,7 +82,6 @@ const useStyles = makeStyles((theme) => ({
     marginBottom: 10
   },
   targetValueStyle: {
-    marginTop: 30,
     color: '#DB6B22',
     display: "flex",
     gap: 5,
@@ -97,6 +96,20 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseInput-input": {
       color: `${theme.hv.palette.atmosphere.atmo5}`,
     }
+  },
+  emptySuggestionStyle: {
+    "& .HvEmptyState-containerMessageOnly": {
+      marginTop: 7,
+      marginRight: 24,
+      gap: 8,
+      alignItems: "flex-start"
+    },
+    "& .HvTypography-normalText": {
+      color: "#DB6B22",
+    }
+  },
+  warningMsgPosition: {
+    marginTop: 30,
   }
 }));
 
@@ -107,8 +120,7 @@ const DataBindingView = (props) => {
   const { handleChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
     inputRef, setOpen, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, setOperator,
-    onSubmit, control, setValue, targetValue, sourceTargetUnit, value, suggestions, taskError, setTaskError
-  } = useDataBinding(props);
+    onSubmit, control, setValue, targetValue, sourceTargetUnit, value } = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.label, taskId: data.taskId })).slice(0, 6);
   const paramValues = suggestionParamList.map((label, id) => ({ id: String(id), label })).slice(0, 6);
@@ -151,13 +163,6 @@ const DataBindingView = (props) => {
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}
                             onBlur={(evt, value) => {
-                              suggestions.map((data) => {
-                                if (data.label !== value && value) {
-                                  setTaskError(true);
-                                } else {
-                                  setTaskError(false);
-                                }
-                              })
                               setValue(name, value, { shouldValidate: true })
                             }
                             }
@@ -171,6 +176,11 @@ const DataBindingView = (props) => {
                         onSuggestionSelected={handleSelection}
                         suggestionValues={values}
                       />
+                      {values.length === 0 && taskValue !== "" && (
+                        <div className={classes.emptySuggestionStyle}>
+                          <HvEmptyState message={t('InvalidTaskMessage')} icon={<img src={ICONS.INFORMATION} />} />
+                        </div>
+                      )}
                     </HvLabel>
                   </HvFormElement>
                 </HvGrid>
@@ -191,7 +201,6 @@ const DataBindingView = (props) => {
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}
                             onBlur={(evt, value) => {
-                              console.log(value);
                               setValue(name, value, { shouldValidate: true });
                             }
                             }
@@ -205,6 +214,11 @@ const DataBindingView = (props) => {
                         onSuggestionSelected={handleParamSelection}
                         suggestionValues={paramValues}
                       />
+                      {paramValues.length === 0 && paramValue !== "" && (
+                        <div className={classes.emptySuggestionStyle}>
+                          <HvEmptyState message={t("InvalidParameterMessage")} icon={<img src={ICONS.INFORMATION} />} />
+                        </div>
+                      )}
                     </HvLabel>
                   </HvFormElement>
                 </HvGrid>
@@ -280,13 +294,14 @@ const DataBindingView = (props) => {
               </HvGrid>
             </HvGrid>
           </HvGrid>
-          {taskError && <HvWarningText id="warningText-disabled" isVisible disableBorder={true} >Task is not Valid</HvWarningText>}
-          {sourceTargetUnit && <HvWarningText id="warningText-disabled" isVisible disableBorder={true} className={classes.targetValueStyle}>Source units don't match the target unit</HvWarningText>}
-          {targetValue === EMPTY_VAL &&
-            <div className={classes.targetValueStyle}>
-              <img src={ICONS.INFORMATION}></img>
-              <HvTypography>{t("NoValue")}</HvTypography>
-            </div>}
+          <div className={classes.warningMsgPosition} >
+            {sourceTargetUnit && <HvWarningText id="warningText-disabled" isVisible disableBorder={true} className={classes.targetValueStyle}>{t("UnitMismatchMessage")}</HvWarningText>}
+            {targetValue === EMPTY_VAL &&
+              <div className={classes.targetValueStyle}>
+                <img src={ICONS.INFORMATION}></img>
+                <HvTypography>{t("NoValue")}</HvTypography>
+              </div>}
+          </div>
         </HvDialogContent>
         <HvDialogActions className={classes.actionStyle}>
           <HvButton category="ghost" onClick={handleClose}>{t("Cancel")}</HvButton>
