@@ -18,12 +18,12 @@ const useStyles = makeStyles((theme) => ({
             },
         },
         "&[data-error='true']": {
-            background:'#f5dbdb',
+            background: theme.hv.palette.semantic.sema9,
             "& .HvBaseDropdown-header": {
-                backgroundColor:'#f5dbdb'
+                backgroundColor: theme.hv.palette.semantic.sema9,
             },
             "& .HvBaseInput-inputRoot": {
-                backgroundColor:'#f5dbdb'
+                backgroundColor: theme.hv.palette.semantic.sema9,
             }
         }
     },
@@ -70,7 +70,7 @@ const useStyles = makeStyles((theme) => ({
     inputProperty: {
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         width: "100px",
-        marginLeft: 0,
+        marginLeft:0,
         height: "32px",
         "& .HvBaseInput-inputBorderContainer": {
             display: "none",
