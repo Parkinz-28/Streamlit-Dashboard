@@ -12,7 +12,6 @@ import { setProjectIconClick, setWorkSpaceMsg } from "../../useWorkspaceManageme
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
-
 const nodeTypes = {
   text: planeTextNode,
   task: TaskNode,
@@ -47,6 +46,7 @@ const useWorkspaceCanvas = (props) => {
   const [taskNodeStatus, setTaskNodeStatus] = useState();
   const [contextNode, setcontextNode] = useState()
   const [deleteNodeConfirmation, setDeleteNodeConfirmation] = useState(false)
+  const [nextNodeId, setnextNodeId] = useState()
 
 
   const Navigate = useNavigate();
@@ -75,9 +75,13 @@ const useWorkspaceCanvas = (props) => {
     }
   }, []);
 
+
   useEffect(() => {
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
+
       const allTaskNodes = JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb }))
+
+      setnextNodeId(allTaskNodes.nextNodeId)
 
       const addCustom = allTaskNodes.nodes.map(
         element =>
@@ -93,7 +97,9 @@ const useWorkspaceCanvas = (props) => {
         study_id: allTaskNodes.study_id,
         viewport: allTaskNodes.viewport,
         workspaceId: allTaskNodes.workspaceId,
+        nextNodeId: allTaskNodes.nextNodeId
       }
+
 
       onRestore(newWorkSpaceObj);
     }
@@ -160,13 +166,13 @@ const useWorkspaceCanvas = (props) => {
   }, [taskNodeId, taskNodeText, setNodes, reverseValue]);
 
 
-  const getId = () => `${reactFlowInstance.getNodes().length + 1}`;
 
   const addTextNode = (
     (event) => {
       event.preventDefault();
       setPanel(false);
-      let nodeId = getId(props.currentWorkspace.workspace_jsonb.nodes.length);
+      let nodeId = nextNodeId.toString()
+
       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
 
       // check if the dropped element is valid
@@ -175,25 +181,29 @@ const useWorkspaceCanvas = (props) => {
         y: event.clientY - 85 - reactFlowBounds.top,
       });
 
-      const newNode = {
-        id: nodeId,
-        type: taskNodeTypes.text,
-        position,
-        data: {
-          textValue: "",
-          textNodeHandler,
-          fontSize: SMALL,
-          setFontSize,
-        },
-      };
+
       if (addText) {
+        const newNode = {
+          id: nodeId,
+          type: taskNodeTypes.text,
+          position,
+          data: {
+            textValue: "",
+            textNodeHandler,
+            fontSize: SMALL,
+            setFontSize,
+          },
+        };
+
+
         reactFlowInstance.addNodes(newNode);
-        setAddText(false);
         setNodeText("")
         setFontSize("")
         props.setSaveButton(false);
+        setnextNodeId(nextNodeId + 1)
       }
       setTextNodeId(nodeId);
+      setAddText(false);  
     });
 
   const unSelectAllNodes = () => {
@@ -246,7 +256,9 @@ const useWorkspaceCanvas = (props) => {
   const onDrop = (
     (event) => {
       event.preventDefault();
-      let nodeId = getId(props.currentWorkspace.workspace_jsonb.nodes.length);
+      setnextNodeId(nextNodeId + 1)
+      let nodeId = nextNodeId.toString()
+
       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
       const data = JSON.parse(event.dataTransfer.getData("application/reactflow"));
 
@@ -269,9 +281,13 @@ const useWorkspaceCanvas = (props) => {
         id: nodeId,
         type: taskNodeTypes.task,
         position,
-        data: { label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name, 
-        workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus },
+        data: {
+          label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name,
+          workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus
+        },
       };
+      
+
       props.setSaveButton(false);
       reactFlowInstance.addNodes(newNode);
     })
@@ -302,6 +318,7 @@ const useWorkspaceCanvas = (props) => {
   const handleSaveClick = (onSuccess) => {
     onSave((nodes, edges, viewport) => {
       updateWorkspaceData(props?.currentWorkspace?.workspaceId, nodes, edges, viewport, onSuccess);
+
     });
   };
 
@@ -316,7 +333,8 @@ const useWorkspaceCanvas = (props) => {
           "study_id": props.studyId,
           "nodes": nodes,
           "edges": edges,
-          "viewport": viewport
+          "viewport": viewport,
+          nextNodeId:nextNodeId
         },
       },
     }).then(res => {
@@ -400,14 +418,14 @@ const useWorkspaceCanvas = (props) => {
     }
   };
 
-//confermation ok popup for deleting node
+  //confermation ok popup for deleting node
   const deletNodeConfirmation = () => {
     deleteNodes(taskNodeId)
     setVariant(SUCCESS);
     setSnackMessage(t("taskDeleted"));
     setOpenSnack(true);
   }
-//confermation close popup for deleting node
+  //confermation close popup for deleting node
   const deleteNodeConfirmationClose = () => {
     return
   }

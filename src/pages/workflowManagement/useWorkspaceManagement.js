@@ -48,6 +48,7 @@ const useWorkspaceManagement = (props) => {
       "nodes": [],
       "edges": [],
       "viewport": {},
+      "nextNodeId":1
     }
   };
   const [currentWorkspace, setCurrentWorkspace] = useState(initialWorkspaceState);
@@ -116,7 +117,7 @@ const useWorkspaceManagement = (props) => {
         workspace.workspaceId = res.data.insert_workspace.returning[0].workspace_id;
         setCurrentWorkspace(workspace);
       }).catch(error => {
-       
+  
       });
   }
 
