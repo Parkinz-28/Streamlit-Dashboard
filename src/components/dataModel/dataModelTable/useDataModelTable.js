@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from "react";
-import { HvButton, HvCheckBox, HvDropdown, HvInput, HvStack, hvTextColumn } from "@hitachivantara/uikit-react-core";
+import { HvTypography, HvTooltip, HvButton, HvCheckBox, HvDropdown, HvInput, HvStack, hvTextColumn } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import { Drag, DropRightXS } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
-import { OUTPUT } from "../../../core/constants";
+import { OUTPUT, MAX_CHAR_CTRL_PANAL_INPUT } from "../../../core/constants";
 
 const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
@@ -76,6 +76,14 @@ const useDataModelTable = (props, classes) => {
                                             <HvCheckBox checked disabled={!item.isEnabled} />
                                         </div>}
                                         {item.ui_type == dataModelInputTypeEnum.Textbox && <div className={classes.inputProperty}>
+                                        <HvTooltip
+                                            title={ 
+                                                item.value?.toString()?.length > MAX_CHAR_CTRL_PANAL_INPUT ?
+                                                <HvTypography>
+                                                {item.value}
+                                                </HvTypography> : ''
+                                            }
+                                            >
                                             <HvInput
                                                 className={classes.modelInputStyle}
                                                 readOnly = {!item.isEnabled}
@@ -91,8 +99,9 @@ const useDataModelTable = (props, classes) => {
                                                     props.handleEditTextClick(item.path, item);
                                                 }} />}
                                             />
+                                        </HvTooltip>
                                         </div>}
-                                        {item.ui_type == dataModelInputTypeEnum.Dropdown && <div className={classes.dropdownProperty}>
+                                        {item.ui_type == dataModelInputTypeEnum.Dropdown && <div className={classes.dropdownProperty}> 
                                             <HvDropdown
                                                 readOnly = {!item.isEnabled}
                                                 value={item.value}

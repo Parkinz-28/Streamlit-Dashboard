@@ -9,6 +9,7 @@ export const ERROR = "error";
 export const SUCCESS = "success";
 export const SNACKBAR_TRANSITION_DURATION = 300;
 export const SNACKBAR_AUTO_HIDE_DURATION = 3000;
+export const MAX_CHAR_CTRL_PANAL_INPUT = 6;
 export const CLICK_AWAY = "clickaway";
 export const DESCRIPTION = "description";
 export const CLOSE = "close";
@@ -156,7 +157,7 @@ export const GUIUNIT = "guiunit"
 export const VALUE = "value"
 export const OBJECT = "object"
 export const CHECKBOX = "Checkbox"
-
+export const STAGE = "Stage"
 
 
 
