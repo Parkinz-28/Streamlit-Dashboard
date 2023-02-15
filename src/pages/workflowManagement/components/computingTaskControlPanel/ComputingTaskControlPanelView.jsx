@@ -21,7 +21,7 @@ import { OUTPUT } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
 
 function ComputingTaskControlPanelView(props) {
-  const { modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
+  const { modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
 
   const useStyles = makeStyles((theme) => ({
     panelRoot: {
@@ -145,7 +145,7 @@ function ComputingTaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.alignRight}>
-            {!loadingInOut && <CalculateButton handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} />}
+            {!loadingInOut && <CalculateButton checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} />}
               <HvButton category="semantic" className={classes.splitter}>
 
               </HvButton>

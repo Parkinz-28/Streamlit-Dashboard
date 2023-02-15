@@ -16,6 +16,15 @@ const useStyles = makeStyles((theme) => ({
             "& $actionsDropdown": {
                 visibility: "visible",
             },
+        },
+        "&[data-error='true']": {
+            background:'#f5dbdb',
+            "& .HvBaseDropdown-header": {
+                backgroundColor:'#f5dbdb'
+            },
+            "& .HvBaseInput-inputRoot": {
+                backgroundColor:'#f5dbdb'
+            }
         }
     },
 
@@ -146,7 +155,7 @@ function DataModelTableView(props) {
                     {rows.map((row) => {
                         prepareRow(row);
                         return (
-                            <HvTableRow {...row.getRowProps()} className={classes.tableRowStyles}>
+                            <HvTableRow {...row.getRowProps()} className={classes.tableRowStyles} data-error={ (row.original.isErrorMessages && row.original.isErrorMessages.length)? true : false}>
                                 {row.cells.map((cell) => (
                                     <HvTableCell className={classes.tableCellStyles} {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
                                 ))}

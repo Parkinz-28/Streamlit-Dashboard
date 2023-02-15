@@ -10,12 +10,13 @@ const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
     const { tableData, updateModel } = props;
     const [data, setData] = useState(tableData ?? []);
-    const errorMessages = ["This field is required", "The value should be between -500 to +500", "Data type should be int/decimal", "The value should not be wqual to 0", "Must be like [1,2,3,4] \n Or like [1;2;3;4]"]
 
-    const toolTipData = <div>
+    const getToolTip = (errorMessages) => {
+        return <div>
         <div className={classes.headerStyles}><Caution /><HvTypography variant="xsTitle">Data Validation</HvTypography></div>
         {errorMessages.map((e) => (<div className={classes.bodyStyles}><HvTypography style={{ color: "#CC0000" }} className={classes.bodyTextStyles}>{e}</HvTypography></div>))}
     </div>;
+    }
 
 
     const tableRowsColumns = () => [
@@ -99,7 +100,14 @@ const useDataModelTable = (props, classes) => {
                                                 placeholder={t('TextAreaPlaceHolder')}
                                                 onChange={(e) => {
                                                     const value = e.target.value;
-                                                    updateModel(item.path, value);
+                                                    updateModel(item.path + '.value', value);
+                                                }}
+                                                onBlur={(e) => {
+                                                    if(props.type !== OUTPUT) {
+                                                        const value = e.target.value;
+                                                        updateModel(item, value, true);
+                                                    }
+                                                    
                                                 }}
                                                 disableClear={true}
                                                 endAdornment={<DropRightXS className={classes.inputEditIconStyle} onClick={() => {
@@ -122,7 +130,7 @@ const useDataModelTable = (props, classes) => {
                                                 disablePortal={true}
                                                 onChange={(e) => {
                                                     const value = e.label;
-                                                    updateModel(item.path, value);
+                                                    updateModel(item.path + '.value', value);
                                                 }}
                                             />
                                         </div>}
@@ -139,15 +147,16 @@ const useDataModelTable = (props, classes) => {
             id: "secundaryActions",
             variant: "actions",
             style: { minWidth: props.type === OUTPUT ? 0 : 90, paddingLeft: "23px" },
-            Cell: () => {
+            Cell: (cellData) => {
                 return (
                     <>
                         {props.type !== OUTPUT &&
                             <>
                                 <img className={classes.WarningImg} src={ICONS.LINKBROKEN} />
-                                <HvTooltip title={toolTipData}>
+                                {(cellData.row.original.isErrorMessages && cellData.row.original.isErrorMessages.length)? <HvTooltip title={getToolTip(cellData.row.original.isErrorMessages)}>
                                     <img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} />
-                                </HvTooltip>
+                                </HvTooltip> :""
+                                }
                             </>
                         }
                     </>

@@ -1,4 +1,4 @@
-import { PARAMETER, NODES, PROPS } from "../../core/constants";
+import { PARAMETER, NODES, PROPS,NUMBER_REGX,FLOAT_REGX,VECTOR_REGX,STRING_REGX,COMPLEX_REGX,ERRORS_MESSAGES } from "../../core/constants";
 import { useState } from "react";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -40,35 +40,78 @@ const useDataModel = (props) => {
 
   const [processedJson, setProcessedJson] = useState(processObjectToArray(modelData));
 
-  const updateModelJson = (path, value) => {
-    let sPath = path.split('.');
-    let updateModel = modelData;
-    sPath.forEach((item, index) => {
-      updateModel = updateModel[item];
-      if (index + 1 === sPath.length) {
-
-        if (updateModel['value_type'] === "int") {
-          if (isNaN(parseInt(value))) {
-            updateModel['value'] = value;
-          }
-          else {
-            updateModel['value'] = parseInt(value);
-          } 
-        } else if (updateModel['value_type'] === "float") {
-          if (isNaN(parseFloat(value))) {
-            updateModel['value'] = value;
-          }
-          else {
-            updateModel['value'] = parseFloat(value);
-          }
-        } else {
-          updateModel['value'] = value;
-        }
-      }
-    });
+  const updateModelJson = (path, value, isValidate = false) => {
+    if (isValidate) {
+      validateInput(path, value);
+      return false;
+    }
+    setPropValue(modelData, path, value);
     setProcessedJson(processObjectToArray(modelData));
     setdata(modelData);
   };
+
+  const validateInput = (item, value) => {
+    if (item.validation_rules && item.validation_rules.length) {
+      let errors = [];
+      for (let errorRule of item.validation_rules) {
+        switch (errorRule.type) {
+          case 'Required': errors = isCheckRequired(value, errorRule, errors); break;
+          case 'Float': errors = isCheckValidInput(value, errorRule, errors); break;
+          case 'RangeCheck': errors = isCheckRaange(value, errorRule, errors); break;
+        }
+      }
+      let splitPath = item.path.split('.');
+      splitPath.splice(splitPath.length - 1, 1, ['isErrorMessages']);
+      let errorPath = splitPath.join('.');
+      if (errors.length) {
+        setPropValue(modelData, errorPath, errors);
+        setProcessedJson(processObjectToArray(modelData));
+      } else {
+        setPropValue(modelData, errorPath, []);
+        setProcessedJson(processObjectToArray(modelData));
+      }
+
+    }
+  }
+
+  const isCheckRequired = (value, errorRule, errors) => {
+    if(!value || value == 0) {
+      errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
+    }
+    return errors;
+  }
+  const isCheckValidInput = (value, errorRule, errors) => {
+    if(value == 0) {
+      errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
+    } else if(!value.match(NUMBER_REGX) && !value.match(STRING_REGX) && !value.match(FLOAT_REGX) && !value.match(VECTOR_REGX) && !value.match(COMPLEX_REGX)) {
+      errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
+    }
+    return errors;
+  }
+  
+  const isCheckRaange = (value, errorRule, errors) => {
+    if(value<errorRule.condition.minValue || value>errorRule.condition.maxValue) {
+      errors.push(ERRORS_MESSAGES[errorRule.messageKey].replace('[MIN]',errorRule.condition.minValue).replace('[MAX]',errorRule.condition.maxValue));
+    }
+    return errors;
+  }
+
+  const setPropValue = (obj, path, value) => {
+    const getProperty = (obj, parts, value) => {
+      if (parts == undefined || parts.length == 0)
+        return null;
+      if (parts.length == 1) {
+        obj[parts[0]] = value;
+        return obj[parts[0]];
+      }
+      else {
+        if (obj[parts[0]])
+          return getProperty(obj[parts[0]], parts.slice(1), value);
+      }
+    }
+    const parts = path.split('.');
+    return getProperty(obj, parts, value);
+  }
 
 
   const displayJson = processObjectToArray(props.modelData);
@@ -81,9 +124,10 @@ const useDataModel = (props) => {
   }
   const handleEditTextClick = (path, obj) => {
     const info = {
-      path: path,
+      path: obj.path,
       value: obj.value,
-      isEnabled: obj.isEnabled
+      isEnabled: obj.isEnabled,
+      validation_rules: obj.validation_rules
     }
     setEditInputInfo(info);
     setShowTextModel(true);
@@ -91,8 +135,8 @@ const useDataModel = (props) => {
   const handleCancelDialog = () => {
     setShowTextModel(false);
   }
-  const updateJson = (value, path) => {
-    updateModelJson(path, value);
+  const updateJson = (value, path, isValidate = false) => {
+    updateModelJson(path, value, isValidate);
   }
   return {
     getFilterData,
