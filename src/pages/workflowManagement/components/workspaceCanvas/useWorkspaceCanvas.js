@@ -12,6 +12,7 @@ import { setProjectIconClick, setWorkSpaceMsg } from "../../useWorkspaceManageme
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
+import { STAGE, STUDY } from "../../../../core/constants";
 const nodeTypes = {
   text: planeTextNode,
   task: TaskNode,
@@ -47,7 +48,8 @@ const useWorkspaceCanvas = (props) => {
   const [contextNode, setcontextNode] = useState()
   const [deleteNodeConfirmation, setDeleteNodeConfirmation] = useState(false)
   const [nextNodeId, setnextNodeId] = useState()
-
+  const [stageData, setTempStage] = useState()
+  const [studyOrStageLabel, setStudyOrStageLabel] = useState();
 
   const Navigate = useNavigate();
   const openPopper = Boolean(anchorEl);
@@ -68,13 +70,13 @@ const useWorkspaceCanvas = (props) => {
       handleSaveClick();
     }
   };
+
+
   const escFunction = useCallback((event) => {
     if (event.key === ESCAPE) {
-      setOpenDrawer(false);
-      setPanel(false)
+      setOpenDrawer(false); setPanel(false)
     }
   }, []);
-
 
   useEffect(() => {
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
@@ -203,7 +205,7 @@ const useWorkspaceCanvas = (props) => {
         setnextNodeId(nextNodeId + 1)
       }
       setTextNodeId(nodeId);
-      setAddText(false);  
+      setAddText(false);
     });
 
   const unSelectAllNodes = () => {
@@ -226,7 +228,8 @@ const useWorkspaceCanvas = (props) => {
     if (node.type === taskNodeTypes.text) {
       event.preventDefault();
       event.stopPropagation();
-      return
+      setPanel(false)
+      return;
 
     } else {
       event.preventDefault();
@@ -286,7 +289,7 @@ const useWorkspaceCanvas = (props) => {
           workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus
         },
       };
-      
+
 
       props.setSaveButton(false);
       reactFlowInstance.addNodes(newNode);
@@ -334,7 +337,7 @@ const useWorkspaceCanvas = (props) => {
           "nodes": nodes,
           "edges": edges,
           "viewport": viewport,
-          nextNodeId:nextNodeId
+          nextNodeId: nextNodeId
         },
       },
     }).then(res => {
@@ -462,7 +465,8 @@ const useWorkspaceCanvas = (props) => {
     setNodeText(e.target.value)
     props.setSaveButton(false)
   }
-  const studyOrStageChange = () => {
+  const studyOrStageChange = (label) => {
+    setStudyOrStageLabel(label)
     setConfirmationDialog(true);
   }
 
@@ -470,7 +474,10 @@ const useWorkspaceCanvas = (props) => {
   const handleSaveConfirmation = () => {
     handleSaveClick();
     setSelection(index);
-    if (study?.study_id) {
+    if (studyOrStageLabel === STAGE) {
+      props.setStage(stageData);
+    }
+    if (studyOrStageLabel === STUDY) {
       props.setStudyId(study.study_id);
     }
     props.setStudyFlag(!props.studyFlag)
@@ -483,9 +490,11 @@ const useWorkspaceCanvas = (props) => {
   const confirmationDialogClose = () => {
     props.setSaveButton(true)
     setSelection(index);
-    props.setStudyId(study?.study_id);
-    if (study?.study_id) {
-      props.setStudyId(study?.study_id);
+    if (studyOrStageLabel === STAGE) {
+      props.setStage(stageData);
+    }
+    if (studyOrStageLabel === STUDY) {
+      props.setStudyId(study.study_id);
     }
     props.setStudyFlag(!props.studyFlag)
     if (workSpaceSliceInfo.projectIconClick) {
@@ -588,7 +597,8 @@ const useWorkspaceCanvas = (props) => {
     setDeleteNodeConfirmation,
     deleteNodeConfirmation,
     deletNodeConfirmation,
-    deleteNodeConfirmationClose
+    deleteNodeConfirmationClose,
+    setTempStage
   };
 };
 

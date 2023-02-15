@@ -8,10 +8,11 @@ import { Download, Play } from "@hitachivantara/uikit-react-icons";
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
 import { taskExecutionStatus } from "../../../../../../core/enums";
+import ExportToCSV from "../ExportToCSV/ExportToCSV";
 
 function CalculateButton(props) {
     const { t } = useTranslation();
-    const { handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus } = useCalculateButton(props);
+    const { handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, openDownloadDialog, setOpenDownloadDialog, openDownload, handleCancelDialog, closeDownload } = useCalculateButton(props);
 
     const getExecutionMessage = (executionStatus) => {
         let message = "";
@@ -41,7 +42,7 @@ function CalculateButton(props) {
     return (
         <>
             {!calculating && <>
-                <HvButton category="ghost" startIcon={<Download />} aria-label="Download">
+                <HvButton category="ghost" startIcon={<Download />} aria-label="Download" onClick={openDownload}>
                     {t("Download")}
                 </HvButton>
                 <HvButton category="ghost" startIcon={<Play />} aria-label="Play" onClick={handleCalculate}>
@@ -53,12 +54,10 @@ function CalculateButton(props) {
                 <><HvButton category="semantic">
                     {getExecutionMessage(executionStatus)}
                 </HvButton>
-                    {/* <HvButton category="ghost" aria-label="Play" onClick={handleCancelCalculate}>
-                        {t("Cancel")}
-                    </HvButton> */}
-                    </>
+                </>
             }
             {openConfirmationDialog && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} />}
+            {openDownloadDialog && <ExportToCSV modelData={props.modelData} taskName={props.taskName} openDialog={openDownloadDialog} closeDialog={closeDownload} />}
         </>
     )
 }

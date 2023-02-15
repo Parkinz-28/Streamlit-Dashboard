@@ -3,7 +3,7 @@ import { useQuery, useLazyQuery } from "@apollo/client";
 import { GET_ALL_PROJECTS_STAGES, GET_PROJECT_SELECTED_STUDIES } from "../../../../core/services/dataService/workSpace/queries";
 import { useEffect, useState } from "react";
 import ROUTECONTANT from "../../../../core/routeConstants";
-
+import { STAGE, STUDY } from "../../../../core/constants";
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
   const { urlProjectId, urlProjectStage } = useParams();
@@ -26,8 +26,10 @@ const useWorkspaceHeader = (props) => {
       props.setPanel(false);
       props.setStudy(data);
       if (!props.saveButton) {
-        props.studyOrStageChange();
-        props.setIndex(index)
+        if(data?.study_id !== props.studyId){
+          props.studyOrStageChange(STUDY);
+          props.setIndex(index)
+        }
       } else {
         props.setSelection(index)
         props.setStudyId(data.study_id);
@@ -37,10 +39,11 @@ const useWorkspaceHeader = (props) => {
 
   const handleStageChange = (selection) => {
     stages.map(obj => selection.label === obj.label);
-    props.setStage(selection.data);
     if (!props.saveButton) {
-      props.studyOrStageChange();
+      props.setTempStage(selection.data);
+      props.studyOrStageChange(STAGE);
     } else{
+       props.setStage(selection.data);
        props.setStudyFlag(!props.studyFlag);
     }
     props.setOpenDrawer(false);
