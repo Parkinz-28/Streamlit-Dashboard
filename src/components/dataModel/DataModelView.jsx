@@ -132,7 +132,7 @@ const getAccordion = (handleEditTextClick, updateModelJson, getFilterData, data,
           </div>
         );
       })}
-      <DataModelTableView handleEditTextClick={handleEditTextClick} updateModel={updateModelJson} tableData={getFilterData(data, PARAMETER)} nodes={props.nodes} type={type} workspaceId={props.workspaceId} />
+      <DataModelTableView handleEditTextClick={handleEditTextClick} updateModel={updateModelJson} tableData={getFilterData(data, PARAMETER)} type={props.type} nodes={props.nodes} workspaceId={props.workspaceId} />
     </>
   );
 };

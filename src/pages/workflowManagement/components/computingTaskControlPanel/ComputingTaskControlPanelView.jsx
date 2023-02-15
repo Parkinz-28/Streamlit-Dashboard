@@ -145,7 +145,7 @@ function ComputingTaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.alignRight}>
-              {!loadingInOut && <CalculateButton handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskInstanceId={props.taskInstanceId} inputData={modelData.input} saveButtonStatus={props.saveButton} executionStatus={executionStatus} />}
+              {!loadingInOut && <CalculateButton handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} inputData={modelData.input} saveButtonStatus={props.saveButton} executionStatus={executionStatus} />}
               <HvButton category="semantic" className={classes.splitter}>
 
               </HvButton>

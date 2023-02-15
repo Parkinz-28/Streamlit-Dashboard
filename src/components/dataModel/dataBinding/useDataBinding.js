@@ -5,7 +5,7 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { VALID, INVALID, TASK, EMPTY_VAL } from "../../../core/constants";
-import { createParameters } from "../../../core/utilities/datamodelutilities";
+import { createParameters } from "../../../core/utilities/dataModelUtilities";
 import { focusNextElement } from "../../../core/utilities/focusNextElement";
 import { useTranslation } from 'react-i18next';
 

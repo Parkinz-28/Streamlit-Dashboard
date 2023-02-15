@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from "react";
-import { HvButton, HvCheckBox, HvDropdown, HvInput, HvLabel, HvStack, hvTextColumn, HvTypography, HvOverflowTooltip } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvCheckBox, HvDropdown, HvInput, HvStack, hvTextColumn, HvTypography, HvOverflowTooltip, HvTooltip } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import { Drag, DropRightXS } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
-import { OUTPUT, ERROR, CLICK_AWAY, VECTOR } from "../../../core/constants";
+import { OUTPUT, ERROR, CLICK_AWAY, VECTOR, MAX_CHAR_CTRL_PANAL_INPUT } from "../../../core/constants";
 import { checkInputType } from "../../../core/utilities/valueTypeValidation";
 
 const useDataModelTable = (props, classes) => {
@@ -112,22 +112,32 @@ const useDataModelTable = (props, classes) => {
                                                 </div>}
                                                 <div className={type == 'input' && item.binding_expression !== "" ? classes.inputBindingPro : type == 'input' ? classes.inputBindingProperty : classes.inputProperty}>
                                                     {item.binding_expression === "" ?
-                                                        (<HvInput
-                                                            className={classes.modelInputStyle}
-                                                            readOnly={!item.isEnabled}
-                                                            value={item.value}
-                                                            placeholder={t('TextAreaPlaceHolder')}
-                                                            onChange={(e) => {
-                                                                const value = e.target.value;
-                                                                updateModel(item.path, value);
-                                                            }}
-                                                            disableClear={true}
-                                                            endAdornment={<DropRightXS className={classes.inputEditIconStyle} onClick={() => {
-                                                                props.handleEditTextClick(item.path, item);
-                                                            }} />}
-                                                        />) : (<HvTypography variant="link" className={classes.linkStyle}>
-                                                            <HvOverflowTooltip data={item.value} />
-                                                        </HvTypography>)}
+                                                        (
+                                                            <HvTooltip
+                                                                title={
+                                                                    item.value?.toString()?.length > MAX_CHAR_CTRL_PANAL_INPUT ?
+                                                                        <HvTypography>
+                                                                            {item.value}
+                                                                        </HvTypography> : ''
+                                                                }
+                                                            >
+                                                                <HvInput
+                                                                    className={classes.modelInputStyle}
+                                                                    readOnly={!item.isEnabled}
+                                                                    value={item.value}
+                                                                    placeholder={t('TextAreaPlaceHolder')}
+                                                                    onChange={(e) => {
+                                                                        const value = e.target.value;
+                                                                        updateModel(item.path, value);
+                                                                    }}
+                                                                    disableClear={true}
+                                                                    endAdornment={<DropRightXS className={classes.inputEditIconStyle} onClick={() => {
+                                                                        props.handleEditTextClick(item.path, item);
+                                                                    }} />}
+                                                                />
+                                                            </HvTooltip>) : (<HvTypography variant="link" className={classes.linkStyle}>
+                                                                <HvOverflowTooltip data={item.value} />
+                                                            </HvTypography>)}
                                                 </div>
                                             </>
                                         }
