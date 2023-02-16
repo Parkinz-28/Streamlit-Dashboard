@@ -67,6 +67,7 @@ query GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,
     {
      get_task_instance_data(args: $objects)
     {
+     in_jsonb
      last_execution_status
      out_jsonb
      }
