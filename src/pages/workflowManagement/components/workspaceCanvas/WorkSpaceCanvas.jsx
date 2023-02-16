@@ -211,6 +211,10 @@ WorkSpaceCanvas.propTypes = {
   anchorEl: PropTypes.oneOfType([PropTypes.object, PropTypes.bool]),
   contextNode: PropTypes.object,
   paneContextHandler: PropTypes.func,
+  setDeleteNodeConfirmation:PropTypes.func,
+  deleteNodeConfirmation:PropTypes.bool,
+  deletNodeConfirmation:PropTypes.func,
+  deleteNodeConfirmationClose:PropTypes.func,
 };
 WorkSpaceCanvas.defaultProps = {
   ableLock: true,

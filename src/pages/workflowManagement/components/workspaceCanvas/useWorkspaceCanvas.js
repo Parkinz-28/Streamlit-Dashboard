@@ -183,7 +183,6 @@ const useWorkspaceCanvas = (props) => {
         y: event.clientY - 85 - reactFlowBounds.top,
       });
 
-
       if (addText) {
         const newNode = {
           id: nodeId,
@@ -197,15 +196,15 @@ const useWorkspaceCanvas = (props) => {
           },
         };
 
-
         reactFlowInstance.addNodes(newNode);
         setNodeText("")
         setFontSize("")
         props.setSaveButton(false);
         setnextNodeId(nextNodeId + 1)
+        setAddText(false);
       }
       setTextNodeId(nodeId);
-      setAddText(false);
+
     });
 
   const unSelectAllNodes = () => {
@@ -262,6 +261,8 @@ const useWorkspaceCanvas = (props) => {
       setnextNodeId(nextNodeId + 1)
       let nodeId = nextNodeId.toString()
 
+      let count = 0
+
       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
       const data = JSON.parse(event.dataTransfer.getData("application/reactflow"));
 
@@ -272,14 +273,27 @@ const useWorkspaceCanvas = (props) => {
 
 
       const allNodes = reactFlowInstance.getNodes()
-      let count = 0
 
+      const newCountArr = []
 
       allNodes.map((n) => {
         if (data.task_name === n.data.taskName) {
           count = count + 1
+          let getLabelValue = n.data.label.substring(n.data.label.indexOf(' ') + 1);
+          let getLastLabelCount =  getLabelValue.substring(n.data.label.indexOf(' ') + 1)
+          newCountArr.push(getLastLabelCount)
+          return count
         }
       })
+
+      newCountArr.push(count)
+      
+      for (let i = 0; i <= newCountArr.length; i++) {
+        if (count < newCountArr[i]) {
+          count = +newCountArr[i] + 1
+        }
+      }
+
       const newNode = {
         id: nodeId,
         type: taskNodeTypes.task,
@@ -421,14 +435,14 @@ const useWorkspaceCanvas = (props) => {
     }
   };
 
-  //confermation ok popup for deleting node
+  //confirmation ok popup for deleting node
   const deletNodeConfirmation = () => {
     deleteNodes(taskNodeId)
     setVariant(SUCCESS);
     setSnackMessage(t("taskDeleted"));
     setOpenSnack(true);
   }
-  //confermation close popup for deleting node
+  //confirmation close popup for deleting node
   const deleteNodeConfirmationClose = () => {
     return
   }
