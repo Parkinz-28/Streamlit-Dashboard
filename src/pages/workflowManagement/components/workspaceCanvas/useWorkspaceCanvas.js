@@ -75,11 +75,13 @@ const useWorkspaceCanvas = (props) => {
   };
 
 
-  const escFunction = useCallback((event) => {
+  const escFunction = (event) => {
     if (event.key === ESCAPE) {
-      setOpenDrawer(false); setPanel(false)
+        setOpenDrawer(false);
+        setPanel(false)
+        unSelectAllNodes();
     }
-  }, []);
+};
 
   useEffect(() => {
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
