@@ -1,10 +1,10 @@
-import { EDIT_PROJECT, MEMBER, SUCCESS } from "../../../../../core/constants";
+import { EDIT_PROJECT, MEMBER, SUCCESS, DUPLICATE_PROJECT, ERROR } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from "react";
 import {
   PIN_PROJECTS,
   UNPIN_PROJECT,
-  UPDATE_PROJECT_STATUS
+  UPDATE_PROJECT_STATUS,
 } from "../../../../../core/services/dataService/projects/mutations";
 import { useMutation, useLazyQuery } from "@apollo/client";
 import { CLICK_AWAY, ARCHIVED, ARCHIVE, UNARCHIVE } from "../../../../../core/constants";
@@ -23,7 +23,7 @@ import { EXECUTION_GROUP, TENDER_GROUP, EXPORT_GROUP } from "../../../../../core
 import { workspaceStageType } from "../../../../../core/enums";
 
 
-const useProjectCard = () => {
+const useProjectCard = ({ allProjectsRefetch }) => {
   /**
    * State displaying popper Menu,
    */
@@ -35,8 +35,8 @@ const useProjectCard = () => {
   const [openSnack, setOpenSnack] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
   const [isIconDisabled, setIsIconDisabled] = useState(false);
-  const [openPinSnack, setOpenPinSnack] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+  const [openDuplicateConfirmationDialog, setOpenDuplicateConfirmationDialog] = useState(false);
   const [projectRoles, setProjectRoles] = useState("");
   const [applicationRoles, setApplicationRoles] = useState("")
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
@@ -45,7 +45,6 @@ const useProjectCard = () => {
   const [selectedProjectData, setSelectedProjectData] = useState({});
   const [variant, setVariant] = useState("");
   const [snackMessage, setSnackMessage] = useState("");
-  const [openEditProjectSnack, setOpenEditProjectSnack] = useState(false);
 
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
@@ -101,6 +100,9 @@ const useProjectCard = () => {
     }
     setOpenDialog(item.id === MEMBER ? true : null)
 
+    if (item.id === DUPLICATE_PROJECT) {
+      setOpenDuplicateConfirmationDialog(true);
+    }
     if (item.id === ARCHIVE) {
       setConfirmationDialog(true);
       handleArchiveUpdate();
@@ -135,7 +137,7 @@ const useProjectCard = () => {
     if (successEditProject) {
       setVariant(SUCCESS);
       setSnackMessage(t("CreateProjectSuccesMessage"));
-      setOpenEditProjectSnack(true);
+      setOpenSnack(true);
     }
   };
 
@@ -225,7 +227,6 @@ const useProjectCard = () => {
   /**
    * pinning the Project
    */
-
   const pinningProject = (projectData, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked) => {
     if (pinnedProjectsData.pinned_project.length < MAX_PINNED_PROJECTS) {
       setIsIconDisabled(true);
@@ -243,10 +244,15 @@ const useProjectCard = () => {
           setIsPinnedClicked(!isPinnedClicked)
         },
         (err) => {
-          if (err.message !== t("UNIQUENESS_VIOLATION"))
-            setOpenPinSnack(true)
+          if (err.message !== t("UNIQUENESS_VIOLATION")) {
+            setSnackMessage(t("FailedToPinProject"));
+            setVariant(ERROR);
+            setOpenSnack(true);
+          }
         })
     } else {
+      setSnackMessage(t("MaxLimitReached"));
+      setVariant(ERROR);
       setOpenSnack(true);
     }
   };
@@ -272,6 +278,7 @@ const useProjectCard = () => {
       Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}/${workspaceStageType.EXECUTION}` })
     }
   };
+
   /**
    * Handling Snackbar Popup
    */
@@ -284,22 +291,12 @@ const useProjectCard = () => {
     return tagData.length < CARD_TAG_MAX_LENGTH ? tagData : tagData.substr(0, CARD_TAG_MAX_LENGTH) + "..."
   }
 
-  const handlePinSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenPinSnack(false);
-  };
-
-
-
   const closeEditProject = () => {
     setOpenEditProject(false);
   }
 
-  const handleEditProjectSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenEditProjectSnack(false);
-  };
   return {
+
     unPinnningProject,
     pinningProject,
     open,
@@ -317,8 +314,6 @@ const useProjectCard = () => {
     openConfirmationDialog,
     setConfirmationDialog,
     handleArchiveUpdate,
-    openPinSnack,
-    handlePinSnackClose,
     projectRoles,
     applicationRoles,
     openEditProject,
@@ -327,9 +322,12 @@ const useProjectCard = () => {
     handleCreateProjectDialog,
     variant,
     snackMessage,
-    openEditProjectSnack,
-    handleEditProjectSnackClose,
-    handleGropus
+    handleGropus,
+    openDuplicateConfirmationDialog,
+    setOpenDuplicateConfirmationDialog,
+    setOpenSnack,
+    setVariant,
+    setSnackMessage
   };
 };
 

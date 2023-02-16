@@ -71,3 +71,20 @@ mutation UpdateProjectWithStation($projectid:Int,
   }
 }
 `;
+
+export const DUPLICATE_PROJECT_WITHOUTDATA = gql`
+mutation CreatDuplicateProject($project_id:Int!){
+  fn_duplicate_project(args: {project_id:$project_id }) {
+    project_id
+    project_name
+    short_name
+    status
+    is_duplicate
+    selected_studies
+    tagged_type
+    created_by
+    created_at
+    updated_by
+    updated_at
+  }
+}`

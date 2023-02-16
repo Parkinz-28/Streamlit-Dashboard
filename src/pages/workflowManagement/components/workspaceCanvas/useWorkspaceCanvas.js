@@ -65,9 +65,12 @@ const useWorkspaceCanvas = (props) => {
 
   const keydownHandler = (event) => {
     let charCode = String.fromCharCode(event.which).toLowerCase();
-    if ((event.ctrlKey || event.metaKey) && charCode === 's' && !props.saveButton) {
+    if ((event.ctrlKey || event.metaKey) && charCode === 's') {
       event.preventDefault();
-      handleSaveClick();
+      reactFlowWrapper.current.focus();
+      if(!props.saveButton){
+        handleSaveClick();
+      }
     }
   };
 
@@ -108,6 +111,7 @@ const useWorkspaceCanvas = (props) => {
   }, [props.currentWorkspace.workspace_jsonb, reactFlowInstance]);
 
   useEffect(() => {
+    
     if (textNodeId) {
       setNodes((nds) =>
         nds.map((node) => {
@@ -167,6 +171,23 @@ const useWorkspaceCanvas = (props) => {
     }
   }, [taskNodeId, taskNodeText, setNodes, reverseValue]);
 
+  // TO register focus on canvas 
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      let charCode = String.fromCharCode(event.which).toLowerCase();
+      if ((event.ctrlKey || event.metaKey) && charCode === 's') {
+        event.preventDefault();
+        reactFlowWrapper.current.focus();
+        if(!props.saveButton){
+          handleSaveClick();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
 
   const addTextNode = (
@@ -222,8 +243,8 @@ const useWorkspaceCanvas = (props) => {
 
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
+  
     props.nodeSelection(node);
-
     if (node.type === taskNodeTypes.text) {
       event.preventDefault();
       event.stopPropagation();
@@ -244,7 +265,6 @@ const useWorkspaceCanvas = (props) => {
 
   const onDragOver = useCallback((event) => {
     event.preventDefault();
-    props.setSaveButton(false);
     event.dataTransfer.dropEffect = DROP_EFFECT;
   }, []);
 
@@ -310,6 +330,7 @@ const useWorkspaceCanvas = (props) => {
     onSave((nodes, edges, viewport) => {
       updateWorkspaceData(props?.currentWorkspace?.workspaceId, nodes, edges, viewport, onSuccess);
 
+      props.setSaveButton(false);
     });
   };
 
@@ -452,8 +473,8 @@ const useWorkspaceCanvas = (props) => {
   }
 
   const textNodeHandler = (e, data) => {
-    setNodeText(e.target.value)
     props.setSaveButton(false)
+    setNodeText(e.target.value)
   }
   const studyOrStageChange = (label) => {
     setStudyOrStageLabel(label)

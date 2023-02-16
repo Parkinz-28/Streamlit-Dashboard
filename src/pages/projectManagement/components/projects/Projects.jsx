@@ -7,7 +7,7 @@ import { makeStyles } from '@mui/styles';
 import { useTranslation } from 'react-i18next'
 import { Info } from "@hitachivantara/uikit-react-icons";
 
-function Projects({ initialDisplay, searchDisplay, dataSearchProjects, loadingSearchProjects, searchValue, display, isPinnedClicked, setIsPinnedClicked, allProjectsData, allProjectsLoading, displayClearAll, allProjectsCalled }) {
+function Projects({ initialDisplay, searchDisplay, dataSearchProjects, loadingSearchProjects, searchValue, display, isPinnedClicked, setIsPinnedClicked, allProjectsData, allProjectsLoading, displayClearAll, allProjectsCalled, allProjectsRefetch }) {
 
     const { t } = useTranslation();
     const { pinnedProjectsData, count, fetchMore, projectStatusInfo } = useProjectGridView();
@@ -43,7 +43,7 @@ function Projects({ initialDisplay, searchDisplay, dataSearchProjects, loadingSe
                 <>
                     <HvTypography className={pageStyles.textStyles}>{t("Pinned")}</HvTypography>
                     <HvSimpleGrid breakpoints={[{ minWidth: 1090, cols: 4, spacing: "md" }, { minWidth: 980, cols: 3, spacing: "md" }, { minWidth: 755, cols: 2, spacing: "sm" }, { minWidth: 600, cols: 1, spacing: "sm" }]} spacing="sm">
-                        {sortedProjects.map((e) => { return <ProjectCard projectStatusInfo={projectStatusInfo} data={e.project} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} /> })}
+                        {sortedProjects.map((e) => { return <ProjectCard projectStatusInfo={projectStatusInfo} data={e.project} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} /> })}
                     </HvSimpleGrid >
                     <hr className={pageStyles.rulerStyles} />
                     <HvTypography className={pageStyles.textStyles}>{t("All")}</HvTypography>
@@ -58,12 +58,12 @@ function Projects({ initialDisplay, searchDisplay, dataSearchProjects, loadingSe
             >
                 {initialDisplay ? allProjectsLoading ? <HvLoading className={pageStyles.centerLoader}></HvLoading> : allProjectsData?.search_projects?.length === 0 ? (displayClearAll ? <HvEmptyState title={`${t("YourSearch")} ${t("NotMatch")} `} icon={<Info />} /> : "") :
                     <HvSimpleGrid breakpoints={[{ minWidth: 1090, cols: 4, spacing: "md" }, { minWidth: 980, cols: 3, spacing: "md" }, { minWidth: 755, cols: 2, spacing: "sm" }, { minWidth: 600, cols: 1, spacing: "sm" }]} spacing="sm">
-                        {allProjectsData?.search_projects.slice(0, count).map((e) => { return <ProjectCard projectStatusInfo={projectStatusInfo} data={e} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} /> })}
+                        {allProjectsData?.search_projects.slice(0, count).map((e) => { return <ProjectCard projectStatusInfo={projectStatusInfo} data={e} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} /> })}
                     </HvSimpleGrid > : ""}
             </InfiniteScroll>}
             {searchDisplay ? loadingSearchProjects ? <HvLoading className={pageStyles.centerLoader}></HvLoading> : dataSearchProjects?.project.length == 0 ? <HvEmptyState title={`${t("YourSearch")} - "${searchValue}" - ${t("NotMatch")} `} icon={<Info />} /> :
                 <HvSimpleGrid breakpoints={[{ minWidth: 1090, cols: 4, spacing: "md" }, { minWidth: 980, cols: 3, spacing: "md" }, { minWidth: 755, cols: 2, spacing: "sm" }, { minWidth: 600, cols: 1, spacing: "sm" }]} spacing="sm">
-                    {dataSearchProjects?.project.map((e) => { return <ProjectCard projectStatusInfo={projectStatusInfo} data={e} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} /> })}
+                    {dataSearchProjects?.project.map((e) => { return <ProjectCard projectStatusInfo={projectStatusInfo} data={e} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} /> })}
                 </HvSimpleGrid > : ""}
         </HvContainer>
     )
