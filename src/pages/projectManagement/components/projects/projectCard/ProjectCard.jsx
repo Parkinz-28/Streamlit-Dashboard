@@ -8,7 +8,7 @@ import useProjectCard from './useProjectCard'
 import PopperComponent from "./PopperComponent";
 import { ICONS } from "../../../../../assets/icons/icons"
 import { HvTimeAgo } from "@hitachivantara/uikit-react-lab"
-import { MAX_TAGS, UNARCHIVE, ARCHIVE, EDIT_PROJECT } from "./../../../../../core/constants";
+import { MAX_TAGS, UNARCHIVE, ARCHIVE, EDIT_PROJECT, DUPLICATE_PROJECT } from "./../../../../../core/constants";
 import { SnackBarView } from "../../../../../components";
 import ProjectMembers from '../../dialogs/projectMembers/projectMembersView'
 import ProjectStatus from './ProjectStatus'
@@ -16,8 +16,9 @@ import ConfirmationDialogView from '../../../../../components/confirmationDialog
 import { PRIVILEGES } from "./../../../../../core/constants";
 import CreateNewProject from '../../dialogs/createNewProject/createNewProjectView'
 import { SHOW_TAGS } from "../../../../../core/config"
+import DuplicateProjectDialogView from '../../dialogs/duplicateProject/DuplicateProjectDialogView'
 
-function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked, editProject, selectedProject }) {
+function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked, editProject, selectedProject, allProjectsRefetch }) {
     const { t } = useTranslation();
     const {
         unPinnningProject,
@@ -30,10 +31,6 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
         open,
         closeMemberDialog,
         openDialog,
-        ellipsisDisplay,
-        
-        openPinSnack,
-        handlePinSnackClose,
         openConfirmationDialog,
         setConfirmationDialog,
         handleArchiveUpdate,
@@ -44,10 +41,13 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
         handleCreateProjectDialog,
         variant,
         snackMessage,
-        openEditProjectSnack,
-        handleEditProjectSnackClose,
-        handleGropus
-    } = useProjectCard();
+        handleGropus,
+        openDuplicateConfirmationDialog,
+        setOpenDuplicateConfirmationDialog,
+        setOpenSnack,
+        setVariant,
+        setSnackMessage
+    } = useProjectCard({ allProjectsRefetch });
     let stateViewer = (applicationRoles && applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.EDIT_PROJECT_STATUS) || (projectRoles && projectRoles.map((e) => (e.scope_id)).includes(data.project_id)))
     const useStyles = makeStyles((theme) => ({
         tagLabel: {
@@ -162,6 +162,7 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
     const dropDownMenus = data.status === projectStatus.ARCHIVED ?
         [
             { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
+            { id: DUPLICATE_PROJECT, label: t("DuplicateProjectLabel"), icon: <img src={ICONS.DUPLICATE} /> },
             data.status === projectStatus.ARCHIVED ? { id: UNARCHIVE, label: t("UnarchiveLabel"), icon: <ArchiveDropUp /> } :
                 { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
         ]
@@ -169,11 +170,13 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
         data.status === projectStatus.COMPLETED ?
             [
                 { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
+                { id: DUPLICATE_PROJECT, label: t("DuplicateProjectLabel"), icon: <img src={ICONS.DUPLICATE} /> },
                 { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
             ]
             :
             [
                 { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
+                { id: DUPLICATE_PROJECT, label: t("DuplicateProjectLabel"), icon: <img src={ICONS.DUPLICATE} /> },
                 data.status === projectStatus.ARCHIVED ? { id: UNARCHIVE, label: t("UnarchiveLabel"), icon: <ArchiveDropUp /> } :
                     { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> }
             ];
@@ -208,7 +211,7 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
                         </HvGrid>
                         <HvGrid item xs={3} className={pageStyles.rightContainer}>
                             <HvButton id={"pinnedIcon_" + [data.project_name]} icon>{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? < Pin onClick={() => pinningProject(data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked)} /> : <PinSelected onClick={() => unPinnningProject(data, isPinnedClicked, setIsPinnedClicked)} />}</HvButton>
-                            { <HvDropDownMenu
+                            {<HvDropDownMenu
                                 className={pageStyles.moreActionsButton}
                                 key={data.project_name}
                                 id={data.project_name}
@@ -235,7 +238,7 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
                             }
                             {
                                 openEditProject && (
-                                    <CreateNewProject handleCreateProjectDialog={handleCreateProjectDialog} selectedProjectData={selectedProjectData} projectId={data.project_id} openEditProject={openEditProject}/>
+                                    <CreateNewProject handleCreateProjectDialog={handleCreateProjectDialog} selectedProjectData={selectedProjectData} projectId={data.project_id} openEditProject={openEditProject} />
                                 )
                             }
                             <PopperComponent panelOpen={open} anchorEl={anchorEl} setAnchorEl={setAnchorEl} data={data} />
@@ -250,25 +253,14 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
                 {generateStatusButtons(data)}
             </HvCardContent>
             <HvActionBar className={pageStyles.actionCardStyles}>
-            <HvGrid className={pageStyles.bottomContainerLeft}><img src={ICONS.TIMEMINI} /><HvTypography id={"timeAgoText_" + [data.project_name]}><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography></HvGrid>
+                <HvGrid className={pageStyles.bottomContainerLeft}><img src={ICONS.TIMEMINI} /><HvTypography id={"timeAgoText_" + [data.project_name]}><HvTimeAgo timestamp={new Date(data.updated_at).getTime() || new Date(data.created_at).getTime()} /></HvTypography></HvGrid>
                 <ProjectStatus data={data} />
             </HvActionBar>
             {openConfirmationDialog && <ConfirmationDialogView isArchive={true} onConfirmation={() => { handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked) }} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+            {openDuplicateConfirmationDialog && <DuplicateProjectDialogView projectId={data.project_id} confirmationMsg={openDuplicateConfirmationDialog} setConfirmationMsg={setOpenDuplicateConfirmationDialog} setOpenSnack={setOpenSnack} setVariant={setVariant} setSnackMessage={setSnackMessage} allProjectsRefetch={allProjectsRefetch} />}
             <SnackBarView
                 openSnack={openSnack}
                 handleSnackClose={handleSnackClose}
-                snackMessage={t("MaxLimitReached")}
-                variant="error"
-            />
-            <SnackBarView
-                openSnack={openPinSnack}
-                handleSnackClose={handlePinSnackClose}
-                snackMessage={t("FailedToPinProject")}
-                variant="error"
-            />
-            <SnackBarView
-                openSnack={openEditProjectSnack}
-                handleSnackClose={handleEditProjectSnackClose}
                 snackMessage={snackMessage}
                 variant={variant}
             />
