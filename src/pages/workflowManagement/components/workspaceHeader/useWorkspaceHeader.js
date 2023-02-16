@@ -40,8 +40,10 @@ const useWorkspaceHeader = (props) => {
   const handleStageChange = (selection) => {
     stages.map(obj => selection.label === obj.label);
     if (!props.saveButton) {
-      props.setTempStage(selection.data);
-      props.studyOrStageChange(STAGE);
+      if(props.stage !== selection.data){
+        props.setTempStage(selection.data);
+        props.studyOrStageChange(STAGE);
+      }
     } else{
        props.setStage(selection.data);
        props.setStudyFlag(!props.studyFlag);
