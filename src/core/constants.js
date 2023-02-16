@@ -165,7 +165,11 @@ export const ERRORS_MESSAGES = {
     "Float": "Invalid Input type"
 }
 
-
+export const FLOAT = "float"
+export const VECTOR = "vector"
+export const COMPLEX = "complex"
+export const INVALID_VALUE = "invalid value"
+export const STRING = "string"
 
 
 
