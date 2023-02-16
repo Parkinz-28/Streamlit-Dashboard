@@ -297,7 +297,6 @@ const useCreateNewProject = (props) => {
    */
   const onKeyDownInput = (event) => {
     if (event.key === ENTER) {
-      setKeyDownValue(event.target.value);
       handleSubmit(onSubmit());
     }
   };
@@ -425,7 +424,8 @@ const useCreateNewProject = (props) => {
     studyCountCheck,
     handleStationCheck,
     studyCount,
-    onKeyDownInput
+    onKeyDownInput,
+    setKeyDownValue
   };
 };
 

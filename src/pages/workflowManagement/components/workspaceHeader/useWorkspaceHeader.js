@@ -41,11 +41,21 @@ const useWorkspaceHeader = (props) => {
     stages.map(obj => selection.label === obj.label);
     props.setStage(selection.data);
     if (!props.saveButton) {
+<<<<<<< HEAD
       props.setTempStage(selection.data);
       props.studyOrStageChange(STAGE);
     } else {
       props.setStage(selection.data);
       props.setStudyFlag(!props.studyFlag);
+=======
+      if(props.stage !== selection.data){
+        props.setTempStage(selection.data);
+        props.studyOrStageChange(STAGE);
+      }
+    } else{
+       props.setStage(selection.data);
+       props.setStudyFlag(!props.studyFlag);
+>>>>>>> 6a0fce45c75b3774bda3d6b76307b82e271a84da
     }
     props.setOpenDrawer(false);
     props.setPanel(false);
