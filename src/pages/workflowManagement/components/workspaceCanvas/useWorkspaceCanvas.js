@@ -12,7 +12,7 @@ import { setProjectIconClick, setWorkSpaceMsg } from "../../useWorkspaceManageme
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
-
+import { STAGE, STUDY } from "../../../../core/constants";
 const nodeTypes = {
   text: planeTextNode,
   task: TaskNode,
@@ -46,7 +46,8 @@ const useWorkspaceCanvas = (props) => {
   const [reverseValue, setReverseValue] = useState(false);
   const [taskNodeStatus, setTaskNodeStatus] = useState();
   const [contextNode, setcontextNode] = useState()
-
+  const [stageData, setTempStage] = useState()
+  const [studyOrStageLabel, setStudyOrStageLabel] = useState();
 
   const Navigate = useNavigate();
   const openPopper = Boolean(anchorEl);
@@ -62,18 +63,21 @@ const useWorkspaceCanvas = (props) => {
 
   const keydownHandler = (event) => {
     let charCode = String.fromCharCode(event.which).toLowerCase();
-    if ((event.ctrlKey || event.metaKey) && charCode === 's' && !props.saveButton) {
+    if ((event.ctrlKey || event.metaKey) && charCode === 's') {
       event.preventDefault();
-      handleSaveClick();
+      reactFlowWrapper.current.focus();
+      if(!props.saveButton){
+        handleSaveClick();
+      }
     }
   };
-  const escFunction = useCallback((event) => {
+  const escFunction = (event) => {
     if (event.key === ESCAPE) {
       setOpenDrawer(false);
       setPanel(false)
+      unSelectAllNodes();
     }
-  }, []);
-
+  };
   useEffect(() => {
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
       const allTaskNodes = JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb }))
@@ -99,6 +103,7 @@ const useWorkspaceCanvas = (props) => {
   }, [props.currentWorkspace.workspace_jsonb, reactFlowInstance]);
 
   useEffect(() => {
+    
     if (textNodeId) {
       setNodes((nds) =>
         nds.map((node) => {
@@ -143,7 +148,7 @@ const useWorkspaceCanvas = (props) => {
               id: node.id,
               label: taskNodeText,
               taskId: node.data.taskId,
-              workspaceId: props.currentWorkspace.workspace_id,
+              workspaceId: props.currentWorkspace.workspaceId,
               setTaskNodeText,
               findDuplicate,
               reverseValue,
@@ -158,6 +163,23 @@ const useWorkspaceCanvas = (props) => {
     }
   }, [taskNodeId, taskNodeText, setNodes, reverseValue]);
 
+  // TO register focus on canvas 
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      let charCode = String.fromCharCode(event.which).toLowerCase();
+      if ((event.ctrlKey || event.metaKey) && charCode === 's') {
+        event.preventDefault();
+        reactFlowWrapper.current.focus();
+        if(!props.saveButton){
+          handleSaveClick();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   const getId = () => `${reactFlowInstance.getNodes().length + 1}`;
 
@@ -210,12 +232,13 @@ const useWorkspaceCanvas = (props) => {
 
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
+  
     props.nodeSelection(node);
-
     if (node.type === taskNodeTypes.text) {
       event.preventDefault();
       event.stopPropagation();
-      return
+      setPanel(false)
+      return;
 
     } else {
       event.preventDefault();
@@ -231,7 +254,6 @@ const useWorkspaceCanvas = (props) => {
 
   const onDragOver = useCallback((event) => {
     event.preventDefault();
-    props.setSaveButton(false);
     event.dataTransfer.dropEffect = DROP_EFFECT;
   }, []);
 
@@ -269,7 +291,7 @@ const useWorkspaceCanvas = (props) => {
         type: taskNodeTypes.task,
         position,
         data: { label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name, 
-        workspaceId: props.currentWorkspace.workspace_id, setTaskNodeStatus },
+        workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus },
       };
       props.setSaveButton(false);
       reactFlowInstance.addNodes(newNode);
@@ -301,6 +323,7 @@ const useWorkspaceCanvas = (props) => {
   const handleSaveClick = (onSuccess) => {
     onSave((nodes, edges, viewport) => {
       updateWorkspaceData(props?.currentWorkspace?.workspaceId, nodes, edges, viewport, onSuccess);
+      props.setSaveButton(false);
     });
   };
 
@@ -428,10 +451,11 @@ const useWorkspaceCanvas = (props) => {
   }
 
   const textNodeHandler = (e, data) => {
-    setNodeText(e.target.value)
     props.setSaveButton(false)
+    setNodeText(e.target.value)
   }
-  const studyOrStageChange = () => {
+  const studyOrStageChange = (label) => {
+    setStudyOrStageLabel(label)
     setConfirmationDialog(true);
   }
 
@@ -439,7 +463,10 @@ const useWorkspaceCanvas = (props) => {
   const handleSaveConfirmation = () => {
     handleSaveClick();
     setSelection(index);
-    if (study?.study_id) {
+    if(studyOrStageLabel === STAGE){
+      props.setStage(stageData);
+    }
+    if (studyOrStageLabel === STUDY) {
       props.setStudyId(study.study_id);
     }
     props.setStudyFlag(!props.studyFlag)
@@ -452,9 +479,11 @@ const useWorkspaceCanvas = (props) => {
   const confirmationDialogClose = () => {
     props.setSaveButton(true)
     setSelection(index);
-    props.setStudyId(study?.study_id);
-    if (study?.study_id) {
-      props.setStudyId(study?.study_id);
+    if(studyOrStageLabel === STAGE){
+      props.setStage(stageData);
+    }
+    if (studyOrStageLabel === STUDY) {
+      props.setStudyId(study.study_id);
     }
     props.setStudyFlag(!props.studyFlag)
     if (workSpaceSliceInfo.projectIconClick) {
@@ -553,7 +582,8 @@ const useWorkspaceCanvas = (props) => {
     taskNodeStatus,
     useCloseIfOutsideWindow,
     paneContextHandler,
-    contextNode
+    contextNode,
+    setTempStage
   };
 };
 

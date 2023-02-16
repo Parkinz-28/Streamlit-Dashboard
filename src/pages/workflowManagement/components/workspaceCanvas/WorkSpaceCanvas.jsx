@@ -107,7 +107,8 @@ const WorkSpaceCanvas = (props) => {
     taskNodeStatus,
     useCloseIfOutsideWindow,
     contextNode,
-    paneContextHandler
+    paneContextHandler,
+    setTempStage
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
@@ -118,8 +119,8 @@ const WorkSpaceCanvas = (props) => {
 
   return (
     <>
-      <div className={classes.mainWrapper} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
-        <WorkspaceHeaderView studyFlag={props.studyFlag}
+      <div ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
+        <WorkspaceHeaderView setTempStage={setTempStage} studyFlag={props.studyFlag}
 						setStudyFlag={props.setStudyFlag} setStudy={setStudy} studyOrStageChange={studyOrStageChange} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex}/>
         <ReactFlowProvider >
           <div className={classes.wrapperStyle}>
@@ -159,7 +160,7 @@ const WorkSpaceCanvas = (props) => {
               </ReactFlow>
             </div>
             {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
-            {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspace_id} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} getTaskNodeStatus={taskNodeStatus} />}
+            {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspaceId} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} getTaskNodeStatus={taskNodeStatus} />}
           </div>
         </ReactFlowProvider>
         {openConfirmationDialog && <ConfirmationDialogView onConfirmation={() => handleSaveConfirmation(true)} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} confirmationDialogClose={confirmationDialogClose} />}

@@ -163,7 +163,8 @@ function CreateNewProject(props) {
     studySelectionCheck,
     studyCount,
     handleStationCheck,
-    onKeyDownInput
+    onKeyDownInput,
+    setKeyDownValue
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
@@ -306,6 +307,7 @@ function CreateNewProject(props) {
                         onBlur={(evt, value) =>
                           setValue(name, value, { shouldValidate: true })
                         }
+                        onChange={(event, value) =>{setValue(name, value); setKeyDownValue(event.target.value)}}
                       />
                     )}
                   />
