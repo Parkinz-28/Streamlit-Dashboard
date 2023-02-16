@@ -85,8 +85,8 @@ const useDataBinding = (props) => {
     }
     if (output.hasOwnProperty(pVal)) {
       setPath(output[pVal].path);
-      setValue("boundValue", output[pVal].value);
-      setTargetValue(output[pVal].value ? output[pVal].value : EMPTY_VAL);
+      setValue("boundValue", output[pVal].VALUE);
+      setTargetValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
     }
   }, [paramValue])
 
@@ -141,7 +141,7 @@ const useDataBinding = (props) => {
       createParameters(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
       setOutput(outputData);
       const result = Object.entries(outputData).map((data) => {
-        return `${data[0]} (${data[1].value ? data[1].value : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`
+        return `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`
       });
       setParameter(result);
       focusNextElement();
