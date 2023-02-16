@@ -261,8 +261,6 @@ const useWorkspaceCanvas = (props) => {
       setnextNodeId(nextNodeId + 1)
       let nodeId = nextNodeId.toString()
 
-      let count = 0
-
       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
       const data = JSON.parse(event.dataTransfer.getData("application/reactflow"));
 
@@ -271,39 +269,15 @@ const useWorkspaceCanvas = (props) => {
         y: event.clientY - 85 - reactFlowBounds.top,
       });
 
-
-      const allNodes = reactFlowInstance.getNodes()
-
-      const newCountArr = []
-
-      allNodes.map((n) => {
-        if (data.task_name === n.data.taskName) {
-          count = count + 1
-          let getLabelValue = n.data.label.substring(n.data.label.indexOf(' ') + 1);
-          let getLastLabelCount =  getLabelValue.substring(n.data.label.indexOf(' ') + 1)
-          newCountArr.push(getLastLabelCount)
-          return count
-        }
-      })
-
-      newCountArr.push(count)
-      
-      for (let i = 0; i <= newCountArr.length; i++) {
-        if (count < newCountArr[i]) {
-          count = +newCountArr[i] + 1
-        }
-      }
-
       const newNode = {
         id: nodeId,
         type: taskNodeTypes.task,
         position,
         data: {
-          label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name,
+          label: `${data?.task_name} ${nodeId}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name,
           workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus
         },
       };
-
 
       props.setSaveButton(false);
       reactFlowInstance.addNodes(newNode);
@@ -427,9 +401,11 @@ const useWorkspaceCanvas = (props) => {
     if (item.id === 2) {
       setAnchorEl(anchorEl ? null : event.currentTarget);
     }
+    //for deleting text nodes
     if (item.id === 3) {
       deleteNodes(textNodeId)
     }
+    //for deleteing task nodes
     if (item.id === 6) {
       setDeleteNodeConfirmation(true)
     }
