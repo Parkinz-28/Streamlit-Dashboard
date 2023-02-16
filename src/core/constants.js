@@ -158,11 +158,6 @@ export const VALUE = "value"
 export const OBJECT = "object"
 export const CHECKBOX = "Checkbox"
 export const STAGE = "Stage"
-export const NUMBER_REGX = /^[-+]?[0-9]\d*$/;
-export const FLOAT_REGX = /^\d+(\.\d+)?$/;
-export const STRING_REGX = /^[-+.a-zA-Z0-9]\d*$/;
-export const VECTOR_REGX = /^[+-.;,0-9]+$/;
-export const COMPLEX_REGX = /^[+-]?(\d+\.?\d*i)$/;
 
 export const ERRORS_MESSAGES = {
     "Required": "This field is required",

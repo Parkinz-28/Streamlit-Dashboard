@@ -221,6 +221,7 @@
     "ExportToCSVSubTitle" : "Pick from the list of parameters below which you would like to be included in the export",
     "Parameter" : "Parameter",
     "Guiunit" : "guiunit",
-    "Value" : "value"
+    "Value" : "value",
+    "ValidationError" : "Validation Error"
 
 }

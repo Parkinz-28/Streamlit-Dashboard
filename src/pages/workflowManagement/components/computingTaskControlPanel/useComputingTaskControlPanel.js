@@ -19,6 +19,9 @@ const useComputingTaskControlPanel = (props) => {
   const [modelData, setModelData] = useState(initialData);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
 
+  const [checkError, setCheckError] = useState(false);
+  const [showError, setShowError] = useState(false);
+
   useEffect(() => {
     setModelData(initialData);
     getTaskDetailsInOut();
@@ -160,7 +163,10 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const checkIsValid = () => {
+    setCheckError(true);
+    setTimeout(()=>{setCheckError(false)},1000);
     return false;
+  
   }
 
   const handlePanelClose = () => {
@@ -171,7 +177,10 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   return {
-    modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus,checkIsValid
+    modelData, anchorEl, open, panelToggle, calutating, displayPanel, 
+    handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, 
+    handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
+    showError, setShowError
   };
 };
 

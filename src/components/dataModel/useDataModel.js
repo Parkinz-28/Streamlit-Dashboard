@@ -1,13 +1,18 @@
-import { PARAMETER, NODES, PROPS,NUMBER_REGX,FLOAT_REGX,VECTOR_REGX,STRING_REGX,COMPLEX_REGX,ERRORS_MESSAGES } from "../../core/constants";
-import { useState } from "react";
-import * as yup from "yup";
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useForm } from "react-hook-form";
+import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, INVALID_VALUE, GROUP } from "../../core/constants";
+import { useState, useEffect } from "react";
+import {checkInputType} from "../../core/utilities/valueTypeValidation";
+import { dataModelInputTypeEnum } from "../../core/enums";
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
   const [showTextModel, setShowTextModel] = useState(false);
   const [editInputInfo, setEditInputInfo] = useState();
+
+  useEffect(() => {
+    if(props.checkError) {
+      checkAllErrors(displayJson);
+    }
+  }, [props.checkError]);
 
   const processObjectToArray = (modelData) => {
     let output = [];
@@ -40,6 +45,22 @@ const useDataModel = (props) => {
 
   const [processedJson, setProcessedJson] = useState(processObjectToArray(modelData));
 
+
+  const checkAllErrors = (pJson)=> {
+    for(let item of pJson) {
+      if(item.type == GROUP) {
+        checkAllErrors(item.nodes);
+      } else if(item.type == PARAMETER) {
+        for(let prop of item.props) {
+          if(prop.ui_type == dataModelInputTypeEnum.Textbox && prop.validation_rules && prop.validation_rules.length) {
+            console.log(prop);
+            validateInput(prop,prop.value);
+          }
+        }
+      }
+    }
+  }
+
   const updateModelJson = (path, value, isValidate = false) => {
     if (isValidate) {
       validateInput(path, value);
@@ -64,6 +85,7 @@ const useDataModel = (props) => {
       splitPath.splice(splitPath.length - 1, 1, ['isErrorMessages']);
       let errorPath = splitPath.join('.');
       if (errors.length) {
+        props.setShowError(true);
         setPropValue(modelData, errorPath, errors);
         setProcessedJson(processObjectToArray(modelData));
       } else {
@@ -83,7 +105,7 @@ const useDataModel = (props) => {
   const isCheckValidInput = (value, errorRule, errors) => {
     if(value == 0) {
       errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
-    } else if(!value.match(NUMBER_REGX) && !value.match(STRING_REGX) && !value.match(FLOAT_REGX) && !value.match(VECTOR_REGX) && !value.match(COMPLEX_REGX)) {
+    } else if(checkInputType(value) == INVALID_VALUE) {
       errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
     }
     return errors;
