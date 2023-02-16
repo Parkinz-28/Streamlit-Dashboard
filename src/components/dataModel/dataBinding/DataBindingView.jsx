@@ -120,7 +120,7 @@ const DataBindingView = (props) => {
   const { handleChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
     inputRef, setOpen, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, setOperator,
-    onSubmit, control, setValue, targetValue, sourceTargetUnit, value } = useDataBinding(props);
+    onSubmit, control, setValue, targetValue, sourceTargetUnit, operatorDropdownValue } = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.label, taskId: data.taskId })).slice(0, 6);
   const paramValues = suggestionParamList.map((label, id) => ({ id: String(id), label })).slice(0, 6);
@@ -237,12 +237,12 @@ const DataBindingView = (props) => {
                             name={name}
                             id="dropdownOperator"
                             aria-label="Single selection"
+                            values={operatorDropdownValue}
                             onChange={(selection) => {
-                              setOperator(selection?.label);
                               const value = selection?.label;
-                              setValue(name, value, { shouldValidate: true });
+                              setValue(name, value);
+                              setOperator(selection?.label);
                             }}
-                            values={value}
                           />)
                         } />
                     </HvGrid>

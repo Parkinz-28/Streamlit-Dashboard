@@ -29,12 +29,13 @@ const useDataBinding = (props) => {
   const [operator, setOperator] = useState('*');
   const [path, setPath] = useState("");
 
-  const value = [
+  const initialValue = [
     { id: "id-1", label: "*", selected: true },
     { id: "id-2", label: "/" },
     { id: "id-3", label: "+" },
     { id: "id-4", label: "-" },
   ];
+  const [operatorDropdownValue, setOperatorDropdownValue] = useState(initialValue);
 
   props.nodes?.filter((data) => {
     if (data.type === TASK.toLowerCase() && !data.selected) {
@@ -53,6 +54,8 @@ const useDataBinding = (props) => {
     parameter: yup
       .string()
       .required(t("ParamMsg")),
+    targetUnitValue: yup
+      .string()
   });
 
   const {
@@ -87,8 +90,21 @@ const useDataBinding = (props) => {
       setPath(output[pVal].path);
       setValue("boundValue", output[pVal].VALUE);
       setTargetValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
+      const targetUnitVal = getValues("unit");
+      if (targetUnitVal && output[pVal].guiunit && targetUnitVal !== output[pVal].guiunit) {
+        setSourceTargetUnit(true);
+      }
     }
-  }, [paramValue])
+  }, [paramValue]);
+
+  useEffect(() => {
+    if (sourceTargetUnit && targetValue && unitTargetValue) {
+      // if(num)
+      const result = eval(targetValue + operator + unitTargetValue);
+      console.log(typeof targetValue, "unitTargetValue=> called", typeof unitTargetValue, operator, result);
+    }
+
+  }, [unitTargetValue, operator]);
 
   const parseStatus = (name) => {
     return errors?.[name] ? INVALID : VALID;
@@ -165,7 +181,7 @@ const useDataBinding = (props) => {
     handleChange, handleSelection, open, suggestionList, setSuggestionList, taskValue, openParam,
     setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, setUnitTargetValue,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
-    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, value
+    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, operatorDropdownValue
   };
 
 };
