@@ -55,7 +55,6 @@ const useDataModelTable = (props, classes) => {
             accessor: "description",
             cellType: "alpha-numeric",
             Cell: (cellData) => {
-                {{console.log(cellData.row.original)}}
                 return (
                     <>
                         <HvStack item direction="row" spacing={0} className={classes.rightBase}>
