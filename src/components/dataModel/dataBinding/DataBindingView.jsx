@@ -97,10 +97,21 @@ const useStyles = makeStyles((theme) => ({
       color: `${theme.hv.palette.atmosphere.atmo5}`,
     }
   },
-  emptySuggestionStyle: {
+  emptyTaskSuggestionStyle: {
     "& .HvEmptyState-containerMessageOnly": {
-      marginTop: 7,
-      marginRight: 24,
+      marginTop: 8,
+      marginRight: 25,
+      gap: 8,
+      alignItems: "flex-start"
+    },
+    "& .HvTypography-normalText": {
+      color: theme.hv.palette.semantic.sema3,
+    }
+  },
+  emptyParamSuggestionStyle: {
+    "& .HvEmptyState-containerMessageOnly": {
+      marginTop: 8,
+      marginLeft: 8,
       gap: 8,
       alignItems: "flex-start"
     },
@@ -177,7 +188,7 @@ const DataBindingView = (props) => {
                         suggestionValues={values}
                       />
                       {values.length === 0 && taskValue !== "" && (
-                        <div className={classes.emptySuggestionStyle}>
+                        <div className={classes.emptyTaskSuggestionStyle}>
                           <HvEmptyState message={t('InvalidTaskMessage')} icon={<img src={ICONS.INFORMATION} />} />
                         </div>
                       )}
@@ -215,7 +226,7 @@ const DataBindingView = (props) => {
                         suggestionValues={paramValues}
                       />
                       {paramValues.length === 0 && paramValue !== "" && (
-                        <div className={classes.emptySuggestionStyle}>
+                        <div className={classes.emptyParamSuggestionStyle}>
                           <HvEmptyState message={t("InvalidParameterMessage")} icon={<img src={ICONS.INFORMATION} />} />
                         </div>
                       )}
