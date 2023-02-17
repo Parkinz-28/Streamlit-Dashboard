@@ -1,0 +1,68 @@
+import {
+  HvDialog,
+  HvDialogTitle,
+  HvDialogContent,
+  HvDialogActions,
+  HvButton
+} from "@hitachivantara/uikit-react-core";
+import { Save } from "@hitachivantara/uikit-react-icons";
+import { useTranslation } from 'react-i18next';
+import useDuplicateProjectDialog from "./useDuplicateProjectDialog";
+import { makeStyles } from "@mui/styles";
+import { SnackBarView } from "../../../../../components";
+
+const useStyles = makeStyles((theme) => ({
+  papperStyle: {
+    backgroundColor: theme.hv.palette.atmosphere.atmo6,
+    "& .HvDialog-paper": {
+      maxWidth: 429,
+      maxHeight: 207
+    }
+  },
+  dialogStyles: {
+    display: "flex"
+  },
+  clearDataStyles: {
+    backgroundColor: theme.hv.palette.atmosphere.atmo7,
+    color: theme.hv.palette.accent.acce1
+  },
+  dialogContentStyles: {
+    paddingLeft: 55,
+    paddingRight: 55
+  }
+}));
+
+const DuplicateProjectDialogView = (props) => {
+  const { t } = useTranslation();
+  const { handleClose, handleClickOKWithoutData, handleClickOKWithData } = useDuplicateProjectDialog(props);
+  const classes = useStyles();
+  return (
+    <HvDialog
+      open={props.confirmationMsg}
+      onClose={handleClose}
+      aria-labelledby="alert-dialog-title"
+      aria-describedby="alert-dialog-description"
+      className={classes.papperStyle}
+    >
+      <HvDialogTitle id="alert-dialog-title">
+        <div className={classes.dialogStyles}><Save />{t("DuplicateConfirmationHeader")}</div>
+      </HvDialogTitle>
+      <HvDialogContent className={classes.dialogContentStyles}>
+        {t("DuplicateConfirmationMsg")}
+      </HvDialogContent>
+      <HvDialogActions>
+        <HvButton onClick={handleClose} category="ghost">{t("Cancel")}</HvButton>
+        <HvButton onClick={handleClickOKWithoutData} category="ghost" className={classes.clearDataStyles}>{t("ClearData")}</HvButton>
+        <HvButton onClick={handleClickOKWithData} autoFocus disabled>{t("KeepData")}</HvButton>
+      </HvDialogActions>
+    </HvDialog >
+  );
+}
+
+DuplicateProjectDialogView.propTypes = {
+}
+
+DuplicateProjectDialogView.defaultProps = {
+}
+
+export default DuplicateProjectDialogView;

@@ -47,7 +47,8 @@ function ProjectManagementView(props) {
     isPinnedClicked,
     setIsPinnedClicked,
     allProjectsLoading,
-    allProjectsCalled
+    allProjectsCalled,
+    allProjectsRefetch
   } = useProjectManagement();
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
@@ -133,7 +134,7 @@ function ProjectManagementView(props) {
         {display ? <TagFilters users={usersData?.search_users_for_assigned_roles} states={stateData} projectTags={projectsTagData?.view_project_tags} applyFilterData={applyFilterData} setApplyFilterData={setApplyFilterData} displayClearAll={displayClearAll} studyTags={props.studyTags} /> : ""}
       </HvContainer>
       <HvGrid item lg={12} className={`${display ? styling.gridItemFilterPadding : styling.gridItemtopPadding}`}>
-        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} display={display} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsData={allProjectsData} allProjectsLoading={allProjectsLoading} displayClearAll={displayClearAll} allProjectsCalled={allProjectsCalled} /> : ""}
+        {projectDisplayType === "Grid" ? <Projects initialDisplay={initialDisplay} searchDisplay={searchDisplay} dataSearchProjects={dataSearchProjects} loadingSearchProjects={loadingSearchProjects} searchValue={searchValue} display={display} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsData={allProjectsData} allProjectsLoading={allProjectsLoading} displayClearAll={displayClearAll} allProjectsCalled={allProjectsCalled} allProjectsRefetch={allProjectsRefetch} /> : ""}
       </HvGrid>
       <SnackBarView
         id="snackBar"
