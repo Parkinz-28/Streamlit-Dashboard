@@ -55,6 +55,7 @@ import Flow from "./Flow.svg";
 import Text from "./Text.svg";
 import Bind from "./Bind.svg";
 import BindTitle from "./Bind-title.svg";
+import Duplicate from "./Duplicate.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -114,4 +115,5 @@ export const ICONS = {
   TEXT: Text,
   BIND: Bind,
   BINDTITLE: BindTitle,
+  DUPLICATE: Duplicate
 };

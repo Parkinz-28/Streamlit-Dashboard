@@ -147,6 +147,7 @@ export const BIND_TASK = "task"
 export const BIND_PARAM = "parameter"
 export const BIND_VALUE = "boundValue"
 export const EMPTY_VAL = "--"
+export const DUPLICATE_PROJECT = "duplicateProject"
 export const TASK_STATUS_FAILED = "Failed"
 export const TASK_STATUS_CALCULATING = "Calculating"
 export const NODE_TEXT = "text"
@@ -167,6 +168,13 @@ export const VECTOR = "vector"
 export const COMPLEX = "complex"
 export const INVALID_VALUE = "invalid value"
 export const STRING = "string"
+export const INITIAL_OPERATOR_VALUE = [
+    { id: "id-1", label: "*", selected: true },
+    { id: "id-2", label: "/" },
+    { id: "id-3", label: "+" },
+    { id: "id-4", label: "-" },
+]
+export const INPUT = "input"
 
 
 

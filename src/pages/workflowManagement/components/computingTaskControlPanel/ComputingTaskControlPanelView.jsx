@@ -17,7 +17,7 @@ import Popper from '@mui/material/Popper';
 import { DataModelView } from "../../../../components";
 
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
-import { OUTPUT } from "../../../../core/constants";
+import { OUTPUT, INPUT } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
 
 function ComputingTaskControlPanelView(props) {
@@ -170,7 +170,7 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.marginAlign} />
               </div>
               <div className={classes.inputOutputContent}>
-                {!loadingInOut ? <DataModelView modelData={modelData.input} setdata={setInputData} nodes={props.nodes} type={'input'} workspaceId={props.workspaceId} /> : (<HvLoading className={classes.loader} />)}
+                {!loadingInOut ? <DataModelView modelData={modelData.input} setdata={setInputData} nodes={props.nodes} type={INPUT} workspaceId={props.workspaceId} /> : (<HvLoading className={classes.loader} />)}
               </div>
             </div>
             <div className={classes.inputOutputItem}>

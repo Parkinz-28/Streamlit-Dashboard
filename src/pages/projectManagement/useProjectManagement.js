@@ -103,6 +103,7 @@ const useProjectManagement = (props) => {
       filter_offset: null,
       user_id: instance.getActiveAccount()?.idTokenClaims?.oid
     },
+    fetchPolicy: 'network-only',
   });
 
   const [searchingProjects, { loading: loadingSearchProjects, data: dataSearchProjects, refetch: refetchSearchProjects }] = useLazyQuery(
@@ -198,7 +199,8 @@ const useProjectManagement = (props) => {
     isPinnedClicked,
     setIsPinnedClicked,
     verifyingPrivileges,
-    allProjectsCalled
+    allProjectsCalled,
+    allProjectsRefetch
   };
 };
 
