@@ -29,6 +29,8 @@ const useDataBinding = (props) => {
   const [operator, setOperator] = useState('*');
   const [path, setPath] = useState("");
 
+
+  console.log("props", props);
   // Fill all node details in suggestion
   props.nodes?.filter((data) => {
     if (data.type === TASK.toLowerCase() && !data.selected) {
@@ -83,22 +85,24 @@ const useDataBinding = (props) => {
       if (pVal === "") {
         setSourceTargetUnit(false);
         setTargetValue(t("BoundDataMsg"));
-      }
+      };
       if (output.hasOwnProperty(pVal)) {
         setPath(output[pVal].path);
         setValue("boundValue", output[pVal].VALUE);
         setTargetValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
-      }
-    }
+        const targetUnitVal = getValues("unit");
+        if (targetUnitVal && output[pVal].guiunit && targetUnitVal !== output[pVal].guiunit) {
+          setSourceTargetUnit(true);
+        }
+      };
+    };
   }, [paramValue]);
 
   useEffect(() => {
     if (sourceTargetUnit && targetValue && unitTargetValue) {
-      // if(num)
       const result = eval(targetValue + operator + unitTargetValue);
-      console.log(typeof targetValue, "unitTargetValue=> called", typeof unitTargetValue, operator, result);
+      setTargetValue(result);
     }
-
   }, [unitTargetValue, operator]);
 
   const parseStatus = (name) => {

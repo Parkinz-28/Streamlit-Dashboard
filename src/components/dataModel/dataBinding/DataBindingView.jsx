@@ -248,7 +248,6 @@ const DataBindingView = (props) => {
                             name={name}
                             id="dropdownOperator"
                             aria-label="Single selection"
-                            values={operatorDropdownValue}
                             onChange={(selection) => {
                               const value = selection?.label;
                               setValue(name, value);
