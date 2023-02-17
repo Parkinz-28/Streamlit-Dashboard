@@ -159,6 +159,7 @@ export const VALUE = "value"
 export const OBJECT = "object"
 export const CHECKBOX = "Checkbox"
 export const STAGE = "Stage"
+export const NEXT_NODEID=1
 
 
 
