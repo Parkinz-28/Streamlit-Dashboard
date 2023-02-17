@@ -1,4 +1,4 @@
-import { HvAvatar, HvButton, HvTag, HvTypography, HvCard, HvDropDownMenu, HvActionBar, HvCardContent, HvGrid } from '@hitachivantara/uikit-react-core'
+import { HvAvatar, HvButton, HvTag, HvTypography, HvCard, HvDropDownMenu, HvActionBar, HvCardContent, HvGrid, HvOverflowTooltip } from '@hitachivantara/uikit-react-core'
 import { Pin, PinSelected, Archives, ArchiveDropUp, Edit } from "@hitachivantara/uikit-react-icons"
 import React from 'react'
 import { makeStyles } from '@mui/styles'
@@ -207,8 +207,9 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
                 <HvGrid item xs={10} className={pageStyles.topContainer}>
                     <HvGrid spacing={0} container className={pageStyles.container}>
                         <HvGrid item xs={9} className={pageStyles.containerZeroPadding}>
-                            <HvTypography id={"projectName_" + [data.project_name]} variant='sTitle' className={pageStyles.textStyles}>{data.project_name}</HvTypography>
-                        </HvGrid>
+                        <HvTypography id={"projectName_" + [data.project_name]} variant='sTitle' className={pageStyles.textStyles}>
+                            <HvOverflowTooltip data={data.project_name} />
+                            </HvTypography>                        </HvGrid>
                         <HvGrid item xs={3} className={pageStyles.rightContainer}>
                             <HvButton id={"pinnedIcon_" + [data.project_name]} icon>{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? < Pin onClick={() => pinningProject(data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked)} /> : <PinSelected onClick={() => unPinnningProject(data, isPinnedClicked, setIsPinnedClicked)} />}</HvButton>
                             {<HvDropDownMenu
