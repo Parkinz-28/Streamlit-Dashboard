@@ -29,13 +29,7 @@ const useDataBinding = (props) => {
   const [operator, setOperator] = useState('*');
   const [path, setPath] = useState("");
 
-  const value = [
-    { id: "id-1", label: "*", selected: true },
-    { id: "id-2", label: "/" },
-    { id: "id-3", label: "+" },
-    { id: "id-4", label: "-" },
-  ];
-
+  // Fill all node details in suggestion
   props.nodes?.filter((data) => {
     if (data.type === TASK.toLowerCase() && !data.selected) {
       suggestions.push({
@@ -46,6 +40,7 @@ const useDataBinding = (props) => {
     }
   });
 
+  // Form validation
   const schema = yup.object().shape({
     task: yup
       .string()
@@ -66,10 +61,12 @@ const useDataBinding = (props) => {
     resolver: yupResolver(schema)
   });
 
+  // set target unit value initially
   useEffect(() => {
     setValue("unit", props.unitValue[0]?.label);
   }, []);
 
+  // clear parameter value on task change
   useEffect(() => {
     if (paramValue !== "") {
       setParamValue("");
@@ -77,16 +74,19 @@ const useDataBinding = (props) => {
     }
   }, [taskValue]);
 
+  // Take updated value on parameter chage 
   useEffect(() => {
-    const pVal = paramValue?.split("(")[0]?.trim();
-    if (pVal === "") {
-      setSourceTargetUnit(false);
-      setTargetValue(t("BoundDataMsg"));
-    }
-    if (output.hasOwnProperty(pVal)) {
-      setPath(output[pVal].path);
-      setValue("boundValue", output[pVal].VALUE);
-      setTargetValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
+    if (paramValue) {
+      const pVal = paramValue?.split("(")[0]?.trim();
+      if (pVal === "") {
+        setSourceTargetUnit(false);
+        setTargetValue(t("BoundDataMsg"));
+      }
+      if (output.hasOwnProperty(pVal)) {
+        setPath(output[pVal].path);
+        setValue("boundValue", output[pVal].VALUE);
+        setTargetValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
+      }
     }
   }, [paramValue])
 
@@ -98,6 +98,7 @@ const useDataBinding = (props) => {
     return errors?.[name]?.message || "";
   };
 
+  // Handle Task change
   const handleChange = (e, val) => {
     const matches = suggestions?.filter((v) => v.label.toUpperCase().startsWith(val.toUpperCase()));
     const newList = val.length >= 1 ? matches : [];
@@ -106,6 +107,7 @@ const useDataBinding = (props) => {
     setTaskValue(val);
   };
 
+  //Handle Parameter change
   const handleParamChange = (e, val) => {
     const matches = parameter.filter((v) => v.toUpperCase().startsWith(val.toUpperCase()));
     const newList = val.length >= 1 ? matches : [];
@@ -114,6 +116,7 @@ const useDataBinding = (props) => {
     setParamValue(val);
   };
 
+  // Handle parameter selection from suggestion
   const handleParamSelection = (e, val) => {
     setOpenParam(false);
     setParamValue(val.label);
@@ -121,6 +124,7 @@ const useDataBinding = (props) => {
     focusNextElement();
   };
 
+  // Handle task selection from suggestion
   const handleSelection = (e, val) => {
     setOpen(false);
     setTaskValue(val.label);
@@ -145,11 +149,10 @@ const useDataBinding = (props) => {
       });
       setParameter(result);
       focusNextElement();
-    }).catch((err) => {
-      console.log(err)
     })
   };
 
+  //Dialog close handle
   const handleClose = () => {
     props.setOpenDataBindingDialog(false);
     props.setUnitValue([]);
@@ -165,7 +168,7 @@ const useDataBinding = (props) => {
     handleChange, handleSelection, open, suggestionList, setSuggestionList, taskValue, openParam,
     setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, setUnitTargetValue,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
-    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, value
+    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator
   };
 
 };

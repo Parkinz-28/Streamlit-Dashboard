@@ -167,6 +167,13 @@ export const VECTOR = "vector"
 export const COMPLEX = "complex"
 export const INVALID_VALUE = "invalid value"
 export const STRING = "string"
+export const INITIAL_OPERATOR_VALUE = [
+    { id: "id-1", label: "*", selected: true },
+    { id: "id-2", label: "/" },
+    { id: "id-3", label: "+" },
+    { id: "id-4", label: "-" },
+]
+export const INPUT = "input"
 
 
 

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Drag, DropRightXS } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
-import { OUTPUT, ERROR, CLICK_AWAY, VECTOR, MAX_CHAR_CTRL_PANAL_INPUT } from "../../../core/constants";
+import { OUTPUT, ERROR, CLICK_AWAY, VECTOR, MAX_CHAR_CTRL_PANAL_INPUT, INPUT } from "../../../core/constants";
 import { checkInputType } from "../../../core/utilities/valueTypeValidation";
 
 const useDataModelTable = (props, classes) => {
@@ -82,7 +82,7 @@ const useDataModelTable = (props, classes) => {
                                         {
                                             item.ui_type == dataModelInputTypeEnum.Textbox &&
                                             <>
-                                                {type == 'input' && <div>
+                                                {type == INPUT && <div>
                                                     {item.binding_expression === "" ?
                                                         (<HvButton
                                                             category="ghost"
@@ -110,7 +110,7 @@ const useDataModelTable = (props, classes) => {
                                                             </HvTypography>
                                                         )}
                                                 </div>}
-                                                <div className={type == 'input' && item.binding_expression !== "" ? classes.inputBindingPro : type == 'input' ? classes.inputBindingProperty : classes.inputProperty}>
+                                                <div className={type == INPUT && item.binding_expression !== "" ? classes.inputBindingPro : type == INPUT ? classes.inputBindingProperty : classes.inputProperty}>
                                                     {item.binding_expression === "" ?
                                                         (
                                                             <HvTooltip

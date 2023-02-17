@@ -20,7 +20,7 @@ import { makeStyles } from "@mui/styles";
 import { ICONS } from "../../../assets/icons/icons";
 import { defaultAppStyles } from "../../../core/themes/defaultAppStyles";
 import { Controller } from "react-hook-form";
-import { BIND_TASK, BIND_PARAM, BIND_VALUE, EMPTY_VAL } from "../../../core/constants";
+import { BIND_TASK, BIND_PARAM, BIND_VALUE, EMPTY_VAL, INITIAL_OPERATOR_VALUE } from "../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -58,7 +58,7 @@ const useStyles = makeStyles((theme) => ({
       marginTop: 4
     },
     "& .HvListItem-root": {
-      borderLeft: "3px solid #F0F0F0",
+      borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
       marginBottom: 2
     }
   },
@@ -82,11 +82,11 @@ const useStyles = makeStyles((theme) => ({
     marginBottom: 10
   },
   targetValueStyle: {
-    color: '#DB6B22',
+    color: theme.hv.palette.semantic.sema3,
     display: "flex",
     gap: 5,
     "& .HvTypography-normalText": {
-      color: '#DB6B22'
+      color: theme.hv.palette.semantic.sema3
     }
   },
   targetValueDailogStyle: {
@@ -105,7 +105,7 @@ const useStyles = makeStyles((theme) => ({
       alignItems: "flex-start"
     },
     "& .HvTypography-normalText": {
-      color: "#DB6B22",
+      color: theme.hv.palette.semantic.sema3,
     }
   },
   warningMsgPosition: {
@@ -120,7 +120,7 @@ const DataBindingView = (props) => {
   const { handleChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
     inputRef, setOpen, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, setOperator,
-    onSubmit, control, setValue, targetValue, sourceTargetUnit, value } = useDataBinding(props);
+    onSubmit, control, setValue, targetValue, sourceTargetUnit } = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.label, taskId: data.taskId })).slice(0, 6);
   const paramValues = suggestionParamList.map((label, id) => ({ id: String(id), label })).slice(0, 6);
@@ -242,7 +242,7 @@ const DataBindingView = (props) => {
                               const value = selection?.label;
                               setValue(name, value, { shouldValidate: true });
                             }}
-                            values={value}
+                            values={INITIAL_OPERATOR_VALUE}
                           />)
                         } />
                     </HvGrid>
