@@ -176,6 +176,7 @@ export const INITIAL_OPERATOR_VALUE = [
 ]
 export const INPUT = "input"
 
+export const NEXT_NODEID=1
 
 
 
