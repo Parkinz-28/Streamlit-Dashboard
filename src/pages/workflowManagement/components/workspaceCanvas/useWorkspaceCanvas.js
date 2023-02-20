@@ -155,7 +155,8 @@ const useWorkspaceCanvas = (props) => {
               taskNodeText,
               setReverseValue,
               setSaveButton: props.setSaveButton,
-              setTaskNodeStatus
+              setTaskNodeStatus,
+              taskNodeStatus
             },
           };
         })
@@ -292,7 +293,7 @@ const useWorkspaceCanvas = (props) => {
         position,
         data: {
           label: `${data?.task_name} ${count === 0 ? "" : count}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name,
-          workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus
+          workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus, taskNodeStatus
         },
       };
       props.setSaveButton(false);
@@ -527,7 +528,7 @@ const useWorkspaceCanvas = (props) => {
       };
     }, [ref, addText]);
   }
-
+ 
   return {
     reactFlowWrapper,
     addTextNode,

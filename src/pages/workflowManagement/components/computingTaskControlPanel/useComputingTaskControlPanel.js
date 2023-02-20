@@ -23,7 +23,7 @@ const useComputingTaskControlPanel = (props) => {
     setModelData(initialData);
     getTaskDetailsInOut();
   }, [props.workspaceId, props.taskInstanceId, props.taskId]);
-
+  console.log("ww",executionStatus);
   useEffect(() => {
     if (props.node) {
       setDisplayPanel(true);
@@ -46,6 +46,7 @@ const useComputingTaskControlPanel = (props) => {
    * 
    */
   const getTaskDetailsInOut = () => {
+    debugger;
     setModelData(initialData);
     getTaskDetails({
       variables: {

@@ -102,6 +102,7 @@ const useDataBinding = (props) => {
     if (sourceTargetUnit && targetValue && unitTargetValue) {
       const result = eval(targetValue + operator + unitTargetValue);
       setTargetValue(result);
+      setValue("boundValue", result);
     }
   }, [unitTargetValue, operator]);
 

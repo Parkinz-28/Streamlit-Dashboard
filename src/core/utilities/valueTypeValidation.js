@@ -7,10 +7,7 @@ function countChars(inputString, targetChar) {
 };
 
 export function checkInputType(input) {
-  if (typeof input === 'number') {
-    return FLOAT;
-  }
-
+  
   if ((/[;,]/.test(input))) {
     return VECTOR
   }
@@ -37,6 +34,10 @@ export function checkInputType(input) {
   }
 
   if (typeof input === 'string') {
+    const conv = +input;
+    if (conv) {
+      return FLOAT;
+    }
     if (/^[\d+*/()-]*$/.test(input)) {
       return INVALID_VALUE;
     }
