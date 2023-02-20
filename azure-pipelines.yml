@@ -3,8 +3,6 @@
 
 trigger:
 - dev
-- main
-- release-uat
 
 parameters:
 - name: deployQA
