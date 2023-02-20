@@ -97,11 +97,10 @@ const useDataModel = (props) => {
         props.setErrorCounter(count);  
         props.setShowError(true);
         setPropValue(modelData, errorPath, errors);
-        setProcessedJson(processObjectToArray(modelData));
       } else {
         setPropValue(modelData, errorPath, []);
-        setProcessedJson(processObjectToArray(modelData));
       }
+      setProcessedJson(processObjectToArray(modelData));
     }
   }
 
