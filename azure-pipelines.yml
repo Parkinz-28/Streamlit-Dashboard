@@ -237,7 +237,7 @@ stages:
      - group: env-variables-uat
     displayName: "Webapp UAT build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }},true),eq(${{ parameters.deployUAT }}, true))
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }},true),eq(${{ parameters.deployUAT }}, true),ne(${{ parameters. }}, true)
     jobs:
       - job: Build
         displayName: "Build"
@@ -305,7 +305,7 @@ stages:
      - group: env-variables-sit
     displayName: "Webapp SIT build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }},true),eq(${{ parameters.deploySIT }}, true))
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }},true),eq(${{ parameters.deploySIT }}, true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))     
     jobs:
       - job: Build
         displayName: "Build"
