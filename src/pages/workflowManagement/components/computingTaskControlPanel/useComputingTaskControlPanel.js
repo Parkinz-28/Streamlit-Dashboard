@@ -21,6 +21,8 @@ const useComputingTaskControlPanel = (props) => {
 
   const [checkError, setCheckError] = useState(false);
   const [showError, setShowError] = useState(false);
+  const [errorCounter, setErrorCounter] = useState(0);
+  const [triggerCalulate, setTriggerCalulate] = useState(false);
 
   useEffect(() => {
     setModelData(initialData);
@@ -38,7 +40,7 @@ const useComputingTaskControlPanel = (props) => {
   useEffect(() => {
     if (props?.getTaskNodeStatus && props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
       setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
-      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success) {
+      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success || props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed) {
         getTaskDetailsOutput(modelData.input);
       }
     }
@@ -71,7 +73,7 @@ const useComputingTaskControlPanel = (props) => {
    * Get Task Details for initial and well when status is success
    * 
    */
-  const getTaskDetailsOutput = (input) => {  
+  const getTaskDetailsOutput = (input) => {
     setModelData({ input: input, output: {} });
     getTaskDetailsOut({
       variables: {
@@ -164,9 +166,8 @@ const useComputingTaskControlPanel = (props) => {
 
   const checkIsValid = () => {
     setCheckError(true);
-    setTimeout(()=>{setCheckError(false)},1000);
-    return false;
-  
+    setTimeout(() => { setCheckError(false) }, 1000);
+      return false;
   }
 
   const handlePanelClose = () => {
@@ -180,7 +181,7 @@ const useComputingTaskControlPanel = (props) => {
     modelData, anchorEl, open, panelToggle, calutating, displayPanel, 
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, 
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
-    showError, setShowError
+    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate
   };
 };
 

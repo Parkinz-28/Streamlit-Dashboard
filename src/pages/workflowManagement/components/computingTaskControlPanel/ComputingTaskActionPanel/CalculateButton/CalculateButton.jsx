@@ -41,10 +41,10 @@ function CalculateButton(props) {
     return (
         <>
             {!calculating && <>
-                {executionStatus != taskNodeStates.NotExecuted ? executionStatus != taskExecutionStatus.Failed ? <HvButton category="ghost" startIcon={<Download />} aria-label="Download" onClick={onDownloadClick} disabled={props.showValidationError}>
+                {executionStatus != taskNodeStates.NotExecuted ? executionStatus != taskExecutionStatus.Failed ? <HvButton category="ghost" startIcon={<Download />} aria-label="Download" onClick={onDownloadClick}>
                     {t("Download")}
                 </HvButton>:"" :""}
-                <HvButton category="ghost" startIcon={<Play />} aria-label="Play" onClick={handleCalculate} disabled={props.showValidationError}>
+                <HvButton category="ghost" startIcon={<Play />} aria-label="Play" onClick={handleCalculate}>
                     {t("Calculate")}
                 </HvButton>
             </>

@@ -23,7 +23,7 @@ import { taskExecutionStatus } from "../../../../core/enums";
 function ComputingTaskControlPanelView(props) {
   const { modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
     handleCalculate, handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
-    showError, setShowError } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
+    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
 
   const useStyles = makeStyles((theme) => ({
     panelRoot: {
@@ -152,8 +152,8 @@ function ComputingTaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.alignRight}>
-              {showError && <HvButton category="semantic"><img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} /><HvTypography className={classes.ValidationErrorImg}>{t("ValidationError")}</HvTypography></HvButton>}
-              {!loadingInOut && <CalculateButton checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} showValidationError={showError} />}
+              {showError && errorCounter > 0 && <HvButton category="semantic"><img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} /><HvTypography className={classes.ValidationErrorImg}>{t("ValidationError")}</HvTypography></HvButton>}
+              {!loadingInOut && <CalculateButton checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} />}
               <HvButton category="semantic" className={classes.splitter}>
 
               </HvButton>
@@ -178,7 +178,7 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.marginAlign} />
               </div>
               <div className={classes.inputOutputContent}>
-                {!loadingInOut ? <DataModelView checkError={checkError} setShowError={setShowError} modelData={modelData.input} setdata={setInputData} /> : (<HvLoading className={classes.loader} />)}
+                {!loadingInOut ? <DataModelView checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} /> : (<HvLoading className={classes.loader} />)}
               </div>
             </div>
             <div className={classes.inputOutputItem}>

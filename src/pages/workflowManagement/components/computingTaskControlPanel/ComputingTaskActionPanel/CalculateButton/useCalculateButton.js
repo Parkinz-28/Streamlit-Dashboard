@@ -21,8 +21,17 @@ const useCalculateButton = (props) => {
         || props?.executionStatus == taskExecutionStatus.Calculating){
         setCalculating(true);
        }
-       setExecutionStatus(props?.executionStatus);
-  },[props?.executionStatus]);
+    setExecutionStatus(props?.executionStatus);  
+  }, [props?.executionStatus]);
+  
+  useEffect(() => {  
+    if (props.triggerCalulate) {
+      props.setTriggerCalulate(false);
+      if (props.errorCounter === 0) {
+        onCalculate();
+      }
+    }    
+  }, [props?.triggerCalulate])
 
 
   const handleCalculate = () => {

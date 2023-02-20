@@ -9,7 +9,8 @@ const useDataModel = (props) => {
   const [editInputInfo, setEditInputInfo] = useState();
 
   useEffect(() => {
-    if(props.checkError) {
+    if (props.checkError) {
+      props.setErrorCounter(0);
       checkAllErrors(displayJson);
     }
   }, [props.checkError]);
@@ -44,20 +45,28 @@ const useDataModel = (props) => {
   };
 
   const [processedJson, setProcessedJson] = useState(processObjectToArray(modelData));
+  
+  const checkAllErrors = (pJson) => {
+    Object.values(pJson).forEach((item, index) => {
+      if (item.type == GROUP) {
+        checkAllParametersErrors(item.nodes, index, Object.keys(pJson).length - 1);
+      }
+    });
+  }
 
-
-  const checkAllErrors = (pJson)=> {
-    for(let item of pJson) {
-      if(item.type == GROUP) {
-        checkAllErrors(item.nodes);
-      } else if(item.type == PARAMETER) {
-        for(let prop of item.props) {
-          if(prop.ui_type == dataModelInputTypeEnum.Textbox && prop.validation_rules && prop.validation_rules.length) {
-            validateInput(prop,prop.value);
+  const checkAllParametersErrors = (param, index, length) => {
+    param.forEach((items, ind) => {
+      if (items.type == PARAMETER) {
+        items.props.forEach((prop, i) => {
+          if (prop.ui_type == dataModelInputTypeEnum.Textbox && prop.validation_rules && prop.validation_rules.length) {
+            validateInput(prop, prop.value);
           }
+        });
+        if (length === index && param.length - 1 == ind) {
+          props.setTriggerCalulate(true);
         }
       }
-    }
+    });
   }
 
   const updateModelJson = (path, value, isValidate = false) => {
@@ -84,24 +93,25 @@ const useDataModel = (props) => {
       splitPath.splice(splitPath.length - 1, 1, ['isErrorMessages']);
       let errorPath = splitPath.join('.');
       if (errors.length) {
+        let count = props.errorCounter + 1;
+        props.setErrorCounter(count);  
         props.setShowError(true);
         setPropValue(modelData, errorPath, errors);
         setProcessedJson(processObjectToArray(modelData));
       } else {
-        props.setShowError(false);
         setPropValue(modelData, errorPath, []);
         setProcessedJson(processObjectToArray(modelData));
       }
-
     }
   }
 
   const isCheckRequired = (value, errorRule, errors) => {
-    if(!value) {
+    if(value.length === 0) {
       errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
     }
     return errors;
   }
+
   const isCheckValidInput = (value, errorRule, errors) => {
     if(checkInputType(value) == INVALID_VALUE) {
       errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
