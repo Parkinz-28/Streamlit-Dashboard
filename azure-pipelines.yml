@@ -237,7 +237,7 @@ stages:
      - group: env-variables-uat
     displayName: "Webapp UAT build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }},true),eq(${{ parameters.deployUAT }}, true),ne(${{ parameters. }}, true)
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }},true),eq(${{ parameters.deployUAT }}, true))
     jobs:
       - job: Build
         displayName: "Build"
