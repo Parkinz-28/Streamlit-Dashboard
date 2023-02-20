@@ -305,7 +305,7 @@ stages:
      - group: env-variables-sit
     displayName: "Webapp SIT build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }},true),eq(${{ parameters.deploySIT }}, true),ne(variables['build.sourceBranch'], 'refs/heads/dev'))     
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }},true),eq(${{ parameters.deploySIT }}, true),ne(variables['build.sourceBranch'], 'refs/heads/dev'),ne(variables['build.sourceBranch'], 'refs/heads/main'))     
     jobs:
       - job: Build
         displayName: "Build"
