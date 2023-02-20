@@ -36,7 +36,7 @@ stages:
      - group: env-variables-dev
     displayName: "Webapp dev build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }},true),ne(${{ parameters.deployUAT }}, true))
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }},true),ne(${{ parameters.deployUAT }}, true), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -277,7 +277,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/release-UAT'))
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
         steps:
           - task: DownloadPipelineArtifact@2
             inputs:
