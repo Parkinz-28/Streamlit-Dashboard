@@ -15,15 +15,17 @@ parameters:
   type: boolean
   default: false
 
+- name: deploySIT
+  displayName: Build & Deploy to SIT
+  type: boolean
+  default: false
+  
 - name: deployUAT
   displayName: Build & Deploy to UAT
   type: boolean
   default: false
 
-- name: deploySIT
-  displayName: Build & Deploy to UAT
-  type: boolean
-  default: false
+
 
 pool:
   vmImage: ubuntu-latest
