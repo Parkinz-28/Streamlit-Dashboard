@@ -305,7 +305,7 @@ stages:
      - group: env-variables-sit
     displayName: "Webapp SIT build"
     condition: |
-      eq(${{ parameters.release-* }}, true)
+      eq(${{ parameters.release.* }}, true)
     jobs:
       - job: Build
         displayName: "Build"
