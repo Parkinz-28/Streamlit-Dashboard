@@ -9,6 +9,7 @@ import { CREATE_WORKSPACE } from "../../core/services/dataService/workSpace/muta
 import { setWorkSpaceStatus } from "./useWorkspaceManagementSlice.js";
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
+import { NEXT_NODEID } from "../../core/constants.js";
 
 const useWorkspaceManagement = (props) => {
   const { urlProjectId, urlProjectStage } = useParams();
@@ -47,7 +48,8 @@ const useWorkspaceManagement = (props) => {
       "study_id": null,
       "nodes": [],
       "edges": [],
-      "viewport": {}
+      "viewport": {},
+      "nextNodeId":NEXT_NODEID
     }
   };
   const [currentWorkspace, setCurrentWorkspace] = useState(initialWorkspaceState);
@@ -116,7 +118,7 @@ const useWorkspaceManagement = (props) => {
         workspace.workspaceId = res.data.insert_workspace.returning[0].workspace_id;
         setCurrentWorkspace(workspace);
       }).catch(error => {
-       
+  
       });
   }
 

@@ -10,7 +10,7 @@ const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(props?.executionStatus);
-  const [openDownloadDialog, setOpenDownloadDialog] = useState(false);
+  const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
   const { instance } = useMsal();
   
   useEffect(()=>{
@@ -88,16 +88,16 @@ const useCalculateButton = (props) => {
       props.handleSaveClick(onCalculate);
   }
 
-  const openDownload = () => {
-    setOpenDownloadDialog(true);
+  const onDownloadClick = () => {
+    setIsDownloadDialogOpened(true);
   }
 
   const closeDownload = () => {
-    setOpenDownloadDialog(false);
+    setIsDownloadDialogOpened(false);
   }
 
   return {
-    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, openDownload, openDownloadDialog, closeDownload
+    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload
   };
 };
 
