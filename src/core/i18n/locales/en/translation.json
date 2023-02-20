@@ -225,9 +225,9 @@
     "TaskErrorMessage": "An error happened during the calculation of the task. Could not produce desired result.",
     "Export": "Export",
     "ExportToCSV" : "Export To CSV",
-    "ExportToCSVSubTitle" : "Pick from the list of parameters below which you would like to be included in the export",
+    "ExportToCSVSubTitle" : "Pick from the list of parameters below which you would like to be included in the export.",
     "Parameter" : "Parameter",
-    "Guiunit" : "guiunit",
-    "Value" : "value"
+    "Unit" : "Unit",
+    "Value" : "Value"
 
 }

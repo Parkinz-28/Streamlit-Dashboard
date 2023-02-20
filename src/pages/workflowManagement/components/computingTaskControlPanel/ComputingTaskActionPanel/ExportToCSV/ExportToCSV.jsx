@@ -1,4 +1,5 @@
 import { CSVLink } from "react-csv";
+import moment from "moment/moment";
 import {
     HvDialog,
     HvDialogActions,
@@ -11,8 +12,6 @@ import {
 import useExportToCSV from "./useExportToCSV";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
-import { PARAMETER, GUIUNIT, VALUE } from '../../../../../../core/constants';
-import { useState } from "react";
 const useStyles = makeStyles((theme) => ({
 
     dialogPopUp: {
@@ -52,30 +51,30 @@ const useStyles = makeStyles((theme) => ({
 
 
 const ExportToCSV = (props) => {
-    const { handleCancelDialog, data, listData, updatedList, dataExport } = useExportToCSV(props);
+    const { onDownloadCloseClick, data, dataExport } = useExportToCSV(props);
     const styling = useStyles();
     const { t } = useTranslation();
 
     const headers = [
         { label: t("Parameter"), key: 'parameter' },
-        { label: t("Guiunit"), key: 'guiunit' },
-        { label: t("Value"), key: 'value' }
+        { label: t("Value"), key: 'value' },
+        { label: t("Unit"), key: 'guiunit' }
     ]
 
-    const csvData = updatedList.map(parameter => {
-        return {
-            parameter: parameter,
-            guiunit: data[parameter].guiunit,
-            value: data[parameter].value
-        };
+    const checkedObject = Array.isArray(data) && data.filter(obj => obj.checked);
+    const csvData = Array.isArray(checkedObject) && checkedObject.map((v) => {
+            return {
+                parameter: v[0],
+                value: v[1].VALUE,
+                guiunit: v[1].guiunit
+            }; 
     });
 
-    const date = new Date();
-    const dateString = date.toISOString().slice(0, 19).replace(/:/g, '');
+    const dateTime = moment().format('YYYY-MM-DDTHHmmss');
     const taskName = props.taskName;
 
     const csvLink = {
-        filename: `${taskName}_${dateString}.csv`,
+        filename: `${taskName}_${dateTime}.csv`,
         headers: headers,
         data: csvData,
     };
@@ -87,7 +86,7 @@ const ExportToCSV = (props) => {
                 id="downloadDialog"
                 open={props.openDialog}
                 className={styling.dialogPopUp}
-                onClose={handleCancelDialog}
+                onClose={onDownloadCloseClick}
             >
                 <HvDialogTitle className={styling.dialogTitle}>
                     <HvTypography variant="xxsTitle">{t("ExportToCSV")}</HvTypography>
@@ -97,14 +96,14 @@ const ExportToCSV = (props) => {
                 </HvDialogTitle>
 
                 <HvDialogContent className={styling.dialogBorder}>
-                    {Object.entries(data).map((item) => {
-                        return <div><input type="checkbox" value={item[0]} onClick={dataExport} className={styling.checkBox} />{item[0]}</div>
+                    {Array.isArray(data) && data.map((item, index) => {
+                        return <div><input type="checkbox" checked={item.checked} onChange={(e) => dataExport(e, item)} value={item[0]} className={styling.checkBox} />{item[0]}</div>
                     })}
                 </HvDialogContent>
 
                 <HvDialogActions className={styling.dialogAction}>
-                    <HvButton id="cancel" category="ghost" onClick={handleCancelDialog}>{t("Cancel")}</HvButton>
-                    <HvButton id="Export" category="ghost"><CSVLink {...csvLink} className={styling.csvLinkButton}>{t("Export")}</CSVLink></HvButton>
+                    <HvButton id="cancel" category="ghost" onClick={onDownloadCloseClick}>{t("Cancel")}</HvButton>
+                    <HvButton id="Export" category="ghost"><CSVLink {...csvLink} className={styling.csvLinkButton} >{t("Export")}</CSVLink></HvButton>
                 </HvDialogActions>
             </HvDialog>
         </>

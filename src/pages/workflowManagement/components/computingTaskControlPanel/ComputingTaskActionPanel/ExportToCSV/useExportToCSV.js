@@ -2,35 +2,37 @@ import { useEffect, useState } from "react";
 import { createParameters } from "../../../../../../core/utilities/dataModelUtilities";
 
 const useExportToCSV = (props) => {
-    const [openDownloadDialog, setOpenDownloadDialog] = useState(false);
+    const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
     const [data, setData] = useState({});
-    const [listData, changelistData] = useState([]);
-    const [updatedList, changeUpdatedList] = useState([]);
-    const dataExport = (e) => {
+   
+    const dataExport = (e, item) => {
         if (e.target.checked) {
-            changeUpdatedList([...updatedList, e.target.value]);
-        } else {
-            const newUpdatedList = [...updatedList];
-            newUpdatedList.splice(updatedList.indexOf(e.target.value), 1);
-            changeUpdatedList(newUpdatedList);
-        }
-        changelistData(updatedList);
+            const newUpdatedList = {...data};
+            const filteredData = Object.values(newUpdatedList).map((v) => v[0] === item[0] ? ({...v, checked : true}) : v);
+            setData(filteredData);
+       }
+       else {
+        const newUpdatedList = {...data};
+        const filteredData = Object.values(newUpdatedList).map((v) => v[0] === item[0] ? ({...v, checked : false}) : v);
+        setData(filteredData);
+       }
     }
     
     let output = {};
 
     useEffect(() => {
-        createParameters(props.modelData.input, output, props.taskName, props.closeDialog);
-        setData(output);
+        createParameters(props.modelData.input, output, props.taskName);
+        const data = Object.entries(output).map((item) => ({...item, checked: true}));
+        setData(data);
     },[props.modelData.input]);
     
 
-    const handleCancelDialog = () => {
+    const onDownloadCloseClick = () => {
         props.closeDialog();
     }
    
     return {
-        data, openDownloadDialog, setOpenDownloadDialog, handleCancelDialog, updatedList, dataExport, listData
+        data, isDownloadDialogOpened, setIsDownloadDialogOpened, onDownloadCloseClick, dataExport
     };
 }
 
