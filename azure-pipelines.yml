@@ -3,6 +3,8 @@
 
 trigger:
 - dev
+- main
+- release-uat
 
 parameters:
 - name: deployQA
@@ -16,7 +18,12 @@ parameters:
   default: false
 
 - name: deployUAT
-  displayName: Build & Deploy to Automation
+  displayName: Build & Deploy to UAT
+  type: boolean
+  default: false
+
+- name: release-SIT
+  displayName: Build & Deploy to UAT
   type: boolean
   default: false
 
@@ -158,79 +165,79 @@ stages:
               inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(QA-STORAGE-ACCOUNT-NAME) --account-key $(QA-STORAGE-ACCOUNT-ACCESS-KEY)' 
               workingDirectory: '$(Pipeline.Workspace)/drop'      
 
-  - stage: AutomationBuild
-    displayName: "Webapp Automation Build"
-    variables: 
-     - group: env-variables-automation
-    condition: |
-      eq(${{ parameters.deployAutomation }}, true)
-    jobs:
-      - job: Build
-        displayName: "Build"
-        steps:
-          - task: NodeTool@0
-            inputs:
-              versionSpec: '16.x'
-            displayName: 'Install Node.js'  
-          - task: Npm@1
-            inputs:
-                command: 'install'
-            displayName: "npm install"
-          - task: replacetokens@5
-            inputs:
-              targetFiles: '**/*.env'
-              encoding: 'auto'
-              tokenPattern: 'default'
-              writeBOM: true
-              actionOnMissing: 'warn'
-              keepToken: false
-              actionOnNoFiles: 'continue'
-              enableTransforms: false
-              enableRecursion: false
-              useLegacyPattern: false
-              enableTelemetry: false
-          - task: Npm@1
-            displayName: "npm run build"
-            inputs:
-              command: 'custom'
-              customCommand: 'run build'
+  # - stage: AutomationBuild
+  #   displayName: "Webapp Automation Build"
+  #   variables: 
+  #    - group: env-variables-automation
+  #   condition: |
+  #     eq(${{ parameters.deployAutomation }}, true) 
+  #   jobs:
+  #     - job: Build
+  #       displayName: "Build"
+  #       steps:
+  #         - task: NodeTool@0
+  #           inputs:
+  #             versionSpec: '16.x'
+  #           displayName: 'Install Node.js'  
+  #         - task: Npm@1
+  #           inputs:
+  #               command: 'install'
+  #           displayName: "npm install"
+  #         - task: replacetokens@5
+  #           inputs:
+  #             targetFiles: '**/*.env'
+  #             encoding: 'auto'
+  #             tokenPattern: 'default'
+  #             writeBOM: true
+  #             actionOnMissing: 'warn'
+  #             keepToken: false
+  #             actionOnNoFiles: 'continue'
+  #             enableTransforms: false
+  #             enableRecursion: false
+  #             useLegacyPattern: false
+  #             enableTelemetry: false
+  #         - task: Npm@1
+  #           displayName: "npm run build"
+  #           inputs:
+  #             command: 'custom'
+  #             customCommand: 'run build'
           
-          - task: PublishBuildArtifacts@1
-            inputs:
-              PathtoPublish: 'build'
-              ArtifactName: 'drop'
-              publishLocation: 'Container'
+  #         - task: PublishBuildArtifacts@1
+  #           inputs:
+  #             PathtoPublish: 'build'
+  #             ArtifactName: 'drop'
+  #             publishLocation: 'Container'
             
-      - job: Deploy
-        dependsOn: Build
-        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
-        steps:
-          - task: DownloadPipelineArtifact@2
-            inputs:
-              buildType: 'current'
-              targetPath: '$(Pipeline.Workspace)'
-            displayName: 'Download Artifacts'  
-          - task: AzureCLI@2
-            inputs:
-              azureSubscription: 'Gridstar-non-prod-sc'
-              scriptType: 'pscore'
-              scriptLocation: 'inlineScript'
-              inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name $(AUTOMATION-STORAGE-ACCOUNT-NAME) --account-key $(AUTOMATION-STORAGE-ACCOUNT-ACCESS-KEY) --pattern ''*'''
+  #     - job: Deploy
+  #       dependsOn: Build
+  #       condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
+  #       steps:
+  #         - task: DownloadPipelineArtifact@2
+  #           inputs:
+  #             buildType: 'current'
+  #             targetPath: '$(Pipeline.Workspace)'
+  #           displayName: 'Download Artifacts'  
+  #         - task: AzureCLI@2
+  #           inputs:
+  #             azureSubscription: 'Gridstar-non-prod-sc'
+  #             scriptType: 'pscore'
+  #             scriptLocation: 'inlineScript'
+  #             inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name $(AUTOMATION-STORAGE-ACCOUNT-NAME) --account-key $(AUTOMATION-STORAGE-ACCOUNT-ACCESS-KEY) --pattern ''*'''
 
-          - task: AzureCLI@2
-            inputs:
-              azureSubscription: 'Gridstar-non-prod-sc'
-              scriptType: 'pscore'
-              scriptLocation: 'inlineScript'
-              inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(AUTOMATION-STORAGE-ACCOUNT-NAME) --account-key $(AUTOMATION-STORAGE-ACCOUNT-ACCESS-KEY)' 
-              workingDirectory: '$(Pipeline.Workspace)/drop'      
+  #         - task: AzureCLI@2
+  #           inputs:
+  #             azureSubscription: 'Gridstar-non-prod-sc'
+  #             scriptType: 'pscore'
+  #             scriptLocation: 'inlineScript'
+  #             inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(AUTOMATION-STORAGE-ACCOUNT-NAME) --account-key $(AUTOMATION-STORAGE-ACCOUNT-ACCESS-KEY)' 
+  #             workingDirectory: '$(Pipeline.Workspace)/drop'      
 
   - stage: UatBuild
     variables: 
      - group: env-variables-uat
     displayName: "Webapp UAT build"
     condition: |
-      eq(${{ parameters.deployUAT }}, true)
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }},true),eq(${{ parameters.deployUAT }}, true))
     jobs:
       - job: Build
         displayName: "Build"
@@ -270,7 +277,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/release-UAT'))
         steps:
           - task: DownloadPipelineArtifact@2
             inputs:
@@ -290,4 +297,72 @@ stages:
               scriptType: 'pscore'
               scriptLocation: 'inlineScript'
               inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(UAT-STORAGE-ACCOUNT-NAME) --account-key $(UAT-STORAGE-ACCOUNT-ACCESS-KEY)'
+              workingDirectory: '$(Pipeline.Workspace)/drop'
+           
+
+  - stage: release-SIT
+    variables: 
+     - group: env-variables-sit
+    displayName: "Webapp SIT build"
+    condition: |
+      eq(${{ parameters.release-* }}, true)
+    jobs:
+      - job: Build
+        displayName: "Build"
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '16.x'
+            displayName: 'Install Node.js'  
+          - task: Npm@1
+            inputs:
+                command: 'install'
+            displayName: "npm install"
+          - task: replacetokens@5
+            inputs:
+              targetFiles: '**/*.env'
+              encoding: 'auto'
+              tokenPattern: 'default'
+              writeBOM: true
+              actionOnMissing: 'warn'
+              keepToken: false
+              actionOnNoFiles: 'continue'
+              enableTransforms: false
+              enableRecursion: false
+              useLegacyPattern: false
+              enableTelemetry: false
+          - task: Npm@1
+            displayName: "npm run build"
+            inputs:
+              command: 'custom'
+              customCommand: 'run build'
+          
+          - task: PublishBuildArtifacts@1
+            inputs:
+              PathtoPublish: 'build'
+              ArtifactName: 'drop'
+              publishLocation: 'Container'
+            
+      - job: Deploy
+        dependsOn: Build
+        condition: and(succeeded(), ne(variables['build.sourceBranch'], 'refs/heads/dev'), eq(variables['build.sourceBranch'], 'refs/heads/release*'))
+        steps:
+          - task: DownloadPipelineArtifact@2
+            inputs:
+              buildType: 'current'
+              targetPath: '$(Pipeline.Workspace)'
+            displayName: 'Download Artifacts'  
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: 'Gridstar-non-prod-sc'
+              scriptType: 'pscore'
+              scriptLocation: 'inlineScript'
+              inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name $(SIT-STORAGE-ACCOUNT-NAME) --account-key $(SIT-STORAGE-ACCOUNT-ACCESS-KEY) --pattern ''*'''
+
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: 'Gridstar-non-prod-sc'
+              scriptType: 'pscore'
+              scriptLocation: 'inlineScript'
+              inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(SIT-STORAGE-ACCOUNT-NAME) --account-key $(SIT-STORAGE-ACCOUNT-ACCESS-KEY)'
               workingDirectory: '$(Pipeline.Workspace)/drop'
