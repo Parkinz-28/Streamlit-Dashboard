@@ -106,8 +106,7 @@ const useDataModelTable = (props, classes) => {
                                                     if(props.type !== OUTPUT) {
                                                         const value = e.target.value;
                                                         updateModel(item, value, true);
-                                                    }
-                                                    
+                                                    }                                                    
                                                 }}
                                                 disableClear={true}
                                                 endAdornment={<DropRightXS className={classes.inputEditIconStyle} onClick={() => {

@@ -7,14 +7,9 @@ function countChars(inputString, targetChar) {
 };
 
 export function checkInputType(input) {
-  if (typeof input === 'number') {
-    return FLOAT;
-  }
-
   if ((/[;,]/.test(input))) {
     return VECTOR
   }
-
   if (/^([-+]?\d+(?:\.\d+)?)(?:[eE]([-+]?\d+))?([+-]\d+(?:\.\d+)?)|i/.test(input)) {
     const val = countChars(input, 'i');
     if (val === 1) {
@@ -37,7 +32,10 @@ export function checkInputType(input) {
   }
 
   if (typeof input === 'string') {
-    if (/^[\d+*/()-]*$/.test(input)) {
+    const conv = +input;
+    if (!isNaN(conv)) {
+      return FLOAT;
+    } else if (/^[\d+*/()-]*$/.test(input)) {
       return INVALID_VALUE;
     }
     return STRING;

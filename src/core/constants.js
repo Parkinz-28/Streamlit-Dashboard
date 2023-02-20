@@ -161,8 +161,8 @@ export const STAGE = "Stage"
 
 export const ERRORS_MESSAGES = {
     "Required": "This field is required",
-    "RangeCheck": "The Value Should be in between [MIN] and [MAX]",
-    "Float": "Invalid Input type"
+    "InvalidInput": "Invalid Input type",
+    "RangeMismatch": ["The value should not be less than [MIN]", "The value should not be less than [MAX]", "Entered value is exluded from range limit"]
 }
 
 export const FLOAT = "float"

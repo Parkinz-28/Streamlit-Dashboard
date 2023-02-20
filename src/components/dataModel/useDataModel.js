@@ -53,7 +53,6 @@ const useDataModel = (props) => {
       } else if(item.type == PARAMETER) {
         for(let prop of item.props) {
           if(prop.ui_type == dataModelInputTypeEnum.Textbox && prop.validation_rules && prop.validation_rules.length) {
-            console.log(prop);
             validateInput(prop,prop.value);
           }
         }
@@ -77,7 +76,7 @@ const useDataModel = (props) => {
       for (let errorRule of item.validation_rules) {
         switch (errorRule.type) {
           case 'Required': errors = isCheckRequired(value, errorRule, errors); break;
-          case 'Float': errors = isCheckValidInput(value, errorRule, errors); break;
+          case 'InputCheck': errors = isCheckValidInput(value, errorRule, errors); break;
           case 'RangeCheck': errors = isCheckRaange(value, errorRule, errors); break;
         }
       }
@@ -89,6 +88,7 @@ const useDataModel = (props) => {
         setPropValue(modelData, errorPath, errors);
         setProcessedJson(processObjectToArray(modelData));
       } else {
+        props.setShowError(false);
         setPropValue(modelData, errorPath, []);
         setProcessedJson(processObjectToArray(modelData));
       }
@@ -97,23 +97,27 @@ const useDataModel = (props) => {
   }
 
   const isCheckRequired = (value, errorRule, errors) => {
-    if(!value || value == 0) {
+    if(!value) {
       errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
     }
     return errors;
   }
   const isCheckValidInput = (value, errorRule, errors) => {
-    if(value == 0) {
-      errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
-    } else if(checkInputType(value) == INVALID_VALUE) {
+    if(checkInputType(value) == INVALID_VALUE) {
       errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
     }
     return errors;
   }
   
   const isCheckRaange = (value, errorRule, errors) => {
-    if(value<errorRule.condition.minValue || value>errorRule.condition.maxValue) {
-      errors.push(ERRORS_MESSAGES[errorRule.messageKey].replace('[MIN]',errorRule.condition.minValue).replace('[MAX]',errorRule.condition.maxValue));
+    if (parseFloat(value) < errorRule?.condition?.minValue) {
+      errors.push(ERRORS_MESSAGES[errorRule.messageKey][0].replace('[MIN]', errorRule?.condition?.minValue));
+    }
+    if (parseFloat(value) > errorRule?.condition?.maxValue) {
+      errors.push(ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxValue));
+    }
+    if (parseFloat(value) === errorRule?.condition?.excluded) {
+      errors.push(ERRORS_MESSAGES[errorRule.messageKey][2])
     }
     return errors;
   }

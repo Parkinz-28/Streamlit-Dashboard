@@ -42,10 +42,10 @@ function CalculateButton(props) {
     return (
         <>
             {!calculating && <>
-                <HvButton category="ghost" startIcon={<Download />} aria-label="Download" onClick={openDownload}>
+                <HvButton category="ghost" startIcon={<Download />} aria-label="Download" onClick={openDownload} disabled={props.showValidationError}>
                     {t("Download")}
                 </HvButton>
-                <HvButton category="ghost" startIcon={<Play />} aria-label="Play" onClick={handleCalculate}>
+                <HvButton category="ghost" startIcon={<Play />} aria-label="Play" onClick={handleCalculate} disabled={props.showValidationError}>
                     {t("Calculate")}
                 </HvButton>
             </>
