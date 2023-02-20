@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { HvTypography, HvTooltip, HvButton, HvCheckBox, HvDropdown, HvInput, HvStack, hvTextColumn } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
-import { Drag, DropRightXS } from "@hitachivantara/uikit-react-icons"
+import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
 import { OUTPUT, MAX_CHAR_CTRL_PANAL_INPUT } from "../../../core/constants";
@@ -10,6 +10,14 @@ const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
     const { tableData, updateModel } = props;
     const [data, setData] = useState(tableData ?? []);
+
+    const getToolTip = (errorMessages) => {
+        return <div>
+        <div className={classes.headerStyles}><Caution /><HvTypography variant="xsTitle">Data Validation</HvTypography></div>
+        {errorMessages.map((e) => (<div className={classes.bodyStyles}><HvTypography style={{ color: "#CC0000" }} className={classes.bodyTextStyles}>{e}</HvTypography></div>))}
+    </div>;
+    }
+
 
     const tableRowsColumns = () => [
         hvTextColumn({
@@ -47,17 +55,17 @@ const useDataModelTable = (props, classes) => {
             Header: "link",
             variant: "Checkbox",
             cellType: "alpha-numeric",
-            style: { minWidth: 120, paddingLeft: "23px"},
+            style: { minWidth: 120, paddingLeft: "23px" },
             Cell: () => {
                 return (
-                      <>
-                      {props.type !== OUTPUT &&
-                      <>
-                        <img className={classes.WarningImg} src={ICONS.ADDLINK} />
-                        <img className={classes.linkImg} src={ICONS.LINKBROKEN} />
-                        </>
-            }
-                      </>       
+                    <>
+                        {props.type !== OUTPUT &&
+                            <>
+                                <img className={classes.WarningImg} src={ICONS.ADDLINK} />
+                                <img className={classes.linkImg} src={ICONS.LINKBROKEN} />
+                            </>
+                        }
+                    </>
                 );
             }
         }),
@@ -86,13 +94,19 @@ const useDataModelTable = (props, classes) => {
                                             >
                                             <HvInput
                                                 className={classes.modelInputStyle}
-                                                readOnly = {!item.isEnabled}
-                                                
+                                                readOnly={!item.isEnabled}
+
                                                 value={item.value}
                                                 placeholder={t('TextAreaPlaceHolder')}
                                                 onChange={(e) => {
                                                     const value = e.target.value;
-                                                    updateModel(item.path, value);
+                                                    updateModel(item.path + '.value', value);
+                                                }}
+                                                onBlur={(e) => {
+                                                    if(props.type !== OUTPUT) {
+                                                        const value = e.target.value;
+                                                        updateModel(item, value, true);
+                                                    }                                                    
                                                 }}
                                                 disableClear={true}
                                                 endAdornment={<DropRightXS className={classes.inputEditIconStyle} onClick={() => {
@@ -103,7 +117,7 @@ const useDataModelTable = (props, classes) => {
                                         </div>}
                                         {item.ui_type == dataModelInputTypeEnum.Dropdown && <div className={classes.dropdownProperty}> 
                                             <HvDropdown
-                                                readOnly = {!item.isEnabled}
+                                                readOnly={!item.isEnabled}
                                                 value={item.value}
                                                 values={item.options.map(option => {
                                                     return { label: option, selected: option === item.value }
@@ -115,7 +129,7 @@ const useDataModelTable = (props, classes) => {
                                                 disablePortal={true}
                                                 onChange={(e) => {
                                                     const value = e.label;
-                                                    updateModel(item.path, value);
+                                                    updateModel(item.path + '.value', value);
                                                 }}
                                             />
                                         </div>}
@@ -131,17 +145,20 @@ const useDataModelTable = (props, classes) => {
         hvTextColumn({
             id: "secundaryActions",
             variant: "actions",
-            style:{ minWidth: props.type === OUTPUT?0:90 , paddingLeft: "23px"},
-            Cell: () => {
+            style: { minWidth: props.type === OUTPUT ? 0 : 90, paddingLeft: "23px" },
+            Cell: (cellData) => {
                 return (
-                      <>
-                      {props.type !== OUTPUT &&
-                      <>
-                        <img className={classes.WarningImg} src={ICONS.LINKBROKEN}/>
-                        <img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE}/>
-                        </>
-                    }
-                      </>
+                    <>
+                        {props.type !== OUTPUT &&
+                            <>
+                                <img className={classes.WarningImg} src={ICONS.LINKBROKEN} />
+                                {(cellData.row.original.isErrorMessages && cellData.row.original.isErrorMessages.length)? <HvTooltip title={getToolTip(cellData.row.original.isErrorMessages)}>
+                                    <img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} />
+                                </HvTooltip> :""
+                                }
+                            </>
+                        }
+                    </>
                 );
             },
         }),

@@ -1,5 +1,4 @@
 import { CSVLink } from "react-csv";
-import moment from "moment/moment";
 import {
     HvDialog,
     HvDialogActions,
@@ -51,7 +50,7 @@ const useStyles = makeStyles((theme) => ({
 
 
 const ExportToCSV = (props) => {
-    const { onDownloadCloseClick, data, dataExport } = useExportToCSV(props);
+    const { onDownloadCloseClick, data, dataExport, downloadTime, getTimeandDate } = useExportToCSV(props);
     const styling = useStyles();
     const { t } = useTranslation();
 
@@ -70,11 +69,10 @@ const ExportToCSV = (props) => {
             }; 
     });
 
-    const dateTime = moment().format('YYYY-MM-DDTHHmmss');
     const taskName = props.taskName;
-
+    
     const csvLink = {
-        filename: `${taskName}_${dateTime}.csv`,
+        filename: `${taskName}_${downloadTime}.csv`,
         headers: headers,
         data: csvData,
     };
@@ -103,7 +101,7 @@ const ExportToCSV = (props) => {
 
                 <HvDialogActions className={styling.dialogAction}>
                     <HvButton id="cancel" category="ghost" onClick={onDownloadCloseClick}>{t("Cancel")}</HvButton>
-                    <HvButton id="Export" category="ghost"><CSVLink {...csvLink} className={styling.csvLinkButton} >{t("Export")}</CSVLink></HvButton>
+                    <HvButton id="Export" category="ghost" onClick={() => getTimeandDate()}><CSVLink {...csvLink} className={styling.csvLinkButton}>{t("Export")}</CSVLink></HvButton>
                 </HvDialogActions>
             </HvDialog>
         </>
