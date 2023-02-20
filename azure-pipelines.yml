@@ -22,7 +22,7 @@ parameters:
   type: boolean
   default: false
 
-- name: release-SIT
+- name: deploySIT
   displayName: Build & Deploy to UAT
   type: boolean
   default: false
@@ -305,7 +305,7 @@ stages:
      - group: env-variables-sit
     displayName: "Webapp SIT build"
     condition: |
-      eq(${{ parameters.release.* }}, true)
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }},true),eq(${{ parameters.deploySIT }}, true))
     jobs:
       - job: Build
         displayName: "Build"
@@ -345,7 +345,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(), ne(variables['build.sourceBranch'], 'refs/heads/dev'), eq(variables['build.sourceBranch'], 'refs/heads/release*'))
+        condition: and(succeeded(), ne(variables['build.sourceBranch'], 'refs/heads/dev'), ne(variables['build.sourceBranch'], 'refs/heads/main'))
         steps:
           - task: DownloadPipelineArtifact@2
             inputs:
