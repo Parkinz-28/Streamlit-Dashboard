@@ -52,8 +52,8 @@ const useDataModelTable = (props, classes) => {
             style: { minWidth: 160, paddingLeft: "23px" },
             Cell:(cellData) =>{ 
                 return(
-                <HvTooltip title={<HvTypography>{cellData?.row?.original?.description}</HvTypography>} style={{width: "160px"}}>
-                    <HvTypography>{cellData.row.original.displayName}</HvTypography>
+                <HvTooltip title={<HvTypography>{cellData?.row?.original?.description}</HvTypography>} className={classes.descriptionTooltip} >
+                    <HvTypography>{cellData?.row?.original?.displayName}</HvTypography>
                 </HvTooltip>
                 )
             }
@@ -66,14 +66,14 @@ const useDataModelTable = (props, classes) => {
                 return (
                     <>
                         <HvStack item direction="row" spacing={0} className={classes.rightBase}>
-                        {cellData.row.original.props.map((item, index) => {
+                        {cellData?.row?.original?.props.map((item, index) => {
                                return (
                                    <div className={classes.inputInlineEdit} key={index}>
                                     {item.ui_type == dataModelInputTypeEnum.Checkbox && <div className={
-                                        !Object.keys(cellData.row.original).includes("value")&& !Object.keys(cellData.row.original).includes("guiunit")?classes.checkBox:classes.checkBoxProperty}>
+                                        !Object.keys(cellData?.row?.original).includes("value")&& !Object.keys(cellData?.row?.original).includes("guiunit")?classes.checkBox:classes.checkBoxProperty}>
                                             <HvCheckBox checked disabled={!item.isEnabled} />
                                         </div>}
-                                      {item.ui_type == dataModelInputTypeEnum.Dropdown && item.path.endsWith("dat")  && <div className={  !Object.keys(cellData.row.original).includes("value")&& !Object.keys(cellData.row.original).includes("guiunit")?classes.singleDropDown:classes.dropdownProperty}>
+                                      {item.ui_type == dataModelInputTypeEnum.Dropdown && !item.path.endsWith(".guiunit")  && <div className={  !Object.keys(cellData?.row?.original).includes("value")&& !Object.keys(cellData?.row?.original).includes("guiunit")?classes.singleDropDown:classes.dropdownProperty}>
                                       <HvDropdown
                                                 readOnly={!item.isEnabled}
                                                 value={item.value}
@@ -94,10 +94,10 @@ const useDataModelTable = (props, classes) => {
                                        </div>
                                )
                            })} 
-                            {Object.keys(cellData.row.original).includes("value") && cellData.row.original.props.map((item, index) => {
+                            {Object.keys(cellData?.row?.original).includes("value") && cellData?.row?.original?.props.map((item, index) => {
                                 return (
                                     <div className={classes.inputInlineEdit} key={index}>
-                                        {item.ui_type == dataModelInputTypeEnum.Textbox && <div className={props.type===OUTPUT?!Object.keys(cellData.row.original).includes("guiunit")?classes. singleOutTextbox:classes.outputProperty : !Object.keys(cellData.row.original).includes("guiunit")? classes.singleTextbox:classes.inputProperty}>
+                                        {item.ui_type == dataModelInputTypeEnum.Textbox && <div className={props.type===OUTPUT?!Object.keys(cellData?.row?.original).includes("guiunit")?classes. singleOutTextbox:classes.outputProperty : !Object.keys(cellData?.row?.original).includes("guiunit")? classes.singleTextbox:classes.inputProperty}>
                                         <HvTooltip
                                             title={ 
                                                 item.value?.toString()?.length > MAX_CHAR_CTRL_PANAL_INPUT ?
@@ -132,11 +132,10 @@ const useDataModelTable = (props, classes) => {
                                     </div>
                                 )
                             })} 
-                            {Object.keys(cellData.row.original).includes("guiunit") && cellData.row.original.props.map((item, index) => {
-                               
+                            {Object.keys(cellData?.row?.original).includes("guiunit") ? cellData?.row?.original?.props.map((item, index) => {
                                return (
                                    <div className={classes.inputInlineEdit} key={index}>
-                                       {item.ui_type == dataModelInputTypeEnum.Dropdown && !item.path.endsWith("dat") && <div className={classes.dropdownProperty}> 
+                                       {item.ui_type == dataModelInputTypeEnum.Dropdown  && item.path.endsWith(".guiunit") && <div className={classes.dropdownProperty}> 
                                        <HvDropdown
                                                 readOnly={!item.isEnabled}
                                                 value={item.value}
@@ -156,7 +155,7 @@ const useDataModelTable = (props, classes) => {
                                        </div>}
                                    </div>
                                )
-                           })}
+                           }):<div className={classes.unitSpace}></div>}
                         </HvStack>
                     </>
                 );
