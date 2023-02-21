@@ -126,11 +126,11 @@ const useStyles = makeStyles((theme) => ({
         width: "100px",
         marginLeft:0,
         height: "32px",
-        paddingRight:"1.5px",
+        paddingRight:"2px",
         "& .HvBaseInput-inputBorderContainer": {
             display: "none",
             backgroundColor: "none",
-        },
+        }
     },
     inputEditIconStyle: {
         cursor: 'pointer',
