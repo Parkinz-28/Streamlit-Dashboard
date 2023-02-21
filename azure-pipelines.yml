@@ -159,7 +159,7 @@ stages:
      - group: env-variables-sit
     displayName: "Webapp SIT build"
     condition: |
-      and(eq(${{ parameters.deploySIT }}, true),ne(variables['build.sourceBranch'], 'refs/heads/dev'),ne(variables['build.sourceBranch'], 'refs/heads/main'))     
+      and(eq(${{ parameters.deploySIT }}, eq(variables['build.sourceBranch'], 'refs/heads/release'))     
     jobs:
       - job: Build
         displayName: "Build"
@@ -199,7 +199,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(), ne(variables['build.sourceBranch'], 'refs/heads/dev'), ne(variables['build.sourceBranch'], 'refs/heads/main'))
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/release'))
         steps:
           - task: DownloadPipelineArtifact@2
             inputs:
