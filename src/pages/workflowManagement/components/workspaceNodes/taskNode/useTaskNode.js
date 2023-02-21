@@ -42,9 +42,10 @@ const useTaskNode = (props) => {
     setOpenSnack(false);
   };
 
-  const onBlurhandler = () => {
+  const onBlurhandler = (e) => {
     showBorder(false)
     setDisabled(true)
+    props?.data?.setTaskNodeText(e.target.value.trim());
     if (props.data.findDuplicate) {
       props.data.findDuplicate();
     }
