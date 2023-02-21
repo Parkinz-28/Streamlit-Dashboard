@@ -159,7 +159,7 @@ stages:
      - group: env-variables-sit
     displayName: "Webapp SIT build"
     condition: |
-      and(eq(${{ parameters.deploySIT }}, eq(variables['build.sourceBranch'], 'refs/heads/release'))     
+      and(eq(${{ parameters.deploySIT }},true), eq(variables['build.sourceBranch'], 'refs/heads/release'))     
     jobs:
       - job: Build
         displayName: "Build"
