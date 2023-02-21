@@ -1,5 +1,4 @@
 import React, { Fragment } from "react";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import {
     HvButton,
@@ -7,12 +6,12 @@ import {
 import { Download, Play } from "@hitachivantara/uikit-react-icons";
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
-import { taskExecutionStatus } from "../../../../../../core/enums";
+import { taskExecutionStatus, taskNodeStates } from "../../../../../../core/enums";
 import ExportToCSV from "../ExportToCSV/ExportToCSV";
 
 function CalculateButton(props) {
     const { t } = useTranslation();
-    const { handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, openDownloadDialog, setOpenDownloadDialog, openDownload, handleCancelDialog, closeDownload } = useCalculateButton(props);
+    const { handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, isDownloadDialogOpened, setIsDownloadDialogOpened, onDownloadClick, onDownloadCloseClick, closeDownload } = useCalculateButton(props);
 
     const getExecutionMessage = (executionStatus) => {
         let message = "";
@@ -42,9 +41,9 @@ function CalculateButton(props) {
     return (
         <>
             {!calculating && <>
-                <HvButton category="ghost" startIcon={<Download />} aria-label="Download" onClick={openDownload}>
+                {executionStatus != taskNodeStates.NotExecuted ? executionStatus != taskExecutionStatus.Failed ? <HvButton category="ghost" startIcon={<Download />} aria-label="Download" onClick={onDownloadClick}>
                     {t("Download")}
-                </HvButton>
+                </HvButton>:"" :""}
                 <HvButton category="ghost" startIcon={<Play />} aria-label="Play" onClick={handleCalculate}>
                     {t("Calculate")}
                 </HvButton>
@@ -57,7 +56,7 @@ function CalculateButton(props) {
                 </>
             }
             {openConfirmationDialog && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} />}
-            {openDownloadDialog && <ExportToCSV modelData={props.modelData} taskName={props.taskName} openDialog={openDownloadDialog} closeDialog={closeDownload} />}
+            {isDownloadDialogOpened && <ExportToCSV modelData={props.modelData} taskName={props.taskName} openDialog={isDownloadDialogOpened} closeDialog={closeDownload} />}
         </>
     )
 }

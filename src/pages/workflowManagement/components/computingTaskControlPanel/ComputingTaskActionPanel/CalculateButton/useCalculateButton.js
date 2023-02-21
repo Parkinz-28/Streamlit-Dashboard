@@ -10,7 +10,7 @@ const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(props?.executionStatus);
-  const [openDownloadDialog, setOpenDownloadDialog] = useState(false);
+  const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
   const { instance } = useMsal();
   
   useEffect(()=>{
@@ -21,16 +21,27 @@ const useCalculateButton = (props) => {
         || props?.executionStatus == taskExecutionStatus.Calculating){
         setCalculating(true);
        }
-       setExecutionStatus(props?.executionStatus);
-  },[props?.executionStatus]);
+    setExecutionStatus(props?.executionStatus);  
+  }, [props?.executionStatus]);
+  
+  useEffect(() => {  
+    if (props.triggerCalulate) {
+      props.setTriggerCalulate(false);
+      if (props.errorCounter === 0) {
+        onCalculate();
+      }
+    }    
+  }, [props?.triggerCalulate])
 
 
   const handleCalculate = () => {
-    if (!props.saveButtonStatus) {
-      setConfirmationDialog(!props.saveButtonStatus);
-    } else {
-      setCalculating(true);
-      onCalculate();
+    if(props.checkIsValid()) {
+      if (!props.saveButtonStatus) {
+        setConfirmationDialog(!props.saveButtonStatus);
+      } else {
+        setCalculating(true);
+        onCalculate();
+      }
     }
   }
 
@@ -56,25 +67,26 @@ const useCalculateButton = (props) => {
 }
 
   const onCalculate = useCallback(() => {
-    const payload = {
-      "workspaceId": props.workspaceId,
-      "taskInstanceId": props.taskInstanceId,
-      "executionInputJson": props.modelData?.input
-    }
-   setCalculating(true);
-   setExecutionStatus(taskExecutionStatus.Initiated);
-   var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.modelData?.input)));
-   payload["executionInputJson"] = cleanedInputData;
-    getToken(instance, sasApiRequest).then((data) => {
-      const token = data?.accessToken;
-      postQueueExecutionRequest(token, payload)
-        .then(res => {
-          setExecutionStatus(taskExecutionStatus.Queued);
-        });
-    }).catch(error => {
-      setCalculating(false);
-      setExecutionStatus(taskExecutionStatus.FailedToInitiate);
-    });
+    
+      const payload = {
+        "workspaceId": props.workspaceId,
+        "taskInstanceId": props.taskInstanceId,
+        "executionInputJson": props.modelData?.input
+      }
+     setCalculating(true);
+     setExecutionStatus(taskExecutionStatus.Initiated);
+     var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.modelData?.input)));
+     payload["executionInputJson"] = cleanedInputData;
+      getToken(instance, sasApiRequest).then((data) => {
+        const token = data?.accessToken;
+        postQueueExecutionRequest(token, payload)
+          .then(res => {
+            setExecutionStatus(taskExecutionStatus.Queued);
+          });
+      }).catch(error => {
+        setCalculating(false);
+        setExecutionStatus(taskExecutionStatus.FailedToInitiate);
+      });
   });
 
   const handleCancelCalculate = () => {
@@ -85,16 +97,16 @@ const useCalculateButton = (props) => {
       props.handleSaveClick(onCalculate);
   }
 
-  const openDownload = () => {
-    setOpenDownloadDialog(true);
+  const onDownloadClick = () => {
+    setIsDownloadDialogOpened(true);
   }
 
   const closeDownload = () => {
-    setOpenDownloadDialog(false);
+    setIsDownloadDialogOpened(false);
   }
 
   return {
-    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, openDownload, openDownloadDialog, closeDownload
+    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload
   };
 };
 

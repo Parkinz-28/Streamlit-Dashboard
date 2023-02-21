@@ -159,6 +159,19 @@ export const VALUE = "value"
 export const OBJECT = "object"
 export const CHECKBOX = "Checkbox"
 export const STAGE = "Stage"
+export const NEXT_NODEID=1
+
+export const ERRORS_MESSAGES = {
+    "Required": "This field is required",
+    "InvalidInput": "Invalid Input type",
+    "RangeMismatch": ["The value should not be less than [MIN]", "The value should not be less than [MAX]", "Value should not be equal to [VALUE]"]
+}
+
+export const FLOAT = "float"
+export const VECTOR = "vector"
+export const COMPLEX = "complex"
+export const INVALID_VALUE = "invalid value"
+export const STRING = "string"
 
 
 

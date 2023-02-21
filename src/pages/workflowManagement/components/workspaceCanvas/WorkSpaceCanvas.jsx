@@ -108,6 +108,10 @@ const WorkSpaceCanvas = (props) => {
     useCloseIfOutsideWindow,
     contextNode,
     paneContextHandler,
+    deleteNodeConfirmation,
+    setDeleteNodeConfirmation,
+    deletNodeConfirmation,
+    deleteNodeConfirmationClose,
     setTempStage
   } = useWorkspaceCanvas(props);
 
@@ -145,6 +149,7 @@ const WorkSpaceCanvas = (props) => {
                 onMove={onPanMovement}
                 onNodeDoubleClick={(event, node) => openTextNode(event, node)}
                 onPaneContextMenu={paneContextHandler}
+                deleteKeyCode={null}
               >
                 <Background />
                 <Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
@@ -183,6 +188,10 @@ const WorkSpaceCanvas = (props) => {
           setFontSize={setFontSize}
           setSaveButton={props.setSaveButton}
           contextNode={contextNode}
+          setDeleteNodeConfirmation={setDeleteNodeConfirmation}
+          deleteNodeConfirmation={deleteNodeConfirmation}
+          deletNodeConfirmation={deletNodeConfirmation}
+          deleteNodeConfirmationClose={deleteNodeConfirmationClose}
         />
       </div>
     </>
@@ -201,7 +210,11 @@ WorkSpaceCanvas.propTypes = {
   popperId: PropTypes.string,
   anchorEl: PropTypes.oneOfType([PropTypes.object, PropTypes.bool]),
   contextNode: PropTypes.object,
-  paneContextHandler: PropTypes.func
+  paneContextHandler: PropTypes.func,
+  setDeleteNodeConfirmation:PropTypes.func,
+  deleteNodeConfirmation:PropTypes.bool,
+  deletNodeConfirmation:PropTypes.func,
+  deleteNodeConfirmationClose:PropTypes.func,
 };
 WorkSpaceCanvas.defaultProps = {
   ableLock: true,

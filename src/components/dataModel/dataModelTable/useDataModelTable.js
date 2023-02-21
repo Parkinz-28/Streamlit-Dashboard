@@ -1,16 +1,24 @@
 import React, { useState, useMemo } from "react";
 import { HvTypography, HvTooltip, HvButton, HvCheckBox, HvDropdown, HvInput, HvStack, hvTextColumn } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
-import { Drag, DropRightXS } from "@hitachivantara/uikit-react-icons"
+import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
 import { OUTPUT, MAX_CHAR_CTRL_PANAL_INPUT } from "../../../core/constants";
-import Tooltip from "@hitachivantara/uikit-react-core/dist/Tooltip";
 
 const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
     const { tableData, updateModel } = props;
     const [data, setData] = useState(tableData ?? []);
+
+    const getToolTip = (errorMessages) => {
+        return <div>
+        <div className={classes.headerStyles}><Caution /><HvTypography variant="xsTitle">Data Validation</HvTypography></div>
+        {errorMessages.map((e) => (<div className={classes.bodyStyles}><HvTypography style={{ color: "#CC0000" }} className={classes.bodyTextStyles}>{e}</HvTypography></div>))}
+    </div>;
+    }
+
+
     const tableRowsColumns = () => [
         hvTextColumn({
             id: "dragAndDrop",
@@ -42,11 +50,11 @@ const useDataModelTable = (props, classes) => {
             accessor: "displayName",
             variant: "Checkbox",
             style: { minWidth: 160, paddingLeft: "23px" },
-            Cell: (cellData) =>{ 
+            Cell:(cellData) =>{ 
                 return(
-                <Tooltip title={<HvTypography>{cellData?.row?.original?.description}</HvTypography>} style={{width: "160px"}}>
+                <HvTooltip title={<HvTypography>{cellData?.row?.original?.description}</HvTypography>} style={{width: "160px"}}>
                     <HvTypography>{cellData.row.original.displayName}</HvTypography>
-                </Tooltip>
+                </HvTooltip>
                 )
             }
         }),
@@ -66,21 +74,22 @@ const useDataModelTable = (props, classes) => {
                                             <HvCheckBox checked disabled={!item.isEnabled} />
                                         </div>}
                                       {item.ui_type == dataModelInputTypeEnum.Dropdown && item.path.endsWith("dat")  && <div className={  !Object.keys(cellData.row.original).includes("value")&& !Object.keys(cellData.row.original).includes("guiunit")?classes.singleDropDown:classes.dropdownProperty}>
-                                           <HvDropdown
-                                               readOnly = {!item.isEnabled}
-                                               value={item.value}
-                                               values={item.options.map(option => {
-                                                   return { label: option, selected: option === item.value }
-                                               })}
-                                               classes={{
-                                                   rootList: classes.dropdownListContainerInner
-                                               }}
-                                               hasTooltips={true}
-                                               onChange={(e) => {
-                                                   const value = e.label;
-                                                   updateModel(item.path, value);
-                                               }}
-                                           />
+                                      <HvDropdown
+                                                readOnly={!item.isEnabled}
+                                                value={item.value}
+                                                values={item.options.map(option => {
+                                                    return { label: option, selected: option === item.value }
+                                                })}
+                                                classes={{
+                                                    rootList: classes.dropdownListContainerInner
+                                                }}
+                                                hasTooltips={true}
+                                                disablePortal={true}
+                                                onChange={(e) => {
+                                                    const value = e.label;
+                                                    updateModel(item.path + '.value', value);
+                                                }}
+                                            />
                                        </div>}
                                        </div>
                                )
@@ -99,13 +108,19 @@ const useDataModelTable = (props, classes) => {
                                             >
                                             <HvInput
                                                 className={classes.modelInputStyle}
-                                                readOnly = {!item.isEnabled}
-                                                
+                                                readOnly={!item.isEnabled}
+
                                                 value={item.value}
                                                 placeholder={t('TextAreaPlaceHolder')}
                                                 onChange={(e) => {
                                                     const value = e.target.value;
-                                                    updateModel(item.path, value);
+                                                    updateModel(item.path + '.value', value);
+                                                }}
+                                                onBlur={(e) => {
+                                                    if(props.type !== OUTPUT) {
+                                                        const value = e.target.value;
+                                                        updateModel(item, value, true);
+                                                    }                                                    
                                                 }}
                                                 disableClear={true}
                                                 endAdornment={<DropRightXS className={classes.inputEditIconStyle} onClick={() => {
@@ -122,22 +137,22 @@ const useDataModelTable = (props, classes) => {
                                return (
                                    <div className={classes.inputInlineEdit} key={index}>
                                        {item.ui_type == dataModelInputTypeEnum.Dropdown && !item.path.endsWith("dat") && <div className={classes.dropdownProperty}> 
-                                           <HvDropdown
-                                               readOnly = {!item.isEnabled}
-                                               value={item.value}
-                                               values={item.options.map(option => {
-                                                   return { label: option, selected: option === item.value }
-                                               })}
-                                               classes={{
-                                                   rootList: classes.dropdownListContainerInner
-                                               }}
-                                               hasTooltips={true}
+                                       <HvDropdown
+                                                readOnly={!item.isEnabled}
+                                                value={item.value}
+                                                values={item.options.map(option => {
+                                                    return { label: option, selected: option === item.value }
+                                                })}
+                                                classes={{
+                                                    rootList: classes.dropdownListContainerInner
+                                                }}
+                                                hasTooltips={true}
                                                 disablePortal={true}
-                                               onChange={(e) => {
-                                                   const value = e.label;
-                                                   updateModel(item.path, value);
-                                               }}
-                                           />
+                                                onChange={(e) => {
+                                                    const value = e.label;
+                                                    updateModel(item.path + '.value', value);
+                                                }}
+                                            />
                                        </div>}
                                    </div>
                                )
@@ -150,16 +165,19 @@ const useDataModelTable = (props, classes) => {
         hvTextColumn({
             id: "secundaryActions",
             variant: "actions",
-            style:{ minWidth: props.type === OUTPUT?0:30 , paddingLeft: "1px", display: props.type === OUTPUT?"none":"revert"},
-            Cell: () => {
+            style: { minWidth: props.type === OUTPUT ? 0 : 30, paddingLeft: "2px", display:props.type === OUTPUT ? "none" : "revert" },
+            Cell: (cellData) => {
                 return (
-                      <>
-                      {props.type !== OUTPUT &&
-                      <>
-                        <img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} style={{visibility:"hidden"}}/>
-                        </>
-                    }
-                      </>
+                    <>
+                        {props.type !== OUTPUT &&
+                            <>
+                                {(cellData.row.original.isErrorMessages && cellData.row.original.isErrorMessages.length)? <HvTooltip title={getToolTip(cellData.row.original.isErrorMessages)}>
+                                    <img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} />
+                                </HvTooltip> :""
+                                }
+                            </>
+                        }
+                    </>
                 );
             },
         }),

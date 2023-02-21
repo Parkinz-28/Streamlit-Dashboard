@@ -50,7 +50,8 @@ const EditTextModelPopUp = (props) => {
                         onSubmit={(evt) => {
                             evt.preventDefault();
                             const formData = new FormData(evt.target);
-                            props.updateJson(formData.get('body'), props.editInputInfo.path);
+                            props.updateJson(formData.get('body'), props.editInputInfo.path+'.value');
+                            props.updateJson(formData.get('body'), props.editInputInfo,true);
                             props.setShowTextModel(false);
                         }}
                     >
