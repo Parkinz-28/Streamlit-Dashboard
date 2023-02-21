@@ -10,10 +10,10 @@ parameters:
   type: boolean
   default: false
 
-- name: deployAutomation
-  displayName: Build & Deploy to Automation
-  type: boolean
-  default: false
+# - name: deployAutomation
+#   displayName: Build & Deploy to Automation
+#   type: boolean
+#   default: false
 
 - name: deploySIT
   displayName: Build & Deploy to SIT
@@ -36,7 +36,7 @@ stages:
      - group: env-variables-dev
     displayName: "Webapp dev build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }},true),ne(${{ parameters.deployUAT }}, true), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true),ne(${{ parameters.deployUAT }}, true), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
     jobs:
       - job: Build
         displayName: "Build"
