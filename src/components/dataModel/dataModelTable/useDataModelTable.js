@@ -73,7 +73,7 @@ const useDataModelTable = (props, classes) => {
                                         !Object.keys(cellData?.row?.original).includes("value")&& !Object.keys(cellData?.row?.original).includes("guiunit")?classes.checkBox:classes.checkBoxProperty}>
                                             <HvCheckBox checked disabled={!item.isEnabled} />
                                         </div>}
-                                      {item.ui_type == dataModelInputTypeEnum.Dropdown && !item.path.endsWith(".guiunit")  && <div className={  !Object.keys(cellData?.row?.original).includes("value")&& !Object.keys(cellData?.row?.original).includes("guiunit")?classes.singleDropDown:classes.dropdownProperty}>
+                                      {item.ui_type == dataModelInputTypeEnum.Dropdown && !item.path.includes(".guiunit")  && <div className={  !Object.keys(cellData?.row?.original).includes("value")&& !Object.keys(cellData?.row?.original).includes("guiunit")?classes.singleDropDown:classes.dropdownProperty}>
                                       <HvDropdown
                                                 readOnly={!item.isEnabled}
                                                 value={item.value}
@@ -135,7 +135,7 @@ const useDataModelTable = (props, classes) => {
                             {Object.keys(cellData?.row?.original).includes("guiunit") ? cellData?.row?.original?.props.map((item, index) => {
                                return (
                                    <div className={classes.inputInlineEdit} key={index}>
-                                       {item.ui_type == dataModelInputTypeEnum.Dropdown  && item.path.endsWith(".guiunit") && <div className={classes.dropdownProperty}> 
+                                       {item.ui_type == dataModelInputTypeEnum.Dropdown  && item.path.includes(".guiunit") && <div className={classes.dropdownProperty}> 
                                        <HvDropdown
                                                 readOnly={!item.isEnabled}
                                                 value={item.value}
@@ -155,7 +155,7 @@ const useDataModelTable = (props, classes) => {
                                        </div>}
                                    </div>
                                )
-                           }):<div className={classes.unitSpace}></div>}
+                           }):<div className={props.type !== OUTPUT ? classes.unitSpace : ''}></div>}
                         </HvStack>
                     </>
                 );
