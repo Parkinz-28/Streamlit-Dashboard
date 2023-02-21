@@ -3,6 +3,7 @@
 
 trigger:
 - dev
+- main
 
 parameters:
 - name: deployQA
@@ -10,13 +11,8 @@ parameters:
   type: boolean
   default: false
 
-- name: deployAutomation
-  displayName: Build & Deploy to Automation
-  type: boolean
-  default: false
-
-- name: deployUAT
-  displayName: Build & Deploy to Automation
+- name: deploySIT
+  displayName: Build & Deploy to SIT
   type: boolean
   default: false
 
@@ -29,7 +25,7 @@ stages:
      - group: env-variables-dev
     displayName: "Webapp dev build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAutomation }},true),ne(${{ parameters.deployUAT }}, true))
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -96,7 +92,7 @@ stages:
     variables: 
      - group: env-variables-qa
     condition: |
-      eq(${{ parameters.deployQA }}, true)
+      and(eq(${{ parameters.deployQA }}, true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -156,14 +152,14 @@ stages:
               scriptType: 'pscore'
               scriptLocation: 'inlineScript'
               inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(QA-STORAGE-ACCOUNT-NAME) --account-key $(QA-STORAGE-ACCOUNT-ACCESS-KEY)' 
-              workingDirectory: '$(Pipeline.Workspace)/drop'      
+              workingDirectory: '$(Pipeline.Workspace)/drop'               
 
-  - stage: AutomationBuild
-    displayName: "Webapp Automation Build"
+  - stage: SITBuild
     variables: 
-     - group: env-variables-automation
+     - group: env-variables-sit
+    displayName: "Webapp SIT build"
     condition: |
-      eq(${{ parameters.deployAutomation }}, true)
+      and(eq(${{ parameters.deploySIT }},true), eq(variables['build.sourceBranch'], 'refs/heads/release'))     
     jobs:
       - job: Build
         displayName: "Build"
@@ -203,7 +199,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/release'))
         steps:
           - task: DownloadPipelineArtifact@2
             inputs:
@@ -215,22 +211,22 @@ stages:
               azureSubscription: 'Gridstar-non-prod-sc'
               scriptType: 'pscore'
               scriptLocation: 'inlineScript'
-              inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name $(AUTOMATION-STORAGE-ACCOUNT-NAME) --account-key $(AUTOMATION-STORAGE-ACCOUNT-ACCESS-KEY) --pattern ''*'''
+              inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name $(SIT-STORAGE-ACCOUNT-NAME) --account-key $(SIT-STORAGE-ACCOUNT-ACCESS-KEY) --pattern ''*'''
 
           - task: AzureCLI@2
             inputs:
               azureSubscription: 'Gridstar-non-prod-sc'
               scriptType: 'pscore'
               scriptLocation: 'inlineScript'
-              inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(AUTOMATION-STORAGE-ACCOUNT-NAME) --account-key $(AUTOMATION-STORAGE-ACCOUNT-ACCESS-KEY)' 
-              workingDirectory: '$(Pipeline.Workspace)/drop'      
+              inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(SIT-STORAGE-ACCOUNT-NAME) --account-key $(SIT-STORAGE-ACCOUNT-ACCESS-KEY)'
+              workingDirectory: '$(Pipeline.Workspace)/drop'
 
-  - stage: UatBuild
+  - stage: UATBuild
     variables: 
      - group: env-variables-uat
     displayName: "Webapp UAT build"
     condition: |
-      eq(${{ parameters.deployUAT }}, true)
+      and(ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.deployQA }}, true),eq(variables['build.SourceBranch'], 'refs/heads/main'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -270,7 +266,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/main'))
         steps:
           - task: DownloadPipelineArtifact@2
             inputs:
@@ -283,7 +279,6 @@ stages:
               scriptType: 'pscore'
               scriptLocation: 'inlineScript'
               inlineScript: 'az storage blob delete-batch --source ''$web'' --account-name $(UAT-STORAGE-ACCOUNT-NAME) --account-key $(UAT-STORAGE-ACCOUNT-ACCESS-KEY) --pattern ''*'''
-
           - task: AzureCLI@2
             inputs:
               azureSubscription: 'Gridstar-non-prod-sc'

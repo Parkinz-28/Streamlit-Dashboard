@@ -64,7 +64,6 @@ const useStyles = makeStyles((theme) => ({
     left: "-28px",
     textAlign: "center",
     backgroundColor: "transparent",
-    paddingRight: "10px",
     resize: "none",
     border: "none",
     outline: "none",
@@ -198,7 +197,7 @@ const TaskNode = (props) => {
           }
           readOnly={disabled}
           onDoubleClick={() => onDoubleClick()}
-          onBlur={() => onBlurhandler()}
+          onBlur={(e) => onBlurhandler(e)}
           rows={
             props?.data?.label?.length <= 16
               ? ROWS.ONE_ROW

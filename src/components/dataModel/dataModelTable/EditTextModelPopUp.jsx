@@ -9,7 +9,21 @@ const useStyles = makeStyles((theme) => ({
         },
         "& .HvDialog-closeButton": {
             top: '13px'
-        }
+        },
+        "& .HvDialogContent-root":{
+            paddingTop:"4px"
+        },
+        "& .HvBaseInput-readOnly":{
+            "& .HvBaseInput-inputRootFocused":{
+                boxShadow:"none",
+                outline:"none"
+            },
+            "& .HvBaseInput-inputRootMultiline":{
+                "& .HvBaseInput-input":{
+                    border:`1px solid ${theme.hv.palette.atmosphere.atmo4}`
+                }
+            }
+        }     
     },
     okBtnStyle: {
         marginRight: "253px"
