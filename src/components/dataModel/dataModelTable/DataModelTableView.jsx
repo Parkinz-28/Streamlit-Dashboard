@@ -16,6 +16,15 @@ const useStyles = makeStyles((theme) => ({
             "& $actionsDropdown": {
                 visibility: "visible",
             },
+        },
+        "&[data-error='true']": {
+            background: theme.hv.palette.semantic.sema9,
+            "& .HvBaseDropdown-header": {
+                backgroundColor: theme.hv.palette.semantic.sema9,
+            },
+            "& .HvBaseInput-inputRoot": {
+                backgroundColor: theme.hv.palette.semantic.sema9,
+            }
         }
     },
 
@@ -103,7 +112,21 @@ const useStyles = makeStyles((theme) => ({
         "& .HvDropdownList-listContainer": {
             padding: 5
         }
-    }
+    },
+    headerStyles: {
+        display: "flex",
+        alignItems: "center",
+        paddingBottom: "10px"
+    },
+    bodyStyles: {
+        border: `1px solid ${theme.hv.palette.accent.acce3}`,
+        display: "flex",
+        marginBottom: "5px"
+    },
+    bodyTextStyles: {
+        color: theme.hv.palette.accent.acce3,
+        padding: "5px",
+    },
 }));
 
 
@@ -132,7 +155,7 @@ function DataModelTableView(props) {
                     {rows.map((row) => {
                         prepareRow(row);
                         return (
-                            <HvTableRow {...row.getRowProps()} className={classes.tableRowStyles}>
+                            <HvTableRow {...row.getRowProps()} className={classes.tableRowStyles} data-error={ (row.original.isErrorMessages && row.original.isErrorMessages.length)? true : false}>
                                 {row.cells.map((cell) => (
                                     <HvTableCell className={classes.tableCellStyles} {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
                                 ))}

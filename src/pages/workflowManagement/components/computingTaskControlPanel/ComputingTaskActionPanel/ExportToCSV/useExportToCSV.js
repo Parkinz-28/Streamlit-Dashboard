@@ -4,6 +4,7 @@ import { createParameters } from "../../../../../../core/utilities/dataModelUtil
 const useExportToCSV = (props) => {
     const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
     const [data, setData] = useState({});
+    const [downloadTime, setDownloadTime] = useState();
    
     const dataExport = (e, item) => {
         if (e.target.checked) {
@@ -21,10 +22,14 @@ const useExportToCSV = (props) => {
     let output = {};
 
     useEffect(() => {
-        createParameters(props.modelData.input, output, props.taskName);
+        createParameters(props.modelData.output, output, props.taskName);
         const data = Object.entries(output).map((item) => ({...item, checked: true}));
         setData(data);
-    },[props.modelData.input]);
+    }, [props.modelData.output]);
+    
+    const getTimeandDate = () => {
+        setDownloadTime(new Date().getFullYear() + "-" + (new Date().getMonth() + 1) + "-" + new Date().getDate() + "T" + new Date().getHours() + new Date().getMinutes() + new Date().getSeconds());
+    }
     
 
     const onDownloadCloseClick = () => {
@@ -32,7 +37,7 @@ const useExportToCSV = (props) => {
     }
    
     return {
-        data, isDownloadDialogOpened, setIsDownloadDialogOpened, onDownloadCloseClick, dataExport
+        data, isDownloadDialogOpened, downloadTime, setIsDownloadDialogOpened, onDownloadCloseClick, dataExport, getTimeandDate
     };
 }
 
