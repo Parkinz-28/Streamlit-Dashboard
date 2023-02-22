@@ -9,7 +9,7 @@ import {
     HvDialogContent
 } from "@hitachivantara/uikit-react-core";
 import useExportToCSV from "./useExportToCSV";
-import { makeStyles, useTheme } from "@mui/styles";
+import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 const useStyles = makeStyles((theme) => ({
 
