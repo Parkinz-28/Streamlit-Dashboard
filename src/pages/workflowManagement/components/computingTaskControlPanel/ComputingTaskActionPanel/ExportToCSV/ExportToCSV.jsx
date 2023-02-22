@@ -35,7 +35,7 @@ const useStyles = makeStyles((theme) => ({
     dialogSubTitle: {
         padding: "0px 0 10px 0",
         margin: "0px 20px 0px 20px",
-        borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo1}`
+        borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo2}`
     },
     checkBox: {
         marginLeft: "10px",
