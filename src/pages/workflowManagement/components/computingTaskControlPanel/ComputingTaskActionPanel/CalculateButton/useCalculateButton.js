@@ -12,25 +12,36 @@ const useCalculateButton = (props) => {
   const [executionStatus, setExecutionStatus] = useState(props?.executionStatus);
   const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
   const { instance } = useMsal();
-
-  useEffect(() => {
-    if (props?.executionStatus == taskExecutionStatus.Success
-      || props?.executionStatus == taskExecutionStatus.Failed) {
-      setCalculating(false);
-    } else if (props?.executionStatus == taskExecutionStatus.Queued
-      || props?.executionStatus == taskExecutionStatus.Calculating) {
-      setCalculating(true);
-    }
-    setExecutionStatus(props?.executionStatus);
+  
+  useEffect(()=>{
+    if(props?.executionStatus == taskExecutionStatus.Success
+       || props?.executionStatus == taskExecutionStatus.Failed){
+        setCalculating(false);
+       }else if(props?.executionStatus == taskExecutionStatus.Queued
+        || props?.executionStatus == taskExecutionStatus.Calculating){
+        setCalculating(true);
+       }
+    setExecutionStatus(props?.executionStatus);  
   }, [props?.executionStatus]);
+  
+  useEffect(() => {  
+    if (props.triggerCalulate) {
+      props.setTriggerCalulate(false);
+      if (props.errorCounter === 0) {
+        onCalculate();
+      }
+    }    
+  }, [props?.triggerCalulate])
 
 
   const handleCalculate = () => {
-    if (!props.saveButtonStatus) {
-      setConfirmationDialog(!props.saveButtonStatus);
-    } else {
-      setCalculating(true);
-      onCalculate();
+    if(props.checkIsValid()) {
+      if (!props.saveButtonStatus) {
+        setConfirmationDialog(!props.saveButtonStatus);
+      } else {
+        setCalculating(true);
+        onCalculate();
+      }
     }
   }
 
@@ -56,25 +67,26 @@ const useCalculateButton = (props) => {
   }
 
   const onCalculate = useCallback(() => {
-    const payload = {
-      "workspaceId": props.workspaceId,
-      "taskInstanceId": props.taskInstanceId,
-      "executionInputJson": props.modelData?.input
-    }
-    setCalculating(true);
-    setExecutionStatus(taskExecutionStatus.Initiated);
-    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify(props.modelData?.input)));
-    payload["executionInputJson"] = cleanedInputData;
-    getToken(instance, sasApiRequest).then((data) => {
-      const token = data?.accessToken;
-      postQueueExecutionRequest(token, payload)
-        .then(res => {
-          setExecutionStatus(taskExecutionStatus.Queued);
-        });
-    }).catch(error => {
-      setCalculating(false);
-      setExecutionStatus(taskExecutionStatus.FailedToInitiate);
-    });
+    
+      const payload = {
+        "workspaceId": props.workspaceId,
+        "taskInstanceId": props.taskInstanceId,
+        "executionInputJson": props.modelData?.input
+      }
+     setCalculating(true);
+     setExecutionStatus(taskExecutionStatus.Initiated);
+     var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.modelData?.input)));
+     payload["executionInputJson"] = cleanedInputData;
+      getToken(instance, sasApiRequest).then((data) => {
+        const token = data?.accessToken;
+        postQueueExecutionRequest(token, payload)
+          .then(res => {
+            setExecutionStatus(taskExecutionStatus.Queued);
+          });
+      }).catch(error => {
+        setCalculating(false);
+        setExecutionStatus(taskExecutionStatus.FailedToInitiate);
+      });
   });
 
   const handleCancelCalculate = () => {

@@ -17,9 +17,55 @@ const useStyles = makeStyles((theme) => ({
             "& $actionsDropdown": {
                 visibility: "visible",
             },
+        },
+        "&[data-error='true']": {
+            background: theme.hv.palette.semantic.sema9,
+            "& .HvBaseDropdown-header": {
+                backgroundColor: theme.hv.palette.semantic.sema9,
+            },
+            "& .HvBaseInput-inputRoot": {
+                backgroundColor: theme.hv.palette.semantic.sema9,
+            }
         }
     },
-
+    singleDropDown:{
+        width: 101,
+        "& .HvBaseDropdown-header": {
+            border: "none",
+            height: "32px",
+            borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+            borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
+        },
+    },
+    singleTextbox:{
+        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        width: "101px",
+        marginLeft:0,
+        height: "32px",
+        paddingRight:"1.5px",
+        "& .HvBaseInput-inputBorderContainer": {
+            display: "none",
+            backgroundColor: "none",
+        },
+    },
+    singleOutTextbox:{
+        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        width: 201,
+        marginLeft: 0,
+        marginRight: 99,
+        height: "32px",
+        paddingRight:"1.5px",
+        "& .HvBaseInput-inputBorderContainer": {
+            display: "none",
+            backgroundColor: "none",
+        },
+    },
+    outText:{
+        borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        marginRight: 99,
+    },
     tableBodyStyles: {
         "& .tr.HvTableRow-root: before": {
             content: "",
@@ -58,15 +104,33 @@ const useStyles = makeStyles((theme) => ({
     },
     inputInlineEdit: {
         display: "flex",
+        "& .HvBaseInput-readOnly":{
+            "& .HvBaseInput-inputRootFocused":{
+                boxShadow:"none",
+                outline:"none"
+            }
+        }
+    },
+    outputProperty:{
+        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        width: "200px",
+        marginLeft:0,
+        height: "32px",
+        paddingRight:"1.5px",
+        "& .HvBaseInput-inputBorderContainer": {
+            display: "none",
+            backgroundColor: "none",
+        },
     },
     inputProperty: {
         width: "100px",
         marginLeft: 0,
         height: "32px",
+        paddingRight:"2px",
         "& .HvBaseInput-inputBorderContainer": {
             display: "none",
             backgroundColor: "none",
-        },
+        }
     },
     inputBindingProperty: {
         width: "290px",
@@ -105,8 +169,20 @@ const useStyles = makeStyles((theme) => ({
             },
         }
     },
+    checkBox:{
+        marginRight:100,
+        position: "relative",
+        borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
+    },
+    descriptionTooltip:{
+        width:160
+    },
     checkBoxProperty: {
-        marginLeft: "5px"
+        marginLeft: "5px",
+        position: "relative",
+    },
+    unitSpace:{
+        width:99
     },
     dropdownProperty: {
         marginLeft: "0px",
@@ -126,32 +202,20 @@ const useStyles = makeStyles((theme) => ({
             padding: 5
         }
     },
-    bindingBtnStyle: {
-        width: 20,
-        minWidth: 20,
-        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        backgroundColor: "none",
-        "& .HvButton-startIcon": {
-            marginRight: -20
-        },
-        "& .HvButton-root": {
-            minWidth: 20
-        }
-
+    headerStyles: {
+        display: "flex",
+        alignItems: "center",
+        paddingBottom: "10px"
     },
-    bindingStyle: {
-        paddingTop: 8,
-        paddingLeft: 4,
-        paddingBottom: 10,
-        width: 190,
-        fontWeight: "bold",
-        backgroundColor: `${theme.hv.palette.semantic.sema7}`,
-        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        textDecoration: "none"
+    bodyStyles: {
+        border: `1px solid ${theme.hv.palette.accent.acce3}`,
+        display: "flex",
+        marginBottom: "5px"
     },
-    linkStyle: {
-        textDecoration: "none"
-    }
+    bodyTextStyles: {
+        color: theme.hv.palette.accent.acce3,
+        padding: "5px",
+    },
 }));
 
 
@@ -183,7 +247,7 @@ function DataModelTableView(props) {
                     {rows.map((row) => {
                         prepareRow(row);
                         return (
-                            <HvTableRow {...row.getRowProps()} className={classes.tableRowStyles}>
+                            <HvTableRow {...row.getRowProps()} className={classes.tableRowStyles} data-error={ (row.original.isErrorMessages && row.original.isErrorMessages.length)? true : false}>
                                 {row.cells.map((cell) => (
                                     <HvTableCell className={classes.tableCellStyles} {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
                                 ))}

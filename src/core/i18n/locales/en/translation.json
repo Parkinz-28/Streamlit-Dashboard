@@ -230,10 +230,6 @@
     "TaskErrorTitle": "Calculate error",
     "TaskErrorMessage": "An error happened during the calculation of the task. Could not produce desired result.",
     "Export": "Export",
-    "ExportToCSV": "Export To CSV",
-    "ExportToCSVSubTitle": "Pick from the list of parameters below which you would like to be included in the export",
-    "Guiunit": "guiunit",
-    "Value": "value",
     "UnitMismatchMessage": "Source units don't match the target unit",
     "InvalidTaskMessage": "Task is not valid",
     "InvalidParameterMessage": "Parameter is not valid",
@@ -242,5 +238,11 @@
     "ParamMsg": "Parameter is required",
     "NoValue": "No value on the Source Parameter",
     "BindingDataTypeErrorMsg": "Data type not supported yet",
-    "Unit" : "Unit"
+    "ExportToCSV" : "Export To CSV",
+    "ExportToCSVSubTitle" : "Pick from the list of parameters below which you would like to be included in the export.",
+    "Guiunit" : "guiunit",
+    "ValidationError" : "Validation Error",
+    "Unit" : "Unit",
+    "Value" : "Value"
+
 }
