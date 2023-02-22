@@ -19,6 +19,7 @@ import { DataModelView } from "../../../../components";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
 import { OUTPUT } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
+import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 
 function ComputingTaskControlPanelView(props) {
   const { modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
@@ -115,6 +116,7 @@ function ComputingTaskControlPanelView(props) {
 
   }));
   const classes = useStyles();
+  const appStyles = defaultAppStyles();
   const { t } = useTranslation();
   return (
     <>
@@ -172,10 +174,10 @@ function ComputingTaskControlPanelView(props) {
               <div className={classes.inputOutputHeader}>
                 <img src={ICONS.INPUT} alt="tasknode" />
                 <HvTypography>{t("Inputs")}</HvTypography>
-                <HvButton className={classes.alignRight} category="semantic" startIcon={<img src={ICONS.VECTORGENERATOR} alt="tasknode" />} aria-label="Play">
+                <HvButton className={classes.alignRight, appStyles.hidingDom} category="semantic" startIcon={<img src={ICONS.VECTORGENERATOR} alt="tasknode" />} aria-label="Play">
                   {t("VectorGenerator")}
                 </HvButton>
-                <Search className={classes.marginAlign} />
+                <Search className={classes.marginAlign, appStyles.hidingDom} />
               </div>
               <div className={classes.inputOutputContent}>
                 {!loadingInOut ? <DataModelView checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} /> : (<HvLoading className={classes.loader} />)}
@@ -185,7 +187,7 @@ function ComputingTaskControlPanelView(props) {
               <div className={classes.inputOutputHeader}>
                 <img src={ICONS.OUTPUT} alt="tasknode" />
                 <HvTypography>{t("Outputs")}</HvTypography>
-                <Search className={classes.alignRight} />
+                <Search className={classes.alignRight, appStyles.hidingDom} />
               </div>
               <div className={classes.inputOutputContent}>
                 {executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut ? (<HvLoading className={classes.loader} />) : (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} />)}

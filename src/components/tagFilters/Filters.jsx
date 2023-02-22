@@ -150,7 +150,8 @@ function TagFilters(props) {
                         <HvBaseDropdown adornment={<Add />} onToggle={toggleContextMenu} className={styling.hidingSelection} variableWidth expanded={applyHandler}>
                             <HvSelectionList className={styling.selectionList} id={FILTER_SELECTION_LIST}>
                                 <HvListItem value={USERS} className={styling.hidingMembers} onClick={(event) => { usersClick(event) }} >{t("UsersFilter")}</HvListItem>
-                                <HvListItem value={STATE} onClick={(event) => { stateClick(event) }}>{t("StateFilter")}</HvListItem>
+                                {/* Hiding for Release 1*/}
+                                {/* <HvListItem value={STATE} onClick={(event) => { stateClick(event) }}>{t("StateFilter")}</HvListItem> */}
                                 <HvListItem value={DATE} onClick={(event) => { dateClick(event) }}>{t("DateFilter")}</HvListItem>
                                 {SHOW_TAGS ? tagsDisplay() : <></>}
                             </HvSelectionList>
