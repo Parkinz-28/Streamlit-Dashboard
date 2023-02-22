@@ -13,6 +13,7 @@ import ConfirmationDialogView from "../../../../components/confirmationDialog/Co
 import { useTranslation } from 'react-i18next';
 import { useRef } from "react"
 import ContextMenu from "../ContextMenu/ContextMenu";
+import { defaultAppStyles } from "./../../../../core/themes/defaultAppStyles";
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
@@ -116,6 +117,7 @@ const WorkSpaceCanvas = (props) => {
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
+  const appStyles = defaultAppStyles();
   const { t } = useTranslation();
   const wrapperRef = useRef(null);
   useCloseIfOutsideWindow(wrapperRef);
@@ -156,7 +158,7 @@ const WorkSpaceCanvas = (props) => {
                 {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
                   <img src={ICONS.COMPUTINGTASK} alt="computing task"/>
                 </Fab>}
-                <Fab className={classes.flowTxtBtnStyle}>
+                <Fab className={classes.flowTxtBtnStyle, appStyles.hidingDom}>
                   <img src={ICONS.FLOW} alt="flowIcon" />
                 </Fab>
                 <Fab ref={wrapperRef} disabled={addText ? true : false} onClick={() => setAddText(!addText)} className={classes.flowTxtBtnStyle}>

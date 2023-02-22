@@ -129,7 +129,7 @@ const WorkspaceDrawer = (props) => {
               </HvTooltip>
             </div>
             <HvInput
-              className={appStyles.inputDefaultStyle}
+              className={appStyles.inputDefaultStyle, appStyles.hidingDom}
               type="search"
               aria-label="Select country"
               placeholder="Search"

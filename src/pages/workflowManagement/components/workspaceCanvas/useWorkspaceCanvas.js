@@ -395,8 +395,9 @@ const useWorkspaceCanvas = (props) => {
     }
 
     if (node.type === NODE_TASK) {
-      setPosition({ x: e.clientX, y: e.clientY })
-      setOpenContext(true)
+      setPosition({ x: e.clientX, y: e.clientY });
+      // Hiding for Release 1
+      setOpenContext(false)
       setTaskNodeId(node.id)
       setTaskNodeText(node.data.label);
     }
