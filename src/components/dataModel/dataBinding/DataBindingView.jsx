@@ -120,7 +120,10 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   warningMsgPosition: {
+    display: "flex",
+    flexDirection: "column",
     marginTop: 30,
+    gap: 5
   }
 }));
 
@@ -130,8 +133,8 @@ const DataBindingView = (props) => {
   const appStyles = defaultAppStyles();
   const { handleChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
     inputRef, setOpen, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
-    setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, setOperator,
-    onSubmit, control, setValue, targetValue, sourceTargetUnit } = useDataBinding(props);
+    setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, 
+    setOperator, operator, onSubmit, control, setValue, targetValue, sourceTargetUnit } = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.label, taskId: data.taskId })).slice(0, 6);
   const paramValues = suggestionParamList.map((label, id) => ({ id: String(id), label })).slice(0, 6);
@@ -241,29 +244,34 @@ const DataBindingView = (props) => {
                   <>
                     <HvGrid item xs={6} className={classes.dropDownStyle}>
                       <Controller
-                        name={"targetUnitValue"}
+                        name={"targetUnitOperatorValue"}
                         control={control}
                         render={({ field: { name } }) => (
                           <HvDropdown
                             name={name}
                             id="dropdownOperator"
                             aria-label="Single selection"
+                            values={INITIAL_OPERATOR_VALUE}
                             onChange={(selection) => {
                               const value = selection?.label;
-                              setValue(name, value);
+                              setValue(name, value, {shouldValidate: true});
                               setOperator(selection?.label);
                             }}
-                            values={INITIAL_OPERATOR_VALUE}
                           />)
                         } />
                     </HvGrid>
                     <HvGrid item xs={6} className={classes.outPutStyle}>
-                      <HvInput
-                        defaultValue={1}
-                        id={"unitConversionInput"}
-                        className={appStyles.inputDefaultStyle}
-                        onChange={(e) => { setUnitTargetValue(e.target.value) }}
-                      />
+                      <Controller
+                          name={"targetUnitValue"}
+                          control={control}
+                          render={({ field: { name } }) => (
+                        <HvInput
+                          value={unitTargetValue}
+                          id={"unitConversionInput"}
+                          className={appStyles.inputDefaultStyle}
+                          onChange={(e) => { setUnitTargetValue(e.target.value) }}
+                        />)
+                      } />
                     </HvGrid>
                   </>
                 }
@@ -306,7 +314,12 @@ const DataBindingView = (props) => {
             </HvGrid>
           </HvGrid>
           <div className={classes.warningMsgPosition} >
-            {sourceTargetUnit && <HvWarningText id="warningText-disabled" isVisible disableBorder={true} className={classes.targetValueStyle}>{t("UnitMismatchMessage")}</HvWarningText>}
+            {sourceTargetUnit && 
+              <div className={classes.targetValueStyle}>
+                <img src={ICONS.INFORMATION}></img>
+                <HvTypography>{t("UnitMismatchMessage")}</HvTypography>
+              </div>}
+            
             {targetValue === EMPTY_VAL &&
               <div className={classes.targetValueStyle}>
                 <img src={ICONS.INFORMATION}></img>

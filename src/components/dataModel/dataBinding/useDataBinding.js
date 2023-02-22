@@ -4,7 +4,7 @@ import { useLazyQuery } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { VALID, INVALID, TASK, EMPTY_VAL } from "../../../core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL, INITIAL_OPERATOR_VALUE } from "../../../core/constants";
 import { createParameters } from "../../../core/utilities/dataModelUtilities";
 import { focusNextElement } from "../../../core/utilities/focusNextElement";
 import { useTranslation } from 'react-i18next';
@@ -29,7 +29,6 @@ const useDataBinding = (props) => {
   const [operator, setOperator] = useState('*');
   const [path, setPath] = useState("");
 
-
   console.log("props", props);
   // Fill all node details in suggestion
   props.nodes?.filter((data) => {
@@ -50,6 +49,8 @@ const useDataBinding = (props) => {
     parameter: yup
       .string()
       .required(t("ParamMsg")),
+    targetUnitOperatorValue: yup
+      .string(),
     targetUnitValue: yup
       .string()
   });
@@ -62,7 +63,11 @@ const useDataBinding = (props) => {
     setValue,
     getValues
   } = useForm({
-    resolver: yupResolver(schema)
+    resolver: yupResolver(schema),
+    defaultValues: {
+      targetUnitOperatorValue: operator,
+      targetUnitValue: unitTargetValue
+    }
   });
 
   // set target unit value initially
@@ -175,6 +180,7 @@ const useDataBinding = (props) => {
   };
 
   const onSubmit = (data) => {
+    console.log("data",data, operator);
     props.boundDataCallBack(data, path);
     props.setOpenDataBindingDialog(false);
     props.setUnitValue([]);
@@ -184,7 +190,7 @@ const useDataBinding = (props) => {
     handleChange, handleSelection, open, suggestionList, setSuggestionList, taskValue, openParam,
     setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, setUnitTargetValue,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
-    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator
+    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, operator, unitTargetValue
   };
 
 };

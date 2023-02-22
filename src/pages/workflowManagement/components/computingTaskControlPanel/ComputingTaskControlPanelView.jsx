@@ -21,7 +21,7 @@ import { OUTPUT, INPUT } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
 
 function ComputingTaskControlPanelView(props) {
-  const { modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
+  const { modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
 
   const useStyles = makeStyles((theme) => ({
     panelRoot: {
@@ -145,7 +145,7 @@ function ComputingTaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.alignRight}>
-              {!loadingInOut && <CalculateButton handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} inputData={modelData.input} saveButtonStatus={props.saveButton} executionStatus={executionStatus} />}
+              {!loadingInOut && <CalculateButton handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} inputData={modelData.input} saveButtonStatus={props.saveButton} executionStatus={props.executionStatus} />}
               <HvButton category="semantic" className={classes.splitter}>
 
               </HvButton>
@@ -180,7 +180,7 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.alignRight} />
               </div>
               <div className={classes.inputOutputContent}>
-                {executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut ? (<HvLoading className={classes.loader} />) : (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} nodes={props.nodes} workspaceId={props.workspaceId} />)}
+                {props.executionStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating || loadingInOut ? (<HvLoading className={classes.loader} />) : (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} nodes={props.nodes} workspaceId={props.workspaceId} />)}
               </div>
             </div>
           </div>

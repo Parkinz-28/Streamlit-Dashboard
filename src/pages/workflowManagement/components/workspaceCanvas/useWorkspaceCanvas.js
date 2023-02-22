@@ -2,7 +2,7 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { useEdgesState, useNodesState } from "reactflow";
-import { taskNodeTypes } from "../../../../core/enums";
+import { taskNodeTypes, taskExecutionStatus } from "../../../../core/enums";
 import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
@@ -50,7 +50,8 @@ const useWorkspaceCanvas = (props) => {
   const [nextNodeId, setnextNodeId] = useState()
   const [stageData, setTempStage] = useState()
   const [studyOrStageLabel, setStudyOrStageLabel] = useState();
-
+  const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
+  console.log("workSpaceDat", props);
   const Navigate = useNavigate();
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? SIMPLE_POPPER : undefined;
@@ -245,6 +246,7 @@ const useWorkspaceCanvas = (props) => {
   };
 
   const openControlPanelClick = (event, node) => {
+    debugger;
     event.stopPropagation();
   
     props.nodeSelection(node);
@@ -298,7 +300,7 @@ const useWorkspaceCanvas = (props) => {
         position,
         data: {
           label: `${data?.task_name} ${nodeId}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name,
-          workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus
+          workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus, executionStatus
         },
       };
 
@@ -612,7 +614,9 @@ const useWorkspaceCanvas = (props) => {
     deleteNodeConfirmation,
     deletNodeConfirmation,
     deleteNodeConfirmationClose,
-    setTempStage
+    setTempStage,
+    executionStatus, 
+    setExecutionStatus
   };
 };
 

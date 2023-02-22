@@ -17,13 +17,13 @@ const useComputingTaskControlPanel = (props) => {
   const [getTaskDetailsOut, { loading: loadingOut }] = useLazyQuery(GET_TASK_DETAILS_OUTPUT, { fetchPolicy: 'no-cache' });
   const initialData = { "input": {}, "output": {} };
   const [modelData, setModelData] = useState(initialData);
-  const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
+  //const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
 
   useEffect(() => {
     setModelData(initialData);
     getTaskDetailsInOut();
   }, [props.workspaceId, props.taskInstanceId, props.taskId]);
-  console.log("ww",executionStatus);
+  
   useEffect(() => {
     if (props.node) {
       setDisplayPanel(true);
@@ -34,7 +34,7 @@ const useComputingTaskControlPanel = (props) => {
 
   useEffect(() => {
     if (props?.getTaskNodeStatus && props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
-      setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
+      props.setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success) {
         getTaskDetailsOutput(modelData.input);
       }
@@ -46,7 +46,6 @@ const useComputingTaskControlPanel = (props) => {
    * 
    */
   const getTaskDetailsInOut = () => {
-    debugger;
     setModelData(initialData);
     getTaskDetails({
       variables: {
@@ -97,9 +96,9 @@ const useComputingTaskControlPanel = (props) => {
     if (res?.data?.get_task_instance_data?.length !== 0) {
       setModelData({ "input": input ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
-        setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
+        props.setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
       } else {
-        setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
+        props.setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
       }      
     } else {
       setModelData(initialData);
@@ -168,7 +167,7 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   return {
-    modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus
+    modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut
   };
 };
 
