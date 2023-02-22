@@ -28,7 +28,7 @@ const useExportToCSV = (props) => {
     }, [props.modelData.output]);
     
     const getTimeandDate = () => {
-        setDownloadTime(new Date().getFullYear() + "-" + (new Date().getMonth() + 1) + "-" + new Date().getDate() + "T" + new Date().getHours() + new Date().getMinutes() + new Date().getSeconds());
+        setDownloadTime(new Date().getFullYear() + "-" + ('0'+(new Date().getMonth()+1)).slice(-2) + "-" + new Date().getDate() + "T" + new Date().getHours() + new Date().getMinutes() + new Date().getSeconds());
     }
     
 
