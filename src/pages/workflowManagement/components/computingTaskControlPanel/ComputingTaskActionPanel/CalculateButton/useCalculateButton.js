@@ -33,15 +33,13 @@ const useCalculateButton = (props) => {
     }    
   }, [props?.triggerCalulate])
 
-
+  
   const handleCalculate = () => {
-    if(props.checkIsValid()) {
-      if (!props.saveButtonStatus) {
-        setConfirmationDialog(!props.saveButtonStatus);
-      } else {
-        setCalculating(true);
-        onCalculate();
-      }
+    if (!props.saveButtonStatus) {
+      setConfirmationDialog(!props.saveButtonStatus);
+    }
+    else {
+      props.checkIsValid();
     }
   }
 
@@ -59,15 +57,16 @@ const useCalculateButton = (props) => {
       cleanInput(value);
     }
     else if(value['type'] === "Property"){
+      if(value["value_type"] == "float"){
+        return value.value = parseFloat(value.value);
+      }
       delete value.nodes;
       delete value.path;
     }
   });
   return obj;
 }
-
   const onCalculate = useCallback(() => {
-    
       const payload = {
         "workspaceId": props.workspaceId,
         "taskInstanceId": props.taskInstanceId,
@@ -94,7 +93,7 @@ const useCalculateButton = (props) => {
   }
 
   const handleSaveConfirmation = () => {
-      props.handleSaveClick(onCalculate);
+      props.handleSaveClick(props.checkIsValid());  
   }
 
   const onDownloadClick = () => {

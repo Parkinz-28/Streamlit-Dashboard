@@ -97,9 +97,9 @@ const useComputingTaskControlPanel = (props) => {
    * @param {*} res
    * Handling the response for input and output seperate API calls  
    */
-  const handlePanelResponseData = (res, input) => {  
+  const handlePanelResponseData = (res, input) => {
     if (res?.data?.get_task_instance_data?.length !== 0) {
-      setModelData({ "input": input ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
+      setModelData({ "input": input !== null ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
         setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
       } else {
