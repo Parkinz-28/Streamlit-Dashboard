@@ -33,41 +33,40 @@ const useCalculateButton = (props) => {
     }    
   }, [props?.triggerCalulate])
 
-
+  
   const handleCalculate = () => {
-    if(props.checkIsValid()) {
-      if (!props.saveButtonStatus) {
-        setConfirmationDialog(!props.saveButtonStatus);
-      } else {
-        setCalculating(true);
-        onCalculate();
-      }
+    if (!props.saveButtonStatus) {
+      setConfirmationDialog(!props.saveButtonStatus);
+    }
+    else {
+      props.checkIsValid();
     }
   }
 
   const cleanInput = (obj) => {
-    Object.entries(obj).forEach(item => {
-      const [key, value] = item;
-      if (value['type'] === "Group") {
-        delete value.nodes;
-        delete value.path;
-        cleanInput(value);
+  Object.entries(obj).forEach(item => {
+    const [key, value] = item;
+    if(value['type'] === "Group"){
+      delete value.nodes;
+      delete value.path;
+      cleanInput(value);
+    }
+    else if(value['type'] === "Parameter"){
+      delete value.props;
+      delete value.path;
+      cleanInput(value);
+    }
+    else if(value['type'] === "Property"){
+      if(value["value_type"] == "float"){
+        return value.value = parseFloat(value.value);
       }
-      else if (value['type'] === "Parameter") {
-        delete value.props;
-        delete value.path;
-        cleanInput(value);
-      }
-      else if (value['type'] === "Property") {
-        delete value.nodes;
-        delete value.path;
-      }
-    });
-    return obj;
-  }
-
+      delete value.nodes;
+      delete value.path;
+    }
+  });
+  return obj;
+}
   const onCalculate = useCallback(() => {
-    
       const payload = {
         "workspaceId": props.workspaceId,
         "taskInstanceId": props.taskInstanceId,
@@ -94,7 +93,7 @@ const useCalculateButton = (props) => {
   }
 
   const handleSaveConfirmation = () => {
-    props.handleSaveClick(onCalculate);
+      props.handleSaveClick(props.checkIsValid());  
   }
 
   const onDownloadClick = () => {

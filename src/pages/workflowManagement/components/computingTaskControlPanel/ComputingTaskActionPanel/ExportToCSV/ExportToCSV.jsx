@@ -25,14 +25,17 @@ const useStyles = makeStyles((theme) => ({
         padding: "20px 0"
     },
     dialogBorder: {
-        borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-        padding: "10px"
+        padding: "10px !important",
+        borderTop: `10px solid ${theme.hv.palette.atmosphere.atmo1}`,
+        borderBottom: `10px solid ${theme.hv.palette.atmosphere.atmo1}`
     },
     dialogTitle: {
         paddingTop: "20px"
     },
     dialogSubTitle: {
-        paddingTop: "10px"
+        padding: "0px 0 10px 0",
+        margin: "0px 20px 0px 20px",
+        borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo2}`
     },
     checkBox: {
         marginLeft: "10px",
@@ -44,7 +47,7 @@ const useStyles = makeStyles((theme) => ({
     },
     csvLinkButton: {
         textDecoration: "none",
-        color: "black"
+        color: "white"
     }
 }))
 
@@ -62,21 +65,21 @@ const ExportToCSV = (props) => {
 
     const checkedObject = Array.isArray(data) && data.filter(obj => obj.checked);
     const csvData = Array.isArray(checkedObject) && checkedObject.map((v) => {
-            return {
-                parameter: v[0],
-                value: v[1].VALUE,
-                guiunit: v[1].guiunit
-            }; 
+        return {
+            parameter: v[0],
+            value: v[1].VALUE,
+            guiunit: v[1].guiunit
+        };
     });
 
     const taskName = props.taskName;
-    
+
     const csvLink = {
         filename: `${taskName}_${downloadTime}.csv`,
         headers: headers,
         data: csvData,
     };
-
+    
     return (
         <>
             <HvDialog
@@ -101,7 +104,7 @@ const ExportToCSV = (props) => {
 
                 <HvDialogActions className={styling.dialogAction}>
                     <HvButton id="cancel" category="ghost" onClick={onDownloadCloseClick}>{t("Cancel")}</HvButton>
-                    <HvButton id="Export" category="ghost" onClick={() => getTimeandDate()}><CSVLink {...csvLink} className={styling.csvLinkButton}>{t("Export")}</CSVLink></HvButton>
+                    <HvButton id="Export" category="primary" onClick={() => getTimeandDate()}><CSVLink {...csvLink} className={styling.csvLinkButton}>{t("Export")}</CSVLink></HvButton>
                 </HvDialogActions>
             </HvDialog>
         </>

@@ -133,7 +133,7 @@ const useDataModelTable = (props, classes) => {
                                                 readOnly={!item.isEnabled}
 
                                                 value={item.value}
-                                                placeholder={t('TextAreaPlaceHolder')}
+                                                placeholder={item.value_type === 'float' ? 'Number' : item.value_type}
                                                 onChange={(e) => {
                                                     const value = e.target.value;
                                                     updateModel(item.path + '.value', value);
