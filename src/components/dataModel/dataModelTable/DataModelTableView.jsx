@@ -47,6 +47,10 @@ const useStyles = makeStyles((theme) => ({
             display: "none",
             backgroundColor: "none",
         },
+        "& .HvBaseInput-input": {
+            marginLeft: 5,
+            marginRight: 5
+        }
     },
     singleOutTextbox:{
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -130,6 +134,10 @@ const useStyles = makeStyles((theme) => ({
         "& .HvBaseInput-inputBorderContainer": {
             display: "none",
             backgroundColor: "none",
+        },
+        "& .HvBaseInput-input": {
+            marginLeft: 5,
+            marginRight: 5
         }
     },
     inputEditIconStyle: {
