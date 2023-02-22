@@ -57,9 +57,9 @@ const useCalculateButton = (props) => {
       cleanInput(value);
     }
     else if(value['type'] === "Property"){
-      // if(value["value_type"] == "float"){
-      //   return value.value = parseFloat(value.value);
-      // }
+      if(value["value_type"] == "float"){
+        return value.value = parseFloat(value.value);
+      }
       delete value.nodes;
       delete value.path;
     }
