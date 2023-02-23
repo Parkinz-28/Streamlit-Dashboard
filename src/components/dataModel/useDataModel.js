@@ -148,15 +148,13 @@ const useDataModel = (props) => {
     return getProperty(obj, parts, value);
   }
 
-
   const displayJson = processObjectToArray(props.modelData);
-
-
 
   const getFilterData = (data, key) => {
     let output = data.filter(item => { return item.type === key });
     return output;
-  }
+  };
+
   const handleEditTextClick = (path, obj) => {
     const info = {
       path: obj.path,
@@ -166,13 +164,16 @@ const useDataModel = (props) => {
     }
     setEditInputInfo(info);
     setShowTextModel(true);
-  }
+  };
+
   const handleCancelDialog = () => {
     setShowTextModel(false);
-  }
+  };
+
   const updateJson = (value, path, isValidate = false) => {
     updateModelJson(path, value, isValidate);
-  }
+  };
+
   return {
     getFilterData,
     updateModelJson,

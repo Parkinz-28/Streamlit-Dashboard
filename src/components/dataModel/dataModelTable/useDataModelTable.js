@@ -119,38 +119,70 @@ const useDataModelTable = (props, classes) => {
                             {Object.keys(cellData?.row?.original).includes("value") && cellData?.row?.original?.props.map((item, index) => {
                                 return (
                                     <div className={classes.inputInlineEdit} key={index}>
-                                        {item.ui_type == dataModelInputTypeEnum.Textbox && <div className={props.type===OUTPUT?!Object.keys(cellData?.row?.original).includes("guiunit")?classes. singleOutTextbox:classes.outputProperty : !Object.keys(cellData?.row?.original).includes("guiunit")? classes.singleTextbox:classes.inputProperty}>
-                                        <HvTooltip
-                                            title={ 
-                                                item.value?.toString()?.length > MAX_CHAR_CTRL_PANAL_INPUT ?
-                                                <HvTypography>
-                                                {item.value}
-                                                </HvTypography> : ''
+                                        {item.ui_type == dataModelInputTypeEnum.Textbox &&
+                                        <>
+                                            {props.type !== OUTPUT ?
+                                                (<HvButton
+                                                    category="ghost"
+                                                    // className={classes.bindingBtnStyle}
+                                                    startIcon={<img src={ICONS.BIND} />}
+                                                    onClick={() => {
+                                                        if (checkInputType(item.value) == VECTOR) {
+                                                            setVariant(ERROR);
+                                                            setSnackMessage(t("BindingDataTypeErrorMsg"));
+                                                            setOpenSnack(true);
+                                                        } else {
+                                                            setBoundedPath(item.path)
+                                                            handleDataBinding();
+                                                            setSelectedCellId(cellData.cell.row.id);
+                                                            setTitle(cellData.cell.row.original.displayName);
+                                                            cellData.cell.row.original.guiunit.options.map((val, index) => {
+                                                                setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
+                                                            });
+                                                        }
+                                                    }}
+                                                >
+                                                </HvButton>):(
+                                                    <HvTypography variant="link" className={classes.bindingStyle}>
+                                                        <HvOverflowTooltip data={item.binding_expression.replace(/null/g, "--")} />
+                                                    </HvTypography>
+                                                )
                                             }
-                                            >
-                                            <HvInput
-                                                className={classes.modelInputStyle}
-                                                readOnly={!item.isEnabled}
+                                            {/* {item.ui_type == dataModelInputTypeEnum.Textbox &&  */}
+                                            <div className={props.type===OUTPUT?!Object.keys(cellData?.row?.original).includes("guiunit")?classes. singleOutTextbox:classes.outputProperty : !Object.keys(cellData?.row?.original).includes("guiunit")? classes.singleTextbox:classes.inputProperty}>
+                                                <HvTooltip
+                                                    title={ 
+                                                        item.value?.toString()?.length > MAX_CHAR_CTRL_PANAL_INPUT ?
+                                                        <HvTypography>
+                                                        {item.value}
+                                                        </HvTypography> : ''
+                                                    }
+                                                    >
+                                                    <HvInput
+                                                        className={classes.modelInputStyle}
+                                                        readOnly={!item.isEnabled}
 
-                                                value={item.value}
-                                                placeholder={item.value_type === 'float' ? 'Number' : item.value_type}
-                                                onChange={(e) => {
-                                                    const value = e.target.value;
-                                                    updateModel(item.path + '.value', value);
-                                                }}
-                                                onBlur={(e) => {
-                                                    if(props.type !== OUTPUT) {
-                                                        const value = e.target.value;
-                                                        updateModel(item, value, true);
-                                                    }                                                    
-                                                }}
-                                                disableClear={true}
-                                                endAdornment={<DropRightXS className={classes.inputEditIconStyle} onClick={() => {
-                                                    props.handleEditTextClick(item.path, item);
-                                                }} />}
-                                            />
-                                        </HvTooltip>
-                                        </div>}
+                                                        value={item.value}
+                                                        placeholder={item.value_type === 'float' ? 'Number' : item.value_type}
+                                                        onChange={(e) => {
+                                                            const value = e.target.value;
+                                                            updateModel(item.path + '.value', value);
+                                                        }}
+                                                        onBlur={(e) => {
+                                                            if(props.type !== OUTPUT) {
+                                                                const value = e.target.value;
+                                                                updateModel(item, value, true);
+                                                            }                                                    
+                                                        }}
+                                                        disableClear={true}
+                                                        endAdornment={<DropRightXS className={classes.inputEditIconStyle} onClick={() => {
+                                                            props.handleEditTextClick(item.path, item);
+                                                        }} />}
+                                                    />
+                                                </HvTooltip>
+                                            </div>
+                                        </>
+                                        }
                                     </div>
                                 )
                             })} 
