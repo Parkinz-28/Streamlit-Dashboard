@@ -9,7 +9,7 @@ import { checkInputType } from "../../../core/utilities/valueTypeValidation";
 
 const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
-    const { tableData, updateModel, type } = props;
+    const { tableData, updateModel, type, updateBindingDataInJson } = props;
     const [data, setData] = useState(tableData ?? []);
     const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
     const [unitValue, setUnitValue] = useState([]);
@@ -21,11 +21,18 @@ const useDataModelTable = (props, classes) => {
     const [variant, setVariant] = useState('default');
     const [snackMessage, setSnackMessage] = useState('');
 
-    const boundDataCallBack = (data, path) => {
-        const value = data.boundValue ? data.boundValue : null;
-        const boundValue = `@${path}(${value} ${data.unit})`;
-        updateModel(boundedPath, value);
-        updateModel(boundedPath, boundValue, 'binding_expression');
+    const boundDataCallBack = (data, pathv) => {
+        // const value1 = data.boundValue ? data.boundValue : null;
+        // const boundValue = `@${path}(${value} ${data.unit})`;
+        const path = boundedPath.split(".");
+        const value = {"path": `${pathv}`,
+                       "unit_conversion":{
+                            "operator":`${data?.targetUnitOperatorValue}`,
+                            "operand": `${data?.targetUnitValue}` 
+                        }
+                      }; 
+        console.log(path,"====", value);
+        updateBindingDataInJson(path,"binding", value);
     }
 
     const handleDataBinding = () => {

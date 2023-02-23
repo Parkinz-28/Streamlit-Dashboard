@@ -16,14 +16,16 @@ const useDataModel = (props) => {
   }, [props.checkError]);
 
   const processObjectToArray = (modelData) => {
-    let output = [];
-    Object.entries(modelData).forEach(item => {
-      const [key, value] = item;
-      if (Object.keys(value).length) {
-        output.push(processNode(value, key));
-      }
-    })
-    return output;
+    if(modelData !== undefined  && modelData !== null){
+      let output = [];
+      Object.entries(modelData).forEach(item => {
+        const [key, value] = item;
+        if (Object.keys(value).length) {
+          output.push(processNode(value, key));
+        }
+      })
+      return output;
+    }
   };
 
   const processNode = (pNode, path) => {
@@ -174,6 +176,23 @@ const useDataModel = (props) => {
     updateModelJson(path, value, isValidate);
   };
 
+  const updateBindingDataInJson = (path, key, value)=>{
+    let targetObj = modelData;
+    console.log(path.length);
+    for (let i = 0; i < path.length ; i++) {
+      const key = path[i];
+      if (!targetObj.hasOwnProperty(key)) {
+        targetObj[key] = {};
+      }
+      targetObj = targetObj[key];
+    }
+    if (targetObj.hasOwnProperty(key)) {
+      targetObj[key] = value;
+    } else {
+      targetObj[key] = value;
+    }
+  };
+
   return {
     getFilterData,
     updateModelJson,
@@ -184,7 +203,8 @@ const useDataModel = (props) => {
     handleCancelDialog,
     editInputInfo,
     setShowTextModel,
-    updateJson
+    updateJson,
+    updateBindingDataInJson
   };
 };
 
