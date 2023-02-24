@@ -268,10 +268,14 @@ const DataBindingView = (props) => {
                           control={control}
                           render={({ field: { name } }) => (
                         <HvInput
+                          name= {name}
                           value={unitTargetValue}
                           id={"unitConversionInput"}
                           className={appStyles.inputDefaultStyle}
-                          onChange={(e) => { setUnitTargetValue(e.target.value) }}
+                          onChange={(e) => { 
+                            setValue(name, e.target.value);
+                            setUnitTargetValue(e.target.value) 
+                          }}
                         />)
                       } />
                     </HvGrid>

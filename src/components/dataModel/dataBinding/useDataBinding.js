@@ -28,6 +28,7 @@ const useDataBinding = (props) => {
   const [unitTargetValue, setUnitTargetValue] = useState(1);
   const [operator, setOperator] = useState('*');
   const [path, setPath] = useState("");
+  const [sourceParamValue, setSourceParamValue] = useState(EMPTY_VAL);
 
   // Fill all node details in suggestion
   props.nodes?.filter((data) => {
@@ -70,7 +71,7 @@ const useDataBinding = (props) => {
 
   // set target unit value initially
   useEffect(() => {
-    setValue(t("unit"), props.unitValue[0]?.label);
+    setValue(t("Unit"), props.unitValue[0]?.label);
   }, []);
 
   // clear parameter value on task change
@@ -94,6 +95,7 @@ const useDataBinding = (props) => {
         setPath(output[pVal].path);
         setValue(BIND_VALUE, output[pVal].VALUE);
         setTargetValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
+        setSourceParamValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
         const targetUnitVal = getValues(t("Unit"));
         if (targetUnitVal && output[pVal].guiunit && targetUnitVal !== output[pVal].guiunit) {
           setSourceTargetUnit(true);
@@ -185,7 +187,7 @@ const useDataBinding = (props) => {
   };
 
   const onSubmit = (data) => {
-    props.boundDataCallBack(data, path);
+    props.boundDataCallBack(data, path, sourceParamValue);
     props.setOpenDataBindingDialog(false);
     props.setUnitValue([]);
   }

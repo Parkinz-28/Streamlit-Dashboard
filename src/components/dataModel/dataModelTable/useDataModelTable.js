@@ -21,13 +21,14 @@ const useDataModelTable = (props, classes) => {
     const [variant, setVariant] = useState('default');
     const [snackMessage, setSnackMessage] = useState('');
 
-    const boundDataCallBack = (data, boundpath) => {
+    const boundDataCallBack = (data, boundpath, sourceParamValue) => {
         const path = boundedPath.split(".");
         const value = {"path": `${boundpath}`,
                        "unit_conversion":{
                             "operator":`${data?.targetUnitOperatorValue}`,
-                            "operand": `${data?.boundValue}`,
-                            "unit": `${data?.unit}` 
+                            "operand": `${data?.targetUnitValue}`,
+                            "unit": `${data?.Unit}`,
+                            "sourceValue": sourceParamValue 
                         }
                       }; 
         updateBindingDataInJson(path,"binding", value);
@@ -167,7 +168,7 @@ const useDataModelTable = (props, classes) => {
                                                             className={`${classes.bindingStyle} ${classes.bindingBtnStyle}`}
                                                             title={ 
                                                                 <HvTypography>
-                                                                    {boundedValue(item?.binding?.path, item?.value, item?.binding?.unit_conversion?.operator, item?.binding?.unit_conversion?.operand, item?.binding?.unit_conversion?.unit)}
+                                                                    {boundedValue(item?.binding?.path, item?.binding?.unit_conversion?.sourceValue, item?.binding?.unit_conversion?.operator, item?.binding?.unit_conversion?.operand, item?.binding?.unit_conversion?.unit)}
                                                                 </HvTypography> 
                                                             }>
                                                             <HvTypography variant="link" >@</HvTypography>
