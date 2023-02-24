@@ -120,7 +120,7 @@ const useDataModel = (props) => {
   
   const isCheckRaange = (value, errorRule, errors) => {
     if (isNaN(value)) {
-      errors.push(ERRORS_MESSAGES[errorRule.messageKey][2].replace('[VALUE]', errorRule?.condition?.excluded))
+      errors.push(INVALID_VALUE);
     }
     else {
       if (parseFloat(value) < errorRule?.condition?.minValue || (value === "" && errorRule?.condition?.minValue !== undefined)) {
