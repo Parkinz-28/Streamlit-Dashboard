@@ -11,7 +11,6 @@ import {
   HvGrid,
   HvInput,
   HvDropdown,
-  HvWarningText,
   HvEmptyState
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
@@ -47,6 +46,9 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvSuggestions-popper": {
       position: "relative"
+    },
+    "& .HvBaseDropdown-selection":{
+      height: 32
     }
   },
   suggestionTaskStyle: {
@@ -294,7 +296,7 @@ const DataBindingView = (props) => {
                 {props.unitValue.length !== 0 &&
                   <HvGrid item xs={6} className={classes.dropDownStyle}>
                     <Controller
-                      name={"unit"}
+                      name={t("Unit")}
                       control={control}
                       render={({ field: { name } }) => (
                         <HvDropdown

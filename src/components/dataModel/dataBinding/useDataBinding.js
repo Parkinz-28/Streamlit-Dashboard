@@ -4,7 +4,7 @@ import { useLazyQuery } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { VALID, INVALID, TASK, EMPTY_VAL, INITIAL_OPERATOR_VALUE } from "../../../core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE } from "../../../core/constants";
 import { createParameters } from "../../../core/utilities/dataModelUtilities";
 import { focusNextElement } from "../../../core/utilities/focusNextElement";
 import { useTranslation } from 'react-i18next';
@@ -58,7 +58,6 @@ const useDataBinding = (props) => {
     handleSubmit,
     formState: { errors },
     control,
-    reset,
     setValue,
     getValues
   } = useForm({
@@ -71,7 +70,7 @@ const useDataBinding = (props) => {
 
   // set target unit value initially
   useEffect(() => {
-    setValue("unit", props.unitValue[0]?.label);
+    setValue(t("unit"), props.unitValue[0]?.label);
   }, []);
 
   // clear parameter value on task change
@@ -89,12 +88,13 @@ const useDataBinding = (props) => {
       if (pVal === "") {
         setSourceTargetUnit(false);
         setTargetValue(t("BoundDataMsg"));
+        setUnitTargetValue(1);
       };
       if (output.hasOwnProperty(pVal)) {
         setPath(output[pVal].path);
-        setValue("boundValue", output[pVal].VALUE);
+        setValue(BIND_VALUE, output[pVal].VALUE);
         setTargetValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
-        const targetUnitVal = getValues("unit");
+        const targetUnitVal = getValues(t("Unit"));
         if (targetUnitVal && output[pVal].guiunit && targetUnitVal !== output[pVal].guiunit) {
           setSourceTargetUnit(true);
         }
@@ -102,6 +102,7 @@ const useDataBinding = (props) => {
     }else{
       setSourceTargetUnit(false);
       setTargetValue(t("BoundDataMsg"));
+      setUnitTargetValue(1);
     };
   }, [paramValue]);
 
@@ -111,7 +112,7 @@ const useDataBinding = (props) => {
       const val = output[pVal]?.VALUE;
       const result = eval(val + operator + unitTargetValue);
       setTargetValue(result);
-      setValue("boundValue", result);
+      setValue(BIND_VALUE, result);
     }
   }, [unitTargetValue, operator]);
 

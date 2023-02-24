@@ -108,6 +108,7 @@ const useStyles = makeStyles((theme) => ({
     },
     inputInlineEdit: {
         display: "flex",
+        //borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         "& .HvBaseInput-readOnly":{
             "& .HvBaseInput-inputRootFocused":{
                 boxShadow:"none",
@@ -131,11 +132,13 @@ const useStyles = makeStyles((theme) => ({
         marginLeft: 0,
         height: "32px",
         paddingRight:"2px",
+        textAlign: 'right',
         "& .HvBaseInput-inputBorderContainer": {
             display: "none",
             backgroundColor: "none",
         },
         "& .HvBaseInput-input": {
+            textAlign: 'right',
             marginLeft: 5,
             marginRight: 5
         }
@@ -224,6 +227,16 @@ const useStyles = makeStyles((theme) => ({
         color: theme.hv.palette.accent.acce3,
         padding: "5px",
     },
+    bindingStyle:{
+        textDecoration: "none",
+        paddingTop: 8,
+        paddingLeft: 20,
+        marginRight: 35,
+        fontSize: "larger",
+    },
+    bindingBtnStyle:{
+        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
+    }
 }));
 
 

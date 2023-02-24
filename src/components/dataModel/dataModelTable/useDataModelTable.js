@@ -21,17 +21,28 @@ const useDataModelTable = (props, classes) => {
     const [variant, setVariant] = useState('default');
     const [snackMessage, setSnackMessage] = useState('');
 
-    const boundDataCallBack = (data, pathv) => {
-        // const value1 = data.boundValue ? data.boundValue : null;
-        // const boundValue = `@${path}(${value} ${data.unit})`;
+    const boundDataCallBack = (data, boundpath) => {
         const path = boundedPath.split(".");
-        const value = {"path": `${pathv}`,
+        const value = {"path": `${boundpath}`,
                        "unit_conversion":{
                             "operator":`${data?.targetUnitOperatorValue}`,
-                            "operand": `${data?.targetUnitValue}` 
+                            "operand": `${data?.boundValue}`,
+                            "unit": `${data?.unit}` 
                         }
                       }; 
         updateBindingDataInJson(path,"binding", value);
+    }
+
+    const boundedValue= (path, value, operator = "", operand = "", unit)=>{
+        let result;
+        let outPut;
+        if(operand ){
+             result = eval(value + operator + operand);
+             outPut = `@${path}(${result} ${unit})`;
+        }else{
+            outPut = `@${path}(${value} ${unit})`;
+        }
+        return outPut;
     }
 
     const handleDataBinding = () => {
@@ -132,7 +143,7 @@ const useDataModelTable = (props, classes) => {
                                                 {!item.binding?.path ? 
                                                     (<HvButton
                                                         category="ghost"
-                                                        // className={classes.bindingBtnStyle}
+                                                        className={classes.bindingBtnStyle}
                                                         startIcon={<img src={ICONS.BIND} />}
                                                         onClick={() => {
                                                             if (checkInputType(item.value) == VECTOR) {
@@ -152,9 +163,15 @@ const useDataModelTable = (props, classes) => {
                                                     >
                                                     </HvButton>)
                                                     :(
-                                                        <HvTypography variant="link" className={classes.bindingStyle}>
-                                                            <HvOverflowTooltip data={item.binding.path.replace(/null/g, "--")} />
-                                                        </HvTypography>
+                                                        <HvTooltip
+                                                            className={`${classes.bindingStyle} ${classes.bindingBtnStyle}`}
+                                                            title={ 
+                                                                <HvTypography>
+                                                                    {boundedValue(item?.binding?.path, item?.value, item?.binding?.unit_conversion?.operator, item?.binding?.unit_conversion?.operand, item?.binding?.unit_conversion?.unit)}
+                                                                </HvTypography> 
+                                                            }>
+                                                            <HvTypography variant="link" >@</HvTypography>
+                                                        </HvTooltip>
                                                     )}
                                                 </>
                                             }
@@ -191,7 +208,7 @@ const useDataModelTable = (props, classes) => {
                                                             }} />}
                                                         />
                                                     </HvTooltip>):
-                                                    (<HvTypography variant="link" className={classes.linkStyle}>
+                                                    (<HvTypography variant="link" className={classes.bindingStyle}>
                                                         <HvOverflowTooltip data={item.value} />
                                                     </HvTypography>)}
                                                 </>
