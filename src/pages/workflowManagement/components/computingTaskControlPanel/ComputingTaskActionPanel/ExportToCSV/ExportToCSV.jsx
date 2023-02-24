@@ -59,16 +59,16 @@ const ExportToCSV = (props) => {
 
     const headers = [
         { label: t("Parameter"), key: 'parameter' },
-        { label: t("Value"), key: 'value' },
-        { label: t("Unit"), key: 'guiunit' }
+        { label: t("Unit"), key: 'guiunit' },
+        { label: t("Value"), key: 'value' }
     ]
 
     const checkedObject = Array.isArray(data) && data.filter(obj => obj.checked);
     const csvData = Array.isArray(checkedObject) && checkedObject.map((v) => {
         return {
             parameter: v[0],
-            value: v[1].VALUE,
-            guiunit: v[1].guiunit
+            guiunit: v[1].guiunit,
+            value: v[1].VALUE
         };
     });
 
