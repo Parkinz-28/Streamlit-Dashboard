@@ -178,7 +178,6 @@ const useDataModel = (props) => {
 
   const updateBindingDataInJson = (path, key, value)=>{
     let targetObj = modelData;
-    console.log(path.length);
     for (let i = 0; i < path.length ; i++) {
       const key = path[i];
       if (!targetObj.hasOwnProperty(key)) {
@@ -190,7 +189,7 @@ const useDataModel = (props) => {
       targetObj[key] = value;
     } else {
       targetObj[key] = value;
-    }
+    };
   };
 
   return {

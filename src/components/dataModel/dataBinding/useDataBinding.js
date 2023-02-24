@@ -29,7 +29,6 @@ const useDataBinding = (props) => {
   const [operator, setOperator] = useState('*');
   const [path, setPath] = useState("");
 
-  console.log("props", props);
   // Fill all node details in suggestion
   props.nodes?.filter((data) => {
     if (data.type === TASK.toLowerCase() && !data.selected) {
@@ -100,12 +99,17 @@ const useDataBinding = (props) => {
           setSourceTargetUnit(true);
         }
       };
+    }else{
+      setSourceTargetUnit(false);
+      setTargetValue(t("BoundDataMsg"));
     };
   }, [paramValue]);
 
   useEffect(() => {
     if (sourceTargetUnit && targetValue && unitTargetValue) {
-      const result = eval(targetValue + operator + unitTargetValue);
+      const pVal = paramValue?.split("(")[0]?.trim();
+      const val = output[pVal]?.VALUE;
+      const result = eval(val + operator + unitTargetValue);
       setTargetValue(result);
       setValue("boundValue", result);
     }
@@ -126,23 +130,6 @@ const useDataBinding = (props) => {
     setSuggestionList(newList);
     setOpen(newList.length > 0);
     setTaskValue(val);
-  };
-
-  //Handle Parameter change
-  const handleParamChange = (e, val) => {
-    const matches = parameter.filter((v) => v.toUpperCase().startsWith(val.toUpperCase()));
-    const newList = val.length >= 1 ? matches : [];
-    setSuggestionParamList(newList);
-    setOpenParam(newList.length > 0);
-    setParamValue(val);
-  };
-
-  // Handle parameter selection from suggestion
-  const handleParamSelection = (e, val) => {
-    setOpenParam(false);
-    setParamValue(val.label);
-    inputParamRef?.current?.focus();
-    focusNextElement();
   };
 
   // Handle task selection from suggestion
@@ -173,6 +160,23 @@ const useDataBinding = (props) => {
     })
   };
 
+  //Handle Parameter change
+  const handleParamChange = (e, val) => {
+    const matches = parameter.filter((v) => v.toUpperCase().startsWith(val.toUpperCase()));
+    const newList = val.length >= 1 ? matches : [];
+    setSuggestionParamList(newList);
+    setOpenParam(newList.length > 0);
+    setParamValue(val);
+  };
+
+  // Handle parameter selection from suggestion
+  const handleParamSelection = (e, val) => {
+    setOpenParam(false);
+    setParamValue(val.label);
+    inputParamRef?.current?.focus();
+    focusNextElement();
+  };
+
   //Dialog close handle
   const handleClose = () => {
     props.setOpenDataBindingDialog(false);
@@ -180,7 +184,6 @@ const useDataBinding = (props) => {
   };
 
   const onSubmit = (data) => {
-    console.log("data",data, operator);
     props.boundDataCallBack(data, path);
     props.setOpenDataBindingDialog(false);
     props.setUnitValue([]);

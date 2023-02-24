@@ -51,7 +51,6 @@ const useWorkspaceCanvas = (props) => {
   const [stageData, setTempStage] = useState()
   const [studyOrStageLabel, setStudyOrStageLabel] = useState();
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
-  console.log("workSpaceDat", props);
   const Navigate = useNavigate();
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? SIMPLE_POPPER : undefined;
@@ -246,7 +245,6 @@ const useWorkspaceCanvas = (props) => {
   };
 
   const openControlPanelClick = (event, node) => {
-    debugger;
     event.stopPropagation();
   
     props.nodeSelection(node);
