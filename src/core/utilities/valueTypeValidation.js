@@ -6,16 +6,7 @@ function countChars(inputString, targetChar) {
   return targetArray.length;
 };
 
-function containsSpecialChars(str) {
-  const specialChars =
-    /[`!@#$%^&*()_=\[\]{}'"\\|<>\/?~]/;
-  return specialChars.test(str);
-}
-
 export function checkInputType(input) {
-  if (containsSpecialChars(input)) {
-    return INVALID_VALUE;
-  }
   if ((/[;,]/.test(input))) {
     return VECTOR
   }
@@ -47,7 +38,7 @@ export function checkInputType(input) {
     } else if (/^[\d+*/()-]*$/.test(input)) {
       return INVALID_VALUE;
     }
-    return STRING;
+    return INVALID_VALUE;
   }
 
 }
