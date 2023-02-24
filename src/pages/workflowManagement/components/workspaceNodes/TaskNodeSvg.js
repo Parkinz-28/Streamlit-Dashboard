@@ -6,7 +6,7 @@ const TaskNodeSvg = (props) => {
   const theme = useTheme();
   var color =
     props.taskState === taskNodeStates.Executed
-      ? theme.hv.palette.atmosphere.atmo1 : props.taskState === taskExecutionStatus.Success
+      ? theme.hv.palette.atmosphere.atmo1 : props.taskState === taskExecutionStatus.Success || props.taskState === taskExecutionStatus.Failed
       ? theme.hv.palette.atmosphere.atom6 : theme.hv.palette.accent.acce1;
   return (
     <svg
