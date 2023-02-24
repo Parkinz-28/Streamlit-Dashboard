@@ -296,7 +296,7 @@ const useWorkspaceCanvas = (props) => {
         type: taskNodeTypes.task,
         position,
         data: {
-          label: `${data?.task_name} ${nodeId}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name,
+          label: `${data?.task_name} ${nodeId}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name,version: data?.version,
           workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus
         },
       };

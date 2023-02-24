@@ -30,6 +30,7 @@ query GetGroupTasksByStudyId($study_id: Int!) {
       task_id
       task_name
       description
+      version
       task_status
       task_type
     }
