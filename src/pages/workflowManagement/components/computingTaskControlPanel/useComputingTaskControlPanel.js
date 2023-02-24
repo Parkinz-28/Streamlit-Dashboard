@@ -41,7 +41,9 @@ const useComputingTaskControlPanel = (props) => {
     if (props?.getTaskNodeStatus && props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
       setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success || props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed) {
-        getTaskDetailsOutput(modelData.input);
+        if (Object.keys(modelData.input).length !== 0) {
+          getTaskDetailsOutput(modelData.input);
+        }
       }
     }
   }, [props.getTaskNodeStatus]);

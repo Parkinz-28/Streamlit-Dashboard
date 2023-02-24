@@ -68,8 +68,13 @@ const useWorkspaceCanvas = (props) => {
     if ((event.ctrlKey || event.metaKey) && charCode === 's') {
       event.preventDefault();
       reactFlowWrapper.current.focus();
-      if(!props.saveButton){
-        handleSaveClick();
+      if(openConfirmationDialog){
+        handleSaveConfirmation();
+        setConfirmationDialog(false);
+      }else{
+        if(!props.saveButton){
+          handleSaveClick();
+        }
       }
     }
   };
@@ -487,11 +492,11 @@ const useWorkspaceCanvas = (props) => {
   // handle Save confirmation Dialog  and save the workspace details
   const handleSaveConfirmation = () => {
     handleSaveClick();
-    setSelection(index);
     if (studyOrStageLabel === STAGE) {
       props.setStage(stageData);
     }
     if (studyOrStageLabel === STUDY) {
+      setSelection(index);
       props.setStudyId(study.study_id);
     }
     props.setStudyFlag(!props.studyFlag)
@@ -503,11 +508,11 @@ const useWorkspaceCanvas = (props) => {
   // handle cancel confirmation Dialog Close and refetch the workspace details
   const confirmationDialogClose = () => {
     props.setSaveButton(true)
-    setSelection(index);
     if (studyOrStageLabel === STAGE) {
       props.setStage(stageData);
     }
     if (studyOrStageLabel === STUDY) {
+      setSelection(index);
       props.setStudyId(study.study_id);
     }
     props.setStudyFlag(!props.studyFlag)
