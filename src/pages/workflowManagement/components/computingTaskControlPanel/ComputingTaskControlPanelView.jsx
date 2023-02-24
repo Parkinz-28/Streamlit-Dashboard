@@ -78,6 +78,9 @@ function ComputingTaskControlPanelView(props) {
     taskGroupTitle: {
       paddingBottom: 10
     },
+    versionGroup:{
+      paddingTop:'5px',
+    },
     inputOutputContainer: {
       width: "100%",
       margin: 0,
@@ -149,6 +152,7 @@ function ComputingTaskControlPanelView(props) {
                   }]}>
                 <HvTypography className={classes.taskGroupTitle} variant="highlightText">{t("DerivedFrom")}: {props?.node?.data?.taskName}</HvTypography>
                 <HvTypography variant="normalText">{props?.node?.data?.description}</HvTypography>
+                <HvTypography className={classes.versionGroup} variant="normalText">{t('version')} {props?.node?.data?.version}</HvTypography>
               </Popper>
             </div>
             <div className={classes.alignRight}>

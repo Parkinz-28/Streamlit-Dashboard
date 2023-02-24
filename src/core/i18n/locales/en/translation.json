@@ -179,6 +179,7 @@
     "DataModelParametersDuplicateGroup": "Group must be unique.",
     "MinStationRequiredMsg": "A minimum of 2 stations is required",
     "NoTaskFound": "There are no tasks found in group",
+    "version":"Version",
     "TaskDrawer": "Task Drawer",
     "NoStudySelectedMsg": "At least one study must be selected",
     "UsersFilter": "Members",
@@ -222,11 +223,11 @@
     "EnterLabel": "Enter Label",
     "NodeEmpty": "Node name cannot be empty",
     "DerivedFrom": "Derived From",
-    "NameAlreadyTaken":"That name is already taken, a Node name needs to be unique within the Workspace",
+    "NameAlreadyTaken": "That name is already taken, a Node name needs to be unique within the Workspace",
     "DeleteNodeWarning": "Deleting this Task will permanently delete all input and output data, are you sure you would like to continue?",
     "taskDeleted":"Task deleted",
     "ProjectDuplicated": "Project duplicated",
-    "FailedDuplicateProject": "Failed to duplicate project",
+    "FailedToDuplicateProject": "Failed to duplicate project",
     "TaskErrorTitle": "Calculate error",
     "TaskErrorMessage": "An error happened during the calculation of the task. Could not produce desired result.",
     "Export": "Export",
@@ -243,6 +244,7 @@
     "Guiunit" : "guiunit",
     "ValidationError" : "Validation Error",
     "Unit" : "Unit",
-    "Value" : "Value"
-
+    "Value" : "Value",
+    "ClearData": "No, Clear Data",
+    "KeepData":"Yes, Keep Data"
 }

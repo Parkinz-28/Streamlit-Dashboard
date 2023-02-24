@@ -30,7 +30,7 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   listStyle: {
-    height:'43px',
+    height:'60px',
     margin:'4px',
     "&:focus":{
       background: `${theme.hv.palette.atmosphere.atmo1}`,
@@ -43,8 +43,15 @@ const useStyles = makeStyles((theme) => ({
   },
   taskName:{
     fontWeight:"bold",
-    paddingTop:"6px",
+    paddingTop:"9px",
     margin:'0',
+  },
+  versionName:{
+    lineHeight: "16px",
+    height: "16px",
+    marginLeft: "45px",
+    marginTop: "0",
+    marginBottom: "4px",
   },
   loaderContainer: {
     display: "flex",
@@ -79,21 +86,19 @@ const useStyles = makeStyles((theme) => ({
   },
   drawerContent: {
     padding: 0,
-    height: "calc(100vh - 210px)",
+    height: "calc(100vh - 215px)",
     overflow: "auto"
   },
   descriptionListStyle: {
     lineHeight: "16px",
     height: "16px",
     marginLeft: "36px",
-    marginTop: "0",
-    marginBottom: "4px",
     width:"200px",
   },
   iconStyle: {
     marginRight: "5px",
-    width: "40px",
-    paddingTop: "2px",
+    width: "45px",
+    paddingTop: "10px",
   },
   descriptionStyle:{   
     textOverflow: 'ellipsis',
@@ -157,6 +162,7 @@ const WorkspaceDrawer = (props) => {
                               </HvTypography>
                             </HvTooltip>
                           </div>}
+                          <HvTypography variant="normalText" className={classes.versionName}>{t('version')} {insideData.version ? insideData.version : t('NoTaskFound')} </HvTypography>
                           </HvListItem>
                       </>
                     )) :

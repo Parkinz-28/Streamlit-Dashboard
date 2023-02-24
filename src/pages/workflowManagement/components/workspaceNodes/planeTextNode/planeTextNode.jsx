@@ -9,7 +9,7 @@ import { BIG, MID, SMALL } from "../../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   nodeWrapper: {
-
+    width:"300px",
     "& .HvBaseInput-inputRootMultiline": {
       border: "none",
     },
@@ -17,7 +17,8 @@ const useStyles = makeStyles((theme) => ({
       border: "none",
       backgroundColor: "transparent",
       fontWeight: "400",
-      cursor: "pointer"
+      cursor: "pointer",
+      whiteSpace:'normal'
     },
     "& .HvBaseInput-inputRoot": {
       MozUserSelect: "none",
@@ -46,24 +47,30 @@ const useStyles = makeStyles((theme) => ({
   },
 
   fontSizeSmall: {
+    width:"300px",
     "& .HvBaseInput-input": {
       fontSize: "12px",
       lineHeight: "18px",
+     
     },
   },
   fontSizeMid: {
+    width:"440px",
     "& .HvBaseInput-input": {
       fontSize: "18px",
       lineHeight: "26px",
       fontWeight: "400",
-
+      
     },
+   
   },
   fontSizeBig: {
+    width:"770px",
     "& .HvBaseInput-input": {
       fontSize: "32px",
       lineHeight: "42px",
       fontWeight: "400",
+    
     },
   },
 
@@ -72,8 +79,8 @@ const useStyles = makeStyles((theme) => ({
 const PlaneTextNode = (props) => {
 
   const { t } = useTranslation();
-  const [editText, setEditText] = useState(false)
-
+  const [editText, setEditText] = useState(false);
+ 
   const onKeyDownInput = (event) => {
     if (event.key === "Enter" || event.key === "Escape") {
       setEditText(true);
@@ -111,6 +118,9 @@ const PlaneTextNode = (props) => {
         readOnly={editText}
         inputRef={inputRef}
         rows={0}
+        maxCharQuantity={50}
+        blockMax
+        hideCounter={true}
         onChange={(e) => props.data.textNodeHandler(e, props.data)}
         defaultValue={props?.data?.textValue ? props.data.textValue : ""}
         className={`${classes.nodeWrapper} ${props?.data?.fontSize === BIG

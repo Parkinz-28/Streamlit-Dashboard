@@ -42,10 +42,6 @@ const useStyles = makeStyles((theme) => ({
   dataAccordionTable: {
     padding: "0",
   },
-  groupTitle: {
-    marginTop: "7px"
-
-  },
   "&  .MuiAccordion-root .MuiAccordion-rounded .Mui-expanded": {
     marginBottom: "0px"
   },
@@ -113,7 +109,7 @@ const getAccordion = (handleEditTextClick, updateModelJson, getFilterData, data,
               >
                 <HvGrid container spacing={0}>
                   <HvGrid item xs={2} sm={2} md={6} lg={6} xl={6}>
-                    <HvTypography variant="highlightText" className={classes.groupTitle}> {groupItem.displayName}</HvTypography>
+                    <HvTypography variant="highlightText"> {groupItem.displayName}</HvTypography>
                   </HvGrid>
                   <HvGrid item xs={2} sm={2} md={6} lg={6} xl={6}></HvGrid>
                 </HvGrid>

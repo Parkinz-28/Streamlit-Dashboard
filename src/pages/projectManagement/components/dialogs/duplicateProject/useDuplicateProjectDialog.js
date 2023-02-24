@@ -72,9 +72,8 @@ const useDuplicateProjectDialog = (props) => {
     },
       (err) => {
         props.setVariant(ERROR)
-        props.setSnackMessage("FailedDuplicateProject")
+        props.setSnackMessage(t("FailedToDuplicateProject"))
         props.setOpenSnack(true)
-        handleClose();
       })
   };
 
