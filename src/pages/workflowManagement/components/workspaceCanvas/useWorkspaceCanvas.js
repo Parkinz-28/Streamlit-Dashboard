@@ -524,7 +524,7 @@ const useWorkspaceCanvas = (props) => {
   const findDuplicate = () => {
     let getInitalNodes = reactFlowInstance.getNodes()
     let filteredTaskNodes = getInitalNodes.filter((node) => node.type === NODE_TASK)
-    let initialNodeArr = filteredTaskNodes.map((item) => item.data.label.toLowerCase());
+    let initialNodeArr = filteredTaskNodes.map((item) => item.data.label.toLowerCase().trim());
     let isDuplicate = initialNodeArr.some(function (item, idx) {
       return initialNodeArr.indexOf(item) !== idx
     });

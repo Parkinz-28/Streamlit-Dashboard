@@ -49,7 +49,7 @@ const useTaskNode = (props) => {
     if (props.data.findDuplicate) {
       props.data.findDuplicate();
     }
-    if (props.data.taskNodeText === "") {
+    if (props.data.taskNodeText.trim() === "") {
       props?.data?.setTaskNodeText(initialText)
       setOpenSnack(true)
     }
