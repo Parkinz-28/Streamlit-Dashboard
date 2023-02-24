@@ -84,7 +84,7 @@ const useDataModelTable = (props, classes) => {
                                                     rootList: classes.dropdownListContainerInner
                                                 }}
                                                 hasTooltips={true}
-                                                disablePortal={true}
+                                                disablePortal={false}
                                                 onChange={(e) => {
                                                     const value = e.label;
                                                     updateModel(item.path + '.value', value);
@@ -146,7 +146,7 @@ const useDataModelTable = (props, classes) => {
                                                     rootList: classes.dropdownListContainerInner
                                                 }}
                                                 hasTooltips={true}
-                                                disablePortal={true}
+                                                disablePortal={false}
                                                 onChange={(e) => {
                                                     const value = e.label;
                                                     updateModel(item.path + '.value', value);
