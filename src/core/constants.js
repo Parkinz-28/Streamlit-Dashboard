@@ -185,5 +185,7 @@ export const ERRORS_MESSAGES = {
     "RangeMismatch": ["The value should not be less than [MIN]", "The value should not be less than [MAX]", "Value should not be equal to [VALUE]"]
 }
 
+export const BINDING = "binding"
+
 
 

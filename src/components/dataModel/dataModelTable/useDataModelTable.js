@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
-import { OUTPUT, ERROR, CLICK_AWAY, VECTOR, MAX_CHAR_CTRL_PANAL_INPUT, INPUT } from "../../../core/constants";
+import { OUTPUT, ERROR, CLICK_AWAY, VECTOR, MAX_CHAR_CTRL_PANAL_INPUT, BINDING } from "../../../core/constants";
 import { checkInputType } from "../../../core/utilities/valueTypeValidation";
 
 const useDataModelTable = (props, classes) => {
@@ -14,8 +14,6 @@ const useDataModelTable = (props, classes) => {
     const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
     const [unitValue, setUnitValue] = useState([]);
     const [title, setTitle] = useState("");
-    const [boundResult, setBoundResult] = useState({});
-    const [selectedCellId, setSelectedCellId] = useState(null);
     const [boundedPath, setBoundedPath] = useState({});
     const [openSnack, setOpenSnack] = useState(false);
     const [variant, setVariant] = useState('default');
@@ -31,15 +29,15 @@ const useDataModelTable = (props, classes) => {
                             "sourceValue": sourceParamValue 
                         }
                       }; 
-        updateBindingDataInJson(path,"binding", value);
+        updateBindingDataInJson(path, BINDING, value);
     }
 
     const boundedValue= (path, value, operator = "", operand = "", unit)=>{
         let result;
         let outPut;
-        if(operand ){
-             result = eval(value + operator + operand);
-             outPut = `@${path}(${result} ${unit})`;
+        if(value !== "--" ){
+            result = eval(value + operator + operand);
+            outPut = `@${path}(${result} ${unit})`;
         }else{
             outPut = `@${path}(${value} ${unit})`;
         }
@@ -154,7 +152,6 @@ const useDataModelTable = (props, classes) => {
                                                             } else {
                                                                 setBoundedPath(item.path)
                                                                 handleDataBinding();
-                                                                setSelectedCellId(cellData.cell.row.id);
                                                                 setTitle(cellData.cell.row.original.displayName);
                                                                 cellData.cell.row.original.guiunit.options.map((val, index) => {
                                                                     setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
