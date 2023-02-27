@@ -185,7 +185,7 @@ const useWorkspaceCanvas = (props) => {
       if ((event.ctrlKey || event.metaKey) && charCode === 's') {
         event.preventDefault();
         reactFlowWrapper.current.focus();
-        if (!props.saveButton) {
+        if(!props.saveButton){
           handleSaveClick();
         }
       }
