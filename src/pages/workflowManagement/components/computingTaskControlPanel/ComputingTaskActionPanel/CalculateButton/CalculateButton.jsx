@@ -8,9 +8,9 @@ import { Download, Play, Report } from "@hitachivantara/uikit-react-icons";
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
 import { taskExecutionStatus, taskNodeStates } from "../../../../../../core/enums";
-import { Export_To_CSV, Download_Assets } from "../../../../../../core/constants";
+import { EXPORT_TO_CSV, DOWNLOAD_ASSETS } from "../../../../../../core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
-import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
+
 
 function CalculateButton(props) {
     const { t } = useTranslation();
@@ -59,7 +59,7 @@ function CalculateButton(props) {
                 </HvButton>
                 {executionStatus === taskExecutionStatus.Success && <HvDropDownMenu
                     keepOpened={false}
-                    dataList={[{ label: t("ExportToCSV"), name: Export_To_CSV, icon: <Report /> }, { label: t("DownloadAssets"), name: Download_Assets, icon: <Download  />, disabled: true}]}
+                    dataList={[{ label: t("ExportToCSV"), name: EXPORT_TO_CSV, icon: <Report /> }, { label: t("DownloadAssets"), name: DOWNLOAD_ASSETS, icon: <Download  />, disabled: true}]}
                     value={selectOption}
                     onClick={(e, item) => {
                         onDownloadClick(item)
@@ -76,7 +76,6 @@ function CalculateButton(props) {
             }
             {openConfirmationDialog && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} />}
             {isDownloadDialogOpened && <ExportToCSV modelData={props.modelData} taskName={props.taskName} openDialog={isDownloadDialogOpened} closeDialog={closeDownload} />}
-            {isAssetDialogOpened && <DownloadAssetDialog openDialog={isAssetDialogOpened} closeDialog={closeAsset} />}
         </>
     )
 }
