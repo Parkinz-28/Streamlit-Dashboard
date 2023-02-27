@@ -290,11 +290,11 @@ const useWorkspaceCanvas = (props) => {
       let newNode = {}
       let countArr = []
       let allNodesCount = []
-      let nodeLabelString = ""
+      let myString = ""
       let lastNum = 0
 
-      setnextNodeId(nextNodeId + 1);
-      let nodeId = nextNodeId.toString();
+      setnextNodeId(nextNodeId + 1)
+      let nodeId = nextNodeId.toString()
 
       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
       const data = JSON.parse(event.dataTransfer.getData("application/reactflow"));
@@ -308,8 +308,8 @@ const useWorkspaceCanvas = (props) => {
       nodes.map((nodeData) => {
 
         if (nodeData.type === taskNodeTypes.task) {
-          nodeLabelString = nodeData.data.label
-          lastNum = nodeLabelString.match(/\d+$/);
+          myString = nodeData.data.label
+          lastNum = myString.match(/\d+$/);
           if (lastNum !== null) {
             allNodesCount.push(parseInt(lastNum[0]));
           }
@@ -319,8 +319,8 @@ const useWorkspaceCanvas = (props) => {
           counter = counter + 1
 
           if (nodeData.type === taskNodeTypes.task) {
-            nodeLabelString = nodeData.data.label
-            lastNum = nodeLabelString.match(/\d+$/);
+            myString = nodeData.data.label
+            lastNum = myString.match(/\d+$/);
             if (lastNum !== null) {
               countArr.push(parseInt(lastNum[0]));
             }
@@ -328,16 +328,16 @@ const useWorkspaceCanvas = (props) => {
         }
       })
 
-      let maxValFromNodesArray = Math.max.apply(Math, countArr);
-      let maxFromAllNodesArray = Math.max.apply(Math, allNodesCount);
+      let max_of_array = Math.max.apply(Math, countArr)
+      let max_of_array_allNodes = Math.max.apply(Math, allNodesCount)
 
       for (let i = 0; i < nodes.length; i++) {
         if (nodes[i].data.label === `${data?.task_name} ${counter}` && nodes[i].data.taskName === data?.task_name) {
-          counter = maxValFromNodesArray + 1
+          counter = max_of_array + 1
         }
 
         if (nodes[i].data.label === `${data?.task_name} ${counter}` && nodes[i].data.taskName !== data?.task_name) {
-          counter = maxFromAllNodesArray + 1
+          counter = max_of_array_allNodes + 1
         }
       }
 
@@ -352,6 +352,7 @@ const useWorkspaceCanvas = (props) => {
       }
 
       props.setSaveButton(false);
+
       reactFlowInstance.addNodes(newNode);
     })
 
@@ -571,6 +572,9 @@ const useWorkspaceCanvas = (props) => {
   }
 
   const findDuplicate = () => {
+    setTimeout(() => {
+      setTaskNodeId("")
+    }, 1);
     let getInitalNodes = reactFlowInstance.getNodes()
     let filteredTaskNodes = getInitalNodes.filter((node) => node.type === NODE_TASK)
     let initialNodeArr = filteredTaskNodes.map((item) => item.data.label.toLowerCase().trim());
