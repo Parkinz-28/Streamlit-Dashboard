@@ -82,11 +82,11 @@ const useWorkspaceCanvas = (props) => {
 
   const escFunction = (event) => {
     if (event.key === ESCAPE) {
-        setOpenDrawer(false);
-        setPanel(false)
-        unSelectAllNodes();
+      setOpenDrawer(false);
+      setPanel(false)
+      unSelectAllNodes();
     }
-};
+  };
 
   useEffect(() => {
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
@@ -118,7 +118,7 @@ const useWorkspaceCanvas = (props) => {
   }, [props.currentWorkspace.workspace_jsonb, reactFlowInstance]);
 
   useEffect(() => {
-    
+
     if (textNodeId) {
       setNodes((nds) =>
         nds.map((node) => {
@@ -250,7 +250,7 @@ const useWorkspaceCanvas = (props) => {
 
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
-  
+
     props.nodeSelection(node);
     if (node.type === taskNodeTypes.text) {
       event.preventDefault();
@@ -285,8 +285,16 @@ const useWorkspaceCanvas = (props) => {
   const onDrop = (
     (event) => {
       event.preventDefault();
-      setnextNodeId(nextNodeId + 1)
-      let nodeId = nextNodeId.toString()
+
+      let counter = 0
+      let newNode = {}
+      let countArr = []
+      let allNodesCount = []
+      let nodeLabelString = ""
+      let lastNum = 0
+
+      setnextNodeId(nextNodeId + 1);
+      let nodeId = nextNodeId.toString();
 
       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
       const data = JSON.parse(event.dataTransfer.getData("application/reactflow"));
@@ -296,15 +304,52 @@ const useWorkspaceCanvas = (props) => {
         y: event.clientY - 85 - reactFlowBounds.top,
       });
 
-      const newNode = {
+
+      nodes.map((nodeData) => {
+
+        if (nodeData.type === taskNodeTypes.task) {
+          nodeLabelString = nodeData.data.label
+          lastNum = nodeLabelString.match(/\d+$/);
+          if (lastNum !== null) {
+            allNodesCount.push(parseInt(lastNum[0]));
+          }
+        }
+
+        if (nodeData.data.taskName === data.task_name) {
+          counter = counter + 1
+
+          if (nodeData.type === taskNodeTypes.task) {
+            nodeLabelString = nodeData.data.label
+            lastNum = nodeLabelString.match(/\d+$/);
+            if (lastNum !== null) {
+              countArr.push(parseInt(lastNum[0]));
+            }
+          }
+        }
+      })
+
+      let maxValFromNodesArray = Math.max.apply(Math, countArr);
+      let maxFromAllNodesArray = Math.max.apply(Math, allNodesCount);
+
+      for (let i = 0; i < nodes.length; i++) {
+        if (nodes[i].data.label === `${data?.task_name} ${counter}` && nodes[i].data.taskName === data?.task_name) {
+          counter = maxValFromNodesArray + 1
+        }
+
+        if (nodes[i].data.label === `${data?.task_name} ${counter}` && nodes[i].data.taskName !== data?.task_name) {
+          counter = maxFromAllNodesArray + 1
+        }
+      }
+
+      newNode = {
         id: nodeId,
         type: taskNodeTypes.task,
         position,
         data: {
-          label: `${data?.task_name} ${nodeId}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name,
+          label: `${data?.task_name} ${counter === 0 ? "" : counter}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name,
           workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus
         },
-      };
+      }
 
       props.setSaveButton(false);
       reactFlowInstance.addNodes(newNode);
@@ -400,11 +445,11 @@ const useWorkspaceCanvas = (props) => {
     }
 
     if (node.type === NODE_TASK) {
-      setPosition({ x: e.clientX, y: e.clientY });
-      // Hiding for Release 1
-      setOpenContext(false)
-      setTaskNodeId(node.id)
-      setTaskNodeText(node.data.label);
+      //Hiding for Release 1
+      // setPosition({ x: e.clientX, y: e.clientY });
+      // setOpenContext(false)
+      // setTaskNodeId(node.id)
+      // setTaskNodeText(node.data.label);
     }
   }
 
