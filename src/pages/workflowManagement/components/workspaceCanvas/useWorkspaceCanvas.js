@@ -185,7 +185,7 @@ const useWorkspaceCanvas = (props) => {
       if ((event.ctrlKey || event.metaKey) && charCode === 's') {
         event.preventDefault();
         reactFlowWrapper.current.focus();
-        if(!props.saveButton){
+        if (!props.saveButton) {
           handleSaveClick();
         }
       }
@@ -288,10 +288,16 @@ const useWorkspaceCanvas = (props) => {
 
       let counter = 0
       let newNode = {}
-      let countArr = []
-      let allNodesCount = []
-      let nodeLabel = ""
+      let nodeLabelNumber = []
+      let allNodesLabelNumber = []
       let lastNumber = 0
+
+      const getNumberFromLabel = (label, array) => {
+        lastNumber = label.match(/\d+$/);
+        if (lastNumber !== null) {
+          array.push(parseInt(lastNumber[0]));
+        }
+      }
 
       setnextNodeId(nextNodeId + 1)
       let nodeId = nextNodeId.toString()
@@ -308,38 +314,35 @@ const useWorkspaceCanvas = (props) => {
       nodes.map((nodeData) => {
 
         if (nodeData.type === taskNodeTypes.task) {
-          nodeLabel = nodeData.data.label
-          lastNumber = nodeLabel.match(/\d+$/);
-          if (lastNumber !== null) {
-            allNodesCount.push(parseInt(lastNumber[0]));
-          }
+          getNumberFromLabel(nodeData.data.label, allNodesLabelNumber)
         }
 
         if (nodeData.data.taskName === data.task_name) {
           counter = counter + 1
 
           if (nodeData.type === taskNodeTypes.task) {
-            nodeLabel = nodeData.data.label
-            lastNumber = nodeLabel.match(/\d+$/);
-            if (lastNumber !== null) {
-              countArr.push(parseInt(lastNumber[0]));
-            }
+            getNumberFromLabel(nodeData.data.label, nodeLabelNumber)
           }
         }
       })
 
-      let maxValOFNode = Math.max.apply(Math, countArr)
-      let maxValOfAllNodes = Math.max.apply(Math, allNodesCount)
+      let maxValOFNode = Math.max.apply(Math, nodeLabelNumber)
+      let maxValOfAllNodes = Math.max.apply(Math, allNodesLabelNumber)
 
-      for (let i = 0; i < nodes.length; i++) {
-        if (nodes[i].data.label === `${data?.task_name} ${counter}` && nodes[i].data.taskName === data?.task_name) {
+      nodes.map((nodeData) => {
+
+        if (nodeData.data.label === `${data?.task_name} ${counter}`) {
+          counter = maxValOfAllNodes + 1
+        }
+
+        else if (nodeData.data.label === `${data?.task_name} ${counter}` && nodeData.data.taskName === data?.task_name) {
           counter = maxValOFNode + 1
         }
 
-        if (nodes[i].data.label === `${data?.task_name} ${counter}` && nodes[i].data.taskName !== data?.task_name) {
+        else if (nodeData.data.label === `${data?.task_name} ${counter}` && nodeData.data.taskName !== data?.task_name) {
           counter = maxValOfAllNodes + 1
         }
-      }
+      })
 
       newNode = {
         id: nodeId,
