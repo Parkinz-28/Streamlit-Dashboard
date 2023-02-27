@@ -103,10 +103,10 @@ const useCalculateButton = (props) => {
   }
 
   const onDownloadClick = (item) => {
-    setSelectOption(item.id);
-    if(item.id == Export_To_CSV){
+    setSelectOption(item.name);
+    if(item.name == Export_To_CSV){
      setIsDownloadDialogOpened(true); 
-    }else if(item.id == Download_Assets){
+    }else if(item.name == Download_Assets){
       setIsAssetDialogOpened(true); 
      }
     setIsMenuOpen(false);

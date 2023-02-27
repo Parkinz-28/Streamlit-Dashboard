@@ -59,7 +59,7 @@ function CalculateButton(props) {
                 </HvButton>
                 {executionStatus === taskExecutionStatus.Success && <HvDropDownMenu
                     keepOpened={false}
-                    dataList={[{ label: t("ExportToCSV"), id: Export_To_CSV, icon: <Report /> }, { label: t("DownloadAssets"), id: Download_Assets, icon: <Download  />, disabled: true}]}
+                    dataList={[{ label: t("ExportToCSV"), name: Export_To_CSV, icon: <Report /> }, { label: t("DownloadAssets"), name: Download_Assets, icon: <Download  />, disabled: true}]}
                     value={selectOption}
                     onClick={(e, item) => {
                         onDownloadClick(item)
