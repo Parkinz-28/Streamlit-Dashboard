@@ -233,5 +233,7 @@
     "Unit" : "Unit",
     "Value" : "Value",
     "ClearData": "No, Clear Data",
-    "KeepData":"Yes, Keep Data"
+    "KeepData":"Yes, Keep Data",
+    "DownloadAssets": "Download Assets",
+    "DownloadAssetsSubTitle": "The calculation of this Task has generated these files/assets. Pick from the list below which ones you would like to download."
 }

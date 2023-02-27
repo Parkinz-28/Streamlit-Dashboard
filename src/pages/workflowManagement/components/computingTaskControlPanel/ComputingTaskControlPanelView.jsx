@@ -62,12 +62,6 @@ function ComputingTaskControlPanelView(props) {
     alignRight: {
       marginLeft: "auto"
     },
-    splitter: {
-      borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      margin: "0 5px",
-      padding: 0,
-      minWidth: 2
-    },
     popperStyle: {
       boxShadow: "0 2px 12px rgb(65 65 65 / 12%)",
       padding: 15,
@@ -158,9 +152,7 @@ function ComputingTaskControlPanelView(props) {
             <div className={classes.alignRight}>
               {showError && errorCounter > 0 && <HvButton category="semantic"><img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} /><HvTypography className={classes.ValidationErrorImg}>{t("ValidationError")}</HvTypography></HvButton>}
               {!loadingInOut && <CalculateButton checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} />}
-              <HvButton category="semantic" className={classes.splitter}>
 
-              </HvButton>
               <HvButton icon aria-label="Expand/Collapse">
                 <img src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
               </HvButton>

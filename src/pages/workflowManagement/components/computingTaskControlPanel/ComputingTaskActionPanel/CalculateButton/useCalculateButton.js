@@ -2,6 +2,7 @@
 import { useEffect, useState, useCallback } from "react";
 import postQueueExecutionRequest from "../../../../../../core/services/executionService/queueExecutionRequest";
 import { useMsal } from "@azure/msal-react";
+import { useTranslation } from 'react-i18next';
 import { getToken } from "../../../../../../core/services/authService/authService";
 import { sasApiRequest } from "../../../../../../core/services/authService/authConfig";
 import { taskExecutionStatus } from "../../../../../../core/enums";
@@ -11,7 +12,11 @@ const useCalculateButton = (props) => {
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(props?.executionStatus);
   const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
+  const [selectOption, setSelectOption] = useState("");
+  const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { instance } = useMsal();
+  const { t } = useTranslation();
   
   useEffect(()=>{
     if(props?.executionStatus == taskExecutionStatus.Success
@@ -96,16 +101,26 @@ const useCalculateButton = (props) => {
       props.handleSaveClick(props.checkIsValid());  
   }
 
-  const onDownloadClick = () => {
-    setIsDownloadDialogOpened(true);
+  const onDownloadClick = (item) => {
+    setSelectOption(item.value);
+    if(item.value == t("ExportToCSV")){
+     setIsDownloadDialogOpened(true); 
+    }else if(item.value == t("DownloadAssets")){
+      setIsAssetDialogOpened(true); 
+     }
+    setIsMenuOpen(false);
   }
 
   const closeDownload = () => {
     setIsDownloadDialogOpened(false);
   }
 
+  const closeAsset = () => {
+    setIsAssetDialogOpened(false);
+  }
+
   return {
-    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload
+    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen
   };
 };
 
