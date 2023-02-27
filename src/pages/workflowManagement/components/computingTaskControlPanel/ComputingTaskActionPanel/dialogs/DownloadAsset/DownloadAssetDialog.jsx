@@ -7,7 +7,7 @@ import {
     HvLoading,
     HvDialogContent
 } from "@hitachivantara/uikit-react-core";
-import useDownloadAsset from "./useDownloadAsset";
+import useDownloadAssetDialog from "./useDownloadAssetDialog";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 const useStyles = makeStyles((theme) => ({
@@ -51,8 +51,8 @@ const useStyles = makeStyles((theme) => ({
 }))
 
 
-const DownloadAsset = (props) => {
-    const { onDownloadCloseClick, data, dataExport, downloadTime, getTimeandDate } = useDownloadAsset(props);
+const DownloadAssetDialog = (props) => {
+    const { onDownloadCloseClick, data, dataExport, downloadTime, getTimeandDate } = useDownloadAssetDialog(props);
     const styling = useStyles();
     const { t } = useTranslation();
     
@@ -86,4 +86,4 @@ const DownloadAsset = (props) => {
 }
 
 
-export default DownloadAsset;
+export default DownloadAssetDialog;

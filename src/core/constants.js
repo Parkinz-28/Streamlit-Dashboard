@@ -172,6 +172,8 @@ export const VECTOR = "vector"
 export const COMPLEX = "complex"
 export const INVALID_VALUE = "invalid value"
 export const STRING = "string"
+export const Download_Assets = "DownloadAssets"
+export const Export_To_CSV = "ExportToCSV"
 
 
 

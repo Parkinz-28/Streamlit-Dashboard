@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { getToken } from "../../../../../../core/services/authService/authService";
 import { sasApiRequest } from "../../../../../../core/services/authService/authConfig";
 import { taskExecutionStatus } from "../../../../../../core/enums";
+import { Export_To_CSV, Download_Assets } from "../../../../../../core/constants";
 
 const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
@@ -102,10 +103,10 @@ const useCalculateButton = (props) => {
   }
 
   const onDownloadClick = (item) => {
-    setSelectOption(item.value);
-    if(item.value == t("ExportToCSV")){
+    setSelectOption(item.id);
+    if(item.id == Export_To_CSV){
      setIsDownloadDialogOpened(true); 
-    }else if(item.value == t("DownloadAssets")){
+    }else if(item.id == Download_Assets){
       setIsAssetDialogOpened(true); 
      }
     setIsMenuOpen(false);

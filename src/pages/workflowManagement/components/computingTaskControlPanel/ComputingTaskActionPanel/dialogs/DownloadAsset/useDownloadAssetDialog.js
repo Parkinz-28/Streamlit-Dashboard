@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { createParameters } from "../../../../../../core/utilities/dataModelUtilities";
 
 const useDownloadAsset = (props) => {
     const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
