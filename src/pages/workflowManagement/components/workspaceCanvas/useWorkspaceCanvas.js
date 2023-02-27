@@ -537,9 +537,6 @@ const useWorkspaceCanvas = (props) => {
 
   // handle Save confirmation Dialog  and save the workspace details
   const handleSaveConfirmation = () => {
-    setTimeout(() => {
-      setTaskNodeId("")
-    }, 1);
     handleSaveClick();
     if (studyOrStageLabel === STAGE) {
       props.setStage(stageData);
