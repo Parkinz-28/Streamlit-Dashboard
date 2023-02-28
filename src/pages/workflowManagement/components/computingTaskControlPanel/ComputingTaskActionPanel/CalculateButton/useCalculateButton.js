@@ -49,11 +49,13 @@ const useCalculateButton = (props) => {
     if(value['type'] === "Group"){
       delete value.nodes;
       delete value.path;
+      delete value.isErrorMessages;
       cleanInput(value);
     }
     else if(value['type'] === "Parameter"){
       delete value.props;
       delete value.path;
+      delete value.isErrorMessages;
       cleanInput(value);
     }
     else if(value['type'] === "Property"){
@@ -62,6 +64,7 @@ const useCalculateButton = (props) => {
       }
       delete value.nodes;
       delete value.path;
+      delete value.isErrorMessages;
     }
   });
   return obj;
