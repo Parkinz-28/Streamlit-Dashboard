@@ -231,7 +231,7 @@
     "Guiunit" : "guiunit",
     "ValidationError" : "Validation Error",
     "Unit" : "Unit",
-    "Value" : "Value",
+    "Value(s)" : "Value(s)",
     "ClearData": "No, Clear Data",
     "KeepData":"Yes, Keep Data"
 }
