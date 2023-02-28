@@ -8,6 +8,7 @@ import { useQuery, useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
 import { useSelector } from "react-redux";
 import { projectStatus } from "../../core/enums";
+import { dateFormating } from "../../core/utilities/dateFormatUtilities";
 
 // Every function must have comments
 /**
@@ -45,13 +46,12 @@ const useProjectManagement = (props) => {
   const verifyingPrivileges = applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_APP_ROLES)
   const searchProjectsChecking = verifyingPrivileges ? Object.keys(projectStatus) : Object.keys(projectStatus).filter((e) => e !== PROJECT_ARCHIVED);
   const [isPinnedClicked, setIsPinnedClicked] = useState(false);
-
   const statusDetails = applyFilterData?.states?.filter((val) => (val.selected === true));
   const filterStatusDetails = verifyingPrivileges ? (applyFilterData.states.length === 0 || statusDetails.length === 0) ? null : `{${statusDetails.map((e) => (e.project_status)).join(",")}}` : (applyFilterData.states.length === 0 || statusDetails.length === 0) ? PROJECT_STATE_VERIFICATION : `{${statusDetails.map((e) => (e.project_status)).join(",")}}`
   const userDetails = applyFilterData?.users?.filter((val) => (val.selected === true));
   const filterUserDetails = (applyFilterData.users.length === 0 || userDetails.length === 0) ? null : `{${userDetails.map((e) => (e.user_id)).join(",")}}`;
-  const filterStartDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.startDate === null) ? null : `${applyFilterData.date.startDate.toISOString().slice(0, 10)}`
-  const filterEndDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.endDate === null) ? null : `${applyFilterData.date.endDate.toISOString().slice(0, 10)}`
+  const filterStartDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.startDate === null) ? null : dateFormating(applyFilterData.date.startDate)
+  const filterEndDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.endDate === null) ? null : dateFormating(applyFilterData.date.endDate)
   let tagValues = Object.entries(applyFilterData.ProjectTags).map(entry => { return { [entry[0]]: entry[1] } })
   const projectTags = tagValues.map((e) => Object.values(e)[0].filter((e) => e.selected === true).length > 0 ? `"${Object.keys(e)}": [${Object.values(e)[0].filter((e) => e.selected === true).map((e) => `"${e.label}"`)}]` : "");
   const projectDetails = (applyFilterData.ProjectTags === null) ? null : JSON.parse(`{${projectTags.join(",")}}`);
