@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createParameters } from "../../../../../../core/utilities/dataModelUtilities";
+import { createParameters } from "../../../../../../../core/utilities/dataModelUtilities";
 
 const useExportToCSV = (props) => {
     const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
