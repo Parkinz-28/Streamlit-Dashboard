@@ -82,11 +82,11 @@ const useWorkspaceCanvas = (props) => {
 
   const escFunction = (event) => {
     if (event.key === ESCAPE) {
-        setOpenDrawer(false);
-        setPanel(false)
-        unSelectAllNodes();
+      setOpenDrawer(false);
+      setPanel(false)
+      unSelectAllNodes();
     }
-};
+  };
 
   useEffect(() => {
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
@@ -118,7 +118,7 @@ const useWorkspaceCanvas = (props) => {
   }, [props.currentWorkspace.workspace_jsonb, reactFlowInstance]);
 
   useEffect(() => {
-    
+
     if (textNodeId) {
       setNodes((nds) =>
         nds.map((node) => {
@@ -250,7 +250,7 @@ const useWorkspaceCanvas = (props) => {
 
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
-  
+
     props.nodeSelection(node);
     if (node.type === taskNodeTypes.text) {
       event.preventDefault();
@@ -285,6 +285,20 @@ const useWorkspaceCanvas = (props) => {
   const onDrop = (
     (event) => {
       event.preventDefault();
+
+      let counter = 0
+      let newNode = {}
+      let nodeLabelNumber = []
+      let allNodesLabelNumber = []
+      let lastNumber = 0
+
+      const getNumberFromLabel = (label, array) => {
+        lastNumber = label.match(/\d+$/);
+        if (lastNumber !== null) {
+          array.push(parseInt(lastNumber[0]));
+        }
+      }
+
       setnextNodeId(nextNodeId + 1)
       let nodeId = nextNodeId.toString()
 
@@ -296,17 +310,52 @@ const useWorkspaceCanvas = (props) => {
         y: event.clientY - 85 - reactFlowBounds.top,
       });
 
-      const newNode = {
+
+      nodes.map((nodeData) => {
+
+        if (nodeData.type === taskNodeTypes.task) {
+          getNumberFromLabel(nodeData.data.label, allNodesLabelNumber)
+        }
+
+        if (nodeData.data.taskName === data.task_name) {
+          counter = counter + 1
+
+          if (nodeData.type === taskNodeTypes.task) {
+            getNumberFromLabel(nodeData.data.label, nodeLabelNumber)
+          }
+        }
+      })
+
+      let maxValOFNode = Math.max.apply(Math, nodeLabelNumber)
+      let maxValOfAllNodes = Math.max.apply(Math, allNodesLabelNumber)
+
+      nodes.map((nodeData) => {
+
+        if (nodeData.data.label === `${data?.task_name} ${counter}`) {
+          counter = maxValOfAllNodes + 1
+        }
+
+        else if (nodeData.data.label === `${data?.task_name} ${counter}` && nodeData.data.taskName === data?.task_name) {
+          counter = maxValOFNode + 1
+        }
+
+        else if (nodeData.data.label === `${data?.task_name} ${counter}` && nodeData.data.taskName !== data?.task_name) {
+          counter = maxValOfAllNodes + 1
+        }
+      })
+
+      newNode = {
         id: nodeId,
         type: taskNodeTypes.task,
         position,
         data: {
-          label: `${data?.task_name} ${nodeId}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name,
+          label: `${data?.task_name} ${counter === 0 ? "" : counter}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name,
           workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus
         },
-      };
+      }
 
       props.setSaveButton(false);
+
       reactFlowInstance.addNodes(newNode);
     })
 
@@ -400,11 +449,11 @@ const useWorkspaceCanvas = (props) => {
     }
 
     if (node.type === NODE_TASK) {
-      setPosition({ x: e.clientX, y: e.clientY });
-      // Hiding for Release 1
-      setOpenContext(false)
-      setTaskNodeId(node.id)
-      setTaskNodeText(node.data.label);
+      //Hiding for Release 1
+      // setPosition({ x: e.clientX, y: e.clientY });
+      // setOpenContext(false)
+      // setTaskNodeId(node.id)
+      // setTaskNodeText(node.data.label);
     }
   }
 
@@ -538,6 +587,9 @@ const useWorkspaceCanvas = (props) => {
     } else {
       setReverseValue(false)
     }
+    setTimeout(() => {
+      setTaskNodeId("")
+    }, 1);
   }
 
 
