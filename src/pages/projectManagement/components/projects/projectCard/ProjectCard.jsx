@@ -212,7 +212,7 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
                     <HvGrid spacing={0} container className={pageStyles.container}>
                         <HvGrid item xs={9} className={pageStyles.containerZeroPadding}>
                         <HvTypography id={"projectName_" + [data.project_name]} variant='sTitle' className={pageStyles.textStyles}>
-                            <HvOverflowTooltip data={data.project_name} />
+                            <HvOverflowTooltip data={[data.project_name]} />
                             </HvTypography>                        </HvGrid>
                         <HvGrid item xs={3} className={pageStyles.rightContainer}>
                             <HvButton id={"pinnedIcon_" + [data.project_name]} icon>{data.pinned_projects !== undefined && data.pinned_projects.length === 0 ? < Pin onClick={() => pinningProject(data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked)} /> : <PinSelected onClick={() => unPinnningProject(data, isPinnedClicked, setIsPinnedClicked)} />}</HvButton>
