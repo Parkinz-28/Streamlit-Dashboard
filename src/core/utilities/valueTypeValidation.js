@@ -38,7 +38,7 @@ export function checkInputType(input) {
     } else if (/^[\d+*/()-]*$/.test(input)) {
       return INVALID_VALUE;
     }
-    return STRING;
+    return INVALID_VALUE;
   }
 
 }
