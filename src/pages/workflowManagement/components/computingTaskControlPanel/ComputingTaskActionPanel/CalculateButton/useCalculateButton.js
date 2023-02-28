@@ -5,6 +5,8 @@ import { useMsal } from "@azure/msal-react";
 import { getToken } from "../../../../../../core/services/authService/authService";
 import { sasApiRequest } from "../../../../../../core/services/authService/authConfig";
 import { taskExecutionStatus } from "../../../../../../core/enums";
+import { ERROR, CLICK_AWAY } from "../../../../../../core/constants";
+import { useTranslation } from 'react-i18next';
 
 const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
@@ -12,7 +14,11 @@ const useCalculateButton = (props) => {
   const [executionStatus, setExecutionStatus] = useState(props?.executionStatus);
   const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
   const { instance } = useMsal();
-  
+  const [openSnack, setOpenSnack] = useState(false);
+  const [variant, setVariant] = useState("default");
+  const [snackMessage, setSnackMessage] = useState("")
+  const { t } = useTranslation();
+
   useEffect(()=>{
     if(props?.executionStatus == taskExecutionStatus.Success
        || props?.executionStatus == taskExecutionStatus.Failed){
@@ -69,6 +75,15 @@ const useCalculateButton = (props) => {
   });
   return obj;
 }
+
+  const setCalculateFailedState = () => {
+    setVariant(ERROR);
+    setSnackMessage(t("FailedToCalculate"));
+    setOpenSnack(true);
+    setCalculating(false);
+    setExecutionStatus(taskExecutionStatus.FailedToInitiate);
+  }
+
   const onCalculate = useCallback(() => {
       const payload = {
         "workspaceId": props.workspaceId,
@@ -84,10 +99,11 @@ const useCalculateButton = (props) => {
         postQueueExecutionRequest(token, payload)
           .then(res => {
             setExecutionStatus(taskExecutionStatus.Queued);
+          }).catch(error => {
+            setCalculateFailedState();
           });
       }).catch(error => {
-        setCalculating(false);
-        setExecutionStatus(taskExecutionStatus.FailedToInitiate);
+        setCalculateFailedState();
       });
   });
 
@@ -107,8 +123,13 @@ const useCalculateButton = (props) => {
     setIsDownloadDialogOpened(false);
   }
 
+  const handleSnackClose = (event, reason) => {
+    if (reason === CLICK_AWAY) return;
+    setOpenSnack(false);
+  };
+
   return {
-    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload
+    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, openSnack, variant, snackMessage, handleSnackClose
   };
 };
 

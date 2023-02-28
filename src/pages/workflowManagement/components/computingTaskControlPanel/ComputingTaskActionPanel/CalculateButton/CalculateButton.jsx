@@ -8,10 +8,25 @@ import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
 import { taskExecutionStatus, taskNodeStates } from "../../../../../../core/enums";
 import ExportToCSV from "../ExportToCSV/ExportToCSV";
+import { SnackBarView } from "../../../../../../components";
 
 function CalculateButton(props) {
     const { t } = useTranslation();
-    const { handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, isDownloadDialogOpened, setIsDownloadDialogOpened, onDownloadClick, onDownloadCloseClick, closeDownload } = useCalculateButton(props);
+
+    const { 
+        handleCalculate, 
+        calculating, 
+        openConfirmationDialog, 
+        setConfirmationDialog, 
+        handleSaveConfirmation, 
+        executionStatus, 
+        isDownloadDialogOpened, 
+        onDownloadClick, 
+        closeDownload, 
+        openSnack, 
+        variant, 
+        snackMessage, 
+        handleSnackClose } = useCalculateButton(props);
 
     const getExecutionMessage = (executionStatus) => {
         let message = "";
@@ -57,6 +72,12 @@ function CalculateButton(props) {
             }
             {openConfirmationDialog && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} />}
             {isDownloadDialogOpened && <ExportToCSV modelData={props.modelData} taskName={props.taskName} openDialog={isDownloadDialogOpened} closeDialog={closeDownload} />}
+            <SnackBarView
+                openSnack={openSnack}
+                handleSnackClose={handleSnackClose}
+                snackMessage={snackMessage}
+                variant={variant}
+            />
         </>
     )
 }

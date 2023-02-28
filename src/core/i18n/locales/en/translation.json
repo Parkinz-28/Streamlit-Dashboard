@@ -230,6 +230,6 @@
     "Guiunit" : "guiunit",
     "ValidationError" : "Validation Error",
     "Unit" : "Unit",
-    "Value(s)" : "Value(s)"
-
+    "Value(s)" : "Value(s)",
+    "FailedToCalculate": "Failed to Calculate"
 }
