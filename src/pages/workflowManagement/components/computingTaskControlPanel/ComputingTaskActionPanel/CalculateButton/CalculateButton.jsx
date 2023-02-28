@@ -61,6 +61,7 @@ function CalculateButton(props) {
                     keepOpened={false}
                     dataList={[{ label: t("ExportToCSV"), name: EXPORT_TO_CSV, icon: <Report /> }, { label: t("DownloadAssets"), name: DOWNLOAD_ASSETS, icon: <Download  />, disabled: true}]}
                     value={selectOption}
+                    onContainerCreation={""}
                     onClick={(e, item) => {
                         onDownloadClick(item)
                     }}

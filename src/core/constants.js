@@ -173,7 +173,7 @@ export const COMPLEX = "complex"
 export const INVALID_VALUE = "invalid value"
 export const STRING = "string"
 export const DOWNLOAD_ASSETS = "DownloadAssets"
-export const EXPORT_TO_CSV = "ExportToCSV"
+export const EXPORT_TO_CSV = "ExporttoCSV"
 
 
 
