@@ -2,6 +2,7 @@ import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, INVALID_VALUE, GROUP } from "
 import { useState, useEffect } from "react";
 import {checkInputType} from "../../core/utilities/valueTypeValidation";
 import { dataModelInputTypeEnum } from "../../core/enums";
+import jsonLogic from 'json-logic-js-enhanced';
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
@@ -59,7 +60,7 @@ const useDataModel = (props) => {
     param.forEach((items, ind) => {
       if (items.type == PARAMETER) {
         items.props.forEach((prop, i) => {
-          if (prop.ui_type == dataModelInputTypeEnum.Textbox && prop.validation_rules && prop.validation_rules.length) {
+          if (prop.ui_type == dataModelInputTypeEnum.Textbox && prop.validation_rules && prop.validation_rules.length && prop.isEnabled) {
             validateInput(prop, prop.value);
           }
         });
@@ -70,10 +71,36 @@ const useDataModel = (props) => {
     });
   }
 
-  const updateModelJson = (path, value, isValidate = false) => {
+  const updateModelJson = (path, value, isValidate = false, rules = null) => {
+    
     if (isValidate) {
       validateInput(path, value);
       return false;
+    }
+    if (rules && rules.length) {
+      rules.forEach((ruleCondation)=>{
+        let result = jsonLogic.apply(ruleCondation.condition, { "value": value });
+        const target = ruleCondation.target;
+        target.forEach((item) => {
+          setPropValue(modelData, item, result);
+          if(!result) {
+            let splitPath = item.split('.');
+            splitPath.splice(splitPath.length - 1, 1, ['value']);
+            let valuePath = splitPath.join('.');
+            splitPath.splice(splitPath.length - 2, 2, ['isErrorMessages']);
+            let errorPath = splitPath.join('.');
+            setPropValue(modelData, valuePath, '');
+            setPropValue(modelData, errorPath, []);
+            let errorPathIndex = pageErrorNodes.indexOf(errorPath);
+            if(errorPathIndex !== -1) {
+              pageErrorNodes.splice(errorPath,1);
+            }
+            setPageErrorNodes(pageErrorNodes);
+            props.setErrorCounter(pageErrorNodes.length);
+            props.setShowError(pageErrorNodes.length ? true : false);
+          }
+        });
+      })
     }
     setPropValue(modelData, path, value);
     setProcessedJson(processObjectToArray(modelData));
@@ -157,7 +184,7 @@ const useDataModel = (props) => {
     return getProperty(obj, parts, value);
   }
 
-
+  
   const displayJson = processObjectToArray(props.modelData);
 
 

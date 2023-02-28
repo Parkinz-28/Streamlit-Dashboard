@@ -174,7 +174,7 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.marginAlign} />
               </div>
               <div className={classes.inputOutputContent}>
-                {!loadingInOut ? <DataModelView checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} /> : (<HvLoading className={classes.loader} />)}
+                {!loadingInOut ? <DataModelView checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} type={'input'} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} /> : (<HvLoading className={classes.loader} />)}
               </div>
             </div>
             <div className={classes.inputOutputItem}>
