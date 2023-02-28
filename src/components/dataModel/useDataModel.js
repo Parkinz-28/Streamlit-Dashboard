@@ -7,6 +7,7 @@ const useDataModel = (props) => {
   const { modelData, setdata } = props;
   const [showTextModel, setShowTextModel] = useState(false);
   const [editInputInfo, setEditInputInfo] = useState();
+  const [pageErrorNodes,setPageErrorNodes] = useState([]);
 
   useEffect(() => {
     if (props.checkError) {
@@ -92,14 +93,17 @@ const useDataModel = (props) => {
       let splitPath = item.path.split('.');
       splitPath.splice(splitPath.length - 1, 1, ['isErrorMessages']);
       let errorPath = splitPath.join('.');
-      if (errors.length) {
-        let count = props.errorCounter + 1;
-        props.setErrorCounter(count);  
-        props.setShowError(true);
-        setPropValue(modelData, errorPath, errors);
-      } else {
-        setPropValue(modelData, errorPath, []);
+      let errorPathIndex = pageErrorNodes.indexOf(errorPath);
+      if(errorPathIndex === -1 && errors.length) {
+        pageErrorNodes.push(errorPath);
+      } else if(errorPathIndex !== -1 && !errors.length) {
+        pageErrorNodes.splice(errorPath,1);
       }
+
+      setPropValue(modelData, errorPath, errors);
+      setPageErrorNodes(pageErrorNodes);
+      props.setErrorCounter(pageErrorNodes.length);  
+      props.setShowError(pageErrorNodes.length?true:false);
       setProcessedJson(processObjectToArray(modelData));
     }
   }
