@@ -22,11 +22,12 @@ export const GET_PROJECT_SELECTED_STUDIES = gql`
 `;
 
 export const GET_RESOURCE_BY_STUDYID = gql`
-query GetGroupTasksByStudyId($study_id: Int!) {
-  study_resource_group(where: { study_id: { _eq: $study_id } }) {
-    name
-    study_resource_group_id
-    tasks{
+query GetGroupTasksByStudyId($study_id: Int!){
+  study_resource_group(order_by:{order_by : asc }
+  where: { study_id: { _eq: $study_id } }){
+     name
+     study_resource_group_id
+      tasks{
       task_id
       task_name
       description

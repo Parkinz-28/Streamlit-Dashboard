@@ -17,6 +17,7 @@
     "NoStudiesAvailable": "No Studies Available",
     "EnterName": "Enter Name",
     "EnterValue": "Enter Value",
+    "EnterNumber": "Enter Number",
     "AddTagButton": "Add",
     "AddButton": "Add Tag",
     "NewProject": "New Project",
@@ -63,6 +64,7 @@
     "NoGroupLabel": "NO GROUPS HERE, YET...",
     "ERROR404": "Error 404",
     "ERRORTEXT": "The requested page was not found.",
+    "404PAGENOTFOUND": "Gridstar - 404 - Page Not Found",
     "ClickHereLabel": "Please click the following link to",
     "LoginLabel": "Login",
     "ERROR401": "Error 401",
@@ -235,5 +237,6 @@
     "ClearData": "No, Clear Data",
     "KeepData":"Yes, Keep Data",
     "DownloadAssets": "Download Assets",
-    "DownloadAssetsSubTitle": "The calculation of this Task has generated these files/assets. Pick from the list below which ones you would like to download."
+    "DownloadAssetsSubTitle": "The calculation of this Task has generated these files/assets. Pick from the list below which ones you would like to download.",
+    "Gridstar" : "Gridstar"
 }

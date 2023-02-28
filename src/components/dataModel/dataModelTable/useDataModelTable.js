@@ -129,7 +129,7 @@ const useDataModelTable = (props, classes) => {
                                                     }}
                                                     disableClear={true}
                                                     endAdornment={<DropRightXS className={classes.inputEditIconStyle} onClick={() => {
-                                                        props.handleEditTextClick(item.path, item);
+                                                        props.handleEditTextClick(item);
                                                     }} />}
                                                 />
                                             </HvTooltip>

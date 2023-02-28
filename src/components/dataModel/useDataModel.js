@@ -193,12 +193,13 @@ const useDataModel = (props) => {
     let output = data.filter(item => { return item.type === key });
     return output;
   }
-  const handleEditTextClick = (path, obj) => {
+  const handleEditTextClick = (obj) => {
     const info = {
       path: obj.path,
       value: obj.value,
       isEnabled: obj.isEnabled,
-      validation_rules: obj.validation_rules
+      validation_rules: obj.validation_rules,
+      value_type: obj.value_type
     }
     setEditInputInfo(info);
     setShowTextModel(true);

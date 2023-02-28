@@ -2,6 +2,7 @@ import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { HvButton, HvTypography, HvDialog, HvDialogTitle, HvDialogContent, HvTextArea, HvDialogActions } from "@hitachivantara/uikit-react-core";
+import { FLOAT } from "../../../core/constants";
 const useStyles = makeStyles((theme) => ({
     dialogPopUp: {
         "& .HvDialog-paper": {
@@ -50,12 +51,12 @@ const EditTextModelPopUp = (props) => {
                         onSubmit={(evt) => {
                             evt.preventDefault();
                             const formData = new FormData(evt.target);
-                            props.updateJson(formData.get('body'), props.editInputInfo.path+'.value');
-                            props.updateJson(formData.get('body'), props.editInputInfo,true);
+                            props.updateJson(formData.get('body').trim(), props.editInputInfo.path+'.value');
+                            props.updateJson(formData.get('body').trim(), props.editInputInfo,true);
                             props.setShowTextModel(false);
                         }}
                     >
-                        <HvTextArea className={!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ''} name="body" readOnly={!props.editInputInfo.isEnabled} defaultValue={value} placeholder={t("DescriptionAreaPlaceHolder")} rows={6} />
+                        <HvTextArea className={!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ''} name="body" readOnly={!props.editInputInfo.isEnabled} defaultValue={value} placeholder={props.editInputInfo?.value_type === FLOAT ? t("EnterNumber") : t("EnterValue")} rows={6} />
                     </form>
                 </HvDialogContent>
                 <HvDialogActions className={styling.dialogAction}>
