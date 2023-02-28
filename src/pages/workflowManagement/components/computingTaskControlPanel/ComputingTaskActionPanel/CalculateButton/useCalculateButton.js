@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { getToken } from "../../../../../../core/services/authService/authService";
 import { sasApiRequest } from "../../../../../../core/services/authService/authConfig";
 import { taskExecutionStatus } from "../../../../../../core/enums";
-import { EXPORT_TO_CSV, DOWNLOAD_ASSETS } from "../../../../../../core/constants";
+import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, ERROR, CLICK_AWAY  } from "../../../../../../core/constants";
 
 const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
@@ -18,6 +18,9 @@ const useCalculateButton = (props) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { instance } = useMsal();
   const { t } = useTranslation();
+  const [openSnack, setOpenSnack] = useState(false);
+  const [variant, setVariant] = useState("default");
+  const [snackMessage, setSnackMessage] = useState("");
   
   useEffect(()=>{
     if(props?.executionStatus == taskExecutionStatus.Success
@@ -75,6 +78,15 @@ const useCalculateButton = (props) => {
   });
   return obj;
 }
+
+const setCalculateFailedState = () => {
+  setVariant(ERROR);
+  setSnackMessage(t("FailedToCalculate"));
+  setOpenSnack(true);
+  setCalculating(false);
+  setExecutionStatus(taskExecutionStatus.FailedToInitiate);
+}
+
   const onCalculate = useCallback(() => {
       const payload = {
         "workspaceId": props.workspaceId,
@@ -90,10 +102,11 @@ const useCalculateButton = (props) => {
         postQueueExecutionRequest(token, payload)
           .then(res => {
             setExecutionStatus(taskExecutionStatus.Queued);
+          }).catch(error => {
+            setCalculateFailedState();
           });
       }).catch(error => {
-        setCalculating(false);
-        setExecutionStatus(taskExecutionStatus.FailedToInitiate);
+        setCalculateFailedState();
       });
   });
 
@@ -123,8 +136,13 @@ const useCalculateButton = (props) => {
     setIsAssetDialogOpened(false);
   }
 
+  const handleSnackClose = (event, reason) => {
+    if (reason === CLICK_AWAY) return;
+    setOpenSnack(false);
+  };
+
   return {
-    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen
+    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, openSnack, variant, snackMessage, handleSnackClose
   };
 };
 

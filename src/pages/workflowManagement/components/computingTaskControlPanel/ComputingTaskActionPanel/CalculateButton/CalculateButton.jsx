@@ -10,11 +10,30 @@ import ConfirmationDialogView from "../../../../../../components/confirmationDia
 import { taskExecutionStatus, taskNodeStates } from "../../../../../../core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS } from "../../../../../../core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
-
+import { SnackBarView } from "../../../../../../components";
 
 function CalculateButton(props) {
     const { t } = useTranslation();
-    const { handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, isDownloadDialogOpened, setIsDownloadDialogOpened, onDownloadClick, onDownloadCloseClick, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset } = useCalculateButton(props);
+    const { handleCalculate, calculating, 
+        handleCancelCalculate, 
+        openConfirmationDialog, 
+        setConfirmationDialog, 
+        handleSaveConfirmation, 
+        executionStatus, 
+        isDownloadDialogOpened, 
+        setIsDownloadDialogOpened, 
+        onDownloadClick, 
+        onDownloadCloseClick, 
+        closeDownload, 
+        selectOption, 
+        setSelectOption, 
+        isAssetDialogOpened, 
+        setIsAssetDialogOpened, 
+        closeAsset, openSnack, 
+        variant,
+        snackMessage, 
+        handleSnackClose } = useCalculateButton(props);
+
     const useStyles = makeStyles((theme) => ({
         splitter: {
             borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
@@ -77,6 +96,12 @@ function CalculateButton(props) {
             }
             {openConfirmationDialog && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} />}
             {isDownloadDialogOpened && <ExportToCSV modelData={props.modelData} taskName={props.taskName} openDialog={isDownloadDialogOpened} closeDialog={closeDownload} />}
+            <SnackBarView
+                openSnack={openSnack}
+                handleSnackClose={handleSnackClose}
+                snackMessage={snackMessage}
+                variant={variant}
+            />
         </>
     )
 }
