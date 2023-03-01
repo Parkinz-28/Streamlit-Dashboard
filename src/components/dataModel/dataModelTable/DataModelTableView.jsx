@@ -108,7 +108,6 @@ const useStyles = makeStyles((theme) => ({
     },
     inputInlineEdit: {
         display: "flex",
-        //borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         "& .HvBaseInput-readOnly":{
             "& .HvBaseInput-inputRootFocused":{
                 boxShadow:"none",
@@ -277,7 +276,7 @@ function DataModelTableView(props) {
                     })}
                 </HvTableBody>
             </HvTable>
-            {openDataBindingDialog && <DataBindingView nodes={props.nodes} setOpenDataBindingDialog={setOpenDataBindingDialog} workspaceId={props.workspaceId}
+            {openDataBindingDialog && <DataBindingView nodes={props.nodes} setOpenDataBindingDialog={setOpenDataBindingDialog} workspaceId={props.workspaceId} dataBindingNodes= {props.dataBindingNodes}
                 openDataBindingDialog={openDataBindingDialog} unitValue={unitValue} setUnitValue={setUnitValue} title={title} boundDataCallBack={boundDataCallBack}></DataBindingView>}
             <SnackBarView
                 openSnack={openSnack}

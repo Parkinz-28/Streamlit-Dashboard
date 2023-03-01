@@ -174,7 +174,7 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.marginAlign} />
               </div>
               <div className={classes.inputOutputContent}>
-                {!loadingInOut ? <DataModelView checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} nodes={props.nodes} type={INPUT} workspaceId={props.workspaceId} /> : (<HvLoading className={classes.loader} />)}
+                {!loadingInOut ? <DataModelView checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} nodes={props.nodes} type={INPUT} workspaceId={props.workspaceId} dataBindingNodes= {props.dataBindingNodes}/> : (<HvLoading className={classes.loader} />)}
               </div>
             </div>
             <div className={classes.inputOutputItem}>
@@ -184,7 +184,7 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.alignRight} />
               </div>
               <div className={classes.inputOutputContent}>
-                {props.executionStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating || loadingInOut ? (<HvLoading className={classes.loader} />) : (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} nodes={props.nodes} workspaceId={props.workspaceId} />)}
+                {props.executionStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating || loadingInOut ? (<HvLoading className={classes.loader} />) : (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} nodes={props.nodes} workspaceId={props.workspaceId} dataBindingNodes= {props.dataBindingNodes}/>)}
               </div>
             </div>
           </div>

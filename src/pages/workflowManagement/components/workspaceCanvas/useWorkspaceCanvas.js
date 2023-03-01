@@ -50,6 +50,7 @@ const useWorkspaceCanvas = (props) => {
   const [nextNodeId, setnextNodeId] = useState()
   const [stageData, setTempStage] = useState()
   const [studyOrStageLabel, setStudyOrStageLabel] = useState();
+  const [dataBindingNodes, setDataBindingNodes] = useState(props?.currentWorkspace?.workspace_jsonb?.nodes);
   const Navigate = useNavigate();
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? SIMPLE_POPPER : undefined;
@@ -111,7 +112,7 @@ const useWorkspaceCanvas = (props) => {
         nextNodeId: allTaskNodes.nextNodeId
       }
 
-
+      setDataBindingNodes(addCustom);
       onRestore(newWorkSpaceObj);
     }
   }, [props.currentWorkspace.workspace_jsonb, reactFlowInstance]);
@@ -195,6 +196,17 @@ const useWorkspaceCanvas = (props) => {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
+
+  useEffect(() => {
+    if(taskNodeStatus){
+      let tempBindData = nodes;
+      let dataNodesId = nodes?.findIndex((item) => item.id == taskNodeStatus?.task_instance_execution[0]?.task_instance_id)
+       if(dataNodesId !== -1){
+         tempBindData[dataNodesId].execution_status = taskNodeStatus?.task_instance_execution[0]?.execution_status
+         setDataBindingNodes(tempBindData); 
+        } 
+      }
+    },[taskNodeStatus, panel])
 
 
   const addTextNode = (
@@ -668,7 +680,9 @@ const useWorkspaceCanvas = (props) => {
     deleteNodeConfirmation,
     deletNodeConfirmation,
     deleteNodeConfirmationClose,
-    setTempStage
+    setTempStage,
+    dataBindingNodes, 
+    setDataBindingNodes
   };
 };
 

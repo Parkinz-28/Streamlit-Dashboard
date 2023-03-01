@@ -31,12 +31,13 @@ const useDataBinding = (props) => {
   const [sourceParamValue, setSourceParamValue] = useState(EMPTY_VAL);
 
   // Fill all node details in suggestion
-  props.nodes?.filter((data) => {
-    if (data.type === TASK.toLowerCase() && !data.selected) {
+  props.nodes?.filter((arr) => {
+    if (arr.type === TASK.toLowerCase() && !arr.selected) {
       suggestions.push({
-        id: data.id,
-        label: data.data.label,
-        taskId: data.data.taskId
+        id: arr.id,
+        label: arr.data.label,
+        taskId: arr.data.taskId,
+        status: arr?.execution_status
       });
     }
   });
@@ -138,7 +139,7 @@ const useDataBinding = (props) => {
   // Handle task selection from suggestion
   const handleSelection = (e, val) => {
     setOpen(false);
-    setTaskValue(val.label);
+    setTaskValue(val?.label[1]);
     inputRef?.current?.focus();
     getTaskDetails({
       variables: {
@@ -152,7 +153,7 @@ const useDataBinding = (props) => {
       fetchPolicy: 'network-only'
     }).then((res) => {
       let outputData = {};
-      let taskName = val.label;
+      let taskName = val.label[1];
       createParameters(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
       setOutput(outputData);
       const result = Object.entries(outputData).map((data) => {

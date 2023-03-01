@@ -20,6 +20,7 @@ import { ICONS } from "../../../assets/icons/icons";
 import { defaultAppStyles } from "../../../core/themes/defaultAppStyles";
 import { Controller } from "react-hook-form";
 import { BIND_TASK, BIND_PARAM, BIND_VALUE, EMPTY_VAL, INITIAL_OPERATOR_VALUE } from "../../../core/constants";
+import parser from "html-react-parser";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -59,10 +60,7 @@ const useStyles = makeStyles((theme) => ({
       padding: 5,
       marginTop: 4
     },
-    "& .HvListItem-root": {
-      borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-      marginBottom: 2
-    }
+    "& .HvSuggestions-list": {padding:0}
   },
   suggestionParamStyle: {
     "& .HvSuggestions-root": {
@@ -72,6 +70,7 @@ const useStyles = makeStyles((theme) => ({
       padding: 5,
       marginTop: 4
     },
+    "& .HvSuggestions-list": {padding:0}
   },
   actionStyle: {
     "& .HvDialogActions-root": {
@@ -126,7 +125,21 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: "column",
     marginTop: 30,
     gap: 5
-  }
+  },
+  dataList: {
+    "& ul": { 
+      "& li": { 
+        "& span" : { 
+          padding: 2, 
+          background: theme.hv.palette.accent.acce2, 
+          marginRight: 8},
+        "& strong" : { 
+          padding: 2,
+          background: theme.hv.palette.atmosphere.atmo2,
+          marginRight: 8} 
+        }
+      }
+    }
 }));
 
 const DataBindingView = (props) => {
@@ -138,7 +151,7 @@ const DataBindingView = (props) => {
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, 
     setOperator, operator, onSubmit, control, setValue, targetValue, sourceTargetUnit } = useDataBinding(props);
 
-  const values = suggestionList.map((data) => ({ id: String(data.id), label: data.label, taskId: data.taskId })).slice(0, 6);
+  const values = suggestionList.map((data) => ({ id: String(data.id), label: data.status === 'Success' ? parser(`<span></span>${data.label}`) : parser(`<strong></strong>${data.label}`), taskId: data.taskId })).slice(0, 6);  
   const paramValues = suggestionParamList.map((label, id) => ({ id: String(id), label })).slice(0, 6);
 
   return (
@@ -187,6 +200,7 @@ const DataBindingView = (props) => {
                       />
                       <HvSuggestions
                         expanded={open}
+                        classes={{ list: classes.dataList }}
                         anchorEl={inputRef.current?.parentElement}
                         onClose={() => setOpen(false)}
                         onSuggestionSelected={handleSelection}
