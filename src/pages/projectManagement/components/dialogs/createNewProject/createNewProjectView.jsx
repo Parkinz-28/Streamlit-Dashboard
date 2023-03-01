@@ -219,7 +219,7 @@ function CreateNewProject(props) {
                 statusMessage={parseStatusMessage(name)}
                 value={element?.stationName}
                 onChange={(evt) => { addStationName(evt, index) }}
-                placeholder={t("TextAreaPlaceHolder")}
+                placeholder={t("DescriptionAreaPlaceHolder")}
                 onBlur={(evt, value) => {
                   setValue(name, value, { shouldValidate: true })
                   setName(value)
