@@ -146,6 +146,7 @@ const WorkspaceDrawer = (props) => {
                         {insideData.description !== "" &&
                           <div className={classes.descriptionListStyle} onMouseMove={() => setTooltipVisibility(true)}>
                             <HvTooltip
+                              placement="bottom"
                               title={ tooltipVisibility &&
                                 <HvTypography>
                                   {insideData.description}
