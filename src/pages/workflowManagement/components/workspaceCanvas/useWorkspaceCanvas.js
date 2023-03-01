@@ -50,7 +50,6 @@ const useWorkspaceCanvas = (props) => {
   const [nextNodeId, setnextNodeId] = useState()
   const [stageData, setTempStage] = useState()
   const [studyOrStageLabel, setStudyOrStageLabel] = useState();
-  const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
   const Navigate = useNavigate();
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? SIMPLE_POPPER : undefined;
@@ -303,7 +302,7 @@ const useWorkspaceCanvas = (props) => {
         position,
         data: {
           label: `${data?.task_name} ${nodeId}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name,version: data?.version,
-          workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus, executionStatus
+          workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus
         },
       };
 
@@ -617,9 +616,7 @@ const useWorkspaceCanvas = (props) => {
     deleteNodeConfirmation,
     deletNodeConfirmation,
     deleteNodeConfirmationClose,
-    setTempStage,
-    executionStatus, 
-    setExecutionStatus
+    setTempStage
   };
 };
 

@@ -103,9 +103,9 @@ const useComputingTaskControlPanel = (props) => {
     if (res?.data?.get_task_instance_data?.length !== 0) {
       setModelData({ "input": input !== null ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
-        props.setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
+        setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
       } else {
-        props.setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
+        setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
       }      
     } else {
       setModelData(initialData);
