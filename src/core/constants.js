@@ -163,11 +163,6 @@ export const VALUE = "value"
 export const OBJECT = "object"
 export const CHECKBOX = "Checkbox"
 export const STAGE = "Stage"
-export const FLOAT = "float"
-export const VECTOR = "vector"
-export const COMPLEX = "complex"
-export const INVALID_VALUE = "invalid value"
-export const STRING = "string"
 
 export const INITIAL_OPERATOR_VALUE = [
     { id: "id-1", label: "*", selected: true },
@@ -186,6 +181,13 @@ export const ERRORS_MESSAGES = {
 }
 
 export const BINDING = "binding"
+export const FLOAT = "float"
+export const VECTOR = "vector"
+export const COMPLEX = "complex"
+export const INVALID_VALUE = "invalid value"
+export const STRING = "string"
+export const DOWNLOAD_ASSETS = "DownloadAssets"
+export const EXPORT_TO_CSV = "ExporttoCSV"
 
 
 

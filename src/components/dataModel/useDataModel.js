@@ -2,11 +2,13 @@ import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, INVALID_VALUE, GROUP } from "
 import { useState, useEffect } from "react";
 import {checkInputType} from "../../core/utilities/valueTypeValidation";
 import { dataModelInputTypeEnum } from "../../core/enums";
+import jsonLogic from 'json-logic-js-enhanced';
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
   const [showTextModel, setShowTextModel] = useState(false);
   const [editInputInfo, setEditInputInfo] = useState();
+  const [pageErrorNodes,setPageErrorNodes] = useState([]);
 
   useEffect(() => {
     if (props.checkError) {
@@ -60,7 +62,7 @@ const useDataModel = (props) => {
     param.forEach((items, ind) => {
       if (items.type == PARAMETER) {
         items.props.forEach((prop, i) => {
-          if (prop.ui_type == dataModelInputTypeEnum.Textbox && prop.validation_rules && prop.validation_rules.length) {
+          if (prop.ui_type == dataModelInputTypeEnum.Textbox && prop.validation_rules && prop.validation_rules.length && prop.isEnabled) {
             validateInput(prop, prop.value);
           }
         });
@@ -71,10 +73,36 @@ const useDataModel = (props) => {
     });
   }
 
-  const updateModelJson = (path, value, isValidate = false) => {
+  const updateModelJson = (path, value, isValidate = false, rules = null) => {
+    
     if (isValidate) {
       validateInput(path, value);
       return false;
+    }
+    if (rules && rules.length) {
+      rules.forEach((ruleCondation)=>{
+        let result = jsonLogic.apply(ruleCondation.condition, { "value": value });
+        const target = ruleCondation.target;
+        target.forEach((item) => {
+          setPropValue(modelData, item, result);
+          if(!result) {
+            let splitPath = item.split('.');
+            splitPath.splice(splitPath.length - 1, 1, ['value']);
+            let valuePath = splitPath.join('.');
+            splitPath.splice(splitPath.length - 2, 2, ['isErrorMessages']);
+            let errorPath = splitPath.join('.');
+            setPropValue(modelData, valuePath, '');
+            setPropValue(modelData, errorPath, []);
+            let errorPathIndex = pageErrorNodes.indexOf(errorPath);
+            if(errorPathIndex !== -1) {
+              pageErrorNodes.splice(errorPath,1);
+            }
+            setPageErrorNodes(pageErrorNodes);
+            props.setErrorCounter(pageErrorNodes.length);
+            props.setShowError(pageErrorNodes.length ? true : false);
+          }
+        });
+      })
     }
     setPropValue(modelData, path, value);
     setProcessedJson(processObjectToArray(modelData));
@@ -94,14 +122,17 @@ const useDataModel = (props) => {
       let splitPath = item.path.split('.');
       splitPath.splice(splitPath.length - 1, 1, ['isErrorMessages']);
       let errorPath = splitPath.join('.');
-      if (errors.length) {
-        let count = props.errorCounter + 1;
-        props.setErrorCounter(count);  
-        props.setShowError(true);
-        setPropValue(modelData, errorPath, errors);
-      } else {
-        setPropValue(modelData, errorPath, []);
+      let errorPathIndex = pageErrorNodes.indexOf(errorPath);
+      if(errorPathIndex === -1 && errors.length) {
+        pageErrorNodes.push(errorPath);
+      } else if(errorPathIndex !== -1 && !errors.length) {
+        pageErrorNodes.splice(errorPath,1);
       }
+
+      setPropValue(modelData, errorPath, errors);
+      setPageErrorNodes(pageErrorNodes);
+      props.setErrorCounter(pageErrorNodes.length);  
+      props.setShowError(pageErrorNodes.length?true:false);
       setProcessedJson(processObjectToArray(modelData));
     }
   }
@@ -121,14 +152,19 @@ const useDataModel = (props) => {
   }
   
   const isCheckRaange = (value, errorRule, errors) => {
-    if (parseFloat(value) < errorRule?.condition?.minValue || (value === "" && errorRule?.condition?.minValue !== undefined)) {
-      errors.push(ERRORS_MESSAGES[errorRule.messageKey][0].replace('[MIN]', errorRule?.condition?.minValue));
+    if (isNaN(value)) {
+      errors.push(INVALID_VALUE);
     }
-    if (parseFloat(value) > errorRule?.condition?.maxValue || (value === "" && errorRule?.condition?.maxValue !== undefined)) {
-      errors.push(ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxValue));
-    }
-    if (parseFloat(value) === errorRule?.condition?.excluded || (value === "" && errorRule?.condition?.excluded !== undefined)) {
-      errors.push(ERRORS_MESSAGES[errorRule.messageKey][2].replace('[VALUE]', errorRule?.condition?.excluded))
+    else {
+      if (parseFloat(value) < errorRule?.condition?.minValue || (value === "" && errorRule?.condition?.minValue !== undefined)) {
+        errors.push(ERRORS_MESSAGES[errorRule.messageKey][0].replace('[MIN]', errorRule?.condition?.minValue));
+      }
+      if (parseFloat(value) > errorRule?.condition?.maxValue || (value === "" && errorRule?.condition?.maxValue !== undefined)) {
+        errors.push(ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxValue));
+      }
+      if (parseFloat(value) === errorRule?.condition?.excluded || (value === "" && errorRule?.condition?.excluded !== undefined)) {
+        errors.push(ERRORS_MESSAGES[errorRule.messageKey][2].replace('[VALUE]', errorRule?.condition?.excluded))
+      }
     }
     return errors;
   }
@@ -150,19 +186,21 @@ const useDataModel = (props) => {
     return getProperty(obj, parts, value);
   }
 
+  
   const displayJson = processObjectToArray(props.modelData);
 
   const getFilterData = (data, key) => {
     let output = data.filter(item => { return item.type === key });
     return output;
   };
-
-  const handleEditTextClick = (path, obj) => {
+  
+  const handleEditTextClick = (obj) => {
     const info = {
       path: obj.path,
       value: obj.value,
       isEnabled: obj.isEnabled,
-      validation_rules: obj.validation_rules
+      validation_rules: obj.validation_rules,
+      value_type: obj.value_type
     }
     setEditInputInfo(info);
     setShowTextModel(true);

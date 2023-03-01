@@ -2,16 +2,25 @@
 import { useEffect, useState, useCallback } from "react";
 import postQueueExecutionRequest from "../../../../../../core/services/executionService/queueExecutionRequest";
 import { useMsal } from "@azure/msal-react";
+import { useTranslation } from 'react-i18next';
 import { getToken } from "../../../../../../core/services/authService/authService";
 import { sasApiRequest } from "../../../../../../core/services/authService/authConfig";
 import { taskExecutionStatus } from "../../../../../../core/enums";
+import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, ERROR, CLICK_AWAY  } from "../../../../../../core/constants";
 
 const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(props?.executionStatus);
   const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
+  const [selectOption, setSelectOption] = useState("");
+  const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { instance } = useMsal();
+  const { t } = useTranslation();
+  const [openSnack, setOpenSnack] = useState(false);
+  const [variant, setVariant] = useState("default");
+  const [snackMessage, setSnackMessage] = useState("");
   
   useEffect(()=>{
     if(props?.executionStatus == taskExecutionStatus.Success
@@ -49,11 +58,13 @@ const useCalculateButton = (props) => {
     if(value['type'] === "Group"){
       delete value.nodes;
       delete value.path;
+      delete value.isErrorMessages;
       cleanInput(value);
     }
     else if(value['type'] === "Parameter"){
       delete value.props;
       delete value.path;
+      delete value.isErrorMessages;
       cleanInput(value);
     }
     else if(value['type'] === "Property"){
@@ -62,10 +73,20 @@ const useCalculateButton = (props) => {
       }
       delete value.nodes;
       delete value.path;
+      delete value.isErrorMessages;
     }
   });
   return obj;
 }
+
+const setCalculateFailedState = () => {
+  setVariant(ERROR);
+  setSnackMessage(t("FailedToCalculate"));
+  setOpenSnack(true);
+  setCalculating(false);
+  setExecutionStatus(taskExecutionStatus.FailedToInitiate);
+}
+
   const onCalculate = useCallback(() => {
       const payload = {
         "workspaceId": props.workspaceId,
@@ -81,10 +102,11 @@ const useCalculateButton = (props) => {
         postQueueExecutionRequest(token, payload)
           .then(res => {
             setExecutionStatus(taskExecutionStatus.Queued);
+          }).catch(error => {
+            setCalculateFailedState();
           });
       }).catch(error => {
-        setCalculating(false);
-        setExecutionStatus(taskExecutionStatus.FailedToInitiate);
+        setCalculateFailedState();
       });
   });
 
@@ -96,16 +118,31 @@ const useCalculateButton = (props) => {
       props.handleSaveClick(props.checkIsValid());  
   }
 
-  const onDownloadClick = () => {
-    setIsDownloadDialogOpened(true);
+  const onDownloadClick = (item) => {
+    setSelectOption(item.name);
+    if(item.name == EXPORT_TO_CSV){
+     setIsDownloadDialogOpened(true); 
+    }else if(item.name == DOWNLOAD_ASSETS){
+      setIsAssetDialogOpened(true); 
+     }
+    setIsMenuOpen(false);
   }
 
   const closeDownload = () => {
     setIsDownloadDialogOpened(false);
   }
 
+  const closeAsset = () => {
+    setIsAssetDialogOpened(false);
+  }
+
+  const handleSnackClose = (event, reason) => {
+    if (reason === CLICK_AWAY) return;
+    setOpenSnack(false);
+  };
+
   return {
-    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload
+    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, openSnack, variant, snackMessage, handleSnackClose
   };
 };
 

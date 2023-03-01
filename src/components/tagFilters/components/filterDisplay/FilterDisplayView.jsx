@@ -157,10 +157,10 @@ function FilterDisplayView(props) {
             {Object.keys(props.data).join("") === PROJECT_DATE ? (Object.keys(props.data.date).length !== 0 && (props.data.date.startDate !== null && props.data.date.endDate !== null)) ?
                 <HvBaseDropdown placeholder={`${t("DateFilter")} | ${formatData(props.data.date.startDate)} - ${formatData(props.data.date.endDate)}`} role="combobox" variableWidth expanded={(props.filterGroupOpen && props.selectedFilter === PROJECT_DATE)} onToggle={(evt, open) => { handleToggle(evt, open, PROJECT_DATE) }} className={containerStyles.dropDownStyles} adornment={<Close iconSize="XS" onClick={() => onDateCancelHandler()} />}>
                     <HvGrid className={containerStyles.dateStyles}>
-                        <HvDatePicker rangeMode className={containerStyles.datePicker} placeholder={t("DatePlaceHolderText")} statusMessage={t("DateStatusMessage")} startValue={new Date(startDatePlaceHolder)} endValue={new Date(endDatePlaceHolder)} onChange={dateChange} status={dateError} labels={{ applyLabel: t("DateApplyLabel"), cancelLabel: t("DateCancelLabel") }} />
+                        <HvDatePicker rangeMode className={containerStyles.datePicker} placeholder={t("DatePlaceHolderText")} statusMessage={t("DateStatusMessage")} startValue={startDatePlaceHolder} endValue={endDatePlaceHolder} onChange={dateChange} status={dateError} labels={{ applyLabel: t("DateApplyLabel"), cancelLabel: t("DateCancelLabel") }} />
                         <HvGrid className={containerStyles.buttonsGroup}>
                             <HvButton category="secondary" onClick={onDateClearHandler}>{t('Clear')}</HvButton>
-                            <HvButton category="primary" onClick={onDateApplyHandler}>{t("ApplyFilter")}</HvButton>
+                            {(startDatePlaceHolder && endDatePlaceHolder) ? <HvButton category="primary" onClick={onDateApplyHandler}>{t("ApplyFilter")}</HvButton> : <HvButton category="primary" disabled onClick={onDateApplyHandler}>{t("ApplyFilter")}</HvButton>}
                         </HvGrid>
                     </HvGrid>
                 </HvBaseDropdown> : "" : ""}
