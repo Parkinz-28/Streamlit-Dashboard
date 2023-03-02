@@ -81,7 +81,7 @@ stages:
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               action: 'Build an image'
               dockerFile: 'Dockerfile'
-              buildArguments: 'BuildPath="$(Pipeline.Workspace)/drop"'
+              buildArguments: 'BuildPath="./drop"'
               defaultContext: false
               context: '$(Pipeline.Workspace)'
               imageName: 'reatFrontend:1.0'
