@@ -64,8 +64,7 @@ const useWorkspaceCanvas = (props) => {
   }, [workSpaceSliceInfo.projectIconClick]);
 
   const keydownHandler = (event) => {
-    let charCode = String.fromCharCode(event.which).toLowerCase();
-    if ((event.ctrlKey || event.metaKey) && charCode === 's') {
+    if(event.ctrlKey && event.key.toLowerCase() === "s") {
       event.preventDefault();
       reactFlowWrapper.current.focus();
       if(openConfirmationDialog){
@@ -181,8 +180,7 @@ const useWorkspaceCanvas = (props) => {
   // TO register focus on canvas 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      let charCode = String.fromCharCode(event.which).toLowerCase();
-      if ((event.ctrlKey || event.metaKey) && charCode === 's') {
+      if (event.ctrlKey && event.key.toLowerCase() === "s") {
         event.preventDefault();
         reactFlowWrapper.current.focus();
         if(!props.saveButton){
