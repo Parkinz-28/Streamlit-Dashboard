@@ -82,6 +82,8 @@ stages:
               action: 'Build an image'
               dockerFile: 'Dockerfile'
               buildArguments: 'BuildPath="$(Pipeline.Workspace)/drop"'
+              defaultContext: false
+              context: '$(Pipeline.Workspace)'
               imageName: 'reatFrontend:1.0'
 
           - task: Docker@0
