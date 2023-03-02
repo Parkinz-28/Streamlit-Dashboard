@@ -113,9 +113,17 @@ const useDataBinding = (props) => {
     if (sourceTargetUnit && targetValue != t("BoundDataMsg") && unitTargetValue) {
       const pVal = paramValue?.split("(")[0]?.trim();
       const val = output[pVal]?.VALUE;
-      let result
-      if(!isNaN(val) && !isNaN(unitTargetValue)){
-        result = eval(val + operator + unitTargetValue);
+      let result;
+      if(val && !isNaN(val) && !isNaN(+unitTargetValue)){
+        try{
+          if(operator === "-" && unitTargetValue < 0 ){
+            result = eval(val + "+" + unitTargetValue)
+          }else{
+            result = eval(val + operator + unitTargetValue)  
+          }
+        }catch(error){
+
+        };
         setTargetValue(result);
         setValue(BIND_VALUE, result);
       }

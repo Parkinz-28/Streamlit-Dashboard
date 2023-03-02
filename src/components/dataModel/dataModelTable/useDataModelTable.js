@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
-import { OUTPUT, ERROR, CLICK_AWAY, MAX_CHAR_CTRL_PANAL_INPUT, BINDING, FLOAT } from "../../../core/constants";
+import { OUTPUT, ERROR, CLICK_AWAY, MAX_CHAR_CTRL_PANAL_INPUT, BINDING, FLOAT, EMPTY_VAL } from "../../../core/constants";
 
 const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
@@ -19,7 +19,7 @@ const useDataModelTable = (props, classes) => {
     const [snackMessage, setSnackMessage] = useState('');
 
     const boundDataCallBack = (data, boundpath, sourceParamValue) => {
-        if(isNaN(sourceParamValue)){
+        if(isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL){
             setVariant(ERROR);
             setSnackMessage(t("BindingDataTypeErrorMsg"));
             setOpenSnack(true);
@@ -40,7 +40,7 @@ const useDataModelTable = (props, classes) => {
     const boundedValue= (path, value, operator = "", operand = "", unit)=>{
         let result;
         let outPut;
-        if(value !== "--" ){
+        if(value !== EMPTY_VAL && !isNaN(operand)){
             result = eval(value + operator + operand);
             outPut = `@${path}(${result} ${unit})`;
         }else{
