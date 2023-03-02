@@ -63,7 +63,7 @@ const useDataModel = (props) => {
     param.forEach((items, ind) => {
       if (items.type == PARAMETER) {
         items.props.forEach((prop, i) => {
-          if (prop.ui_type == dataModelInputTypeEnum.Textbox && prop.validation_rules && prop.validation_rules.length && prop.isEnabled) {
+          if (prop.ui_type == dataModelInputTypeEnum.Textbox && prop.validation_rules && prop.validation_rules.length && prop.isEnabled && !prop.binding?.path) {
             validateInput(prop, prop.value);
           }
         });

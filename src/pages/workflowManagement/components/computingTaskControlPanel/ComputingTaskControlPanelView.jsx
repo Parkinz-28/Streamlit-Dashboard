@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import useComputingTaskControlPanel from "./useComputingTaskControlPanel";

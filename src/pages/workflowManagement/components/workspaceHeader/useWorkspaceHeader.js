@@ -1,12 +1,12 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { useQuery, useLazyQuery } from "@apollo/client";
-import { GET_ALL_PROJECTS_STAGES, GET_PROJECT_SELECTED_STUDIES } from "../../../../core/services/dataService/workSpace/queries";
+import { useQuery } from "@apollo/client";
+import { GET_ALL_PROJECTS_STAGES } from "../../../../core/services/dataService/workSpace/queries";
 import { useEffect, useState } from "react";
 import ROUTECONTANT from "../../../../core/routeConstants";
 import { STAGE, STUDY } from "../../../../core/constants";
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
-  const { urlProjectId, urlProjectStage } = useParams();
+  const { urlProjectId } = useParams();
   let navigate = useNavigate();
   const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
   const stages = [];

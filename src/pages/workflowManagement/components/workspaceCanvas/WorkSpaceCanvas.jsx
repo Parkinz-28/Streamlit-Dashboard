@@ -113,8 +113,7 @@ const WorkSpaceCanvas = (props) => {
     deletNodeConfirmation,
     deleteNodeConfirmationClose,
     setTempStage,
-    dataBindingNodes, 
-    setDataBindingNodes
+    dataBindingNodes
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();

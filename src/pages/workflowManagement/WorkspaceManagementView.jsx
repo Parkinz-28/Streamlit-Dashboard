@@ -1,12 +1,8 @@
-import React, { Fragment, useState } from "react";
+import React from "react";
 import { makeStyles } from "@mui/styles";
-import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
-import { useTranslation } from 'react-i18next';
-import PropTypes from "prop-types";
 import useWorkspaceManagement from "./useWorkspaceManagement";
 import { WorkSpaceCanvas } from "./components";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
-import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
 	mainWrapper: {
@@ -18,7 +14,6 @@ function WorkspaceManagementView(props) {
 	const { node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading,
 		isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
 	const classes = useStyles();
-	const { t } = useTranslation();
 
 	return (
 		<>

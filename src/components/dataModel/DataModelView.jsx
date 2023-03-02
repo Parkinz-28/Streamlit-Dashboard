@@ -1,6 +1,6 @@
 import React from "react";
-import { HvGrid, HvTypography, HvButton, HvBadge, HvPanel } from "@hitachivantara/uikit-react-core";
-import { makeStyles, useTheme } from "@mui/styles";
+import { HvGrid, HvTypography, HvPanel } from "@hitachivantara/uikit-react-core";
+import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { Down } from "@hitachivantara/uikit-react-icons";
