@@ -76,10 +76,12 @@ stages:
           - task: Docker@0
             displayName: 'Build an image'
             inputs:
+              containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
+              action: 'Build an image'
               dockerFile: 'Dockerfile'
-              buildArguments: '--build-arg BuildPath="$(Pipeline.Workspace)/drop"'
+              buildArguments: 'BuildPath="$(Pipeline.Workspace)/drop"'
               imageName: 'reatFrontend:1.0'
 
           - task: Docker@0
