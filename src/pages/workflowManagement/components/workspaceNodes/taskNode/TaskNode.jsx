@@ -144,7 +144,6 @@ const TaskNode = (props) => {
   const classes = useStyles();
   return (
     <>
-      {statusData?.task_instance_execution &&
         <div
           className={
             props.data.taskState === taskNodeStates.Executed ? `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}` : statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating ? `${classes.executedStyle} ${classes.calculatingNode}` : statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success || statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed ? `${classes.executedStyle} ${classes.successfulNode} ${props.selected ? classes.selectedExecutedNode : ""} ` : `${classes.notExecutedStyle} ${props.selected ? classes.selectedNotExecutedNode : ""}`
@@ -207,7 +206,6 @@ const TaskNode = (props) => {
             spellCheck="false"
           />
         </div>
-      }
       <SnackBarView
         openSnack={openSnack}
         handleSnackClose={handleSnackClose}

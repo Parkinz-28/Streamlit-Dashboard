@@ -143,7 +143,7 @@ const useDataModel = (props) => {
   }
 
   const isCheckValidInput = (value, errorRule, errors) => {
-    if(checkInputType(value) == INVALID_VALUE) {
+    if(checkInputType(value)  != errorRule?.condition?.type) {
       errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
     }
     return errors;
