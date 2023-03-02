@@ -109,6 +109,10 @@ function ComputingTaskControlPanelView(props) {
     ValidationErrorImg: {
       color: theme.hv.palette.accent.acce3,
     },
+    calculateAlign: {
+      marginLeft: "auto",
+      display: "flex"
+    }
 
   }));
   const classes = useStyles();
@@ -149,7 +153,7 @@ function ComputingTaskControlPanelView(props) {
                 <HvTypography className={classes.versionGroup} variant="normalText">{t('version')} {props?.node?.data?.version}</HvTypography>
               </Popper>
             </div>
-            <div className={classes.alignRight}>
+            <div className={classes.calculateAlign}>
               {showError && errorCounter > 0 && <HvButton category="semantic"><img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} /><HvTypography className={classes.ValidationErrorImg}>{t("ValidationError")}</HvTypography></HvButton>}
               {!loadingInOut && <CalculateButton checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} />}
 

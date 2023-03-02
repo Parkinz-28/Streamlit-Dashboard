@@ -177,7 +177,7 @@ export const NEXT_NODEID=1
 export const ERRORS_MESSAGES = {
     "Required": "This field is required",
     "InvalidInput": "Invalid Input type",
-    "RangeMismatch": ["The value should not be less than [MIN]", "The value should not be less than [MAX]", "Value should not be equal to [VALUE]"]
+    "RangeMismatch": ["The value should not be less than [MIN]", "The value should not be greater than [MAX]", "Value should not be equal to [VALUE]"]
 }
 
 export const BINDING = "binding"
