@@ -128,7 +128,7 @@ const useDataBinding = (props) => {
   };
 
   // Handle Task change
-  const handleChange = (e, val) => {
+  const handleTaskChange = (e, val) => {
     const matches = suggestions?.filter((v) => v.label.toUpperCase().startsWith(val.toUpperCase()));
     const newList = val.length >= 1 ? matches : [];
     setSuggestionList(newList);
@@ -161,7 +161,10 @@ const useDataBinding = (props) => {
       });
       setParameter(result);
       focusNextElement();
-    })
+    }).catch(err => {
+      setParamValue("");
+      setTargetValue(t("BoundDataMsg"));
+    });
   };
 
   //Handle Parameter change
@@ -194,7 +197,7 @@ const useDataBinding = (props) => {
   }
 
   return {
-    handleChange, handleSelection, open, suggestionList, setSuggestionList, taskValue, openParam,
+    handleTaskChange, handleSelection, open, suggestionList, setSuggestionList, taskValue, openParam,
     setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, setUnitTargetValue,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
     onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, operator, unitTargetValue

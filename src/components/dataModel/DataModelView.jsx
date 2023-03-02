@@ -3,11 +3,10 @@ import { HvGrid, HvTypography, HvButton, HvBadge, HvPanel } from "@hitachivantar
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { ArchiveNew, Add, Down } from "@hitachivantara/uikit-react-icons";
+import { Down } from "@hitachivantara/uikit-react-icons";
 import useDataModel from "./useDataModel";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import DataModelTableView from "./dataModelTable/DataModelTableView";
-import { ICONS } from "../../assets/icons/icons";
 import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
 import { PARAMETER, GROUP, PANEL_CONTENT, PANEL_HEADER } from "../../core/constants";
 import EditTextModelPopUp from "./dataModelTable/EditTextModelPopUp";

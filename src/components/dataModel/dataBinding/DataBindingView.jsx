@@ -33,7 +33,7 @@ const useStyles = makeStyles((theme) => ({
     marginBottom: 20
   },
   contentStyle: {
-    marginBottom: 50
+    marginBottom: 85
 
   },
   outPutStyle: {
@@ -73,9 +73,9 @@ const useStyles = makeStyles((theme) => ({
     "& .HvSuggestions-list": {padding:0}
   },
   actionStyle: {
+    height: 75,
     "& .HvDialogActions-root": {
       borderTop: "none",
-      height: 75
     }
   },
   unitConversionStyle: {
@@ -146,7 +146,7 @@ const DataBindingView = (props) => {
   const { t } = useTranslation();
   const classes = useStyles();
   const appStyles = defaultAppStyles();
-  const { handleChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
+  const { handleTaskChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
     inputRef, setOpen, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, 
     setOperator, operator, onSubmit, control, setValue, targetValue, sourceTargetUnit } = useDataBinding(props);
@@ -163,10 +163,10 @@ const DataBindingView = (props) => {
       disableBackdropClick
       className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
     >
+      <HvDialogTitle id="data-binding-title" customIcon={<img src={ICONS.BINDTITLE} />} className={classes.titleStyle}>
+        {`${t("BindingTitle")}${props.title}`}
+      </HvDialogTitle>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <HvDialogTitle id="data-binding-title" customIcon={<img src={ICONS.BINDTITLE} />} className={classes.titleStyle}>
-          {`${t("BindingTitle")}${props.title}`}
-        </HvDialogTitle>
         <HvDialogContent className={classes.contentStyle} >
           <div className={classes.unitConversionStyle}>
             <HvTypography variant="xxsTitle" style={{ flexGrow: 3 }} >{t("Source")}</HvTypography>
@@ -187,7 +187,7 @@ const DataBindingView = (props) => {
                             value={taskValue}
                             inputRef={inputRef}
                             placeholder={t("Task")}
-                            onChange={handleChange}
+                            onChange={handleTaskChange}
                             className={appStyles.inputDefaultStyle}
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}

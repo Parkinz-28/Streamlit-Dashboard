@@ -241,7 +241,7 @@
     "ParamMsg": "Parameter is required",
     "NoValue": "No value on the Source Parameter",
     "BindingDataTypeErrorMsg": "Data type not supported yet",
-    "ExportToCSV" : "Export To CSV",
+    "ExportToCSV" : "Export to CSV",
     "ExportToCSVSubTitle" : "Pick from the list of parameters below which you would like to be included in the export.",
     "Guiunit" : "guiunit",
     "ValidationError" : "Validation Error",

@@ -51,15 +51,6 @@ const useWorkspaceHeader = (props) => {
     }
     props.setOpenDrawer(false);
     props.setPanel(false);
-    // const id = []
-    // props.selectedStudies?.project[0]?.selected_studies?.map((data) => {
-    //   props.selectedStudies?.study?.map((studyData, index) => {
-    //     if (data === studyData.study_id) {
-    //       id.push(studyData.study_id);
-    //     }
-    //   })
-    // });
-    // props.setStudyId(id[0]);
     navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}`)
   };
 

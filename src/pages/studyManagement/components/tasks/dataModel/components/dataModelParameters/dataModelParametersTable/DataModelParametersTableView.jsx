@@ -66,7 +66,7 @@ function DataModelParametersTableView(props) {
     const { t } = useTranslation();
     const styling = useStyles();
 
-    const { data, columns } = useDataModelParametersTable(props, classes);
+    const { data,columns } = useDataModelParametersTable(props, classes);
     const { getTableProps, getTableBodyProps, rows, prepareRow } =
         useHvData(
             {
