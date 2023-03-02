@@ -99,7 +99,7 @@ stages:
   #             inlineScript: 'az storage blob upload-batch -d ''$web'' -s ''$(Pipeline.Workspace)/drop'' --account-name $(DEV-STORAGE-ACCOUNT-NAME) --account-key $(DEV-STORAGE-ACCOUNT-ACCESS-KEY)' 
   #             workingDirectory: '$(Pipeline.Workspace)/drop'      
 
-  # - stage: QABuild
+  - stage: QABuild
   #   displayName: "Webapp QA  Build"
   #   variables: 
   #    - group: env-variables-qa
