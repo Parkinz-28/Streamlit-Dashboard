@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
-import { OUTPUT, ERROR, CLICK_AWAY, VECTOR, MAX_CHAR_CTRL_PANAL_INPUT, BINDING } from "../../../core/constants";
-import { checkInputType } from "../../../core/utilities/valueTypeValidation";
+import { OUTPUT, ERROR, CLICK_AWAY, MAX_CHAR_CTRL_PANAL_INPUT, BINDING, FLOAT } from "../../../core/constants";
 
 const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
@@ -20,6 +19,12 @@ const useDataModelTable = (props, classes) => {
     const [snackMessage, setSnackMessage] = useState('');
 
     const boundDataCallBack = (data, boundpath, sourceParamValue) => {
+        if(isNaN(sourceParamValue)){
+            setVariant(ERROR);
+            setSnackMessage(t("BindingDataTypeErrorMsg"));
+            setOpenSnack(true);
+            return;
+        }
         const path = boundedPath.split(".");
         const value = {"path": `${boundpath}`,
                        "unit_conversion":{
@@ -149,7 +154,7 @@ const useDataModelTable = (props, classes) => {
                                                         className={classes.bindingBtnStyle}
                                                         startIcon={<img src={ICONS.BIND} />}
                                                         onClick={() => {
-                                                            if (checkInputType(item.value) == VECTOR) {
+                                                            if ( item.value_type !== FLOAT ) {
                                                                 setVariant(ERROR);
                                                                 setSnackMessage(t("BindingDataTypeErrorMsg"));
                                                                 setOpenSnack(true);

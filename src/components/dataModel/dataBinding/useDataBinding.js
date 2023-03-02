@@ -4,7 +4,7 @@ import { useLazyQuery } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE } from "../../../core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT } from "../../../core/constants";
 import { createParameters } from "../../../core/utilities/dataModelUtilities";
 import { focusNextElement } from "../../../core/utilities/focusNextElement";
 import { useTranslation } from 'react-i18next';
@@ -110,12 +110,15 @@ const useDataBinding = (props) => {
   }, [paramValue]);
 
   useEffect(() => {
-    if (sourceTargetUnit && targetValue && unitTargetValue) {
+    if (sourceTargetUnit && targetValue != t("BoundDataMsg") && unitTargetValue) {
       const pVal = paramValue?.split("(")[0]?.trim();
       const val = output[pVal]?.VALUE;
-      const result = eval(val + operator + unitTargetValue);
-      setTargetValue(result);
-      setValue(BIND_VALUE, result);
+      let result
+      if(!isNaN(val) && !isNaN(unitTargetValue)){
+        result = eval(val + operator + unitTargetValue);
+        setTargetValue(result);
+        setValue(BIND_VALUE, result);
+      }
     }
   }, [unitTargetValue, operator]);
 

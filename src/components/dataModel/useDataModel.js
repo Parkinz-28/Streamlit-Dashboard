@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import {checkInputType} from "../../core/utilities/valueTypeValidation";
 import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
+import { updateModelDataJson } from "../../core/utilities/updateBindingDataUtilities";
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
@@ -215,19 +216,7 @@ const useDataModel = (props) => {
   };
 
   const updateBindingDataInJson = (path, key, value)=>{
-    let targetObj = modelData;
-    for (let i = 0; i < path.length ; i++) {
-      const key = path[i];
-      if (!targetObj.hasOwnProperty(key)) {
-        targetObj[key] = {};
-      }
-      targetObj = targetObj[key];
-    }
-    if (targetObj.hasOwnProperty(key)) {
-      targetObj[key] = value;
-    } else {
-      targetObj[key] = value;
-    };
+    updateModelDataJson(path, key, value, modelData);
   };
 
   return {
