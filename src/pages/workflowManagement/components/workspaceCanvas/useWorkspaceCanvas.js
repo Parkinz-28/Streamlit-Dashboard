@@ -89,7 +89,6 @@ const useWorkspaceCanvas = (props) => {
 
   useEffect(() => {
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
-
       const allTaskNodes = JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb }))
 
       setnextNodeId(allTaskNodes.nextNodeId)
@@ -153,7 +152,6 @@ const useWorkspaceCanvas = (props) => {
           if (node.id !== taskNodeId) {
             return node;
           }
-
           return {
             ...node,
             data: {

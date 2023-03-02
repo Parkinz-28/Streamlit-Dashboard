@@ -7,38 +7,28 @@ function countChars(inputString, targetChar) {
 };
 
 export function checkInputType(input) {
-  if ((/[;,]/.test(input))) {
-    return VECTOR
-  }
-  if (/^([-+]?\d+(?:\.\d+)?)(?:[eE]([-+]?\d+))?([+-]\d+(?:\.\d+)?)|i/.test(input)) {
-    const val = countChars(input, 'i');
-    if (val === 1) {
-      if (input.indexOf('i') + 1 === input.length) {
-        return COMPLEX;
-      }
-      const operators = ["+", "-", "*", "/"];
-      let ind = 0;
-      for (let i = 0; i < input.length; i++) {
-        const char = input[i];
-        if (operators.includes(char)) {
-          ind = i;
-        }
 
-      }
-      if (ind + 1 === input.indexOf('i')) {
-        return COMPLEX;
+    // Check if the input is a vector
+    if (Array.isArray(input)) {
+      return VECTOR;
+    }
+    
+    // Check if the input is a number
+  const numberRegex = /^(?!(-)?Infinity$)[+-]?\d+(\.\d+)?$/;
+    if (!isNaN(input)) {
+      if (numberRegex.test(input)) {
+        return FLOAT;
+      } else {
+        return INVALID_VALUE;
       }
     }
-  }
-
-  if (typeof input === 'string') {
-    const conv = +input;
-    if (!isNaN(conv)) {
-      return FLOAT;
-    } else if (/^[\d+*/()-]*$/.test(input)) {
-      return INVALID_VALUE;
+    
+    // Check if the input is a complex number
+    if (/^[-+]?\d+(\.\d+)?[iI]$/.test(input)) {
+      return COMPLEX;
     }
-    return INVALID_VALUE;
-  }
+    
+    // If none of the above conditions match, it must be a string
+    return STRING;  
 
 }
