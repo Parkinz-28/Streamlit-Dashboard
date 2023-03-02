@@ -18,14 +18,15 @@ parameters:
 
 pool:
   vmImage: ubuntu-latest
-
+variables: 
+ - group: commonVariable
 stages:
   - stage: DevBuild
     variables: 
      - group: env-variables-dev
     displayName: "Webapp dev build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true))
     jobs:
       - job: Build
         displayName: "Build"
@@ -72,15 +73,24 @@ stages:
               buildType: 'current'
               targetPath: '$(Pipeline.Workspace)'
             displayName: 'Download Artifacts'  
-          - task: Docker@2
+          - task: Docker@0
             displayName: 'Build an image'
             inputs:
               azureSubscription: '$(subscriptionName)'
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               dockerFile: 'Dockerfile'
-              buildContext: '.'
-              arguments: '--build-arg BuildPath="$(Pipeline.Workspace)/drop"'
-              imageName: 'reatFrontend'
+              buildArguments: '--build-arg BuildPath="$(Pipeline.Workspace)/drop"'
+              imageName: 'reatFrontend:1.0'
+
+          - task: Docker@0
+            displayName: 'push an image'
+            condition: succeeded()
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: '$(subscriptionName)'
+              azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
+              action: 'Push an image'
+              imageName: 'reatFrontend:1.0'
   #         - task: AzureCLI@2
   #           inputs:
   #             azureSubscription: 'Gridstar-non-prod-sc'
