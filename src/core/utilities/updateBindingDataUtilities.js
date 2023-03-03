@@ -1,6 +1,5 @@
 // Update Binding data in json
 export const updateModelDataJson = (path, key, value, modelData)=>{
-  console.log(path);
   let targetObj = modelData;
   for (let i = 0; i < path.length ; i++) {
     const key = path[i];
