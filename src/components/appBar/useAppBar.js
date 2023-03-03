@@ -105,7 +105,7 @@ const useAppBar = () => {
 
   }, [studiesLoading, selectedStudies]);
   useEffect(() => {
-    if(projectDetail?.project_name && (param[3] === workspaceStageType.EXPERT_GROUP || param[3] === workspaceStageType.TENDER || param[3] === workspaceStageType.EXECUTION)){
+    if(projectDetail?.project_name && param[1] === ROUTECONTANT.WORKSPACE && (param[3] === workspaceStageType.EXPERT_GROUP || param[3] === workspaceStageType.TENDER || param[3] === workspaceStageType.EXECUTION)){
       document.title = `${t('Gridstar')} - ${projectDetail?.project_name}` 
     }
   },[projectDetail?.project_name]);

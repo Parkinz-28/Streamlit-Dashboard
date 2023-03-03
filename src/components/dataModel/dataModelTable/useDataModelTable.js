@@ -110,6 +110,7 @@ const useDataModelTable = (props, classes) => {
                                                         </HvTypography> : ''
                                                 }
                                             >
+                                                <div>
                                                 <HvInput
                                                     className={classes.modelInputStyle}
                                                     disabled={type == 'input' && !item.isEnabled}
@@ -132,6 +133,7 @@ const useDataModelTable = (props, classes) => {
                                                         props.handleEditTextClick(item);
                                                     }} />}
                                                 />
+                                                </div>
                                             </HvTooltip>
                                         </div>}
                                     </div>
