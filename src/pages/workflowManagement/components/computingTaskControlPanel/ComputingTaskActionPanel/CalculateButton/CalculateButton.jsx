@@ -1,11 +1,11 @@
-import React, { Fragment } from "react";
+import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import { HvButton, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
 import { Download, Play, Report } from "@hitachivantara/uikit-react-icons";
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
-import { taskExecutionStatus, taskNodeStates } from "../../../../../../core/enums";
+import { taskExecutionStatus } from "../../../../../../core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS } from "../../../../../../core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import { SnackBarView } from "../../../../../../components";

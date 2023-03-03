@@ -3,6 +3,7 @@ import { makeStyles } from "@mui/styles";
 import useWorkspaceManagement from "./useWorkspaceManagement";
 import { WorkSpaceCanvas } from "./components";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
+import { projectStatus } from "../../core/enums";
 
 const useStyles = makeStyles((theme) => ({
 	mainWrapper: {
@@ -12,7 +13,7 @@ const useStyles = makeStyles((theme) => ({
 
 function WorkspaceManagementView(props) {
 	const { node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading,
-		isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
+		isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, currentProjectStatus } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
 	const classes = useStyles();
 
 	return (
@@ -34,6 +35,7 @@ function WorkspaceManagementView(props) {
 						setSaveButton={setWorkSpaceState}
 						studyFlag={studyFlag}
 						setStudyFlag={setStudyFlag}
+						isProjectArchived={currentProjectStatus === projectStatus.ARCHIVED}
 					/>
 				</div>
 			}

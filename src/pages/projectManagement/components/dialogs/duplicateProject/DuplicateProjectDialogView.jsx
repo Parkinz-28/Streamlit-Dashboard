@@ -9,7 +9,6 @@ import { Save } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from 'react-i18next';
 import useDuplicateProjectDialog from "./useDuplicateProjectDialog";
 import { makeStyles } from "@mui/styles";
-import { SnackBarView } from "../../../../../components";
 
 const useStyles = makeStyles((theme) => ({
   papperStyle: {
@@ -34,7 +33,7 @@ const useStyles = makeStyles((theme) => ({
 
 const DuplicateProjectDialogView = (props) => {
   const { t } = useTranslation();
-  const { handleClose, handleClickOKWithoutData, handleClickOKWithData } = useDuplicateProjectDialog(props);
+  const { handleClose, handleDuplicateProjectClick } = useDuplicateProjectDialog(props);
   const classes = useStyles();
   return (
     <HvDialog
@@ -52,8 +51,8 @@ const DuplicateProjectDialogView = (props) => {
       </HvDialogContent>
       <HvDialogActions>
         <HvButton onClick={handleClose} category="ghost">{t("Cancel")}</HvButton>
-        <HvButton onClick={handleClickOKWithoutData} category="ghost" className={classes.clearDataStyles}>{t("ClearData")}</HvButton>
-        <HvButton onClick={handleClickOKWithData} autoFocus disabled>{t("KeepData")}</HvButton>
+        <HvButton onClick={()=>{handleDuplicateProjectClick(false)}} category="ghost" className={classes.clearDataStyles}>{t("ClearData")}</HvButton>
+        <HvButton onClick={()=>{handleDuplicateProjectClick(true)}} autoFocus>{t("KeepData")}</HvButton>
       </HvDialogActions>
     </HvDialog >
   );

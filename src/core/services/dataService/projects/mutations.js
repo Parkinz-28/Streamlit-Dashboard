@@ -72,9 +72,9 @@ mutation UpdateProjectWithStation($projectid:Int,
 }
 `;
 
-export const DUPLICATE_PROJECT_WITHOUTDATA = gql`
-mutation CreatDuplicateProject($project_id:Int!){
-  fn_duplicate_project(args: {project_id:$project_id }) {
+export const DUPLICATE_PROJECT = gql`
+mutation CreatDuplicateProject($proj_id:Int!, $keep_data_flag: Boolean!){
+  fn_duplicate_project(args: {proj_id:$proj_id, keep_data_flag: $keep_data_flag }) {
     project_id
     project_name
     short_name

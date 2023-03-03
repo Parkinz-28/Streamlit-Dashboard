@@ -121,11 +121,11 @@ const WorkSpaceCanvas = (props) => {
   const wrapperRef = useRef(null);
   useCloseIfOutsideWindow(wrapperRef);
 
-
+  
   return (
       <div tabIndex={0} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
         <WorkspaceHeaderView setTempStage={setTempStage} studyFlag={props.studyFlag}
-          setStudyFlag={props.setStudyFlag} setStudy={setStudy} studyOrStageChange={studyOrStageChange} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} />
+          setStudyFlag={props.setStudyFlag} setStudy={setStudy} studyOrStageChange={studyOrStageChange} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} isProjectArchived={props.isProjectArchived}/>
         <ReactFlowProvider >
           <div className={classes.wrapperStyle}>
             <div className={classes.flowStyle}>
@@ -152,7 +152,7 @@ const WorkSpaceCanvas = (props) => {
                 deleteKeyCode={null}
               >
                 <Background />
-                <Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
+                {!props.isProjectArchived && <><Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
                 {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
                   <img src={ICONS.COMPUTINGTASK} alt="computing task" />
                 </Fab>}
@@ -161,11 +161,11 @@ const WorkSpaceCanvas = (props) => {
                 </Fab>
                 <Fab ref={wrapperRef} disabled={addText ? true : false} onClick={() => setAddText(!addText)} className={classes.flowTxtBtnStyle}>
                   <img src={ICONS.TEXT} alt="textIcon" />
-                </Fab>
+                </Fab></>}
               </ReactFlow>
             </div>
             {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
-            {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspaceId} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} getTaskNodeStatus={taskNodeStatus} nodes={nodes} dataBindingNodes = {dataBindingNodes}/>}
+            {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspaceId} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} getTaskNodeStatus={taskNodeStatus} nodes={nodes} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived}/>}
           </div>
         </ReactFlowProvider>
         {openConfirmationDialog && <ConfirmationDialogView onConfirmation={() => handleSaveConfirmation(true)} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} confirmationDialogClose={confirmationDialogClose} />}
