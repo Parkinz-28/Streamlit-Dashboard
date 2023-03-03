@@ -1,4 +1,4 @@
-import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, INVALID_VALUE, GROUP } from "../../core/constants";
+import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, INVALID_VALUE, GROUP, BINDING } from "../../core/constants";
 import { useState, useEffect } from "react";
 import {checkInputType} from "../../core/utilities/valueTypeValidation";
 import { dataModelInputTypeEnum } from "../../core/enums";
@@ -35,7 +35,7 @@ const useDataModel = (props) => {
     let nodeKey = pNode['type'] !== PARAMETER ? NODES : PROPS;
     Object.entries(pNode).forEach(item => {
       const [key, value] = item;
-      if (value && typeof value !== 'string' && !value.length && key !== "binding") {
+      if (value && typeof value !== 'string' && !value.length && key !== BINDING) {
         if (!pNode[nodeKey]) {
           pNode[nodeKey] = [];
         }

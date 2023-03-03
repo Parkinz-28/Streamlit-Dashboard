@@ -252,8 +252,7 @@ const useStyles = makeStyles((theme) => ({
 function DataModelTableView(props) {
     const theme = useTheme();
     const classes = useStyles();
-    const { t } = useTranslation();
-    const { data, columns, handleEditTextClick, handleDataBinding, setOpenDataBindingDialog,
+    const { data, columns, handleEditTextClick, setOpenDataBindingDialog,
         openDataBindingDialog, unitValue, setUnitValue, title, boundDataCallBack,
         handleSnackClose, openSnack, variant, snackMessage, } = useDataModelTable(props, classes);
 

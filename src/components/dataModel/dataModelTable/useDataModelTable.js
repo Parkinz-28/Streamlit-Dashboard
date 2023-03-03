@@ -196,8 +196,8 @@ const useDataModelTable = (props, classes) => {
                                                         <div>
                                                             <HvInput
                                                                 className={classes.modelInputStyle}
-                                                                disabled={type == 'input' && !item.isEnabled}
-                                                                readOnly={type != 'input' && !item.isEnabled}
+                                                                disabled={props.isProjectArchived ? true : type == 'input' && !item.isEnabled}
+                                                                readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}
 
                                                                 value={item.value}
                                                                 placeholder={item.value_type === 'float' ? 'Number' : item.value_type}

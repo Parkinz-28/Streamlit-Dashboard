@@ -1,9 +1,11 @@
+import { IS_ERROR_MESSAGE } from "../constants";
+
 // Update Binding data in json
 export const updateModelDataJson = (path, key, value, modelData)=>{
   let targetObj = modelData;
   for (let i = 0; i < path.length ; i++) {
     const key = path[i];
-    const key2 = "isErrorMessages"
+    const key2 = IS_ERROR_MESSAGE;
     if (!targetObj.hasOwnProperty(key)) {
       targetObj[key] = {};
     }
