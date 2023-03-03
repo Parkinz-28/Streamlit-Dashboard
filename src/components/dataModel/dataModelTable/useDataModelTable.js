@@ -26,14 +26,14 @@ const useDataModelTable = (props, classes) => {
             return;
         }
         const path = boundedPath.split(".");
-        const value = {"path": `${boundpath}`,
+        const value = {"path": boundpath,
                        "unit_conversion":{
-                            "operator":`${data?.targetUnitOperatorValue}`,
-                            "operand": `${data?.targetUnitValue}`,
-                            "unit": `${data?.Unit}`,
+                            "operator": data?.targetUnitOperatorValue,
+                            "operand": data?.targetUnitValue,
+                            "unit": data?.Unit,
                             "sourceValue": sourceParamValue 
                         }
-                      }; 
+                      };              
         updateBindingDataInJson(path, BINDING, value);
     }
 
@@ -143,7 +143,7 @@ const useDataModelTable = (props, classes) => {
                             })}
                             {Object.keys(cellData?.row?.original).includes("value") && cellData?.row?.original?.props.map((item, index) => {
                                 return (
-                                    <div className={classes.inputInlineEdit} key={index}>
+                                    <div className={!item.binding?.path ? classes.inputInlineEdit : classes.inputInlineBinding } key={index}>
                                         {item.ui_type == dataModelInputTypeEnum.Textbox &&
                                         <>
                                             {props.type !== OUTPUT &&

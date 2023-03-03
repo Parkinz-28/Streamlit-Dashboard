@@ -25,15 +25,17 @@ import parser from "html-react-parser";
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
     "& .HvDialog-paper:not(.fullscreen)": {
-      width: 620,
+      width: 640,
     }
   },
   titleStyle: {
+    height: 75,
     borderBottom: "3px solid #F0F0F0",
     marginBottom: 20
   },
   contentStyle: {
-    marginBottom: 85
+    height: 310,
+    paddingBottom: 85
 
   },
   outPutStyle: {

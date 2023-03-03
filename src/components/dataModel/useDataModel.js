@@ -35,7 +35,7 @@ const useDataModel = (props) => {
     let nodeKey = pNode['type'] !== PARAMETER ? NODES : PROPS;
     Object.entries(pNode).forEach(item => {
       const [key, value] = item;
-      if (value && typeof value !== 'string' && !value.length) {
+      if (value && typeof value !== 'string' && !value.length && key !== "binding") {
         if (!pNode[nodeKey]) {
           pNode[nodeKey] = [];
         }
@@ -75,7 +75,6 @@ const useDataModel = (props) => {
   }
 
   const updateModelJson = (path, value, isValidate = false, rules = null) => {
-    
     if (isValidate) {
       validateInput(path, value);
       return false;
@@ -217,6 +216,9 @@ const useDataModel = (props) => {
 
   const updateBindingDataInJson = (path, key, value)=>{
     updateModelDataJson(path, key, value, modelData);
+    if(props.errorCounter > 0) {
+      props.setErrorCounter(props.errorCounter-1)
+    }
   };
 
   return {
