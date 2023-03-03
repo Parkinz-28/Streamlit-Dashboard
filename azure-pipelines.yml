@@ -73,7 +73,9 @@ stages:
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               action: 'Build an image'
               dockerFile: 'Dockerfile'
-              buildArguments: 'BuildPath="./build"'
+              buildArguments: |
+                BuildPath="$(Pipeline.Workspace)/s/build",
+                NginxPath="$(Pipeline.Workspace)/s/nginx.conf
               imageName: 'reatFrontend:2.0'
       #     - task: PublishBuildArtifacts@1
       #       inputs:
