@@ -57,6 +57,14 @@ stages:
             inputs:
               command: 'custom'
               customCommand: 'run build'
+          - task: Bash@3
+            inputs:
+              targetType: 'inline'
+              script: |
+                # Write your commands here
+                ls
+                echo 'Hello world'
+
           - task: Docker@0
             displayName: 'Build an image'
             inputs:
