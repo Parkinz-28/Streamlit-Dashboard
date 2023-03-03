@@ -111,7 +111,7 @@ stages:
               azureSubscription: '$(subscriptionName)'
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               action: 'Push an image'
-              imageName: 'reatFrontend:1.0'
+              imageName: 'reatFrontend:2.0'
   #         - task: AzureCLI@2
   #           inputs:
   #             azureSubscription: 'Gridstar-non-prod-sc'
