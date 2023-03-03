@@ -159,6 +159,7 @@ const useWorkspaceCanvas = (props) => {
             data: {
               description: node.data.description,
               taskName: node.data.taskName,
+              version: node.data.version,
               id: node.id,
               label: taskNodeText,
               taskId: node.data.taskId,
@@ -347,7 +348,7 @@ const useWorkspaceCanvas = (props) => {
         type: taskNodeTypes.task,
         position,
         data: {
-          label: `${data?.task_name} ${counter === 0 ? "" : counter}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name,
+          label: `${data?.task_name} ${counter === 0 ? "" : counter}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name, version: data?.version,
           workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus
         },
       }
