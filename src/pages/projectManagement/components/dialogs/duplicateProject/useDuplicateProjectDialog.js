@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { DUPLICATE_PROJECT_WITHOUTDATA } from "../../../../../core/services/dataService/projects/mutations";
+import { DUPLICATE_PROJECT } from "../../../../../core/services/dataService/projects/mutations";
 import { useMutation } from "@apollo/client";
 import {
   GET_ALL_PROJECTS,
@@ -14,7 +13,7 @@ const useDuplicateProjectDialog = (props) => {
 
   const { instance } = useMsal();
   const { t } = useTranslation();
-  const [duplicateProject] = useMutation(DUPLICATE_PROJECT_WITHOUTDATA, {
+  const [duplicateProject] = useMutation(DUPLICATE_PROJECT, {
     refetchQueries: [
       {
         query: GET_ALL_PROJECTS,
@@ -56,37 +55,30 @@ const useDuplicateProjectDialog = (props) => {
   };
 
   /**
-  *Handling Duplicate the Project without Data
+  *Handling Duplicate the Project
   */
-  const handleClickOKWithoutData = () => {
+  const handleDuplicateProjectClick = (isWithData) => {
     duplicateProject({
-      variables: {
-        project_id: props.projectId
+      variables:{
+       proj_id: props.projectId,
+       keep_data_flag: isWithData
       }
-    }).then((res) => {
-      props.setVariant(SUCCESS);
-      props.setSnackMessage(`${t("ProjectDuplicated")} as ${res.data.fn_duplicate_project[0].project_name}`)
-      props.setOpenSnack(true);
-      props.allProjectsRefetch();
-      handleClose();
-    },
-      (err) => {
-        props.setVariant(ERROR)
-        props.setSnackMessage(t("FailedToDuplicateProject"))
-        props.setOpenSnack(true)
-      })
-  };
-
-  /**
-  *Handling Duplicate the Project with Data
-  */
-  const handleClickOKWithData = () => {
-    props.onConfirmation(true);
-    handleClose();
+      }).then((res) => {
+        props.setVariant(SUCCESS);
+        props.setSnackMessage(`${t("ProjectDuplicated")} as ${res.data.fn_duplicate_project[0].project_name}`)
+        props.setOpenSnack(true);
+        props.allProjectsRefetch();
+        handleClose();
+      },
+        (err) => {
+          props.setVariant(ERROR)
+          props.setSnackMessage(t("FailedToDuplicateProject"))
+          props.setOpenSnack(true)
+        })
   }
 
   return {
-    handleClose, handleClickOKWithoutData, handleClickOKWithData
+    handleClose, handleDuplicateProjectClick
   };
 }
 
