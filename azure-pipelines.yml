@@ -67,7 +67,7 @@ stages:
               dockerFile: 'Dockerfile'
               buildArguments: 'BuildPath="./build"'
               defaultContext: false
-              context: '$(Pipeline.Workspace)/build'
+              context: '$(Pipeline.Workspace)/s/build'
               imageName: 'reatFrontend:1.0'
       #     - task: PublishBuildArtifacts@1
       #       inputs:
