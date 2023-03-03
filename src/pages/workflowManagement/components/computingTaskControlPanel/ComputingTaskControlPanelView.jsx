@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import useComputingTaskControlPanel from "./useComputingTaskControlPanel";
@@ -11,11 +11,9 @@ import {
   HvTooltip,
   HvLoading
 } from "@hitachivantara/uikit-react-core";
-import { t } from "i18next";
-import { Close, Download, Play, Info, Search } from "@hitachivantara/uikit-react-icons";
+import { Close, Info, Search } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
 import { DataModelView } from "../../../../components";
-
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
 import { OUTPUT } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
@@ -155,7 +153,7 @@ function ComputingTaskControlPanelView(props) {
             </div>
             <div className={classes.calculateAlign}>
               {showError && errorCounter > 0 && <HvButton category="semantic"><img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} /><HvTypography className={classes.ValidationErrorImg}>{t("ValidationError")}</HvTypography></HvButton>}
-              {!loadingInOut && <CalculateButton checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} />}
+              {!props.isProjectArchived && !loadingInOut && <CalculateButton checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} />}
 
               <HvButton icon aria-label="Expand/Collapse">
                 <img src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
@@ -172,13 +170,15 @@ function ComputingTaskControlPanelView(props) {
               <div className={classes.inputOutputHeader}>
                 <img src={ICONS.INPUT} alt="tasknode" />
                 <HvTypography>{t("Inputs")}</HvTypography>
-                <HvButton className={classes.alignRight} category="semantic" startIcon={<img src={ICONS.VECTORGENERATOR} alt="tasknode" />} aria-label="Play">
+                <div className={classes.calculateAlign}>
+                {!props.isProjectArchived && <HvButton category="semantic" startIcon={<img src={ICONS.VECTORGENERATOR} alt="tasknode" />} aria-label="Play">
                   {t("VectorGenerator")}
-                </HvButton>
+                </HvButton>}
                 <Search className={classes.marginAlign} />
+                </div>
               </div>
               <div className={classes.inputOutputContent}>
-                {!loadingInOut ? <DataModelView checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} type={'input'} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} /> : (<HvLoading className={classes.loader} />)}
+                {!loadingInOut ? <DataModelView checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} type={'input'} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} isProjectArchived={props.isProjectArchived}/> : (<HvLoading className={classes.loader} />)}
               </div>
             </div>
             <div className={classes.inputOutputItem}>
@@ -188,7 +188,7 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.alignRight} />
               </div>
               <div className={classes.inputOutputContent}>
-                {executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut ? (<HvLoading className={classes.loader} />) : (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} />)}
+                {executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut ? (<HvLoading className={classes.loader} />) : (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} isProjectArchived={props.isProjectArchived}/>)}
               </div>
             </div>
           </div>

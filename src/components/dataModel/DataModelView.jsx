@@ -1,13 +1,12 @@
 import React from "react";
-import { HvGrid, HvTypography, HvButton, HvBadge, HvPanel } from "@hitachivantara/uikit-react-core";
-import { makeStyles, useTheme } from "@mui/styles";
+import { HvGrid, HvTypography, HvPanel } from "@hitachivantara/uikit-react-core";
+import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { ArchiveNew, Add, Down } from "@hitachivantara/uikit-react-icons";
+import { Down } from "@hitachivantara/uikit-react-icons";
 import useDataModel from "./useDataModel";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import DataModelTableView from "./dataModelTable/DataModelTableView";
-import { ICONS } from "../../assets/icons/icons";
 import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
 import { PARAMETER, GROUP, PANEL_CONTENT, PANEL_HEADER } from "../../core/constants";
 import EditTextModelPopUp from "./dataModelTable/EditTextModelPopUp";
@@ -128,7 +127,7 @@ const getAccordion = (handleEditTextClick, updateModelJson, getFilterData, data,
           </div>
         );
       })}
-      <DataModelTableView handleEditTextClick={handleEditTextClick} updateModel={updateModelJson} tableData={getFilterData(data, PARAMETER)} type={props.type} />
+      <DataModelTableView handleEditTextClick={handleEditTextClick} updateModel={updateModelJson} tableData={getFilterData(data, PARAMETER)} type={props.type} isProjectArchived={props.isProjectArchived}/>
     </>
   );
 };
@@ -149,7 +148,7 @@ function DataModelView(props) {
         </div>
       )}
       {
-        showTextModel ? <EditTextModelPopUp setShowTextModel={setShowTextModel} updateJson={updateJson} editInputInfo={editInputInfo} showTextModel={showTextModel} handleCancelDialog={handleCancelDialog} /> : null
+        showTextModel ? <EditTextModelPopUp setShowTextModel={setShowTextModel} updateJson={updateJson} editInputInfo={editInputInfo} showTextModel={showTextModel} handleCancelDialog={handleCancelDialog} isProjectArchived={props.isProjectArchived}/> : null
       }
     </div>
   );

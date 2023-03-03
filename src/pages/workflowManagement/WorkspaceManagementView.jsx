@@ -1,12 +1,9 @@
-import React, { Fragment, useState } from "react";
+import React from "react";
 import { makeStyles } from "@mui/styles";
-import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
-import { useTranslation } from 'react-i18next';
-import PropTypes from "prop-types";
 import useWorkspaceManagement from "./useWorkspaceManagement";
 import { WorkSpaceCanvas } from "./components";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
-import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
+import { projectStatus } from "../../core/enums";
 
 const useStyles = makeStyles((theme) => ({
 	mainWrapper: {
@@ -16,9 +13,8 @@ const useStyles = makeStyles((theme) => ({
 
 function WorkspaceManagementView(props) {
 	const { node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading,
-		isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
+		isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, currentProjectStatus } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
 	const classes = useStyles();
-	const { t } = useTranslation();
 
 	return (
 		<>
@@ -39,6 +35,7 @@ function WorkspaceManagementView(props) {
 						setSaveButton={setWorkSpaceState}
 						studyFlag={studyFlag}
 						setStudyFlag={setStudyFlag}
+						isProjectArchived={currentProjectStatus === projectStatus.ARCHIVED}
 					/>
 				</div>
 			}

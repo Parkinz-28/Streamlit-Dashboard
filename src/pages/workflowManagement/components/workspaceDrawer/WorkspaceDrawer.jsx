@@ -1,4 +1,4 @@
-import { Add, Close, Info } from "@hitachivantara/uikit-react-icons"
+import { Close, Info } from "@hitachivantara/uikit-react-icons"
 import { HvLabel, HvPanel, HvInput, HvAccordion, HvListContainer, HvListItem, HvButton, HvLoading, HvTypography, HvContainer, HvTooltip } from "@hitachivantara/uikit-react-core"
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import { makeStyles } from "@mui/styles";

@@ -1,7 +1,7 @@
 import { useLazyQuery, useQuery, useMutation } from "@apollo/client";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { GET_PROJECT_SELECTED_STUDIES, GET_RESOURCE_BY_STUDYID, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID } from "../../core/services/dataService/workSpace/queries.js";
+import { GET_PROJECT_SELECTED_STUDIES, GET_RESOURCE_BY_STUDYID, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID } from "../../core/services/dataService/workSpace/queries.js";
 import ROUTECONTANT from "../../core/routeConstants.js";
 import { useNavigate } from "react-router-dom";
 import { workspaceStageType } from "../../core/enums.js";
@@ -15,9 +15,11 @@ const useWorkspaceManagement = (props) => {
   const { urlProjectId, urlProjectStage } = useParams();
   const [node, setNode] = useState(null);
   const [studyFlag, setStudyFlag] = useState(false);
+  const [currentProjectStatus, setCurrentProjectStatus] = useState('');
   const [studyId, setStudyId] = useState(null);
   const [stage, setStage] = useState(urlProjectStage);
   const [getWorkspaceData] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
+  const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const Navigate = useNavigate();
   const [createWorkSpace] = useMutation(CREATE_WORKSPACE);
@@ -104,6 +106,24 @@ const useWorkspaceManagement = (props) => {
       });
   }, [studyId, studyFlag]);
 
+  useEffect(()=>{
+    getProjectStatus({
+      variables: {
+        project_id: urlProjectId
+      }
+    },
+      {
+        fetchPolicy: 'network-only'
+      }).then((res) => {
+        if (res) {
+          setCurrentProjectStatus(res?.data?.project[0]?.status);
+        }
+      }).catch(error => {
+  
+      });
+  },[urlProjectId])
+
+
   const getCreatedWorkSpace = (data) => {
       createWorkSpace({
         variables: {
@@ -137,7 +157,7 @@ const useWorkspaceManagement = (props) => {
   }
   return {
     node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading,
-    isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag
+    isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, currentProjectStatus
   };
 };
 
