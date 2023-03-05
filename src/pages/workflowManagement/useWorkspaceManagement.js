@@ -1,7 +1,7 @@
 import { useLazyQuery, useQuery, useMutation } from "@apollo/client";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { GET_PROJECT_SELECTED_STUDIES, GET_RESOURCE_BY_STUDYID, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID } from "../../core/services/dataService/workSpace/queries.js";
+import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID } from "../../core/services/dataService/workSpace/queries.js";
 import ROUTECONTANT from "../../core/routeConstants.js";
 import { useNavigate } from "react-router-dom";
 import { workspaceStageType } from "../../core/enums.js";
@@ -73,7 +73,7 @@ const useWorkspaceManagement = (props) => {
     });
     setStudyId(id[0]);
   }, [selectedStudies]);
-  
+
   useEffect(() => {
     setCurrentWorkspace(initialWorkspaceState)
     getWorkspaceData({
@@ -91,18 +91,18 @@ const useWorkspaceManagement = (props) => {
             val.selected = false
           })
         }
-        if(res?.data?.workspace?.length > 0){
-        setCurrentWorkspace(prevItems => {
-          let newItems = {...prevItems};
-          res?.data?.workspace && res?.data?.workspace?.length > 0 
-          && res?.data?.workspace[0]?.workspace_jsonb 
-          ? newItems = {...res?.data?.workspace[0], workspaceId: res?.data?.workspace[0].workspace_id }
-          : newItems = {...initialWorkspaceState, workspaceId: res?.data?.workspace[0].workspace_id };
-          return newItems;
-        })
-      } else {
-        getCreatedWorkSpace(res?.data?.workspace);
-      }
+        if (res?.data?.workspace?.length > 0) {
+          setCurrentWorkspace(prevItems => {
+            let newItems = { ...prevItems };
+            res?.data?.workspace && res?.data?.workspace?.length > 0
+              && res?.data?.workspace[0]?.workspace_jsonb
+              ? newItems = { ...res?.data?.workspace[0], workspaceId: res?.data?.workspace[0].workspace_id }
+              : newItems = { ...initialWorkspaceState, workspaceId: res?.data?.workspace[0].workspace_id };
+            return newItems;
+          })
+        } else {
+          getCreatedWorkSpace(res?.data?.workspace);
+        }
       });
   }, [studyId, studyFlag]);
 
@@ -125,21 +125,21 @@ const useWorkspaceManagement = (props) => {
 
 
   const getCreatedWorkSpace = (data) => {
-      createWorkSpace({
-        variables: {
-          objects: {
-            project_id: urlProjectId,
-            stage_name: stage,
-            study_id: studyId
-          }
+    createWorkSpace({
+      variables: {
+        objects: {
+          project_id: urlProjectId,
+          stage_name: stage,
+          study_id: studyId
         }
-      }).then(res => {
-        let workspace = { ...currentWorkspace };
-        workspace.workspaceId = res.data.insert_workspace.returning[0].workspace_id;
-        setCurrentWorkspace(workspace);
-      }).catch(error => {
-  
-      });
+      }
+    }).then(res => {
+      let workspace = { ...currentWorkspace };
+      workspace.workspaceId = res.data.insert_workspace.returning[0].workspace_id;
+      setCurrentWorkspace(workspace);
+    }).catch(error => {
+
+    });
   }
 
 

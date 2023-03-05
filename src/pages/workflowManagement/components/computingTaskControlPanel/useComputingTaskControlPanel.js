@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "../../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
-import { useTranslation } from "react-i18next";
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -28,7 +27,7 @@ const useComputingTaskControlPanel = (props) => {
     setModelData(initialData);
     getTaskDetailsInOut();
   }, [props.workspaceId, props.taskInstanceId, props.taskId]);
-
+  
   useEffect(() => {
     if (props.node) {
       setDisplayPanel(true);

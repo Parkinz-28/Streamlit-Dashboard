@@ -4,10 +4,11 @@ import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
 import useDataModelTable from "./useDataModelTable";
-
+import DataBindingView from "../dataBinding/DataBindingView";
+import SnackBarView from "../../snackBar/SnackBarView";
 
 const useStyles = makeStyles((theme) => ({
-    rightBase: { display: "flex", justifyContent: 'flex-end', height: "32px" },
+    rightBase: { display: "flex", justifyContent: 'flex-end', height: "32px", alignItems: 'center' },
     tableRowStyles: {
         "& .HvTableCell-variantCheckbox": {
             borderRight: "none",
@@ -126,19 +127,43 @@ const useStyles = makeStyles((theme) => ({
         },
     },
     inputProperty: {
-        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         width: "100px",
-        marginLeft:0,
+        marginLeft: 0,
         height: "32px",
         paddingRight:"2px",
+        textAlign: 'right',
         "& .HvBaseInput-inputBorderContainer": {
             display: "none",
             backgroundColor: "none",
         },
         "& .HvBaseInput-input": {
+            textAlign: 'right',
             marginLeft: 5,
             marginRight: 5
         }
+    },
+    inputBindingProperty: {
+        width: "290px",
+        height: "32px",
+        paddingLeft: "22px",
+        "& .HvBaseInput-inputBorderContainer": {
+            display: "none",
+            backgroundColor: "none",
+        },
+        "& .HvBaseInput-input": {
+            textAlign: "right",
+            marginRight: "-8px"
+        }
+    },
+    inputBindingPro: {
+        width: "120px",
+        height: "34px",
+        paddingRight: "22px",
+        paddingTop: 8,
+        paddingLeft: "20px",
+        fontWeight: "bold",
+        backgroundColor: `${theme.hv.palette.semantic.sema7}`,
+        textAlign: 'right'
     },
     inputEditIconStyle: {
         cursor: 'pointer',
@@ -201,14 +226,36 @@ const useStyles = makeStyles((theme) => ({
         color: theme.hv.palette.accent.acce3,
         padding: "5px",
     },
+    bindingStyle:{
+        textDecoration: "none",
+        paddingTop: 8,
+        paddingLeft: 20,
+        marginRight: 35,
+        fontSize: "larger",
+    },
+    bindingBtnStyle:{
+        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
+    },
+    inputInlineBinding: {
+        display: "flex",
+        background: theme.hv.palette.semantic.sema7,
+        "& .HvBaseInput-readOnly":{
+            "& .HvBaseInput-inputRootFocused":{
+                boxShadow:"none",
+                outline:"none"
+            }
+        }
+    },
 }));
 
 
 function DataModelTableView(props) {
     const theme = useTheme();
     const classes = useStyles();
-    const { t } = useTranslation();
-    const { data, columns, handleEditTextClick } = useDataModelTable(props, classes);
+    const { data, columns, handleEditTextClick, setOpenDataBindingDialog,
+        openDataBindingDialog, unitValue, setUnitValue, title, boundDataCallBack,
+        handleSnackClose, openSnack, variant, snackMessage, } = useDataModelTable(props, classes);
+
     const { getTableProps, getTableBodyProps, rows, prepareRow } =
         useHvData(
             {
@@ -238,7 +285,15 @@ function DataModelTableView(props) {
                     })}
                 </HvTableBody>
             </HvTable>
-        </div>
+            {openDataBindingDialog && <DataBindingView nodes={props.nodes} setOpenDataBindingDialog={setOpenDataBindingDialog} workspaceId={props.workspaceId} dataBindingNodes= {props.dataBindingNodes}
+                openDataBindingDialog={openDataBindingDialog} unitValue={unitValue} setUnitValue={setUnitValue} title={title} boundDataCallBack={boundDataCallBack}></DataBindingView>}
+            <SnackBarView
+                openSnack={openSnack}
+                handleSnackClose={handleSnackClose}
+                snackMessage={snackMessage}
+                variant={variant}
+            />
+        </div >
     );
 }
 

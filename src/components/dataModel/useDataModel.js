@@ -1,8 +1,9 @@
-import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, INVALID_VALUE, GROUP } from "../../core/constants";
+import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, INVALID_VALUE, GROUP, BINDING } from "../../core/constants";
 import { useState, useEffect } from "react";
 import {checkInputType} from "../../core/utilities/valueTypeValidation";
 import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
+import { updateModelDataJson } from "../../core/utilities/updateBindingDataUtilities";
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
@@ -18,21 +19,23 @@ const useDataModel = (props) => {
   }, [props.checkError]);
 
   const processObjectToArray = (modelData) => {
-    let output = [];
-    Object.entries(modelData).forEach(item => {
-      const [key, value] = item;
-      if (Object.keys(value).length) {
-        output.push(processNode(value, key));
-      }
-    })
-    return output;
+    if(modelData !== undefined  && modelData !== null){
+      let output = [];
+      Object.entries(modelData).forEach(item => {
+        const [key, value] = item;
+        if (Object.keys(value).length) {
+          output.push(processNode(value, key));
+        }
+      })
+      return output;
+    }
   };
 
   const processNode = (pNode, path) => {
     let nodeKey = pNode['type'] !== PARAMETER ? NODES : PROPS;
     Object.entries(pNode).forEach(item => {
       const [key, value] = item;
-      if (value && typeof value !== 'string' && !value.length) {
+      if (value && typeof value !== 'string' && !value.length && key !== BINDING) {
         if (!pNode[nodeKey]) {
           pNode[nodeKey] = [];
         }
@@ -60,7 +63,7 @@ const useDataModel = (props) => {
     param.forEach((items, ind) => {
       if (items.type == PARAMETER) {
         items.props.forEach((prop, i) => {
-          if (prop.ui_type == dataModelInputTypeEnum.Textbox && prop.validation_rules && prop.validation_rules.length && prop.isEnabled) {
+          if (prop.ui_type == dataModelInputTypeEnum.Textbox && prop.validation_rules && prop.validation_rules.length && prop.isEnabled && !prop.binding?.path) {
             validateInput(prop, prop.value);
           }
         });
@@ -72,7 +75,6 @@ const useDataModel = (props) => {
   }
 
   const updateModelJson = (path, value, isValidate = false, rules = null) => {
-    
     if (isValidate) {
       validateInput(path, value);
       return false;
@@ -187,12 +189,11 @@ const useDataModel = (props) => {
   
   const displayJson = processObjectToArray(props.modelData);
 
-
-
   const getFilterData = (data, key) => {
     let output = data.filter(item => { return item.type === key });
     return output;
-  }
+  };
+  
   const handleEditTextClick = (obj) => {
     const info = {
       path: obj.path,
@@ -203,13 +204,23 @@ const useDataModel = (props) => {
     }
     setEditInputInfo(info);
     setShowTextModel(true);
-  }
+  };
+
   const handleCancelDialog = () => {
     setShowTextModel(false);
-  }
+  };
+
   const updateJson = (value, path, isValidate = false) => {
     updateModelJson(path, value, isValidate);
-  }
+  };
+
+  const updateBindingDataInJson = (path, key, value)=>{
+    updateModelDataJson(path, key, value, modelData);
+    if(props.errorCounter > 0) {
+      props.setErrorCounter(props.errorCounter-1)
+    }
+  };
+
   return {
     getFilterData,
     updateModelJson,
@@ -220,7 +231,8 @@ const useDataModel = (props) => {
     handleCancelDialog,
     editInputInfo,
     setShowTextModel,
-    updateJson
+    updateJson,
+    updateBindingDataInJson
   };
 };
 

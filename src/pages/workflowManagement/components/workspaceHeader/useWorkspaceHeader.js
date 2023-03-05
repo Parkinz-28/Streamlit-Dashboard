@@ -1,12 +1,12 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { useQuery, useLazyQuery } from "@apollo/client";
-import { GET_ALL_PROJECTS_STAGES, GET_PROJECT_SELECTED_STUDIES } from "../../../../core/services/dataService/workSpace/queries";
+import { useQuery } from "@apollo/client";
+import { GET_ALL_PROJECTS_STAGES } from "../../../../core/services/dataService/workSpace/queries";
 import { useEffect, useState } from "react";
 import ROUTECONTANT from "../../../../core/routeConstants";
 import { STAGE, STUDY } from "../../../../core/constants";
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
-  const { urlProjectId, urlProjectStage } = useParams();
+  const { urlProjectId } = useParams();
   let navigate = useNavigate();
   const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
   const stages = [];
@@ -26,7 +26,7 @@ const useWorkspaceHeader = (props) => {
       props.setPanel(false);
       props.setStudy(data);
       if (!props.saveButton) {
-        if(data?.study_id !== props.studyId){
+        if (data?.study_id !== props.studyId) {
           props.studyOrStageChange(STUDY);
           props.setIndex(index)
         }
@@ -39,18 +39,18 @@ const useWorkspaceHeader = (props) => {
 
   const handleStageChange = (selection) => {
     stages.map(obj => selection.label === obj.label);
+    props.setStage(selection.data);
     if (!props.saveButton) {
-      if(props.stage !== selection.data){
+      if (props.stage !== selection.data) {
         props.setTempStage(selection.data);
         props.studyOrStageChange(STAGE);
       }
-    } else{
-       props.setStage(selection.data);
-       props.setStudyFlag(!props.studyFlag);
+    } else {
+      props.setStage(selection.data);
+      props.setStudyFlag(!props.studyFlag);
     }
     props.setOpenDrawer(false);
-    props.setPanel(false)
-   
+    props.setPanel(false);
     navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}`)
   };
 
