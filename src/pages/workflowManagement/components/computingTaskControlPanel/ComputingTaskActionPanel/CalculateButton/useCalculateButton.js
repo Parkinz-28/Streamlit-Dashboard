@@ -108,6 +108,7 @@ const setCalculateFailedState = () => {
       }).catch(error => {
         setCalculateFailedState();
       });
+      props.setIsDirty(false);
   });
 
   const handleCancelCalculate = () => {

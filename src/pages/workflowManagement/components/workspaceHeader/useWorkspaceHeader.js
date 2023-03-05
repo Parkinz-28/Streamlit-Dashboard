@@ -21,38 +21,49 @@ const useWorkspaceHeader = (props) => {
   }, [props.selectedStudies]);
 
   const handleStudyTabsChange = (e, data, index) => {
-    if (props.studyId !== data.study_id) {
-      props.setOpenDrawer(false);
-      props.setPanel(false);
-      props.setStudy(data);
-      if (!props.saveButton) {
-        if (data?.study_id !== props.studyId) {
-          props.studyOrStageChange(STUDY);
-          props.setIndex(index)
+    if(props.isDirty=== true) {
+      props.handleConfirmationModal();
+    }
+    else {
+      if (props.studyId !== data.study_id) {
+        props.setOpenDrawer(false);
+        props.setPanel(false);
+        props.setStudy(data);
+        if (!props.saveButton) {
+          if (data?.study_id !== props.studyId) {
+            props.studyOrStageChange(STUDY);
+            props.setIndex(index)
+          }
+        }  else {
+          props.setSelection(index)
+          props.setStudyId(data.study_id);
         }
-      } else {
-        props.setSelection(index)
-        props.setStudyId(data.study_id);
       }
     }
   };
 
   const handleStageChange = (selection) => {
-    stages.map(obj => selection.label === obj.label);
-    props.setStage(selection.data);
-    if (!props.saveButton) {
-      if (props.stage !== selection.data) {
-        props.setTempStage(selection.data);
-        props.studyOrStageChange(STAGE);
-      }
-    } else {
-      props.setStage(selection.data);
-      props.setStudyFlag(!props.studyFlag);
+    if(props.isDirty=== true) {
+      props.handleConfirmationModal();
     }
-    props.setOpenDrawer(false);
-    props.setPanel(false);
-    navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}`)
-  };
+    else {
+      stages.map(obj => selection.label === obj.label);
+      props.setStage(selection.data);
+      if (!props.saveButton) {
+        if (props.stage !== selection.data) {
+          props.setTempStage(selection.data);
+          props.studyOrStageChange(STAGE);
+        }
+      } else {
+        props.setStage(selection.data);
+        props.setStudyFlag(!props.studyFlag);
+      }
+      props.setOpenDrawer(false);
+      props.setPanel(false);
+      navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}`)
+    }
+    }
+    
 
   stageData?.project_stage.map((data) => {
     stages.push({

@@ -173,10 +173,16 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handlePanelClose = () => {
-    setDisplayPanel(false);
+    if(props.isDirty === true) {
+      props.handleConfirmationModal();
+      setDisplayPanel(true);
+    }
+    else {
+      setDisplayPanel(false);
     setPanelToggle(false);
     props.setPanel(false);
     props.unSelectNode();
+    }
   }
 
   return {

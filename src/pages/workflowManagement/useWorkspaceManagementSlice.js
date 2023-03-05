@@ -5,7 +5,8 @@ const initialState = {
     isWorkSpaceSavedOrNot: true,
     workSpaceMsg: '',
     showWorkSpaceMsg: false,
-    variant: ''
+    variant: '',
+    isControlPanelChangesSaved: false
 }
 
 export const workspaceManagementSlice = createSlice({
@@ -22,10 +23,13 @@ export const workspaceManagementSlice = createSlice({
             state.workSpaceMsg = action.payload.workSpaceMsg;
             state.showWorkSpaceMsg = action.payload.showWorkSpaceMsg;
             state.variant = action.payload.variant;
+        },
+        setControlPanelStatus: (state, action) => {
+            state.isControlPanelChangesSaved = action.payload;
         }
     }
 });
 
-export const { setWorkSpaceMsg, setProjectIconClick, setWorkSpaceStatus } = workspaceManagementSlice.actions;
+export const { setWorkSpaceMsg, setProjectIconClick, setWorkSpaceStatus, setControlPanelStatus } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

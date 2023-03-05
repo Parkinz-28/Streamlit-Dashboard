@@ -5,11 +5,14 @@ import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
 import { OUTPUT, ERROR, CLICK_AWAY, MAX_CHAR_CTRL_PANAL_INPUT, BINDING, FLOAT, EMPTY_VAL } from "../../../core/constants";
+import { useDispatch } from "react-redux";
+import { setControlPanelStatus } from "../../../pages/workflowManagement/useWorkspaceManagementSlice";
 
 const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
     const { tableData, updateModel, type, updateBindingDataInJson } = props;
     const [data, setData] = useState(tableData ?? []);
+    const dispatch = useDispatch();
     const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
     const [unitValue, setUnitValue] = useState([]);
     const [title, setTitle] = useState("");
@@ -60,6 +63,15 @@ const useDataModelTable = (props, classes) => {
         </div>;
     }
 
+    /**
+     * 
+     * @param {*}
+     * function to dispatch action when isDirty and projectIcon clicked are true 
+     */
+    const handleIsDirty = () => {
+        props.setIsDirty(true);
+        dispatch(setControlPanelStatus(true));
+    }
 
     const tableRowsColumns = () => [
         hvTextColumn({
@@ -134,7 +146,8 @@ const useDataModelTable = (props, classes) => {
                                                 disablePortal={false}
                                                 onChange={(e) => {
                                                     const value = e.label;
-                                                    updateModel(item.path + '.value', value, false, item.rules);
+                                                    updateModel(item.path + '.value', value, false, item.rules);                                                   
+                                                    handleIsDirty();
                                                 }}
                                             />
                                         </div>}
@@ -204,6 +217,7 @@ const useDataModelTable = (props, classes) => {
                                                                 onChange={(e) => {
                                                                     const value = e.target.value;
                                                                     updateModel(item.path + '.value', value);
+                                                                    handleIsDirty();
                                                                 }}
                                                                 onBlur={(e) => {
                                                                     if(props.type !== OUTPUT) {
@@ -248,6 +262,7 @@ const useDataModelTable = (props, classes) => {
                                                 onChange={(e) => {
                                                     const value = e.label;
                                                     updateModel(item.path + '.value', value, false, item.rules);
+                                                    handleIsDirty();
                                                 }}
                                             />
                                         </div>}
