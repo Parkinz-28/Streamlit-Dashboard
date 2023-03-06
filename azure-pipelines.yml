@@ -1,9 +1,9 @@
 # Add steps that analyze code, save build artifacts, deploy, and more:
 # https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
 
-trigger:
-- dev
-- main
+trigger: none
+# - dev
+# - main
 
 parameters:
 - name: deployQA
@@ -91,10 +91,8 @@ stages:
       - job: Deploy
         dependsOn: Build
         condition: and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }}, true))
-        jobs: 
-        - job: DeployDev
-          displayName: Deploy Job
-          steps:
+        displayName: Deploy Job
+        steps:
           - task: replacetokens@4
             displayName: 'Replace values in yaml files'
             inputs:
