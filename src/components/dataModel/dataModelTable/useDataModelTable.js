@@ -52,6 +52,16 @@ const useDataModelTable = (props, classes) => {
         return outPut;
     }
 
+    const handleBindNavigation = (e, path)=>{
+        const selectedNodePath = path.split('.')[0];
+        props.nodes.filter((nodeData)=>{
+            if(nodeData.data.label === selectedNodePath){
+                props.openControlPanelClick(e, nodeData);
+            };
+        })
+
+    }
+
     const handleDataBinding = () => {
         setOpenDataBindingDialog(true);
     }
@@ -190,7 +200,7 @@ const useDataModelTable = (props, classes) => {
                                                                     {boundedValue(item?.binding?.path, item?.binding?.unit_conversion?.sourceValue, item?.binding?.unit_conversion?.operator, item?.binding?.unit_conversion?.operand, item?.binding?.unit_conversion?.unit)}
                                                                 </HvTypography> 
                                                             }>
-                                                            <HvTypography variant="link" >@</HvTypography>
+                                                            <HvTypography variant="link" onClick={(e)=>{handleBindNavigation(e, item?.binding?.path)}}>@</HvTypography>
                                                         </HvTooltip>
                                                     )}
                                                 </>
