@@ -41,7 +41,7 @@ stages:
             displayName: "npm install"
           - task: replacetokens@5
             inputs:
-              targetFiles: '**/*.env,**/*.conf'
+              targetFiles: '**/*.env,**/nginx.conf'
               encoding: 'auto'
               tokenPattern: 'default'
               writeBOM: true
@@ -74,8 +74,8 @@ stages:
               action: 'Build an image'
               dockerFile: 'Dockerfile'
               buildArguments: |
-                BuildPath="$(Pipeline.Workspace)/s/build",
-                NginxPath="$(Pipeline.Workspace)/s/nginx.conf
+                BLDPath="$(Pipeline.Workspace)/s/build",
+                NGXPath="$(Pipeline.Workspace)/s/nginx.conf"
               imageName: '$(Build.Repository.Name):$(Build.SourceVersion)'
 
           - task: Docker@0
@@ -90,7 +90,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }}, true))
+        condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }}, true))
         displayName: Deploy Job
         steps:
           - task: replacetokens@4
