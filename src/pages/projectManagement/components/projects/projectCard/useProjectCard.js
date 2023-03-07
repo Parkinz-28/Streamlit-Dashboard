@@ -17,13 +17,12 @@ import {
 } from "../../../../../core/services/dataService/projects/queries";
 import { useMsal } from "@azure/msal-react";
 import { useSelector } from "react-redux";
-import { useNavigate, createSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../../core/routeConstants";
-import { EXECUTION_GROUP, TENDER_GROUP, EXPORT_GROUP } from "../../../../../core/constants";
-import { workspaceStageType } from "../../../../../core/enums";
+import { getSelectedGroup } from "../../../../../core/utilities/misc";
 
 
-const useProjectCard = ({ allProjectsRefetch }) => {
+const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
    * State displaying popper Menu,
    */
@@ -268,15 +267,10 @@ const useProjectCard = ({ allProjectsRefetch }) => {
    * Displaying expert group popup
    */
   const handleGropus = (label, data) => {
-    if (label === EXPORT_GROUP) {
-      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}/${workspaceStageType.EXPERT_GROUP}` })
-    }
-    if (label === TENDER_GROUP) {
-      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}/${workspaceStageType.TENDER}` })
-    }
-    if (label === EXECUTION_GROUP) {
-      Navigate({ pathname: `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}/${workspaceStageType.EXECUTION}` })
-    }
+    const selectedFirstStudy = studiesData?.study?.find((e)=>(e.study_id === data?.selected_studies[0]))
+    const baseURL = `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}`;
+    const selectedGroup = getSelectedGroup(label);
+    Navigate({ pathname: `${baseURL}/${selectedGroup}/${selectedFirstStudy?.short_name}` })
   };
 
   /**

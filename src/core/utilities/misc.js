@@ -1,3 +1,6 @@
+import { workspaceStageType } from "../enums";
+import { EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP } from "../constants";
+
 export function createEnum(values) {
     const enumObject = {};
     for (const val of values) {
@@ -13,5 +16,18 @@ export const getRolesByTitleCase = (string) => {
         splitStr[i] = splitStr[i].charAt(0).toUpperCase() + splitStr[i].substring(1);
     }
     return splitStr.join(' ');
+}
+
+export const getSelectedGroup = (label) => {
+    switch(label){
+        case EXPORT_GROUP:
+          return workspaceStageType.EXPERT_GROUP
+        case TENDER_GROUP:
+          return workspaceStageType.TENDER
+        case EXECUTION_GROUP:
+          return workspaceStageType.EXECUTION
+        default:
+            return ""
+      }
 }
 

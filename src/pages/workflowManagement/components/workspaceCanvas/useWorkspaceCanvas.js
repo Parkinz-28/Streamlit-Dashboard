@@ -2,7 +2,7 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { useEdgesState, useNodesState } from "reactflow";
-import { taskNodeTypes, taskExecutionStatus } from "../../../../core/enums";
+import { taskNodeTypes } from "../../../../core/enums";
 import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
@@ -32,7 +32,7 @@ const useWorkspaceCanvas = (props) => {
   const [nodeText, setNodeText] = useState("");
   const [textNodeId, setTextNodeId] = useState("");
   const [fontSize, setFontSize] = useState("");
-  const { urlProjectId } = useParams();
+  const { urlProjectId , projectStage} = useParams();
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState("default");
   const [snackMessage, setSnackMessage] = useState("");
@@ -236,6 +236,7 @@ const useWorkspaceCanvas = (props) => {
       } 
       else {
         setPanel(false);
+      props.setSearchParams({})
         let nodeId = nextNodeId.toString()
   
         const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
@@ -272,6 +273,7 @@ const useWorkspaceCanvas = (props) => {
     });
 
   const unSelectAllNodes = () => {
+    props.setSearchParams({})
     reactFlowInstance.setNodes(reactFlowInstance.getNodes().map((value, index) => {
       value.selected = false;
       return value;
@@ -291,10 +293,11 @@ const useWorkspaceCanvas = (props) => {
 
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
-    if(isDirty === true) {
+      if(isDirty === true) {
       setConfirmationModalTrue()
     }
     else {
+    props.setSearchParams({expand: node?.data?.label.toLowerCase()})
       props.nodeSelection(node);
     if (node.type === taskNodeTypes.text) {
       event.preventDefault();
@@ -598,6 +601,7 @@ const useWorkspaceCanvas = (props) => {
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
         props.setStudyId(study.study_id);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
       }
       props.setStudyFlag(!props.studyFlag)
       
@@ -622,6 +626,7 @@ const useWorkspaceCanvas = (props) => {
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
         props.setStudyId(study.study_id);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
       }
       props.setStudyFlag(!props.studyFlag)
       if (workSpaceSliceInfo.projectIconClick) {
