@@ -154,6 +154,7 @@ const WorkSpaceCanvas = (props) => {
                 onNodeDoubleClick={(event, node) => openTextNode(event, node)}
                 onPaneContextMenu={paneContextHandler}
                 deleteKeyCode={null}
+                nodesDraggable={!props.isProjectArchived}
               >
                 <Background />
                 {!props.isProjectArchived && <><Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
@@ -180,7 +181,7 @@ const WorkSpaceCanvas = (props) => {
           variant={variant}
         />
         {/* Node and Canvas context menu */}
-        <ContextMenu
+        {!props.isProjectArchived && <ContextMenu
           position={position}
           openContext={openContext}
           setOpenContext={setOpenContext}
@@ -196,7 +197,7 @@ const WorkSpaceCanvas = (props) => {
           deleteNodeConfirmation={deleteNodeConfirmation}
           deletNodeConfirmation={deletNodeConfirmation}
           deleteNodeConfirmationClose={deleteNodeConfirmationClose}
-        />
+        />}
       </div>
   );
 };

@@ -72,7 +72,7 @@ const useWorkspaceCanvas = (props) => {
   },[workSpaceSliceInfo.projectIconClick,workSpaceSliceInfo.isControlPanelChangesSaved])
 
   const keydownHandler = (event) => {
-    if(event.ctrlKey && event.key.toLowerCase() === "s") {
+    if(!props.isProjectArchived && event.ctrlKey && event.key.toLowerCase() === "s") {
       event.preventDefault();
       reactFlowWrapper.current.focus();
       if(openConfirmationDialog){

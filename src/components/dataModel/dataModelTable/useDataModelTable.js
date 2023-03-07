@@ -159,7 +159,7 @@ const useDataModelTable = (props, classes) => {
                                     <div className={!item.binding?.path ? classes.inputInlineEdit : classes.inputInlineBinding } key={index}>
                                         {item.ui_type == dataModelInputTypeEnum.Textbox &&
                                         <>
-                                            {props.type !== OUTPUT &&
+                                            {(!props.isProjectArchived || item.binding?.path) && props.type !== OUTPUT &&
                                                 <>
                                                 {!item.binding?.path ? 
                                                     (<HvButton
