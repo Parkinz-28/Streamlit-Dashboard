@@ -29,7 +29,7 @@ const useStyles = makeStyles((theme) => ({
         }
     },
     singleDropDown:{
-        width: 101,
+        width: 171,
         "& .HvBaseDropdown-header": {
             border: "none",
             height: "32px",
@@ -38,7 +38,6 @@ const useStyles = makeStyles((theme) => ({
         },
     },
     singleTextbox:{
-        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         width: "101px",
         marginLeft:0,
@@ -49,6 +48,7 @@ const useStyles = makeStyles((theme) => ({
             backgroundColor: "none",
         },
         "& .HvBaseInput-input": {
+            textAlign:"right",
             marginLeft: 5,
             marginRight: 5
         }
@@ -180,7 +180,7 @@ const useStyles = makeStyles((theme) => ({
         }
     },
     checkBox:{
-        marginRight:100,
+        marginRight:170,
         position: "relative",
         borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
     },
