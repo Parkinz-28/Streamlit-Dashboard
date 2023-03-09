@@ -4,7 +4,7 @@ import { useLazyQuery } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT } from "../../../core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK } from "../../../core/constants";
 import { createParameters } from "../../../core/utilities/dataModelUtilities";
 import { focusNextElement } from "../../../core/utilities/focusNextElement";
 import { useTranslation } from 'react-i18next';
@@ -29,6 +29,7 @@ const useDataBinding = (props) => {
   const [operator, setOperator] = useState('*');
   const [path, setPath] = useState("");
   const [sourceParamValue, setSourceParamValue] = useState(EMPTY_VAL);
+  const [sourceParamUnitValue, setSourceParamUnitValue] = useState("");
 
   // Fill all node details in suggestion
   props.nodes?.filter((arr) => {
@@ -53,7 +54,7 @@ const useDataBinding = (props) => {
     targetUnitOperatorValue: yup
       .string(),
     targetUnitValue: yup
-      .string()
+      .number()
   });
 
   const {
@@ -77,9 +78,13 @@ const useDataBinding = (props) => {
 
   // clear parameter value on task change
   useEffect(() => {
+    if(taskValue === "" || taskValue === undefined ){
+      setParameter([]);
+    }
     if (paramValue !== "") {
       setParamValue("");
       setTargetValue(t("BoundDataMsg"));
+      setParameter([]);
     }
   }, [taskValue]);
 
@@ -97,9 +102,10 @@ const useDataBinding = (props) => {
         setValue(BIND_VALUE, output[pVal].VALUE);
         setTargetValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
         setSourceParamValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
+        setSourceParamUnitValue(output[pVal].guiunit ? output[pVal].guiunit : "");
         const targetUnitVal = getValues(t("Unit"));
         if (targetUnitVal && output[pVal].guiunit && targetUnitVal !== output[pVal].guiunit) {
-          setSourceTargetUnit(true);
+        setSourceTargetUnit(true);
         }
       };
     }else{
@@ -110,7 +116,7 @@ const useDataBinding = (props) => {
   }, [paramValue]);
 
   useEffect(() => {
-    if (sourceTargetUnit && targetValue != t("BoundDataMsg") && unitTargetValue) {
+    if (sourceTargetUnit && targetValue != t("BoundDataMsg") && unitTargetValue ) {
       const pVal = paramValue?.split("(")[0]?.trim();
       const val = output[pVal]?.VALUE;
       let result;
@@ -118,6 +124,8 @@ const useDataBinding = (props) => {
         try{
           if(operator === "-" && unitTargetValue < 0 ){
             result = eval(val + "+" + unitTargetValue)
+          }else if(operator === undefined){
+            result = val; 
           }else{
             result = eval(val + operator + unitTargetValue)  
           }
@@ -145,6 +153,7 @@ const useDataBinding = (props) => {
     setSuggestionList(newList);
     setOpen(newList.length > 0);
     setTaskValue(val);
+    setValue(BIND_TASK, val, { shouldValidate: true });
   };
 
   // Handle task selection from suggestion
@@ -182,6 +191,7 @@ const useDataBinding = (props) => {
   const handleParamChange = (e, val) => {
     const matches = parameter.filter((v) => v.toUpperCase().startsWith(val.toUpperCase()));
     const newList = val.length >= 1 ? matches : [];
+    setValue(BIND_PARAM, val, { shouldValidate: true });
     setSuggestionParamList(newList);
     setOpenParam(newList.length > 0);
     setParamValue(val);
@@ -202,7 +212,9 @@ const useDataBinding = (props) => {
   };
 
   const onSubmit = (data) => {
-    props.boundDataCallBack(data, path, sourceParamValue);
+    const selectedSourceNode = props?.nodes?.filter(obj =>  obj?.data?.label === data?.task);
+    const sourceNodeId = selectedSourceNode[0]?.data?.id;
+    props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId);
     props.setOpenDataBindingDialog(false);
     props.setUnitValue([]);
   }

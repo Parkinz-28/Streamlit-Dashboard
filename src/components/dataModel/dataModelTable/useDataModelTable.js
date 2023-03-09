@@ -21,7 +21,7 @@ const useDataModelTable = (props, classes) => {
     const [variant, setVariant] = useState('default');
     const [snackMessage, setSnackMessage] = useState('');
 
-    const boundDataCallBack = (data, boundpath, sourceParamValue) => {
+    const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId) => {
         if(isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL){
             setVariant(ERROR);
             setSnackMessage(t("BindingDataTypeErrorMsg"));
@@ -29,25 +29,25 @@ const useDataModelTable = (props, classes) => {
             return;
         }
         const path = boundedPath.split(".");
-        const value = {"path": boundpath,
+        const value = {"sourceNodeId":sourceNodeId ? sourceNodeId : "",
+                       "path": boundpath ? boundpath : "",
                        "unit_conversion":{
-                            "operator": data?.targetUnitOperatorValue,
-                            "operand": data?.targetUnitValue,
-                            "unit": data?.Unit,
-                            "sourceValue": sourceParamValue 
+                            "operator": data?.targetUnitOperatorValue ? data?.targetUnitOperatorValue : "" ,
+                            "operand": data?.targetUnitValue ? data?.targetUnitValue : data?.targetUnitValue === 0 ? 0 : "",
+                            "sourceUnit": sourceParamUnitValue ? sourceParamUnitValue : "",
+                            "sourceValue": sourceParamValue ? sourceParamValue : sourceParamValue === 0 ? 0 :""
                         }
-                      };              
+                      };
         updateBindingDataInJson(path, BINDING, value);
     }
 
-    const boundedValue= (path, value, operator = "", operand = "", unit)=>{
-        let result;
+    const boundedValue= ( value, operator = "", operand = "")=>{
         let outPut;
-        if(value !== EMPTY_VAL && !isNaN(operand)){
-            result = eval(value + operator + operand);
-            outPut = `@${path}(${result} ${unit})`;
+        if(value !== EMPTY_VAL && !isNaN(operand) && operator !== undefined && operator !== "" && operand !== undefined && operand !== ""){
+
+            outPut = eval(value + operator + operand);
         }else{
-            outPut = `@${path}(${value} ${unit})`;
+            outPut = value;
         }
         return outPut;
     }
@@ -187,7 +187,7 @@ const useDataModelTable = (props, classes) => {
                                                             className={`${classes.bindingStyle} ${classes.bindingBtnStyle}`}
                                                             title={ 
                                                                 <HvTypography>
-                                                                    {boundedValue(item?.binding?.path, item?.binding?.unit_conversion?.sourceValue, item?.binding?.unit_conversion?.operator, item?.binding?.unit_conversion?.operand, item?.binding?.unit_conversion?.unit)}
+                                                                    {`${item?.binding?.path}(${item?.binding?.unit_conversion?.sourceValue} ${item?.binding?.unit_conversion?.sourceUnit})`}
                                                                 </HvTypography> 
                                                             }>
                                                             <HvTypography variant="link" >@</HvTypography>
@@ -234,7 +234,7 @@ const useDataModelTable = (props, classes) => {
                                                         </div>    
                                                     </HvTooltip>):
                                                     (<HvTypography variant="link" className={classes.bindingStyle}>
-                                                        <HvOverflowTooltip data={item.value} />
+                                                        <HvOverflowTooltip data={boundedValue(item?.binding?.unit_conversion?.sourceValue, item?.binding?.unit_conversion?.operator, item?.binding?.unit_conversion?.operand)} />
                                                     </HvTypography>)}
                                                 </>
                                             </div>

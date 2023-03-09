@@ -141,7 +141,12 @@ const useStyles = makeStyles((theme) => ({
           marginRight: 8} 
         }
       }
+  },
+  oprandInputStyle:{
+    "& .HvInput-adornmentsBox":{
+      display: 'none'
     }
+  }
 }));
 
 const DataBindingView = (props) => {
@@ -151,11 +156,10 @@ const DataBindingView = (props) => {
   const { handleTaskChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
     inputRef, setOpen, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, 
-    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit } = useDataBinding(props);
+    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit} = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.status === 'Success' ? parser(`<span></span>${data.label}`) : parser(`<strong></strong>${data.label}`), taskId: data.taskId })).slice(0, 6);  
   const paramValues = suggestionParamList.map((label, id) => ({ id: String(id), label })).slice(0, 6);
-
   return (
     <HvDialog
       open={props.openDataBindingDialog}
@@ -194,7 +198,7 @@ const DataBindingView = (props) => {
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}
                             onBlur={(evt, value) => {
-                              setValue(name, value, { shouldValidate: true })
+                              setValue(name, value, { shouldValidate: true });
                             }
                             }
                           />
@@ -285,12 +289,20 @@ const DataBindingView = (props) => {
                           render={({ field: { name } }) => (
                         <HvInput
                           name= {name}
-                          value={unitTargetValue}
+                          value={unitTargetValue ? unitTargetValue.toString() : 1  }
                           id={"unitConversionInput"}
-                          className={appStyles.inputDefaultStyle}
-                          onChange={(e) => { 
-                            setValue(name, e.target.value);
-                            setUnitTargetValue(e.target.value) 
+                          className={`${appStyles.inputDefaultStyle} ${classes.oprandInputStyle}`}
+                          type="number"
+                          onChange={(e) => {
+                            if(!isNaN(e.target.value)){ 
+                              setValue(name, e.target.value);
+                              setUnitTargetValue(e.target.value);
+                            }
+                            if(e.target.value === undefined || e.target.value === "")
+                            {
+                              setValue(name, null);
+                              setUnitTargetValue(null);
+                            } 
                           }}
                         />)
                       } />
