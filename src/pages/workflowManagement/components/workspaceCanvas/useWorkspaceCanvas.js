@@ -32,7 +32,7 @@ const useWorkspaceCanvas = (props) => {
   const [nodeText, setNodeText] = useState("");
   const [textNodeId, setTextNodeId] = useState("");
   const [fontSize, setFontSize] = useState("");
-  const { urlProjectId } = useParams();
+  const { urlProjectId , projectStage} = useParams();
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState("default");
   const [snackMessage, setSnackMessage] = useState("");
@@ -50,7 +50,9 @@ const useWorkspaceCanvas = (props) => {
   const [nextNodeId, setnextNodeId] = useState()
   const [stageData, setTempStage] = useState()
   const [studyOrStageLabel, setStudyOrStageLabel] = useState();
+  const [isDirty, setIsDirty] = useState(false);
 
+  const [dataBindingNodes, setDataBindingNodes] = useState(props?.currentWorkspace?.workspace_jsonb?.nodes);
   const Navigate = useNavigate();
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? SIMPLE_POPPER : undefined;
@@ -63,9 +65,14 @@ const useWorkspaceCanvas = (props) => {
     }
   }, [workSpaceSliceInfo.projectIconClick]);
 
+  useEffect(() => {
+    if (workSpaceSliceInfo.isControlPanelChangesSaved && workSpaceSliceInfo.projectIconClick) {
+        setConfirmationDialog(true);
+    }
+  },[workSpaceSliceInfo.projectIconClick,workSpaceSliceInfo.isControlPanelChangesSaved])
+
   const keydownHandler = (event) => {
-    let charCode = String.fromCharCode(event.which).toLowerCase();
-    if ((event.ctrlKey || event.metaKey) && charCode === 's') {
+    if(!props.isProjectArchived && event.ctrlKey && event.key.toLowerCase() === "s") {
       event.preventDefault();
       reactFlowWrapper.current.focus();
       if(openConfirmationDialog){
@@ -79,12 +86,24 @@ const useWorkspaceCanvas = (props) => {
     }
   };
 
+  /**
+   * function to set modal and panel to true when isDirty is true
+   */
+  const setConfirmationModalTrue = () => {
+    setConfirmationDialog(true);
+    setPanel(true)
+  }
 
   const escFunction = (event) => {
     if (event.key === ESCAPE) {
+      if(isDirty === true) {
+        setConfirmationModalTrue()
+      } 
+      else {
         setOpenDrawer(false);
         setPanel(false)
         unSelectAllNodes();
+      }
     }
 };
 
@@ -98,7 +117,7 @@ const useWorkspaceCanvas = (props) => {
       const addCustom = allTaskNodes.nodes.map(
         element =>
         (
-          { ...element, data: { ...element.data, setTaskNodeText, setTaskNodeId, setTaskNodeStatus } })
+          { ...element, data: { ...element.data ,textNodeHandler, setTaskNodeText, setTaskNodeId, setTaskNodeStatus } })
       )
 
       const newWorkSpaceObj = {
@@ -112,7 +131,7 @@ const useWorkspaceCanvas = (props) => {
         nextNodeId: allTaskNodes.nextNodeId
       }
 
-
+      setDataBindingNodes(addCustom);
       onRestore(newWorkSpaceObj);
     }
   }, [props.currentWorkspace.workspace_jsonb, reactFlowInstance]);
@@ -160,6 +179,7 @@ const useWorkspaceCanvas = (props) => {
             data: {
               description: node.data.description,
               taskName: node.data.taskName,
+              version: node.data.version,
               id: node.id,
               label: taskNodeText,
               taskId: node.data.taskId,
@@ -170,7 +190,8 @@ const useWorkspaceCanvas = (props) => {
               taskNodeText,
               setReverseValue,
               setSaveButton: props.setSaveButton,
-              setTaskNodeStatus
+              setTaskNodeStatus,
+              taskNodeStatus
             },
           };
         })
@@ -181,8 +202,7 @@ const useWorkspaceCanvas = (props) => {
   // TO register focus on canvas 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      let charCode = String.fromCharCode(event.which).toLowerCase();
-      if ((event.ctrlKey || event.metaKey) && charCode === 's') {
+      if (event.ctrlKey && event.key.toLowerCase() === "s") {
         event.preventDefault();
         reactFlowWrapper.current.focus();
         if(!props.saveButton){
@@ -196,62 +216,89 @@ const useWorkspaceCanvas = (props) => {
     };
   }, []);
 
+  useEffect(() => {
+    if(taskNodeStatus){
+      let tempBindData = nodes;
+      let dataNodesId = nodes?.findIndex((item) => item.id == taskNodeStatus?.task_instance_execution[0]?.task_instance_id)
+       if(dataNodesId !== -1){
+         tempBindData[dataNodesId].execution_status = taskNodeStatus?.task_instance_execution[0]?.execution_status
+         setDataBindingNodes(tempBindData); 
+        } 
+      }
+    },[taskNodeStatus, panel])
+
 
   const addTextNode = (
     (event) => {
       event.preventDefault();
-      setPanel(false);
-      let nodeId = nextNodeId.toString()
-
-      const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
-
-      // check if the dropped element is valid
-      const position = reactFlowInstance.project({
-        x: event.clientX - reactFlowBounds.left,
-        y: event.clientY - 85 - reactFlowBounds.top,
-      });
-
-      if (addText) {
-        const newNode = {
-          id: nodeId,
-          type: taskNodeTypes.text,
-          position,
-          data: {
-            textValue: "",
-            textNodeHandler,
-            fontSize: SMALL,
-            setFontSize,
-          },
-        };
-
-        reactFlowInstance.addNodes(newNode);
-        setNodeText("")
-        setFontSize("")
-        props.setSaveButton(false);
-        setnextNodeId(nextNodeId + 1)
-        setAddText(false);
+      if(isDirty === true) {
+        setConfirmationModalTrue()
+      } 
+      else {
+        setPanel(false);
+      props.setSearchParams({})
+        let nodeId = nextNodeId.toString()
+  
+        const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+  
+        // check if the dropped element is valid
+        const position = reactFlowInstance.project({
+          x: event.clientX - reactFlowBounds.left,
+          y: event.clientY - 85 - reactFlowBounds.top,
+        });
+  
+        if (addText) {
+          const newNode = {
+            id: nodeId,
+            type: taskNodeTypes.text,
+            position,
+            data: {
+              textValue: "",
+              textNodeHandler,
+              fontSize: SMALL,
+              setFontSize,
+            },
+          };
+  
+          reactFlowInstance.addNodes(newNode);
+          setNodeText("")
+          setFontSize("")
+          props.setSaveButton(false);
+          setnextNodeId(nextNodeId + 1)
+          setAddText(false);
+        }
+        setTextNodeId(nodeId);
       }
-      setTextNodeId(nodeId);
 
     });
 
   const unSelectAllNodes = () => {
+    props.setSearchParams({})
     reactFlowInstance.setNodes(reactFlowInstance.getNodes().map((value, index) => {
       value.selected = false;
       return value;
     }));
   }
   const handleOpenDrawer = () => {
-    setOpenDrawer(true);
-    unSelectAllNodes();
-    setPanel(false);
-    props.nodeSelection(null);
+    if(isDirty === true) {
+      setConfirmationModalTrue()
+    } else {
+      setOpenDrawer(true);
+      unSelectAllNodes();
+      setPanel(false);
+      props.nodeSelection(null);
+    }
+   
   };
 
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
-  
-    props.nodeSelection(node);
+      if(isDirty === true) {
+      setConfirmationModalTrue()
+    }
+    else {
+    props.setSearchParams({expand: node?.data?.label.toLowerCase()})
+      props.nodeSelection(node);
     if (node.type === taskNodeTypes.text) {
       event.preventDefault();
       event.stopPropagation();
@@ -263,6 +310,8 @@ const useWorkspaceCanvas = (props) => {
       setOpenDrawer(false);
       handleOpenPanel();
     }
+    }
+    
   };
 
 
@@ -349,7 +398,7 @@ const useWorkspaceCanvas = (props) => {
         type: taskNodeTypes.task,
         position,
         data: {
-          label: `${data?.task_name} ${counter === 0 ? "" : counter}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name,
+          label: `${data?.task_name} ${counter === 0 ? "" : counter}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name, version: data?.version,
           workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus
         },
       }
@@ -471,6 +520,7 @@ const useWorkspaceCanvas = (props) => {
     props.setSaveButton(false)
     setOpenContext(false)
     setAnchorEl(false)
+    setPanel(false)
   }
 
 
@@ -539,35 +589,51 @@ const useWorkspaceCanvas = (props) => {
 
   // handle Save confirmation Dialog  and save the workspace details
   const handleSaveConfirmation = () => {
-    handleSaveClick();
-    if (studyOrStageLabel === STAGE) {
-      props.setStage(stageData);
+    if(isDirty === true) {
+      setConfirmationDialog(false)
+      setPanel(false)
     }
-    if (studyOrStageLabel === STUDY) {
-      setSelection(index);
-      props.setStudyId(study.study_id);
+    else {
+      handleSaveClick();
+      if (studyOrStageLabel === STAGE) {
+        props.setStage(stageData);
+      }
+      if (studyOrStageLabel === STUDY) {
+        setSelection(index);
+        props.setStudyId(study.study_id);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
+      }
+      props.setStudyFlag(!props.studyFlag)
+      
     }
-    props.setStudyFlag(!props.studyFlag)
     if (workSpaceSliceInfo.projectIconClick) {
       Navigate(`/${ROUTECONTANT.PROJECT}`)
     }
     dispatch(setProjectIconClick(false));
+    setIsDirty(false);
   }
+  
   // handle cancel confirmation Dialog Close and refetch the workspace details
   const confirmationDialogClose = () => {
-    props.setSaveButton(true)
-    if (studyOrStageLabel === STAGE) {
-      props.setStage(stageData);
+    if (isDirty === true) {
+      setConfirmationDialog(false);
     }
-    if (studyOrStageLabel === STUDY) {
-      setSelection(index);
-      props.setStudyId(study.study_id);
+    else {
+      props.setSaveButton(true)
+      if (studyOrStageLabel === STAGE) {
+        props.setStage(stageData);
+      }
+      if (studyOrStageLabel === STUDY) {
+        setSelection(index);
+        props.setStudyId(study.study_id);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
+      }
+      props.setStudyFlag(!props.studyFlag)
+      if (workSpaceSliceInfo.projectIconClick) {
+        Navigate(`/${ROUTECONTANT.PROJECT}`)
+      }
+      dispatch(setProjectIconClick(false));
     }
-    props.setStudyFlag(!props.studyFlag)
-    if (workSpaceSliceInfo.projectIconClick) {
-      Navigate(`/${ROUTECONTANT.PROJECT}`)
-    }
-    dispatch(setProjectIconClick(false));
   }
 
   const findDuplicate = () => {
@@ -607,6 +673,23 @@ const useWorkspaceCanvas = (props) => {
     }, [ref, addText]);
   }
 
+  /**
+   * function to set confirmation modal to true
+   */
+  const handleConfirmationModal = () => {
+    setConfirmationDialog(true);
+  }
+
+  /**
+   * function to set confirmation modal to true when click of drawer
+   */
+  const displayConfirmationPopup = () => {
+    if(isDirty === true) {
+      setConfirmationDialog(true);
+    }
+  }
+
+ 
   return {
     reactFlowWrapper,
     addTextNode,
@@ -668,7 +751,13 @@ const useWorkspaceCanvas = (props) => {
     deleteNodeConfirmation,
     deletNodeConfirmation,
     deleteNodeConfirmationClose,
-    setTempStage
+    setTempStage,
+    handleConfirmationModal,
+    isDirty,
+    setIsDirty,
+    displayConfirmationPopup,
+    dataBindingNodes, 
+    setDataBindingNodes
   };
 };
 

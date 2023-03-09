@@ -24,7 +24,7 @@ const useCalculateButton = (props) => {
   
   useEffect(()=>{
     if(props?.executionStatus == taskExecutionStatus.Success
-       || props?.executionStatus == taskExecutionStatus.Failed){
+       || props?.executionStatus == taskExecutionStatus.Failed || props?.executionStatus == taskExecutionStatus.NotExecuted){
         setCalculating(false);
        }else if(props?.executionStatus == taskExecutionStatus.Queued
         || props?.executionStatus == taskExecutionStatus.Calculating){
@@ -108,6 +108,7 @@ const setCalculateFailedState = () => {
       }).catch(error => {
         setCalculateFailedState();
       });
+      props.setIsDirty(false);
   });
 
   const handleCancelCalculate = () => {

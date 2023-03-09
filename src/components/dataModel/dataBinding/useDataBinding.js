@@ -1,0 +1,230 @@
+import { useState, useRef, useEffect } from "react";
+import { GET_TASK_DETAILS } from "../../../core/services/dataService/workSpace/queries";
+import { useLazyQuery } from "@apollo/client";
+import * as yup from "yup";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useForm } from "react-hook-form";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK } from "../../../core/constants";
+import { createParameters } from "../../../core/utilities/dataModelUtilities";
+import { focusNextElement } from "../../../core/utilities/focusNextElement";
+import { useTranslation } from 'react-i18next';
+
+const useDataBinding = (props) => {
+  const suggestions = [];
+  const { t } = useTranslation();
+  const [parameter, setParameter] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [openParam, setOpenParam] = useState(false);
+  const [suggestionList, setSuggestionList] = useState([]);
+  const [suggestionParamList, setSuggestionParamList] = useState([]);
+  const [taskValue, setTaskValue] = useState("");
+  const [paramValue, setParamValue] = useState("");
+  const inputRef = useRef(null);
+  const inputParamRef = useRef(null);
+  const [getTaskDetails, { loading }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
+  const [output, setOutput] = useState({});
+  const [targetValue, setTargetValue] = useState(t("BoundDataMsg"));
+  const [sourceTargetUnit, setSourceTargetUnit] = useState(false);
+  const [unitTargetValue, setUnitTargetValue] = useState(1);
+  const [operator, setOperator] = useState('*');
+  const [path, setPath] = useState("");
+  const [sourceParamValue, setSourceParamValue] = useState(EMPTY_VAL);
+  const [sourceParamUnitValue, setSourceParamUnitValue] = useState("");
+  const [taskName, setTaskName] = useState("");
+
+  // Fill all node details in suggestion
+  props.nodes?.filter((arr) => {
+    if (arr.type === TASK.toLowerCase() && !arr.selected) {
+      suggestions.push({
+        id: arr.id,
+        label: arr.data.label,
+        taskId: arr.data.taskId,
+        status: arr?.execution_status
+      });
+    }
+  });
+
+  // Form validation
+  const schema = yup.object().shape({
+    task: yup
+      .string()
+      .required(t("TaskMsg")),
+    parameter: yup
+      .string()
+      .required(t("ParamMsg")),
+    targetUnitOperatorValue: yup
+      .string(),
+  });
+
+  const {
+    handleSubmit,
+    formState: { errors },
+    control,
+    setValue,
+    getValues
+  } = useForm({
+    resolver: yupResolver(schema),
+    defaultValues: {
+      targetUnitOperatorValue: operator,
+      targetUnitValue: unitTargetValue
+    }
+  });
+
+  // set target unit value initially
+  useEffect(() => {
+    setValue(t("Unit"), props.unitValue[0]?.label);
+  }, []);
+
+  // clear parameter value on task change
+  useEffect(() => {
+    if(taskValue === "" || taskValue === undefined ){
+      setParameter([]);
+    }
+    if (paramValue !== "") {
+      setParamValue("");
+      setTargetValue(t("BoundDataMsg"));
+      setParameter([]);
+    }
+  }, [taskValue]);
+
+  // Take updated value on parameter chage 
+  useEffect(() => {
+    if (paramValue) {
+      const pVal = paramValue?.split("(")[0]?.trim();
+      if (pVal === "") {
+        setSourceTargetUnit(false);
+        setTargetValue(t("BoundDataMsg"));
+        setUnitTargetValue(1);
+      };
+      if (output.hasOwnProperty(pVal)) {
+        setPath(output[pVal].path);
+        setValue(BIND_VALUE, output[pVal].VALUE);
+        setTargetValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
+        setSourceParamValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
+        setSourceParamUnitValue(output[pVal].guiunit ? output[pVal].guiunit : "");
+        const targetUnitVal = getValues(t("Unit"));
+        if (targetUnitVal && output[pVal].guiunit && targetUnitVal !== output[pVal].guiunit) {
+        setSourceTargetUnit(true);
+        }
+      };
+    }else{
+      setSourceTargetUnit(false);
+      setTargetValue(t("BoundDataMsg"));
+      setUnitTargetValue(1);
+    };
+  }, [paramValue]);
+
+  useEffect(() => {
+    if (sourceTargetUnit && targetValue != t("BoundDataMsg") && unitTargetValue ) {
+      const pVal = paramValue?.split("(")[0]?.trim();
+      const val = output[pVal]?.VALUE;
+      let result;
+      if(val && !isNaN(val) && !isNaN(unitTargetValue)){
+        try{
+          if(operator === "-" && unitTargetValue < 0 ){
+            result = eval(val + "+" + unitTargetValue)
+          }else if(operator === undefined){
+            result = val; 
+          }else{
+            result = eval(val + operator + unitTargetValue)  
+          }
+        }catch(error){
+
+        };
+        setTargetValue(result);
+        setValue(BIND_VALUE, result);
+      }
+    }
+  }, [unitTargetValue, operator]);
+
+  const parseStatus = (name) => {
+    return errors?.[name] ? INVALID : VALID;
+  };
+
+  const parseStatusMessage = (name) => {
+    return errors?.[name]?.message || "";
+  };
+
+  // Handle Task change
+  const handleTaskChange = (e, val) => {
+    const matches = suggestions?.filter((v) => v.label.toUpperCase().startsWith(val.toUpperCase()));
+    const newList = val.length >= 1 ? matches : [];
+    setSuggestionList(newList);
+    setOpen(newList.length > 0);
+    setTaskValue(val);
+    setValue(BIND_TASK, val, { shouldValidate: true });
+  };
+
+  // Handle task selection from suggestion
+  const handleSelection = (e, val) => {
+    setOpen(false);
+    setTaskValue(val?.label[1]);
+    inputRef?.current?.focus();
+    getTaskDetails({
+      variables: {
+        "objects": {
+          "workspace_id": props.workspaceId,
+          "task_instance_id": val.id,
+          "task_id": val.taskId,
+        }
+      }
+    }, {
+      fetchPolicy: 'network-only'
+    }).then((res) => {
+      let outputData = {};
+      let taskName = val.label[1];
+      setTaskName(taskName);
+      createParameters(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
+      setOutput(outputData);
+      const result = Object.entries(outputData).map((data) => {
+        return `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`
+      });
+      setParameter(result);
+      focusNextElement();
+    }).catch(err => {
+      setParamValue("");
+      setTargetValue(t("BoundDataMsg"));
+    });
+  };
+
+  //Handle Parameter change
+  const handleParamChange = (e, val) => {
+    const matches = parameter.filter((v) => v.toUpperCase().startsWith(val.toUpperCase()));
+    const newList = val.length >= 1 ? matches : [];
+    setValue(BIND_PARAM, val, { shouldValidate: true });
+    setSuggestionParamList(newList);
+    setOpenParam(newList.length > 0);
+    setParamValue(val);
+  };
+
+  // Handle parameter selection from suggestion
+  const handleParamSelection = (e, val) => {
+    setOpenParam(false);
+    setParamValue(val.label);
+    inputParamRef?.current?.focus();
+    focusNextElement();
+  };
+
+  //Dialog close handle
+  const handleClose = () => {
+    props.setOpenDataBindingDialog(false);
+    props.setUnitValue([]);
+  };
+
+  const onSubmit = (data) => {
+    const selectedSourceNode = props?.nodes?.filter(obj =>  obj?.data?.label === data?.task);
+    const sourceNodeId = selectedSourceNode[0]?.data?.id;
+    props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
+    props.setOpenDataBindingDialog(false);
+    props.setUnitValue([]);
+  }
+
+  return {
+    handleTaskChange, handleSelection, open, suggestionList, setSuggestionList, taskValue, openParam,
+    setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, setUnitTargetValue,
+    handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
+    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, operator, unitTargetValue
+  };
+
+};
+export default useDataBinding;

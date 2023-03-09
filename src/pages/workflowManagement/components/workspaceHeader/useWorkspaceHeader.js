@@ -1,12 +1,12 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { useQuery, useLazyQuery } from "@apollo/client";
-import { GET_ALL_PROJECTS_STAGES, GET_PROJECT_SELECTED_STUDIES } from "../../../../core/services/dataService/workSpace/queries";
+import { useQuery } from "@apollo/client";
+import { GET_ALL_PROJECTS_STAGES } from "../../../../core/services/dataService/workSpace/queries";
 import { useEffect, useState } from "react";
 import ROUTECONTANT from "../../../../core/routeConstants";
 import { STAGE, STUDY } from "../../../../core/constants";
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
-  const { urlProjectId, urlProjectStage } = useParams();
+  const { urlProjectId, studyShortName, projectStage } = useParams();
   let navigate = useNavigate();
   const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
   const stages = [];
@@ -21,38 +21,51 @@ const useWorkspaceHeader = (props) => {
   }, [props.selectedStudies]);
 
   const handleStudyTabsChange = (e, data, index) => {
-    if (props.studyId !== data.study_id) {
-      props.setOpenDrawer(false);
-      props.setPanel(false);
-      props.setStudy(data);
-      if (!props.saveButton) {
-        if(data?.study_id !== props.studyId){
-          props.studyOrStageChange(STUDY);
-          props.setIndex(index)
+    if(props.isDirty=== true) {
+      props.handleConfirmationModal();
+    }
+    else {
+      if (props.studyId !== data.study_id) {
+        props.setOpenDrawer(false);
+        props.setPanel(false);
+        props.setStudy(data);
+        if (!props.saveButton) {
+          if (data?.study_id !== props.studyId) {
+            props.studyOrStageChange(STUDY);
+            props.setIndex(index)
+          }
+        }  else {
+          props.setSelection(index)
+          props.setStudyId(data.study_id);
+          navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${data.short_name}`)
         }
-      } else {
-        props.setSelection(index)
-        props.setStudyId(data.study_id);
       }
     }
+
   };
 
   const handleStageChange = (selection) => {
-    stages.map(obj => selection.label === obj.label);
-    if (!props.saveButton) {
-      if(props.stage !== selection.data){
-        props.setTempStage(selection.data);
-        props.studyOrStageChange(STAGE);
-      }
-    } else{
-       props.setStage(selection.data);
-       props.setStudyFlag(!props.studyFlag);
+    if(props.isDirty=== true) {
+      props.handleConfirmationModal();
     }
-    props.setOpenDrawer(false);
-    props.setPanel(false)
-   
-    navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}`)
-  };
+    else {
+      stages.map(obj => selection.label === obj.label);
+      props.setStage(selection.data);
+      if (!props.saveButton) {
+        if (props.stage !== selection.data) {
+          props.setTempStage(selection.data);
+          props.studyOrStageChange(STAGE);
+        }
+      } else {
+        props.setStage(selection.data);
+        props.setStudyFlag(!props.studyFlag);
+      }
+      props.setOpenDrawer(false);
+      props.setPanel(false);
+      navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}/${studyShortName}`)
+    }
+    }
+    
 
   stageData?.project_stage.map((data) => {
     stages.push({
@@ -62,6 +75,6 @@ const useWorkspaceHeader = (props) => {
     });
   });
 
-  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData };
+  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName };
 }
 export default useWorkspaceHeader;

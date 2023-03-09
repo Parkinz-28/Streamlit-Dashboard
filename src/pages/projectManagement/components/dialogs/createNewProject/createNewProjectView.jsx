@@ -219,7 +219,7 @@ function CreateNewProject(props) {
                 statusMessage={parseStatusMessage(name)}
                 value={element?.stationName}
                 onChange={(evt) => { addStationName(evt, index) }}
-                placeholder={t("TextAreaPlaceHolder")}
+                placeholder={t("DescriptionAreaPlaceHolder")}
                 onBlur={(evt, value) => {
                   setValue(name, value, { shouldValidate: true })
                   setName(value)
@@ -305,9 +305,9 @@ function CreateNewProject(props) {
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
                         onBlur={(evt, value) =>
-                          setValue(name, value, { shouldValidate: true })
+                          setValue(name, value.trim(), { shouldValidate: true })
                         }
-                        onChange={(event, value) =>{setValue(name, value); setKeyDownValue(event.target.value)}}
+                        onChange={(event, value) =>{setValue(name, value.trim()); setKeyDownValue(event.target.value.trim())}}
                       />
                     )}
                   />
@@ -375,7 +375,7 @@ function CreateNewProject(props) {
               {t("Cancel")}
             </HvButton>
             <HvButton id="apply" onClick={(e) => { handleStationCheck() }} category="primary" type="submit">
-              {t("CreateProject")}
+              {Object.keys(props?.selectedProjectData || {}).length ? t("SaveProject") : t("CreateProject")}
             </HvButton>
           </HvDialogActions>
         </form>

@@ -1,10 +1,11 @@
-import { Add, Close, Info } from "@hitachivantara/uikit-react-icons"
+import { Close, Info } from "@hitachivantara/uikit-react-icons"
 import { HvLabel, HvPanel, HvInput, HvAccordion, HvListContainer, HvListItem, HvButton, HvLoading, HvTypography, HvContainer, HvTooltip } from "@hitachivantara/uikit-react-core"
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import { makeStyles } from "@mui/styles";
 import { ICONS } from "../../../../assets/icons/icons";
 import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
 import { useTranslation } from 'react-i18next';
+import { MAX_TASK_DESCRIPTION_LENGTH } from "../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   headerStyle: {
@@ -151,7 +152,9 @@ const WorkspaceDrawer = (props) => {
                         {insideData.description !== "" &&
                           <div className={classes.descriptionListStyle} onMouseMove={() => setTooltipVisibility(true)}>
                             <HvTooltip
-                              title={ tooltipVisibility &&
+                              placement="bottom"
+                              title={ tooltipVisibility 
+                                && insideData.description.length > MAX_TASK_DESCRIPTION_LENGTH &&
                                 <HvTypography>
                                   {insideData.description}
                                 </HvTypography>

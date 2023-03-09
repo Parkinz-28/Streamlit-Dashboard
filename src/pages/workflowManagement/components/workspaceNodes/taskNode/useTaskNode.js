@@ -59,6 +59,7 @@ const useTaskNode = (props) => {
   const onDoubleClick = () => {
     setDisabled(false);
     showBorder(true)
+    setInitialText(props.data.label)
   }
 
   const onClickEvnt = (e) => {

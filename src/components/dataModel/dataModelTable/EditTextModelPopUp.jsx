@@ -41,6 +41,7 @@ const EditTextModelPopUp = (props) => {
     const { t } = useTranslation();
     const modelTitle = props.editInputInfo.path.split('.');
     const value = props.editInputInfo.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n");
+    const disableTextArea = props.isProjectArchived ? true : !props.editInputInfo.isEnabled
     return (
         <div>
             <HvDialog open={props.showTextModel} className={styling.dialogPopUp} onClose={props.handleCancelDialog}>
@@ -56,14 +57,14 @@ const EditTextModelPopUp = (props) => {
                             props.setShowTextModel(false);
                         }}
                     >
-                        <HvTextArea className={!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ''} name="body" readOnly={!props.editInputInfo.isEnabled} defaultValue={value} placeholder={props.editInputInfo?.value_type === FLOAT ? t("EnterNumber") : t("EnterValue")} rows={6} />
+                        <HvTextArea className={!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ''} name="body" readOnly={disableTextArea} defaultValue={value} placeholder={props.editInputInfo?.value_type === FLOAT ? t("EnterNumber") : t("EnterValue")} rows={6} />
                     </form>
                 </HvDialogContent>
-                <HvDialogActions className={styling.dialogAction}>
+                {!props.isProjectArchived && <HvDialogActions className={styling.dialogAction}>
                     <HvButton className={styling.okBtnStyle} type="submit" form="dialog-form" category="ghost">
                         {t("OK")}
                     </HvButton>
-                </HvDialogActions>
+                </HvDialogActions>}
             </HvDialog>
         </div>
     );

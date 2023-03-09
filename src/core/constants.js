@@ -143,6 +143,10 @@ export const PROPS = "props"
 export const GROUP = "Group"
 export const PANEL_HEADER = "panel1bh-header"
 export const PANEL_CONTENT = "panel1bh-content"
+export const BIND_TASK = "task"
+export const BIND_PARAM = "parameter"
+export const BIND_VALUE = "boundValue"
+export const EMPTY_VAL = "--"
 export const DUPLICATE_PROJECT = "duplicateProject"
 export const TASK_STATUS_FAILED = "Failed"
 export const TASK_STATUS_CALCULATING = "Calculating"
@@ -159,14 +163,24 @@ export const VALUE = "value"
 export const OBJECT = "object"
 export const CHECKBOX = "Checkbox"
 export const STAGE = "Stage"
+
+export const INITIAL_OPERATOR_VALUE = [
+    { id: "id-1", label: "*", selected: true },
+    { id: "id-2", label: "/" },
+    { id: "id-3", label: "+" },
+    { id: "id-4", label: "-" },
+]
+export const INPUT = "input"
+
 export const NEXT_NODEID=1
 
 export const ERRORS_MESSAGES = {
     "Required": "This field is required",
     "InvalidInput": "Invalid Input type",
-    "RangeMismatch": ["The value should not be less than [MIN]", "The value should not be less than [MAX]", "Value should not be equal to [VALUE]"]
+    "RangeMismatch": ["The value should not be less than [MIN]", "The value should not be greater than [MAX]", "Value should not be equal to [VALUE]"]
 }
 
+export const BINDING = "binding"
 export const FLOAT = "float"
 export const VECTOR = "vector"
 export const COMPLEX = "complex"
@@ -174,6 +188,8 @@ export const INVALID_VALUE = "invalid value"
 export const STRING = "string"
 export const DOWNLOAD_ASSETS = "DownloadAssets"
 export const EXPORT_TO_CSV = "ExporttoCSV"
-
+export const IS_ERROR_MESSAGE= "isErrorMessages"
+export const MAX_TASK_DESCRIPTION_LENGTH = 35
+export const MAX_CHAR_BINDING_INPUT = 15
 
 
