@@ -238,6 +238,7 @@ const useStyles = makeStyles((theme) => ({
         paddingLeft: 20,
         marginRight: 35,
         fontSize: "larger",
+        textAlign: "left"
     },
     bindingBtnStyle:{
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`

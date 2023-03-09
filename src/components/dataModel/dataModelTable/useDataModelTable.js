@@ -21,7 +21,7 @@ const useDataModelTable = (props, classes) => {
     const [variant, setVariant] = useState('default');
     const [snackMessage, setSnackMessage] = useState('');
 
-    const boundDataCallBack = (data, boundpath, sourceParamValue) => {
+    const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
         if(isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL){
             setVariant(ERROR);
             setSnackMessage(t("BindingDataTypeErrorMsg"));
@@ -29,29 +29,43 @@ const useDataModelTable = (props, classes) => {
             return;
         }
         const path = boundedPath.split(".");
-        const value = {"path": boundpath,
+
+        let pathWithOutNodeLabel;
+        if(taskName !== "" && taskName !== undefined ){
+            pathWithOutNodeLabel = boundedPath.replace(new RegExp('\\b' + taskName + '\\b', 'gi'), '');
+        }
+        const value = {"sourceNodeId":sourceNodeId ? sourceNodeId : "",
+                       "path": pathWithOutNodeLabel ? pathWithOutNodeLabel : "",
                        "unit_conversion":{
-                            "operator": data?.targetUnitOperatorValue,
-                            "operand": data?.targetUnitValue,
-                            "unit": data?.Unit,
-                            "sourceValue": sourceParamValue 
+                            "operator": data?.targetUnitOperatorValue ? data?.targetUnitOperatorValue : "" ,
+                            "operand": data?.targetUnitValue ? data?.targetUnitValue : data?.targetUnitValue === 0 ? 0 : "",
+                            "sourceUnit": sourceParamUnitValue ? sourceParamUnitValue : "",
+                            "sourceValue": sourceParamValue ? sourceParamValue : sourceParamValue === 0 ? 0 :""
                         }
-                      };              
+                      };
         updateBindingDataInJson(path, BINDING, value);
     }
 
-    const boundedValue= (path, value, operator = "", operand = "", unit)=>{
-        let result;
+    const boundedValue= (item)=>{
         let outPut;
-        if(value !== EMPTY_VAL && !isNaN(operand)){
-            result = eval(value + operator + operand);
-            outPut = `@${path}(${result} ${unit})`;
+        if(item?.binding?.unit_conversion?.sourceValue !== EMPTY_VAL && !isNaN(item?.binding?.unit_conversion?.operand) && item?.binding?.unit_conversion?.operator !== undefined && item?.binding?.unit_conversion?.operator !== "" && item?.binding?.unit_conversion?.operand !== undefined && item?.binding?.unit_conversion?.operand !== ""){
+            try{
+                outPut = eval(item?.binding?.unit_conversion?.sourceValue + item?.binding?.unit_conversion?.operator + item?.binding?.unit_conversion?.operand);
+            }catch(error){
+            };
         }else{
-            outPut = `@${path}(${value} ${unit})`;
+            outPut = item?.binding?.unit_conversion?.sourceValue;
         }
         return outPut;
     }
 
+    const boundedPathValue = (item)=>{
+        const result = props.nodes.find((data)=>{
+            return data?.id === item?.binding?.sourceNodeId;
+        });
+        return `${result?.data?.label}.${item?.binding?.path}(${item?.binding?.unit_conversion?.sourceValue} ${item?.binding?.unit_conversion?.sourceUnit})`
+        
+    }
     const handleDataBinding = () => {
         setOpenDataBindingDialog(true);
     }
@@ -187,7 +201,7 @@ const useDataModelTable = (props, classes) => {
                                                             className={`${classes.bindingStyle} ${classes.bindingBtnStyle}`}
                                                             title={ 
                                                                 <HvTypography>
-                                                                    {boundedValue(item?.binding?.path, item?.binding?.unit_conversion?.sourceValue, item?.binding?.unit_conversion?.operator, item?.binding?.unit_conversion?.operand, item?.binding?.unit_conversion?.unit)}
+                                                                    {boundedPathValue(item)}
                                                                 </HvTypography> 
                                                             }>
                                                             <HvTypography variant="link" >@</HvTypography>
@@ -234,7 +248,7 @@ const useDataModelTable = (props, classes) => {
                                                         </div>    
                                                     </HvTooltip>):
                                                     (<HvTypography variant="link" className={classes.bindingStyle}>
-                                                        <HvOverflowTooltip data={item.value} />
+                                                        <HvOverflowTooltip data={boundedValue(item)} />
                                                     </HvTypography>)}
                                                 </>
                                             </div>
