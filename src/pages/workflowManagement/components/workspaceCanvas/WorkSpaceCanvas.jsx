@@ -129,7 +129,7 @@ const WorkSpaceCanvas = (props) => {
   return (
       <div tabIndex={0} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
         <WorkspaceHeaderView isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} setTempStage={setTempStage} studyFlag={props.studyFlag}
-          setStudyFlag={props.setStudyFlag} setStudy={setStudy} studyOrStageChange={studyOrStageChange} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} isProjectArchived={props.isProjectArchived}/>
+          setStudyFlag={props.setStudyFlag} setStudy={setStudy} studyOrStageChange={studyOrStageChange} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} selectedStudyIndex={props.selectedStudyIndex} isProjectArchived={props.isProjectArchived}/>
         <ReactFlowProvider >
           <div className={classes.wrapperStyle}>
             <div className={classes.flowStyle}>
@@ -154,6 +154,7 @@ const WorkSpaceCanvas = (props) => {
                 onNodeDoubleClick={(event, node) => openTextNode(event, node)}
                 onPaneContextMenu={paneContextHandler}
                 deleteKeyCode={null}
+                nodesDraggable={!props.isProjectArchived}
               >
                 <Background />
                 {!props.isProjectArchived && <><Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
@@ -169,7 +170,7 @@ const WorkSpaceCanvas = (props) => {
               </ReactFlow>
             </div>
             {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
-            {panel && <ComputingTaskControlPanelView isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspaceId} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} getTaskNodeStatus={taskNodeStatus} nodes={nodes} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived}/>}
+            {(props.searchParams.get('expand') || panel) && <ComputingTaskControlPanelView isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspaceId} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} getTaskNodeStatus={taskNodeStatus} searchParams={props.searchParams} setSearchParams={props.setSearchParams} nodes={nodes} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived}/>}
           </div>
         </ReactFlowProvider>
         {openConfirmationDialog && <ConfirmationDialogView onConfirmation={() => handleSaveConfirmation(true)} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={ isDirty ? t("WorkspaceDirtyWarningMsg") : t("UnSavedCanvas")} confirmationDialogClose={confirmationDialogClose} />}
@@ -180,7 +181,7 @@ const WorkSpaceCanvas = (props) => {
           variant={variant}
         />
         {/* Node and Canvas context menu */}
-        <ContextMenu
+        {!props.isProjectArchived && <ContextMenu
           position={position}
           openContext={openContext}
           setOpenContext={setOpenContext}
@@ -196,7 +197,7 @@ const WorkSpaceCanvas = (props) => {
           deleteNodeConfirmation={deleteNodeConfirmation}
           deletNodeConfirmation={deletNodeConfirmation}
           deleteNodeConfirmationClose={deleteNodeConfirmationClose}
-        />
+        />}
       </div>
   );
 };

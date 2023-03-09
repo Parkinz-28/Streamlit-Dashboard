@@ -29,7 +29,7 @@ const useStyles = makeStyles((theme) => ({
         }
     },
     singleDropDown:{
-        width: 101,
+        width: 221,
         "& .HvBaseDropdown-header": {
             border: "none",
             height: "32px",
@@ -38,9 +38,8 @@ const useStyles = makeStyles((theme) => ({
         },
     },
     singleTextbox:{
-        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        width: 150,
         borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        width: "101px",
         marginLeft:0,
         height: "32px",
         paddingRight:"1.5px",
@@ -49,9 +48,13 @@ const useStyles = makeStyles((theme) => ({
             backgroundColor: "none",
         },
         "& .HvBaseInput-input": {
+            textAlign:"right",
             marginLeft: 5,
             marginRight: 5
         }
+    },
+    outputStyle: {
+        textAlign: 'right'
     },
     singleOutTextbox:{
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -127,7 +130,7 @@ const useStyles = makeStyles((theme) => ({
         },
     },
     inputProperty: {
-        width: "100px",
+        width: 150,
         marginLeft: 0,
         height: "32px",
         paddingRight:"2px",
@@ -180,7 +183,7 @@ const useStyles = makeStyles((theme) => ({
         }
     },
     checkBox:{
-        marginRight:100,
+        marginRight:220,
         position: "relative",
         borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
     },
@@ -202,6 +205,9 @@ const useStyles = makeStyles((theme) => ({
             height: "32px",
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         },
+    },
+    outputArea: {
+        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
     },
     actionsDropdown: {
         visibility: "hidden",

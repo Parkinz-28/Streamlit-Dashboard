@@ -181,6 +181,7 @@ const useComputingTaskControlPanel = (props) => {
       setDisplayPanel(false);
     setPanelToggle(false);
     props.setPanel(false);
+    props.setSearchParams({})
     props.unSelectNode();
     }
   }

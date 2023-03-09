@@ -159,7 +159,7 @@ const useDataModelTable = (props, classes) => {
                                     <div className={!item.binding?.path ? classes.inputInlineEdit : classes.inputInlineBinding } key={index}>
                                         {item.ui_type == dataModelInputTypeEnum.Textbox &&
                                         <>
-                                            {props.type !== OUTPUT &&
+                                            {(!props.isProjectArchived || item.binding?.path) && props.type !== OUTPUT &&
                                                 <>
                                                 {!item.binding?.path ? 
                                                     (<HvButton
@@ -209,11 +209,11 @@ const useDataModelTable = (props, classes) => {
                                                         <div>
                                                             <HvInput
                                                                 className={classes.modelInputStyle}
+                                                                classes={{input: classes.outputStyle}}
                                                                 disabled={props.isProjectArchived ? true : type == 'input' && !item.isEnabled}
                                                                 readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}
 
                                                                 value={item.value}
-                                                                placeholder={item.value_type === 'float' ? 'Number' : item.value_type}
                                                                 onChange={(e) => {
                                                                     const value = e.target.value;
                                                                     updateModel(item.path + '.value', value);
@@ -247,7 +247,14 @@ const useDataModelTable = (props, classes) => {
                                 return (
                                     <div className={classes.inputInlineEdit} key={index}>
                                         {item.ui_type == dataModelInputTypeEnum.Dropdown  && item.path.includes(".guiunit") && <div className={classes.dropdownProperty}>
-                                            <HvDropdown
+                                            {
+                                                props.type === OUTPUT ? 
+                                                <HvInput value={item.value}
+                                                className={classes.outputArea}
+                                                disabled={props.isProjectArchived ? true : type == 'input' && !item.isEnabled}
+                                                readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}/> 
+                                                :
+                                                <HvDropdown
                                                 disabled={props.isProjectArchived ? true : type == 'input' && !item.isEnabled}
                                                 readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}
                                                 value={item.value}
@@ -265,6 +272,8 @@ const useDataModelTable = (props, classes) => {
                                                     handleIsDirty();
                                                 }}
                                             />
+                                            }
+                                            
                                         </div>}
                                     </div>
                                 )

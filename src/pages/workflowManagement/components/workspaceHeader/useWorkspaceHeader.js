@@ -6,7 +6,7 @@ import ROUTECONTANT from "../../../../core/routeConstants";
 import { STAGE, STUDY } from "../../../../core/constants";
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
-  const { urlProjectId } = useParams();
+  const { urlProjectId, studyShortName, projectStage } = useParams();
   let navigate = useNavigate();
   const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
   const stages = [];
@@ -37,9 +37,11 @@ const useWorkspaceHeader = (props) => {
         }  else {
           props.setSelection(index)
           props.setStudyId(data.study_id);
+          navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${data.short_name}`)
         }
       }
     }
+
   };
 
   const handleStageChange = (selection) => {
@@ -60,7 +62,7 @@ const useWorkspaceHeader = (props) => {
       }
       props.setOpenDrawer(false);
       props.setPanel(false);
-      navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}`)
+      navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}/${studyShortName}`)
     }
     }
     
@@ -73,6 +75,6 @@ const useWorkspaceHeader = (props) => {
     });
   });
 
-  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData };
+  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName };
 }
 export default useWorkspaceHeader;

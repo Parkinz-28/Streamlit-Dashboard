@@ -110,7 +110,7 @@ const useDataModel = (props) => {
   };
 
   const validateInput = (item, value) => {
-    if (item.validation_rules && item.validation_rules.length && !props.isProjectArchived) {
+    if (item.validation_rules && item.validation_rules.length) {
       let errors = [];
       for (let errorRule of item.validation_rules) {
         switch (errorRule.type) {
@@ -138,14 +138,14 @@ const useDataModel = (props) => {
   }
 
   const isCheckRequired = (value, errorRule, errors) => {
-    if(value.length === 0 && !props.isProjectArchived) {
+    if(value.length === 0) {
       errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
     }
     return errors;
   }
 
   const isCheckValidInput = (value, errorRule, errors) => {
-    if(checkInputType(value)  != errorRule?.condition?.type && !props.isProjectArchived) {
+    if(checkInputType(value)  != errorRule?.condition?.type) {
       errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
     }
     return errors;
