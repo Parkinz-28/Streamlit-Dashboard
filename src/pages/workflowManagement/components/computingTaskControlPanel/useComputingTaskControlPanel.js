@@ -22,6 +22,7 @@ const useComputingTaskControlPanel = (props) => {
   const [showError, setShowError] = useState(false);
   const [errorCounter, setErrorCounter] = useState(0);
   const [triggerCalulate, setTriggerCalulate] = useState(false);
+  const [isVectorValidationRequired, setIsVectorValidationRequired] = useState(false);
 
   useEffect(() => {
     setModelData(initialData);
@@ -100,6 +101,8 @@ const useComputingTaskControlPanel = (props) => {
    */
   const handlePanelResponseData = (res, input) => {
     if (res?.data?.get_task_instance_data?.length !== 0) {
+      let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
+      setIsVectorValidationRequired(isVector);
       setModelData({ "input": input !== null ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
       setShowError(false);
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
@@ -190,7 +193,7 @@ const useComputingTaskControlPanel = (props) => {
     modelData, anchorEl, open, panelToggle, calutating, displayPanel, 
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, 
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
-    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate
+    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate,isVectorValidationRequired
   };
 };
 

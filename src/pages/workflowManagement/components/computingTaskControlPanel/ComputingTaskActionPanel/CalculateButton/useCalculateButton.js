@@ -68,8 +68,10 @@ const useCalculateButton = (props) => {
       cleanInput(value);
     }
     else if(value['type'] === "Property"){
-      if(value["value_type"] == "float"){
+      if(value["value_type"] == "float" && !props.isVectorValidationRequired){
         return value.value = parseFloat(value.value);
+      }else if(props.isVectorValidationRequired){
+        return value.value;
       }
       delete value.nodes;
       delete value.path;

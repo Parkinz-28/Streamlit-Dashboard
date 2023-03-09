@@ -1,19 +1,22 @@
-import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, INVALID_VALUE, GROUP, BINDING } from "../../core/constants";
+import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, INVALID_VALUE, GROUP, BINDING, VECTOR } from "../../core/constants";
 import { useState, useEffect } from "react";
 import {checkInputType} from "../../core/utilities/valueTypeValidation";
 import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
 import { updateModelDataJson } from "../../core/utilities/updateBindingDataUtilities";
+import { getVectorType, isVectorSizeValid, trimSpecialchars, resetRowsandColumns } from "../../core/utilities/vectorValidation";
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
   const [showTextModel, setShowTextModel] = useState(false);
   const [editInputInfo, setEditInputInfo] = useState();
   const [pageErrorNodes,setPageErrorNodes] = useState([]);
-
   useEffect(() => {
     if (props.checkError) {
       props.setErrorCounter(0);
+      if (props.isVectorValidationRequired) {
+        resetRowsandColumns();
+      }
       checkAllErrors(displayJson);
     }
   }, [props.checkError]);
@@ -63,7 +66,7 @@ const useDataModel = (props) => {
     param.forEach((items, ind) => {
       if (items.type == PARAMETER) {
         items.props.forEach((prop, i) => {
-          if (prop.ui_type == dataModelInputTypeEnum.Textbox && prop.validation_rules && prop.validation_rules.length && prop.isEnabled && !prop.binding?.path) {
+          if (prop.ui_type == dataModelInputTypeEnum.Textbox && prop.isEnabled && !prop.binding?.path) {
             validateInput(prop, prop.value);
           }
         });
@@ -110,8 +113,11 @@ const useDataModel = (props) => {
   };
 
   const validateInput = (item, value) => {
+    let errors = [];
+    if(getVectorType(value) === 'SCALAR'){ 
+      value = trimSpecialchars(value);
+    }
     if (item.validation_rules && item.validation_rules.length) {
-      let errors = [];
       for (let errorRule of item.validation_rules) {
         switch (errorRule.type) {
           case 'Required': errors = isCheckRequired(value, errorRule, errors); break;
@@ -119,26 +125,32 @@ const useDataModel = (props) => {
           case 'RangeCheck': errors = isCheckRaange(value, errorRule, errors); break;
         }
       }
-      let splitPath = item.path.split('.');
-      splitPath.splice(splitPath.length - 1, 1, ['isErrorMessages']);
-      let errorPath = splitPath.join('.');
-      let errorPathIndex = pageErrorNodes.indexOf(errorPath);
-      if(errorPathIndex === -1 && errors.length) {
-        pageErrorNodes.push(errorPath);
-      } else if(errorPathIndex !== -1 && !errors.length) {
-        pageErrorNodes.splice(errorPath,1);
+    } else if (props.isVectorValidationRequired && props.checkError) {
+      if (isVectorSizeValid(value)) {
+        errors.push(ERRORS_MESSAGES['DimensionMismatch']);
+      } else {
+        errors = isCheckRequired(value, { messageKey: "Required" }, errors);
       }
-
-      setPropValue(modelData, errorPath, errors);
-      setPageErrorNodes(pageErrorNodes);
-      props.setErrorCounter(pageErrorNodes.length);  
-      props.setShowError(pageErrorNodes.length?true:false);
-      setProcessedJson(processObjectToArray(modelData));
     }
+    let splitPath = item.path.split('.');
+    splitPath.splice(splitPath.length - 1, 1, ['isErrorMessages']);
+    let errorPath = splitPath.join('.');
+    let errorPathIndex = pageErrorNodes.indexOf(errorPath);
+    if(errorPathIndex === -1 && errors.length) {
+      pageErrorNodes.push(errorPath);
+    } else if(errorPathIndex !== -1 && !errors.length) {
+      pageErrorNodes.splice(errorPath,1);
+    }
+
+    setPropValue(modelData, errorPath, errors);
+    setPageErrorNodes(pageErrorNodes);
+    props.setErrorCounter(pageErrorNodes.length);  
+    props.setShowError(pageErrorNodes.length?true:false);
+    setProcessedJson(processObjectToArray(modelData));
   }
 
   const isCheckRequired = (value, errorRule, errors) => {
-    if(value.length === 0) {
+    if(value?.length === 0 || value == null || value == undefined) {
       errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
     }
     return errors;
