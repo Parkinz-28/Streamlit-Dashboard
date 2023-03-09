@@ -53,8 +53,6 @@ const useDataBinding = (props) => {
       .required(t("ParamMsg")),
     targetUnitOperatorValue: yup
       .string(),
-    targetUnitValue: yup
-      .number()
   });
 
   const {
@@ -119,8 +117,10 @@ const useDataBinding = (props) => {
     if (sourceTargetUnit && targetValue != t("BoundDataMsg") && unitTargetValue ) {
       const pVal = paramValue?.split("(")[0]?.trim();
       const val = output[pVal]?.VALUE;
+      debugger;
+      console.log(unitTargetValue);
       let result;
-      if(val && !isNaN(val) && !isNaN(+unitTargetValue)){
+      if(val && !isNaN(val) && !isNaN(unitTargetValue)){
         try{
           if(operator === "-" && unitTargetValue < 0 ){
             result = eval(val + "+" + unitTargetValue)

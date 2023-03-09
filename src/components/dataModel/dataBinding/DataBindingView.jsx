@@ -141,11 +141,6 @@ const useStyles = makeStyles((theme) => ({
           marginRight: 8} 
         }
       }
-  },
-  oprandInputStyle:{
-    "& .HvInput-adornmentsBox":{
-      display: 'none'
-    }
   }
 }));
 
@@ -289,9 +284,10 @@ const DataBindingView = (props) => {
                           render={({ field: { name } }) => (
                         <HvInput
                           name= {name}
-                          value={unitTargetValue ? unitTargetValue.toString() : 1  }
+                          {...console.log("unitTargetValue.toString()",unitTargetValue.toString())}
+                          value={unitTargetValue ? unitTargetValue.toString() : ""  }
                           id={"unitConversionInput"}
-                          className={`${appStyles.inputDefaultStyle} ${classes.oprandInputStyle}`}
+                          className= {appStyles.inputDefaultStyle}
                           type="number"
                           onChange={(e) => {
                             if(!isNaN(e.target.value)){ 
@@ -300,8 +296,8 @@ const DataBindingView = (props) => {
                             }
                             if(e.target.value === undefined || e.target.value === "")
                             {
-                              setValue(name, null);
-                              setUnitTargetValue(null);
+                              setValue(name, "");
+                              setUnitTargetValue("");
                             } 
                           }}
                         />)

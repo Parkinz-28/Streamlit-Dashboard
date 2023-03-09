@@ -44,8 +44,10 @@ const useDataModelTable = (props, classes) => {
     const boundedValue= ( value, operator = "", operand = "")=>{
         let outPut;
         if(value !== EMPTY_VAL && !isNaN(operand) && operator !== undefined && operator !== "" && operand !== undefined && operand !== ""){
-
-            outPut = eval(value + operator + operand);
+            try{
+                outPut = eval(value + operator + operand);
+            }catch(error){
+            };
         }else{
             outPut = value;
         }
