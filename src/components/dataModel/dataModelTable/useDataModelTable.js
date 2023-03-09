@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
-import { OUTPUT, ERROR, CLICK_AWAY, MAX_CHAR_CTRL_PANAL_INPUT, BINDING, FLOAT, EMPTY_VAL } from "../../../core/constants";
+import { OUTPUT, ERROR, CLICK_AWAY, MAX_CHAR_CTRL_PANAL_INPUT, BINDING, FLOAT, EMPTY_VAL, AMPERSAND } from "../../../core/constants";
 import { useDispatch } from "react-redux";
 import { setControlPanelStatus } from "../../../pages/workflowManagement/useWorkspaceManagementSlice";
 
@@ -215,7 +215,7 @@ const useDataModelTable = (props, classes) => {
                                                                     {boundedPathValue(item)}
                                                                 </HvTypography> 
                                                             }>
-                                                            <HvTypography variant="link" onClick={(e)=>{handleBindNavigation(e, item)}}>@</HvTypography>
+                                                            <HvTypography variant="link" onClick={(e)=>{handleBindNavigation(e, item)}}>{AMPERSAND}</HvTypography>
                                                         </HvTooltip>
                                                     )}
                                                 </>
