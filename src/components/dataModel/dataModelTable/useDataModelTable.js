@@ -60,14 +60,10 @@ const useDataModelTable = (props, classes) => {
     }
 
     const handleBindNavigation = (e, item)=>{
-        const result = props.nodes.find((data)=>{
+        const selectedNodeData = props.nodes.find((data)=>{
             return data?.id === item?.binding?.sourceNodeId;
         });
-        props.nodes.filter((nodeData)=>{
-            if(nodeData.data.label === result?.data?.label){
-                props.openControlPanelClick(e, nodeData);
-            };
-        })
+        props.openControlPanelClick(e, selectedNodeData);
     }
 
     const boundedPathValue = (item)=>{
