@@ -1,6 +1,6 @@
 import { useLazyQuery, useQuery, useMutation } from "@apollo/client";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID } from "../../core/services/dataService/workSpace/queries.js";
 import ROUTECONTANT from "../../core/routeConstants.js";
 import { useNavigate } from "react-router-dom";
@@ -12,18 +12,20 @@ import { useSelector } from 'react-redux';
 import { NEXT_NODEID } from "../../core/constants.js";
 
 const useWorkspaceManagement = (props) => {
-  const { urlProjectId, urlProjectStage } = useParams();
+  const { urlProjectId, projectStage, studyShortName } = useParams();
   const [node, setNode] = useState(null);
   const [studyFlag, setStudyFlag] = useState(false);
   const [currentProjectStatus, setCurrentProjectStatus] = useState('');
   const [studyId, setStudyId] = useState(null);
-  const [stage, setStage] = useState(urlProjectStage);
+  const [stage, setStage] = useState(projectStage);
+  const [selectedStudyIndex, setSelectedStudyIndex] = useState();
   const [getWorkspaceData] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
   const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const Navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [createWorkSpace] = useMutation(CREATE_WORKSPACE);
-  const urlParam = urlProjectStage.toUpperCase();
+  const urlParam = projectStage.toUpperCase();
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const isWorkSpaceSavedOrNot = workSpaceSliceInfo.isWorkSpaceSavedOrNot;
@@ -66,13 +68,28 @@ const useWorkspaceManagement = (props) => {
     const id = []
     selectedStudies?.project[0]?.selected_studies?.map((data) => {
       selectedStudies?.study?.map((studyData, index) => {
-        if (data === studyData.study_id) {
+        if (studyShortName.toUpperCase() === studyData.short_name) {
           id.push(studyData.study_id);
+          setSelectedStudyIndex(index)
         }
       })
     });
-    setStudyId(id[0]);
-  }, [selectedStudies]);
+    id.length ? setStudyId(id[0]) : setStudyId(selectedStudies?.project[0]?.selected_studies[0]);
+  }, [selectedStudies, currentWorkspace, projectStage]);
+
+  useEffect(()=>{
+    let selectedNodeData = currentWorkspace?.workspace_jsonb?.nodes?.find((e)=>(e?.data?.label?.toLowerCase() === searchParams?.get('expand')));
+    let nodeHighlightArray = currentWorkspace?.workspace_jsonb?.nodes?.map((e)=> (e?.data?.label?.toLowerCase() === searchParams?.get('expand') ? {...e, selected: true} : {...e, selected: false}))
+    if(JSON.stringify(currentWorkspace?.workspace_jsonb?.nodes) !== JSON.stringify(nodeHighlightArray)){
+      let viewPortY = selectedNodeData.position.y > 0 ? selectedNodeData.position.y - 100 : selectedNodeData.position.y;
+      let viewPortX = selectedNodeData.position.x > 0 ? selectedNodeData.position.x - 500 : selectedNodeData.position.x;
+      setCurrentWorkspace({...currentWorkspace, workspace_jsonb: {...currentWorkspace["workspace_jsonb"], nodes: nodeHighlightArray, viewport:{x: -viewPortX, y: -viewPortY, zoom: 1}}})
+      setNode(selectedNodeData)
+    }
+    if(selectedStudyIndex === undefined && (JSON.stringify(currentWorkspace) !== JSON.stringify(initialWorkspaceState))){
+      Navigate(`/${ROUTECONTANT.NOTFOUND}`);
+    }
+  },[currentWorkspace, selectedStudyIndex])
 
   useEffect(() => {
     setCurrentWorkspace(initialWorkspaceState)
@@ -104,7 +121,7 @@ const useWorkspaceManagement = (props) => {
           getCreatedWorkSpace(res?.data?.workspace);
         }
       });
-  }, [studyId, studyFlag]);
+  }, [studyId, studyFlag, studyShortName]);
 
   useEffect(()=>{
     getProjectStatus({
@@ -157,7 +174,7 @@ const useWorkspaceManagement = (props) => {
   }
   return {
     node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading,
-    isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, currentProjectStatus
+    isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, selectedStudyIndex, searchParams, setSearchParams, currentProjectStatus
   };
 };
 

@@ -5,6 +5,7 @@ import { makeStyles } from "@mui/styles";
 import { ICONS } from "../../../../assets/icons/icons";
 import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
 import { useTranslation } from 'react-i18next';
+import { MAX_TASK_DESCRIPTION_LENGTH } from "../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   headerStyle: {
@@ -152,7 +153,8 @@ const WorkspaceDrawer = (props) => {
                           <div className={classes.descriptionListStyle} onMouseMove={() => setTooltipVisibility(true)}>
                             <HvTooltip
                               placement="bottom"
-                              title={ tooltipVisibility &&
+                              title={ tooltipVisibility 
+                                && insideData.description.length > MAX_TASK_DESCRIPTION_LENGTH &&
                                 <HvTypography>
                                   {insideData.description}
                                 </HvTypography>

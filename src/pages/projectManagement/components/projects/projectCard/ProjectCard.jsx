@@ -18,7 +18,7 @@ import CreateNewProject from '../../dialogs/createNewProject/createNewProjectVie
 import { SHOW_TAGS } from "../../../../../core/config"
 import DuplicateProjectDialogView from '../../dialogs/duplicateProject/DuplicateProjectDialogView'
 
-function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked, editProject, selectedProject, allProjectsRefetch }) {
+function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked, editProject, selectedProject, allProjectsRefetch, studiesData }) {
     const { t } = useTranslation();
     const {
         unPinnningProject,
@@ -47,7 +47,7 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
         setOpenSnack,
         setVariant,
         setSnackMessage
-    } = useProjectCard({ allProjectsRefetch });
+    } = useProjectCard({ allProjectsRefetch, studiesData });
     let stateViewer = (applicationRoles && applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.EDIT_PROJECT_STATUS) || (projectRoles && projectRoles.map((e) => (e.scope_id)).includes(data.project_id)))
     const useStyles = makeStyles((theme) => ({
         tagLabel: {
