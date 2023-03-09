@@ -306,7 +306,7 @@ const DataBindingView = (props) => {
                               setValue(name, e.target.value);
                               setUnitTargetValue(e.target.value);
                             }
-                            if(e.target.value === undefined || e.target.value === "")
+                            else if(e.target.value === undefined || e.target.value === "")
                             {
                               setValue(name, "");
                               setUnitTargetValue("");

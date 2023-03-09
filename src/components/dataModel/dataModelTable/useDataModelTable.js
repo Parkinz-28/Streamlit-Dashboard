@@ -46,15 +46,15 @@ const useDataModelTable = (props, classes) => {
         updateBindingDataInJson(path, BINDING, value);
     }
 
-    const boundedValue= ( value, operator = "", operand = "")=>{
+    const boundedValue= (item)=>{
         let outPut;
-        if(value !== EMPTY_VAL && !isNaN(operand) && operator !== undefined && operator !== "" && operand !== undefined && operand !== ""){
+        if(item?.binding?.unit_conversion?.sourceValue !== EMPTY_VAL && !isNaN(item?.binding?.unit_conversion?.operand) && item?.binding?.unit_conversion?.operator !== undefined && item?.binding?.unit_conversion?.operator !== "" && item?.binding?.unit_conversion?.operand !== undefined && item?.binding?.unit_conversion?.operand !== ""){
             try{
-                outPut = eval(value + operator + operand);
+                outPut = eval(item?.binding?.unit_conversion?.sourceValue + item?.binding?.unit_conversion?.operator + item?.binding?.unit_conversion?.operand);
             }catch(error){
             };
         }else{
-            outPut = value;
+            outPut = item?.binding?.unit_conversion?.sourceValue;
         }
         return outPut;
     }
@@ -248,7 +248,7 @@ const useDataModelTable = (props, classes) => {
                                                         </div>    
                                                     </HvTooltip>):
                                                     (<HvTypography variant="link" className={classes.bindingStyle}>
-                                                        <HvOverflowTooltip data={boundedValue(item?.binding?.unit_conversion?.sourceValue, item?.binding?.unit_conversion?.operator, item?.binding?.unit_conversion?.operand)} />
+                                                        <HvOverflowTooltip data={boundedValue(item)} />
                                                     </HvTypography>)}
                                                 </>
                                             </div>
