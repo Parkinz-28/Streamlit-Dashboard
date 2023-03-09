@@ -60,10 +60,10 @@ const useDataModelTable = (props, classes) => {
     }
 
     const boundedPathValue = (item)=>{
-        const result = props.nodes.filter((data)=>{
+        const result = props.nodes.find((data)=>{
             return data?.id === item?.binding?.sourceNodeId;
         });
-        return `${result[0]?.data?.label}.${item?.binding?.path}(${item?.binding?.unit_conversion?.sourceValue} ${item?.binding?.unit_conversion?.sourceUnit})`
+        return `${result?.data?.label}.${item?.binding?.path}(${item?.binding?.unit_conversion?.sourceValue} ${item?.binding?.unit_conversion?.sourceUnit})`
         
     }
     const handleDataBinding = () => {
