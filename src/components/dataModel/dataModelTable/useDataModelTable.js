@@ -59,14 +59,15 @@ const useDataModelTable = (props, classes) => {
         return outPut;
     }
 
-    const handleBindNavigation = (e, path)=>{
-        const selectedNodePath = path.split('.')[0];
+    const handleBindNavigation = (e, item)=>{
+        const result = props.nodes.find((data)=>{
+            return data?.id === item?.binding?.sourceNodeId;
+        });
         props.nodes.filter((nodeData)=>{
-            if(nodeData.data.label === selectedNodePath){
+            if(nodeData.data.label === result?.data?.label){
                 props.openControlPanelClick(e, nodeData);
             };
         })
-
     }
 
     const boundedPathValue = (item)=>{
@@ -214,7 +215,7 @@ const useDataModelTable = (props, classes) => {
                                                                     {boundedPathValue(item)}
                                                                 </HvTypography> 
                                                             }>
-                                                            <HvTypography variant="link" onClick={(e)=>{handleBindNavigation(e, item?.binding?.path)}}>@</HvTypography>
+                                                            <HvTypography variant="link" onClick={(e)=>{handleBindNavigation(e, item)}}>@</HvTypography>
                                                         </HvTooltip>
                                                     )}
                                                 </>
