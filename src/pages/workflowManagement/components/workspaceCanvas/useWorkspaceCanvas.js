@@ -117,7 +117,7 @@ const useWorkspaceCanvas = (props) => {
       const addCustom = allTaskNodes.nodes.map(
         element =>
         (
-          { ...element, data: { ...element.data, setTaskNodeText, setTaskNodeId, setTaskNodeStatus } })
+          { ...element, data: { ...element.data ,textNodeHandler, setTaskNodeText, setTaskNodeId, setTaskNodeStatus } })
       )
 
       const newWorkSpaceObj = {
