@@ -11,7 +11,8 @@ import {
   HvGrid,
   HvInput,
   HvDropdown,
-  HvEmptyState
+  HvEmptyState,
+  HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import useDataBinding from './useDataBinding';
@@ -19,7 +20,7 @@ import { makeStyles } from "@mui/styles";
 import { ICONS } from "../../../assets/icons/icons";
 import { defaultAppStyles } from "../../../core/themes/defaultAppStyles";
 import { Controller } from "react-hook-form";
-import { BIND_TASK, BIND_PARAM, BIND_VALUE, EMPTY_VAL, INITIAL_OPERATOR_VALUE } from "../../../core/constants";
+import { BIND_TASK, BIND_PARAM, BIND_VALUE, EMPTY_VAL, INITIAL_OPERATOR_VALUE, MAX_CHAR_BINDING_INPUT } from "../../../core/constants";
 import parser from "html-react-parser";
 
 const useStyles = makeStyles((theme) => ({
@@ -179,27 +180,32 @@ const DataBindingView = (props) => {
                 <HvGrid item xs={6}>
                   <HvFormElement className={classes.suggestionTaskStyle}>
                     <HvLabel id="countries" label={t("Task")}>
-                      <Controller
-                        name={BIND_TASK}
-                        control={control}
-                        render={({ field: { name } }) => (
-                          <HvInput
-                            name={name}
-                            value={taskValue}
-                            inputRef={inputRef}
-                            placeholder={t("Task")}
-                            onChange={handleTaskChange}
-                            className={appStyles.inputDefaultStyle}
-                            status={parseStatus(name)}
-                            statusMessage={parseStatusMessage(name)}
-                            autoComplete="off"
-                            onBlur={(evt, value) => {
-                              setValue(name, value, { shouldValidate: true });
+                    <HvTooltip title={taskValue?.toString()?.length > MAX_CHAR_BINDING_INPUT ? 
+                      <HvTypography> {taskValue} </HvTypography> : '' } > 
+                      <div>
+                        <Controller
+                          name={BIND_TASK}
+                          control={control}
+                          render={({ field: { name } }) => (
+                            <HvInput
+                              name={name}
+                              value={taskValue}
+                              inputRef={inputRef}
+                              placeholder={t("Task")}
+                              onChange={handleTaskChange}
+                              className={appStyles.inputDefaultStyle}
+                              status={parseStatus(name)}
+                              statusMessage={parseStatusMessage(name)}
+                              autoComplete="off"
+                              onBlur={(evt, value) => {
+                                setValue(name, value, { shouldValidate: true });
+                              }
                             }
-                          }
-                          />
-                        )}
-                      />
+                            />
+                          )}
+                        />
+                      </div>
+                    </HvTooltip>
                       <HvSuggestions
                         expanded={open}
                         classes={{ list: classes.dataList }}
@@ -219,6 +225,9 @@ const DataBindingView = (props) => {
                 <HvGrid item xs={6}>
                   <HvFormElement className={classes.suggestionParamStyle}>
                     <HvLabel id="countries" label={t("Parameter")}>
+                    <HvTooltip title={paramValue?.toString()?.length > MAX_CHAR_BINDING_INPUT ? 
+                      <HvTypography> {paramValue} </HvTypography> : '' } > 
+                      <div>
                       <Controller
                         name={BIND_PARAM}
                         control={control}
@@ -240,6 +249,8 @@ const DataBindingView = (props) => {
                           />
                         )}
                       />
+                      </div>
+                    </HvTooltip>
                       <HvSuggestions
                         expanded={openParam}
                         anchorEl={inputParamRef.current?.parentElement}
