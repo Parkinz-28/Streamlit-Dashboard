@@ -86,7 +86,7 @@ const WorkspaceHeaderView = (props) => {
             root: classes.multiButtonRoot
           }}>
             {selectedStudyData?.map((data, index) => (
-              <HvButton key={index} id={index} className={classes.studyTabStyle} selected={studyShortName === data.short_name} onClick={(e) => handleStudyTabsChange(e, data, index)}>{data?.short_name}</HvButton>
+              <HvButton key={index} id={index} className={classes.studyTabStyle} selected={studyShortName.toUpperCase() === data.short_name} onClick={(e) => handleStudyTabsChange(e, data, index)}>{data?.short_name}</HvButton>
             ))}
           </HvMultiButton>
         </div>
