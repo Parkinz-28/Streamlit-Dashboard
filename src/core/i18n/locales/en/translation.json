@@ -253,5 +253,6 @@
     "DownloadAssetsSubTitle": "The calculation of this Task has generated these files/assets. Pick from the list below which ones you would like to download.",
     "Gridstar" : "Gridstar",
     "FailedToCalculate": "Failed to Calculate",
-    "WorkspaceDirtyWarningMsg": "Your input values will be unsaved if you navigate away without calculating, are you sure you would like to discard it?"
+    "WorkspaceDirtyWarningMsg": "Your input values will be unsaved if you navigate away without calculating, are you sure you would like to discard it?",
+    "SaveProject": "Save Project"
 }
