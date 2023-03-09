@@ -21,7 +21,7 @@ const useDataModelTable = (props, classes) => {
     const [variant, setVariant] = useState('default');
     const [snackMessage, setSnackMessage] = useState('');
 
-    const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId) => {
+    const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
         if(isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL){
             setVariant(ERROR);
             setSnackMessage(t("BindingDataTypeErrorMsg"));
@@ -29,8 +29,13 @@ const useDataModelTable = (props, classes) => {
             return;
         }
         const path = boundedPath.split(".");
+
+        let pathWithOutNodeLabel;
+        if(taskName !== "" && taskName !== undefined ){
+            pathWithOutNodeLabel = boundedPath.replace(new RegExp('\\b' + taskName + '\\b', 'gi'), '');
+        }
         const value = {"sourceNodeId":sourceNodeId ? sourceNodeId : "",
-                       "path": boundpath ? boundpath : "",
+                       "path": pathWithOutNodeLabel ? pathWithOutNodeLabel : "",
                        "unit_conversion":{
                             "operator": data?.targetUnitOperatorValue ? data?.targetUnitOperatorValue : "" ,
                             "operand": data?.targetUnitValue ? data?.targetUnitValue : data?.targetUnitValue === 0 ? 0 : "",
@@ -54,6 +59,13 @@ const useDataModelTable = (props, classes) => {
         return outPut;
     }
 
+    const boundedPathValue = (item)=>{
+        const result = props.nodes.filter((data)=>{
+            return data?.id === item?.binding?.sourceNodeId;
+        });
+        return `${result[0]?.data?.label}.${item?.binding?.path}(${item?.binding?.unit_conversion?.sourceValue} ${item?.binding?.unit_conversion?.sourceUnit})`
+        
+    }
     const handleDataBinding = () => {
         setOpenDataBindingDialog(true);
     }
@@ -189,7 +201,7 @@ const useDataModelTable = (props, classes) => {
                                                             className={`${classes.bindingStyle} ${classes.bindingBtnStyle}`}
                                                             title={ 
                                                                 <HvTypography>
-                                                                    {`${item?.binding?.path}(${item?.binding?.unit_conversion?.sourceValue} ${item?.binding?.unit_conversion?.sourceUnit})`}
+                                                                    {boundedPathValue(item)}
                                                                 </HvTypography> 
                                                             }>
                                                             <HvTypography variant="link" >@</HvTypography>

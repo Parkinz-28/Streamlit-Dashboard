@@ -192,10 +192,11 @@ const DataBindingView = (props) => {
                             className={appStyles.inputDefaultStyle}
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}
+                            autoComplete="off"
                             onBlur={(evt, value) => {
                               setValue(name, value, { shouldValidate: true });
                             }
-                            }
+                          }
                           />
                         )}
                       />
@@ -230,6 +231,7 @@ const DataBindingView = (props) => {
                             onChange={handleParamChange}
                             className={appStyles.inputDefaultStyle}
                             status={parseStatus(name)}
+                            autoComplete="off"
                             statusMessage={parseStatusMessage(name)}
                             onBlur={(evt, value) => {
                               setValue(name, value, { shouldValidate: true });
@@ -284,7 +286,6 @@ const DataBindingView = (props) => {
                           render={({ field: { name } }) => (
                         <HvInput
                           name= {name}
-                          {...console.log("unitTargetValue.toString()",unitTargetValue.toString())}
                           value={unitTargetValue ? unitTargetValue.toString() : ""  }
                           id={"unitConversionInput"}
                           className= {appStyles.inputDefaultStyle}

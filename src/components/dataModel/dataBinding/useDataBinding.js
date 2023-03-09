@@ -30,6 +30,7 @@ const useDataBinding = (props) => {
   const [path, setPath] = useState("");
   const [sourceParamValue, setSourceParamValue] = useState(EMPTY_VAL);
   const [sourceParamUnitValue, setSourceParamUnitValue] = useState("");
+  const [taskName, setTaskName] = useState("");
 
   // Fill all node details in suggestion
   props.nodes?.filter((arr) => {
@@ -117,8 +118,6 @@ const useDataBinding = (props) => {
     if (sourceTargetUnit && targetValue != t("BoundDataMsg") && unitTargetValue ) {
       const pVal = paramValue?.split("(")[0]?.trim();
       const val = output[pVal]?.VALUE;
-      debugger;
-      console.log(unitTargetValue);
       let result;
       if(val && !isNaN(val) && !isNaN(unitTargetValue)){
         try{
@@ -174,6 +173,7 @@ const useDataBinding = (props) => {
     }).then((res) => {
       let outputData = {};
       let taskName = val.label[1];
+      setTaskName(taskName);
       createParameters(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
       setOutput(outputData);
       const result = Object.entries(outputData).map((data) => {
@@ -214,7 +214,7 @@ const useDataBinding = (props) => {
   const onSubmit = (data) => {
     const selectedSourceNode = props?.nodes?.filter(obj =>  obj?.data?.label === data?.task);
     const sourceNodeId = selectedSourceNode[0]?.data?.id;
-    props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId);
+    props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
     props.setOpenDataBindingDialog(false);
     props.setUnitValue([]);
   }
