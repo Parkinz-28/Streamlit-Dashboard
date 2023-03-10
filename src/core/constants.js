@@ -1,0 +1,177 @@
+export const PI = 3.14159;
+export const INVALID = "invalid";
+export const SHORT_NAME_SCHEMA = "shortName";
+export const NAME_SCHEMA = "name";
+export const DISPLAY_NAME_SCHEMA = "displayName";
+export const SYSTEM_NAME_SCHEMA = "systemName";
+export const VALID = "valid";
+export const ERROR = "error";
+export const SUCCESS = "success";
+export const SNACKBAR_TRANSITION_DURATION = 300;
+export const SNACKBAR_AUTO_HIDE_DURATION = 3000;
+export const MAX_CHAR_CTRL_PANAL_INPUT = 6;
+export const CLICK_AWAY = "clickaway";
+export const DESCRIPTION = "description";
+export const CLOSE = "close";
+export const INFO = "info";
+export const MEMBER = "member";
+export const STATION_NAME_SCHEMA = "stationName";
+export const STATION_COUNTRY_SCHEMA = "stationCountry";
+export const STATE_SCHEMA = "state";
+export const OS_SCHEMA = "operatingSystem";
+export const APPLICATION_TYPE_SCHEMA = "applicationType";
+export const INPUT_MODEL_SCHEMA = "inputModel";
+export const INPUT_CHECK_SCHEMA = "inputCheck";
+export const OUTPUT_MODEL_SCHEMA = "outputModel";
+export const OUTPUT_CHECK_SCHEMA = "outputCheck";
+export const TIMEOUT_SCHEMA = "timeout";
+export const MEASURE_SCHEMA = "measure";
+export const MAX_TIMEOUT_LIMIT = 2147483647;
+export const MAX_DESCRIPTION_LIMIT = 500;
+export const MAX_NAME_LIMIT = 60;
+export const COMPUTING = "Computing";
+export const DATAMODEL = "Data Model";
+export const HEADER_FIXED_HEIGHT = "45px";
+export const MIN_TIMEOUT_LIMIT = 1;
+export const DEFAULT_TIMEOUT_VALUE = "100";
+export const MAX_TAGS = 3;
+export const ROLE_ACCESS_APPLICATION = "Application";
+export const ROLE_ACCESS_STUDIES = "Studies";
+export const ROLE_ACCESS_STUDY = "Study";
+export const PROJECT_MANAGER = "PROJECT_MANAGER";
+export const PROJECT = "Project";
+export const EXECUTION = "Execution Settings";
+export const PROGRESS = "progress";
+export const FAIL = "fail";
+export const RESTYPE = 'restype=directory';
+export const STATE = "State"
+export const SEARCH_USERS = "Search Users"
+export const SEARCH = "Search"
+export const USER_CHECKBOX_GROUP = "User CheckBox Group"
+export const SIMPLE_POPPER = "simple-popper"
+export const ACTIVE = "ACTIVE"
+export const ARCHIVED = "ARCHIVED"
+export const COMPLETED = "COMPLETED"
+export const DRAFT = "DRAFT"
+export const ON_HOLD = "ON_HOLD"
+export const FILTER_SELECTION_LIST = "filterSelectionList"
+export const TAGS_CONTAINER = "tagsContainer"
+export const USERS = "Users"
+export const DATE = "Date"
+export const TAGS = "Tags"
+export const TASK = "TASK"
+export const OBJECTS = "objects"
+export const FLIP = "flip"
+export const RIGHT_START = "right-start"
+export const VIEWPORT = "viewport"
+export const ROLE_TYPE = "role_type"
+export const ON_HOLD_ID = "onHold";
+export const RESUME = "resume";
+export const ARCHIVE = "archive";
+export const UNARCHIVE = "unarchive";
+export const DROPDOWN = "Dropdown";
+export const STUDY_ADMINISTRATOR = "STUDY_ADMINISTRATOR";
+export const STUDY_ENGINEER = "STUDY_ENGINEER";
+export const STUDY = "Study";
+export const BUTTON = "button";
+export const UPLOAD_SPEED = "200000";
+export const EDIT = "Edit";
+export const DUPLICATE = "Duplicate";
+export const DELETE = "Delete";
+export const OUTPUT = "Output";
+export const PRIVILEGES = {
+    APPLICATION: {
+        ASSIGN_APP_ROLES: "ASSIGN_APP_ROLES",
+        ASSIGN_PROJECT_ROLES: "ASSIGN_PROJECT_ROLES",
+        ASSIGN_STUDY_ROLES: "ASSIGN_STUDY_ROLES",
+        EDIT_PROJECT_STATUS: "EDIT_PROJECT_STATUS",
+        EDIT_RESOURCE: "EDIT_RESOURCE",
+        EDIT_WORKSPACE: "EDIT_WORKSPACE",
+        NEW_PROJECT: "NEW_PROJECT",
+        NEW_RESOURCE: "NEW_RESOURCE",
+        NEW_STUDY: "NEW_STUDY",
+        EDIT_STUDY: "EDIT_STUDY",
+        NEW_STUDY_GROUP: "NEW_STUDY_GROUP",
+        EDIT_STUDY_GROUP: "EDIT_STUDY_GROUP",
+        NEW_WORKSPACE: "NEW_WORKSPACE",
+        REVOKE_APP_ROLES: "REVOKE_APP_ROLES",
+        REVOKE_PROJECT_ROLES: "REVOKE_PROJECT_ROLES",
+        REVOKE_STUDY_ROLES: "REVOKE_STUDY_ROLES",
+        VIEW_ALL_DATA: "VIEW_ALL_DATA"
+    },
+    PROJECTS: {
+        ASSIGN_PROJECT_ROLES: "ASSIGN_PROJECT_ROLES",
+        EDIT_PROJECT_STATUS: "EDIT_PROJECT_STATUS",
+        EDIT_WORKSPACE: "EDIT_WORKSPACE",
+        NEW_WORKSPACE: "NEW_WORKSPACE",
+        REVOKE_PROJECT_ROLES: "REVOKE_PROJECT_ROLES"
+    },
+    STUDIES: {
+        EDIT_STUDY: "EDIT_STUDY",
+        EXECUTE_TASK: "EXECUTE_TASK",
+        ASSIGN_STUDY_ROLES: "ASSIGN_STUDY_ROLES",
+        EDIT_RESOURCE: "EDIT_RESOURCE",
+        NEW_RESOURCE: "NEW_RESOURCE",
+        NEW_STUDY_GROUP: "NEW_STUDY_GROUP",
+        EDIT_STUDY_GROUP: "EDIT_STUDY_GROUP",
+        REVOKE_STUDY_ROLES: "REVOKE_STUDY_ROLES"
+    }
+}
+export const PROJECT_USERS = "PROJECT";
+export const DROPDOWN_MENU = "DROPDOWN_MENU"
+export const PROJECT_STATE_VERIFICATION = "{DRAFT, ACTIVE, COMPLETED, ON_HOLD}"
+export const PROJECT_ARCHIVED = "ARCHIVED"
+export const PROJECT_STATES = "states"
+export const PROJECT_TAGS = "ProjectTags"
+export const PROJECT_DISPLAY_USERS = "users"
+export const PROJECT_DATE = "date"
+export const PERMISSION_ERROR = "permission-error"
+export const EDIT_PROJECT = "editProject"
+export const EXPORT_GROUP = "Expert Group"
+export const TENDER_GROUP = "Tender"
+export const EXECUTION_GROUP = "Execution"
+export const ENTER = "Enter"
+export const ESCAPE = "Escape"
+export const FONT_SIZE = "Font Size"
+export const MID = "mid"
+export const SMALL = "small"
+export const BIG = "big"
+export const TEXTNODE = "text node"
+export const PARAMETER = "Parameter"
+export const NODES = "nodes"
+export const PROPS = "props"
+export const GROUP = "Group"
+export const PANEL_HEADER = "panel1bh-header"
+export const PANEL_CONTENT = "panel1bh-content"
+export const DUPLICATE_PROJECT = "duplicateProject"
+export const TASK_STATUS_FAILED = "Failed"
+export const TASK_STATUS_CALCULATING = "Calculating"
+export const NODE_TEXT = "text"
+export const NODE_TASK = "task"
+export const ROWS = {
+    ONE_ROW: 1,
+    TWO_ROW: 2,
+    THREE_ROW: 3
+}
+export const DROP_EFFECT = "move"
+export const GUIUNIT = "guiunit"
+export const VALUE = "value"
+export const OBJECT = "object"
+export const CHECKBOX = "Checkbox"
+export const STAGE = "Stage"
+export const NEXT_NODEID=1
+
+export const ERRORS_MESSAGES = {
+    "Required": "This field is required",
+    "InvalidInput": "Invalid Input type",
+    "RangeMismatch": ["The value should not be less than [MIN]", "The value should not be greater than [MAX]", "Value should not be equal to [VALUE]"]
+}
+
+export const FLOAT = "float"
+export const VECTOR = "vector"
+export const COMPLEX = "complex"
+export const INVALID_VALUE = "invalid value"
+export const STRING = "string"
+
+
+

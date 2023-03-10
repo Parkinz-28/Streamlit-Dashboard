@@ -1,0 +1,206 @@
+import React, { Fragment } from "react";
+import { makeStyles } from "@mui/styles";
+import { useTranslation } from 'react-i18next';
+import useComputingTaskControlPanel from "./useComputingTaskControlPanel";
+import { ICONS } from "../../../../assets/icons/icons";
+import {
+  HvTypography,
+  HvButton,
+  HvContainer,
+  HvPanel,
+  HvTooltip,
+  HvLoading
+} from "@hitachivantara/uikit-react-core";
+import { t } from "i18next";
+import { Close, Download, Play, Info, Search } from "@hitachivantara/uikit-react-icons";
+import Popper from '@mui/material/Popper';
+import { DataModelView } from "../../../../components";
+
+import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
+import { OUTPUT } from "../../../../core/constants";
+import { taskExecutionStatus } from "../../../../core/enums";
+import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
+
+function ComputingTaskControlPanelView(props) {
+  const { modelData, anchorEl, open, panelToggle, calutating, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
+    handleCalculate, handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
+    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
+
+  const useStyles = makeStyles((theme) => ({
+    panelRoot: {
+      position: "fixed",
+      bottom: 0,
+      height: "calc(100% / 2.5)",
+      padding: 0,
+      margin: "8px 0px 0px 0px",
+      borderTopLeftRadius: 4,
+      borderTopRightRadius: 4,
+      width: "100%"
+    },
+    expanded: {
+      height: "calc(100vh - 102px)"
+    },
+    panelHeader: {
+      display: "flex",
+      borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      padding: 5,
+      maxWidth: "100%"
+    },
+    gridItemRight: {
+      textAlign: "right"
+    },
+    nodeImage: {
+      paddingRight: 5
+    },
+    title: {
+      display: "flex",
+      alignItems: "center"
+    },
+    nodeTileStyle: {
+      fontSize: 14,
+      fontWeight: "bold"
+    },
+    alignRight: {
+      marginLeft: "auto"
+    },
+    splitter: {
+      borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      margin: "0 5px",
+      padding: 0,
+      minWidth: 2
+    },
+    popperStyle: {
+      boxShadow: "0 2px 12px rgb(65 65 65 / 12%)",
+      padding: 15,
+      borderRadius: 4,
+      width: 250,
+      backgroundColor: theme.hv.palette.atmosphere.atmo1
+    },
+    taskGroupTitle: {
+      paddingBottom: 10
+    },
+    inputOutputContainer: {
+      width: "100%",
+      margin: 0,
+      overflow: "auto",
+      height: "calc(100% - 50px)",
+      display: "flex"
+    },
+    inputOutputItem: {
+      width: "100%",
+      "&:first-child": {
+        borderRight: `2px solid  ${theme.hv.palette.atmosphere.atmo3}`
+      }
+    },
+    inputOutputHeader: {
+      display: "flex",
+      alignItems: "center",
+      borderBottom: `2px solid  ${theme.hv.palette.atmosphere.atmo3}`,
+      height: 34,
+      padding: "0 5px",
+    },
+    marginAlign: {
+      marginLeft: 20
+    },
+    inputOutputContent: {
+      overflow: "auto",
+      height: "calc(100% - 34px)"
+    },
+    loader: {
+      height: "100%"
+    },
+
+    ValidationErrorImg: {
+      color: theme.hv.palette.accent.acce3,
+    },
+    calculateAlign: {
+      marginLeft: "auto",
+      display: "flex"
+    }
+  }));
+  const classes = useStyles();
+  const appStyles = defaultAppStyles();
+  const { t } = useTranslation();
+  return (
+    <>
+      {displayPanel &&
+        <HvPanel width="100%" classes={{
+          root: classes.panelRoot
+        }}
+          className={panelToggle ? classes.expanded : ''} >
+          <HvContainer className={classes.panelHeader}>
+            <div className={classes.title}>
+              <img className={classes.nodeImage} src={ICONS.TASKNODE} alt="tasknode" />
+              <HvTypography variant="xxsTitle" component="p" classes={{
+                xxsTitle: classes.nodeTileStyle
+              }}>{props?.node?.data?.label}</HvTypography>
+              <HvButton category="semantic" icon aria-label="Info" onMouseLeave={handleClickInfoLeave} onMouseOver={handleClickInfoEnter}>
+                <Info />
+              </HvButton>
+              <Popper
+                open={open}
+                anchorEl={anchorEl}
+                placement="bottom-end"
+                className={classes.popperStyle}
+                modifiers={[
+                  {
+                    name: 'flip',
+                    enabled: true,
+                    options: {
+                      altBoundary: false,
+                      rootBoundary: 'viewport',
+                      padding: 8,
+                    },
+                  }]}>
+                <HvTypography className={classes.taskGroupTitle} variant="highlightText">{t("DerivedFrom")}: {props?.node?.data?.taskName}</HvTypography>
+                <HvTypography variant="normalText">{props?.node?.data?.description}</HvTypography>
+              </Popper>
+            </div>
+            <div className={classes.calculateAlign}>
+              {showError && errorCounter > 0 && <HvButton category="semantic"><img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} /><HvTypography className={classes.ValidationErrorImg}>{t("ValidationError")}</HvTypography></HvButton>}
+              {!loadingInOut && <CalculateButton checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} />}
+              <HvButton category="semantic" className={classes.splitter}>
+
+              </HvButton>
+              <HvButton icon aria-label="Expand/Collapse">
+                <img src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
+              </HvButton>
+              <HvTooltip placement="bottom" title={<HvTypography position="bottom">{t("Close")}</HvTypography>}>
+                <HvButton onClick={() => { handlePanelClose() }} icon aria-label="Actions">
+                  <Close />
+                </HvButton>
+              </HvTooltip>
+            </div>
+          </HvContainer>
+          <div className={classes.inputOutputContainer}>
+            <div className={classes.inputOutputItem}>
+              <div className={classes.inputOutputHeader}>
+                <img src={ICONS.INPUT} alt="tasknode" />
+                <HvTypography>{t("Inputs")}</HvTypography>
+                <HvButton className={classes.alignRight, appStyles.hidingDom} category="semantic" startIcon={<img src={ICONS.VECTORGENERATOR} alt="tasknode" />} aria-label="Play">
+                  {t("VectorGenerator")}
+                </HvButton>
+                <Search className={classes.marginAlign, appStyles.hidingDom} />
+              </div>
+              <div className={classes.inputOutputContent}>
+                {!loadingInOut ? <DataModelView checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} /> : (<HvLoading className={classes.loader} />)}
+              </div>
+            </div>
+            <div className={classes.inputOutputItem}>
+              <div className={classes.inputOutputHeader}>
+                <img src={ICONS.OUTPUT} alt="tasknode" />
+                <HvTypography>{t("Outputs")}</HvTypography>
+                <Search className={classes.alignRight, appStyles.hidingDom} />
+              </div>
+              <div className={classes.inputOutputContent}>
+                {executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut ? (<HvLoading className={classes.loader} />) : (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} />)}
+              </div>
+            </div>
+          </div>
+        </HvPanel>
+      }
+    </>
+  );
+};
+
+export default ComputingTaskControlPanelView;

@@ -1,0 +1,90 @@
+import gql from "graphql-tag";
+
+export const CREATE_PROJECT = gql`
+  mutation CreateProject($objects: project_insert_input!) {
+    insert_project_one(object: $objects) {
+      project_name
+      project_id
+    }
+  }
+`;
+
+export const PIN_PROJECTS = gql`
+  mutation PinProjectByUserId($object: [pinned_project_insert_input!]!) {
+    insert_pinned_project(objects: $object) {
+      affected_rows
+      returning {
+        project_id
+        user_id
+      }
+    }
+  }
+`;
+
+export const UNPIN_PROJECT = gql`
+  mutation UnPinnedProject($userid: uuid!, $projectid: Int!) {
+    delete_pinned_project(
+      where: {
+        _and: { user_id: { _eq: $userid }, project_id: { _eq: $projectid } }
+      }
+    ) {
+      affected_rows
+      returning {
+        project_id
+        user_id
+      }
+    }
+  }
+`;
+
+export const UPDATE_PROJECT_STATUS = gql`mutation UpdateProjectStatus($projectid: Int!, $new_status: project_status_enum!)
+{
+  update_project(where: {project_id: {_eq:$projectid}}
+    _set:{status:$new_status}
+  ) {
+    returning{
+    project_id
+    }
+  }
+}`;
+
+export const EDIT_PROJECT = gql`
+mutation UpdateProjectWithStation($projectid:Int,
+  $projectname:String!,
+  $objects:[project_station_insert_input!]! 
+)
+{
+  update_project(_set: {project_name:$projectname},
+  where:{project_id:{_eq:$projectid}})
+  {
+    returning{
+      project_id
+    }
+  }
+  delete_project_station(where:{project_id:{_eq:$projectid}})
+  {
+    affected_rows
+  }  
+  insert_project_station(objects:$objects)
+  {
+    affected_rows
+  }
+}
+`;
+
+export const DUPLICATE_PROJECT_WITHOUTDATA = gql`
+mutation CreatDuplicateProject($project_id:Int!){
+  fn_duplicate_project(args: {project_id:$project_id }) {
+    project_id
+    project_name
+    short_name
+    status
+    is_duplicate
+    selected_studies
+    tagged_type
+    created_by
+    created_at
+    updated_by
+    updated_at
+  }
+}`

@@ -1,0 +1,225 @@
+import ReactFlow, { Controls, Background, ReactFlowProvider } from "reactflow";
+import 'reactflow/dist/style.css';
+import PropTypes from "prop-types";
+import { ICONS } from "../../../../assets/icons/icons";
+import { makeStyles } from "@mui/styles";
+import WorkspaceDrawer from "../workspaceDrawer/WorkspaceDrawer";
+import Fab from '@mui/material/Fab';
+import useWorkspaceCanvas from "./useWorkspaceCanvas";
+import ComputingTaskControlPanelView from "../computingTaskControlPanel/ComputingTaskControlPanelView";
+import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
+import { SnackBarView } from "../../../../components";
+import ConfirmationDialogView from "../../../../components/confirmationDialog/ConfimationDialogView";
+import { useTranslation } from 'react-i18next';
+import { useRef } from "react"
+import ContextMenu from "../ContextMenu/ContextMenu";
+import { defaultAppStyles } from "./../../../../core/themes/defaultAppStyles";
+
+const useStyles = makeStyles((theme) => ({
+  fabStyle: {
+    float: "right",
+    marginRight: "20px",
+    marginTop: "15px",
+    marginBottom: "5px",
+    background: theme.hv.palette.atmosphere.atmo1,
+    boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
+  },
+
+  flowTxtBtnStyle: {
+    float: "right",
+    marginRight: "10px",
+    marginTop: "28px",
+    marginBottom: "5px",
+    width: "36px",
+    height: "36px",
+    background: theme.hv.palette.atmosphere.atmo1,
+    boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
+  },
+  gridStyle: {
+    height: '100%'
+  },
+  wrapperStyle: {
+    height: "calc(100vh - 100px)",
+    width: "100%",
+    display: "flex",
+    flexDirection: "row",
+    flexGrow: 1,
+  },
+  flowStyle: {
+    flexGrow: 1,
+    height: "100%",
+    width: "100%"
+  },
+  controlPosition: {
+    bottom: 260,
+    top: "auto !important"
+  }
+}));
+
+const WorkSpaceCanvas = (props) => {
+  const {
+    reactFlowWrapper,
+    addTextNode,
+    nodes,
+    edges,
+    onNodesChange,
+    setReactFlowInstance,
+    nodeTypes,
+    proOptions,
+    addText,
+    setAddText,
+    openDrawer,
+    setOpenDrawer,
+    handleOpenDrawer,
+    onDragOver,
+    onDrop,
+    unSelectAllNodes,
+    handleSaveClick,
+    onNodeDrag,
+    panel,
+    setPanel,
+    openControlPanelClick,
+    contextHandler,
+    position,
+    openContext,
+    setOpenContext,
+    popperId,
+    openPopper,
+    handleDropdownClick,
+    anchorEl,
+    setAnchorEl,
+    setFontSize,
+    openSnack,
+    variant,
+    handleSnackClose,
+    snackMessage,
+    keydownHandler,
+    onPanMovement,
+    openTextNode,
+    studyOrStageChange,
+    openConfirmationDialog,
+    setConfirmationDialog,
+    handleSaveConfirmation,
+    confirmationDialogClose,
+    setStudy,
+    selection,
+    setSelection,
+    setIndex,
+    taskNodeStatus,
+    useCloseIfOutsideWindow,
+    contextNode,
+    paneContextHandler,
+    deleteNodeConfirmation,
+    setDeleteNodeConfirmation,
+    deletNodeConfirmation,
+    deleteNodeConfirmationClose,
+    setTempStage
+  } = useWorkspaceCanvas(props);
+
+  const classes = useStyles();
+  const appStyles = defaultAppStyles();
+  const { t } = useTranslation();
+  const wrapperRef = useRef(null);
+  useCloseIfOutsideWindow(wrapperRef);
+
+
+  return (
+    <>
+      <div tabIndex={0} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
+        <WorkspaceHeaderView setTempStage={setTempStage} studyFlag={props.studyFlag}
+						setStudyFlag={props.setStudyFlag} setStudy={setStudy} studyOrStageChange={studyOrStageChange} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex}/>
+        <ReactFlowProvider >
+          <div className={classes.wrapperStyle}>
+            <div className={classes.flowStyle}>
+              <ReactFlow
+                onNodeClick={(event, node) => {
+                  openControlPanelClick(event, node)
+                }}
+
+                onPaneClick={addTextNode}
+                nodes={nodes}
+                edges={edges}
+                nodeTypes={nodeTypes}
+                onNodesChange={onNodesChange}
+                proOptions={proOptions}
+                onInit={setReactFlowInstance}
+                attributionPosition="top-right"
+                onDragOver={onDragOver}
+                onDrop={onDrop}
+                onNodeContextMenu={(event, node) => contextHandler(event, node)}
+                onNodeDrag={onNodeDrag}
+                onMove={onPanMovement}
+                onNodeDoubleClick={(event, node) => openTextNode(event, node)}
+                onPaneContextMenu={paneContextHandler}
+                deleteKeyCode={null}
+              >
+                <Background />
+                <Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
+                {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
+                  <img src={ICONS.COMPUTINGTASK} alt="computing task"/>
+                </Fab>}
+                <Fab className={classes.flowTxtBtnStyle, appStyles.hidingDom}>
+                  <img src={ICONS.FLOW} alt="flowIcon" />
+                </Fab>
+                <Fab ref={wrapperRef} disabled={addText ? true : false} onClick={() => setAddText(!addText)} className={classes.flowTxtBtnStyle}>
+                  <img src={ICONS.TEXT} alt="textIcon" />
+                </Fab>
+              </ReactFlow>
+            </div>
+            {openDrawer && <WorkspaceDrawer setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
+            {panel && <ComputingTaskControlPanelView node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspaceId} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} getTaskNodeStatus={taskNodeStatus} />}
+          </div>
+        </ReactFlowProvider>
+        {openConfirmationDialog && <ConfirmationDialogView onConfirmation={() => handleSaveConfirmation(true)} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} confirmationDialogClose={confirmationDialogClose} />}
+        <SnackBarView
+          openSnack={openSnack}
+          handleSnackClose={handleSnackClose}
+          snackMessage={snackMessage}
+          variant={variant}
+        />
+        {/* Node and Canvas context menu */}
+        <ContextMenu
+          position={position}
+          openContext={openContext}
+          setOpenContext={setOpenContext}
+          popperId={popperId}
+          openPopper={openPopper}
+          handleDropdownClick={handleDropdownClick}
+          anchorEl={anchorEl}
+          setAnchorEl={setAnchorEl}
+          setFontSize={setFontSize}
+          setSaveButton={props.setSaveButton}
+          contextNode={contextNode}
+          setDeleteNodeConfirmation={setDeleteNodeConfirmation}
+          deleteNodeConfirmation={deleteNodeConfirmation}
+          deletNodeConfirmation={deletNodeConfirmation}
+          deleteNodeConfirmationClose={deleteNodeConfirmationClose}
+        />
+      </div>
+    </>
+  );
+};
+
+WorkSpaceCanvas.propTypes = {
+  ableLock: PropTypes.bool,
+  handleDropdownClick: PropTypes.func,
+  position: PropTypes.object,
+  openContext: PropTypes.bool,
+  setOpenContext: PropTypes.func,
+  setAnchorEl: PropTypes.func,
+  setFontSize: PropTypes.func,
+  openPopper: PropTypes.bool,
+  popperId: PropTypes.string,
+  anchorEl: PropTypes.oneOfType([PropTypes.object, PropTypes.bool]),
+  contextNode: PropTypes.object,
+  paneContextHandler: PropTypes.func,
+  setDeleteNodeConfirmation:PropTypes.func,
+  deleteNodeConfirmation:PropTypes.bool,
+  deletNodeConfirmation:PropTypes.func,
+  deleteNodeConfirmationClose:PropTypes.func,
+};
+WorkSpaceCanvas.defaultProps = {
+  ableLock: true,
+};
+
+export default WorkSpaceCanvas;

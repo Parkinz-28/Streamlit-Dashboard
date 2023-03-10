@@ -1,0 +1,191 @@
+import { useEffect, useState } from "react";
+import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "../../../../core/services/dataService/workSpace/queries";
+import { useLazyQuery } from "@apollo/client";
+import { taskExecutionStatus } from "../../../../core/enums";
+import { useTranslation } from "react-i18next";
+
+const useComputingTaskControlPanel = (props) => {
+
+  const [displayPanel, setDisplayPanel] = useState(false);
+  const [panelToggle, setPanelToggle] = useState(false);
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [calutating, setCalutating] = useState(false);
+  const [inputData, setInputData] = useState({});
+  const [outputData, setOutputData] = useState({});
+  const [getTaskDetails, { loading: loadingInOut }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
+  const [getTaskDetailsOut, { loading: loadingOut }] = useLazyQuery(GET_TASK_DETAILS_OUTPUT, { fetchPolicy: 'no-cache' });
+  const initialData = { "input": {}, "output": {} };
+  const [modelData, setModelData] = useState(initialData);
+  const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
+
+  const [checkError, setCheckError] = useState(false);
+  const [showError, setShowError] = useState(false);
+  const [errorCounter, setErrorCounter] = useState(0);
+  const [triggerCalulate, setTriggerCalulate] = useState(false);
+
+  useEffect(() => {
+    setModelData(initialData);
+    getTaskDetailsInOut();
+  }, [props.workspaceId, props.taskInstanceId, props.taskId]);
+
+  useEffect(() => {
+    if (props.node) {
+      setDisplayPanel(true);
+    } else {
+      setDisplayPanel(false);
+    }
+  }, [props]);
+
+  useEffect(() => {
+    if (props?.getTaskNodeStatus && props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
+      setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
+      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success || props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed) {
+        if (Object.keys(modelData.input).length !== 0) {
+          getTaskDetailsOutput(modelData.input);
+        }
+      }
+    }
+  }, [props.getTaskNodeStatus]);
+
+  /**
+   * Get Task Details for initial and well when status is success
+   * 
+   */
+  const getTaskDetailsInOut = () => {
+    setModelData(initialData);
+    getTaskDetails({
+      variables: {
+        "objects": {
+          "workspace_id": props.workspaceId,
+          "task_instance_id": props.taskInstanceId,
+          "task_id": props.taskId,
+        }
+      }
+    }, {
+      fetchPolicy: 'network-only'
+    }).then((res) => {
+      handlePanelResponseData(res, null);
+    }).catch((err) => {
+      setModelData(initialData);
+    });
+  }
+
+  /**
+   * Get Task Details for initial and well when status is success
+   * 
+   */
+  const getTaskDetailsOutput = (input) => {
+    setModelData({ input: input, output: {} });
+    getTaskDetailsOut({
+      variables: {
+        "objects": {
+          "workspace_id": props.workspaceId,
+          "task_instance_id": props.taskInstanceId,
+          "task_id": props.taskId,
+        }
+      }
+    }, {
+      fetchPolicy: 'network-only'
+    }).then((res) => {
+      handlePanelResponseData(res, input);
+    }).catch((err) => {
+      setModelData(initialData);
+    });
+  }
+  
+  /**
+   * 
+   * @param {*} res
+   * Handling the response for input and output seperate API calls  
+   */
+  const handlePanelResponseData = (res, input) => {
+    if (res?.data?.get_task_instance_data?.length !== 0) {
+      setModelData({ "input": input !== null ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
+      setShowError(false);
+      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
+        setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
+      } else {
+        setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
+      }      
+    } else {
+      setModelData(initialData);
+    }
+  }
+
+  useEffect(() => {
+    if (props.node) {
+      setDisplayPanel(true);
+    } else {
+      setDisplayPanel(false);
+    }
+  }, [props]);
+
+  /**
+   * 
+   * @param {*} event 
+   * Click event to handle expand collapse the config panel
+   */
+  const handleExpandPanel = (event) => {
+    setPanelToggle(event);
+  }
+
+  /**
+   * Click event to handle to start the calculating
+   */
+  const handleCalculate = () => {
+    setCalutating(true);
+    setTimeout(() => {
+      setCalutating(false);
+    }, 10000)
+  }
+
+  /**
+   * Click event to handle cancel the calculate function
+   */
+  const handleCancelCalculate = () => {
+    setCalutating(false);
+  }
+
+  /**
+   * 
+   * @param {*} event 
+   * Event to display the node information on mouse over
+   */
+  const handleClickInfoEnter = (event) => {
+    setAnchorEl(event.currentTarget);
+    setOpen(true);
+  };
+
+  /**
+   * 
+   * @param {*} event 
+   * Event to hide the node information on mouse exit
+   */
+  const handleClickInfoLeave = (event) => {
+    setAnchorEl(event.currentTarget);
+    setOpen(false);
+  };
+
+  const checkIsValid = () => {
+    setCheckError(true);
+    setTimeout(() => { setCheckError(false) }, 1000);
+      return false;
+  }
+
+  const handlePanelClose = () => {
+    setDisplayPanel(false);
+    setPanelToggle(false);
+    props.setPanel(false);
+    props.unSelectNode();
+  }
+
+  return {
+    modelData, anchorEl, open, panelToggle, calutating, displayPanel, 
+    handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, 
+    handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
+    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate
+  };
+};
+
+export default useComputingTaskControlPanel;

@@ -1,0 +1,115 @@
+import gql from "graphql-tag";
+
+export const GET_ALL_PROJECTS = gql`
+query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int, $filter_offset: Int, $user_id: uuid!) {
+  search_projects(args: $objects, limit: $filter_limit, offset: $filter_offset, order_by: {updated_at: desc_nulls_last}) {
+    project_id
+    project_name
+    short_name
+    created_at
+    updated_at
+    status
+    previous_status,
+    selected_studies,
+    project_stations {
+      station_id
+      station_name
+      country_name
+    }
+    tags {
+      name
+      value
+    }
+    pinned_projects(where: {user_id: {_eq: $user_id}}) {
+      project_id
+      pinned_at
+      user_id
+    }
+  }
+}
+`;
+
+export const GET_PINNED_PROJECTS = gql`
+query MyQuery($userid: uuid!) {
+  pinned_project(where: { user_id: { _eq: $userid } },   
+  order_by : [{project:{updated_at:desc_nulls_last},project_id:desc}]
+  distinct_on:project_id
+  )
+{
+  project{
+      project_id
+      project_name
+      short_name
+      status
+      previous_status
+      created_at
+      updated_at
+      project_stations {
+        station_id
+        station_name
+        country_name
+      }
+      tags {
+        name
+        value
+      }
+    }
+  }
+}
+`;
+
+export const SEARCH_PROJECTS = gql`
+query GetProjectByShortNameAndProjectName($projectName: String!, 
+  $shortName: String!, $user_id: uuid,
+  $status:[project_status_enum!]!
+) {
+  project(where: {_or: [{project_name: {_ilike: $projectName}}, {short_name: {_ilike: $shortName}}],
+    status: {_in: $status}}, order_by: {updated_at: desc_nulls_last}) {
+    project_id
+    project_name
+    short_name
+    created_at
+    updated_at
+    status
+    previous_status
+    project_stations {
+      station_id
+      station_name
+      country_name
+    }
+    tags {
+      name
+      value
+    }
+    pinned_projects(where: {user_id: {_eq: $user_id}}) {
+      project_id
+      pinned_at
+    }
+  }
+}
+`;
+
+export const GET_PROJECT_DETAILS = gql`
+query GetProjectDetail($projectid : Int!)
+{
+  project(where:{project_id:{_eq:$projectid}})
+  {
+    project_id,
+    project_name,
+    short_name,
+    selected_studies,
+    status
+    project_stations{
+      station_name,
+      country_name
+    }
+  }
+}`;
+export const GET_ALL_PROJECT_STAGES = gql`
+  query get_all_project_stages {
+    project_stage {
+      description,
+      name
+    }
+  }
+`;

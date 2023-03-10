@@ -1,0 +1,115 @@
+import Logo from "./GridstarLogo.svg";
+import NoStudiesImage from "./noStudies.svg";
+import LoginPageImage from "./GridStarLanding.svg";
+import NoGroupsImage from "./noGroups.png";
+import noResult from "./NoResults.svg";
+import AddLink from "./AddLink.svg";
+import Attempt from "./Attempt.svg";
+import Collapseallexcept from "./Collapseallexcept.svg";
+import ColumnAdd from "./ColumnAdd.svg";
+import Configuration from "./Configuration.svg";
+import Copy from "./Copy.svg";
+import Delete from "./Delete.svg";
+import Fit from "./Fit.svg";
+import Function from "./Function.svg";
+import Grid from "./Grid.svg";
+import History from "./History.svg";
+import Information from "./Information.svg";
+import Input from "./Input.svg";
+import InputandOutput from "./InputandOutput.svg";
+import LinkBroken from "./LinkBroken.svg";
+import Log from "./Log.svg";
+import Merge from "./Merge.svg";
+import Move from "./Move.svg";
+import Name from "./Name.svg";
+import Operation from "./Operation.svg";
+import Output from "./Output.svg";
+import Parenthesis from "./Parenthesis.svg";
+import ProjectsAll from "./ProjectsAll.svg";
+import RowAdd from "./RowAdd.svg";
+import SelectClick from "./SelectClick.svg";
+import Settings from "./Settings.svg";
+import Sidebar from "./Sidebar.svg";
+import Station from "./Station.svg";
+import Tasks from "./Tasks.svg";
+import TextColor from "./TextColor.svg";
+import TimeMini from "./TimeMini.svg";
+import Value from "./Value.svg";
+import Valves from "./Valves.svg";
+import VectorGenerator from "./VectorGenerator.svg";
+import Version from "./Version.svg";
+import Warning from "./Warning.svg";
+import ComputingTask from "./ComputingTask.svg";
+import WorkFlow from "./WorkFlow.svg";
+import DataModel from "./DataModel.svg";
+import NoProperties from "./NoProperties.svg";
+import Doc from "./Doc.svg";
+import Completed from "./Completed.svg";
+import NoAccess from "./401-icon.svg";
+import Expand from "./Expand.svg";
+import Collapse from "./Collapse.svg";
+import TaskNode from "./TaskNode.svg";
+import Rename from "./Rename.svg";
+import WarningTriangle from "./WarningTriangle.svg";
+import Flow from "./Flow.svg";
+import Text from "./Text.svg";
+import Duplicate from "./Duplicate.svg"
+
+export const ICONS = {
+  DOC: Doc,
+  NOPROPERTIES: NoProperties,
+  COMPUTINGTASK: ComputingTask,
+  WORKFLOW: WorkFlow,
+  DATAMODEL: DataModel,
+  LOGO: Logo,
+  NOSTUDIESIMAGE: NoStudiesImage,
+  LOGINPAGEIMAGE: LoginPageImage,
+  NOGROUPIMAGE: NoGroupsImage,
+  NORESULT: noResult,
+  ADDLINK: AddLink,
+  ATTEMPT: Attempt,
+  COLLAPSEALLEXCEPT: Collapseallexcept,
+  COLUMNADD: ColumnAdd,
+  CONFIGURATION: Configuration,
+  COPY: Copy,
+  DELETE: Delete,
+  FIT: Fit,
+  FUNCTION: Function,
+  GRID: Grid,
+  HISTORY: History,
+  INFORMATION: Information,
+  INPUT: Input,
+  INPUTANDOUTPUT: InputandOutput,
+  LINKBROKEN: LinkBroken,
+  LOG: Log,
+  MERGE: Merge,
+  MOVE: Move,
+  NAME: Name,
+  OPERATION: Operation,
+  OUTPUT: Output,
+  PARENTHESIS: Parenthesis,
+  PROJECTSALL: ProjectsAll,
+  ROWADD: RowAdd,
+  SELECTCLICK: SelectClick,
+  SETTINGS: Settings,
+  SIDEBAR: Sidebar,
+  STATION: Station,
+  TASKS: Tasks,
+  TEXTCOLOR: TextColor,
+  TIMEMINI: TimeMini,
+  VALUE: Value,
+  VALVES: Valves,
+  VECTORGENERATOR: VectorGenerator,
+  VERSION: Version,
+  WARNING: Warning,
+  COMPLETED: Completed,
+  NOACCESS: NoAccess,
+  EXPAND: Expand,
+  COLLAPSE: Collapse,
+  TASKNODE: TaskNode,
+  RENAME: Rename,
+  WARNINGTRIANGLE: WarningTriangle,
+  FLOW: Flow,
+  TEXT: Text,
+  DUPLICATE: Duplicate
+};
