@@ -1,4 +1,4 @@
-import { VECTOR, STRING, FLOAT, COMPLEX, INVALID_VALUE } from "../constants";
+import { VECTOR, FLOAT, COMPLEX, INVALID_VALUE, STRING } from "../constants";
 
 function countChars(inputString, targetChar) {
   const charArray = inputString.split('');
@@ -7,9 +7,9 @@ function countChars(inputString, targetChar) {
 };
 
 export function checkInputType(input) {
-
     // Check if the input is a vector
-    if (Array.isArray(input)) {
+    const vectorRegex = /(^(-?\d+(\.\d+)?\s*,\s*)+-?\d+(\.\d+)?(;?(-?\d+(\.\d+)?\s*,\s*)+-?\d+(\.\d+)?)*$)|(^(-?\d+(\.\d+)?\s*;\s*)+-?\d+(\.\d+)?)/;
+    if (vectorRegex.test(input)) {
       return VECTOR;
     }
     
