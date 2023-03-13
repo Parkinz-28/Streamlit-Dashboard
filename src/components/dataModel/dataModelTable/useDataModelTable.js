@@ -63,6 +63,10 @@ const useDataModelTable = (props, classes) => {
         const selectedNodeData = props.nodes.find((data)=>{
             return data?.id === item?.binding?.sourceNodeId;
         });
+        props.nodes.map((node) => {
+            node.selected = node.id === selectedNodeData.id
+            return node;
+        })
         props.openControlPanelClick(e, selectedNodeData);
     }
 
