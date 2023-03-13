@@ -89,7 +89,7 @@ const useWorkspaceManagement = (props) => {
     if(selectedStudyIndex === undefined && (JSON.stringify(currentWorkspace) !== JSON.stringify(initialWorkspaceState))){
       Navigate(`/${ROUTECONTANT.NOTFOUND}`);
     }
-  },[currentWorkspace, selectedStudyIndex])
+  },[currentWorkspace, selectedStudyIndex, searchParams])
 
   useEffect(() => {
     setCurrentWorkspace(initialWorkspaceState)
