@@ -36,7 +36,16 @@ const useDataModelTable = (props, classes) => {
         const sourceParamName = sPath[sPath.length -1];
         let pathWithOutNodeLabel;
         if(taskName !== "" && taskName !== undefined ){
-            pathWithOutNodeLabel = boundpath.replace(new RegExp('\\b' + taskName + '\\b', 'gi'), '');
+            let taskIndex = boundpath.indexOf(taskName); 
+            if (taskIndex !== -1) {
+                let firstHalf = boundpath.slice(0, taskIndex);
+                let secondHalf = boundpath.slice(taskIndex + taskName.length);
+                pathWithOutNodeLabel = firstHalf + secondHalf;
+            }
+            let index = pathWithOutNodeLabel.indexOf("."); 
+            if (index !== -1) {
+                pathWithOutNodeLabel = pathWithOutNodeLabel.slice(0, index) + pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
+            }
         }
         const value = {"sourceNodeId":sourceNodeId ? sourceNodeId : "",
                        "path": pathWithOutNodeLabel ? pathWithOutNodeLabel : "",
@@ -92,6 +101,8 @@ const useDataModelTable = (props, classes) => {
             setSnackMessage(t("BindingDataTypeErrorMsg"));
             setOpenSnack(true);
         } else {
+            setBindingItemData({});
+            setSourceNodeName("");
             setBoundedPath(item?.path)
             handleDataBinding();
             setTitle(cellData?.cell?.row?.original?.displayName);

@@ -23,7 +23,7 @@ export const updateModelDataJson = (path, key, value, modelData)=>{
 
 // Delete Binding data in json
 export const deleteModelDataJson = (path, key, modelData)=>{
-  debugger;
+
   let targetObj = modelData;
   for (let i = 0; i < path.length ; i++) {
     const key = path[i];
