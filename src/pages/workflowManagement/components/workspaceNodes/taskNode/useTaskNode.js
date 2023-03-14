@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { GET_NODE_STATUS_ID } from "../../../../../core/services/dataService/workSpace/subscription.js";
 import { useSubscription } from "@apollo/client";
 import { CLICK_AWAY } from "../../../../../core/constants";
+import { useSelector } from "react-redux";
 
 const useTaskNode = (props) => {
   
@@ -11,9 +12,10 @@ const useTaskNode = (props) => {
   const [initialText, setInitialText] = useState("");
   const [openSnack, setOpenSnack] = useState(false);
   const [border, showBorder] = useState(false);
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const { data: statusData, loading: statusLoading } = useSubscription(GET_NODE_STATUS_ID, {
     variables: {
-      "workspace_id": parseInt(props.data.workspaceId),
+      "workspace_id": workSpaceSliceInfo.workSpaceId,
       "task_instance_id": parseInt(props.id)
     }
   });
