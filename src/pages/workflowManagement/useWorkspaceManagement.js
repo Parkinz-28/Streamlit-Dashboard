@@ -80,7 +80,7 @@ const useWorkspaceManagement = (props) => {
   useEffect(()=>{
     let selectedNodeData = currentWorkspace?.workspace_jsonb?.nodes?.find((e)=>(e?.data?.label?.toLowerCase() === searchParams?.get('expand')));
     let nodeHighlightArray = currentWorkspace?.workspace_jsonb?.nodes?.map((e)=> (e?.data?.label?.toLowerCase() === searchParams?.get('expand') ? {...e, selected: true} : {...e, selected: false}))
-    if(JSON.stringify(currentWorkspace?.workspace_jsonb?.nodes) !== JSON.stringify(nodeHighlightArray)){
+    if(JSON.stringify(currentWorkspace?.workspace_jsonb?.nodes) !== JSON.stringify(nodeHighlightArray) && selectedNodeData != undefined){
       let viewPortY = selectedNodeData.position.y > 0 ? selectedNodeData.position.y - 100 : selectedNodeData.position.y;
       let viewPortX = selectedNodeData.position.x > 0 ? selectedNodeData.position.x - 500 : selectedNodeData.position.x;
       setCurrentWorkspace({...currentWorkspace, workspace_jsonb: {...currentWorkspace["workspace_jsonb"], nodes: nodeHighlightArray, viewport:{x: -viewPortX, y: -viewPortY, zoom: 1}}})
@@ -89,7 +89,7 @@ const useWorkspaceManagement = (props) => {
     if(selectedStudyIndex === undefined && (JSON.stringify(currentWorkspace) !== JSON.stringify(initialWorkspaceState))){
       Navigate(`/${ROUTECONTANT.NOTFOUND}`);
     }
-  },[currentWorkspace, selectedStudyIndex])
+  },[currentWorkspace, selectedStudyIndex, searchParams])
 
   useEffect(() => {
     setCurrentWorkspace(initialWorkspaceState)
