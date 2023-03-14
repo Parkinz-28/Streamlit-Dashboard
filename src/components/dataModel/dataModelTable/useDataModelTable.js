@@ -20,19 +20,29 @@ const useDataModelTable = (props, classes) => {
     const [openSnack, setOpenSnack] = useState(false);
     const [variant, setVariant] = useState('default');
     const [snackMessage, setSnackMessage] = useState('');
+    const [anchorEl, setAnchorEl] = useState(null);
+    const [bindingItemData, setBindingItemData] = useState({});
+    const [sourceNodeName, setSourceNodeName] = useState("");
 
     const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
+        console.log("data",data);
+        console.log("boundpath", boundpath);
+        console.log("sourceParamValue",sourceParamValue);
+        console.log("sourceParamUnitValue", sourceParamUnitValue);
+        console.log("sourceNodeId",sourceNodeId);
+        console.log("taskName", taskName);
         if(isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL){
             setVariant(ERROR);
             setSnackMessage(t("BindingDataTypeErrorMsg"));
             setOpenSnack(true);
             return;
         }
-        const path = boundedPath.split(".");
-
+        const path = boundedPath?.split(".");
+        const sPath = boundpath?.split(".");
+        const sourceParamName = sPath[sPath.length -1];
         let pathWithOutNodeLabel;
         if(taskName !== "" && taskName !== undefined ){
-            pathWithOutNodeLabel = boundedPath.replace(new RegExp('\\b' + taskName + '\\b', 'gi'), '');
+            pathWithOutNodeLabel = boundpath.replace(new RegExp('\\b' + taskName + '\\b', 'gi'), '');
         }
         const value = {"sourceNodeId":sourceNodeId ? sourceNodeId : "",
                        "path": pathWithOutNodeLabel ? pathWithOutNodeLabel : "",
@@ -40,10 +50,11 @@ const useDataModelTable = (props, classes) => {
                             "operator": data?.targetUnitOperatorValue ? data?.targetUnitOperatorValue : "" ,
                             "operand": data?.targetUnitValue ? data?.targetUnitValue : data?.targetUnitValue === 0 ? 0 : "",
                             "sourceUnit": sourceParamUnitValue ? sourceParamUnitValue : "",
-                            "sourceValue": sourceParamValue ? sourceParamValue : sourceParamValue === 0 ? 0 :""
+                            "sourceValue": sourceParamValue ? sourceParamValue : sourceParamValue === 0 ? 0 :"",
+                            "sourceParamName" : sourceParamName
                         }
                       };
-        updateBindingDataInJson(path, BINDING, value);
+        updateBindingDataInJson(path, BINDING, value);  
     }
 
     const boundedValue= (item)=>{
@@ -59,17 +70,20 @@ const useDataModelTable = (props, classes) => {
         return outPut;
     }
 
-    const handleBindNavigation = (e, item)=>{
-        const selectedNodeData = props.nodes.find((data)=>{
+    const sourceNodePathName = (item)=>{
+       const result =  props.nodes.find((data)=>{
             return data?.id === item?.binding?.sourceNodeId;
         });
+        return result;
+    }
+    
+    const handleBindNavigation = (e, item)=>{
+        const selectedNodeData = sourceNodePathName(item);
         props.openControlPanelClick(e, selectedNodeData);
     }
 
     const boundedPathValue = (item)=>{
-        const result = props.nodes.find((data)=>{
-            return data?.id === item?.binding?.sourceNodeId;
-        });
+        const result = sourceNodePathName(item);
         return `${result?.data?.label}.${item?.binding?.path}(${item?.binding?.unit_conversion?.sourceValue} ${item?.binding?.unit_conversion?.sourceUnit})`
         
     }
@@ -193,10 +207,10 @@ const useDataModelTable = (props, classes) => {
                                                                 setSnackMessage(t("BindingDataTypeErrorMsg"));
                                                                 setOpenSnack(true);
                                                             } else {
-                                                                setBoundedPath(item.path)
+                                                                setBoundedPath(item?.path)
                                                                 handleDataBinding();
-                                                                setTitle(cellData.cell.row.original.displayName);
-                                                                cellData.cell.row.original.guiunit.options.map((val, index) => {
+                                                                setTitle(cellData?.cell?.row?.original?.displayName);
+                                                                cellData?.cell?.row?.original?.guiunit?.options.map((val, index) => {
                                                                     setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
                                                                 });
                                                             }
@@ -204,6 +218,7 @@ const useDataModelTable = (props, classes) => {
                                                     >
                                                     </HvButton>)
                                                     :(
+                                                        <>
                                                         <HvTooltip
                                                             className={`${classes.bindingStyle} ${classes.bindingBtnStyle}`}
                                                             title={ 
@@ -211,8 +226,19 @@ const useDataModelTable = (props, classes) => {
                                                                     {boundedPathValue(item)}
                                                                 </HvTypography> 
                                                             }>
-                                                            <HvTypography variant="link" onClick={(e)=>{handleBindNavigation(e, item)}}>{AMPERSAND}</HvTypography>
+                                                            <HvTypography variant="link" onClick={(e)=>{handleBindNavigation(e, item)}} onContextMenu={(event)=>{
+                                                                event.preventDefault();
+                                                                setBoundedPath(item.path)
+                                                                setTitle(cellData?.cell?.row?.original?.displayName);
+                                                                cellData?.cell?.row?.original?.guiunit?.options.map((val, index) => {
+                                                                    setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
+                                                                });
+                                                                setAnchorEl(event.currentTarget);
+                                                                setSourceNodeName(sourceNodePathName(item)?.data?.label);
+                                                                setBindingItemData(item)
+                                                            }}>{AMPERSAND}</HvTypography>
                                                         </HvTooltip>
+                                                        </>
                                                     )}
                                                 </>
                                             }
@@ -334,7 +360,7 @@ const useDataModelTable = (props, classes) => {
     const columns = useMemo(() => tableRowsColumns(), []);
     return {
         columns, data, openDataBindingDialog, setOpenDataBindingDialog, handleDataBinding, unitValue, setUnitValue, title, boundDataCallBack, handleSnackClose, openSnack, variant,
-        snackMessage,
+        snackMessage, anchorEl, setAnchorEl, bindingItemData, sourceNodeName, setBindingItemData, setSourceNodeName
     };
 };
 

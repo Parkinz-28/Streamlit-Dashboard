@@ -152,10 +152,11 @@ const DataBindingView = (props) => {
   const { handleTaskChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
     inputRef, setOpen, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, 
-    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit} = useDataBinding(props);
+    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit, operatorList} = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.status === 'Success' ? parser(`<span></span>${data.label}`) : parser(`<strong></strong>${data.label}`), taskId: data.taskId })).slice(0, 6);  
   const paramValues = suggestionParamList.map((label, id) => ({ id: String(id), label })).slice(0, 6);
+  
   return (
     <HvDialog
       open={props.openDataBindingDialog}
@@ -199,6 +200,7 @@ const DataBindingView = (props) => {
                               autoComplete="off"
                               onBlur={(evt, value) => {
                                 setValue(name, value, { shouldValidate: true });
+
                               }
                             }
                             />
@@ -281,7 +283,7 @@ const DataBindingView = (props) => {
                             name={name}
                             id="dropdownOperator"
                             aria-label="Single selection"
-                            values={INITIAL_OPERATOR_VALUE}
+                            values={operatorList}
                             onChange={(selection) => {
                               const value = selection?.label;
                               setValue(name, value, {shouldValidate: true});

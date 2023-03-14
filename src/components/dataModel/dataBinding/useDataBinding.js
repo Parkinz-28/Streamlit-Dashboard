@@ -4,7 +4,7 @@ import { useLazyQuery } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK } from "../../../core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE } from "../../../core/constants";
 import { createParameters } from "../../../core/utilities/dataModelUtilities";
 import { focusNextElement } from "../../../core/utilities/focusNextElement";
 import { useTranslation } from 'react-i18next';
@@ -15,9 +15,7 @@ const useDataBinding = (props) => {
   const [parameter, setParameter] = useState([]);
   const [open, setOpen] = useState(false);
   const [openParam, setOpenParam] = useState(false);
-  const [suggestionList, setSuggestionList] = useState([]);
   const [suggestionParamList, setSuggestionParamList] = useState([]);
-  const [taskValue, setTaskValue] = useState("");
   const [paramValue, setParamValue] = useState("");
   const inputRef = useRef(null);
   const inputParamRef = useRef(null);
@@ -31,7 +29,9 @@ const useDataBinding = (props) => {
   const [sourceParamValue, setSourceParamValue] = useState(EMPTY_VAL);
   const [sourceParamUnitValue, setSourceParamUnitValue] = useState("");
   const [taskName, setTaskName] = useState("");
-
+  const [operatorList, setOperatorList] = useState(INITIAL_OPERATOR_VALUE);
+  const [isEditBinding, setIsEditBinding] = useState(props?.bindingItemData?.binding?.path ? 1 : null)
+  
   // Fill all node details in suggestion
   props.nodes?.filter((arr) => {
     if (arr.type === TASK.toLowerCase() && !arr.selected) {
@@ -44,6 +44,8 @@ const useDataBinding = (props) => {
     }
   });
 
+  const [taskValue, setTaskValue] = useState(props?.sourceNodeName ? props?.sourceNodeName : "");
+  const [suggestionList, setSuggestionList] = useState(suggestions);
   // Form validation
   const schema = yup.object().shape({
     task: yup
@@ -73,14 +75,68 @@ const useDataBinding = (props) => {
   // set target unit value initially
   useEffect(() => {
     setValue(t("Unit"), props.unitValue[0]?.label);
+    setValue(BIND_TASK, props?.sourceNodeName ? props?.sourceNodeName : "")
   }, []);
 
   // clear parameter value on task change
   useEffect(() => {
+
     if(taskValue === "" || taskValue === undefined ){
       setParameter([]);
     }
-    if (paramValue !== "") {
+    else{
+      const slectedTaskData = suggestionList.find((data)=>{
+        return data?.label === taskValue;
+      });
+      getTaskDetails({
+        variables: {
+          "objects": {
+            "workspace_id": props.workspaceId,
+            "task_instance_id": slectedTaskData?.id,
+            "task_id": slectedTaskData?.taskId,
+          }
+        }
+      }, {
+        fetchPolicy: 'network-only'
+      }).then((res) => {
+        let outputData = {};
+        let taskName = taskValue;
+        setTaskName(taskName);
+        createParameters(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
+        setOutput(outputData);
+        const result = Object.entries(outputData).map((data) => {
+          return `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`
+        });
+        setParameter(result);
+        setSuggestionParamList(result);
+        if(isEditBinding === 1){
+          let editParamValue = "";
+          if(props?.bindingItemData?.binding?.unit_conversion?.sourceParamName){
+            editParamValue =  `${props?.bindingItemData?.binding?.unit_conversion?.sourceParamName} (${props?.bindingItemData?.binding?.unit_conversion?.sourceValue} ${props?.bindingItemData?.binding?.unit_conversion?.sourceUnit})`
+          }
+          setParamValue(editParamValue);
+          setValue(BIND_PARAM, editParamValue);
+          setOperator(props?.bindingItemData?.binding?.unit_conversion?.operator);
+          setValue("targetUnitOperatorValue", props?.bindingItemData?.binding?.unit_conversion?.operator)
+          let opSeletedList = [];
+          operatorList.map(data=>{
+            opSeletedList.push({
+              id: data.id,
+              label: data.label,
+              selected: data.label === props?.bindingItemData?.binding?.unit_conversion?.operator
+            });
+          });
+          setOperatorList(opSeletedList);
+          setUnitTargetValue(props?.bindingItemData?.binding?.unit_conversion?.operand);
+          setValue("targetUnitValue", props?.bindingItemData?.binding?.unit_conversion?.operand); 
+          setIsEditBinding(null);
+        }
+      }).catch(err => {
+        setParamValue("");
+        setTargetValue(t("BoundDtaMsg"));
+      });
+    }
+    if (paramValue !== "" && isEditBinding !== 1) {
       setParamValue("");
       setTargetValue(t("BoundDataMsg"));
       setParameter([]);
@@ -160,31 +216,7 @@ const useDataBinding = (props) => {
     setOpen(false);
     setTaskValue(val?.label[1]);
     inputRef?.current?.focus();
-    getTaskDetails({
-      variables: {
-        "objects": {
-          "workspace_id": props.workspaceId,
-          "task_instance_id": val.id,
-          "task_id": val.taskId,
-        }
-      }
-    }, {
-      fetchPolicy: 'network-only'
-    }).then((res) => {
-      let outputData = {};
-      let taskName = val.label[1];
-      setTaskName(taskName);
-      createParameters(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
-      setOutput(outputData);
-      const result = Object.entries(outputData).map((data) => {
-        return `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`
-      });
-      setParameter(result);
-      focusNextElement();
-    }).catch(err => {
-      setParamValue("");
-      setTargetValue(t("BoundDataMsg"));
-    });
+    focusNextElement();
   };
 
   //Handle Parameter change
@@ -209,10 +241,12 @@ const useDataBinding = (props) => {
   const handleClose = () => {
     props.setOpenDataBindingDialog(false);
     props.setUnitValue([]);
+    props.setBindingItemData({});
+    props.setSourceNodeName("");
   };
 
   const onSubmit = (data) => {
-    const selectedSourceNode = props?.nodes?.filter(obj =>  obj?.data?.label === data?.task);
+    const selectedSourceNode = props?.nodes?.filter(obj =>  obj?.data?.label === taskName);
     const sourceNodeId = selectedSourceNode[0]?.data?.id;
     props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
     props.setOpenDataBindingDialog(false);
@@ -223,7 +257,7 @@ const useDataBinding = (props) => {
     handleTaskChange, handleSelection, open, suggestionList, setSuggestionList, taskValue, openParam,
     setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, setUnitTargetValue,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
-    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, operator, unitTargetValue
+    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, operator, unitTargetValue, operatorList
   };
 
 };
