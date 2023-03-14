@@ -54,12 +54,14 @@ const useComputingTaskControlPanel = (props) => {
    */
   const getTaskDetailsInOut = () => {
     setModelData(initialData);
+    const nodeCopiedFromId = props?.node?.data?.copiedFrom
     getTaskDetails({
       variables: {
         "objects": {
           "workspace_id": props.workspaceId,
           "task_instance_id": props.taskInstanceId,
           "task_id": props.taskId,
+          "copy_from_task_instance_id":nodeCopiedFromId
         }
       }
     }, {
@@ -93,7 +95,7 @@ const useComputingTaskControlPanel = (props) => {
       setModelData(initialData);
     });
   }
-  
+
   /**
    * 
    * @param {*} res
@@ -109,7 +111,7 @@ const useComputingTaskControlPanel = (props) => {
         setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
       } else {
         setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
-      }      
+      }
     } else {
       setModelData(initialData);
     }
@@ -172,7 +174,7 @@ const useComputingTaskControlPanel = (props) => {
   const checkIsValid = () => {
     setCheckError(true);
     setTimeout(() => { setCheckError(false) }, 1000);
-      return false;
+    return false;
   }
 
   const handlePanelClose = () => {
@@ -190,8 +192,8 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   return {
-    modelData, anchorEl, open, panelToggle, calutating, displayPanel, 
-    handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, 
+    modelData, anchorEl, open, panelToggle, calutating, displayPanel,
+    handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate,isVectorValidationRequired
   };

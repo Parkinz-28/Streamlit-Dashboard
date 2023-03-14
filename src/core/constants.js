@@ -193,5 +193,6 @@ export const IS_ERROR_MESSAGE= "isErrorMessages"
 export const MAX_TASK_DESCRIPTION_LENGTH = 35
 export const MAX_CHAR_BINDING_INPUT = 15
 export const AMPERSAND = "@"
+export const PAN="pan"
 
 

@@ -6,11 +6,11 @@ import {
     HvContainer,
     HvStack,
 } from "@hitachivantara/uikit-react-core";
-import { Duplicate, Delete, FontSize } from "@hitachivantara/uikit-react-icons";
+import { Duplicate, Delete, FontSize,Doc } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 import { useTranslation } from 'react-i18next'
 import PropTypes from "prop-types";
-import { SMALL, BIG, MID, NODE_TEXT, NODE_TASK } from '../../../../core/constants';
+import { SMALL, BIG, MID, NODE_TEXT, NODE_TASK, PAN } from '../../../../core/constants';
 import ConfirmationDialogView from '../../../../components/confirmationDialog/ConfimationDialogView';
 
 const useStyles = makeStyles((theme) => ({
@@ -126,11 +126,11 @@ const ContextMenu = (props) => {
 
     // FOR FUTURE REFRENCE added function to open context on right click on pan
 
-    // else if (contextNode && contextNode.type === "pan") {
-    //     nodeDataList = [
-    //         { label: t("Paste"), id: 7, icon: <Doc /> },
-    //     ]
-    // }
+    else if (contextNode && contextNode.type === PAN) {
+        nodeDataList = [
+            { label: t("Paste"), id: 7, icon: <Doc />},
+        ]
+    }
 
     // popper component for text node for changing the text size, rendering it only if text node context is open
     const textNodePopper = (
