@@ -670,6 +670,7 @@ const useWorkspaceCanvas = (props) => {
     if(isDirty === true) {
       setConfirmationDialog(false)
       setPanel(false)
+      unSelectAllNodes();
     }
     else {
       handleSaveClick();
@@ -710,8 +711,8 @@ const useWorkspaceCanvas = (props) => {
       if (workSpaceSliceInfo.projectIconClick) {
         Navigate(`/${ROUTECONTANT.PROJECT}`)
       }
-      dispatch(setProjectIconClick(false));
     }
+    dispatch(setProjectIconClick(false));
   }
 
   const findDuplicate = () => {

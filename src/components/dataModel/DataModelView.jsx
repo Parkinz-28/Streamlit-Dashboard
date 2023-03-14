@@ -148,7 +148,7 @@ function DataModelView(props) {
         </div>
       )}
       {
-        showTextModel ? <EditTextModelPopUp setShowTextModel={setShowTextModel} updateJson={updateJson} editInputInfo={editInputInfo} showTextModel={showTextModel} handleCancelDialog={handleCancelDialog} isProjectArchived={props.isProjectArchived}/> : null
+        showTextModel ? <EditTextModelPopUp setIsDirty={props.setIsDirty} setShowTextModel={setShowTextModel} updateJson={updateJson} editInputInfo={editInputInfo} showTextModel={showTextModel} handleCancelDialog={handleCancelDialog} isProjectArchived={props.isProjectArchived}/> : null
       }
     </div>
   );

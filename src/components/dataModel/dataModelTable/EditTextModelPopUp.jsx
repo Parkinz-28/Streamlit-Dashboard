@@ -56,7 +56,8 @@ const EditTextModelPopUp = (props) => {
                             props.updateJson(formData.get('body').trim(), props.editInputInfo.path+'.value');
                             props.updateJson(formData.get('body').trim(), props.editInputInfo,true);
                             }
-                            props.setShowTextModel(false);          
+                            props.setShowTextModel(false);
+                            props.setIsDirty(true);          
                         }}
                     >
                         <HvTextArea className={!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ''} name="body" readOnly={disableTextArea} defaultValue={value} rows={6} />
