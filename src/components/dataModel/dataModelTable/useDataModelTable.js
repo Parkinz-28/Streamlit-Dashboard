@@ -101,6 +101,18 @@ const useDataModelTable = (props, classes) => {
         }
     }
 
+    const handleBindingRightClick = (event, cellData, item)=>{
+        event.preventDefault();
+        setBoundedPath(item.path)
+        setTitle(cellData?.cell?.row?.original?.displayName);
+        cellData?.cell?.row?.original?.guiunit?.options.map((val, index) => {
+            setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
+        });
+        setAnchorEl(event.currentTarget);
+        setSourceNodeName(sourceNodePathName(item)?.data?.label);
+        setBindingItemData(item)
+    }
+
     const getToolTip = (errorMessages) => {
         return <div>
             <div className={classes.headerStyles}><Caution /><HvTypography variant="xsTitle">Data Validation</HvTypography></div>
@@ -223,17 +235,10 @@ const useDataModelTable = (props, classes) => {
                                                                     {boundedPathValue(item)}
                                                                 </HvTypography> 
                                                             }>
-                                                            <HvTypography variant="link" onClick={(e)=>{handleBindNavigation(e, item)}} onContextMenu={(event)=>{
-                                                                event.preventDefault();
-                                                                setBoundedPath(item.path)
-                                                                setTitle(cellData?.cell?.row?.original?.displayName);
-                                                                cellData?.cell?.row?.original?.guiunit?.options.map((val, index) => {
-                                                                    setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
-                                                                });
-                                                                setAnchorEl(event.currentTarget);
-                                                                setSourceNodeName(sourceNodePathName(item)?.data?.label);
-                                                                setBindingItemData(item)
-                                                            }}>{AMPERSAND}</HvTypography>
+                                                            <HvTypography variant="link" 
+                                                                onClick={(e)=>{handleBindNavigation(e, item)}} 
+                                                                onContextMenu={(event)=>{ handleBindingRightClick(event, cellData, item)}}>
+                                                                {AMPERSAND}</HvTypography>
                                                         </HvTooltip>
                                                         </>
                                                     )}

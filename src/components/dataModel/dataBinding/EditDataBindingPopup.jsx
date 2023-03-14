@@ -10,6 +10,7 @@ import MenuList from "@mui/material/MenuList";
 import { ESCAPE } from "../../../core/constants";
 import { Edit, Delete } from "@hitachivantara/uikit-react-icons";
 import { deleteModelDataJson } from "../../../core/utilities/updateBindingDataUtilities";
+import { BINDING, DELETE, EDIT } from "../../../core/constants";
 
 const EditDataBindingPopup = (props) => {
   const theme = useTheme();
@@ -48,7 +49,7 @@ const EditDataBindingPopup = (props) => {
 
   const deleteButtonHandler = ()=>{
     const path = props?.path?.split(".");
-    deleteModelDataJson(path, "binding", props.modelData)
+    deleteModelDataJson(path, BINDING, props.modelData)
     handleClose();
   }
 
@@ -70,12 +71,12 @@ const EditDataBindingPopup = (props) => {
           <MenuList autoFocusItem={open} id="account-menuList">
             <MenuItem className={classes.row1} onClick={editButtonHandler}>
               <HvListItem startAdornment={<Edit/>}>
-                Edit
+                {EDIT}
               </HvListItem>
             </MenuItem>
             <MenuItem className={classes.row1} onClick={deleteButtonHandler}>
               <HvListItem startAdornment={<Delete color={["acce3", "acce1"]} />}>
-                Delete
+               {DELETE}
               </HvListItem>
             </MenuItem>
            </MenuList>
