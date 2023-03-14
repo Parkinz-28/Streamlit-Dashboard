@@ -9,7 +9,7 @@ import { CREATE_WORKSPACE } from "../../core/services/dataService/workSpace/muta
 import { setWorkSpaceStatus } from "./useWorkspaceManagementSlice.js";
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
-import { NEXT_NODEID } from "../../core/constants.js";
+import { EXPAND, NEXT_NODEID } from "../../core/constants.js";
 
 const useWorkspaceManagement = (props) => {
   const { urlProjectId, projectStage, studyShortName } = useParams();

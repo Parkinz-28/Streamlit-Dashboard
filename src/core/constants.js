@@ -178,7 +178,8 @@ export const ERRORS_MESSAGES = {
     "Required": "This field is required",
     "InvalidInput": "Invalid Input type",
     "RangeMismatch": ["The value should not be less than [MIN]", "The value should not be greater than [MAX]", "Value should not be equal to [VALUE]"],
-    "DimensionMismatch":"Dimensions mismatch"
+    "DimensionMismatch":"Dimensions mismatch",
+    "InvalidVector": "Invalid vector"
 }
 
 export const BINDING = "binding"
@@ -193,6 +194,7 @@ export const IS_ERROR_MESSAGE= "isErrorMessages"
 export const MAX_TASK_DESCRIPTION_LENGTH = 35
 export const MAX_CHAR_BINDING_INPUT = 15
 export const AMPERSAND = "@"
+export const EXPAND = 'expand'
 export const PAN="pan"
 
 
