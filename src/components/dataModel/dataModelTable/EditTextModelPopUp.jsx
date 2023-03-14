@@ -51,13 +51,15 @@ const EditTextModelPopUp = (props) => {
                         id="dialog-form"
                         onSubmit={(evt) => {
                             evt.preventDefault();
+                            if(props.editInputInfo.isEnabled) {
                             const formData = new FormData(evt.target);
                             props.updateJson(formData.get('body').trim(), props.editInputInfo.path+'.value');
                             props.updateJson(formData.get('body').trim(), props.editInputInfo,true);
-                            props.setShowTextModel(false);
+                            }
+                            props.setShowTextModel(false);          
                         }}
                     >
-                        <HvTextArea className={!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ''} name="body" readOnly={disableTextArea} defaultValue={value} placeholder={props.editInputInfo?.value_type === FLOAT ? t("EnterNumber") : t("EnterValue")} rows={6} />
+                        <HvTextArea className={!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ''} name="body" readOnly={disableTextArea} defaultValue={value} rows={6} />
                     </form>
                 </HvDialogContent>
                 {!props.isProjectArchived && <HvDialogActions className={styling.dialogAction}>
