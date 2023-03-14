@@ -20,8 +20,9 @@ import { makeStyles } from "@mui/styles";
 import { ICONS } from "../../../assets/icons/icons";
 import { defaultAppStyles } from "../../../core/themes/defaultAppStyles";
 import { Controller } from "react-hook-form";
-import { BIND_TASK, BIND_PARAM, BIND_VALUE, EMPTY_VAL, INITIAL_OPERATOR_VALUE, MAX_CHAR_BINDING_INPUT } from "../../../core/constants";
+import { BIND_TASK, BIND_PARAM, BIND_VALUE, EMPTY_VAL, INITIAL_OPERATOR_VALUE, MAX_CHAR_BINDING_INPUT, FLOAT} from "../../../core/constants";
 import parser from "html-react-parser";
+import SnackBarView from "../../snackBar/SnackBarView";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -142,6 +143,15 @@ const useStyles = makeStyles((theme) => ({
           marginRight: 8} 
         }
       }
+  },
+  parameterList: {
+    "& ul": { 
+      "& li": { 
+       "& div" : { 
+        opacity: "0.5",
+        }
+        }
+      }
   }
 }));
 
@@ -152,10 +162,12 @@ const DataBindingView = (props) => {
   const { handleTaskChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
     inputRef, setOpen, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, 
-    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit} = useDataBinding(props);
+    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit, handleSnackClose, openSnack, variant, snackMessage,} = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.status === 'Success' ? parser(`<span></span>${data.label}`) : parser(`<strong></strong>${data.label}`), taskId: data.taskId })).slice(0, 6);  
-  const paramValues = suggestionParamList.map((label, id) => ({ id: String(id), label })).slice(0, 6);
+
+  const paramValues = suggestionParamList.map((i, id) => ({ id: String(id), label: i.value_type == FLOAT ? i.label : parser(`<div>${i.label}</div>`), VALUETYPE : i.value_type})).slice(0, 6);
+
   return (
     <HvDialog
       open={props.openDataBindingDialog}
@@ -253,6 +265,7 @@ const DataBindingView = (props) => {
                     </HvTooltip>
                       <HvSuggestions
                         expanded={openParam}
+                        classes={{ list: classes.parameterList }}
                         anchorEl={inputParamRef.current?.parentElement}
                         onClose={() => setOpenParam(false)}
                         onSuggestionSelected={handleParamSelection}
@@ -374,6 +387,12 @@ const DataBindingView = (props) => {
           <HvButton type="submit" id={"data_Binding_submit"} category="primary" >{t("Submit")}</HvButton>
         </HvDialogActions>
       </form>
+      <SnackBarView
+          openSnack={openSnack}
+          handleSnackClose={handleSnackClose}
+          snackMessage={snackMessage}
+          variant={variant}
+      />
     </HvDialog >
   );
 }

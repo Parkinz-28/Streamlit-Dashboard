@@ -185,8 +185,9 @@ const useDataModelTable = (props, classes) => {
                                                 {!item.binding?.path ? 
                                                     (<HvButton
                                                         category="ghost"
-                                                        className={classes.bindingBtnStyle}
+                                                        className={`${classes.bindingBtnStyle} ${item?.value_type !== FLOAT ? classes.opacityClass : ""}`}
                                                         startIcon={<img src={ICONS.BIND} />}
+                                                        disabled={item?.value_type !== FLOAT}
                                                         onClick={() => {
                                                             if ( item.value_type !== FLOAT ) {
                                                                 setVariant(ERROR);

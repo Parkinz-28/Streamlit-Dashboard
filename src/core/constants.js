@@ -78,6 +78,8 @@ export const UPLOAD_SPEED = "200000";
 export const EDIT = "Edit";
 export const DUPLICATE = "Duplicate";
 export const DELETE = "Delete";
+export const LABEL = "label";
+export const VALUETYPE = "valueType";
 export const OUTPUT = "Output";
 export const PRIVILEGES = {
     APPLICATION: {

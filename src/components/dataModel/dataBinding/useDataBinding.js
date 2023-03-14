@@ -4,7 +4,7 @@ import { useLazyQuery } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK } from "../../../core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK, CLICK_AWAY, ERROR, LABEL} from "../../../core/constants";
 import { createParameters } from "../../../core/utilities/dataModelUtilities";
 import { focusNextElement } from "../../../core/utilities/focusNextElement";
 import { useTranslation } from 'react-i18next';
@@ -31,6 +31,9 @@ const useDataBinding = (props) => {
   const [sourceParamValue, setSourceParamValue] = useState(EMPTY_VAL);
   const [sourceParamUnitValue, setSourceParamUnitValue] = useState("");
   const [taskName, setTaskName] = useState("");
+  const [openSnack, setOpenSnack] = useState(false);
+  const [variant, setVariant] = useState('default');
+  const [snackMessage, setSnackMessage] = useState('');
 
   // Fill all node details in suggestion
   props.nodes?.filter((arr) => {
@@ -177,7 +180,7 @@ const useDataBinding = (props) => {
       createParameters(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
       setOutput(outputData);
       const result = Object.entries(outputData).map((data) => {
-        return `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`
+        return ({"label" : `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type})
       });
       setParameter(result);
       focusNextElement();
@@ -189,7 +192,7 @@ const useDataBinding = (props) => {
 
   //Handle Parameter change
   const handleParamChange = (e, val) => {
-    const matches = parameter.filter((v) => v.toUpperCase().startsWith(val.toUpperCase()));
+    const matches = parameter.filter((v) => v?.label?.toUpperCase().startsWith(val.toUpperCase()));
     const newList = val.length >= 1 ? matches : [];
     setValue(BIND_PARAM, val, { shouldValidate: true });
     setSuggestionParamList(newList);
@@ -199,11 +202,23 @@ const useDataBinding = (props) => {
 
   // Handle parameter selection from suggestion
   const handleParamSelection = (e, val) => {
-    setOpenParam(false);
-    setParamValue(val.label);
-    inputParamRef?.current?.focus();
-    focusNextElement();
+    if(val.VALUETYPE !== FLOAT){
+      setVariant(ERROR);
+      setSnackMessage(t("NotSupportedDataBinding"));
+      setOpenSnack(true);
+    }
+    else {  
+      setOpenParam(false);
+      setParamValue(val.label);
+      inputParamRef?.current?.focus();
+      focusNextElement();
+    }
   };
+
+  const handleSnackClose = (event, reason) => {
+    if (reason === CLICK_AWAY) return;
+    setOpenSnack(false);
+};
 
   //Dialog close handle
   const handleClose = () => {
@@ -223,7 +238,8 @@ const useDataBinding = (props) => {
     handleTaskChange, handleSelection, open, suggestionList, setSuggestionList, taskValue, openParam,
     setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, setUnitTargetValue,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
-    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, operator, unitTargetValue
+    onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, operator, unitTargetValue,
+    handleSnackClose, openSnack, variant, snackMessage
   };
 
 };

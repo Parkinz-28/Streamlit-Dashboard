@@ -254,6 +254,7 @@
     "Gridstar" : "Gridstar",
     "FailedToCalculate": "Failed to Calculate",
     "WorkspaceDirtyWarningMsg": "Your input values will be unsaved if you navigate away without calculating, are you sure you would like to discard it?",
+    "NotSupportedDataBinding": "This data type is not supported in data binding",
     "SaveChanges": "Save Changes",
     "DownloadingFiles": "downloading files..."
 }
