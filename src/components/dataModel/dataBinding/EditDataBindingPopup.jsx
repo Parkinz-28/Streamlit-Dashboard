@@ -9,6 +9,7 @@ import ClickAwayListener from "@mui/material/ClickAwayListener";
 import MenuList from "@mui/material/MenuList";
 import { ESCAPE } from "../../../core/constants";
 import { Edit, Delete } from "@hitachivantara/uikit-react-icons";
+import { deleteModelDataJson } from "../../../core/utilities/updateBindingDataUtilities";
 
 const EditDataBindingPopup = (props) => {
   const theme = useTheme();
@@ -46,7 +47,9 @@ const EditDataBindingPopup = (props) => {
   }
 
   const deleteButtonHandler = ()=>{
-
+    const path = props?.path?.split(".");
+    deleteModelDataJson(path, "binding", props.modelData)
+    handleClose();
   }
 
   return (

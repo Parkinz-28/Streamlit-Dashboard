@@ -263,7 +263,7 @@ function DataModelTableView(props) {
     const { data, columns, handleEditTextClick, setOpenDataBindingDialog,
         openDataBindingDialog, unitValue, setUnitValue, title, boundDataCallBack,
         handleSnackClose, openSnack, variant, snackMessage,anchorEl, setAnchorEl, 
-        bindingItemData, sourceNodeName, setBindingItemData, setSourceNodeName } = useDataModelTable(props, classes);
+        bindingItemData, sourceNodeName, setBindingItemData, setSourceNodeName, boundedPath } = useDataModelTable(props, classes);
 
     const { getTableProps, getTableBodyProps, rows, prepareRow } =
         useHvData(
@@ -314,6 +314,8 @@ function DataModelTableView(props) {
                 id = "popper"
                 bindingItemData = {bindingItemData}
                 setOpenDataBindingDialog={setOpenDataBindingDialog}
+                path= {boundedPath}
+                modelData = {props.modelData}
             />
         </div >
     );

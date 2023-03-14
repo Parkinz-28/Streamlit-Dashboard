@@ -25,12 +25,6 @@ const useDataModelTable = (props, classes) => {
     const [sourceNodeName, setSourceNodeName] = useState("");
 
     const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
-        console.log("data",data);
-        console.log("boundpath", boundpath);
-        console.log("sourceParamValue",sourceParamValue);
-        console.log("sourceParamUnitValue", sourceParamUnitValue);
-        console.log("sourceNodeId",sourceNodeId);
-        console.log("taskName", taskName);
         if(isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL){
             setVariant(ERROR);
             setSnackMessage(t("BindingDataTypeErrorMsg"));
@@ -55,7 +49,7 @@ const useDataModelTable = (props, classes) => {
                         }
                       };
         updateBindingDataInJson(path, BINDING, value);  
-    }
+    };
 
     const boundedValue= (item)=>{
         let outPut;
@@ -68,27 +62,43 @@ const useDataModelTable = (props, classes) => {
             outPut = item?.binding?.unit_conversion?.sourceValue;
         }
         return outPut;
-    }
+    };
 
     const sourceNodePathName = (item)=>{
        const result =  props.nodes.find((data)=>{
             return data?.id === item?.binding?.sourceNodeId;
         });
         return result;
-    }
+    };
     
     const handleBindNavigation = (e, item)=>{
         const selectedNodeData = sourceNodePathName(item);
         props.openControlPanelClick(e, selectedNodeData);
-    }
+    };
 
     const boundedPathValue = (item)=>{
         const result = sourceNodePathName(item);
         return `${result?.data?.label}.${item?.binding?.path}(${item?.binding?.unit_conversion?.sourceValue} ${item?.binding?.unit_conversion?.sourceUnit})`
         
-    }
+    };
+
     const handleDataBinding = () => {
         setOpenDataBindingDialog(true);
+    };
+
+    const handleBinidngBtnClick = (item, cellData) =>{
+        if ( item.value_type !== FLOAT ) {
+            setVariant(ERROR);
+            setSnackMessage(t("BindingDataTypeErrorMsg"));
+            setOpenSnack(true);
+        } else {
+            setBoundedPath(item?.path)
+            handleDataBinding();
+            setTitle(cellData?.cell?.row?.original?.displayName);
+            cellData?.cell?.row?.original?.guiunit?.options.map((val, index) => {
+                setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
+            });
+        }
     }
 
     const getToolTip = (errorMessages) => {
@@ -201,20 +211,7 @@ const useDataModelTable = (props, classes) => {
                                                         category="ghost"
                                                         className={classes.bindingBtnStyle}
                                                         startIcon={<img src={ICONS.BIND} />}
-                                                        onClick={() => {
-                                                            if ( item.value_type !== FLOAT ) {
-                                                                setVariant(ERROR);
-                                                                setSnackMessage(t("BindingDataTypeErrorMsg"));
-                                                                setOpenSnack(true);
-                                                            } else {
-                                                                setBoundedPath(item?.path)
-                                                                handleDataBinding();
-                                                                setTitle(cellData?.cell?.row?.original?.displayName);
-                                                                cellData?.cell?.row?.original?.guiunit?.options.map((val, index) => {
-                                                                    setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
-                                                                });
-                                                            }
-                                                        }}
+                                                        onClick = {()=>{handleBinidngBtnClick(item, cellData)}}
                                                     >
                                                     </HvButton>)
                                                     :(
@@ -360,7 +357,7 @@ const useDataModelTable = (props, classes) => {
     const columns = useMemo(() => tableRowsColumns(), []);
     return {
         columns, data, openDataBindingDialog, setOpenDataBindingDialog, handleDataBinding, unitValue, setUnitValue, title, boundDataCallBack, handleSnackClose, openSnack, variant,
-        snackMessage, anchorEl, setAnchorEl, bindingItemData, sourceNodeName, setBindingItemData, setSourceNodeName
+        snackMessage, anchorEl, setAnchorEl, bindingItemData, sourceNodeName, setBindingItemData, setSourceNodeName, boundedPath
     };
 };
 
