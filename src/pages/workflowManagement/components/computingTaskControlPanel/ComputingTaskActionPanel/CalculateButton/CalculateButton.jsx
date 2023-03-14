@@ -11,6 +11,7 @@ import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import { SnackBarView } from "../../../../../../components";
 import styled, { keyframes } from 'styled-components';
 import { useTheme } from "@mui/styles";
+import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
 
 function CalculateButton(props) {
     const { t } = useTranslation();
@@ -118,7 +119,7 @@ function CalculateButton(props) {
                 </HvButton>
                 {executionStatus === taskExecutionStatus.Success && <HvDropDownMenu
                     keepOpened={false}
-                    dataList={[{ label: t("ExportToCSV"), name: EXPORT_TO_CSV, icon: <Report /> }, { label: t("DownloadAssets"), name: DOWNLOAD_ASSETS, icon: <Download  />, disabled: true}]}
+                    dataList={[{ label: t("ExportToCSV"), name: EXPORT_TO_CSV, icon: <Report /> }, { label: t("DownloadAssets"), name: DOWNLOAD_ASSETS, icon: <Download  />}]}
                     value={selectOption}
                     onContainerCreation={""}
                     onClick={(e, item) => {
@@ -138,6 +139,7 @@ function CalculateButton(props) {
             }
             {openConfirmationDialog && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} />}
             {isDownloadDialogOpened && <ExportToCSV modelData={props.modelData} taskName={props.taskName} openDialog={isDownloadDialogOpened} closeDialog={closeDownload} />}
+            {isAssetDialogOpened && <DownloadAssetDialog openDialog={isAssetDialogOpened} closeDialog={closeAsset} workspaceId={props.workspaceId} taskInstanceId={props.taskInstanceId} fileNames={props.fileNames} taskName={props.taskName}/>}
             <SnackBarView
                 openSnack={openSnack}
                 handleSnackClose={handleSnackClose}
