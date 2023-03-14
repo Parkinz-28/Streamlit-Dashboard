@@ -315,19 +315,6 @@ function DataModelTableView(props) {
                 bindingItemData = {bindingItemData}
                 setOpenDataBindingDialog={setOpenDataBindingDialog}
             />
-            {/* { anchorEl &&
-            <HvDropDownMenu>
-                anchorEl={anchorEl}
-                expanded={true}
-                disablePortal={true}
-                aria-label="dropdownMenu-1"
-                keepOpened={true}
-                dataList= {optionList}
-                {/* onToggle={(e, s) => {
-                        e.preventDefault()
-                        setAnchorEl(null);
-                    }} */}
-            {/* </HvDropDownMenu>} */} */}
         </div >
     );
 }
