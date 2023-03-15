@@ -20,7 +20,7 @@ import { makeStyles } from "@mui/styles";
 import { ICONS } from "../../../assets/icons/icons";
 import { defaultAppStyles } from "../../../core/themes/defaultAppStyles";
 import { Controller } from "react-hook-form";
-import { BIND_TASK, BIND_PARAM, BIND_VALUE, EMPTY_VAL, INITIAL_OPERATOR_VALUE, MAX_CHAR_BINDING_INPUT, FLOAT} from "../../../core/constants";
+import { BIND_TASK, BIND_PARAM, BIND_VALUE, EMPTY_VAL, MAX_CHAR_BINDING_INPUT, FLOAT} from "../../../core/constants";
 import parser from "html-react-parser";
 import SnackBarView from "../../snackBar/SnackBarView";
 
@@ -211,7 +211,6 @@ const DataBindingView = (props) => {
                               autoComplete="off"
                               onBlur={(evt, value) => {
                                 setValue(name, value, { shouldValidate: true });
-
                               }
                             }
                             />

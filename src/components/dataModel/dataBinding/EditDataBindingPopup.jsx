@@ -1,7 +1,6 @@
 import { HvListItem } from "@hitachivantara/uikit-react-core";
 import MenuItem from '@mui/material/MenuItem';
 import { makeStyles } from "@mui/styles";
-import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/styles";
 import Popper from "@mui/material/Popper";
 import Paper from "@mui/material/Paper";
@@ -15,7 +14,6 @@ import { BINDING, DELETE, EDIT } from "../../../core/constants";
 const EditDataBindingPopup = (props) => {
   const theme = useTheme();
   const open = Boolean(props.anchorEl);
-  const { t } = useTranslation();
   
   const useStyles = makeStyles((theme) => ({
     row1: {
@@ -38,21 +36,25 @@ const EditDataBindingPopup = (props) => {
 
   const classes = useStyles();
 
+  // Close the edit/delete popup 
   const handleClose = () => {
     props.setAnchorEl(null);
   };
 
+  // Close popup on escape key  
   const  keydownHandler = (event) => {
     if (event.key === ESCAPE) {
       handleClose();
     }
   };
 
+  // Open data binding dialog on edit click
   const editButtonHandler = ()=>{
     props.setOpenDataBindingDialog(true);
     handleClose();
   }
 
+  // Delete binding value
   const deleteButtonHandler = ()=>{
     const path = props?.path?.split(".");
     deleteModelDataJson(path, BINDING, props.modelData)

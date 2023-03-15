@@ -24,6 +24,7 @@ const useDataModelTable = (props, classes) => {
     const [bindingItemData, setBindingItemData] = useState({});
     const [sourceNodeName, setSourceNodeName] = useState("");
 
+    // Get data from binding component and update the json
     const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
         if(isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL){
             setVariant(ERROR);
@@ -60,6 +61,7 @@ const useDataModelTable = (props, classes) => {
         updateBindingDataInJson(path, BINDING, value);  
     };
 
+    // Calculate the unit conversion value
     const boundedValue= (item)=>{
         let outPut;
         if(item?.binding?.unit_conversion?.sourceValue !== EMPTY_VAL && !isNaN(item?.binding?.unit_conversion?.operand) && item?.binding?.unit_conversion?.operator !== undefined && item?.binding?.unit_conversion?.operator !== "" && item?.binding?.unit_conversion?.operand !== undefined && item?.binding?.unit_conversion?.operand !== ""){
@@ -73,6 +75,7 @@ const useDataModelTable = (props, classes) => {
         return outPut;
     };
 
+    // get the source node object value
     const sourceNodePathName = (item)=>{
        const result =  props.nodes.find((data)=>{
             return data?.id === item?.binding?.sourceNodeId;
@@ -80,21 +83,25 @@ const useDataModelTable = (props, classes) => {
         return result;
     };
     
+    // Navigate the binding source and open the control panel
     const handleBindNavigation = (e, item)=>{
         const selectedNodeData = sourceNodePathName(item);
         props.openControlPanelClick(e, selectedNodeData);
     };
 
+    //get the completed bounded path
     const boundedPathValue = (item)=>{
         const result = sourceNodePathName(item);
         return `${result?.data?.label}.${item?.binding?.path}(${item?.binding?.unit_conversion?.sourceValue} ${item?.binding?.unit_conversion?.sourceUnit})`
         
     };
 
+    // Open the data bidning dialog
     const handleDataBinding = () => {
         setOpenDataBindingDialog(true);
     };
 
+    // Set the required states value on binding button click and open the dialog 
     const handleBinidngBtnClick = (item, cellData) =>{
         if ( item.value_type !== FLOAT ) {
             setVariant(ERROR);
@@ -112,6 +119,7 @@ const useDataModelTable = (props, classes) => {
         }
     }
 
+    // On Right Click open edit/delete popup
     const handleBindingRightClick = (event, cellData, item)=>{
         event.preventDefault();
         setBoundedPath(item.path)

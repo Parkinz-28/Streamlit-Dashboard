@@ -1,7 +1,6 @@
 import React from "react";
 import { HvTable, HvTableBody, HvTableCell, useHvData, HvTableRow, useHvTableSticky, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
-import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
 import useDataModelTable from "./useDataModelTable";
 import DataBindingView from "../dataBinding/DataBindingView";
