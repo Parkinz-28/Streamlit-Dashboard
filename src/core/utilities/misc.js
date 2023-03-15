@@ -31,3 +31,12 @@ export const getSelectedGroup = (label) => {
       }
 }
 
+export const removeLeadingZeros = (num) => {
+  for (var i = 0; i < num.length; i++) {
+    if (num.charAt(i) != '0') {
+       let res = num.substr(i);
+       return res;
+    }
+  }
+  return num;
+}

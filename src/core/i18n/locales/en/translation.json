@@ -236,6 +236,7 @@
     "UnitMismatchMessage": "Source units don't match the target unit, please enter your conversion logic",
     "InvalidTaskMessage": "Task is not valid",
     "InvalidParameterMessage": "Parameter is not valid",
+    "TargetValueErrorMessage": "Invalid value",
     "BoundDataMsg": "No data bound",
     "TaskMsg": "Task is required",
     "ParamMsg": "Parameter is required",

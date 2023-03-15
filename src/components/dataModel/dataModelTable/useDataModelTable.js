@@ -7,6 +7,7 @@ import { ICONS } from "../../../assets/icons/icons";
 import { OUTPUT, ERROR, CLICK_AWAY, MAX_CHAR_CTRL_PANAL_INPUT, BINDING, FLOAT, EMPTY_VAL, AMPERSAND } from "../../../core/constants";
 import { useDispatch } from "react-redux";
 import { setControlPanelStatus } from "../../../pages/workflowManagement/useWorkspaceManagementSlice";
+import { removeLeadingZeros } from "../../../core/utilities/misc";
 
 const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
@@ -50,7 +51,7 @@ const useDataModelTable = (props, classes) => {
         let outPut;
         if(item?.binding?.unit_conversion?.sourceValue !== EMPTY_VAL && !isNaN(item?.binding?.unit_conversion?.operand) && item?.binding?.unit_conversion?.operator !== undefined && item?.binding?.unit_conversion?.operator !== "" && item?.binding?.unit_conversion?.operand !== undefined && item?.binding?.unit_conversion?.operand !== ""){
             try{
-                outPut = eval(item?.binding?.unit_conversion?.sourceValue + item?.binding?.unit_conversion?.operator + item?.binding?.unit_conversion?.operand);
+                outPut = eval(item?.binding?.unit_conversion?.sourceValue + item?.binding?.unit_conversion?.operator + removeLeadingZeros(item?.binding?.unit_conversion?.operand));
             }catch(error){
             };
         }else{

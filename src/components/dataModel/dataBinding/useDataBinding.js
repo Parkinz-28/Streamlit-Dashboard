@@ -8,6 +8,7 @@ import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TA
 import { createParameters } from "../../../core/utilities/dataModelUtilities";
 import { focusNextElement } from "../../../core/utilities/focusNextElement";
 import { useTranslation } from 'react-i18next';
+import { removeLeadingZeros } from "../../../core/utilities/misc";
 
 const useDataBinding = (props) => {
   const suggestions = [];
@@ -34,6 +35,8 @@ const useDataBinding = (props) => {
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState('default');
   const [snackMessage, setSnackMessage] = useState('');
+  const Infinity = 'Infinity';
+  const targetUnitValueDefault = 1;
 
   // Fill all node details in suggestion
   props.nodes?.filter((arr) => {
@@ -52,6 +55,9 @@ const useDataBinding = (props) => {
     task: yup
       .string()
       .required(t("TaskMsg")),
+    boundValue: yup
+      .string()
+      .test('is-not-infinity', t("TargetValueErrorMessage"), (value) => value !== Infinity),
     parameter: yup
       .string()
       .required(t("ParamMsg")),
@@ -76,6 +82,7 @@ const useDataBinding = (props) => {
   // set target unit value initially
   useEffect(() => {
     setValue(t("Unit"), props.unitValue[0]?.label);
+    setValue("targetUnitValue", targetUnitValueDefault);
   }, []);
 
   // clear parameter value on task change
@@ -125,17 +132,17 @@ const useDataBinding = (props) => {
       if(val && !isNaN(val) && !isNaN(unitTargetValue)){
         try{
           if(operator === "-" && unitTargetValue < 0 ){
-            result = eval(val + "+" + unitTargetValue)
+            result = eval(val + "+" + removeLeadingZeros(unitTargetValue))
           }else if(operator === undefined){
             result = val; 
           }else{
-            result = eval(val + operator + unitTargetValue)  
+            result = eval(val + operator + removeLeadingZeros(unitTargetValue))  
           }
         }catch(error){
 
         };
         setTargetValue(result);
-        setValue(BIND_VALUE, result);
+        setValue(BIND_VALUE, result, { shouldValidate: true });
       }
     }
   }, [unitTargetValue, operator]);
