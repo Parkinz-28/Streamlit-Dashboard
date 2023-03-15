@@ -51,10 +51,11 @@ export const UPDATE_PROJECT_STATUS = gql`mutation UpdateProjectStatus($projectid
 export const EDIT_PROJECT = gql`
 mutation UpdateProjectWithStation($projectid:Int,
   $projectname:String!,
+  $shortname:String!,
   $objects:[project_station_insert_input!]! 
 )
 {
-  update_project(_set: {project_name:$projectname},
+  update_project(_set: {project_name:$projectname,short_name:$shortname},
   where:{project_id:{_eq:$projectid}})
   {
     returning{

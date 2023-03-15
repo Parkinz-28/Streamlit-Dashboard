@@ -287,7 +287,7 @@ function CreateNewProject(props) {
           <div className={styling.contentScrollStyle}>
             <div className={styling.nameInputs}>
               <HvGrid container spacing={2}>
-                <HvGrid item md={Object.keys(props?.selectedProjectData || {}).length ? 8 : 9}>
+                <HvGrid item md={Object.keys(props?.selectedProjectData || {}).length ? 7 : 8}>
                   <Controller
                     name="name"
                     control={control}
@@ -312,6 +312,32 @@ function CreateNewProject(props) {
                     )}
                   />
                   <br />
+                </HvGrid>               
+                <HvGrid item md={3}>     
+                 { Object.keys(props?.selectedProjectData || {}).length ?
+                  <Controller
+                    id="projectShortName"
+                    name="shortName"
+                    control={control}
+                    render={({ field: { name } }) => (
+                      <HvInput
+                        name={name}
+                        onKeyDown={onKeyDownInput}
+                        label={t("ShortTitle")}
+                        disableClear
+                        className={appStyles.inputDefaultStyle}
+                        placeholder={t("DescriptionAreaPlaceHolder")}
+                        defaultValue={props?.selectedProjectData?.short_name}
+                        status={parseStatus(name)}
+                        statusMessage={parseStatusMessage(name)}
+                        onBlur={(evt, value) =>
+                          setValue(name, value, { shouldValidate: true })
+                        }
+                        onChange={(event, value) =>{setValue(name, value); }}
+                      />
+                    )}
+                  /> : null}
+                  <br />
                 </HvGrid>
 
                 <HvGrid item className={Object.keys(props?.selectedProjectData || {}).length ? styling.shortNameDisplay : null}>
@@ -325,6 +351,7 @@ function CreateNewProject(props) {
                   <br />
                 </HvGrid>
               </HvGrid>
+
             </div>
             {SHOW_TAGS ?
               <><HvLabel className={styling.tagText} id="projectDialogBase" label={t("Tags")} />

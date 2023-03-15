@@ -12,6 +12,7 @@ import {
   ERROR,
   CLICK_AWAY,
   NAME_SCHEMA,
+  SHORT_NAME_SCHEMA,
   ENTER
 } from "../../../../../core/constants";
 import { useEffect } from "react";
@@ -103,10 +104,12 @@ const useCreateNewProject = (props) => {
     if(Object.keys(props?.selectedProjectData || {}).length !== 0 && countryList?.length > 0) {
       setDefaultValue({
         name: props?.selectedProjectData?.project_name,
+        shortName:props?.selectedData?.short_name,
         stationName: props?.selectedProjectData?.project_stations.map(i => i.station_name),
         stationCountry: props?.selectedProjectData?.project_stations.map(i => i.country_name)
       })
       setValue(NAME_SCHEMA, props?.selectedProjectData?.project_name);
+      setValue(SHORT_NAME_SCHEMA, props?.selectedProjectData?.short_name);
       props?.selectedProjectData?.project_stations.map((i,index) => setValue("stationName" + index, i.station_name));
       props?.selectedProjectData?.project_stations.map((i,index) => setValue("stationCountry" + index, i.country_name));
 
@@ -156,7 +159,8 @@ const useCreateNewProject = (props) => {
  * Schema to display validation message
  */
   let schemaDetails = {
-    name: yup.string().required(t("ProjectTitleReqMessage")).max(50, t('TitleLimitErrMessage')).trim()
+    name: yup.string().required(t("ProjectTitleReqMessage")).max(50, t('TitleLimitErrMessage')).trim(),
+    shortName: Object.keys(props?.selectedProjectData || {}).length ? yup.string().required(t("ProjectShortTitleReqMessage")).max(4, t('ShortTitleLimitErrMessage')).trim() : null 
   };
 
   stations.map((element, index) => {
@@ -285,6 +289,15 @@ const useCreateNewProject = (props) => {
     resolver: yupResolver(schema),
   });
 
+  function handleKeyUp(event) {
+    //key code for enter
+    if (event.keyCode === 13) {
+      event.preventDefault();
+      event.target.blur();
+    }
+   }
+
+
   /**
    * Function to display error message
    */
@@ -345,6 +358,7 @@ const useCreateNewProject = (props) => {
           variables: {
             projectid: props.projectId,
             projectname: keyDownValue.length > 0 ? keyDownValue : data.name,
+            shortname: data.shortName,
             objects: 
               stationsValue
           },
@@ -425,7 +439,8 @@ const useCreateNewProject = (props) => {
     handleStationCheck,
     studyCount,
     onKeyDownInput,
-    setKeyDownValue
+    setKeyDownValue,
+    handleKeyUp
   };
 };
 
