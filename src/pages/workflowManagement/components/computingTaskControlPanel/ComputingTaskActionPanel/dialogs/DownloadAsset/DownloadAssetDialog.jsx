@@ -19,16 +19,19 @@ const useStyles = makeStyles((theme) => ({
             height: "600px",
         },
     },
-    dialogAction: {
+    dialogActions: {
+        flex: "none !important",
         margin: "0 20px",
         padding: "20px 0"
     },
     dialogBorder: {
         padding: "10px !important",
         borderTop: `10px solid ${theme.hv.palette.atmosphere.atmo1}`,
-        borderBottom: `10px solid ${theme.hv.palette.atmosphere.atmo1}`
+        borderBottom: `10px solid ${theme.hv.palette.atmosphere.atmo1}`,
+        minHeight: "202px"
     },
     dialogTitle: {
+        flex: "none !important",
         paddingTop: "20px"
     },
     dialogSubTitle: {
@@ -64,9 +67,7 @@ const DownloadAssetDialog = (props) => {
                 <HvDialogTitle className={styling.dialogTitle}>
                     <HvTypography variant="xxsTitle">{t("DownloadAssets")}</HvTypography>
                 </HvDialogTitle>
-                <HvDialogTitle className={styling.dialogSubTitle}>
-                    <HvTypography >{t("DownloadAssetsSubTitle")}</HvTypography>
-                </HvDialogTitle>
+                    <HvTypography className={styling.dialogSubTitle}>{t("DownloadAssetsSubTitle")}</HvTypography>
 
                 <HvDialogContent className={styling.dialogBorder}>
                     {assetList.map((asset, index) => (
@@ -77,9 +78,9 @@ const DownloadAssetDialog = (props) => {
                     ))}
                 </HvDialogContent>
 
-                <HvDialogActions className={styling.dialogAction}>
-                    <HvButton id="cancel" category="ghost" onClick={onDownloadCloseClick}>{t("Cancel")}</HvButton>
-                    <HvButton id="download" category="primary" onClick={() => {
+                <HvDialogActions className={styling.dialogActions}>
+                    <HvButton id="cancel" category="ghost" disabled={isLoading} onClick={onDownloadCloseClick}>{t("Cancel")}</HvButton>
+                    <HvButton id="download" category="primary" disabled={selectedAssets.length == 0 ? true :  false } onClick={() => {
                         if (selectedAssets.length > 0) {
                             setIsLoading(true);
                                 onDownloadClick(selectedAssets[0]);
