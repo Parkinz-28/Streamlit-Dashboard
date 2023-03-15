@@ -427,22 +427,15 @@ const useWorkspaceCanvas = (props) => {
   const onSave = useCallback((handleSaveCallback) => {
     if (reactFlowInstance) {
       const flow = reactFlowInstance.toObject();
-      if (handleSaveCallback){
-        const nodesWithoutEmptyText = flow.nodes.filter((e)=>(e?.data?.textValue !== ''))
-        if(flow.nodes.length !== nodesWithoutEmptyText.length){
-          handleSaveCallback(nodesWithoutEmptyText, flow.edges, flow.viewport);
-          props.setCurrentWorkspace({...props.currentWorkspace, workspace_jsonb: {...props.currentWorkspace['workspace_jsonb'], nodes: nodesWithoutEmptyText}})
-        } else {
-          handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
-        }
-      }
+      if (handleSaveCallback)
+        handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
     }
   }, [reactFlowInstance])
 
 
   const handleSaveClick = (onSuccess) => {
     onSave((nodes, edges, viewport) => {
-      updateWorkspaceData(workSpaceSliceInfo.workSpaceId, nodes, edges, viewport, onSuccess);
+      updateWorkspaceData(props?.currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId, nodes, edges, viewport, onSuccess);
 
       props.setSaveButton(false);
     });
@@ -667,8 +660,10 @@ const useWorkspaceCanvas = (props) => {
   }
 //taks node text handler function
   const textNodeHandler = (e, data) => {
+    if(!props.isProjectArchived){
     props.setSaveButton(false)
     setNodeText(e.target.value)
+    }
   }
   const studyOrStageChange = (label) => {
     setStudyOrStageLabel(label)
