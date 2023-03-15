@@ -254,6 +254,9 @@ const useStyles = makeStyles((theme) => ({
             }
         }
     },
+    opacityClass: {
+      opacity: "0.5"
+    }
 }));
 
 

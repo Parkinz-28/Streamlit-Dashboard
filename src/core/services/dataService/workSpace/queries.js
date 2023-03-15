@@ -73,6 +73,7 @@ query GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,
      in_jsonb
      last_execution_status
      out_jsonb
+     is_vector_validation
      }
   }`
 

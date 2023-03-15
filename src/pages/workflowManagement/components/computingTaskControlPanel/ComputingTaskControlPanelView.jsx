@@ -15,7 +15,7 @@ import { Close, Info, Search } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
 import { DataModelView } from "../../../../components";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
-import { OUTPUT, INPUT } from "../../../../core/constants";
+import { OUTPUT, INPUT, EXPAND } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
 
 function ComputingTaskControlPanelView(props) {
@@ -117,7 +117,7 @@ function ComputingTaskControlPanelView(props) {
   const { t } = useTranslation();
   return (
     <>
-      {props.searchParams.get('expand') && displayPanel &&
+      {props.searchParams.get(EXPAND) && displayPanel &&
         <HvPanel width="100%" classes={{
           root: classes.panelRoot
         }}
@@ -178,7 +178,7 @@ function ComputingTaskControlPanelView(props) {
                 </div>
               </div>
               <div className={classes.inputOutputContent}>
-                {!loadingInOut ? <DataModelView setIsDirty={props.setIsDirty} isDirty={props.isDirty} checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} nodes={props.nodes} type={INPUT} workspaceId={props.workspaceId} dataBindingNodes= {props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={props.openControlPanelClick} isVectorValidationRequired={isVectorValidationRequired}/> : (<HvLoading className={classes.loader} />)}
+                {!loadingInOut ? <DataModelView setIsDirty={props.setIsDirty} isDirty={props.isDirty} checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} nodes={props.nodes} type={INPUT} workspaceId={props.workspaceId} dataBindingNodes= {props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={props.openControlPanelClick} isVectorValidationRequired={isVectorValidationRequired} searchParams={props.searchParams}/> : (<HvLoading className={classes.loader} />)}
               </div>
             </div>
             <div className={classes.inputOutputItem}>

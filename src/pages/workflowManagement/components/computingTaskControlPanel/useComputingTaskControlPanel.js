@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "../../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
+import { EXPAND } from "../../../../core/constants";
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -27,7 +28,9 @@ const useComputingTaskControlPanel = (props) => {
   useEffect(() => {
     setModelData(initialData);
     getTaskDetailsInOut();
-  }, [props.workspaceId, props.taskInstanceId, props.taskId]);
+  }, [props.workspaceId, props.taskInstanceId, props.taskId, 
+    props.searchParams.get(EXPAND)
+  ]);
   
   useEffect(() => {
     if (props.node) {

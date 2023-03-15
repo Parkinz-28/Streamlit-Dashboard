@@ -375,7 +375,7 @@ function CreateNewProject(props) {
               {t("Cancel")}
             </HvButton>
             <HvButton id="apply" onClick={(e) => { handleStationCheck() }} category="primary" type="submit">
-              {Object.keys(props?.selectedProjectData || {}).length ? t("SaveProject") : t("CreateProject")}
+              {Object.keys(props?.selectedProjectData || {}).length ? t("SaveChanges") : t("CreateProject")}
             </HvButton>
           </HvDialogActions>
         </form>

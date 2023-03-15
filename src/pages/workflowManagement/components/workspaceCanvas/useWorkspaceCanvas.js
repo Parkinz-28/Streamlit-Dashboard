@@ -426,15 +426,22 @@ const useWorkspaceCanvas = (props) => {
   const onSave = useCallback((handleSaveCallback) => {
     if (reactFlowInstance) {
       const flow = reactFlowInstance.toObject();
-      if (handleSaveCallback)
-        handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
+      if (handleSaveCallback){
+        const nodesWithoutEmptyText = flow.nodes.filter((e)=>(e?.data?.textValue !== ''))
+        if(flow.nodes.length !== nodesWithoutEmptyText.length){
+          handleSaveCallback(nodesWithoutEmptyText, flow.edges, flow.viewport);
+          props.setCurrentWorkspace({...props.currentWorkspace, workspace_jsonb: {...props.currentWorkspace['workspace_jsonb'], nodes: nodesWithoutEmptyText}})
+        } else {
+          handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
+        }
+      }
     }
   }, [reactFlowInstance])
 
 
   const handleSaveClick = (onSuccess) => {
     onSave((nodes, edges, viewport) => {
-      updateWorkspaceData(props?.currentWorkspace?.workspaceId, nodes, edges, viewport, onSuccess);
+      updateWorkspaceData(workSpaceSliceInfo.workSpaceId, nodes, edges, viewport, onSuccess);
 
       props.setSaveButton(false);
     });
@@ -670,6 +677,7 @@ const useWorkspaceCanvas = (props) => {
     if(isDirty === true) {
       setConfirmationDialog(false)
       setPanel(false)
+      unSelectAllNodes();
     }
     else {
       handleSaveClick();
@@ -710,8 +718,8 @@ const useWorkspaceCanvas = (props) => {
       if (workSpaceSliceInfo.projectIconClick) {
         Navigate(`/${ROUTECONTANT.PROJECT}`)
       }
-      dispatch(setProjectIconClick(false));
     }
+    dispatch(setProjectIconClick(false));
   }
 
   const findDuplicate = () => {

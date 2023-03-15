@@ -6,10 +6,9 @@ import ROUTECONTANT from "../../core/routeConstants.js";
 import { useNavigate } from "react-router-dom";
 import { workspaceStageType } from "../../core/enums.js";
 import { CREATE_WORKSPACE } from "../../core/services/dataService/workSpace/mutations";
-import { setWorkSpaceStatus } from "./useWorkspaceManagementSlice.js";
-import { useDispatch } from 'react-redux';
-import { useSelector } from 'react-redux';
-import { NEXT_NODEID } from "../../core/constants.js";
+import { setWorkSpaceStatus, setWorkspaceId  } from "./useWorkspaceManagementSlice.js";
+import { useDispatch, useSelector } from 'react-redux';
+import { EXPAND, NEXT_NODEID } from "../../core/constants.js";
 
 const useWorkspaceManagement = (props) => {
   const { urlProjectId, projectStage, studyShortName } = useParams();
@@ -81,8 +80,8 @@ const useWorkspaceManagement = (props) => {
     let selectedNodeData = currentWorkspace?.workspace_jsonb?.nodes?.find((e)=>(e?.data?.label?.toLowerCase() === searchParams?.get('expand')));
     let nodeHighlightArray = currentWorkspace?.workspace_jsonb?.nodes?.map((e)=> (e?.data?.label?.toLowerCase() === searchParams?.get('expand') ? {...e, selected: true} : {...e, selected: false}))
     if(JSON.stringify(currentWorkspace?.workspace_jsonb?.nodes) !== JSON.stringify(nodeHighlightArray) && selectedNodeData != undefined){
-      let viewPortY = selectedNodeData.position.y > 0 ? selectedNodeData.position.y - 100 : selectedNodeData.position.y;
-      let viewPortX = selectedNodeData.position.x > 0 ? selectedNodeData.position.x - 500 : selectedNodeData.position.x;
+      let viewPortY = selectedNodeData?.position?.y > 0 ? selectedNodeData?.position?.y - 100 : selectedNodeData?.position?.y;
+      let viewPortX = selectedNodeData?.position?.x > 0 ? selectedNodeData?.position?.x - 500 : selectedNodeData?.position?.x;
       setCurrentWorkspace({...currentWorkspace, workspace_jsonb: {...currentWorkspace["workspace_jsonb"], nodes: nodeHighlightArray, viewport:{x: -viewPortX, y: -viewPortY, zoom: 1}}})
       setNode(selectedNodeData)
     }
@@ -107,8 +106,10 @@ const useWorkspaceManagement = (props) => {
           res?.data?.workspace[0]?.workspace_jsonb?.nodes.map((val) => {
             val.selected = false
           })
+          dispatch(setWorkspaceId(res?.data?.workspace[0]?.workspace_id))
         }
         if (res?.data?.workspace?.length > 0) {
+          dispatch(setWorkspaceId(res?.data?.workspace[0]?.workspace_id))
           setCurrentWorkspace(prevItems => {
             let newItems = { ...prevItems };
             res?.data?.workspace && res?.data?.workspace?.length > 0
@@ -118,6 +119,7 @@ const useWorkspaceManagement = (props) => {
             return newItems;
           })
         } else {
+          dispatch(setWorkspaceId(res?.data?.workspace[0]?.workspace_id))
           getCreatedWorkSpace(res?.data?.workspace);
         }
       });

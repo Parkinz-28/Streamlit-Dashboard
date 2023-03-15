@@ -171,7 +171,7 @@ const useDataModelTable = (props, classes) => {
             Header: "Title",
             accessor: "displayName",
             variant: "Checkbox",
-            style: { minWidth: 160, paddingLeft: "23px" },
+            style: { minWidth: 170, paddingLeft: "23px" },
             Cell:(cellData) =>{
                 return(
                     <HvTooltip title={<HvTypography>{cellData?.row?.original?.description}</HvTypography>} className={classes.descriptionTooltip} >
@@ -232,8 +232,9 @@ const useDataModelTable = (props, classes) => {
                                                 {!item.binding?.path ? 
                                                     (<HvButton
                                                         category="ghost"
-                                                        className={classes.bindingBtnStyle}
+                                                        className={`${classes.bindingBtnStyle} ${item?.value_type !== FLOAT ? classes.opacityClass : ""}`}
                                                         startIcon={<img src={ICONS.BIND} />}
+                                                        disabled={item?.value_type !== FLOAT}
                                                         onClick = {()=>{handleBinidngBtnClick(item, cellData)}}
                                                     >
                                                     </HvButton>)

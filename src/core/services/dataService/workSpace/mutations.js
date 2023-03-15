@@ -22,3 +22,10 @@ export const UPDATE_WORKSPACE = gql`mutation UpdateWorkSpaceJSON($workspaceid : 
       }
     }
   }`;
+  export const REQUEST_CANCELLATION = gql`
+mutation Request_Cancellation($workspaceid: Int!, $taskinstanceid: Int!) {
+  fn_request_cancellation(args: {workspaceid: $workspaceid, taskinstanceid: $taskinstanceid}) {
+    execution_id
+    execution_status
+  }
+}`

@@ -26,7 +26,7 @@ export function createParameters(dataModel, output,taskName) {
                 || element[propKey].ui_type == DROPDOWN
                 || element[propKey].ui_type == CHECKBOX) {
                 if (output[key] === undefined) {
-                  output[key] = { VALUE : element[propKey].value,path }
+                  output[key] = { VALUE : element[propKey].value,path, "value_type": element[propKey].value_type }
                 }
                 else {
                   output[key].value = element[propKey].value;

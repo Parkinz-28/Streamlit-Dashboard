@@ -1,4 +1,6 @@
 import { vectorType } from "../enums";
+import { VECTOR } from "../constants"
+import { checkInputType } from "./valueTypeValidation";
 let totalRows = 0, totalColumns = 0;
 export function isVectorSizeValid(value){
   let type = getVectorType(value);
@@ -60,33 +62,37 @@ const getLength =(splitter,comparewith)=>{
     return comparewith.split(splitter).length;
 }
 const checkRowSize = (currentRowLength) => {
-  if(currentRowLength != totalRows) {
+  if(currentRowLength !== totalRows) {
     return true;
   }
 }
 const checkColSize = (currentColLength) => {
-  if(currentColLength != totalColumns) {
+  if(currentColLength !== totalColumns) {
     return true;
   }
 }
  
 
 export const trimSpecialchars = (value) => { 
-  if(value.includes(';')){
+  if(value[value.length -1 ] === ';'){
     value = value.replace(/;/g,'');
-  }else if(value.includes(',')){
+  }else if(value[value.length -1 ] === ','){
     value = value.replace(/,/g,'');
   }
   return value;
 }
+
+//Below function checks the type of vector value
 export function getVectorType(input){
-  if((/,[0-9];/.test(input))){
-    return vectorType.ROWSCOLUMNS;    // 1,2;4,5;6,5
-  }else if((/([0-9];)+[0-9]$/.test(input))){
-    return vectorType.ONLYROWS; //1;2;3
-  }else if((/([0-9],)+[0-9]$/.test(input))){
-    return vectorType.ONLYCOLUMNS;  //1,2,3
-  }else if((/[0-9];/.test(input)) || (/[0-9],/.test(input))){
-    return vectorType.SCALAR;  //1; or 1,
-  }
+  if(checkInputType(input) === VECTOR){
+  if((/,-?[0-9]*;/.test(input))){
+    return vectorType.ROWSCOLUMNS;    
+  }else if((/(^(-?\d+(\.\d+)?\s*;\s*)+-?\d+(\.\d+)?)$/.test(input))){
+    return vectorType.ONLYROWS; 
+  }else if((/(^(-?\d+(\.\d+)?,)+-?\d+(\.\d+)?)/.test(input))){
+    return vectorType.ONLYCOLUMNS;  
+  }else return vectorType.INVALID_VECTOR;
+}else if((/^-?\d*$/.test(input)) || (/^-?\d,$/.test(input)) || (/^-?\d;$/.test(input))){
+  return vectorType.SCALAR;
+}else return vectorType.INVALID_VECTOR;
 }
