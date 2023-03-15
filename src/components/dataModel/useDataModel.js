@@ -1,4 +1,4 @@
-import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, INVALID_VALUE, GROUP, BINDING, VECTOR} from "../../core/constants";
+import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, INVALID_VALUE, GROUP, BINDING, VECTOR, STRING} from "../../core/constants";
 import { useState, useEffect } from "react";
 import {checkInputType} from "../../core/utilities/valueTypeValidation";
 import { dataModelInputTypeEnum, vectorType } from "../../core/enums";
@@ -119,12 +119,13 @@ const useDataModel = (props) => {
 
   const validateVectorParameter = (item,value) => {
     let errors = [];
-    if(getVectorType(value) === vectorType.INVALID_VECTOR){
+
+    if(getVectorType(value) === vectorType.INVALID_VECTOR && item.value_type !== STRING){
       errors.push(ERRORS_MESSAGES['InvalidVector']);
     }
-      if(checkInputType(value) === VECTOR){
-        errors.push(ERRORS_MESSAGES['DimensionMismatch']);
-      }
+    if(checkInputType(value) === VECTOR && item.value_type !== STRING){
+      errors.push(ERRORS_MESSAGES['DimensionMismatch']);
+    }
       passingErrorsToParameters(item,errors);
   }
   const validateInput = (item, value) => {
@@ -139,7 +140,7 @@ const useDataModel = (props) => {
       }
       passingErrorsToParameters(item,errors);
     } 
-    if (props.isVectorValidationRequired) {
+    if (props.isVectorValidationRequired && item.value_type !== STRING) {
       let valueType = getVectorType(value);
       if(valueType === vectorType.SCALAR){ 
         value = trimSpecialchars(value);
