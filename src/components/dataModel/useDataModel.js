@@ -149,6 +149,8 @@ const useDataModel = (props) => {
       if (isVectorSizeValid(value) && !hasVectorSizeError && props.checkError) {
         hasVectorSizeError = true;
         checkAllErrors(displayJson);
+      }else if(pageErrorNodes.length && !props.checkError && checkInputType(value) === VECTOR){
+        errors.push(ERRORS_MESSAGES['DimensionMismatch']);
       }
       if(!hasVectorSizeError) passingErrorsToParameters(item,errors);
     } 
