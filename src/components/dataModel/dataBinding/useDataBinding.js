@@ -109,8 +109,7 @@ const useDataBinding = (props) => {
         createParameters(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
         setOutput(outputData);
         const result = Object.entries(outputData).map((data) => {
-          return ({"label" : `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type})
-          //return `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`
+          return ({"label" : `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type});
         });
         setParameter(result);
         setSuggestionParamList(result);
