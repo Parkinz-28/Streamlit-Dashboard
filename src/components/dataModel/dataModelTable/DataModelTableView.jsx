@@ -282,10 +282,6 @@ function DataModelTableView(props) {
             useHvTableSticky,
         );
 
-    let optionList = [
-                    {label:"Left", value: "left"},
-                    {label:"Right", value: "right"}
-                ]
     return (
         <div>
             <HvTable id="accordion-table" {...getTableProps()}>
