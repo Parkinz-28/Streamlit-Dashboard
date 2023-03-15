@@ -192,7 +192,8 @@ const useWorkspaceCanvas = (props) => {
               setReverseValue,
               setSaveButton: props.setSaveButton,
               setTaskNodeStatus,
-              taskNodeStatus
+              taskNodeStatus,
+              copiedFrom:node?.data?.copiedFrom
             },
           };
         })
@@ -426,22 +427,15 @@ const useWorkspaceCanvas = (props) => {
   const onSave = useCallback((handleSaveCallback) => {
     if (reactFlowInstance) {
       const flow = reactFlowInstance.toObject();
-      if (handleSaveCallback){
-        const nodesWithoutEmptyText = flow.nodes.filter((e)=>(e?.data?.textValue !== ''))
-        if(flow.nodes.length !== nodesWithoutEmptyText.length){
-          handleSaveCallback(nodesWithoutEmptyText, flow.edges, flow.viewport);
-          props.setCurrentWorkspace({...props.currentWorkspace, workspace_jsonb: {...props.currentWorkspace['workspace_jsonb'], nodes: nodesWithoutEmptyText}})
-        } else {
-          handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
-        }
-      }
+      if (handleSaveCallback)
+        handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
     }
   }, [reactFlowInstance])
 
 
   const handleSaveClick = (onSuccess) => {
     onSave((nodes, edges, viewport) => {
-      updateWorkspaceData(workSpaceSliceInfo.workSpaceId, nodes, edges, viewport, onSuccess);
+      updateWorkspaceData(props?.currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId, nodes, edges, viewport, onSuccess);
 
       props.setSaveButton(false);
     });
@@ -513,7 +507,7 @@ const useWorkspaceCanvas = (props) => {
     }
   }
 
-
+//pan context or canvas context menu
   const paneContextHandler = (e) => {
     if (showPaneContext === true) {
       e.preventDefault()
@@ -523,7 +517,7 @@ const useWorkspaceCanvas = (props) => {
       setAnchorEl(null)
     }
   }
-
+//Copy a task node from the context menu
   const copyNode = () => {
 
     let nodeId = nextNodeId.toString()
@@ -537,7 +531,7 @@ const useWorkspaceCanvas = (props) => {
     let allTaskArray = []
     let allNodesLabel = []
     let lastNumber = ''
-
+//for getting the last number from the end of the string of task node label
     const getNumberFromLabel = (label, array) => {
       lastNumber = label.match(/\d+$/);
       if (lastNumber !== null) {
@@ -589,7 +583,7 @@ const useWorkspaceCanvas = (props) => {
     setnextNodeId(nextNodeId + 1)
     props.setSaveButton(false)
   }
-
+//for deleting text and task nodes
   const deleteNodes = (nodeID) => {
     reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID))
     props.setSaveButton(false)
@@ -610,12 +604,14 @@ const useWorkspaceCanvas = (props) => {
     if (item.id === 6) {
       setDeleteNodeConfirmation(true)
     }
+    //copying the taks node
     if (item.id === 4) {
       setCopiedNodeDetails(contextNode)
       setShowPaneContext(true)
       setOpenContext(false)
       setAnchorEl(false)
     }
+    //on clicking paste the node and pan context will disable
     if (item.id === 7) {
       copyNode()
       setOpenContext(false)
@@ -634,13 +630,13 @@ const useWorkspaceCanvas = (props) => {
   const deleteNodeConfirmationClose = () => {
     return
   }
-
+//to detect movement in the pan or canvas
   const onPanMovement = () => {
     setOpenContext(false)
     setAnchorEl(null)
   }
 
-
+//on double clicking the task and text node will able to edit the lable
   const openTextNode = (event, node) => {
     event.preventDefault()
     event.stopPropagation()
@@ -662,10 +658,12 @@ const useWorkspaceCanvas = (props) => {
     }
     else return
   }
-
+//taks node text handler function
   const textNodeHandler = (e, data) => {
+    if(!props.isProjectArchived){
     props.setSaveButton(false)
     setNodeText(e.target.value)
+    }
   }
   const studyOrStageChange = (label) => {
     setStudyOrStageLabel(label)
@@ -721,7 +719,7 @@ const useWorkspaceCanvas = (props) => {
     }
     dispatch(setProjectIconClick(false));
   }
-
+//Finding the duplicate text if user entering the same node name as other
   const findDuplicate = () => {
     let getInitalNodes = reactFlowInstance.getNodes()
     let filteredTaskNodes = getInitalNodes.filter((node) => node.type === NODE_TASK)
@@ -844,7 +842,8 @@ const useWorkspaceCanvas = (props) => {
     setIsDirty,
     displayConfirmationPopup,
     dataBindingNodes,
-    setDataBindingNodes
+    setDataBindingNodes,
+    setShowPaneContext
   };
 };
 

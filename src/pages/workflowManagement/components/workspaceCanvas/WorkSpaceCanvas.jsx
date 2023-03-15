@@ -118,7 +118,8 @@ const WorkSpaceCanvas = (props) => {
     isDirty,
     setIsDirty,
     displayConfirmationPopup,
-    dataBindingNodes
+    dataBindingNodes,
+    setShowPaneContext
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
@@ -129,7 +130,7 @@ const WorkSpaceCanvas = (props) => {
   
   return (
       <div tabIndex={0} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
-        <WorkspaceHeaderView isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} setTempStage={setTempStage} studyFlag={props.studyFlag}
+        <WorkspaceHeaderView setShowPaneContext={setShowPaneContext} isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} setTempStage={setTempStage} studyFlag={props.studyFlag}
           setStudyFlag={props.setStudyFlag} setStudy={setStudy} studyOrStageChange={studyOrStageChange} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} selectedStudyIndex={props.selectedStudyIndex} isProjectArchived={props.isProjectArchived}/>
         <ReactFlowProvider >
           <div className={classes.wrapperStyle}>

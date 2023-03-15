@@ -21,6 +21,7 @@ const useWorkspaceHeader = (props) => {
   }, [props.selectedStudies]);
 
   const handleStudyTabsChange = (e, data, index) => {
+    props.setShowPaneContext(false)
     if(props.isDirty=== true) {
       props.handleConfirmationModal();
     }
@@ -45,6 +46,7 @@ const useWorkspaceHeader = (props) => {
   };
 
   const handleStageChange = (selection) => {
+    props.setShowPaneContext(false)
     if(props.isDirty=== true) {
       props.handleConfirmationModal();
     }
