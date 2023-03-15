@@ -119,7 +119,7 @@ const useDataModelTable = (props, classes) => {
         cellData?.cell?.row?.original?.guiunit?.options.map((val, index) => {
             setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
         });
-        setAnchorEl(event.currentTarget);
+        setAnchorEl(event.target.parentElement);
         setSourceNodeName(sourceNodePathName(item)?.data?.label);
         setBindingItemData(item)
     }

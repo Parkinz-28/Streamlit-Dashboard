@@ -21,6 +21,12 @@ const EditDataBindingPopup = (props) => {
     row1: {
       padding: 0
     },
+    row2: {
+      padding: 0,
+      "& .HvListItem-withStartAdornment":{
+        color: theme.hv.palette.accent.acce3
+      }
+    },
     fontStyle: {
       fontSize: "small",
     },
@@ -55,16 +61,13 @@ const EditDataBindingPopup = (props) => {
 
   return (
     <Popper
-      anchorEl={props.anchorEl}
-      position={props.anchorEl}
-      id="account-popper"
       open={open}
-      transition
+      anchorEl={props.anchorEl}
+      id="account-popper"
       className={classes.popperProfile}
       onKeyDown={(e) => {
         keydownHandler(e);
       }}
-      style = {{position: "relative",  left: 418, top: -100}}
     >
       <Paper className={classes.editPaper} placement="bottomStart">
         <ClickAwayListener onClickAway={handleClose}>
@@ -74,7 +77,7 @@ const EditDataBindingPopup = (props) => {
                 {EDIT}
               </HvListItem>
             </MenuItem>
-            <MenuItem className={classes.row1} onClick={deleteButtonHandler}>
+            <MenuItem className={classes.row2} onClick={deleteButtonHandler}>
               <HvListItem startAdornment={<Delete color={["acce3", "acce1"]} />}>
                {DELETE}
               </HvListItem>
