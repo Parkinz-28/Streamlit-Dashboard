@@ -80,7 +80,7 @@ const EditDataBindingPopup = (props) => {
               </HvListItem>
             </MenuItem>
             <MenuItem className={classes.row2} onClick={deleteButtonHandler}>
-              <HvListItem startAdornment={<Delete color={["acce3", "acce1"]} />}>
+              <HvListItem startAdornment={<Delete color={[theme.hv.palette.accent.acce3, theme.hv.palette.accent.acce1]} />}>
                {DELETE}
               </HvListItem>
             </MenuItem>

@@ -39,9 +39,7 @@ const useDataModelTable = (props, classes) => {
         if(taskName !== "" && taskName !== undefined ){
             let taskIndex = boundpath.indexOf(taskName); 
             if (taskIndex !== -1) {
-                let firstHalf = boundpath.slice(0, taskIndex);
-                let secondHalf = boundpath.slice(taskIndex + taskName.length);
-                pathWithOutNodeLabel = firstHalf + secondHalf;
+                pathWithOutNodeLabel = boundpath.slice(taskIndex + taskName.length);
             }
             let index = pathWithOutNodeLabel.indexOf("."); 
             if (index !== -1) {
