@@ -20,7 +20,7 @@ import { makeStyles } from "@mui/styles";
 import { ICONS } from "../../../assets/icons/icons";
 import { defaultAppStyles } from "../../../core/themes/defaultAppStyles";
 import { Controller } from "react-hook-form";
-import { BIND_TASK, BIND_PARAM, BIND_VALUE, EMPTY_VAL, INITIAL_OPERATOR_VALUE, MAX_CHAR_BINDING_INPUT, FLOAT} from "../../../core/constants";
+import { BIND_TASK, BIND_PARAM, BIND_VALUE, EMPTY_VAL, MAX_CHAR_BINDING_INPUT, FLOAT} from "../../../core/constants";
 import parser from "html-react-parser";
 import SnackBarView from "../../snackBar/SnackBarView";
 
@@ -162,7 +162,7 @@ const DataBindingView = (props) => {
   const { handleTaskChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
     inputRef, setOpen, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, 
-    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit, handleSnackClose, openSnack, variant, snackMessage,} = useDataBinding(props);
+    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit, operatorList, handleSnackClose, openSnack, variant, snackMessage} = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.status === 'Success' ? parser(`<span></span>${data.label}`) : parser(`<strong></strong>${data.label}`), taskId: data.taskId })).slice(0, 6);  
 
@@ -294,7 +294,7 @@ const DataBindingView = (props) => {
                             name={name}
                             id="dropdownOperator"
                             aria-label="Single selection"
-                            values={INITIAL_OPERATOR_VALUE}
+                            values={operatorList}
                             onChange={(selection) => {
                               const value = selection?.label;
                               setValue(name, value, {shouldValidate: true});
