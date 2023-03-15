@@ -7,6 +7,8 @@ import { getToken } from "../../../../../../core/services/authService/authServic
 import { sasApiRequest } from "../../../../../../core/services/authService/authConfig";
 import { taskExecutionStatus } from "../../../../../../core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, ERROR, CLICK_AWAY  } from "../../../../../../core/constants";
+import { REQUEST_CANCELLATION } from "../../../../../../core/services/dataService/workSpace/mutations";
+import { useMutation } from "@apollo/client";
 
 const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
@@ -21,7 +23,7 @@ const useCalculateButton = (props) => {
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState("default");
   const [snackMessage, setSnackMessage] = useState("");
-  
+  const [updateWorkSpace] = useMutation(REQUEST_CANCELLATION);
   useEffect(()=>{
     if(props?.executionStatus == taskExecutionStatus.Success
        || props?.executionStatus == taskExecutionStatus.Failed || props?.executionStatus == taskExecutionStatus.NotExecuted){
@@ -143,9 +145,20 @@ const setCalculateFailedState = () => {
     if (reason === CLICK_AWAY) return;
     setOpenSnack(false);
   };
+  const handleCancelRunningExecution = () => {
+    updateWorkSpace({
+        variables: {
+          "workspaceid": props.workspaceId,
+          "taskinstanceid": props.taskInstanceId
+        },
+      }).then(res => {
+        setCalculating(false);
+      }).catch(error => {
+    });
+  };
 
   return {
-    handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, openSnack, variant, snackMessage, handleSnackClose
+    handleCancelRunningExecution, handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, openSnack, variant, snackMessage, handleSnackClose
   };
 };
 

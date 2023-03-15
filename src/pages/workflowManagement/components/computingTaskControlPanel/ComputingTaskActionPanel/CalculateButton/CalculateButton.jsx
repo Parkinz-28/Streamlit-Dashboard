@@ -33,8 +33,9 @@ function CalculateButton(props) {
         closeAsset, openSnack, 
         variant,
         snackMessage, 
-        handleSnackClose } = useCalculateButton(props);
- 
+        handleSnackClose,
+        handleCancelRunningExecution
+     } = useCalculateButton(props);
         const theme = useTheme();
     
         const SpinnerAnimation = keyframes`
@@ -135,6 +136,11 @@ function CalculateButton(props) {
                 <HvButton category="semantic">
                     {getExecutionMessage(executionStatus)}
                 </HvButton>
+                {executionStatus == taskExecutionStatus.Calculating && <HvButton onClick={() => {
+                    handleCancelRunningExecution();
+                }} category="semantic">
+                    { t("Cancel")}
+                </HvButton>}
                 </>
             }
             {openConfirmationDialog && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} />}
