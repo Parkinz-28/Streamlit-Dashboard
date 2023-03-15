@@ -8,7 +8,7 @@ import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TA
 import { createParameters } from "../../../core/utilities/dataModelUtilities";
 import { focusNextElement } from "../../../core/utilities/focusNextElement";
 import { useTranslation } from 'react-i18next';
-import { removeLeadingZeros } from "../../../core/utilities/misc";
+import {INFINITY, TARGET_UNIT_DEFAULT_VALUE} from '../../../core/constants';
 
 const useDataBinding = (props) => {
   const suggestions = [];
@@ -35,8 +35,6 @@ const useDataBinding = (props) => {
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState('default');
   const [snackMessage, setSnackMessage] = useState('');
-  const Infinity = 'Infinity';
-  const targetUnitValueDefault = 1;
 
   // Fill all node details in suggestion
   props.nodes?.filter((arr) => {
@@ -57,7 +55,7 @@ const useDataBinding = (props) => {
       .required(t("TaskMsg")),
     boundValue: yup
       .string()
-      .test('is-not-infinity', t("TargetValueErrorMessage"), (value) => value !== Infinity),
+      .test('is-not-infinity', t("TargetValueErrorMessage"), (value) => value !== INFINITY),
     parameter: yup
       .string()
       .required(t("ParamMsg")),
@@ -82,7 +80,7 @@ const useDataBinding = (props) => {
   // set target unit value initially
   useEffect(() => {
     setValue(t("Unit"), props.unitValue[0]?.label);
-    setValue("targetUnitValue", targetUnitValueDefault);
+    setValue(t("targetUnitValue"), TARGET_UNIT_DEFAULT_VALUE);
   }, []);
 
   // clear parameter value on task change
@@ -132,11 +130,11 @@ const useDataBinding = (props) => {
       if(val && !isNaN(val) && !isNaN(unitTargetValue)){
         try{
           if(operator === "-" && unitTargetValue < 0 ){
-            result = eval(val + "+" + removeLeadingZeros(unitTargetValue))
+            result = eval(val + "+" + parseFloat(unitTargetValue))
           }else if(operator === undefined){
             result = val; 
           }else{
-            result = eval(val + operator + removeLeadingZeros(unitTargetValue))  
+            result = eval(val + operator + parseFloat(unitTargetValue))  
           }
         }catch(error){
 

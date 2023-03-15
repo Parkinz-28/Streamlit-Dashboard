@@ -23,6 +23,7 @@ import { Controller } from "react-hook-form";
 import { BIND_TASK, BIND_PARAM, BIND_VALUE, EMPTY_VAL, INITIAL_OPERATOR_VALUE, MAX_CHAR_BINDING_INPUT, FLOAT} from "../../../core/constants";
 import parser from "html-react-parser";
 import SnackBarView from "../../snackBar/SnackBarView";
+import { INFINITY } from "../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -167,7 +168,6 @@ const DataBindingView = (props) => {
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.status === 'Success' ? parser(`<span></span>${data.label}`) : parser(`<strong></strong>${data.label}`), taskId: data.taskId })).slice(0, 6);  
 
   const paramValues = suggestionParamList.map((i, id) => ({ id: String(id), label: i.value_type == FLOAT ? i.label : parser(`<div>${i.label}</div>`), VALUETYPE : i.value_type})).slice(0, 6);
-  const Infinity = "Infinity";
   
   return (
     <HvDialog
@@ -306,7 +306,7 @@ const DataBindingView = (props) => {
                     </HvGrid>
                     <HvGrid item xs={6} className={classes.outPutStyle}>
                       <Controller
-                          name={"targetUnitValue"}
+                          name={t("targetUnitValue")}
                           control={control}
                           render={({ field: { name } }) => (
                         <HvInput
@@ -324,7 +324,7 @@ const DataBindingView = (props) => {
                             {
                               setValue(name, "");
                               setUnitTargetValue("");
-                            } else if(e.target.value == Infinity) {
+                            } else if(e.target.value == INFINITY) {
                               setValue(name, e.target.value);
                             }
                           }}
