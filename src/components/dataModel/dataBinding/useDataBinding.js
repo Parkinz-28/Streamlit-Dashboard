@@ -142,7 +142,7 @@ const useDataBinding = (props) => {
         }
       }).catch(err => {
         setParamValue("");
-        setTargetValue(t("BoundDtaMsg"));
+        setTargetValue(t("BoundDataMsg"));
       });
     }
     if (paramValue !== "" && isEditBinding !== 1) {
