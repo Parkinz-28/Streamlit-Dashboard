@@ -64,7 +64,7 @@ const useDataModelTable = (props, classes) => {
         let outPut;
         if(item?.binding?.unit_conversion?.sourceValue !== EMPTY_VAL && !isNaN(item?.binding?.unit_conversion?.operand) && item?.binding?.unit_conversion?.operator !== undefined && item?.binding?.unit_conversion?.operator !== "" && item?.binding?.unit_conversion?.operand !== undefined && item?.binding?.unit_conversion?.operand !== ""){
             try{
-                outPut = eval(item?.binding?.unit_conversion?.sourceValue + item?.binding?.unit_conversion?.operator + item?.binding?.unit_conversion?.operand);
+                outPut = eval(item?.binding?.unit_conversion?.sourceValue + item?.binding?.unit_conversion?.operator + parseFloat(item?.binding?.unit_conversion?.operand));
             }catch(error){
             };
         }else{

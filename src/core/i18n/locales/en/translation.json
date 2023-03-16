@@ -236,6 +236,7 @@
     "UnitMismatchMessage": "Source units don't match the target unit, please enter your conversion logic",
     "InvalidTaskMessage": "Task is not valid",
     "InvalidParameterMessage": "Parameter is not valid",
+    "TargetValueErrorMessage": "Invalid value",
     "BoundDataMsg": "No data bound",
     "TaskMsg": "Enter Task",
     "ParamMsg": "Enter Parameter",
@@ -256,5 +257,6 @@
     "WorkspaceDirtyWarningMsg": "Your input values will be unsaved if you navigate away without calculating, are you sure you would like to discard it?",
     "NotSupportedDataBinding": "This data type is not supported in data binding",
     "SaveChanges": "Save Changes",
-    "DownloadingFiles": "downloading files..."
+    "DownloadingFiles": "downloading files...",
+    "targetUnitValue":"targetUnitValue"
 }

@@ -198,5 +198,5 @@ export const MAX_CHAR_BINDING_INPUT = 15
 export const AMPERSAND = "@"
 export const EXPAND = 'expand'
 export const PAN="pan"
-
-
+export const TARGET_UNIT_DEFAULT_VALUE = 1
+export const INFINITY = "Infinity"
