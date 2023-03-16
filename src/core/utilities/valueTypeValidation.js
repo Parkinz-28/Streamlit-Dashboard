@@ -8,7 +8,7 @@ function countChars(inputString, targetChar) {
 
 export function checkInputType(input) {
     // Check if the input is a vector
-    const vectorRegex = /(^(-?\d+(\.\d+)?\s*,\s*)+-?\d+(\.\d+)?(;?(-?\d+(\.\d+)?\s*,\s*)+-?\d+(\.\d+)?)*$)|(^(-?\d+(\.\d+)?\s*;\s*)+-?\d+(\.\d+)?)/;
+    const vectorRegex = /(^(-?\d+(\.\d+)?\s*,\s*)+-?\d+(\.\d+)?(;?\n*(-?\d+(\.\d+)?\s*,\s*)+-?\d+(\.\d+)?)*$)|(^(-?\d+(\.\d+)?\s*;\s*)+-?\d+(\.\d+)?)/;
     if (vectorRegex.test(input)) {
       return VECTOR;
     }

@@ -11,6 +11,7 @@ const useDataModel = (props) => {
   const [showTextModel, setShowTextModel] = useState(false);
   const [editInputInfo, setEditInputInfo] = useState();
   const [pageErrorNodes,setPageErrorNodes] = useState([]);
+  const [vectorSizeErrorNodes,setVectorSizeErrorNodes] = useState([]);
   let hasVectorSizeError = false;
   useEffect(() => {
     if (props.checkError) {
@@ -138,9 +139,11 @@ const useDataModel = (props) => {
           case 'RangeCheck': errors = isCheckRaange(value, errorRule, errors); break;
         }
       }
-      passingErrorsToParameters(item,errors);
     } 
     if (props.isVectorValidationRequired && item.value_type !== STRING) {
+      let path = item.path.split('.');
+      path.splice(path.length - 1, 1, ['isErrorMessages']);
+      let errorPath = path.join('.')
       let valueType = getVectorType(value);
       if(valueType === vectorType.SCALAR){ 
         value = trimSpecialchars(value);
@@ -148,13 +151,15 @@ const useDataModel = (props) => {
         errors.push(ERRORS_MESSAGES['InvalidVector']);
       }
       if (isVectorSizeValid(value) && !hasVectorSizeError && props.checkError) {
+         //passing error to the parameter where the vector size error was found
+        errors.push(ERRORS_MESSAGES['DimensionMismatch']);
         hasVectorSizeError = true;
         checkAllErrors(displayJson);
-      }else if(pageErrorNodes.length && !props.checkError && checkInputType(value) === VECTOR){
+      }else if(vectorSizeErrorNodes.length && vectorSizeErrorNodes.includes(errorPath) && !props.checkError && checkInputType(value) === VECTOR){
         errors.push(ERRORS_MESSAGES['DimensionMismatch']);
       }
-      if(!hasVectorSizeError) passingErrorsToParameters(item,errors);
     } 
+    passingErrorsToParameters(item,errors);
   }
   const passingErrorsToParameters=(item,errors) =>{
     let splitPath = item.path.split('.');
@@ -164,11 +169,17 @@ const useDataModel = (props) => {
     if(errorPathIndex === -1 && errors.length) {
       pageErrorNodes.push(errorPath);
     } else if(errorPathIndex !== -1 && !errors.length) {
+      if(vectorSizeErrorNodes.length && props.checkError){
+        vectorSizeErrorNodes.splice(errorPath,1);
+      }
       pageErrorNodes.splice(errorPath,1);
     }
-
+    if(errors[0] ===  ERRORS_MESSAGES['DimensionMismatch'] && !vectorSizeErrorNodes.includes(errorPath) && pageErrorNodes.includes(errorPath)){
+      vectorSizeErrorNodes.push(errorPath);
+    }
     setPropValue(modelData, errorPath, errors);
     setPageErrorNodes(pageErrorNodes);
+    setVectorSizeErrorNodes(vectorSizeErrorNodes);
     props.setErrorCounter(pageErrorNodes.length);  
     props.setShowError(pageErrorNodes.length?true:false);
     setProcessedJson(processObjectToArray(modelData));
