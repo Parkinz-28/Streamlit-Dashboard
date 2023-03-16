@@ -73,15 +73,17 @@ const useWorkspaceCanvas = (props) => {
   },[workSpaceSliceInfo.projectIconClick,workSpaceSliceInfo.isControlPanelChangesSaved])
 
   const keydownHandler = (event) => {
-    if(!props.isProjectArchived && event.ctrlKey && event.key.toLowerCase() === "s") {
-      event.preventDefault();
-      reactFlowWrapper.current.focus();
-      if(openConfirmationDialog){
-        handleSaveConfirmation();
-        setConfirmationDialog(false);
-      }else{
-        if(!props.saveButton){
-          handleSaveClick();
+    if(!props.isProjectArchived){
+      if(event.ctrlKey && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        reactFlowWrapper.current.focus();
+        if(openConfirmationDialog){
+          handleSaveConfirmation();
+          setConfirmationDialog(false);
+        }else{
+          if(!props.saveButton){
+            handleSaveClick();
+          }
         }
       }
     }
