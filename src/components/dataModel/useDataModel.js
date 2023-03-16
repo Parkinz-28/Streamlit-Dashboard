@@ -1,4 +1,4 @@
-import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, INVALID_VALUE, GROUP, BINDING, VECTOR, STRING} from "../../core/constants";
+import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, INVALID_VALUE, GROUP, BINDING, VECTOR, STRING, UI_TYPE, VALUE, IS_ERROR_MESSAGE} from "../../core/constants";
 import { useState, useEffect } from "react";
 import {checkInputType} from "../../core/utilities/valueTypeValidation";
 import { dataModelInputTypeEnum, vectorType } from "../../core/enums";
@@ -94,11 +94,12 @@ const useDataModel = (props) => {
         const target = ruleCondation.target;
         target.forEach((item) => {
           setPropValue(modelData, item, result);
-          if(!result) {
-            let splitPath = item.split('.');
-            splitPath.splice(splitPath.length - 1, 1, ['value']);
+          let splitPath = item.split('.');
+          splitPath.splice(splitPath.length - 1, 1, [UI_TYPE]);
+          if(!result && getProperty(modelData, splitPath.join('.')) === dataModelInputTypeEnum.Textbox) {
+            splitPath.splice(splitPath.length - 1, 1, [VALUE]);
             let valuePath = splitPath.join('.');
-            splitPath.splice(splitPath.length - 2, 2, ['isErrorMessages']);
+            splitPath.splice(splitPath.length - 2, 2, [IS_ERROR_MESSAGE]);
             let errorPath = splitPath.join('.');
             setPropValue(modelData, valuePath, '');
             setPropValue(modelData, errorPath, []);
@@ -117,6 +118,23 @@ const useDataModel = (props) => {
     setProcessedJson(processObjectToArray(modelData));
     setdata(modelData);
   };
+
+  const getProperty = (obj, path) => {
+    const getProp = (obj, parts) => {
+      if (parts == undefined || parts.length == 0)
+        return null;
+
+      if (parts.length == 1) {
+        return obj[parts[0]];
+      }
+      else {
+        if (obj[parts[0]])
+          return getProp(obj[parts[0]], parts.slice(1));
+      }
+    }
+    var parts = path.split('.');
+    return getProp(obj, parts);
+  }
 
   const validateVectorParameter = (item,value) => {
     let errors = [];

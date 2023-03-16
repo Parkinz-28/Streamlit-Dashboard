@@ -165,6 +165,7 @@ export const VALUE = "value"
 export const OBJECT = "object"
 export const CHECKBOX = "Checkbox"
 export const STAGE = "Stage"
+export const UI_TYPE = "ui_type"
 
 export const INITIAL_OPERATOR_VALUE = [
     { id: "id-1", label: "*", selected: true },
