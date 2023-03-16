@@ -258,5 +258,7 @@
     "NotSupportedDataBinding": "This data type is not supported in data binding",
     "SaveChanges": "Save Changes",
     "DownloadingFiles": "downloading files...",
-    "targetUnitValue":"targetUnitValue"
+    "targetUnitValue":"targetUnitValue",
+    "OperatorMsg": "Select Operator",
+    "UnitMsg": "Select Unit"
 }

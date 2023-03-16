@@ -301,6 +301,8 @@ const DataBindingView = (props) => {
                               setValue(name, value, {shouldValidate: true});
                               setOperator(selection?.label);
                             }}
+                            status={parseStatus(name)}
+                            statusMessage={parseStatusMessage(name)}
                           />)
                         } />
                     </HvGrid>
@@ -317,17 +319,19 @@ const DataBindingView = (props) => {
                           type="number"
                           onChange={(e) => {
                             if(!isNaN(e.target.value)){ 
-                              setValue(name, e.target.value);
+                              setValue(name, e.target.value, {shouldValidate: true});
                               setUnitTargetValue(e.target.value);
                             }
                             else if(e.target.value === undefined || e.target.value === "")
                             {
-                              setValue(name, "");
+                              setValue(name, "", {shouldValidate: true});
                               setUnitTargetValue("");
                             } else if(e.target.value == INFINITY) {
-                              setValue(name, e.target.value);
+                              setValue(name, e.target.value, {shouldValidate: true});
                             }
                           }}
+                          status={parseStatus(name)}
+                          statusMessage={parseStatusMessage(name)}
                         />)
                       } />
                     </HvGrid>
