@@ -28,6 +28,7 @@ const useCreateNewProject = (props) => {
 
   const [listOfTags, setListOfTags] = useState([]);
   const [name, setName] = useState("");
+  const [shortName,setShortName] =useState("");
   const [countryList, setCountryList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState([]);
   const [stations, setListOfStation] = useState([]);
@@ -381,7 +382,7 @@ const useCreateNewProject = (props) => {
    * Function to close the popup on cancel button.
    */
   const handleCancelDialog = () => {
-    if (defaultValues.name != getValues(NAME_SCHEMA) || isDirty === true) {
+    if (defaultValues.name != getValues(NAME_SCHEMA) || defaultValues.shortName != getValues(SHORT_NAME_SCHEMA) || isDirty === true) {
       setConfirmationDialog(true);
     }
     else {
@@ -423,6 +424,7 @@ const useCreateNewProject = (props) => {
     setListOfStation,
     name,
     setName,
+    setShortName,
     selectedCountry,
     setSelectedCountry,
     countryList,

@@ -150,6 +150,7 @@ function CreateNewProject(props) {
     addStation,
     name,
     setName,
+    setShortName,
     selectedCountry,
     countryList,
     setIsDirty,
@@ -223,6 +224,7 @@ function CreateNewProject(props) {
                 onBlur={(evt, value) => {
                   setValue(name, value, { shouldValidate: true })
                   setName(value)
+                  setShortName(value)
                   setIsDirty(true)
                 }
                 }
