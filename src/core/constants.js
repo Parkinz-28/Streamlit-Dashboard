@@ -168,9 +168,9 @@ export const STAGE = "Stage"
 
 export const INITIAL_OPERATOR_VALUE = [
     { id: "id-1", label: "*", selected: true },
-    { id: "id-2", label: "/" },
-    { id: "id-3", label: "+" },
-    { id: "id-4", label: "-" },
+    { id: "id-2", label: "/", selected: false },
+    { id: "id-3", label: "+", selected: false },
+    { id: "id-4", label: "-", selected: false },
 ]
 export const INPUT = "input"
 

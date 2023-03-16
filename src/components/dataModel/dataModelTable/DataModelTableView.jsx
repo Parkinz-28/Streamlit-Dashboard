@@ -1,11 +1,11 @@
 import React from "react";
 import { HvTable, HvTableBody, HvTableCell, useHvData, HvTableRow, useHvTableSticky } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
-import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
 import useDataModelTable from "./useDataModelTable";
 import DataBindingView from "../dataBinding/DataBindingView";
 import SnackBarView from "../../snackBar/SnackBarView";
+import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";
 
 const useStyles = makeStyles((theme) => ({
     rightBase: { display: "flex", justifyContent: 'flex-end', height: "32px", alignItems: 'center' },
@@ -264,7 +264,8 @@ function DataModelTableView(props) {
     const classes = useStyles();
     const { data, columns, handleEditTextClick, setOpenDataBindingDialog,
         openDataBindingDialog, unitValue, setUnitValue, title, boundDataCallBack,
-        handleSnackClose, openSnack, variant, snackMessage, } = useDataModelTable(props, classes);
+        handleSnackClose, openSnack, variant, snackMessage,anchorEl, setAnchorEl, 
+        bindingItemData, sourceNodeName, setBindingItemData, setSourceNodeName, boundedPath } = useDataModelTable(props, classes);
 
     const { getTableProps, getTableBodyProps, rows, prepareRow } =
         useHvData(
@@ -279,6 +280,7 @@ function DataModelTableView(props) {
             },
             useHvTableSticky,
         );
+
     return (
         <div>
             <HvTable id="accordion-table" {...getTableProps()}>
@@ -296,12 +298,22 @@ function DataModelTableView(props) {
                 </HvTableBody>
             </HvTable>
             {openDataBindingDialog && <DataBindingView nodes={props.nodes} setOpenDataBindingDialog={setOpenDataBindingDialog} workspaceId={props.workspaceId} dataBindingNodes= {props.dataBindingNodes}
-                openDataBindingDialog={openDataBindingDialog} unitValue={unitValue} setUnitValue={setUnitValue} title={title} boundDataCallBack={boundDataCallBack}></DataBindingView>}
+                openDataBindingDialog={openDataBindingDialog} unitValue={unitValue} setUnitValue={setUnitValue} title={title} boundDataCallBack={boundDataCallBack} 
+                bindingItemData= {bindingItemData} sourceNodeName={sourceNodeName} setBindingItemData = {setBindingItemData} setSourceNodeName = {setSourceNodeName}></DataBindingView>}
             <SnackBarView
                 openSnack={openSnack}
                 handleSnackClose={handleSnackClose}
                 snackMessage={snackMessage}
                 variant={variant}
+            />
+             <EditDataBindingPopup
+                anchorEl={anchorEl}
+                setAnchorEl={setAnchorEl}
+                id = "popper"
+                bindingItemData = {bindingItemData}
+                setOpenDataBindingDialog={setOpenDataBindingDialog}
+                path= {boundedPath}
+                modelData = {props.modelData}
             />
         </div >
     );
