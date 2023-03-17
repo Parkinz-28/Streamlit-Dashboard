@@ -65,7 +65,11 @@ const useStyles = makeStyles((theme) => ({
       padding: 5,
       marginTop: 4
     },
-    "& .HvSuggestions-list": {padding:0}
+    "& .HvSuggestions-list": {
+      padding:0,
+      overflow: "scroll",
+      maxHeight: 210
+    },
   },
   suggestionParamStyle: {
     "& .HvSuggestions-root": {
@@ -75,7 +79,11 @@ const useStyles = makeStyles((theme) => ({
       padding: 5,
       marginTop: 4
     },
-    "& .HvSuggestions-list": {padding:0}
+    "& .HvSuggestions-list": {
+      padding:0,
+      overflow: "scroll",
+      maxHeight: 210
+    },
   },
   actionStyle: {
     height: 75,
@@ -165,9 +173,9 @@ const DataBindingView = (props) => {
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, 
     setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit, operatorList, handleSnackClose, openSnack, variant, snackMessage} = useDataBinding(props);
 
-  const values = suggestionList.map((data) => ({ id: String(data.id), label: data.status === 'Success' ? parser(`<span></span>${data.label}`) : parser(`<strong></strong>${data.label}`), taskId: data.taskId })).slice(0, 6);  
+  const values = suggestionList.map((data) => ({ id: String(data.id), label: data.status === 'Success' ? parser(`<span></span>${data.label}`) : parser(`<strong></strong>${data.label}`), taskId: data.taskId }));  
 
-  const paramValues = suggestionParamList.map((i, id) => ({ id: String(id), label: i.value_type == FLOAT ? i.label : parser(`<div>${i.label}</div>`), VALUETYPE : i.value_type})).slice(0, 6);
+  const paramValues = suggestionParamList.map((i, id) => ({ id: String(id), label: i.value_type == FLOAT ? i.label : parser(`<div>${i.label}</div>`), VALUETYPE : i.value_type}));
   
   return (
     <HvDialog
@@ -288,7 +296,7 @@ const DataBindingView = (props) => {
                   <>
                     <HvGrid item xs={6} className={classes.dropDownStyle}>
                       <Controller
-                        name={"targetUnitOperatorValue"}
+                        name={t("TargetUnitOperatorValue")}
                         control={control}
                         render={({ field: { name } }) => (
                           <HvDropdown

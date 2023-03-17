@@ -260,5 +260,6 @@
     "DownloadingFiles": "downloading files...",
     "targetUnitValue":"targetUnitValue",
     "OperatorMsg": "Select Operator",
-    "UnitMsg": "Select Unit"
+    "UnitMsg": "Select Unit",
+    "TargetUnitOperatorValue" : "targetUnitOperatorValue"
 }
