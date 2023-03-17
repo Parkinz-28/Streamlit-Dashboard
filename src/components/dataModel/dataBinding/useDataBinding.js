@@ -180,12 +180,11 @@ const useDataBinding = (props) => {
         setSourceParamUnitValue(output[pVal].guiunit ? output[pVal].guiunit : "");
         const targetUnitVal = getValues(t("Unit"));
         if (targetUnitVal && output[pVal].guiunit && targetUnitVal !== output[pVal].guiunit) {
-        setSourceTargetUnit(true);
-        setValue(t("TargetUnitOperatorValue"), "*");
-        setOperatorList(INITIAL_OPERATOR_VALUE);
-        setValue(t("targetUnitValue"), 1);
-        setUnitTargetValue(1);
-
+          setSourceTargetUnit(true);
+          setValue(t("TargetUnitOperatorValue"), "*");
+          setOperatorList(INITIAL_OPERATOR_VALUE);
+          setValue(t("targetUnitValue"), 1);
+          setUnitTargetValue(1);
         }
       };
     }else{
