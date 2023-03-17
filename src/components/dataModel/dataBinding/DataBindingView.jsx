@@ -189,7 +189,7 @@ const DataBindingView = (props) => {
       <HvDialogTitle id="data-binding-title" customIcon={<img src={ICONS.BINDTITLE} />} className={classes.titleStyle}>
         {`${t("BindingTitle")}${props.title}`}
       </HvDialogTitle>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
         <HvDialogContent className={classes.contentStyle} >
           <div className={classes.unitConversionStyle}>
             <HvTypography variant="xxsTitle" style={{ flexGrow: 3 }} >{t("Source")}</HvTypography>
