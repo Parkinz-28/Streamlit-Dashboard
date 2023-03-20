@@ -32,7 +32,7 @@ const useWorkspaceCanvas = (props) => {
   const [nodeText, setNodeText] = useState("");
   const [textNodeId, setTextNodeId] = useState("");
   const [fontSize, setFontSize] = useState("");
-  const { urlProjectId , projectStage } = useParams();
+  const { urlProjectId , studyShortName, projectStage } = useParams();
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState("default");
   const [snackMessage, setSnackMessage] = useState("");
@@ -54,6 +54,7 @@ const useWorkspaceCanvas = (props) => {
   const [copiedNodeDetails, setCopiedNodeDetails] = useState({})
   const [isDirty, setIsDirty] = useState(false);
   const [dataBindingNodes, setDataBindingNodes] = useState(props?.currentWorkspace?.workspace_jsonb?.nodes);
+  const [selectedStudyIndex, setSelectedStudyIndex] = useState(-1);
   const Navigate = useNavigate();
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? SIMPLE_POPPER : undefined;
@@ -89,6 +90,27 @@ const useWorkspaceCanvas = (props) => {
     }
   };
 
+  useEffect(() => {
+      props.selectedStudies?.study?.map((studyData, index) => {
+        if (studyShortName.toUpperCase() === studyData.short_name) {
+          setSelectedStudyIndex(index)
+        }
+      })
+  }, [props.selectedStudies, studyShortName, props.searchParams.get('expand')]);
+
+  useEffect(()=>{
+     let selectedNodeData = reactFlowInstance?.getNodes()?.find((e)=>(e?.data?.label?.toLowerCase() === props.searchParams?.get('expand')));
+     let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e)=> (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? {...e, selected: true} : {...e, selected: false}));
+     if(selectedNodeData != undefined){
+      reactFlowInstance.setNodes(nodeHighlightArray);
+      props.nodeSelection(selectedNodeData)
+      reactFlowInstance.setViewport({x: -selectedNodeData.position.x + window.innerWidth/2, y: -selectedNodeData.position.y + window.innerHeight/5, zoom: 1})
+     }
+     if(selectedStudyIndex === -1 && nodeHighlightArray?.length > 0 && (JSON.stringify(props.currentWorkspace) !== JSON.stringify(props.initialWorkspaceState))){
+      Navigate(`/${ROUTECONTANT.NOTFOUND}`);
+     }
+  }, [props.currentWorkspace, props.searchParams.get('expand'), selectedStudyIndex])
+  
   /**
    * function to set modal and panel to true when isDirty is true
    */
@@ -591,7 +613,7 @@ const useWorkspaceCanvas = (props) => {
     props.setSaveButton(false)
     setOpenContext(false)
     setAnchorEl(false)
-    setPanel(false)
+    props.setSearchParams({})
   }
 
   const handleDropdownClick = (event, item) => {
