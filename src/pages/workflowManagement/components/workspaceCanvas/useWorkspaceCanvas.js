@@ -8,7 +8,7 @@ import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
 import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { setProjectIconClick, setWorkSpaceMsg } from "../../useWorkspaceManagementSlice";
+import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg } from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
@@ -62,7 +62,7 @@ const useWorkspaceCanvas = (props) => {
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   useEffect(() => {
-    if (workSpaceSliceInfo.projectIconClick) {
+    if (workSpaceSliceInfo.projectIconClick && !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
       setConfirmationDialog(true);
     }
   }, [workSpaceSliceInfo.projectIconClick]);
@@ -719,6 +719,7 @@ const useWorkspaceCanvas = (props) => {
     }
     dispatch(setProjectIconClick(false));
     setIsDirty(false);
+    dispatch(setControlPanelStatus(false));
   }
 
   // handle cancel confirmation Dialog Close and refetch the workspace details
