@@ -591,7 +591,7 @@ const useWorkspaceCanvas = (props) => {
     props.setSaveButton(false)
     setOpenContext(false)
     setAnchorEl(false)
-    setPanel(false)
+    props.setSearchParams({})
   }
 
   const handleDropdownClick = (event, item) => {
