@@ -137,7 +137,7 @@ const useDataBinding = (props) => {
           setParamValue(editParamValue);
           setValue(BIND_PARAM, editParamValue);
           setOperator(props?.bindingItemData?.binding?.unit_conversion?.operator);
-          setValue("targetUnitOperatorValue", props?.bindingItemData?.binding?.unit_conversion?.operator)
+          setValue(t("TargetUnitOperatorValue"), props?.bindingItemData?.binding?.unit_conversion?.operator)
           let opSeletedList = [];
           operatorList.map(data=>{
             opSeletedList.push({
@@ -180,7 +180,11 @@ const useDataBinding = (props) => {
         setSourceParamUnitValue(output[pVal].guiunit ? output[pVal].guiunit : "");
         const targetUnitVal = getValues(t("Unit"));
         if (targetUnitVal && output[pVal].guiunit && targetUnitVal !== output[pVal].guiunit) {
-        setSourceTargetUnit(true);
+          setSourceTargetUnit(true);
+          setValue(t("TargetUnitOperatorValue"), "*");
+          setOperatorList(INITIAL_OPERATOR_VALUE);
+          setValue(t("targetUnitValue"), 1);
+          setUnitTargetValue(1);
         }
       };
     }else{
