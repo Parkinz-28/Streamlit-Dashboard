@@ -17,7 +17,6 @@ const useWorkspaceManagement = (props) => {
   const [currentProjectStatus, setCurrentProjectStatus] = useState('');
   const [studyId, setStudyId] = useState(null);
   const [stage, setStage] = useState(projectStage);
-  const [selectedStudyIndex, setSelectedStudyIndex] = useState();
   const [getWorkspaceData] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
   const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
@@ -69,26 +68,12 @@ const useWorkspaceManagement = (props) => {
       selectedStudies?.study?.map((studyData, index) => {
         if (studyShortName.toUpperCase() === studyData.short_name) {
           id.push(studyData.study_id);
-          setSelectedStudyIndex(index)
         }
       })
     });
     id.length ? setStudyId(id[0]) : setStudyId(selectedStudies?.project[0]?.selected_studies[0]);
   }, [selectedStudies, currentWorkspace, projectStage]);
 
-  useEffect(()=>{
-    let selectedNodeData = currentWorkspace?.workspace_jsonb?.nodes?.find((e)=>(e?.data?.label?.toLowerCase() === searchParams?.get('expand')));
-    let nodeHighlightArray = currentWorkspace?.workspace_jsonb?.nodes?.map((e)=> (e?.data?.label?.toLowerCase() === searchParams?.get('expand') ? {...e, selected: true} : {...e, selected: false}))
-    if(JSON.stringify(currentWorkspace?.workspace_jsonb?.nodes) !== JSON.stringify(nodeHighlightArray) && selectedNodeData != undefined){
-      let viewPortY = selectedNodeData?.position?.y > 0 ? selectedNodeData?.position?.y - 100 : selectedNodeData?.position?.y;
-      let viewPortX = selectedNodeData?.position?.x > 0 ? selectedNodeData?.position?.x - 500 : selectedNodeData?.position?.x;
-      setCurrentWorkspace({...currentWorkspace, workspace_jsonb: {...currentWorkspace["workspace_jsonb"], nodes: nodeHighlightArray, viewport:{x: -viewPortX, y: -viewPortY, zoom: 1}}})
-      setNode(selectedNodeData)
-    }
-    if(selectedStudyIndex === undefined && (JSON.stringify(currentWorkspace) !== JSON.stringify(initialWorkspaceState))){
-      Navigate(`/${ROUTECONTANT.NOTFOUND}`);
-    }
-  },[currentWorkspace, selectedStudyIndex, searchParams?.get('expand')])
 
   useEffect(() => {
     setCurrentWorkspace(initialWorkspaceState)
@@ -176,7 +161,7 @@ const useWorkspaceManagement = (props) => {
   }
   return {
     node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading,
-    isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, selectedStudyIndex, searchParams, setSearchParams, currentProjectStatus
+    isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, searchParams, setSearchParams, currentProjectStatus, initialWorkspaceState
   };
 };
 
