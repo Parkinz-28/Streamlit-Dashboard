@@ -67,7 +67,7 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvSuggestions-list": {
       padding:0,
-      overflow: "scroll",
+      overflowY: "scroll",
       maxHeight: 210
     },
   },
@@ -81,7 +81,7 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvSuggestions-list": {
       padding:0,
-      overflow: "scroll",
+      overflowY: "scroll",
       maxHeight: 210
     },
   },
