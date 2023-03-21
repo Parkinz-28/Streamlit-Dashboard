@@ -87,8 +87,7 @@ const useStyles = makeStyles((theme) => ({
   },
   drawerContent: {
     padding: 0,
-    height: "calc(100vh - 215px)",
-    overflow: "auto"
+   overflow: "auto"
   },
   descriptionListStyle: {
     lineHeight: "16px",
