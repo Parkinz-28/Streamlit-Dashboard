@@ -48,6 +48,7 @@ const useDataModelTable = (props, classes) => {
         }
         const value = {"sourceNodeId":sourceNodeId ? sourceNodeId : "",
                        "path": pathWithOutNodeLabel ? pathWithOutNodeLabel : "",
+                       "targetUnitValue": data?.Unit ? data?.Unit : "",
                        "unit_conversion":{
                             "operator": data?.targetUnitOperatorValue ? data?.targetUnitOperatorValue : "" ,
                             "operand": data?.targetUnitValue ? data?.targetUnitValue : data?.targetUnitValue === 0 ? 0 : "",
@@ -111,8 +112,9 @@ const useDataModelTable = (props, classes) => {
             setBoundedPath(item?.path)
             handleDataBinding();
             setTitle(cellData?.cell?.row?.original?.displayName);
+            const selectedUnitVal = cellData?.cell?.row?.original?.guiunit.value;
             cellData?.cell?.row?.original?.guiunit?.options.map((val, index) => {
-                setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
+                setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: selectedUnitVal === val && true }]);
             });
         }
     }
@@ -122,8 +124,9 @@ const useDataModelTable = (props, classes) => {
         event.preventDefault();
         setBoundedPath(item.path)
         setTitle(cellData?.cell?.row?.original?.displayName);
+        const selectedUnitVal = cellData?.cell?.row?.original?.guiunit.value;
         cellData?.cell?.row?.original?.guiunit?.options.map((val, index) => {
-            setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
+            setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: selectedUnitVal === val && true }]);
         });
         setAnchorEl(event.target.parentElement);
         setSourceNodeName(sourceNodePathName(item)?.data?.label);
@@ -324,9 +327,14 @@ const useDataModelTable = (props, classes) => {
                                                 <HvDropdown
                                                 disabled={props.isProjectArchived ? true : type == 'input' && !item.isEnabled}
                                                 readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}
-                                                value={item.value}
+                                                value={cellData?.row?.original?.value?.binding?.targetUnitValue ? cellData?.row?.original?.value?.binding?.targetUnitValue : item.value}
                                                 values={item.options.map(option => {
-                                                    return { label: option, selected: option === item.value }
+                                                    const unitVal = cellData?.row?.original?.value?.binding?.targetUnitValue;
+                                                    if(unitVal){
+                                                        return { label: option, selected: option === unitVal }
+                                                    }else{
+                                                        return { label: option, selected: option === item.value }
+                                                    }
                                                 })}
                                                 classes={{
                                                     rootList: classes.dropdownListContainerInner
