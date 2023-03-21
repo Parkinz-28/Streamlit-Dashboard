@@ -294,7 +294,7 @@ const useDataModelTable = (props, classes) => {
                                                                 }}
                                                                 disableClear={true}
                                                                 endAdornment={<DropRightXS className={classes.inputEditIconStyle} onClick={() => {
-                                                                    props.handleEditTextClick(item);
+                                                                    props.handleEditTextClick(item,cellData?.row?.original.displayName);
                                             
                                                                 }} />}
                                                             />
