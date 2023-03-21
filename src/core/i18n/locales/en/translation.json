@@ -261,5 +261,6 @@
     "targetUnitValue":"targetUnitValue",
     "OperatorMsg": "Select Operator",
     "UnitMsg": "Select Unit",
-    "TargetUnitOperatorValue" : "targetUnitOperatorValue"
+    "TargetUnitOperatorValue" : "targetUnitOperatorValue",
+    "DownloadingFailed": "Downloading Failed"
 }
