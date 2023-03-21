@@ -132,6 +132,12 @@ const useWorkspaceCanvas = (props) => {
     }
   };
 
+  useEffect(()=>{
+    if(!isDirty){
+      dispatch(setControlPanelStatus(false));
+    }
+  },[isDirty])
+  
   useEffect(() => {
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
 
