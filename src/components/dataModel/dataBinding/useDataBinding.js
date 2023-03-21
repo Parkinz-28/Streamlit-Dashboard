@@ -36,6 +36,7 @@ const useDataBinding = (props) => {
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState('default');
   const [snackMessage, setSnackMessage] = useState('');
+  const [targetUnit,setTargetUnit] = useState('');
 
   // Fill all node details in suggestion
   props.nodes?.filter((arr) => {
@@ -95,7 +96,8 @@ const useDataBinding = (props) => {
   useEffect(() => {
     setValue(t("Unit"), props.unitValue[0]?.label);
     setValue(t("targetUnitValue"), TARGET_UNIT_DEFAULT_VALUE);
-    setValue(BIND_TASK, props?.sourceNodeName ? props?.sourceNodeName : "")
+    setValue(BIND_TASK, props?.sourceNodeName ? props?.sourceNodeName : "");
+    setTargetUnit(props.unitValue[0]?.label);
   }, []);
 
   // clear parameter value on task change
@@ -178,8 +180,8 @@ const useDataBinding = (props) => {
         setTargetValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
         setSourceParamValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
         setSourceParamUnitValue(output[pVal].guiunit ? output[pVal].guiunit : "");
-        const targetUnitVal = getValues(t("Unit"));
-        if (targetUnitVal && output[pVal].guiunit && targetUnitVal !== output[pVal].guiunit) {
+        //const targetUnitVal = getValues(t("Unit"));
+        if (targetUnit && output[pVal].guiunit && targetUnit !== output[pVal].guiunit) {
           setSourceTargetUnit(true);
           setValue(t("TargetUnitOperatorValue"), "*");
           setOperatorList(INITIAL_OPERATOR_VALUE);
@@ -192,7 +194,7 @@ const useDataBinding = (props) => {
       setTargetValue(t("BoundDataMsg"));
       setUnitTargetValue(1);
     };
-  }, [paramValue]);
+  }, [paramValue, targetUnit]);
 
   useEffect(() => {
     if (sourceTargetUnit && targetValue != t("BoundDataMsg") && unitTargetValue ) {
@@ -294,7 +296,7 @@ const useDataBinding = (props) => {
     setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, setUnitTargetValue,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
     onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, operator, unitTargetValue, operatorList,
-    handleSnackClose, openSnack, variant, snackMessage
+    handleSnackClose, openSnack, variant, snackMessage, setTargetUnit
   };
 
 };
