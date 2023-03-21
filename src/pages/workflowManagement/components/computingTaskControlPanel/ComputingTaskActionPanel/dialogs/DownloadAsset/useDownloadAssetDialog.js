@@ -3,9 +3,10 @@ import postAssetListRequest from "../../../../../../../core/services/executionSe
 import postDownloadAssetRequest from "../../../../../../../core/services/executionService/downloadAssetRequest";
 import { sasApiRequest } from "../../../../../../../core/services/authService/authConfig";
 import { getToken } from "../../../../../../../core/services/authService/authService";
+import { ERROR, CLICK_AWAY  } from "../../../../../../../core/constants";
 import { useMsal } from "@azure/msal-react";
+import { useTranslation } from 'react-i18next';
 import FileDownload from 'react-file-download';
-
 
 const useDownloadAssetDialog = (props) => {
     const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
@@ -13,8 +14,11 @@ const useDownloadAssetDialog = (props) => {
     const [asset, setAsset] = useState(null);
     const [selectedAssets, setSelectedAssets] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
-    const [isDownloading, setIsDownloading] = useState(false);
+    const [snackMessage, setSnackMessage] = useState("");
+    const [variant, setVariant] = useState("default");
+    const [openSnack, setOpenSnack] = useState(false);
     const { instance } = useMsal();
+    const { t } = useTranslation();
 
     const payload = {
         workspaceId: props.workspaceId,
@@ -44,26 +48,33 @@ const useDownloadAssetDialog = (props) => {
     const onDownloadClick = () => {
         getToken(instance, sasApiRequest).then((data) => {
             const token = data?.accessToken;
-            setIsDownloading(true);
             postDownloadAssetRequest(token, payload)
                 .then((res) => {
-                    setIsDownloading(false);
                     const fileName = payload?.fileNames;
                     if (res) {
                         if (fileName.length === 1) {
                             FileDownload(res.data, fileName);
-                            setIsDownloading(false);
                             setIsLoading(false);
                         }
                         else {
                             FileDownload(res.data, props.taskName + ".zip");
-                            setIsDownloading(false);
                             setIsLoading(false);
                         }
                     }
                 })
+                .catch((error) => {
+                    setVariant(ERROR);
+                    setSnackMessage(t("DownloadingFailed"));   
+                    setOpenSnack(true);
+                    setIsLoading(false);
+                  });
         });
     };
+
+    const handleSnackClose = (event, reason) => {
+        if (reason === CLICK_AWAY) return;
+        setOpenSnack(false);
+      };
 
     const onDownloadCloseClick = () => {
         props.closeDialog();
@@ -71,7 +82,7 @@ const useDownloadAssetDialog = (props) => {
 
 
     return {
-        onDownloadCloseClick, isAssetDialogOpened, setIsAssetDialogOpened, onDownloadClick, assetList, setAssetList, asset, setAsset, selectedAssets, setSelectedAssets, fileExport, isLoading, setIsLoading
+        onDownloadCloseClick, isAssetDialogOpened, setIsAssetDialogOpened, onDownloadClick, assetList, setAssetList, asset, setAsset, selectedAssets, setSelectedAssets, fileExport, isLoading, setIsLoading, snackMessage, setSnackMessage, openSnack, setOpenSnack, handleSnackClose, variant
     };
 }
 
