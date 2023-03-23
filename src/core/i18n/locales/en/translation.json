@@ -262,5 +262,11 @@
     "OperatorMsg": "Select Operator",
     "UnitMsg": "Select Unit",
     "TargetUnitOperatorValue" : "targetUnitOperatorValue",
-    "DownloadingFailed": "Downloading Failed"
+    "DownloadingFailed": "Downloading Failed",
+    "TaskMandatory" : "Task *",
+    "ParameterMandatory": "Parameter *",
+    "Operator" : "Operator *",
+    "Operand" : "Operand *",
+    "Value" : "Value",
+    "UnitMandatory" : "Unit *"
 }
