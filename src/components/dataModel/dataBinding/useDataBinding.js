@@ -94,10 +94,14 @@ const useDataBinding = (props) => {
 
   // set target unit value initially
   useEffect(() => {
-    setValue(t("Unit"), props.unitValue[0]?.label);
+    props?.unitValue?.forEach((val)=>{
+     if(val.selected){
+      setValue(t("Unit"), val.label);
+      setTargetUnit(val.label);
+     }
+    });
     setValue(t("targetUnitValue"), TARGET_UNIT_DEFAULT_VALUE);
     setValue(BIND_TASK, props?.sourceNodeName ? props?.sourceNodeName : "");
-    setTargetUnit(props.unitValue[0]?.label);
   }, []);
 
   // clear parameter value on task change

@@ -124,7 +124,7 @@ const useDataModelTable = (props, classes) => {
         event.preventDefault();
         setBoundedPath(item.path)
         setTitle(cellData?.cell?.row?.original?.displayName);
-        const selectedUnitVal = cellData?.cell?.row?.original?.guiunit.value;
+        const selectedUnitVal = cellData?.cell?.row?.original?.value?.binding?.targetUnitValue;
         cellData?.cell?.row?.original?.guiunit?.options.map((val, index) => {
             setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: selectedUnitVal === val && true }]);
         });
