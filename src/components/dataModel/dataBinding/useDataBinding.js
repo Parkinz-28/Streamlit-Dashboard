@@ -36,6 +36,7 @@ const useDataBinding = (props) => {
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState('default');
   const [snackMessage, setSnackMessage] = useState('');
+  const [targetUnit,setTargetUnit] = useState('');
 
   // Fill all node details in suggestion
   props.nodes?.filter((arr) => {
@@ -94,10 +95,10 @@ const useDataBinding = (props) => {
   // set target unit value initially
   useEffect(() => {
     setValue(t("Unit"), props.unitValue[0]?.label);
+    setTargetUnit(props.unitValue[0]?.label);
     setValue(t("targetUnitValue"), TARGET_UNIT_DEFAULT_VALUE);
     setValue(BIND_TASK, props?.sourceNodeName ? props?.sourceNodeName : "")
   }, []);
-
   // clear parameter value on task change
   useEffect(() => {
 
@@ -178,8 +179,7 @@ const useDataBinding = (props) => {
         setTargetValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
         setSourceParamValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
         setSourceParamUnitValue(output[pVal].guiunit ? output[pVal].guiunit : "");
-        const targetUnitVal = getValues(t("Unit"));
-        if (targetUnitVal && output[pVal].guiunit && targetUnitVal !== output[pVal].guiunit) {
+        if (targetUnit && output[pVal].guiunit && targetUnit !== output[pVal].guiunit) {
           setSourceTargetUnit(true);
           setValue(t("TargetUnitOperatorValue"), "*");
           setOperatorList(INITIAL_OPERATOR_VALUE);
@@ -192,12 +192,12 @@ const useDataBinding = (props) => {
       setTargetValue(t("BoundDataMsg"));
       setUnitTargetValue(1);
     };
-  }, [paramValue]);
+  }, [paramValue,targetUnit]);
 
   useEffect(() => {
+    const pVal = paramValue?.split("(")[0]?.trim();
+    const val = output[pVal]?.VALUE;
     if (sourceTargetUnit && targetValue != t("BoundDataMsg") && unitTargetValue ) {
-      const pVal = paramValue?.split("(")[0]?.trim();
-      const val = output[pVal]?.VALUE;
       let result;
       if(val && !isNaN(val) && !isNaN(unitTargetValue)){
         try{
@@ -214,6 +214,8 @@ const useDataBinding = (props) => {
         setTargetValue(result);
         setValue(BIND_VALUE, result, { shouldValidate: true });
       }
+    }else if( unitTargetValue === '' || unitTargetValue === undefined){
+      setTargetValue(val);
     }
   }, [unitTargetValue, operator]);
 
@@ -294,7 +296,7 @@ const useDataBinding = (props) => {
     setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, setUnitTargetValue,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
     onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, operator, unitTargetValue, operatorList,
-    handleSnackClose, openSnack, variant, snackMessage
+    handleSnackClose, openSnack, variant, snackMessage,setTargetUnit
   };
 
 };
