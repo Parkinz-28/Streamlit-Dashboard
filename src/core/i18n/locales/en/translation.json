@@ -73,6 +73,7 @@
     "ACCESSDENIEDERROR": "to go to the login page.",
     "CreateProjectSuccesMessage": "Project Saved",
     "CreateProjectFailedMessage": "Failed to create project",
+    "EditProjectFailedMessage": "Failed to save project",
     "CreateProjectInstruction": "Enter the project details before saving.",
     "StationNameReqMessage": "Enter Station Name",
     "StudyGroupDialogTitle": "Groups",

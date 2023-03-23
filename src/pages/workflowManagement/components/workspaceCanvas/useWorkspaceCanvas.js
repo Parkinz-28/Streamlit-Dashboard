@@ -91,11 +91,9 @@ const useWorkspaceCanvas = (props) => {
   };
 
   useEffect(() => {
-      props.selectedStudies?.study?.map((studyData, index) => {
-        if (studyShortName.toUpperCase() === studyData.short_name) {
-          setSelectedStudyIndex(index)
-        }
-      })
+    const study = props.selectedStudies?.study.find((e)=>(studyShortName.toUpperCase() === e.short_name))
+    const isValidStudy = props.selectedStudies?.project[0]?.selected_studies?.includes(study?.study_id)
+    isValidStudy && setSelectedStudyIndex(study?.study_id)
   }, [props.selectedStudies, studyShortName, props.searchParams.get('expand')]);
 
   useEffect(()=>{
@@ -106,7 +104,7 @@ const useWorkspaceCanvas = (props) => {
       props.nodeSelection(selectedNodeData)
       reactFlowInstance.setViewport({x: -selectedNodeData.position.x + window.innerWidth/2, y: -selectedNodeData.position.y + window.innerHeight/5, zoom: 1})
      }
-     if(selectedStudyIndex === -1 && nodeHighlightArray?.length > 0 && (JSON.stringify(props.currentWorkspace) !== JSON.stringify(props.initialWorkspaceState))){
+     if(selectedStudyIndex === -1 && (JSON.stringify(props.currentWorkspace) !== JSON.stringify(props.initialWorkspaceState))){
       Navigate(`/${ROUTECONTANT.NOTFOUND}`);
      }
   }, [props.currentWorkspace, props.searchParams.get('expand'), selectedStudyIndex])
