@@ -2,7 +2,6 @@ import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { HvButton, HvTypography, HvDialog, HvDialogTitle, HvDialogContent, HvTextArea, HvDialogActions } from "@hitachivantara/uikit-react-core";
-import { FLOAT } from "../../../core/constants";
 const useStyles = makeStyles((theme) => ({
     dialogPopUp: {
         "& .HvDialog-paper": {
@@ -39,13 +38,12 @@ const useStyles = makeStyles((theme) => ({
 const EditTextModelPopUp = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
-    const modelTitle = props.editInputInfo.path.split('.');
     const value = props.editInputInfo.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n");
     const disableTextArea = props.isProjectArchived ? true : !props.editInputInfo.isEnabled
     return (
         <div>
             <HvDialog open={props.showTextModel} className={styling.dialogPopUp} onClose={props.handleCancelDialog}>
-                <HvDialogTitle><HvTypography variant="highlightText" component="h6">{modelTitle[1]}</HvTypography></HvDialogTitle>
+                <HvDialogTitle><HvTypography variant="highlightText" component="h6">{props?.editInputInfo?.displayName}</HvTypography></HvDialogTitle>
                 <HvDialogContent>
                     <form
                         id="dialog-form"

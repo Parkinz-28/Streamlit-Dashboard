@@ -260,13 +260,14 @@ const useDataModel = (props) => {
     return output;
   };
   
-  const handleEditTextClick = (obj) => {
+  const handleEditTextClick = (obj, displayName) => {
     const info = {
       path: obj.path,
       value: obj.value,
       isEnabled: obj.isEnabled,
       validation_rules: obj.validation_rules,
-      value_type: obj.value_type
+      value_type: obj.value_type,
+      displayName: displayName
     }
     setEditInputInfo(info);
     setShowTextModel(true);
