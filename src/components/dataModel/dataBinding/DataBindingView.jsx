@@ -171,8 +171,7 @@ const DataBindingView = (props) => {
   const { handleTaskChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
     inputRef, setOpen, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, 
-    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit, operatorList, handleSnackClose, openSnack, 
-    variant, snackMessage, setTargetUnit} = useDataBinding(props);
+    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit, operatorList, handleSnackClose, openSnack, variant, snackMessage,setTargetUnit} = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.status === 'Success' ? parser(`<span></span>${data.label}`) : parser(`<strong></strong>${data.label}`), taskId: data.taskId }));  
 
