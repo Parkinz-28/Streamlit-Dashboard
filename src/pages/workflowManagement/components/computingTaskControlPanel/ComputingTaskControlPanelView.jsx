@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import useComputingTaskControlPanel from "./useComputingTaskControlPanel";
@@ -115,6 +115,16 @@ function ComputingTaskControlPanelView(props) {
   }));
   const classes = useStyles();
   const { t } = useTranslation();
+  const[hidePopper,setHidePopper] = useState(true);
+
+  const onScroll = (e) => {
+    if(e.target.scrollTop){
+      setHidePopper(false);
+    }else{
+      setHidePopper(true);
+    }
+  }
+  
   return (
     <>
       {props.searchParams.get(EXPAND) && displayPanel &&
@@ -177,8 +187,8 @@ function ComputingTaskControlPanelView(props) {
                 <Search className={classes.marginAlign} />
                 </div>
               </div>
-              <div className={classes.inputOutputContent}>
-                {!loadingInOut ? <DataModelView setIsDirty={props.setIsDirty} isDirty={props.isDirty} checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} nodes={props.nodes} type={INPUT} workspaceId={props.workspaceId} dataBindingNodes= {props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={props.openControlPanelClick} isVectorValidationRequired={isVectorValidationRequired} searchParams={props.searchParams}/> : (<HvLoading className={classes.loader} />)}
+              <div className={classes.inputOutputContent}  onScroll={(e)=>onScroll(e)}>
+                {!loadingInOut ? <DataModelView setIsDirty={props.setIsDirty} isDirty={props.isDirty} checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} nodes={props.nodes} type={INPUT} workspaceId={props.workspaceId} dataBindingNodes= {props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={props.openControlPanelClick} isVectorValidationRequired={isVectorValidationRequired} searchParams={props.searchParams} hidePopper={hidePopper}/> : (<HvLoading className={classes.loader}/>)}
               </div>
             </div>
             <div className={classes.inputOutputItem}>
