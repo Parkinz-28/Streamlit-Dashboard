@@ -269,5 +269,6 @@
     "Operator" : "Operator *",
     "Operand" : "Operand *",
     "Value" : "Value",
-    "UnitMandatory" : "Unit *"
+    "UnitMandatory" : "Unit *",
+    "AddParameters": "Add Parameters"
 }
