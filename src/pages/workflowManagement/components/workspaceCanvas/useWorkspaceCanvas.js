@@ -61,6 +61,16 @@ const useWorkspaceCanvas = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const [clicked, setClicked] = useState(
+    {
+      isDrawerClicked: false,
+      isTextLabelClicked: false,
+      isStageClicked: false,
+      isNodeClicked: false,
+      isStudyClicked: false
+    }
+  )
+
   useEffect(() => {
     if (workSpaceSliceInfo.projectIconClick && !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
       setConfirmationDialog(true);
@@ -311,7 +321,11 @@ const useWorkspaceCanvas = (props) => {
   }
   const handleOpenDrawer = () => {
     if(isDirty === true) {
-      setConfirmationModalTrue()
+      setConfirmationModalTrue();
+      setClicked(prevState => ({
+        ...prevState,
+        isDrawerClicked: true
+      }))
     } else {
       setOpenDrawer(true);
       unSelectAllNodes();
@@ -324,7 +338,11 @@ const useWorkspaceCanvas = (props) => {
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
     if(isDirty === true) {
-      setConfirmationModalTrue()
+      setConfirmationModalTrue();
+      setClicked(prevState => ({
+        ...prevState,
+        isNodeClicked: true
+      }))
     }
     else {
       props.setSearchParams({expand: node?.data?.label.toLowerCase()})
@@ -704,6 +722,25 @@ const useWorkspaceCanvas = (props) => {
       setConfirmationDialog(false)
       setPanel(false)
       unSelectAllNodes();
+      if(openDrawer === false && clicked.isDrawerClicked) {
+        setOpenDrawer(true);
+      } 
+      else if(clicked.isTextLabelClicked) {
+        setAddText(true)
+      }
+      else if(clicked.isStageClicked) {
+        props.setStage(stageData);
+      }
+      else if(clicked.isNodeClicked) {
+        const selectedNode = nodes.find((e) => e.selected === true)
+        props.setSearchParams({expand: selectedNode.data.label.toLowerCase()})
+      }
+      else if(clicked.isStudyClicked) {
+        setSelection(index);
+        props.setStudyId(study.study_id);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
+      }
+      props.setStudyFlag(!props.studyFlag)
     }
     else {
       handleSaveClick();
@@ -799,6 +836,10 @@ const useWorkspaceCanvas = (props) => {
   const displayConfirmationPopup = () => {
     if(isDirty === true) {
       setConfirmationDialog(true);
+      setClicked(prevState => ({
+        ...prevState,
+        isTextLabelClicked: !clicked.isTextLabelClicked
+      }))
     }
   }
 
@@ -872,7 +913,8 @@ const useWorkspaceCanvas = (props) => {
     displayConfirmationPopup,
     dataBindingNodes,
     setDataBindingNodes,
-    setShowPaneContext
+    setShowPaneContext,
+    setClicked
   };
 };
 

@@ -13,6 +13,10 @@ const useWorkSpaceDrawer = (props) => {
 
   const handleCloseDrawer = () => {
     props.setOpenDrawer(false);
+    props.setClicked(prevState => ({
+      ...prevState,
+      isDrawerClicked: false
+    }));
   }
 
   const onDragStart = (event,label) => {
