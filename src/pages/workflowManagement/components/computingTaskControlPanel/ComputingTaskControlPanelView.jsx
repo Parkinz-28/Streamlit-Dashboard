@@ -111,20 +111,30 @@ function ComputingTaskControlPanelView(props) {
       marginLeft: "auto",
       display: "flex"
     },
+    iconStyle: {
+      width: "40px",
+      height: "50px",
+      marginTop: "50px",
+      marginBottom: "30px"
+    },
     buttonsGroup: {
-      display: "flex",
-      position: "absolute",
-      right: "45%",
-      bottom: "25%",
-      transform: "translate(50 %, 50 %)",
       backgroundColor: `${theme.hv.palette.atmosphere.atmo2}`
     },
-    iconStyle: {
-      position: "absolute",
-      right: "48.5%",
-      bottom: "50%",
-      transform: "translate(50 %, 50 %)",
+    buttonsWrapper: {
+      display: "flex",
+      width: "98%",
+      justifyContent: "center",
+      marginRight: "10px",
+      alignItems: "center",
+      flexFlow: "column",
+    },
+    buttonsHeight:{
+      height: "89%"
+    },
+    buttonsCenter:{
+      height: "50%"
     }
+
   }));
   const classes = useStyles();
   const { t } = useTranslation();
@@ -189,8 +199,8 @@ function ComputingTaskControlPanelView(props) {
             </div>
           </HvContainer>
           {props.taskId === TASKID ? (
-            <div>
-              <img src={ICONS.ATTHERATE} className={classes.iconStyle} />
+            <div className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter}`}>
+            <img src={ICONS.ATTHERATE} className={classes.iconStyle} />
               <HvButton category="ghost" startIcon={<Add />} className={classes.buttonsGroup}>
                 {t("AddParameters")}
               </HvButton>
