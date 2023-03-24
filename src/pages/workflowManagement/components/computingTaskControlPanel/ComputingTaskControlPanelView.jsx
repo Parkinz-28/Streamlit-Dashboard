@@ -11,11 +11,11 @@ import {
   HvTooltip,
   HvLoading
 } from "@hitachivantara/uikit-react-core";
-import { Close, Info, Search } from "@hitachivantara/uikit-react-icons";
+import { Close, Info, Search, Add } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
 import { DataModelView } from "../../../../components";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
-import { OUTPUT, INPUT, EXPAND } from "../../../../core/constants";
+import { OUTPUT, INPUT, EXPAND, TASKID } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
 
 function ComputingTaskControlPanelView(props) {
@@ -110,8 +110,16 @@ function ComputingTaskControlPanelView(props) {
     calculateAlign: {
       marginLeft: "auto",
       display: "flex"
+    },
+    buttonsGroup: {
+      marginTop: "30px",
+      marginLeft: "600px",
+      backgroundColor: `${theme.hv.palette.atmosphere.atmo2}`
+    },
+    iconStyle: {
+      marginLeft: "650px",
+      marginTop: "50px",
     }
-
   }));
   const classes = useStyles();
   const { t } = useTranslation();
@@ -163,7 +171,7 @@ function ComputingTaskControlPanelView(props) {
             </div>
             <div className={classes.calculateAlign}>
               {showError && errorCounter > 0 && <HvButton category="semantic"><img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} /><HvTypography className={classes.ValidationErrorImg}>{t("ValidationError")}</HvTypography></HvButton>}
-              {!props.isProjectArchived && !loadingInOut && <CalculateButton setIsDirty={props.setIsDirty} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} isVectorValidationRequired={isVectorValidationRequired}/>}
+              {!props.isProjectArchived && !loadingInOut && <CalculateButton setIsDirty={props.setIsDirty} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} isVectorValidationRequired={isVectorValidationRequired} taskId={props.taskId}/>}
 
               <HvButton icon aria-label="Expand/Collapse">
                 <img src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
@@ -175,6 +183,13 @@ function ComputingTaskControlPanelView(props) {
               </HvTooltip>
             </div>
           </HvContainer>
+          {props.taskId === TASKID ? (
+            <div><img src={ICONS.ATTHERATE} className={classes.iconStyle} />
+              <HvButton category="ghost" startIcon={<Add />} className={classes.buttonsGroup}>
+                {t("AddParameters")}
+              </HvButton>
+            </div>
+          ) : (
           <div className={classes.inputOutputContainer}>
             <div className={classes.inputOutputItem}>
               <div className={classes.inputOutputHeader}>
@@ -202,6 +217,7 @@ function ComputingTaskControlPanelView(props) {
               </div>
             </div>
           </div>
+          )}
         </HvPanel>
       }
     </>
