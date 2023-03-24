@@ -127,7 +127,7 @@ const getAccordion = (handleEditTextClick, updateModelJson, getFilterData, data,
           </div>
         );
       })}
-      <DataModelTableView setIsDirty={props.setIsDirty} handleEditTextClick={handleEditTextClick} updateModel={updateModelJson} tableData={getFilterData(data, PARAMETER)} type={props.type} nodes={props.nodes} workspaceId={props.workspaceId} updateBindingDataInJson = {updateBindingDataInJson} dataBindingNodes= {props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick = {props.openControlPanelClick} modelData = {props.modelData} hidePopper={props.hidePopper}/>
+      <DataModelTableView setIsDirty={props.setIsDirty} handleEditTextClick={handleEditTextClick} updateModel={updateModelJson} tableData={getFilterData(data, PARAMETER)} type={props.type} nodes={props.nodes} workspaceId={props.workspaceId} updateBindingDataInJson = {updateBindingDataInJson} dataBindingNodes= {props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick = {props.openControlPanelClick} modelData = {props.modelData} hidePopper={props.hidePopper} executionStatus={props.executionStatus}/>
     </>
   );
 };

@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import { HvButton, HvCheckBox, HvDropdown, HvInput, HvStack, hvTextColumn, HvTypography, HvOverflowTooltip, HvTooltip } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
-import { dataModelInputTypeEnum } from "../../../core/enums";
+import { dataModelInputTypeEnum, taskExecutionStatus } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
 import { OUTPUT, ERROR, CLICK_AWAY, MAX_CHAR_CTRL_PANAL_INPUT, BINDING, FLOAT, EMPTY_VAL, AMPERSAND } from "../../../core/constants";
 import { useDispatch } from "react-redux";
@@ -24,11 +24,15 @@ const useDataModelTable = (props, classes) => {
     const [bindingItemData, setBindingItemData] = useState({});
     const [sourceNodeName, setSourceNodeName] = useState("");
 
-    useEffect(()=>{
-        if(!props.hidePopper){
+    // Check current executing status
+    let currentExecutingStatus = (props.executionStatus === taskExecutionStatus.Initiated || props.executionStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating);
+    
+    useEffect(() => {
+        if (!props.hidePopper) {
             setAnchorEl(null);
         }
-    },[props.hidePopper])
+    }, [props.hidePopper]);
+
     // Get data from binding component and update the json
     const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
         if(isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL){
@@ -211,11 +215,11 @@ const useDataModelTable = (props, classes) => {
                                             <HvCheckBox checked={item.value} onChange={(e) => {
                                                 const value = e.target.checked;
                                                 updateModel(item.path + '.value', value, false, item.rules);
-                                            }} disabled={props.isProjectArchived ? true : !item.isEnabled} />
+                                            }} disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !item.isEnabled} />
                                         </div>}
                                         {item.ui_type == dataModelInputTypeEnum.Dropdown && !item.path.includes(".guiunit") && <div className={!Object.keys(cellData?.row?.original).includes("value") && !Object.keys(cellData?.row?.original).includes("guiunit") ? classes.singleDropDown : classes.dropdownProperty}>
                                             <HvDropdown
-                                                disabled={props.isProjectArchived ? true : type == 'input' && !item.isEnabled}
+                                                disabled={(currentExecutingStatus || props.isProjectArchived) ? true : type == 'input' && !item.isEnabled}
                                                 readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}
                                                 value={item.value}
                                                 values={item.options.map(option => {
@@ -248,7 +252,7 @@ const useDataModelTable = (props, classes) => {
                                                         category="ghost"
                                                         className={`${classes.bindingBtnStyle} ${item?.value_type !== FLOAT ? classes.opacityClass : ""}`}
                                                         startIcon={<img src={ICONS.BIND} />}
-                                                        disabled={item?.value_type !== FLOAT}
+                                                        disabled={currentExecutingStatus || item?.value_type !== FLOAT}
                                                         onClick = {()=>{handleBinidngBtnClick(item, cellData)}}
                                                     >
                                                     </HvButton>)
@@ -281,11 +285,11 @@ const useDataModelTable = (props, classes) => {
                                                             </HvTypography> : ''
                                                         }
                                                         >
-                                                        <div>
+                                                            <div>
                                                             <HvInput
                                                                 className={classes.modelInputStyle}
                                                                 classes={{input: classes.outputStyle}}
-                                                                disabled={props.isProjectArchived ? true : type == 'input' && !item.isEnabled}
+                                                                disabled={(currentExecutingStatus || props.isProjectArchived) ? true : type == 'input' && !item.isEnabled}
                                                                 readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}
 
                                                                 value={item.value}
@@ -326,11 +330,11 @@ const useDataModelTable = (props, classes) => {
                                                 props.type === OUTPUT ? 
                                                 <HvInput value={item.value}
                                                 className={classes.outputArea}
-                                                disabled={props.isProjectArchived ? true : type == 'input' && !item.isEnabled}
+                                                disabled={(currentExecutingStatus || props.isProjectArchived) ? true : type == 'input' && !item.isEnabled}
                                                 readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}/> 
                                                 :
                                                 <HvDropdown
-                                                disabled={props.isProjectArchived ? true : type == 'input' && !item.isEnabled}
+                                                disabled={(currentExecutingStatus || props.isProjectArchived) ? true : type == 'input' && !item.isEnabled}
                                                 readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}
                                                 value={cellData?.row?.original?.value?.binding?.targetUnitValue ? cellData?.row?.original?.value?.binding?.targetUnitValue : item.value}
                                                 values={item.options.map(option => {
@@ -390,7 +394,7 @@ const useDataModelTable = (props, classes) => {
         setOpenSnack(false);
     };
 
-    const columns = useMemo(() => tableRowsColumns(), []);
+    const columns = useMemo(() => tableRowsColumns(), [props.executionStatus]);
     return {
         columns, data, openDataBindingDialog, setOpenDataBindingDialog, handleDataBinding, unitValue, setUnitValue, title, boundDataCallBack, handleSnackClose, openSnack, variant,
         snackMessage, anchorEl, setAnchorEl, bindingItemData, sourceNodeName, setBindingItemData, setSourceNodeName, boundedPath
