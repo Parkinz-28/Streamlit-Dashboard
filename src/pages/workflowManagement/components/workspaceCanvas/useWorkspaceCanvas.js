@@ -389,6 +389,7 @@ const useWorkspaceCanvas = (props) => {
       let allNodesLabelNumber = []
       let lastNumber = 0
 
+      //This function for getting the last number of the label and push it into the array
       const getNumberFromLabel = (label, array) => {
         lastNumber = label.match(/\d+$/);
         if (lastNumber !== null) {
@@ -409,34 +410,36 @@ const useWorkspaceCanvas = (props) => {
 
 
       nodes.map((nodeData) => {
-
+//here all task nodes last labels number will be pushed into the allNodesLabelNumber array
         if (nodeData.type === taskNodeTypes.task) {
           getNumberFromLabel(nodeData.data.label, allNodesLabelNumber)
         }
-
+//if dragged node type is already in the canvas this statement assign a counter value of the specifc type node and +1 for the new dragged node
         if (nodeData.data.taskName === data.task_name) {
           counter = counter + 1
-
+//here specific dragged task node last labels number will be pushed into the nodeLabelNumber array, it will create array of numbers for specific type task node
           if (nodeData.type === taskNodeTypes.task) {
             getNumberFromLabel(nodeData.data.label, nodeLabelNumber)
           }
         }
       })
 
-      let maxValOFNode = Math.max.apply(Math, nodeLabelNumber)
-      let maxValOfAllNodes = Math.max.apply(Math, allNodesLabelNumber)
+      let maxValOFNode = Math.max.apply(Math, nodeLabelNumber)  // getting max value for the specifc node type
+      let maxValOfAllNodes = Math.max.apply(Math, allNodesLabelNumber) // getting max value for the all node types
 
       nodes.map((nodeData) => {
 
-        if (nodeData.data.label === `${data?.task_name} ${counter}`) {
-          counter = maxValOfAllNodes + 1
-        }
-
-        else if (nodeData.data.label === `${data?.task_name} ${counter}` && nodeData.data.taskName === data?.task_name) {
+        //here i am comparing if the new label is not already present in the canvas and check if there task name are same
+        if (nodeData.data.label === `${data?.task_name} ${counter}` && nodeData.data.taskName === data?.task_name) {
           counter = maxValOFNode + 1
         }
+      })
 
-        else if (nodeData.data.label === `${data?.task_name} ${counter}` && nodeData.data.taskName !== data?.task_name) {
+      nodes.map((nodeData) => {
+        //here i am comparing if the new label is not already present in the canvas and check if there task name are not same
+        // this condition is because if someone try to change the label of AC cable tp MCT or any other node label, label can be same but task name will be different so it will take the
+        //max value for all nodes and +1 if already exists
+        if (nodeData.data.label === `${data?.task_name} ${counter}` && nodeData.data.taskName !== data?.task_name) {
           counter = maxValOfAllNodes + 1
         }
       })
@@ -621,7 +624,8 @@ const useWorkspaceCanvas = (props) => {
         description: copiedNodeDetails.data.description,
         workspaceId: copiedNodeDetails.data.workspaceId,
         copiedFrom: copiedNodeDetails.id,
-        setTaskNodeStatus
+        setTaskNodeStatus,
+        version:copiedNodeDetails.data.version
       },
     };
     reactFlowInstance.addNodes(newNode);
