@@ -39,6 +39,7 @@ const EditDataBindingPopup = (props) => {
   // Close the edit/delete popup 
   const handleClose = () => {
     props.setAnchorEl(null);
+    props.handleIsDirty();
   };
 
   // Close popup on escape key  
@@ -52,6 +53,7 @@ const EditDataBindingPopup = (props) => {
   const editButtonHandler = ()=>{
     props.setOpenDataBindingDialog(true);
     handleClose();
+    
   }
 
   // Delete binding value
