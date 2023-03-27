@@ -8,7 +8,7 @@ import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
 import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { setProjectIconClick, setWorkSpaceMsg } from "../../useWorkspaceManagementSlice";
+import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg } from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
@@ -61,8 +61,18 @@ const useWorkspaceCanvas = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const [clicked, setClicked] = useState(
+    {
+      isDrawerClicked: false,
+      isTextLabelClicked: false,
+      isStageClicked: false,
+      isNodeClicked: false,
+      isStudyClicked: false
+    }
+  )
+
   useEffect(() => {
-    if (workSpaceSliceInfo.projectIconClick) {
+    if (workSpaceSliceInfo.projectIconClick && !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
       setConfirmationDialog(true);
     }
   }, [workSpaceSliceInfo.projectIconClick]);
@@ -91,11 +101,9 @@ const useWorkspaceCanvas = (props) => {
   };
 
   useEffect(() => {
-      props.selectedStudies?.study?.map((studyData, index) => {
-        if (studyShortName.toUpperCase() === studyData.short_name) {
-          setSelectedStudyIndex(index)
-        }
-      })
+    const study = props.selectedStudies?.study.find((e)=>(studyShortName.toUpperCase() === e.short_name))
+    const isValidStudy = props.selectedStudies?.project[0]?.selected_studies?.includes(study?.study_id)
+    isValidStudy && setSelectedStudyIndex(study?.study_id)
   }, [props.selectedStudies, studyShortName, props.searchParams.get('expand')]);
 
   useEffect(()=>{
@@ -106,7 +114,7 @@ const useWorkspaceCanvas = (props) => {
       props.nodeSelection(selectedNodeData)
       reactFlowInstance.setViewport({x: -selectedNodeData.position.x + window.innerWidth/2, y: -selectedNodeData.position.y + window.innerHeight/5, zoom: 1})
      }
-     if(selectedStudyIndex === -1 && nodeHighlightArray?.length > 0 && (JSON.stringify(props.currentWorkspace) !== JSON.stringify(props.initialWorkspaceState))){
+     if(selectedStudyIndex === -1 && (JSON.stringify(props.currentWorkspace) !== JSON.stringify(props.initialWorkspaceState))){
       Navigate(`/${ROUTECONTANT.NOTFOUND}`);
      }
   }, [props.currentWorkspace, props.searchParams.get('expand'), selectedStudyIndex])
@@ -132,6 +140,12 @@ const useWorkspaceCanvas = (props) => {
     }
   };
 
+  useEffect(()=>{
+    if(!isDirty){
+      dispatch(setControlPanelStatus(false));
+    }
+  },[isDirty])
+  
   useEffect(() => {
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
 
@@ -307,7 +321,11 @@ const useWorkspaceCanvas = (props) => {
   }
   const handleOpenDrawer = () => {
     if(isDirty === true) {
-      setConfirmationModalTrue()
+      setConfirmationModalTrue();
+      setClicked(prevState => ({
+        ...prevState,
+        isDrawerClicked: true
+      }))
     } else {
       setOpenDrawer(true);
       unSelectAllNodes();
@@ -320,7 +338,11 @@ const useWorkspaceCanvas = (props) => {
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
     if(isDirty === true) {
-      setConfirmationModalTrue()
+      setConfirmationModalTrue();
+      setClicked(prevState => ({
+        ...prevState,
+        isNodeClicked: true
+      }))
     }
     else {
       props.setSearchParams({expand: node?.data?.label.toLowerCase()})
@@ -367,6 +389,7 @@ const useWorkspaceCanvas = (props) => {
       let allNodesLabelNumber = []
       let lastNumber = 0
 
+      //This function for getting the last number of the label and push it into the array
       const getNumberFromLabel = (label, array) => {
         lastNumber = label.match(/\d+$/);
         if (lastNumber !== null) {
@@ -387,34 +410,36 @@ const useWorkspaceCanvas = (props) => {
 
 
       nodes.map((nodeData) => {
-
+//here all task nodes last labels number will be pushed into the allNodesLabelNumber array
         if (nodeData.type === taskNodeTypes.task) {
           getNumberFromLabel(nodeData.data.label, allNodesLabelNumber)
         }
-
+//if dragged node type is already in the canvas this statement assign a counter value of the specifc type node and +1 for the new dragged node
         if (nodeData.data.taskName === data.task_name) {
           counter = counter + 1
-
+//here specific dragged task node last labels number will be pushed into the nodeLabelNumber array, it will create array of numbers for specific type task node
           if (nodeData.type === taskNodeTypes.task) {
             getNumberFromLabel(nodeData.data.label, nodeLabelNumber)
           }
         }
       })
 
-      let maxValOFNode = Math.max.apply(Math, nodeLabelNumber)
-      let maxValOfAllNodes = Math.max.apply(Math, allNodesLabelNumber)
+      let maxValOFNode = Math.max.apply(Math, nodeLabelNumber)  // getting max value for the specifc node type
+      let maxValOfAllNodes = Math.max.apply(Math, allNodesLabelNumber) // getting max value for the all node types
 
       nodes.map((nodeData) => {
 
-        if (nodeData.data.label === `${data?.task_name} ${counter}`) {
-          counter = maxValOfAllNodes + 1
-        }
-
-        else if (nodeData.data.label === `${data?.task_name} ${counter}` && nodeData.data.taskName === data?.task_name) {
+        //here i am comparing if the new label is not already present in the canvas and check if there task name are same
+        if (nodeData.data.label === `${data?.task_name} ${counter}` && nodeData.data.taskName === data?.task_name) {
           counter = maxValOFNode + 1
         }
+      })
 
-        else if (nodeData.data.label === `${data?.task_name} ${counter}` && nodeData.data.taskName !== data?.task_name) {
+      nodes.map((nodeData) => {
+        //here i am comparing if the new label is not already present in the canvas and check if there task name are not same
+        // this condition is because if someone try to change the label of AC cable tp MCT or any other node label, label can be same but task name will be different so it will take the
+        //max value for all nodes and +1 if already exists
+        if (nodeData.data.label === `${data?.task_name} ${counter}` && nodeData.data.taskName !== data?.task_name) {
           counter = maxValOfAllNodes + 1
         }
       })
@@ -599,7 +624,8 @@ const useWorkspaceCanvas = (props) => {
         description: copiedNodeDetails.data.description,
         workspaceId: copiedNodeDetails.data.workspaceId,
         copiedFrom: copiedNodeDetails.id,
-        setTaskNodeStatus
+        setTaskNodeStatus,
+        version:copiedNodeDetails.data.version
       },
     };
     reactFlowInstance.addNodes(newNode);
@@ -700,6 +726,25 @@ const useWorkspaceCanvas = (props) => {
       setConfirmationDialog(false)
       setPanel(false)
       unSelectAllNodes();
+      if(openDrawer === false && clicked.isDrawerClicked) {
+        setOpenDrawer(true);
+      } 
+      else if(clicked.isTextLabelClicked) {
+        setAddText(true)
+      }
+      else if(clicked.isStageClicked) {
+        props.setStage(stageData);
+      }
+      else if(clicked.isNodeClicked) {
+        const selectedNode = nodes.find((e) => e.selected === true)
+        props.setSearchParams({expand: selectedNode.data.label.toLowerCase()})
+      }
+      else if(clicked.isStudyClicked) {
+        setSelection(index);
+        props.setStudyId(study.study_id);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
+      }
+      props.setStudyFlag(!props.studyFlag)
     }
     else {
       handleSaveClick();
@@ -719,6 +764,7 @@ const useWorkspaceCanvas = (props) => {
     }
     dispatch(setProjectIconClick(false));
     setIsDirty(false);
+    dispatch(setControlPanelStatus(false));
   }
 
   // handle cancel confirmation Dialog Close and refetch the workspace details
@@ -794,6 +840,10 @@ const useWorkspaceCanvas = (props) => {
   const displayConfirmationPopup = () => {
     if(isDirty === true) {
       setConfirmationDialog(true);
+      setClicked(prevState => ({
+        ...prevState,
+        isTextLabelClicked: !clicked.isTextLabelClicked
+      }))
     }
   }
 
@@ -867,7 +917,8 @@ const useWorkspaceCanvas = (props) => {
     displayConfirmationPopup,
     dataBindingNodes,
     setDataBindingNodes,
-    setShowPaneContext
+    setShowPaneContext,
+    setClicked
   };
 };
 

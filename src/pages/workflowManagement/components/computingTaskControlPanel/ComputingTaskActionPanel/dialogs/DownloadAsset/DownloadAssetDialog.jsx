@@ -10,6 +10,7 @@ import {
 import useDownloadAssetDialog from "./useDownloadAssetDialog";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
+import { SnackBarView } from "../../../../../../../components";
 const useStyles = makeStyles((theme) => ({
 
     dialogPopUp: {
@@ -51,7 +52,7 @@ const useStyles = makeStyles((theme) => ({
 
 
 const DownloadAssetDialog = (props) => {
-    const { onDownloadCloseClick, onDownloadClick, assetList, asset, fileExport, selectedAssets, isLoading, setIsLoading } = useDownloadAssetDialog(props);
+    const { onDownloadCloseClick, onDownloadClick, assetList, fileExport, selectedAssets, isLoading, setIsLoading, snackMessage, setSnackMessage, variant, openSnack, setOpenSnack, handleSnackClose } = useDownloadAssetDialog(props);
     const styling = useStyles();
     const { t } = useTranslation();
 
@@ -62,12 +63,12 @@ const DownloadAssetDialog = (props) => {
                 id="assetDialog"
                 open={props.openDialog}
                 className={styling.dialogPopUp}
-                onClose={onDownloadCloseClick}
+                onClose={isLoading ? null : onDownloadCloseClick}
             >
                 <HvDialogTitle className={styling.dialogTitle}>
                     <HvTypography variant="xxsTitle">{t("DownloadAssets")}</HvTypography>
                 </HvDialogTitle>
-                    <HvTypography className={styling.dialogSubTitle}>{t("DownloadAssetsSubTitle")}</HvTypography>
+                <HvTypography className={styling.dialogSubTitle}>{t("DownloadAssetsSubTitle")}</HvTypography>
 
                 <HvDialogContent className={styling.dialogBorder}>
                     {assetList.map((asset, index) => (
@@ -80,14 +81,21 @@ const DownloadAssetDialog = (props) => {
 
                 <HvDialogActions className={styling.dialogActions}>
                     <HvButton id="cancel" category="ghost" disabled={isLoading} onClick={onDownloadCloseClick}>{t("Cancel")}</HvButton>
-                    <HvButton id="download" category="primary" disabled={selectedAssets.length == 0 ? true :  false } onClick={() => {
+                    <HvButton id="download" category="primary" disabled={selectedAssets.length == 0 ? true : false} onClick={() => {
                         if (selectedAssets.length > 0) {
-                            setIsLoading(true);
-                                onDownloadClick(selectedAssets[0]);
+                              setIsLoading(true);
+                              onDownloadClick(selectedAssets[0]);
                         }
                     }}>{isLoading ? t("DownloadingFiles") : t("Download")}</HvButton>
                 </HvDialogActions>
             </HvDialog>
+
+            <SnackBarView
+                openSnack={openSnack}
+                handleSnackClose={handleSnackClose}
+                snackMessage={snackMessage}
+                variant={variant}
+            />
         </>
     )
 }

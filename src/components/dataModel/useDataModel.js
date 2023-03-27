@@ -81,7 +81,7 @@ const useDataModel = (props) => {
           if (isEnabledTextBox(prop)) {
               let ruleErrors= getValidationRuleErrors(prop,props.isVectorValidationRequired,props.checkError);
               if(props.isVectorValidationRequired){
-                const isVectorSizeValidFlag = isVectorSizeValid(prop.value) && props.checkError; //vectorSizeValidation(prop,props.checkError)
+                const isVectorSizeValidFlag = isVectorSizeValid(prop.value) && props.checkError; 
                 if(isVectorSizeValidFlag){
                   isVectorSizeErrorFound=true;
                 }
@@ -141,9 +141,12 @@ const updateVectorSizeValidationError = () =>{
           if(!result && getProperty(modelData, splitPath.join('.')) === dataModelInputTypeEnum.Textbox) {
             splitPath.splice(splitPath.length - 1, 1, [VALUE]);
             let valuePath = splitPath.join('.');
+            splitPath.splice(splitPath.length - 1, 1, 'binding');
+            let bindingPath = splitPath.join('.');
             splitPath.splice(splitPath.length - 2, 2, [IS_ERROR_MESSAGE]);
             let errorPath = splitPath.join('.');
             setPropValue(modelData, valuePath, '');
+            setPropValue(modelData, bindingPath, null);
             setPropValue(modelData, errorPath, []);
             let errorPathIndex = pageErrorNodes.indexOf(errorPath);
             if(errorPathIndex !== -1) {
@@ -228,13 +231,14 @@ const updateVectorSizeValidationError = () =>{
     return output;
   };
   
-  const handleEditTextClick = (obj) => {
+  const handleEditTextClick = (obj, displayName) => {
     const info = {
       path: obj.path,
       value: obj.value,
       isEnabled: obj.isEnabled,
       validation_rules: obj.validation_rules,
-      value_type: obj.value_type
+      value_type: obj.value_type,
+      displayName: displayName
     }
     setEditInputInfo(info);
     setShowTextModel(true);

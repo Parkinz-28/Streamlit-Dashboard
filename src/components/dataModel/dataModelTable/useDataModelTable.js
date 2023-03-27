@@ -1,8 +1,8 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { HvButton, HvCheckBox, HvDropdown, HvInput, HvStack, hvTextColumn, HvTypography, HvOverflowTooltip, HvTooltip } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
-import { dataModelInputTypeEnum } from "../../../core/enums";
+import { dataModelInputTypeEnum, taskExecutionStatus } from "../../../core/enums";
 import { ICONS } from "../../../assets/icons/icons";
 import { OUTPUT, ERROR, CLICK_AWAY, MAX_CHAR_CTRL_PANAL_INPUT, BINDING, FLOAT, EMPTY_VAL, AMPERSAND } from "../../../core/constants";
 import { useDispatch } from "react-redux";
@@ -23,6 +23,15 @@ const useDataModelTable = (props, classes) => {
     const [anchorEl, setAnchorEl] = useState(null);
     const [bindingItemData, setBindingItemData] = useState({});
     const [sourceNodeName, setSourceNodeName] = useState("");
+
+    // Check current executing status
+    let currentExecutingStatus = (props.executionStatus === taskExecutionStatus.Initiated || props.executionStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating);
+    
+    useEffect(() => {
+        if (!props.hidePopper) {
+            setAnchorEl(null);
+        }
+    }, [props.hidePopper]);
 
     // Get data from binding component and update the json
     const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
@@ -48,6 +57,7 @@ const useDataModelTable = (props, classes) => {
         }
         const value = {"sourceNodeId":sourceNodeId ? sourceNodeId : "",
                        "path": pathWithOutNodeLabel ? pathWithOutNodeLabel : "",
+                       "targetUnitValue": data?.Unit ? data?.Unit : "",
                        "unit_conversion":{
                             "operator": data?.targetUnitOperatorValue ? data?.targetUnitOperatorValue : "" ,
                             "operand": data?.targetUnitValue ? data?.targetUnitValue : data?.targetUnitValue === 0 ? 0 : "",
@@ -56,7 +66,8 @@ const useDataModelTable = (props, classes) => {
                             "sourceParamName" : sourceParamName
                         }
                       };
-        updateBindingDataInJson(path, BINDING, value);  
+        updateBindingDataInJson(path, BINDING, value); 
+        handleIsDirty();
     };
 
     // Calculate the unit conversion value
@@ -111,8 +122,9 @@ const useDataModelTable = (props, classes) => {
             setBoundedPath(item?.path)
             handleDataBinding();
             setTitle(cellData?.cell?.row?.original?.displayName);
+            const selectedUnitVal = cellData?.cell?.row?.original?.guiunit.value;
             cellData?.cell?.row?.original?.guiunit?.options.map((val, index) => {
-                setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
+                setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: selectedUnitVal === val && true }]);
             });
         }
     }
@@ -121,9 +133,11 @@ const useDataModelTable = (props, classes) => {
     const handleBindingRightClick = (event, cellData, item)=>{
         event.preventDefault();
         setBoundedPath(item.path)
+        props.setHidePopper(true);
         setTitle(cellData?.cell?.row?.original?.displayName);
+        const selectedUnitVal = cellData?.cell?.row?.original?.value?.binding?.targetUnitValue;
         cellData?.cell?.row?.original?.guiunit?.options.map((val, index) => {
-            setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: index === 0 && true }]);
+            setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: selectedUnitVal === val && true }]);
         });
         setAnchorEl(event.target.parentElement);
         setSourceNodeName(sourceNodePathName(item)?.data?.label);
@@ -136,7 +150,6 @@ const useDataModelTable = (props, classes) => {
             {errorMessages.map((e) => (<div className={classes.bodyStyles}><HvTypography style={{ color: "#CC0000" }} className={classes.bodyTextStyles}>{e}</HvTypography></div>))}
         </div>;
     }
-
     /**
      * 
      * @param {*}
@@ -177,7 +190,7 @@ const useDataModelTable = (props, classes) => {
             Header: "Title",
             accessor: "displayName",
             variant: "Checkbox",
-            style: { minWidth: 170, paddingLeft: "23px" },
+            style: { minWidth: 200, paddingLeft: "23px" },
             Cell:(cellData) =>{
                 return(
                     <HvTooltip title={<HvTypography>{cellData?.row?.original?.description}</HvTypography>} className={classes.descriptionTooltip} >
@@ -203,13 +216,14 @@ const useDataModelTable = (props, classes) => {
                                             <HvCheckBox checked={item.value} onChange={(e) => {
                                                 const value = e.target.checked;
                                                 updateModel(item.path + '.value', value, false, item.rules);
-                                            }} disabled={props.isProjectArchived ? true : !item.isEnabled} />
+                                            }} disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !item.isEnabled} />
                                         </div>}
                                         {item.ui_type == dataModelInputTypeEnum.Dropdown && !item.path.includes(".guiunit") && <div className={!Object.keys(cellData?.row?.original).includes("value") && !Object.keys(cellData?.row?.original).includes("guiunit") ? classes.singleDropDown : classes.dropdownProperty}>
                                             <HvDropdown
-                                                disabled={props.isProjectArchived ? true : type == 'input' && !item.isEnabled}
+                                                disabled={(currentExecutingStatus || props.isProjectArchived) ? true : type == 'input' && !item.isEnabled}
                                                 readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}
                                                 value={item.value}
+                                                title={item.value}
                                                 values={item.options.map(option => {
                                                     return { label: option, selected: option === item.value }
                                                 })}
@@ -238,9 +252,9 @@ const useDataModelTable = (props, classes) => {
                                                 {!item.binding?.path ? 
                                                     (<HvButton
                                                         category="ghost"
-                                                        className={`${classes.bindingBtnStyle} ${item?.value_type !== FLOAT ? classes.opacityClass : ""}`}
+                                                        className={`${classes.bindingBtnStyle} ${(currentExecutingStatus || item?.value_type !== FLOAT || !item.isEnabled) ? classes.opacityClass : ""}`}
                                                         startIcon={<img src={ICONS.BIND} />}
-                                                        disabled={item?.value_type !== FLOAT}
+                                                        disabled={currentExecutingStatus || item?.value_type !== FLOAT || !item.isEnabled}
                                                         onClick = {()=>{handleBinidngBtnClick(item, cellData)}}
                                                     >
                                                     </HvButton>)
@@ -273,11 +287,11 @@ const useDataModelTable = (props, classes) => {
                                                             </HvTypography> : ''
                                                         }
                                                         >
-                                                        <div>
+                                                            <div>
                                                             <HvInput
                                                                 className={classes.modelInputStyle}
                                                                 classes={{input: classes.outputStyle}}
-                                                                disabled={props.isProjectArchived ? true : type == 'input' && !item.isEnabled}
+                                                                disabled={(currentExecutingStatus || props.isProjectArchived) ? true : type == 'input' && !item.isEnabled}
                                                                 readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}
 
                                                                 value={item.value}
@@ -294,7 +308,7 @@ const useDataModelTable = (props, classes) => {
                                                                 }}
                                                                 disableClear={true}
                                                                 endAdornment={<DropRightXS className={classes.inputEditIconStyle} onClick={() => {
-                                                                    props.handleEditTextClick(item);
+                                                                    props.handleEditTextClick(item,cellData?.row?.original.displayName);
                                             
                                                                 }} />}
                                                             />
@@ -316,17 +330,21 @@ const useDataModelTable = (props, classes) => {
                                         {item.ui_type == dataModelInputTypeEnum.Dropdown  && item.path.includes(".guiunit") && <div className={classes.dropdownProperty}>
                                             {
                                                 props.type === OUTPUT ? 
-                                                <HvInput value={item.value}
-                                                className={classes.outputArea}
-                                                disabled={props.isProjectArchived ? true : type == 'input' && !item.isEnabled}
-                                                readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}/> 
+                                                <HvTooltip title={<HvTypography>{item.value}</HvTypography>}>
+                                                    <HvTypography className={classes.outputArea} nowrap={true}>{item.value}</HvTypography>
+                                                </HvTooltip> 
                                                 :
                                                 <HvDropdown
-                                                disabled={props.isProjectArchived ? true : type == 'input' && !item.isEnabled}
+                                                disabled={(currentExecutingStatus || props.isProjectArchived) ? true : type == 'input' && !item.isEnabled}
                                                 readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}
-                                                value={item.value}
+                                                value={cellData?.row?.original?.value?.binding?.targetUnitValue ? cellData?.row?.original?.value?.binding?.targetUnitValue : item.value}
                                                 values={item.options.map(option => {
-                                                    return { label: option, selected: option === item.value }
+                                                    const unitVal = cellData?.row?.original?.value?.binding?.targetUnitValue;
+                                                    if(unitVal){
+                                                        return { label: option, selected: option === unitVal }
+                                                    }else{
+                                                        return { label: option, selected: option === item.value }
+                                                    }
                                                 })}
                                                 classes={{
                                                     rootList: classes.dropdownListContainerInner
@@ -335,6 +353,10 @@ const useDataModelTable = (props, classes) => {
                                                 disablePortal={false}
                                                 onChange={(e) => {
                                                     const value = e.label;
+                                                    if(cellData?.row?.original?.value?.binding){
+                                                     const bCompletePath = `${cellData?.row?.original?.value?.path}.binding`;
+                                                     const sPath = bCompletePath.split(".");updateBindingDataInJson(sPath, t("targetUnitValue"), value); 
+                                                }
                                                     updateModel(item.path + '.value', value, false, item.rules);
                                                     handleIsDirty();
                                                 }}
@@ -377,10 +399,10 @@ const useDataModelTable = (props, classes) => {
         setOpenSnack(false);
     };
 
-    const columns = useMemo(() => tableRowsColumns(), []);
+    const columns = useMemo(() => tableRowsColumns(), [props.executionStatus]);
     return {
         columns, data, openDataBindingDialog, setOpenDataBindingDialog, handleDataBinding, unitValue, setUnitValue, title, boundDataCallBack, handleSnackClose, openSnack, variant,
-        snackMessage, anchorEl, setAnchorEl, bindingItemData, sourceNodeName, setBindingItemData, setSourceNodeName, boundedPath
+        snackMessage, anchorEl, setAnchorEl, bindingItemData, sourceNodeName, setBindingItemData, setSourceNodeName, boundedPath, handleIsDirty
     };
 };
 

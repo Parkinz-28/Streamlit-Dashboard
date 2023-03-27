@@ -13,6 +13,8 @@ import { CurrentStep } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
 import { HvTypography } from "@hitachivantara/uikit-react-core";
 import { taskExecutionStatus } from "../../../../../core/enums";
+import styled, { keyframes } from 'styled-components';
+import { useTheme } from "@mui/styles";
 
 const useStyles = makeStyles((theme) => ({
   executedStyle: {
@@ -140,6 +142,36 @@ const TaskNode = (props) => {
     handleSnackClose } = useTaskNode(props);
 
   const { t } = useTranslation();
+  const theme = useTheme();
+
+  const SpinnerAnimation = keyframes`
+  to {
+      transform: rotate(360deg);
+  }
+`;
+
+const Spinner = styled.div`
+  position: absolute;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  left: 8px;
+  top: 8px;
+  border: 2px solid ${theme.hv.palette.atmosphere.atmo3};
+  animation: ${SpinnerAnimation} 0.8s linear infinite;
+  &::after {
+      content: "";
+      box-sizing: box-border;
+      position: absolute;
+      left: 0;
+      top: 0;
+      background: ${theme.hv.palette.accent.acce1};
+      width: 10px;
+      height: 10px;
+      transform: translate(-50%, 50%);
+      border-radius: 50%;
+  }
+`;
 
   const classes = useStyles();
   return (
@@ -171,10 +203,12 @@ const TaskNode = (props) => {
             <HvTypography variant="selectedNavText" className={classes.taskErrorTitle}>{t("TaskErrorTitle")}</HvTypography>
             <HvTypography variant="normalText" className={classes.taskErrorMsg}>{t("TaskErrorMessage")}</HvTypography>
           </Popper>
+          {statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating &&  <Spinner />}
           <TaskNodeSvg
             className={classes.iconWrapper}
             taskState={props.data.taskState ? props.data.taskState : statusData?.task_instance_execution[0]?.execution_status}
-          />
+            size={statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating ? 20 : 30}
+            />
           <Handle
             className={classes.leftHandleWrapper}
             type="target"

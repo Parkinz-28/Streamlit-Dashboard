@@ -73,6 +73,7 @@
     "ACCESSDENIEDERROR": "to go to the login page.",
     "CreateProjectSuccesMessage": "Project Saved",
     "CreateProjectFailedMessage": "Failed to create project",
+    "EditProjectFailedMessage": "Failed to save project",
     "CreateProjectInstruction": "Enter the project details before saving.",
     "StationNameReqMessage": "Enter Station Name",
     "StudyGroupDialogTitle": "Groups",
@@ -261,5 +262,13 @@
     "targetUnitValue":"targetUnitValue",
     "OperatorMsg": "Select Operator",
     "UnitMsg": "Select Unit",
-    "TargetUnitOperatorValue" : "targetUnitOperatorValue"
+    "TargetUnitOperatorValue" : "targetUnitOperatorValue",
+    "DownloadingFailed": "Downloading Failed",
+    "TaskMandatory" : "Task *",
+    "ParameterMandatory": "Parameter *",
+    "Operator" : "Operator *",
+    "Operand" : "Operand *",
+    "Value" : "Value",
+    "UnitMandatory" : "Unit *",
+    "AddParameters": "Add Parameters"
 }
