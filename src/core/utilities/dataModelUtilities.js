@@ -74,8 +74,6 @@ export const isVectorHasAllValidEntries = (input) =>{
         const inputColumnStrings = inputRowStrings[i]?.split(',');
         for(let j=0;j<inputColumnStrings.length;j++){
           const entry=inputColumnStrings[j];
-          console.log(entry +' : ',isValidComplexNumber(entry) + ' , isFloat:'+ isFloatNumber(entry));
-          console.log('--------------------------------');
           if(entry.trim().length === 0){
             isValidEntry= false;
             break;
