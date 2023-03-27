@@ -99,9 +99,12 @@ const useDataModel = (props) => {
           if(!result && getProperty(modelData, splitPath.join('.')) === dataModelInputTypeEnum.Textbox) {
             splitPath.splice(splitPath.length - 1, 1, [VALUE]);
             let valuePath = splitPath.join('.');
+            splitPath.splice(splitPath.length - 1, 1, 'binding');
+            let bindingPath = splitPath.join('.');
             splitPath.splice(splitPath.length - 2, 2, [IS_ERROR_MESSAGE]);
             let errorPath = splitPath.join('.');
             setPropValue(modelData, valuePath, '');
+            setPropValue(modelData, bindingPath, null);
             setPropValue(modelData, errorPath, []);
             let errorPathIndex = pageErrorNodes.indexOf(errorPath);
             if(errorPathIndex !== -1) {

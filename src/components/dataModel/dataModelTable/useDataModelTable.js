@@ -252,9 +252,9 @@ const useDataModelTable = (props, classes) => {
                                                 {!item.binding?.path ? 
                                                     (<HvButton
                                                         category="ghost"
-                                                        className={`${classes.bindingBtnStyle} ${item?.value_type !== FLOAT ? classes.opacityClass : ""}`}
+                                                        className={`${classes.bindingBtnStyle} ${(currentExecutingStatus || item?.value_type !== FLOAT || !item.isEnabled) ? classes.opacityClass : ""}`}
                                                         startIcon={<img src={ICONS.BIND} />}
-                                                        disabled={currentExecutingStatus || item?.value_type !== FLOAT}
+                                                        disabled={currentExecutingStatus || item?.value_type !== FLOAT || !item.isEnabled}
                                                         onClick = {()=>{handleBinidngBtnClick(item, cellData)}}
                                                     >
                                                     </HvButton>)
