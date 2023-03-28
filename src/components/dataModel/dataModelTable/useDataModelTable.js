@@ -7,6 +7,7 @@ import { ICONS } from "../../../assets/icons/icons";
 import { OUTPUT, ERROR, CLICK_AWAY, MAX_CHAR_CTRL_PANAL_INPUT, BINDING, FLOAT, EMPTY_VAL, AMPERSAND } from "../../../core/constants";
 import { useDispatch } from "react-redux";
 import { setControlPanelStatus } from "../../../pages/workflowManagement/useWorkspaceManagementSlice";
+import { convertArrayToVector } from "../../../core/utilities/misc";
 
 const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
@@ -294,7 +295,7 @@ const useDataModelTable = (props, classes) => {
                                                                 disabled={(currentExecutingStatus || props.isProjectArchived) ? true : type == 'input' && !item.isEnabled}
                                                                 readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}
 
-                                                                value={item.value}
+                                                                value={checkVector(item)}
                                                                 onChange={(e) => {
                                                                     const value = e.target.value;
                                                                     updateModel(item.path + '.value', value);
@@ -398,6 +399,14 @@ const useDataModelTable = (props, classes) => {
         if (reason === CLICK_AWAY) return;
         setOpenSnack(false);
     };
+
+    const checkVector = (item) => {
+        if (item?.value && typeof item.value == 'object' && item?.value.length > 0) {
+            return convertArrayToVector(item.value);
+        } else {
+            return item.value;
+        }
+    }
 
     const columns = useMemo(() => tableRowsColumns(), [props.executionStatus]);
     return {
