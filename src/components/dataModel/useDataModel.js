@@ -99,9 +99,12 @@ const useDataModel = (props) => {
           if(!result && getProperty(modelData, splitPath.join('.')) === dataModelInputTypeEnum.Textbox) {
             splitPath.splice(splitPath.length - 1, 1, [VALUE]);
             let valuePath = splitPath.join('.');
+            splitPath.splice(splitPath.length - 1, 1, 'binding');
+            let bindingPath = splitPath.join('.');
             splitPath.splice(splitPath.length - 2, 2, [IS_ERROR_MESSAGE]);
             let errorPath = splitPath.join('.');
             setPropValue(modelData, valuePath, '');
+            setPropValue(modelData, bindingPath, null);
             setPropValue(modelData, errorPath, []);
             let errorPathIndex = pageErrorNodes.indexOf(errorPath);
             if(errorPathIndex !== -1) {
@@ -210,26 +213,23 @@ const useDataModel = (props) => {
   }
 
   const isCheckValidInput = (value, errorRule, errors) => {
-    if(checkInputType(value)  != errorRule?.condition?.type) {
+    if(value.length > 0 && checkInputType(value) != errorRule?.condition?.type) {
       errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
     }
     return errors;
   }
   
   const isCheckRaange = (value, errorRule, errors) => {
-    if (isNaN(value)) {
-      errors.push(INVALID_VALUE);
+    if(!isNaN(value)) {
+    if (parseFloat(value) < errorRule?.condition?.minValue || (value === "" && errorRule?.condition?.minValue !== undefined)) {
+      errors.push(ERRORS_MESSAGES[errorRule.messageKey][0].replace('[MIN]', errorRule?.condition?.minValue));
     }
-    else {
-      if (parseFloat(value) < errorRule?.condition?.minValue || (value === "" && errorRule?.condition?.minValue !== undefined)) {
-        errors.push(ERRORS_MESSAGES[errorRule.messageKey][0].replace('[MIN]', errorRule?.condition?.minValue));
-      }
-      if (parseFloat(value) > errorRule?.condition?.maxValue || (value === "" && errorRule?.condition?.maxValue !== undefined)) {
-        errors.push(ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxValue));
-      }
-      if (parseFloat(value) === errorRule?.condition?.excluded || (value === "" && errorRule?.condition?.excluded !== undefined)) {
-        errors.push(ERRORS_MESSAGES[errorRule.messageKey][2].replace('[VALUE]', errorRule?.condition?.excluded))
-      }
+    if (parseFloat(value) > errorRule?.condition?.maxValue || (value === "" && errorRule?.condition?.maxValue !== undefined)) {
+      errors.push(ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxValue));
+    }
+    if (parseFloat(value) === errorRule?.condition?.excluded || (value === "" && errorRule?.condition?.excluded !== undefined)) {
+      errors.push(ERRORS_MESSAGES[errorRule.messageKey][2].replace('[VALUE]', errorRule?.condition?.excluded))
+    }
     }
     return errors;
   }

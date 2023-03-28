@@ -41,15 +41,7 @@ const useStyles = makeStyles((theme) => ({
     paddingBottom: 85
 
   },
-  outPutStyle: {
-    "& .HvInput-root": {
-      paddingTop: 22,
-    },
-  },
   dropDownStyle: {
-    "& .HvBaseDropdown-header": {
-      "marginTop": 22,
-    },
     "& .HvSuggestions-popper": {
       position: "relative"
     },
@@ -171,7 +163,7 @@ const DataBindingView = (props) => {
   const { handleTaskChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
     inputRef, setOpen, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, 
-    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit, operatorList, handleSnackClose, openSnack, variant, snackMessage} = useDataBinding(props);
+    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit, operatorList, handleSnackClose, openSnack, variant, snackMessage,setTargetUnit} = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.status === 'Success' ? parser(`<span></span>${data.label}`) : parser(`<strong></strong>${data.label}`), taskId: data.taskId }));  
 
@@ -200,7 +192,7 @@ const DataBindingView = (props) => {
               <HvGrid container spacing={1}>
                 <HvGrid item xs={6}>
                   <HvFormElement className={classes.suggestionTaskStyle}>
-                    <HvLabel id="countries" label={t("Task")}>
+                    <HvLabel id="countries" label={t("TaskMandatory")}>
                     <HvTooltip title={taskValue?.toString()?.length > MAX_CHAR_BINDING_INPUT ? 
                       <HvTypography> {taskValue} </HvTypography> : '' } > 
                       <div>
@@ -245,7 +237,7 @@ const DataBindingView = (props) => {
                 </HvGrid>
                 <HvGrid item xs={6}>
                   <HvFormElement className={classes.suggestionParamStyle}>
-                    <HvLabel id="countries" label={t("Parameter")}>
+                    <HvLabel id="countries" label={t("ParameterMandatory")}>
                     <HvTooltip title={paramValue?.toString()?.length > MAX_CHAR_BINDING_INPUT ? 
                       <HvTypography> {paramValue} </HvTypography> : '' } > 
                       <div>
@@ -295,6 +287,7 @@ const DataBindingView = (props) => {
                 {sourceTargetUnit &&
                   <>
                     <HvGrid item xs={6} className={classes.dropDownStyle}>
+                      <HvLabel label={t("Operator")}>
                       <Controller
                         name={t("TargetUnitOperatorValue")}
                         control={control}
@@ -313,8 +306,10 @@ const DataBindingView = (props) => {
                             statusMessage={parseStatusMessage(name)}
                           />)
                         } />
+                      </HvLabel>
                     </HvGrid>
-                    <HvGrid item xs={6} className={classes.outPutStyle}>
+                    <HvGrid item xs={6}>
+                      <HvLabel label={t("Operand")}>
                       <Controller
                           name={t("targetUnitValue")}
                           control={control}
@@ -342,10 +337,12 @@ const DataBindingView = (props) => {
                           statusMessage={parseStatusMessage(name)}
                         />)
                       } />
+                      </HvLabel>
                     </HvGrid>
                   </>
                 }
-                <HvGrid item xs={6} className={classes.outPutStyle}>
+                <HvGrid item xs={6}>
+                  <HvLabel label={t("Value")}>
                   <Controller
                     name={BIND_VALUE}
                     control={control}
@@ -360,9 +357,11 @@ const DataBindingView = (props) => {
                         readOnly
                       />
                     )} />
+                  </HvLabel>
                 </HvGrid>
                 {props.unitValue.length !== 0 &&
                   <HvGrid item xs={6} className={classes.dropDownStyle}>
+                    <HvLabel label={t("UnitMandatory")}>
                     <Controller
                       name={t("Unit")}
                       control={control}
@@ -374,11 +373,13 @@ const DataBindingView = (props) => {
                           onChange={(selection) => {
                             const value = selection?.label;
                             setValue(name, value, { shouldValidate: true });
+                            setTargetUnit(value);
                           }}
                           status={parseStatus(name)}
                           statusMessage={parseStatusMessage(name)}
                         />
                       )} />
+                    </HvLabel>
                   </HvGrid>}
               </HvGrid>
             </HvGrid>

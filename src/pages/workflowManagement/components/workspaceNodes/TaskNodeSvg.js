@@ -10,8 +10,8 @@ const TaskNodeSvg = (props) => {
       ? theme.hv.palette.atmosphere.atom6 : theme.hv.palette.accent.acce1;
   return (
     <svg
-      width="30"
-      height="30"
+      width={props.size}
+      height={props.size}
       viewBox="0 0 30 30"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"

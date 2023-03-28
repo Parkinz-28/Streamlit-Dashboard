@@ -24,6 +24,13 @@ const useWorkspaceHeader = (props) => {
     props.setShowPaneContext(false)
     if(props.isDirty=== true) {
       props.handleConfirmationModal();
+      props.setClicked(prevState => ({
+        ...prevState,
+        isStudyClicked: true
+      }));
+      if (data?.study_id !== props.studyId) {
+        props.setStudy(data);
+      }
     }
     else {
       if (props.studyId !== data.study_id) {
@@ -49,6 +56,14 @@ const useWorkspaceHeader = (props) => {
     props.setShowPaneContext(false)
     if(props.isDirty=== true) {
       props.handleConfirmationModal();
+      props.setClicked(prevState => ({
+        ...prevState,
+        isStageClicked: true
+      }));
+      if (props.stage !== selection.data) {
+        props.setTempStage(selection.data);
+        props.studyOrStageChange(STAGE);
+      }
     }
     else {
       stages.map(obj => selection.label === obj.label);

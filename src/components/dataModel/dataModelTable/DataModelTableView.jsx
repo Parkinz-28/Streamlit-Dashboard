@@ -120,6 +120,7 @@ const useStyles = makeStyles((theme) => ({
     },
     outputProperty:{
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         width: "200px",
         marginLeft:0,
         height: "32px",
@@ -188,7 +189,7 @@ const useStyles = makeStyles((theme) => ({
         borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
     },
     descriptionTooltip:{
-        width:160
+        width:170
     },
     checkBoxProperty: {
         marginLeft: "5px",
@@ -207,7 +208,10 @@ const useStyles = makeStyles((theme) => ({
         },
     },
     outputArea: {
-        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
+        overflow:"hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+        marginLeft: 5
     },
     actionsDropdown: {
         visibility: "hidden",
@@ -255,7 +259,7 @@ const useStyles = makeStyles((theme) => ({
     },
     opacityClass: {
       opacity: "0.5"
-    }
+    },
 }));
 
 
@@ -265,7 +269,7 @@ function DataModelTableView(props) {
     const { data, columns, handleEditTextClick, setOpenDataBindingDialog,
         openDataBindingDialog, unitValue, setUnitValue, title, boundDataCallBack,
         handleSnackClose, openSnack, variant, snackMessage,anchorEl, setAnchorEl, 
-        bindingItemData, sourceNodeName, setBindingItemData, setSourceNodeName, boundedPath } = useDataModelTable(props, classes);
+        bindingItemData, sourceNodeName, setBindingItemData, setSourceNodeName, boundedPath, handleIsDirty } = useDataModelTable(props, classes);
 
     const { getTableProps, getTableBodyProps, rows, prepareRow } =
         useHvData(
@@ -314,6 +318,7 @@ function DataModelTableView(props) {
                 setOpenDataBindingDialog={setOpenDataBindingDialog}
                 path= {boundedPath}
                 modelData = {props.modelData}
+                handleIsDirty = {handleIsDirty}
             />
         </div >
     );

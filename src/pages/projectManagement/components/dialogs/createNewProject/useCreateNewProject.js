@@ -43,6 +43,7 @@ const useCreateNewProject = (props) => {
   const { instance } = useMsal();
   const [defaultValues, setDefaultValue] = useState({});
   const [keyDownValue, setKeyDownValue] = useState('');
+  const isNewProject = Object.keys(props?.selectedProjectData || {}).length === 0
 
   const [createNewProject, { loading, error }] =
     useMutation(CREATE_PROJECT, {
@@ -338,7 +339,7 @@ const useCreateNewProject = (props) => {
       let studiesId = getFilteredStudyId();
       let getNewProjectResponse;
       if (stationsValue?.length >= 2 && studiesId?.length >= 1) {
-        if(Object.keys(props?.selectedProjectData || {}).length === 0) {
+        if(isNewProject) {
         getNewProjectResponse = createNewProject({
           variables: {
             objects: {
@@ -373,7 +374,8 @@ const useCreateNewProject = (props) => {
         },
         (err) => {
           setVariant(ERROR);
-          setSnackMessage(t("CreateProjectFailedMessage"));
+          const displayErrorMessage = isNewProject ? t("CreateProjectFailedMessage") : t("EditProjectFailedMessage");
+          setSnackMessage(displayErrorMessage)
           setOpenSnack(true);
         }
       );
