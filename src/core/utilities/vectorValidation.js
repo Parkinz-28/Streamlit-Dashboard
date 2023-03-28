@@ -92,7 +92,7 @@ export function getVectorType(input){
   }else if((/(^(-?\d+(\.\d+)?,)+-?\d+(\.\d+)?)/.test(input))){
     return vectorType.ONLYCOLUMNS;  
   }else return vectorType.INVALID_VECTOR;
-}else if((/^-?\d*$/.test(input)) || (/^-?\d,$/.test(input)) || (/^-?\d;$/.test(input))){
+}else if((/^-?\d*$/.test(input)) || (/^-?\d,$/.test(input)) || (/^-?\d;$/.test(input)) || (/[+-]?([0-9]*[.])?[0-9]+/.test(input))){
   return vectorType.SCALAR;
 }else return vectorType.INVALID_VECTOR;
 }
