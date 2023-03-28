@@ -127,6 +127,7 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
         },
         moreActionsButton: {
             transform: "rotate(90deg)"
+
         },
         avatarTextStyles: {
             color: theme.hv.palette.atmosphere.atmo1
@@ -151,7 +152,10 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
         rightContainer: {
             display: "flex",
             padding: 0,
-            justifyContent: "flex-end"
+            justifyContent: "flex-end",
+            "& .HvBaseDropdown-panel": {
+                width: 105
+            }
         },
         fadedTags: {
             opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`
@@ -222,7 +226,8 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
                                 }}
                                 disablePortal={true}
                                 keepOpened={false}
-                                dataList={stateViewer ? dropDownMenus : dropDownMenus.slice(0, 2)}
+                                /* Hiding for Release 1*/
+                                dataList={stateViewer ? dropDownMenus.slice(0, 1) : dropDownMenus.slice(0, 2)}
                                 onClickOutside={(e) => {
                                     setAnchorEl(null);
                                 }}
