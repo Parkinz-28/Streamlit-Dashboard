@@ -9,6 +9,7 @@ import { taskExecutionStatus } from "../../../../../../core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, ERROR, CLICK_AWAY  } from "../../../../../../core/constants";
 import { REQUEST_CANCELLATION } from "../../../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
+//import { cleanInput } from "../../../../../../core/utilities/cleanInput";
 
 const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
