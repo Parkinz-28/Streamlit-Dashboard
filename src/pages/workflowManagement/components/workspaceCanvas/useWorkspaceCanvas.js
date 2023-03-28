@@ -101,10 +101,15 @@ const useWorkspaceCanvas = (props) => {
   };
 
   useEffect(() => {
-    const study = props.selectedStudies?.study.find((e)=>(studyShortName.toUpperCase() === e.short_name))
-    const isValidStudy = props.selectedStudies?.project[0]?.selected_studies?.includes(study?.study_id)
-    isValidStudy && setSelectedStudyIndex(study?.study_id)
-  }, [props.selectedStudies, studyShortName, props.searchParams.get('expand')]);
+    if (props.selectedStudies !== undefined) {
+      const study = props.selectedStudies?.study.find((e) => (studyShortName.toUpperCase() === e.short_name))
+      const isValidStudy = props.selectedStudies?.project[0]?.selected_studies?.includes(study?.study_id)
+      isValidStudy && setSelectedStudyIndex(study?.study_id)
+      if (!isValidStudy) {
+        Navigate(`/${ROUTECONTANT.NOTFOUND}`);
+      }
+    }
+  }, [props.selectedStudies, studyShortName, props.searchParams.get('expand'), props.currentWorkspace, selectedStudyIndex]);
 
   useEffect(()=>{
      let selectedNodeData = reactFlowInstance?.getNodes()?.find((e)=>(e?.data?.label?.toLowerCase() === props.searchParams?.get('expand')));
@@ -113,9 +118,6 @@ const useWorkspaceCanvas = (props) => {
       reactFlowInstance.setNodes(nodeHighlightArray);
       props.nodeSelection(selectedNodeData)
       reactFlowInstance.setViewport({x: -selectedNodeData.position.x + window.innerWidth/2, y: -selectedNodeData.position.y + window.innerHeight/5, zoom: 1})
-     }
-     if(selectedStudyIndex === -1 && (JSON.stringify(props.currentWorkspace) !== JSON.stringify(props.initialWorkspaceState))){
-      Navigate(`/${ROUTECONTANT.NOTFOUND}`);
      }
   }, [props.currentWorkspace, props.searchParams.get('expand'), selectedStudyIndex])
   
@@ -744,7 +746,6 @@ const useWorkspaceCanvas = (props) => {
         props.setStudyId(study.study_id);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
       }
-      props.setStudyFlag(!props.studyFlag)
     }
     else {
       handleSaveClick();
