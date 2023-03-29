@@ -270,5 +270,8 @@
     "Operand" : "Operand *",
     "Value" : "Value",
     "UnitMandatory" : "Unit *",
-    "AddParameters": "Add Parameters"
+    "AddParameters": "Add Parameters",
+    "NewCalculation":"New Calculation",
+    "Add":"Add",
+    "Play":"Play"
 }

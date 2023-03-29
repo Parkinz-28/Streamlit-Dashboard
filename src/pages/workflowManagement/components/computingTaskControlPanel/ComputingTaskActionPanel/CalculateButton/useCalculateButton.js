@@ -10,8 +10,6 @@ import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, ERROR, CLICK_AWAY  } from "../../../../
 import { REQUEST_CANCELLATION } from "../../../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
 import { convertVectorToArray } from "../../../../../../core/utilities/misc.js";
-import { checkInputType } from "../../../../../../core/utilities/valueTypeValidation.js";
-import { COMPLEX } from "../../../../../../core/constants.js";
 
 const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
@@ -36,6 +34,11 @@ const useCalculateButton = (props) => {
         setCalculating(true);
        }
     setExecutionStatus(props?.executionStatus);  
+    if(props.executionStatus === taskExecutionStatus.Success ||props.executionStatus === taskExecutionStatus.Failed){
+      props.setNewCalculateButtonVisible(true);
+    }else{
+      props.setNewCalculateButtonVisible(false);
+    }
   }, [props?.executionStatus]);
   
   useEffect(() => {  
@@ -46,8 +49,7 @@ const useCalculateButton = (props) => {
       }
     }    
   }, [props?.triggerCalulate])
-
-  
+ 
   const handleCalculate = () => {
     if (!props.saveButtonStatus) {
       setConfirmationDialog(!props.saveButtonStatus);
@@ -96,6 +98,10 @@ const setCalculateFailedState = () => {
   setCalculating(false);
   setExecutionStatus(taskExecutionStatus.FailedToInitiate);
 }
+
+  const enableInputControlPanel = () => {
+    props.setNewCalculateButtonVisible(false);
+  }
 
   const onCalculate = useCallback(() => {
       const payload = {
@@ -164,7 +170,7 @@ const setCalculateFailedState = () => {
   };
 
   return {
-    handleCancelRunningExecution, handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, openSnack, variant, snackMessage, handleSnackClose
+    handleCancelRunningExecution, handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, openSnack, variant, snackMessage, handleSnackClose, enableInputControlPanel
   };
 };
 
