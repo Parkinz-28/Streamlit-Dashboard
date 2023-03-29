@@ -23,7 +23,7 @@ import SaveDraftView from "./ComputingTaskActionPanel/SaveDraft/SaveDraftView";
 function ComputingTaskControlPanelView(props) {
   const { modelData, anchorEl, open, panelToggle, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
     setInputData, setOutputData, loadingInOut, executionStatus, checkIsValid, checkError,
-    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
+    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, setNewCalculateButtonVisible,newCalculateButtonVisible } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
 
   const useStyles = makeStyles((theme) => ({
     panelRoot: {
@@ -135,6 +135,10 @@ function ComputingTaskControlPanelView(props) {
     },
     buttonsCenter:{
       height: "50%"
+    },
+    executionStatusBorder:{
+      backgroundColor: `${theme.hv.palette.accent.acce2}`, 
+      height:3
     }
 
   }));
@@ -150,6 +154,7 @@ function ComputingTaskControlPanelView(props) {
     }
   }
 
+
   return (
     <>
       {props.searchParams.get(EXPAND) && displayPanel &&
@@ -157,6 +162,7 @@ function ComputingTaskControlPanelView(props) {
           root: classes.panelRoot
         }}
           className={panelToggle ? classes.expanded : ''} >
+            <div className={(executionStatus===taskExecutionStatus.Success|| executionStatus===taskExecutionStatus.Failed) && !loadingInOut ?classes.executionStatusBorder:''}></div>
           <HvContainer className={classes.panelHeader}>
             <div className={classes.title}>
               <img className={classes.nodeImage} src={ICONS.TASKNODE} alt="tasknode" />
@@ -189,7 +195,7 @@ function ComputingTaskControlPanelView(props) {
             <div className={classes.calculateAlign}>
               <SaveDraftView workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} executionStatus={executionStatus} isDirty={props.isDirty} setIsDirty={props.setIsDirty} isVectorValidationRequired={isVectorValidationRequired} saveButtonStatus={props.saveButton} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick}></SaveDraftView>
               {showError && errorCounter > 0 && <HvButton category="semantic"><img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} /><HvTypography className={classes.ValidationErrorImg}>{t("ValidationError")}</HvTypography></HvButton>}
-              {!props.isProjectArchived && !loadingInOut && <CalculateButton setIsDirty={props.setIsDirty} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} isVectorValidationRequired={isVectorValidationRequired} taskId={props.taskId} />}
+              {!props.isProjectArchived && !loadingInOut && <CalculateButton setIsDirty={props.setIsDirty} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} isVectorValidationRequired={isVectorValidationRequired} taskId={props.taskId} newCalculateButtonVisible={newCalculateButtonVisible} setNewCalculateButtonVisible={setNewCalculateButtonVisible}/>}
 
               <HvButton icon aria-label="Expand/Collapse">
                 <img src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
@@ -222,7 +228,7 @@ function ComputingTaskControlPanelView(props) {
                   </div>
                 </div>
                 <div className={classes.inputOutputContent} onScroll={(e) => onScroll(e)}>
-                  {!loadingInOut ? <DataModelView setIsDirty={props.setIsDirty} isDirty={props.isDirty} checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} nodes={props.nodes} type={INPUT} workspaceId={props.workspaceId} dataBindingNodes={props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={props.openControlPanelClick} isVectorValidationRequired={isVectorValidationRequired} searchParams={props.searchParams} hidePopper={hidePopper} executionStatus={executionStatus} setHidePopper={setHidePopper} /> : (<HvLoading className={classes.loader} />)}
+                  {!loadingInOut ? <DataModelView setIsDirty={props.setIsDirty} isDirty={props.isDirty} checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} nodes={props.nodes} type={INPUT} workspaceId={props.workspaceId} dataBindingNodes={props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={props.openControlPanelClick} isVectorValidationRequired={isVectorValidationRequired} searchParams={props.searchParams} hidePopper={hidePopper} executionStatus={executionStatus} setHidePopper={setHidePopper}/> : (<HvLoading className={classes.loader} />)}
                 </div>
               </div>
               <div className={classes.inputOutputItem}>

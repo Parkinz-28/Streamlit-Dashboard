@@ -2,6 +2,7 @@ import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { HvButton, HvTypography, HvDialog, HvDialogTitle, HvDialogContent, HvTextArea, HvDialogActions } from "@hitachivantara/uikit-react-core";
+import { taskExecutionStatus } from "../../../core/enums";
 const useStyles = makeStyles((theme) => ({
     dialogPopUp: {
         "& .HvDialog-paper": {
@@ -38,8 +39,9 @@ const useStyles = makeStyles((theme) => ({
 const EditTextModelPopUp = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
-    const value = (props.editInputInfo.value && typeof props.editInputInfo.value != 'array') ? props.editInputInfo.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n") : props.editInputInfo.value.join(';')
-    const disableTextArea = props.isProjectArchived ? true : !props.editInputInfo.isEnabled
+    const value = props?.editInputInfo?.value !== "" ? ((props?.editInputInfo?.value && typeof props?.editInputInfo?.value != 'array') ? props?.editInputInfo?.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n") : props?.editInputInfo?.value.toString().join(';')):""
+    let isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)
+    const disableTextArea = props.isProjectArchived || isexcutionSuccessorFailed? true : !props.editInputInfo.isEnabled
     return (
         <div>
             <HvDialog open={props.showTextModel} className={styling.dialogPopUp} onClose={props.handleCancelDialog}>
@@ -62,7 +64,7 @@ const EditTextModelPopUp = (props) => {
                     </form>
                 </HvDialogContent>
                 {!props.isProjectArchived && <HvDialogActions className={styling.dialogAction}>
-                    <HvButton className={styling.okBtnStyle} type="submit" form="dialog-form" category="ghost">
+                    <HvButton className={styling.okBtnStyle} type="submit" form="dialog-form" category="ghost" disabled={isexcutionSuccessorFailed?true:false}>
                         {t("OK")}
                     </HvButton>
                 </HvDialogActions>}

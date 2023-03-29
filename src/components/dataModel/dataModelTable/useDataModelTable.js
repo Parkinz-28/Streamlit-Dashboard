@@ -27,6 +27,8 @@ const useDataModelTable = (props, classes) => {
 
     // Check current executing status
     let currentExecutingStatus = (props.executionStatus === taskExecutionStatus.Initiated || props.executionStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating);
+
+    let isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)
     
     useEffect(() => {
         if (!props.hidePopper) {
@@ -217,12 +219,12 @@ const useDataModelTable = (props, classes) => {
                                             <HvCheckBox checked={item.value} onChange={(e) => {
                                                 const value = e.target.checked;
                                                 updateModel(item.path + '.value', value, false, item.rules);
-                                            }} disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !item.isEnabled} />
+                                            }} disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !item.isEnabled} readOnly={isexcutionSuccessorFailed?true:false}/>
                                         </div>}
                                         {item.ui_type == dataModelInputTypeEnum.Dropdown && !item.path.includes(".guiunit") && <div className={!Object.keys(cellData?.row?.original).includes("value") && !Object.keys(cellData?.row?.original).includes("guiunit") ? classes.singleDropDown : classes.dropdownProperty}>
                                             <HvDropdown
                                                 disabled={(currentExecutingStatus || props.isProjectArchived) ? true : type == 'input' && !item.isEnabled}
-                                                readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}
+                                                readOnly={props.isProjectArchived || isexcutionSuccessorFailed ? true : type != 'input' && !item.isEnabled}
                                                 value={item.value}
                                                 title={item.value}
                                                 values={item.options.map(option => {
@@ -255,7 +257,7 @@ const useDataModelTable = (props, classes) => {
                                                         category="ghost"
                                                         className={`${classes.bindingBtnStyle} ${(currentExecutingStatus || item?.value_type !== FLOAT || !item.isEnabled) ? classes.opacityClass : ""}`}
                                                         startIcon={<img src={ICONS.BIND} />}
-                                                        disabled={currentExecutingStatus || item?.value_type !== FLOAT || !item.isEnabled}
+                                                        disabled={currentExecutingStatus || item?.value_type !== FLOAT || !item.isEnabled || isexcutionSuccessorFailed}
                                                         onClick = {()=>{handleBinidngBtnClick(item, cellData)}}
                                                     >
                                                     </HvButton>)
@@ -268,9 +270,10 @@ const useDataModelTable = (props, classes) => {
                                                                     {boundedPathValue(item)}
                                                                 </HvTypography> 
                                                             }>
-                                                            <HvTypography variant="link" 
+                                                            <HvTypography variant="link"
                                                                 onClick={(e)=>{handleBindNavigation(e, item)}} 
-                                                                onContextMenu={(event)=>{ handleBindingRightClick(event, cellData, item)}}>
+                                                                onContextMenu={(event)=>{ 
+                                                                    if(!isexcutionSuccessorFailed){ handleBindingRightClick(event, cellData, item)}}}>
                                                                 {AMPERSAND}</HvTypography>
                                                         </HvTooltip>
                                                         </>
@@ -292,8 +295,8 @@ const useDataModelTable = (props, classes) => {
                                                             <HvInput
                                                                 className={classes.modelInputStyle}
                                                                 classes={{input: classes.outputStyle}}
-                                                                disabled={(currentExecutingStatus || props.isProjectArchived) ? true : type == 'input' && !item.isEnabled}
-                                                                readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}
+                                                                disabled={(currentExecutingStatus || props.isProjectArchived) ? true : type === 'input' && !item.isEnabled}
+                                                                readOnly={props.isProjectArchived || isexcutionSuccessorFailed ? true : type != 'input' && !item.isEnabled}
 
                                                                 value={checkVector(item)}
                                                                 onChange={(e) => {
@@ -337,7 +340,7 @@ const useDataModelTable = (props, classes) => {
                                                 :
                                                 <HvDropdown
                                                 disabled={(currentExecutingStatus || props.isProjectArchived) ? true : type == 'input' && !item.isEnabled}
-                                                readOnly={props.isProjectArchived ? true : type != 'input' && !item.isEnabled}
+                                                readOnly={props.isProjectArchived || isexcutionSuccessorFailed? true : type != 'input' && !item.isEnabled}
                                                 value={cellData?.row?.original?.value?.binding?.targetUnitValue ? cellData?.row?.original?.value?.binding?.targetUnitValue : item.value}
                                                 values={item.options.map(option => {
                                                     const unitVal = cellData?.row?.original?.value?.binding?.targetUnitValue;

@@ -115,7 +115,10 @@ const useStyles = makeStyles((theme) => ({
             "& .HvBaseInput-inputRootFocused":{
                 boxShadow:"none",
                 outline:"none"
-            }
+            },
+        },
+        "& .HvButton-ghostDisabled":{
+            borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         }
     },
     outputProperty:{
@@ -245,7 +248,7 @@ const useStyles = makeStyles((theme) => ({
         textAlign: "right"
     },
     bindingBtnStyle:{
-        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
+        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     },
     inputInlineBinding: {
         display: "flex",

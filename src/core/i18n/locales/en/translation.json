@@ -272,5 +272,8 @@
     "UnitMandatory" : "Unit *",
     "AddParameters": "Add Parameters",
     "SaveDraftMessage": "Input data saved as draft",
-    "failedSaveDraftMessage": "Failed to save as draft"
+    "failedSaveDraftMessage": "Failed to save as draft",
+    "NewCalculation":"New Calculation",
+    "Add":"Add",
+    "Play":"Play"
 }
