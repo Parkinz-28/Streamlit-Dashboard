@@ -275,5 +275,6 @@
     "failedSaveDraftMessage": "Failed to save as draft",
     "NewCalculation":"New Calculation",
     "Add":"Add",
-    "Play":"Play"
+    "Play":"Play",
+    "SaveDraft": "Save Draft"
 }

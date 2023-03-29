@@ -13,7 +13,7 @@ const SaveDraftView = (props)=>{
 
   return(<>
     {(props.executionStatus === t("Draft") || props.executionStatus === taskExecutionStatus.NotExecuted || props.executionStatus === taskExecutionStatus.NotSaved) && props.isDirty &&
-    <HvButton category="ghost" startIcon={<Save />} aria-label="Save" onClick={handleSaveDraftClick}>Save Draft</HvButton>}
+    <HvButton category="ghost" startIcon={<Save />} aria-label="Save" onClick={handleSaveDraftClick}>{t("SaveDraft")}</HvButton>}
     {openConfirmationDialog && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} />}
     <SnackBarView
         openSnack={openSnack}
