@@ -5,6 +5,7 @@ import SnackBarView from "../../../../../../components/snackBar/SnackBarView";
 import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
 import { useTranslation } from 'react-i18next';
 import { taskExecutionStatus } from "../../../../../../core/enums";
+import { DRAFT_NODE } from "../../../../../../core/constants";
 
 const SaveDraftView = (props)=>{
   const { t } = useTranslation();
@@ -12,7 +13,7 @@ const SaveDraftView = (props)=>{
           handleSaveConfirmation, openConfirmationDialog, setConfirmationDialog} = useSaveDraft(props);
 
   return(<>
-    {(props.executionStatus === t("Draft") || props.executionStatus === taskExecutionStatus.NotExecuted || props.executionStatus === taskExecutionStatus.NotSaved) && props.isDirty &&
+    {(props.executionStatus === DRAFT_NODE || props.executionStatus === taskExecutionStatus.NotSaved) && props.isDirty &&
     <HvButton category="ghost" startIcon={<Save />} aria-label="Save" onClick={handleSaveDraftClick}>{t("SaveDraft")}</HvButton>}
     {openConfirmationDialog && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} />}
     <SnackBarView
