@@ -62,9 +62,11 @@ const WorkSpaceCanvas = (props) => {
     addTextNode,
     nodes,
     edges,
+    onEdgesChange,
     onNodesChange,
     setReactFlowInstance,
     nodeTypes,
+    edgeTypes,
     proOptions,
     addText,
     setAddText,
@@ -145,7 +147,9 @@ const WorkSpaceCanvas = (props) => {
                 nodes={nodes}
                 edges={edges}
                 nodeTypes={nodeTypes}
+                edgeTypes={edgeTypes}
                 onNodesChange={onNodesChange}
+                onEdgesChange={onEdgesChange}
                 proOptions={proOptions}
                 onInit={setReactFlowInstance}
                 attributionPosition="top-right"
