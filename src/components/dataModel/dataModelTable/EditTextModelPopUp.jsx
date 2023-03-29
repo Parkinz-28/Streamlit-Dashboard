@@ -42,6 +42,14 @@ const EditTextModelPopUp = (props) => {
     const value = props?.editInputInfo?.value !== "" ? ((props?.editInputInfo?.value && typeof props?.editInputInfo?.value != 'array') ? props?.editInputInfo?.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n") : props?.editInputInfo?.value.toString().join(';')):""
     let isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)
     const disableTextArea = props.isProjectArchived || isexcutionSuccessorFailed? true : !props.editInputInfo.isEnabled
+    const handlePageRefresh = () => {
+        window.addEventListener("beforeunload", function (e) {
+            var confirmationMessage = t("WorkspaceDirtyWarningMsg");
+        
+            (e || window.event).returnValue = confirmationMessage; 
+            return confirmationMessage;
+        });
+    }
     return (
         <div>
             <HvDialog open={props.showTextModel} className={styling.dialogPopUp} onClose={props.handleCancelDialog}>
@@ -57,7 +65,8 @@ const EditTextModelPopUp = (props) => {
                             props.updateJson(formData.get('body').trim(), props.editInputInfo,true);
                             }
                             props.setShowTextModel(false);
-                            props.setIsDirty(true);          
+                            props.setIsDirty(true);
+                            handlePageRefresh();          
                         }}
                     >
                         <HvTextArea className={!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ''} name="body" readOnly={disableTextArea} defaultValue={value} rows={6} />
