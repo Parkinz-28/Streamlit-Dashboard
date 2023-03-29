@@ -13,6 +13,7 @@ const useSaveDraft = (props)=>{
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { t } = useTranslation();
 
+  // clean the Input json data before save draft
   const cleanInput = (obj) => {
     Object.entries(obj).forEach(item => {
       const [key, value] = item;
@@ -45,13 +46,13 @@ const useSaveDraft = (props)=>{
     return obj;
   };
 
+  // Save draft data
   const handleSaveDraftClick = ()=>{
     if (!props.saveButtonStatus) {
       setConfirmationDialog(!props.saveButtonStatus);
     }
     else{
       var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.modelData?.input)));
-      console.log("cleanedInputData",cleanedInputData)
       updateDraftData({
         variables: {
           task_instance_id: props.taskInstanceId,
@@ -71,13 +72,15 @@ const useSaveDraft = (props)=>{
     }
   };
 
+  //close the snackbar
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
     setOpenSnack(false);
   };
 
+  // confirmation popup ok click 
   const handleSaveConfirmation = ()=>{
-    props.handleSaveClick();  
+    props.handleSaveClick();
   }
 
   return{
