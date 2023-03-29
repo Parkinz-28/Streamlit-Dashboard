@@ -38,7 +38,7 @@ const useStyles = makeStyles((theme) => ({
 const EditTextModelPopUp = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
-    const value = (props.editInputInfo.value && typeof props.editInputInfo.value != 'array') ? props.editInputInfo.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n") : props.editInputInfo.value.join(';')
+    const value = props?.editInputInfo?.value !== "" ? ((props?.editInputInfo?.value && typeof props?.editInputInfo?.value != 'array') ? props?.editInputInfo?.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n") : props?.editInputInfo?.value.toString().join(';')):""
     const disableTextArea = props.isProjectArchived ? true : !props.editInputInfo.isEnabled
     return (
         <div>
