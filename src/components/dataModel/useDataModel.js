@@ -1,10 +1,10 @@
-import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, INVALID_VALUE, GROUP, BINDING, VECTOR, STRING, UI_TYPE, VALUE, IS_ERROR_MESSAGE} from "../../core/constants";
+import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, UI_TYPE, VALUE, IS_ERROR_MESSAGE} from "../../core/constants";
 import { useState, useEffect } from "react";
-import {checkInputType} from "../../core/utilities/valueTypeValidation";
-import { dataModelInputTypeEnum, vectorType } from "../../core/enums";
+import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
 import { updateModelDataJson } from "../../core/utilities/updateBindingDataUtilities";
-import { getVectorType, isVectorSizeValid, trimSpecialchars, resetRowsandColumns } from "../../core/utilities/vectorValidation";
+import { isVectorSizeValid, resetRowsandColumns } from "../../core/utilities/vectorValidation";
+import { hasCommaOrSemiColon, hasAnEntry,getValidationRuleErrors, isDimensionErrorExist } from "../../core/utilities/dataModelUtilities";
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
@@ -12,7 +12,8 @@ const useDataModel = (props) => {
   const [editInputInfo, setEditInputInfo] = useState();
   const [pageErrorNodes,setPageErrorNodes] = useState([]);
   const [vectorSizeErrorNodes,setVectorSizeErrorNodes] = useState([]);
-  let hasVectorSizeError = false;
+  let isVectorSizeErrorFound=false;
+
   useEffect(() => {
     if (props.checkError) {
       props.setErrorCounter(0);
@@ -56,24 +57,36 @@ const useDataModel = (props) => {
 
   const [processedJson, setProcessedJson] = useState(processObjectToArray(modelData));
   
+
   const checkAllErrors = (pJson) => {
+    isVectorSizeErrorFound=false;
     Object.values(pJson).forEach((item, index) => {
       if (item.type == GROUP) {
         checkAllParametersErrors(item.nodes, index, Object.keys(pJson).length - 1);
       }
+      if(isVectorSizeErrorFound){
+        updateVectorSizeValidationError()
+      }  
     });
+  }
+
+  const isEnabledTextBox = (prop) => {
+    return prop.ui_type == dataModelInputTypeEnum.Textbox && prop.isEnabled && !prop.binding?.path
   }
 
   const checkAllParametersErrors = (param, index, length) => {
     param.forEach((items, ind) => {
       if (items.type == PARAMETER) {
         items.props.forEach((prop, i) => {
-          if (prop.ui_type == dataModelInputTypeEnum.Textbox && prop.isEnabled && !prop.binding?.path) {
-            if(hasVectorSizeError &&  props.isVectorValidationRequired){
-             validateVectorParameter(prop,prop.value);
-             return;
-            }
-            validateInput(prop, prop.value);
+          if (isEnabledTextBox(prop)) {
+              let ruleErrors= getValidationRuleErrors(prop,props.isVectorValidationRequired,props.checkError);
+              if(props.isVectorValidationRequired){
+                const isVectorSizeValidFlag = isVectorSizeValid(prop.value) && props.checkError; 
+                if(isVectorSizeValidFlag){
+                  isVectorSizeErrorFound=true;
+                }
+              }
+              passingErrorsToParameters(prop,ruleErrors);
           }
         });
         if (length === index && param.length - 1 == ind) {
@@ -83,9 +96,38 @@ const useDataModel = (props) => {
     });
   }
 
+const isEligibleVectorProperty = (prop)=>{
+  return isEnabledTextBox(prop)
+  && prop.value_type === FLOAT
+  && hasAnEntry(prop.value)
+  && hasCommaOrSemiColon(prop.value)
+}
+
+const updateVectorSizeValidationError = () =>{
+  Object.values(displayJson).forEach((item, index) => {
+    let group=item;
+    if (item.type == GROUP) {
+      const displayName=item.dispalyName;
+      let param = item.nodes;
+      param.forEach((items) => {
+        if (items.type == PARAMETER) {
+          items.props.forEach((prop, i) => {
+            if (isEligibleVectorProperty(prop)) {
+              passingErrorsToParameters(prop,[ERRORS_MESSAGES['DimensionMismatch']]);
+            }
+          })
+        }
+      });
+    }
+  });
+}  
+
   const updateModelJson = (path, value, isValidate = false, rules = null) => {
+    let ruleErrors=isDimensionErrorExist(displayJson,path);
     if (isValidate) {
-      validateInput(path, value);
+      const validationruleErrors= getValidationRuleErrors(path,props.isVectorValidationRequired);
+      ruleErrors=[...ruleErrors,...validationruleErrors];
+      passingErrorsToParameters(path,ruleErrors);
       return false;
     }
     if (rules && rules.length) {
@@ -138,50 +180,7 @@ const useDataModel = (props) => {
     var parts = path.split('.');
     return getProp(obj, parts);
   }
-
-  const validateVectorParameter = (item,value) => {
-    let errors = [];
-
-    if(getVectorType(value) === vectorType.INVALID_VECTOR && item.value_type !== STRING){
-      errors.push(ERRORS_MESSAGES['InvalidVector']);
-    }
-    if(checkInputType(value) === VECTOR && item.value_type !== STRING){
-      errors.push(ERRORS_MESSAGES['DimensionMismatch']);
-    }
-      passingErrorsToParameters(item,errors);
-  }
-  const validateInput = (item, value) => {
-    let errors = [];
-    if (item.validation_rules && item.validation_rules.length) {
-      for (let errorRule of item.validation_rules) {
-        switch (errorRule.type) {
-          case 'Required': errors = isCheckRequired(value, errorRule, errors); break;
-          case 'InputCheck': errors = isCheckValidInput(value, errorRule, errors); break;
-          case 'RangeCheck': errors = isCheckRaange(value, errorRule, errors); break;
-        }
-      }
-    } 
-    if (props.isVectorValidationRequired && item.value_type !== STRING) {
-      let path = item.path.split('.');
-      path.splice(path.length - 1, 1, ['isErrorMessages']);
-      let errorPath = path.join('.')
-      let valueType = getVectorType(value);
-      if(valueType === vectorType.SCALAR){ 
-        value = trimSpecialchars(value);
-      }else if(valueType === vectorType.INVALID_VECTOR){
-        errors.push(ERRORS_MESSAGES['InvalidVector']);
-      }
-      if (isVectorSizeValid(value) && !hasVectorSizeError && props.checkError) {
-         //passing error to the parameter where the vector size error was found
-        errors.push(ERRORS_MESSAGES['DimensionMismatch']);
-        hasVectorSizeError = true;
-        checkAllErrors(displayJson);
-      }else if(vectorSizeErrorNodes.length && vectorSizeErrorNodes.includes(errorPath) && !props.checkError && checkInputType(value) === VECTOR){
-        errors.push(ERRORS_MESSAGES['DimensionMismatch']);
-      }
-    } 
-    passingErrorsToParameters(item,errors);
-  }
+  
   const passingErrorsToParameters=(item,errors) =>{
     let splitPath = item.path.split('.');
     splitPath.splice(splitPath.length - 1, 1, ['isErrorMessages']);
@@ -195,7 +194,7 @@ const useDataModel = (props) => {
       }
       pageErrorNodes.splice(errorPath,1);
     }
-    if(errors[0] ===  ERRORS_MESSAGES['DimensionMismatch'] && !vectorSizeErrorNodes.includes(errorPath) && pageErrorNodes.includes(errorPath)){
+    if(errors.includes(ERRORS_MESSAGES['DimensionMismatch']) && !vectorSizeErrorNodes.includes(errorPath) && pageErrorNodes.includes(errorPath)){
       vectorSizeErrorNodes.push(errorPath);
     }
     setPropValue(modelData, errorPath, errors);
@@ -204,34 +203,6 @@ const useDataModel = (props) => {
     props.setErrorCounter(pageErrorNodes.length);  
     props.setShowError(pageErrorNodes.length?true:false);
     setProcessedJson(processObjectToArray(modelData));
-  }
-  const isCheckRequired = (value, errorRule, errors) => {
-    if(value?.length === 0 || value == null || value == undefined) {
-      errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
-    }
-    return errors;
-  }
-
-  const isCheckValidInput = (value, errorRule, errors) => {
-    if(value.length > 0 && checkInputType(value) != errorRule?.condition?.type) {
-      errors.push(ERRORS_MESSAGES[errorRule.messageKey]);
-    }
-    return errors;
-  }
-  
-  const isCheckRaange = (value, errorRule, errors) => {
-    if(!isNaN(value)) {
-    if (parseFloat(value) < errorRule?.condition?.minValue || (value === "" && errorRule?.condition?.minValue !== undefined)) {
-      errors.push(ERRORS_MESSAGES[errorRule.messageKey][0].replace('[MIN]', errorRule?.condition?.minValue));
-    }
-    if (parseFloat(value) > errorRule?.condition?.maxValue || (value === "" && errorRule?.condition?.maxValue !== undefined)) {
-      errors.push(ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxValue));
-    }
-    if (parseFloat(value) === errorRule?.condition?.excluded || (value === "" && errorRule?.condition?.excluded !== undefined)) {
-      errors.push(ERRORS_MESSAGES[errorRule.messageKey][2].replace('[VALUE]', errorRule?.condition?.excluded))
-    }
-    }
-    return errors;
   }
 
   const setPropValue = (obj, path, value) => {

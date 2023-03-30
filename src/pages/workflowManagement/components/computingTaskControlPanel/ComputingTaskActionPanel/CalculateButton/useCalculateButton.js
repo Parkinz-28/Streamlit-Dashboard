@@ -9,6 +9,8 @@ import { taskExecutionStatus } from "../../../../../../core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, ERROR, CLICK_AWAY  } from "../../../../../../core/constants";
 import { REQUEST_CANCELLATION } from "../../../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
+import { convertVectorToArray } from "../../../../../../core/utilities/misc.js";
+import { COMPLEX } from "../../../../../../core/constants.js";
 import { cleanInput } from "../../../../../../core/utilities/clearInput";
 
 const useCalculateButton = (props) => {
