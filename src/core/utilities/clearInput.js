@@ -17,7 +17,7 @@ export const cleanInput = (obj) => {
       cleanInput(value);
     }
     else if(value['type'] === "Property"){
-      if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";")) && value["value_type"] === "float") {
+      if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";")) && (value["value_type"] === "float" || value["value_type"] === "complex")) {
         return value.value = convertVectorToArray(value.value);
       } else if (value["value_type"] === "float") {
         return value.value = parseFloat(value.value);
