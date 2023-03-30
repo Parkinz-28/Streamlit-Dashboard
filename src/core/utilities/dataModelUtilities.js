@@ -48,7 +48,8 @@ export const hasCommaOrSemiColon = (input) => {
 }
 
 export const hasAnEntry = (input) => {
-  return input.length > 0;
+  if(!input) return false;
+  return input?.length > 0;
 }
 
 export const isFloatNumber = (input) => {
