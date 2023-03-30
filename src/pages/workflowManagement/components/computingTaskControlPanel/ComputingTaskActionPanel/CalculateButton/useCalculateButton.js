@@ -34,7 +34,7 @@ const useCalculateButton = (props) => {
         setCalculating(true);
        }
     setExecutionStatus(props?.executionStatus);  
-    if(props.executionStatus === taskExecutionStatus.Success ||props.executionStatus === taskExecutionStatus.Failed){
+    if(props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed){
       props.setNewCalculateButtonVisible(true);
     }else{
       props.setNewCalculateButtonVisible(false);

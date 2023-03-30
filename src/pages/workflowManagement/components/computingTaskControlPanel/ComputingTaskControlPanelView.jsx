@@ -162,7 +162,7 @@ function ComputingTaskControlPanelView(props) {
           root: classes.panelRoot
         }}
           className={panelToggle ? classes.expanded : ''} >
-            <div className={(executionStatus===taskExecutionStatus.Success|| executionStatus===taskExecutionStatus.Failed) && !loadingInOut ?classes.executionStatusBorder:''}></div>
+            <div className={executionStatus===taskExecutionStatus.Success && !loadingInOut ?classes.executionStatusBorder:''}></div>
           <HvContainer className={classes.panelHeader}>
             <div className={classes.title}>
               <img className={classes.nodeImage} src={ICONS.TASKNODE} alt="tasknode" />

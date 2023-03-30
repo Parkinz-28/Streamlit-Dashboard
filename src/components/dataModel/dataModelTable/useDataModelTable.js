@@ -347,6 +347,7 @@ const useDataModelTable = (props, classes) => {
                                                 <HvDropdown
                                                 disabled={(currentExecutingStatus || props.isProjectArchived) ? true : type == 'input' && !item.isEnabled}
                                                 readOnly={props.isProjectArchived || isexcutionSuccessorFailed? true : type != 'input' && !item.isEnabled}
+                                                title={item.value}
                                                 value={cellData?.row?.original?.value?.binding?.targetUnitValue ? cellData?.row?.original?.value?.binding?.targetUnitValue : item.value}
                                                 values={item.options.map(option => {
                                                     const unitVal = cellData?.row?.original?.value?.binding?.targetUnitValue;
