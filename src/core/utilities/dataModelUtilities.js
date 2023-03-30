@@ -52,6 +52,9 @@ export const hasAnEntry = (input)=>{
 }
 
 export const isFloatNumber = (input) => {
+  if(input?.toString().includes("\"")){
+    return false;
+  }
   const numberRegex = /^(?!(-)?Infinity$)[+-]?\d+(\.\d+)?$/;
 
   const value=typeof input === 'string' ? input.replace(/['"]+/g, '') : input;
@@ -62,12 +65,18 @@ export const isFloatNumber = (input) => {
 }
 
 export const isValidComplexNumber=(inputString)=>{
+  if(inputString?.toString().includes("\"")){
+    return false;
+  }
   const trimmedInput = inputString.replace(/['"]+/g, '');
   const complexRegex = /^(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[iI]$/ 
     return complexRegex.test(trimmedInput) || isFloatNumber(trimmedInput)
 }
 
 export const isVectorHasAllValidEntries = (input) =>{
+  if(input?.toString().includes("\"")){
+    return false;
+  }
   const inputRowStrings = input?.toString().split(';');
     let isValidEntry=true;
     for(let i=0;i<inputRowStrings.length;i++){
@@ -78,7 +87,7 @@ export const isVectorHasAllValidEntries = (input) =>{
             isValidEntry= false;
             break;
           }
-          if(entry.length > 0 && !isValidComplexNumber(entry) && !isFloatNumber(entry) && isValidEntry){
+          if(entry.length > 0 && !isFloatNumber(entry) && isValidEntry){
               isValidEntry= false;
               break;
           }
