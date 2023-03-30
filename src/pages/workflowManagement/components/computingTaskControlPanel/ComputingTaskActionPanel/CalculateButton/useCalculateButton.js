@@ -10,8 +10,6 @@ import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, ERROR, CLICK_AWAY  } from "../../../../
 import { REQUEST_CANCELLATION } from "../../../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
 import { convertVectorToArray } from "../../../../../../core/utilities/misc.js";
-import { checkInputType } from "../../../../../../core/utilities/valueTypeValidation.js";
-import { COMPLEX } from "../../../../../../core/constants.js";
 
 const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
@@ -73,7 +71,7 @@ const useCalculateButton = (props) => {
         cleanInput(value);
       }
       else if(value['type'] === "Property"){
-        if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";")) && value["value_type"] === "float") {
+        if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";")) && (value["value_type"] === "float"  || value["value_type"] === "complex")) {
           return value.value = convertVectorToArray(value.value);
         } else if (value["value_type"] === "float") {
           return value.value = parseFloat(value.value);
