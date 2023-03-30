@@ -3,7 +3,7 @@ import { useMutation } from "@apollo/client";
 import { useState } from "react";
 import { SUCCESS, ERROR, CLICK_AWAY } from "../../../../../../core/constants";
 import { useTranslation } from "react-i18next";
-import { convertVectorToArray } from "../../../../../../core/utilities/misc";
+import { cleanInput } from "../../../../../../core/utilities/clearInput";
 
 const useSaveDraft = (props)=>{
   const [updateDraftData] = useMutation(SAVE_DRAFT_DATA);
@@ -13,46 +13,10 @@ const useSaveDraft = (props)=>{
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { t } = useTranslation();
 
-  // clean the Input json data before save draft
-  const cleanInput = (obj) => {
-    Object.entries(obj).forEach(item => {
-      const [key, value] = item;
-      if(value['type'] === "Group"){
-        delete value.nodes;
-        delete value.path;
-        delete value.isErrorMessages;
-        cleanInput(value);
-      }
-      else if(value['type'] === "Parameter"){
-        delete value.props;
-        delete value.path;
-        delete value.isErrorMessages;
-        cleanInput(value);
-      }
-      else if(value['type'] === "Property"){
-        if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";")) && value["value_type"] === "float") {
-          return value.value = convertVectorToArray(value.value);
-        } else if (value["value_type"] === "float") {
-          return value.value = parseFloat(value.value);
-        }
-        else {
-          return value.value;
-        }
-        delete value.nodes;
-        delete value.path;
-        delete value.isErrorMessages;
-      }
-    });
-    return obj;
-  };
-
-  // Save draft data
-  const handleSaveDraftClick = ()=>{
-    if (!props.saveButtonStatus) {
-      setConfirmationDialog(!props.saveButtonStatus);
-    }
-    else{
-      var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.modelData?.input)));
+  // saveApi call
+  const saveApiHandler = ()=>{
+    props.setIsDirty(false);
+    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.modelData?.input)));
       updateDraftData({
         variables: {
           task_instance_id: props.taskInstanceId,
@@ -62,13 +26,22 @@ const useSaveDraft = (props)=>{
       }).then(async res => {
         setVariant(SUCCESS);
         setSnackMessage(t("SaveDraftMessage"));
-        props.setIsDirty(false);
         setOpenSnack(true)
       }).catch(error => {
         setVariant(ERROR);
         setSnackMessage(t("failedSaveDraftMessage"));
         setOpenSnack(true);
       });
+  }
+
+
+  // Save draft data
+  const handleSaveDraftClick = ()=>{
+    if (!props.saveButtonStatus) {
+      setConfirmationDialog(!props.saveButtonStatus);
+    }
+    else{
+      saveApiHandler();
     }
   };
 
@@ -79,8 +52,9 @@ const useSaveDraft = (props)=>{
   };
 
   // confirmation popup ok click 
-  const handleSaveConfirmation = ()=>{
-    props.handleSaveClick();
+  const handleSaveConfirmation = async ()=>{
+    await props.handleSaveClick();
+    setTimeout(saveApiHandler, 100) ;
   }
 
   return{
