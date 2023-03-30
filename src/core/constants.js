@@ -202,3 +202,5 @@ export const PAN="pan"
 export const TARGET_UNIT_DEFAULT_VALUE = 1
 export const INFINITY = "Infinity"
 export const TASKID =5
+export const CUSTOM_EDGE = "customEdge"
+export const DRAFT_NODE = "Draft"

@@ -4,11 +4,14 @@ import { useLazyQuery } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, CLICK_AWAY, ERROR } from "../../../core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, CLICK_AWAY, ERROR,CUSTOM_EDGE  } from "../../../core/constants";
 import { createParameters } from "../../../core/utilities/dataModelUtilities";
 import { focusNextElement } from "../../../core/utilities/focusNextElement";
 import { useTranslation } from 'react-i18next';
 import {INFINITY, TARGET_UNIT_DEFAULT_VALUE} from '../../../core/constants';
+import { useSelector } from 'react-redux';
+import { useTheme } from "@mui/styles";
+import { MarkerType } from 'reactflow';
 
 const useDataBinding = (props) => {
   const suggestions = [];
@@ -37,6 +40,9 @@ const useDataBinding = (props) => {
   const [variant, setVariant] = useState('default');
   const [snackMessage, setSnackMessage] = useState('');
   const [targetUnit,setTargetUnit] = useState('');
+  const [newEdgeObject, setNewEdgeObject] = useState({});
+  const theme = useTheme();
+  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
 
   // Fill all node details in suggestion
   props.nodes?.filter((arr) => {
@@ -247,6 +253,22 @@ const useDataBinding = (props) => {
     setTaskValue(val?.label[1]);
     inputRef?.current?.focus();
     focusNextElement();
+
+    //SET NEW EDGE FOR BINDING AND AUTO CONNECT NODE
+    setNewEdgeObject({
+      id: `t${getCanvasDetails?.nodeSelected?.id}-s${val.id}`,
+      type: CUSTOM_EDGE,
+      count: 1,
+      source: val.id,
+      target: getCanvasDetails?.nodeSelected?.id,
+      isSaved: false,
+      markerEnd: {
+        type: MarkerType.Arrow,
+        width: "20px",
+        color: theme.hv.palette.accent.acce1,
+        strokeWidth: "3px"
+      },
+    })
   };
 
   //Handle Parameter change
@@ -288,6 +310,26 @@ const useDataBinding = (props) => {
   };
 
   const onSubmit = (data) => {
+
+    //if repeated edge found increase count +1
+    const getAllEdges = getCanvasDetails?.reactFlowInstance?.getEdges()
+    var foundIds = getAllEdges.filter(x => x.id === newEdgeObject.id);
+    let repeatedEdge = foundIds[0]
+    if (foundIds.length !== 0) {
+      const newObj = {
+        id: repeatedEdge.id,
+        type: repeatedEdge.type,
+        count: +repeatedEdge.count + 1,
+        source: repeatedEdge.source,
+        target: repeatedEdge.target,
+        markerEnd: repeatedEdge.markerEnd,
+        isSaved: false
+      }
+      getCanvasDetails?.reactFlowInstance?.setEdges((edges) => edges.map((edge) => (edge.id === newEdgeObject.id ? newObj : edge)));
+    } else {
+      getCanvasDetails?.reactFlowInstance?.addEdges(newEdgeObject)
+    }
+    getCanvasDetails?.saveButton(false)
     const selectedSourceNode = props?.nodes?.filter(obj =>  obj?.data?.label === taskName);
     const sourceNodeId = selectedSourceNode[0]?.data?.id;
     props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);

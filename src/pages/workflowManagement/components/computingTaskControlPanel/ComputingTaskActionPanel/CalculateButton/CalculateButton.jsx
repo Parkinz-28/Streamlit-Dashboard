@@ -2,7 +2,7 @@ import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import { HvButton, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
-import { Download, Play, Report } from "@hitachivantara/uikit-react-icons";
+import { Download, Play, Report, Add } from "@hitachivantara/uikit-react-icons";
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
 import { taskExecutionStatus } from "../../../../../../core/enums";
@@ -34,7 +34,8 @@ function CalculateButton(props) {
         variant,
         snackMessage, 
         handleSnackClose,
-        handleCancelRunningExecution
+        handleCancelRunningExecution,
+        enableInputControlPanel
      } = useCalculateButton(props);
         const theme = useTheme();
     
@@ -113,9 +114,11 @@ function CalculateButton(props) {
     return (
         <>
             {!calculating && <>
-                <HvButton category="ghost" startIcon={<Play />} aria-label="Play" onClick={handleCalculate} disabled={props.taskId === TASKID ? true : false}>
+                {props.newCalculateButtonVisible? <HvButton category="ghost" startIcon={<Add/>} aria-label={t("Add")} onClick={enableInputControlPanel} disabled={props.taskId === TASKID ? true : false}>
+                    {t("NewCalculation")}
+                </HvButton> : <HvButton category="ghost" startIcon={<Play />} aria-label={t("Play")} onClick={handleCalculate} disabled={props.taskId === TASKID ? true : false}>
                     {t("Calculate")}
-                </HvButton>
+                </HvButton> }
                 <HvButton category="semantic" className={classes.splitter}>
                 </HvButton>
                 {executionStatus === taskExecutionStatus.Success && <HvDropDownMenu

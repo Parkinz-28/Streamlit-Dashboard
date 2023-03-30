@@ -6,4 +6,9 @@ export const store = configureStore({
     appPrivileges: appReducer,
     workSpaceSaveInfo: workSpaceSaveInfoReducer
   },
+  //FOR REMOVING THE ERROR FROM THE CONSOLE FOR CHECKING serializableCheck
+  middleware: getDefaultMiddleware =>
+  getDefaultMiddleware({
+    serializableCheck: false,
+  }),
 })

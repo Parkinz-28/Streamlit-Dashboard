@@ -24,6 +24,7 @@ const useComputingTaskControlPanel = (props) => {
   const [errorCounter, setErrorCounter] = useState(0);
   const [triggerCalulate, setTriggerCalulate] = useState(false);
   const [isVectorValidationRequired, setIsVectorValidationRequired] = useState(false);
+  const [newCalculateButtonVisible,setNewCalculateButtonVisible] = useState(false);
 
   useEffect(() => {
     setModelData(initialData);
@@ -198,7 +199,7 @@ const useComputingTaskControlPanel = (props) => {
     modelData, anchorEl, open, panelToggle, calutating, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
-    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate,isVectorValidationRequired
+    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate,isVectorValidationRequired, newCalculateButtonVisible, setNewCalculateButtonVisible
   };
 };
 

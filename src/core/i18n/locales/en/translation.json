@@ -270,5 +270,11 @@
     "Operand" : "Operand *",
     "Value" : "Value",
     "UnitMandatory" : "Unit *",
-    "AddParameters": "Add Parameters"
+    "AddParameters": "Add Parameters",
+    "SaveDraftMessage": "Input data saved as draft",
+    "failedSaveDraftMessage": "Failed to save as draft",
+    "NewCalculation":"New Calculation",
+    "Add":"Add",
+    "Play":"Play",
+    "SaveDraft": "Save Draft"
 }

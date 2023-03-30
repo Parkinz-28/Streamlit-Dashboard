@@ -6,24 +6,29 @@ import { taskNodeTypes } from "../../../../core/enums";
 import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
-import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN } from "../../../../core/constants";
+import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg } from "../../useWorkspaceManagementSlice";
+import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance, setSelectedNode , saveButton} from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
 import { STAGE, STUDY } from "../../../../core/constants";
+import CustomEdge from "../workspaceEdges/customEdge"
+
 const nodeTypes = {
   text: planeTextNode,
   task: TaskNode,
 };
 
+const edgeTypes = {
+  customEdge:CustomEdge
+}
 const useWorkspaceCanvas = (props) => {
   const reactFlowWrapper = useRef(null);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [study, setStudy] = useState();
   const [nodes, setNodes, onNodesChange] = useNodesState(props.currentWorkspace.nodes);
-  const [edges, setEdges] = useEdgesState(props.currentWorkspace.edges);
+  const [edges, setEdges,onEdgesChange] = useEdgesState(props.currentWorkspace.edges);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
   const [addText, setAddText] = useState(false);
   const [openDrawer, setOpenDrawer] = useState(false);
@@ -150,6 +155,9 @@ const useWorkspaceCanvas = (props) => {
   
   useEffect(() => {
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
+      dispatch(setCanvasInstance(reactFlowInstance));
+
+      dispatch(saveButton(props?.setSaveButton))
 
       const allTaskNodes = JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb }))
 
@@ -311,7 +319,6 @@ const useWorkspaceCanvas = (props) => {
         }
         setTextNodeId(nodeId);
       }
-
     });
 
   const unSelectAllNodes = () => {
@@ -359,6 +366,7 @@ const useWorkspaceCanvas = (props) => {
         event.preventDefault();
         setOpenDrawer(false);
         handleOpenPanel();
+        dispatch(setSelectedNode(node))
       }
     }
 
@@ -478,8 +486,25 @@ const useWorkspaceCanvas = (props) => {
   const onSave = useCallback((handleSaveCallback) => {
     if (reactFlowInstance) {
       const flow = reactFlowInstance.toObject();
+
+      const newEdgesArray = []
+      flow.edges.map((data) => {
+        const newEdgeData = {
+          id: data.id,
+          type: data.type,
+          count: data.count,
+          source: data.source,
+          target: data.target,
+          isSaved: true,
+          markerEnd: data.markerEnd
+        }
+        newEdgesArray.push(newEdgeData)
+      })
+
+      reactFlowInstance.setEdges(newEdgesArray)
+
       if (handleSaveCallback)
-        handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
+        handleSaveCallback(flow.nodes, newEdgesArray, flow.viewport);
     }
   }, [reactFlowInstance])
 
@@ -634,9 +659,10 @@ const useWorkspaceCanvas = (props) => {
     setShowPaneContext(false)
     setnextNodeId(nextNodeId + 1)
     props.setSaveButton(false)
+
   }
 //for deleting text and task nodes
-  const deleteNodes = (nodeID) => {
+const deleteNodes = (nodeID) => {
     reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID))
     props.setSaveButton(false)
     setOpenContext(false)
@@ -722,6 +748,12 @@ const useWorkspaceCanvas = (props) => {
     setConfirmationDialog(true);
   }
 
+  const undoUnsavedBindingConnections = () => {
+    const getAllEdges = reactFlowInstance?.getEdges()
+    const checkSavedOrNot = getAllEdges.filter(x => x.isSaved === true);
+    reactFlowInstance?.setEdges(checkSavedOrNot)
+  }
+
   // handle Save confirmation Dialog  and save the workspace details
   const handleSaveConfirmation = () => {
     if(isDirty === true) {
@@ -766,6 +798,7 @@ const useWorkspaceCanvas = (props) => {
     dispatch(setProjectIconClick(false));
     setIsDirty(false);
     dispatch(setControlPanelStatus(false));
+    undoUnsavedBindingConnections()
   }
 
   // handle cancel confirmation Dialog Close and refetch the workspace details
@@ -855,8 +888,10 @@ const useWorkspaceCanvas = (props) => {
     nodes,
     edges,
     onNodesChange,
+    onEdgesChange,
     setReactFlowInstance,
     nodeTypes,
+    edgeTypes,
     proOptions,
     addText,
     setAddText,
