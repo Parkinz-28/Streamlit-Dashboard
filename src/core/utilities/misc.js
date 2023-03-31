@@ -41,7 +41,7 @@ export const convertVectorToArray = (value) => {
 export const convertArrayToVector = (value) => {
   var str;
   if (Array.isArray(value[0])) {
-    str = value.map(innerArr => innerArr.replace(/['"]+/g, '').join(',')).join(';');
+    str = value.map(innerArr => innerArr.join(',')).join(';');
   } else {
     str = value.join(",");
   }
