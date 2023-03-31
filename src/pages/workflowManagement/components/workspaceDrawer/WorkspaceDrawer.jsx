@@ -25,6 +25,7 @@ const useStyles = makeStyles((theme) => ({
   },
   accodionStyle: {
     marginTop: "1px",
+    marginBottom: "10px",
     "& .HvAccordion-label": {
       flexDirection: 'row-reverse',
       justifyContent: "space-between"
