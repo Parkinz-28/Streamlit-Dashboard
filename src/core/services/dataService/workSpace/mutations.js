@@ -39,3 +39,16 @@ export const SAVE_DRAFT_DATA = gql`
       }
     }
 }`
+
+export const SAVE_DRAFT_NEW_CALCULATION = gql`
+  mutation NewCalculation($workspace_id : Int!,$task_instance_id:Int! )
+  {
+  fn_new_calculation(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id})
+  {
+    task_instance_id,
+    last_execution_status,
+    in_jsonb
+    out_jsonb
+    is_vector_validation
+  }
+}`

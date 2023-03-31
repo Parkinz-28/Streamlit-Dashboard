@@ -8,10 +8,10 @@ import { sasApiRequest } from "../../../../../../core/services/authService/authC
 import { taskExecutionStatus } from "../../../../../../core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, ERROR, CLICK_AWAY  } from "../../../../../../core/constants";
 import { REQUEST_CANCELLATION } from "../../../../../../core/services/dataService/workSpace/mutations";
-import { useMutation } from "@apollo/client";
-import { convertVectorToArray } from "../../../../../../core/utilities/misc.js";
-import { COMPLEX } from "../../../../../../core/constants.js";
+import { useMutation, useLazyQuery } from "@apollo/client";
 import { cleanInput } from "../../../../../../core/utilities/clearInput";
+import { SAVE_DRAFT_NEW_CALCULATION } from "../../../../../../core/services/dataService/workSpace/mutations";
+import {GET_TASK_DETAILS} from "../../../../../../core/services/dataService/workSpace/queries";
 
 const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
@@ -27,6 +27,8 @@ const useCalculateButton = (props) => {
   const [variant, setVariant] = useState("default");
   const [snackMessage, setSnackMessage] = useState("");
   const [updateWorkSpace] = useMutation(REQUEST_CANCELLATION);
+  const [NewCalculation] =  useMutation(SAVE_DRAFT_NEW_CALCULATION);
+  
   useEffect(()=>{
     if(props?.executionStatus == taskExecutionStatus.Success
        || props?.executionStatus == taskExecutionStatus.Failed || props?.executionStatus == taskExecutionStatus.NotExecuted){
@@ -70,7 +72,17 @@ const setCalculateFailedState = () => {
 }
 
   const enableInputControlPanel = () => {
+    console.log("inside===", props.workspaceId, props.taskInstanceId);
     props.setNewCalculateButtonVisible(false);
+    NewCalculation({
+      variables:{
+        "workspace_id": props.workspaceId,
+         "task_instance_id": props.taskInstanceId
+      }
+    }).then(res => {
+      props.handlePanelResponseData(res, null)
+    }).catch(error => {
+  });
   }
 
   const onCalculate = useCallback(() => {
