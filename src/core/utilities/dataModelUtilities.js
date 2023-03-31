@@ -48,6 +48,7 @@ export const hasCommaOrSemiColon = (input) => {
 }
 
 export const hasAnEntry = (input) => {
+  if(!input) return false;
   return input.length > 0;
 }
 
