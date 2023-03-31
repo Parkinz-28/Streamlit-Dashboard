@@ -347,6 +347,7 @@ const useDataModelTable = (props, classes) => {
                                                         return { label: option, selected: option === item.value }
                                                     }
                                                 })}
+                                                title={item.value}
                                                 classes={{
                                                     rootList: classes.dropdownListContainerInner
                                                 }}
