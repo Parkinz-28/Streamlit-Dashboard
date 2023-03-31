@@ -58,7 +58,7 @@ export function resetRowsandColumns(){
 }
 
 const getLength =(splitter,comparewith)=>{
-  if(!comparewith || typeof comparewith !== 'string') return false;
+  if(!comparewith || typeof comparewith !== 'string') return 0;
     return comparewith.split(splitter).length;
 }
 const checkRowSize = (currentRowLength) => {
