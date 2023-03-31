@@ -192,7 +192,7 @@ const useDataModel = (props) => {
       if(vectorSizeErrorNodes.length && props.checkError){
         vectorSizeErrorNodes.splice(errorPath,1);
       }
-      pageErrorNodes.splice(errorPath,1);
+      pageErrorNodes.splice(errorPathIndex,1);
     }
     if(errors.includes(ERRORS_MESSAGES['DimensionMismatch']) && !vectorSizeErrorNodes.includes(errorPath) && pageErrorNodes.includes(errorPath)){
       vectorSizeErrorNodes.push(errorPath);
