@@ -1,6 +1,7 @@
 import { vectorType } from "../enums";
 let totalRows = 0, totalColumns = 0;
 export function isVectorSizeValid(value){
+  if(!value) return false;
   let type = getVectorType(value);
   switch(type){
     case vectorType.ROWSCOLUMNS: 
