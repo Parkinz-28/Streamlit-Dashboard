@@ -25,6 +25,7 @@ const useComputingTaskControlPanel = (props) => {
   const [triggerCalulate, setTriggerCalulate] = useState(false);
   const [isVectorValidationRequired, setIsVectorValidationRequired] = useState(false);
   const [newCalculateButtonVisible,setNewCalculateButtonVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     setModelData(initialData);
@@ -106,29 +107,28 @@ const useComputingTaskControlPanel = (props) => {
    * Handling the response for input and output seperate API calls  
    */
   const handlePanelResponseData = (res, input) => {
+    
     if(res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data?.length !== undefined) {
       let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
       setModelData({ "input": input !== null ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
       setShowError(false);
-      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
+      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id != parseInt(props.taskInstanceId)) {
         setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
       } else {
         setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
       }
     } else if(res?.data?.fn_new_calculation?.length !== 0 ){
-      debugger;
       let isVector = res?.data?.fn_new_calculation[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
       setModelData({ "input": input !== null ? input : res.data.fn_new_calculation[0].in_jsonb, "output": res.data.fn_new_calculation[0].out_jsonb });
       setShowError(false);
-      console.log("res.data.fn_new_calculation[0].out_jsonb", res.data.fn_new_calculation[0].out_jsonb);
-      console.log("input !== null ? input : res.data.fn_new_calculation[0].in_jsonb", input !== null ? input : res.data.fn_new_calculation[0].in_jsonb)
-      // if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
+      
+      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id != parseInt(props.taskInstanceId)) {
         setExecutionStatus(res.data.fn_new_calculation[0].last_execution_status);
-      // } else {
-      //   setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
-      // }
+      } else {
+        setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
+      }
     }else{
       setModelData(initialData);
     }
@@ -212,7 +212,8 @@ const useComputingTaskControlPanel = (props) => {
     modelData, anchorEl, open, panelToggle, calutating, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
-    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate,isVectorValidationRequired, newCalculateButtonVisible, setNewCalculateButtonVisible, handlePanelResponseData
+    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate,isVectorValidationRequired, newCalculateButtonVisible,
+    setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading
   };
 };
 
