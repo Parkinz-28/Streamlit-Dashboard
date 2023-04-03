@@ -8,10 +8,9 @@ import { sasApiRequest } from "../../../../../../core/services/authService/authC
 import { taskExecutionStatus } from "../../../../../../core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, ERROR, CLICK_AWAY } from "../../../../../../core/constants";
 import { REQUEST_CANCELLATION } from "../../../../../../core/services/dataService/workSpace/mutations";
-import { useMutation, useLazyQuery } from "@apollo/client";
+import { useMutation } from "@apollo/client";
 import { cleanInput } from "../../../../../../core/utilities/clearInput";
 import { SAVE_DRAFT_NEW_CALCULATION } from "../../../../../../core/services/dataService/workSpace/mutations";
-import { GET_TASK_DETAILS } from "../../../../../../core/services/dataService/workSpace/queries";
 
 const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
@@ -29,18 +28,18 @@ const useCalculateButton = (props) => {
   const [updateWorkSpace] = useMutation(REQUEST_CANCELLATION);
   const [NewCalculation] = useMutation(SAVE_DRAFT_NEW_CALCULATION);
 
-  useEffect(() => {
-    if (props?.executionStatus == taskExecutionStatus.Success
-      || props?.executionStatus == taskExecutionStatus.Failed || props?.executionStatus == taskExecutionStatus.NotExecuted) {
+  useEffect(()=>{
+    if(props?.executionStatus == taskExecutionStatus.Success
+      || props?.executionStatus == taskExecutionStatus.Failed || props?.executionStatus == taskExecutionStatus.NotExecuted){
       setCalculating(false);
-    } else if (props?.executionStatus == taskExecutionStatus.Queued
-      || props?.executionStatus == taskExecutionStatus.Calculating) {
+    }else if (props?.executionStatus == taskExecutionStatus.Queued
+      || props?.executionStatus == taskExecutionStatus.Calculating){
       setCalculating(true);
     }
     setExecutionStatus(props?.executionStatus);
-    if (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed) {
+    if(props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed){
       props.setNewCalculateButtonVisible(true);
-    } else {
+    }else{
       props.setNewCalculateButtonVisible(false);
     }
   }, [props?.executionStatus]);
