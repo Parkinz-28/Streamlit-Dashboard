@@ -293,7 +293,7 @@ const useDataModelTable = (props, classes) => {
                                                         title={ 
                                                             item.value?.toString()?.length > MAX_CHAR_CTRL_PANAL_INPUT ?
                                                             <HvTypography>
-                                                            {item.value}
+                                                             {checkVector(item)}
                                                             </HvTypography> : ''
                                                         }
                                                         >
