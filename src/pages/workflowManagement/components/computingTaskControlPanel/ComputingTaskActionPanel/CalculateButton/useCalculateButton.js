@@ -7,10 +7,9 @@ import { getToken } from "../../../../../../core/services/authService/authServic
 import { sasApiRequest } from "../../../../../../core/services/authService/authConfig";
 import { taskExecutionStatus } from "../../../../../../core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, ERROR, CLICK_AWAY } from "../../../../../../core/constants";
-import { REQUEST_CANCELLATION } from "../../../../../../core/services/dataService/workSpace/mutations";
+import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "../../../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
 import { cleanInput } from "../../../../../../core/utilities/clearInput";
-import { SAVE_DRAFT_NEW_CALCULATION } from "../../../../../../core/services/dataService/workSpace/mutations";
 
 const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
