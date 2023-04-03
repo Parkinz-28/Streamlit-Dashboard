@@ -72,7 +72,6 @@ const useCalculateButton = (props) => {
   }
 
   const enableInputControlPanel = () => {
-    console.log("inside===", props.workspaceId, props.taskInstanceId);
     props.setNewCalculateButtonVisible(false);
     props.setIsLoading(true);
     NewCalculation({

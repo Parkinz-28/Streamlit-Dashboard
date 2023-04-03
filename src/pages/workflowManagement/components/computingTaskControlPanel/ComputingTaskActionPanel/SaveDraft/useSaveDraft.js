@@ -21,7 +21,8 @@ const useSaveDraft = (props)=>{
         variables: {
           task_instance_id: props.taskInstanceId,
           workspace_id: props.workspaceId,
-          inputjsonbui: cleanedInputData
+          inputjsonbui: cleanedInputData,
+          input_metadata: {}
         }
       }).then(async res => {
         setVariant(SUCCESS);
