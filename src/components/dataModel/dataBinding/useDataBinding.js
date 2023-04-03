@@ -51,7 +51,7 @@ const useDataBinding = (props) => {
         id: arr.id,
         label: arr.data.label,
         taskId: arr.data.taskId,
-        status: arr?.execution_status
+        status: arr?.execution_status || arr?.data?.current_status
       });
     }
   });
