@@ -95,7 +95,7 @@ const useCalculateButton = (props) => {
     }
     setCalculating(true);
     setExecutionStatus(taskExecutionStatus.Initiated);
-    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify(props.modelData?.input)));
+    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.modelData?.input)));
     payload["executionInputJson"] = cleanedInputData;
     getToken(instance, sasApiRequest).then((data) => {
       const token = data?.accessToken;
@@ -121,9 +121,9 @@ const useCalculateButton = (props) => {
 
   const onDownloadClick = (item) => {
     setSelectOption(item.name);
-    if (item.name == EXPORT_TO_CSV) {
+    if(item.name == EXPORT_TO_CSV){
       setIsDownloadDialogOpened(true);
-    } else if (item.name == DOWNLOAD_ASSETS) {
+    }else if(item.name == DOWNLOAD_ASSETS){
       setIsAssetDialogOpened(true);
     }
     setIsMenuOpen(false);
@@ -154,7 +154,7 @@ const useCalculateButton = (props) => {
   };
 
   return {
-    handleCancelRunningExecution, handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, openSnack, variant, snackMessage, handleSnackClose, enableInputControlPanel
+    handleCancelRunningExecution, handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, openSnack, variant, snackMessage, handleSnackClose, enableInputControlPanel
   };
 };
 
