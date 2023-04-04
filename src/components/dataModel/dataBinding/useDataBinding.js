@@ -333,11 +333,14 @@ const useDataBinding = (props) => {
     }
     getCanvasDetails?.saveButton(false)
     setNewEdgeObject({})
+    const matches = parameter.filter((v) => v?.label?.toUpperCase() === paramValue.toUpperCase());
     const selectedSourceNode = props?.nodes?.filter(obj =>  obj?.data?.label === taskName);
     const sourceNodeId = selectedSourceNode[0]?.data?.id;
-    props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
-    props.setOpenDataBindingDialog(false);
-    props.setUnitValue([]);
+    if (sourceNodeId !== undefined && matches?.length !== 0) {
+      props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
+      props.setOpenDataBindingDialog(false);
+      props.setUnitValue([]);
+    }
   }
 
   return {
