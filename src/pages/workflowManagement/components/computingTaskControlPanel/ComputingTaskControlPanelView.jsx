@@ -17,13 +17,15 @@ import { DataModelView } from "../../../../components";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
 import { OUTPUT, INPUT, EXPAND, TASKID } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
+import { MinMaxDialogView } from "../../../../components";
 import SaveDraftView from "./ComputingTaskActionPanel/SaveDraft/SaveDraftView";
 
 
 function ComputingTaskControlPanelView(props) {
   const { modelData, anchorEl, open, panelToggle, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
     setInputData, setOutputData, loadingInOut, executionStatus, checkIsValid, checkError,
-    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, setNewCalculateButtonVisible,newCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
+    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, setNewCalculateButtonVisible,
+    newCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
 
   const useStyles = makeStyles((theme) => ({
     panelRoot: {
@@ -210,7 +212,7 @@ function ComputingTaskControlPanelView(props) {
           {props.taskId === TASKID ? (
             <div className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter}`}>
             <img src={ICONS.ATTHERATE} className={classes.iconStyle} />
-              <HvButton category="ghost" startIcon={<Add />} className={classes.buttonsGroup}>
+              <HvButton category="ghost" onClick={() => onAddParameterClick()} startIcon={<Add />} className={classes.buttonsGroup}>
                 {t("AddParameters")}
               </HvButton>
             </div>
@@ -245,6 +247,7 @@ function ComputingTaskControlPanelView(props) {
           )}
         </HvPanel>
       }
+      {openMinMaxDialog && <MinMaxDialogView open={openMinMaxDialog} closeDialog={closeMinMaxDialog} nodes={props.nodes}/> } 
     </>
   );
 };

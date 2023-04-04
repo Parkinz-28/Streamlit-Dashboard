@@ -1,0 +1,310 @@
+import {
+    HvDialog,
+    HvDialogActions,
+    HvButton,
+    HvDialogTitle,
+    HvTypography,
+    HvDialogContent,
+    HvDropdown,
+    HvGrid,
+    HvCheckBox,
+    HvTagsInput,
+    HvPanel,
+    HvSelectionList
+} from "@hitachivantara/uikit-react-core";
+import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
+import { ICONS } from "../../assets/icons/icons";
+import useMinMaxDialog from "./useMinMaxDialog";
+import { makeStyles } from "@mui/styles";
+import { useTranslation } from 'react-i18next';
+import { Down } from "@hitachivantara/uikit-react-icons";
+import { Controller } from "react-hook-form";
+import { PARAMETER } from "../../core/constants";
+import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
+
+const useStyles = makeStyles((theme) => ({
+    accordionContainer: {
+        width: "100%",
+        maxHeight: "32px",
+        minHeight: "32px !important",
+        margin: "0",
+        backgroundColor: theme.hv.palette.atmosphere.atmo2,
+        flexDirection: 'row-reverse',
+        border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        "&:hover": {
+            "& $rightBase": {
+                visibility: "visible",
+            },
+        },
+        '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': {
+            transform: 'rotate(180deg)',
+        },
+        '& .MuiAccordionSummary-content': {
+            marginLeft: theme.spacing(1),
+            display: "flow-root",
+        },
+    },
+    dialogPopUp: {
+        "& .HvDialog-paper": {
+            width: "100%",
+            maxHeight: "100%",
+            minWidth: "50%"
+        },
+        "& .HvDialog-closeButton": {
+            minWidth: "auto ",
+        }
+    },
+    contentBox: {
+        marginTop: "20px",
+        overflowY: "scroll",
+        height: "56vh"
+    },
+    dialogSubTitle: {
+        fontSize: "14px",
+        fontWeight: 400,
+        lineHeight: "20px",
+        marginBottom: "8px",
+        letterSpacing: "0.36px"
+    },
+    dialogTitle: {
+        flex: "none !important",
+        padding: "20px 0 20px 0",
+        margin: "0px 20px 0px 20px",
+        borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo2}`
+    },
+    dropDownContainer: {
+        marginBottom: "8px"
+    },
+    dataAccordionTable: {
+        padding: "0",
+        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    },
+    checkBoxContainer: {
+        borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        padding: "5px 16px 5px 16px",
+    },
+    accordionRoot: {
+        borderLeft: 0
+    },
+    dialogTitlePara: {
+        fontSize: "14px",
+        fontWeight: 400,
+        lineHeight: "20px",
+        letterSpacing: "0.36px",
+        margin: "10px 0 15px 0"
+    },
+    parameterEmpty: {
+        fontSize: "10px",
+        fontWeight: 700,
+        lineHeight: "14px",
+        color: "#CCCED0",
+        letterSpacing: "0.36px",
+        margin: "51px 0 20px 0"
+    },
+    levelDropDown: {
+        paddingTop: "5px"
+    },
+    accordionHeader: {
+        margin: "0 !important",
+    },
+    checkBox: {
+        borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    },
+    tagsInput: {
+        display: "block",
+        height: "30px"
+    },
+    inputTagContainer: {
+        marginTop: "28px"
+    },
+    panelRoot: {
+        padding: "0",
+        maxHeight: "116px",
+        minHeight: "50px",
+        overflow: "auto",
+        position: "absolute",
+        marginTop: "23px",
+        zIndex: "9",
+        width: "61%",
+        border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
+    },
+    selectionListRoot: {
+        width: "100%",
+        "& .HvSelectionList-listbox": {
+            paddingBottom: "0"
+        }
+    },
+    tagCheckBox: {
+        padding: "3px 0"
+    },
+    buttonsWrapper: {
+        display: "flex",
+        width: "98%",
+        height: "inherit",
+        justifyContent: "center",
+        marginRight: "10px",
+        alignItems: "center",
+        flexFlow: "column",
+    },
+}))
+
+const MinMaxDialogView = (props) => {
+    const { onMinMaxCloseClick, task, 
+        handleTaskChange, handleSubTaskChange, 
+        openSubTask, selectSubTask, parameter, 
+        handleOpenDropDown, handleCloseDropDown, 
+        selectSubTaskChecked, onSubmit, 
+        handleSubmit, control, parseStatus, 
+        parseStatusMessage, setValue, 
+        taskSelected, parametercheckedChange, 
+        loading, openConfirmationDialog, 
+        setConfirmationDialog,
+        onConfirmationClick
+    } = useMinMaxDialog(props);
+
+    const styling = useStyles();
+    const { t } = useTranslation();
+
+    const getCheckBoxAndParameter = (parameter) => {
+        return (
+            <HvGrid item md={12} lg={12} xl={12} className={styling.checkBoxContainer}>
+                <Controller
+                    name="parameter"
+                    control={control}
+                    render={({ field: { name } }) => (
+                        <HvCheckBox
+                        name={name}
+                        label={parameter.displayName} 
+                        checked={parameter.checked} 
+                        value={parameter.displayName}
+                        onChange={(e) => {
+                            parametercheckedChange(e)
+                            setValue(name, parameter.displayName, { shouldValidate: true });
+                        }} />
+                    )}
+                />
+            </HvGrid>
+
+        )
+    }
+
+    const getAccordion = () => {
+        return parameter.map(group => {
+            return (
+                <Accordion
+                    className={styling.accordionHeader}
+                    classes={{ root: styling.accordionRoot }}
+                    defaultExpanded
+                    >
+                    <AccordionSummary expandIcon={<Down />} className={styling.accordionContainer}>
+                        <HvGrid container spacing={0}>
+                            <HvGrid item md={12} lg={12} xl={12}>
+                                <HvTypography variant="highlightText"> {group.displayName}</HvTypography>
+                            </HvGrid>
+                        </HvGrid>
+                    </AccordionSummary>
+                    <AccordionDetails className={styling.dataAccordionTable}>
+                        {Object.values(group).map(parameter => parameter.type === PARAMETER && getCheckBoxAndParameter(parameter))}
+                    </AccordionDetails>
+                </Accordion>
+            )
+        })
+
+    }
+
+    return (
+        <>
+        <HvDialog
+            disableBackdropClick
+            id="MinMaxDialog"
+            open={props.open}
+            className={styling.dialogPopUp}
+            onClose={onMinMaxCloseClick}
+        >
+            <HvDialogTitle id="min-max-title" className={styling.dialogTitle} customIcon={<img src={ICONS.BINDTITLE} />}>
+                {t("SelectParameters")}
+            </HvDialogTitle>
+            <form onSubmit={handleSubmit(onSubmit)} mode="onBlur" autoComplete="off">
+                <HvDialogContent className={styling.contentBox}>
+                    <HvGrid container spacing={1} >
+                        <HvGrid item xs={4} className={styling.dropDownContainer}>
+                            <HvTypography variant={"xxsTitle"} className={styling.dialogSubTitle}>{t("SourcesDatasetLabel")}</HvTypography>
+                            <Controller
+                                name="taskFiled"
+                                control={control}
+                                render={({ field: { name } }) => (
+                                    <HvDropdown
+                                        name={name}
+                                        id="dropdownOperator"
+                                        aria-label="Single selection"
+                                        label={t("TaskExecutableLabel")}
+                                        values={task}
+                                        status={parseStatus(name)}
+                                        statusMessage={parseStatusMessage(name)}
+                                        onChange={(e) => {
+                                            setValue(name, e.id, { shouldValidate: true });
+                                            handleTaskChange(e);
+                                        }}
+                                    />
+                                )}
+                            />
+                        </HvGrid>
+                        {taskSelected && <HvGrid item xs={8} className={styling.inputTagContainer}>
+                            <Controller
+                                name="subTask"
+                                control={control}
+                                render={({ field: { name } }) => (
+                                    <HvTagsInput
+                                        name={name}
+                                        className={styling.tagsInput}
+                                        autoComplete="off"
+                                        id="SubTask-Selection"
+                                        label={t("Task")}
+                                        onFocus={handleOpenDropDown}
+                                        onBlur={handleCloseDropDown}
+                                        onDelete={(e, value) => {
+                                            handleSubTaskChange(value.label)
+                                        }}
+                                        classes={{
+                                            suggestionsContainer: styling.suggestionsContainer
+                                        }}
+                                        placeholder={t("SelectTaskLabel")}
+                                        status={parseStatus(name)}
+                                        statusMessage={parseStatusMessage(name)}
+                                        value={selectSubTaskChecked}
+                                    />
+                                )}
+                            />
+                            {openSubTask && selectSubTask && selectSubTask.length > 0 &&
+                                <HvPanel classes={{ root: styling.panelRoot }}>
+                                    <HvSelectionList classes={{ root: styling.selectionListRoot }} id="selectionList" >
+                                        {selectSubTask && selectSubTask?.map((item, i) => (
+                                            <HvCheckBox label={item.label} value={item.label} checked={item.selected} className={styling.tagCheckBox} onChange={(_evt, checked) => handleSubTaskChange(_evt.target.value)} />
+                                        ))}
+                                    </HvSelectionList>
+                                </HvPanel>
+                            }
+                        </HvGrid>}
+                    </HvGrid>
+                    <HvTypography variant={"xxsTitle"} className={styling.dialogTitlePara}>{t("Parameters")}</HvTypography>
+                    {selectSubTaskChecked && !loading && selectSubTaskChecked.length > 0 ? getAccordion() :
+                        <div className={styling.buttonsWrapper}>
+                            <img src={ICONS.LIST} />
+                            <HvTypography variant={"xxsTitle"} variant={"sectionTitle"} component="p" className={styling.parameterEmpty}>{t("AddSourcetoselectParameters")}</HvTypography>
+                        </div>
+                    }
+                </HvDialogContent>
+                <HvDialogActions >
+                    <HvButton id="cancel" category="ghost" onClick={onMinMaxCloseClick}>{t("Cancel")}</HvButton>
+                    <HvButton id="Submit" category="primary" type="submit">{t("SubmitBtnLabel")}</HvButton>
+                </HvDialogActions>
+            </form>
+        </HvDialog>
+      {openConfirmationDialog && <ConfirmationDialogView onConfirmation={onConfirmationClick} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+      </>
+    )
+}
+
+
+export default MinMaxDialogView;

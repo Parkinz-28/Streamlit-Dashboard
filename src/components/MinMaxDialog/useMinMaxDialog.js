@@ -1,0 +1,260 @@
+import { useEffect, useState } from "react";
+import { useLazyQuery } from "@apollo/client";
+import { GET_TASK_DETAILS_OUTPUT } from "../../core/services/dataService/workSpace/queries";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useTranslation } from "react-i18next";
+import * as yup from "yup";
+import { useForm } from "react-hook-form";
+import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER } from "../../core/constants";
+
+const useMinMaxDialog = (props) => {
+    const { nodes } = props;
+    const [task, setTask] = useState([]);
+    const [selectSubTask, setSelectSubTask] = useState([]);
+    const [openSubTask, setOpenSubTask] = useState(false);
+    const [taskSelected, setTaskSelected] = useState(false);
+    const [parameter, setParameter] = useState([]);
+    const [selectSubTaskChecked, setSelectSubChecked] = useState([]);
+    const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+    const [isDirty, setIsDirty] = useState(false);
+    const [getTaskDetailsOut, { loading }] = useLazyQuery(GET_TASK_DETAILS_OUTPUT, { fetchPolicy: 'no-cache' });
+    const { t } = useTranslation();
+
+
+/**
+ * Schema to display validation message
+*/
+    let schemaDetails = {
+        taskFiled: yup.string().required(t("taskFiled")),
+        subTask: yup.string().required(t("SelectSubTask")),
+        parameter: yup.string().required(t("SelectSubTask"))
+    };
+
+    const schema = yup.object().shape(schemaDetails);
+
+    const {
+        handleSubmit,
+        formState: { errors },
+        control,
+        setValue,
+        clearErrors
+    } = useForm({
+        resolver: yupResolver(schema),
+    });
+
+    useEffect(() => {
+        if (nodes) {
+            getTaskExecution(nodes);
+        }
+    }, [nodes]);
+
+/**
+ * To Process node data, filter the nodes to remove text node and MinMax node and to sort and remove duplicate
+*/
+    const getTaskExecution = (nodes) => {
+        const filteredData = nodes.filter(v => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES);
+        const getValues = filteredData.map(d => ({ label: d.data.taskName, id: d.data.id, workspaceid: d.data.workspaceId, taskid: d.data.taskId, selected: false }))
+        .sort((a, b) => a.label.localeCompare(b.label));
+        let removeDuplicate = getValues.filter((obj, index, self) => self.findIndex((t) => t.label === obj.label) === index);
+        setTask([...removeDuplicate]);
+    }
+
+/**
+ * To handle Task Executable drop down change
+*/    
+    const handleTaskChange = (e) => {
+        const selected = task.map(v => {
+            if (v.id === e.id) {
+                return { ...v, selected: !v.selected }
+            } else {
+                return { ...v, selected: false }
+            }
+        });
+        setTask(selected);
+        setTaskSelected(true);
+        const filteredData = selected.filter(v => v.selected);
+        const subTask = nodes.filter(v => v.data.taskName === filteredData[0].label)
+            .map(d => ({ label: d.data.label, id: d.data.id, workspaceid: d.data.workspaceId, taskid: d.data.taskId, selected: false }))
+            .sort((a, b) => a.label.localeCompare(b.label));
+        setSelectSubTask(subTask);
+        setSelectSubChecked([]);
+        getTaskDetailsOutput(filteredData);
+        setIsDirty(true);
+    }
+
+/**
+ * To open Task drop donw list on focus
+*/   
+    const handleOpenDropDown = () => {
+        setOpenSubTask(true);
+    }
+
+/**
+ * To Close Task drop donw list on blur
+*/  
+    const handleCloseDropDown = () => {
+        setOpenSubTask(false);
+    }
+
+/**
+ * To handle Task drop down change
+*/      
+    const handleSubTaskChange = (val) => {
+        const selected = selectSubTask.map(v => {
+            if (v.label === val) {
+                return { ...v, selected: !v.selected }
+            } else {
+                return { ...v }
+            }
+        });
+        setSelectSubTask(selected);
+        const getFiltered = selected.filter(v => v.selected);
+        setSelectSubChecked(getFiltered);
+        setIsDirty(true);
+        setValue("subTask", val, { shouldValidate: true });
+    }
+
+/**
+ * API call to get node output data
+*/     
+    const getTaskDetailsOutput = (data) => {
+        getTaskDetailsOut({
+            variables: {
+                "objects": {
+                    "workspace_id": data[0].workspaceid,
+                    "task_id": data[0].taskid,
+                    "task_instance_id": data[0].id
+                }
+            }
+        }, {
+            fetchPolicy: 'network-only'
+        }).then((res) => {
+            getParameterData(res)
+        }).catch((err) => {
+        });
+    }
+
+/**
+ * To Process API data 
+*/       
+    const getParameterData = (res) => {
+        if (res?.data?.get_task_instance_data?.length > 0) {
+            const data = res?.data?.get_task_instance_data[0]?.out_jsonb;
+            const getProcessedData = processObjectToArray(data);
+            const filteredData = getFilteredData(getProcessedData);
+            setParameter(filteredData);
+        }
+    }
+
+/**
+ * To Process API data from Object to Array
+*/     
+    const processObjectToArray = (modelData) => {
+        if (modelData !== undefined && modelData !== null) {
+            let output = [];
+            Object.entries(modelData).forEach(item => {
+                const [key, value] = item;
+                if (Object.keys(value).length) {
+                    output.push(value, key);
+                }
+            })
+            return output;
+        }
+    };
+
+/**
+ * To Filter data Based on Group
+*/     
+    const getFilteredData = (data) => {
+        let output = data.filter(item => { return item.type === GROUP });
+        const modifiedObject = output.map(group => {
+            const modifiedGroup = { ...group }; // create a copy of the group object
+            Object.keys(modifiedGroup).forEach(key => {
+                if (modifiedGroup[key].type === PARAMETER) {
+                    modifiedGroup[key].checked = false;
+                }
+            });
+            return modifiedGroup;
+        });
+        output = modifiedObject.sort((a, b) => { return a['order'] - b['order'] });
+        return output;
+    };
+
+/**
+ * To handle parameter checkBox change
+*/   
+    const parametercheckedChange = (e) => {
+        const modifiedObject = parameter.map(group => {
+            const modifiedGroup = { ...group }; 
+            Object.keys(modifiedGroup).forEach(key => {
+                if (modifiedGroup[key].type === PARAMETER && modifiedGroup[key].displayName === e.target.value) {
+                    modifiedGroup[key].checked = !modifiedGroup[key].checked;
+                }
+            });
+            return modifiedGroup;
+        });
+        setIsDirty(true);
+        setParameter(modifiedObject);
+    }
+
+/**
+ * To Submit form data
+*/    
+    const onSubmit = (value) => {
+        if (errors.length) {
+            return;
+        }
+    }
+
+/**
+* Function to display error message
+*/
+    const parseStatus = (name) => {
+        return errors?.[name] ? INVALID : VALID;
+    };
+
+/**
+* Function to display error message
+*/
+    const parseStatusMessage = (name) => {
+        return errors?.[name]?.message || "";
+    };
+
+/**
+* Function to close Dialog on Dirty check
+*/
+    const onMinMaxCloseClick = () => {
+        if(isDirty){
+            setConfirmationDialog(true);
+        }
+        else{
+         props.closeDialog();
+        }
+    }
+
+/**
+* Function to close confirmation popup
+*/
+    const onConfirmationClick = () => {
+        setIsDirty(true);
+        props.closeDialog();
+    }
+
+    return {
+        onMinMaxCloseClick, 
+        task, handleTaskChange, 
+        handleSubTaskChange, selectSubTask, 
+        parameter, openSubTask, handleCloseDropDown, 
+        handleOpenDropDown, selectSubTaskChecked, 
+        handleSubmit, onSubmit, control, 
+        parseStatus, parseStatusMessage, 
+        setValue, taskSelected, 
+        parametercheckedChange, loading, 
+        openConfirmationDialog,
+        setConfirmationDialog,
+        setIsDirty,
+        onConfirmationClick
+    };
+}
+
+export default useMinMaxDialog;

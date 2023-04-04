@@ -57,6 +57,7 @@ import Bind from "./Bind.svg";
 import BindTitle from "./Bind-title.svg";
 import Duplicate from "./Duplicate.svg";
 import AtTheRate from "./AtTheRate.svg";
+import List from "./Shape.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -117,5 +118,6 @@ export const ICONS = {
   BIND: Bind,
   BINDTITLE: BindTitle,
   DUPLICATE: Duplicate,
-  ATTHERATE: AtTheRate
+  ATTHERATE: AtTheRate,
+  LIST: List
 };

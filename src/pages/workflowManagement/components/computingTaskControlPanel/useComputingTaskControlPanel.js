@@ -24,6 +24,7 @@ const useComputingTaskControlPanel = (props) => {
   const [errorCounter, setErrorCounter] = useState(0);
   const [triggerCalulate, setTriggerCalulate] = useState(false);
   const [isVectorValidationRequired, setIsVectorValidationRequired] = useState(false);
+  const [openMinMaxDialog, setOpenMinMaxDialog] = useState(false);
   const [newCalculateButtonVisible,setNewCalculateButtonVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -33,7 +34,6 @@ const useComputingTaskControlPanel = (props) => {
   }, [props.workspaceId, props.taskInstanceId, props.taskId, 
     props.searchParams.get(EXPAND)
   ]);
-  
   useEffect(() => {
     if (props.node) {
       setDisplayPanel(true);
@@ -151,6 +151,19 @@ const useComputingTaskControlPanel = (props) => {
     setPanelToggle(event);
   }
 
+/**
+   * To Open the MinMax Dialog on Add Parameters click
+*/  
+  const onAddParameterClick = () => {
+    setOpenMinMaxDialog(true);
+  }
+
+/**
+   * To Close the MinMax Dialog
+*/
+  const closeMinMaxDialog = () => {
+    setOpenMinMaxDialog(false);
+  }
   /**
    * Click event to handle to start the calculating
    */
@@ -213,7 +226,7 @@ const useComputingTaskControlPanel = (props) => {
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate,isVectorValidationRequired, newCalculateButtonVisible,
-    setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading
+    setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog
   };
 };
 
