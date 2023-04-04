@@ -8,6 +8,7 @@ import { OUTPUT, ERROR, CLICK_AWAY, MAX_CHAR_CTRL_PANAL_INPUT, BINDING, FLOAT, E
 import { useDispatch } from "react-redux";
 import { setControlPanelStatus } from "../../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { convertArrayToVector } from "../../../core/utilities/misc";
+import { useSelector } from 'react-redux';
 
 const useDataModelTable = (props, classes) => {
     const { t } = useTranslation();
@@ -29,6 +30,8 @@ const useDataModelTable = (props, classes) => {
     let currentExecutingStatus = (props.executionStatus === taskExecutionStatus.Initiated || props.executionStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating);
 
     let isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)
+
+    const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     
     useEffect(() => {
         if (!props.hidePopper) {
@@ -99,6 +102,7 @@ const useDataModelTable = (props, classes) => {
     const handleBindNavigation = (e, item)=>{
         const selectedNodeData = sourceNodePathName(item);
         props.openControlPanelClick(e, selectedNodeData);
+        getCanvasDetails.removeUnsavedEdges()
     };
 
     //get the completed bounded path

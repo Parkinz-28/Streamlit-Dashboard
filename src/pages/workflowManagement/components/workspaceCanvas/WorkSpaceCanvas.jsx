@@ -168,9 +168,6 @@ const WorkSpaceCanvas = (props) => {
                 {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
                   <img src={ICONS.COMPUTINGTASK} alt="computing task" />
                 </Fab>}
-                <Fab className={classes.flowTxtBtnStyle}>
-                  <img src={ICONS.FLOW} alt="flowIcon" />
-                </Fab>
                 <Fab ref={wrapperRef} disabled={addText ? true : false} onClick={() => {setAddText(!addText); displayConfirmationPopup()}} className={classes.flowTxtBtnStyle}>
                   <img src={ICONS.TEXT} alt="textIcon" />
                 </Fab></>}

@@ -8,7 +8,7 @@ import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
 import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance, setSelectedNode , saveButton} from "../../useWorkspaceManagementSlice";
+import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges} from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
@@ -154,9 +154,10 @@ const useWorkspaceCanvas = (props) => {
   },[isDirty])
   
   useEffect(() => {
+
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
       dispatch(setCanvasInstance(reactFlowInstance));
-
+      dispatch(removeUnsavedEdges(undoUnsavedBindingConnections));
       dispatch(saveButton(props?.setSaveButton))
 
       const allTaskNodes = JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb }))
@@ -366,7 +367,6 @@ const useWorkspaceCanvas = (props) => {
         event.preventDefault();
         setOpenDrawer(false);
         handleOpenPanel();
-        dispatch(setSelectedNode(node))
       }
     }
 
@@ -880,7 +880,6 @@ const deleteNodes = (nodeID) => {
       }))
     }
   }
-
 
   return {
     reactFlowWrapper,

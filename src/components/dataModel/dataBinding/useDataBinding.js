@@ -255,12 +255,14 @@ const useDataBinding = (props) => {
     focusNextElement();
 
     //SET NEW EDGE FOR BINDING AND AUTO CONNECT NODE
+    const allCanvasNodes = getCanvasDetails?.reactFlowInstance?.getNodes()
+    const selectedNode = allCanvasNodes?.find((e) => e.selected === true)
     setNewEdgeObject({
-      id: `t${getCanvasDetails?.nodeSelected?.id}-s${val.id}`,
+      id: `t${selectedNode?.id}-s${val.id}`,
       type: CUSTOM_EDGE,
       count: 1,
       source: val.id,
-      target: getCanvasDetails?.nodeSelected?.id,
+      target: selectedNode?.id,
       isSaved: false,
       markerEnd: {
         type: MarkerType.Arrow,
@@ -330,6 +332,7 @@ const useDataBinding = (props) => {
       getCanvasDetails?.reactFlowInstance?.addEdges(newEdgeObject)
     }
     getCanvasDetails?.saveButton(false)
+    setNewEdgeObject({})
     const selectedSourceNode = props?.nodes?.filter(obj =>  obj?.data?.label === taskName);
     const sourceNodeId = selectedSourceNode[0]?.data?.id;
     props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
