@@ -58,8 +58,13 @@ export function resetRowsandColumns(){
 }
 
 const getLength =(splitter,comparewith)=>{
-  if(!comparewith || typeof comparewith !== 'string') return 0;
-    return comparewith.split(splitter).length;
+  if(comparewith) {
+    if(typeof comparewith !== 'string'){ 
+      return comparewith.length;
+    }else{
+      return comparewith.split(splitter).length;
+    }
+  }
 }
 const checkRowSize = (currentRowLength) => {
   if(currentRowLength !== totalRows) {
@@ -91,7 +96,7 @@ export function getVectorType(input){
     if((/(^(-?\d+(\.\d+)?\s*;\s*)+-?\d+(\.\d+)?)$/.test(input))){
       result = vectorType.ONLYROWS; 
     }
-    if((/(^(-?\d+(\.\d+)?,)+-?\d+(\.\d+)?)/.test(input))){
+    if((/(^(-?\d+(\.\d+)?,)+-?\d+(\.\d+)?)$/.test(input))){
       result= vectorType.ONLYCOLUMNS;  
     } 
   return result;
