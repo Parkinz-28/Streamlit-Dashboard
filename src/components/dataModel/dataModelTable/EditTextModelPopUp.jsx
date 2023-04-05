@@ -39,7 +39,10 @@ const useStyles = makeStyles((theme) => ({
 const EditTextModelPopUp = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
-    const value = props?.editInputInfo?.value !== "" ? ((props?.editInputInfo?.value && typeof props?.editInputInfo?.value != 'array') ? props?.editInputInfo?.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n") : props?.editInputInfo?.value.toString().join(';')):""
+    const objStr = JSON.stringify(props?.editInputInfo?.value) // Convert the object to a string using JSON.stringify()
+    const values = Object.values(objStr); // Get an array of the object's values
+    const joinedValues = values.join(';')
+    const value = (props?.editInputInfo?.value !== "" && props?.editInputInfo?.value !== null) ? ((props?.editInputInfo?.value && typeof props?.editInputInfo?.value == 'object') ? props?.editInputInfo?.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n") : joinedValues):""
     let isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)
     const disableTextArea = props.isProjectArchived || isexcutionSuccessorFailed? true : !props.editInputInfo.isEnabled
     const handlePageRefresh = () => {
