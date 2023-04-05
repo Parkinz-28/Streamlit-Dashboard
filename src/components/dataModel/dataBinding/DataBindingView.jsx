@@ -163,7 +163,7 @@ const DataBindingView = (props) => {
   const { handleTaskChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
     inputRef, setOpen, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, 
-    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit, operatorList, handleSnackClose, openSnack, variant, snackMessage,setTargetUnit} = useDataBinding(props);
+    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit, operatorList, handleSnackClose, openSnack, variant, snackMessage,setTargetUnit, invalidTaskName, setInvalidTaskName} = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.status === 'Success' ? parser(`<span></span>${data.label}`) : parser(`<strong></strong>${data.label}`), taskId: data.taskId }));  
 
@@ -205,7 +205,17 @@ const DataBindingView = (props) => {
                               value={taskValue}
                               inputRef={inputRef}
                               placeholder={t("Task")}
-                              onChange={handleTaskChange}
+                              onChange={(e,val)=>{       
+                                let taskName = values.find((item) => {
+                                  return item.label[1].toString().trim() === val.toString().trim()
+                                })
+                                if(taskName && taskName.label[1].toString().trim() === val.toString().trim()){
+                                  setInvalidTaskName(false);
+                                }else{
+                                  setInvalidTaskName(true);
+                                }
+                                handleTaskChange(e,val)
+                              }}
                               className={appStyles.inputDefaultStyle}
                               status={parseStatus(name)}
                               statusMessage={parseStatusMessage(name)}
@@ -227,7 +237,7 @@ const DataBindingView = (props) => {
                         onSuggestionSelected={handleSelection}
                         suggestionValues={values}
                       />
-                      {values.length === 0 && taskValue !== "" && (
+                      {((values.length === 0 && taskValue !== "") || (values.length > 0 && taskValue !== "" && invalidTaskName)) && (
                         <div className={classes.emptyTaskSuggestionStyle}>
                           <HvEmptyState message={t('InvalidTaskMessage')} icon={<img src={ICONS.INFORMATION} />} />
                         </div>
