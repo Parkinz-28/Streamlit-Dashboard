@@ -58,7 +58,7 @@ const useDataBinding = (props) => {
       .string()
       .required(t("TaskMsg")),
     boundValue: yup
-      .string()
+      .mixed()
       .test('is-not-infinity', t("TargetValueErrorMessage"), (value) => value !== INFINITY),
     parameter: yup
       .string()
@@ -293,7 +293,6 @@ const useDataBinding = (props) => {
     const sourceNodeId = selectedSourceNode[0]?.data?.id;
     if (sourceNodeId !== undefined && matches?.length !== 0) {
       props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
-      props.setOpenDataBindingDialog(false);
       props.setUnitValue([]);
     }
   }
