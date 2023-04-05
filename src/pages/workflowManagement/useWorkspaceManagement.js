@@ -138,7 +138,7 @@ const useWorkspaceManagement = (props) => {
         }
       }
     }).then(res => {
-      let workspace = { ...currentWorkspace };
+      let workspace = {};
       workspace.workspaceId = res.data.insert_workspace.returning[0].workspace_id;
       setCurrentWorkspace(workspace);
     }).catch(error => {
