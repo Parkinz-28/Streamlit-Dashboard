@@ -47,6 +47,7 @@ const useDataModelTable = (props, classes) => {
             setOpenSnack(true);
             return;
         }
+        setOpenDataBindingDialog(false);
         const path = boundedPath?.split(".");
         const sPath = boundpath?.split(".");
         const sourceParamName = sPath[sPath.length -1];
