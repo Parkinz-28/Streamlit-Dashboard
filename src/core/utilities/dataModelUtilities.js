@@ -83,13 +83,13 @@ export const isVectorHasAllValidEntries = (input, isComplexAllowed) => {
   }
 
   const inputRowStrings = input?.toString().split(';');
+  let isValidEntry = true;
   if (hasAnEntry(inputRowStrings)) {
     const lastValue = inputRowStrings[inputRowStrings.length - 1];
     if (!hasAnEntry(lastValue)) {
-      inputRowStrings.pop();
+      isValidEntry = false;
     }
   }
-  let isValidEntry = true;
   for (let i = 0; i < inputRowStrings.length; i++) {
     const inputColumnStrings = inputRowStrings[i]?.split(',');
     for (let j = 0; j < inputColumnStrings.length; j++) {
