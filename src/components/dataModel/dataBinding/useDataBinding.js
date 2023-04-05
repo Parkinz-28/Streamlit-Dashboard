@@ -37,13 +37,14 @@ const useDataBinding = (props) => {
   const [variant, setVariant] = useState('default');
   const [snackMessage, setSnackMessage] = useState('');
   const [targetUnit,setTargetUnit] = useState('');
-
+  const [invalidTaskName, setInvalidTaskName] = useState(false);
+  
   // Fill all node details in suggestion
   props.nodes?.filter((arr) => {
     if (arr.type === TASK.toLowerCase() && !arr.selected) {
       suggestions.push({
         id: arr.id,
-        label: arr.data.label,
+        label: arr.data.label.toString().trim(),
         taskId: arr.data.taskId,
         status: arr?.execution_status || arr?.data?.current_status
       });
@@ -243,6 +244,7 @@ const useDataBinding = (props) => {
 
   // Handle task selection from suggestion
   const handleSelection = (e, val) => {
+    setInvalidTaskName(false);
     setOpen(false);
     setTaskValue(val?.label[1]);
     inputRef?.current?.focus();
@@ -301,7 +303,7 @@ const useDataBinding = (props) => {
     setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, setUnitTargetValue,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
     onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, operator, unitTargetValue, operatorList,
-    handleSnackClose, openSnack, variant, snackMessage,setTargetUnit
+    handleSnackClose, openSnack, variant, snackMessage,setTargetUnit,invalidTaskName,setInvalidTaskName
   };
 
 };
