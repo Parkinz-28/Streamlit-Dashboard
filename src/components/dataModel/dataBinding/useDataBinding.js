@@ -338,7 +338,6 @@ const useDataBinding = (props) => {
     const sourceNodeId = selectedSourceNode[0]?.data?.id;
     if (sourceNodeId !== undefined && matches?.length !== 0) {
       props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
-      props.setUnitValue([]);
     }
   }
 
