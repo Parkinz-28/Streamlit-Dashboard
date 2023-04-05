@@ -146,7 +146,7 @@ export const getRangeCheckError = (value, errorRule) => {
   if (parseFloat(value) > errorRule?.condition?.maxValue || (value === "" && errorRule?.condition?.maxValue !== undefined)) {
     return [ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxValue)];
   }
-  if (parseFloat(value) === errorRule?.condition?.excluded || (value === "" && errorRule?.condition?.excluded !== undefined)) {
+  if ((errorRule?.condition?.excluded !== undefined && errorRule?.condition?.excluded?.includes(parseFloat(value))) || (value === "" && errorRule?.condition?.excluded !== undefined)) {
     return [ERRORS_MESSAGES[errorRule.messageKey][2].replace('[VALUE]', errorRule?.condition?.excluded)];
   }
   return [];
