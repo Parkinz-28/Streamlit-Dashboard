@@ -47,8 +47,6 @@ const useDataModelTable = (props, classes) => {
             setOpenSnack(true);
             return;
         }
-        setOpenDataBindingDialog(false);
-        setUnitValue([]);
         const path = boundedPath?.split(".");
         const sPath = boundpath?.split(".");
         const sourceParamName = sPath[sPath.length -1];
@@ -76,6 +74,8 @@ const useDataModelTable = (props, classes) => {
                       };
         updateBindingDataInJson(path, BINDING, value); 
         handleIsDirty();
+        setUnitValue([]);
+        setOpenDataBindingDialog(false);
     };
 
     // Calculate the unit conversion value
