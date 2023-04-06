@@ -60,6 +60,7 @@ const useDataModel = (props) => {
 
   const checkAllErrors = (pJson) => {
     isVectorSizeErrorFound=false;
+    setPageErrorNodes([]);
     Object.values(pJson).forEach((item, index) => {
       if (item.type == GROUP) {
         checkAllParametersErrors(item.nodes, index, Object.keys(pJson).length - 1);
@@ -71,14 +72,15 @@ const useDataModel = (props) => {
   }
 
   const isEnabledTextBox = (prop) => {
-    return prop.ui_type == dataModelInputTypeEnum.Textbox && prop.isEnabled && !prop.binding?.path
+    return prop.ui_type == dataModelInputTypeEnum.Textbox && prop.isEnabled
   }
 
   const checkAllParametersErrors = (param, index, length) => {
     param.forEach((items, ind) => {
       if (items.type == PARAMETER) {
         items.props.forEach((prop, i) => {
-          if (isEnabledTextBox(prop)) {
+          let isEnableTextbox = isEnabledTextBox(prop);
+          if (isEnableTextbox) {
               let ruleErrors= getValidationRuleErrors(prop,props.isVectorValidationRequired,props.checkError);
               if(props.isVectorValidationRequired){
                 const isVectorSizeValidFlag = isVectorSizeValid(prop.value) && props.checkError; 
@@ -254,9 +256,16 @@ const updateVectorSizeValidationError = () =>{
 
   const updateBindingDataInJson = (path, key, value)=>{
     updateModelDataJson(path, key, value, modelData);
-    if(props.errorCounter > 0) {
-      props.setErrorCounter(props.errorCounter-1)
+    path.splice(path.length - 1, 1, [IS_ERROR_MESSAGE]);
+    let errorPath = path.join('.');
+    let errorPathIndex = pageErrorNodes.indexOf(errorPath);
+    if(errorPathIndex !== -1) {
+      pageErrorNodes.splice(errorPath,1);
     }
+    setPageErrorNodes(pageErrorNodes);
+    props.setErrorCounter(pageErrorNodes.length);
+    props.setShowError(pageErrorNodes.length ? true : false);
+    
   };
 
   return {
