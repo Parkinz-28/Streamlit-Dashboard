@@ -155,6 +155,9 @@ export const getRangeCheckError = (value, errorRule) => {
 export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
   let errors = [];
   let isTypeVerified = false;
+  if(item.binding && Object.keys(item.binding).length) {
+    return [];
+  }
   if (hasAnEntry(item.value)) {
     isTypeVerified = true;
     const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired);
