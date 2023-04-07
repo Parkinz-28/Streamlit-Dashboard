@@ -59,7 +59,7 @@ export const isFloatNumber = (input) => {
   const numberRegex = /^(?!(-)?Infinity$)[+-]?\d+(\.\d+)?$/;
 
   const value = typeof input === 'string' ? input.replace(/['"]+/g, '') : input;
-  if (['Inf', '-Inf', '+Inf'].includes(value)) {
+  if (['Inf', '-Inf'].includes(value)) {
     return true;
   }
   return numberRegex.test(value)
@@ -76,23 +76,42 @@ export const isValidComplexNumber = (inputString) => {
 
 export const isVectorHasAllValidEntries = (input, isComplexAllowed) => {
 
-  const isComplexNumberValid = (entry,isComplexAllowed) => { return isComplexAllowed ? isValidComplexNumber(entry) : false }
+  const splitByChar=(input,splitChar)=>{
+    let inputRowStrings = input?.toString().split(splitChar);
+    const lastValue = inputRowStrings[inputRowStrings.length - 1];
+    if(!hasAnEntry(lastValue)){
+      inputRowStrings = inputRowStrings.slice(0,-1)
+    }
+    return inputRowStrings;
+  }
 
+  const isValidVectorByIgnoreLastComma = (input)=>{
+    if(input?.toString().includes(",")){
+      const inputStrings = input?.toString().split(',');
+      if(inputStrings.length > 2){
+        const lastValue = inputStrings[inputStrings.length - 1];
+        if(!hasAnEntry(lastValue)){
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  const isComplexNumberValid = (entry,isComplexAllowed) => { return isComplexAllowed ? isValidComplexNumber(entry) : false }
+  
   if (input?.toString().includes("\"") || input?.toString().includes("'")) {
     return false;
   }
-
-  const inputRowStrings = input?.toString().split(';');
-  let isValidEntry = true;
-  if (hasAnEntry(inputRowStrings)) {
-    const lastValue = inputRowStrings[inputRowStrings.length - 1];
-    if (!hasAnEntry(lastValue)) {
-      isValidEntry = false;
-    }
+  if(!isValidVectorByIgnoreLastComma(input)){
+    return false;
   }
+
+  const inputRowStrings = splitByChar(input,';'); 
+  let isValidEntry = true;
   if(inputRowStrings && inputRowStrings?.length > 0){
   for (let i = 0; i < inputRowStrings.length; i++) {
-    const inputColumnStrings = inputRowStrings[i]?.split(',');
+    const inputColumnStrings = splitByChar(inputRowStrings[i],','); 
     for (let j = 0; j < inputColumnStrings.length; j++) {
       const entry = inputColumnStrings[j];
       if (entry.trim().length === 0) {
