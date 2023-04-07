@@ -8,7 +8,7 @@ import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
 import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg } from "../../useWorkspaceManagementSlice";
+import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance,saveButton } from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
@@ -43,7 +43,6 @@ const useWorkspaceCanvas = (props) => {
   const [index, setIndex] = useState(0);
   const [taskNodeText, setTaskNodeText] = useState("")
   const [taskNodeId, setTaskNodeId] = useState("")
-  const [reverseValue, setReverseValue] = useState(false);
   const [taskNodeStatus, setTaskNodeStatus] = useState();
   const [contextNode, setcontextNode] = useState()
   const [deleteNodeConfirmation, setDeleteNodeConfirmation] = useState(false)
@@ -152,6 +151,8 @@ const useWorkspaceCanvas = (props) => {
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
 
       const allTaskNodes = JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb }))
+      dispatch(setCanvasInstance(reactFlowInstance));
+      dispatch(saveButton(props?.setSaveButton))
 
       setnextNodeId(allTaskNodes.nextNodeId)
 
@@ -226,10 +227,7 @@ const useWorkspaceCanvas = (props) => {
               taskId: node.data.taskId,
               workspaceId: props.currentWorkspace.workspaceId,
               setTaskNodeText,
-              findDuplicate,
-              reverseValue,
               taskNodeText,
-              setReverseValue,
               setSaveButton: props.setSaveButton,
               setTaskNodeStatus,
               taskNodeStatus,
@@ -239,7 +237,7 @@ const useWorkspaceCanvas = (props) => {
         })
       );
     }
-  }, [taskNodeId, taskNodeText, setNodes, reverseValue]);
+  }, [taskNodeId, taskNodeText, setNodes]);
 
   // TO register focus on canvas 
   useEffect(() => {
@@ -635,13 +633,14 @@ const useWorkspaceCanvas = (props) => {
     setnextNodeId(nextNodeId + 1)
     props.setSaveButton(false)
   }
-//for deleting text and task nodes
+//for deleting text and task nodes.
   const deleteNodes = (nodeID) => {
     reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID))
     props.setSaveButton(false)
     setOpenContext(false)
     setAnchorEl(false)
     props.setSearchParams({})
+    setPanel(false)
   }
 
   const handleDropdownClick = (event, item) => {
@@ -706,7 +705,6 @@ const useWorkspaceCanvas = (props) => {
       event.stopPropagation()
       setTaskNodeId(node.id)
       setTaskNodeText(node.data.label);
-      setReverseValue(false)
     }
     else return
   }
@@ -790,28 +788,6 @@ const useWorkspaceCanvas = (props) => {
     }
     dispatch(setProjectIconClick(false));
   }
-//Finding the duplicate text if user entering the same node name as other
-  const findDuplicate = () => {
-    let getInitalNodes = reactFlowInstance.getNodes()
-    let filteredTaskNodes = getInitalNodes.filter((node) => node.type === NODE_TASK)
-    let initialNodeArr = filteredTaskNodes.map((item) => item.data.label.toLowerCase().trim());
-    let isDuplicate = initialNodeArr.some(function (item, idx) {
-      return initialNodeArr.indexOf(item) !== idx
-    });
-
-    if (isDuplicate) {
-      setReverseValue(true)
-      setVariant(ERROR);
-      setSnackMessage(t("NameAlreadyTaken"));
-      setOpenSnack(true);
-    } else {
-      setReverseValue(false)
-    }
-    setTimeout(() => {
-      setTaskNodeId("")
-    }, 1);
-  }
-
 
   function useCloseIfOutsideWindow(ref) {
     useEffect(() => {

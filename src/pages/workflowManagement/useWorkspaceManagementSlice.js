@@ -8,6 +8,8 @@ const initialState = {
     variant: '',
     isControlPanelChangesSaved: false,
     workSpaceId: '',
+    reactFlowInstance:null,
+    saveButton:null
 }
 
 export const workspaceManagementSlice = createSlice({
@@ -30,10 +32,16 @@ export const workspaceManagementSlice = createSlice({
         },
         setWorkspaceId: (state, action) => {
             state.workSpaceId = action.payload;
-        }
+        },
+        setCanvasInstance: (state, action) => {
+            state.reactFlowInstance = action.payload;
+        },
+        saveButton: (state, action) => {
+            state.saveButton = action.payload;
+        },
     }
 });
 
-export const { setWorkSpaceMsg, setProjectIconClick, setWorkSpaceStatus, setControlPanelStatus, setWorkspaceId } = workspaceManagementSlice.actions;
+export const { setWorkSpaceMsg, setProjectIconClick, setWorkSpaceStatus, setControlPanelStatus, setWorkspaceId, setCanvasInstance, saveButton } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;
