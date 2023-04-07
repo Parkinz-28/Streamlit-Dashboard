@@ -118,7 +118,7 @@ const useDataBinding = (props) => {
     }
     else{
       const slectedTaskData = suggestionList.find((data)=>{
-        return data?.label === taskValue;
+        return data?.label.toString().trim() === taskValue.toString().trim();
       });
       getTaskDetails({
         variables: {
@@ -203,7 +203,7 @@ const useDataBinding = (props) => {
       setTargetValue(t("BoundDataMsg"));
       setUnitTargetValue(1);
     };
-  }, [paramValue,targetUnit]);
+  }, [paramValue]);
 
   useEffect(() => {
     const pVal = paramValue?.split("(")[0]?.trim();
