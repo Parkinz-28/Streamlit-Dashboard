@@ -47,3 +47,11 @@ export const convertArrayToVector = (value) => {
   }
   return str;
 }
+
+export const checkVector = (item) => {
+  if (item?.value && typeof item.value == 'object' && item?.value.length > 0) {
+      return convertArrayToVector(item.value);
+  } else {
+      return item.value;
+  }
+}
