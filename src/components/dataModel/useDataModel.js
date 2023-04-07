@@ -5,6 +5,7 @@ import jsonLogic from 'json-logic-js-enhanced';
 import { updateModelDataJson } from "../../core/utilities/updateBindingDataUtilities";
 import { isVectorSizeValid, resetRowsandColumns } from "../../core/utilities/vectorValidation";
 import { hasCommaOrSemiColon, hasAnEntry,getValidationRuleErrors, isDimensionErrorExist } from "../../core/utilities/dataModelUtilities";
+import { checkVector } from "../../core/utilities/misc";
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
@@ -234,9 +235,10 @@ const updateVectorSizeValidationError = () =>{
   };
   
   const handleEditTextClick = (obj, displayName) => {
+    const value = checkVector(obj);
     const info = {
       path: obj.path,
-      value: obj.value,
+      value: value,
       isEnabled: obj.isEnabled,
       validation_rules: obj.validation_rules,
       value_type: obj.value_type,
