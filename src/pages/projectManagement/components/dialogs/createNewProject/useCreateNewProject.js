@@ -106,7 +106,7 @@ const useCreateNewProject = (props) => {
     if(Object.keys(props?.selectedProjectData || {}).length !== 0 && countryList?.length > 0) {
       setDefaultValue({
         name: props?.selectedProjectData?.project_name,
-        shortName:props?.selectedData?.short_name,
+        shortName:props?.selectedProjectData?.short_name,
         stationName: props?.selectedProjectData?.project_stations.map(i => i.station_name),
         stationCountry: props?.selectedProjectData?.project_stations.map(i => i.country_name)
       })
