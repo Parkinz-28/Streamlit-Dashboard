@@ -128,7 +128,7 @@ const useDataModel = (props) => {
   const updateModelJson = (path, value, isValidate = false, rules = null) => {
     let ruleErrors=isDimensionErrorExist(displayJson,path);
     if (isValidate) {
-      const validationruleErrors= getValidationRuleErrors(path,props.isVectorValidationRequired,value);
+      const validationruleErrors= getValidationRuleErrors(path,props.isVectorValidationRequired);
       ruleErrors=[...ruleErrors,...validationruleErrors];
       passingErrorsToParameters(path,ruleErrors);
       return false;
