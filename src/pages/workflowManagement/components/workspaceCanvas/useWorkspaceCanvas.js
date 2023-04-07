@@ -48,7 +48,6 @@ const useWorkspaceCanvas = (props) => {
   const [index, setIndex] = useState(0);
   const [taskNodeText, setTaskNodeText] = useState("")
   const [taskNodeId, setTaskNodeId] = useState("")
-  const [reverseValue, setReverseValue] = useState(false);
   const [taskNodeStatus, setTaskNodeStatus] = useState();
   const [contextNode, setcontextNode] = useState()
   const [deleteNodeConfirmation, setDeleteNodeConfirmation] = useState(false)
@@ -235,10 +234,7 @@ const useWorkspaceCanvas = (props) => {
               taskId: node.data.taskId,
               workspaceId: props.currentWorkspace.workspaceId,
               setTaskNodeText,
-              findDuplicate,
-              reverseValue,
               taskNodeText,
-              setReverseValue,
               setSaveButton: props.setSaveButton,
               setTaskNodeStatus,
               taskNodeStatus,
@@ -248,7 +244,7 @@ const useWorkspaceCanvas = (props) => {
         })
       );
     }
-  }, [taskNodeId, taskNodeText, setNodes, reverseValue]);
+  }, [taskNodeId, taskNodeText, setNodes]);
 
   // TO register focus on canvas 
   useEffect(() => {
@@ -732,7 +728,6 @@ const deleteNodes = (nodeID) => {
       event.stopPropagation()
       setTaskNodeId(node.id)
       setTaskNodeText(node.data.label);
-      setReverseValue(false)
     }
     else return
   }
@@ -823,27 +818,7 @@ const deleteNodes = (nodeID) => {
     }
     dispatch(setProjectIconClick(false));
   }
-//Finding the duplicate text if user entering the same node name as other
-  const findDuplicate = () => {
-    let getInitalNodes = reactFlowInstance.getNodes()
-    let filteredTaskNodes = getInitalNodes.filter((node) => node.type === NODE_TASK)
-    let initialNodeArr = filteredTaskNodes.map((item) => item.data.label.toLowerCase().trim());
-    let isDuplicate = initialNodeArr.some(function (item, idx) {
-      return initialNodeArr.indexOf(item) !== idx
-    });
 
-    if (isDuplicate) {
-      setReverseValue(true)
-      setVariant(ERROR);
-      setSnackMessage(t("NameAlreadyTaken"));
-      setOpenSnack(true);
-    } else {
-      setReverseValue(false)
-    }
-    setTimeout(() => {
-      setTaskNodeId("")
-    }, 1);
-  }
 
 
   function useCloseIfOutsideWindow(ref) {

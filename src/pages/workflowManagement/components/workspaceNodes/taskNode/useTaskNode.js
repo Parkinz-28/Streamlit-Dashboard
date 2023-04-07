@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { GET_NODE_STATUS_ID } from "../../../../../core/services/dataService/workSpace/subscription.js";
 import { useSubscription } from "@apollo/client";
-import { CLICK_AWAY } from "../../../../../core/constants";
+import { CLICK_AWAY,NODE_TASK } from "../../../../../core/constants";
 import { useSelector } from "react-redux";
 
 const useTaskNode = (props) => {
@@ -12,6 +12,9 @@ const useTaskNode = (props) => {
   const [initialText, setInitialText] = useState("");
   const [openSnack, setOpenSnack] = useState(false);
   const [border, showBorder] = useState(false);
+  const [text, setText] = useState(props?.data?.label)
+  const [snackMessage,setSnackMessage] = useState("")
+
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const { data: statusData, loading: statusLoading } = useSubscription(GET_NODE_STATUS_ID, {
     variables: {
@@ -29,15 +32,10 @@ const useTaskNode = (props) => {
   }, [statusData, statusLoading]);
   
   useEffect(() => {
-    setInitialText(props.data.label)
+    setInitialText(text)
   }, []);
   
-  
-  useEffect(() => {
-    if (props.data.reverseValue === true) {
-      props?.data?.setTaskNodeText(initialText)
-    }
-  }, [initialText, props.data])
+
 
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
@@ -45,24 +43,43 @@ const useTaskNode = (props) => {
   };
 
   const onBlurhandler = (e) => {
+    setText(text.trim())
+    //Get all edges data and compare labels of all node to text 
+    let getInitalNodes = workSpaceSliceInfo?.reactFlowInstance?.getNodes()
+    let filteredTaskNodes = getInitalNodes?.filter((node) => node.type === NODE_TASK)
+    let isDuplicate = filteredTaskNodes?.filter((node) => node?.data?.label?.trim().toLowerCase() === text.trim().toLowerCase())
+    //if duplicate text found revert value to initial value
+    if (isDuplicate.length > 0) {
+      if (initialText.trim() !== text.trim()) {
+        setSnackMessage("NameAlreadyTaken")
+        setOpenSnack(true)
+        setText(initialText)
+      }
+    }
+    //if text is empty revert it to previous value
+    if (text === "") {
+      setSnackMessage("NodeEmpty")
+      setOpenSnack(true)
+      setText(initialText)
+    }
+    //if name is unique and not empty then set node name
+    if (text !== "" && isDuplicate.length <= 0) {
+      props?.data?.setTaskNodeText(text)
+    }
+    //if someone edit the name save bitton will open
+    if(text !== initialText ){
+      props?.data?.setSaveButton(false)
+    }
     showBorder(false)
     setDisabled(true)
-    props?.data?.setTaskNodeText(e.target.value.trim());
-    if (props.data.findDuplicate) {
-      props.data.findDuplicate();
-    }
-    if (props.data.taskNodeText.trim() === "") {
-      props?.data?.setTaskNodeText(initialText)
-      setOpenSnack(true)
-    }
   }
-
 
   const onDoubleClick = () => {
     setDisabled(false);
     showBorder(true)
-    setInitialText(props.data.label)
+    setInitialText(text)
   }
+
 
   const onClickEvnt = (e) => {
     e.stopPropagation()
@@ -99,7 +116,11 @@ const useTaskNode = (props) => {
     handleSnackClose,
     onBlurhandler,
     onDoubleClick,
-    onClickEvnt };
+    onClickEvnt,
+    snackMessage,
+    setText,
+    text
+  };
 
 };
 

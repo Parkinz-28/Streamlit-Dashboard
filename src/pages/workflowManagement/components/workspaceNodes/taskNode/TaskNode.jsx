@@ -153,7 +153,11 @@ const TaskNode = (props) => {
     onDoubleClick,
     onClickEvnt,
     onBlurhandler,
-    handleSnackClose } = useTaskNode(props);
+    handleSnackClose,
+    snackMessage,
+    setText,
+    text
+  } = useTaskNode(props);
 
   const { t } = useTranslation();
   const theme = useTheme();
@@ -255,11 +259,10 @@ switch (true) {
           />
           <textarea
             className={`${classes.labelWrapper} ${border ? classes.inputBorder : classes.borderNone}`}
-            value={props.data.label}
+            value={text}
             placeholder={t("EnterLabel")}
             onClick={(e) => onClickEvnt(e)}
-            onChange={(e) => { props?.data?.setTaskNodeText(e.target.value); props.data.setSaveButton(false) }
-            }
+            onChange={(e) => {setText(e.target.value)}}
             readOnly={disabled}
             onDoubleClick={() => onDoubleClick()}
             onBlur={(e) => onBlurhandler(e)}
@@ -272,10 +275,10 @@ switch (true) {
             spellCheck="false"
           />
         </div>
-      <SnackBarView
+        <SnackBarView
         openSnack={openSnack}
         handleSnackClose={handleSnackClose}
-        snackMessage={t("NodeEmpty")}
+        snackMessage={t(`${snackMessage}`)}
         variant={ERROR}
       />
     </>
