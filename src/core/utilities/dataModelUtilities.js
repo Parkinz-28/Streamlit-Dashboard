@@ -139,19 +139,19 @@ export const getRequiredError = (value, errorRule) => {
   return [];
 }
 
-export const getInputCheckError = (item, errorRule, isVectorValidationRequired) => {
+export const getInputCheckError = (item, errorRule, isVectorValidationRequired,value) => {
   let errorFound = false;
   switch (item.value_type) {
     case STRING: break;
-    case COMPLEX: if (!isVectorHasAllValidEntries(item.value, true)) {
+    case COMPLEX: if (!isVectorHasAllValidEntries(value, true)) {
       errorFound = true;
     }
       break;
     case FLOAT:
       if (!isVectorValidationRequired) {
-        errorFound = !isFloatNumber(item.value);
+        errorFound = !isFloatNumber(value);
       } else {
-        errorFound = !isVectorHasAllValidEntries(item.value, false);
+        errorFound = !isVectorHasAllValidEntries(value, false);
       }
       break;
   }
@@ -174,15 +174,16 @@ export const getRangeCheckError = (value, errorRule) => {
   return [];
 }
 
-export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
+export const getValidationRuleErrors = (item, isVectorValidationRequired,inputValue='') => {
   let errors = [];
   let isTypeVerified = false;
+  let value = inputValue?inputValue:item.value;
   if(item.binding && Object.keys(item.binding).length) {
     return [];
   }
-  if (hasAnEntry(item.value)) {
+  if (hasAnEntry(value)) {
     isTypeVerified = true;
-    const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired);
+    const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired,value);
     if (InputTypeCheckError.length > 0) {
       errors = [...errors, InputTypeCheckError]
     }
@@ -192,21 +193,21 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
     for (let errorRule of item.validation_rules) {
       switch (errorRule.type) {
         case 'Required':
-          const Requirederror = getRequiredError(item.value, errorRule);
+          const Requirederror = getRequiredError(value, errorRule);
           if (Requirederror.length > 0) {
             errors = [...errors, Requirederror]
           }
           break;
         case 'InputCheck':
           if (!isTypeVerified) {
-            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired);
+            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired,value);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, InputCheckerrors]
             }
           }
           break;
         case 'RangeCheck':
-          const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
+          const RangeCheckerrors = getRangeCheckError(value, errorRule);
           if (RangeCheckerrors.length > 0) {
             errors = [...errors, RangeCheckerrors]
           }
