@@ -226,6 +226,7 @@ const useWorkspaceCanvas = (props) => {
           return {
             ...node,
             data: {
+              current_status: node?.data?.current_status,
               description: node.data.description,
               taskName: node.data.taskName,
               version: node.data.version,
@@ -268,7 +269,8 @@ const useWorkspaceCanvas = (props) => {
       let tempBindData = nodes;
       let dataNodesId = nodes?.findIndex((item) => item.id == taskNodeStatus?.task_instance_execution[0]?.task_instance_id)
       if(dataNodesId !== -1){
-        tempBindData[dataNodesId].execution_status = taskNodeStatus?.task_instance_execution[0]?.execution_status
+        tempBindData[dataNodesId].execution_status = taskNodeStatus?.task_instance_execution[0]?.execution_status;
+        tempBindData[dataNodesId].data.current_status = taskNodeStatus?.task_instance_execution[0]?.execution_status;
         setDataBindingNodes(tempBindData);
       }
     }
