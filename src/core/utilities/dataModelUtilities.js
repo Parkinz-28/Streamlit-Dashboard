@@ -77,16 +77,18 @@ export const isValidComplexNumber = (inputString) => {
 
 export const isVectorHasAllValidEntries = (input, isComplexAllowed) => {
 
-  const splitByChar=(input,splitChar)=>{
-    let inputRowStrings = input?.toString().split(splitChar);
-    const lastValue = inputRowStrings[inputRowStrings.length - 1];
-    if(!hasAnEntry(lastValue)){
-      inputRowStrings = inputRowStrings.slice(0,-1)
+  const splitByChar = (input, splitChar) => {
+    if (input?.toString().includes(",")) {
+      let inputRowStrings = input?.toString().split(splitChar);
+      const lastValue = inputRowStrings[inputRowStrings.length - 1];
+      if (!hasAnEntry(lastValue)) {
+        inputRowStrings = inputRowStrings.slice(0, -1)
+      }
+      return inputRowStrings;
     }
-    return inputRowStrings;
   }
 
-  const isValidVectorByIgnoreLastComma = (input)=>{
+  const isValidVectorByIgnoreLastComma = (input) => {
     if(input?.toString().includes(",")){
       const inputStrings = input?.toString().split(',');
       if(inputStrings.length > 2){
