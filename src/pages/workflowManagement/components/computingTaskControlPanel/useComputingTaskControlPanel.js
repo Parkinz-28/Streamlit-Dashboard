@@ -107,7 +107,7 @@ const useComputingTaskControlPanel = (props) => {
    * Handling the response for input and output seperate API calls  
    */
   const handlePanelResponseData = (res, input) => {
-    
+    setModelData(initialData);
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data?.length !== undefined) {
       let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
