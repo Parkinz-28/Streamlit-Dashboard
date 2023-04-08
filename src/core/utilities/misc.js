@@ -55,3 +55,26 @@ export const checkVector = (item) => {
       return item.value;
   }
 }
+
+export const convertVectorArrayToString =(value)=>{
+  if(Array.isArray(value)){
+    return convertArrayToVector(value);
+  }
+  return value;
+}
+
+export const hasAnEntry = (input) => {
+  if(!input) return false;
+  return input?.length > 0;
+}
+
+export const splitByChar=(input,splitChar)=>{
+  if (input?.length > 0) {
+    let inputRowStrings = input?.toString().split(splitChar);
+    const lastValue = inputRowStrings[inputRowStrings.length - 1];
+    if(!hasAnEntry(lastValue)){
+      inputRowStrings = inputRowStrings.slice(0,-1)
+    }
+    return inputRowStrings;
+  }
+}

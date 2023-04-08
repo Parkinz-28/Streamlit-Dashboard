@@ -1,11 +1,12 @@
-import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, UI_TYPE, VALUE, IS_ERROR_MESSAGE} from "../../core/constants";
+import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT,COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE} from "../../core/constants";
 import { useState, useEffect } from "react";
 import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
 import { updateModelDataJson } from "../../core/utilities/updateBindingDataUtilities";
 import { isVectorSizeValid, resetRowsandColumns } from "../../core/utilities/vectorValidation";
-import { hasCommaOrSemiColon, hasAnEntry,getValidationRuleErrors, isDimensionErrorExist } from "../../core/utilities/dataModelUtilities";
+import { hasCommaOrSemiColon, getValidationRuleErrors, isDimensionErrorExist } from "../../core/utilities/dataModelUtilities";
 import { checkVector } from "../../core/utilities/misc";
+import { convertVectorArrayToString, hasAnEntry } from "../../core/utilities/misc";
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
@@ -84,10 +85,13 @@ const useDataModel = (props) => {
           if (isEnableTextbox) {
               let ruleErrors= getValidationRuleErrors(prop,props.isVectorValidationRequired,props.checkError);
               if(props.isVectorValidationRequired){
-                const isVectorSizeValidFlag = isVectorSizeValid(prop.value) && props.checkError; 
-                if(isVectorSizeValidFlag){
-                  isVectorSizeErrorFound=true;
-                }
+                  const stringValue=convertVectorArrayToString(prop?.value);
+                  if(isEligibleVectorProperty(prop)){
+                    const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && props.checkError; 
+                    if(isVectorSizeValidFlag){
+                      isVectorSizeErrorFound=true;
+                    }
+                  }
               }
               passingErrorsToParameters(prop,ruleErrors);
           }
@@ -101,22 +105,22 @@ const useDataModel = (props) => {
 
   const isEligibleVectorProperty = (prop)=>{
     return isEnabledTextBox(prop)
-    && prop.value_type === FLOAT
+    && (prop.value_type === FLOAT || prop.value_type === COMPLEX)
     && hasAnEntry(prop.value)
     && hasCommaOrSemiColon(prop.value)
   }
   
   const updateVectorSizeValidationError = () =>{
     Object.values(displayJson).forEach((item, index) => {
-      let group=item;
       if (item.type == GROUP) {
-        const displayName=item.dispalyName;
         let param = item.nodes;
         param.forEach((items) => {
           if (items.type == PARAMETER) {
             items.props.forEach((prop, i) => {
-              if (isEligibleVectorProperty(prop)) {
-                passingErrorsToParameters(prop,[ERRORS_MESSAGES['DimensionMismatch']]);
+              if(prop.hasOwnProperty('value') && prop?.ui_type === 'Textbox'){
+                if (isEligibleVectorProperty(prop)) {
+                  passingErrorsToParameters(prop,[ERRORS_MESSAGES['DimensionMismatch']]);
+                }
               }
             })
           }
@@ -192,13 +196,7 @@ const useDataModel = (props) => {
     if(errorPathIndex === -1 && errors.length) {
       pageErrorNodes.push(errorPath);
     } else if(errorPathIndex !== -1 && !errors.length) {
-      if(vectorSizeErrorNodes.length && props.checkError){
-        vectorSizeErrorNodes.splice(errorPath,1);
-      }
       pageErrorNodes.splice(errorPathIndex,1);
-    }
-    if(errors.includes(ERRORS_MESSAGES['DimensionMismatch']) && !vectorSizeErrorNodes.includes(errorPath) && pageErrorNodes.includes(errorPath)){
-      vectorSizeErrorNodes.push(errorPath);
     }
     setPropValue(modelData, errorPath, errors);
     setPageErrorNodes(pageErrorNodes);
