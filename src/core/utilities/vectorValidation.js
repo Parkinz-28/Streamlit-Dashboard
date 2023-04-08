@@ -1,4 +1,6 @@
 import { vectorType } from "../enums";
+import { splitByChar } from './misc';
+
 let totalRows = 0, totalColumns = 0;
 export function isVectorSizeValid(value){
   if(!value) return false;
@@ -59,12 +61,10 @@ export function resetRowsandColumns(){
 
 const getLength =(splitter,comparewith)=>{
   if(comparewith) {
-    if(typeof comparewith !== 'string'){ 
-      return comparewith.length;
-    }else{
-      return comparewith.split(splitter).length;
-    }
+    const result = splitByChar(comparewith,splitter)
+      return result.length;
   }
+  return 0;
 }
 const checkRowSize = (currentRowLength) => {
   if(currentRowLength !== totalRows) {
@@ -90,14 +90,22 @@ export const trimSpecialchars = (value) => {
 //Below function checks the type of vector value
 export function getVectorType(input){
   let result;
-    if((/,-?[0-9]*;/.test(input))){
-      result = vectorType.ROWSCOLUMNS;    
-    } 
-    if((/(^(-?\d+(\.\d+)?\s*;\s*)+-?\d+(\.\d+)?)$/.test(input))){
-      result = vectorType.ONLYROWS; 
+    if(input[input.length -1] === ';'){
+      input = input.substring(0, input.length - 1);
     }
-    if((/(^(-?\d+(\.\d+)?,)+-?\d+(\.\d+)?)$/.test(input))){
-      result= vectorType.ONLYCOLUMNS;  
+    if((/,-?[0-9]*;/.test(input))
+    || (/[,](?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][;]/.test(input))){
+      return vectorType.ROWSCOLUMNS;    
     } 
+     
+    if(input.includes(',') && 
+    ((/(^(-?\d+(\.\d+)?,)+-?\d+(\.\d+)?)$/.test(input)) 
+    || (/(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][,]*/.test(input)))){
+      return vectorType.ONLYCOLUMNS;  
+    } 
+    if(input.includes(';') &&  ((/(^(-?\d+(\.\d+)?\s*;\s*)+-?\d+(\.\d+)?)$/.test(input))
+    || (/(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][;]*/.test(input)))){
+      return vectorType.ONLYROWS; 
+    }
   return result;
 }
