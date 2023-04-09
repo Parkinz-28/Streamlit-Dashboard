@@ -31,9 +31,7 @@ const useComputingTaskControlPanel = (props) => {
   useEffect(() => {
     setModelData(initialData);
     getTaskDetailsInOut();
-  }, [props.workspaceId, props.taskInstanceId, props.taskId, 
-    props.searchParams.get(EXPAND)
-  ]);
+  }, [props.workspaceId, props.taskInstanceId, props.taskId]);
   useEffect(() => {
     if (props.node) {
       setDisplayPanel(true);
