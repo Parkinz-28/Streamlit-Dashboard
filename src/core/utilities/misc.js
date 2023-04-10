@@ -33,7 +33,7 @@ export const getSelectedGroup = (label) => {
 
 export const convertVectorToArray = (value) => {
   let array = value.split(';').map(item=>{
-    return item && item.split(',').map(i=> {return i.includes("i") || i.includes("Inf") ? i.toString() : parseFloat(i)}).filter(item=>{return item})    
+    return item && item.split(',').map(i=> {return i.includes("i") || i.includes("Inf") ? i.toString() : parseFloat(i)})
   }).filter(item=>{return item}); 
 
   return array.length ==1?array[0]:array;
