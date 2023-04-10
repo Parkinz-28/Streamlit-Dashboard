@@ -77,7 +77,7 @@ const useCalculateButton = (props) => {
           if(typeof value.value === 'string')
             value.value = convertVectorToArray(value.value);
           return value.value
-        } else if (value["value_type"] === "float") {
+        } else if (value["value_type"] === "float" && !value?.value?.toString().includes('Inf') ) {
           return value.value = parseFloat(value.value);
         }
         else {
