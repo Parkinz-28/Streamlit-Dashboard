@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "../../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
-import { EXPAND } from "../../../../core/constants";
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -28,10 +27,22 @@ const useComputingTaskControlPanel = (props) => {
   const [newCalculateButtonVisible,setNewCalculateButtonVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
+  /*
+    To set ModelData to initialstate & API call for getting Workspace Control panel details
+  */
+  const initiateModelData = () => {
     setModelData(initialData);
     getTaskDetailsInOut();
+  }
+  
+  useEffect(() => {
+    initiateModelData()
   }, [props.workspaceId, props.taskInstanceId, props.taskId]);
+
+  useEffect(() => {
+    initiateModelData()
+  }, [props.taskInstanceId !== undefined, props.taskId !== undefined]);
+
   useEffect(() => {
     if (props.node) {
       setDisplayPanel(true);

@@ -51,5 +51,8 @@ export const defaultAppStyles = makeStyles((theme) => ({
     },
     hidingTagDetails:{
         display:"none"
-    }
+    },
+    hidingDom:{
+        display:"none !important"
+    },
 }));

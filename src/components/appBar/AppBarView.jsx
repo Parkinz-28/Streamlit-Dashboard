@@ -9,6 +9,8 @@ import Separator from "./component/Separator";
 import { makeStyles } from "@mui/styles";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
+import { defaultAppStyles } from "./../../core/themes/defaultAppStyles";
+
 const AppBarView = () => {
   const { variant, snackMessage, openSnack, handleSnackClose, anchorEl, getProjectName, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, onRoleNavigate, userInfo, projectDetail } = useAppBar();
   const useStyles = makeStyles((theme) => ({
@@ -71,6 +73,7 @@ const AppBarView = () => {
       }
   }));
   const classes = useStyles();
+  const appStyles = defaultAppStyles();
 
   return (
     <>
@@ -105,16 +108,16 @@ const AppBarView = () => {
         }
         
         <HvHeaderActions>
-          <HvButton icon onClick={onRoleNavigate} disabled>
+          <HvButton icon onClick={onRoleNavigate} disabled className={appStyles.hidingDom}>
             <HvBadge icon={<People />} />
           </HvButton>
-          <HvButton icon onClick={onStudy} disabled className={classes.disabledStudy}>
+          <HvButton icon onClick={onStudy} disabled className={[classes.disabledStudy, appStyles.hidingDom]}>
             <HvBadge icon={<StudyLogo />} />
           </HvButton>
-          <HvButton icon disabled>
+          <HvButton icon disabled className={appStyles.hidingDom}>
             <HvBadge icon={<Settings />} />
           </HvButton>
-          <HvButton icon disabled>
+          <HvButton icon disabled className={appStyles.hidingDom}>
             <HvBadge count={1} icon={<Alert />} />
           </HvButton>
           <HvButton icon overrideIconColors={false} onClick={onProfile}>
