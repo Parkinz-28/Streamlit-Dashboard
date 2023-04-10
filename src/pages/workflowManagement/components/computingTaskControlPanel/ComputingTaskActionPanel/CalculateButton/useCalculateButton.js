@@ -32,6 +32,8 @@ const useCalculateButton = (props) => {
        }else if(props?.executionStatus == taskExecutionStatus.Queued
         || props?.executionStatus == taskExecutionStatus.Calculating){
         setCalculating(true);
+       } else {
+        setCalculating(false);
        }
     setExecutionStatus(props?.executionStatus);  
   }, [props?.executionStatus]);
