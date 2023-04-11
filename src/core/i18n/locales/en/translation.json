@@ -290,5 +290,6 @@
     "SaveDraft": "Save Draft",
     "noPrameterSelected": "There are no parameters selected in the previous screen.",
     "clickEdit": "Click edit to go back and add some.",
-    "Vector": "Vector"
+    "Vector": "Vector",
+    "Min/MaxandTolerances": "Min/Max and Tolerances"
 }
