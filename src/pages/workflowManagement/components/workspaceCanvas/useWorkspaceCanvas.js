@@ -75,6 +75,22 @@ const useWorkspaceCanvas = (props) => {
     }
   )
 
+  
+  useEffect(() => {
+    if (isDirty) {
+      window.addEventListener("beforeunload", handleLeavePage);
+    }
+
+    return () => { window.removeEventListener('beforeunload', handleLeavePage); }
+
+  }, [isDirty])
+
+  // function to check for dirty and display popup when user tries to refresh page
+  const handleLeavePage = (e) => {
+    var confirmationMessage = t("WorkspaceDirtyWarningMsg");
+    e.returnValue = confirmationMessage;
+    return confirmationMessage;
+  }
   useEffect(() => {
     if (workSpaceSliceInfo.projectIconClick && !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
       setConfirmationDialog(true);

@@ -173,12 +173,6 @@ const useDataModelTable = (props, classes) => {
     const handleIsDirty = () => {
         props.setIsDirty(true);
         dispatch(setControlPanelStatus(true));
-        window.addEventListener("beforeunload", function (e) {
-            var confirmationMessage = t("WorkspaceDirtyWarningMsg");
-        
-            (e || window.event).returnValue = confirmationMessage; 
-            return confirmationMessage;
-        });
     }
 
     const tableRowsColumns = () => [
