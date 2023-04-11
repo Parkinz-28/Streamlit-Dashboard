@@ -21,6 +21,7 @@
     "AddTagButton": "Add",
     "AddButton": "Add Tag",
     "NewProject": "New Project",
+    "AddParameter": "Add Parameter",
     "NewParameter": "New Parameter",
     "LandingImage": "Landing Image",
     "AzureAD": "Azure AD",
@@ -208,6 +209,8 @@
     "WorkspaceSuccessMsg": "Workspace Saved",
     "WorkspaceFailedMsg": "Failed to save Workspace",
     "OK": "OK",
+    "Preview":"Preview",
+    "Edit":"Edit",
     "Initiated": "Initiated",
     "FailedToInitiate": "Failed to initiate",
     "Queued": "Queued",
@@ -284,5 +287,8 @@
     "NewCalculation":"New Calculation",
     "Add":"Add",
     "Play":"Play",
-    "SaveDraft": "Save Draft"
+    "SaveDraft": "Save Draft",
+    "noPrameterSelected": "There are no parameters selected in the previous screen.",
+    "clickEdit": "Click edit to go back and add some.",
+    "Vector": "Vector"
 }

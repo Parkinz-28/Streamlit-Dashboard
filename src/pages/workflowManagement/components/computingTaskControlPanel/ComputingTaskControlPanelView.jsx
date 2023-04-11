@@ -15,19 +15,31 @@ import { Close, Info, Search, Add } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
 import { DataModelView } from "../../../../components";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
-import { OUTPUT, INPUT, EXPAND, TASKID } from "../../../../core/constants";
+import { OUTPUT, INPUT, EXPAND, TASKID, DEFAULTVECTORTABNAME } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { MinMaxDialogView } from "../../../../components";
 import SaveDraftView from "./ComputingTaskActionPanel/SaveDraft/SaveDraftView";
 
+import VectorGeneratorView from '../vectorGenerator/VectorGeneratorView'
 
 function ComputingTaskControlPanelView(props) {
-  const { modelData, anchorEl, open, panelToggle, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
+  const { handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
     setInputData, setOutputData, loadingInOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, setNewCalculateButtonVisible,
-    newCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog } = useComputingTaskControlPanel(props);// Gets a data to be rendered on UI and UI event handlers
+    newCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleShowHideVectorGenerator, showVectorGenerator, inputMetaData, setInputMetaData } = useComputingTaskControlPanel(props);
 
-  const useStyles = makeStyles((theme) => ({
+    const isVectorGenerated = Object.keys(inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {}).length > 0;
+
+    const useStyles = makeStyles((theme) => ({
+    vectorgeneratedStyle:{
+      "&:hover":{
+        backgroundColor:`${isVectorGenerated ? theme.hv.palette.semantic.sema7 : ''}`
+      },
+      color: `${isVectorGenerated ? theme.hv.palette.accent.acce2 : ''}`,
+      margin: '5px',
+      backgroundColor:`${isVectorGenerated ? theme.hv.palette.semantic.sema7 : ''}`
+    },
+
     panelRoot: {
       position: "fixed",
       bottom: 0,
@@ -94,7 +106,7 @@ function ComputingTaskControlPanelView(props) {
       display: "flex",
       alignItems: "center",
       borderBottom: `2px solid  ${theme.hv.palette.atmosphere.atmo3}`,
-      height: 34,
+      height: 40,
       padding: "0 5px",
     },
     marginAlign: {
@@ -155,8 +167,7 @@ function ComputingTaskControlPanelView(props) {
       setHidePopper(true);
     }
   }
-
-
+  
   return (
     <>
       {props.searchParams.get(EXPAND) && displayPanel &&
@@ -197,7 +208,7 @@ function ComputingTaskControlPanelView(props) {
             <div className={classes.calculateAlign}>
               { !props.isProjectArchived && !loadingInOut && <SaveDraftView workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} executionStatus={executionStatus} isDirty={props.isDirty} setIsDirty={props.setIsDirty} isVectorValidationRequired={isVectorValidationRequired} saveButtonStatus={props.saveButton} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} ></SaveDraftView>}
               {showError && errorCounter > 0 && <HvButton category="semantic"><img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} /><HvTypography className={classes.ValidationErrorImg}>{t("ValidationError")}</HvTypography></HvButton>}
-              {!props.isProjectArchived && !loadingInOut && <CalculateButton setIsDirty={props.setIsDirty} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} isVectorValidationRequired={isVectorValidationRequired} taskId={props.taskId} newCalculateButtonVisible={newCalculateButtonVisible} setNewCalculateButtonVisible={setNewCalculateButtonVisible} handlePanelResponseData={handlePanelResponseData} setIsLoading={setIsLoading}/>}
+              {!props.isProjectArchived && !loadingInOut && <CalculateButton inputMetaData={inputMetaData} setIsDirty={props.setIsDirty} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} isVectorValidationRequired={isVectorValidationRequired} taskId={props.taskId} newCalculateButtonVisible={newCalculateButtonVisible} setNewCalculateButtonVisible={setNewCalculateButtonVisible} handlePanelResponseData={handlePanelResponseData} setIsLoading={setIsLoading}/>}
 
               <HvButton icon aria-label="Expand/Collapse">
                 <img src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
@@ -223,7 +234,7 @@ function ComputingTaskControlPanelView(props) {
                   <img src={ICONS.INPUT} alt="tasknode" />
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
-                    {!props.isProjectArchived && <HvButton category="semantic" startIcon={<img src={ICONS.VECTORGENERATOR} alt="tasknode" />} aria-label="Play">
+                    {!props.isProjectArchived  && <HvButton disabled={executionStatus===taskExecutionStatus.Success || !isVectorValidationRequired} onClick={() => {handleShowHideVectorGenerator(true)}} category="semantic" className={classes.vectorgeneratedStyle} startIcon={isVectorGenerated ? (<img src={ICONS.VECTORGENERATED} />) : (<img src={ICONS.VECTORGENERATOR} />)} aria-label="Play">
                       {t("VectorGenerator")}
                     </HvButton>}
                     <Search className={classes.marginAlign} />
@@ -248,6 +259,7 @@ function ComputingTaskControlPanelView(props) {
         </HvPanel>
       }
       {openMinMaxDialog && <MinMaxDialogView open={openMinMaxDialog} closeDialog={closeMinMaxDialog} nodes={props.nodes}/> } 
+      {showVectorGenerator && <VectorGeneratorView modelInput={modelData.input} handleShowHideVectorGenerator={handleShowHideVectorGenerator} setVectorResults={handleVectorResults} setInputMetaData={setInputMetaData} inputMetaData={inputMetaData}></VectorGeneratorView>}
     </>
   );
 };

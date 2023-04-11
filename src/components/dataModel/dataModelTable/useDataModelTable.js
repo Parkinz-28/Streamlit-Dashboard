@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { HvButton, HvCheckBox, HvDropdown, HvInput, HvStack, hvTextColumn, HvTypography, HvOverflowTooltip, HvTooltip } from "@hitachivantara/uikit-react-core";
+import { HvBadge, HvButton, HvCheckBox, HvDropdown, HvInput, HvStack, hvTextColumn, HvTypography, HvOverflowTooltip, HvTooltip } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
 import { dataModelInputTypeEnum, taskExecutionStatus } from "../../../core/enums";
@@ -80,6 +80,9 @@ const useDataModelTable = (props, classes) => {
 
     // Calculate the unit conversion value
     const boundedValue= (item)=>{
+        if(item?.isVectorGenerated){
+            return item.value;
+        }
         let outPut;
         if(item?.binding?.unit_conversion?.sourceValue !== EMPTY_VAL && !isNaN(item?.binding?.unit_conversion?.operand) && item?.binding?.unit_conversion?.operator !== undefined && item?.binding?.unit_conversion?.operator !== "" && item?.binding?.unit_conversion?.operand !== undefined && item?.binding?.unit_conversion?.operand !== ""){
             try{
@@ -158,6 +161,9 @@ const useDataModelTable = (props, classes) => {
             <div className={classes.headerStyles}><Caution /><HvTypography variant="xsTitle">Data Validation</HvTypography></div>
             {errorMessages.map((e) => (<div className={classes.bodyStyles}><HvTypography style={{ color: "#CC0000" }} className={classes.bodyTextStyles}>{e}</HvTypography></div>))}
         </div>;
+    }
+    const hasBinding = (item) => {
+        return item.binding?.path || item?.isVectorGenerated;
     }
     /**
      * 
@@ -259,12 +265,12 @@ const useDataModelTable = (props, classes) => {
                             })}
                             {Object.keys(cellData?.row?.original).includes("value") && cellData?.row?.original?.props.map((item, index) => {
                                 return (
-                                    <div className={!item.binding?.path ? classes.inputInlineEdit : classes.inputInlineBinding } key={index}>
+                                    <div className={!hasBinding(item) ? classes.inputInlineEdit : classes.inputInlineBinding } key={index}>
                                         {item.ui_type == dataModelInputTypeEnum.Textbox &&
                                         <>
-                                            {(!props.isProjectArchived || item.binding?.path) && props.type !== OUTPUT &&
+                                            {(!props.isProjectArchived || hasBinding(item)) && props.type !== OUTPUT &&
                                                 <>
-                                                {!item.binding?.path ? 
+                                                {!hasBinding(item) ? 
                                                     (<HvButton
                                                         category="ghost"
                                                         className={`${classes.bindingBtnStyle} ${(currentExecutingStatus || item?.value_type !== FLOAT || !item.isEnabled) ? classes.opacityClass : ""}`}
@@ -275,7 +281,7 @@ const useDataModelTable = (props, classes) => {
                                                     </HvButton>)
                                                     :(
                                                         <>
-                                                        <HvTooltip
+                                                        { item.binding?.path && (<HvTooltip
                                                             className={`${classes.bindingStyle} ${classes.bindingBtnStyle}`}
                                                             title={ 
                                                                 <HvTypography>
@@ -287,14 +293,25 @@ const useDataModelTable = (props, classes) => {
                                                                 onContextMenu={(event)=>{ 
                                                                     if(!isexcutionSuccessorFailed){ handleBindingRightClick(event, cellData, item)}}}>
                                                                 {AMPERSAND}</HvTypography>
-                                                        </HvTooltip>
+                                                        </HvTooltip>)}
+                                                        {item?.isVectorGenerated && 
+                                                        (<HvBadge
+                                                            category="ghost"
+                                                            className={`${item?.value_type !== FLOAT ? "" : ""} ${classes.vectoriconStyle}` }
+                                                            icon={<img src={ICONS.VECTORGENERATED} />}
+                                                            disabled={item?.value_type !== FLOAT}
+                                                        >
+                                                        </HvBadge>)}
                                                         </>
                                                     )}
+                                                    {
+
+                                                    }
                                                 </>
                                             }
                                             <div className={props.type===OUTPUT?!Object.keys(cellData?.row?.original).includes("guiunit")?classes. singleOutTextbox:classes.outputProperty : !Object.keys(cellData?.row?.original).includes("guiunit")? classes.singleTextbox:classes.inputProperty}>
                                                 <>
-                                                    {!item.binding?.path ?  
+                                                    {!hasBinding(item) ?  
                                                     (<HvTooltip
                                                         title={ 
                                                             item.value?.toString()?.length > MAX_CHAR_CTRL_PANAL_INPUT ?
@@ -330,6 +347,17 @@ const useDataModelTable = (props, classes) => {
                                                             />
                                                         </div>    
                                                     </HvTooltip>):
+                                                    item?.isVectorGenerated ? (<div className={classes.vectoroutputStyle}>
+                                                        <HvInput
+                                                            className={classes.modelInputStyle}
+                                                            classes={{input: classes.outputStyle}}
+                                                            readOnly={true}
+                                                            value={boundedValue(item)}
+                                                            endAdornment={<DropRightXS className={classes.inputEditIconStyle} onClick={() => {
+                                                                props.handleEditTextClick({...item,isEnabled:false});
+                                                            }} />}
+                                                        />
+                                                    </div>) :
                                                     (<HvTypography variant="link" className={classes.bindingStyle}>
                                                         <HvOverflowTooltip data={boundedValue(item)} />
                                                     </HvTypography>)}

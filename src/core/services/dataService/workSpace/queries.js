@@ -61,6 +61,7 @@ query GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,
      last_execution_status
      in_jsonb
      out_jsonb
+     in_metadata
      is_vector_validation
      }
   }`
@@ -73,6 +74,7 @@ query GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,
      in_jsonb
      last_execution_status
      out_jsonb
+     in_metadata
      is_vector_validation
      }
   }`

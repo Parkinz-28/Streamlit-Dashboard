@@ -92,7 +92,8 @@ const useCalculateButton = (props) => {
     const payload = {
       "workspaceId": props.workspaceId,
       "taskInstanceId": props.taskInstanceId,
-      "executionInputJson": props.modelData?.input
+      "executionInputJson": props.modelData?.input,
+        "InputMetadata": props.inputMetaData,
     }
     setCalculating(true);
     setExecutionStatus(taskExecutionStatus.Initiated);

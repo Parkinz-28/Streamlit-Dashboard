@@ -185,6 +185,7 @@ export const ERRORS_MESSAGES = {
     "InvalidVector": "Invalid vector"
 }
 
+export const DEFAULTVECTORTABNAME="tabName1"
 export const BINDING = "binding"
 export const FLOAT = "float"
 export const VECTOR = "vector"
@@ -205,3 +206,5 @@ export const TASKID =5
 export const MINMAXTOLERANCES = "Min/Max and Tolerances"
 export const CUSTOM_EDGE = "customEdge"
 export const DRAFT_NODE = "Draft"
+export const INVALID_INPUT = "Invalid input"
+export const VECTOR_VALUE_UNIQUE = "The vector values should be unique."

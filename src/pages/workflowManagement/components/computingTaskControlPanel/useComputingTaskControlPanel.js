@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "../../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
+import { updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -22,10 +23,12 @@ const useComputingTaskControlPanel = (props) => {
   const [showError, setShowError] = useState(false);
   const [errorCounter, setErrorCounter] = useState(0);
   const [triggerCalulate, setTriggerCalulate] = useState(false);
+  const [showVectorGenerator, setShowVectorGenerator] = useState(false);
   const [isVectorValidationRequired, setIsVectorValidationRequired] = useState(false);
   const [openMinMaxDialog, setOpenMinMaxDialog] = useState(false);
   const [newCalculateButtonVisible,setNewCalculateButtonVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [inputMetaData, setInputMetaData] = useState({});
 
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
@@ -121,6 +124,7 @@ const useComputingTaskControlPanel = (props) => {
       let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
       setModelData({ "input": input !== null ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
+      setInputMetaData(res.data.get_task_instance_data[0]?.input_metadata);
       setShowError(false);
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
         setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
@@ -160,6 +164,10 @@ const useComputingTaskControlPanel = (props) => {
     setPanelToggle(event);
   }
 
+  const handleVectorResults = (vectorGeneratorSource) => {
+    const inputModelDatawithVectors = updateParameterValues(modelData.input,vectorGeneratorSource)
+    setModelData({...modelData,input:inputModelDatawithVectors});
+  }
 /**
    * To Open the MinMax Dialog on Add Parameters click
 */  
@@ -217,7 +225,7 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handlePanelClose = () => {
-    if(props.isDirty === true) {
+    if (props.isDirty === true) {
       props.handleConfirmationModal();
       setDisplayPanel(true);
     }
@@ -230,11 +238,15 @@ const useComputingTaskControlPanel = (props) => {
     }
   }
 
+  const handleShowHideVectorGenerator = (shouldShow) => {
+    setShowVectorGenerator(shouldShow);
+  }
+
   return {
-    modelData, anchorEl, open, panelToggle, calutating, displayPanel,
+    handleVectorResults, modelData, anchorEl, open, panelToggle, calutating, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
-    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate,isVectorValidationRequired, newCalculateButtonVisible,
+    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog
   };
 };

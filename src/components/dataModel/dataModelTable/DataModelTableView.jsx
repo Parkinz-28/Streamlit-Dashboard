@@ -56,6 +56,11 @@ const useStyles = makeStyles((theme) => ({
     outputStyle: {
         textAlign: 'right'
     },
+    vectoroutputStyle:{
+        "& .HvBaseInput-inputRoot":{
+            backgroundColor: theme.hv.palette.semantic.sema7,
+        }
+    },
     singleOutTextbox:{
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -179,7 +184,27 @@ const useStyles = makeStyles((theme) => ({
             visibility: "visible",
         }
     },
+    vectorinputEditIconStyle: {
+        backgroundColor: theme.hv.palette.semantic.sema7,
+        cursor: 'pointer',
+        visibility: 'hidden',
+        "&:hover": {
+            visibility: "visible",
+        }
+    }, 
+    vectoriconStyle:{
+        width:'70px',
+        paddingLeft:'15px'
+    },
     modelInputStyle: {
+        "&:hover": {
+            "& $inputEditIconStyle": {
+                visibility: "visible",
+            },
+        }
+    },
+    vectormodelInputStyle: {
+        backgroundColor:theme.hv.palette.semantic.sema7,
         "&:hover": {
             "& $inputEditIconStyle": {
                 visibility: "visible",
@@ -242,7 +267,7 @@ const useStyles = makeStyles((theme) => ({
     bindingStyle:{
         textDecoration: "none",
         paddingTop: 8,
-        paddingLeft: 20,
+        paddingLeft: 22,
         marginRight: 35,
         fontSize: "small",
         textAlign: "right"
