@@ -7,12 +7,12 @@ export function createParameters(dataModel, output, taskName) {
     let path = taskName;
     const element = dataModel[key];
     if (typeof element === OBJECT) {
-      path += "." + key;
       if (element.type === GROUP) {
-
+        path += "." + key;
         createParameters(element, output, path);
       }
       else if (element.type === PARAMETER) {
+        path += "." + element['displayName'];
         for (const propKey in element) {
           let name = element['displayName'];
           if (typeof element[propKey] === OBJECT) {
