@@ -64,9 +64,9 @@ const useStyles = makeStyles((theme) => ({
     singleOutTextbox:{
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        width: 201,
+        width: 200,
         marginLeft: 0,
-        marginRight: 99,
+        marginRight: 100,
         height: "32px",
         paddingRight:"1.5px",
         "& .HvBaseInput-inputBorderContainer": {
