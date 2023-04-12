@@ -83,7 +83,7 @@ const useDataModel = (props) => {
         items.props.forEach((prop, i) => {
           let isEnableTextbox = isEnabledTextBox(prop);
           if (isEnableTextbox) {
-              let ruleErrors= getValidationRuleErrors(prop,prop?.value,props.isVectorValidationRequired,props.checkError);
+              let ruleErrors= getValidationRuleErrors(prop,props.isVectorValidationRequired,props.checkError);
               if(props.isVectorValidationRequired){
                   const stringValue=convertVectorArrayToString(prop?.value);
                   if(isEligibleVectorProperty(prop)){
@@ -131,8 +131,9 @@ const useDataModel = (props) => {
 
   const updateModelJson = (path, value, isValidate = false, rules = null) => {
     if (isValidate) {
+      if(hasAnEntry(value)) path.value=value;
       let ruleErrors=isDimensionErrorExist(displayJson,path);
-      const validationruleErrors= getValidationRuleErrors(path,value,props.isVectorValidationRequired);
+      const validationruleErrors= getValidationRuleErrors(path,props.isVectorValidationRequired);
       ruleErrors=[...ruleErrors,...validationruleErrors];
       passingErrorsToParameters(path,ruleErrors);
       return false;
