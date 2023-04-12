@@ -159,13 +159,13 @@ export const getRangeCheckError = (value, errorRule) => {
   return [];
 }
 
-export const getValidationRuleErrors = (item,value, isVectorValidationRequired) => {
+export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
   let errors = [];
   let isTypeVerified = false;
   if(item.binding && Object.keys(item.binding).length) {
     return [];
   }
-  if (hasAnEntry(value)) {
+  if (hasAnEntry(item.value)) {
     isTypeVerified = true;
     const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired);
     if (InputTypeCheckError.length > 0) {
@@ -177,7 +177,7 @@ export const getValidationRuleErrors = (item,value, isVectorValidationRequired) 
     for (let errorRule of item.validation_rules) {
       switch (errorRule.type) {
         case 'Required':
-          const Requirederror = getRequiredError(value, errorRule);
+          const Requirederror = getRequiredError(item.value, errorRule);
           if (Requirederror.length > 0) {
             errors = [...errors, Requirederror]
           }
@@ -191,7 +191,7 @@ export const getValidationRuleErrors = (item,value, isVectorValidationRequired) 
           }
           break;
         case 'RangeCheck':
-          const RangeCheckerrors = getRangeCheckError(value, errorRule);
+          const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
           if (RangeCheckerrors.length > 0) {
             errors = [...errors, RangeCheckerrors]
           }
