@@ -17,13 +17,15 @@ import { DataModelView } from "../../../../components";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
 import { OUTPUT, INPUT, EXPAND, TASKID, DEFAULTVECTORTABNAME } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
+import ConfirmationDialogView from "../../../../components/confirmationDialog/ConfimationDialogView";
 import { MinMaxDialogView } from "../../../../components";
 import SaveDraftView from "./ComputingTaskActionPanel/SaveDraft/SaveDraftView";
 
 import VectorGeneratorView from '../vectorGenerator/VectorGeneratorView'
+import { SnackBarView } from "../../../../components";
 
 function ComputingTaskControlPanelView(props) {
-  const { handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
+  const { handleSnackClose,openSnack,variant,snackMessage,handleDiscardDraft,openConfirmationDialog,setConfirmationDialog,handleDraftBtnClick,handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
     setInputData, setOutputData, loadingInOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, setNewCalculateButtonVisible,
     newCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleShowHideVectorGenerator, showVectorGenerator, inputMetaData, setInputMetaData } = useComputingTaskControlPanel(props);
@@ -206,6 +208,13 @@ function ComputingTaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.calculateAlign}>
+            {
+                !props.isProjectArchived && !loadingInOut && executionStatus === t("Draft") && <HvButton category="semantic" onClick={handleDraftBtnClick}>
+                  <Close iconSize="XS" />
+                  <HvTypography variant="highlightText" className="">{t("DiscardDraft")}</HvTypography>
+                </HvButton>
+              }
+              {openConfirmationDialog && <ConfirmationDialogView onConfirmation={handleDiscardDraft} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("DiscardDraftWarningMsg")} />}
               { !props.isProjectArchived && !loadingInOut && <SaveDraftView workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} executionStatus={executionStatus} isDirty={props.isDirty} setIsDirty={props.setIsDirty} isVectorValidationRequired={isVectorValidationRequired} saveButtonStatus={props.saveButton} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} ></SaveDraftView>}
               {showError && errorCounter > 0 && <HvButton category="semantic"><img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} /><HvTypography className={classes.ValidationErrorImg}>{t("ValidationError")}</HvTypography></HvButton>}
               {!props.isProjectArchived && !loadingInOut && <CalculateButton inputMetaData={inputMetaData} setIsDirty={props.setIsDirty} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} isVectorValidationRequired={isVectorValidationRequired} taskId={props.taskId} newCalculateButtonVisible={newCalculateButtonVisible} setNewCalculateButtonVisible={setNewCalculateButtonVisible} handlePanelResponseData={handlePanelResponseData} setIsLoading={setIsLoading}/>}
@@ -260,6 +269,12 @@ function ComputingTaskControlPanelView(props) {
       }
       {openMinMaxDialog && <MinMaxDialogView open={openMinMaxDialog} closeDialog={closeMinMaxDialog} nodes={props.nodes}/> } 
       {showVectorGenerator && <VectorGeneratorView modelInput={modelData.input} handleShowHideVectorGenerator={handleShowHideVectorGenerator} setVectorResults={handleVectorResults} setInputMetaData={setInputMetaData} inputMetaData={inputMetaData}></VectorGeneratorView>}
+      <SnackBarView
+        openSnack={openSnack}
+        handleSnackClose={handleSnackClose}
+        snackMessage={snackMessage}
+        variant={variant}
+      />
     </>
   );
 };

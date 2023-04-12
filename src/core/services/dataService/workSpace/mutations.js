@@ -54,3 +54,15 @@ export const SAVE_DRAFT_NEW_CALCULATION = gql`
     is_vector_validation
   }
 }`
+
+export const DISCARD_DRAFT_CHANGES = gql`
+mutation DiscardDraft($workspace_id : Int!,$task_instance_id:Int! )
+{
+fn_discard_draft(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id})
+{
+  last_execution_status,
+  in_jsonb,
+  out_jsonb,
+  is_vector_validation
+}
+}`

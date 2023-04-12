@@ -267,6 +267,8 @@
     "UnitMsg": "Select Unit",
     "TargetUnitOperatorValue" : "targetUnitOperatorValue",
     "DownloadingFailed": "Downloading Failed",
+    "DiscardDraft": "Discard Draft",
+    "DiscardDraftWarningMsg": "Discarding draft will get rid of all the values you entered in the input panel that was not a part of the last calculation, would you like to continue?",
     "TaskMandatory" : "Task *",
     "ParameterMandatory": "Parameter *",
     "Operator" : "Operator *",
@@ -291,5 +293,6 @@
     "noPrameterSelected": "There are no parameters selected in the previous screen.",
     "clickEdit": "Click edit to go back and add some.",
     "Vector": "Vector",
+    "DiscardDraftMsg": "Changes are discarded successfully",
     "Min/MaxandTolerances": "Min/Max and Tolerances"
 }

@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "../../../../core/services/dataService/workSpace/queries";
-import { useLazyQuery } from "@apollo/client";
+import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
+import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
 import { updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
+import { SUCCESS,CLICK_AWAY } from "../../../../core/constants";
+import { useTranslation } from 'react-i18next';
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -25,10 +28,16 @@ const useComputingTaskControlPanel = (props) => {
   const [triggerCalulate, setTriggerCalulate] = useState(false);
   const [showVectorGenerator, setShowVectorGenerator] = useState(false);
   const [isVectorValidationRequired, setIsVectorValidationRequired] = useState(false);
+  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [openMinMaxDialog, setOpenMinMaxDialog] = useState(false);
   const [newCalculateButtonVisible,setNewCalculateButtonVisible] = useState(false);
+  const [discardDraftChanges] = useMutation(DISCARD_DRAFT_CHANGES);
   const [isLoading, setIsLoading] = useState(false);
   const [inputMetaData, setInputMetaData] = useState({});
+  const [openSnack, setOpenSnack] = useState(false);
+  const [variant, setVariant] = useState("default");
+  const [snackMessage, setSnackMessage] = useState("");
+  const { t } = useTranslation();
 
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
@@ -131,7 +140,7 @@ const useComputingTaskControlPanel = (props) => {
       } else {
         setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
       }
-    } else if(res?.data?.fn_new_calculation?.length !== 0 ){
+    } else if(!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation?.length !== 0 ){
       let isVector = res?.data?.fn_new_calculation[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
       setModelData({ "input": input !== null ? input : res.data.fn_new_calculation[0].in_jsonb, "output": res.data.fn_new_calculation[0].out_jsonb });
@@ -142,7 +151,19 @@ const useComputingTaskControlPanel = (props) => {
       } else {
         setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
       }
-    }else{
+    }
+    else if(res?.data?.fn_discard_draft?.length !== 0 ) {
+      let isVector = res?.data?.fn_discard_draft[0].is_vector_validation;
+      setIsVectorValidationRequired(isVector);
+      setModelData({ "input": input !== null ? input : res.data.fn_discard_draft[0].in_jsonb, "output": res.data.fn_discard_draft[0].out_jsonb });
+      setShowError(false);
+      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
+        setExecutionStatus(res?.data?.fn_discard_draft[0].last_execution_status);
+      } else {
+        setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
+      }
+    }
+    else{
       setModelData(initialData);
     }
   }
@@ -242,8 +263,33 @@ const useComputingTaskControlPanel = (props) => {
     setShowVectorGenerator(shouldShow);
   }
 
+  const handleDraftBtnClick = () => {
+    setConfirmationDialog(true);
+  }
+
+  const handleDiscardDraft = () => {
+    setIsLoading(true);
+    discardDraftChanges({
+      variables: {
+        "workspace_id": props.workspaceId,
+        "task_instance_id": props.taskInstanceId
+      }
+    }).then((res) => {
+      handlePanelResponseData(res,null);
+      setIsLoading(false);
+      setVariant(SUCCESS);
+      setSnackMessage(t("DiscardDraftMsg"));
+      setOpenSnack(true);
+    })
+    props.setIsDirty(false);
+  }
+  const handleSnackClose = (event, reason) => {
+    if (reason === CLICK_AWAY) return;
+    setOpenSnack(false);
+  };
+
   return {
-    handleVectorResults, modelData, anchorEl, open, panelToggle, calutating, displayPanel,
+    handleSnackClose,openSnack,variant,handleDiscardDraft,snackMessage,openConfirmationDialog,setConfirmationDialog, handleDraftBtnClick,handleVectorResults, modelData, anchorEl, open, panelToggle, calutating, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
