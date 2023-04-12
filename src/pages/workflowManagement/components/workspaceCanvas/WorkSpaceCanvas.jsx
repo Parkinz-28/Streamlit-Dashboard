@@ -120,7 +120,8 @@ const WorkSpaceCanvas = (props) => {
     displayConfirmationPopup,
     dataBindingNodes,
     setShowPaneContext,
-    setClicked
+    setClicked,
+    setContextEvent
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
@@ -151,7 +152,12 @@ const WorkSpaceCanvas = (props) => {
                 attributionPosition="top-right"
                 onDragOver={onDragOver}
                 onDrop={onDrop}
-                onNodeContextMenu={(event, node) => contextHandler(event, node)}
+                onNodeContextMenu={(event, node) =>{
+                  if(isDirty){
+                    setContextEvent(event);
+                  }
+                  contextHandler(event, node)
+                }}
                 onNodeDrag={onNodeDrag}
                 onMove={onPanMovement}
                 onNodeDoubleClick={(event, node) => openTextNode(event, node)}
@@ -173,6 +179,7 @@ const WorkSpaceCanvas = (props) => {
               </ReactFlow>
             </div>
             {openDrawer && <WorkspaceDrawer setClicked={setClicked} setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
+
             {(props.searchParams.get(EXPAND) || panel) && <ComputingTaskControlPanelView isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspaceId} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} getTaskNodeStatus={taskNodeStatus} searchParams={props.searchParams} setSearchParams={props.setSearchParams} nodes={nodes} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={openControlPanelClick}/>}
           </div>
         </ReactFlowProvider>

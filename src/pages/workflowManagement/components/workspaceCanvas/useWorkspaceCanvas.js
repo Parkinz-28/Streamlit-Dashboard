@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
 import { STAGE, STUDY } from "../../../../core/constants";
+import { NumberRegex} from "../../../../core/utilities/regex";
 const nodeTypes = {
   text: planeTextNode,
   task: TaskNode,
@@ -60,13 +61,15 @@ const useWorkspaceCanvas = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const [contextEvent,setContextEvent] = useState();
   const [clicked, setClicked] = useState(
     {
       isDrawerClicked: false,
       isTextLabelClicked: false,
       isStageClicked: false,
       isNodeClicked: false,
-      isStudyClicked: false
+      isStudyClicked: false,
+      isNodeRightClicked: false
     }
   )
 
@@ -534,6 +537,16 @@ const useWorkspaceCanvas = (props) => {
     setPanel(true);
   };
 
+  /*
+  *This function is created to set the position of the context menu and to set the openContext to true.
+  */
+  const setPositionAndOpenContextMenu = (e,node) => {
+      setPosition({ x: e.clientX, y: e.clientY })
+      setOpenContext(true)
+      setTaskNodeId(node.id)
+      setTaskNodeText(node.data.label);
+  }
+
   //on opening context menu previous states will be saved to the state
   const contextHandler = (e, node) => {
 
@@ -551,10 +564,16 @@ const useWorkspaceCanvas = (props) => {
     }
 
     if (node.type === NODE_TASK) {
-      setPosition({ x: e.clientX, y: e.clientY })
-      setOpenContext(true)
-      setTaskNodeId(node.id)
-      setTaskNodeText(node.data.label);
+        if(isDirty){
+          setConfirmationModalTrue();
+          setClicked(prevState => ({
+            ...prevState,
+            isNodeRightClicked: true
+          }))
+        }
+      else{
+        setPositionAndOpenContextMenu(e,node);
+      }
     }
   }
 
@@ -603,7 +622,7 @@ const useWorkspaceCanvas = (props) => {
     let maxValOFNode = Math.max.apply(Math, allTaskArray);
     let maxValOfAllNodes = Math.max.apply(Math, allNodesLabel);
 
-    let labelWithNoNumber = copiedNodeDetails.data.label.replace(/[0-9]/g, '');
+    let labelWithNoNumber = copiedNodeDetails?.data?.label?.replace(NumberRegex, '');
     let newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1}`;
 
 
@@ -731,6 +750,10 @@ const useWorkspaceCanvas = (props) => {
       if(openDrawer === false && clicked.isDrawerClicked) {
         setOpenDrawer(true);
       } 
+      else if(openContext === false && clicked.isNodeRightClicked){
+        const selectedNode = nodes.find((e) => e.selected === true)
+        setPositionAndOpenContextMenu(contextEvent,selectedNode)
+      }
       else if(clicked.isTextLabelClicked) {
         setAddText(true)
       }
@@ -897,7 +920,8 @@ const useWorkspaceCanvas = (props) => {
     dataBindingNodes,
     setDataBindingNodes,
     setShowPaneContext,
-    setClicked
+    setClicked,
+    setContextEvent
   };
 };
 
