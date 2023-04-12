@@ -136,7 +136,7 @@ const useComputingTaskControlPanel = (props) => {
       setInputMetaData(res.data.get_task_instance_data[0]?.input_metadata);
       setShowError(false);
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
-        setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
+        setExecutionStatus(res.data.get_task_instance_data[0].current_status);
       } else {
         setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
       }
@@ -147,7 +147,7 @@ const useComputingTaskControlPanel = (props) => {
       setShowError(false);
       
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id != parseInt(props.taskInstanceId)) {
-        setExecutionStatus(res.data.fn_new_calculation[0].last_execution_status);
+        setExecutionStatus(res.data.fn_new_calculation[0].current_status);
       } else {
         setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
       }
@@ -158,7 +158,7 @@ const useComputingTaskControlPanel = (props) => {
       setModelData({ "input": input !== null ? input : res.data.fn_discard_draft[0].in_jsonb, "output": res.data.fn_discard_draft[0].out_jsonb });
       setShowError(false);
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
-        setExecutionStatus(res?.data?.fn_discard_draft[0].last_execution_status);
+        setExecutionStatus(res?.data?.fn_discard_draft[0].current_status);
       } else {
         setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
       }
