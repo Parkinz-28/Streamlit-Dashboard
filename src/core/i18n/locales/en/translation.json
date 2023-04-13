@@ -218,7 +218,7 @@
     "ExecutationSuccess": "Execution Completed",
     "ExecutationFailed": "Execution Failed",
     "BindingTitle": "Data Binding to ",
-    "Task": "Task",
+    "Tasks": "Tasks",
     "Parameter": "Parameter",
     "Target": "Target",
     "Source": "Source",
@@ -290,9 +290,11 @@
     "Add":"Add",
     "Play":"Play",
     "SaveDraft": "Save Draft",
+    "ParameterWarningMsg": "A minimum of one Parameter needs to be selected",
     "noPrameterSelected": "There are no parameters selected in the previous screen.",
     "clickEdit": "Click edit to go back and add some.",
     "Vector": "Vector",
     "DiscardDraftMsg": "Changes are discarded successfully",
-    "Min/MaxandTolerances": "Min/Max and Tolerances"
+    "Min/MaxandTolerances": "Min/Max and Tolerances",
+    "NoTaskAvailableOnCanvas": "There are currently no other tasks on the canvas that Min/Max and Tolerances could be performed on."
 }

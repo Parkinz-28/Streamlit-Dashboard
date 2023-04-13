@@ -15,22 +15,24 @@ import { Close, Info, Search, Add } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
 import { DataModelView } from "../../../../components";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
-import { OUTPUT, INPUT, EXPAND, TASKID, DEFAULTVECTORTABNAME } from "../../../../core/constants";
+import { OUTPUT, INPUT, EXPAND, TASKID, DEFAULTVECTORTABNAME, NODE_TEXT, MINMAXTOLERANCES } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
-import ConfirmationDialogView from "../../../../components/confirmationDialog/ConfimationDialogView";
 import { MinMaxDialogView } from "../../../../components";
 import SaveDraftView from "./ComputingTaskActionPanel/SaveDraft/SaveDraftView";
+import ConfirmationDialogView from "../../../../components/confirmationDialog/ConfimationDialogView";
 
 import VectorGeneratorView from '../vectorGenerator/VectorGeneratorView'
 import { SnackBarView } from "../../../../components";
 
 function ComputingTaskControlPanelView(props) {
-  const { handleSnackClose,openSnack,variant,snackMessage,handleDiscardDraft,openConfirmationDialog,setConfirmationDialog,handleDraftBtnClick,handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
+  const { handleSnackClose,openSnack,variant,snackMessage,handleDiscardDraft,setConfirmationDialog,handleDraftBtnClick,handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
     setInputData, setOutputData, loadingInOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, setNewCalculateButtonVisible,
-    newCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleShowHideVectorGenerator, showVectorGenerator, inputMetaData, setInputMetaData } = useComputingTaskControlPanel(props);
-
+    newCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleShowHideVectorGenerator, showVectorGenerator, inputMetaData, setInputMetaData,openConfirmationDialog, handleSaveConfirmation,
+    openSaveConfirmation, setSaveConfirmation } = useComputingTaskControlPanel(props);
+    
     const isVectorGenerated = Object.keys(inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {}).length > 0;
+    const nodeLength = props?.nodes && props?.nodes.length && props?.nodes?.filter(v => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES);
 
     const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle:{
@@ -136,7 +138,8 @@ function ComputingTaskControlPanelView(props) {
       marginBottom: "30px"
     },
     buttonsGroup: {
-      backgroundColor: `${theme.hv.palette.atmosphere.atmo2}`
+      backgroundColor: `${theme.hv.palette.atmosphere.atmo2}`,
+      marginBottom: "10px"
     },
     buttonsWrapper: {
       display: "flex",
@@ -232,9 +235,10 @@ function ComputingTaskControlPanelView(props) {
           {props.taskId === TASKID ? (
             <div className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter}`}>
             <img src={ICONS.ATTHERATE} className={classes.iconStyle} />
-              <HvButton category="ghost" onClick={() => onAddParameterClick()} startIcon={<Add />} className={classes.buttonsGroup}>
+              <HvButton category="ghost" disabled={nodeLength.length > 0 ? false : true} onClick={() => onAddParameterClick()} startIcon={<Add />} className={classes.buttonsGroup}>
                 {t("AddParameters")}
               </HvButton>
+             {!nodeLength.length && <HvTypography variant="placeholderText">{t("NoTaskAvailableOnCanvas")}</HvTypography>}
             </div>
           ) : (
             <div className={classes.inputOutputContainer}>
@@ -267,6 +271,7 @@ function ComputingTaskControlPanelView(props) {
           )}
         </HvPanel>
       }
+      {openSaveConfirmation && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openSaveConfirmation} setConfirmationMsg={setSaveConfirmation} messageId={t("UnSavedCanvas")} />}
       {openMinMaxDialog && <MinMaxDialogView open={openMinMaxDialog} closeDialog={closeMinMaxDialog} nodes={props.nodes}/> } 
       {showVectorGenerator && <VectorGeneratorView modelInput={modelData.input} handleShowHideVectorGenerator={handleShowHideVectorGenerator} setVectorResults={handleVectorResults} setInputMetaData={setInputMetaData} inputMetaData={inputMetaData}></VectorGeneratorView>}
       <SnackBarView

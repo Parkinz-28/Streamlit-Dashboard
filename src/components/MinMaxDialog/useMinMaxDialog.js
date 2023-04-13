@@ -21,13 +21,13 @@ const useMinMaxDialog = (props) => {
     const { t } = useTranslation();
 
 
-/**
- * Schema to display validation message
-*/
+    /**
+     * Form Validation schema
+    */
     let schemaDetails = {
         taskFiled: yup.string().required(t("taskFiled")),
-        subTask: yup.string().required(t("SelectSubTask")),
-        parameter: yup.string().required(t("SelectSubTask"))
+        subTask: yup.array().min(1, t("SelectSubTask")).required(t("SelectSubTask")),
+        parameter: yup.array().min(1, t("ParameterWarningMsg")).required(t("ParameterWarningMsg")),
     };
 
     const schema = yup.object().shape(schemaDetails);
@@ -37,10 +37,25 @@ const useMinMaxDialog = (props) => {
         formState: { errors },
         control,
         setValue,
-        clearErrors
     } = useForm({
         resolver: yupResolver(schema),
     });
+    
+    /**
+     * To Get checked parameters from object
+     *  @param {*} value 
+    */
+    const getSelectedParameter = (object) => {
+        const checkedData = [];
+        object.forEach(group => {
+          Object.values(group).forEach(parameter => { 
+            if (parameter.type === PARAMETER && parameter.checked) { 
+              checkedData.push(parameter);
+            }
+          });
+        });
+        return checkedData;
+      }
 
     useEffect(() => {
         if (nodes) {
@@ -48,57 +63,64 @@ const useMinMaxDialog = (props) => {
         }
     }, [nodes]);
 
-/**
- * To Process node data, filter the nodes to remove text node and MinMax node and to sort and remove duplicate
-*/
+    /**
+     * To Process node data, filter the nodes to remove text node and MinMax node and to sort and remove duplicate
+    */
     const getTaskExecution = (nodes) => {
         const filteredData = nodes.filter(v => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES);
         const getValues = filteredData.map(d => ({ label: d.data.taskName, id: d.data.id, workspaceid: d.data.workspaceId, taskid: d.data.taskId, selected: false }))
-        .sort((a, b) => a.label.localeCompare(b.label));
+            .sort((a, b) => a.label.localeCompare(b.label));
         let removeDuplicate = getValues.filter((obj, index, self) => self.findIndex((t) => t.label === obj.label) === index);
         setTask([...removeDuplicate]);
     }
 
-/**
- * To handle Task Executable drop down change
-*/    
-    const handleTaskChange = (e) => {
-        const selected = task.map(v => {
-            if (v.id === e.id) {
-                return { ...v, selected: !v.selected }
-            } else {
-                return { ...v, selected: false }
-            }
-        });
-        setTask(selected);
-        setTaskSelected(true);
-        const filteredData = selected.filter(v => v.selected);
-        const subTask = nodes.filter(v => v.data.taskName === filteredData[0].label)
-            .map(d => ({ label: d.data.label, id: d.data.id, workspaceid: d.data.workspaceId, taskid: d.data.taskId, selected: false }))
-            .sort((a, b) => a.label.localeCompare(b.label));
-        setSelectSubTask(subTask);
-        setSelectSubChecked([]);
-        getTaskDetailsOutput(filteredData);
-        setIsDirty(true);
+    /**
+     * To handle Task Executable drop down change
+    */
+    const handleTaskChange = (e, item) => {
+        if (e && e.selected) {
+            const selected = task.map(v => {
+                if (v.id === e.id) {
+                    return { ...v, selected: true }
+                } else {
+                    return { ...v, selected: false }
+                }
+            });
+            setTask(selected);
+            setTaskSelected(true);
+            const filteredData = selected.filter(v => v.selected);
+            const subTask = filteredData.length > 0 && nodes.filter(v => v.data.taskName === filteredData[0].label)
+                .map(d => ({ label: d.data.label, id: d.data.id, workspaceid: d.data.workspaceId, taskid: d.data.taskId, selected: false }))
+                .sort((a, b) => a.label.localeCompare(b.label));
+            setSelectSubTask(subTask);
+            setSelectSubChecked([]);
+            getTaskDetailsOutput(filteredData);
+            setIsDirty(true);
+        }
+        else {
+            setSelectSubTask([]);
+            setTaskSelected(false);
+            setSelectSubChecked([]);
+        }
     }
 
-/**
- * To open Task drop donw list on focus
-*/   
+    /**
+     * To open Task drop donw list on focus
+    */
     const handleOpenDropDown = () => {
         setOpenSubTask(true);
     }
 
-/**
- * To Close Task drop donw list on blur
-*/  
+    /**
+     * To Close Task drop donw list on blur
+    */
     const handleCloseDropDown = () => {
         setOpenSubTask(false);
     }
 
-/**
- * To handle Task drop down change
-*/      
+    /**
+     * To handle Task drop down change
+    */
     const handleSubTaskChange = (val) => {
         const selected = selectSubTask.map(v => {
             if (v.label === val) {
@@ -111,12 +133,12 @@ const useMinMaxDialog = (props) => {
         const getFiltered = selected.filter(v => v.selected);
         setSelectSubChecked(getFiltered);
         setIsDirty(true);
-        setValue("subTask", val, { shouldValidate: true });
+        setValue("subTask", getFiltered, { shouldValidate: true });
     }
 
-/**
- * API call to get node output data
-*/     
+    /**
+     * API call to get node output data
+    */
     const getTaskDetailsOutput = (data) => {
         getTaskDetailsOut({
             variables: {
@@ -134,9 +156,9 @@ const useMinMaxDialog = (props) => {
         });
     }
 
-/**
- * To Process API data 
-*/       
+    /**
+     * To Process API data 
+    */
     const getParameterData = (res) => {
         if (res?.data?.get_task_instance_data?.length > 0) {
             const data = res?.data?.get_task_instance_data[0]?.out_jsonb;
@@ -146,9 +168,9 @@ const useMinMaxDialog = (props) => {
         }
     }
 
-/**
- * To Process API data from Object to Array
-*/     
+    /**
+     * To Process API data from Object to Array
+    */
     const processObjectToArray = (modelData) => {
         if (modelData !== undefined && modelData !== null) {
             let output = [];
@@ -157,14 +179,14 @@ const useMinMaxDialog = (props) => {
                 if (Object.keys(value).length) {
                     output.push(value, key);
                 }
-            })
+            });
             return output;
         }
     };
 
-/**
- * To Filter data Based on Group
-*/     
+    /**
+     * To Filter data Based on Group
+    */
     const getFilteredData = (data) => {
         let output = data.filter(item => { return item.type === GROUP });
         const modifiedObject = output.map(group => {
@@ -180,12 +202,12 @@ const useMinMaxDialog = (props) => {
         return output;
     };
 
-/**
- * To handle parameter checkBox change
-*/   
+    /**
+     * To handle parameter checkBox change
+    */
     const parametercheckedChange = (e) => {
         const modifiedObject = parameter.map(group => {
-            const modifiedGroup = { ...group }; 
+            const modifiedGroup = { ...group };
             Object.keys(modifiedGroup).forEach(key => {
                 if (modifiedGroup[key].type === PARAMETER && modifiedGroup[key].displayName === e.target.value) {
                     modifiedGroup[key].checked = !modifiedGroup[key].checked;
@@ -193,67 +215,68 @@ const useMinMaxDialog = (props) => {
             });
             return modifiedGroup;
         });
-        setIsDirty(true);
         setParameter(modifiedObject);
+        const selectedParameter = getSelectedParameter(modifiedObject);
+        setValue("parameter", selectedParameter, { shouldValidate: true });
+        setIsDirty(true);
     }
 
-/**
- * To Submit form data
-*/    
+    /**
+     * To Submit form data
+    */
     const onSubmit = (value) => {
         if (errors.length) {
             return;
         }
     }
 
-/**
-* Function to display error message
-*/
+    /**
+    * Function to display error message
+    */
     const parseStatus = (name) => {
         return errors?.[name] ? INVALID : VALID;
     };
 
-/**
-* Function to display error message
-*/
+    /**
+    * Function to display error message
+    */
     const parseStatusMessage = (name) => {
         return errors?.[name]?.message || "";
     };
 
-/**
-* Function to close Dialog on Dirty check
-*/
+    /**
+    * Function to close Dialog on Dirty check
+    */
     const onMinMaxCloseClick = () => {
-        if(isDirty){
+        if (isDirty) {
             setConfirmationDialog(true);
         }
-        else{
-         props.closeDialog();
+        else {
+            props.closeDialog();
         }
     }
 
-/**
-* Function to close confirmation popup
-*/
+    /**
+    * Function to close confirmation popup
+    */
     const onConfirmationClick = () => {
         setIsDirty(true);
         props.closeDialog();
     }
 
     return {
-        onMinMaxCloseClick, 
-        task, handleTaskChange, 
-        handleSubTaskChange, selectSubTask, 
-        parameter, openSubTask, handleCloseDropDown, 
-        handleOpenDropDown, selectSubTaskChecked, 
-        handleSubmit, onSubmit, control, 
-        parseStatus, parseStatusMessage, 
-        setValue, taskSelected, 
-        parametercheckedChange, loading, 
+        onMinMaxCloseClick,
+        task, handleTaskChange,
+        handleSubTaskChange, selectSubTask,
+        parameter, openSubTask, handleCloseDropDown,
+        handleOpenDropDown, selectSubTaskChecked,
+        handleSubmit, onSubmit, control,
+        parseStatus, parseStatusMessage,
+        setValue, taskSelected,
+        parametercheckedChange, loading,
         openConfirmationDialog,
         setConfirmationDialog,
-        setIsDirty,
-        onConfirmationClick
+        setIsDirty, onConfirmationClick
     };
 }
 

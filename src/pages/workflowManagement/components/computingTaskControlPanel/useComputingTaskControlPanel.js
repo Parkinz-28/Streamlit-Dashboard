@@ -33,6 +33,7 @@ const useComputingTaskControlPanel = (props) => {
   const [newCalculateButtonVisible,setNewCalculateButtonVisible] = useState(false);
   const [discardDraftChanges] = useMutation(DISCARD_DRAFT_CHANGES);
   const [isLoading, setIsLoading] = useState(false);
+  const [openSaveConfirmation, setSaveConfirmation] = useState(false);
   const [inputMetaData, setInputMetaData] = useState({});
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState("default");
@@ -193,8 +194,19 @@ const useComputingTaskControlPanel = (props) => {
    * To Open the MinMax Dialog on Add Parameters click
 */  
   const onAddParameterClick = () => {
+    if(!props.saveButton){
+      setSaveConfirmation(!props.saveButton);
+    }
+    else{
+      setOpenMinMaxDialog(true);
+    }
+  }
+
+  const handleSaveConfirmation = () => {
+    props.handleSaveClick();
     setOpenMinMaxDialog(true);
   }
+
 
 /**
    * To Close the MinMax Dialog
@@ -293,7 +305,7 @@ const useComputingTaskControlPanel = (props) => {
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
-    setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog
+    setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation
   };
 };
 
