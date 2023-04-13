@@ -194,8 +194,12 @@ const useDataBinding = (props) => {
           setSourceTargetUnit(true);
           setValue(t("TargetUnitOperatorValue"), "*", { shouldValidate: true });
           setOperatorList(INITIAL_OPERATOR_VALUE);
+          setValue(t("targetUnitValue"), unitTargetValue && targetValue != t("BoundDataMsg")? unitTargetValue : 1, { shouldValidate: true });
+          setUnitTargetValue(unitTargetValue && targetValue != t("BoundDataMsg")? unitTargetValue: 1);
+        }else{
           setValue(t("targetUnitValue"), 1, { shouldValidate: true });
           setUnitTargetValue(1);
+          setSourceTargetUnit(false);
         }
       };
     }else{
@@ -203,12 +207,12 @@ const useDataBinding = (props) => {
       setTargetValue(t("BoundDataMsg"));
       setUnitTargetValue(1);
     };
-  }, [paramValue]);
+  }, [paramValue,targetUnit]);
 
   useEffect(() => {
     const pVal = paramValue?.split("(")[0]?.trim();
     const val = output[pVal]?.VALUE;
-    if (sourceTargetUnit && targetValue != t("BoundDataMsg") && unitTargetValue ) {
+    if (sourceTargetUnit && targetValue != t("BoundDataMsg") && unitTargetValue && targetUnit) {
       let result;
       if(val && !isNaN(val) && !isNaN(unitTargetValue)){
         try{
@@ -228,7 +232,7 @@ const useDataBinding = (props) => {
     }else if( unitTargetValue === '' || unitTargetValue === undefined){
       setTargetValue(val);
     }
-  }, [unitTargetValue, operator]);
+  }, [unitTargetValue, operator, targetUnit]);
 
   const parseStatus = (name) => {
     return errors?.[name] ? INVALID : VALID;
