@@ -12,16 +12,12 @@ mutation CreateWorkSpace($objects:[workspace_insert_input!]!)
 }`;
 
 
-export const UPDATE_WORKSPACE = gql`mutation UpdateWorkSpaceJSON($workspaceid : Int!,$workspacejson:jsonb) {
-    update_workspace(where: {workspace_id:{_eq:$workspaceid}},
-    _set:{workspace_jsonb: $workspacejson}
-    )
-    {
-      returning{
-        workspace_id
-      }
-    }
-  }`;
+export const UPDATE_WORKSPACE = gql`mutation SaveWorkspaceDetail($workspaceid: Int!, $workspacejson: jsonb!) {
+  fun_insert_task_instance(args: {workspaceid: $workspaceid, workspacejsonb: $workspacejson})
+  {
+    workspace_id
+  }
+}`;
   export const REQUEST_CANCELLATION = gql`
 mutation Request_Cancellation($workspaceid: Int!, $taskinstanceid: Int!) {
   fn_request_cancellation(args: {workspaceid: $workspaceid, taskinstanceid: $taskinstanceid}) {
