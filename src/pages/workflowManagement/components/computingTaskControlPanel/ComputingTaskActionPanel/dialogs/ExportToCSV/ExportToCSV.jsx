@@ -104,7 +104,7 @@ const ExportToCSV = (props) => {
 
                 <HvDialogActions className={styling.dialogAction}>
                     <HvButton id="cancel" category="ghost" onClick={onDownloadCloseClick}>{t("Cancel")}</HvButton>
-                    <CSVLink {...csvLink} className={styling.csvLinkButton} onClick={() => getTimeandDate()}>
+                    <CSVLink {...csvLink} separator={";"} className={styling.csvLinkButton} onClick={() => getTimeandDate()}>
                     <HvButton id="Export" category="primary">{t("Export")}</HvButton>
                     </CSVLink>
                 </HvDialogActions>
