@@ -38,7 +38,7 @@ const useDataBinding = (props) => {
   const [snackMessage, setSnackMessage] = useState('');
   const [targetUnit,setTargetUnit] = useState('');
   const [invalidTaskName, setInvalidTaskName] = useState(false);
-  
+  const [invalidParameter, setInvalidParameter] = useState(false);
   // Fill all node details in suggestion
   props.nodes?.filter((arr) => {
     if (arr.type === TASK.toLowerCase() && !arr.selected) {
@@ -184,7 +184,7 @@ const useDataBinding = (props) => {
         setTargetValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
         setSourceParamValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
         setSourceParamUnitValue(output[pVal].guiunit ? output[pVal].guiunit : "");
-        if (targetUnit && output[pVal].guiunit && targetUnit !== output[pVal].guiunit) {
+        if (!invalidParameter && targetUnit && output[pVal].guiunit && targetUnit !== output[pVal].guiunit) {
           setSourceTargetUnit(true);
           setValue(t("TargetUnitOperatorValue"), "*", { shouldValidate: true });
           setOperatorList(INITIAL_OPERATOR_VALUE);
@@ -201,7 +201,7 @@ const useDataBinding = (props) => {
       setTargetValue(t("BoundDataMsg"));
       setUnitTargetValue(1);
     };
-  }, [paramValue,targetUnit]);
+  }, [paramValue,targetUnit, invalidParameter]);
 
   useEffect(() => {
     const pVal = paramValue?.split("(")[0]?.trim();
@@ -223,8 +223,8 @@ const useDataBinding = (props) => {
         setTargetValue(result);
         setValue(BIND_VALUE, result, { shouldValidate: true });
       }
-    }else if( unitTargetValue === '' || unitTargetValue === undefined){
-      setTargetValue(val);
+    }else if( (unitTargetValue === '' || unitTargetValue === undefined) && targetValue !== EMPTY_VAL){
+      setTargetValue(val)
     }
   }, [unitTargetValue, operator, targetUnit]);
 
@@ -272,8 +272,9 @@ const useDataBinding = (props) => {
       setSnackMessage(t("NotSupportedDataBinding"));
       setOpenSnack(true);
     }
-    else {  
+    else { 
       setOpenParam(false);
+      setInvalidParameter(false);
       setParamValue(val.label);
       inputParamRef?.current?.focus();
       focusNextElement();
@@ -293,6 +294,19 @@ const useDataBinding = (props) => {
     props.setSourceNodeName("");
   };
 
+  //This function is created to check weather parameter entered in textbox is correct parameter or not
+  const parameterValidation = (e,paramValues,value) => {
+    let param = paramValues.find((item) => {
+      return item.label === value
+    })
+    if(param && param.label === value){
+      setInvalidParameter(false);
+    }else{
+      setInvalidParameter(true);
+    }
+    handleParamChange(e,value);
+  }
+
   const onSubmit = (data) => {
     const matches = parameter.filter((v) => v?.label?.toUpperCase() === paramValue.toUpperCase());
     const selectedSourceNode = props?.nodes?.filter(obj =>
@@ -310,7 +324,7 @@ const useDataBinding = (props) => {
     setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, setUnitTargetValue,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
     onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, operator, unitTargetValue, operatorList,
-    handleSnackClose, openSnack, variant, snackMessage,setTargetUnit,invalidTaskName,setInvalidTaskName
+    handleSnackClose, openSnack, variant, snackMessage,setTargetUnit,invalidTaskName,setInvalidTaskName, invalidParameter,parameterValidation 
   };
 
 };

@@ -161,9 +161,9 @@ const DataBindingView = (props) => {
   const classes = useStyles();
   const appStyles = defaultAppStyles();
   const { handleTaskChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
-    inputRef, setOpen, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
+    inputRef, setOpen, inputParamRef, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, 
-    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit, operatorList, handleSnackClose, openSnack, variant, snackMessage,setTargetUnit, invalidTaskName, setInvalidTaskName} = useDataBinding(props);
+    setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit, operatorList, handleSnackClose, openSnack, variant, snackMessage,setTargetUnit, invalidTaskName, setInvalidTaskName, invalidParameter,parameterValidation} = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.status === 'Success' ? parser(`<span></span>${data.label}`) : parser(`<strong></strong>${data.label}`), taskId: data.taskId }));  
 
@@ -260,7 +260,9 @@ const DataBindingView = (props) => {
                             value={paramValue}
                             inputRef={inputParamRef}
                             placeholder={t("Parameter")}
-                            onChange={handleParamChange}
+                            onChange={(e,val)=>{
+                              parameterValidation(e,paramValues,val)
+                            }}
                             className={appStyles.inputDefaultStyle}
                             status={parseStatus(name)}
                             autoComplete="off"
@@ -282,7 +284,7 @@ const DataBindingView = (props) => {
                         onSuggestionSelected={handleParamSelection}
                         suggestionValues={paramValues}
                       />
-                      {paramValues.length === 0 && paramValue !== "" && (
+                      {((paramValues.length === 0 && paramValue !== "")|| (paramValues.length > 0 && paramValue !== "" && invalidParameter)) && (
                         <div className={classes.emptyParamSuggestionStyle}>
                           <HvEmptyState message={t("InvalidParameterMessage")} icon={<img src={ICONS.INFORMATION} />} />
                         </div>
