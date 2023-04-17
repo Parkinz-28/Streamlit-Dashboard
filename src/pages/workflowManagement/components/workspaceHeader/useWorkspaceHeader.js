@@ -25,7 +25,7 @@ const useWorkspaceHeader = (props) => {
     if(props.isDirty=== true) {
       props.handleConfirmationModal();
       props.setClicked(prevState => ({
-        ...prevState,
+        ...props.initialClickedData,
         isStudyClicked: true
       }));
       if (data?.study_id !== props.studyId) {
@@ -57,7 +57,7 @@ const useWorkspaceHeader = (props) => {
     if(props.isDirty=== true) {
       props.handleConfirmationModal();
       props.setClicked(prevState => ({
-        ...prevState,
+        ...props.initialClickedData,
         isStageClicked: true
       }));
       if (props.stage !== selection.data) {

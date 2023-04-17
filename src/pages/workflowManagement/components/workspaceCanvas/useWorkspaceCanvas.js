@@ -62,16 +62,15 @@ const useWorkspaceCanvas = (props) => {
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [contextEvent,setContextEvent] = useState();
-  const [clicked, setClicked] = useState(
-    {
-      isDrawerClicked: false,
-      isTextLabelClicked: false,
-      isStageClicked: false,
-      isNodeClicked: false,
-      isStudyClicked: false,
-      isNodeRightClicked: false
-    }
-  )
+  const initialClickedData = {
+    isDrawerClicked: false,
+    isTextLabelClicked: false,
+    isStageClicked: false,
+    isNodeClicked: false,
+    isStudyClicked: false,
+    isNodeRightClicked: false
+  }
+  const [clicked, setClicked] = useState(initialClickedData)
 
   useEffect(() => {
     if (workSpaceSliceInfo.projectIconClick && !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
@@ -328,7 +327,7 @@ const useWorkspaceCanvas = (props) => {
     if(isDirty === true) {
       setConfirmationModalTrue();
       setClicked(prevState => ({
-        ...prevState,
+        ...initialClickedData,
         isDrawerClicked: true
       }))
     } else {
@@ -345,7 +344,7 @@ const useWorkspaceCanvas = (props) => {
     if(isDirty === true) {
       setConfirmationModalTrue();
       setClicked(prevState => ({
-        ...prevState,
+        ...initialClickedData,
         isNodeClicked: true
       }))
     }
@@ -567,7 +566,7 @@ const useWorkspaceCanvas = (props) => {
         if(isDirty){
           setConfirmationModalTrue();
           setClicked(prevState => ({
-            ...prevState,
+            ...initialClickedData,
             isNodeRightClicked: true
           }))
         }
@@ -759,6 +758,8 @@ const useWorkspaceCanvas = (props) => {
       }
       else if(clicked.isStageClicked) {
         props.setStage(stageData);
+        props.setStudyFlag(!props.studyFlag);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}`)
       }
       else if(clicked.isNodeClicked) {
         const selectedNode = nodes.find((e) => e.selected === true)
@@ -843,7 +844,7 @@ const useWorkspaceCanvas = (props) => {
     if(isDirty === true) {
       setConfirmationDialog(true);
       setClicked(prevState => ({
-        ...prevState,
+        ...initialClickedData,
         isTextLabelClicked: !clicked.isTextLabelClicked
       }))
     }
@@ -921,7 +922,8 @@ const useWorkspaceCanvas = (props) => {
     setDataBindingNodes,
     setShowPaneContext,
     setClicked,
-    setContextEvent
+    setContextEvent,
+    initialClickedData
   };
 };
 

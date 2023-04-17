@@ -157,7 +157,7 @@ export const NODE_TASK = "task"
 export const ROWS = {
     ONE_ROW: 1,
     TWO_ROW: 2,
-    THREE_ROW: 3
+    FOUR_ROW: 4
 }
 export const DROP_EFFECT = "move"
 export const GUIUNIT = "guiunit"

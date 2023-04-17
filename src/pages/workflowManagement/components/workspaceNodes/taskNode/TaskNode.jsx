@@ -156,7 +156,8 @@ const TaskNode = (props) => {
     handleSnackClose,
     snackMessage,
     setText,
-    text
+    text,
+    handleKeyDown
    } = useTaskNode(props);
 
   const { t } = useTranslation();
@@ -262,15 +263,17 @@ const Spinner = styled.div`
             value={text}
             placeholder={t("EnterLabel")}
             onClick={(e) => onClickEvnt(e)}
-            onChange={(e) => {setText(e.target.value)}}
+            onChange={(e) => setText(e.target.value)}
             readOnly={disabled}
             onDoubleClick={() => onDoubleClick()}
+            onKeyDown={(e) =>handleKeyDown(e)}
+            maxlength="49"
             onBlur={(e) => onBlurhandler(e)}
             rows={
               props?.data?.label?.length <= 16
                 ? ROWS.ONE_ROW
                 : props?.data?.label?.length <= 32
-                  ? ROWS.TWO_ROW : ROWS.THREE_ROW
+                  ? ROWS.TWO_ROW : ROWS.FOUR_ROW
             }
             spellCheck="false"
           />
