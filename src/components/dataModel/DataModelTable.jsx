@@ -38,13 +38,12 @@ import { useDispatch, useSelector } from "react-redux";
 function DataModelTable(props) {
     const { t } = useTranslation();
     const dispatch = useDispatch();
-    const [tempText, setTempText] = useState({});
 
     const { getFilterData, updateModelJson, displayJson, showTextModel, handleEditTextClick, handleCancelDialog, 
         editInputInfo, setShowTextModel, updateJson, updateBindingDataInJson, handleBinidngBtnClick,setOpenDataBindingDialog,
         openDataBindingDialog, bindingItemData, setBindingItemData, unitValue, setUnitValue, sourceNodeName, setSourceNodeName, 
         title, boundDataCallBack, openSnack, handleSnackClose, snackMessage, variant, hasBinding, boundedPathValue, boundedValue,
-        handleBindNavigation, handleBindingRightClick, anchorEl, setAnchorEl, boundedPath, handleIsDirty, parameter, setParameter, updateValue } = useDataModel(props);
+        handleBindNavigation, handleBindingRightClick, anchorEl, setAnchorEl, boundedPath, handleIsDirty, parameter, setParameter, updateValue, tempText, setTempText } = useDataModel(props);
 
     const currentExecutingStatus = (props.executionStatus === taskExecutionStatus.Initiated || props.executionStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating);
     const isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)

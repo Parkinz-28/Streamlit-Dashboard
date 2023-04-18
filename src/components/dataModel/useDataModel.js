@@ -29,6 +29,7 @@ const useDataModel = (props) => {
   const [title, setTitle] = useState("");
   const [anchorEl, setAnchorEl] = useState(null);
   const [parameter, setParameter] = useState([]);
+  const [tempText, setTempText] = useState({});
   const { t } = useTranslation();
   const dispatch = useDispatch();
 
@@ -78,8 +79,8 @@ const useDataModel = (props) => {
           pNode[nodeKey].push(processedNode);
       }
       if (key === BINDING) {
-        if (pNode?.databinding !== null) {
-          pNode.value.value = getEvaluatedValue(pNode?.databinding);
+        if (pNode?.binding !== null) {
+          pNode.value.value = getEvaluatedValue(pNode?.binding);
         }
       }
     });
@@ -193,7 +194,7 @@ const useDataModel = (props) => {
             let bindingPath = splitPath.join('.');
             splitPath.splice(splitPath.length - 2, 2, [IS_ERROR_MESSAGE]);
             let errorPath = splitPath.join('.');
-            updateValue("", splitPath[0], splitPath[1], "value");
+            updateValue(null, splitPath[0], splitPath[1], "value", true);
             deleteModelDataJson(splitPath.splice(0, 2), BINDING, props.modelData);
             setPropValue(modelData, valuePath, '');
             setPropValue(modelData, bindingPath, null);
@@ -440,11 +441,16 @@ const handleBinidngBtnClick = (parameter) =>{
   }
 }
   
-const updateValue = (value, groupKey, valueKey, category) => {
-    const index = parameter.findIndex((e)=>e.groupKey === groupKey)
+const updateValue = (value, groupKey, valueKey, category, conditionalDelete = false) => {
+  const index = parameter.findIndex((e) => e.groupKey === groupKey);
     const newItems = [...parameter]
     newItems[index][valueKey][category].value = value;
     setParameter(newItems);
+  if (conditionalDelete) {
+    const groupIndex = parameter.sort((a, b) => a.order - b.order).findIndex((e) => e.groupKey === groupKey);
+    const paramIndex = Object.entries(parameter[groupIndex]).filter(parameter => parameter[1]?.type === PARAMETER).sort((a, b) => a[1]?.order - b[1]?.order).findIndex((e) => e[0] === valueKey);
+      setTempText({ value: value, index: paramIndex, groupIndex: groupIndex });
+  }
 }
 
   return {
@@ -485,7 +491,9 @@ const updateValue = (value, groupKey, valueKey, category) => {
     handleIsDirty,
     parameter,
     setParameter,
-    updateValue
+    updateValue,
+    tempText,
+    setTempText
   };
 };
 
