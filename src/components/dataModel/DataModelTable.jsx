@@ -205,6 +205,7 @@ function DataModelTable(props) {
                         const value = e.target.value.trim();
                         updateValue(value, parameter.groupKey, parameter.valueKey, "value");
                         updateModelJson(parameter.value, value, true);
+                        handleIsDirty();
                     }}
                     endAdornment={<DropRightXS
                         className={styling.inputEditIconStyle}
