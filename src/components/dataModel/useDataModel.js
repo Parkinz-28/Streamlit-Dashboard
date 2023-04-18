@@ -449,7 +449,9 @@ const updateValue = (value, groupKey, valueKey, category, conditionalDelete = fa
   if (conditionalDelete) {
     const groupIndex = parameter.sort((a, b) => a.order - b.order).findIndex((e) => e.groupKey === groupKey);
     const paramIndex = Object.entries(parameter[groupIndex]).filter(parameter => parameter[1]?.type === PARAMETER).sort((a, b) => a[1]?.order - b[1]?.order).findIndex((e) => e[0] === valueKey);
+    setTimeout(() => {
       setTempText({ value: value, index: paramIndex, groupIndex: groupIndex });
+    }, 100);
   }
 }
 
