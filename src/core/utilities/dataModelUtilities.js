@@ -86,11 +86,17 @@ export const isVectorHasAllValidEntries = (input, isComplexAllowed) => {
 
   const isComplexNumberValid = (entry, isComplexAllowed) => { return isComplexAllowed ? isValidComplexNumber(entry) : false }
 
-  if (input?.toString().includes("\"") || input?.toString().includes("'")) {
+  if (input?.toString().includes("\"") || input?.toString().includes("'") || input === "," || input === ";") {
     return false;
   }
   if(!isValidVectorByIgnoreLastComma(input)){
     return false;
+  }
+  if (input?.toString().includes(",") && input?.toString().includes(";")) {
+    const lastCharecter = input[input.length - 1];
+    if (lastCharecter === ',') {
+      return false;
+    }
   }
 
   const inputRowStrings = splitByChar(input,';'); 

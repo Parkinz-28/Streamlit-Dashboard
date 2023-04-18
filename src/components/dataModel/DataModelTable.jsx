@@ -37,14 +37,14 @@ import { useDispatch, useSelector } from "react-redux";
 
 function DataModelTable(props) {
     const { t } = useTranslation();
-    const [parameter, setParameter] = useState([]);
     const dispatch = useDispatch();
+    const [tempText, setTempText] = useState({});
 
     const { getFilterData, updateModelJson, displayJson, showTextModel, handleEditTextClick, handleCancelDialog, 
         editInputInfo, setShowTextModel, updateJson, updateBindingDataInJson, handleBinidngBtnClick,setOpenDataBindingDialog,
         openDataBindingDialog, bindingItemData, setBindingItemData, unitValue, setUnitValue, sourceNodeName, setSourceNodeName, 
         title, boundDataCallBack, openSnack, handleSnackClose, snackMessage, variant, hasBinding, boundedPathValue, boundedValue,
-        handleBindNavigation, handleBindingRightClick, anchorEl, setAnchorEl, boundedPath, handleIsDirty } = useDataModel(props);
+        handleBindNavigation, handleBindingRightClick, anchorEl, setAnchorEl, boundedPath, handleIsDirty, parameter, setParameter, updateValue } = useDataModel(props);
 
     const currentExecutingStatus = (props.executionStatus === taskExecutionStatus.Initiated || props.executionStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating);
     const isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)
@@ -105,8 +105,7 @@ function DataModelTable(props) {
     // };
 
     const getAccordion = () => {
-        return parameter.sort((a,b) => a.order - b.order).map(group => {
-            // console.log((group))
+        return parameter.sort((a,b) => a.order - b.order).map((group, groupIndex) => {
             return (
                 <Accordion
                     className={styling.accordionHeader}
@@ -122,24 +121,15 @@ function DataModelTable(props) {
                     </AccordionSummary>
                     <AccordionDetails className={styling.dataAccordionTable}>
                         {Object.entries(group).filter(parameter => parameter[1]?.type === PARAMETER).sort((a,b) => a[1]?.order - b[1]?.order).map((parameter, index) => {
-                                return getCheckBoxAndParameter({ ...parameter[1], valueKey: parameter[0], groupKey: group.groupKey })
+                                return getCheckBoxAndParameter({ ...parameter[1], valueKey: parameter[0], groupKey: group.groupKey }, index, groupIndex)
                         })}
                     </AccordionDetails>
                 </Accordion>
             )
         })
-
     }
 
-    const updateValue = (value, groupKey, valueKey, category) => {
-        const index = parameter.findIndex((e)=>e.groupKey === groupKey)
-        const newItems = [...parameter]
-        newItems[index][valueKey][category].value = value;
-        setParameter(newItems);
-    }
-
-    const getCheckBoxAndParameter = (parameter) => {
-        // console.log("parameter", parameter)
+    const getCheckBoxAndParameter = (parameter, index, groupIndex) => {
         return (
             <HvGrid item md={12} lg={12} xl={12} className={styling.rightBase} data-error = {(parameter.isErrorMessages && parameter.isErrorMessages.length)?true:false}>
                 <div className={styling.parameterDisplayName}>
@@ -172,40 +162,23 @@ function DataModelTable(props) {
                 />
                 </div> : (parameter[parameter.valueKey] && parameter[parameter.valueKey]?.ui_type === "Dropdown") &&
 
- <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.singleDropDown:styling.dropdownProperty}>
-
- <HvDropdown
-
- disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[parameter.valueKey]?.isEnabled)}
-
- classes={{rootList:styling.dropdownListContainerInner}}
-
- value={parameter[parameter.valueKey].value}
-
- values={parameter[parameter.valueKey]?.options?.map(option => {
-
- return { label: option, selected: option ===parameter[parameter.valueKey]?.value}})}
-
- onChange={(e)=>{
-
- const value = e?.label;
-
- updateValue(value, parameter.groupKey, parameter.valueKey, parameter[parameter.valueKey]);
-
- updateModelJson(parameter[parameter.valueKey]+'.value', value, false, parameter[parameter.valueKey]?.rules);
-
- handleIsDirty()
-
- }}
-
- hasTooltips={true}
-
- title={parameter[parameter.valueKey]?.value}
-
-/>
-
-  </div>}
-                {/* {console.log("parameter?.value?.value !== null=>", parameter?.value?.value !== null, parameter?.value?.value )} */}
+                <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.singleDropDown:styling.dropdownProperty}>
+                <HvDropdown
+                disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[parameter.valueKey]?.isEnabled)} 
+                classes={{rootList:styling.dropdownListContainerInner}} 
+                value={parameter[parameter.valueKey].value} 
+                values={parameter[parameter.valueKey]?.options?.map(option => { 
+                return { label: option, selected: option ===parameter[parameter.valueKey]?.value}})} 
+                onChange={(e)=>{ 
+                const value = e?.label; 
+                updateValue(value, parameter.groupKey, parameter.valueKey, parameter.valueKey)
+                updateModelJson(parameter[parameter.valueKey]+'.value', value, false, parameter[parameter.valueKey]?.rules);
+                handleIsDirty()
+                }} 
+                hasTooltips={true}
+                title={parameter[parameter.valueKey]?.value}
+                />
+                </div>}
                 {parameter?.value?.ui_type === "Textbox"  && 
                 <>
                 {props.type !==OUTPUT ?
@@ -220,22 +193,23 @@ function DataModelTable(props) {
                     onClick = {()=>{handleBinidngBtnClick(parameter)}}
                         ></HvButton>
                     <HvInput
-                    value={parameter?.value?.value}
+                    value={(tempText.groupIndex === groupIndex && tempText.index === index) ? tempText.value : parameter?.value?.value}
+                    defaultValue={parameter?.value?.value}
                     className={styling.modelInputStyle}
                     disableClear={true}
                     disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.value !== null && !parameter?.value?.isEnabled}
                     onChange={(e) => {
-                        const value = e.target.value.trim();
-                        updateValue(value, parameter.groupKey, parameter.valueKey, "value");
+                        setTempText({ value: e.target.value.trim(), index: index, groupIndex: groupIndex });
                         handleIsDirty();
                     }}
                     onBlur={(e) => {
                         const value = e.target.value.trim();
+                        updateValue(value, parameter.groupKey, parameter.valueKey, "value");
                         updateModelJson(parameter.value, value, true);
                     }}
-                    endAdornment={<DropRightXS 
+                    endAdornment={<DropRightXS
                         className={styling.inputEditIconStyle}
-                        onClick={()=> {handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey)}}
+                        onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}
                     />}
                 /></div> ) :(
                 <>
@@ -727,7 +701,7 @@ function DataModelTable(props) {
     <>
         {/* {Object.entries(props.modelData).map((e)=>(getAccordion(e)))} */}
         {getAccordion()}
-        {showTextModel && <EditTextModelPopUp setIsDirty={props.setIsDirty} setShowTextModel={setShowTextModel} editInputInfo={editInputInfo} showTextModel={showTextModel} isProjectArchived={props.isProjectArchived} executionStatus={props.executionStatus} handleCancelDialog={handleCancelDialog} updateJson={updateModelJson} type={props.type} updateValue={updateValue}/>}
+        {showTextModel && <EditTextModelPopUp setIsDirty={props.setIsDirty} setShowTextModel={setShowTextModel} editInputInfo={editInputInfo} showTextModel={showTextModel} isProjectArchived={props.isProjectArchived} executionStatus={props.executionStatus} handleCancelDialog={handleCancelDialog} updateJson={updateModelJson} type={props.type} updateValue={updateValue} setTempText={setTempText}/>}
         {openDataBindingDialog && <DataBindingView nodes={props.nodes} setOpenDataBindingDialog={setOpenDataBindingDialog} workspaceId={props.workspaceId} dataBindingNodes= {props.dataBindingNodes}
                 openDataBindingDialog={openDataBindingDialog} unitValue={unitValue} setUnitValue={setUnitValue} title={title} boundDataCallBack={boundDataCallBack} 
                 bindingItemData= {bindingItemData} sourceNodeName={sourceNodeName} setBindingItemData = {setBindingItemData} setSourceNodeName = {setSourceNodeName}></DataBindingView>}

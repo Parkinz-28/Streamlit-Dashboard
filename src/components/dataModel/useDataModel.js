@@ -2,7 +2,7 @@ import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT,COMPLEX
 import { useState, useEffect } from "react";
 import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
-import { updateModelDataJson } from "../../core/utilities/updateBindingDataUtilities";
+import { updateModelDataJson, getEvaluatedValue } from "../../core/utilities/updateBindingDataUtilities";
 import { isVectorSizeValid, resetRowsandColumns } from "../../core/utilities/vectorValidation";
 import { hasCommaOrSemiColon, getValidationRuleErrors, isDimensionErrorExist } from "../../core/utilities/dataModelUtilities";
 import { checkVector } from "../../core/utilities/misc";
@@ -10,7 +10,7 @@ import { convertVectorArrayToString, hasAnEntry } from "../../core/utilities/mis
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
 import { setControlPanelStatus } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
-
+import { deleteModelDataJson } from "../../core/utilities/updateBindingDataUtilities";
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
@@ -28,6 +28,7 @@ const useDataModel = (props) => {
   const [unitValue, setUnitValue] = useState([]);
   const [title, setTitle] = useState("");
   const [anchorEl, setAnchorEl] = useState(null);
+  const [parameter, setParameter] = useState([]);
   const { t } = useTranslation();
   const dispatch = useDispatch();
 
@@ -76,6 +77,11 @@ const useDataModel = (props) => {
         if (pNode[nodeKey].indexOf(processedNode) === -1)
           pNode[nodeKey].push(processedNode);
       }
+      if (key === BINDING) {
+        if (pNode?.databinding !== null) {
+          pNode.value.value = getEvaluatedValue(pNode?.databinding);
+        }
+      }
     });
 
     if (typeof pNode === 'object') pNode['path'] = path;
@@ -99,28 +105,31 @@ const useDataModel = (props) => {
   }
 
   const isEnabledTextBox = (prop) => {
-    return prop.ui_type == dataModelInputTypeEnum.Textbox && prop.isEnabled
+    return prop?.ui_type == dataModelInputTypeEnum.Textbox && prop.isEnabled
   }
 
   const checkAllParametersErrors = (param, index, length) => {
     param.forEach((items, ind) => {
       if (items.type == PARAMETER) {
-        items.props.forEach((prop, i) => {
+        // items.props.forEach((prop, i) => {
+        const prop = items.value;
+        if (!items.hasOwnProperty(BINDING)) {
           let isEnableTextbox = isEnabledTextBox(prop);
           if (isEnableTextbox) {
-              let ruleErrors= getValidationRuleErrors(prop,props.isVectorValidationRequired,props.checkError);
-              if(props.isVectorValidationRequired){
-                  const stringValue=convertVectorArrayToString(prop?.value);
-                  if(isEligibleVectorProperty(prop)){
-                    const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && props.checkError; 
-                    if(isVectorSizeValidFlag){
-                      isVectorSizeErrorFound=true;
-                    }
-                  }
+            let ruleErrors = getValidationRuleErrors(prop, props.isVectorValidationRequired, props.checkError);
+            if (props.isVectorValidationRequired) {
+              const stringValue = convertVectorArrayToString(prop?.value);
+              if (isEligibleVectorProperty(prop?.value)) {
+                const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && props.checkError;
+                if (isVectorSizeValidFlag) {
+                  isVectorSizeErrorFound = true;
+                }
               }
-              passingErrorsToParameters(prop,ruleErrors);
+            }
+            passingErrorsToParameters(prop, ruleErrors);
           }
-        });
+        }
+        // });
         if (length === index && param.length - 1 == ind) {
           props.setTriggerCalulate(true);
         }
@@ -141,13 +150,14 @@ const useDataModel = (props) => {
         let param = item.nodes;
         param.forEach((items) => {
           if (items.type == PARAMETER) {
-            items.props.forEach((prop, i) => {
+            const prop=items?.value;
+            // items.props.forEach((prop, i) => {
               if(prop.hasOwnProperty('value') && prop?.ui_type === 'Textbox'){
                 if (isEligibleVectorProperty(prop)) {
                   passingErrorsToParameters(prop,[ERRORS_MESSAGES['DimensionMismatch']]);
                 }
               }
-            })
+            // })
           }
         });
       }
@@ -183,6 +193,8 @@ const useDataModel = (props) => {
             let bindingPath = splitPath.join('.');
             splitPath.splice(splitPath.length - 2, 2, [IS_ERROR_MESSAGE]);
             let errorPath = splitPath.join('.');
+            updateValue("", splitPath[0], splitPath[1], "value");
+            deleteModelDataJson(splitPath.splice(0, 2), BINDING, props.modelData);
             setPropValue(modelData, valuePath, '');
             setPropValue(modelData, bindingPath, null);
             setPropValue(modelData, errorPath, []);
@@ -286,8 +298,9 @@ const useDataModel = (props) => {
 
   const updateBindingDataInJson = (path, key, value)=>{
     updateModelDataJson(path, key, value, modelData);
-    path.splice(path.length - 1, 1, [IS_ERROR_MESSAGE]);
+    // path.splice(path.length - 1, 1, [IS_ERROR_MESSAGE]);
     let errorPath = path.join('.');
+    errorPath=errorPath+'.' + IS_ERROR_MESSAGE;
     let errorPathIndex = pageErrorNodes.indexOf(errorPath);
     if(errorPathIndex !== -1) {
       pageErrorNodes.splice(errorPath,1);
@@ -420,11 +433,18 @@ const handleBinidngBtnClick = (parameter) =>{
       setBoundedPath(parameter?.path)
       handleDataBinding();
       setTitle(parameter?.displayName);
-      const selectedUnitVal = parameter?.guiunit.value;
+      const selectedUnitVal = parameter?.guiunit?.value;
       parameter?.guiunit?.options.map((val, index) => {
           setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: selectedUnitVal === val && true }]);
       });
   }
+}
+  
+const updateValue = (value, groupKey, valueKey, category) => {
+    const index = parameter.findIndex((e)=>e.groupKey === groupKey)
+    const newItems = [...parameter]
+    newItems[index][valueKey][category].value = value;
+    setParameter(newItems);
 }
 
   return {
@@ -462,7 +482,10 @@ const handleBinidngBtnClick = (parameter) =>{
     anchorEl,
     setAnchorEl,
     boundedPath,
-    handleIsDirty
+    handleIsDirty,
+    parameter,
+    setParameter,
+    updateValue
   };
 };
 

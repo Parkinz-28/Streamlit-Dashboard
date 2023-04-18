@@ -65,7 +65,7 @@ export const convertVectorArrayToString =(value)=>{
 
 export const hasAnEntry = (input) => {
   if(!input) return false;
-  return input?.length > 0;
+  return input?.toString()?.length > 0;
 }
 
 export const splitByChar=(input,splitChar)=>{

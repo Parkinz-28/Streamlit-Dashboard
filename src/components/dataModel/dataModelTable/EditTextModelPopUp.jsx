@@ -58,6 +58,7 @@ const EditTextModelPopUp = (props) => {
                             if(props.editInputInfo.isEnabled) {
                             const formData = new FormData(evt.target);
                             let value = formData.get('body').trim().replace(/\n/g, "");
+                            props.setTempText({value: value, index: props.index, groupIndex: props.groupIndex});
                             props.updateValue(value, props.editInputInfo.groupKey, props.editInputInfo.valueKey, "value");
                             props.updateJson(props.editInputInfo,value,true);
                             }
