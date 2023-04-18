@@ -1,5 +1,6 @@
 import { PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
+import { trimSpecialchars } from './vectorValidation';
 
 export function createParameters(dataModel, output, taskName) {
 
@@ -45,7 +46,8 @@ export function createParameters(dataModel, output, taskName) {
 
 export const hasCommaOrSemiColon = (input) => {
   let stringValue=convertVectorArrayToString(input);
-  return stringValue?.includes(',') || stringValue?.includes(';')
+  stringValue=trimSpecialchars(stringValue);
+  return stringValue?.toString().includes(',') || stringValue?.toString().includes(';')
 }
 
 export const isFloatNumber = (input) => {
@@ -109,7 +111,7 @@ export const isVectorHasAllValidEntries = (input, isComplexAllowed) => {
   }
   if(inputRowStrings && inputRowStrings?.length > 0){
   for (let i = 0; i < inputRowStrings.length; i++) {
-    const inputColumnStrings = splitByChar(inputRowStrings[i],','); 
+    const inputColumnStrings = inputRowStrings.length === 1 ? splitByChar(inputRowStrings[i],','):inputRowStrings[i].split(','); 
     for (let j = 0; j < inputColumnStrings.length; j++) {
       const entry = inputColumnStrings[j];
       if (entry.trim().length === 0) {

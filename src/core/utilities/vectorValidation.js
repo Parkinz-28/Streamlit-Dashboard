@@ -79,9 +79,9 @@ const checkColSize = (currentColLength) => {
 
 export const trimSpecialchars = (value) => { 
   if(value[value.length -1 ] === ';'){
-    value = value.replace(/;/g,'');
+    value = value.replace(/;$/,'');
   }else if(value[value.length -1 ] === ','){
-    value = value.replace(/,/g,'');
+    value = value.replace(/,$/,'');
   }
   return value;
 }

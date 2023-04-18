@@ -610,9 +610,11 @@ function DataModelTable(props) {
             },
             "& .HvBaseInput-root": {
                 "& .HvBaseInput-inputRoot":{
-                    height: 32,
-                    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+                    height: 30,
                 },
+            },
+            "& .HvInput-inputRootDisabled":{
+                paddingBottom:1
             },
             "&:hover ":{
             "& $inputEditIconStyle":{

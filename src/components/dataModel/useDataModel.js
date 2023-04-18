@@ -120,7 +120,7 @@ const useDataModel = (props) => {
             let ruleErrors = getValidationRuleErrors(prop, props.isVectorValidationRequired, props.checkError);
             if (props.isVectorValidationRequired) {
               const stringValue = convertVectorArrayToString(prop?.value);
-              if (isEligibleVectorProperty(prop?.value)) {
+              if (isEligibleVectorProperty(prop)) {
                 const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && props.checkError;
                 if (isVectorSizeValidFlag) {
                   isVectorSizeErrorFound = true;
@@ -139,10 +139,11 @@ const useDataModel = (props) => {
   }
 
   const isEligibleVectorProperty = (prop)=>{
-    return isEnabledTextBox(prop)
-    && (prop.value_type === FLOAT || prop.value_type === COMPLEX)
-    && hasAnEntry(prop.value)
-    && hasCommaOrSemiColon(prop.value)
+    let enable =  isEnabledTextBox(prop)
+    let type = (prop.value_type === FLOAT || prop.value_type === COMPLEX)
+    let entry =  hasAnEntry(prop.value)
+    let coma = hasCommaOrSemiColon(prop.value)
+    return (enable && type && entry && coma)
   }
   
   const updateVectorSizeValidationError = () =>{
@@ -153,7 +154,7 @@ const useDataModel = (props) => {
           if (items.type == PARAMETER) {
             const prop=items?.value;
             // items.props.forEach((prop, i) => {
-              if(prop.hasOwnProperty('value') && prop?.ui_type === 'Textbox'){
+              if(prop && prop.hasOwnProperty('value') && prop?.ui_type === 'Textbox'){
                 if (isEligibleVectorProperty(prop)) {
                   passingErrorsToParameters(prop,[ERRORS_MESSAGES['DimensionMismatch']]);
                 }
