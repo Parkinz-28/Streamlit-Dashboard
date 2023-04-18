@@ -266,13 +266,11 @@ const useDataModel = (props) => {
   const handleEditTextClick = (obj, groupKey, valueKey) => {
     const value = checkVector(obj.value);
     const info = {
-        value: value,
-        isEnabled: obj.value.isEnabled,
-        validation_rules: obj.value.validation_rules,
-        value_type: obj.value.value_type,
-        displayName: obj.displayName,
-        groupKey: groupKey,
-        valueKey: valueKey
+       ...obj.value,      
+       value: value,      
+       displayName: obj.displayName,      
+       groupKey: groupKey,      
+       valueKey: valueKey      
     }
     setEditInputInfo(info);
     setShowTextModel(true);

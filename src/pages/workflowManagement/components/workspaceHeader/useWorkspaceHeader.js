@@ -4,12 +4,14 @@ import { GET_ALL_PROJECTS_STAGES } from "../../../../core/services/dataService/w
 import { useEffect, useState } from "react";
 import ROUTECONTANT from "../../../../core/routeConstants";
 import { STAGE, STUDY } from "../../../../core/constants";
+import { useSelector } from 'react-redux';
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
   const { urlProjectId, studyShortName, projectStage } = useParams();
   let navigate = useNavigate();
   const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
   const stages = [];
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   useEffect(() => {
     props.selectedStudies?.project[0]?.selected_studies?.map((data) => {
       props.selectedStudies?.study?.map((studyData, index) => {
@@ -54,6 +56,7 @@ const useWorkspaceHeader = (props) => {
 
   const handleStageChange = (selection) => {
     props.setShowPaneContext(false)
+    workSpaceSliceInfo.setTaskNodeFunc();
     if(props.isDirty=== true) {
       props.handleConfirmationModal();
       props.setClicked(prevState => ({

@@ -8,7 +8,7 @@ import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
 import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance,saveButton } from "../../useWorkspaceManagementSlice";
+import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance,saveButton, setTaskNodeFunc } from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
@@ -155,6 +155,7 @@ const useWorkspaceCanvas = (props) => {
       const allTaskNodes = JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb }))
       dispatch(setCanvasInstance(reactFlowInstance));
       dispatch(saveButton(props?.setSaveButton))
+      dispatch(setTaskNodeFunc(setTaskNodeStatus))
 
       setnextNodeId(allTaskNodes.nextNodeId)
 

@@ -59,7 +59,7 @@ const EditTextModelPopUp = (props) => {
                             const formData = new FormData(evt.target);
                             let value = formData.get('body').trim().replace(/\n/g, "");
                             props.updateValue(value, props.editInputInfo.groupKey, props.editInputInfo.valueKey, "value");
-                            // props.updateJson(props.editInputInfo,value,true);
+                            props.updateJson(props.editInputInfo,value,true);
                             }
                             props.setShowTextModel(false);
                             props.setIsDirty(true);

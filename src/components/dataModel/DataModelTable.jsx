@@ -134,8 +134,8 @@ function DataModelTable(props) {
     const updateValue = (value, groupKey, valueKey, category) => {
         const index = parameter.findIndex((e)=>e.groupKey === groupKey)
         const newItems = [...parameter]
-        newItems[index][valueKey][category].value = value
-        setParameter(newItems)
+        newItems[index][valueKey][category].value = value;
+        setParameter(newItems);
     }
 
     const getCheckBoxAndParameter = (parameter) => {
@@ -153,7 +153,7 @@ function DataModelTable(props) {
                     <HvCheckBox checked={parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.value : parameter[parameter.valueKey]?.value} disabled={(currentExecutingStatus || props.isProjectArchived) ? true : false} onChange={(e)=> { const value = e.target.checked;updateValue(value, parameter.groupKey, parameter.valueKey, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? `${parameter.valueKey}cb` : parameter.valueKey); updateModelJson(parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]+'.value' : parameter[parameter.valueKey]+'.value', value, false, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.rules : parameter[parameter.valueKey]?.rules)}}/>
                 </div> }
 
-                {Object.keys(parameter).filter((e)=>(e.endsWith("dat"))).pop() &&
+                {Object.keys(parameter).filter((e)=>(e.endsWith("dat"))).pop() ? 
                 <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.singleDropDown:styling.dropdownProperty}>
                 <HvDropdown
                 disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[Object.keys(parameter).filter((e)=>(e.endsWith("dat"))).pop()]?.isEnabled)}
@@ -170,7 +170,41 @@ function DataModelTable(props) {
                 hasTooltips={true}
                 title={parameter[Object.keys(parameter).filter((e)=>(e.endsWith("dat"))).pop()]?.value}
                 />
-                </div>}
+                </div> : (parameter[parameter.valueKey] && parameter[parameter.valueKey]?.ui_type === "Dropdown") &&
+
+ <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.singleDropDown:styling.dropdownProperty}>
+
+ <HvDropdown
+
+ disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[parameter.valueKey]?.isEnabled)}
+
+ classes={{rootList:styling.dropdownListContainerInner}}
+
+ value={parameter[parameter.valueKey].value}
+
+ values={parameter[parameter.valueKey]?.options?.map(option => {
+
+ return { label: option, selected: option ===parameter[parameter.valueKey]?.value}})}
+
+ onChange={(e)=>{
+
+ const value = e?.label;
+
+ updateValue(value, parameter.groupKey, parameter.valueKey, parameter[parameter.valueKey]);
+
+ updateModelJson(parameter[parameter.valueKey]+'.value', value, false, parameter[parameter.valueKey]?.rules);
+
+ handleIsDirty()
+
+ }}
+
+ hasTooltips={true}
+
+ title={parameter[parameter.valueKey]?.value}
+
+/>
+
+  </div>}
                 {/* {console.log("parameter?.value?.value !== null=>", parameter?.value?.value !== null, parameter?.value?.value )} */}
                 {parameter?.value?.ui_type === "Textbox"  && 
                 <>
@@ -185,17 +219,18 @@ function DataModelTable(props) {
                     disabled={currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))}
                     onClick = {()=>{handleBinidngBtnClick(parameter)}}
                         ></HvButton>
-                <HvInput
-                    defaultValue={parameter?.value?.value}
+                    <HvInput
+                    value={parameter?.value?.value}
                     className={styling.modelInputStyle}
                     disableClear={true}
                     disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.value !== null && !parameter?.value?.isEnabled}
                     onChange={(e) => {
+                        const value = e.target.value.trim();
+                        updateValue(value, parameter.groupKey, parameter.valueKey, "value");
                         handleIsDirty();
                     }}
                     onBlur={(e) => {
                         const value = e.target.value.trim();
-                        updateValue(value, parameter.groupKey, parameter.valueKey, "value");
                         updateModelJson(parameter.value, value, true);
                     }}
                     endAdornment={<DropRightXS 

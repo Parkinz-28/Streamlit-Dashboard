@@ -37,6 +37,6 @@ export const deleteModelDataJson = (path, key, modelData) => {
   }
   if (targetObj.hasOwnProperty(key)) {
     delete targetObj[key];
-    targetObj["value"] = null;
+    targetObj["value"]["value"] = null;
   };
 };
