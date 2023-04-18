@@ -261,15 +261,24 @@ function DataModelTable(props) {
             <div className={styling.dropdownProperty}>
             <HvDropdown 
                 classes={{rootList:styling.dropdownListContainerInner}}
-                value={parameter?.guiunit?.value}
+                value={parameter?.binding?.targetUnitValue ? parameter?.binding?.targetUnitValue : parameter?.guiunit?.value}
                 values={parameter?.guiunit?.options.map(option => {
-                    return { label: option, selected: option === parameter?.guiunit?.value }
+                    const unitVal = parameter?.binding?.targetUnitValue;
+                    if(unitVal){
+                        return { label: option, selected: option === unitVal }
+                    }else{
+                        return { label: option, selected: option === parameter?.guiunit?.value }
+                    }
                 })}
                 title={parameter?.guiunit?.value}
                 onChange={(e)=>{
                     const value = e?.label;
                     updateValue(value, parameter.groupKey, parameter.valueKey, "guiunit");
-                    handleIsDirty()
+                    handleIsDirty();
+                    if(hasBinding(parameter)){
+                        const path = parameter.path+"."+"binding";
+                        updateBindingDataInJson(path.split("."), "targetUnitValue", e?.label)
+                    }
                 }}
                 hasTooltips={true}
                 disablePortal={false}
