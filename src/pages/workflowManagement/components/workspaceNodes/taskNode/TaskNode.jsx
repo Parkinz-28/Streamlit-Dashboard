@@ -101,6 +101,12 @@ const useStyles = makeStyles((theme) => ({
       marginTop: "4px",
     },
   },
+  selectedExecutedMinMaxNode: {
+    boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5)`,
+    "& $labelWrapper": {
+      marginTop: "4px",
+    },
+  },
   calculatingNode: {
     backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
     boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
@@ -200,7 +206,7 @@ const Spinner = styled.div`
       className = `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}`;
       break;
     case statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Uninitialized && props.data.taskId === TASKID:
-      className = `${classes.uninitializedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}`;
+      className = `${classes.uninitializedStyle} ${props.selected ? classes.selectedExecutedMinMaxNode : ""} ${classes.nodeWrapper}`;
       break;
     case  props?.data?.current_status === undefined && props?.data?.taskId === TASKID && props?.data?.taskName === MINMAXTOLERANCES:
       className = `${classes.uninitializedStyle}`;
