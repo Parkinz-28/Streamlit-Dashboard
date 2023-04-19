@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError } from './vectorGeneratorUtil';
+import { checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, removeParameterValueError } from './vectorGeneratorUtil';
 import { VECTOR_VALUE_UNIQUE, INVALID_INPUT, DEFAULTVECTORTABNAME } from '../../../../core/constants';
-
+import { useDispatch } from "react-redux";
+import { setControlPanelStatus } from "../../useWorkspaceManagementSlice";
 const useVectorGenerator = (props) => {
-
+    const dispatch = useDispatch();
     const proptsInputParameters = getAllParametersNames(props.modelInput);
     const [vectorGeneratorSource, setVectorGeneratorSource] = useState(props.inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {});
     const [isPreviewMode, setIsPreviewMode] = useState(false);
@@ -13,7 +14,7 @@ const useVectorGenerator = (props) => {
     const defaultInputErrorMessage = INVALID_INPUT;
 
     const onPreviewClick = () => {
-        updateAllInputsValidations(vectorGeneratorSource);
+        let formErrors = updateAllInputsValidations(vectorGeneratorSource);
         const hasErrors = Object.keys(formErrors || {}).length > 0;
         if (!hasErrors) {
             setIsPreviewMode(true);
@@ -21,10 +22,14 @@ const useVectorGenerator = (props) => {
             setVectorValues(generatedVectorValues);
         }
     }
-
+    const handleIsDirty = () => {
+        props.setIsDirty(true);
+        dispatch(setControlPanelStatus(true));
+    }
     const onOKClick = () => {
        let formErrors =  updateAllInputsValidations(vectorGeneratorSource);
-        if (isValidForm(vectorGeneratorSource, formErrors)) {
+       const isGeneratorHasAnyInputs = Object.keys(vectorGeneratorSource || {}).length > 0;
+        if (isValidForm(vectorGeneratorSource, formErrors) || !isGeneratorHasAnyInputs) {
             const generatedVectorValues = getParameterVectors(vectorGeneratorSource)
             const updatedInputMetaData = {
                 ...props?.inputMetaData,
@@ -36,6 +41,7 @@ const useVectorGenerator = (props) => {
             props.setInputMetaData(updatedInputMetaData);
             props.setVectorResults(generatedVectorValues);
             props.handleShowHideVectorGenerator(false);
+            handleIsDirty();
         }
     }
 
@@ -57,6 +63,7 @@ const useVectorGenerator = (props) => {
         delete vectorGeneratorSource[parameterName];
         setVectorGeneratorSource({ ...vectorGeneratorSource })
         setFormErrors({ ...removeFormError(formErrors, parameterName) });
+        setparameterValuseErrors({...removeParameterValueError(parameterValuseErrors, parameterName)})
     }
 
     const onAddParameterInput = (parameterName) => {
@@ -101,10 +108,10 @@ const useVectorGenerator = (props) => {
         const lastParameterName = Names[Names.length - 1];
         const lastParameterValues = vectorGeneratorSource[lastParameterName];
         delete vectorGeneratorSource[lastParameterName];
-        setVectorGeneratorSource({ ...vectorGeneratorSource, [selectedParameter.label]: lastParameterValues })
+        setVectorGeneratorSource({ ...vectorGeneratorSource, [selectedParameter?.label]: lastParameterValues })
         const lastParameterErrorValues = formErrors[lastParameterName];
         delete formErrors[lastParameterName];
-        setFormErrors({ ...formErrors, [selectedParameter.label]: lastParameterErrorValues });
+        setFormErrors({ ...formErrors, [selectedParameter?.label]: lastParameterErrorValues });
     }
     const updateAllInputsValidations = (vectorgeneratorSource) => {
         let  formErrors = {};

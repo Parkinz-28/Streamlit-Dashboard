@@ -39,7 +39,6 @@ const useComputingTaskControlPanel = (props) => {
   const [variant, setVariant] = useState("default");
   const [snackMessage, setSnackMessage] = useState("");
   const { t } = useTranslation();
-
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
   */
@@ -47,7 +46,6 @@ const useComputingTaskControlPanel = (props) => {
     setModelData(initialData);
     getTaskDetailsInOut();
   }
-  
   useEffect(() => {
     initiateModelData()
   }, [props.workspaceId, props.taskInstanceId, props.taskId]);
@@ -130,7 +128,7 @@ const useComputingTaskControlPanel = (props) => {
       let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
       setModelData({ "input": input !== null ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
-      setInputMetaData(res.data.get_task_instance_data[0]?.input_metadata);
+      setInputMetaData(res.data.get_task_instance_data[0]?.in_metadata);
       setShowError(false);
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
         setExecutionStatus(res.data.get_task_instance_data[0].current_status);
@@ -153,6 +151,7 @@ const useComputingTaskControlPanel = (props) => {
       let isVector = res?.data?.fn_discard_draft[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
       setModelData({ "input": input !== null ? input : res.data.fn_discard_draft[0].in_jsonb, "output": res.data.fn_discard_draft[0].out_jsonb });
+      setInputMetaData(res.data.fn_discard_draft[0]?.in_metadata);
       setShowError(false);
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
         setExecutionStatus(res?.data?.fn_discard_draft[0].current_status);

@@ -10,6 +10,7 @@ import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, ERROR, CLICK_AWAY } from "../../../../.
 import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "../../../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
 import { cleanInput } from "../../../../../../core/utilities/clearInput";
+import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 
 const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
@@ -89,11 +90,12 @@ const useCalculateButton = (props) => {
   }
 
   const onCalculate = useCallback(() => {
+    let  inputMetaData =  formatInputMetaData(props.inputMetaData);
     const payload = {
       "workspaceId": props.workspaceId,
       "taskInstanceId": props.taskInstanceId,
       "executionInputJson": props.modelData?.input,
-        "InputMetadata": props.inputMetaData,
+      "InputMetadata": inputMetaData,
     }
     setCalculating(true);
     setExecutionStatus(taskExecutionStatus.Initiated);

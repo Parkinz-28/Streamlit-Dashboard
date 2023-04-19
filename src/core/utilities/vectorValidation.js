@@ -78,12 +78,14 @@ const checkColSize = (currentColLength) => {
  
 
 export const trimSpecialchars = (value) => { 
-  if(value[value.length -1 ] === ';'){
-    value = value.replace(/;$/,'');
-  }else if(value[value.length -1 ] === ','){
-    value = value.replace(/,$/,'');
+  if(value && value.length > 0){
+    if(value[value.length -1 ] === ';'){
+      value = value.replace(/;$/,'');
+    }else if(value[value.length -1 ] === ','){
+      value = value.replace(/,$/,'');
+    }
   }
-  return value;
+    return value;
 }
 
 //Below function checks the type of vector value

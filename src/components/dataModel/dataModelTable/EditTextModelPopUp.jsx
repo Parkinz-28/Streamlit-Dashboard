@@ -45,7 +45,7 @@ const EditTextModelPopUp = (props) => {
     const joinedValues = values.join(';')
     const value = (props?.editInputInfo?.value !== "" && props?.editInputInfo?.value !== null) ? ((props?.editInputInfo?.value && typeof props?.editInputInfo?.value != 'array') ? props?.editInputInfo?.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n") : joinedValues) : "";
     let isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)
-    const disableTextArea = props.isProjectArchived || isexcutionSuccessorFailed? true : !props.editInputInfo.isEnabled
+    const disableTextArea = props.editInputInfo?.isVectorGenerated || props.isProjectArchived || isexcutionSuccessorFailed? true : !props.editInputInfo.isEnabled
     const handlePageRefresh = () => {
         window.addEventListener("beforeunload", function (e) {
             var confirmationMessage = t("WorkspaceDirtyWarningMsg");
@@ -79,9 +79,11 @@ const EditTextModelPopUp = (props) => {
                     </form>
                 </HvDialogContent>
                 {!props.isProjectArchived && <HvDialogActions className={styling.dialogAction}>
+                    { !props.editInputInfo?.isVectorGenerated ?
                     <HvButton className={styling.okBtnStyle} type="submit" form="dialog-form" category="ghost" disabled={isexcutionSuccessorFailed?true:false}>
                         {t("OK")}
-                    </HvButton>
+                    </HvButton> : ''
+                   }
                 </HvDialogActions>}
             </HvDialog>
         </div>

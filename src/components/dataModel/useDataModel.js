@@ -278,7 +278,7 @@ const useDataModel = (props) => {
   };
   
   const handleEditTextClick = (obj, groupKey, valueKey) => {
-    const value = checkVector(obj.value);
+    const value = checkVector(obj?.value);
     const info = {
        ...obj.value,      
        value: value,      
@@ -404,8 +404,8 @@ const hasBinding = (item) => {
 
 // Calculate the unit conversion value
 const boundedValue= (item)=>{
-  if(item?.isVectorGenerated){
-      return item.value;
+  if(item?.value?.isVectorGenerated){
+      return item?.value?.value;
   }
   let outPut;
   if(item?.binding?.unit_conversion?.sourceValue !== EMPTY_VAL && !isNaN(item?.binding?.unit_conversion?.operand) && item?.binding?.unit_conversion?.operator !== undefined && item?.binding?.unit_conversion?.operator !== "" && item?.binding?.unit_conversion?.operand !== undefined && item?.binding?.unit_conversion?.operand !== ""){

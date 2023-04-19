@@ -4,7 +4,7 @@ import { useState } from "react";
 import { SUCCESS, ERROR, CLICK_AWAY } from "../../../../../../core/constants";
 import { useTranslation } from "react-i18next";
 import { cleanInput } from "../../../../../../core/utilities/clearInput";
-
+import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 const useSaveDraft = (props)=>{
   const [updateDraftData] = useMutation(SAVE_DRAFT_DATA);
   const [openSnack, setOpenSnack] = useState(false);
@@ -17,12 +17,13 @@ const useSaveDraft = (props)=>{
   const saveApiHandler = ()=>{
     props.setIsDirty(false);
     var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.modelData?.input)));
+      let  inputMetaData =  formatInputMetaData(props.inputMetaData);
       updateDraftData({
         variables: {
           task_instance_id: props.taskInstanceId,
           workspace_id: props.workspaceId,
           inputjsonbui: cleanedInputData,
-          input_metadata: {}
+          input_metadata: inputMetaData
         }
       }).then(async res => {
         setVariant(SUCCESS);

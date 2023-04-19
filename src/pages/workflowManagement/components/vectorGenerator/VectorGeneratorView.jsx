@@ -7,6 +7,7 @@ import {
   Add,
   CloseXS,
   Previous,
+  Fail
 } from "@hitachivantara/uikit-react-icons";
 import { getFilteredParameters } from "./vectorGeneratorUtil";
 
@@ -33,7 +34,7 @@ const useStyles = makeStyles((theme) => ({
   },
   hasErrorStyle: {
     "& .HvEmptyState-messageContainer": {
-      color:  theme.hv.palette.semantic.sema3,
+      color: theme.hv.palette.accent.acce3,
       marginLeft: "5px",
     },
   },
@@ -45,10 +46,19 @@ const useStyles = makeStyles((theme) => ({
     width: "100",
     minWidth: "190px",
     marginRight: "10px",
-    alignSelf:"center",
+    alignItems: "flex-start",
   },
   parameterDropDown: {
     width: 190,
+    "& .HvBaseDropdown-selection":{
+      height:'32px'
+    },
+    "& .HvBaseDropdown-header":{
+      margin: '0px 0px 3px 0px'
+    },
+    "& .HvBaseDropdown-rootDisabled":{
+      margin: '0px 0px 2px 0px'
+    }
   },
   parameterValuesContainer: {
     width: "90%",
@@ -126,7 +136,18 @@ const useStyles = makeStyles((theme) => ({
     fontSize: '13px',
   },
   pTextStyle:{
-    width: '480px'
+    width: '480px',
+    margin:'0px'
+  },
+  dropRootList:{
+    "& .HvDropdownList-listContainer": {
+        padding: 5,
+        minHeight: '50px',
+        maxHeight: '200px',
+        display: 'block',
+        position: 'relative',
+        overflowY: "scroll"
+    }
   },
 }));
 
@@ -172,6 +193,7 @@ const VectorGeneratorView = (props) => {
           }
         >
           <HvInput
+            autoFocus={parameterValue?.toString()?.length > 0 ? false: true}
             style={{ borderColor: parameterValuseErrors?.[parameterName]?.includes(index) ? theme.hv.palette.accent.acce3 : '' }}
             value={parameterValue}
             className={`${appStyles.inputDefaultStyle}`}
@@ -226,7 +248,7 @@ const VectorGeneratorView = (props) => {
               <HvEmptyState
                 className={classes.hasErrorStyle}
                 message={formErrors[parameterName]}
-                icon={<img src={ICONS.INFORMATION} />}
+                icon={<Fail color={theme.hv.palette.accent.acce3}/>}
               />
             )}
           </div>
@@ -249,11 +271,16 @@ const VectorGeneratorView = (props) => {
 
   const displayParameter = (parameterName, isLastParameter) => {
     return (
+      
       <HvDropdown
-        height={200}
+        hasTooltips
         name={parameterName}
         id={parameterName}
-        className={classes.parameterDropDown}
+        className={
+          classes.parameterDropDown}
+          classes={{
+            rootList: classes.dropRootList
+          }}
         values={
           isLastParameter
             ? lastParameterValues
@@ -284,7 +311,7 @@ const VectorGeneratorView = (props) => {
             <div className={classes.parameterHolder}>{item.parameterName}</div>
             <div className={classes.parameterPreviewValuesContainer}>
               <p className={classes.pTextStyle}>
-              {item.parameterVectorValue}
+              {'['+item.parameterVectorValue+']'}
               </p>
             </div>
           </div>
