@@ -122,7 +122,9 @@ const WorkSpaceCanvas = (props) => {
     displayConfirmationPopup,
     dataBindingNodes,
     setShowPaneContext,
-    setClicked
+    setClicked,
+    setContextEvent,
+    initialClickedData
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
@@ -134,7 +136,7 @@ const WorkSpaceCanvas = (props) => {
   return (
       <div tabIndex={0} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
         <WorkspaceHeaderView setClicked={setClicked} setShowPaneContext={setShowPaneContext} isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} setTempStage={setTempStage} studyFlag={props.studyFlag}
-          setStudyFlag={props.setStudyFlag} setStudy={setStudy} studyOrStageChange={studyOrStageChange} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} selectedStudyIndex={props.selectedStudyIndex} isProjectArchived={props.isProjectArchived}/>
+          setStudyFlag={props.setStudyFlag} setStudy={setStudy} studyOrStageChange={studyOrStageChange} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} selectedStudyIndex={props.selectedStudyIndex} isProjectArchived={props.isProjectArchived} initialClickedData={props.initialClickedData}/>
         <ReactFlowProvider >
           <div className={classes.wrapperStyle}>
             <div className={classes.flowStyle}>
@@ -155,7 +157,12 @@ const WorkSpaceCanvas = (props) => {
                 attributionPosition="top-right"
                 onDragOver={onDragOver}
                 onDrop={onDrop}
-                onNodeContextMenu={(event, node) => contextHandler(event, node)}
+                onNodeContextMenu={(event, node) =>{
+                  if(isDirty){
+                    setContextEvent(event);
+                  }
+                  contextHandler(event, node)
+                }}
                 onNodeDrag={onNodeDrag}
                 onMove={onPanMovement}
                 onNodeDoubleClick={(event, node) => openTextNode(event, node)}

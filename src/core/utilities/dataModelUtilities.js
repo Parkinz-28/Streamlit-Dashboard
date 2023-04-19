@@ -1,5 +1,6 @@
 import { PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
+import { trimSpecialchars } from './vectorValidation';
 
 export function createParameters(dataModel, output, taskName) {
 
@@ -45,7 +46,8 @@ export function createParameters(dataModel, output, taskName) {
 
 export const hasCommaOrSemiColon = (input) => {
   let stringValue=convertVectorArrayToString(input);
-  return stringValue?.includes(',') || stringValue?.includes(';')
+  stringValue=trimSpecialchars(stringValue);
+  return stringValue?.toString().includes(',') || stringValue?.toString().includes(';')
 }
 
 export const isFloatNumber = (input) => {
@@ -84,27 +86,39 @@ export const isVectorHasAllValidEntries = (input, isComplexAllowed) => {
     return true;
   }
 
-  const isComplexNumberValid = (entry,isComplexAllowed) => { return isComplexAllowed ? isValidComplexNumber(entry) : false }
-  
-  if (input?.toString().includes("\"") || input?.toString().includes("'")) {
+  const isComplexNumberValid = (entry, isComplexAllowed) => { return isComplexAllowed ? isValidComplexNumber(entry) : false }
+
+  if (input?.toString().includes("\"") || input?.toString().includes("'") || input === "," || input === ";") {
     return false;
   }
   if(!isValidVectorByIgnoreLastComma(input)){
     return false;
   }
+  if (input?.toString().includes(",") && input?.toString().includes(";")) {
+    const lastCharecter = input[input.length - 1];
+    if (lastCharecter === ',') {
+      return false;
+    }
+  }
 
   const inputRowStrings = splitByChar(input,';'); 
   let isValidEntry = true;
+  if (hasAnEntry(inputRowStrings)) {
+    const lastValue = inputRowStrings[inputRowStrings.length - 1];
+    if (!hasAnEntry(lastValue)) {
+      isValidEntry = false;
+    }
+  }
   if(inputRowStrings && inputRowStrings?.length > 0){
   for (let i = 0; i < inputRowStrings.length; i++) {
-    const inputColumnStrings = splitByChar(inputRowStrings[i],','); 
+    const inputColumnStrings = inputRowStrings.length === 1 ? splitByChar(inputRowStrings[i],','):inputRowStrings[i].split(','); 
     for (let j = 0; j < inputColumnStrings.length; j++) {
       const entry = inputColumnStrings[j];
       if (entry.trim().length === 0) {
         isValidEntry = false;
         break;
       }
-      if (entry.length > 0 && !isComplexNumberValid(entry,isComplexAllowed) && !isFloatNumber(entry) && isValidEntry) {
+      if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && !isFloatNumber(entry) && isValidEntry) {
         isValidEntry = false;
         break;
       }

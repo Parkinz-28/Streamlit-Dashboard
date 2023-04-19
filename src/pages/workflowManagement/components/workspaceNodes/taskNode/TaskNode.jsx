@@ -156,7 +156,8 @@ const TaskNode = (props) => {
     handleSnackClose,
     snackMessage,
     setText,
-    text
+    text,
+    handleKeyDown
   } = useTaskNode(props);
 
   const { t } = useTranslation();
@@ -194,26 +195,26 @@ const Spinner = styled.div`
   const classes = useStyles();
 
   let className = "";
-switch (true) {
-  case props.data.taskState === taskNodeStates.Executed:
-    className = `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}`;
-    break;
-  case statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Uninitialized && props.data.taskId === TASKID:
-    className = `${classes.uninitializedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}`;
-    break;
-  case  props?.data?.current_status === undefined && props?.data?.taskId === TASKID && props?.data?.taskName === MINMAXTOLERANCES:
-    className = `${classes.uninitializedStyle}`;
-    break;  
-  case statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating:
-    className = `${classes.executedStyle} ${classes.calculatingNode}`;
-    break;
-  case statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success ||
-    statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed || props.data.current_status === taskExecutionStatus.Success || props.data.current_status === taskExecutionStatus.Failed:
-    className = `${classes.executedStyle} ${classes.successfulNode} ${props.selected ? classes.selectedExecutedNode : ""} `;
-    break;
-  default:
-    className = `${classes.notExecutedStyle} ${props.selected ? classes.selectedNotExecutedNode : ""}`;
-}
+  switch (true) {
+    case props.data.taskState === taskNodeStates.Executed:
+      className = `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}`;
+      break;
+    case statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Uninitialized && props.data.taskId === TASKID:
+      className = `${classes.uninitializedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}`;
+      break;
+    case  props?.data?.current_status === undefined && props?.data?.taskId === TASKID && props?.data?.taskName === MINMAXTOLERANCES:
+      className = `${classes.uninitializedStyle}`;
+      break;  
+    case statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating:
+      className = `${classes.executedStyle} ${classes.calculatingNode}`;
+      break;
+    case statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success ||
+      statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed || props.data.current_status === taskExecutionStatus.Success || props.data.current_status === taskExecutionStatus.Failed:
+      className = `${classes.executedStyle} ${classes.successfulNode} ${props.selected ? classes.selectedExecutedNode : ""} `;
+      break;
+    default:
+      className = `${classes.notExecutedStyle} ${props.selected ? classes.selectedNotExecutedNode : ""}`;
+  }
 
   return (
     <>
@@ -268,12 +269,14 @@ switch (true) {
             onChange={(e) => {setText(e.target.value)}}
             readOnly={disabled}
             onDoubleClick={() => onDoubleClick()}
+            onKeyDown={(e) =>handleKeyDown(e)}
+            maxlength="49"
             onBlur={(e) => onBlurhandler(e)}
             rows={
               props?.data?.label?.length <= 16
                 ? ROWS.ONE_ROW
                 : props?.data?.label?.length <= 32
-                  ? ROWS.TWO_ROW : ROWS.THREE_ROW
+                  ? ROWS.TWO_ROW : ROWS.FOUR_ROW
             }
             spellCheck="false"
           />

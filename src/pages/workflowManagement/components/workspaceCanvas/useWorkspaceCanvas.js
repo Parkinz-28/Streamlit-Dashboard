@@ -8,12 +8,13 @@ import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
 import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges} from "../../useWorkspaceManagementSlice";
+import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc} from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
 import { STAGE, STUDY } from "../../../../core/constants";
-import CustomEdge from "../workspaceEdges/customEdge"
+import CustomEdge from "../workspaceEdges/customEdge";
+import { NumberRegex} from "../../../../core/utilities/regex";
 
 const nodeTypes = {
   text: planeTextNode,
@@ -47,7 +48,7 @@ const useWorkspaceCanvas = (props) => {
   const [selection, setSelection] = useState(0);
   const [index, setIndex] = useState(0);
   const [taskNodeText, setTaskNodeText] = useState("")
-  const [taskNodeId, setTaskNodeId] = useState("")
+  const [taskNodeId, setTaskNodeId] = useState("");
   const [taskNodeStatus, setTaskNodeStatus] = useState();
   const [contextNode, setcontextNode] = useState()
   const [deleteNodeConfirmation, setDeleteNodeConfirmation] = useState(false)
@@ -65,15 +66,16 @@ const useWorkspaceCanvas = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  const [clicked, setClicked] = useState(
-    {
-      isDrawerClicked: false,
-      isTextLabelClicked: false,
-      isStageClicked: false,
-      isNodeClicked: false,
-      isStudyClicked: false
-    }
-  )
+  const [contextEvent,setContextEvent] = useState();
+  const initialClickedData = {
+    isDrawerClicked: false,
+    isTextLabelClicked: false,
+    isStageClicked: false,
+    isNodeClicked: false,
+    isStudyClicked: false,
+    isNodeRightClicked: false
+  }
+  const [clicked, setClicked] = useState(initialClickedData);
 
   
   useEffect(() => {
@@ -173,7 +175,8 @@ const useWorkspaceCanvas = (props) => {
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
       dispatch(setCanvasInstance(reactFlowInstance));
       dispatch(removeUnsavedEdges(undoUnsavedBindingConnections));
-      dispatch(saveButton(props?.setSaveButton))
+      dispatch(saveButton(props?.setSaveButton));
+      dispatch(setTaskNodeFunc(setTaskNodeStatus))
 
       const allTaskNodes = JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb }))
 
@@ -347,7 +350,7 @@ const useWorkspaceCanvas = (props) => {
     if(isDirty === true) {
       setConfirmationModalTrue();
       setClicked(prevState => ({
-        ...prevState,
+        ...initialClickedData,
         isDrawerClicked: true
       }))
     } else {
@@ -364,7 +367,7 @@ const useWorkspaceCanvas = (props) => {
     if(isDirty === true) {
       setConfirmationModalTrue();
       setClicked(prevState => ({
-        ...prevState,
+        ...initialClickedData,
         isNodeClicked: true
       }))
     }
@@ -573,6 +576,16 @@ const useWorkspaceCanvas = (props) => {
     setPanel(true);
   };
 
+  /*
+  *This function is created to set the position of the context menu and to set the openContext to true.
+  */
+  const setPositionAndOpenContextMenu = (e,node) => {
+    setPosition({ x: e.clientX, y: e.clientY })
+    setOpenContext(true)
+    setTaskNodeId(node.id)
+    setTaskNodeText(node.data.label);
+  }
+  
   //on opening context menu previous states will be saved to the state
   const contextHandler = (e, node) => {
 
@@ -590,10 +603,16 @@ const useWorkspaceCanvas = (props) => {
     }
 
     if (node.type === NODE_TASK) {
-      setPosition({ x: e.clientX, y: e.clientY })
-      setOpenContext(true)
-      setTaskNodeId(node.id)
-      setTaskNodeText(node.data.label);
+      if(isDirty){
+        setConfirmationModalTrue();
+        setClicked(prevState => ({
+          ...initialClickedData,
+          isNodeRightClicked: true
+        }))
+      }
+    else{
+      setPositionAndOpenContextMenu(e,node);
+    }
     }
   }
 
@@ -642,7 +661,7 @@ const useWorkspaceCanvas = (props) => {
     let maxValOFNode = Math.max.apply(Math, allTaskArray);
     let maxValOfAllNodes = Math.max.apply(Math, allNodesLabel);
 
-    let labelWithNoNumber = copiedNodeDetails.data.label.replace(/[0-9]/g, '');
+    let labelWithNoNumber = copiedNodeDetails.data.label.replace(NumberRegex, '');
     let newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1}`;
 
 
@@ -681,7 +700,8 @@ const deleteNodes = (nodeID) => {
     props.setSaveButton(false)
     setOpenContext(false)
     setAnchorEl(false)
-    props.setSearchParams({})
+    props.setSearchParams({});
+    setPanel(false)
   }
 
   const handleDropdownClick = (event, item) => {
@@ -776,11 +796,17 @@ const deleteNodes = (nodeID) => {
       if(openDrawer === false && clicked.isDrawerClicked) {
         setOpenDrawer(true);
       } 
+      else if(openContext === false && clicked.isNodeRightClicked){
+        const selectedNode = nodes.find((e) => e.selected === true)
+        setPositionAndOpenContextMenu(contextEvent,selectedNode)
+      }
       else if(clicked.isTextLabelClicked) {
         setAddText(true)
       }
       else if(clicked.isStageClicked) {
         props.setStage(stageData);
+        props.setStudyFlag(!props.studyFlag);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}`)
       }
       else if(clicked.isNodeClicked) {
         const selectedNode = nodes.find((e) => e.selected === true)
@@ -837,8 +863,6 @@ const deleteNodes = (nodeID) => {
     dispatch(setProjectIconClick(false));
   }
 
-
-
   function useCloseIfOutsideWindow(ref) {
     useEffect(() => {
 
@@ -868,7 +892,7 @@ const deleteNodes = (nodeID) => {
     if(isDirty === true) {
       setConfirmationDialog(true);
       setClicked(prevState => ({
-        ...prevState,
+        ...initialClickedData,
         isTextLabelClicked: !clicked.isTextLabelClicked
       }))
     }
@@ -946,7 +970,9 @@ const deleteNodes = (nodeID) => {
     dataBindingNodes,
     setDataBindingNodes,
     setShowPaneContext,
-    setClicked
+    setClicked,
+    setContextEvent,
+    initialClickedData
   };
 };
 

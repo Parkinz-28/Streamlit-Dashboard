@@ -35,7 +35,11 @@ const useTaskNode = (props) => {
     setInitialText(text)
   }, []);
   
-
+  const handleKeyDown = event => {
+    if (event.keyCode === 13) {
+      event.preventDefault();
+    }
+  };
 
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
@@ -57,7 +61,7 @@ const useTaskNode = (props) => {
       }
     }
     //if text is empty revert it to previous value
-    if (text === "") {
+    if (text.trim() === "") {
       setSnackMessage("NodeEmpty")
       setOpenSnack(true)
       setText(initialText)
@@ -119,7 +123,8 @@ const useTaskNode = (props) => {
     onClickEvnt,
     snackMessage,
     setText,
-    text
+    text,
+    handleKeyDown
   };
 
 };

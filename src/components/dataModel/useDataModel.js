@@ -1,20 +1,47 @@
-import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE} from "../../core/constants";
+import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT,COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY} from "../../core/constants";
 import { useState, useEffect } from "react";
 import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
-import { updateModelDataJson } from "../../core/utilities/updateBindingDataUtilities";
+import { updateModelDataJson, getEvaluatedValue } from "../../core/utilities/updateBindingDataUtilities";
 import { isVectorSizeValid, resetRowsandColumns } from "../../core/utilities/vectorValidation";
 import { hasCommaOrSemiColon, getValidationRuleErrors, isDimensionErrorExist } from "../../core/utilities/dataModelUtilities";
 import { checkVector } from "../../core/utilities/misc";
 import { convertVectorArrayToString, hasAnEntry } from "../../core/utilities/misc";
+import { useTranslation } from 'react-i18next';
+import { useDispatch, useSelector } from "react-redux";
+import { setControlPanelStatus } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
+import { deleteModelDataJson } from "../../core/utilities/updateBindingDataUtilities";
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
   const [showTextModel, setShowTextModel] = useState(false);
   const [editInputInfo, setEditInputInfo] = useState();
   const [pageErrorNodes,setPageErrorNodes] = useState([]);
-  const [vectorSizeErrorNodes,setVectorSizeErrorNodes] = useState([]);
+  const [vectorSizeErrorNodes, setVectorSizeErrorNodes] = useState([]);
+  const [openSnack, setOpenSnack] = useState(false);
+  const [variant, setVariant] = useState('default');
+  const [snackMessage, setSnackMessage] = useState('');
+  const [bindingItemData, setBindingItemData] = useState({});
+  const [sourceNodeName, setSourceNodeName] = useState("");
+  const [boundedPath, setBoundedPath] = useState({});
+  const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
+  const [unitValue, setUnitValue] = useState([]);
+  const [title, setTitle] = useState("");
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [parameter, setParameter] = useState([]);
+  const [tempText, setTempText] = useState({});
+  const { t } = useTranslation();
+  const dispatch = useDispatch();
+
   let isVectorSizeErrorFound=false;
+
+  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+
+  useEffect(() => {
+    if (!props.hidePopper) {
+        setAnchorEl(null);
+    }
+  }, [props.hidePopper]);
 
   useEffect(() => {
     if (props.checkError) {
@@ -51,6 +78,11 @@ const useDataModel = (props) => {
         if (pNode[nodeKey].indexOf(processedNode) === -1)
           pNode[nodeKey].push(processedNode);
       }
+      if (key === BINDING) {
+        if (pNode?.binding !== null) {
+          pNode.value.value = getEvaluatedValue(pNode?.binding);
+        }
+      }
     });
 
     if (typeof pNode === 'object') pNode['path'] = path;
@@ -74,28 +106,31 @@ const useDataModel = (props) => {
   }
 
   const isEnabledTextBox = (prop) => {
-    return prop.ui_type == dataModelInputTypeEnum.Textbox && prop.isEnabled
+    return prop?.ui_type == dataModelInputTypeEnum.Textbox && prop.isEnabled
   }
 
   const checkAllParametersErrors = (param, index, length) => {
     param.forEach((items, ind) => {
       if (items.type == PARAMETER) {
-        items.props.forEach((prop, i) => {
+        // items.props.forEach((prop, i) => {
+        const prop = items.value;
+        if (!items.hasOwnProperty(BINDING)) {
           let isEnableTextbox = isEnabledTextBox(prop);
           if (isEnableTextbox) {
-              let ruleErrors= getValidationRuleErrors(prop,props.isVectorValidationRequired,props.checkError);
-              if(props.isVectorValidationRequired){
-                const stringValue=convertVectorArrayToString(prop?.value);
-                if(isEligibleVectorProperty(prop)){
-                  const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && props.checkError; 
-                  if(isVectorSizeValidFlag){
-                    isVectorSizeErrorFound=true;
-                  }
+            let ruleErrors = getValidationRuleErrors(prop, props.isVectorValidationRequired, props.checkError);
+            if (props.isVectorValidationRequired) {
+              const stringValue = convertVectorArrayToString(prop?.value);
+              if (isEligibleVectorProperty(prop)) {
+                const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && props.checkError;
+                if (isVectorSizeValidFlag) {
+                  isVectorSizeErrorFound = true;
                 }
+              }
             }
-              passingErrorsToParameters(prop,ruleErrors);
+            passingErrorsToParameters(prop, ruleErrors);
           }
-        });
+        }
+        // });
         if (length === index && param.length - 1 == ind) {
           props.setTriggerCalulate(true);
         }
@@ -103,32 +138,39 @@ const useDataModel = (props) => {
     });
   }
 
-const isEligibleVectorProperty = (prop)=>{
-  return isEnabledTextBox(prop)
-  && (prop.value_type === FLOAT || prop.value_type === COMPLEX)
-  && hasAnEntry(prop.value)
-  && hasCommaOrSemiColon(prop.value)
-}
-
-const updateVectorSizeValidationError = () =>{
-  Object.values(displayJson).forEach((item, index) => {
-    if (item.type == GROUP) {
-      let param = item.nodes;
-      param.forEach((items) => {
-        if (items.type == PARAMETER) {
-          items.props.forEach((prop, i) => {
-            if(prop.hasOwnProperty('value') && prop?.ui_type === 'Textbox'){
-              if (isEligibleVectorProperty(prop)) {
-                passingErrorsToParameters(prop,[ERRORS_MESSAGES['DimensionMismatch']]);
+  const isEligibleVectorProperty = (prop)=>{
+    let enable =  isEnabledTextBox(prop)
+    let type = (prop.value_type === FLOAT || prop.value_type === COMPLEX)
+    let entry =  hasAnEntry(prop.value)
+    let coma = hasCommaOrSemiColon(prop.value)
+    return (enable && type && entry && coma)
+  }
+  
+  const updateVectorSizeValidationError = () =>{
+    Object.values(displayJson).forEach((item, index) => {
+      if (item.type == GROUP) {
+        let param = item.nodes;
+        param.forEach((items) => {
+          if (items.type == PARAMETER) {
+            const prop=items?.value;
+            // items.props.forEach((prop, i) => {
+              if(prop && prop.hasOwnProperty('value') && prop?.ui_type === 'Textbox'){
+                if (isEligibleVectorProperty(prop)) {
+                  passingErrorsToParameters(prop,[ERRORS_MESSAGES['DimensionMismatch']]);
+                }
               }
-            }
-          })
-        }
-      });
-    }
-  });
-}  
+            // })
+          }
+        });
+      }
+    });
+  } 
 
+  const handleIsDirty = () => {
+    props.setIsDirty(true);
+    dispatch(setControlPanelStatus(true));
+  }
+  
   const updateModelJson = (path, value, isValidate = false, rules = null) => {
     if (isValidate) {
       if(hasAnEntry(value)) path.value=value;
@@ -153,6 +195,8 @@ const updateVectorSizeValidationError = () =>{
             let bindingPath = splitPath.join('.');
             splitPath.splice(splitPath.length - 2, 2, [IS_ERROR_MESSAGE]);
             let errorPath = splitPath.join('.');
+            updateValue(null, splitPath[0], splitPath[1], "value", true);
+            deleteModelDataJson(splitPath.splice(0, 2), BINDING, props.modelData);
             setPropValue(modelData, valuePath, '');
             setPropValue(modelData, bindingPath, null);
             setPropValue(modelData, errorPath, []);
@@ -188,7 +232,7 @@ const updateVectorSizeValidationError = () =>{
     var parts = path.split('.');
     return getProp(obj, parts);
   }
-  
+
   const passingErrorsToParameters=(item,errors) =>{
     let splitPath = item.path.split('.');
     splitPath.splice(splitPath.length - 1, 1, ['isErrorMessages']);
@@ -206,7 +250,7 @@ const updateVectorSizeValidationError = () =>{
     props.setShowError(pageErrorNodes.length?true:false);
     setProcessedJson(processObjectToArray(modelData));
   }
-
+  
   const setPropValue = (obj, path, value) => {
     const getProperty = (obj, parts, value) => {
       if (parts == undefined || parts.length == 0)
@@ -233,15 +277,14 @@ const updateVectorSizeValidationError = () =>{
     return output;
   };
   
-  const handleEditTextClick = (obj, displayName) => {
-    const value = checkVector(obj);
+  const handleEditTextClick = (obj, groupKey, valueKey) => {
+    const value = checkVector(obj.value);
     const info = {
-      path: obj.path,
-      value: value,
-      isEnabled: obj.isEnabled,
-      validation_rules: obj.validation_rules,
-      value_type: obj.value_type,
-      displayName: displayName
+       ...obj.value,      
+       value: value,      
+       displayName: obj.displayName,      
+       groupKey: groupKey,      
+       valueKey: valueKey      
     }
     setEditInputInfo(info);
     setShowTextModel(true);
@@ -257,8 +300,9 @@ const updateVectorSizeValidationError = () =>{
 
   const updateBindingDataInJson = (path, key, value)=>{
     updateModelDataJson(path, key, value, modelData);
-    path.splice(path.length - 1, 1, [IS_ERROR_MESSAGE]);
+    // path.splice(path.length - 1, 1, [IS_ERROR_MESSAGE]);
     let errorPath = path.join('.');
+    errorPath=errorPath+'.' + IS_ERROR_MESSAGE;
     let errorPathIndex = pageErrorNodes.indexOf(errorPath);
     if(errorPathIndex !== -1) {
       pageErrorNodes.splice(errorPath,1);
@@ -268,6 +312,149 @@ const updateVectorSizeValidationError = () =>{
     props.setShowError(pageErrorNodes.length ? true : false);
     
   };
+
+  
+const handleSnackClose = (event, reason) => {
+  if (reason === CLICK_AWAY) return;
+  setOpenSnack(false);
+};
+
+const hasBinding = (item) => {
+  // console.log("item", item);
+  return item?.binding?.path || item?.isVectorGenerated;
+}
+
+  // get the source node object value
+  const sourceNodePathName = (item)=>{
+    const result =  props.nodes.find((data)=>{
+         return data?.id === item?.binding?.sourceNodeId;
+     });
+     return result;
+  };
+
+  // Navigate the binding source and open the control panel
+  const handleBindNavigation = (e, item)=>{
+    const selectedNodeData = sourceNodePathName(item);
+    props.openControlPanelClick(e, selectedNodeData);
+    getCanvasDetails.removeUnsavedEdges()
+  };
+
+  // On Right Click open edit/delete popup
+  const handleBindingRightClick = (event, item)=>{
+    event.preventDefault();
+    // console.log("item=>", item);
+     setBoundedPath(item?.path)
+     props.setHidePopper(true);
+     setTitle(item?.displayName);
+     const selectedUnitVal = item?.binding?.targetUnitValue;
+     item?.guiunit?.options.map((val, index) => {
+         setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: selectedUnitVal === val && true }]);
+     });
+     setAnchorEl(event.target.parentElement);
+     setSourceNodeName(sourceNodePathName(item)?.data?.label);
+     setBindingItemData(item)
+}
+
+
+  //get the completed bounded path
+  const boundedPathValue = (item)=>{
+    const result = sourceNodePathName(item);
+    return `${result?.data?.label}.${item?.binding?.path}(${item?.binding?.unit_conversion?.sourceValue} ${item?.binding?.unit_conversion?.sourceUnit})`
+    
+  };
+
+  // Get data from binding component and update the json
+  const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
+    if(isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL){
+        setVariant(ERROR);
+        setSnackMessage(t("BindingDataTypeErrorMsg"));
+        setOpenSnack(true);
+        return;
+    }
+    const path = boundedPath?.split(".");
+    const sPath = boundpath?.split(".");
+    const sourceParamName = sPath[sPath.length -1];
+    let pathWithOutNodeLabel;
+    if(taskName !== "" && taskName !== undefined ){
+        let taskIndex = boundpath.indexOf(taskName); 
+        if (taskIndex !== -1) {
+            pathWithOutNodeLabel = boundpath.slice(taskIndex + taskName.length);
+        }
+        let index = pathWithOutNodeLabel.indexOf("."); 
+        if (index !== -1) {
+            pathWithOutNodeLabel = pathWithOutNodeLabel.slice(0, index) + pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
+        }
+    }
+    const value = {"sourceNodeId":sourceNodeId ? sourceNodeId : "",
+                   "path": pathWithOutNodeLabel ? pathWithOutNodeLabel : "",
+                   "targetUnitValue": data?.Unit ? data?.Unit : "",
+                   "unit_conversion":{
+                        "operator": data?.targetUnitOperatorValue ? data?.targetUnitOperatorValue : "" ,
+                        "operand": data?.targetUnitValue ? data?.targetUnitValue : data?.targetUnitValue === 0 ? 0 : "",
+                        "sourceUnit": sourceParamUnitValue ? sourceParamUnitValue : "",
+                        "sourceValue": sourceParamValue ? sourceParamValue : sourceParamValue === 0 ? 0 :"",
+                        "sourceParamName" : sourceParamName
+                    }
+                  };
+    updateBindingDataInJson(path, BINDING, value); 
+    handleIsDirty();
+    setUnitValue([]);
+    setOpenDataBindingDialog(false);
+};
+
+// Calculate the unit conversion value
+const boundedValue= (item)=>{
+  if(item?.isVectorGenerated){
+      return item.value;
+  }
+  let outPut;
+  if(item?.binding?.unit_conversion?.sourceValue !== EMPTY_VAL && !isNaN(item?.binding?.unit_conversion?.operand) && item?.binding?.unit_conversion?.operator !== undefined && item?.binding?.unit_conversion?.operator !== "" && item?.binding?.unit_conversion?.operand !== undefined && item?.binding?.unit_conversion?.operand !== ""){
+      try{
+          outPut = eval(item?.binding?.unit_conversion?.sourceValue + item?.binding?.unit_conversion?.operator + parseFloat(item?.binding?.unit_conversion?.operand));
+      }catch(error){
+      };
+  }else{
+      outPut = item?.binding?.unit_conversion?.sourceValue;
+  }
+  return outPut;
+};
+
+// Open the data bidning dialog
+const handleDataBinding = () => {
+  setOpenDataBindingDialog(true);
+};
+
+const handleBinidngBtnClick = (parameter) =>{
+  if ( parameter?.value !== null && parameter?.value !== undefined && parameter?.value?.value_type !== FLOAT ) {
+      setVariant(ERROR);
+      setSnackMessage(t("BindingDataTypeErrorMsg"));
+      setOpenSnack(true);
+  } else {
+      setBindingItemData({});
+      setSourceNodeName("");
+      setBoundedPath(parameter?.path)
+      handleDataBinding();
+      setTitle(parameter?.displayName);
+      const selectedUnitVal = parameter?.guiunit?.value;
+      parameter?.guiunit?.options.map((val, index) => {
+          setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: selectedUnitVal === val && true }]);
+      });
+  }
+}
+  
+const updateValue = (value, groupKey, valueKey, category, conditionalDelete = false) => {
+  const index = parameter.findIndex((e) => e.groupKey === groupKey);
+    const newItems = [...parameter]
+    newItems[index][valueKey][category].value = value;
+    setParameter(newItems);
+  if (conditionalDelete) {
+    const groupIndex = parameter.sort((a, b) => a.order - b.order).findIndex((e) => e.groupKey === groupKey);
+    const paramIndex = Object.entries(parameter[groupIndex]).filter(parameter => parameter[1]?.type === PARAMETER).sort((a, b) => a[1]?.order - b[1]?.order).findIndex((e) => e[0] === valueKey);
+    setTimeout(() => {
+      setTempText({ value: value, index: paramIndex, groupIndex: groupIndex });
+    }, 100);
+  }
+}
 
   return {
     getFilterData,
@@ -280,7 +467,36 @@ const updateVectorSizeValidationError = () =>{
     editInputInfo,
     setShowTextModel,
     updateJson,
-    updateBindingDataInJson
+    updateBindingDataInJson,
+    handleBinidngBtnClick,
+    setOpenDataBindingDialog,
+    openDataBindingDialog,
+    bindingItemData, 
+    setBindingItemData,
+    unitValue, 
+    setUnitValue,
+    title,
+    sourceNodeName,
+    setSourceNodeName,
+    boundDataCallBack,
+    openSnack,
+    handleSnackClose,
+    snackMessage,
+    variant,
+    hasBinding,
+    boundedPathValue,
+    boundedValue,
+    handleBindNavigation,
+    handleBindingRightClick,
+    anchorEl,
+    setAnchorEl,
+    boundedPath,
+    handleIsDirty,
+    parameter,
+    setParameter,
+    updateValue,
+    tempText,
+    setTempText
   };
 };
 

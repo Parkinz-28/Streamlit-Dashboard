@@ -13,7 +13,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Close, Info, Search, Add } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
-import { DataModelView } from "../../../../components";
+// import { DataModelView } from "../../../../components";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
 import { OUTPUT, INPUT, EXPAND, TASKID, DEFAULTVECTORTABNAME, NODE_TEXT, MINMAXTOLERANCES } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
@@ -23,6 +23,7 @@ import ConfirmationDialogView from "../../../../components/confirmationDialog/Co
 
 import VectorGeneratorView from '../vectorGenerator/VectorGeneratorView'
 import { SnackBarView } from "../../../../components";
+import DataModelTable from "../../../../components/dataModel/DataModelTable";
 
 function ComputingTaskControlPanelView(props) {
   const { handleSnackClose,openSnack,variant,snackMessage,handleDiscardDraft,setConfirmationDialog,handleDraftBtnClick,handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
@@ -254,7 +255,7 @@ function ComputingTaskControlPanelView(props) {
                   </div>
                 </div>
                 <div className={classes.inputOutputContent} onScroll={(e) => onScroll(e)}>
-                  {(!loadingInOut && !isLoading) ? <DataModelView setIsDirty={props.setIsDirty} isDirty={props.isDirty} checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} nodes={props.nodes} type={INPUT} workspaceId={props.workspaceId} dataBindingNodes={props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={props.openControlPanelClick} isVectorValidationRequired={isVectorValidationRequired} searchParams={props.searchParams} hidePopper={hidePopper} executionStatus={executionStatus} setHidePopper={setHidePopper}/> : (<HvLoading className={classes.loader} />)}
+                  {(!loadingInOut && !isLoading) ? <DataModelTable setIsDirty={props.setIsDirty} isDirty={props.isDirty} checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} nodes={props.nodes} type={INPUT} workspaceId={props.workspaceId} dataBindingNodes={props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={props.openControlPanelClick} isVectorValidationRequired={isVectorValidationRequired} searchParams={props.searchParams} hidePopper={hidePopper} executionStatus={executionStatus} setHidePopper={setHidePopper}/> : (<HvLoading className={classes.loader} />)}
                 </div>
               </div>
               <div className={classes.inputOutputItem}>
@@ -264,7 +265,7 @@ function ComputingTaskControlPanelView(props) {
                   <Search className={classes.alignRight} />
                 </div>
                 <div className={classes.inputOutputContent}>
-                  {executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut || isLoading ? (<HvLoading className={classes.loader} />) : (<DataModelView setdata={setOutputData} modelData={modelData.output} type={OUTPUT} nodes={props.nodes} workspaceId={props.workspaceId} dataBindingNodes={props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={props.openControlPanelClick} executionStatus={executionStatus} />)}
+                  {executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut || isLoading ? (<HvLoading className={classes.loader} />) : (<DataModelTable setdata={setOutputData} modelData={modelData.output} type={OUTPUT} nodes={props.nodes} workspaceId={props.workspaceId} dataBindingNodes={props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={props.openControlPanelClick} executionStatus={executionStatus} />)}
                 </div>
               </div>
             </div>

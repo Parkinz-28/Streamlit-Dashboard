@@ -3,7 +3,6 @@ import { splitByChar } from './misc';
 
 let totalRows = 0, totalColumns = 0;
 export function isVectorSizeValid(value){
-  if(!value) return false;
   let type = getVectorType(value);
   switch(type){
     case vectorType.ROWSCOLUMNS: 
@@ -80,9 +79,9 @@ const checkColSize = (currentColLength) => {
 
 export const trimSpecialchars = (value) => { 
   if(value[value.length -1 ] === ';'){
-    value = value.replace(/;/g,'');
+    value = value.replace(/;$/,'');
   }else if(value[value.length -1 ] === ','){
-    value = value.replace(/,/g,'');
+    value = value.replace(/,$/,'');
   }
   return value;
 }

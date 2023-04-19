@@ -1,4 +1,4 @@
-import { IS_ERROR_MESSAGE } from "../constants";
+import { IS_ERROR_MESSAGE, BINDING, EMPTY_VAL } from "../constants";
 
 // Update Binding data in json
 export const updateModelDataJson = (path, key, value, modelData)=>{
@@ -19,7 +19,21 @@ export const updateModelDataJson = (path, key, value, modelData)=>{
   } else {
     targetObj[key] = value;
   };
+  if (key === BINDING) {
+    targetObj.value.value = getEvaluatedValue(value);
+    if (targetObj.hasOwnProperty(IS_ERROR_MESSAGE)) {
+      delete targetObj[IS_ERROR_MESSAGE];
+    
+    }
+  }
 };
+
+export const getEvaluatedValue = (item) => {
+  if (item?.unit_conversion?.sourceValue === EMPTY_VAL) {
+    return item?.unit_conversion?.sourceValue;
+  }
+  return eval(item?.unit_conversion?.sourceValue + item?.unit_conversion?.operator + parseFloat(item?.unit_conversion?.operand));  
+}
 
 // Delete Binding data in json
 export const deleteModelDataJson = (path, key, modelData) => {
@@ -37,6 +51,6 @@ export const deleteModelDataJson = (path, key, modelData) => {
   }
   if (targetObj.hasOwnProperty(key)) {
     delete targetObj[key];
-    targetObj["value"] = null;
+    targetObj["value"]["value"] = null;
   };
 };

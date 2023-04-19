@@ -3,6 +3,7 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { HvButton, HvTypography, HvDialog, HvDialogTitle, HvDialogContent, HvTextArea, HvDialogActions } from "@hitachivantara/uikit-react-core";
 import { taskExecutionStatus } from "../../../core/enums";
+import { OUTPUT } from "../../../core/constants";
 const useStyles = makeStyles((theme) => ({
     dialogPopUp: {
         "& .HvDialog-paper": {
@@ -42,7 +43,7 @@ const EditTextModelPopUp = (props) => {
     const objStr = JSON.stringify(props?.editInputInfo?.value) // Convert the object to a string using JSON.stringify()
     const values = Object.values(objStr); // Get an array of the object's values
     const joinedValues = values.join(';')
-    const value = (props?.editInputInfo?.value !== "" && props?.editInputInfo?.value !== null) ? ((props?.editInputInfo?.value && typeof props?.editInputInfo?.value != 'array') ? props?.editInputInfo?.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n") : joinedValues):""
+    const value = (props?.editInputInfo?.value !== "" && props?.editInputInfo?.value !== null) ? ((props?.editInputInfo?.value && typeof props?.editInputInfo?.value != 'array') ? props?.editInputInfo?.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n") : joinedValues) : "";
     let isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)
     const disableTextArea = props.isProjectArchived || isexcutionSuccessorFailed? true : !props.editInputInfo.isEnabled
     const handlePageRefresh = () => {
@@ -65,12 +66,13 @@ const EditTextModelPopUp = (props) => {
                             if(props.editInputInfo.isEnabled) {
                             const formData = new FormData(evt.target);
                             let value = formData.get('body').trim().replace(/\n/g, "");
-                            props.updateJson(value, props.editInputInfo.path+'.value');
-                            props.updateJson(value, props.editInputInfo,true);
+                            props.setTempText({value: value, index: props.index, groupIndex: props.groupIndex});
+                            props.updateValue(value, props.editInputInfo.groupKey, props.editInputInfo.valueKey, "value");
+                            props.updateJson(props.editInputInfo,value,true);
                             }
                             props.setShowTextModel(false);
                             props.setIsDirty(true);
-                            handlePageRefresh();          
+                            handlePageRefresh();
                         }}
                     >
                         <HvTextArea className={!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ''} name="body" readOnly={disableTextArea} defaultValue={value} rows={6} />
