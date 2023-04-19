@@ -16,6 +16,7 @@ export const UPDATE_WORKSPACE = gql`mutation SaveWorkspaceDetail($workspaceid: I
   fun_insert_task_instance(args: {workspaceid: $workspaceid, workspacejsonb: $workspacejson})
   {
     workspace_id
+    workspace_jsonb
   }
 }`;
   export const REQUEST_CANCELLATION = gql`

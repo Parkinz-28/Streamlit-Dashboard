@@ -550,6 +550,8 @@ const useWorkspaceCanvas = (props) => {
         },
       },
     }).then(res => {
+      //setting workspace again to remove copidFrom from the existing nodes on canvas
+      props.setCurrentWorkspace(res?.data?.fun_insert_task_instance[0].workspace_jsonb)
       setVariant(SUCCESS);
       setSnackMessage(t("WorkspaceSuccessMsg"));
       dispatch(setWorkSpaceMsg({ workSpaceMsg: t("WorkspaceSuccessMsg"), showWorkSpaceMsg: true, variant: SUCCESS }));
@@ -671,6 +673,8 @@ const useWorkspaceCanvas = (props) => {
       }
     })
 
+    let checkCopiedId = copiedNodeDetails?.data?.copiedFrom
+
     const newNode = {
       id: nodeId,
       type: taskNodeTypes.task,
@@ -683,7 +687,7 @@ const useWorkspaceCanvas = (props) => {
         taskName: copiedNodeDetails.data.taskName,
         description: copiedNodeDetails.data.description,
         workspaceId: copiedNodeDetails.data.workspaceId,
-        copiedFrom: copiedNodeDetails.id,
+        copiedFrom: checkCopiedId? checkCopiedId :copiedNodeDetails?.id,
         setTaskNodeStatus,
         version:copiedNodeDetails.data.version
       },
@@ -693,6 +697,25 @@ const useWorkspaceCanvas = (props) => {
     setnextNodeId(nextNodeId + 1)
     props.setSaveButton(false)
 
+    //COPY EDGES FOR DATABINDING IF COPIED NODE HAVE BINDINGS AND EDGES
+    const getAllEdges = reactFlowInstance?.getEdges()
+    const edgeDetails = `t${copiedNodeDetails?.id}`
+    getAllEdges.map((data) => {
+      let edgeId = data.id;
+      const foundEdgeId = data?.id?.substring(0, data.id.indexOf("-"));
+      if (edgeId.indexOf(edgeDetails) > -1 && edgeDetails === foundEdgeId) {
+        let newEdgeObject = {
+          id: `t${nodeId}-s${data.source}`,
+          type: data.type,
+          count: data.count,
+          source: data.source,
+          target: nodeId,
+          isSaved: false,
+          markerEnd: data.markerEnd
+        }
+        reactFlowInstance?.addEdges(newEdgeObject)
+      }
+    })
   }
 //for deleting text and task nodes
 const deleteNodes = (nodeID) => {
