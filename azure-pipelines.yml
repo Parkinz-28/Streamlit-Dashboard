@@ -330,7 +330,7 @@ stages:
             displayName: "npm install"
           - task: replacetokens@5
             inputs:
-              targetFiles: '**/*.env'
+              targetFiles: '**/*.env,**/nginx.conf'
               encoding: 'auto'
               tokenPattern: 'default'
               writeBOM: true
@@ -347,11 +347,25 @@ stages:
               command: 'custom'
               customCommand: 'run build'
           
-          - task: PublishBuildArtifacts@1
+          - task: Docker@0
+            displayName: 'Build an image'
             inputs:
-              PathtoPublish: 'build'
-              ArtifactName: 'drop'
-              publishLocation: 'Container'
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: '$(subscriptionName)'
+              azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
+              action: 'Build an image'
+              dockerFile: 'Dockerfile'
+              imageName: '$(Build.Repository.Name):$(Build.SourceVersion)'
+
+          - task: Docker@0
+            displayName: 'push an image'
+            condition: succeeded()
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: '$(subscriptionName)'
+              azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
+              action: 'Push an image'
+              imageName: '$(Build.Repository.Name):$(Build.SourceVersion)'
             
       - job: Deploy
         dependsOn: Build
