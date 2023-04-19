@@ -330,7 +330,7 @@ stages:
             displayName: "npm install"
           - task: replacetokens@5
             inputs:
-              targetFiles: '**/*.env'
+              targetFiles: '**/*.env,**/nginx.conf'
               encoding: 'auto'
               tokenPattern: 'default'
               writeBOM: true
