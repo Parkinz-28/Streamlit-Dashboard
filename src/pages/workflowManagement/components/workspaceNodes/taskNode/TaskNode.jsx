@@ -8,11 +8,13 @@ import { SnackBarView } from "../../../../../components";
 import { ERROR, ROWS } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import useTaskNode from "./useTaskNode";
-import { TASK_STATUS_FAILED, TASK_STATUS_CALCULATING } from "./../../../../../core/constants";
+import { TASK_STATUS_FAILED, TASK_STATUS_CALCULATING, TASKID } from "./../../../../../core/constants";
 import { CurrentStep } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
 import { HvTypography } from "@hitachivantara/uikit-react-core";
 import { taskExecutionStatus } from "../../../../../core/enums";
+import styled, { keyframes } from 'styled-components';
+import { useTheme } from "@mui/styles";
 
 const useStyles = makeStyles((theme) => ({
   executedStyle: {
@@ -36,6 +38,20 @@ const useStyles = makeStyles((theme) => ({
     textAlign: "center",
     backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
     borderRadius: "10%",
+    "&:hover": {
+      backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+    },
+    "& $labelWrapper": {
+      marginTop: "4px",
+    }
+  },
+  uninitializedStyle: {
+    width: "60px",
+    lineHeight: "60px",
+    fontSize: "6px",
+    textAlign: "center",
+    borderRadius: "10%",
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     "&:hover": {
       backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
     },
@@ -137,20 +153,73 @@ const TaskNode = (props) => {
     onDoubleClick,
     onClickEvnt,
     onBlurhandler,
-    handleSnackClose } = useTaskNode(props);
+    handleSnackClose,
+    snackMessage,
+    setText,
+    text,
+    handleKeyDown
+   } = useTaskNode(props);
 
   const { t } = useTranslation();
+  const theme = useTheme();
+
+  const SpinnerAnimation = keyframes`
+  to {
+      transform: rotate(360deg);
+  }
+`;
+
+const Spinner = styled.div`
+  position: absolute;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  left: 8px;
+  top: 8px;
+  border: 2px solid ${theme.hv.palette.atmosphere.atmo3};
+  animation: ${SpinnerAnimation} 0.8s linear infinite;
+  &::after {
+      content: "";
+      box-sizing: box-border;
+      position: absolute;
+      left: 0;
+      top: 0;
+      background: ${theme.hv.palette.accent.acce1};
+      width: 10px;
+      height: 10px;
+      transform: translate(-50%, 50%);
+      border-radius: 50%;
+  }
+`;
 
   const classes = useStyles();
+
+  let className = "";
+  switch (true) {
+    case props.data.taskState === taskNodeStates.Executed:
+      className = `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}`;
+      break;
+    case statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Uninitialized && props.data.taskId === TASKID:
+      className = `${classes.uninitializedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}`;
+      break;
+    case statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating:
+      className = `${classes.executedStyle} ${classes.calculatingNode}`;
+      break;
+    case statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success ||
+      statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed || props.data.current_status === taskExecutionStatus.Success || props.data.current_status === taskExecutionStatus.Failed:
+      className = `${classes.executedStyle} ${classes.successfulNode} ${props.selected ? classes.selectedExecutedNode : ""} `;
+      break;
+    default:
+      className = `${classes.notExecutedStyle} ${props.selected ? classes.selectedNotExecutedNode : ""}`;
+  }
+  
   return (
     <>
         <div
-          className={
-            props.data.taskState === taskNodeStates.Executed ? `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}` : statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating ? `${classes.executedStyle} ${classes.calculatingNode}` : statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success || statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed ? `${classes.executedStyle} ${classes.successfulNode} ${props.selected ? classes.selectedExecutedNode : ""} ` : `${classes.notExecutedStyle} ${props.selected ? classes.selectedNotExecutedNode : ""}`
-          }
+          className={className}
           selected={props.selected}
           onContextMenu={(e) => e.preventDefault()}>
-          {!statusLoading && statusData && statusData?.task_instance_execution?.length > 0 && statusData?.task_instance_execution[0]?.execution_status === TASK_STATUS_FAILED &&
+          {(!statusLoading && statusData && statusData?.task_instance_execution?.length > 0 && statusData?.task_instance_execution[0]?.execution_status === TASK_STATUS_FAILED || props.data.current_status === TASK_STATUS_FAILED) &&
             <CurrentStep className={classes.statusIcon} onMouseLeave={handleClickInfoLeave} onMouseOver={handleClickInfoEnter} />
           }
           <Popper
@@ -171,10 +240,12 @@ const TaskNode = (props) => {
             <HvTypography variant="selectedNavText" className={classes.taskErrorTitle}>{t("TaskErrorTitle")}</HvTypography>
             <HvTypography variant="normalText" className={classes.taskErrorMsg}>{t("TaskErrorMessage")}</HvTypography>
           </Popper>
+          {statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating &&  <Spinner />}
           <TaskNodeSvg
             className={classes.iconWrapper}
-            taskState={props.data.taskState ? props.data.taskState : statusData?.task_instance_execution[0]?.execution_status}
-          />
+            taskState={props.data.current_status ? props.data.current_status : statusData?.task_instance_execution[0]?.execution_status}
+            size={statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating ? 20 : 30}
+            />
           <Handle
             className={classes.leftHandleWrapper}
             type="target"
@@ -189,27 +260,29 @@ const TaskNode = (props) => {
           />
           <textarea
             className={`${classes.labelWrapper} ${border ? classes.inputBorder : classes.borderNone}`}
-            value={props.data.label}
+            value={text}
             placeholder={t("EnterLabel")}
             onClick={(e) => onClickEvnt(e)}
-            onChange={(e) => { props?.data?.setTaskNodeText(e.target.value); props.data.setSaveButton(false) }
-            }
+            onChange={(e) => setText(e.target.value)}
             readOnly={disabled}
             onDoubleClick={() => onDoubleClick()}
+            onKeyDown={(e) =>handleKeyDown(e)}
+            maxlength="49"
             onBlur={(e) => onBlurhandler(e)}
             rows={
               props?.data?.label?.length <= 16
                 ? ROWS.ONE_ROW
                 : props?.data?.label?.length <= 32
-                  ? ROWS.TWO_ROW : ROWS.THREE_ROW
+                  ? ROWS.TWO_ROW : ROWS.FOUR_ROW
             }
             spellCheck="false"
           />
         </div>
+     
       <SnackBarView
         openSnack={openSnack}
         handleSnackClose={handleSnackClose}
-        snackMessage={t("NodeEmpty")}
+        snackMessage={t(`${snackMessage}`)}
         variant={ERROR}
       />
     </>

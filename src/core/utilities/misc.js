@@ -1,3 +1,6 @@
+import { workspaceStageType } from "../enums";
+import { EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP } from "../constants";
+
 export function createEnum(values) {
     const enumObject = {};
     for (const val of values) {
@@ -15,3 +18,63 @@ export const getRolesByTitleCase = (string) => {
     return splitStr.join(' ');
 }
 
+export const getSelectedGroup = (label) => {
+    switch(label){
+        case EXPORT_GROUP:
+          return workspaceStageType.EXPERT_GROUP
+        case TENDER_GROUP:
+          return workspaceStageType.TENDER
+        case EXECUTION_GROUP:
+          return workspaceStageType.EXECUTION
+        default:
+            return ""
+      }
+}
+
+export const convertVectorToArray = (value) => {
+  let array = value.split(';').map(item=>{
+    return item && item.split(',').map(i=> {return i.includes("i") || i.includes("Inf") ? i.toString() : parseFloat(i)})    
+  }).filter(item=>{return item});    
+  return array.length ==1?array[0]:array;
+}
+
+export const convertArrayToVector = (value) => {
+  var str;
+  if (Array.isArray(value[0])) {
+    str = value.map(innerArr => innerArr.join(',')).join(';');
+  } else {
+    str = value.join(",");
+  }
+  return str;
+}
+
+export const checkVector = (item) => {
+  if (item?.value && typeof item.value == 'object' && item?.value.length > 0) {
+      return convertArrayToVector(item.value);
+  } else {
+      return item.value;
+  }
+}
+
+export const convertVectorArrayToString =(value)=>{
+  if(Array.isArray(value)){
+    return convertArrayToVector(value);
+  }
+  return value;
+}
+
+export const hasAnEntry = (input) => {
+  if(!input) return false;
+  return input?.toString()?.length > 0;
+}
+
+export const splitByChar=(input,splitChar)=>{
+  if (input?.length > 0) {
+    let inputRowStrings = input?.toString().split(splitChar);
+    const lastValue = inputRowStrings[inputRowStrings.length - 1];
+    if(!hasAnEntry(lastValue)){
+      inputRowStrings = inputRowStrings.slice(0,-1)
+    }
+    return inputRowStrings;
+  }
+}

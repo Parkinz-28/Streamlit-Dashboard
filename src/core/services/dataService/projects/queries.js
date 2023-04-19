@@ -42,6 +42,7 @@ query MyQuery($userid: uuid!) {
       short_name
       status
       previous_status
+      selected_studies
       created_at
       updated_at
       project_stations {
@@ -72,6 +73,7 @@ query GetProjectByShortNameAndProjectName($projectName: String!,
     updated_at
     status
     previous_status
+    selected_studies
     project_stations {
       station_id
       station_name
@@ -113,3 +115,14 @@ export const GET_ALL_PROJECT_STAGES = gql`
     }
   }
 `;
+
+export const GET_ALL_STUDIES_IN_PROJECT = gql`
+query getStudies {
+  study {
+    name
+    short_name
+    study_id
+    description
+  }
+}
+`

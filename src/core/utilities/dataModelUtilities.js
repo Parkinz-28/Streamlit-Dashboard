@@ -1,42 +1,244 @@
-import { PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX } from '../constants';
+import { PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES } from '../constants';
+import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
+import { trimSpecialchars } from './vectorValidation';
 
-export function createParameters(dataModel, output,taskName) {
+export function createParameters(dataModel, output, taskName) {
 
-    for (const key in dataModel) {
-      let path = taskName;
-      const element = dataModel[key];
-      if (typeof element === OBJECT) {
+  for (const key in dataModel) {
+    let path = taskName;
+    const element = dataModel[key];
+    if (typeof element === OBJECT) {
+      if (element.type === GROUP) {
         path += "." + key;
-        if (element.type === GROUP) {
-         
-          createParameters(element, output,path);
-        }
-        else if (element.type === PARAMETER) {
-          for (const propKey in element) {
-            if (typeof element[propKey] === OBJECT) {
-              if (propKey === GUIUNIT) {
-                if (output[key] === undefined) {
-                  output[key] = { GUIUNIT : element[propKey].guiunit }
-                }
-                else {
-                  output[key].guiunit = element[propKey].value;
-                }
+        createParameters(element, output, path);
+      }
+      else if (element.type === PARAMETER) {
+        path += "." + element['displayName'];
+        for (const propKey in element) {
+          let name = element['displayName'];
+          if (typeof element[propKey] === OBJECT) {
+            if (propKey === GUIUNIT) {
+              if (output[name] === undefined) {
+                output[name] = { GUIUNIT: element[propKey].guiunit }
               }
-              else if (propKey === VALUE
-                || element[propKey].ui_type == DROPDOWN
-                || element[propKey].ui_type == CHECKBOX) {
-                if (output[key] === undefined) {
-                  output[key] = { VALUE : element[propKey].value,path }
-                }
-                else {
-                  output[key].value = element[propKey].value;
-                }
+              else {
+                output[name].guiunit = element[propKey].value;
               }
-   
             }
+            else if (propKey === VALUE
+              || element[propKey].ui_type == DROPDOWN
+              || element[propKey].ui_type == CHECKBOX) {
+              if (output[name] === undefined) {
+                output[name] = { VALUE: element[propKey].value, path, "value_type": element[propKey].value_type }
+              }
+              else {
+                output[name].value = element[propKey].value;
+              }
+            }
+
           }
         }
       }
-  
+    }
+
+  }
+}
+
+export const hasCommaOrSemiColon = (input) => {
+  let stringValue=convertVectorArrayToString(input);
+  stringValue=trimSpecialchars(stringValue);
+  return stringValue?.toString().includes(',') || stringValue?.toString().includes(';')
+}
+
+export const isFloatNumber = (input) => {
+  if (input?.toString().includes("\"") && input?.toString().includes("'")) {
+    return false;
+  }
+  const numberRegex = /^(?!(-)?Infinity$)[+-]?\d+(\.\d+)?$/;
+
+  const value = typeof input === 'string' ? input.replace(/['"]+/g, '') : input;
+  if (['Inf', '-Inf'].includes(value)) {
+    return true;
+  }
+  return numberRegex.test(value)
+}
+
+export const isValidComplexNumber = (inputString) => {
+  if (inputString?.toString().includes("\"") || inputString?.toString().includes("'")) {
+    return false;
+  }
+  const trimmedInput = inputString.replace(/['"]+/g, '');
+  const complexRegex = /^(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i]$/
+  return complexRegex.test(trimmedInput) || isFloatNumber(trimmedInput)
+}
+
+export const isVectorHasAllValidEntries = (input, isComplexAllowed) => {
+  const isValidVectorByIgnoreLastComma = (input) => {
+    if(input?.toString().includes(",")){
+      const inputStrings = input?.toString().split(',');
+      if(inputStrings.length > 2){
+        const lastValue = inputStrings[inputStrings.length - 1];
+        if(!hasAnEntry(lastValue)){
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  const isComplexNumberValid = (entry, isComplexAllowed) => { return isComplexAllowed ? isValidComplexNumber(entry) : false }
+
+  if (input?.toString().includes("\"") || input?.toString().includes("'") || input === "," || input === ";") {
+    return false;
+  }
+  if(!isValidVectorByIgnoreLastComma(input)){
+    return false;
+  }
+  if (input?.toString().includes(",") && input?.toString().includes(";")) {
+    const lastCharecter = input[input.length - 1];
+    if (lastCharecter === ',') {
+      return false;
     }
   }
+
+  const inputRowStrings = splitByChar(input,';'); 
+  let isValidEntry = true;
+  if (hasAnEntry(inputRowStrings)) {
+    const lastValue = inputRowStrings[inputRowStrings.length - 1];
+    if (!hasAnEntry(lastValue)) {
+      isValidEntry = false;
+    }
+  }
+  if(inputRowStrings && inputRowStrings?.length > 0){
+  for (let i = 0; i < inputRowStrings.length; i++) {
+    const inputColumnStrings = inputRowStrings.length === 1 ? splitByChar(inputRowStrings[i],','):inputRowStrings[i].split(','); 
+    for (let j = 0; j < inputColumnStrings.length; j++) {
+      const entry = inputColumnStrings[j];
+      if (entry.trim().length === 0) {
+        isValidEntry = false;
+        break;
+      }
+      if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && !isFloatNumber(entry) && isValidEntry) {
+        isValidEntry = false;
+        break;
+      }
+    }
+    if (!isValidEntry) {
+      break;
+    }
+  }
+}
+  return isValidEntry;
+}
+
+export const getRequiredError = (value, errorRule) => {
+  if (value?.length === 0 || value == null || value == undefined) {
+    return [ERRORS_MESSAGES[errorRule.messageKey]];
+  }
+  return [];
+}
+
+export const getInputCheckError = (item, errorRule, isVectorValidationRequired) => {
+  let errorFound = false;
+  switch (item.value_type) {
+    case STRING: break;
+    case COMPLEX: if (!isVectorHasAllValidEntries(item.value, true)) {
+      errorFound = true;
+    }
+      break;
+    case FLOAT:
+      if (!isVectorValidationRequired) {
+        errorFound = !isFloatNumber(item.value);
+      } else {
+        errorFound = !isVectorHasAllValidEntries(item.value, false);
+      }
+      break;
+  }
+  if (errorFound)
+    return [ERRORS_MESSAGES[errorRule.messageKey]];
+
+  return [];
+}
+
+export const getRangeCheckError = (value, errorRule) => {
+  if (parseFloat(value) < errorRule?.condition?.minValue || (value === "" && errorRule?.condition?.minValue !== undefined)) {
+    return [ERRORS_MESSAGES[errorRule.messageKey][0].replace('[MIN]', errorRule?.condition?.minValue)];
+  }
+  if (parseFloat(value) > errorRule?.condition?.maxValue || (value === "" && errorRule?.condition?.maxValue !== undefined)) {
+    return [ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxValue)];
+  }
+  if ((errorRule?.condition?.excluded !== undefined && errorRule?.condition?.excluded?.includes(parseFloat(value))) || (value === "" && errorRule?.condition?.excluded !== undefined)) {
+    return [ERRORS_MESSAGES[errorRule.messageKey][2].replace('[VALUE]', errorRule?.condition?.excluded)];
+  }
+  return [];
+}
+
+export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
+  let errors = [];
+  let isTypeVerified = false;
+  if(item.binding && Object.keys(item.binding).length) {
+    return [];
+  }
+  if (hasAnEntry(item.value)) {
+    isTypeVerified = true;
+    const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired);
+    if (InputTypeCheckError.length > 0) {
+      errors = [...errors, InputTypeCheckError]
+    }
+  }
+
+  if (item.validation_rules && item.validation_rules.length) {
+    for (let errorRule of item.validation_rules) {
+      switch (errorRule.type) {
+        case 'Required':
+          const Requirederror = getRequiredError(item.value, errorRule);
+          if (Requirederror.length > 0) {
+            errors = [...errors, Requirederror]
+          }
+          break;
+        case 'InputCheck':
+          if (!isTypeVerified) {
+            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired);
+            if (InputCheckerrors.length > 0) {
+              errors = [...errors, InputCheckerrors]
+            }
+          }
+          break;
+        case 'RangeCheck':
+          const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
+          if (RangeCheckerrors.length > 0) {
+            errors = [...errors, RangeCheckerrors]
+          }
+          break;
+      }
+    }
+  }
+  return errors;
+}
+
+const extractPropertyFromObject = (obj, path) => {
+  for (var i = 0, path = path?.split('.'), len = path?.length; i < len; i++) {
+    obj = obj[path[i]];
+  };
+  return obj;
+};
+
+export const isDimensionErrorExist = (displayJson, path) => {
+  let ModelProperty = {};
+  let inputPath = typeof path === 'object' ? path.path : path;
+  if (typeof inputPath === 'string') {
+    let splitPath = inputPath.split('.');
+    const group = displayJson.find((obj) => obj?.path === splitPath[0])
+    splitPath.splice(0, 1);
+    splitPath.splice(splitPath.length - 1, 1);
+    ModelProperty = extractPropertyFromObject(group, splitPath.join('.'));
+    if (ModelProperty.hasOwnProperty('isErrorMessages')) {
+      const foundItem = ModelProperty.isErrorMessages.includes(ERRORS_MESSAGES['DimensionMismatch'])
+      if (foundItem) {
+        return [ERRORS_MESSAGES['DimensionMismatch']];
+      }
+    }
+  }
+
+  return [];
+}

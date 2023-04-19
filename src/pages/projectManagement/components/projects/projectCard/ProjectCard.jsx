@@ -18,7 +18,7 @@ import CreateNewProject from '../../dialogs/createNewProject/createNewProjectVie
 import { SHOW_TAGS } from "../../../../../core/config"
 import DuplicateProjectDialogView from '../../dialogs/duplicateProject/DuplicateProjectDialogView'
 
-function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked, editProject, selectedProject, allProjectsRefetch }) {
+function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked, editProject, selectedProject, allProjectsRefetch, studiesData }) {
     const { t } = useTranslation();
     const {
         unPinnningProject,
@@ -47,7 +47,7 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
         setOpenSnack,
         setVariant,
         setSnackMessage
-    } = useProjectCard({ allProjectsRefetch });
+    } = useProjectCard({ allProjectsRefetch, studiesData });
     let stateViewer = (applicationRoles && applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.EDIT_PROJECT_STATUS) || (projectRoles && projectRoles.map((e) => (e.scope_id)).includes(data.project_id)))
     const useStyles = makeStyles((theme) => ({
         tagLabel: {
@@ -127,7 +127,6 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
         },
         moreActionsButton: {
             transform: "rotate(90deg)"
-
         },
         avatarTextStyles: {
             color: theme.hv.palette.atmosphere.atmo1
@@ -152,10 +151,7 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
         rightContainer: {
             display: "flex",
             padding: 0,
-            justifyContent: "flex-end",
-            "& .HvBaseDropdown-panel": {
-                width: 105
-            }
+            justifyContent: "flex-end"
         },
         fadedTags: {
             opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`
@@ -226,8 +222,7 @@ function ProjectCard({ projectStatusInfo, data, pinnedProjectsData, isPinnedClic
                                 }}
                                 disablePortal={true}
                                 keepOpened={false}
-                                /* Hiding for Release 1*/
-                                dataList={stateViewer ? dropDownMenus.slice(0, 1) : dropDownMenus.slice(0, 2)}
+                                dataList={stateViewer ? dropDownMenus : dropDownMenus.slice(0, 2)}
                                 onClickOutside={(e) => {
                                     setAnchorEl(null);
                                 }}

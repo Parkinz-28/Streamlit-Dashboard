@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "../../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
-import { useTranslation } from "react-i18next";
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -23,10 +22,18 @@ const useComputingTaskControlPanel = (props) => {
   const [showError, setShowError] = useState(false);
   const [errorCounter, setErrorCounter] = useState(0);
   const [triggerCalulate, setTriggerCalulate] = useState(false);
+  const [isVectorValidationRequired, setIsVectorValidationRequired] = useState(false);
 
-  useEffect(() => {
+  /*
+  To set ModelData to initialstate & API call for getting Workspace Control panel details
+  */
+  const initiateModelData = () => {
     setModelData(initialData);
     getTaskDetailsInOut();
+  }
+
+  useEffect(() => {
+    initiateModelData()
   }, [props.workspaceId, props.taskInstanceId, props.taskId]);
 
   useEffect(() => {
@@ -54,12 +61,14 @@ const useComputingTaskControlPanel = (props) => {
    */
   const getTaskDetailsInOut = () => {
     setModelData(initialData);
+    const nodeCopiedFromId = props?.node?.data?.copiedFrom
     getTaskDetails({
       variables: {
         "objects": {
           "workspace_id": props.workspaceId,
           "task_instance_id": props.taskInstanceId,
           "task_id": props.taskId,
+          "copy_from_task_instance_id":nodeCopiedFromId
         }
       }
     }, {
@@ -93,21 +102,24 @@ const useComputingTaskControlPanel = (props) => {
       setModelData(initialData);
     });
   }
-  
+
   /**
    * 
    * @param {*} res
    * Handling the response for input and output seperate API calls  
    */
   const handlePanelResponseData = (res, input) => {
+    setModelData(initialData);
     if (res?.data?.get_task_instance_data?.length !== 0) {
+      let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
+      setIsVectorValidationRequired(isVector);
       setModelData({ "input": input !== null ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
       setShowError(false);
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
         setExecutionStatus(res.data.get_task_instance_data[0].last_execution_status);
       } else {
         setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
-      }      
+      }
     } else {
       setModelData(initialData);
     }
@@ -170,21 +182,28 @@ const useComputingTaskControlPanel = (props) => {
   const checkIsValid = () => {
     setCheckError(true);
     setTimeout(() => { setCheckError(false) }, 1000);
-      return false;
+    return false;
   }
 
   const handlePanelClose = () => {
-    setDisplayPanel(false);
+    if(props.isDirty === true) {
+      props.handleConfirmationModal();
+      setDisplayPanel(true);
+    }
+    else {
+      setDisplayPanel(false);
     setPanelToggle(false);
     props.setPanel(false);
+    props.setSearchParams({})
     props.unSelectNode();
+    }
   }
 
   return {
-    modelData, anchorEl, open, panelToggle, calutating, displayPanel, 
-    handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate, 
+    modelData, anchorEl, open, panelToggle, calutating, displayPanel,
+    handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
-    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate
+    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate,isVectorValidationRequired
   };
 };
 

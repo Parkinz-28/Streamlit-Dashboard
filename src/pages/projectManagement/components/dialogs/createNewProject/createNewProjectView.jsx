@@ -150,6 +150,7 @@ function CreateNewProject(props) {
     addStation,
     name,
     setName,
+    setShortName,
     selectedCountry,
     countryList,
     setIsDirty,
@@ -223,6 +224,7 @@ function CreateNewProject(props) {
                 onBlur={(evt, value) => {
                   setValue(name, value, { shouldValidate: true })
                   setName(value)
+                  setShortName(value)
                   setIsDirty(true)
                 }
                 }
@@ -287,7 +289,7 @@ function CreateNewProject(props) {
           <div className={styling.contentScrollStyle}>
             <div className={styling.nameInputs}>
               <HvGrid container spacing={2}>
-                <HvGrid item md={Object.keys(props?.selectedProjectData || {}).length ? 8 : 9}>
+                <HvGrid item md={Object.keys(props?.selectedProjectData || {}).length ? 7 : 8}>
                   <Controller
                     name="name"
                     control={control}
@@ -305,12 +307,38 @@ function CreateNewProject(props) {
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
                         onBlur={(evt, value) =>
-                          setValue(name, value, { shouldValidate: true })
+                          setValue(name, value.trim(), { shouldValidate: true })
                         }
-                        onChange={(event, value) =>{setValue(name, value); setKeyDownValue(event.target.value)}}
+                        onChange={(event, value) =>{setValue(name, value.trim()); setKeyDownValue(event.target.value.trim())}}
                       />
                     )}
                   />
+                  <br />
+                </HvGrid>               
+                <HvGrid item md={3}>     
+                 { Object.keys(props?.selectedProjectData || {}).length ?
+                  <Controller
+                    id="projectShortName"
+                    name="shortName"
+                    control={control}
+                    render={({ field: { name } }) => (
+                      <HvInput
+                        name={name}
+                        onKeyDown={onKeyDownInput}
+                        label={t("ShortTitle")}
+                        disableClear
+                        className={appStyles.inputDefaultStyle}
+                        placeholder={t("DescriptionAreaPlaceHolder")}
+                        defaultValue={props?.selectedProjectData?.short_name}
+                        status={parseStatus(name)}
+                        statusMessage={parseStatusMessage(name)}
+                        onBlur={(evt, value) =>
+                          setValue(name, value, { shouldValidate: true })
+                        }
+                        onChange={(event, value) =>{setValue(name, value); }}
+                      />
+                    )}
+                  /> : null}
                   <br />
                 </HvGrid>
 
@@ -325,6 +353,7 @@ function CreateNewProject(props) {
                   <br />
                 </HvGrid>
               </HvGrid>
+
             </div>
             {SHOW_TAGS ?
               <><HvLabel className={styling.tagText} id="projectDialogBase" label={t("Tags")} />
@@ -375,7 +404,7 @@ function CreateNewProject(props) {
               {t("Cancel")}
             </HvButton>
             <HvButton id="apply" onClick={(e) => { handleStationCheck() }} category="primary" type="submit">
-              {t("CreateProject")}
+              {Object.keys(props?.selectedProjectData || {}).length ? t("SaveChanges") : t("CreateProject")}
             </HvButton>
           </HvDialogActions>
         </form>

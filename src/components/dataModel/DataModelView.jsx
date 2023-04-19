@@ -1,13 +1,12 @@
 import React from "react";
-import { HvGrid, HvTypography, HvButton, HvBadge, HvPanel } from "@hitachivantara/uikit-react-core";
-import { makeStyles, useTheme } from "@mui/styles";
+import { HvGrid, HvTypography, HvPanel } from "@hitachivantara/uikit-react-core";
+import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { ArchiveNew, Add, Down } from "@hitachivantara/uikit-react-icons";
+import { Down } from "@hitachivantara/uikit-react-icons";
 import useDataModel from "./useDataModel";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import DataModelTableView from "./dataModelTable/DataModelTableView";
-import { ICONS } from "../../assets/icons/icons";
 import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
 import { PARAMETER, GROUP, PANEL_CONTENT, PANEL_HEADER } from "../../core/constants";
 import EditTextModelPopUp from "./dataModelTable/EditTextModelPopUp";
@@ -41,10 +40,6 @@ const useStyles = makeStyles((theme) => ({
   },
   dataAccordionTable: {
     padding: "0",
-  },
-  groupTitle: {
-    marginTop: "7px"
-
   },
   "&  .MuiAccordion-root .MuiAccordion-rounded .Mui-expanded": {
     marginBottom: "0px"
@@ -94,7 +89,7 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 
-const getAccordion = (handleEditTextClick, updateModelJson, getFilterData, data, classes, t, appStyles, props, borderIndex) => {
+const getAccordion = (handleEditTextClick, updateModelJson, getFilterData, data, classes, t, appStyles, props, borderIndex, type, updateBindingDataInJson) => {
   return (
     <>
       {getFilterData(data, GROUP).map((groupItem, index) => {
@@ -113,13 +108,13 @@ const getAccordion = (handleEditTextClick, updateModelJson, getFilterData, data,
               >
                 <HvGrid container spacing={0}>
                   <HvGrid item xs={2} sm={2} md={6} lg={6} xl={6}>
-                    <HvTypography variant="highlightText" className={classes.groupTitle}> {groupItem.displayName}</HvTypography>
+                    <HvTypography variant="highlightText"> {groupItem.displayName}</HvTypography>
                   </HvGrid>
                   <HvGrid item xs={2} sm={2} md={6} lg={6} xl={6}></HvGrid>
                 </HvGrid>
               </AccordionSummary>
               <AccordionDetails className={classes.dataAccordionTable}>
-                {groupItem?.nodes?.length ? (getAccordion(handleEditTextClick, updateModelJson, getFilterData, groupItem.nodes, classes, t, appStyles, props, borderIndex + 1)) : (
+                {groupItem?.nodes?.length ? (getAccordion(handleEditTextClick, updateModelJson, getFilterData, groupItem.nodes, classes, t, appStyles, props, borderIndex + 1, type, updateBindingDataInJson)) : (
                   <div>
                     <HvPanel className={classes.groupPanelCss}>
                       <div className={classes.content}>
@@ -132,7 +127,7 @@ const getAccordion = (handleEditTextClick, updateModelJson, getFilterData, data,
           </div>
         );
       })}
-      <DataModelTableView handleEditTextClick={handleEditTextClick} updateModel={updateModelJson} tableData={getFilterData(data, PARAMETER)} type={props.type} />
+      <DataModelTableView setIsDirty={props.setIsDirty} handleEditTextClick={handleEditTextClick} updateModel={updateModelJson} tableData={getFilterData(data, PARAMETER)} type={props.type} nodes={props.nodes} workspaceId={props.workspaceId} updateBindingDataInJson = {updateBindingDataInJson} dataBindingNodes= {props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick = {props.openControlPanelClick} modelData = {props.modelData} hidePopper={props.hidePopper} executionStatus={props.executionStatus} setHidePopper={props.setHidePopper}/>
     </>
   );
 };
@@ -141,11 +136,11 @@ function DataModelView(props) {
   const classes = useStyles();
   const { t } = useTranslation();
   const appStyles = defaultAppStyles();
-
-  const { getFilterData, updateModelJson, displayJson, showTextModel, handleEditTextClick, handleCancelDialog, editInputInfo, setShowTextModel, updateJson } = useDataModel(props);
+  const { type } = props;
+  const { getFilterData, updateModelJson, displayJson, showTextModel, handleEditTextClick, handleCancelDialog, editInputInfo, setShowTextModel, updateJson, updateBindingDataInJson } = useDataModel(props);
   return (
     <div className={classes.accordionContainerParent}>
-      {displayJson?.length ? (getAccordion(handleEditTextClick, updateModelJson, getFilterData, displayJson, classes, t, appStyles, props, 0)) : (
+      {displayJson?.length ? (getAccordion(handleEditTextClick, updateModelJson, getFilterData, displayJson, classes, t, appStyles, props, 0, type, updateBindingDataInJson)) : (
         <div>
           <HvPanel className={classes.groupPanelCss}>
             <div></div>
@@ -153,7 +148,7 @@ function DataModelView(props) {
         </div>
       )}
       {
-        showTextModel ? <EditTextModelPopUp setShowTextModel={setShowTextModel} updateJson={updateJson} editInputInfo={editInputInfo} showTextModel={showTextModel} handleCancelDialog={handleCancelDialog} /> : null
+        showTextModel ? <EditTextModelPopUp setIsDirty={props.setIsDirty} setShowTextModel={setShowTextModel} updateJson={updateJson} editInputInfo={editInputInfo} showTextModel={showTextModel} handleCancelDialog={handleCancelDialog} isProjectArchived={props.isProjectArchived}/> : null
       }
     </div>
   );

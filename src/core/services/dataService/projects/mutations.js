@@ -51,10 +51,11 @@ export const UPDATE_PROJECT_STATUS = gql`mutation UpdateProjectStatus($projectid
 export const EDIT_PROJECT = gql`
 mutation UpdateProjectWithStation($projectid:Int,
   $projectname:String!,
+  $shortname:String!,
   $objects:[project_station_insert_input!]! 
 )
 {
-  update_project(_set: {project_name:$projectname},
+  update_project(_set: {project_name:$projectname,short_name:$shortname},
   where:{project_id:{_eq:$projectid}})
   {
     returning{
@@ -72,9 +73,9 @@ mutation UpdateProjectWithStation($projectid:Int,
 }
 `;
 
-export const DUPLICATE_PROJECT_WITHOUTDATA = gql`
-mutation CreatDuplicateProject($project_id:Int!){
-  fn_duplicate_project(args: {project_id:$project_id }) {
+export const DUPLICATE_PROJECT = gql`
+mutation CreatDuplicateProject($proj_id:Int!, $keep_data_flag: Boolean!){
+  fn_duplicate_project(args: {proj_id:$proj_id, keep_data_flag: $keep_data_flag }) {
     project_id
     project_name
     short_name

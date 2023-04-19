@@ -1,7 +1,7 @@
 import axios from "axios"
 
 const postQueueExecutionRequest = async (token, data) => {
-    const url = process.env.REACT_APP_UTILITY_SERVICE_EXECUTION;
+    const url = process.env.REACT_APP_UTILITY_SERVICE + "/ExecutionRequest/QueueExecutionRequest";
     const headers = {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`

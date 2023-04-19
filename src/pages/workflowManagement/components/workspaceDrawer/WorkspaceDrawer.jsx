@@ -1,10 +1,11 @@
-import { Add, Close, Info } from "@hitachivantara/uikit-react-icons"
+import { Close, Info } from "@hitachivantara/uikit-react-icons"
 import { HvLabel, HvPanel, HvInput, HvAccordion, HvListContainer, HvListItem, HvButton, HvLoading, HvTypography, HvContainer, HvTooltip } from "@hitachivantara/uikit-react-core"
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import { makeStyles } from "@mui/styles";
 import { ICONS } from "../../../../assets/icons/icons";
 import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
 import { useTranslation } from 'react-i18next';
+import { MAX_TASK_DESCRIPTION_LENGTH } from "../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   headerStyle: {
@@ -24,13 +25,14 @@ const useStyles = makeStyles((theme) => ({
   },
   accodionStyle: {
     marginTop: "1px",
+    marginBottom: "10px",
     "& .HvAccordion-label": {
       flexDirection: 'row-reverse',
       justifyContent: "space-between"
     },
   },
   listStyle: {
-    height:'43px',
+    height:'60px',
     margin:'4px',
     "&:focus":{
       background: `${theme.hv.palette.atmosphere.atmo1}`,
@@ -43,8 +45,15 @@ const useStyles = makeStyles((theme) => ({
   },
   taskName:{
     fontWeight:"bold",
-    paddingTop:"6px",
+    paddingTop:"9px",
     margin:'0',
+  },
+  versionName:{
+    lineHeight: "16px",
+    height: "16px",
+    marginLeft: "45px",
+    marginTop: "0",
+    marginBottom: "4px",
   },
   loaderContainer: {
     display: "flex",
@@ -79,21 +88,18 @@ const useStyles = makeStyles((theme) => ({
   },
   drawerContent: {
     padding: 0,
-    height: "calc(100vh - 210px)",
-    overflow: "auto"
+   overflow: "auto"
   },
   descriptionListStyle: {
     lineHeight: "16px",
     height: "16px",
     marginLeft: "36px",
-    marginTop: "0",
-    marginBottom: "4px",
     width:"200px",
   },
   iconStyle: {
     marginRight: "5px",
-    width: "40px",
-    paddingTop: "2px",
+    width: "45px",
+    paddingTop: "10px",
   },
   descriptionStyle:{   
     textOverflow: 'ellipsis',
@@ -129,7 +135,7 @@ const WorkspaceDrawer = (props) => {
               </HvTooltip>
             </div>
             <HvInput
-              className={appStyles.inputDefaultStyle, appStyles.hidingDom}
+              className={appStyles.inputDefaultStyle}
               type="search"
               aria-label="Select country"
               placeholder="Search"
@@ -147,7 +153,8 @@ const WorkspaceDrawer = (props) => {
                           <div className={classes.descriptionListStyle} onMouseMove={() => setTooltipVisibility(true)}>
                             <HvTooltip
                               placement="bottom"
-                              title={ tooltipVisibility &&
+                              title={ tooltipVisibility 
+                                && insideData.description.length > MAX_TASK_DESCRIPTION_LENGTH &&
                                 <HvTypography>
                                   {insideData.description}
                                 </HvTypography>
@@ -158,6 +165,7 @@ const WorkspaceDrawer = (props) => {
                               </HvTypography>
                             </HvTooltip>
                           </div>}
+                          <HvTypography variant="normalText" className={classes.versionName}>{t('version')} {insideData.version ? insideData.version : t('NoTaskFound')} </HvTypography>
                           </HvListItem>
                       </>
                     )) :

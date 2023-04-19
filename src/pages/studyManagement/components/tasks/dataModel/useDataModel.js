@@ -43,7 +43,7 @@ const useDataModel = (props) => {
     }
   ];
 
-  const [modelData, setModelDataa] = useState(_modelData[0].nodes ?? []);
+  const [modelData, setModelData] = useState(_modelData[0].nodes ?? []);
 
   const dataModel = useQuery(GET_DATA_MODEL, {
     variables: {
@@ -150,7 +150,7 @@ const useDataModel = (props) => {
           ]
         }
       )
-      setModelDataa(modelData);
+      setModelData(modelData);
       setNewGroupState(false);
     }
 

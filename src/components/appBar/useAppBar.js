@@ -10,8 +10,10 @@ import { setProjectIconClick, setWorkSpaceMsg } from "../../pages/workflowManage
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { GET_PROJECT_SELECTED_STUDIES, GET_WORKSPACE_DETAIL, GET_PROJECT_NAME } from "../../core/services/dataService/workSpace/queries";
 import { CLICK_AWAY, SUCCESS, ERROR } from "../../core/constants";
-
+import { useTranslation } from "react-i18next";
+import { workspaceStageType } from "../../core/enums";
 const useAppBar = () => {
+  const { t } = useTranslation();
   const location = useLocation();
   const Navigate = useNavigate();
   const { instance } = useMsal();
@@ -55,12 +57,18 @@ const useAppBar = () => {
 
   const onHome = () => {
     setProjectNav(true);
-    if (!workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
+    if (!workSpaceSliceInfo.isWorkSpaceSavedOrNot && !workSpaceSliceInfo.isControlPanelChangesSaved) {
       dispatch(setProjectIconClick(true));
-    } else {
-      Navigate(`/${ROUTECONTANT.PROJECT}`)
     }
+    else if(workSpaceSliceInfo.isControlPanelChangesSaved) {
+      dispatch(setProjectIconClick(true));
+    } 
+    else {
+        Navigate(`/${ROUTECONTANT.PROJECT}`)      
+    }
+    document.title = t('Gridstar');
   };
+
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
     setOpenSnack(false);
@@ -101,8 +109,11 @@ const useAppBar = () => {
     }
 
   }, [studiesLoading, selectedStudies]);
-
-
+  useEffect(() => {
+    if(projectDetail?.project_name && param[1] === ROUTECONTANT.WORKSPACE && (param[3] === workspaceStageType.EXPERT_GROUP || param[3] === workspaceStageType.TENDER || param[3] === workspaceStageType.EXECUTION)){
+      document.title = `${t('Gridstar')} - ${projectDetail?.project_name}` 
+    }
+  },[projectDetail?.project_name]);
   /**
    * Redirect to study managment page
    */

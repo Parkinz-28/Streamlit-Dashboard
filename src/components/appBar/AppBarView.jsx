@@ -54,7 +54,22 @@ const AppBarView = () => {
       background: theme.hv.palette.accent.acce5,
       marginLeft: '20px',
       padding: '0 10px'
-    }
+    },
+    homeWrapper:{
+      width: '42px',
+      height: '32px',
+      },
+    homeWrapperBackground:{
+        background:theme.hv.palette.accent.acce5,
+        "&:hover":{
+          background: theme.hv.palette.accent.acce5, 
+        }
+      },
+    homeIconsHover:{
+        "&:hover":{
+          background:  theme.hv.palette.atmosphere.atmos
+        }
+      }
   }));
   const classes = useStyles();
   const appStyles = defaultAppStyles();
@@ -74,9 +89,9 @@ const AppBarView = () => {
         <div className={classes.separator}>
           <Separator />
         </div>
-        <HvButton icon onClick={onHome}>
+        <HvButton className={[classes.homeWrapper, isWorkspacePage ? classes.homeIconsHover : classes.homeWrapperBackground]}  icon onClick={onHome}>
           <HvBadge
-            icon={<ProjectNavigation projectNavColor={projectNavColor} />}
+            icon={<ProjectNavigation projectNavColor={projectNavColor}  isWorkspacePage = {isWorkspacePage}/>}
           />
         </HvButton>
         {

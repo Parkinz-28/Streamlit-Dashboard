@@ -53,7 +53,10 @@ import Rename from "./Rename.svg";
 import WarningTriangle from "./WarningTriangle.svg";
 import Flow from "./Flow.svg";
 import Text from "./Text.svg";
-import Duplicate from "./Duplicate.svg"
+import Bind from "./Bind.svg";
+import BindTitle from "./Bind-title.svg";
+import Duplicate from "./Duplicate.svg";
+import AtTheRate from "./AtTheRate.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -111,5 +114,8 @@ export const ICONS = {
   WARNINGTRIANGLE: WarningTriangle,
   FLOW: Flow,
   TEXT: Text,
-  DUPLICATE: Duplicate
+  BIND: Bind,
+  BINDTITLE: BindTitle,
+  DUPLICATE: Duplicate,
+  ATTHERATE: AtTheRate
 };
