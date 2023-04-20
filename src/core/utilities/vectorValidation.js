@@ -41,7 +41,7 @@ function isRowColumnSizeValid (input){
   if(checkRowSize(inputRowLength)){
     isError = true;
   }
-  input.split(';').forEach((s) => {
+  splitByChar(input,';').forEach((s) => {
    let inputColumnsLength= getLength(',',s);
       if(totalColumns === 0){
         totalColumns =inputColumnsLength;
