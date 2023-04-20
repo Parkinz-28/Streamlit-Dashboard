@@ -60,6 +60,7 @@ const useWorkspaceCanvas = (props) => {
   const [isDirty, setIsDirty] = useState(false);
   const [dataBindingNodes, setDataBindingNodes] = useState(props?.currentWorkspace?.workspace_jsonb?.nodes);
   const [selectedStudyIndex, setSelectedStudyIndex] = useState(-1);
+  const [navigationNode, setNavigationNode] = useState();
   const Navigate = useNavigate();
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? SIMPLE_POPPER : undefined;
@@ -369,7 +370,11 @@ const useWorkspaceCanvas = (props) => {
       setClicked(prevState => ({
         ...initialClickedData,
         isNodeClicked: true
-      }))
+      }));
+      if(node){
+        const selectedNode = nodes.find(i => node.id === i.id);
+        setNavigationNode(selectedNode);
+      }
     }
     else {
       props.setSearchParams({expand: node?.data?.label.toLowerCase()})
@@ -832,8 +837,7 @@ const deleteNodes = (nodeID) => {
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}`)
       }
       else if(clicked.isNodeClicked) {
-        const selectedNode = nodes.find((e) => e.selected === true)
-        props.setSearchParams({expand: selectedNode.data.label.toLowerCase()})
+        props.setSearchParams({expand: navigationNode?.data?.label?.toLowerCase()})
       }
       else if(clicked.isStudyClicked) {
         setSelection(index);
