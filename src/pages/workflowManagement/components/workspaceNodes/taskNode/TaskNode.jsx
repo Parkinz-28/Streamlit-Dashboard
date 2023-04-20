@@ -102,7 +102,7 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   selectedExecutedMinMaxNode: {
-    boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5)`,
+    boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
     "& $labelWrapper": {
       marginTop: "4px",
     },
@@ -205,11 +205,11 @@ const Spinner = styled.div`
     case props.data.taskState === taskNodeStates.Executed:
       className = `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}`;
       break;
-    case statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Uninitialized && props.data.taskId === TASKID:
-      className = `${classes.uninitializedStyle} ${props.selected ? classes.selectedExecutedMinMaxNode : ""} ${classes.nodeWrapper}`;
+    case props.data.taskId === TASKID && statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Uninitialized || props?.data?.current_status === taskExecutionStatus.Uninitialized:
+      className = `${classes.uninitializedStyle}  ${props.selected ? classes.selectedExecutedMinMaxNode : ""} ${classes.nodeWrapper}`;
       break;
     case  props?.data?.current_status === undefined && props?.data?.taskId === TASKID && props?.data?.taskName === MINMAXTOLERANCES:
-      className = `${classes.uninitializedStyle}`;
+      className = `${classes.uninitializedStyle} ${props.selected ? classes.selectedExecutedMinMaxNode : ""} ${classes.nodeWrapper}`;
       break;  
     case statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating:
       className = `${classes.executedStyle} ${classes.calculatingNode}`;
