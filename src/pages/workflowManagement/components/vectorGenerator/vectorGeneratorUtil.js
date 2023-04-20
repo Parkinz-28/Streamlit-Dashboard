@@ -1,4 +1,4 @@
-import { INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX } from "../../../../core/constants";
+import { INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME } from "../../../../core/constants";
 
 export const getFilteredParameters = (taskParameters, existingParameters) => {
   const Names = Object.keys(existingParameters);
@@ -191,15 +191,16 @@ export const updateAllInputsValidations = (vectorgeneratorSource) => {
 }
 
 export const formatInputMetaData = (data) => {
- let inputMetaData= data?.vectorGeneratorSource['tabName1'];
-  Object.keys(inputMetaData).forEach((key, index) => {
-    console.log(inputMetaData[key]);
-    inputMetaData[key]=inputMetaData[key].map((value)=>{
+  if(data?.vectorGeneratorSource){
+    let inputMetaData= data?.vectorGeneratorSource[DEFAULTVECTORTABNAME];
+    Object.keys(inputMetaData).forEach((key, index) => {
+      inputMetaData[key]=inputMetaData[key].map((value)=>{
         if(!isNaN(value)){
           return parseFloat(value);
         }
         return value;
-    })
-  });
+      })
+    });
+  }
   return data;
 };
