@@ -51,13 +51,11 @@ function DataModelTable(props) {
     const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
 
     const getParameterData = () => {
-        // if (res?.data?.get_task_instance_data?.length > 0) {
-        // debugger
-        const data = props.modelData;
-        const getProcessedData = processObjectToArray(data).sort((a, b) => { return a['order'] - b['order'] });
-        // const filteredData = getFilteredData(getProcessedData);
-        setParameter(getProcessedData);
-        // }
+        const data = props?.modelData;
+        if(data){
+            const getProcessedData = data && processObjectToArray(data).sort((a, b) => { return a['order'] - b['order'] });
+            setParameter(getProcessedData);
+        }
     }
 
     useEffect(() => {
