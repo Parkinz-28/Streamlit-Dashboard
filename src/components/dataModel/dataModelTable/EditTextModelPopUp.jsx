@@ -44,6 +44,7 @@ const EditTextModelPopUp = (props) => {
     const values = Object.values(objStr); // Get an array of the object's values
     const joinedValues = values.join(';')
     const value = (props?.editInputInfo?.value !== "" && props?.editInputInfo?.value !== null) ? ((props?.editInputInfo?.value && typeof props?.editInputInfo?.value != 'array') ? props?.editInputInfo?.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n") : joinedValues) : "";
+    const initialValue = value;
     let isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)
     const disableTextArea = props.editInputInfo?.isVectorGenerated || props.isProjectArchived || isexcutionSuccessorFailed? true : !props.editInputInfo.isEnabled
     const handlePageRefresh = () => {
@@ -67,11 +68,13 @@ const EditTextModelPopUp = (props) => {
                             const formData = new FormData(evt.target);
                             let value = formData.get('body').trim().replace(/\n/g, "");
                             props.setTempText({value: value, index: props.index, groupIndex: props.groupIndex});
-                            props.updateValue(value, props.editInputInfo.groupKey, props.editInputInfo.valueKey, "value");
-                            props.updateJson(props.editInputInfo,value,true);
+                            if(initialValue !== value){
+                                props.updateValue(value, props.editInputInfo.groupKey, props.editInputInfo.valueKey, "value");
+                                props.updateJson(value, props.editInputInfo,true);
+                                props.setIsDirty(true);
+                            }
                             }
                             props.setShowTextModel(false);
-                            props.setIsDirty(true);
                             handlePageRefresh();
                         }}
                     >
