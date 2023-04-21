@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
 import { setControlPanelStatus } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { deleteModelDataJson } from "../../core/utilities/updateBindingDataUtilities";
+import { resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
@@ -44,14 +45,14 @@ const useDataModel = (props) => {
   }, [props.hidePopper]);
 
   useEffect(() => {
-    if (props.checkError) {
+    if (props.checkError || props.validateErrors) {
       props.setErrorCounter(0);
       if (props.isVectorValidationRequired) {
         resetRowsandColumns();
       }
       checkAllErrors(displayJson);
     }
-  }, [props.checkError]);
+  }, [props.checkError,props.validateErrors]);
 
   const processObjectToArray = (modelData) => {
     if(modelData !== undefined  && modelData !== null){
@@ -113,15 +114,18 @@ const useDataModel = (props) => {
     param.forEach((items, ind) => {
       if (items.type == PARAMETER) {
         // items.props.forEach((prop, i) => {
-        const prop = items.value;
+        let prop = {...items.value};
         if (!items.hasOwnProperty(BINDING)) {
           let isEnableTextbox = isEnabledTextBox(prop);
           if (isEnableTextbox) {
+            if(prop.isBinding){
+              prop.value = resolveAlias(prop?.value,props.inputMetaData?.aliases)    
+            }
             let ruleErrors = getValidationRuleErrors(prop, props.isVectorValidationRequired, props.checkError);
             if (props.isVectorValidationRequired) {
               const stringValue = convertVectorArrayToString(prop?.value);
               if (isEligibleVectorProperty(prop)) {
-                const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && props.checkError;
+                const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && (props.checkError || props.validateErrors);
                 if (isVectorSizeValidFlag) {
                   isVectorSizeErrorFound = true;
                 }
@@ -132,7 +136,7 @@ const useDataModel = (props) => {
         }
         // });
         if (length === index && param.length - 1 == ind) {
-          props.setTriggerCalulate(true);
+          props.setTriggerCalulate(!props.validateErrors);
         }
       }
     });
@@ -152,7 +156,7 @@ const useDataModel = (props) => {
         let param = item.nodes;
         param.forEach((items) => {
           if (items.type == PARAMETER) {
-            const prop=items?.value;
+            const prop={...items?.value};
             // items.props.forEach((prop, i) => {
               if(prop && prop.hasOwnProperty('value') && prop?.ui_type === 'Textbox'){
                 if (isEligibleVectorProperty(prop)) {
@@ -281,7 +285,7 @@ const useDataModel = (props) => {
     const value = checkVector(obj?.value);
     const info = {
        ...obj.value,      
-       value: value,      
+       value: resolveAlias(value,props.inputMetaData?.aliases),      
        displayName: obj.displayName,      
        groupKey: groupKey,      
        valueKey: valueKey      
@@ -320,8 +324,7 @@ const handleSnackClose = (event, reason) => {
 };
 
 const hasBinding = (item) => {
-  // console.log("item", item);
-  return item?.binding?.path || item?.isVectorGenerated;
+  return item?.binding?.path || item?.value?.isBinding || item?.value?.isVectorGenerated;
 }
 
   // get the source node object value
@@ -342,7 +345,6 @@ const hasBinding = (item) => {
   // On Right Click open edit/delete popup
   const handleBindingRightClick = (event, item)=>{
     event.preventDefault();
-    // console.log("item=>", item);
      setBoundedPath(item?.path)
      props.setHidePopper(true);
      setTitle(item?.displayName);

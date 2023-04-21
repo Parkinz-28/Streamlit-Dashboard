@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
-import { checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, removeParameterValueError } from './vectorGeneratorUtil';
-import { VECTOR_VALUE_UNIQUE, INVALID_INPUT, DEFAULTVECTORTABNAME } from '../../../../core/constants';
+import { useState } from "react";
+import { checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, removeParameterValueError, addBindingToMetaData,resolveParamValues,resolveAllParamValues } from './vectorGeneratorUtil';
+import { VECTOR_VALUE_UNIQUE, INVALID_INPUT, DEFAULTVECTORTABNAME, ERROR, EMPTY_VAL, CLICK_AWAY, BINDING } from '../../../../core/constants';
+import { useTranslation } from 'react-i18next';
 import { useDispatch } from "react-redux";
 import { setControlPanelStatus } from "../../useWorkspaceManagementSlice";
 const useVectorGenerator = (props) => {
@@ -11,14 +12,26 @@ const useVectorGenerator = (props) => {
     const [vectorValues, setVectorValues] = useState([]);
     const [formErrors, setFormErrors] = useState({});
     const [parameterValuseErrors, setparameterValuseErrors] = useState({});
+    const [dataBindingPopup, setDataBindingPopup] = useState(false);
+    const [selectedParameterName, setSelectedParameterName] = useState('');
+    const [selectedIndex, setSelectedIndex] = useState('');
+    const [sourceNodeName, setSourceNodeName] = useState("");
+    const [unitValue, setUnitValue] = useState([]);
+    const [bindingItemData, setBindingItemData] = useState({});
+    const [openSnack, setOpenSnack] = useState(false);
+    const [variant, setVariant] = useState('default');
+    const [snackMessage, setSnackMessage] = useState('');
     const defaultInputErrorMessage = INVALID_INPUT;
+    const { t } = useTranslation();
 
+    
     const onPreviewClick = () => {
-        let formErrors = updateAllInputsValidations(vectorGeneratorSource);
+        const displayValues = resolveAllParamValues({...vectorGeneratorSource},props.inputMetaData?.aliases)
+        updateAllInputsValidations(displayValues);
         const hasErrors = Object.keys(formErrors || {}).length > 0;
         if (!hasErrors) {
             setIsPreviewMode(true);
-            const generatedVectorValues = getParameterVectors(vectorGeneratorSource)
+            const generatedVectorValues = getParameterVectors(displayValues)
             setVectorValues(generatedVectorValues);
         }
     }
@@ -27,9 +40,9 @@ const useVectorGenerator = (props) => {
         dispatch(setControlPanelStatus(true));
     }
     const onOKClick = () => {
-       let formErrors =  updateAllInputsValidations(vectorGeneratorSource);
-       const isGeneratorHasAnyInputs = Object.keys(vectorGeneratorSource || {}).length > 0;
-        if (isValidForm(vectorGeneratorSource, formErrors) || !isGeneratorHasAnyInputs) {
+        const displayValues = resolveAllParamValues({...vectorGeneratorSource},props.inputMetaData?.aliases)
+       let formErrors =  updateAllInputsValidations(displayValues);
+        if (isValidForm(vectorGeneratorSource, formErrors)) {
             const generatedVectorValues = getParameterVectors(vectorGeneratorSource)
             const updatedInputMetaData = {
                 ...props?.inputMetaData,
@@ -78,29 +91,10 @@ const useVectorGenerator = (props) => {
 
         let parameterValues = vectorGeneratorSource[parameterName];
         parameterValues[index] = evt.target.value;
-        setparameterValuseErrors({...parameterValuseErrors,[parameterName]: []})
-        const ErrorMessage = getParameterErrorIfAny(parameterValues);
-        switch(ErrorMessage){
-            case INVALID_INPUT: 
-            const emptyPrameters = checkEmptyValidations(parameterValues);
-            setparameterValuseErrors({...parameterValuseErrors,[parameterName]: emptyPrameters})
-            break;
-            case VECTOR_VALUE_UNIQUE:
-            const errorIndexs= checkDuplicateValidations(parameterValues);
-            setparameterValuseErrors({...parameterValuseErrors,[parameterName]: errorIndexs})
-            break;
-        }
-        if (ErrorMessage) {
-            setFormErrors({ ...formErrors, [parameterName]: ErrorMessage });
-            return;
-        }
-        else {
-            setFormErrors({ ...removeFormError(formErrors, parameterName) });
-        }
+        setVectorGeneratorSource({...vectorGeneratorSource, [parameterName]: parameterValues})
 
-        if (!ErrorMessage) {
-            setVectorGeneratorSource({ ...vectorGeneratorSource, [parameterName]: parameterValues })
-        }
+        let resolvedparamValues=resolveParamValues(parameterValues,props.inputMetaData?.aliases)
+        validateInput(resolvedparamValues, parameterName)
     }
 
     const onLastParameterChange = (selectedParameter) => {
@@ -139,7 +133,54 @@ const useVectorGenerator = (props) => {
         return formErrors;
     }
 
-    return { parameterValuseErrors, onOKClick, onCloseVectorGenerator, onLastParameterChange, onAddParameter, onAddParameterInput, onParameterInputValueChange, onRemoveParameter, onPreviewClick, onEditClick, vectorGeneratorSource, proptsInputParameters, isPreviewMode, vectorValues, formErrors };
+    const onDataBindingIconClick = (evt,parameterName,index) => {
+        setDataBindingPopup(true)
+        setSelectedParameterName(parameterName)
+        setSelectedIndex(index)
+    }
+
+    const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
+        let resolvedparamValues=resolveParamValues(vectorGeneratorSource[selectedParameterName],props.inputMetaData?.aliases)
+        resolvedparamValues[selectedIndex]=sourceParamValue;
+
+        const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData, path, sourceNodeId, sourceParamValue)
+        const selectedTaskArray = Object.values(vectorGeneratorSource[selectedParameterName])
+        selectedTaskArray[selectedIndex] = `[[${bindingKey}]]`
+        setVectorGeneratorSource({...vectorGeneratorSource, [selectedParameterName]: selectedTaskArray})
+        setUnitValue([]);
+        setDataBindingPopup(false)
+        validateInput(resolvedparamValues, selectedParameterName)
+    };
+
+    const handleSnackClose = (event, reason) => {
+        if (reason === CLICK_AWAY) return;
+        setOpenSnack(false);
+    };
+
+    const validateInput = (parameterValues, parameterName) =>{
+        setparameterValuseErrors({...parameterValuseErrors,[parameterName]: []})
+        const ErrorMessage = getParameterErrorIfAny(parameterValues);
+        switch(ErrorMessage){
+            case INVALID_INPUT: 
+            const emptyPrameters = checkEmptyValidations(parameterValues);
+            setparameterValuseErrors({...parameterValuseErrors,[parameterName]: emptyPrameters})
+            break;
+            case VECTOR_VALUE_UNIQUE:
+            const errorIndexs= checkDuplicateValidations(parameterValues);
+            setparameterValuseErrors({...parameterValuseErrors,[parameterName]: errorIndexs})
+            break;
+        }
+        if (ErrorMessage) {
+            setFormErrors({ ...formErrors, [parameterName]: ErrorMessage });
+            return;
+        }
+        else {
+            setFormErrors({ ...removeFormError(formErrors, parameterName) });
+        }
+
+    }
+
+    return { parameterValuseErrors, onOKClick, onCloseVectorGenerator, onLastParameterChange, onAddParameter, onAddParameterInput, onParameterInputValueChange, onRemoveParameter, onPreviewClick, onEditClick, vectorGeneratorSource, proptsInputParameters, isPreviewMode, vectorValues, formErrors, onDataBindingIconClick, dataBindingPopup, setDataBindingPopup, selectedParameterName, sourceNodeName, setSourceNodeName, unitValue, setUnitValue, bindingItemData, setBindingItemData, boundDataCallBack, handleSnackClose, openSnack, variant, snackMessage };
 };
 
 

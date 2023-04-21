@@ -1,4 +1,5 @@
 import { convertVectorToArray } from "./misc";
+import { ALIAS_START, FLOAT, COMPLEX  } from "../constants";
 
 // clean the Input json data before save draft
 export const cleanInput = (obj) => {
@@ -17,11 +18,11 @@ export const cleanInput = (obj) => {
       cleanInput(value);
     }
     else if(value['type'] === "Property"){
-      if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";")) && (value["value_type"] === "float" || value["value_type"] === "complex")) {
+      if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";") || value?.value?.toString().includes(ALIAS_START)) && (value["value_type"] === FLOAT || value["value_type"] === COMPLEX)) {
         if(typeof value.value === 'string')
           value.value = convertVectorToArray(value.value);
         return value.value
-      } else if (value["value_type"] === "float" && !value?.value?.toString().includes('Inf')) {
+      } else if (value["value_type"] === FLOAT && !value?.value?.toString().includes('Inf') && !value?.value?.toString().includes(ALIAS_START)) {
         return value.value = parseFloat(value.value);
       }
       else {

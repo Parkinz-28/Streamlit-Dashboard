@@ -22,6 +22,7 @@ const useComputingTaskControlPanel = (props) => {
   const [modelData, setModelData] = useState(initialData);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
 
+  const [validateErrors, setValidateErrors] = useState(false);
   const [checkError, setCheckError] = useState(false);
   const [showError, setShowError] = useState(false);
   const [errorCounter, setErrorCounter] = useState(0);
@@ -77,6 +78,7 @@ const useComputingTaskControlPanel = (props) => {
    * 
    */
   const getTaskDetailsInOut = () => {
+    console.log('getTaskDetailsInOut(props):',props);
     setModelData(initialData);
     const nodeCopiedFromId = props?.node?.data?.copiedFrom
     getTaskDetails({
@@ -193,6 +195,7 @@ const useComputingTaskControlPanel = (props) => {
   const handleVectorResults = (vectorGeneratorSource) => {
     const inputModelDatawithVectors = updateParameterValues(modelData.input,vectorGeneratorSource)
     setModelData({...modelData,input:inputModelDatawithVectors});
+    ValidateVectorErrors();
   }
 /**
    * To Open the MinMax Dialog on Add Parameters click
@@ -261,6 +264,12 @@ const useComputingTaskControlPanel = (props) => {
     return false;
   }
 
+  const ValidateVectorErrors = () => {
+    setValidateErrors(true);
+    setTimeout(() => { setValidateErrors(false) }, 1000);
+    return false;
+  }
+
   const handlePanelClose = () => {
     if (props.isDirty === true) {
       props.handleConfirmationModal();
@@ -310,7 +319,7 @@ const useComputingTaskControlPanel = (props) => {
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
-    showOutputToggle,preveseResponceData
+    showOutputToggle,preveseResponceData,validateErrors,
   };
 };
 

@@ -9,7 +9,9 @@ import {
   Previous,
   Fail
 } from "@hitachivantara/uikit-react-icons";
-import { getFilteredParameters } from "./vectorGeneratorUtil";
+import { getFilteredParameters, resolveAliases } from "./vectorGeneratorUtil";
+import DataBindingView from "../../../../components/dataModel/dataBinding/DataBindingView";
+import { SnackBarView } from "../../../../components";
 
 import {
   HvDialog,
@@ -25,7 +27,7 @@ import {
   HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "../../../../assets/icons/icons";
-import { MAX_CHAR_CTRL_PANAL_INPUT } from "../../../../core/constants";
+import { MAX_CHAR_CTRL_PANAL_INPUT, AMPERSAND, SOURCEVALUE, PATH } from "../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   hasErrorContainer: {
@@ -77,9 +79,10 @@ const useStyles = makeStyles((theme) => ({
     marginBottom: "5px",
   },
   parameterInputStyle: {
-    width: 70,
+    width: 100,
     marginRight: "5px",
     marginBottom: "5px",
+    display: "flex",
   },
   addParameterBtn: {
     alignSelf: "auto",
@@ -149,6 +152,23 @@ const useStyles = makeStyles((theme) => ({
         overflowY: "scroll"
     }
   },
+  bindingIconStyles:{
+    minWidth: 30,
+    alignItems: "center",
+    display: "flex",
+    justifyContent: "center",
+    backgroundColor: theme.hv.palette.atmosphere.atmo8,
+    textDecoration: "none",
+    height: "34px"
+  },
+  bindingIconButtonStyles:{
+    paddingLeft: 15,
+    minWidth: 30,
+  },
+  bindingStyle:{
+    textDecoration: "none",
+    backgroundColor: theme.hv.palette.semantic.sema7,
+  },
 }));
 
 const VectorGeneratorView = (props) => {
@@ -171,7 +191,22 @@ const VectorGeneratorView = (props) => {
     isPreviewMode,
     vectorValues,
     formErrors,
-    parameterValuseErrors
+    parameterValuseErrors,
+    onDataBindingIconClick,
+    dataBindingPopup,
+    setDataBindingPopup,
+    selectedParameterName,
+    sourceNodeName,
+    setSourceNodeName,
+    unitValue,
+    setUnitValue,
+    bindingItemData,
+    setBindingItemData,
+    boundDataCallBack,
+    handleSnackClose,
+    openSnack,
+    variant,
+    snackMessage
   } = useVectorGenerator(props);
   const lastParameterValues = getFilteredParameters(
     proptsInputParameters,
@@ -182,30 +217,66 @@ const VectorGeneratorView = (props) => {
     let parameterValues = vectorGeneratorSource[parameterName]
       ? vectorGeneratorSource[parameterName]
       : [];
-    const displayInputValues = parameterValues?.map((parameterValue, index) => (
+    const displayInputValues = parameterValues?.map((parameterValue, index) => {
+      const isBinding = parameterValue.toString().includes("[[");
+      const displayValue = isBinding ? resolveAliases(parameterValue, props.inputMetaData, SOURCEVALUE) : parameterValue;
+      return(
       <div className={classes.parameterInputStyle}>
+        {isBinding ? 
+        (<HvTooltip
+          className={classes.bindingStyle}
+          title={ 
+              <HvTypography>
+                {resolveAliases(parameterValue, props.inputMetaData, PATH)}
+              </HvTypography> 
+          }>
+          <HvTypography variant="link" className={classes.bindingIconStyles}>{AMPERSAND}</HvTypography>
+        </HvTooltip>) :
+        <HvButton
+          category="ghost"
+          startIcon={<img src={ICONS.BIND} />}
+          onClick = {(evt)=>{onDataBindingIconClick(evt,parameterName,index)}}
+          className={classes.bindingIconButtonStyles}>
+        </HvButton>}
         <HvTooltip
           title={
-            parameterValue?.toString()?.length > MAX_CHAR_CTRL_PANAL_INPUT ?
+            displayValue?.toString()?.length > MAX_CHAR_CTRL_PANAL_INPUT ?
               <HvTypography>
-                {parameterValue}
+                {displayValue}
               </HvTypography> : ''
           }
         >
           <HvInput
-            autoFocus={parameterValue?.toString()?.length > 0 ? false: true}
-            style={{ borderColor: parameterValuseErrors?.[parameterName]?.includes(index) ? theme.hv.palette.accent.acce3 : '' }}
-            value={parameterValue}
+            autoFocus={displayValue?.toString()?.length > 0 ? false: true}
+            style={{ borderColor: parameterValuseErrors?.[parameterName]?.includes(index) ? theme.hv.palette.accent.acce3 : '', width: 70, background:`${isBinding ? theme.hv.palette.semantic.sema7 : ""}` }}
+            value={displayValue}
             className={`${appStyles.inputDefaultStyle}`}
             disableClear
+            readOnly={isBinding}
             onChange={(evt) =>
               onParameterInputValueChange(evt, parameterName, index)
             }
+            onBlur={(evt) =>{
+              if(!isBinding){
+                onParameterInputValueChange(evt, parameterName, index)
+              }
+            }
+          }
+            
           ></HvInput>
         </HvTooltip>
-      </div>
-    ));
-    return <>{displayInputValues}</>;
+      </div>)
+  });
+    return <>
+    {displayInputValues}
+    {dataBindingPopup && <DataBindingView isVectorBinding={true} setOpenDataBindingDialog={setDataBindingPopup} openDataBindingDialog={dataBindingPopup} title={selectedParameterName} nodes={props.nodes} workspaceId={props.workspaceId} unitValue={unitValue} sourceNodeName={sourceNodeName} setSourceNodeName = {setSourceNodeName} dataBindingNodes={props.nodes} setUnitValue={setUnitValue} bindingItemData={bindingItemData} setBindingItemData={setBindingItemData} boundDataCallBack={boundDataCallBack}/>}
+    <SnackBarView
+      openSnack={openSnack}
+      handleSnackClose={handleSnackClose}
+      snackMessage={snackMessage}
+      variant={variant}
+    />
+    </>;
   };
 
   const displayParameters = () => {

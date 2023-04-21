@@ -27,7 +27,6 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import { Down } from "@hitachivantara/uikit-react-icons";
 import { dataModelInputTypeEnum, taskExecutionStatus } from "../../core/enums";
-import { checkVector } from "../../core/utilities/misc";
 import EditTextModelPopUp from "./dataModelTable/EditTextModelPopUp";
 // import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
 import useDataModel from "./useDataModel";
@@ -35,6 +34,7 @@ import DataBindingView from "./dataBinding/DataBindingView";
 import EditDataBindingPopup from "./dataBinding/EditDataBindingPopup"
 import SnackBarView from "../snackBar/SnackBarView";
 import { useDispatch, useSelector } from "react-redux";
+import { resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 function DataModelTable(props) {
     const { t } = useTranslation();
@@ -186,15 +186,6 @@ function DataModelTable(props) {
                             <>
                                 {!hasBinding(parameter) ? (
                                     <div className={styling.bindingBtn}>
-                                        {parameter?.value?.isVectorGenerated &&
-                                            (<HvBadge
-                                                category="ghost"
-                                                className={`${parameter?.value_type !== FLOAT ? "" : ""} ${styling.vectoriconStyle}`}
-                                                icon={<img src={ICONS.VECTORGENERATED} />}
-                                                disabled={parameter?.value_type !== FLOAT || isexcutionSuccessorFailed}
-                                            >
-                                            </HvBadge>)}
-                                        {!parameter?.value?.isVectorGenerated &&
                                             <HvButton
                                                 category="ghost"
                                                 className={`${(currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))) ? styling.opacityClass : ""}`}
@@ -203,23 +194,10 @@ function DataModelTable(props) {
                                                 disabled={currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))||isexcutionSuccessorFailed}
                                                 onClick={() => { handleBinidngBtnClick(parameter) }}
                                             ></HvButton>
-                                        }
-                                        {parameter?.value?.isVectorGenerated && (<div className={styling.vectoroutputStyle}>
-                                            <HvInput
-                                                className={styling.modelInputStyle}
-                                                classes={{ input: styling.outputStyle }}
-                                                readOnly={isexcutionSuccessorFailed?true:false}
-                                                value={boundedValue(parameter)}
-                                                endAdornment={<DropRightXS className={styling.inputEditIconStyle} onClick={() => {
-                                                    handleEditTextClick({ ...parameter, isEnabled: false });
-                                                }} />}
-                                            />
-                                        </div>)}
-                                        {!parameter?.value?.isVectorGenerated &&
                                             <HvInput
                                                 value={(tempText.groupIndex === groupIndex && tempText.index === index) ? tempText.value : parameter?.value?.value}
                                                 defaultValue={parameter?.value?.value}
-                                                className={parameter?.value?.isVectorGenerated ? styling.vectoriconStyleBgc : styling.modelInputStyle}
+                                                className={styling.modelInputStyle}
                                                 disableClear={true}
                                                 disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.value !== null && !parameter?.value?.isEnabled}
                                                 onChange={(e) => {
@@ -236,12 +214,8 @@ function DataModelTable(props) {
                                                 endAdornment={<DropRightXS
                                                     className={styling.inputEditIconStyle}
                                                     onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}
-                                                />}
-                                            />
-                                        }</div>) : (
-                                    <>
-                                        {parameter.binding?.path && (
-                                            <div className={styling.bindingBackground}>
+                                                />}/></div>) : !parameter?.value?.isVectorGenerated ?
+                                                <div className={styling.bindingBackground}>
                                                 <HvTooltip
                                                     className={`${styling.bindingBtnStyle}`}
                                                     title={
@@ -256,14 +230,28 @@ function DataModelTable(props) {
                                                         }}>
                                                         {AMPERSAND}</HvTypography>
                                                 </HvTooltip>
-
                                                 <HvTypography variant="link" className={styling.bindingStyle}>
                                                     <HvOverflowTooltip data={boundedValue(parameter)} />
-                                                </HvTypography>
-                                            </div>
-                                        )}
-                                    </>
-                                )}
+                                                </HvTypography></div> : 
+                                                <div className={styling.bindingBtn}>
+                                                <HvBadge
+                                                category="ghost"
+                                                className={`${parameter?.value_type !== FLOAT ? "" : ""} ${styling.vectoriconStyle}`}
+                                                icon={<img src={ICONS.VECTORGENERATED} />}
+                                                disabled={parameter?.value_type !== FLOAT || isexcutionSuccessorFailed}
+                                                >
+                                                </HvBadge>
+                                                <HvInput
+                                                disableClear={true}
+                                                className={`${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`}
+                                                classes={{ input: styling.outputStyle }}
+                                                readOnly={isexcutionSuccessorFailed?true:false}
+                                                value={resolveAlias(parameter?.value?.value,props.inputMetaData?.aliases)}
+                                                endAdornment={<DropRightXS className={styling.inputEditIconStyle} onClick={() => {
+                                                    handleEditTextClick({ ...parameter, isEnabled: false });
+                                                }} />}
+                                                />
+                                                </div>}
                             </> :
                             <div>
                                 <HvInput
@@ -379,7 +367,7 @@ function DataModelTable(props) {
             backgroundColor: theme.hv.palette.semantic.sema7,
         },
         vectoriconStyleBgc: {
-            backgroundColor: theme.hv.palette.semantic.sema7,
+            background: theme.hv.palette.semantic.sema7,
         },
         textboxUnit: {
             height: 32,

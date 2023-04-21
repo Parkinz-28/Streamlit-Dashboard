@@ -1,5 +1,5 @@
 import { workspaceStageType } from "../enums";
-import { EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP } from "../constants";
+import { EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START } from "../constants";
 
 export function createEnum(values) {
     const enumObject = {};
@@ -33,7 +33,7 @@ export const getSelectedGroup = (label) => {
 
 export const convertVectorToArray = (value) => {
   let array = value.split(';').map(item=>{
-    return item && item.split(',').map(i=> {return i.includes("i") || i.includes("Inf") ? i.toString() : parseFloat(i)})    
+    return item && item.split(',').map(i=> {return (i.includes("i") || i.includes("Inf") || i.includes(ALIAS_START)) ? i.toString() : parseFloat(i)})    
   }).filter(item=>{return item});    
   return array.length ==1?array[0]:array;
 }
