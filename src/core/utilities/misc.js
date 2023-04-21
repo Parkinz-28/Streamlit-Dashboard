@@ -33,11 +33,11 @@ export const getSelectedGroup = (label) => {
 
 export const convertVectorToArray = (value) => {
   let array = value.split(';').map(item=>{
-    return item && item.split(',').map(i=> {return i.includes("i") || i.includes("Inf") ? i.toString() : parseFloat(i)})
-  }).filter(item=>{return item}); 
-
+    return item && item.split(',').map(i=> {return i.includes("i") || i.includes("Inf") ? i.toString() : parseFloat(i)})    
+  }).filter(item=>{return item});    
   return array.length ==1?array[0]:array;
 }
+
 export const convertArrayToVector = (value) => {
   var str;
   if (Array.isArray(value[0])) {
@@ -47,6 +47,7 @@ export const convertArrayToVector = (value) => {
   }
   return str;
 }
+
 export const checkVector = (item) => {
   if (item?.value && typeof item.value == 'object' && item?.value.length > 0) {
       return convertArrayToVector(item.value);
@@ -64,7 +65,7 @@ export const convertVectorArrayToString =(value)=>{
 
 export const hasAnEntry = (input) => {
   if(!input) return false;
-  return input?.length > 0;
+  return input?.toString()?.length > 0;
 }
 
 export const splitByChar=(input,splitChar)=>{

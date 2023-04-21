@@ -1,4 +1,4 @@
-import { PARAMETER, GROUP, FLOAT } from "../../../../core/constants";
+import { INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME } from "../../../../core/constants";
 
 export const getFilteredParameters = (taskParameters, existingParameters) => {
   const Names = Object.keys(existingParameters);
@@ -25,7 +25,7 @@ export const getParametsList = (modelData) => {
   if (modelData) {
     Object.values(modelData).forEach((item) => {
       if (item.type === PARAMETER) {
-        if (item.value?.value_type === FLOAT && item.value?.isEnabled)
+        if ((item.value?.value_type === FLOAT || item.value?.value_type === COMPLEX) && item.value?.isEnabled)
           getParametersNames.push(item.displayName)
       }
       if (item.type === GROUP) {
@@ -40,7 +40,7 @@ export const getParametsList = (modelData) => {
 function cartesian(...args) {
   var r = [], max = args.length - 1;
   function helper(arr, i) {
-    for (var j = 0, l = args[i].length; j < l; j++) {
+    for (var j = 0, l = args[i]?.length; j < l; j++) {
       var a = arr.slice(0); // clone arr
       a.push(args[i][j]);
       if (i === max)
@@ -93,7 +93,7 @@ export const updateParameterValues = (modelData, vectorresults) => {
         }
         if (inputParameterNames.includes(item.displayName)) {
           const param = vectorresults.find((param) => param.parameterName === item.displayName)
-          delete item.value.binding
+          delete item.binding
           item.value.value = param.parameterVectorValue;
           item.value.isVectorGenerated = true;
         }
@@ -107,6 +107,9 @@ export const updateParameterValues = (modelData, vectorresults) => {
 }
 
 export const hasAnyDuplicateValues = (inputs) => {
+  inputs = inputs?.map((input)=>{
+   return input.toString();
+  })
   return (new Set(inputs)).size !== inputs.length;
 }
 
@@ -121,13 +124,13 @@ export const getParameterErrorIfAny = (parameterValues) => {
   const isNotNumber = parameterValues?.filter((param) => isNaN(param));
 
   if (anyBlanks !== undefined)
-    return 'Invalid input';
+    return INVALID_INPUT;
 
   if (isNotNumber.length > 0)
-    return 'Invalid number';
+    return INVALID_NUMBER;
 
   if (hasAnyDuplicateValues(parameterValues))
-    return 'The vector values should be unique.';
+    return VECTOR_VALUE_UNIQUE;
 
   return null;
 }
@@ -136,12 +139,15 @@ export const removeFormError = (formErrors, parameterName) => {
   delete formErrors[parameterName];
   return formErrors;
 }
-
+export const removeParameterValueError = (parameterValuseErrors, parameterName) => {
+  delete parameterValuseErrors[parameterName];
+  return parameterValuseErrors;
+}
 export const checkDuplicateValidations = (inputArrya) => {
   let duplicate = [];
   for (let i = 0; i < inputArrya.length; i++) {
     for (let j = i + 1; j < inputArrya.length; j++) {
-      if (inputArrya[i] && inputArrya[i] === inputArrya[j] && inputArrya[j]) {
+      if (inputArrya[i] && inputArrya[i]?.toString() === inputArrya[j]?.toString() && inputArrya[j]) {
         duplicate.push(j)
         duplicate.push(i)
       }
@@ -169,17 +175,32 @@ export const updateAllInputsValidations = (vectorgeneratorSource) => {
     const parameter = vectorgeneratorSource[key];
     for (let i = 0; i <= parameter?.length; i++) {
       if (parameter[i] === '') {
-        formerrors[key] = 'Invalid input';
+        formerrors[key] = INVALID_INPUT;
         tempArray.push(i);
         paramerterValueErrors[key] = tempArray;
       }
     }
-    if (formerrors[key] !== 'Invalid input') {
+    if (formerrors[key] !== INVALID_INPUT) {
       let duplicatesArray = checkDuplicateValidations(parameter);
       if (duplicatesArray.length > 0) {
-        formerrors[key] = 'The vector values should be unique';
+        formerrors[key] = VECTOR_VALUE_UNIQUE;
         paramerterValueErrors[key] = duplicatesArray;
       }
     }
   });
 }
+
+export const formatInputMetaData = (data) => {
+  if(data?.vectorGeneratorSource){
+    let inputMetaData= data?.vectorGeneratorSource[DEFAULTVECTORTABNAME];
+    Object.keys(inputMetaData).forEach((key, index) => {
+      inputMetaData[key]=inputMetaData[key].map((value)=>{
+        if(!isNaN(value)){
+          return parseFloat(value);
+        }
+        return value;
+      })
+    });
+  }
+  return data;
+};

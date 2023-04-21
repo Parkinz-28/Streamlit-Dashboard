@@ -157,7 +157,7 @@ export const NODE_TASK = "task"
 export const ROWS = {
     ONE_ROW: 1,
     TWO_ROW: 2,
-    THREE_ROW: 3
+    FOUR_ROW: 4
 }
 export const DROP_EFFECT = "move"
 export const GUIUNIT = "guiunit"
@@ -202,9 +202,10 @@ export const EXPAND = 'expand'
 export const PAN="pan"
 export const TARGET_UNIT_DEFAULT_VALUE = 1
 export const INFINITY = "Infinity"
-export const TASKID =5
+export const TASKID =4
 export const MINMAXTOLERANCES = "Min/Max and Tolerances"
 export const CUSTOM_EDGE = "customEdge"
 export const DRAFT_NODE = "Draft"
-export const INVALID_INPUT = "Invalid input"
+export const INVALID_INPUT = "Enter parameter values"
 export const VECTOR_VALUE_UNIQUE = "The vector values should be unique."
+export const INVALID_NUMBER = 'Invalid number'

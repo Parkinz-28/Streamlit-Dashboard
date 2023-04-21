@@ -1,9 +1,12 @@
 import { SAVE_DRAFT_DATA } from "../../../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { SUCCESS, ERROR, CLICK_AWAY } from "../../../../../../core/constants";
 import { useTranslation } from "react-i18next";
 import { cleanInput } from "../../../../../../core/utilities/clearInput";
+import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
+import { useSelector, useDispatch } from 'react-redux';
+import {saveDraftFunction} from "../../../../useWorkspaceManagementSlice";
 
 const useSaveDraft = (props)=>{
   const [updateDraftData] = useMutation(SAVE_DRAFT_DATA);
@@ -12,17 +15,39 @@ const useSaveDraft = (props)=>{
   const [snackMessage, setSnackMessage] = useState('');
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { t } = useTranslation();
+  const dispatch = useDispatch();
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
 
+  //Simulating onClick on the save draft button if user press control+s 
+  const simulateDraftButtonClickEvent =() => {
+    const draftButton = document.querySelector('#my-draft-button');
+    const clickEvent = new MouseEvent('click', {
+      view: window,
+      bubbles: true,
+      cancelable: true,
+    });
+  
+    draftButton.dispatchEvent(clickEvent);
+  };
+
+  useEffect(() => {
+    if (workSpaceSliceInfo?.saveDraftFunction === null){
+        dispatch(saveDraftFunction(simulateDraftButtonClickEvent));
+    }
+  }, [workSpaceSliceInfo?.saveDraftFunction]);
+  
+  
   // saveApi call
   const saveApiHandler = ()=>{
     props.setIsDirty(false);
     var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.modelData?.input)));
+      let  inputMetaData =  formatInputMetaData(props.inputMetaData);
       updateDraftData({
         variables: {
           task_instance_id: props.taskInstanceId,
           workspace_id: props.workspaceId,
           inputjsonbui: cleanedInputData,
-          input_metadata: {}
+          input_metadata: inputMetaData
         }
       }).then(async res => {
         setVariant(SUCCESS);
