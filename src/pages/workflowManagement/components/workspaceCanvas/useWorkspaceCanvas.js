@@ -114,9 +114,14 @@ const useWorkspaceCanvas = (props) => {
         if(openConfirmationDialog){
           handleSaveConfirmation();
           setConfirmationDialog(false);
-        }else{
+        }
+        if(props.saveButton === true && isDirty === true){
+          workSpaceSliceInfo.saveDraftFunction()
+        }
+        else{
           if(!props.saveButton){
             handleSaveClick();
+            workSpaceSliceInfo.saveDraftFunction()
           }
         }
       }
@@ -865,6 +870,7 @@ const deleteNodes = (nodeID) => {
     setIsDirty(false);
     dispatch(setControlPanelStatus(false));
     undoUnsavedBindingConnections()
+    workSpaceSliceInfo.saveDraftFunction()
   }
 
   // handle cancel confirmation Dialog Close and refetch the workspace details

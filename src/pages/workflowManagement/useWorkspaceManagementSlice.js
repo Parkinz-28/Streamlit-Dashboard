@@ -11,7 +11,8 @@ const initialState = {
     reactFlowInstance: {},
     saveButton:null,
     removeUnsavedEdges:null,
-    setTaskNodeFunc: null
+    setTaskNodeFunc: null,
+    saveDraftFunction:null
 }
 
 export const workspaceManagementSlice = createSlice({
@@ -47,6 +48,9 @@ export const workspaceManagementSlice = createSlice({
         setTaskNodeFunc: (state, action) => {
             state.setTaskNodeFunc = action.payload;
         },
+        saveDraftFunction: (state, action) => {
+            state.saveDraftFunction = action.payload;
+        }, 
     }
 });
 
@@ -60,7 +64,8 @@ export const {
     setSelectedNode,
     saveButton,
     removeUnsavedEdges,
-    setTaskNodeFunc
+    setTaskNodeFunc,
+    saveDraftFunction
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;
