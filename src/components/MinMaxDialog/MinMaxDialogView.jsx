@@ -210,7 +210,7 @@ const MinMaxDialogView = (props) => {
                         </HvGrid>
                     </AccordionSummary>
                     <AccordionDetails className={styling.dataAccordionTable}>
-                        {Object.values(group).map(parameter => parameter.type === PARAMETER && getCheckBoxAndParameter(parameter))}
+                        {Object.values(group).sort((a, b) => a.order - b.order).map(parameter => parameter.type === PARAMETER && getCheckBoxAndParameter(parameter))}
                     </AccordionDetails>
                 </Accordion>
             )
