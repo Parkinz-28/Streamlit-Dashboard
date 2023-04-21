@@ -296,5 +296,6 @@
     "Vector": "Vector",
     "DiscardDraftMsg": "Changes are discarded successfully",
     "Min/MaxandTolerances": "Min/Max and Tolerances",
-    "NoTaskAvailableOnCanvas": "There are currently no other tasks on the canvas that Min/Max and Tolerances could be performed on."
+    "NoTaskAvailableOnCanvas": "There are currently no other tasks on the canvas that Min/Max and Tolerances could be performed on.",
+    "PreviousOutput": "Show Previous Output"
 }

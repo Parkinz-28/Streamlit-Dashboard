@@ -116,8 +116,8 @@ function CalculateButton(props) {
             {!calculating && <>
                 {props.newCalculateButtonVisible? <HvButton category="ghost" startIcon={<Add/>} aria-label={t("Add")} onClick={enableInputControlPanel} disabled={props.taskId === TASKID ? true : false}>
                     {t("NewCalculation")}
-                </HvButton> : <HvButton category="ghost" startIcon={<Play />} aria-label={t("Play")} onClick={handleCalculate} disabled={props.taskId === TASKID ? true : false}>
-                    {t("Calculate")}
+                </HvButton> : <HvButton category="ghost" startIcon={<Play />} aria-label={t("Play")} onClick={handleCalculate} disabled={props.taskId === TASKID || props.outputToggle? true : false}>
+                    {t("Calculate")} 
                 </HvButton> }
                 <HvButton category="semantic" className={classes.splitter}>
                 </HvButton>

@@ -38,6 +38,9 @@ const useComputingTaskControlPanel = (props) => {
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState("default");
   const [snackMessage, setSnackMessage] = useState("");
+  const [showOutputToggle, setShowOutputToggle] = useState(false);
+  const [preveseResponceData, setPreveseResponceData] = useState({});
+
   const { t } = useTranslation();
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
@@ -128,13 +131,16 @@ const useComputingTaskControlPanel = (props) => {
       let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
       setModelData({ "input": input !== null ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
-      setInputMetaData(res.data.get_task_instance_data[0]?.in_metadata);
+      setInputMetaData(res.data.get_task_instance_data[0]?.in_metadata || {});
       setShowError(false);
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
         setExecutionStatus(res.data.get_task_instance_data[0].current_status);
       } else {
         setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
       }
+      setPreveseResponceData(res?.data?.get_task_instance_data[0]?.prev_execution_out_jsonb)
+      setShowOutputToggle(res?.data?.get_task_instance_data[0]?.current_status == taskExecutionStatus.New && res?.data?.get_task_instance_data[0]?.prev_execution_status == taskExecutionStatus.Success);
+     
     } else if(!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation?.length !== 0 ){
       let isVector = res?.data?.fn_new_calculation[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
@@ -146,8 +152,9 @@ const useComputingTaskControlPanel = (props) => {
       } else {
         setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
       }
-    }
-    else if(res?.data?.fn_discard_draft?.length !== 0 ) {
+      setShowOutputToggle(res?.data?.fn_new_calculation[0]?.current_status === taskExecutionStatus.New && res?.data?.fn_new_calculation[0]?.prev_execution_status == taskExecutionStatus.Success);
+      setPreveseResponceData(res?.data?.fn_new_calculation[0]?.prev_execution_out_jsonb);    
+    } else if(res?.data?.fn_discard_draft?.length !== 0 ) {
       let isVector = res?.data?.fn_discard_draft[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
       setModelData({ "input": input !== null ? input : res.data.fn_discard_draft[0].in_jsonb, "output": res.data.fn_discard_draft[0].out_jsonb });
@@ -158,8 +165,10 @@ const useComputingTaskControlPanel = (props) => {
       } else {
         setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
       }
-    }
-    else{
+      setShowOutputToggle(res?.data?.fn_discard_draft[0]?.current_status === taskExecutionStatus.New && res?.data?.fn_discard_draft[0]?.prev_execution_status === taskExecutionStatus.Success);
+      setPreveseResponceData(res?.data?.fn_discard_draft[0]?.prev_execution_out_jsonb);
+    } else{
+      setShowOutputToggle(false);
       setModelData(initialData);
     }
   }
@@ -300,7 +309,8 @@ const useComputingTaskControlPanel = (props) => {
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
-    setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation
+    setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
+    showOutputToggle,preveseResponceData
   };
 };
 

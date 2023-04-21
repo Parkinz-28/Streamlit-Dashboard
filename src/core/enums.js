@@ -12,5 +12,5 @@ export const taskNodeStates = createEnum(['Executed', 'NotExecuted', 'InProgress
 export const taskNodeTypes = createEnum(['text', 'task']);
 export const workspaceStageType = createEnum(['TENDER', 'EXPERT_GROUP','EXECUTION']);
 export const dataModelInputTypeEnum = createEnum(['Checkbox', 'Number', 'Dropdown','Textbox']);
-export const taskExecutionStatus = createEnum(['NotSaved','Initiated', 'FailedToInitiate','Queued', 'Calculating','Success','Failed', 'Uninitialized']);
+export const taskExecutionStatus = createEnum(['NotSaved','Initiated', 'FailedToInitiate','Queued', 'Calculating','Success','Failed', 'Uninitialized','New']);
 export const vectorType = createEnum(['ROWSCOLUMNS','ONLYROWS','ONLYCOLUMNS','SCALAR','INVALID_VECTOR']);

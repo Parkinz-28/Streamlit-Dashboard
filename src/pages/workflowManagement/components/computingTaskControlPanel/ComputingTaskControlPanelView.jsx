@@ -9,7 +9,8 @@ import {
   HvContainer,
   HvPanel,
   HvTooltip,
-  HvLoading
+  HvLoading,
+  HvSwitch
 } from "@hitachivantara/uikit-react-core";
 import { Close, Info, Search, Add } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
@@ -30,7 +31,7 @@ function ComputingTaskControlPanelView(props) {
     setInputData, setOutputData, loadingInOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, setNewCalculateButtonVisible,
     newCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleShowHideVectorGenerator, showVectorGenerator, inputMetaData, setInputMetaData,openConfirmationDialog, handleSaveConfirmation,
-    openSaveConfirmation, setSaveConfirmation } = useComputingTaskControlPanel(props);
+    openSaveConfirmation, setSaveConfirmation, showOutputToggle,preveseResponceData } = useComputingTaskControlPanel(props);
     
     const isVectorGenerated = Object.keys(inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {}).length > 0;
     const nodeLength = props?.nodes && props?.nodes.length && props?.nodes?.filter(v => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES);
@@ -111,11 +112,13 @@ function ComputingTaskControlPanelView(props) {
       display: "flex",
       alignItems: "center",
       borderBottom: `2px solid  ${theme.hv.palette.atmosphere.atmo3}`,
-      height: 40,
+      height: 34,
       padding: "0 5px",
     },
     marginAlign: {
-      marginLeft: 20
+      top: 5,
+      marginLeft: 20,
+      position: "relative"
     },
     inputOutputContent: {
       overflow: "auto",
@@ -159,12 +162,22 @@ function ComputingTaskControlPanelView(props) {
     executionStatusBorder:{
       backgroundColor: `${theme.hv.palette.accent.acce2}`, 
       height:3
+    },
+    switchStyle: {
+      margin: "0px 10px",
+      paddingTop:"8px",
+    },
+    outputToggle: {
+      marginLeft: "auto",
+      display: "flex",
     }
 
   }));
   const classes = useStyles();
   const { t } = useTranslation();
   const [hidePopper, setHidePopper] = useState(true);
+  const [outputToggle, setOutputToggle] = useState(false);
+  const [outputUpdate, setOutputUpdate] = useState(false);
 
   const onScroll = (e) => {
     if (e.target.scrollTop) {
@@ -220,7 +233,8 @@ function ComputingTaskControlPanelView(props) {
               {openConfirmationDialog && <ConfirmationDialogView onConfirmation={handleDiscardDraft} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("DiscardDraftWarningMsg")} />}
               { !props.isProjectArchived && !loadingInOut && <SaveDraftView inputMetaData={inputMetaData} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} executionStatus={executionStatus} isDirty={props.isDirty} setIsDirty={props.setIsDirty} isVectorValidationRequired={isVectorValidationRequired} saveButtonStatus={props.saveButton} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} ></SaveDraftView>}
               {showError && errorCounter > 0 && <HvButton category="semantic"><img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} /><HvTypography className={classes.ValidationErrorImg}>{t("ValidationError")}</HvTypography></HvButton>}
-              {!props.isProjectArchived && !loadingInOut && <CalculateButton inputMetaData={inputMetaData} setIsDirty={props.setIsDirty} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} isVectorValidationRequired={isVectorValidationRequired} taskId={props.taskId} newCalculateButtonVisible={newCalculateButtonVisible} setNewCalculateButtonVisible={setNewCalculateButtonVisible} handlePanelResponseData={handlePanelResponseData} setIsLoading={setIsLoading}/>}
+              {!props.isProjectArchived && !loadingInOut && <CalculateButton 
+              outputToggle={outputToggle} inputMetaData={inputMetaData} setIsDirty={props.setIsDirty} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} isVectorValidationRequired={isVectorValidationRequired} taskId={props.taskId} newCalculateButtonVisible={newCalculateButtonVisible} setNewCalculateButtonVisible={setNewCalculateButtonVisible} handlePanelResponseData={handlePanelResponseData} setIsLoading={setIsLoading}/>}
 
               <HvButton icon aria-label="Expand/Collapse">
                 <img src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
@@ -261,10 +275,22 @@ function ComputingTaskControlPanelView(props) {
                 <div className={classes.inputOutputHeader}>
                   <img src={ICONS.OUTPUT} alt="tasknode" />
                   <HvTypography>{t("Outputs")}</HvTypography>
-                  <Search className={classes.alignRight} />
+                    <div className={classes.calculateAlign}>
+                      {showOutputToggle && <div className={classes.outputToggle}>
+                        <HvSwitch onChange={(e) => {
+                          setOutputUpdate(true);
+                          setOutputToggle(!outputToggle);
+                          setTimeout(() => {
+                            setOutputUpdate(false);
+                          }, 10)
+                        }} />
+                        <HvTypography className={classes.switchStyle}>{t("PreviousOutput")}</HvTypography>
+                      </div>}
+                      <Search className={classes.alignRight} />
+                    </div>
                 </div>
                 <div className={classes.inputOutputContent}>
-                  {executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut || isLoading ? (<HvLoading className={classes.loader} />) : (<DataModelTable setdata={setOutputData} modelData={modelData.output} type={OUTPUT} nodes={props.nodes} workspaceId={props.workspaceId} dataBindingNodes={props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={props.openControlPanelClick} executionStatus={executionStatus} />)}
+                  {executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut || isLoading || outputUpdate? (<HvLoading className={classes.loader} />) : (<DataModelTable setdata={setOutputData} modelData={outputToggle ? preveseResponceData : modelData.output} type={OUTPUT} nodes={props.nodes} workspaceId={props.workspaceId} dataBindingNodes={props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={props.openControlPanelClick} executionStatus={executionStatus} outputToggle={outputToggle} />)}
                 </div>
               </div>
             </div>
