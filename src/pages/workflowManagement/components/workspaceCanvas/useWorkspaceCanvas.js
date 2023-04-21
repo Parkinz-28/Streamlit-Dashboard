@@ -107,8 +107,8 @@ const useWorkspaceCanvas = (props) => {
   },[workSpaceSliceInfo.projectIconClick,workSpaceSliceInfo.isControlPanelChangesSaved])
 
   const keydownHandler = (event) => {
-    if(!props.isProjectArchived){
-      if(event.ctrlKey && event.key.toLowerCase() === "s") {
+    if(!props.isProjectArchived) {
+      if(event?.ctrlKey && event?.key?.toLowerCase() === "s"){
         event.preventDefault();
         reactFlowWrapper.current.focus();
         if(openConfirmationDialog){
@@ -116,17 +116,19 @@ const useWorkspaceCanvas = (props) => {
           setConfirmationDialog(false);
         }
         if(props.saveButton === true && isDirty === true){
-          workSpaceSliceInfo.saveDraftFunction()
+          setTimeout(() => {
+            workSpaceSliceInfo.saveDraftFunction()
+          }, 10)
         }
         else{
           if(!props.saveButton){
             handleSaveClick();
-            workSpaceSliceInfo.saveDraftFunction()
           }
         }
       }
     }
   };
+
 
   useEffect(() => {
     if (props.selectedStudies !== undefined) {

@@ -31,10 +31,13 @@ const useSaveDraft = (props)=>{
   };
 
   useEffect(() => {
-    if (workSpaceSliceInfo?.saveDraftFunction === null){
-        dispatch(saveDraftFunction(simulateDraftButtonClickEvent));
+    if (props.saveButtonStatus && props.isDirty) {
+      saveApiHandler()
     }
-  }, [workSpaceSliceInfo?.saveDraftFunction]);
+    if (workSpaceSliceInfo?.saveDraftFunction === null) {
+      dispatch(saveDraftFunction(simulateDraftButtonClickEvent));
+    }
+  }, [props.saveButtonStatus, workSpaceSliceInfo?.saveDraftFunction]);
   
   
   // saveApi call
