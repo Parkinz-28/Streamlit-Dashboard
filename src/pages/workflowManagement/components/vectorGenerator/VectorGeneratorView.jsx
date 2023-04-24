@@ -169,6 +169,9 @@ const useStyles = makeStyles((theme) => ({
     textDecoration: "none",
     backgroundColor: theme.hv.palette.semantic.sema7,
   },
+  addBtnCss:{
+    marginLeft: "8px"
+  },
 }));
 
 const VectorGeneratorView = (props) => {
@@ -297,7 +300,7 @@ const VectorGeneratorView = (props) => {
               <HvButton
                 id={"addbtn" + parameterName}
                 category="ghost"
-                startIcon={<Add />}
+                startIcon={<Add className={classes.addBtnCss}/>}
                 className={classes.addParameterBtn}
                 onClick={(evt) => onAddParameterInput(parameterName)}
               ></HvButton>

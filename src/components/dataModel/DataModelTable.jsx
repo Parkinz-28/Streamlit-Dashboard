@@ -236,14 +236,14 @@ function DataModelTable(props) {
                                                 <div className={styling.bindingBtn}>
                                                 <HvBadge
                                                 category="ghost"
-                                                className={`${parameter?.value_type !== FLOAT ? "" : ""} ${styling.vectoriconStyle}`}
+                                                className={props.isProjectArchived ? styling.vectoriconArchiveStyle : `${parameter?.value_type !== FLOAT ? "" : ""} ${styling.vectoriconStyle}`}
                                                 icon={<img src={ICONS.VECTORGENERATED} />}
                                                 disabled={parameter?.value_type !== FLOAT || isexcutionSuccessorFailed}
                                                 >
                                                 </HvBadge>
                                                 <HvInput
                                                 disableClear={true}
-                                                className={`${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`}
+                                                className={props.isProjectArchived ? styling.vectoroutputArchiveStyle : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`}
                                                 classes={{ input: styling.outputStyle }}
                                                 readOnly={isexcutionSuccessorFailed?true:false}
                                                 value={resolveAlias(parameter?.value?.value,props.inputMetaData?.aliases)}
@@ -359,6 +359,19 @@ function DataModelTable(props) {
                 marginLeft: '1px',
                 backgroundColor: theme.hv.palette.semantic.sema7,
             }
+        },
+        vectoroutputArchiveStyle: {
+            "& .HvBaseInput-inputRoot": {
+                height: '32px',
+                marginLeft: '1px',
+                backgroundColor: theme.hv.palette.atmosphere.atmo3,
+            }
+        },
+        vectoriconArchiveStyle: {
+            height: '31px',
+            width: '70px',
+            paddingLeft: '15px',
+            backgroundColor: theme.hv.palette.atmosphere.atmo3,
         },
         vectoriconStyle: {
             height: '31px',

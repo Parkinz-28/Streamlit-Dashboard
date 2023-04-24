@@ -1,4 +1,4 @@
-import { INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME,ALIAS_START, ALIAS_END } from "../../../../core/constants";
+import { UNDEFINED, SELECT_PRAMETER, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME,ALIAS_START, ALIAS_END } from "../../../../core/constants";
 
 export const getFilteredParameters = (taskParameters, existingParameters) => {
   const Names = Object.keys(existingParameters);
@@ -120,7 +120,7 @@ export const isValidForm = (vectorGeneratorSource, formErrors) => {
   return (isGeneratorHasAnyInputs && !hasAnyErrors)
 }
 
-export const getParameterErrorIfAny = (parameterValues) => {
+export const getParameterErrorIfAny = (parameterValues, parameterName) => {
   const anyBlanks = parameterValues?.find((param) => param === '');
   const isNotNumber = parameterValues?.filter((param) => isNaN(param)).filter((param) => !param.includes(ALIAS_START));
 
@@ -132,6 +132,9 @@ export const getParameterErrorIfAny = (parameterValues) => {
 
   if (hasAnyDuplicateValues(parameterValues))
     return VECTOR_VALUE_UNIQUE;
+    
+  if (parameterName === UNDEFINED)
+    return SELECT_PRAMETER;  
 
   return null;
 }

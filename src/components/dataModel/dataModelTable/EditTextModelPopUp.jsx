@@ -81,13 +81,11 @@ const EditTextModelPopUp = (props) => {
                         <HvTextArea className={!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ''} name="body" readOnly={disableTextArea || props.type === OUTPUT} defaultValue={value} rows={6} />
                     </form>
                 </HvDialogContent>
-                {!props.isProjectArchived && <HvDialogActions className={styling.dialogAction}>
-                    { !props.editInputInfo?.isVectorGenerated ?
+                {!props.isProjectArchived &&  !props.editInputInfo?.isVectorGenerated ?<HvDialogActions className={styling.dialogAction}>
                     <HvButton className={styling.okBtnStyle} type="submit" form="dialog-form" category="ghost" disabled={isexcutionSuccessorFailed || props.type === OUTPUT?true:false}>
                         {t("OK")}
-                    </HvButton> : ''
-                   }
-                </HvDialogActions>}
+                    </HvButton>
+                </HvDialogActions> : <></>}
             </HvDialog>
         </div>
     );
