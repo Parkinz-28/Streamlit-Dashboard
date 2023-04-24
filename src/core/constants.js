@@ -215,4 +215,5 @@ export const ALIAS_START = "[["
 export const ALIAS_END = "]]"
 export const SELECT_PRAMETER = 'Select Parameter'
 export const UNDEFINED = 'undefined'
+export const EMPTY_VECTOR_VALUES = "Some vectors are empty. Results may vary after dependency task(s) are recalculated."
 export const ALIASES = "aliases"

@@ -1,0 +1,103 @@
+import React from "react";
+import { makeStyles } from "@mui/styles";
+import {
+  HvButton,
+  HvTooltip,
+  HvTypography,
+} from "@hitachivantara/uikit-react-core";
+import { resolveAliases } from "../vectorGeneratorUtil";
+import { AMPERSAND, PATH } from "core/constants";
+import { ICONS } from "assets/icons/icons";
+import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
+import useBinding from "./useBinding";
+
+const useStyles = makeStyles((theme) => ({
+  bindingStyle: {
+    textDecoration: "none",
+    backgroundColor: theme.hv.palette.semantic.sema7,
+  },
+  bindingIconStyles: {
+    minWidth: 30,
+    alignItems: "center",
+    display: "flex",
+    justifyContent: "center",
+    backgroundColor: theme.hv.palette.atmosphere.atmo8,
+    textDecoration: "none",
+    height: "34px",
+  },
+  bindingIconButtonStyles: {
+    paddingLeft: 15,
+    minWidth: 30,
+  },
+}));
+
+const Binding = (props) => {
+  const classes = useStyles();
+  const hasBinding = props.hasBinding;
+  const parameterValue = props.parameterValue;
+  const inputMetaData = props.inputMetaData;
+  const parameterName = props.parameterName;
+  const index = props.index;
+
+  const {
+    dataBindingPopup,
+    selectedParameterName,
+    unitValue,
+    sourceNodeName,
+    bindingItemData,
+    onDataBindingIconClick,
+    setDataBindingPopup,
+    setSourceNodeName,
+    setUnitValue,
+    setBindingItemData,
+    boundDataCallBack,
+  } = useBinding(props);
+
+  return (
+    <>
+      {hasBinding ? (
+        <HvTooltip
+          className={classes.bindingStyle}
+          title={
+            <HvTypography>
+              {resolveAliases(parameterValue, inputMetaData, PATH)}
+            </HvTypography>
+          }
+        >
+          <HvTypography variant="link" className={classes.bindingIconStyles}>
+            {AMPERSAND}
+          </HvTypography>
+        </HvTooltip>
+      ) : (
+        <HvButton
+          category="ghost"
+          startIcon={<img src={ICONS.BIND} />}
+          onClick={(evt) => {
+            onDataBindingIconClick(evt, parameterName, index);
+          }}
+          className={classes.bindingIconButtonStyles}
+        ></HvButton>
+      )}
+      {dataBindingPopup && (
+        <DataBindingView
+          isVectorBinding={true}
+          setOpenDataBindingDialog={setDataBindingPopup}
+          openDataBindingDialog={dataBindingPopup}
+          title={selectedParameterName}
+          nodes={props.nodes}
+          workspaceId={props.workspaceId}
+          unitValue={unitValue}
+          sourceNodeName={sourceNodeName}
+          setSourceNodeName={setSourceNodeName}
+          dataBindingNodes={props.nodes}
+          setUnitValue={setUnitValue}
+          bindingItemData={bindingItemData}
+          setBindingItemData={setBindingItemData}
+          boundDataCallBack={boundDataCallBack}
+        />
+      )}
+    </>
+  );
+};
+
+export default Binding;

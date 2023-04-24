@@ -1,4 +1,4 @@
-import { UNDEFINED, SELECT_PRAMETER, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME,ALIAS_START, ALIAS_END } from "../../../../core/constants";
+import { UNDEFINED, SELECT_PRAMETER, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END } from "../../../../core/constants";
 
 export const getFilteredParameters = (taskParameters, existingParameters) => {
   const Names = Object.keys(existingParameters);
@@ -66,15 +66,22 @@ export const getParameterVectorValues = (parameterInputs) => {
   return outputArray;
 }
 
+export const dispalyNullIndicator = (source) => {
+  const vectorGenerator = Object.values(source).map((param) => param.filter((value) => value.toString() === '--')).filter((param) => param.length > 0);
+  return vectorGenerator.length > 0;
+}
+
 export const getParameterVectors = (source) => {
-  const vectorGenerator = Object.values(source);
+  const vectorGenerator = Object.values(source).map((param) => param.filter((value) => value.toString() != '--')).filter((param) => param.length > 0);
   let prameterVectors = getParameterVectorValues(vectorGenerator);
   let vectorValues = [];
   Object.keys(source).forEach((key, index) => {
-    vectorValues.push({
-      parameterName: key,
-      parameterVectorValue: prameterVectors[index]
-    })
+    if (prameterVectors[index]) {
+      vectorValues.push({
+        parameterName: key,
+        parameterVectorValue: prameterVectors[index]
+      })
+    }
   });
   return vectorValues
 }
@@ -89,6 +96,7 @@ export const updateParameterValues = (modelData, vectorresults) => {
           if (item?.value?.isVectorGenerated === true) {
             item.value.value = '';
             item.value.isVectorGenerated = false;
+            item.value.isBinding = false;
           }
         }
         if (inputParameterNames.includes(item.displayName)) {
@@ -108,8 +116,8 @@ export const updateParameterValues = (modelData, vectorresults) => {
 }
 
 export const hasAnyDuplicateValues = (inputs) => {
-  inputs = inputs?.map((input)=>{
-   return input.toString();
+  inputs = inputs?.map((input) => {
+    return input.toString();
   })
   return (new Set(inputs)).size !== inputs.length;
 }
@@ -122,7 +130,7 @@ export const isValidForm = (vectorGeneratorSource, formErrors) => {
 
 export const getParameterErrorIfAny = (parameterValues, parameterName) => {
   const anyBlanks = parameterValues?.find((param) => param === '');
-  const isNotNumber = parameterValues?.filter((param) => isNaN(param)).filter((param) => !param.includes(ALIAS_START));
+  const isNotNumber = parameterValues?.filter((param) => isNaN(param)).filter((param) => !param.includes(ALIAS_START)).filter((param) => !param.includes('--'));
 
   if (anyBlanks !== undefined)
     return INVALID_INPUT;
@@ -134,7 +142,7 @@ export const getParameterErrorIfAny = (parameterValues, parameterName) => {
     return VECTOR_VALUE_UNIQUE;
     
   if (parameterName === UNDEFINED)
-    return SELECT_PRAMETER;  
+    return SELECT_PRAMETER;
 
   return null;
 }
@@ -223,11 +231,11 @@ export const updateAllInputsValidations = (vectorgeneratorSource) => {
 }
 
 export const formatInputMetaData = (data) => {
-  if(data?.vectorGeneratorSource){
-    let inputMetaData= data?.vectorGeneratorSource[DEFAULTVECTORTABNAME];
+  if (data?.vectorGeneratorSource) {
+    let inputMetaData = data?.vectorGeneratorSource[DEFAULTVECTORTABNAME];
     Object.keys(inputMetaData).forEach((key, index) => {
-      inputMetaData[key]=inputMetaData[key].map((value)=>{
-        if(!isNaN(value)){
+      inputMetaData[key] = inputMetaData[key].map((value) => {
+        if (!isNaN(value)) {
           return parseFloat(value);
         }
         return value;
@@ -237,9 +245,9 @@ export const formatInputMetaData = (data) => {
   return data;
 };
 
-export const extractAliasKey = (input)=>{
-  if(input?.toString().includes(ALIAS_START)){
-    return input.replace(ALIAS_START,"").replace(ALIAS_END,"");
+export const extractAliasKey = (input) => {
+  if (input?.toString().includes(ALIAS_START)) {
+    return input.replace(ALIAS_START, "").replace(ALIAS_END, "");
   }
   return input;
 }
@@ -251,20 +259,20 @@ export const resolveAliases = (parameterName, inputMetaData, indicator) => {
 
 export const resolveAlias = (input, aliases) => {
 
-  if(Array.isArray(input)){
-    return input.map((value)=>{
-      return resolveAlias(value,aliases)
+  if (Array.isArray(input)) {
+    return input.map((value) => {
+      return resolveAlias(value, aliases)
     })
   }
-  if(typeof(input) === 'string'){
-    if(input?.includes(',')){
-      if(input?.includes(ALIAS_START)){
-        return input.split(',').map((value)=>{
-          return resolveAlias(value,aliases)
+  if (typeof (input) === 'string') {
+    if (input?.includes(',')) {
+      if (input?.includes(ALIAS_START)) {
+        return input.split(',').map((value) => {
+          return resolveAlias(value, aliases)
         }).join(',');
       }
     }
-    if(input?.includes(ALIAS_START)){
+    if (input?.includes(ALIAS_START)) {
       const bindingKey = extractAliasKey(input);
       return aliases?.[bindingKey]?.sourceValue
     }
@@ -274,22 +282,22 @@ export const resolveAlias = (input, aliases) => {
 }
 
 export const resolveParamValues = (parameterValues, aliases) => {
-  if(parameterValues instanceof Array ){
-    return [...parameterValues.map((value)=>{
-      if(value?.toString().includes(ALIAS_START)){
-        return resolveAlias(value,aliases)
+  if (parameterValues instanceof Array) {
+    return [...parameterValues.map((value) => {
+      if (value?.toString().includes(ALIAS_START)) {
+        return resolveAlias(value, aliases)
       }
-      return value; 
-    })] 
+      return value;
+    })]
   }
-  
+
 }
 
 export const resolveAllParamValues = (source, aliases) => {
-   Object.keys(source).forEach((key) => {
-    const parameterValues =source[key]; 
-    source[key] = resolveParamValues(parameterValues,aliases)
+  Object.keys(source).forEach((key) => {
+    const parameterValues = source[key];
+    source[key] = resolveParamValues(parameterValues, aliases)
   });
 
-  return {...source};
+  return { ...source };
 }

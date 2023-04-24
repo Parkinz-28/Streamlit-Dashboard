@@ -1,0 +1,195 @@
+import React from "react";
+import { makeStyles, useTheme } from "@mui/styles";
+import { useTranslation } from "react-i18next";
+import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
+import Parameter from "../Parameter/Parameter";
+import ParameterValue from "../ParameterValue/ParameterValue";
+import { resolveAliases } from "../vectorGeneratorUtil";
+import { SOURCEVALUE } from "core/constants";
+import { SnackBarView } from "components";
+import {
+  HvButton,
+  HvEmptyState,
+  HvTypography,
+} from "@hitachivantara/uikit-react-core";
+
+const useStyles = makeStyles((theme) => ({
+  parameterMainContainer: {
+    display: "flex",
+    marginTop: "10px",
+  },
+  parameterHolder: {
+    width: "100",
+    minWidth: "190px",
+    marginRight: "10px",
+    alignItems: "flex-start",
+  },
+  parameterValuesContainer: {
+    width: "90%",
+    display: "flex",
+    flexWrap: "wrap",
+  },
+  addParameterBtn: {
+    alignSelf: "auto",
+    minWidth: "auto",
+  },
+  parameterClose: {
+    display: "flex",
+    alignItems: "end",
+    marginBottom: "5px",
+  },
+  hasErrorContainer: {
+    display: "flex",
+    width: "fit-content",
+    height: "13px",
+  },
+  hasErrorStyle: {
+    "& .HvEmptyState-messageContainer": {
+      color: theme.hv.palette.accent.acce3,
+      marginLeft: "5px",
+    },
+  },
+  parameterTitle: {
+    minWidth: "200px",
+  },
+  parameterSettings: {
+    margin: "15px 0px 15px 0px",
+  },
+  addBtnCss:{
+    marginLeft: "8px"
+  },
+}));
+
+const Parameters = (props) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const classes = useStyles();
+
+  const vectorGeneratorSource = props.vectorGeneratorSource;
+  const formErrors = props.formErrors;
+  const lastParameterValues = props.lastParameterValues;
+  const parameterValuseErrors = props.parameterValuseErrors;
+  const inputMetaData = props.inputMetaData;
+  const setVectorGeneratorSource = props.setVectorGeneratorSource;
+  const setInputMetaData = props.setInputMetaData;
+  const validateInput = props.validateInput;
+
+  const sourceParameterNames = Object.keys(vectorGeneratorSource);
+  const Parameters = sourceParameterNames.map((parameterName, index) => {
+    const isLastParameterIndex = sourceParameterNames.length - 1;
+    const hasError = formErrors?.[parameterName]?.length > 0;
+
+    const isLastParameter = index === isLastParameterIndex;
+    const values =
+      index === isLastParameterIndex
+        ? lastParameterValues
+        : [{ id: parameterName, label: parameterName, selected: true }];
+
+    const getParameterValues = (parameterName) => {
+      let parameterValues = vectorGeneratorSource[parameterName]
+        ? vectorGeneratorSource[parameterName]
+        : [];
+      const displayInputValues = parameterValues?.map(
+        (parameterValue, index) => {
+          const isBinding = parameterValue.toString().includes("[[");
+          const displayValue = isBinding
+            ? resolveAliases(parameterValue, inputMetaData, SOURCEVALUE)
+            : parameterValue;
+          return (
+            <>
+              <ParameterValue
+                key={parameterName + index}
+                nodes={props.nodes}
+                workspaceId={props.workspaceId}
+                parameterValue={parameterValue}
+                displayValue={displayValue}
+                parameterValuseErrors={parameterValuseErrors}
+                index={index}
+                parameterName={parameterName}
+                isBinding={isBinding}
+                inputMetaData={inputMetaData}
+                onParameterInputValueChange={props.onParameterInputValueChange}
+                vectorGeneratorSource={vectorGeneratorSource}
+                setVectorGeneratorSource={setVectorGeneratorSource}
+                setInputMetaData={setInputMetaData}
+                validateInput={validateInput}
+              />
+            </>
+          );
+        }
+      );
+      return (
+        <>
+          {displayInputValues}
+
+          <SnackBarView
+            openSnack={props.openSnack}
+            handleSnackClose={props.handleSnackClose}
+            snackMessage={props.snackMessage}
+            variant={props.variant}
+          />
+        </>
+      );
+    };
+
+    return (
+      <>
+        <div className={classes.parameterMainContainer}>
+          <div className={classes.parameterHolder}>
+            <Parameter
+              parameterName={parameterName}
+              values={values}
+              isLastParameter={isLastParameter}
+              onChange={props.onLastParameterChange}
+            />
+          </div>
+          <div className={classes.parameterValuesContainer}>
+            {getParameterValues(parameterName)}
+            <HvButton
+              id={"addbtn" + parameterName}
+              category="ghost"
+              startIcon={<Add className={classes.addBtnCss}/>}
+              className={classes.addParameterBtn}
+              onClick={(evt) => props.onAddParameterInput(parameterName)}
+            ></HvButton>
+          </div>
+          <div className={classes.parameterClose}>
+            <HvButton
+              category="ghost"
+              icon
+              onClick={() => {
+                props.onRemoveParameter(parameterName);
+              }}
+            >
+              <CloseXS iconSize="s"></CloseXS>
+            </HvButton>
+          </div>
+        </div>
+        <div className={classes.hasErrorContainer}>
+          {hasError && (
+            <HvEmptyState
+              className={classes.hasErrorStyle}
+              message={formErrors[parameterName]}
+              icon={<Fail color={theme.hv.palette.accent.acce3} />}
+            />
+          )}
+        </div>
+      </>
+    );
+  });
+
+  return (
+    <>
+      <div>
+        <HvTypography
+          variant="highlightText"
+          className={classes.parameterTitle}
+        >
+          {t("Parameter")}
+        </HvTypography>
+      </div>
+      <div className={classes.parameterSettings}>{Parameters}</div>
+    </>
+  );
+};
+export default Parameters;
