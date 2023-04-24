@@ -6,10 +6,9 @@ import Popper from "@mui/material/Popper";
 import Paper from "@mui/material/Paper";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
 import MenuList from "@mui/material/MenuList";
-import { ESCAPE } from "../../../core/constants";
 import { Edit, Delete } from "@hitachivantara/uikit-react-icons";
-import { deleteModelDataJson } from "../../../core/utilities/updateBindingDataUtilities";
-import { BINDING, DELETE, EDIT } from "../../../core/constants";
+import { deleteModelDataJson, deleteAlieseJsonData } from "../../../core/utilities/updateBindingDataUtilities";
+import { DELETE, EDIT, VALUE, ESCAPE, ALIASES } from "../../../core/constants";
 
 const EditDataBindingPopup = (props) => {
   const theme = useTheme();
@@ -55,11 +54,12 @@ const EditDataBindingPopup = (props) => {
     handleClose();
     
   }
-
+ 
   // Delete binding value
   const deleteButtonHandler = ()=>{
     const path = props?.path?.split(".");
-    deleteModelDataJson(path, BINDING, props.modelData)
+    deleteAlieseJsonData(ALIASES, props.bindingItemData?.value?.value, props.inputMetaData);
+    deleteModelDataJson(path, VALUE, props.modelData);
     handleClose();
   }
 

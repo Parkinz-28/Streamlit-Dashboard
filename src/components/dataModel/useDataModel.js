@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
 import { setControlPanelStatus } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { deleteModelDataJson } from "../../core/utilities/updateBindingDataUtilities";
-import { resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { addBindingToMetaData, getAliasesData, resolveAlias} from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
@@ -327,13 +327,14 @@ const hasBinding = (item) => {
   return item?.binding?.path || item?.value?.isBinding || item?.value?.isVectorGenerated;
 }
 
-  // get the source node object value
-  const sourceNodePathName = (item)=>{
-    const result =  props.nodes.find((data)=>{
-         return data?.id === item?.binding?.sourceNodeId;
-     });
-     return result;
-  };
+// get the source node object value
+const sourceNodePathName = (item)=>{
+  const aliaseData  = getAliasesData(item?.value?.value , props.inputMetaData);
+  const result =  props.nodes.find((data)=>{
+      return data?.id == aliaseData?.sourceNodeId;
+    });
+    return result;
+};
 
   // Navigate the binding source and open the control panel
   const handleBindNavigation = (e, item)=>{
@@ -348,7 +349,7 @@ const hasBinding = (item) => {
      setBoundedPath(item?.path)
      props.setHidePopper(true);
      setTitle(item?.displayName);
-     const selectedUnitVal = item?.binding?.targetUnitValue;
+     const selectedUnitVal = item?.value?.unit_conversion?.targetUnitValue;
      item?.guiunit?.options.map((val, index) => {
          setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: selectedUnitVal === val && true }]);
      });
@@ -361,8 +362,8 @@ const hasBinding = (item) => {
   //get the completed bounded path
   const boundedPathValue = (item)=>{
     const result = sourceNodePathName(item);
-    return `${result?.data?.label}.${item?.binding?.path}(${item?.binding?.unit_conversion?.sourceValue} ${item?.binding?.unit_conversion?.sourceUnit})`
-    
+    const aliaseData  = getAliasesData(item?.value?.value , props.inputMetaData);
+    return `${result?.data?.label}.${aliaseData?.path}(${aliaseData.sourceValue} ${aliaseData?.sourceUnit})` 
   };
 
   // Get data from binding component and update the json
@@ -373,9 +374,7 @@ const hasBinding = (item) => {
         setOpenSnack(true);
         return;
     }
-    const path = boundedPath?.split(".");
-    const sPath = boundpath?.split(".");
-    const sourceParamName = sPath[sPath.length -1];
+    setOpenDataBindingDialog(false);
     let pathWithOutNodeLabel;
     if(taskName !== "" && taskName !== undefined ){
         let taskIndex = boundpath.indexOf(taskName); 
@@ -387,21 +386,22 @@ const hasBinding = (item) => {
             pathWithOutNodeLabel = pathWithOutNodeLabel.slice(0, index) + pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
         }
     }
-    const value = {"sourceNodeId":sourceNodeId ? sourceNodeId : "",
-                   "path": pathWithOutNodeLabel ? pathWithOutNodeLabel : "",
-                   "targetUnitValue": data?.Unit ? data?.Unit : "",
-                   "unit_conversion":{
-                        "operator": data?.targetUnitOperatorValue ? data?.targetUnitOperatorValue : "" ,
-                        "operand": data?.targetUnitValue ? data?.targetUnitValue : data?.targetUnitValue === 0 ? 0 : "",
-                        "sourceUnit": sourceParamUnitValue ? sourceParamUnitValue : "",
-                        "sourceValue": sourceParamValue ? sourceParamValue : sourceParamValue === 0 ? 0 :"",
-                        "sourceParamName" : sourceParamName
-                    }
-                  };
-    updateBindingDataInJson(path, BINDING, value); 
-    handleIsDirty();
-    setUnitValue([]);
-    setOpenDataBindingDialog(false);
+    const keyValue = addBindingToMetaData(props.inputMetaData, props.setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue);
+    const newValue = {
+      "value": `[[${keyValue}]]`,
+      "unit_conversion": {
+          "operator": data?.targetUnitOperatorValue ? data?.targetUnitOperatorValue : "" ,
+          "operand": data?.targetUnitValue ? data?.targetUnitValue : data?.targetUnitValue === 0 ? 0 : "",
+          "targetUnitValue": data?.Unit ? data?.Unit : "",
+      },
+      "isVectorGenerated": false,
+      "isBinding": true
+  }
+  
+  const newPath = boundedPath?.split(".");
+  updateBindingDataInJson(newPath, "value", newValue);
+  setUnitValue([]);
+  handleIsDirty();
 };
 
 // Calculate the unit conversion value
@@ -410,13 +410,14 @@ const boundedValue= (item)=>{
       return item?.value?.value;
   }
   let outPut;
-  if(item?.binding?.unit_conversion?.sourceValue !== EMPTY_VAL && !isNaN(item?.binding?.unit_conversion?.operand) && item?.binding?.unit_conversion?.operator !== undefined && item?.binding?.unit_conversion?.operator !== "" && item?.binding?.unit_conversion?.operand !== undefined && item?.binding?.unit_conversion?.operand !== ""){
+  const aliaseData  = getAliasesData(item?.value?.value , props.inputMetaData);
+  if(aliaseData.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
       try{
-          outPut = eval(item?.binding?.unit_conversion?.sourceValue + item?.binding?.unit_conversion?.operator + parseFloat(item?.binding?.unit_conversion?.operand));
+          outPut = eval(aliaseData.sourceValue + item?.value?.unit_conversion?.operator + parseFloat(item?.value?.unit_conversion?.operand));
       }catch(error){
       };
   }else{
-      outPut = item?.binding?.unit_conversion?.sourceValue;
+      outPut = aliaseData.sourceValue;
   }
   return outPut;
 };

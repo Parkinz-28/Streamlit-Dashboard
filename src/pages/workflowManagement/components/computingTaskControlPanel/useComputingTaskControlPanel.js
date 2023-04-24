@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "../../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
-import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
 import { updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
+import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
 import { SUCCESS,CLICK_AWAY } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 
@@ -78,7 +78,6 @@ const useComputingTaskControlPanel = (props) => {
    * 
    */
   const getTaskDetailsInOut = () => {
-    console.log('getTaskDetailsInOut(props):',props);
     setModelData(initialData);
     const nodeCopiedFromId = props?.node?.data?.copiedFrom
     getTaskDetails({
@@ -133,7 +132,7 @@ const useComputingTaskControlPanel = (props) => {
       let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
       setModelData({ "input": input !== null ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
-      setInputMetaData(res.data.get_task_instance_data[0]?.in_metadata || {});
+      setInputMetaData(res?.data?.get_task_instance_data[0]?.in_metadata || {});
       setShowError(false);
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
         setExecutionStatus(res.data.get_task_instance_data[0].current_status);

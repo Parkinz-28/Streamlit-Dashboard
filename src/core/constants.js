@@ -215,3 +215,4 @@ export const ALIAS_START = "[["
 export const ALIAS_END = "]]"
 export const SELECT_PRAMETER = 'Select Parameter'
 export const UNDEFINED = 'undefined'
+export const ALIASES = "aliases"

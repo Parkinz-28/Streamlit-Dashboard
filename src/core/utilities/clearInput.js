@@ -17,7 +17,7 @@ export const cleanInput = (obj) => {
       delete value.isErrorMessages;
       cleanInput(value);
     }
-    else if(value['type'] === "Property"){
+    else if(value['type'] === "Property" && !value['isBinding']){
       if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";") || value?.value?.toString().includes(ALIAS_START)) && (value["value_type"] === FLOAT || value["value_type"] === COMPLEX)) {
         if(typeof value.value === 'string')
           value.value = convertVectorToArray(value.value);
@@ -31,6 +31,12 @@ export const cleanInput = (obj) => {
       delete value.nodes;
       delete value.path;
       delete value.isErrorMessages;
+    }
+    if(value['isBinding']){
+      delete value.nodes;
+      delete value['unit_conversion']['nodes'];
+      delete value?.path;
+      delete value?.isErrorMessages;
     }
   });
   return obj;

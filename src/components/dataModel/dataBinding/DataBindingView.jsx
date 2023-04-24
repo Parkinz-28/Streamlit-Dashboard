@@ -168,7 +168,7 @@ const DataBindingView = (props) => {
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.status === 'Success' ? parser(`<span></span>${data.label}`) : parser(`<strong></strong>${data.label}`), taskId: data.taskId }));  
 
   const paramValues = suggestionParamList.map((i, id) => ({ id: String(id), label: i.value_type == FLOAT ? i.label : parser(`<div>${i.label}</div>`), VALUETYPE : i.value_type}));
-  
+
   return (
     <HvDialog
       open={props.openDataBindingDialog}

@@ -171,6 +171,34 @@ export const checkEmptyValidations = (inputArrya) => {
   return duplicate;
 }
 
+export const resolveTooltipAliases = (parameterName, inputMetaData) => {
+  const bindingKey = parameterName.replace("[[","").replace("]]","");
+  return inputMetaData?.aliases?.[bindingKey]?.path
+}
+
+export const getAliasesData = (parameterName, inputMetaData) => {
+  const bindingKey = parameterName.replace("[[","").replace("]]","");
+  const path = inputMetaData?.aliases?.[bindingKey]?.path;
+  const value = inputMetaData?.aliases?.[bindingKey]?.sourceValue;
+  const sourceNodeId = inputMetaData?.aliases?.[bindingKey]?.sourceNodeId;
+  const sourceUnit = inputMetaData?.aliases?.[bindingKey]?.sourceUnit;
+  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit };
+}
+
+export const addBindingToMetaData = (inputMetaData, setInputMetaData, binding, nodeId, targetValue, sourceParamUnitValue = "") => {
+  const aliases = inputMetaData?.aliases || {}
+  const newKey = Object.keys(aliases).length === 0 ? 'V1' : `V${+Object?.keys(aliases)?.pop()?.replace("V","")+1}`;
+  const aliasesData = {
+    sourceNodeId: parseInt(nodeId),
+    path: binding,
+    sourceValue: targetValue,
+    origin: "output",
+    sourceUnit: sourceParamUnitValue
+  }
+  setInputMetaData({...inputMetaData, aliases: {...inputMetaData.aliases, [newKey]: aliasesData}})
+  return newKey
+}
+
 export const updateAllInputsValidations = (vectorgeneratorSource) => {
   let formerrors = {};
   let paramerterValueErrors = {};
@@ -264,17 +292,4 @@ export const resolveAllParamValues = (source, aliases) => {
   });
 
   return {...source};
-}
-
-export const addBindingToMetaData = (inputMetaData, setInputMetaData, binding, nodeId, targetValue) => {
-  const aliases = inputMetaData?.aliases || {}
-  const newKey = Object.keys(aliases).length === 0 ? 'V1' : `V${+Object?.keys(aliases)?.pop()?.replace("V","")+1}`;
-  const aliasesData = {
-    sourceNodeId: parseInt(nodeId),
-    path: binding,
-    sourceValue: targetValue,
-    origin: "output"
-  }
-  setInputMetaData({...inputMetaData, aliases: {...inputMetaData.aliases, [newKey]: aliasesData}})
-  return newKey
 }

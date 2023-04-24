@@ -1,18 +1,10 @@
 import { useState, useEffect } from "react";
 import {
-    HvDialog,
-    HvDialogActions,
     HvButton,
-    HvDialogTitle,
     HvTypography,
-    HvDialogContent,
     HvDropdown,
     HvGrid,
     HvCheckBox,
-    HvTagsInput,
-    HvPanel,
-    HvSelectionList,
-    HvWarningText,
     HvOverflowTooltip,
     HvInput,
     HvTooltip,
@@ -33,22 +25,23 @@ import useDataModel from "./useDataModel";
 import DataBindingView from "./dataBinding/DataBindingView";
 import EditDataBindingPopup from "./dataBinding/EditDataBindingPopup"
 import SnackBarView from "../snackBar/SnackBarView";
-import { useDispatch, useSelector } from "react-redux";
+//import { useDispatch, useSelector } from "react-redux";
 import { resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 function DataModelTable(props) {
     const { t } = useTranslation();
-    const dispatch = useDispatch();
+    //const dispatch = useDispatch();
 
-    const { getFilterData, updateModelJson, displayJson, showTextModel, handleEditTextClick, handleCancelDialog,
-        editInputInfo, setShowTextModel, updateJson, updateBindingDataInJson, handleBinidngBtnClick, setOpenDataBindingDialog,
+    const {  updateModelJson,  showTextModel, handleEditTextClick, handleCancelDialog,
+        editInputInfo, setShowTextModel,  updateBindingDataInJson, handleBinidngBtnClick, setOpenDataBindingDialog,
         openDataBindingDialog, bindingItemData, setBindingItemData, unitValue, setUnitValue, sourceNodeName, setSourceNodeName,
         title, boundDataCallBack, openSnack, handleSnackClose, snackMessage, variant, hasBinding, boundedPathValue, boundedValue,
-        handleBindNavigation, handleBindingRightClick, anchorEl, setAnchorEl, boundedPath, handleIsDirty, parameter, setParameter, updateValue, tempText, setTempText } = useDataModel(props);
+        handleBindNavigation, handleBindingRightClick, anchorEl, setAnchorEl, boundedPath, handleIsDirty, parameter, setParameter, 
+        updateValue, tempText, setTempText } = useDataModel(props);
 
     const currentExecutingStatus = (props.executionStatus === taskExecutionStatus.Initiated || props.executionStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating);
     const isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)
-    const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+    //const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
 
     const getParameterData = () => {
         const data = props?.modelData;
@@ -83,25 +76,7 @@ function DataModelTable(props) {
             {errorMessages.map((e) => (<div className={styling.bodyStyles}><HvTypography style={{ color: "#CC0000" }} className={styling.bodyTextStyles}>{e}</HvTypography></div>))}
         </div>;
     }
-    /**
-     * To Filter data Based on Group
-    */
-    // const getFilteredData = (data) => {
-    //     console.log(data)
-    //     let output = data.filter(item => { return item.type === "group" });
-    //     const modifiedObject = output.map(group => {
-    //         const modifiedGroup = { ...group }; // create a copy of the group object
-    //         Object.keys(modifiedGroup).forEach(key => {
-    //             if (modifiedGroup[key].type === PARAMETER) {
-    //                 modifiedGroup[key].checked = false;
-    //             }
-    //         });
-    //         return modifiedGroup;
-    //     });
-    //     output = modifiedObject.sort((a, b) => { return a['order'] - b['order'] });
-    //     return output;
-    // };
-
+    
     const getAccordion = () => {
         return parameter.sort((a, b) => a.order - b.order).map((group, groupIndex) => {
             return (
@@ -462,34 +437,6 @@ function DataModelTable(props) {
         opacityClass: {
             opacity: "0.5"
         },
-        dialogPopUp: {
-            "& .HvDialog-paper": {
-                width: "100%",
-                maxHeight: "100%",
-                minWidth: "50%"
-            },
-            "& .HvDialog-closeButton": {
-                minWidth: "auto ",
-            }
-        },
-        contentBox: {
-            marginTop: "20px",
-            overflowY: "scroll",
-            height: "56vh"
-        },
-        dialogSubTitle: {
-            fontSize: "14px",
-            fontWeight: 400,
-            lineHeight: "20px",
-            marginBottom: "8px",
-            letterSpacing: "0.36px"
-        },
-        dialogTitle: {
-            flex: "none !important",
-            padding: "20px 0 20px 0",
-            margin: "0px 20px 0px 20px",
-            borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo2}`
-        },
         outputArea: {
             overflow: "hidden",
             textOverflow: "ellipsis",
@@ -767,38 +714,14 @@ function DataModelTable(props) {
         }
     }))
 
-    // const displayValues= (data) => {
-    //     return(
-    //         <>
-    //         <HvStack       
-    //         direction={{
-    //         md: 'row',
-    //         xs: 'column'
-    //         }}>
-    //         <HvTypography>{data[1].displayName}</HvTypography>
-    //         {Object.keys(data[1]).includes("value") && <HvInput readOnly={props.type === OUTPUT}/>}
-    //         {Object.keys(data[1]).includes("guiunit") && 
-    //         <HvDropdown 
-    //         value={data[1]?.guiunit?.value}
-    //         values={data[1]?.guiunit?.options.map(option => {
-    //             return { label: option, selected: option === data[1]?.guiunit?.value }
-    //         })}
-    //         readOnly={props.type === OUTPUT}
-    //         />}
-    //         </HvStack>
-    //         </>
-    //     )
-    // }
-
     const styling = useStyles();
     return (
         <>
             {/* {Object.entries(props.modelData).map((e)=>(getAccordion(e)))} */}
             {getAccordion()}
             {showTextModel && <EditTextModelPopUp setIsDirty={props.setIsDirty} setShowTextModel={setShowTextModel} editInputInfo={editInputInfo} showTextModel={showTextModel} isProjectArchived={props.isProjectArchived} executionStatus={props.executionStatus} handleCancelDialog={handleCancelDialog} updateJson={updateModelJson} type={props.type} updateValue={updateValue} setTempText={setTempText} />}
-            {openDataBindingDialog && <DataBindingView nodes={props.nodes} setOpenDataBindingDialog={setOpenDataBindingDialog} workspaceId={props.workspaceId} dataBindingNodes={props.dataBindingNodes}
-                openDataBindingDialog={openDataBindingDialog} unitValue={unitValue} setUnitValue={setUnitValue} title={title} boundDataCallBack={boundDataCallBack}
-                bindingItemData={bindingItemData} sourceNodeName={sourceNodeName} setBindingItemData={setBindingItemData} setSourceNodeName={setSourceNodeName}></DataBindingView>}
+            {openDataBindingDialog && <DataBindingView nodes={props.nodes} setOpenDataBindingDialog={setOpenDataBindingDialog} workspaceId={props.workspaceId} dataBindingNodes={props.dataBindingNodes} openDataBindingDialog={openDataBindingDialog} unitValue={unitValue} setUnitValue={setUnitValue} title={title} boundDataCallBack={boundDataCallBack}
+                bindingItemData={bindingItemData} sourceNodeName={sourceNodeName} setBindingItemData={setBindingItemData} setSourceNodeName={setSourceNodeName} inputMetaData= {props.inputMetaData}></DataBindingView>}      
             <SnackBarView
                 openSnack={openSnack}
                 handleSnackClose={handleSnackClose}
@@ -811,9 +734,10 @@ function DataModelTable(props) {
                 id="popper"
                 bindingItemData={bindingItemData}
                 setOpenDataBindingDialog={setOpenDataBindingDialog}
-                path={boundedPath}
-                modelData={props.modelData}
-                handleIsDirty={handleIsDirty}
+                path= {boundedPath}
+                modelData = {props.modelData}
+                handleIsDirty = {handleIsDirty}
+                inputMetaData= {props.inputMetaData}
             />
         </>
     )

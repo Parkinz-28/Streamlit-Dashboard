@@ -1,5 +1,16 @@
 import { IS_ERROR_MESSAGE, BINDING, EMPTY_VAL } from "../constants";
 
+const compareAndMeregeObjects = (obj1, obj2)=>{
+  for (var key in obj2){
+    if(obj2.hasOwnProperty(key)){
+      if(!obj1.hasOwnProperty(key) || obj1[key] !== obj2[key]){
+        obj1[key] = obj2[key];
+      }
+    }
+  }
+  return obj1;
+}
+
 // Update Binding data in json
 export const updateModelDataJson = (path, key, value, modelData)=>{
   let targetObj = modelData;
@@ -15,9 +26,9 @@ export const updateModelDataJson = (path, key, value, modelData)=>{
     targetObj = targetObj[key];
   }
   if (targetObj.hasOwnProperty(key)) {
-    targetObj[key] = value;
+    targetObj[key] = compareAndMeregeObjects(targetObj[key], value);
   } else {
-    targetObj[key] = value;
+    targetObj[key] = compareAndMeregeObjects(targetObj[key], value);
   };
   if (key === BINDING) {
     targetObj.value.value = getEvaluatedValue(value);
@@ -50,7 +61,25 @@ export const deleteModelDataJson = (path, key, modelData) => {
     targetObj = targetObj[key];
   }
   if (targetObj.hasOwnProperty(key)) {
-    delete targetObj[key];
+    delete targetObj["value"]["isBinding"];
+    delete targetObj["value"]["unit_conversion"];
     targetObj["value"]["value"] = null;
   };
 };
+
+// Delete Aliese from metadata
+export const deleteAlieseJsonData = (path, key, metaData) => {
+  key = key.replace("[[","").replace("]]","")
+  let targetObj = metaData;
+  path = path?.split(".");
+  for (let i = 0; i < path.length ; i++) {
+    const key = path[i];
+    if (!targetObj.hasOwnProperty(key)) {
+      targetObj[key] = {};
+    }
+    targetObj = targetObj[key];
+  }
+  if (targetObj.hasOwnProperty(key)) {
+    delete targetObj[key]
+  };
+}
