@@ -8,7 +8,7 @@ import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
 import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc} from "../../useWorkspaceManagementSlice";
+import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState} from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
@@ -749,7 +749,27 @@ const deleteNodes = (nodeID) => {
     }
     //for deleteing task nodes
     if (item.id === 6) {
-      setDeleteNodeConfirmation(true)
+      const getAlledges = reactFlowInstance?.getEdges()
+      let sourceEdgeID = `s${taskNodeId}`
+      let foundEdges = getAlledges.filter((data) => `s${data.id.match(/\d+$/)}` === sourceEdgeID)
+      if (foundEdges.length > 0) {
+        dispatch(conformationPopUpState({
+          popupMessage:"deleteDependencyMessage",
+          popupTitle:"deleteDependencyTitle",
+          defaultButton:true,
+          showCancelButton:true,
+          closePopup:true
+        }))
+        setDeleteNodeConfirmation(true)
+        // 
+      } else {
+        dispatch(conformationPopUpState({
+          popupMessage: "DeleteNodeWarning",
+          popupTitle: "Confirmation",
+          defaultButton: false
+        }))
+        setDeleteNodeConfirmation(true)
+      }
     }
     //copying the taks node
     if (item.id === 4) {
@@ -768,10 +788,14 @@ const deleteNodes = (nodeID) => {
 
   //confirmation ok popup for deleting node
   const deletNodeConfirmation = () => {
-    deleteNodes(taskNodeId)
-    setVariant(SUCCESS);
-    setSnackMessage(t("taskDeleted"));
-    setOpenSnack(true);
+    if (workSpaceSliceInfo.conformationPopUpState.closePopup === true) {
+      return
+    } else {
+      deleteNodes(taskNodeId)
+      setVariant(SUCCESS);
+      setSnackMessage(t("taskDeleted"));
+      setOpenSnack(true);
+    }
   }
   //confirmation close popup for deleting node
   const deleteNodeConfirmationClose = () => {
