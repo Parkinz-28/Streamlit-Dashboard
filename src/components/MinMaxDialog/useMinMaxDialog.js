@@ -6,6 +6,10 @@ import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
 import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER } from "../../core/constants";
+import postUpdateMinMaxToleranceRequest from "../../core/services/executionService/updateMinMaxToleranceRequest";
+import { getToken } from "../../core/services/authService/authService";
+import { sasApiRequest } from "../../core/services/authService/authConfig";
+import { useMsal } from "@azure/msal-react";
 
 const useMinMaxDialog = (props) => {
     const { nodes } = props;
@@ -19,6 +23,7 @@ const useMinMaxDialog = (props) => {
     const [isDirty, setIsDirty] = useState(false);
     const [getTaskDetailsOut, { loading }] = useLazyQuery(GET_TASK_DETAILS_OUTPUT, { fetchPolicy: 'no-cache' });
     const { t } = useTranslation();
+    const { instance } = useMsal();
 
 
     /**
@@ -177,7 +182,8 @@ const useMinMaxDialog = (props) => {
             Object.entries(modelData).forEach(item => {
                 const [key, value] = item;
                 if (Object.keys(value).length) {
-                    output.push(value, key);
+                    value.pathName = key;
+                    output.push(value);
                 }
             });
             return output;
@@ -194,6 +200,7 @@ const useMinMaxDialog = (props) => {
             Object.keys(modifiedGroup).forEach(key => {
                 if (modifiedGroup[key].type === PARAMETER) {
                     modifiedGroup[key].checked = false;
+                    modifiedGroup[key].finalPath = modifiedGroup.pathName + "." + key
                 }
             });
             return modifiedGroup;
@@ -228,6 +235,8 @@ const useMinMaxDialog = (props) => {
         if (errors.length) {
             return;
         }
+        handlePanel();
+        props.closeDialog();
     }
 
     /**
@@ -264,6 +273,55 @@ const useMinMaxDialog = (props) => {
         props.closeDialog();
     }
 
+           /**
+    * * To get the selected parameter on control panel
+    */
+
+           let ValueArr = [];
+           const getSelectedData = (parameter) => {
+               const modifiedObject = parameter.map(group => {
+                   const modifiedGroup = { ...group };
+                   Object.keys(modifiedGroup).forEach(key => {
+                       if (modifiedGroup[key].type === PARAMETER && modifiedGroup[key].checked ) {                 
+                           const getAllValue = {
+                               "name": key,
+                               "bindingPath": modifiedGroup[key].finalPath,
+                               "description": modifiedGroup[key].description
+                           }
+                           ValueArr.push(getAllValue);
+                       }
+                   })
+               });
+               return ValueArr;
+           }
+    
+           const sorceNodeIds = selectSubTask.map(getId => getId.id);
+           const taskIds = selectSubTask.map(getTaskId => getTaskId.taskid);
+           const Label = selectSubTask.map(getLabel => getLabel.label);
+           const selectedParameters = getSelectedData(parameter);
+         
+           const payload =
+           {
+               "taskId": props.taskId,
+               "workspaceId": props.workspaceId,
+               "taskInstanceId": props.taskInstanceId,
+               "taskInfo": {
+                   "taskInstances": selectSubTask.filter(item => item.selected).map(d => ({ name: d.label, sourceNodeId: d.id })),
+                   "parameters": selectedParameters
+               }
+           }
+           const handlePanel = async (data) => {
+            props.setIsMMTSubmit(true)
+               getToken(instance, sasApiRequest).then((data) => {
+                   const token = data?.accessToken;
+                   postUpdateMinMaxToleranceRequest(token, payload)
+                       .then((response) => {
+                           props.handleApiResponse(response);
+                       })
+                       props.setIsMMTSubmit(false)
+               })
+           };
+
     return {
         onMinMaxCloseClick,
         task, handleTaskChange,
@@ -276,7 +334,7 @@ const useMinMaxDialog = (props) => {
         parametercheckedChange, loading,
         openConfirmationDialog,
         setConfirmationDialog,
-        setIsDirty, onConfirmationClick
+        setIsDirty, onConfirmationClick, handlePanel
     };
 }
 

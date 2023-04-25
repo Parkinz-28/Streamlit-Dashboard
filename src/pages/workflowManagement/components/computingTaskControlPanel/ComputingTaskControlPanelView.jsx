@@ -16,7 +16,7 @@ import { Close, Info, Search, Add } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
 // import { DataModelView } from "../../../../components";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
-import { OUTPUT, INPUT, EXPAND, TASKID, DEFAULTVECTORTABNAME, NODE_TEXT, MINMAXTOLERANCES } from "../../../../core/constants";
+import { OUTPUT, INPUT, EXPAND, MMT_TASKID, DEFAULTVECTORTABNAME, NODE_TEXT, MINMAXTOLERANCES } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { MinMaxDialogView } from "../../../../components";
 import SaveDraftView from "./ComputingTaskActionPanel/SaveDraft/SaveDraftView";
@@ -31,7 +31,8 @@ function ComputingTaskControlPanelView(props) {
     setInputData, setOutputData, loadingInOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, setNewCalculateButtonVisible,
     newCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleShowHideVectorGenerator, showVectorGenerator, inputMetaData, setInputMetaData,openConfirmationDialog, handleSaveConfirmation,
-    openSaveConfirmation, setSaveConfirmation, showOutputToggle,preveseResponceData, validateErrors } = useComputingTaskControlPanel(props);
+    openSaveConfirmation, setSaveConfirmation, showOutputToggle,preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit } = useComputingTaskControlPanel(props);
+
     
     const isVectorGenerated = Object.keys(inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {}).length > 0;
     const nodeLength = props?.nodes && props?.nodes.length && props?.nodes?.filter(v => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES);
@@ -246,7 +247,7 @@ function ComputingTaskControlPanelView(props) {
               </HvTooltip>
             </div>
           </HvContainer>
-          {props.taskId === TASKID ? (
+          {props.taskId === MMT_TASKID && (executionStatus !== taskExecutionStatus.New && executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.NotSaved) ? (
             <div className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter}`}>
             <img src={ICONS.ATTHERATE} className={classes.iconStyle} />
               <HvButton category="ghost" disabled={nodeLength.length > 0 ? false : true} onClick={() => onAddParameterClick()} startIcon={<Add />} className={classes.buttonsGroup}>
@@ -268,7 +269,7 @@ function ComputingTaskControlPanelView(props) {
                   </div>
                 </div>
                 <div className={classes.inputOutputContent} onScroll={(e) => onScroll(e)}>
-                  {(!loadingInOut && !isLoading) ? <DataModelTable setIsDirty={props.setIsDirty} isDirty={props.isDirty} checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} nodes={props.nodes} type={INPUT} workspaceId={props.workspaceId} dataBindingNodes={props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={props.openControlPanelClick} isVectorValidationRequired={isVectorValidationRequired} searchParams={props.searchParams} hidePopper={hidePopper} executionStatus={executionStatus} setHidePopper={setHidePopper} setInputMetaData={setInputMetaData} inputMetaData={inputMetaData} validateErrors={validateErrors}/> : (<HvLoading className={classes.loader} />)}
+                  {(!loadingInOut && !isLoading) ? <DataModelTable setIsDirty={props.setIsDirty} isDirty={props.isDirty} checkError={checkError} setShowError={setShowError} showError={showError} modelData={modelData.input} setdata={setInputData} errorCounter={errorCounter} setErrorCounter={setErrorCounter} setTriggerCalulate={setTriggerCalulate} nodes={props.nodes} type={INPUT} workspaceId={props.workspaceId} taskId={props.taskId} dataBindingNodes={props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={props.openControlPanelClick} isVectorValidationRequired={isVectorValidationRequired} searchParams={props.searchParams} hidePopper={hidePopper} executionStatus={executionStatus} setHidePopper={setHidePopper} setInputMetaData={setInputMetaData} inputMetaData={inputMetaData} validateErrors={validateErrors}/> : (<HvLoading className={classes.loader} />)}
                 </div>
               </div>
               <div className={classes.inputOutputItem}>
@@ -298,8 +299,10 @@ function ComputingTaskControlPanelView(props) {
         </HvPanel>
       }
       {openSaveConfirmation && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openSaveConfirmation} setConfirmationMsg={setSaveConfirmation} messageId={t("UnSavedCanvas")} />}
-      {openMinMaxDialog && <MinMaxDialogView open={openMinMaxDialog} closeDialog={closeMinMaxDialog} nodes={props.nodes}/> } 
+      {openMinMaxDialog && <MinMaxDialogView open={openMinMaxDialog} closeDialog={closeMinMaxDialog} nodes={props.nodes} taskId={props.taskId} workspaceId={props.workspaceId} taskInstanceId={props.taskInstanceId} handleApiResponse={handleApiResponse} setIsMMTSubmit={setIsMMTSubmit}/> } 
+
       {showVectorGenerator && <VectorGeneratorView setIsDirty={props.setIsDirty} modelInput={modelData.input} handleShowHideVectorGenerator={handleShowHideVectorGenerator} setVectorResults={handleVectorResults} setInputMetaData={setInputMetaData} inputMetaData={inputMetaData} nodes={props.nodes} workspaceId={props.workspaceId}></VectorGeneratorView>}
+
       <SnackBarView
         openSnack={openSnack}
         handleSnackClose={handleSnackClose}

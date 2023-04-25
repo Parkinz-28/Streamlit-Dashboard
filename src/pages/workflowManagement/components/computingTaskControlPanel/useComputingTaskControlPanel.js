@@ -41,7 +41,7 @@ const useComputingTaskControlPanel = (props) => {
   const [snackMessage, setSnackMessage] = useState("");
   const [showOutputToggle, setShowOutputToggle] = useState(false);
   const [preveseResponceData, setPreveseResponceData] = useState({});
-
+  const [isMMTSubmit, setIsMMTSubmit] = useState(false);
   const { t } = useTranslation();
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
@@ -126,6 +126,11 @@ const useComputingTaskControlPanel = (props) => {
    * @param {*} res
    * Handling the response for input and output seperate API calls  
    */
+
+  const handleApiResponse = (res) => {
+    handlePanelResponseData(res, null);
+  }
+
   const handlePanelResponseData = (res, input) => {
     setModelData(initialData);
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data?.length !== undefined) {
@@ -141,18 +146,19 @@ const useComputingTaskControlPanel = (props) => {
       }
       setPreveseResponceData(res?.data?.get_task_instance_data[0]?.prev_execution_out_jsonb)
       setShowOutputToggle(res?.data?.get_task_instance_data[0]?.current_status == taskExecutionStatus.New && res?.data?.get_task_instance_data[0]?.prev_execution_status == taskExecutionStatus.Success);
-     
     } else if(!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation?.length !== 0 ){
       let isVector = res?.data?.fn_new_calculation[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
       setModelData({ "input": input !== null ? input : res.data.fn_new_calculation[0].in_jsonb, "output": res.data.fn_new_calculation[0].out_jsonb });
       setShowError(false);
-      
+
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id != parseInt(props.taskInstanceId)) {
         setExecutionStatus(res.data.fn_new_calculation[0].current_status);
       } else {
         setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
       }
+    }
+    else if(res?.data?.fn_discard_draft?.length !== 0 ) {
       setShowOutputToggle(res?.data?.fn_new_calculation[0]?.current_status === taskExecutionStatus.New && res?.data?.fn_new_calculation[0]?.prev_execution_status == taskExecutionStatus.Success);
       setPreveseResponceData(res?.data?.fn_new_calculation[0]?.prev_execution_out_jsonb);    
     } else if(res?.data?.fn_discard_draft?.length !== 0 ) {
@@ -168,7 +174,7 @@ const useComputingTaskControlPanel = (props) => {
       }
       setShowOutputToggle(res?.data?.fn_discard_draft[0]?.current_status === taskExecutionStatus.New && res?.data?.fn_discard_draft[0]?.prev_execution_status === taskExecutionStatus.Success);
       setPreveseResponceData(res?.data?.fn_discard_draft[0]?.prev_execution_out_jsonb);
-    } else{
+   } else{
       setShowOutputToggle(false);
       setModelData(initialData);
     }
@@ -196,9 +202,9 @@ const useComputingTaskControlPanel = (props) => {
     setModelData({...modelData,input:inputModelDatawithVectors});
     ValidateVectorErrors();
   }
-/**
-   * To Open the MinMax Dialog on Add Parameters click
-*/  
+  /**
+     * To Open the MinMax Dialog on Add Parameters click
+  */
   const onAddParameterClick = () => {
     if(!props.saveButton){
       setSaveConfirmation(!props.saveButton);
@@ -214,9 +220,9 @@ const useComputingTaskControlPanel = (props) => {
   }
 
 
-/**
-   * To Close the MinMax Dialog
-*/
+  /**
+     * To Close the MinMax Dialog
+  */
   const closeMinMaxDialog = () => {
     setOpenMinMaxDialog(false);
   }
@@ -276,10 +282,10 @@ const useComputingTaskControlPanel = (props) => {
     }
     else {
       setDisplayPanel(false);
-    setPanelToggle(false);
-    props.setPanel(false);
-    props.setSearchParams({})
-    props.unSelectNode();
+      setPanelToggle(false);
+      props.setPanel(false);
+      props.setSearchParams({})
+      props.unSelectNode();
     }
   }
 
@@ -318,7 +324,7 @@ const useComputingTaskControlPanel = (props) => {
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
-    showOutputToggle,preveseResponceData,validateErrors,
+    showOutputToggle,preveseResponceData,validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit
   };
 };
 

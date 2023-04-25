@@ -8,11 +8,12 @@ import {
     HvOverflowTooltip,
     HvInput,
     HvTooltip,
-    HvBadge
+    HvBadge,
+    HvTextArea
 } from "@hitachivantara/uikit-react-core";
-import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, InputAdornment } from "@mui/material";
 import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
-import { OUTPUT, FLOAT, PARAMETER, AMPERSAND } from "../../core/constants";
+import { OUTPUT, FLOAT, PARAMETER, AMPERSAND, MMT_TASKID } from "../../core/constants";
 import { ICONS } from "../../assets/icons/icons";
 // import useMinMaxDialog from "./useMinMaxDialog";
 import { makeStyles } from "@mui/styles";
@@ -161,34 +162,34 @@ function DataModelTable(props) {
                             <>
                                 {!hasBinding(parameter) ? (
                                     <div className={styling.bindingBtn}>
-                                            <HvButton
-                                                category="ghost"
-                                                className={`${(currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))) ? styling.opacityClass : ""}`}
-                                                startIcon={<img src={ICONS.BIND} />}
-                                                readOnly={props.type === OUTPUT}
+                                        <HvButton
+                                            category="ghost"
+                                            className={`${(currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))) ? styling.opacityClass : ""}`}
+                                            startIcon={<img src={ICONS.BIND} />}
+                                            readOnly={props.type === OUTPUT}
                                                 disabled={currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))||isexcutionSuccessorFailed}
-                                                onClick={() => { handleBinidngBtnClick(parameter) }}
-                                            ></HvButton>
-                                            <HvInput
-                                                value={(tempText.groupIndex === groupIndex && tempText.index === index) ? tempText.value : parameter?.value?.value}
-                                                defaultValue={parameter?.value?.value}
-                                                className={styling.modelInputStyle}
-                                                disableClear={true}
-                                                disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.value !== null && !parameter?.value?.isEnabled}
-                                                onChange={(e) => {
-                                                    setTempText({ value: e.target.value.trim(), index: index, groupIndex: groupIndex });
-                                                    handleIsDirty();
-                                                }}
+                                            onClick={() => { handleBinidngBtnClick(parameter) }}
+                                        ></HvButton>
+                                        <HvInput
+                                            value={(tempText.groupIndex === groupIndex && tempText.index === index) ? tempText.value : parameter?.value?.value}
+                                            defaultValue={parameter?.value?.value}
+                                            className={styling.modelInputStyle}
+                                            disableClear={true}
+                                            disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.value !== null && !parameter?.value?.isEnabled}
+                                            onChange={(e) => {
+                                                setTempText({ value: e.target.value.trim(), index: index, groupIndex: groupIndex });
+                                                handleIsDirty();
+                                            }}
                                                 readOnly={isexcutionSuccessorFailed?true:false}
-                                                onBlur={(e) => {
-                                                    const value = e.target.value.trim();
-                                                    updateValue(value, parameter.groupKey, parameter.valueKey, "value");
-                                                    updateModelJson(parameter.value, value, true);
-                                                    handleIsDirty();
-                                                }}
-                                                endAdornment={<DropRightXS
-                                                    className={styling.inputEditIconStyle}
-                                                    onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}
+                                            onBlur={(e) => {
+                                                const value = e.target.value.trim();
+                                                updateValue(value, parameter.groupKey, parameter.valueKey, "value");
+                                                updateModelJson(parameter.value, value, true);
+                                                handleIsDirty();
+                                            }}
+                                            endAdornment={<DropRightXS
+                                                className={styling.inputEditIconStyle}
+                                                onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}
                                                 />}/></div>) : !parameter?.value?.isVectorGenerated ?
                                                 <div className={styling.bindingBackground}>
                                                 <HvTooltip
@@ -222,11 +223,11 @@ function DataModelTable(props) {
                                                 classes={{ input: styling.outputStyle }}
                                                 readOnly={isexcutionSuccessorFailed?true:false}
                                                 value={resolveAlias(parameter?.value?.value,props.inputMetaData?.aliases)}
-                                                endAdornment={<DropRightXS className={styling.inputEditIconStyle} onClick={() => {
-                                                    handleEditTextClick({ ...parameter, isEnabled: false });
-                                                }} />}
-                                                />
-                                                </div>}
+                                            endAdornment={<DropRightXS className={styling.inputEditIconStyle} onClick={() => {
+                                                handleEditTextClick({ ...parameter, isEnabled: false });
+                                            }} />}
+                                        />
+                                    </div>}
                             </> :
                             <div>
                                 <HvInput
@@ -239,7 +240,7 @@ function DataModelTable(props) {
                                     endAdornment={<DropRightXS
                                         className={styling.inputEditIconStyle}
                                         onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey) }} />}
-                                ></HvInput>   
+                                ></HvInput>
                             </div>}
                     </>}
 
@@ -248,8 +249,8 @@ function DataModelTable(props) {
                         {props.type === OUTPUT ?
                             <div className={styling.textboxUnit}>
                                  {!props.outputToggle? 
-                                <HvTooltip title={<HvTypography>{parameter?.guiunit?.value}</HvTypography>}>
-                                    <HvTypography className={styling.outputArea} nowrap={true}>{parameter?.guiunit?.value}</HvTypography>
+                                    <HvTooltip title={<HvTypography>{parameter?.guiunit?.value}</HvTypography>}>
+                                        <HvTypography className={styling.outputArea} nowrap={true}>{parameter?.guiunit?.value}</HvTypography>
                                 </HvTooltip>:<HvTypography className={styling.outputArea} variant="disabledText" nowrap={true}>{parameter?.guiunit?.value}</HvTypography>}
                             </div> :
                             <div className={styling.dropdownProperty}>
@@ -281,8 +282,51 @@ function DataModelTable(props) {
                                 />
                             </div>
                         }
-                    </div> : <div className={styling.emptyDropdown}></div>
+                    </div> : props.taskId !== MMT_TASKID ? <div className={styling.emptyDropdown}></div> : ""
                 }
+     
+                {(parameter?.max_tolerance !== null && Object.keys(parameter).includes("max_tolerance")) &&
+                    <div className={styling.inputPropertyMinMax}>
+                        <HvInput
+                            className={styling.inputMinBoxContainer}
+                            defaultValue={parameter?.min_tolerance?.value}
+                            disableClear={true}
+                            placeholder={parameter.min_tolerance.placeholder_text}
+                            disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.min_tolerance !== null && !parameter?.min_tolerance?.isEnabled}
+                            onChange={(e) => {
+                                handleIsDirty();
+                            }}
+                            onBlur={(e) => {
+                                const value = e.target.value.trim();
+                                updateValue(value, parameter.groupKey, parameter.valueKey, "min_tolerance");
+                                updateModelJson(parameter.min_tolerance, value, true);
+                                handleIsDirty();
+                            }}
+                            endAdornment={<InputAdornment
+                                className={styling.percentageIcon}
+                                onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}>%</InputAdornment>}
+                        />
+                        <HvInput
+                            className={styling.inputMaxBoxContainer}
+                            defaultValue={parameter?.max_tolerance?.value}
+                            disableClear={true}
+                            placeholder={parameter.max_tolerance.placeholder_text}
+                            disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.max_tolerance !== null && !parameter?.max_tolerance?.isEnabled}
+                            onChange={(e) => {
+                                handleIsDirty();
+                            }}
+                            onBlur={(e) => {
+                                const value = e.target.value.trim();
+                                updateValue(value, parameter.groupKey, parameter.valueKey, "max_tolerance");
+                                updateModelJson(parameter.max_tolerance, value, true);
+                                handleIsDirty();
+                            }}
+                            endAdornment={<InputAdornment
+                                className={styling.percentageIcon}
+                                onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}>%</InputAdornment>}
+                        />
+                    </div>}
+                
 
                 {props.type !== OUTPUT &&
                     <div className={styling.warningIcon}>
@@ -309,7 +353,7 @@ function DataModelTable(props) {
             flexWrap: "wrap",
             height:32,
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
+        },
         inputEditIconStyle: {
             cursor: 'pointer',
             visibility: 'hidden',
@@ -541,6 +585,45 @@ function DataModelTable(props) {
                     borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
                 },
             },
+        },
+        inputPropertyMinMax: {
+            marginLeft: 0,
+            paddingRight: 2,
+            paddingBottom: 3,
+            height: 32,
+            display: "flex",
+            borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+            "& .HvBaseInput-inputBorderContainer": {
+                display: "none",
+                backgroundColor: "none",
+            },
+            "& .HvBaseInput-input": {
+                textAlign: 'right',
+                marginLeft: 5,
+                marginRight: 5
+            },
+            "& .HvBaseInput-root": {
+                "& .HvBaseInput-inputRoot": {
+                    height: 30,
+                },
+            },
+            "& .HvInput-inputRootDisabled": {
+                paddingBottom: 1
+            },
+        },
+        inputMinBoxContainer: {
+            width: "70px",
+            borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        },
+        inputMaxBoxContainer: {
+            paddingLeft: "3px",
+            width: "65px",
+            borderRight: `${theme.hv.palette.atmosphere.atmo4}`,
+        },
+        percentageIcon: {
+            padding: "3px",
+            marginRight: "-12px",
+            alignSelf: "center",
         },
         checkBoxContainer: {
             borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,

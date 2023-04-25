@@ -165,7 +165,7 @@ const MinMaxDialogView = (props) => {
         taskSelected, parametercheckedChange,
         loading, openConfirmationDialog,
         setConfirmationDialog,
-        onConfirmationClick
+        onConfirmationClick, handlePanel
     } = useMinMaxDialog(props);
 
     const styling = useStyles();
@@ -308,7 +308,7 @@ const MinMaxDialogView = (props) => {
                     </HvDialogContent>
                     <HvDialogActions >
                         <HvButton id="cancel" category="ghost" onClick={onMinMaxCloseClick}>{t("Cancel")}</HvButton>
-                        <HvButton id="Submit" category="primary" type="submit">{t("SubmitBtnLabel")}</HvButton>
+                        <HvButton id="Submit" category="primary" type="submit" onClick={onSubmit}>{t("SubmitBtnLabel")}</HvButton>
                     </HvDialogActions>
                 </form>
             </HvDialog>
