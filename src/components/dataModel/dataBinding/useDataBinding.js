@@ -4,15 +4,16 @@ import { useLazyQuery } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, CLICK_AWAY, ERROR,CUSTOM_EDGE  } from "../../../core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, CLICK_AWAY, ERROR, CUSTOM_EDGE } from "../../../core/constants";
 import { createParameters } from "../../../core/utilities/dataModelUtilities";
 import { focusNextElement } from "../../../core/utilities/focusNextElement";
+import { checkCircularConnection } from "../../../core/utilities/checkCircularConnection";
 import { useTranslation } from 'react-i18next';
-import {INFINITY, TARGET_UNIT_DEFAULT_VALUE} from '../../../core/constants';
+import { INFINITY, TARGET_UNIT_DEFAULT_VALUE } from '../../../core/constants';
 import { useSelector } from "react-redux";
 import { useTheme } from "@mui/styles";
 import { MarkerType } from 'reactflow';
-import {getAliasesData} from "../../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil"
+import { getAliasesData } from "../../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil"
 
 const useDataBinding = (props) => {
   const suggestions = [];
@@ -36,12 +37,12 @@ const useDataBinding = (props) => {
   const [taskName, setTaskName] = useState("");
   const [operatorList, setOperatorList] = useState(INITIAL_OPERATOR_VALUE);
   const [isEditBinding, setIsEditBinding] = useState(props?.bindingItemData?.value?.isBinding ? 1 : null);
-  
+
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState('default');
   const [snackMessage, setSnackMessage] = useState('');
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  const [targetUnit,setTargetUnit] = useState('');
+  const [targetUnit, setTargetUnit] = useState('');
   const [newEdgeObject, setNewEdgeObject] = useState({});
   const theme = useTheme();
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
@@ -81,7 +82,8 @@ const useDataBinding = (props) => {
       .when([], {
         is: () => props.unitValue.length !== 0,
         then: yup.string().required(t("UnitMsg")),
-        otherwise: yup.string().notRequired()}),
+        otherwise: yup.string().notRequired()
+      }),
     targetUnitValue: yup
       .string()
       .trim()
@@ -104,11 +106,11 @@ const useDataBinding = (props) => {
 
   // set target unit value initially
   useEffect(() => {
-    props?.unitValue?.forEach((val)=>{
-     if(val.selected){
-      setValue(t("Unit"), val.label);
-      setTargetUnit(val.label);
-     }
+    props?.unitValue?.forEach((val) => {
+      if (val.selected) {
+        setValue(t("Unit"), val.label);
+        setTargetUnit(val.label);
+      }
     });
     setValue(t("targetUnitValue"), TARGET_UNIT_DEFAULT_VALUE);
     setValue(BIND_TASK, props?.sourceNodeName ? props?.sourceNodeName : "");
@@ -116,11 +118,11 @@ const useDataBinding = (props) => {
   // clear parameter value on task change
   useEffect(() => {
 
-    if(taskValue === "" || taskValue === undefined ){
+    if (taskValue === "" || taskValue === undefined) {
       setParameter([]);
     }
-    else{
-      const slectedTaskData = suggestionList.find((data)=>{
+    else {
+      const slectedTaskData = suggestionList.find((data) => {
         return data?.label.toString().trim() === taskValue.toString().trim();
       });
       getTaskDetails({
@@ -140,19 +142,19 @@ const useDataBinding = (props) => {
         createParameters(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
         setOutput(outputData);
         const result = Object.entries(outputData).map((data) => {
-          return ({"label" : `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type});
+          return ({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type });
         });
         setParameter(result);
-        setSuggestionParamList(result);      
-        if(isEditBinding === 1){
+        setSuggestionParamList(result);
+        if (isEditBinding === 1) {
           const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
-          const editParamValue =  `${aliasesData?.path?.split(".").pop()} (${aliasesData?.sourceValue} ${aliasesData?.sourceUnit})`;
+          const editParamValue = `${aliasesData?.path?.split(".").pop()} (${aliasesData?.sourceValue} ${aliasesData?.sourceUnit})`;
           setParamValue(editParamValue);
           setValue(BIND_PARAM, editParamValue);
           setOperator(props?.bindingItemData?.value?.unit_conversion?.operator);
           setValue(t("TargetUnitOperatorValue"), props?.bindingItemData?.value?.unit_conversion?.operator)
           let opSeletedList = [];
-          operatorList.map(data=>{
+          operatorList.map(data => {
             opSeletedList.push({
               id: data.id,
               label: data.label,
@@ -161,7 +163,7 @@ const useDataBinding = (props) => {
           });
           setOperatorList(opSeletedList);
           setUnitTargetValue(props?.bindingItemData?.value?.unit_conversion?.operand);
-          setValue("targetUnitValue", props?.bindingItemData?.value?.unit_conversion?.operand); 
+          setValue("targetUnitValue", props?.bindingItemData?.value?.unit_conversion?.operand);
           setIsEditBinding(null);
         }
       }).catch(err => {
@@ -195,42 +197,42 @@ const useDataBinding = (props) => {
           setSourceTargetUnit(true);
           setValue(t("TargetUnitOperatorValue"), "*", { shouldValidate: true });
           setOperatorList(INITIAL_OPERATOR_VALUE);
-          setValue(t("targetUnitValue"), unitTargetValue && targetValue != t("BoundDataMsg")? unitTargetValue : 1, { shouldValidate: true });
-          setUnitTargetValue(unitTargetValue && targetValue != t("BoundDataMsg")? unitTargetValue: 1);
-        }else{
+          setValue(t("targetUnitValue"), unitTargetValue && targetValue != t("BoundDataMsg") ? unitTargetValue : 1, { shouldValidate: true });
+          setUnitTargetValue(unitTargetValue && targetValue != t("BoundDataMsg") ? unitTargetValue : 1);
+        } else {
           setValue(t("targetUnitValue"), 1, { shouldValidate: true });
           setUnitTargetValue(1);
           setSourceTargetUnit(false);
         }
       };
-    }else{
+    } else {
       setSourceTargetUnit(false);
       setTargetValue(t("BoundDataMsg"));
       setUnitTargetValue(1);
     };
-  }, [paramValue,targetUnit, invalidParameter]);
+  }, [paramValue, targetUnit, invalidParameter]);
 
   useEffect(() => {
     const pVal = paramValue?.split("(")[0]?.trim();
     const val = output[pVal]?.VALUE;
     if (sourceTargetUnit && targetValue != t("BoundDataMsg") && unitTargetValue && targetUnit) {
       let result;
-      if(val && !isNaN(val) && !isNaN(unitTargetValue)){
-        try{
-          if(operator === "-" && unitTargetValue < 0 ){
+      if (val && !isNaN(val) && !isNaN(unitTargetValue)) {
+        try {
+          if (operator === "-" && unitTargetValue < 0) {
             result = eval(val + "+" + parseFloat(unitTargetValue))
-          }else if(operator === undefined){
-            result = val; 
-          }else{
-            result = eval(val + operator + parseFloat(unitTargetValue))  
+          } else if (operator === undefined) {
+            result = val;
+          } else {
+            result = eval(val + operator + parseFloat(unitTargetValue))
           }
-        }catch(error){
+        } catch (error) {
 
         };
         setTargetValue(result);
         setValue(BIND_VALUE, result, { shouldValidate: true });
       }
-    }else if( (unitTargetValue === '' || unitTargetValue === undefined ) && targetValue !== EMPTY_VAL){
+    } else if ((unitTargetValue === '' || unitTargetValue === undefined) && targetValue !== EMPTY_VAL) {
       setTargetValue(val);
     }
   }, [unitTargetValue, operator, targetUnit]);
@@ -292,12 +294,12 @@ const useDataBinding = (props) => {
 
   // Handle parameter selection from suggestion
   const handleParamSelection = (e, val) => {
-    if(val.VALUETYPE !== FLOAT){
+    if (val.VALUETYPE !== FLOAT) {
       setVariant(ERROR);
       setSnackMessage(t("NotSupportedDataBinding"));
       setOpenSnack(true);
     }
-    else {  
+    else {
       setInvalidParameter(false);
       setOpenParam(false);
       setParamValue(val.label);
@@ -309,7 +311,7 @@ const useDataBinding = (props) => {
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
     setOpenSnack(false);
-};
+  };
 
   //Dialog close handle
   const handleClose = () => {
@@ -320,16 +322,16 @@ const useDataBinding = (props) => {
   };
 
   //This function is created to check weather parameter entered in textbox is correct parameter or not
-  const parameterValidation = (e,paramValues,value) => {
+  const parameterValidation = (e, paramValues, value) => {
     let param = paramValues.find((item) => {
       return item.label === value
     })
-    if(param && param.label === value){
+    if (param && param.label === value) {
       setInvalidParameter(false);
-    }else{
+    } else {
       setInvalidParameter(true);
     }
-    handleParamChange(e,value);
+    handleParamChange(e, value);
   }
 
   const onSubmit = (data) => {
@@ -337,41 +339,48 @@ const useDataBinding = (props) => {
     const matches = parameter.filter((v) => v?.label?.toUpperCase() === paramValue.toUpperCase());
     const selectedSourceNode = props?.nodes?.filter(obj =>
       obj?.type === BIND_TASK && obj?.data?.label.toString().trim() === taskName.toString().trim()
-       );
-       
-    const sourceNodeId = selectedSourceNode[0]?.data?.id;
-    if (sourceNodeId !== undefined && matches?.length !== 0) {
-      props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
-    };
-    
+    );
     //if repeated edge found increase count +1
     const getAllEdges = getCanvasDetails?.reactFlowInstance?.getEdges()
     var foundIds = getAllEdges.filter(x => x.id === newEdgeObject.id);
-    let repeatedEdge = foundIds[0]
-    if (foundIds.length !== 0) {
-      const newObj = {
-        id: repeatedEdge.id,
-        type: repeatedEdge.type,
-        count: +repeatedEdge.count + 1,
-        source: repeatedEdge.source,
-        target: repeatedEdge.target,
-        markerEnd: repeatedEdge.markerEnd,
-        isSaved: false
+    let repeatedEdge = foundIds[0];
+
+    const sourceNodeId = selectedSourceNode[0]?.data?.id;
+    const hasNoCircular = checkCircularConnection(newEdgeObject, getAllEdges);
+
+    if (sourceNodeId !== undefined && matches?.length !== 0 && hasNoCircular) {
+      if (foundIds.length !== 0) {
+        const newObj = {
+          id: repeatedEdge.id,
+          type: repeatedEdge.type,
+          count: +repeatedEdge.count + 1,
+          source: repeatedEdge.source,
+          target: repeatedEdge.target,
+          markerEnd: repeatedEdge.markerEnd,
+          isSaved: false
+        }
+        getCanvasDetails?.reactFlowInstance?.setEdges((edges) => edges.map((edge) => (edge.id === newEdgeObject.id ? newObj : edge)));
+      } else {
+        getCanvasDetails?.reactFlowInstance?.addEdges(newEdgeObject)
       }
-      getCanvasDetails?.reactFlowInstance?.setEdges((edges) => edges.map((edge) => (edge.id === newEdgeObject.id ? newObj : edge)));
-    } else {
-      getCanvasDetails?.reactFlowInstance?.addEdges(newEdgeObject)
+      props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
     }
+    else {
+      setVariant(ERROR);
+      setSnackMessage(t("CircularReferenceDetected"));
+      setOpenSnack(true);
+    }
+
     getCanvasDetails?.saveButton(false)
     setNewEdgeObject({});
-   }
+  }
 
   return {
     handleTaskChange, handleSelection, open, suggestionList, setSuggestionList, taskValue, openParam,
     setOpenParam, setTaskValue, inputRef, setOpen, paramValue, inputParamRef, handleParamChange, setUnitTargetValue,
     handleParamSelection, suggestionParamList, handleClose, handleSubmit, parseStatusMessage, parseStatus,
     onSubmit, control, setValue, targetValue, sourceTargetUnit, setOperator, operator, unitTargetValue, operatorList,
-    handleSnackClose, openSnack, variant, snackMessage,setTargetUnit,invalidTaskName,setInvalidTaskName, invalidParameter,parameterValidation 
+    handleSnackClose, openSnack, variant, snackMessage, setTargetUnit, invalidTaskName, setInvalidTaskName, invalidParameter, parameterValidation
   };
 
 };

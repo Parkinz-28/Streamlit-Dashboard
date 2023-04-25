@@ -412,7 +412,7 @@ const DataBindingView = (props) => {
         </HvDialogContent>
         <HvDialogActions className={classes.actionStyle}>
           <HvButton category="ghost" onClick={handleClose}>{t("Cancel")}</HvButton>
-          <HvButton type="submit" id={"data_Binding_submit"} category="primary" >{t("Submit")}</HvButton>
+          <HvButton type="submit" id={"data_Binding_submit"} category="primary" >{t("SubmitBtnLabel")}</HvButton>
         </HvDialogActions>
       </form>
       <SnackBarView
