@@ -28,6 +28,7 @@ import EditDataBindingPopup from "./dataBinding/EditDataBindingPopup"
 import SnackBarView from "../snackBar/SnackBarView";
 //import { useDispatch, useSelector } from "react-redux";
 import { resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { useSelector } from "react-redux";
 
 function DataModelTable(props) {
     const { t } = useTranslation();
@@ -37,10 +38,10 @@ function DataModelTable(props) {
         editInputInfo, setShowTextModel,  updateBindingDataInJson, handleBinidngBtnClick, setOpenDataBindingDialog,
         openDataBindingDialog, bindingItemData, setBindingItemData, unitValue, setUnitValue, sourceNodeName, setSourceNodeName,
         title, boundDataCallBack, openSnack, handleSnackClose, snackMessage, variant, hasBinding, boundedPathValue, boundedValue,
-        handleBindNavigation, handleBindingRightClick, anchorEl, setAnchorEl, boundedPath, handleIsDirty, parameter, setParameter, 
-        updateValue, tempText, setTempText } = useDataModel(props);
-
-    const currentExecutingStatus = (props.executionStatus === taskExecutionStatus.Initiated || props.executionStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating);
+        handleBindNavigation, handleBindingRightClick, anchorEl, setAnchorEl, boundedPath, handleIsDirty, parameter, setParameter, updateValue, tempText, setTempText } = useDataModel(props);
+         
+    const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+    const currentExecutingStatus = (workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Initiated || workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating);
     const isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)
     //const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
 
@@ -181,15 +182,15 @@ function DataModelTable(props) {
                                                 handleIsDirty();
                                             }}
                                                 readOnly={isexcutionSuccessorFailed?true:false}
-                                            onBlur={(e) => {
-                                                const value = e.target.value.trim();
-                                                updateValue(value, parameter.groupKey, parameter.valueKey, "value");
-                                                updateModelJson(parameter.value, value, true);
-                                                handleIsDirty();
-                                            }}
-                                            endAdornment={<DropRightXS
-                                                className={styling.inputEditIconStyle}
-                                                onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}
+                                                onBlur={(e) => {
+                                                    const value = e.target.value.trim();
+                                                    updateValue(value, parameter.groupKey, parameter.valueKey, "value");
+                                                    updateModelJson(parameter.value, value, true);
+                                                    handleIsDirty();
+                                                }}
+                                                endAdornment={!currentExecutingStatus && <DropRightXS
+                                                    className={styling.inputEditIconStyle}
+                                                    onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}
                                                 />}/></div>) : !parameter?.value?.isVectorGenerated ?
                                                 <div className={styling.bindingBackground}>
                                                 <HvTooltip
@@ -202,7 +203,9 @@ function DataModelTable(props) {
                                                     <HvTypography variant="link"
                                                         onClick={(e) => { handleBindNavigation(e, parameter) }}
                                                         onContextMenu={(event) => {
-                                                            handleBindingRightClick(event, parameter)
+                                                            if(!isexcutionSuccessorFailed){
+                                                                handleBindingRightClick(event, parameter)
+                                                            }
                                                         }}>
                                                         {AMPERSAND}</HvTypography>
                                                 </HvTooltip>
@@ -212,22 +215,22 @@ function DataModelTable(props) {
                                                 <div className={styling.bindingBtn}>
                                                 <HvBadge
                                                 category="ghost"
-                                                className={props.isProjectArchived ? styling.vectoriconArchiveStyle : `${parameter?.value_type !== FLOAT ? "" : ""} ${styling.vectoriconStyle}`}
+                                                className={`${parameter?.value_type !== FLOAT ? "" : ""} ${styling.vectoriconStyle}`}
                                                 icon={<img src={ICONS.VECTORGENERATED} />}
                                                 disabled={parameter?.value_type !== FLOAT || isexcutionSuccessorFailed}
                                                 >
                                                 </HvBadge>
                                                 <HvInput
                                                 disableClear={true}
-                                                className={props.isProjectArchived ? styling.vectoroutputArchiveStyle : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`}
+                                                className={`${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`}
                                                 classes={{ input: styling.outputStyle }}
                                                 readOnly={isexcutionSuccessorFailed?true:false}
                                                 value={resolveAlias(parameter?.value?.value,props.inputMetaData?.aliases)}
-                                            endAdornment={<DropRightXS className={styling.inputEditIconStyle} onClick={() => {
-                                                handleEditTextClick({ ...parameter, isEnabled: false });
-                                            }} />}
-                                        />
-                                    </div>}
+                                                endAdornment={<DropRightXS className={styling.inputEditIconStyle} onClick={() => {
+                                                    handleEditTextClick({ ...parameter, isEnabled: false });
+                                                }} />}
+                                                />
+                                                </div>}
                             </> :
                             <div>
                                 <HvInput
@@ -237,7 +240,7 @@ function DataModelTable(props) {
                                     readOnly={true}
                                     classes={props.outputToggle ? {input: styling.calculatedoutputStyle}:{input:styling.outputStyle}}
                                     output-toggle = {props.outputToggle}
-                                    endAdornment={<DropRightXS
+                                    endAdornment={!currentExecutingStatus && <DropRightXS
                                         className={styling.inputEditIconStyle}
                                         onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey) }} />}
                                 ></HvInput>
@@ -365,32 +368,12 @@ function DataModelTable(props) {
             textAlign: 'right',
             color: `${theme.hv.palette.atmosphere.atmo5}`
         },
-        modelInputStyle: {
-            "&:hover": {
-                "& $inputEditIconStyle": {
-                    visibility: "visible",
-                },
-            }
-        },
         vectoroutputStyle: {
             "& .HvBaseInput-inputRoot": {
                 height: '32px',
                 marginLeft: '1px',
                 backgroundColor: theme.hv.palette.semantic.sema7,
             }
-        },
-        vectoroutputArchiveStyle: {
-            "& .HvBaseInput-inputRoot": {
-                height: '32px',
-                marginLeft: '1px',
-                backgroundColor: theme.hv.palette.atmosphere.atmo3,
-            }
-        },
-        vectoriconArchiveStyle: {
-            height: '31px',
-            width: '70px',
-            paddingLeft: '15px',
-            backgroundColor: theme.hv.palette.atmosphere.atmo3,
         },
         vectoriconStyle: {
             height: '31px',

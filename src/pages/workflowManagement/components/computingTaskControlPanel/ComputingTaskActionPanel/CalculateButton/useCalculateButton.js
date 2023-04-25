@@ -11,7 +11,8 @@ import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "../../../../..
 import { useMutation } from "@apollo/client";
 import { cleanInput } from "../../../../../../core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
-
+import { useDispatch} from 'react-redux';
+import {setNodeExecutionStatus } from "../../../../useWorkspaceManagementSlice";
 const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
@@ -27,6 +28,7 @@ const useCalculateButton = (props) => {
   const [snackMessage, setSnackMessage] = useState("");
   const [updateWorkSpace] = useMutation(REQUEST_CANCELLATION);
   const [NewCalculation] = useMutation(SAVE_DRAFT_NEW_CALCULATION);
+  const dispatch = useDispatch();
 
   useEffect(()=>{
     if(props?.executionStatus == taskExecutionStatus.Success
@@ -39,6 +41,7 @@ const useCalculateButton = (props) => {
       setCalculating(false);
     }
     setExecutionStatus(props?.executionStatus);
+    dispatch(setNodeExecutionStatus(props?.executionStatus));
     if(props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed){
       props.setNewCalculateButtonVisible(true);
     }else{
@@ -99,6 +102,7 @@ const useCalculateButton = (props) => {
     }
     setCalculating(true);
     setExecutionStatus(taskExecutionStatus.Initiated);
+    dispatch(setNodeExecutionStatus('Initiated'));
     var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.modelData?.input)));
     payload["executionInputJson"] = cleanedInputData;
     getToken(instance, sasApiRequest).then((data) => {
@@ -106,6 +110,7 @@ const useCalculateButton = (props) => {
       postQueueExecutionRequest(token, payload)
         .then(res => {
           setExecutionStatus(taskExecutionStatus.Queued);
+          dispatch(setNodeExecutionStatus('Queued'))
         }).catch(error => {
           setCalculateFailedState();
         });
