@@ -33,8 +33,8 @@ export const cleanInput = (obj) => {
       delete value.isErrorMessages;
     }
     if(value['isBinding']){
-      delete value.nodes;
-      delete value['unit_conversion']['nodes'];
+      delete value?.nodes;
+      delete value?.['unit_conversion']?.['nodes'];
       delete value?.path;
       delete value?.isErrorMessages;
     }

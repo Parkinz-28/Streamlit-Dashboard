@@ -23,8 +23,18 @@ const useBinding = (props) => {
     const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
         let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName], inputMetaData?.aliases)
         resolvedparamValues[selectedIndex] = sourceParamValue;
-
-        const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, path, sourceNodeId, sourceParamValue)
+        let pathWithOutNodeLabel = "";
+        if(taskName !== "" && taskName !== undefined ){
+            let taskIndex = path.indexOf(taskName); 
+            if (taskIndex !== -1) {
+                pathWithOutNodeLabel = path.slice(taskIndex + taskName.length);
+            }
+            let index = pathWithOutNodeLabel.indexOf("."); 
+            if (index !== -1) {
+                pathWithOutNodeLabel = pathWithOutNodeLabel.slice(0, index) + pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
+            }
+        }
+        const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue)
         const selectedTaskArray = Object.values(vectorGeneratorSource[selectedParameterName])
         selectedTaskArray[selectedIndex] = `[[${bindingKey}]]`
         props.setVectorGeneratorSource((prevState) => {
