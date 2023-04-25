@@ -92,7 +92,6 @@ const useDataModel = (props) => {
 
   const [processedJson, setProcessedJson] = useState(processObjectToArray(modelData));
   
-
   const checkAllErrors = (pJson) => {
     isVectorSizeErrorFound=false;
     setPageErrorNodes([]);
@@ -363,7 +362,7 @@ const sourceNodePathName = (item)=>{
   const boundedPathValue = (item)=>{
     const result = sourceNodePathName(item);
     const aliaseData  = getAliasesData(item?.value?.value , props.inputMetaData);
-    return `${result?.data?.label}.${aliaseData?.path}(${aliaseData.sourceValue} ${aliaseData?.sourceUnit})` 
+    return `${result?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL} ${aliaseData?.sourceUnit})` 
   };
 
   // Get data from binding component and update the json
@@ -411,13 +410,13 @@ const boundedValue= (item)=>{
   }
   let outPut;
   const aliaseData  = getAliasesData(item?.value?.value , props.inputMetaData);
-  if(aliaseData.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
+  if(aliaseData?.sourceValue && aliaseData?.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
       try{
           outPut = eval(aliaseData.sourceValue + item?.value?.unit_conversion?.operator + parseFloat(item?.value?.unit_conversion?.operand));
       }catch(error){
       };
   }else{
-      outPut = aliaseData.sourceValue;
+        outPut = aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL;
   }
   return outPut;
 };

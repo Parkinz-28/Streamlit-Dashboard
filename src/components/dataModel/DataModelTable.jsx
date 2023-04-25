@@ -804,6 +804,7 @@ function DataModelTable(props) {
                 modelData = {props.modelData}
                 handleIsDirty = {handleIsDirty}
                 inputMetaData= {props.inputMetaData}
+                setUnitValue= {setUnitValue}
             />
         </>
     )

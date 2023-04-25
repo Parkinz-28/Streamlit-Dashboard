@@ -60,6 +60,7 @@ const EditDataBindingPopup = (props) => {
     const path = props?.path?.split(".");
     deleteAlieseJsonData(ALIASES, props.bindingItemData?.value?.value, props.inputMetaData);
     deleteModelDataJson(path, VALUE, props.modelData);
+    props.setUnitValue([]);
     handleClose();
   }
 
