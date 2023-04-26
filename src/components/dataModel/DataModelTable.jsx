@@ -186,7 +186,6 @@ function DataModelTable(props) {
                                                     const value = e.target.value.trim();
                                                     updateValue(value, parameter.groupKey, parameter.valueKey, "value");
                                                     updateModelJson(parameter.value, value, true);
-                                                    handleIsDirty();
                                                 }}
                                                 endAdornment={!currentExecutingStatus && <DropRightXS
                                                     className={styling.inputEditIconStyle}
@@ -303,7 +302,6 @@ function DataModelTable(props) {
                                 const value = e.target.value.trim();
                                 updateValue(value, parameter.groupKey, parameter.valueKey, "min_tolerance");
                                 updateModelJson(parameter.min_tolerance, value, true);
-                                handleIsDirty();
                             }}
                             endAdornment={<InputAdornment
                                 className={styling.percentageIcon}
@@ -321,8 +319,7 @@ function DataModelTable(props) {
                             onBlur={(e) => {
                                 const value = e.target.value.trim();
                                 updateValue(value, parameter.groupKey, parameter.valueKey, "max_tolerance");
-                                updateModelJson(parameter.max_tolerance, value, true);
-                                handleIsDirty();
+                                updateModelJson(parameter.max_tolerance, value, true);                                
                             }}
                             endAdornment={<InputAdornment
                                 className={styling.percentageIcon}

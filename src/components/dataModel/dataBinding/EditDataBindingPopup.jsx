@@ -38,7 +38,6 @@ const EditDataBindingPopup = (props) => {
   // Close the edit/delete popup 
   const handleClose = () => {
     props.setAnchorEl(null);
-    props.handleIsDirty();
   };
 
   // Close popup on escape key  
@@ -61,6 +60,7 @@ const EditDataBindingPopup = (props) => {
     deleteAlieseJsonData(ALIASES, props.bindingItemData?.value?.value, props.inputMetaData);
     deleteModelDataJson(path, VALUE, props.modelData);
     props.setUnitValue([]);
+    props.handleIsDirty();
     handleClose();
   }
 
