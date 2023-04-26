@@ -290,21 +290,21 @@ function DataModelTable(props) {
                     </div> : props.taskId !== MMT_TASKID ? <div className={styling.emptyDropdown}></div> : ""
                 }
      
-                {(parameter?.max_tolerance !== null && Object.keys(parameter).includes("max_tolerance")) &&
+                {(parameter?.tolPctMax !== null && Object.keys(parameter).includes("tolPctMax")) &&
                     <div className={styling.inputPropertyMinMax}>
                         <HvInput
                             className={styling.inputMinBoxContainer}
-                            defaultValue={parameter?.min_tolerance?.value}
+                            defaultValue={parameter?.tolPctMin?.value}
                             disableClear={true}
-                            placeholder={parameter.min_tolerance.placeholder_text}
-                            disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.min_tolerance !== null && !parameter?.min_tolerance?.isEnabled}
+                            placeholder={parameter.tolPctMin.placeholder_text}
+                            disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.tolPctMin !== null && !parameter?.tolPctMin?.isEnabled}
                             onChange={(e) => {
                                 handleIsDirty();
                             }}
                             onBlur={(e) => {
                                 const value = e.target.value.trim();
-                                updateValue(value, parameter.groupKey, parameter.valueKey, "min_tolerance");
-                                updateModelJson(parameter.min_tolerance, value, true);
+                                updateValue(value, parameter.groupKey, parameter.valueKey, "tolPctMin");
+                                updateModelJson(parameter.tolPctMin, value, true);
                             }}
                             endAdornment={<InputAdornment
                                 className={styling.percentageIcon}
@@ -312,17 +312,17 @@ function DataModelTable(props) {
                         />
                         <HvInput
                             className={styling.inputMaxBoxContainer}
-                            defaultValue={parameter?.max_tolerance?.value}
+                            defaultValue={parameter?.tolPctMax?.value}
                             disableClear={true}
-                            placeholder={parameter.max_tolerance.placeholder_text}
-                            disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.max_tolerance !== null && !parameter?.max_tolerance?.isEnabled}
+                            placeholder={parameter.tolPctMax.placeholder_text}
+                            disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.tolPctMax !== null && !parameter?.tolPctMax?.isEnabled}
                             onChange={(e) => {
                                 handleIsDirty();
                             }}
                             onBlur={(e) => {
                                 const value = e.target.value.trim();
-                                updateValue(value, parameter.groupKey, parameter.valueKey, "max_tolerance");
-                                updateModelJson(parameter.max_tolerance, value, true);                                
+                                updateValue(value, parameter.groupKey, parameter.valueKey, "tolPctMax");
+                                updateModelJson(parameter.tolPctMax, value, true);                                
                             }}
                             endAdornment={<InputAdornment
                                 className={styling.percentageIcon}
