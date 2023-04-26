@@ -121,6 +121,7 @@ function DataModelTable(props) {
                 {Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop() ?
                     <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.singleDropDown : styling.dropdownProperty}>
                         <HvDropdown
+                            singleSelectionToggle={false}
                             disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop()]?.isEnabled)}
                             readOnly={isexcutionSuccessorFailed}
                             classes={{ rootList: styling.dropdownListContainerInner }}
@@ -141,6 +142,7 @@ function DataModelTable(props) {
 
                     <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.singleDropDown : styling.dropdownProperty}>
                         <HvDropdown
+                            singleSelectionToggle={false}
                             disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[parameter.valueKey]?.isEnabled)}
                             classes={{ rootList: styling.dropdownListContainerInner }}
                             value={parameter[parameter.valueKey].value}
@@ -257,6 +259,7 @@ function DataModelTable(props) {
                             </div> :
                             <div className={styling.dropdownProperty}>
                                 <HvDropdown
+                                    singleSelectionToggle={false}
                                     classes={{ rootList: styling.dropdownListContainerInner }}
                                     value={parameter?.binding?.targetUnitValue ? parameter?.binding?.targetUnitValue : parameter?.guiunit?.value}
                                     values={parameter?.guiunit?.options.map(option => {
