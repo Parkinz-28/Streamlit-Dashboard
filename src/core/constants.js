@@ -216,3 +216,4 @@ export const ALIAS_END = "]]"
 export const UNDEFINED = 'undefined'
 export const EMPTY_VECTOR_VALUES = "Some vectors are empty. Results may vary after dependency task(s) are recalculated."
 export const ALIASES = "aliases"
+export const MAX_TEXT_LIMIT =51;

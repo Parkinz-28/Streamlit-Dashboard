@@ -6,7 +6,7 @@ import { taskNodeTypes } from "../../../../core/enums";
 import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
-import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE } from "../../../../core/constants";
+import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT} from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
 import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState} from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
@@ -832,7 +832,10 @@ const deleteNodes = (nodeID) => {
   const textNodeHandler = (e, data) => {
     if(!props.isProjectArchived){
     props.setSaveButton(false)
-    setNodeText(e.target.value)
+    var val=e.target.value.length
+    if(val < MAX_TEXT_LIMIT){   
+      setNodeText(e.target.value.trim())  
+    }
     }
   }
   const studyOrStageChange = (label) => {
@@ -896,7 +899,6 @@ const deleteNodes = (nodeID) => {
     setIsDirty(false);
     dispatch(setControlPanelStatus(false));
     undoUnsavedBindingConnections()
-    workSpaceSliceInfo.saveDraftFunction()
   }
 
   // handle cancel confirmation Dialog Close and refetch the workspace details
