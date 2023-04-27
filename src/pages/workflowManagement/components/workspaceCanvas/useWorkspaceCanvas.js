@@ -6,9 +6,9 @@ import { taskNodeTypes } from "../../../../core/enums";
 import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
-import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT} from "../../../../core/constants";
+import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT} from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState} from "../../useWorkspaceManagementSlice";
+import { checkCopiedNodeStatus,setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState} from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
@@ -728,6 +728,7 @@ const useWorkspaceCanvas = (props) => {
         reactFlowInstance?.addEdges(newEdgeObject)
       }
     })
+    dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED))
   }
 //for deleting text and task nodes
 const deleteNodes = (nodeID) => {
@@ -890,7 +891,7 @@ const deleteNodes = (nodeID) => {
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
       }
       props.setStudyFlag(!props.studyFlag)
-
+      workSpaceSliceInfo.saveDraftFunction()
     }
     if (workSpaceSliceInfo.projectIconClick) {
       Navigate(`/${ROUTECONTANT.PROJECT}`)
@@ -905,6 +906,9 @@ const deleteNodes = (nodeID) => {
   const confirmationDialogClose = () => {
     if (isDirty === true) {
       setConfirmationDialog(false);
+    } 
+    else if(workSpaceSliceInfo.copiedNodeStatus === COPIEDNOTSAVED) {
+      setConfirmationDialog(false)
     }
     else {
       props.setSaveButton(true)

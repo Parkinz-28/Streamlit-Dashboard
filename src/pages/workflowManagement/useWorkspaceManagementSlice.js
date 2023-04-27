@@ -13,6 +13,7 @@ const initialState = {
     removeUnsavedEdges:null,
     setTaskNodeFunc: null,
     saveDraftFunction:null,
+    copiedNodeStatus:'Not saved',
     conformationPopUpState:{popupMessage:"", popupTitle:""},
     nodeStatus:''
 }
@@ -53,6 +54,9 @@ export const workspaceManagementSlice = createSlice({
         saveDraftFunction: (state, action) => {
             state.saveDraftFunction = action.payload;
         },
+        checkCopiedNodeStatus: (state, action) => {
+            state.copiedNodeStatus = action.payload
+        },
         conformationPopUpState: (state, action) => {
             state.conformationPopUpState = action.payload;
         },
@@ -74,8 +78,9 @@ export const {
     removeUnsavedEdges,
     setTaskNodeFunc,
     saveDraftFunction,
+    checkCopiedNodeStatus,
     conformationPopUpState,
-    setNodeExecutionStatus
+    setNodeExecutionStatus,
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

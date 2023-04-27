@@ -4,7 +4,7 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
-import { SUCCESS,CLICK_AWAY } from "../../../../core/constants";
+import { SUCCESS,CLICK_AWAY,COPIEDNOTSAVED } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 
 const useComputingTaskControlPanel = (props) => {
@@ -274,7 +274,7 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handlePanelClose = () => {
-    if (props.isDirty === true) {
+    if (props.isDirty === true || executionStatus === COPIEDNOTSAVED) {
       props.handleConfirmationModal();
       setDisplayPanel(true);
     }
