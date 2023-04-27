@@ -17,6 +17,7 @@ const useWorkSpaceDrawer = (props) => {
       ...prevState,
       isDrawerClicked: false
     }));
+    props.reactFlowWrapper.current.focus();
   }
 
   const onDragStart = (event,label) => {

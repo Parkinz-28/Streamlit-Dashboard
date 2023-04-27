@@ -738,6 +738,7 @@ const deleteNodes = (nodeID) => {
     setAnchorEl(false)
     props.setSearchParams({});
     setPanel(false)
+    reactFlowWrapper.current.focus();
   }
 
   const handleDropdownClick = (event, item) => {
@@ -771,6 +772,7 @@ const deleteNodes = (nodeID) => {
         }))
         setDeleteNodeConfirmation(true)
       }
+      reactFlowWrapper.current.focus();
     }
     //copying the taks node
     if (item.id === 4) {
@@ -891,7 +893,6 @@ const deleteNodes = (nodeID) => {
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
       }
       props.setStudyFlag(!props.studyFlag)
-      workSpaceSliceInfo.saveDraftFunction()
     }
     if (workSpaceSliceInfo.projectIconClick) {
       Navigate(`/${ROUTECONTANT.PROJECT}`)
