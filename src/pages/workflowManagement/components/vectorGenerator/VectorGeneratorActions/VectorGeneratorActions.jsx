@@ -12,7 +12,7 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 
-const Parameter = (props) => {
+const VectorGeneratorActions = (props) => {
   const { t } = useTranslation();
   const classes = useStyles();
 
@@ -53,4 +53,4 @@ const Parameter = (props) => {
     </>
   );
 };
-export default Parameter;
+export default VectorGeneratorActions;

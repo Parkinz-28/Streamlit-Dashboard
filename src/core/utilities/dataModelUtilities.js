@@ -242,3 +242,18 @@ export const isDimensionErrorExist = (displayJson, path) => {
 
   return [];
 }
+
+export const getParameterByName = (parameterName, inputModel) => {
+  let outputParamObject = {};
+  Object.values(inputModel).forEach((item, index) => {
+    if (item.type == GROUP) {
+      let param = item.nodes;
+      param.forEach((items) => {
+        if (items.type == PARAMETER && items.displayName === parameterName) {
+          outputParamObject = items
+        }
+      });
+    }
+  });
+  return outputParamObject
+}

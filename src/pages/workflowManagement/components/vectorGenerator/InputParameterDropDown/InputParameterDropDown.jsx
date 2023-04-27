@@ -26,11 +26,12 @@ const useStyles = makeStyles((theme) => ({
     },
   },
 }));
-const Parameter = (props) => {
+const InputParameterDropDown = (props) => {
   const classes = useStyles();
 
   return (
     <HvDropdown
+      singleSelectionToggle={false}
       hasTooltips
       name={props.parameterName}
       id={props.parameterName}
@@ -58,4 +59,4 @@ const Parameter = (props) => {
     />
   );
 };
-export default Parameter;
+export default InputParameterDropDown;

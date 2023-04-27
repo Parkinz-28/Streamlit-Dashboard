@@ -35,7 +35,7 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 
-const ParameterValue = (props) => {
+const InputParameterValue = (props) => {
   const theme = useTheme();
   const classes = useStyles();
   const appStyles = defaultAppStyles();
@@ -52,6 +52,8 @@ const ParameterValue = (props) => {
   const setVectorGeneratorSource = props.setVectorGeneratorSource;
   const setInputMetaData = props.setInputMetaData;
   const validateInput = props.validateInput;
+  let isLastInput = props.vectorGeneratorSource[props.parameterName]?.length-1 === index;
+  const hasValue = displayValue?.toString()?.length > 0;
 
   return (
     <div className={classes.parameterInputStyle}>
@@ -67,6 +69,12 @@ const ParameterValue = (props) => {
         setVectorGeneratorSource={setVectorGeneratorSource}
         setInputMetaData={setInputMetaData}
         validateInput={validateInput}
+        modelInput={props.modelInput}
+        modelData={props.modelData}
+        deleteDataBinding={props.deleteDataBinding}
+        setSearchParams={props.setSearchParams}
+        handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
+        isDirty={props.isDirty}
       />
       <HvTooltip
         title={
@@ -78,7 +86,7 @@ const ParameterValue = (props) => {
         }
       >
         <HvInput
-          autoFocus={displayValue?.toString()?.length > 0 ? false : true}
+          autoFocus={isLastInput && !hasValue}
           style={{
             borderColor: parameterValuseErrors?.[parameterName]?.includes(index)
               ? theme.hv.palette.accent.acce3
@@ -103,4 +111,4 @@ const ParameterValue = (props) => {
     </div>
   );
 };
-export default ParameterValue;
+export default InputParameterValue;

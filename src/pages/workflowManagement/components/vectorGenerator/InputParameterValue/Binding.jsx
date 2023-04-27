@@ -5,11 +5,12 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { resolveAliases } from "../vectorGeneratorUtil";
 import { AMPERSAND, PATH } from "core/constants";
 import { ICONS } from "assets/icons/icons";
 import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
 import useBinding from "./useBinding";
+import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
+import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   bindingStyle: {
@@ -38,19 +39,30 @@ const Binding = (props) => {
   const inputMetaData = props.inputMetaData;
   const parameterName = props.parameterName;
   const index = props.index;
-
   const {
     dataBindingPopup,
     selectedParameterName,
     unitValue,
     sourceNodeName,
     bindingItemData,
+    anchorEl,
+    setAnchorEl,
     onDataBindingIconClick,
     setDataBindingPopup,
     setSourceNodeName,
     setUnitValue,
     setBindingItemData,
     boundDataCallBack,
+    handleBindNavigation,
+    handleBindingRightClick,
+    selectedIndex,
+    boundedPath,
+    onEditBindingHandler,
+    onDeleteBindingHandler,
+    openConfirmationDialog,
+    setOpenConfirmationDialog,
+    closingBindingPopup,
+    boundedVectorValue,
   } = useBinding(props);
 
   return (
@@ -59,12 +71,24 @@ const Binding = (props) => {
         <HvTooltip
           className={classes.bindingStyle}
           title={
-            <HvTypography>
-              {resolveAliases(parameterValue, inputMetaData, PATH)}
-            </HvTypography>
+            <HvTypography>{boundedVectorValue(parameterValue)}</HvTypography>
           }
         >
-          <HvTypography variant="link" className={classes.bindingIconStyles}>
+          <HvTypography
+            variant="link"
+            className={classes.bindingIconStyles}
+            onClick={(e) => {
+              handleBindNavigation(e, parameterValue, index);
+            }}
+            onContextMenu={(event) => {
+              handleBindingRightClick(
+                event,
+                parameterName,
+                index,
+                parameterValue
+              );
+            }}
+          >
             {AMPERSAND}
           </HvTypography>
         </HvTooltip>
@@ -94,6 +118,31 @@ const Binding = (props) => {
           bindingItemData={bindingItemData}
           setBindingItemData={setBindingItemData}
           boundDataCallBack={boundDataCallBack}
+          inputMetaData={inputMetaData}
+          index={selectedIndex}
+          parameterName={parameterName}
+        />
+      )}
+      <EditDataBindingPopup
+        anchorEl={anchorEl}
+        setAnchorEl={setAnchorEl}
+        id="popper"
+        bindingItemData={bindingItemData}
+        setOpenDataBindingDialog={setDataBindingPopup}
+        path={boundedPath}
+        modelData={props.modelData}
+        handleIsDirty={()=>{}}
+        inputMetaData={props.inputMetaData}
+        onEdit={onEditBindingHandler}
+        onDelete={onDeleteBindingHandler}
+      />
+      {openConfirmationDialog && (
+        <ConfirmationDialogView
+          confirmationMsg={openConfirmationDialog}
+          setConfirmationMsg={setOpenConfirmationDialog}
+          onConfirmation={() => {
+            closingBindingPopup(parameterValue);
+          }}
         />
       )}
     </>

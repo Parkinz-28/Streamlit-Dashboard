@@ -38,7 +38,7 @@ function DataModelTable(props) {
         editInputInfo, setShowTextModel,  updateBindingDataInJson, handleBinidngBtnClick, setOpenDataBindingDialog,
         openDataBindingDialog, bindingItemData, setBindingItemData, unitValue, setUnitValue, sourceNodeName, setSourceNodeName,
         title, boundDataCallBack, openSnack, handleSnackClose, snackMessage, variant, hasBinding, boundedPathValue, boundedValue,
-        handleBindNavigation, handleBindingRightClick, anchorEl, setAnchorEl, boundedPath, handleIsDirty, parameter, setParameter, updateValue, tempText, setTempText } = useDataModel(props);
+        handleBindNavigation, handleBindingRightClick, anchorEl, setAnchorEl, boundedPath, handleIsDirty, parameter, setParameter, updateValue, tempText, setTempText, onEditBindingHandler, onDeleteBindingHandler  } = useDataModel(props);
          
     const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const currentExecutingStatus = (workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Initiated || workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating);
@@ -216,14 +216,14 @@ function DataModelTable(props) {
                                                 <div className={styling.bindingBtn}>
                                                 <HvBadge
                                                 category="ghost"
-                                                className={`${parameter?.value_type !== FLOAT ? "" : ""} ${styling.vectoriconStyle}`}
-                                                icon={<img src={ICONS.VECTORGENERATED} />}
+                                                className={props.isProjectArchived ? styling.vectoriconArchiveStyle : `${parameter?.value_type !== FLOAT ? "" : ""} ${styling.vectoriconStyle}`}
+                                                icon={<img src={props.isProjectArchived ? ICONS.VECTORGENERATEDDISABLED : ICONS.VECTORGENERATED} />}
                                                 disabled={parameter?.value_type !== FLOAT || isexcutionSuccessorFailed}
                                                 >
                                                 </HvBadge>
                                                 <HvInput
                                                 disableClear={true}
-                                                className={`${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`}
+                                                className={props.isProjectArchived ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}` : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`}
                                                 classes={{ input: styling.outputStyle }}
                                                 readOnly={isexcutionSuccessorFailed?true:false}
                                                 value={resolveAlias(parameter?.value?.value,props.inputMetaData?.aliases)}
@@ -374,6 +374,19 @@ function DataModelTable(props) {
                 marginLeft: '1px',
                 backgroundColor: theme.hv.palette.semantic.sema7,
             }
+        },
+        vectoroutputArchiveStyle: {
+            "& .HvBaseInput-inputRoot": {
+                height: '32px',
+                marginLeft: '1px',
+                backgroundColor: theme.hv.palette.atmosphere.atmo3,
+            }
+        },
+        vectoriconArchiveStyle: {
+            height: '31px',
+            width: '70px',
+            paddingLeft: '15px',
+            backgroundColor: theme.hv.palette.atmosphere.atmo3,
         },
         vectoriconStyle: {
             height: '31px',
@@ -805,6 +818,8 @@ function DataModelTable(props) {
                 handleIsDirty = {handleIsDirty}
                 inputMetaData= {props.inputMetaData}
                 setUnitValue= {setUnitValue}
+                onEdit={onEditBindingHandler}
+                onDelete={onDeleteBindingHandler}
             />
         </>
     )

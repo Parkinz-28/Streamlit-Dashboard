@@ -149,16 +149,17 @@ const useDataBinding = (props) => {
         if (isEditBinding === 1) {
           const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
           const editParamValue = `${aliasesData?.path?.split(".").pop()} (${aliasesData?.sourceValue} ${aliasesData?.sourceUnit})`;
+          const operatorValue = props?.bindingItemData?.value?.unit_conversion?.operator || "*";
           setParamValue(editParamValue);
           setValue(BIND_PARAM, editParamValue);
-          setOperator(props?.bindingItemData?.value?.unit_conversion?.operator);
-          setValue(t("TargetUnitOperatorValue"), props?.bindingItemData?.value?.unit_conversion?.operator)
+          setOperator(operatorValue);
+          setValue(t("TargetUnitOperatorValue"), operatorValue)
           let opSeletedList = [];
           operatorList.map(data => {
             opSeletedList.push({
               id: data.id,
               label: data.label,
-              selected: data.label === props?.bindingItemData?.value?.unit_conversion?.operator
+              selected: data.label === operatorValue
             });
           });
           setOperatorList(opSeletedList);

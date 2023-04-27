@@ -1,8 +1,8 @@
-import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT,COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY} from "../../core/constants";
+import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT,COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY} from "../../core/constants";
 import { useState, useEffect } from "react";
 import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
-import { updateModelDataJson, getEvaluatedValue } from "../../core/utilities/updateBindingDataUtilities";
+import { updateModelDataJson, getEvaluatedValue,  deleteModelDataJson, deleteAlieseJsonData } from "../../core/utilities/updateBindingDataUtilities";
 import { isVectorSizeValid, resetRowsandColumns } from "../../core/utilities/vectorValidation";
 import { hasCommaOrSemiColon, getValidationRuleErrors, isDimensionErrorExist } from "../../core/utilities/dataModelUtilities";
 import { checkVector } from "../../core/utilities/misc";
@@ -10,9 +10,7 @@ import { convertVectorArrayToString, hasAnEntry } from "../../core/utilities/mis
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
 import { setControlPanelStatus } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
-import { deleteModelDataJson } from "../../core/utilities/updateBindingDataUtilities";
 import { addBindingToMetaData, getAliasesData, resolveAlias} from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
   const [showTextModel, setShowTextModel] = useState(false);
@@ -458,6 +456,18 @@ const updateValue = (value, groupKey, valueKey, category, conditionalDelete = fa
   }
 }
 
+const onEditBindingHandler = () => {
+  setOpenDataBindingDialog(true);
+}
+
+const onDeleteBindingHandler = () => {
+  const path = boundedPath?.split(".");
+  deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData);
+  deleteModelDataJson(path, VALUE, modelData);
+  setUnitValue([]);
+  handleIsDirty();
+}
+
   return {
     getFilterData,
     updateModelJson,
@@ -498,7 +508,9 @@ const updateValue = (value, groupKey, valueKey, category, conditionalDelete = fa
     setParameter,
     updateValue,
     tempText,
-    setTempText
+    setTempText,
+    onEditBindingHandler,
+    onDeleteBindingHandler
   };
 };
 

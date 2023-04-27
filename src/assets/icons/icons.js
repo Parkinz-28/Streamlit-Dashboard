@@ -38,6 +38,7 @@ import Value from "./Value.svg";
 import Valves from "./Valves.svg";
 import VectorGenerator from "./VectorGenerator.svg";
 import VectorGenerated from "./VectorGenerated.svg";
+import VectorGeneratedDisabled from "./VectorGeneratedDisabled.svg";
 import Version from "./Version.svg";
 import Warning from "./Warning.svg";
 import ComputingTask from "./ComputingTask.svg";
@@ -106,6 +107,7 @@ export const ICONS = {
   VALVES: Valves,
   VECTORGENERATOR: VectorGenerator,
   VECTORGENERATED: VectorGenerated,
+  VECTORGENERATEDDISABLED:VectorGeneratedDisabled,
   VERSION: Version,
   WARNING: Warning,
   COMPLETED: Completed,

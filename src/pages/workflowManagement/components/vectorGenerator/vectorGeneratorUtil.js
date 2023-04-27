@@ -1,4 +1,4 @@
-import { UNDEFINED, SELECT_PRAMETER, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END } from "../../../../core/constants";
+import { INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END } from "../../../../core/constants";
 
 export const getFilteredParameters = (taskParameters, existingParameters) => {
   const Names = Object.keys(existingParameters);
@@ -122,13 +122,12 @@ export const hasAnyDuplicateValues = (inputs) => {
   return (new Set(inputs)).size !== inputs.length;
 }
 
-export const isValidForm = (vectorGeneratorSource, formErrors) => {
-  const isGeneratorHasAnyInputs = Object.keys(vectorGeneratorSource || {}).length > 0;
+export const isValidForm = (formErrors) => {
   const hasAnyErrors = Object.keys(formErrors || {}).length > 0;
-  return (isGeneratorHasAnyInputs && !hasAnyErrors)
+  return !hasAnyErrors
 }
 
-export const getParameterErrorIfAny = (parameterValues, parameterName) => {
+export const getParameterErrorIfAny = (parameterValues) => {
   const anyBlanks = parameterValues?.find((param) => param === '');
   const isNotNumber = parameterValues?.filter((param) => isNaN(param)).filter((param) => !param.includes(ALIAS_START)).filter((param) => !param.includes('--'));
 
@@ -140,9 +139,6 @@ export const getParameterErrorIfAny = (parameterValues, parameterName) => {
 
   if (hasAnyDuplicateValues(parameterValues))
     return VECTOR_VALUE_UNIQUE;
-    
-  if (parameterName === UNDEFINED)
-    return SELECT_PRAMETER;
 
   return null;
 }
@@ -300,4 +296,10 @@ export const resolveAllParamValues = (source, aliases) => {
   });
 
   return { ...source };
+}
+
+export const deleteAlias = (aliasName,inputMetaData) => {
+  const aliasesKey = aliasName.toString().replace(ALIAS_START, "").replace(ALIAS_END, "")
+  delete inputMetaData?.['aliases']?.[aliasesKey];
+  return inputMetaData;
 }

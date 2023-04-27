@@ -2,8 +2,8 @@ import React from "react";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
-import Parameter from "../Parameter/Parameter";
-import ParameterValue from "../ParameterValue/ParameterValue";
+import InputParameterDropDown from "../InputParameterDropDown/InputParameterDropDown";
+import InputParameterValue from "../InputParameterValue/InputParameterValue";
 import { resolveAliases } from "../vectorGeneratorUtil";
 import { SOURCEVALUE } from "core/constants";
 import { SnackBarView } from "components";
@@ -44,6 +44,7 @@ const useStyles = makeStyles((theme) => ({
     height: "13px",
   },
   hasErrorStyle: {
+    marginTop: '3px',
     "& .HvEmptyState-messageContainer": {
       color: theme.hv.palette.accent.acce3,
       marginLeft: "5px",
@@ -53,14 +54,14 @@ const useStyles = makeStyles((theme) => ({
     minWidth: "200px",
   },
   parameterSettings: {
-    margin: "15px 0px 15px 0px",
+    marginBottom: "10px",
   },
   addBtnCss:{
     marginLeft: "8px"
   },
 }));
 
-const Parameters = (props) => {
+const InputParametersContainer = (props) => {
   const theme = useTheme();
   const { t } = useTranslation();
   const classes = useStyles();
@@ -97,7 +98,7 @@ const Parameters = (props) => {
             : parameterValue;
           return (
             <>
-              <ParameterValue
+              <InputParameterValue
                 key={parameterName + index}
                 nodes={props.nodes}
                 workspaceId={props.workspaceId}
@@ -113,6 +114,12 @@ const Parameters = (props) => {
                 setVectorGeneratorSource={setVectorGeneratorSource}
                 setInputMetaData={setInputMetaData}
                 validateInput={validateInput}
+                deleteDataBinding={props.deleteDataBinding}
+                modelInput={props.modelInput}
+                modelData={props.modelData}
+                setSearchParams={props.setSearchParams}
+                handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
+                isDirty={props.isDirty}
               />
             </>
           );
@@ -136,7 +143,7 @@ const Parameters = (props) => {
       <>
         <div className={classes.parameterMainContainer}>
           <div className={classes.parameterHolder}>
-            <Parameter
+            <InputParameterDropDown
               parameterName={parameterName}
               values={values}
               isLastParameter={isLastParameter}
@@ -192,4 +199,4 @@ const Parameters = (props) => {
     </>
   );
 };
-export default Parameters;
+export default InputParametersContainer;

@@ -6,7 +6,6 @@ import useVectorGenerator from "./useVectorGenerator";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import {
   getFilteredParameters,
-  dispalyNullIndicator,
 } from "./vectorGeneratorUtil";
 
 import {
@@ -20,9 +19,10 @@ import {
   HvWarningText,
 } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "../../../../assets/icons/icons";
-import Parameters from "./Parameters/Parameters";
-import Actions from "./Actions/Actions";
+import InputParametersContainer from "./InputParametersContainer/InputParametersContainer";
+import VectorGeneratorActions from "./VectorGeneratorActions/VectorGeneratorActions";
 import { EMPTY_VECTOR_VALUES } from "core/constants";
+import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
 
 const useStyles = makeStyles((theme) => ({
   parameterMainContainer: {
@@ -71,8 +71,8 @@ const useStyles = makeStyles((theme) => ({
     marginBottom: 20,
   },
   contentStyle: {
-    height: 310,
-    paddingBottom: 85,
+    height: 327,
+    marginBottom: 5,
   },
   actionStyle: {
     height: 75,
@@ -122,6 +122,13 @@ const VectorGeneratorView = (props) => {
     setVectorGeneratorSource,
     validateInput,
     hasAnyNulls,
+    displayPopper,
+    setDisplayPopper,
+    anchorEl,
+    setAnchorEl,
+    deleteDataBinding,
+    isFormDirty,
+    setIsFormDirty
   } = useVectorGenerator(props);
   const lastParameterValues = getFilteredParameters(
     proptsInputParameters,
@@ -156,6 +163,7 @@ const VectorGeneratorView = (props) => {
   }
 
   return (
+    <>
     <HvDialog
       open={true}
       onClose={() => onCloseVectorGenerator(false)}
@@ -173,7 +181,7 @@ const VectorGeneratorView = (props) => {
       </HvDialogTitle>
       {!isPreviewMode ? (
         <HvDialogContent className={classes.contentStyle}>
-          <Parameters
+          <InputParametersContainer
             vectorGeneratorSource={vectorGeneratorSource}
             formErrors={formErrors}
             lastParameterValues={lastParameterValues}
@@ -192,6 +200,12 @@ const VectorGeneratorView = (props) => {
             validateInput={validateInput}
             setVectorGeneratorSource={setVectorGeneratorSource}
             setInputMetaData={props.setInputMetaData}
+            deleteDataBinding={deleteDataBinding}
+            modelInput={props.modelInput}
+            modelData={props.modelData}
+            setSearchParams={props.setSearchParams}
+            handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
+            isDirty={isFormDirty}
           />
           {lastParameterValues.length > 1 && (
             <>
@@ -231,7 +245,7 @@ const VectorGeneratorView = (props) => {
         </HvDialogContent>
       )}
       <HvDialogActions className={classes.actionStyle}>
-        <Actions
+        <VectorGeneratorActions
           isPreviewMode={isPreviewMode}
           onEditClick={onEditClick}
           onPreviewClick={onPreviewClick}
@@ -240,6 +254,7 @@ const VectorGeneratorView = (props) => {
         />
       </HvDialogActions>
     </HvDialog>
+  </>
   );
 };
 
