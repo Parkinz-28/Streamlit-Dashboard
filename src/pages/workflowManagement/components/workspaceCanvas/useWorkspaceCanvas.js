@@ -733,14 +733,24 @@ const useWorkspaceCanvas = (props) => {
   }
 //for deleting text and task nodes
 const deleteNodes = (nodeID) => {
-    reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID))
-    props.setSaveButton(false)
-    setOpenContext(false)
-    setAnchorEl(false)
-    props.setSearchParams({});
-    setPanel(false)
-    reactFlowWrapper.current.focus();
-  }
+  reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID));
+  const getAlledges = reactFlowInstance?.getEdges();
+  let sourceEdgeID = `t${taskNodeId}`
+  let foundEdges = getAlledges.filter((data) => data?.id !== undefined && `${data?.id?.slice(0, 2)}` === sourceEdgeID);
+//deleting edges of taget node if any are present
+  let someArray = getAlledges?.filter(function (obj) {
+    return !this.has(obj.id);
+  }, new Set(foundEdges?.map(obj => obj.id)));
+
+  reactFlowInstance?.setEdges(someArray);
+
+  props.setSaveButton(false);
+  setOpenContext(false);
+  setAnchorEl(false);
+  props.setSearchParams({});
+  setPanel(false);
+  reactFlowWrapper.current.focus();
+}
 
   const handleDropdownClick = (event, item) => {
     if (item.id === 2) {
@@ -754,7 +764,7 @@ const deleteNodes = (nodeID) => {
     if (item.id === 6) {
       const getAlledges = reactFlowInstance?.getEdges()
       let sourceEdgeID = `s${taskNodeId}`
-      let foundEdges = getAlledges.filter((data) => `s${data.id.match(/\d+$/)}` === sourceEdgeID)
+      let foundEdges = getAlledges.filter((data) => data?.id!== undefined && `s${data?.id?.match(/\d+$/)}` === sourceEdgeID)
       if (foundEdges.length > 0) {
         dispatch(conformationPopUpState({
           popupMessage:"deleteDependencyMessage",
