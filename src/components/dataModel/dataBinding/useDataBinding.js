@@ -347,9 +347,8 @@ const useDataBinding = (props) => {
     let repeatedEdge = foundIds[0];
 
     const sourceNodeId = selectedSourceNode[0]?.data?.id;
-    const hasNoCircular = checkCircularConnection(newEdgeObject, getAllEdges);
 
-    if (sourceNodeId !== undefined && matches?.length !== 0 && hasNoCircular) {
+    if (sourceNodeId !== undefined && matches?.length !== 0) {
       if (foundIds.length !== 0) {
         const newObj = {
           id: repeatedEdge.id,
@@ -366,11 +365,7 @@ const useDataBinding = (props) => {
       }
       props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
     }
-    else {
-      setVariant(ERROR);
-      setSnackMessage(t("CircularReferenceDetected"));
-      setOpenSnack(true);
-    }
+   
 
     getCanvasDetails?.saveButton(false)
     setNewEdgeObject({});

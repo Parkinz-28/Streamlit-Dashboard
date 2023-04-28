@@ -231,12 +231,19 @@ const useMinMaxDialog = (props) => {
     /**
      * To Submit form data
     */
-    const onSubmit = (value) => {
+    const onSubmit = (e) => {
+        const selectedParameter = getSelectedParameter(parameter);
         if (errors.length) {
             return;
         }
-        handlePanel();
-        props.closeDialog();
+        else{
+            if(taskSelected ,selectSubTaskChecked.length > 0, selectedParameter.length > 0){
+                handlePanel();
+                props.closeDialog();
+                setIsDirty(false);
+            }
+        }
+        
     }
 
     /**
