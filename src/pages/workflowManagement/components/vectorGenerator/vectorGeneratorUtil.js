@@ -103,6 +103,7 @@ export const updateParameterValues = (modelData, vectorresults) => {
           const param = vectorresults.find((param) => param.parameterName === item.displayName)
           item.value.isBinding = param.parameterVectorValue.includes(ALIAS_START)
           delete item.binding
+          delete item.isErrorMessages;
           item.value.value = param.parameterVectorValue;
           item.value.isVectorGenerated = true;
         }

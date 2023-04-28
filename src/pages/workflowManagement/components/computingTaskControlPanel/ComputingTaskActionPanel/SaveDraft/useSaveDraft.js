@@ -72,6 +72,9 @@ const useSaveDraft = (props)=>{
     else{
       saveApiHandler();
     }
+    if(props.outputToggle){
+      props.setOutputToggle(false);  //seting outputToggle to false if it's true
+    }
   };
 
   //close the snackbar

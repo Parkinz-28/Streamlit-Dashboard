@@ -728,6 +728,7 @@ const useWorkspaceCanvas = (props) => {
         reactFlowInstance?.addEdges(newEdgeObject)
       }
     })
+    reactFlowWrapper.current.focus();
     dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED))
   }
 //for deleting text and task nodes

@@ -226,13 +226,18 @@ function ComputingTaskControlPanelView(props) {
             </div>
             <div className={classes.calculateAlign}>
             {
-                !props.isProjectArchived && !loadingInOut && executionStatus === t("Draft") && <HvButton category="semantic" onClick={handleDraftBtnClick}>
+                !props.isProjectArchived && !loadingInOut && executionStatus === t("Draft") && <HvButton category="semantic" onClick={ ()=>{
+                  handleDraftBtnClick();
+                  if(outputToggle){
+                    setOutputToggle(false);
+                  }
+                  }}>
                   <Close iconSize="XS" />
                   <HvTypography variant="highlightText" className="">{t("DiscardDraft")}</HvTypography>
                 </HvButton>
               }
               {openConfirmationDialog && <ConfirmationDialogView onConfirmation={handleDiscardDraft} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("DiscardDraftWarningMsg")} />}
-              { !props.isProjectArchived && !loadingInOut && <SaveDraftView workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} executionStatus={executionStatus} isDirty={props.isDirty} setIsDirty={props.setIsDirty} isVectorValidationRequired={isVectorValidationRequired} saveButtonStatus={props.saveButton} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} inputMetaData = {inputMetaData} showError={ showError}></SaveDraftView>}
+              { !props.isProjectArchived && !loadingInOut && <SaveDraftView workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} executionStatus={executionStatus} isDirty={props.isDirty} setIsDirty={props.setIsDirty} isVectorValidationRequired={isVectorValidationRequired} saveButtonStatus={props.saveButton} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} inputMetaData = {inputMetaData} showError={ showError} setOutputToggle={setOutputToggle} outputToggle={outputToggle}></SaveDraftView>}
               {showError && errorCounter > 0 && <HvButton category="semantic"><img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} /><HvTypography className={classes.ValidationErrorImg}>{t("ValidationError")}</HvTypography></HvButton>}
               {!props.isProjectArchived && !loadingInOut && <CalculateButton 
               outputToggle={outputToggle} inputMetaData={inputMetaData} setIsDirty={props.setIsDirty} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} isVectorValidationRequired={isVectorValidationRequired} taskId={props.taskId} newCalculateButtonVisible={newCalculateButtonVisible} setNewCalculateButtonVisible={setNewCalculateButtonVisible} handlePanelResponseData={handlePanelResponseData} setIsLoading={setIsLoading}/>}
@@ -284,7 +289,9 @@ function ComputingTaskControlPanelView(props) {
                           setTimeout(() => {
                             setOutputUpdate(false);
                           }, 10)
-                        }} />
+                        }} 
+                        checked={outputToggle}
+                        />
                         <HvTypography className={classes.switchStyle}>{t("PreviousOutput")}</HvTypography>
                       </div>}
                       <Search className={classes.alignRight} />

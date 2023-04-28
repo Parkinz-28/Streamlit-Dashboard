@@ -84,6 +84,8 @@ const useBinding = (props) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
         parameterValues.value.value = props.vectorGeneratorSource?.[parameterName]?.[index];
+        parameterValues.value.isBinding = true;
+        parameterValues.value.isVectorGenerated = true;
         setSelectedIndex(index)
         setSelectedParameterName(parameterValues?.displayName)
         setBindingItemData({ ...parameterValues })
