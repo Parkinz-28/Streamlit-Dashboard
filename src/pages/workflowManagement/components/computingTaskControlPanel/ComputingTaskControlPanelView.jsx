@@ -31,7 +31,7 @@ function ComputingTaskControlPanelView(props) {
     setInputData, setOutputData, loadingInOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, setNewCalculateButtonVisible,
     newCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleShowHideVectorGenerator, showVectorGenerator, inputMetaData, setInputMetaData,openConfirmationDialog, handleSaveConfirmation,
-    openSaveConfirmation, setSaveConfirmation, showOutputToggle,preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit } = useComputingTaskControlPanel(props);
+    openSaveConfirmation, setSaveConfirmation, showOutputToggle,preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle,outputUpdate, setOutputUpdate } = useComputingTaskControlPanel(props);
 
     
     const isVectorGenerated = Object.keys(inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {}).length > 0;
@@ -177,8 +177,7 @@ function ComputingTaskControlPanelView(props) {
   const classes = useStyles();
   const { t } = useTranslation();
   const [hidePopper, setHidePopper] = useState(true);
-  const [outputToggle, setOutputToggle] = useState(false);
-  const [outputUpdate, setOutputUpdate] = useState(false);
+
 
   const onScroll = (e) => {
     if (e.target.scrollTop) {

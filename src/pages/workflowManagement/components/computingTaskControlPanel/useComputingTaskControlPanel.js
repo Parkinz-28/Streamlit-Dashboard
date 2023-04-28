@@ -43,6 +43,8 @@ const useComputingTaskControlPanel = (props) => {
   const [preveseResponceData, setPreveseResponceData] = useState({});
   const [isMMTSubmit, setIsMMTSubmit] = useState(false);
   const { t } = useTranslation();
+  const [outputToggle, setOutputToggle] = useState(false);
+  const [outputUpdate, setOutputUpdate] = useState(false);
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
   */
@@ -133,6 +135,8 @@ const useComputingTaskControlPanel = (props) => {
 
   const handlePanelResponseData = (res, input) => {
     setModelData(initialData);
+    setOutputUpdate(false);
+    setOutputToggle(false);
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data?.length !== undefined) {
       let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
@@ -322,7 +326,7 @@ const useComputingTaskControlPanel = (props) => {
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
-    showOutputToggle,preveseResponceData,validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit
+    showOutputToggle,preveseResponceData,validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit,outputToggle, setOutputToggle,outputUpdate, setOutputUpdate
   };
 };
 
