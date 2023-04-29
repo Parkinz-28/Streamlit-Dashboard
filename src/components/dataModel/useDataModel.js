@@ -112,10 +112,9 @@ const useDataModel = (props) => {
       if (items.type == PARAMETER) {
         // items.props.forEach((prop, i) => {
         let prop = {...items.value};
-        if (!items.hasOwnProperty(BINDING)) {
           let isEnableTextbox = isEnabledTextBox(prop);
           if (isEnableTextbox) {
-            if(prop.isBinding){
+            if(prop?.isBinding){
               prop.value = resolveAlias(prop?.value,props.inputMetaData?.aliases)    
             }
             let ruleErrors = getValidationRuleErrors(prop, props.isVectorValidationRequired, props.checkError);
@@ -130,7 +129,7 @@ const useDataModel = (props) => {
             }
             passingErrorsToParameters(prop, ruleErrors);
           }
-        }
+
         // });
         if (length === index && param.length - 1 == ind) {
           props.setTriggerCalulate(!props.validateErrors);
@@ -299,19 +298,29 @@ const useDataModel = (props) => {
     updateModelJson(path, value, isValidate);
   };
 
-  const updateBindingDataInJson = (path, key, value)=>{
+  const updateBindingDataInJson = (path, key, value, isEmpty = false)=>{
     updateModelDataJson(path, key, value, modelData);
-    // path.splice(path.length - 1, 1, [IS_ERROR_MESSAGE]);
+    let key1 = path[0];
+    let key2 = path[1];
+    let rules = modelData[key1][key2]?.value?.validation_rules;
+    let isRequired = rules.filter(e => e.type === 'Required');
     let errorPath = path.join('.');
     errorPath=errorPath+'.' + IS_ERROR_MESSAGE;
     let errorPathIndex = pageErrorNodes.indexOf(errorPath);
-    if(errorPathIndex !== -1) {
-      pageErrorNodes.splice(errorPath,1);
+    if(isEmpty && isRequired.length > 0){
+      if(errorPathIndex === -1) {
+        pageErrorNodes.push(errorPath);
+      }
+      setPropValue(modelData, errorPath, [ERRORS_MESSAGES['Required']]);
+    }else{
+      if(errorPathIndex !== -1) {
+        pageErrorNodes.splice(errorPath,1);
+      }
+      setPropValue(modelData, errorPath, []);
     }
-    setPageErrorNodes(pageErrorNodes);
-    props.setErrorCounter(pageErrorNodes.length);
-    props.setShowError(pageErrorNodes.length ? true : false);
-    
+      setPageErrorNodes(pageErrorNodes);
+      props.setErrorCounter(pageErrorNodes.length);
+      props.setShowError(pageErrorNodes.length ? true : false);
   };
 
   
@@ -396,7 +405,11 @@ const sourceNodePathName = (item)=>{
   }
   
   const newPath = boundedPath?.split(".");
-  updateBindingDataInJson(newPath, "value", newValue);
+  if(sourceParamValue !== EMPTY_VAL){
+    updateBindingDataInJson(newPath, "value", newValue);
+  }else{
+    updateBindingDataInJson(newPath, "value", newValue,true);
+  }
   setUnitValue([]);
   handleIsDirty();
 };

@@ -1,4 +1,4 @@
-import { IS_ERROR_MESSAGE, BINDING, EMPTY_VAL } from "../constants";
+import { IS_ERROR_MESSAGE, EMPTY_VAL } from "../constants";
 
 const compareAndMeregeObjects = (obj1, obj2)=>{
   for (var key in obj2){
@@ -30,11 +30,9 @@ export const updateModelDataJson = (path, key, value, modelData)=>{
   } else {
     targetObj[key] = compareAndMeregeObjects(targetObj[key], value);
   };
-  if (key === BINDING) {
-    targetObj.value.value = getEvaluatedValue(value);
+  if (key === 'value' && targetObj[key].isBinding === true) {
     if (targetObj.hasOwnProperty(IS_ERROR_MESSAGE)) {
       delete targetObj[IS_ERROR_MESSAGE];
-    
     }
   }
 };
