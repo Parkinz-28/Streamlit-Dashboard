@@ -48,6 +48,27 @@ export const convertArrayToVector = (value) => {
   return str;
 }
 
+export const displayArrayToVector = (value) => {
+  var str;
+  if(typeof value === 'string' || typeof value === 'number'){
+    str = value
+  }
+  if (Array.isArray(value)) {
+    switch(typeof value[0]){
+    case "string":
+      str = value.join(",");
+      break
+    case "object":
+      str = value.map(innerArr => innerArr.join(',')).join(';');
+      break
+    case "number":
+      str = value.join(",");
+      break
+    }
+  }
+  return str;
+}
+
 export const checkVector = (item) => {
   if (item?.value && typeof item.value == 'object' && item?.value.length > 0) {
       return convertArrayToVector(item.value);

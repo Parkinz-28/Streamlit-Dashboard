@@ -53,7 +53,7 @@ const useVectorGenerator = (props) => {
             props.setInputMetaData(updatedInputMetaData);
             props.setVectorResults(generatedVectorValues);
             props.handleShowHideVectorGenerator(false);
-            if (Object.keys(updatedInputMetaData?.vectorGeneratorSource?.tabName1).length) {
+            if (isFormDirty) {
                 handleIsDirty();
             }
         }

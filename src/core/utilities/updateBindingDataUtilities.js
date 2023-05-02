@@ -23,6 +23,11 @@ export const updateModelDataJson = (path, key, value, modelData)=>{
     if(targetObj.hasOwnProperty(key2)){
       delete targetObj[key2];
     }
+    if (i === path.length - 1 && targetObj.hasOwnProperty(key)) {
+      if(value?.isBinding){
+        delete targetObj[key]?.[key2]
+      }
+    }
     targetObj = targetObj[key];
   }
   if (targetObj.hasOwnProperty(key)) {

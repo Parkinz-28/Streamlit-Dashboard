@@ -15,24 +15,21 @@ import { Accordion, AccordionDetails, AccordionSummary, InputAdornment } from "@
 import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
 import { OUTPUT, FLOAT, PARAMETER, AMPERSAND, MMT_TASKID } from "../../core/constants";
 import { ICONS } from "../../assets/icons/icons";
-// import useMinMaxDialog from "./useMinMaxDialog";
+import { displayArrayToVector } from "core/utilities/misc";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import { Down } from "@hitachivantara/uikit-react-icons";
 import { dataModelInputTypeEnum, taskExecutionStatus } from "../../core/enums";
 import EditTextModelPopUp from "./dataModelTable/EditTextModelPopUp";
-// import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
 import useDataModel from "./useDataModel";
 import DataBindingView from "./dataBinding/DataBindingView";
 import EditDataBindingPopup from "./dataBinding/EditDataBindingPopup"
 import SnackBarView from "../snackBar/SnackBarView";
-//import { useDispatch, useSelector } from "react-redux";
 import { resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { useSelector } from "react-redux";
 
 function DataModelTable(props) {
     const { t } = useTranslation();
-    //const dispatch = useDispatch();
 
     const {  updateModelJson,  showTextModel, handleEditTextClick, handleCancelDialog,
         editInputInfo, setShowTextModel,  updateBindingDataInJson, handleBinidngBtnClick, setOpenDataBindingDialog,
@@ -43,7 +40,6 @@ function DataModelTable(props) {
     const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const currentExecutingStatus = (workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Initiated || workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating);
     const isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)
-    //const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
 
     const getParameterData = () => {
         const data = props?.modelData;
@@ -174,7 +170,7 @@ function DataModelTable(props) {
                                             onClick={() => { handleBinidngBtnClick(parameter) }}
                                         ></HvButton>
                                         <HvInput
-                                            value={(tempText.groupIndex === groupIndex && tempText.index === index) ? tempText.value : parameter?.value?.value}
+                                            value={(tempText.groupIndex === groupIndex && tempText.index === index) ? displayArrayToVector(tempText.value) : displayArrayToVector(parameter?.value?.value)}
                                             defaultValue={parameter?.value?.value}
                                             className={styling.modelInputStyle}
                                             disableClear={true}
@@ -796,7 +792,6 @@ function DataModelTable(props) {
     const styling = useStyles();
     return (
         <>
-            {/* {Object.entries(props.modelData).map((e)=>(getAccordion(e)))} */}
             {getAccordion()}
             {showTextModel && <EditTextModelPopUp setIsDirty={props.setIsDirty} setShowTextModel={setShowTextModel} editInputInfo={editInputInfo} showTextModel={showTextModel} isProjectArchived={props.isProjectArchived} executionStatus={props.executionStatus} handleCancelDialog={handleCancelDialog} updateJson={updateModelJson} type={props.type} updateValue={updateValue} setTempText={setTempText} />}
             {openDataBindingDialog && <DataBindingView nodes={props.nodes} setOpenDataBindingDialog={setOpenDataBindingDialog} workspaceId={props.workspaceId} dataBindingNodes={props.dataBindingNodes} openDataBindingDialog={openDataBindingDialog} unitValue={unitValue} setUnitValue={setUnitValue} title={title} boundDataCallBack={boundDataCallBack}
