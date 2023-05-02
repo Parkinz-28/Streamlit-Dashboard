@@ -1,16 +1,17 @@
-import { CSVLink } from "react-csv";
+import Papa from 'papaparse';
 import {
     HvDialog,
     HvDialogActions,
     HvButton,
     HvDialogTitle,
     HvTypography,
-    HvLoading,
     HvDialogContent
 } from "@hitachivantara/uikit-react-core";
 import useExportToCSV from "./useExportToCSV";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
+import { OBJECT, VALUES, BIND_PARAM, GUIUNIT } from "../../../../../../../core/constants";
+import { getTimeandDate } from "../../../../../../../core/utilities/dateFormatUtilities";
 const useStyles = makeStyles((theme) => ({
 
     dialogPopUp: {
@@ -53,33 +54,59 @@ const useStyles = makeStyles((theme) => ({
 
 
 const ExportToCSV = (props) => {
-    const { onDownloadCloseClick, data, dataExport, downloadTime, getTimeandDate } = useExportToCSV(props);
+    const { onDownloadCloseClick, data, dataExport } = useExportToCSV(props);
     const styling = useStyles();
     const { t } = useTranslation();
 
-    const headers = [
-        { label: t("Parameter"), key: 'parameter' },
-        { label: t("Unit"), key: 'guiunit' },
-        { label: t("Value(s)"), key: 'value' }
+    let headers = [
+        { label: t("Parameter"), key: BIND_PARAM },
+        { label: t("Unit"), key: GUIUNIT },
+        { label: t("Value(s)"), key: VALUES }
     ]
 
+    const valArr= [];
     const checkedObject = Array.isArray(data) && data.filter(obj => obj.checked);
-    const csvData = Array.isArray(checkedObject) && checkedObject.map((v) => {
-        return {
-            parameter: v[0],
-            guiunit: v[1].guiunit,
-            value: v[1].VALUE
-        };
+    const csvData = Array.isArray(checkedObject) && checkedObject.map((v, index) => {
+        let temp = {};
+        temp.parameter = v[0];
+        temp.guiunit = v[1].guiunit;
+        if (typeof v[1].VALUE === OBJECT && v[1].VALUE !== null) {
+            v[1].VALUE.forEach((val, i) => {
+                    temp[VALUES + i] = val;
+                    if (i === 0) {
+                        headers[2].key = VALUES + i;
+                    } else {
+                        headers.push({ label: "", key: VALUES + i });
+                    }
+                    valArr.push(temp);
+            });
+        }
+        else {
+            temp.values = v[1].VALUE;
+            valArr.push(temp);
+        }
+        return temp;
     });
 
     const taskName = props.taskName;
-
-    const csvLink = {
-        filename: `${taskName}_${downloadTime}.csv`,
-        headers: headers,
-        data: csvData,
-    };
     
+    const downloadCsv = () => {
+        const csv = Papa.unparse({
+            fields: headers.map(h => h.label),
+            data: csvData.map(item => headers.map(h => item[h.key]))
+        },{ delimiter: ";" }); 
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `${taskName}_${getTimeandDate()}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+
     return (
         <>
             <HvDialog
@@ -104,9 +131,7 @@ const ExportToCSV = (props) => {
 
                 <HvDialogActions className={styling.dialogAction}>
                     <HvButton id="cancel" category="ghost" onClick={onDownloadCloseClick}>{t("Cancel")}</HvButton>
-                    <CSVLink {...csvLink} separator={";"} className={styling.csvLinkButton} onClick={() => getTimeandDate()}>
-                    <HvButton id="Export" category="primary">{t("Export")}</HvButton>
-                    </CSVLink>
+                    <HvButton id="Export" category="primary" onClick={downloadCsv}>{t("Export")}</HvButton>
                 </HvDialogActions>
             </HvDialog>
         </>
