@@ -562,8 +562,17 @@ const useWorkspaceCanvas = (props) => {
         },
       },
     }).then(res => {
-      //setting workspace again to remove copidFrom from the existing nodes on canvas
-      props.setCurrentWorkspace(res?.data?.fun_insert_task_instance[0].workspace_jsonb)
+      //setting nodes again to remove copidFrom from the existing nodes on canvas
+  
+      let newNodeData = res?.data?.fun_insert_task_instance[0]?.workspace_jsonb?.nodes
+      const newData = newNodeData.map(
+        element =>
+        (
+          { ...element, data: { ...element.data, textNodeHandler, setTaskNodeText, setTaskNodeId, setTaskNodeStatus } })
+      )
+      reactFlowInstance.setNodes(newData)
+
+
       setVariant(SUCCESS);
       setSnackMessage(t("WorkspaceSuccessMsg"));
       dispatch(setWorkSpaceMsg({ workSpaceMsg: t("WorkspaceSuccessMsg"), showWorkSpaceMsg: true, variant: SUCCESS }));
@@ -722,7 +731,7 @@ const useWorkspaceCanvas = (props) => {
           count: data.count,
           source: data.source,
           target: nodeId,
-          isSaved: false,
+          isSaved: true,
           markerEnd: data.markerEnd
         }
         reactFlowInstance?.addEdges(newEdgeObject)
@@ -946,6 +955,9 @@ const deleteNodes = (nodeID) => {
       function handleClickOutside(event) {
         if (ref.current && !ref.current.contains(event.target) && addText === true) {
           setAddText(false)
+        }
+        if(ref.current && !ref.current.contains(event.target)){
+          setAnchorEl(false)
         }
       }
       document.addEventListener("mousedown", handleClickOutside);

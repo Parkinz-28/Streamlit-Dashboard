@@ -213,6 +213,7 @@ const WorkSpaceCanvas = (props) => {
           deleteNodeConfirmation={deleteNodeConfirmation}
           deletNodeConfirmation={deletNodeConfirmation}
           deleteNodeConfirmationClose={deleteNodeConfirmationClose}
+          useCloseIfOutsideWindow={useCloseIfOutsideWindow}
         />}
       </div>
   );
