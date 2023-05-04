@@ -69,7 +69,7 @@ const EditTextModelPopUp = (props) => {
                             props.setTempText({value: value, index: props.index, groupIndex: props.groupIndex});
                             if(formValue !== value){
                                 props.updateValue(formValue, props.editInputInfo.groupKey, props.editInputInfo.valueKey, "value");
-                                props.updateJson(props.editInputInfo,formValue,true);
+                                props.updateJson({...props.editInputInfo,value:formValue},formValue,true);
                                 props.setIsDirty(true);
                             }
                             }
