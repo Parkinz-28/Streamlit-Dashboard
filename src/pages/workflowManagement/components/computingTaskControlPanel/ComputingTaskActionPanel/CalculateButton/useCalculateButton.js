@@ -101,6 +101,7 @@ const useCalculateButton = (props) => {
       "InputMetadata": inputMetaData,
     }
     setCalculating(true);
+    props.setShowOutputToggle(false);
     setExecutionStatus(taskExecutionStatus.Initiated);
     dispatch(setNodeExecutionStatus('Initiated'));
     var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.modelData?.input)));
