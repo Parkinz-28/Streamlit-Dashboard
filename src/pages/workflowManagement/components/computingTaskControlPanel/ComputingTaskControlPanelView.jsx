@@ -254,7 +254,7 @@ function ComputingTaskControlPanelView(props) {
           {props.taskId === MMT_TASKID && (executionStatus !== taskExecutionStatus.New && executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.NotSaved) ? (
             <div className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter}`}>
             <img src={ICONS.ATTHERATE} className={classes.iconStyle} />
-              <HvButton category="ghost" disabled={nodeLength.length > 0 ? false : true} onClick={() => onAddParameterClick()} startIcon={<Add />} className={classes.buttonsGroup}>
+              <HvButton category="ghost" disabled={!nodeLength.length > 0 || props.isProjectArchived} onClick={() => onAddParameterClick()} startIcon={<Add />} className={classes.buttonsGroup}>
                 {t("AddParameters")}
               </HvButton>
              {!nodeLength.length && <HvTypography variant="placeholderText">{t("NoTaskAvailableOnCanvas")}</HvTypography>}
