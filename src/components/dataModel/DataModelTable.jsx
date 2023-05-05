@@ -782,7 +782,7 @@ function DataModelTable(props) {
         },
         bindingStyle: {
             textDecoration: "none",
-            paddingRight: 30,
+            paddingRight: 40,
             fontSize: "small",
             textAlign: "right",
             width: 150,
