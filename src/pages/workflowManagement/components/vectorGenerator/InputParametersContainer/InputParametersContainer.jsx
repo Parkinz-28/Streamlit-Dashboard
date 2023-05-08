@@ -74,7 +74,7 @@ const InputParametersContainer = (props) => {
   const setVectorGeneratorSource = props.setVectorGeneratorSource;
   const setInputMetaData = props.setInputMetaData;
   const validateInput = props.validateInput;
-
+  const onRemoveParameterInput=props.onRemoveParameterInput;
   const sourceParameterNames = Object.keys(vectorGeneratorSource);
   const Parameters = sourceParameterNames.map((parameterName, index) => {
     const isLastParameterIndex = sourceParameterNames.length - 1;
@@ -119,6 +119,7 @@ const InputParametersContainer = (props) => {
                 modelData={props.modelData}
                 setSearchParams={props.setSearchParams}
                 handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
+                onRemoveParameterInput={onRemoveParameterInput}
                 isDirty={props.isDirty}
               />
             </>

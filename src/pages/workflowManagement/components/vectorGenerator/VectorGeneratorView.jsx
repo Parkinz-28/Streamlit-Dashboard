@@ -105,6 +105,7 @@ const VectorGeneratorView = (props) => {
     onLastParameterChange,
     onAddParameter,
     onAddParameterInput,
+    onRemoveParameterInput,
     onParameterInputValueChange,
     onRemoveParameter,
     onPreviewClick,
@@ -190,6 +191,7 @@ const VectorGeneratorView = (props) => {
             onParameterInputValueChange={onParameterInputValueChange}
             onLastParameterChange={onLastParameterChange}
             onAddParameterInput={onAddParameterInput}
+            onRemoveParameterInput={onRemoveParameterInput}
             onRemoveParameter={onRemoveParameter}
             nodes={props.nodes}
             workspaceId={props.workspaceId}

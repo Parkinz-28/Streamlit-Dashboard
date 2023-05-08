@@ -6,12 +6,20 @@ import {
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { Close } from "@hitachivantara/uikit-react-icons";
 import { MAX_CHAR_CTRL_PANAL_INPUT } from "core/constants";
 import Binding from "./Binding";
 
 const useStyles = makeStyles((theme) => ({
+  inputRemoveIconStyle: {
+    cursor: "pointer",
+    visibility: "hidden",
+    "&:hover": {
+      visibility: "visible",
+    },
+  },
   parameterInputStyle: {
-    width: 100,
+    width: 120,
     marginRight: "5px",
     marginBottom: "5px",
     display: "flex",
@@ -33,6 +41,16 @@ const useStyles = makeStyles((theme) => ({
     paddingLeft: 15,
     minWidth: 30,
   },
+  modelInputStyle: {
+    "& .HvBaseInput-input": {
+      marginRight: "0px",
+    },
+    "&:hover ": {
+      "& $inputRemoveIconStyle": {
+        visibility: "visible",
+      },
+    },
+  },
 }));
 
 const InputParameterValue = (props) => {
@@ -52,9 +70,11 @@ const InputParameterValue = (props) => {
   const setVectorGeneratorSource = props.setVectorGeneratorSource;
   const setInputMetaData = props.setInputMetaData;
   const validateInput = props.validateInput;
-  let isLastInput = props.vectorGeneratorSource[props.parameterName]?.length-1 === index;
+  const onRemoveParameterInput = props.onRemoveParameterInput;
+  let isLastInput =
+    props.vectorGeneratorSource[props.parameterName]?.length - 1 === index;
+  let hasOnlyOneInput = props.vectorGeneratorSource[props.parameterName]?.length === 1;
   const hasValue = displayValue?.toString()?.length > 0;
-
   return (
     <div className={classes.parameterInputStyle}>
       <Binding
@@ -91,12 +111,12 @@ const InputParameterValue = (props) => {
             borderColor: parameterValuseErrors?.[parameterName]?.includes(index)
               ? theme.hv.palette.accent.acce3
               : "",
-            width: 70,
+            width: 90,
             background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""}`,
           }}
           value={displayValue}
-          className={`${appStyles.inputDefaultStyle}`}
-          disableClear
+          className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle}`}
+          disableClear={true}
           readOnly={isBinding}
           onChange={(evt) =>
             props.onParameterInputValueChange(evt, parameterName, index)
@@ -106,6 +126,14 @@ const InputParameterValue = (props) => {
               props.onParameterInputValueChange(evt, parameterName, index);
             }
           }}
+          endAdornment={
+           !hasOnlyOneInput &&  (<Close
+              className={`${classes.inputRemoveIconStyle}`}
+              onClick={() => {
+                props.onRemoveParameterInput(parameterName, index);
+              }}
+            />)
+          }
         ></HvInput>
       </HvTooltip>
     </div>

@@ -89,6 +89,13 @@ const useVectorGenerator = (props) => {
         setIsFormDirty(true);
     }
 
+    const onRemoveParameterInput = (parameterName,index) => {
+        let parameterValues = vectorGeneratorSource[parameterName];
+        parameterValues.splice(index, 1);
+        setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
+        setIsFormDirty(true);
+    }
+
     const onParameterInputValueChange = (evt, parameterName, index) => {
         if (isNaN(evt.target.value))
             return;
@@ -190,6 +197,7 @@ const useVectorGenerator = (props) => {
         onLastParameterChange,
         onAddParameter,
         onAddParameterInput,
+        onRemoveParameterInput,
         onParameterInputValueChange,
         onRemoveParameter,
         onPreviewClick,
