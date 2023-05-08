@@ -219,3 +219,9 @@ export const COPIEDNOTSAVED = 'CopiedNotSaved'
 export const EMPTY_VECTOR_VALUES = "Some vectors are empty. Results may vary after dependency task(s) are recalculated."
 export const ALIASES = "aliases"
 export const MAX_TEXT_LIMIT =51;
+export const MCPCREEPAGE_ASYMMETRICAL_TASKID = 5;
+export const MCPCREEPAGE_SYMMETRICAL_TASKID = 6;
+export const ASYMMETRICAL = "Asymmetrical";
+export const SYMMETRICAL = "Symmetrical";
+export const URLBLOBIMAGE = "/BlobStorage/DownloadSLDImage";
+

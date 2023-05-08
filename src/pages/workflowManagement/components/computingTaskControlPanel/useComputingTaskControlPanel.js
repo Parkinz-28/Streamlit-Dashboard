@@ -45,6 +45,8 @@ const useComputingTaskControlPanel = (props) => {
   const { t } = useTranslation();
   const [outputToggle, setOutputToggle] = useState(false);
   const [outputUpdate, setOutputUpdate] = useState(false);
+  const [creepageVoltageSLD, setCreepageVoltageSLD] = useState(false);
+  
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
   */
@@ -319,9 +321,14 @@ const useComputingTaskControlPanel = (props) => {
     if (reason === CLICK_AWAY) return;
     setOpenSnack(false);
   };
-
+  const handleCreepageVoltageSLD = () => {
+    setCreepageVoltageSLD(true);
+  };
+  const handleCloseCreepageVoltageSLD = () => {
+    setCreepageVoltageSLD(false);
+  };
   return {
-    handleSnackClose,openSnack,variant,handleDiscardDraft,snackMessage,openConfirmationDialog,setConfirmationDialog, handleDraftBtnClick,handleVectorResults, modelData, anchorEl, open, panelToggle, calutating, displayPanel,
+    handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, handleSnackClose,openSnack,variant,handleDiscardDraft,snackMessage,openConfirmationDialog,setConfirmationDialog, handleDraftBtnClick,handleVectorResults, modelData, anchorEl, open, panelToggle, calutating, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
