@@ -4,10 +4,15 @@ import { GET_ALL_PROJECTS_STAGES } from "../../../../core/services/dataService/w
 import { useEffect, useState } from "react";
 import ROUTECONTANT from "../../../../core/routeConstants";
 import { STAGE, STUDY } from "../../../../core/constants";
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import { setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "../../useWorkspaceManagementSlice"
+import { useTranslation } from 'react-i18next';
+
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
   const { urlProjectId, studyShortName, projectStage } = useParams();
+  const dispatch = useDispatch();
+  const { t } = useTranslation();
   let navigate = useNavigate();
   const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
   const stages = [];
@@ -23,7 +28,7 @@ const useWorkspaceHeader = (props) => {
   }, [props.selectedStudies]);
 
   const handleStudyTabsChange = (e, data, index) => {
-    props.setShowPaneContext(false)
+    props.setShowPaneContext(false);
     if(props.isDirty=== true) {
       props.handleConfirmationModal();
       props.setClicked(prevState => ({
@@ -41,13 +46,13 @@ const useWorkspaceHeader = (props) => {
         props.setStudy(data);
         if (!props.saveButton) {
           if (data?.study_id !== props.studyId) {
-            props.studyOrStageChange(STUDY);
+            props.headerChangeHandler(STUDY);
             props.setIndex(index)
           }
         }  else {
           props.setSelection(index)
           props.setStudyId(data.study_id);
-          navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${data.short_name}`)
+          navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${data.short_name}/V${workSpaceSliceInfo?.majorVersion}`)
         }
       }
     }
@@ -65,7 +70,7 @@ const useWorkspaceHeader = (props) => {
       }));
       if (props.stage !== selection.data) {
         props.setTempStage(selection.data);
-        props.studyOrStageChange(STAGE);
+        props.headerChangeHandler(STAGE);
       }
     }
     else {
@@ -74,7 +79,7 @@ const useWorkspaceHeader = (props) => {
       if (!props.saveButton) {
         if (props.stage !== selection.data) {
           props.setTempStage(selection.data);
-          props.studyOrStageChange(STAGE);
+          props.headerChangeHandler(STAGE);
         }
       } else {
         props.setStage(selection.data);
@@ -82,11 +87,10 @@ const useWorkspaceHeader = (props) => {
       }
       props.setOpenDrawer(false);
       props.setPanel(false);
-      navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}/${studyShortName}`)
+      navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
     }
     }
     
-
   stageData?.project_stage.map((data) => {
     stages.push({
       label: data?.description,
@@ -95,6 +99,26 @@ const useWorkspaceHeader = (props) => {
     });
   });
 
-  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName };
+  const handleVersionCreation = ()=>{
+    if (!props.saveButton || props.isDirty) { 
+      props.headerChangeHandler(true);
+    }else{
+      dispatch(setShowVersionPopup(true));
+    }
+  }
+
+  const handleVersionChange = (selectedVersion)=>{
+   if(selectedVersion && selectedVersion !== undefined){
+      const ver = selectedVersion?.label.split(" ");
+      if (!props.saveButton) { 
+        props.headerChangeHandler(t("newVersion"), ver[1]);
+      }else{
+        dispatch(setSelectedDropdownVersion(ver[1]));
+        dispatch(setMajorVersion(ver[1]));
+      }
+    }
+  };
+
+  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName, handleVersionCreation, workSpaceSliceInfo, handleVersionChange };
 }
 export default useWorkspaceHeader;

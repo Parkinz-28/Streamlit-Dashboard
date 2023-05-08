@@ -303,5 +303,10 @@
     "deleteDependencyTitle":"Cant delete task due to dependencies",
     "deleteDependencyMessage":"This task cannot be deleted because it is a dependency (has been used as data-binding sources) of other Tasks",
     "cancelPopup":"CANCEL",
-    "creepageVoltageSLD" : "Creepage Voltage SLD"
+    "creepageVoltageSLD" : "Creepage Voltage SLD",
+    "newVersion": "New Version",
+    "newVersionMsg": "Do you want to copy the tasks and data in this flow as a template to the new version?",
+    "emptyVersion":  "Create Empty Version",
+    "basedVersion": "Create Based on this Version"
+
 }

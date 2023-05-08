@@ -6,9 +6,9 @@ import { taskNodeTypes } from "../../../../core/enums";
 import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
-import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT} from "../../../../core/constants";
+import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { checkCopiedNodeStatus,setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState} from "../../useWorkspaceManagementSlice";
+import { checkCopiedNodeStatus,setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState, setShowVersionPopup, setSelectedDropdownVersion, setMajorVersion} from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
@@ -61,6 +61,7 @@ const useWorkspaceCanvas = (props) => {
   const [dataBindingNodes, setDataBindingNodes] = useState(props?.currentWorkspace?.workspace_jsonb?.nodes);
   const [selectedStudyIndex, setSelectedStudyIndex] = useState(-1);
   const [navigationNode, setNavigationNode] = useState();
+  const [versionValue,  setVersionValue] = useState();
   const Navigate = useNavigate();
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? SIMPLE_POPPER : undefined;
@@ -861,9 +862,12 @@ const deleteNodes = (nodeID) => {
     }
     }
   }
-  const studyOrStageChange = (label) => {
+  const headerChangeHandler = (label, val="") => {
     setStudyOrStageLabel(label)
     setConfirmationDialog(true);
+    if(val !== ""){
+      setVersionValue(val);
+    }
   }
 
   const undoUnsavedBindingConnections = () => {
@@ -891,7 +895,7 @@ const deleteNodes = (nodeID) => {
       else if(clicked.isStageClicked) {
         props.setStage(stageData);
         props.setStudyFlag(!props.studyFlag);
-        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}`)
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
       }
       else if(clicked.isNodeClicked) {
         props.setSearchParams({expand: navigationNode?.data?.label?.toLowerCase()})
@@ -899,7 +903,14 @@ const deleteNodes = (nodeID) => {
       else if(clicked.isStudyClicked) {
         setSelection(index);
         props.setStudyId(study.study_id);
-        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
+      }
+      else if(typeof studyOrStageLabel  === "boolean"){
+        dispatch(setShowVersionPopup(studyOrStageLabel));
+      }
+      else if(studyOrStageLabel === t("newVersion")){
+        dispatch(setSelectedDropdownVersion(versionValue));
+        dispatch(setMajorVersion(versionValue));
       }
     }
     else {
@@ -910,7 +921,14 @@ const deleteNodes = (nodeID) => {
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
         props.setStudyId(study.study_id);
-        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
+      }
+      if(typeof studyOrStageLabel  === "boolean"){
+        dispatch(setShowVersionPopup(studyOrStageLabel));
+      }
+      if(studyOrStageLabel === t("newVersion")){
+        dispatch(setSelectedDropdownVersion(versionValue));
+        dispatch(setMajorVersion(versionValue));
       }
       props.setStudyFlag(!props.studyFlag)
     }
@@ -939,11 +957,18 @@ const deleteNodes = (nodeID) => {
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
         props.setStudyId(study.study_id);
-        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
       }
       props.setStudyFlag(!props.studyFlag)
       if (workSpaceSliceInfo.projectIconClick) {
         Navigate(`/${ROUTECONTANT.PROJECT}`)
+      }
+      if(typeof studyOrStageLabel  === "boolean"){
+        dispatch(setShowVersionPopup(studyOrStageLabel));
+      }
+      if(studyOrStageLabel === t("newVersion")){
+        dispatch(setSelectedDropdownVersion(versionValue));
+        dispatch(setMajorVersion(versionValue));
       }
     }
     dispatch(setProjectIconClick(false));
@@ -1033,7 +1058,7 @@ const deleteNodes = (nodeID) => {
     onPanMovement,
     openTextNode,
     textNodeHandler,
-    studyOrStageChange,
+    headerChangeHandler,
     openConfirmationDialog,
     setConfirmationDialog,
     handleSaveConfirmation,

@@ -103,7 +103,7 @@ const WorkSpaceCanvas = (props) => {
     keydownHandler,
     onPanMovement,
     openTextNode,
-    studyOrStageChange,
+    headerChangeHandler,
     openConfirmationDialog,
     setConfirmationDialog,
     handleSaveConfirmation,
@@ -141,7 +141,7 @@ const WorkSpaceCanvas = (props) => {
   return (
       <div className={classes.visible} tabIndex={0} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
         <WorkspaceHeaderView setClicked={setClicked} setShowPaneContext={setShowPaneContext} isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} setTempStage={setTempStage} studyFlag={props.studyFlag}
-          setStudyFlag={props.setStudyFlag} setStudy={setStudy} studyOrStageChange={studyOrStageChange} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} selectedStudyIndex={props.selectedStudyIndex} isProjectArchived={props.isProjectArchived} initialClickedData={props.initialClickedData}/>
+          setStudyFlag={props.setStudyFlag} setStudy={setStudy} headerChangeHandler={headerChangeHandler} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} selectedStudyIndex={props.selectedStudyIndex} isProjectArchived={props.isProjectArchived} initialClickedData={props.initialClickedData}/>
         <ReactFlowProvider >
           <div className={classes.wrapperStyle}>
             <div className={classes.flowStyle}>
