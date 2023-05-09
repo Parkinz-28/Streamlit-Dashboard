@@ -303,8 +303,7 @@ function DataModelTable(props) {
                                 updateModelJson(parameter.tolPctMin, value, true);
                             }}
                             endAdornment={<InputAdornment
-                                className={styling.percentageIcon}
-                                onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}>%</InputAdornment>}
+                                className={styling.percentageIcon}>%</InputAdornment>}
                         />
                         <HvInput
                             className={styling.inputMaxBoxContainer}
@@ -321,8 +320,7 @@ function DataModelTable(props) {
                                 updateModelJson(parameter.tolPctMax, value, true);                                
                             }}
                             endAdornment={<InputAdornment
-                                className={styling.percentageIcon}
-                                onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}>%</InputAdornment>}
+                                className={styling.percentageIcon}>%</InputAdornment>}
                         />
                     </div>}
                 
