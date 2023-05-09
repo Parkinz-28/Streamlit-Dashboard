@@ -131,6 +131,7 @@ const useComputingTaskControlPanel = (props) => {
 
   const handleApiResponse = (res) => {
     handlePanelResponseData(res, null);
+    setIsLoading(false);
   }
 
   const handlePanelResponseData = (res, input) => {

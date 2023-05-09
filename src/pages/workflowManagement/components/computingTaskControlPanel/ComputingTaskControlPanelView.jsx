@@ -128,7 +128,10 @@ function ComputingTaskControlPanelView(props) {
     loader: {
       height: "100%"
     },
-
+    loaderMMT: {
+      height: "100%",
+      marginTop: "70px"
+    },
     ValidationErrorImg: {
       color: theme.hv.palette.accent.acce3,
     },
@@ -251,12 +254,17 @@ function ComputingTaskControlPanelView(props) {
               </HvTooltip>
             </div>
           </HvContainer>
-          {props.taskId === MMT_TASKID && (executionStatus !== taskExecutionStatus.New && executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.NotSaved) ? (
+          {props.taskId === MMT_TASKID && (!isLoading && executionStatus !== taskExecutionStatus.New && executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.NotSaved) ? (
             <div className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter}`}>
+             {isLoading || executionStatus === taskExecutionStatus.Uninitialized? (<HvLoading className={classes.loaderMMT} />) : 
+              (
+              <>
             <img src={ICONS.ATTHERATE} className={classes.iconStyle} />
               <HvButton category="ghost" disabled={!nodeLength.length > 0 || props.isProjectArchived} onClick={() => onAddParameterClick()} startIcon={<Add />} className={classes.buttonsGroup}>
                 {t("AddParameters")}
               </HvButton>
+              </>
+              )}
              {!nodeLength.length && <HvTypography variant="placeholderText">{t("NoTaskAvailableOnCanvas")}</HvTypography>}
             </div>
           ) : (
@@ -305,7 +313,7 @@ function ComputingTaskControlPanelView(props) {
         </HvPanel>
       }
       {openSaveConfirmation && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openSaveConfirmation} setConfirmationMsg={setSaveConfirmation} messageId={t("UnSavedCanvas")} />}
-      {openMinMaxDialog && <MinMaxDialogView open={openMinMaxDialog} closeDialog={closeMinMaxDialog} nodes={props.nodes} taskId={props.taskId} workspaceId={props.workspaceId} taskInstanceId={props.taskInstanceId} handleApiResponse={handleApiResponse} setIsMMTSubmit={setIsMMTSubmit}/> } 
+      {openMinMaxDialog && <MinMaxDialogView open={openMinMaxDialog} closeDialog={closeMinMaxDialog} nodes={props.nodes} taskId={props.taskId} workspaceId={props.workspaceId} taskInstanceId={props.taskInstanceId} handleApiResponse={handleApiResponse} setIsMMTSubmit={setIsMMTSubmit} setIsLoading={setIsLoading}/> } 
 
       {showVectorGenerator && <VectorGeneratorView modelData={modelData} setIsDirty={props.setIsDirty} modelInput={modelData.input} handleShowHideVectorGenerator={handleShowHideVectorGenerator} setVectorResults={handleVectorResults} setInputMetaData={setInputMetaData} inputMetaData={inputMetaData} nodes={props.nodes} workspaceId={props.workspaceId} setSearchParams={props.setSearchParams}></VectorGeneratorView>}
 

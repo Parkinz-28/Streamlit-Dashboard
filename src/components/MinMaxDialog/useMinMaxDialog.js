@@ -321,6 +321,7 @@ const useMinMaxDialog = (props) => {
             props.setIsMMTSubmit(true)
                getToken(instance, sasApiRequest).then((data) => {
                    const token = data?.accessToken;
+                   props.setIsLoading(true);
                    postUpdateMinMaxToleranceRequest(token, payload)
                        .then((response) => {
                            props.handleApiResponse(response);
