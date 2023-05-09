@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useRef } from "react"
 import ContextMenu from "../ContextMenu/ContextMenu";
 import { EXPAND } from "../../../../core/constants";
+import IntAggNode from "../../../../components/IntAggNodes/IntAggNode"
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
@@ -175,6 +176,7 @@ const WorkSpaceCanvas = (props) => {
                 deleteKeyCode={null}
                 nodesDraggable={!props.isProjectArchived}
               >
+                 <IntAggNode selected={true} dataChanged={false} studyName={"MCP"} />
                 <Background />
                 {!props.isProjectArchived && <><Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
                 {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
