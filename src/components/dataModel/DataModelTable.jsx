@@ -189,7 +189,7 @@ function DataModelTable(props) {
                                                     className={styling.inputEditIconStyle}
                                                     onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}
                                                 />}/></div>) : !parameter?.value?.isVectorGenerated ?
-                                                <div className={styling.bindingBackground}>
+                                                <div className={[(parameter.isErrorMessages && parameter.isErrorMessages.length) == true ? styling.rightBase :styling.bindingBackground]}>
                                                 <HvTooltip
                                                     className={`${styling.bindingBtnStyle}`}
                                                     title={
@@ -206,7 +206,7 @@ function DataModelTable(props) {
                                                         }}>
                                                         {AMPERSAND}</HvTypography>
                                                 </HvTooltip>
-                                                <HvTypography variant="link" className={styling.bindingStyle}>
+                                                <HvTypography variant="link" className={[(parameter.isErrorMessages && parameter.isErrorMessages.length) == true ? styling.inputLinkStyle :styling.bindingStyle]}>
                                                     <HvOverflowTooltip data={boundedValue(parameter)} />
                                                 </HvTypography></div> : 
                                                 <div className={styling.bindingBtn}>
@@ -401,7 +401,6 @@ function DataModelTable(props) {
         bindingBackground: {
             display: "flex",
             alignItems: "center",
-            height: 31,
             width: 221,
             justifyContent: "right",
             background: theme.hv.palette.semantic.sema7,
@@ -489,13 +488,15 @@ function DataModelTable(props) {
         bindingBtnStyle: {
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
             textDecoration: "none",
-            height: 32,
+            height: 30,
             display: "flex",
             alignContent: "center",
             flexWrap: "wrap",
             paddingLeft: 23,
             fontSize: "small",
-            flex: "auto"
+            flex: "auto",
+            paddingRight: 23,
+            background: theme.hv.palette.semantic.sema7
         },
         singleOutTextbox: {
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -592,7 +593,8 @@ function DataModelTable(props) {
             "& .HvBaseInput-input": {
                 textAlign: 'right',
                 marginLeft: 5,
-                marginRight: 5
+                marginRight: 5,
+                marginTop: -2
             },
             "& .HvBaseInput-root": {
                 "& .HvBaseInput-inputRoot": {
@@ -604,16 +606,16 @@ function DataModelTable(props) {
             },
         },
         inputMinBoxContainer: {
-            width: "70px",
+            width: "80px",
             borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         },
         inputMaxBoxContainer: {
             paddingLeft: "3px",
-            width: "65px",
+            width: "75px",
             borderRight: `${theme.hv.palette.atmosphere.atmo4}`,
         },
         percentageIcon: {
-            padding: "3px",
+            padding: "3.5px",
             marginRight: "-12px",
             alignSelf: "center",
         },
@@ -736,6 +738,8 @@ function DataModelTable(props) {
         rightBase: {
             display: "flex",
             justifyContent: 'flex-end',
+            paddingRight:"12px",
+            paddingLeft:'10px',
             height: "32px",
             alignItems: 'center',
             borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -754,6 +758,14 @@ function DataModelTable(props) {
                     background: theme.hv.palette.atmosphere.atmo3
                 }
             }
+        },
+        inputLinkStyle: {
+            textDecoration: "none",
+            paddingRight: 40,
+            fontSize: "small",
+            textAlign: "right",
+            width: 150,
+            color: theme.hv.palette.accent.acce1
         },
         inputInlineEdit: {
             display: "flex",

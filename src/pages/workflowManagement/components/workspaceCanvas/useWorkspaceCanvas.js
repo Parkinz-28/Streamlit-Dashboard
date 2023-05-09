@@ -68,6 +68,7 @@ const useWorkspaceCanvas = (props) => {
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [contextEvent,setContextEvent] = useState();
+  const [isSelectedNode,setIsSelectedNode] = useState('');
   const initialClickedData = {
     isDrawerClicked: false,
     isTextLabelClicked: false,
@@ -372,7 +373,8 @@ const useWorkspaceCanvas = (props) => {
 
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
-    if(isDirty === true) {
+    if(isDirty === true && isSelectedNode != node.id) {
+      setIsSelectedNode(node.id);
       setConfirmationModalTrue();
       setClicked(prevState => ({
         ...initialClickedData,
@@ -385,6 +387,7 @@ const useWorkspaceCanvas = (props) => {
     }
     else {
       if (node.type !== taskNodeTypes.text) {
+        setIsSelectedNode(node.id);
         props.setSearchParams({ expand: node?.data?.label.toLowerCase() })
         props.nodeSelection(node);
       }
