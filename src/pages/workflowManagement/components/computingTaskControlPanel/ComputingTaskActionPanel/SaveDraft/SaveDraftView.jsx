@@ -4,6 +4,7 @@ import useSaveDraft from "./useSaveDraft";
 import SnackBarView from "../../../../../../components/snackBar/SnackBarView";
 import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
 import { useTranslation } from 'react-i18next';
+import {COPIEDNOTSAVED} from "../../../../../../core/constants";
 
 const SaveDraftView = (props)=>{
   const { t } = useTranslation();
@@ -11,7 +12,7 @@ const SaveDraftView = (props)=>{
           handleSaveConfirmation, openConfirmationDialog, setConfirmationDialog} = useSaveDraft(props);
 
   return(<>
-    <HvButton id="my-draft-button" category="ghost" startIcon={<Save />} aria-label="Save" onClick={handleSaveDraftClick} disabled={!props.isDirty} >{t("SaveDraft")}</HvButton>
+    <HvButton id="my-draft-button" category="ghost" startIcon={<Save />} aria-label="Save" onClick={handleSaveDraftClick} disabled={props.executionStatus === COPIEDNOTSAVED ? false: !props.isDirty} >{t("SaveDraft")}</HvButton>
     {openConfirmationDialog && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} />}
     <SnackBarView
         openSnack={openSnack}

@@ -31,10 +31,13 @@ const useSaveDraft = (props)=>{
   };
 
   useEffect(() => {
-    if (workSpaceSliceInfo?.saveDraftFunction === null){
-        dispatch(saveDraftFunction(simulateDraftButtonClickEvent));
+    if (props.saveButtonStatus && props.isDirty) {
+      saveApiHandler()
     }
-  }, [workSpaceSliceInfo?.saveDraftFunction]);
+    if (workSpaceSliceInfo?.saveDraftFunction === null) {
+      dispatch(saveDraftFunction(simulateDraftButtonClickEvent));
+    }
+  }, [props.saveButtonStatus, workSpaceSliceInfo?.saveDraftFunction]);
   
   
   // saveApi call
@@ -47,7 +50,7 @@ const useSaveDraft = (props)=>{
           task_instance_id: props.taskInstanceId,
           workspace_id: props.workspaceId,
           inputjsonbui: cleanedInputData,
-          input_metadata: inputMetaData
+          input_metadata: props?.inputMetaData ? props?.inputMetaData : {}
         }
       }).then(async res => {
         setVariant(SUCCESS);
@@ -68,6 +71,9 @@ const useSaveDraft = (props)=>{
     }
     else{
       saveApiHandler();
+    }
+    if(props.outputToggle){
+      props.setOutputToggle(false);  //seting outputToggle to false if it's true
     }
   };
 

@@ -165,7 +165,7 @@ const MinMaxDialogView = (props) => {
         taskSelected, parametercheckedChange,
         loading, openConfirmationDialog,
         setConfirmationDialog,
-        onConfirmationClick
+        onConfirmationClick, handlePanel
     } = useMinMaxDialog(props);
 
     const styling = useStyles();
@@ -210,7 +210,7 @@ const MinMaxDialogView = (props) => {
                         </HvGrid>
                     </AccordionSummary>
                     <AccordionDetails className={styling.dataAccordionTable}>
-                        {Object.values(group).map(parameter => parameter.type === PARAMETER && getCheckBoxAndParameter(parameter))}
+                    {Object.values(group).sort((a, b) => a.order - b.order).filter((e)=>(e.type=== PARAMETER)).sort((a,b)=>(a.order -b.order)).map((parameter)=>getCheckBoxAndParameter(parameter))}
                     </AccordionDetails>
                 </Accordion>
             )
@@ -308,7 +308,7 @@ const MinMaxDialogView = (props) => {
                     </HvDialogContent>
                     <HvDialogActions >
                         <HvButton id="cancel" category="ghost" onClick={onMinMaxCloseClick}>{t("Cancel")}</HvButton>
-                        <HvButton id="Submit" category="primary" type="submit">{t("SubmitBtnLabel")}</HvButton>
+                        <HvButton id="Submit" category="primary" type="submit" onClick={onSubmit}>{t("SubmitBtnLabel")}</HvButton>
                     </HvDialogActions>
                 </form>
             </HvDialog>

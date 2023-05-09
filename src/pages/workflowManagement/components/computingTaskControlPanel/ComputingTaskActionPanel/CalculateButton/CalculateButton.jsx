@@ -6,7 +6,7 @@ import { Download, Play, Report, Add } from "@hitachivantara/uikit-react-icons";
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
 import { taskExecutionStatus } from "../../../../../../core/enums";
-import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, TASKID } from "../../../../../../core/constants";
+import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, MMT_TASKID } from "../../../../../../core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import { SnackBarView } from "../../../../../../components";
 import styled, { keyframes } from 'styled-components';
@@ -114,10 +114,10 @@ function CalculateButton(props) {
     return (
         <>
             {!calculating && <>
-                {props.newCalculateButtonVisible? <HvButton category="ghost" startIcon={<Add/>} aria-label={t("Add")} onClick={enableInputControlPanel} disabled={props.taskId === TASKID ? true : false}>
+                {props.newCalculateButtonVisible? <HvButton category="ghost" startIcon={<Add/>} aria-label={t("Add")} onClick={enableInputControlPanel}>
                     {t("NewCalculation")}
-                </HvButton> : <HvButton category="ghost" startIcon={<Play />} aria-label={t("Play")} onClick={handleCalculate} disabled={props.taskId === TASKID ? true : false}>
-                    {t("Calculate")}
+                </HvButton> : <HvButton category="ghost" startIcon={<Play />} aria-label={t("Play")} onClick={handleCalculate} disabled={(props.taskId === MMT_TASKID && executionStatus !== taskExecutionStatus.New && executionStatus === taskExecutionStatus.Uninitialized) || props.outputToggle? true : false || !props.isDirty}>
+                    {t("Calculate")} 
                 </HvButton> }
                 <HvButton category="semantic" className={classes.splitter}>
                 </HvButton>

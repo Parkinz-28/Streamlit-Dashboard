@@ -12,7 +12,14 @@ const initialState = {
     saveButton:null,
     removeUnsavedEdges:null,
     setTaskNodeFunc: null,
-    saveDraftFunction:null
+    saveDraftFunction:null,
+    copiedNodeStatus:'Not saved',
+    conformationPopUpState:{popupMessage:"", popupTitle:""},
+    nodeStatus:'',
+    majorVersion: null,
+    allVersions: [],
+    selectedDropDownVersion: "",
+    showVersionPopup: false
 }
 
 export const workspaceManagementSlice = createSlice({
@@ -50,7 +57,28 @@ export const workspaceManagementSlice = createSlice({
         },
         saveDraftFunction: (state, action) => {
             state.saveDraftFunction = action.payload;
-        }, 
+        },
+        checkCopiedNodeStatus: (state, action) => {
+            state.copiedNodeStatus = action.payload
+        },
+        conformationPopUpState: (state, action) => {
+            state.conformationPopUpState = action.payload;
+        },
+        setNodeExecutionStatus: (state, action) => {
+            state.nodeStatus = action.payload;
+        },
+        setAllVersions: (state, action) => {
+            state.allVersions = action.payload;
+        },
+        setMajorVersion: (state, action) => {
+            state.majorVersion = action.payload;
+        },
+        setSelectedDropdownVersion: (state, action) => {
+            state.selectedDropDownVersion = action.payload;
+        },
+        setShowVersionPopup:(state, action)=>{
+            state.showVersionPopup = action.payload;
+        }
     }
 });
 
@@ -65,7 +93,14 @@ export const {
     saveButton,
     removeUnsavedEdges,
     setTaskNodeFunc,
-    saveDraftFunction
+    saveDraftFunction,
+    checkCopiedNodeStatus,
+    conformationPopUpState,
+    setNodeExecutionStatus,
+    setAllVersions,
+    setMajorVersion,
+    setSelectedDropdownVersion,
+    setShowVersionPopup
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

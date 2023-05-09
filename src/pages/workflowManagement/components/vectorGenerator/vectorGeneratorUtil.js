@@ -1,4 +1,4 @@
-import { INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME } from "../../../../core/constants";
+import { INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END } from "../../../../core/constants";
 
 export const getFilteredParameters = (taskParameters, existingParameters) => {
   const Names = Object.keys(existingParameters);
@@ -66,15 +66,22 @@ export const getParameterVectorValues = (parameterInputs) => {
   return outputArray;
 }
 
+export const dispalyNullIndicator = (source) => {
+  const vectorGenerator = Object.values(source).map((param) => param.filter((value) => value.toString() === '--')).filter((param) => param.length > 0);
+  return vectorGenerator.length > 0;
+}
+
 export const getParameterVectors = (source) => {
-  const vectorGenerator = Object.values(source);
+  const vectorGenerator = Object.values(source).map((param) => param.filter((value) => value.toString() != '--')).filter((param) => param.length > 0);
   let prameterVectors = getParameterVectorValues(vectorGenerator);
   let vectorValues = [];
   Object.keys(source).forEach((key, index) => {
-    vectorValues.push({
-      parameterName: key,
-      parameterVectorValue: prameterVectors[index]
-    })
+    if (prameterVectors[index]) {
+      vectorValues.push({
+        parameterName: key,
+        parameterVectorValue: prameterVectors[index]
+      })
+    }
   });
   return vectorValues
 }
@@ -89,11 +96,14 @@ export const updateParameterValues = (modelData, vectorresults) => {
           if (item?.value?.isVectorGenerated === true) {
             item.value.value = '';
             item.value.isVectorGenerated = false;
+            item.value.isBinding = false;
           }
         }
         if (inputParameterNames.includes(item.displayName)) {
           const param = vectorresults.find((param) => param.parameterName === item.displayName)
+          item.value.isBinding = param.parameterVectorValue.includes(ALIAS_START)
           delete item.binding
+          delete item.isErrorMessages;
           item.value.value = param.parameterVectorValue;
           item.value.isVectorGenerated = true;
         }
@@ -107,21 +117,20 @@ export const updateParameterValues = (modelData, vectorresults) => {
 }
 
 export const hasAnyDuplicateValues = (inputs) => {
-  inputs = inputs?.map((input)=>{
-   return input.toString();
+  inputs = inputs?.map((input) => {
+    return input.toString();
   })
   return (new Set(inputs)).size !== inputs.length;
 }
 
-export const isValidForm = (vectorGeneratorSource, formErrors) => {
-  const isGeneratorHasAnyInputs = Object.keys(vectorGeneratorSource || {}).length > 0;
+export const isValidForm = (formErrors) => {
   const hasAnyErrors = Object.keys(formErrors || {}).length > 0;
-  return (isGeneratorHasAnyInputs && !hasAnyErrors)
+  return !hasAnyErrors
 }
 
 export const getParameterErrorIfAny = (parameterValues) => {
   const anyBlanks = parameterValues?.find((param) => param === '');
-  const isNotNumber = parameterValues?.filter((param) => isNaN(param));
+  const isNotNumber = parameterValues?.filter((param) => isNaN(param)).filter((param) => !param.includes(ALIAS_START)).filter((param) => !param.includes('--'));
 
   if (anyBlanks !== undefined)
     return INVALID_INPUT;
@@ -167,6 +176,34 @@ export const checkEmptyValidations = (inputArrya) => {
   return duplicate;
 }
 
+export const resolveTooltipAliases = (parameterName, inputMetaData) => {
+  const bindingKey = parameterName.replace("[[","").replace("]]","");
+  return inputMetaData?.aliases?.[bindingKey]?.path
+}
+
+export const getAliasesData = (parameterName, inputMetaData) => {
+  const bindingKey = parameterName.replace("[[","").replace("]]","");
+  const path = inputMetaData?.aliases?.[bindingKey]?.path;
+  const value = inputMetaData?.aliases?.[bindingKey]?.sourceValue;
+  const sourceNodeId = inputMetaData?.aliases?.[bindingKey]?.sourceNodeId;
+  const sourceUnit = inputMetaData?.aliases?.[bindingKey]?.sourceUnit;
+  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit };
+}
+
+export const addBindingToMetaData = (inputMetaData, setInputMetaData, binding, nodeId, targetValue, sourceParamUnitValue = "") => {
+  const aliases = inputMetaData?.aliases || {}
+  const newKey = Object.keys(aliases).length === 0 ? 'V1' : `V${+Object?.keys(aliases)?.pop()?.replace("V","")+1}`;
+  const aliasesData = {
+    sourceNodeId: parseInt(nodeId),
+    path: binding,
+    sourceValue: targetValue,
+    origin: "output",
+    sourceUnit: sourceParamUnitValue
+  }
+  setInputMetaData({...inputMetaData, aliases: {...inputMetaData.aliases, [newKey]: aliasesData}})
+  return newKey
+}
+
 export const updateAllInputsValidations = (vectorgeneratorSource) => {
   let formerrors = {};
   let paramerterValueErrors = {};
@@ -191,11 +228,11 @@ export const updateAllInputsValidations = (vectorgeneratorSource) => {
 }
 
 export const formatInputMetaData = (data) => {
-  if(data?.vectorGeneratorSource){
-    let inputMetaData= data?.vectorGeneratorSource[DEFAULTVECTORTABNAME];
+  if (data?.vectorGeneratorSource) {
+    let inputMetaData = data?.vectorGeneratorSource[DEFAULTVECTORTABNAME];
     Object.keys(inputMetaData).forEach((key, index) => {
-      inputMetaData[key]=inputMetaData[key].map((value)=>{
-        if(!isNaN(value)){
+      inputMetaData[key] = inputMetaData[key].map((value) => {
+        if (!isNaN(value)) {
           return parseFloat(value);
         }
         return value;
@@ -204,3 +241,66 @@ export const formatInputMetaData = (data) => {
   }
   return data;
 };
+
+export const extractAliasKey = (input) => {
+  if (input?.toString().includes(ALIAS_START)) {
+    return input.replace(ALIAS_START, "").replace(ALIAS_END, "");
+  }
+  return input;
+}
+
+export const resolveAliases = (parameterName, inputMetaData, indicator) => {
+  const bindingKey = extractAliasKey(parameterName);
+  return inputMetaData?.aliases?.[bindingKey]?.[indicator]
+}
+
+export const resolveAlias = (input, aliases) => {
+
+  if (Array.isArray(input)) {
+    return input.map((value) => {
+      return resolveAlias(value, aliases)
+    })
+  }
+  if (typeof (input) === 'string') {
+    if (input?.includes(',')) {
+      if (input?.includes(ALIAS_START)) {
+        return input.split(',').map((value) => {
+          return resolveAlias(value, aliases)
+        }).join(',');
+      }
+    }
+    if (input?.includes(ALIAS_START)) {
+      const bindingKey = extractAliasKey(input);
+      return aliases?.[bindingKey]?.sourceValue
+    }
+  }
+
+  return input;
+}
+
+export const resolveParamValues = (parameterValues, aliases) => {
+  if (parameterValues instanceof Array) {
+    return [...parameterValues.map((value) => {
+      if (value?.toString().includes(ALIAS_START)) {
+        return resolveAlias(value, aliases)
+      }
+      return value;
+    })]
+  }
+
+}
+
+export const resolveAllParamValues = (source, aliases) => {
+  Object.keys(source).forEach((key) => {
+    const parameterValues = source[key];
+    source[key] = resolveParamValues(parameterValues, aliases)
+  });
+
+  return { ...source };
+}
+
+export const deleteAlias = (aliasName,inputMetaData) => {
+  const aliasesKey = aliasName.toString().replace(ALIAS_START, "").replace(ALIAS_END, "")
+  delete inputMetaData?.['aliases']?.[aliasesKey];
+  return inputMetaData;
+}

@@ -1,5 +1,5 @@
 import { workspaceStageType } from "../enums";
-import { EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP } from "../constants";
+import { EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START } from "../constants";
 
 export function createEnum(values) {
     const enumObject = {};
@@ -33,7 +33,7 @@ export const getSelectedGroup = (label) => {
 
 export const convertVectorToArray = (value) => {
   let array = value.split(';').map(item=>{
-    return item && item.split(',').map(i=> {return i.includes("i") || i.includes("Inf") ? i.toString() : parseFloat(i)})    
+    return item && item.split(',').map(i=> {return (i.includes("i") || i.includes("Inf") || i.includes(ALIAS_START)) ? i.toString() : parseFloat(i)})    
   }).filter(item=>{return item});    
   return array.length ==1?array[0]:array;
 }
@@ -44,6 +44,27 @@ export const convertArrayToVector = (value) => {
     str = value.map(innerArr => innerArr.join(',')).join(';');
   } else {
     str = value.join(",");
+  }
+  return str;
+}
+
+export const displayArrayToVector = (value) => {
+  var str;
+  if(typeof value === 'string' || typeof value === 'number'){
+    str = value
+  }
+  if (Array.isArray(value)) {
+    switch(typeof value[0]){
+    case "string":
+      str = value.join(",");
+      break
+    case "object":
+      str = value.map(innerArr => innerArr.join(',')).join(';');
+      break
+    case "number":
+      str = value.join(",");
+      break
+    }
   }
   return str;
 }

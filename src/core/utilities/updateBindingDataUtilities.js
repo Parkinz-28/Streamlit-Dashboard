@@ -1,4 +1,15 @@
-import { IS_ERROR_MESSAGE, BINDING, EMPTY_VAL } from "../constants";
+import { IS_ERROR_MESSAGE, EMPTY_VAL } from "../constants";
+
+const compareAndMeregeObjects = (obj1, obj2)=>{
+  for (var key in obj2){
+    if(obj2.hasOwnProperty(key)){
+      if(!obj1.hasOwnProperty(key) || obj1[key] !== obj2[key]){
+        obj1[key] = obj2[key];
+      }
+    }
+  }
+  return obj1;
+}
 
 // Update Binding data in json
 export const updateModelDataJson = (path, key, value, modelData)=>{
@@ -12,18 +23,21 @@ export const updateModelDataJson = (path, key, value, modelData)=>{
     if(targetObj.hasOwnProperty(key2)){
       delete targetObj[key2];
     }
+    if (i === path.length - 1 && targetObj.hasOwnProperty(key)) {
+      if(value?.isBinding){
+        delete targetObj[key]?.[key2]
+      }
+    }
     targetObj = targetObj[key];
   }
   if (targetObj.hasOwnProperty(key)) {
-    targetObj[key] = value;
+    targetObj[key] = compareAndMeregeObjects(targetObj[key], value);
   } else {
-    targetObj[key] = value;
+    targetObj[key] = compareAndMeregeObjects(targetObj[key], value);
   };
-  if (key === BINDING) {
-    targetObj.value.value = getEvaluatedValue(value);
+  if (key === 'value' && targetObj[key].isBinding === true) {
     if (targetObj.hasOwnProperty(IS_ERROR_MESSAGE)) {
       delete targetObj[IS_ERROR_MESSAGE];
-    
     }
   }
 };
@@ -50,7 +64,25 @@ export const deleteModelDataJson = (path, key, modelData) => {
     targetObj = targetObj[key];
   }
   if (targetObj.hasOwnProperty(key)) {
-    delete targetObj[key];
+    delete targetObj["value"]["isBinding"];
+    delete targetObj["value"]["unit_conversion"];
     targetObj["value"]["value"] = null;
   };
 };
+
+// Delete Aliese from metadata
+export const deleteAlieseJsonData = (path, key, metaData) => {
+  key = key.replace("[[","").replace("]]","")
+  let targetObj = metaData;
+  path = path?.split(".");
+  for (let i = 0; i < path.length ; i++) {
+    const key = path[i];
+    if (!targetObj.hasOwnProperty(key)) {
+      targetObj[key] = {};
+    }
+    targetObj = targetObj[key];
+  }
+  if (targetObj.hasOwnProperty(key)) {
+    delete targetObj[key]
+  };
+}

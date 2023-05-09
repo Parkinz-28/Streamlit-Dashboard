@@ -12,6 +12,8 @@ import { useTranslation } from 'react-i18next'
 import PropTypes from "prop-types";
 import { SMALL, BIG, MID, NODE_TEXT, NODE_TASK, PAN } from '../../../../core/constants';
 import ConfirmationDialogView from '../../../../components/confirmationDialog/ConfimationDialogView';
+import { useSelector } from 'react-redux';
+import { useRef } from "react"
 
 const useStyles = makeStyles((theme) => ({
 
@@ -93,13 +95,17 @@ const ContextMenu = (props) => {
         deleteNodeConfirmation,
         setDeleteNodeConfirmation,
         deletNodeConfirmation,
-        deleteNodeConfirmationClose
+        deleteNodeConfirmationClose,
+        useCloseIfOutsideWindow
     } = props
 
     const classes = useStyles();
     const { t } = useTranslation();
 
     const element = document.getElementById("dropMenu")
+    const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+    const wrapperRef = useRef(null);
+    useCloseIfOutsideWindow(wrapperRef);
 
     if (element) {
         element.style.visibility = "hidden";
@@ -172,7 +178,7 @@ const ContextMenu = (props) => {
 
     return (
         <>
-            <div style={{ left: `${position?.x - 20}px`, top: `${position?.y - 40}px`, position: "absolute" }}>
+            <div ref={wrapperRef} style={{ left: `${position?.x - 20}px`, top: `${position?.y - 40}px`, position: "absolute" }}>
                 <HvDropDownMenu
                     id="dropMenu"
                     className={classes.dropdown}
@@ -195,9 +201,12 @@ const ContextMenu = (props) => {
                 <ConfirmationDialogView
                     confirmationMsg={deleteNodeConfirmation}
                     setConfirmationMsg={setDeleteNodeConfirmation}
-                    messageId={"DeleteNodeWarning"}
+                    messageId={workSpaceSliceInfo?.conformationPopUpState?.popupMessage}
                     onConfirmation={deletNodeConfirmation}
                     confirmationDialogClose={deleteNodeConfirmationClose}
+                    titleId={workSpaceSliceInfo?.conformationPopUpState?.popupTitle}
+                    defaultButton={workSpaceSliceInfo?.conformationPopUpState?.defaultButton}
+                    showCancelButton={workSpaceSliceInfo?.conformationPopUpState?.showCancelButton}
                 />
             </div>
         </>

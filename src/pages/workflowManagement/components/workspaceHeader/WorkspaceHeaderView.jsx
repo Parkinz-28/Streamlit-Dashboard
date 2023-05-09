@@ -1,8 +1,9 @@
 import { HvButton, HvDropdown, HvMultiButton, HvContainer } from "@hitachivantara/uikit-react-core";
-import { CompletedStep } from "@hitachivantara/uikit-react-icons";
+import { CompletedStep, Add } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import { useTranslation } from 'react-i18next';
+import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -45,6 +46,10 @@ const useStyles = makeStyles((theme) => ({
       },
     }
   },
+  dropdownListContainer: {
+    maxHeight: 300,
+    overflow: "auto",
+  },
   dropRootList: {
     minWidth: 140
   },
@@ -62,13 +67,22 @@ const useStyles = makeStyles((theme) => ({
     padding: "0 15px !important"
   },
   workspaceSave: {
-    marginLeft: "auto"
+    marginLeft: "auto",
+    marginRight: 5,
+  },
+  versionDropRootList: {
+    maxWidth: 150,
+    "& .HvBaseDropdown-selection": {
+      "& .HvTypography-normalText": {
+        fontWeight: "bold"
+      },
+    }
   }
 }));
 
 const WorkspaceHeaderView = (props) => {
   const classes = useStyles();
-  const { stages, handleStudyTabsChange, handleStageChange, saveButton, setSaveButton, selectedStudyData, studyShortName } = useWorkspaceHeader(props);
+  const { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName, handleVersionCreation, workSpaceSliceInfo, handleVersionChange } = useWorkspaceHeader(props);
   const { t } = useTranslation();
   return (
     <>
@@ -93,7 +107,16 @@ const WorkspaceHeaderView = (props) => {
         {!props.isProjectArchived && <div className={classes.workspaceSave}>
           <HvButton startIcon={<CompletedStep color={'atmo1'} />} disabled={props.saveButton} onClick={props.handleSaveClick}>{t('Save')}</HvButton>
         </div>}
+        <HvDropdown className = {classes.versionDropRootList} classes={{
+          dropdownListContainer: classes.dropdownListContainer
+        }} onChange= {handleVersionChange} values={workSpaceSliceInfo?.allVersions?.map((data)=>{
+          return{
+            label: `Version ${data.version_num}`,
+            selected: workSpaceSliceInfo?.majorVersion === data.version_num}
+           })}></HvDropdown>
+        <HvButton startIcon={<Add />} variant = "secondaryGhost" onClick = {handleVersionCreation}>{t("newVersion")}</HvButton>        
       </HvContainer>
+      {workSpaceSliceInfo?.showVersionPopup && <NewVersionPopup />}
     </>
   )
 };

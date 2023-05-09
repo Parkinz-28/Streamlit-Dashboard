@@ -261,6 +261,7 @@ function CreateNewProject(props) {
         <HvGrid item md={1}>
           <HvButton style={{ marginTop: index === 0 ? "20px" : null }} category="ghost" icon onClick={() => {
             removeStation(index)
+            setIsDirty(true)
           }}><CloseXS iconSize="s"></CloseXS></HvButton>
         </HvGrid>
       </HvGrid>

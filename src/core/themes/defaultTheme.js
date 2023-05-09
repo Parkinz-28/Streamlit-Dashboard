@@ -10,7 +10,13 @@ export const defaultAppTheme = {
         atmo7: "#f7f7f7",
       },
       semantic:{
-        sema21:"#2D825D"
+        sema21:"#2D825D",
+        sema1:"#3C840D",
+        sema3: "#F9C846",
+        hover: {
+          sema1: "#31660e",
+          sema3: "#d4ad4a"
+        }
       },
       base: {
         base3: "#3c3c3c",
@@ -39,7 +45,7 @@ export const defaultAppTheme = {
         fontWeight: 700,
       },
     }
-    
+
   },
   viz: {
     palette: {},

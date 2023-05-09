@@ -1,25 +1,39 @@
-import { useEffect, useState } from "react";
-import { checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, removeParameterValueError } from './vectorGeneratorUtil';
-import { VECTOR_VALUE_UNIQUE, INVALID_INPUT, DEFAULTVECTORTABNAME } from '../../../../core/constants';
+import { useState } from "react";
+import { checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, resolveAllParamValues, dispalyNullIndicator, deleteAlias } from './vectorGeneratorUtil';
+import { UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_NUMBER, DEFAULTVECTORTABNAME, CLICK_AWAY, ALIAS_START, ALIAS_END } from '../../../../core/constants';
 import { useDispatch } from "react-redux";
 import { setControlPanelStatus } from "../../useWorkspaceManagementSlice";
+import { isFloatNumber } from "core/utilities/dataModelUtilities";
+
 const useVectorGenerator = (props) => {
     const dispatch = useDispatch();
     const proptsInputParameters = getAllParametersNames(props.modelInput);
-    const [vectorGeneratorSource, setVectorGeneratorSource] = useState(props.inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {});
+    const [vectorGeneratorSource, setVectorGeneratorSource] = useState(JSON.parse(JSON.stringify({ ...props.inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] })) || {});
     const [isPreviewMode, setIsPreviewMode] = useState(false);
     const [vectorValues, setVectorValues] = useState([]);
     const [formErrors, setFormErrors] = useState({});
     const [parameterValuseErrors, setparameterValuseErrors] = useState({});
-    const defaultInputErrorMessage = INVALID_INPUT;
+    const [openSnack, setOpenSnack] = useState(false);
+    const [variant, setVariant] = useState('default');
+    const [snackMessage, setSnackMessage] = useState('');
+    const [hasAnyNulls, setHasAnyNulls] = useState(false);
+    const [displayPopper, setDisplayPopper] = useState(false);
+    const [isFormDirty, setIsFormDirty] = useState(false)
+
+    const validateForm = () => {
+        const displayValues = resolveAllParamValues({ ...vectorGeneratorSource }, props.inputMetaData?.aliases)
+        updateAllInputsValidations(displayValues);
+        setIsFormDirty(true);
+    }
 
     const onPreviewClick = () => {
-        let formErrors = updateAllInputsValidations(vectorGeneratorSource);
-        const hasErrors = Object.keys(formErrors || {}).length > 0;
-        if (!hasErrors) {
+        const displayValues = resolveAllParamValues({ ...vectorGeneratorSource }, props.inputMetaData?.aliases)
+        if (isValidForm(formErrors)) {
             setIsPreviewMode(true);
-            const generatedVectorValues = getParameterVectors(vectorGeneratorSource)
+            const generatedVectorValues = getParameterVectors(displayValues)
             setVectorValues(generatedVectorValues);
+            const hasAnyNullsError = dispalyNullIndicator(displayValues);
+            setHasAnyNulls(hasAnyNullsError)
         }
     }
     const handleIsDirty = () => {
@@ -27,9 +41,7 @@ const useVectorGenerator = (props) => {
         dispatch(setControlPanelStatus(true));
     }
     const onOKClick = () => {
-       let formErrors =  updateAllInputsValidations(vectorGeneratorSource);
-       const isGeneratorHasAnyInputs = Object.keys(vectorGeneratorSource || {}).length > 0;
-        if (isValidForm(vectorGeneratorSource, formErrors) || !isGeneratorHasAnyInputs) {
+        if (isValidForm(formErrors)) {
             const generatedVectorValues = getParameterVectors(vectorGeneratorSource)
             const updatedInputMetaData = {
                 ...props?.inputMetaData,
@@ -41,7 +53,9 @@ const useVectorGenerator = (props) => {
             props.setInputMetaData(updatedInputMetaData);
             props.setVectorResults(generatedVectorValues);
             props.handleShowHideVectorGenerator(false);
-            handleIsDirty();
+            if (isFormDirty) {
+                handleIsDirty();
+            }
         }
     }
 
@@ -53,53 +67,43 @@ const useVectorGenerator = (props) => {
     const onCloseVectorGenerator = (flag) => {
         props.handleShowHideVectorGenerator(flag);
     }
-    
+
     const onAddParameter = () => {
-        const firstParameter = getNewParameters(proptsInputParameters, vectorGeneratorSource)[0]
-        setVectorGeneratorSource({ ...vectorGeneratorSource, [firstParameter.label]: [''] })
+        const hasInvalidParam = hasAnyInvalidPrameters(vectorGeneratorSource)
+        if (!hasInvalidParam) {
+            const firstParameter = getNewParameters(proptsInputParameters, vectorGeneratorSource)[0]
+            setVectorGeneratorSource((prevState) => { return { ...prevState, [firstParameter.label]: [''] } })
+        }
+        setIsFormDirty(true);
     }
 
     const onRemoveParameter = (parameterName) => {
-        delete vectorGeneratorSource[parameterName];
-        setVectorGeneratorSource({ ...vectorGeneratorSource })
-        setFormErrors({ ...removeFormError(formErrors, parameterName) });
-        setparameterValuseErrors({...removeParameterValueError(parameterValuseErrors, parameterName)})
+        setVectorGeneratorSource((prevState) => { delete prevState[parameterName]; return { ...prevState } })
+        validateForm();
     }
 
     const onAddParameterInput = (parameterName) => {
         let parameterValues = vectorGeneratorSource[parameterName];
         parameterValues.push('');
-        setVectorGeneratorSource({ ...vectorGeneratorSource, [parameterName]: parameterValues })
+        setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
+        setIsFormDirty(true);
+    }
+
+    const onRemoveParameterInput = (parameterName,index) => {
+        let parameterValues = vectorGeneratorSource[parameterName];
+        parameterValues.splice(index, 1);
+        setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
+        setIsFormDirty(true);
     }
 
     const onParameterInputValueChange = (evt, parameterName, index) => {
         if (isNaN(evt.target.value))
             return;
-
         let parameterValues = vectorGeneratorSource[parameterName];
-        parameterValues[index] = evt.target.value;
-        setparameterValuseErrors({...parameterValuseErrors,[parameterName]: []})
-        const ErrorMessage = getParameterErrorIfAny(parameterValues);
-        switch(ErrorMessage){
-            case INVALID_INPUT: 
-            const emptyPrameters = checkEmptyValidations(parameterValues);
-            setparameterValuseErrors({...parameterValuseErrors,[parameterName]: emptyPrameters})
-            break;
-            case VECTOR_VALUE_UNIQUE:
-            const errorIndexs= checkDuplicateValidations(parameterValues);
-            setparameterValuseErrors({...parameterValuseErrors,[parameterName]: errorIndexs})
-            break;
-        }
-        if (ErrorMessage) {
-            setFormErrors({ ...formErrors, [parameterName]: ErrorMessage });
-            return;
-        }
-        else {
-            setFormErrors({ ...removeFormError(formErrors, parameterName) });
-        }
-
-        if (!ErrorMessage) {
-            setVectorGeneratorSource({ ...vectorGeneratorSource, [parameterName]: parameterValues })
+        if(parameterValues[index] !== evt.target.value){
+            parameterValues[index] = evt.target.value;
+            setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
+            validateForm();
         }
     }
 
@@ -108,25 +112,32 @@ const useVectorGenerator = (props) => {
         const lastParameterName = Names[Names.length - 1];
         const lastParameterValues = vectorGeneratorSource[lastParameterName];
         delete vectorGeneratorSource[lastParameterName];
-        setVectorGeneratorSource({ ...vectorGeneratorSource, [selectedParameter?.label]: lastParameterValues })
-        const lastParameterErrorValues = formErrors[lastParameterName];
-        delete formErrors[lastParameterName];
-        setFormErrors({ ...formErrors, [selectedParameter?.label]: lastParameterErrorValues });
+        setVectorGeneratorSource((prevState) => { return { ...prevState, [selectedParameter?.label]: lastParameterValues } })
+        setIsFormDirty(true);
     }
+
     const updateAllInputsValidations = (vectorgeneratorSource) => {
-        let  formErrors = {};
+        let formErrors = {};
         let parameterValuseErrors = {};
         Object.keys(vectorgeneratorSource).forEach((key, index) => {
             let tempArray = [];
+            let tempInvalidNumArray = [];
             const parameter = vectorgeneratorSource[key];
-            for (let i = 0; i <= parameter?.length; i++) {
+            for (let i = 0; i < parameter?.length; i++) {
                 if (parameter[i] === '') {
-                    formErrors[key] = defaultInputErrorMessage;
+                    formErrors[key] = INVALID_INPUT;
                     tempArray.push(i);
                     parameterValuseErrors[key] = tempArray;
                 }
+                else {
+                    if (!isFloatNumber(parameter[i])) { 
+                        formErrors[key] = INVALID_NUMBER;
+                        tempInvalidNumArray.push(i);
+                        parameterValuseErrors[key] = tempInvalidNumArray;
+                    }
+                }
             }
-            if (formErrors[key] !== defaultInputErrorMessage) {
+            if (formErrors[key] !== INVALID_INPUT && formErrors[key] !== INVALID_NUMBER) {
                 let duplicatesArray = checkDuplicateValidations(parameter);
                 if (duplicatesArray.length > 0) {
                     formErrors[key] = VECTOR_VALUE_UNIQUE;
@@ -139,7 +150,78 @@ const useVectorGenerator = (props) => {
         return formErrors;
     }
 
-    return { parameterValuseErrors, onOKClick, onCloseVectorGenerator, onLastParameterChange, onAddParameter, onAddParameterInput, onParameterInputValueChange, onRemoveParameter, onPreviewClick, onEditClick, vectorGeneratorSource, proptsInputParameters, isPreviewMode, vectorValues, formErrors };
+    const handleSnackClose = (event, reason) => {
+        if (reason === CLICK_AWAY) return;
+        setOpenSnack(false);
+    };
+
+    const validateInput = (parameterValues, parameterName) => {
+        setIsFormDirty(true);
+        setparameterValuseErrors({ ...parameterValuseErrors, [parameterName]: [] })
+        const ErrorMessage = getParameterErrorIfAny(parameterValues);
+        switch (ErrorMessage) {
+            case INVALID_INPUT:
+                const emptyPrameters = checkEmptyValidations(parameterValues);
+                setparameterValuseErrors({ ...parameterValuseErrors, [parameterName]: emptyPrameters })
+                break;
+            case VECTOR_VALUE_UNIQUE:
+                const errorIndexs = checkDuplicateValidations(parameterValues);
+                setparameterValuseErrors({ ...parameterValuseErrors, [parameterName]: errorIndexs })
+                break;
+
+        }
+        if (ErrorMessage) {
+            setFormErrors({ ...formErrors, [parameterName]: ErrorMessage });
+            return;
+        }
+        else {
+            setFormErrors({ ...removeFormError(formErrors, parameterName) });
+        }
+    }
+    const hasAnyInvalidPrameters = (vectorgeneratorSource) => {
+        const result = Object.keys(vectorgeneratorSource).find((key) => key === UNDEFINED)
+        return result?.length > 0;
+    }
+
+    const deleteDataBinding = (parameterName, index, parameterValue) => {
+        let parameterValues = vectorGeneratorSource[parameterName];
+        parameterValues[index] = '';
+        const updatedMetaData = deleteAlias(parameterValue, props.inputMetaData);
+        props.setInputMetaData({ ...updatedMetaData });
+        setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
+        validateForm();
+    }
+
+    return {
+        parameterValuseErrors,
+        onOKClick,
+        onCloseVectorGenerator,
+        onLastParameterChange,
+        onAddParameter,
+        onAddParameterInput,
+        onRemoveParameterInput,
+        onParameterInputValueChange,
+        onRemoveParameter,
+        onPreviewClick,
+        onEditClick,
+        vectorGeneratorSource,
+        proptsInputParameters,
+        isPreviewMode,
+        vectorValues,
+        formErrors,
+        handleSnackClose,
+        openSnack,
+        variant,
+        snackMessage,
+        setVectorGeneratorSource,
+        validateInput,
+        hasAnyNulls,
+        displayPopper,
+        setDisplayPopper,
+        deleteDataBinding,
+        isFormDirty,
+        setIsFormDirty
+    };
 };
 
 

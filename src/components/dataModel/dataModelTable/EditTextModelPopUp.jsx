@@ -44,7 +44,6 @@ const EditTextModelPopUp = (props) => {
     const values = Object.values(objStr); // Get an array of the object's values
     const joinedValues = values.join(';')
     const value = (props?.editInputInfo?.value !== "" && props?.editInputInfo?.value !== null) ? ((props?.editInputInfo?.value && typeof props?.editInputInfo?.value != 'array') ? props?.editInputInfo?.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n") : joinedValues) : "";
-    const initialValue = value;
     let isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)
     const disableTextArea = props.editInputInfo?.isVectorGenerated || props.isProjectArchived || isexcutionSuccessorFailed? true : !props.editInputInfo.isEnabled
     const handlePageRefresh = () => {
@@ -66,11 +65,11 @@ const EditTextModelPopUp = (props) => {
                             evt.preventDefault();
                             if(props.editInputInfo.isEnabled) {
                             const formData = new FormData(evt.target);
-                            let value = formData.get('body').trim().replace(/\n/g, "");
+                            let formValue  = formData.get('body').trim().replace(/\n/g, "");
                             props.setTempText({value: value, index: props.index, groupIndex: props.groupIndex});
-                            if(initialValue !== value){
-                                props.updateValue(value, props.editInputInfo.groupKey, props.editInputInfo.valueKey, "value");
-                                props.updateJson(value, props.editInputInfo,true);
+                            if(formValue !== value){
+                                props.updateValue(formValue, props.editInputInfo.groupKey, props.editInputInfo.valueKey, "value");
+                                props.updateJson({...props.editInputInfo,value:formValue},formValue,true);
                                 props.setIsDirty(true);
                             }
                             }
@@ -78,16 +77,14 @@ const EditTextModelPopUp = (props) => {
                             handlePageRefresh();
                         }}
                     >
-                        <HvTextArea className={!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ''} name="body" readOnly={disableTextArea} defaultValue={value} rows={6} />
+                        <HvTextArea className={!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ''} name="body" readOnly={disableTextArea || props.type === OUTPUT} defaultValue={value} rows={6} />
                     </form>
                 </HvDialogContent>
-                {!props.isProjectArchived && <HvDialogActions className={styling.dialogAction}>
-                    { !props.editInputInfo?.isVectorGenerated ?
-                    <HvButton className={styling.okBtnStyle} type="submit" form="dialog-form" category="ghost" disabled={isexcutionSuccessorFailed?true:false}>
+                {!props.isProjectArchived &&  !props.editInputInfo?.isVectorGenerated ?<HvDialogActions className={styling.dialogAction}>
+                    <HvButton className={styling.okBtnStyle} type="submit" form="dialog-form" category="ghost" disabled={isexcutionSuccessorFailed || props.type === OUTPUT?true:false}>
                         {t("OK")}
-                    </HvButton> : ''
-                   }
-                </HvDialogActions>}
+                    </HvButton>
+                </HvDialogActions> : <></>}
             </HvDialog>
         </div>
     );

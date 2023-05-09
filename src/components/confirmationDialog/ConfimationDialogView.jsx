@@ -37,12 +37,12 @@ const ConfirmationDialogView = (props) => {
       <HvDialogActions>
 
         {props.defaultButton ?
-          <><HvButton onClick={handleClickOK} autoFocus>OK</HvButton>
-            <HvButton onClick={handleClose} category="ghost">CANCEL</HvButton>
+          <><HvButton onClick={handleClickOK} autoFocus>{t("OK")}</HvButton>
+            {props?.showCancelButton ?  "": <HvButton onClick={handleClose} category="ghost">{t("cancelPopup")}</HvButton>}
           </>
           :
-          <> <HvButton onClick={handleClickOK} category="ghost">OK</HvButton>
-            <HvButton onClick={handleClose} autoFocus>CANCEL</HvButton>
+          <> <HvButton onClick={handleClickOK} category="ghost">{t("OK")}</HvButton>
+            <HvButton onClick={handleClose} autoFocus>{t("cancelPopup")}</HvButton>
           </>
         }
       </HvDialogActions>

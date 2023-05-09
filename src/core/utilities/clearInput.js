@@ -1,4 +1,5 @@
 import { convertVectorToArray } from "./misc";
+import { ALIAS_START, FLOAT, COMPLEX  } from "../constants";
 
 // clean the Input json data before save draft
 export const cleanInput = (obj) => {
@@ -16,12 +17,12 @@ export const cleanInput = (obj) => {
       delete value.isErrorMessages;
       cleanInput(value);
     }
-    else if(value['type'] === "Property"){
-      if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";")) && (value["value_type"] === "float" || value["value_type"] === "complex")) {
+    else if(value['type'] === "Property" && !value['isBinding']){
+      if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";") || value?.value?.toString().includes(ALIAS_START)) && (value["value_type"] === FLOAT || value["value_type"] === COMPLEX)) {
         if(typeof value.value === 'string')
           value.value = convertVectorToArray(value.value);
         return value.value
-      } else if (value["value_type"] === "float" && !value?.value?.toString().includes('Inf')) {
+      } else if (value["value_type"] === FLOAT && !value?.value?.toString().includes('Inf') && !value?.value?.toString().includes(ALIAS_START)) {
         return value.value = parseFloat(value.value);
       }
       else {
@@ -30,6 +31,12 @@ export const cleanInput = (obj) => {
       delete value.nodes;
       delete value.path;
       delete value.isErrorMessages;
+    }
+    if(value['isBinding']){
+      delete value?.nodes;
+      delete value?.['unit_conversion']?.['nodes'];
+      delete value?.path;
+      delete value?.isErrorMessages;
     }
   });
   return obj;

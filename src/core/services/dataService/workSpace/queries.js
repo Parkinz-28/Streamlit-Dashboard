@@ -39,19 +39,20 @@ query GetGroupTasksByStudyId($study_id: Int!){
 }`;
 
 export const GET_WORKSPACE_DETAIL = gql`
-query GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,
-  $stageName:String!) {
-  workspace(where:{_and:[{project_id:{_eq:$projectid}},
-    {study_id:{_eq:$studyid}},{stage_name:{_ilike:$stageName}}]})
-    {
+  query GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,$stageName:String!, $version:String!) {
+    get_specific_or_latest_workspace_version(args: {projectid: $projectid, stagename: $stageName, studyid: $studyid, version: $version}) {
       workspace_id,
       workspace_jsonb,
-      project{
+      project {
         project_name
         short_name
       }
+      version_num
     }
-  }`
+    allversions: workspace(where: {_and: [{project_id: {_eq: $projectid}}, {study_id: {_eq: $studyid}}, {stage_name: {_ilike: $stageName}}]},order_by: {major_version: desc, minor_version: desc}) {
+      version_num
+    }
+}`
 
   export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
      $objects: get_task_instance_data_args!)

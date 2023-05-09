@@ -6,9 +6,9 @@ import { taskNodeTypes } from "../../../../core/enums";
 import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
-import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE } from "../../../../core/constants";
+import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc} from "../../useWorkspaceManagementSlice";
+import { checkCopiedNodeStatus,setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState, setShowVersionPopup, setSelectedDropdownVersion, setMajorVersion} from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
@@ -61,6 +61,7 @@ const useWorkspaceCanvas = (props) => {
   const [dataBindingNodes, setDataBindingNodes] = useState(props?.currentWorkspace?.workspace_jsonb?.nodes);
   const [selectedStudyIndex, setSelectedStudyIndex] = useState(-1);
   const [navigationNode, setNavigationNode] = useState();
+  const [versionValue,  setVersionValue] = useState();
   const Navigate = useNavigate();
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? SIMPLE_POPPER : undefined;
@@ -107,8 +108,8 @@ const useWorkspaceCanvas = (props) => {
   },[workSpaceSliceInfo.projectIconClick,workSpaceSliceInfo.isControlPanelChangesSaved])
 
   const keydownHandler = (event) => {
-    if(!props.isProjectArchived){
-      if(event.ctrlKey && event.key.toLowerCase() === "s") {
+    if(!props.isProjectArchived) {
+      if(event?.ctrlKey && event?.key?.toLowerCase() === "s"){
         event.preventDefault();
         reactFlowWrapper.current.focus();
         if(openConfirmationDialog){
@@ -116,17 +117,19 @@ const useWorkspaceCanvas = (props) => {
           setConfirmationDialog(false);
         }
         if(props.saveButton === true && isDirty === true){
-          workSpaceSliceInfo.saveDraftFunction()
+          setTimeout(() => {
+            workSpaceSliceInfo.saveDraftFunction()
+          }, 10)
         }
         else{
           if(!props.saveButton){
             handleSaveClick();
-            workSpaceSliceInfo.saveDraftFunction()
           }
         }
       }
     }
   };
+
 
   useEffect(() => {
     if (props.selectedStudies !== undefined) {
@@ -382,8 +385,10 @@ const useWorkspaceCanvas = (props) => {
       }
     }
     else {
-      props.setSearchParams({expand: node?.data?.label.toLowerCase()})
-      props.nodeSelection(node);
+      if (node.type !== taskNodeTypes.text) {
+        props.setSearchParams({ expand: node?.data?.label.toLowerCase() })
+        props.nodeSelection(node);
+      }
       if (node.type === taskNodeTypes.text) {
         event.preventDefault();
         event.stopPropagation();
@@ -560,8 +565,17 @@ const useWorkspaceCanvas = (props) => {
         },
       },
     }).then(res => {
-      //setting workspace again to remove copidFrom from the existing nodes on canvas
-      props.setCurrentWorkspace(res?.data?.fun_insert_task_instance[0].workspace_jsonb)
+      //setting nodes again to remove copidFrom from the existing nodes on canvas
+  
+      let newNodeData = res?.data?.fun_insert_task_instance[0]?.workspace_jsonb?.nodes
+      const newData = newNodeData.map(
+        element =>
+        (
+          { ...element, data: { ...element.data, textNodeHandler, setTaskNodeText, setTaskNodeId, setTaskNodeStatus } })
+      )
+      reactFlowInstance.setNodes(newData)
+
+
       setVariant(SUCCESS);
       setSnackMessage(t("WorkspaceSuccessMsg"));
       dispatch(setWorkSpaceMsg({ workSpaceMsg: t("WorkspaceSuccessMsg"), showWorkSpaceMsg: true, variant: SUCCESS }));
@@ -699,7 +713,8 @@ const useWorkspaceCanvas = (props) => {
         workspaceId: copiedNodeDetails.data.workspaceId,
         copiedFrom: checkCopiedId? checkCopiedId :copiedNodeDetails?.id,
         setTaskNodeStatus,
-        version:copiedNodeDetails.data.version
+        version:copiedNodeDetails.data.version,
+        current_status:copiedNodeDetails.data.current_status
       },
     };
     reactFlowInstance.addNodes(newNode);
@@ -720,22 +735,35 @@ const useWorkspaceCanvas = (props) => {
           count: data.count,
           source: data.source,
           target: nodeId,
-          isSaved: false,
+          isSaved: true,
           markerEnd: data.markerEnd
         }
         reactFlowInstance?.addEdges(newEdgeObject)
       }
     })
+    reactFlowWrapper.current.focus();
+    dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED))
   }
 //for deleting text and task nodes
 const deleteNodes = (nodeID) => {
-    reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID))
-    props.setSaveButton(false)
-    setOpenContext(false)
-    setAnchorEl(false)
-    props.setSearchParams({});
-    setPanel(false)
-  }
+  reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID));
+  const getAlledges = reactFlowInstance?.getEdges();
+  let sourceEdgeID = `t${taskNodeId}`
+  let foundEdges = getAlledges.filter((data) => data?.id !== undefined && `${data?.id?.slice(0, 2)}` === sourceEdgeID);
+//deleting edges of taget node if any are present
+  let someArray = getAlledges?.filter(function (obj) {
+    return !this.has(obj.id);
+  }, new Set(foundEdges?.map(obj => obj.id)));
+
+  reactFlowInstance?.setEdges(someArray);
+
+  props.setSaveButton(false);
+  setOpenContext(false);
+  setAnchorEl(false);
+  props.setSearchParams({});
+  setPanel(false);
+  reactFlowWrapper.current.focus();
+}
 
   const handleDropdownClick = (event, item) => {
     if (item.id === 2) {
@@ -747,7 +775,28 @@ const deleteNodes = (nodeID) => {
     }
     //for deleteing task nodes
     if (item.id === 6) {
-      setDeleteNodeConfirmation(true)
+      const getAlledges = reactFlowInstance?.getEdges()
+      let sourceEdgeID = `s${taskNodeId}`
+      let foundEdges = getAlledges.filter((data) => data?.id!== undefined && `s${data?.id?.match(/\d+$/)}` === sourceEdgeID)
+      if (foundEdges.length > 0) {
+        dispatch(conformationPopUpState({
+          popupMessage:"deleteDependencyMessage",
+          popupTitle:"deleteDependencyTitle",
+          defaultButton:true,
+          showCancelButton:true,
+          closePopup:true
+        }))
+        setDeleteNodeConfirmation(true)
+        // 
+      } else {
+        dispatch(conformationPopUpState({
+          popupMessage: "DeleteNodeWarning",
+          popupTitle: "Confirmation",
+          defaultButton: false
+        }))
+        setDeleteNodeConfirmation(true)
+      }
+      reactFlowWrapper.current.focus();
     }
     //copying the taks node
     if (item.id === 4) {
@@ -766,10 +815,14 @@ const deleteNodes = (nodeID) => {
 
   //confirmation ok popup for deleting node
   const deletNodeConfirmation = () => {
-    deleteNodes(taskNodeId)
-    setVariant(SUCCESS);
-    setSnackMessage(t("taskDeleted"));
-    setOpenSnack(true);
+    if (workSpaceSliceInfo.conformationPopUpState.closePopup === true) {
+      return
+    } else {
+      deleteNodes(taskNodeId)
+      setVariant(SUCCESS);
+      setSnackMessage(t("taskDeleted"));
+      setOpenSnack(true);
+    }
   }
   //confirmation close popup for deleting node
   const deleteNodeConfirmationClose = () => {
@@ -806,12 +859,18 @@ const deleteNodes = (nodeID) => {
   const textNodeHandler = (e, data) => {
     if(!props.isProjectArchived){
     props.setSaveButton(false)
-    setNodeText(e.target.value)
+    var val=e.target.value.length
+    if(val < MAX_TEXT_LIMIT){   
+      setNodeText(e.target.value.trim())  
+    }
     }
   }
-  const studyOrStageChange = (label) => {
+  const headerChangeHandler = (label, val="") => {
     setStudyOrStageLabel(label)
     setConfirmationDialog(true);
+    if(val !== ""){
+      setVersionValue(val);
+    }
   }
 
   const undoUnsavedBindingConnections = () => {
@@ -839,7 +898,7 @@ const deleteNodes = (nodeID) => {
       else if(clicked.isStageClicked) {
         props.setStage(stageData);
         props.setStudyFlag(!props.studyFlag);
-        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}`)
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
       }
       else if(clicked.isNodeClicked) {
         props.setSearchParams({expand: navigationNode?.data?.label?.toLowerCase()})
@@ -847,7 +906,14 @@ const deleteNodes = (nodeID) => {
       else if(clicked.isStudyClicked) {
         setSelection(index);
         props.setStudyId(study.study_id);
-        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
+      }
+      else if(typeof studyOrStageLabel  === "boolean"){
+        dispatch(setShowVersionPopup(studyOrStageLabel));
+      }
+      else if(studyOrStageLabel === t("newVersion")){
+        dispatch(setSelectedDropdownVersion(versionValue));
+        dispatch(setMajorVersion(versionValue));
       }
     }
     else {
@@ -858,10 +924,16 @@ const deleteNodes = (nodeID) => {
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
         props.setStudyId(study.study_id);
-        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
+      }
+      if(typeof studyOrStageLabel  === "boolean"){
+        dispatch(setShowVersionPopup(studyOrStageLabel));
+      }
+      if(studyOrStageLabel === t("newVersion")){
+        dispatch(setSelectedDropdownVersion(versionValue));
+        dispatch(setMajorVersion(versionValue));
       }
       props.setStudyFlag(!props.studyFlag)
-
     }
     if (workSpaceSliceInfo.projectIconClick) {
       Navigate(`/${ROUTECONTANT.PROJECT}`)
@@ -870,13 +942,15 @@ const deleteNodes = (nodeID) => {
     setIsDirty(false);
     dispatch(setControlPanelStatus(false));
     undoUnsavedBindingConnections()
-    workSpaceSliceInfo.saveDraftFunction()
   }
 
   // handle cancel confirmation Dialog Close and refetch the workspace details
   const confirmationDialogClose = () => {
     if (isDirty === true) {
       setConfirmationDialog(false);
+    } 
+    else if(workSpaceSliceInfo.copiedNodeStatus === COPIEDNOTSAVED) {
+      setConfirmationDialog(false)
     }
     else {
       props.setSaveButton(true)
@@ -886,22 +960,33 @@ const deleteNodes = (nodeID) => {
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
         props.setStudyId(study.study_id);
-        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
       }
       props.setStudyFlag(!props.studyFlag)
       if (workSpaceSliceInfo.projectIconClick) {
         Navigate(`/${ROUTECONTANT.PROJECT}`)
+      }
+      if(typeof studyOrStageLabel  === "boolean"){
+        dispatch(setShowVersionPopup(studyOrStageLabel));
+      }
+      if(studyOrStageLabel === t("newVersion")){
+        dispatch(setSelectedDropdownVersion(versionValue));
+        dispatch(setMajorVersion(versionValue));
       }
     }
     dispatch(setProjectIconClick(false));
   }
 
   function useCloseIfOutsideWindow(ref) {
+    const NodeType = contextNode?.type !==NODE_TEXT
     useEffect(() => {
 
       function handleClickOutside(event) {
         if (ref.current && !ref.current.contains(event.target) && addText === true) {
           setAddText(false)
+        }
+        if(ref.current && !ref.current.contains(event.target) && !NodeType){
+          setAnchorEl(false)
         }
       }
       document.addEventListener("mousedown", handleClickOutside);
@@ -977,7 +1062,7 @@ const deleteNodes = (nodeID) => {
     onPanMovement,
     openTextNode,
     textNodeHandler,
-    studyOrStageChange,
+    headerChangeHandler,
     openConfirmationDialog,
     setConfirmationDialog,
     handleSaveConfirmation,

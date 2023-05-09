@@ -7,6 +7,7 @@ mutation CreateWorkSpace($objects:[workspace_insert_input!]!)
   {
     returning{
       workspace_id
+      version_num
     }
   }
 }`;
@@ -71,4 +72,12 @@ fn_discard_draft(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_i
   in_metadata
   is_vector_validation
 }
+}`
+
+export const CREATE_NEW_VERSION = gql`
+mutation CreateNewVersion ($empty_flag:Boolean!, $workspace_id : Int!){
+  fn_create_new_study_version(args: {empty_flag: $empty_flag, workspaceid: $workspace_id}) {
+    workspace_id
+    version_num
+  }
 }`

@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useRef } from "react"
 import ContextMenu from "../ContextMenu/ContextMenu";
 import { EXPAND } from "../../../../core/constants";
+import IntAggNode from "../../../../components/IntAggNodes/IntAggNode"
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
@@ -103,7 +104,7 @@ const WorkSpaceCanvas = (props) => {
     keydownHandler,
     onPanMovement,
     openTextNode,
-    studyOrStageChange,
+    headerChangeHandler,
     openConfirmationDialog,
     setConfirmationDialog,
     handleSaveConfirmation,
@@ -141,7 +142,7 @@ const WorkSpaceCanvas = (props) => {
   return (
       <div className={classes.visible} tabIndex={0} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
         <WorkspaceHeaderView setClicked={setClicked} setShowPaneContext={setShowPaneContext} isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} setTempStage={setTempStage} studyFlag={props.studyFlag}
-          setStudyFlag={props.setStudyFlag} setStudy={setStudy} studyOrStageChange={studyOrStageChange} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} selectedStudyIndex={props.selectedStudyIndex} isProjectArchived={props.isProjectArchived} initialClickedData={props.initialClickedData}/>
+          setStudyFlag={props.setStudyFlag} setStudy={setStudy} headerChangeHandler={headerChangeHandler} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} selectedStudyIndex={props.selectedStudyIndex} isProjectArchived={props.isProjectArchived} initialClickedData={props.initialClickedData}/>
         <ReactFlowProvider >
           <div className={classes.wrapperStyle}>
             <div className={classes.flowStyle}>
@@ -175,6 +176,7 @@ const WorkSpaceCanvas = (props) => {
                 deleteKeyCode={null}
                 nodesDraggable={!props.isProjectArchived}
               >
+                 <IntAggNode selected={true} dataChanged={false} studyName={"MCP"} />
                 <Background />
                 {!props.isProjectArchived && <><Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
                 {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
@@ -185,7 +187,7 @@ const WorkSpaceCanvas = (props) => {
                 </Fab></>}
               </ReactFlow>
             </div>
-            {openDrawer && <WorkspaceDrawer setClicked={setClicked} setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
+            {openDrawer && <WorkspaceDrawer reactFlowWrapper={reactFlowWrapper} setClicked={setClicked} setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
             {(props.searchParams.get(EXPAND) || panel) && <ComputingTaskControlPanelView isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspaceId} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} getTaskNodeStatus={taskNodeStatus} searchParams={props.searchParams} setSearchParams={props.setSearchParams} nodes={nodes} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={openControlPanelClick}/>}
           </div>
         </ReactFlowProvider>
@@ -213,6 +215,7 @@ const WorkSpaceCanvas = (props) => {
           deleteNodeConfirmation={deleteNodeConfirmation}
           deletNodeConfirmation={deletNodeConfirmation}
           deleteNodeConfirmationClose={deleteNodeConfirmationClose}
+          useCloseIfOutsideWindow={useCloseIfOutsideWindow}
         />}
       </div>
   );

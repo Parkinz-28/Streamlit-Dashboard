@@ -1,0 +1,36 @@
+import { CREATE_NEW_VERSION } from "../../../../core/services/dataService/workSpace/mutations";
+import { useMutation } from "@apollo/client";
+import { useSelector, useDispatch } from 'react-redux';
+import { setMajorVersion, setShowVersionPopup } from "../../useWorkspaceManagementSlice"
+
+const useNewVersionPopup = ()=>{
+
+  const [CreateVersion] = useMutation(CREATE_NEW_VERSION);
+  const dispatch = useDispatch();
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  // Close New Version Popup
+  const handleClose = ()=>{
+    dispatch(setShowVersionPopup(false));
+  };
+
+  // Create version based on parameter
+  const handleCreateVersion = (isEmptyVersion)=>{
+    CreateVersion({
+      variables: {
+        "empty_flag": isEmptyVersion,
+        "workspace_id": workSpaceSliceInfo?.workSpaceId,
+      }
+    }, {
+      fetchPolicy: 'network-only'
+    }).then(res => {
+      dispatch(setMajorVersion(res?.data?.fn_create_new_study_version[0]?.version_num));
+      handleClose();
+    }).catch(error => {
+      console.log(error);
+    });
+  };
+
+  return {handleClose, handleCreateVersion, workSpaceSliceInfo};
+};
+
+export default useNewVersionPopup;
