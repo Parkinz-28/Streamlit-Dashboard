@@ -385,8 +385,10 @@ const useWorkspaceCanvas = (props) => {
       }
     }
     else {
-      props.setSearchParams({expand: node?.data?.label.toLowerCase()})
-      props.nodeSelection(node);
+      if (node.type !== taskNodeTypes.text) {
+        props.setSearchParams({ expand: node?.data?.label.toLowerCase() })
+        props.nodeSelection(node);
+      }
       if (node.type === taskNodeTypes.text) {
         event.preventDefault();
         event.stopPropagation();
@@ -976,13 +978,14 @@ const deleteNodes = (nodeID) => {
   }
 
   function useCloseIfOutsideWindow(ref) {
+    const NodeType = contextNode?.type !==NODE_TEXT
     useEffect(() => {
 
       function handleClickOutside(event) {
         if (ref.current && !ref.current.contains(event.target) && addText === true) {
           setAddText(false)
         }
-        if(ref.current && !ref.current.contains(event.target)){
+        if(ref.current && !ref.current.contains(event.target) && !NodeType){
           setAnchorEl(false)
         }
       }
