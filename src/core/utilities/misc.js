@@ -49,7 +49,7 @@ export const convertArrayToVector = (value) => {
 }
 
 export const displayArrayToVector = (value) => {
-  var str;
+  var str = '';
   if(typeof value === 'string' || typeof value === 'number'){
     str = value
   }
