@@ -100,9 +100,11 @@ const useVectorGenerator = (props) => {
         if (isNaN(evt.target.value))
             return;
         let parameterValues = vectorGeneratorSource[parameterName];
-        parameterValues[index] = evt.target.value;
-        setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
-        validateForm();
+        if(parameterValues[index] !== evt.target.value){
+            parameterValues[index] = evt.target.value;
+            setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
+            validateForm();
+        }
     }
 
     const onLastParameterChange = (selectedParameter) => {
