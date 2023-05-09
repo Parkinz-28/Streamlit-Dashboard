@@ -710,7 +710,8 @@ const useWorkspaceCanvas = (props) => {
         workspaceId: copiedNodeDetails.data.workspaceId,
         copiedFrom: checkCopiedId? checkCopiedId :copiedNodeDetails?.id,
         setTaskNodeStatus,
-        version:copiedNodeDetails.data.version
+        version:copiedNodeDetails.data.version,
+        current_status:copiedNodeDetails.data.current_status
       },
     };
     reactFlowInstance.addNodes(newNode);
