@@ -107,14 +107,14 @@ const WorkspaceHeaderView = (props) => {
         {!props.isProjectArchived && <div className={classes.workspaceSave}>
           <HvButton startIcon={<CompletedStep color={'atmo1'} />} disabled={props.saveButton} onClick={props.handleSaveClick}>{t('Save')}</HvButton>
         </div>}
-        <HvDropdown className = {classes.versionDropRootList} classes={{
+        <HvDropdown className = {props.isProjectArchived ? [classes.workspaceSave, classes.versionDropRootList] : classes.versionDropRootList} classes={{
           dropdownListContainer: classes.dropdownListContainer
         }} onChange= {handleVersionChange} values={workSpaceSliceInfo?.allVersions?.map((data)=>{
           return{
             label: `Version ${data.version_num}`,
             selected: workSpaceSliceInfo?.majorVersion === data.version_num}
            })}></HvDropdown>
-        <HvButton startIcon={<Add />} variant = "secondaryGhost" onClick = {handleVersionCreation}>{t("newVersion")}</HvButton>        
+        {!props.isProjectArchived && <HvButton startIcon={<Add />} variant = "secondaryGhost" onClick = {handleVersionCreation}>{t("newVersion")}</HvButton>}        
       </HvContainer>
       {workSpaceSliceInfo?.showVersionPopup && <NewVersionPopup />}
     </>

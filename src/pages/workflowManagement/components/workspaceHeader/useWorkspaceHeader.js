@@ -3,7 +3,7 @@ import { useQuery } from "@apollo/client";
 import { GET_ALL_PROJECTS_STAGES } from "../../../../core/services/dataService/workSpace/queries";
 import { useEffect, useState } from "react";
 import ROUTECONTANT from "../../../../core/routeConstants";
-import { STAGE, STUDY } from "../../../../core/constants";
+import { STAGE, STUDY, DROPDOWN_VERSION } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
 import { setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "../../useWorkspaceManagementSlice"
 import { useTranslation } from 'react-i18next';
@@ -100,21 +100,24 @@ const useWorkspaceHeader = (props) => {
   });
 
   const handleVersionCreation = ()=>{
+    props.setShowPaneContext(false);
     if (!props.saveButton || props.isDirty) { 
-      props.headerChangeHandler(true);
+      props.headerChangeHandler(DROPDOWN_VERSION, true);
     }else{
       dispatch(setShowVersionPopup(true));
     }
   }
 
   const handleVersionChange = (selectedVersion)=>{
+    props.setShowPaneContext(false);
    if(selectedVersion && selectedVersion !== undefined){
       const ver = selectedVersion?.label.split(" ");
-      if (!props.saveButton) { 
+      if (!props.saveButton || props.isDirty) { 
         props.headerChangeHandler(t("newVersion"), ver[1]);
       }else{
         dispatch(setSelectedDropdownVersion(ver[1]));
         dispatch(setMajorVersion(ver[1]));
+        props.setPanel(false);
       }
     }
   };

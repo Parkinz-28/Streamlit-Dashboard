@@ -224,6 +224,7 @@ export const MCPCREEPAGE_SYMMETRICAL_TASKID = 6;
 export const ASYMMETRICAL = "Asymmetrical";
 export const SYMMETRICAL = "Symmetrical";
 export const URLBLOBIMAGE = "/BlobStorage/DownloadSLDImage";
+export const DROPDOWN_VERSION = "dropDownVersion";
 export const SIPL = "SIPL";
 export const LIPL = "LIPL";
 export const PREINSERTION_RESISTOR_TASKID = 24;
