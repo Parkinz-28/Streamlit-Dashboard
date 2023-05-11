@@ -156,7 +156,8 @@ const useDataModel = (props) => {
             // items.props.forEach((prop, i) => {
               if(prop && prop.hasOwnProperty('value') && prop?.ui_type === 'Textbox'){
                 if (isEligibleVectorProperty(prop)) {
-                  passingErrorsToParameters(prop,[ERRORS_MESSAGES['DimensionMismatch']]);
+                const validationruleErrors = getValidationRuleErrors(prop, true);
+                passingErrorsToParameters(prop, [ERRORS_MESSAGES['DimensionMismatch'], ...validationruleErrors]);
                 }
               }
             // })
