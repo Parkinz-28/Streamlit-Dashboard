@@ -4,7 +4,7 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
-import { SUCCESS,CLICK_AWAY,COPIEDNOTSAVED } from "../../../../core/constants";
+import { SUCCESS,CLICK_AWAY,COPIEDNOTSAVED,MMT_TASKID } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 
 const useComputingTaskControlPanel = (props) => {
@@ -147,7 +147,11 @@ const useComputingTaskControlPanel = (props) => {
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
         setExecutionStatus(res.data.get_task_instance_data[0].current_status);
       } else {
+        if(props.taskId === MMT_TASKID){
+          setExecutionStatus(res.data.get_task_instance_data[0].current_status);
+        }else {
         setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
+        }
       }
       setPreveseResponceData(res?.data?.get_task_instance_data[0]?.prev_execution_out_jsonb)
       setShowOutputToggle((res?.data?.get_task_instance_data[0]?.current_status == taskExecutionStatus.New && res?.data?.get_task_instance_data[0]?.prev_execution_status == taskExecutionStatus.Success) || (res?.data?.get_task_instance_data[0]?.current_status == taskExecutionStatus.Draft && res?.data?.get_task_instance_data[0]?.prev_execution_status == taskExecutionStatus.Success));

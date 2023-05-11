@@ -199,13 +199,12 @@ const Spinner = styled.div`
 `;
 
   const classes = useStyles();
-
   let className = "";
   switch (true) {
     case props.data.taskState === taskNodeStates.Executed:
       className = `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}`;
       break;
-    case props.data.taskId === MMT_TASKID && statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Uninitialized:
+    case props.data.taskId === MMT_TASKID && (statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Uninitialized || props?.data?.current_status === taskExecutionStatus.Uninitialized):
       className = `${classes.uninitializedStyle}  ${props.selected ? classes.selectedExecutedMinMaxNode : ""} ${classes.nodeWrapper}`;
       break;
     case  props?.data?.current_status === undefined && props?.data?.taskId === MMT_TASKID && props?.data?.taskName === MINMAXTOLERANCES:
