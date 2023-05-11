@@ -233,7 +233,8 @@ const useMinMaxDialog = (props) => {
     */
     const onSubmit = (e) => {
         const selectedParameter = getSelectedParameter(parameter);
-        if (errors.length) {
+        const error = Object.keys(errors).length
+        if (error) {
             return;
         }
         else{
