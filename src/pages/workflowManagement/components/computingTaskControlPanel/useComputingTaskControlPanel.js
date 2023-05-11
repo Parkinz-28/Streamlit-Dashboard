@@ -301,20 +301,23 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handleDiscardDraft = () => {
-    setIsLoading(true);
-    discardDraftChanges({
-      variables: {
-        "workspace_id": props.workspaceId,
-        "task_instance_id": props.taskInstanceId
-      }
-    }).then((res) => {
-      handlePanelResponseData(res,null);
-      setIsLoading(false);
-      setVariant(SUCCESS);
-      setSnackMessage(t("DiscardDraftMsg"));
-      setOpenSnack(true);
-    })
-    props.setIsDirty(false);
+    props.handleSaveClick();
+    setTimeout(() => {
+      setIsLoading(true);
+      discardDraftChanges({
+        variables: {
+          "workspace_id": props.workspaceId,
+          "task_instance_id": props.taskInstanceId
+        }
+      }).then((res) => {
+        handlePanelResponseData(res,null);
+        setIsLoading(false);
+        setVariant(SUCCESS);
+        setSnackMessage(t("DiscardDraftMsg"));
+        setOpenSnack(true);
+      })
+      props.setIsDirty(false);
+    }, 1000)
   }
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
