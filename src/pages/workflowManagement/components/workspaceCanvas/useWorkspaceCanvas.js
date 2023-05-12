@@ -291,7 +291,12 @@ const useWorkspaceCanvas = (props) => {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
-
+      const resetDefaults = () => {
+       props.setSearchParams({});
+       setClicked(prevState => ({
+       ...initialClickedData
+        }))
+       };
   useEffect(() => {
     if(taskNodeStatus){
       let tempBindData = nodes;
@@ -372,6 +377,7 @@ const useWorkspaceCanvas = (props) => {
   };
 
   const openControlPanelClick = (event, node) => {
+     resetDefaults();
     event.stopPropagation();
     if(isDirty === true && isSelectedNode != node.id) {
       setIsSelectedNode(node.id);
@@ -416,12 +422,22 @@ const useWorkspaceCanvas = (props) => {
     event.dataTransfer.dropEffect = DROP_EFFECT;
   }, []);
 
+  const handlePanelMovement =()=>{
+   setPanel(false)
+    if (workSpaceSliceInfo.isControlPanelChangesSaved === true) {
+      setConfirmationModalTrue();
+    }
+    if(workSpaceSliceInfo.isControlPanelChangesSaved === false){
+    props.setSearchParams({});
+    }
+  }
   const onNodeDrag = useCallback((event) => {
     event.preventDefault();
     props.setSaveButton(false);
-    setOpenContext(false)
-    setAnchorEl(null)
-  }, []);
+    setOpenContext(false);
+    setAnchorEl(null);
+    handlePanelMovement();
+  }, [workSpaceSliceInfo.isControlPanelChangesSaved]);
 
   const onDrop = (
     (event) => {
