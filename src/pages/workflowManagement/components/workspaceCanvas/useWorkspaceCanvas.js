@@ -925,24 +925,30 @@ const deleteNodes = (nodeID) => {
     }
     else {
       handleSaveClick();
+      props.setSearchParams({});
+      setPanel(false);
+      unSelectAllNodes();
       if (studyOrStageLabel === STAGE) {
         props.setStage(stageData);
+        props.setStudyFlag(!props.studyFlag)
       }
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
         props.setStudyId(study.study_id);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
+        props.setStudyFlag(!props.studyFlag);
       }
       if(DROPDOWN_VERSION  === studyOrStageLabel){
         dispatch(setShowVersionPopup(versionValue));
         setPanel(false);
+        props.setStudyFlag(!props.studyFlag)
       }
       if(studyOrStageLabel === t("newVersion")){
         dispatch(setSelectedDropdownVersion(versionValue));
         dispatch(setMajorVersion(versionValue));
         setPanel(false);
+        props.setStudyFlag(!props.studyFlag)
       }
-      props.setStudyFlag(!props.studyFlag)
     }
     if (workSpaceSliceInfo.projectIconClick) {
       Navigate(`/${ROUTECONTANT.PROJECT}`)
