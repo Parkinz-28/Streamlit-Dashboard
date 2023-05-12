@@ -90,7 +90,7 @@ export const deleteAlieseJsonData = (path, key, metaData,selectedId,allEdges,rea
     
     const deletedEdgeDetails = allEdges.filter((edge) => (edge.id === createEdgeID))
     
-    if (deletedEdgeDetails[0].count <= 2) {
+    if (deletedEdgeDetails[0].count <= 1) {
       reactFlowInstance.setEdges(filterdArray)
     }
     else {
