@@ -16,7 +16,7 @@ import { Close, Info, Search, Add } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
 // import { DataModelView } from "../../../../components";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
-import {MCPCREEPAGE_ASYMMETRICAL_TASKID, MCPCREEPAGE_SYMMETRICAL_TASKID, OUTPUT, INPUT, EXPAND, MMT_TASKID, DEFAULTVECTORTABNAME, NODE_TEXT, MINMAXTOLERANCES } from "../../../../core/constants";
+import {MCPCREEPAGE_ASYMMETRICAL_TASKID, MCPCREEPAGE_SYMMETRICAL_TASKID, OUTPUT, INPUT, EXPAND, MMT_TASKID, DEFAULTVECTORTABNAME, NODE_TEXT, MINMAXTOLERANCES, PREINSERTION_RESISTOR_TASKID, CONVERTER_REACTOR_TASKID, SMOOTHING_REACTOR_SYMMETRICAL_TASKID, SMOOTHING_REACTOR_ASYMMETRICAL_TASKID, SMOOTHING_REACTOR_NEUTRAL_TASKID, DC_DISCONNECTOR_POLES_TASKID, DC_DISCONNECTOR_NEUTRAL_TASKID, VALVE_ARM_TASKID, CONVERTER_AC_BUS_TASKID, DC_POLE_TASKID, CONVERTER_VALVE_BUS_TASKID, DC_CABLE_TERMINATION_TASKID, PH_PH_VOLTAGE_TASKID } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { MinMaxDialogView } from "../../../../components";
 import SaveDraftView from "./ComputingTaskActionPanel/SaveDraft/SaveDraftView";
@@ -25,6 +25,7 @@ import ConfirmationDialogView from "../../../../components/confirmationDialog/Co
 import VectorGeneratorView from '../vectorGenerator/VectorGeneratorView'
 import { SnackBarView } from "../../../../components";
 import DataModelTable from "../../../../components/dataModel/DataModelTable";
+import FormulasDialog from "../formulasDialog/FormulasDialog";
 import CreepageVoltageView from "./ComputingTaskActionPanel/dialogs/CreepageVoltage/CreepageVoltageView";
 
 function ComputingTaskControlPanelView(props) {
@@ -32,7 +33,7 @@ function ComputingTaskControlPanelView(props) {
     setInputData, setOutputData, loadingInOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, setNewCalculateButtonVisible,
     newCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleShowHideVectorGenerator, showVectorGenerator, inputMetaData, setInputMetaData,openConfirmationDialog, handleSaveConfirmation,
-    openSaveConfirmation, setSaveConfirmation, showOutputToggle,preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle,outputUpdate, setOutputUpdate, setShowOutputToggle } = useComputingTaskControlPanel(props);
+    openSaveConfirmation, setSaveConfirmation, showOutputToggle,preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle,outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog } = useComputingTaskControlPanel(props);
 
     
     const isVectorGenerated = Object.keys(inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {}).length > 0;
@@ -129,7 +130,10 @@ function ComputingTaskControlPanelView(props) {
     loader: {
       height: "100%"
     },
-
+    loaderMMT: {
+      height: "100%",
+      marginTop: "70px"
+    },
     ValidationErrorImg: {
       color: theme.hv.palette.accent.acce3,
     },
@@ -172,8 +176,10 @@ function ComputingTaskControlPanelView(props) {
     outputToggle: {
       marginLeft: "auto",
       display: "flex",
+    },
+    formulaButtonStyle: {
+      margin:"0px 10px 0px 0px"
     }
-
   }));
   const classes = useStyles();
   const { t } = useTranslation();
@@ -187,6 +193,9 @@ function ComputingTaskControlPanelView(props) {
       setHidePopper(true);
     }
   }
+
+  const isOtherEquipmentsOrPhVoltageTask = (props?.node?.data?.taskId === PREINSERTION_RESISTOR_TASKID || props?.node?.data?.taskId === CONVERTER_REACTOR_TASKID || props?.node?.data?.taskId === SMOOTHING_REACTOR_SYMMETRICAL_TASKID || props?.node?.data?.taskId === SMOOTHING_REACTOR_ASYMMETRICAL_TASKID || props?.node?.data?.taskId === SMOOTHING_REACTOR_NEUTRAL_TASKID || props?.node?.data?.taskId === DC_DISCONNECTOR_POLES_TASKID || props?.node?.data?.taskId === DC_DISCONNECTOR_NEUTRAL_TASKID || props?.node?.data?.taskId === VALVE_ARM_TASKID || props?.node?.data?.taskId === CONVERTER_AC_BUS_TASKID || props?.node?.data?.taskId === DC_POLE_TASKID || props?.node?.data?.taskId === CONVERTER_VALVE_BUS_TASKID || props?.node?.data?.taskId === DC_CABLE_TERMINATION_TASKID || props?.node?.data?.taskId === PH_PH_VOLTAGE_TASKID)
+  
   return (
     <>
       {props.searchParams.get(EXPAND) && displayPanel &&
@@ -255,7 +264,7 @@ function ComputingTaskControlPanelView(props) {
               </HvTooltip>
             </div>
           </HvContainer>
-          {props.taskId === MMT_TASKID && (executionStatus !== taskExecutionStatus.New && executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.NotSaved) ? (
+          {props.taskId === MMT_TASKID && ((!isLoading && executionStatus !== taskExecutionStatus.New && executionStatus !== taskExecutionStatus.Draft) || (executionStatus === taskExecutionStatus.NotSaved || executionStatus === taskExecutionStatus.CopiedNotSaved)) ? (
             <div className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter}`}>
             <img src={ICONS.ATTHERATE} className={classes.iconStyle} />
               <HvButton category="ghost" disabled={!nodeLength.length > 0 || props.isProjectArchived} onClick={() => onAddParameterClick()} startIcon={<Add />} className={classes.buttonsGroup}>
@@ -263,7 +272,8 @@ function ComputingTaskControlPanelView(props) {
               </HvButton>
              {!nodeLength.length && <HvTypography variant="placeholderText">{t("NoTaskAvailableOnCanvas")}</HvTypography>}
             </div>
-          ) : (
+          ) : (props.taskId === MMT_TASKID && isLoading && executionStatus !== taskExecutionStatus.New && executionStatus === taskExecutionStatus.Uninitialized) ? (<HvLoading className={classes.loader} />) : 
+           (
             <div className={classes.inputOutputContainer}>
               <div className={classes.inputOutputItem}>
                 <div className={classes.inputOutputHeader}>
@@ -273,6 +283,7 @@ function ComputingTaskControlPanelView(props) {
                     {!props.isProjectArchived  &&  isVectorValidationRequired ? <HvButton onClick={() => {handleShowHideVectorGenerator(true)}} category="semantic" className={classes.vectorgeneratedStyle} startIcon={isVectorGenerated ? (<img src={ICONS.VECTORGENERATED} />) : (<img src={ICONS.VECTORGENERATOR} style={{opacity: executionStatus===taskExecutionStatus.Success || !isVectorValidationRequired ? '0.4' : '1'}}/>)} aria-label="Play"  disabled={executionStatus===taskExecutionStatus.Success || !isVectorValidationRequired}>
                       {t("VectorGenerator")}
                     </HvButton> : ''}
+                    {isOtherEquipmentsOrPhVoltageTask && <HvButton onClick={()=>setShowFormulaDialog(true)} variant="secondaryGhost" startIcon={<img src={ICONS.FORMULAICON} className={classes.formulaButtonStyle}/>}>{t("Formulas")}</HvButton>}
                     <Search className={classes.marginAlign} />
                   </div>
                 </div>
@@ -309,10 +320,11 @@ function ComputingTaskControlPanelView(props) {
         </HvPanel>
       }
       {openSaveConfirmation && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openSaveConfirmation} setConfirmationMsg={setSaveConfirmation} messageId={t("UnSavedCanvas")} />}
-      {openMinMaxDialog && <MinMaxDialogView open={openMinMaxDialog} closeDialog={closeMinMaxDialog} nodes={props.nodes} taskId={props.taskId} workspaceId={props.workspaceId} taskInstanceId={props.taskInstanceId} handleApiResponse={handleApiResponse} setIsMMTSubmit={setIsMMTSubmit}/> } 
+      {openMinMaxDialog && <MinMaxDialogView open={openMinMaxDialog} closeDialog={closeMinMaxDialog} nodes={props.nodes} taskId={props.taskId} workspaceId={props.workspaceId} taskInstanceId={props.taskInstanceId} handleApiResponse={handleApiResponse} setIsMMTSubmit={setIsMMTSubmit} setIsLoading={setIsLoading}/> } 
 
       {showVectorGenerator && <VectorGeneratorView modelData={modelData} setIsDirty={props.setIsDirty} modelInput={modelData.input} handleShowHideVectorGenerator={handleShowHideVectorGenerator} setVectorResults={handleVectorResults} setInputMetaData={setInputMetaData} inputMetaData={inputMetaData} nodes={props.nodes} workspaceId={props.workspaceId} setSearchParams={props.setSearchParams}></VectorGeneratorView>}
-       {creepageVoltageSLD && <CreepageVoltageView taskId={props?.node?.data?.taskId} handleCloseCreepageVoltageSLD={handleCloseCreepageVoltageSLD}></CreepageVoltageView>}
+      {showFormulaDialog && <FormulasDialog setShowFormulaDialog={setShowFormulaDialog} showFormulaDialog={showFormulaDialog} nodes={props.nodes} workspaceId={props.workspaceId} inputMetaData={inputMetaData} modelData={modelData} setInputMetaData={setInputMetaData} isProjectArchived={props.isProjectArchived}/>}
+      {creepageVoltageSLD && <CreepageVoltageView taskId={props?.node?.data?.taskId} handleCloseCreepageVoltageSLD={handleCloseCreepageVoltageSLD}></CreepageVoltageView>}
       <SnackBarView
         openSnack={openSnack}
         handleSnackClose={handleSnackClose}

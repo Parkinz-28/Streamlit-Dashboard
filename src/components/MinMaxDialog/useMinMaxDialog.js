@@ -233,7 +233,8 @@ const useMinMaxDialog = (props) => {
     */
     const onSubmit = (e) => {
         const selectedParameter = getSelectedParameter(parameter);
-        if (errors.length) {
+        const error = Object.keys(errors).length
+        if (error) {
             return;
         }
         else{
@@ -321,6 +322,7 @@ const useMinMaxDialog = (props) => {
             props.setIsMMTSubmit(true)
                getToken(instance, sasApiRequest).then((data) => {
                    const token = data?.accessToken;
+                   props.setIsLoading(true);
                    postUpdateMinMaxToleranceRequest(token, payload)
                        .then((response) => {
                            props.handleApiResponse(response);

@@ -168,7 +168,12 @@ function DataModelTable(props) {
                                             readOnly={props.type === OUTPUT}
                                                 disabled={currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))||isexcutionSuccessorFailed}
                                             onClick={() => { handleBinidngBtnClick(parameter) }}
-                                        ></HvButton>
+                                        ></HvButton>                                       
+                                        <HvTooltip 
+                                             title={parameter?.value?.value == null || parameter?.value?.value == '' ?(""):(
+                                             <HvTypography>{parameter?.value?.value}</HvTypography>)}
+                                             >                                           
+                                             <div>
                                         <HvInput
                                             value={(tempText.groupIndex === groupIndex && tempText.index === index) ? displayArrayToVector(tempText.value) : displayArrayToVector(parameter?.value?.value)}
                                             defaultValue={parameter?.value?.value}
@@ -188,8 +193,10 @@ function DataModelTable(props) {
                                                 endAdornment={!currentExecutingStatus && <DropRightXS
                                                     className={styling.inputEditIconStyle}
                                                     onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}
-                                                />}/></div>) : !parameter?.value?.isVectorGenerated ?
-                                                <div className={styling.bindingBackground}>
+                                                />}/></div>
+                                                </HvTooltip>
+                                                </div>) : !parameter?.value?.isVectorGenerated ?
+                                                <div className={[(parameter.isErrorMessages && parameter.isErrorMessages.length) == true ? styling.rightBase :styling.bindingBackground]}>
                                                 <HvTooltip
                                                     className={`${styling.bindingBtnStyle}`}
                                                     title={
@@ -206,7 +213,7 @@ function DataModelTable(props) {
                                                         }}>
                                                         {AMPERSAND}</HvTypography>
                                                 </HvTooltip>
-                                                <HvTypography variant="link" className={styling.bindingStyle}>
+                                                <HvTypography variant="link" className={[(parameter.isErrorMessages && parameter.isErrorMessages.length) == true ? styling.inputLinkStyle :styling.bindingStyle]}>
                                                     <HvOverflowTooltip data={boundedValue(parameter)} />
                                                 </HvTypography></div> : 
                                                 <div className={styling.bindingBtn}>
@@ -217,8 +224,14 @@ function DataModelTable(props) {
                                                 disabled={parameter?.value_type !== FLOAT || isexcutionSuccessorFailed}
                                                 >
                                                 </HvBadge>
+                                                <HvTooltip
+                                                        title={
+                                                            <HvTypography>{resolveAlias(parameter?.value?.value,props.inputMetaData?.aliases)}</HvTypography>
+                                                        }
+                                                        >
+                                                        <div>
                                                 <HvInput
-                                                disableClear={true}
+                                                disableClear={true}                                            
                                                 className={props.isProjectArchived ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}` : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`}
                                                 classes={{ input: styling.outputStyle }}
                                                 readOnly={isexcutionSuccessorFailed?true:false}
@@ -227,9 +240,16 @@ function DataModelTable(props) {
                                                     handleEditTextClick({ ...parameter, isEnabled: false });
                                                 }} />}
                                                 />
+                                                </div>
+                                             </HvTooltip>
                                                 </div>}
                             </> :
                             <div>
+                            <HvTooltip
+                                title={parameter?.value?.value == '' ?(""):(
+                                <HvTypography>{parameter?.value?.value}</HvTypography>)}
+                                >
+                                <div>
                                 <HvInput
                                     value={parameter?.value?.value}
                                     className={props.type === OUTPUT ? !Object.keys(parameter).includes("guiunit") ? styling.singleOutTextbox : styling.outputProperty : !Object.keys(parameter).includes("guiunit") ? styling.singleTextbox : styling.inputProperty}
@@ -241,6 +261,8 @@ function DataModelTable(props) {
                                         className={styling.inputEditIconStyle}
                                         onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey) }} />}
                                 ></HvInput>
+                                </div>
+                            </HvTooltip>
                             </div>}
                     </>}
 
@@ -303,8 +325,7 @@ function DataModelTable(props) {
                                 updateModelJson(parameter.tolPctMin, value, true);
                             }}
                             endAdornment={<InputAdornment
-                                className={styling.percentageIcon}
-                                onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}>%</InputAdornment>}
+                                className={styling.percentageIcon}>%</InputAdornment>}
                         />
                         <HvInput
                             className={styling.inputMaxBoxContainer}
@@ -321,8 +342,7 @@ function DataModelTable(props) {
                                 updateModelJson(parameter.tolPctMax, value, true);                                
                             }}
                             endAdornment={<InputAdornment
-                                className={styling.percentageIcon}
-                                onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}>%</InputAdornment>}
+                                className={styling.percentageIcon}>%</InputAdornment>}
                         />
                     </div>}
                 
@@ -401,7 +421,6 @@ function DataModelTable(props) {
         bindingBackground: {
             display: "flex",
             alignItems: "center",
-            height: 31,
             width: 221,
             justifyContent: "right",
             background: theme.hv.palette.semantic.sema7,
@@ -489,13 +508,15 @@ function DataModelTable(props) {
         bindingBtnStyle: {
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
             textDecoration: "none",
-            height: 32,
+            height: 30,
             display: "flex",
             alignContent: "center",
             flexWrap: "wrap",
             paddingLeft: 23,
             fontSize: "small",
-            flex: "auto"
+            flex: "auto",
+            paddingRight: 23,
+            background: theme.hv.palette.semantic.sema7
         },
         singleOutTextbox: {
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -592,7 +613,8 @@ function DataModelTable(props) {
             "& .HvBaseInput-input": {
                 textAlign: 'right',
                 marginLeft: 5,
-                marginRight: 5
+                marginRight: 5,
+                marginTop: -2
             },
             "& .HvBaseInput-root": {
                 "& .HvBaseInput-inputRoot": {
@@ -604,16 +626,17 @@ function DataModelTable(props) {
             },
         },
         inputMinBoxContainer: {
-            width: "70px",
+            width: "80px",
+            paddingLeft:"1px",
             borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         },
         inputMaxBoxContainer: {
-            paddingLeft: "3px",
-            width: "65px",
+            paddingLeft: "1px",
+            width: "79px",
             borderRight: `${theme.hv.palette.atmosphere.atmo4}`,
         },
         percentageIcon: {
-            padding: "3px",
+            padding: "3.5px",
             marginRight: "-12px",
             alignSelf: "center",
         },
@@ -736,6 +759,8 @@ function DataModelTable(props) {
         rightBase: {
             display: "flex",
             justifyContent: 'flex-end',
+            paddingRight:"12px",
+            paddingLeft:'10px',
             height: "32px",
             alignItems: 'center',
             borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -754,6 +779,14 @@ function DataModelTable(props) {
                     background: theme.hv.palette.atmosphere.atmo3
                 }
             }
+        },
+        inputLinkStyle: {
+            textDecoration: "none",
+            paddingRight: 40,
+            fontSize: "small",
+            textAlign: "right",
+            width: 150,
+            color: theme.hv.palette.accent.acce1
         },
         inputInlineEdit: {
             display: "flex",

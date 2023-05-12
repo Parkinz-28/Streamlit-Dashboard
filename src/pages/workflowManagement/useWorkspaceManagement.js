@@ -113,7 +113,10 @@ const useWorkspaceManagement = (props) => {
           dispatch(setAllVersions(res?.data?.allversions));
         }
         dispatch(setSelectedDropdownVersion(""));
-        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}`)
+        {res?.data?.get_specific_or_latest_workspace_version[0]?.version_num && res?.data?.get_specific_or_latest_workspace_version[0]?.version_num !== undefined 
+          ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}`)
+          : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}`)
+        }
       });
     }
   }, [studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion]);
@@ -150,6 +153,7 @@ const useWorkspaceManagement = (props) => {
         let workspace = {};
         workspace.workspaceId = res.data.insert_workspace.returning[0].workspace_id;
         dispatch(setMajorVersion(res.data.insert_workspace.returning[0]?.version_num));
+        dispatch(setWorkspaceId(res.data.insert_workspace.returning[0].workspace_id));
         setCurrentWorkspace(workspace);
       }).catch(error => {
 

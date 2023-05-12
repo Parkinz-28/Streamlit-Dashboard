@@ -224,4 +224,23 @@ export const MCPCREEPAGE_SYMMETRICAL_TASKID = 6;
 export const ASYMMETRICAL = "Asymmetrical";
 export const SYMMETRICAL = "Symmetrical";
 export const URLBLOBIMAGE = "/BlobStorage/DownloadSLDImage";
+export const DROPDOWN_VERSION = "dropDownVersion";
+export const SIPL = "SIPL";
+export const LIPL = "LIPL";
+export const PREINSERTION_RESISTOR_TASKID = 24;
+export const CONVERTER_REACTOR_TASKID = 25;
+export const SMOOTHING_REACTOR_SYMMETRICAL_TASKID = 26;
+export const SMOOTHING_REACTOR_ASYMMETRICAL_TASKID = 27;
+export const SMOOTHING_REACTOR_NEUTRAL_TASKID = 28;
+export const DC_DISCONNECTOR_POLES_TASKID = 29;
+export const DC_DISCONNECTOR_NEUTRAL_TASKID = 30;
+export const VALVE_ARM_TASKID = 31;
+export const CONVERTER_AC_BUS_TASKID = 32;
+export const DC_POLE_TASKID = 33;
+export const CONVERTER_VALVE_BUS_TASKID = 34;
+export const DC_CABLE_TERMINATION_TASKID = 35;
+export const PH_PH_VOLTAGE_TASKID = 36;
+
+
+
 

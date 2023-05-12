@@ -3,7 +3,8 @@ import { splitByChar } from './misc';
 
 let totalRows = 0, totalColumns = 0;
 export function isVectorSizeValid(value){
-  let type = getVectorType(value);
+  let temp= trimSpecialchars(value);
+  let type = getVectorType(temp);
   switch(type){
     case vectorType.ROWSCOLUMNS: 
       if(isRowColumnSizeValid(value)){

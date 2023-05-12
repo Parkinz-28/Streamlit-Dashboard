@@ -156,7 +156,8 @@ const useDataModel = (props) => {
             // items.props.forEach((prop, i) => {
               if(prop && prop.hasOwnProperty('value') && prop?.ui_type === 'Textbox'){
                 if (isEligibleVectorProperty(prop)) {
-                  passingErrorsToParameters(prop,[ERRORS_MESSAGES['DimensionMismatch']]);
+                const validationruleErrors = getValidationRuleErrors(prop, true);
+                passingErrorsToParameters(prop, [ERRORS_MESSAGES['DimensionMismatch'], ...validationruleErrors]);
                 }
               }
             // })
@@ -366,10 +367,29 @@ const sourceNodePathName = (item)=>{
 
 
   //get the completed bounded path
-  const boundedPathValue = (item)=>{
+  const boundedPathValue = (item) => {
+    let splitPath = item.path.split('.');
+    splitPath.push('isErrorMessages');
+    let errorPath = splitPath.join('.');
     const result = sourceNodePathName(item);
-    const aliaseData  = getAliasesData(item?.value?.value , props.inputMetaData);
-    return `${result?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL} ${aliaseData?.sourceUnit})` 
+    const aliaseData = getAliasesData(item?.value?.value, props.inputMetaData);
+    let errorPathIndex = pageErrorNodes.indexOf(errorPath);
+    console.log(aliaseData?.sourceValue);
+    debugger;
+    if (aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL) {
+      if (errorPathIndex === -1) {
+        pageErrorNodes.push(errorPath);
+      }
+      setPropValue(modelData, errorPath, [ERRORS_MESSAGES['Required']]);
+    } else if (aliaseData !== "") {
+      if (errorPathIndex !== -1) {
+        pageErrorNodes.splice(errorPath, 1);
+      }
+      setPropValue(modelData, errorPath, []);
+    }
+    props.setErrorCounter(pageErrorNodes.length);
+    props.setShowError(pageErrorNodes.length ? true : false);
+    return `${result?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL} ${aliaseData?.sourceUnit})`
   };
 
   // Get data from binding component and update the json

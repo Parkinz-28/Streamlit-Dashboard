@@ -6,7 +6,7 @@ import { taskNodeTypes } from "../../../../core/enums";
 import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
-import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT } from "../../../../core/constants";
+import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT, DROPDOWN_VERSION } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
 import { checkCopiedNodeStatus,setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState, setShowVersionPopup, setSelectedDropdownVersion, setMajorVersion} from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
@@ -69,6 +69,7 @@ const useWorkspaceCanvas = (props) => {
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [contextEvent,setContextEvent] = useState();
+  const [isSelectedNode,setIsSelectedNode] = useState('');
   const initialClickedData = {
     isDrawerClicked: false,
     isTextLabelClicked: false,
@@ -373,7 +374,8 @@ const useWorkspaceCanvas = (props) => {
 
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
-    if(isDirty === true) {
+    if(isDirty === true && isSelectedNode != node.id) {
+      setIsSelectedNode(node.id);
       setConfirmationModalTrue();
       setClicked(prevState => ({
         ...initialClickedData,
@@ -385,8 +387,11 @@ const useWorkspaceCanvas = (props) => {
       }
     }
     else {
-      props.setSearchParams({expand: node?.data?.label.toLowerCase()})
-      props.nodeSelection(node);
+      if (node.type !== taskNodeTypes.text) {
+        setIsSelectedNode(node.id);
+        props.setSearchParams({ expand: node?.data?.label.toLowerCase() })
+        props.nodeSelection(node);
+      }
       if (node.type === taskNodeTypes.text) {
         event.preventDefault();
         event.stopPropagation();
@@ -711,7 +716,8 @@ const useWorkspaceCanvas = (props) => {
         workspaceId: copiedNodeDetails.data.workspaceId,
         copiedFrom: checkCopiedId? checkCopiedId :copiedNodeDetails?.id,
         setTaskNodeStatus,
-        version:copiedNodeDetails.data.version
+        version:copiedNodeDetails.data.version,
+        current_status:copiedNodeDetails.data.current_status
       },
     };
     reactFlowInstance.addNodes(newNode);
@@ -905,12 +911,16 @@ const deleteNodes = (nodeID) => {
         props.setStudyId(study.study_id);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
       }
-      else if(typeof studyOrStageLabel  === "boolean"){
-        dispatch(setShowVersionPopup(studyOrStageLabel));
+      else if(DROPDOWN_VERSION  === studyOrStageLabel){
+        dispatch(setShowVersionPopup(versionValue));
+        setPanel(false);
+        setVersionValue();
       }
       else if(studyOrStageLabel === t("newVersion")){
         dispatch(setSelectedDropdownVersion(versionValue));
         dispatch(setMajorVersion(versionValue));
+        setPanel(false);
+        setVersionValue();
       }
     }
     else {
@@ -923,12 +933,14 @@ const deleteNodes = (nodeID) => {
         props.setStudyId(study.study_id);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
       }
-      if(typeof studyOrStageLabel  === "boolean"){
-        dispatch(setShowVersionPopup(studyOrStageLabel));
+      if(DROPDOWN_VERSION  === studyOrStageLabel){
+        dispatch(setShowVersionPopup(versionValue));
+        setPanel(false);
       }
       if(studyOrStageLabel === t("newVersion")){
         dispatch(setSelectedDropdownVersion(versionValue));
         dispatch(setMajorVersion(versionValue));
+        setPanel(false);
       }
       props.setStudyFlag(!props.studyFlag)
     }
@@ -963,25 +975,30 @@ const deleteNodes = (nodeID) => {
       if (workSpaceSliceInfo.projectIconClick) {
         Navigate(`/${ROUTECONTANT.PROJECT}`)
       }
-      if(typeof studyOrStageLabel  === "boolean"){
-        dispatch(setShowVersionPopup(studyOrStageLabel));
+      if(DROPDOWN_VERSION  === studyOrStageLabel){
+        dispatch(setShowVersionPopup(versionValue));
+        setPanel(false);
+        setVersionValue();
       }
       if(studyOrStageLabel === t("newVersion")){
         dispatch(setSelectedDropdownVersion(versionValue));
         dispatch(setMajorVersion(versionValue));
+        setPanel(false);
+        setVersionValue();
       }
     }
     dispatch(setProjectIconClick(false));
   }
 
   function useCloseIfOutsideWindow(ref) {
+    const NodeType = contextNode?.type !==NODE_TEXT
     useEffect(() => {
 
       function handleClickOutside(event) {
         if (ref.current && !ref.current.contains(event.target) && addText === true) {
           setAddText(false)
         }
-        if(ref.current && !ref.current.contains(event.target)){
+        if(ref.current && !ref.current.contains(event.target) && !NodeType){
           setAnchorEl(false)
         }
       }
