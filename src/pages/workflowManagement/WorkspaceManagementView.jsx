@@ -8,17 +8,22 @@ import { projectStatus } from "../../core/enums";
 const useStyles = makeStyles((theme) => ({
 	mainWrapper: {
 		height: 'calc(100vh - 50px)',
-	}
+	},
+	loaderContainerPostion: {
+		position: "fixed",
+    top: "50%",
+    left: "50%"
+  }
 }));
 
 function WorkspaceManagementView(props) {
 	const { node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading,
-		isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, searchParams, setSearchParams, currentProjectStatus, initialWorkspaceState } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
+		isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, searchParams, setSearchParams, currentProjectStatus, initialWorkspaceState, workspaceloading } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
 	const classes = useStyles();
 
 	return (
 		<>
-			{projectloading ? <HvLoading label="Loading" className={classes.loaderContainer} /> :
+			{projectloading || workspaceloading ? <HvLoading  className={classes.loaderContainerPostion} /> :
 				<div className={classes.mainWrapper} >
 					<WorkSpaceCanvas
 						ableLock={false}
