@@ -2,11 +2,11 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { useEdgesState, useNodesState } from "reactflow";
-import { taskNodeTypes } from "../../../../core/enums";
+import { taskNodeTypes, taskExecutionStatus } from "../../../../core/enums";
 import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
-import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT} from "../../../../core/constants";
+import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT, MMT_TASKID} from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
 import { checkCopiedNodeStatus,setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState} from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
@@ -716,7 +716,7 @@ const useWorkspaceCanvas = (props) => {
         copiedFrom: checkCopiedId? checkCopiedId :copiedNodeDetails?.id,
         setTaskNodeStatus,
         version:copiedNodeDetails.data.version,
-        current_status:copiedNodeDetails.data.current_status
+        current_status: copiedNodeDetails.data.taskId != MMT_TASKID ? taskExecutionStatus.New : copiedNodeDetails.data.current_status 
       },
     };
     reactFlowInstance.addNodes(newNode);
