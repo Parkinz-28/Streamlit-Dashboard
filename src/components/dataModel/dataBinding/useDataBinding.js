@@ -5,7 +5,7 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, CLICK_AWAY, ERROR, CUSTOM_EDGE } from "../../../core/constants";
-import { createParameters } from "../../../core/utilities/dataModelUtilities";
+import { createParametersForBinding } from "../../../core/utilities/dataModelUtilities";
 import { focusNextElement } from "../../../core/utilities/focusNextElement";
 import { checkCircularConnection } from "../../../core/utilities/checkCircularConnection";
 import { useTranslation } from 'react-i18next';
@@ -139,7 +139,7 @@ const useDataBinding = (props) => {
         let outputData = {};
         let taskName = taskValue;
         setTaskName(taskName);
-        createParameters(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
+        createParametersForBinding(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
         setOutput(outputData);
         const result = Object.entries(outputData).map((data) => {
           return ({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type });
@@ -184,7 +184,8 @@ const useDataBinding = (props) => {
     if (paramValue) {
       const pVal = paramValue?.split("(")[0]?.trim();
       if (pVal === "") {
-        setSourceTargetUnit(false);
+        // Unit Conversion may require in future so ot removeing this code. 
+        //setSourceTargetUnit(false);
         setTargetValue(t("BoundDataMsg"));
         setUnitTargetValue(1);
       };
@@ -194,20 +195,21 @@ const useDataBinding = (props) => {
         setTargetValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
         setSourceParamValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
         setSourceParamUnitValue(output[pVal].guiunit ? output[pVal].guiunit : "");
-        if (!invalidParameter && targetUnit && output[pVal].guiunit && targetUnit !== output[pVal].guiunit) {
-          setSourceTargetUnit(true);
-          setValue(t("TargetUnitOperatorValue"), "*", { shouldValidate: true });
-          setOperatorList(INITIAL_OPERATOR_VALUE);
-          setValue(t("targetUnitValue"), unitTargetValue && targetValue != t("BoundDataMsg") ? unitTargetValue : 1, { shouldValidate: true });
-          setUnitTargetValue(unitTargetValue && targetValue != t("BoundDataMsg") ? unitTargetValue : 1);
-        } else {
+        // Unit Conversion may require in future so ot removeing this code. 
+        // if (!invalidParameter && targetUnit && output[pVal].guiunit && targetUnit !== output[pVal].guiunit) {
+        //   setSourceTargetUnit(true);
+        //   setValue(t("TargetUnitOperatorValue"), "*", { shouldValidate: true });
+        //   setOperatorList(INITIAL_OPERATOR_VALUE);
+        //   setValue(t("targetUnitValue"), unitTargetValue && targetValue != t("BoundDataMsg") ? unitTargetValue : 1, { shouldValidate: true });
+        //   setUnitTargetValue(unitTargetValue && targetValue != t("BoundDataMsg") ? unitTargetValue : 1);
+        // } else {
           setValue(t("targetUnitValue"), 1, { shouldValidate: true });
           setUnitTargetValue(1);
-          setSourceTargetUnit(false);
-        }
+          //setSourceTargetUnit(false);
+        // }
       };
     } else {
-      setSourceTargetUnit(false);
+      // setSourceTargetUnit(false);
       setTargetValue(t("BoundDataMsg"));
       setUnitTargetValue(1);
     };
