@@ -36,8 +36,8 @@ function ComputingTaskControlPanelView(props) {
     openSaveConfirmation, setSaveConfirmation, showOutputToggle,preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle,outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog } = useComputingTaskControlPanel(props);
 
     
-    const isVectorGenerated = Object.keys(inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {}).length > 0;
-    const nodeLength = props?.nodes && props?.nodes.length && props?.nodes?.filter(v => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES);
+    const isVectorGenerated = Object.keys(inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {})?.length > 0;
+    const nodeLength = props?.nodes && props?.nodes?.length && props?.nodes?.filter(v => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES);
 
     const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle:{
@@ -267,10 +267,10 @@ function ComputingTaskControlPanelView(props) {
           {props.taskId === MMT_TASKID && ((!isLoading && executionStatus !== taskExecutionStatus.New && executionStatus !== taskExecutionStatus.Draft  && executionStatus !== taskExecutionStatus.Queued && executionStatus !== taskExecutionStatus.Success && executionStatus !== taskExecutionStatus.Calculating) || (executionStatus === taskExecutionStatus.NotSaved || executionStatus === taskExecutionStatus.CopiedNotSaved)) ? (
             <div className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter}`}>
             <img src={ICONS.ATTHERATE} className={classes.iconStyle} />
-              <HvButton category="ghost" disabled={!nodeLength.length > 0 || props.isProjectArchived} onClick={() => onAddParameterClick()} startIcon={<Add />} className={classes.buttonsGroup}>
+              <HvButton category="ghost" disabled={!nodeLength?.length > 0 || props.isProjectArchived} onClick={() => onAddParameterClick()} startIcon={<Add />} className={classes.buttonsGroup}>
                 {t("AddParameters")}
               </HvButton>
-             {!nodeLength.length && <HvTypography variant="placeholderText">{t("NoTaskAvailableOnCanvas")}</HvTypography>}
+             {!nodeLength?.length && <HvTypography variant="placeholderText">{t("NoTaskAvailableOnCanvas")}</HvTypography>}
             </div>
           ) : (props.taskId === MMT_TASKID && isLoading && executionStatus !== taskExecutionStatus.New && executionStatus === taskExecutionStatus.Uninitialized) ? (<HvLoading className={classes.loader} />) : 
            (
