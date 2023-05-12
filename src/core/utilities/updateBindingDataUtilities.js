@@ -1,5 +1,6 @@
 import { IS_ERROR_MESSAGE, EMPTY_VAL } from "../constants";
 
+
 const compareAndMeregeObjects = (obj1, obj2)=>{
   for (var key in obj2){
     if(obj2.hasOwnProperty(key)){
@@ -71,18 +72,41 @@ export const deleteModelDataJson = (path, key, modelData) => {
 };
 
 // Delete Aliese from metadata
-export const deleteAlieseJsonData = (path, key, metaData) => {
+export const deleteAlieseJsonData = (path, key, metaData,selectedId,allEdges,reactFlowInstance) => {
   key = key.replace("[[","").replace("]]","")
   let targetObj = metaData;
   path = path?.split(".");
   for (let i = 0; i < path.length ; i++) {
     const key = path[i];
+  
     if (!targetObj.hasOwnProperty(key)) {
       targetObj[key] = {};
     }
     targetObj = targetObj[key];
   }
   if (targetObj.hasOwnProperty(key)) {
+    const createEdgeID = `t${selectedId.id}-s${targetObj[key].sourceNodeId}`
+    const filterdArray = allEdges.filter((edge) => edge.id !== createEdgeID)
+    
+    const deletedEdgeDetails = allEdges.filter((edge) => (edge.id === createEdgeID))
+    
+    if (deletedEdgeDetails[0].count <= 2) {
+      reactFlowInstance.setEdges(filterdArray)
+    }
+    else {
+      const newObj = {
+        id: deletedEdgeDetails[0].id,
+        type: deletedEdgeDetails[0].type,
+        count: +deletedEdgeDetails[0].count - 1,
+        source: deletedEdgeDetails[0].source,
+        target: deletedEdgeDetails[0].target,
+        markerEnd: deletedEdgeDetails[0].markerEnd,
+        isSaved: true
+      }
+      reactFlowInstance?.setEdges((edges) => edges.map((edge) => (edge.id === deletedEdgeDetails[0].id ? newObj : edge)));
+    }
+
+    
     delete targetObj[key]
   };
 }

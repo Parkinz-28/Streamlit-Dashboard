@@ -474,8 +474,21 @@ const onEditBindingHandler = () => {
 }
 
 const onDeleteBindingHandler = () => {
-  const path = boundedPath?.split(".");
-  deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData);
+  const path = boundedPath?.split(".")
+  
+  const allCanvasNodes = getCanvasDetails?.reactFlowInstance?.getNodes()
+  const selectedNode = allCanvasNodes?.find((e) => e.selected === true)
+  const allEdges = getCanvasDetails?.reactFlowInstance?.getEdges()
+  const reactFlowInstance = getCanvasDetails?.reactFlowInstance
+
+  deleteAlieseJsonData(
+    ALIASES,
+    bindingItemData?.value?.value,
+    props.inputMetaData,
+    selectedNode,
+    allEdges,
+    reactFlowInstance
+  );
   deleteModelDataJson(path, VALUE, modelData);
   setUnitValue([]);
   handleIsDirty();
