@@ -729,19 +729,21 @@ const useWorkspaceCanvas = (props) => {
     const getAllEdges = reactFlowInstance?.getEdges()
     const edgeDetails = `t${copiedNodeDetails?.id}`
     getAllEdges.map((data) => {
-      let edgeId = data.id;
-      const foundEdgeId = data?.id?.substring(0, data.id.indexOf("-"));
-      if (edgeId.indexOf(edgeDetails) > -1 && edgeDetails === foundEdgeId) {
-        let newEdgeObject = {
-          id: `t${nodeId}-s${data.source}`,
-          type: data.type,
-          count: data.count,
-          source: data.source,
-          target: nodeId,
-          isSaved: true,
-          markerEnd: data.markerEnd
+      if (data?.id) {
+        let edgeId = data.id;
+        const foundEdgeId = data?.id?.substring(0, data.id.indexOf("-"));
+        if (edgeId.indexOf(edgeDetails) > -1 && edgeDetails === foundEdgeId) {
+          let newEdgeObject = {
+            id: `t${nodeId}-s${data.source}`,
+            type: data.type,
+            count: data.count,
+            source: data.source,
+            target: nodeId,
+            isSaved: true,
+            markerEnd: data.markerEnd
+          }
+          reactFlowInstance?.addEdges(newEdgeObject)
         }
-        reactFlowInstance?.addEdges(newEdgeObject)
       }
     })
     reactFlowWrapper.current.focus();
