@@ -374,8 +374,6 @@ const sourceNodePathName = (item)=>{
     const result = sourceNodePathName(item);
     const aliaseData = getAliasesData(item?.value?.value, props.inputMetaData);
     let errorPathIndex = pageErrorNodes.indexOf(errorPath);
-    console.log(aliaseData?.sourceValue);
-    debugger;
     if (aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL) {
       if (errorPathIndex === -1) {
         pageErrorNodes.push(errorPath);
