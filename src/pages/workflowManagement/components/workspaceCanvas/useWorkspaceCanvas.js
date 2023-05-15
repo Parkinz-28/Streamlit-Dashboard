@@ -1056,9 +1056,11 @@ const deleteNodes = (nodeID) => {
 
   const createNodeConnectionForDatabinding = (sourceNodeId) => {
 
+    //Creating node connections if user try to databind a node, edges will be created
     const allNodes = reactFlowInstance?.getNodes()
     const targetNodeId = allNodes?.find((e) => e.selected === true).id
 
+    //creating initial edge object after data binding  
     const newEdgeObject = {
       id: `t${targetNodeId}-s${sourceNodeId}`,
       type: CUSTOM_EDGE,
@@ -1073,11 +1075,12 @@ const deleteNodes = (nodeID) => {
       },
     }
 
+    //find edges are repeating or not
     const getAllEdges = reactFlowInstance?.getEdges()
     var foundIds = getAllEdges.filter(x => x.id === newEdgeObject.id);
     let repeatedEdge = foundIds[0];
 
-    //const sourceNodeId = selectedSourceNode[0]?.data?.id;
+    // if the edge is already there in canvas, in edge data change count to count +1 or else add the newly created edge
     if (foundIds.length !== 0) {
       const updatedEdgeObject = {
         id: repeatedEdge.id,
@@ -1096,6 +1099,7 @@ const deleteNodes = (nodeID) => {
 
   const deleteNodeConnections = (sourceNodeId) => {
 
+    //if user try to delete the binding, node connection will also be deleted
     const allNodes = reactFlowInstance?.getNodes()
     const allEdges = reactFlowInstance?.getEdges()
 
@@ -1103,9 +1107,11 @@ const deleteNodes = (nodeID) => {
 
     const createEdgeID = `t${targetNodeId}-s${sourceNodeId}`
 
+    //checking if edge is the canvas or not
     const filterdArray = allEdges.filter((edge) => edge.id !== createEdgeID)
     const deletedEdgeDetails = allEdges.filter((edge) => (edge.id === createEdgeID))
     
+    // if edge count is more than 1 , change the count to count -1 so the edge will stay there for different bindings
     if (deletedEdgeDetails[0].count <= 1) {
       reactFlowInstance.setEdges(filterdArray)
     }
@@ -1125,6 +1131,7 @@ const deleteNodes = (nodeID) => {
   }
 
   const discardAllEdges = (id) => {
+    //if discard draft find all the target edges and delete them all
     const getAlledges = reactFlowInstance?.getEdges();
     let sourceEdgeID = `t${id}`
     let foundEdges = getAlledges.filter((data) => data?.id !== undefined && `${data.id.substring(0, data.id.indexOf("-"))}` !== sourceEdgeID);
