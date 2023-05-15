@@ -6,7 +6,7 @@ import { Download, Play, Report, Add } from "@hitachivantara/uikit-react-icons";
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
 import { taskExecutionStatus } from "../../../../../../core/enums";
-import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, MMT_TASKID } from "../../../../../../core/constants";
+import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, MMT_TASKID, AC_DC_ARRESTOR_TASKIDS } from "core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import { SnackBarView } from "../../../../../../components";
 import styled, { keyframes } from 'styled-components';
@@ -114,14 +114,15 @@ function CalculateButton(props) {
     return (
         <>
             {!calculating && <>
-                {props.newCalculateButtonVisible? <HvButton category="ghost" startIcon={<Add/>} aria-label={t("Add")} onClick={enableInputControlPanel}>
+                {props.newCalculateButtonVisible? <HvButton id="new_calculation" category="ghost" startIcon={<Add/>} aria-label={t("Add")} onClick={enableInputControlPanel}>
                     {t("NewCalculation")}
-                </HvButton> : <HvButton category="ghost" startIcon={<Play />} aria-label={t("Play")} onClick={handleCalculate} disabled={(props.taskId === MMT_TASKID && (executionStatus !== taskExecutionStatus.New || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.NotSaved))}>
+                </HvButton> : <HvButton id="calculate" category="ghost" startIcon={<Play />} aria-label={t("Play")} onClick={handleCalculate} disabled={((props.taskId === MMT_TASKID || AC_DC_ARRESTOR_TASKIDS.includes(props.taskId)) && (executionStatus !== taskExecutionStatus.New || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.NotSaved))}>
                     {t("Calculate")} 
                 </HvButton> }
                 <HvButton category="semantic" className={classes.splitter}>
                 </HvButton>
                 {executionStatus === taskExecutionStatus.Success && <HvDropDownMenu
+                    id="download_dropdown"
                     keepOpened={false}
                     dataList={[{ label: t("DownloadAssets"), name: DOWNLOAD_ASSETS, icon: <Download  />}, { label: t("ExportToCSV"), name: EXPORT_TO_CSV, icon: <Report /> }]}
                     value={selectOption}
@@ -136,10 +137,10 @@ function CalculateButton(props) {
             {calculating &&
                 <>
                 {executionStatus == taskExecutionStatus.Calculating && <Spinner />}
-                <HvButton category="semantic">
+                <HvButton id={getExecutionMessage(executionStatus)} category="semantic">
                     {getExecutionMessage(executionStatus)}
                 </HvButton>
-                {executionStatus == taskExecutionStatus.Calculating && <HvButton onClick={() => {
+                {executionStatus == taskExecutionStatus.Calculating && <HvButton id="cancel" onClick={() => {
                     handleCancelRunningExecution();
                 }} category="semantic">
                     { t("Cancel")}

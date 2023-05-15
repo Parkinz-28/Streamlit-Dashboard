@@ -84,7 +84,9 @@ const useDataModel = (props) => {
       }
     });
 
-    if (typeof pNode === 'object') pNode['path'] = path;
+    if (typeof pNode === 'object'){ 
+      pNode['path'] = path;
+    }
     return pNode;
   };
 
@@ -285,7 +287,7 @@ const useDataModel = (props) => {
        value: resolveAlias(value,props.inputMetaData?.aliases),      
        displayName: obj.displayName,      
        groupKey: groupKey,      
-       valueKey: valueKey      
+       valueKey: valueKey,     
     }
     setEditInputInfo(info);
     setShowTextModel(true);

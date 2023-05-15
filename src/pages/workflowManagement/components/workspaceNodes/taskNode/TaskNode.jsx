@@ -8,13 +8,14 @@ import { SnackBarView } from "../../../../../components";
 import { ERROR, ROWS, MINMAXTOLERANCES } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import useTaskNode from "./useTaskNode";
-import { TASK_STATUS_FAILED, TASK_STATUS_CALCULATING, MMT_TASKID } from "./../../../../../core/constants";
+import { TASK_STATUS_FAILED, TASK_STATUS_CALCULATING, MMT_TASKID} from "./../../../../../core/constants";
 import { CurrentStep } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
 import { HvTypography } from "@hitachivantara/uikit-react-core";
 import { taskExecutionStatus } from "../../../../../core/enums";
 import styled, { keyframes } from 'styled-components';
 import { useTheme } from "@mui/styles";
+import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
 
 const useStyles = makeStyles((theme) => ({
   executedStyle: {
@@ -204,10 +205,13 @@ const Spinner = styled.div`
     case props.data.taskState === taskNodeStates.Executed:
       className = `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}`;
       break;
-    case props.data.taskId === MMT_TASKID && (statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Uninitialized || props?.data?.current_status === taskExecutionStatus.Uninitialized):
+    case (props?.data?.taskId === MMT_TASKID || arresterTaskIdExists(props?.data?.taskId)) && (statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Uninitialized || props?.data?.current_status === taskExecutionStatus.Uninitialized):
       className = `${classes.uninitializedStyle}  ${props.selected ? classes.selectedExecutedMinMaxNode : ""} ${classes.nodeWrapper}`;
       break;
     case  props?.data?.current_status === undefined && props?.data?.taskId === MMT_TASKID && props?.data?.taskName === MINMAXTOLERANCES:
+      className = `${classes.uninitializedStyle} ${props.selected ? classes.selectedExecutedMinMaxNode : ""} ${classes.nodeWrapper}`;
+      break; 
+    case  props?.data?.current_status === undefined && arresterTaskIdExists(props?.data?.taskId):
       className = `${classes.uninitializedStyle} ${props.selected ? classes.selectedExecutedMinMaxNode : ""} ${classes.nodeWrapper}`;
       break;  
     case  props?.data?.taskId === MMT_TASKID && statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.New:

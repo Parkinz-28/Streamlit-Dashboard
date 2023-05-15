@@ -1,0 +1,342 @@
+import React, { useEffect, useState, useMemo } from 'react';
+import { makeStyles } from "@mui/styles";
+import { useDispatch, useSelector } from 'react-redux';
+import { setInsertValueButtonDisable, setIsDirtyArresterTable } from 'pages/workflowManagement/useWorkspaceManagementSlice';
+import useArresterTable from '../useArresterTable';
+import { t } from 'i18next';
+import { HvButton, HvDropdown, HvInput, HvRadio, HvTypography,
+  HvTableContainer,
+  HvTable,
+  HvTableRow,
+  HvTableCell,
+  HvTableBody,
+  HvContainer,
+  HvPagination,
+  useHvData,
+  useHvGlobalFilter,
+  useHvPagination,
+  HvTableHead,
+  HvTableHeader,
+  useHvTableSticky,
+  HvWarningText
+} from '@hitachivantara/uikit-react-core';
+import { ICONS } from 'assets/icons/icons';
+
+const useStyles = makeStyles((theme)=>({
+  firstLayout:{
+    display: 'flex',
+    flexDirection: 'row',
+    width: 1050,
+    height: 90,
+    border: '1px solid #E8E8E8',
+    borderRadius: 4,
+    boxSizing: 'border-box',
+    marginTop:15,
+    justifyContent:'space-evenly',
+    marginBottom:5
+  },
+  titleStyle:{
+    display:'flex',
+    flexDirection:'row',
+    alignItems:'center',
+    padding: '0px 0px 0px 32px',
+    width: 940,
+    height: 32,
+    justifyContent:'flex-end',
+    marginTop:10
+  },
+  title:{
+    width: 100.89,
+    height: 18,
+  },
+  root: {
+    display: "flex",
+    flexWrap: "wrap",
+    "&>span": {
+      width: "100px",
+      padding: "8px 12px",
+      margin: "12px",
+      textAlign: "center",
+      borderRadius: "4px",
+      background: theme.hv.palette.atmosphere.atmo1,
+    },
+  },
+  inputStyle:{
+    display: 'flex',
+    marginTop:10,
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    padding: 0,
+    width: 190.5,
+    height: 56,
+    color:`${theme.hv.palette.accent.acce1}`,
+    "& .HvBaseInput-inputRootFocused":{
+      boxShadow:'none'
+    },
+    "& .HvBaseInput-inputBorderContainer": {
+        display:"none",
+        backgroundColor: "none",
+    },
+    "& .HvInput-labelContainer":{
+      marginLeft:10
+    }
+  },
+  input:{
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding:'0px 5px 0px 0px',
+    width: 190.5,
+    height: 32, 
+    border:`1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    textAlign:'right'
+    
+  },
+  dropDown:{
+    display: 'flex',
+    marginTop:10,
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    padding: 0,
+    width: 190.5,
+    height: 56,
+    "& .HvBaseDropdown-selection":{
+      height:32
+    }
+  },
+  label:{
+      display: 'flex',
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      padding: 0,
+      gap: 10,
+      width: 190.5,
+      height: 18,
+  },
+  loader: {
+    height: "100%"
+  },
+  secondLayout:{
+    width:940, 
+    height:'100%', 
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    display:'flex',
+    flexDirection:'column',
+    flexWrap: "wrap"
+  },
+  rootTableHeaderAlign: {
+    verticalAlign: "bottom",
+    border: "0 !important",
+    paddingLeft: 0,
+    paddingBottom: 5
+  },
+  bodyTableCell: {
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    lineHeight: 0,
+    padding: "2px 5px"
+  },
+  currentSharingButtonStyles:{
+    position: 'relative',
+    top: 28,
+    left: 2,
+    border: `1px solid ${theme.hv.palette.accent.acce1}`,
+    "&:hover":{
+      border: `1px solid ${theme.hv.palette.accent.acce1}`,
+    }
+  },
+  regenerateTable:{
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 0,
+    height: 300,
+  },
+  generateTable:{
+    border: `1px solid ${theme.hv.palette.accent.acce2}`,
+    borderRadius: 2,
+    color:`${theme.hv.palette.accent.acce2}`,
+    "&:hover":{
+      border: `1px solid ${theme.hv.palette.accent.acce2}`,
+      borderRadius: 2,
+      backgroundColor:`${theme.hv.palette.accent.acce5}`
+    }
+  },
+  iconStyle: {
+    width: "40px",
+    height: "50px",
+    marginTop: "50px",
+    marginBottom: "30px"
+  },
+  warningStyle: {
+    "& .HvWarningText-topBorder": {
+      borderTop:0,
+      margin:0,
+    },
+    "& .HvWarningText-show":{
+      position: 'absolute',
+      top: 150,
+    }
+  },
+  radioButton:{
+    display:'flex',
+    justifyContent:'center'
+  }
+}))
+const SecondTableSelector = (props) => {
+  const classes = useStyles();
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const getArresterTableData = workSpaceSliceInfo.generateArresterData;
+  const [data, setData] = useState();
+  const dispatch = useDispatch();
+  const [headerValues, setHeaderValues] = useState();
+  const {updateValueForCurrentSharingParam,validationCheckCurrentParams} = useArresterTable();
+  const [checkedIndex,setCheckedIndex] = useState(null);
+
+  useEffect(() => {
+    if (getArresterTableData && workSpaceSliceInfo?.generateArresterData?.length > 0) {
+      setData([...workSpaceSliceInfo.generateArresterData])
+      setHeaderValues(Object.keys(workSpaceSliceInfo.generateArresterData[0]))
+    }
+  }, [getArresterTableData]); 
+
+  let headerDetails = headerValues?.map((e) => {
+    if (e === "index") {
+      return {
+        Header: "", accessor: "index", width: 50, Cell: (cellData) => {
+          return (<>
+            <HvRadio name="arrest" value={cellData.cell.row.original.index} 
+            onChange={(e) => {
+              setCheckedIndex(cellData.cell.row.original.index)
+            }}
+            checked = {cellData.cell.row.original.index === checkedIndex}
+            />
+          </>
+          )
+        }
+      }
+    } else if (e === "TrueFalse") {
+      return {
+        Header: "True/False", accessor: "TrueFalse", Cell: (cellData) => { 
+              return (<>
+                {cellData.cell.row.original.TrueFalse ? 1 : 0}
+              </>
+              )
+           }
+      }
+    } else if(e === "EnergyCol"){
+      return {
+        Header: "Energy/column Corr", accessor: "EnergyCol"
+      }
+    } else {
+    return { "Header": e, "accessor": e }
+    }
+  })
+
+  const columns = useMemo(() => headerDetails ? [...headerDetails] : []
+  , [data,checkedIndex]);
+
+  const { getTableProps, getTableHeadProps, getTableBodyProps, prepareRow, headerGroups, page, state: { pageSize }, getHvPaginationProps } = useHvData({ columns, data, stickyHeader: true }, useHvPagination, useHvTableSticky);
+
+  const EmptyRow = () => {
+    <HvTableRow>
+      <HvTableCell colSpan={100}></HvTableCell>
+    </HvTableRow>
+  };
+
+  return (
+    <div style={{alignItems:'center'}}>
+      <div className={classes.firstLayout}>
+      { workSpaceSliceInfo.currentSharingParam.map((e,index) => {
+          return(
+            <div>
+            {e[1]?.value? 
+            <>
+              <HvInput 
+              label={<HvTypography>{e[1]?.displayName
+              }</HvTypography>}
+              defaultValue={e[1]?.value.value}
+              classes={{label:`${classes.label}`, input:`${classes.input}`}}
+              className={classes.inputStyle}
+              disableClear={true}
+              onChange={(event)=>{
+                if(e[0] === 'energyFactor' && event.target.value !== ""){
+                  dispatch(setInsertValueButtonDisable(true))
+                }
+              }}
+              onBlur={(event)=>{
+                updateValueForCurrentSharingParam(e[0],event.target.value,'value');
+                validationCheckCurrentParams(index,event.target.value);
+                dispatch(setIsDirtyArresterTable(true));
+              }}
+              ></HvInput> 
+              { (e[1]?.isErrorMessages && e[1]?.isErrorMessages.length > 0) &&
+            <div  className={classes.warningStyle}>
+                <HvWarningText 
+                isVisible={true}>
+                  {e[1]?.isErrorMessages[0]}
+                </HvWarningText>
+            </div>
+          }
+              </>: 
+              <HvDropdown classes={{label:`${classes.label}`}}
+                  className={classes.dropDown}
+                label={<HvTypography>{e[1]?.displayName}</HvTypography>}
+                value={e[1][e[0]]?.value}
+                values={e[1][e[0]]?.options?.map(option => {
+                  return { label: option, selected: option === e[1][e[0]]?.value }
+                  })}
+                singleSelectionToggle={false}
+              ></HvDropdown>}
+            </div>
+          )
+        })}
+        <HvButton className={classes.currentSharingButtonStyles} category='secondary' disabled>{t("CurrentSharing")}</HvButton>
+      </div>
+      {!workSpaceSliceInfo.insertValueToggle && workSpaceSliceInfo.generateArresterData ? 
+      <>          
+      <HvTableContainer style={{maxHeight: 250}}>
+            <HvTable {...getTableProps()}>
+              <HvTableHead {...getTableHeadProps()}>
+                {headerGroups.map((headerGroup) => (
+                  <HvTableRow {...headerGroup.getHeaderGroupProps()}>
+                    {headerGroup.headers.map((col) => (
+                      <HvTableHeader classes={{
+                        head: classes.rootTableHeaderAlign
+                      }} {...col.getHeaderProps()}>{col.render("Header")}</HvTableHeader>
+                    ))}
+                  </HvTableRow>
+                ))}
+              </HvTableHead>
+              <HvTableBody {...getTableBodyProps()}>
+                {page?.map((row, i) => {
+                  if (!row) return <EmptyRow key={i} />
+                  prepareRow(row);
+              return (
+                <HvTableRow {...row.getRowProps()}>
+                  {row.cells.map((cell) => (
+                    <HvTableCell classes={{
+                      body: classes.bodyTableCell
+                    }}  {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
+                  ))}
+                </HvTableRow>
+              );
+            })}
+          </HvTableBody>
+        </HvTable>
+      </HvTableContainer>
+          {page?.length ? <HvPagination {...getHvPaginationProps()} /> : undefined}
+      </>:
+      <div className={classes.regenerateTable}>
+          <img src={ICONS.TABLE} className={classes.iconStyle} />
+          <HvButton category="secondary" classes={{secondary:classes.generateTable}}>
+                {t("RegenerateTable")}
+          </HvButton>
+      </div>
+        }
+    </div>
+  )
+}
+
+export default SecondTableSelector
+

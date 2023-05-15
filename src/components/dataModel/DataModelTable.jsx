@@ -105,18 +105,19 @@ function DataModelTable(props) {
             <HvGrid item md={12} lg={12} xl={12} className={styling.rightBase} data-error={(parameter.isErrorMessages && parameter.isErrorMessages.length) ? true : false}>
                 <div className={styling.parameterDisplayName}>
                     <HvTooltip title={<HvTypography>{parameter?.description}</HvTypography>} placement="top-start">
-                        <HvTypography variant={props.type === OUTPUT && props.outputToggle ? "disabledText":""}>{parameter.displayName}</HvTypography>
+                        <HvTypography id={parameter?.path?.split(".")[1]} variant={props.type === OUTPUT && props.outputToggle ? "disabledText":""}>{parameter.displayName}</HvTypography>
                     </HvTooltip>
                 </div>
 
                 {(parameter[parameter.valueKey]?.ui_type === "Checkbox" || parameter[parameter.valueKey + 'cb']?.ui_type === "Checkbox") &&
                     <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.checkBox : styling.checkBoxProperty}>
-                        <HvCheckBox checked={parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.value : parameter[parameter.valueKey]?.value} disabled={(currentExecutingStatus || props.isProjectArchived || isexcutionSuccessorFailed) ? true : false} onChange={(e) => { const value = e.target.checked; updateValue(value, parameter.groupKey, parameter.valueKey, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? `${parameter.valueKey}cb` : parameter.valueKey); updateModelJson(parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`] + '.value' : parameter[parameter.valueKey] + '.value', value, false, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.rules : parameter[parameter.valueKey]?.rules) }} />
+                        <HvCheckBox id={parameter?.path?.split(".")[1]+"-checkbox"} checked={parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.value : parameter[parameter.valueKey]?.value} disabled={(currentExecutingStatus || props.isProjectArchived || isexcutionSuccessorFailed) ? true : false} onChange={(e) => { const value = e.target.checked; updateValue(value, parameter.groupKey, parameter.valueKey, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? `${parameter.valueKey}cb` : parameter.valueKey); updateModelJson(parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`] + '.value' : parameter[parameter.valueKey] + '.value', value, false, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.rules : parameter[parameter.valueKey]?.rules) }} />
                     </div>}
 
                 {Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop() ?
                     <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.singleDropDown : styling.dropdownProperty}>
                         <HvDropdown
+                             id={parameter?.path?.split(".")[1]+"-dropdown1"}
                             singleSelectionToggle={false}
                             disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop()]?.isEnabled)}
                             readOnly={isexcutionSuccessorFailed}
@@ -138,6 +139,7 @@ function DataModelTable(props) {
 
                     <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.singleDropDown : styling.dropdownProperty}>
                         <HvDropdown
+                            id={parameter?.path?.split(".")[1]+"-dropdown2"}
                             singleSelectionToggle={false}
                             disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[parameter.valueKey]?.isEnabled)}
                             classes={{ rootList: styling.dropdownListContainerInner }}
@@ -161,7 +163,8 @@ function DataModelTable(props) {
                             <>
                                 {!hasBinding(parameter) ? (
                                     <div className={styling.bindingBtn}>
-                                        <HvButton
+                                    <HvButton
+                                        id={parameter?.path?.split(".")[1]+"-button1"}
                                             category="ghost"
                                             className={`${(currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))) ? styling.opacityClass : ""}`}
                                             startIcon={<img src={ICONS.BIND} />}
@@ -175,6 +178,7 @@ function DataModelTable(props) {
                                              >                                           
                                              <div>
                                         <HvInput
+                                            id={parameter?.path?.split(".")[1]+"-input1"}
                                             value={(tempText.groupIndex === groupIndex && tempText.index === index) ? displayArrayToVector(tempText.value) : displayArrayToVector(parameter?.value?.value)}
                                             defaultValue={parameter?.value?.value}
                                             className={styling.modelInputStyle}
@@ -251,6 +255,7 @@ function DataModelTable(props) {
                                 >
                                 <div>
                                 <HvInput
+                                    id={parameter?.path?.split(".")[1]+"-output"}
                                     value={parameter?.value?.value}
                                     className={props.type === OUTPUT ? !Object.keys(parameter).includes("guiunit") ? styling.singleOutTextbox : styling.outputProperty : !Object.keys(parameter).includes("guiunit") ? styling.singleTextbox : styling.inputProperty}
                                     disableClear={true}
@@ -272,11 +277,12 @@ function DataModelTable(props) {
                             <div className={styling.textboxUnit}>
                                  {!props.outputToggle? 
                                     <HvTooltip title={<HvTypography>{parameter?.guiunit?.value}</HvTypography>}>
-                                        <HvTypography className={styling.outputArea} nowrap={true}>{parameter?.guiunit?.value}</HvTypography>
+                                        <HvTypography id={parameter?.path?.split(".")[1]+"-guiunit"} className={styling.outputArea} nowrap={true}>{parameter?.guiunit?.value}</HvTypography>
                                 </HvTooltip>:<HvTypography className={styling.outputArea} variant="disabledText" nowrap={true}>{parameter?.guiunit?.value}</HvTypography>}
                             </div> :
                             <div className={styling.dropdownProperty}>
                                 <HvDropdown
+                                    id={parameter?.path?.split(".")[1]+"-dropdown3"}
                                     singleSelectionToggle={false}
                                     classes={{ rootList: styling.dropdownListContainerInner }}
                                     value={parameter?.binding?.targetUnitValue ? parameter?.binding?.targetUnitValue : parameter?.guiunit?.value}
@@ -311,6 +317,7 @@ function DataModelTable(props) {
                 {(parameter?.tolPctMax !== null && Object.keys(parameter).includes("tolPctMax")) &&
                     <div className={styling.inputPropertyMinMax}>
                         <HvInput
+                            id={parameter?.path?.split(".")[1]+"-min"}
                             className={styling.inputMinBoxContainer}
                             defaultValue={parameter?.tolPctMin?.value}
                             disableClear={true}
@@ -329,6 +336,7 @@ function DataModelTable(props) {
                                 className={styling.percentageIcon}>%</InputAdornment>}
                         />
                         <HvInput
+                            id={parameter?.path?.split(".")[1]+"-max"}
                             className={styling.inputMaxBoxContainer}
                             defaultValue={parameter?.tolPctMax?.value}
                             disableClear={true}

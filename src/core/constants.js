@@ -227,6 +227,8 @@ export const URLBLOBIMAGE = "/BlobStorage/DownloadSLDImage";
 export const DROPDOWN_VERSION = "dropDownVersion";
 export const SIPL = "SIPL";
 export const LIPL = "LIPL";
+export const AC_DC_ARRESTOR_TASKIDS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
+export let currentSharingParamkeys = ["ArresterType","columnsSIPL","CordCurrentSIPL","energyFactor"];
 export const PREINSERTION_RESISTOR_TASKID = 24;
 export const CONVERTER_REACTOR_TASKID = 25;
 export const SMOOTHING_REACTOR_SYMMETRICAL_TASKID = 26;
@@ -240,7 +242,4 @@ export const DC_POLE_TASKID = 33;
 export const CONVERTER_VALVE_BUS_TASKID = 34;
 export const DC_CABLE_TERMINATION_TASKID = 35;
 export const PH_PH_VOLTAGE_TASKID = 36;
-
-
-
-
+export const GETARRESTERTABLE_URL_ENDPOINT = "/ArresterTable";

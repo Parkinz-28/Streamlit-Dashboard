@@ -4,9 +4,11 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
-import { SUCCESS,CLICK_AWAY,COPIEDNOTSAVED,MMT_TASKID } from "../../../../core/constants";
+import { SUCCESS,CLICK_AWAY,COPIEDNOTSAVED,MMT_TASKID, AC_DC_ARRESTOR_TASKIDS } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
+import { setArresterInputJSON, setSIPLandLIPLInputs } from "pages/workflowManagement/useWorkspaceManagementSlice";
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -49,6 +51,10 @@ const useComputingTaskControlPanel = (props) => {
   const [showFormulaDialog, setShowFormulaDialog] = useState(false);
   const [creepageVoltageSLD, setCreepageVoltageSLD] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const [showArresterTable, setShowArresterTable] = useState(false);
+  const [generalInputs, setGeneralInputs] = useState();
+  const [siplAndlipl, setSiplAndlipl] = useState();
+  const dispatch = useDispatch();
   
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
@@ -157,6 +163,12 @@ const useComputingTaskControlPanel = (props) => {
         }else {
         setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
         }
+      }      
+      if(AC_DC_ARRESTOR_TASKIDS.includes(props.taskId)){
+        setGeneralInputs(res?.data?.get_task_instance_data[0]?.in_jsonb?.General_inputs);
+        setSiplAndlipl(res?.data?.get_task_instance_data[0]?.in_jsonb?.SIPL_and_LIPL_inputs);
+        dispatch(setSIPLandLIPLInputs({ input: res?.data?.get_task_instance_data[0]?.in_jsonb?.SIPL_and_LIPL_inputs }));
+        dispatch(setArresterInputJSON({ input: res?.data?.get_task_instance_data[0]?.in_jsonb?.General_inputs }));
       }
       setPreveseResponceData(res?.data?.get_task_instance_data[0]?.prev_execution_out_jsonb)
       setShowOutputToggle((res?.data?.get_task_instance_data[0]?.current_status == taskExecutionStatus.New && res?.data?.get_task_instance_data[0]?.prev_execution_status == taskExecutionStatus.Success) || (res?.data?.get_task_instance_data[0]?.current_status == taskExecutionStatus.Draft && res?.data?.get_task_instance_data[0]?.prev_execution_status == taskExecutionStatus.Success));
@@ -339,13 +351,22 @@ const useComputingTaskControlPanel = (props) => {
   const handleCloseCreepageVoltageSLD = () => {
     setCreepageVoltageSLD(false);
   };
+  
+  /**
+   * Toggle arrester dialog window
+   */
+  const handleArresterTableDialogPopup = () => {    
+    dispatch(setSIPLandLIPLInputs({ input: siplAndlipl }));
+    dispatch(setArresterInputJSON({ input: generalInputs }));
+    setShowArresterTable(false);
+  }
   return {
     handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, handleSnackClose,openSnack,variant,handleDiscardDraft,snackMessage,openConfirmationDialog,setConfirmationDialog, handleDraftBtnClick,handleVectorResults, modelData, anchorEl, open, panelToggle, calutating, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
-    showOutputToggle,preveseResponceData,validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit,outputToggle, setOutputToggle,outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog
+    showOutputToggle,preveseResponceData,validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit,outputToggle, setOutputToggle,outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup
   };
 };
 
