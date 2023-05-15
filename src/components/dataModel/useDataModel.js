@@ -347,7 +347,6 @@ const sourceNodePathName = (item)=>{
   const handleBindNavigation = (e, item)=>{
     const selectedNodeData = sourceNodePathName(item);
     props.openControlPanelClick(e, selectedNodeData);
-    getCanvasDetails.removeUnsavedEdges()
   };
 
   // On Right Click open edit/delete popup
@@ -493,8 +492,9 @@ const onEditBindingHandler = () => {
 }
 
 const onDeleteBindingHandler = () => {
-  const path = boundedPath?.split(".");
-  deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData);
+  const path = boundedPath?.split(".")
+  const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction
+  deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData, deleteEdgesFunction);
   deleteModelDataJson(path, VALUE, modelData);
   setUnitValue([]);
   handleIsDirty();

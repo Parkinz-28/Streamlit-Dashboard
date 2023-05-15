@@ -19,7 +19,11 @@ const initialState = {
     majorVersion: null,
     allVersions: [],
     selectedDropDownVersion: "",
-    showVersionPopup: false
+    showVersionPopup: false,
+    getInitialEdges:[],
+    createEdgesFunction:null,
+    deleteEdgesFunction:null,
+    discardDraftFunction:null
 }
 
 export const workspaceManagementSlice = createSlice({
@@ -78,7 +82,19 @@ export const workspaceManagementSlice = createSlice({
         },
         setShowVersionPopup:(state, action)=>{
             state.showVersionPopup = action.payload;
-        }
+        },
+        getInitialEdges:(state, action)=>{
+            state.getInitialEdges = action.payload;
+        },
+        createEdgesFunction:(state, action)=>{
+            state.createEdgesFunction = action.payload;
+        },
+        deleteEdgesFunction:(state, action)=>{
+            state.deleteEdgesFunction = action.payload;
+        },
+        discardDraftFunction:(state, action)=>{
+            state.discardDraftFunction = action.payload;
+        },
     }
 });
 
@@ -100,7 +116,11 @@ export const {
     setAllVersions,
     setMajorVersion,
     setSelectedDropdownVersion,
-    setShowVersionPopup
+    setShowVersionPopup,
+    getInitialEdges,
+    createEdgesFunction,
+    deleteEdgesFunction,
+    discardDraftFunction
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

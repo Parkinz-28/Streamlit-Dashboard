@@ -1,5 +1,6 @@
 import { IS_ERROR_MESSAGE, EMPTY_VAL } from "../constants";
 
+
 const compareAndMeregeObjects = (obj1, obj2)=>{
   for (var key in obj2){
     if(obj2.hasOwnProperty(key)){
@@ -71,18 +72,23 @@ export const deleteModelDataJson = (path, key, modelData) => {
 };
 
 // Delete Aliese from metadata
-export const deleteAlieseJsonData = (path, key, metaData) => {
+export const deleteAlieseJsonData = (path, key, metaData,deleteEdgesFunction) => {
   key = key.replace("[[","").replace("]]","")
   let targetObj = metaData;
   path = path?.split(".");
   for (let i = 0; i < path.length ; i++) {
     const key = path[i];
+  
     if (!targetObj.hasOwnProperty(key)) {
       targetObj[key] = {};
     }
     targetObj = targetObj[key];
   }
   if (targetObj.hasOwnProperty(key)) {
+    const sourceId = targetObj[key].sourceNodeId
+    if (sourceId && deleteEdgesFunction) {
+      deleteEdgesFunction(sourceId)
+    }
     delete targetObj[key]
   };
 }
