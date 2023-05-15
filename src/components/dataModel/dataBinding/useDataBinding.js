@@ -7,12 +7,9 @@ import { useForm } from "react-hook-form";
 import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, CLICK_AWAY, ERROR, CUSTOM_EDGE } from "../../../core/constants";
 import { createParameters } from "../../../core/utilities/dataModelUtilities";
 import { focusNextElement } from "../../../core/utilities/focusNextElement";
-import { checkCircularConnection } from "../../../core/utilities/checkCircularConnection";
 import { useTranslation } from 'react-i18next';
 import { INFINITY, TARGET_UNIT_DEFAULT_VALUE } from '../../../core/constants';
 import { useSelector } from "react-redux";
-import { useTheme } from "@mui/styles";
-import { MarkerType } from 'reactflow';
 import { getAliasesData } from "../../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil"
 
 const useDataBinding = (props) => {
@@ -43,8 +40,6 @@ const useDataBinding = (props) => {
   const [snackMessage, setSnackMessage] = useState('');
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [targetUnit, setTargetUnit] = useState('');
-  const [newEdgeObject, setNewEdgeObject] = useState({});
-  const theme = useTheme();
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [invalidTaskName, setInvalidTaskName] = useState(false);
   const [invalidParameter, setInvalidParameter] = useState(false);
@@ -263,24 +258,6 @@ const useDataBinding = (props) => {
     setTaskValue(val?.label[1]);
     inputRef?.current?.focus();
     focusNextElement();
-
-    //SET NEW EDGE FOR BINDING AND AUTO CONNECT NODE
-    const allCanvasNodes = getCanvasDetails?.reactFlowInstance?.getNodes()
-    const selectedNode = allCanvasNodes?.find((e) => e.selected === true)
-    setNewEdgeObject({
-      id: `t${selectedNode?.id}-s${val.id}`,
-      type: CUSTOM_EDGE,
-      count: 1,
-      source: val.id,
-      target: selectedNode?.id,
-      isSaved: false,
-      markerEnd: {
-        type: MarkerType.Arrow,
-        width: "20px",
-        color: theme.hv.palette.accent.acce1,
-        strokeWidth: "3px"
-      },
-    })
   };
 
   //Handle Parameter change
@@ -341,34 +318,13 @@ const useDataBinding = (props) => {
     const selectedSourceNode = props?.nodes?.filter(obj =>
       obj?.type === BIND_TASK && obj?.data?.label.toString().trim() === taskName.toString().trim()
     );
-    //if repeated edge found increase count +1
-    const getAllEdges = getCanvasDetails?.reactFlowInstance?.getEdges()
-    var foundIds = getAllEdges.filter(x => x.id === newEdgeObject.id);
-    let repeatedEdge = foundIds[0];
-
+    
     const sourceNodeId = selectedSourceNode[0]?.data?.id;
 
     if (sourceNodeId !== undefined && matches?.length !== 0) {
-      if (foundIds.length !== 0) {
-        const newObj = {
-          id: repeatedEdge.id,
-          type: repeatedEdge.type,
-          count: +repeatedEdge.count + 1,
-          source: repeatedEdge.source,
-          target: repeatedEdge.target,
-          markerEnd: repeatedEdge.markerEnd,
-          isSaved: false
-        }
-        getCanvasDetails?.reactFlowInstance?.setEdges((edges) => edges.map((edge) => (edge.id === newEdgeObject.id ? newObj : edge)));
-      } else {
-        getCanvasDetails?.reactFlowInstance?.addEdges(newEdgeObject)
-      }
+      getCanvasDetails.createEdgesFunction(sourceNodeId)
       props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
     }
-   
-
-    getCanvasDetails?.saveButton(false)
-    setNewEdgeObject({});
   }
 
   return {

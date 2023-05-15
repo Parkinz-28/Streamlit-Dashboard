@@ -6,6 +6,7 @@ import { updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
 import { SUCCESS,CLICK_AWAY,COPIEDNOTSAVED,MMT_TASKID } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
+import { useSelector } from "react-redux";
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -47,6 +48,7 @@ const useComputingTaskControlPanel = (props) => {
   const [outputUpdate, setOutputUpdate] = useState(false);
   const [showFormulaDialog, setShowFormulaDialog] = useState(false);
   const [creepageVoltageSLD, setCreepageVoltageSLD] = useState(false);
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
@@ -308,7 +310,8 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handleDiscardDraft = () => {
-    props.handleSaveClick();
+    //discard all edges of the target node
+    workSpaceSliceInfo.discardDraftFunction(props.taskInstanceId)
     setTimeout(() => {
       setIsLoading(true);
       discardDraftChanges({

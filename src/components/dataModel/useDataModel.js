@@ -347,7 +347,6 @@ const sourceNodePathName = (item)=>{
   const handleBindNavigation = (e, item)=>{
     const selectedNodeData = sourceNodePathName(item);
     props.openControlPanelClick(e, selectedNodeData);
-    getCanvasDetails.removeUnsavedEdges()
   };
 
   // On Right Click open edit/delete popup
@@ -374,8 +373,6 @@ const sourceNodePathName = (item)=>{
     const result = sourceNodePathName(item);
     const aliaseData = getAliasesData(item?.value?.value, props.inputMetaData);
     let errorPathIndex = pageErrorNodes.indexOf(errorPath);
-    console.log(aliaseData?.sourceValue);
-    debugger;
     if (aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL) {
       if (errorPathIndex === -1) {
         pageErrorNodes.push(errorPath);
@@ -495,20 +492,8 @@ const onEditBindingHandler = () => {
 
 const onDeleteBindingHandler = () => {
   const path = boundedPath?.split(".")
-  
-  const allCanvasNodes = getCanvasDetails?.reactFlowInstance?.getNodes()
-  const selectedNode = allCanvasNodes?.find((e) => e.selected === true)
-  const allEdges = getCanvasDetails?.reactFlowInstance?.getEdges()
-  const reactFlowInstance = getCanvasDetails?.reactFlowInstance
-
-  deleteAlieseJsonData(
-    ALIASES,
-    bindingItemData?.value?.value,
-    props.inputMetaData,
-    selectedNode,
-    allEdges,
-    reactFlowInstance
-  );
+  const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction
+  deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData, deleteEdgesFunction);
   deleteModelDataJson(path, VALUE, modelData);
   setUnitValue([]);
   handleIsDirty();
