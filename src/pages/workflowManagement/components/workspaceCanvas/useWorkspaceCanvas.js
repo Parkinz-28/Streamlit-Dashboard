@@ -2,11 +2,11 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { useEdgesState, useNodesState } from "reactflow";
-import { taskNodeTypes } from "../../../../core/enums";
+import { taskNodeTypes, taskExecutionStatus } from "../../../../core/enums";
 import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
-import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT, DROPDOWN_VERSION,CUSTOM_EDGE } from "../../../../core/constants";
+import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT, DROPDOWN_VERSION, MMT_TASKID, CUSTOM_EDGE } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
 import { checkCopiedNodeStatus,setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState, setShowVersionPopup, setSelectedDropdownVersion, setMajorVersion,getInitialEdges,createEdgesFunction,deleteEdgesFunction,discardDraftFunction} from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
@@ -301,7 +301,12 @@ const useWorkspaceCanvas = (props) => {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
-
+      const resetDefaults = () => {
+       props.setSearchParams({});
+       setClicked(prevState => ({
+       ...initialClickedData
+        }))
+       };
   useEffect(() => {
     if(taskNodeStatus){
       let tempBindData = nodes;
@@ -382,6 +387,7 @@ const useWorkspaceCanvas = (props) => {
   };
 
   const openControlPanelClick = (event, node) => {
+     resetDefaults();
     event.stopPropagation();
     if(isDirty === true && isSelectedNode != node.id) {
       setIsSelectedNode(node.id);
@@ -426,12 +432,22 @@ const useWorkspaceCanvas = (props) => {
     event.dataTransfer.dropEffect = DROP_EFFECT;
   }, []);
 
+  const handlePanelMovement =()=>{
+   setPanel(false)
+    if (workSpaceSliceInfo.isControlPanelChangesSaved === true) {
+      setConfirmationModalTrue();
+    }
+    if(workSpaceSliceInfo.isControlPanelChangesSaved === false){
+    props.setSearchParams({});
+    }
+  }
   const onNodeDrag = useCallback((event) => {
     event.preventDefault();
     props.setSaveButton(false);
-    setOpenContext(false)
-    setAnchorEl(null)
-  }, []);
+    setOpenContext(false);
+    setAnchorEl(null);
+    handlePanelMovement();
+  }, [workSpaceSliceInfo.isControlPanelChangesSaved]);
 
   const onDrop = (
     (event) => {
@@ -712,7 +728,7 @@ const useWorkspaceCanvas = (props) => {
         copiedFrom: checkCopiedId? checkCopiedId :copiedNodeDetails?.id,
         setTaskNodeStatus,
         version:copiedNodeDetails.data.version,
-        current_status:copiedNodeDetails.data.current_status
+        current_status: copiedNodeDetails.data.taskId != MMT_TASKID ? taskExecutionStatus.New : copiedNodeDetails.data.current_status 
       },
     };
     reactFlowInstance.addNodes(newNode);
@@ -928,24 +944,30 @@ const deleteNodes = (nodeID) => {
     }
     else {
       handleSaveClick();
+      props.setSearchParams({});
+      setPanel(false);
+      unSelectAllNodes();
       if (studyOrStageLabel === STAGE) {
         props.setStage(stageData);
+        props.setStudyFlag(!props.studyFlag)
       }
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
         props.setStudyId(study.study_id);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
+        props.setStudyFlag(!props.studyFlag);
       }
       if(DROPDOWN_VERSION  === studyOrStageLabel){
         dispatch(setShowVersionPopup(versionValue));
         setPanel(false);
+        props.setStudyFlag(!props.studyFlag)
       }
       if(studyOrStageLabel === t("newVersion")){
         dispatch(setSelectedDropdownVersion(versionValue));
         dispatch(setMajorVersion(versionValue));
         setPanel(false);
+        props.setStudyFlag(!props.studyFlag)
       }
-      props.setStudyFlag(!props.studyFlag)
     }
     if (workSpaceSliceInfo.projectIconClick) {
       Navigate(`/${ROUTECONTANT.PROJECT}`)

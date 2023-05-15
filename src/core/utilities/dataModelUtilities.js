@@ -44,6 +44,49 @@ export function createParameters(dataModel, output, taskName) {
   }
 }
 
+// Get parameter for binding
+export function createParametersForBinding(dataModel, output, taskName) {
+  for (const key in dataModel) {
+    let path = taskName;
+    const element = dataModel[key];
+    if (typeof element === OBJECT) {
+      if (element.type === GROUP) {
+        path += "." + key;
+        createParametersForBinding(element, output, path);
+      }
+      else if (element.type === PARAMETER) {
+        path += "." + key;
+        for (const propKey in element) {
+          let dName = path.split(".");
+          let name = dName[dName.length -1];
+          if (typeof element[propKey] === OBJECT) {
+            if (propKey === GUIUNIT) {
+              if (output[name] === undefined) {
+                output[name] = { GUIUNIT: element[propKey].guiunit }
+              }
+              else {
+                output[name].guiunit = element[propKey].value;
+              }
+            }
+            else if (propKey === VALUE
+              || element[propKey].ui_type == DROPDOWN
+              || element[propKey].ui_type == CHECKBOX) {
+              if (output[name] === undefined) {
+                output[name] = { VALUE: element[propKey].value, path, "value_type": element[propKey].value_type }
+              }
+              else {
+                output[name].value = element[propKey].value;
+              }
+            }
+
+          }
+        }
+      }
+    }
+
+  }
+}
+
 export const hasCommaOrSemiColon = (input) => {
   let stringValue=convertVectorArrayToString(input);
   stringValue=trimSpecialchars(stringValue);

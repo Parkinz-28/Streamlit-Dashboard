@@ -438,14 +438,15 @@ const boundedValue= (item)=>{
   }
   let outPut;
   const aliaseData  = getAliasesData(item?.value?.value , props.inputMetaData);
-  if(aliaseData?.sourceValue && aliaseData?.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
-      try{
-          outPut = eval(aliaseData.sourceValue + item?.value?.unit_conversion?.operator + parseFloat(item?.value?.unit_conversion?.operand));
-      }catch(error){
-      };
-  }else{
+  // Unit Conversion may require in future so ot removeing this code. 
+  // if(aliaseData?.sourceValue && aliaseData?.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
+  //     try{
+  //         outPut = eval(aliaseData.sourceValue + item?.value?.unit_conversion?.operator + parseFloat(item?.value?.unit_conversion?.operand));
+  //     }catch(error){
+  //     };
+  // }else{
         outPut = aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL;
-  }
+  //}
   return outPut;
 };
 

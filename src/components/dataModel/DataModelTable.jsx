@@ -319,6 +319,7 @@ function DataModelTable(props) {
                             onChange={(e) => {
                                 handleIsDirty();
                             }}
+                            readOnly={isexcutionSuccessorFailed?true:false}
                             onBlur={(e) => {
                                 const value = e.target.value.trim();
                                 updateValue(value, parameter.groupKey, parameter.valueKey, "tolPctMin");
@@ -336,6 +337,7 @@ function DataModelTable(props) {
                             onChange={(e) => {
                                 handleIsDirty();
                             }}
+                            readOnly={isexcutionSuccessorFailed?true:false}
                             onBlur={(e) => {
                                 const value = e.target.value.trim();
                                 updateValue(value, parameter.groupKey, parameter.valueKey, "tolPctMax");

@@ -119,7 +119,7 @@ const WorkspaceDrawer = (props) => {
   return (
     <aside className={classes.panelStyle}>
       <HvPanel className={classes.panelStyle}>
-        {resourceLoading ? <HvLoading label="Loading" className={classes.loaderContainer} /> :
+        {resourceLoading ? <HvLoading className={classes.loaderContainer} /> :
           <>
             <div className={classes.headerStyle}>
               <div className={classes.headerContent}>
