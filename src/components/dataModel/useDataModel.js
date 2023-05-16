@@ -11,6 +11,10 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
 import { setControlPanelStatus } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { addBindingToMetaData, getAliasesData, resolveAlias} from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+
+// Unit Conversion may require in future so removeing this code.
+// import { evaluate } from 'core/utilities/misc';
+
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
   const [showTextModel, setShowTextModel] = useState(false);
@@ -442,7 +446,7 @@ const boundedValue= (item)=>{
   // Unit Conversion may require in future so ot removeing this code. 
   // if(aliaseData?.sourceValue && aliaseData?.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
   //     try{
-  //         outPut = eval(aliaseData.sourceValue + item?.value?.unit_conversion?.operator + parseFloat(item?.value?.unit_conversion?.operand));
+  //         outPut = evaluate(aliaseData.sourceValue + item?.value?.unit_conversion?.operator + parseFloat(item?.value?.unit_conversion?.operand));
   //     }catch(error){
   //     };
   // }else{

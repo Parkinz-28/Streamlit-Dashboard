@@ -191,7 +191,7 @@ export const getAliasesData = (parameterName, inputMetaData) => {
 }
 
 export const addBindingToMetaData = (inputMetaData, setInputMetaData, binding, nodeId, targetValue, sourceParamUnitValue = "") => {
-  const aliases = inputMetaData?.aliases || {}
+  const aliases = inputMetaData?.aliases || {};
   const newKey = Object.keys(aliases).length === 0 ? 'V1' : `V${+Object?.keys(aliases)?.pop()?.replace("V","")+1}`;
   const aliasesData = {
     sourceNodeId: parseInt(nodeId),
@@ -200,7 +200,7 @@ export const addBindingToMetaData = (inputMetaData, setInputMetaData, binding, n
     origin: "output",
     sourceUnit: sourceParamUnitValue
   }
-  setInputMetaData({...inputMetaData, aliases: {...inputMetaData.aliases, [newKey]: aliasesData}})
+  setInputMetaData({...inputMetaData, aliases: {...aliases, [newKey]: aliasesData}})
   return newKey
 }
 

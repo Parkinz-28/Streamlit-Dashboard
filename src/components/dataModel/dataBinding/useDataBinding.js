@@ -13,7 +13,8 @@ import { INFINITY, TARGET_UNIT_DEFAULT_VALUE } from '../../../core/constants';
 import { useSelector } from "react-redux";
 import { useTheme } from "@mui/styles";
 import { MarkerType } from 'reactflow';
-import { getAliasesData } from "../../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil"
+import { getAliasesData } from "../../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { evaluate } from 'core/utilities/misc';
 
 const useDataBinding = (props) => {
   const suggestions = [];
@@ -223,11 +224,11 @@ const useDataBinding = (props) => {
       if (val && !isNaN(val) && !isNaN(unitTargetValue)) {
         try {
           if (operator === "-" && unitTargetValue < 0) {
-            result = eval(val + "+" + parseFloat(unitTargetValue))
+            result = evaluate(val + "+" + parseFloat(unitTargetValue))
           } else if (operator === undefined) {
             result = val;
           } else {
-            result = eval(val + operator + parseFloat(unitTargetValue))
+            result = evaluate(val + operator + parseFloat(unitTargetValue))
           }
         } catch (error) {
 
