@@ -60,6 +60,12 @@ import BindTitle from "./Bind-title.svg";
 import Duplicate from "./Duplicate.svg";
 import AtTheRate from "./AtTheRate.svg";
 import List from "./Shape.svg";
+import FormulaIcon from "./FormulaIcon.svg";
+import NoVariable from "./NoVariable.svg";
+import CorrectIcon from "./CorrectIcon.svg";
+import ErrorIcon from "./ErrorIcon.svg";
+import FormulaIconExecuted from "./FormulaIconExecuted.svg";
+import Table from "./Table.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -123,5 +129,11 @@ export const ICONS = {
   BINDTITLE: BindTitle,
   DUPLICATE: Duplicate,
   ATTHERATE: AtTheRate,
-  LIST: List
+  LIST: List,
+  FORMULAICON: FormulaIcon,
+  NOVARIABLE: NoVariable,
+  CORRECTICON: CorrectIcon,
+  ERRORICON: ErrorIcon,
+  FORMULAICONEXECUTED: FormulaIconExecuted,
+  TABLE:Table
 };

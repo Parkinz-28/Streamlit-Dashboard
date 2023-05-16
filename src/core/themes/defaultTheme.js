@@ -4,10 +4,15 @@ export const defaultAppTheme = {
     palette: {
       accent: {
         acce5: "#f4f7fb",
+        acce6: "#2064B4",
+        acce7: "#E8E8E8",
+        acce8: "#2064B4",
+        acce9: "#F0F0F0"
       },
       atmosphere: {
         atom6: "#ffffff",
         atmo7: "#f7f7f7",
+        atmo8: "#999999"
       },
       semantic:{
         sema21:"#2D825D",

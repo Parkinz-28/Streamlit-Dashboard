@@ -9,6 +9,15 @@ export function createEnum(values) {
     return Object.freeze(enumObject);
 }
 
+export const evaluate = (leftValue, operator, rightValue) => {
+  switch (operator) {
+    case '+': return leftValue + rightValue; break;
+    case '-': return leftValue - rightValue; break;
+    case '*': return leftValue * rightValue; break;
+    case '/': return leftValue / rightValue; break;
+    default: return null; break;
+  }
+}
 
 export const getRolesByTitleCase = (string) => {
     const splitStr = string.toLowerCase().split("_");
@@ -49,7 +58,7 @@ export const convertArrayToVector = (value) => {
 }
 
 export const displayArrayToVector = (value) => {
-  var str;
+  var str = '';
   if(typeof value === 'string' || typeof value === 'number'){
     str = value
   }

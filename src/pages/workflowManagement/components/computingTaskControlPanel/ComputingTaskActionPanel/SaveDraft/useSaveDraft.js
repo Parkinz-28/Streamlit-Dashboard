@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { cleanInput } from "../../../../../../core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import { useSelector, useDispatch } from 'react-redux';
-import {saveDraftFunction} from "../../../../useWorkspaceManagementSlice";
+import {saveDraftFunction,getInitialEdges} from "../../../../useWorkspaceManagementSlice";
 
 const useSaveDraft = (props)=>{
   const [updateDraftData] = useMutation(SAVE_DRAFT_DATA);
@@ -39,7 +39,6 @@ const useSaveDraft = (props)=>{
     }
   }, [props.saveButtonStatus, workSpaceSliceInfo?.saveDraftFunction]);
   
-  
   // saveApi call
   const saveApiHandler = ()=>{
     props.setIsDirty(false);
@@ -53,6 +52,7 @@ const useSaveDraft = (props)=>{
           input_metadata: props?.inputMetaData ? props?.inputMetaData : {}
         }
       }).then(async res => {
+        dispatch(getInitialEdges(workSpaceSliceInfo?.reactFlowInstance?.getEdges()))
         setVariant(SUCCESS);
         setSnackMessage(t("SaveDraftMessage"));
         setOpenSnack(true)

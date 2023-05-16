@@ -11,6 +11,10 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
 import { setControlPanelStatus } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { addBindingToMetaData, getAliasesData, resolveAlias} from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+
+// Unit Conversion may require in future so removeing this code.
+// import { evaluate } from 'core/utilities/misc';
+
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
   const [showTextModel, setShowTextModel] = useState(false);
@@ -84,7 +88,9 @@ const useDataModel = (props) => {
       }
     });
 
-    if (typeof pNode === 'object') pNode['path'] = path;
+    if (typeof pNode === 'object'){ 
+      pNode['path'] = path;
+    }
     return pNode;
   };
 
@@ -156,7 +162,8 @@ const useDataModel = (props) => {
             // items.props.forEach((prop, i) => {
               if(prop && prop.hasOwnProperty('value') && prop?.ui_type === 'Textbox'){
                 if (isEligibleVectorProperty(prop)) {
-                  passingErrorsToParameters(prop,[ERRORS_MESSAGES['DimensionMismatch']]);
+                const validationruleErrors = getValidationRuleErrors(prop, true);
+                passingErrorsToParameters(prop, [ERRORS_MESSAGES['DimensionMismatch'], ...validationruleErrors]);
                 }
               }
             // })
@@ -284,7 +291,7 @@ const useDataModel = (props) => {
        value: resolveAlias(value,props.inputMetaData?.aliases),      
        displayName: obj.displayName,      
        groupKey: groupKey,      
-       valueKey: valueKey      
+       valueKey: valueKey,     
     }
     setEditInputInfo(info);
     setShowTextModel(true);
@@ -346,7 +353,6 @@ const sourceNodePathName = (item)=>{
   const handleBindNavigation = (e, item)=>{
     const selectedNodeData = sourceNodePathName(item);
     props.openControlPanelClick(e, selectedNodeData);
-    getCanvasDetails.removeUnsavedEdges()
   };
 
   // On Right Click open edit/delete popup
@@ -366,10 +372,27 @@ const sourceNodePathName = (item)=>{
 
 
   //get the completed bounded path
-  const boundedPathValue = (item)=>{
+  const boundedPathValue = (item) => {
+    let splitPath = item.path.split('.');
+    splitPath.push('isErrorMessages');
+    let errorPath = splitPath.join('.');
     const result = sourceNodePathName(item);
-    const aliaseData  = getAliasesData(item?.value?.value , props.inputMetaData);
-    return `${result?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL} ${aliaseData?.sourceUnit})` 
+    const aliaseData = getAliasesData(item?.value?.value, props.inputMetaData);
+    let errorPathIndex = pageErrorNodes.indexOf(errorPath);
+    if (aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL) {
+      if (errorPathIndex === -1) {
+        pageErrorNodes.push(errorPath);
+      }
+      setPropValue(modelData, errorPath, [ERRORS_MESSAGES['Required']]);
+    } else if (aliaseData !== "") {
+      if (errorPathIndex !== -1) {
+        pageErrorNodes.splice(errorPath, 1);
+      }
+      setPropValue(modelData, errorPath, []);
+    }
+    props.setErrorCounter(pageErrorNodes.length);
+    props.setShowError(pageErrorNodes.length ? true : false);
+    return `${result?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL} ${aliaseData?.sourceUnit})`
   };
 
   // Get data from binding component and update the json
@@ -421,14 +444,15 @@ const boundedValue= (item)=>{
   }
   let outPut;
   const aliaseData  = getAliasesData(item?.value?.value , props.inputMetaData);
-  if(aliaseData?.sourceValue && aliaseData?.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
-      try{
-          outPut = eval(aliaseData.sourceValue + item?.value?.unit_conversion?.operator + parseFloat(item?.value?.unit_conversion?.operand));
-      }catch(error){
-      };
-  }else{
+  // Unit Conversion may require in future so ot removeing this code. 
+  // if(aliaseData?.sourceValue && aliaseData?.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
+  //     try{
+  //         outPut = evaluate(aliaseData.sourceValue + item?.value?.unit_conversion?.operator + parseFloat(item?.value?.unit_conversion?.operand));
+  //     }catch(error){
+  //     };
+  // }else{
         outPut = aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL;
-  }
+  //}
   return outPut;
 };
 
@@ -474,8 +498,9 @@ const onEditBindingHandler = () => {
 }
 
 const onDeleteBindingHandler = () => {
-  const path = boundedPath?.split(".");
-  deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData);
+  const path = boundedPath?.split(".")
+  const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction
+  deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData, deleteEdgesFunction);
   deleteModelDataJson(path, VALUE, modelData);
   setUnitValue([]);
   handleIsDirty();

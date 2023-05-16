@@ -16,7 +16,7 @@ const useWorkspaceManagement = (props) => {
   const [currentProjectStatus, setCurrentProjectStatus] = useState('');
   const [studyId, setStudyId] = useState(null);
   const [stage, setStage] = useState(projectStage);
-  const [getWorkspaceData] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
+  const [getWorkspaceData, { data: workspaceDetail, loading: workspaceloading, error: workspaceError }] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
   const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const Navigate = useNavigate();
@@ -113,7 +113,10 @@ const useWorkspaceManagement = (props) => {
           dispatch(setAllVersions(res?.data?.allversions));
         }
         dispatch(setSelectedDropdownVersion(""));
-        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}`)
+        {res?.data?.get_specific_or_latest_workspace_version[0]?.version_num && res?.data?.get_specific_or_latest_workspace_version[0]?.version_num !== undefined 
+          ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}`)
+          : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}`)
+        }
       });
     }
   }, [studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion]);
@@ -150,6 +153,7 @@ const useWorkspaceManagement = (props) => {
         let workspace = {};
         workspace.workspaceId = res.data.insert_workspace.returning[0].workspace_id;
         dispatch(setMajorVersion(res.data.insert_workspace.returning[0]?.version_num));
+        dispatch(setWorkspaceId(res.data.insert_workspace.returning[0].workspace_id));
         setCurrentWorkspace(workspace);
       }).catch(error => {
 
@@ -172,7 +176,7 @@ const useWorkspaceManagement = (props) => {
   }
   return {
     node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading,
-    isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, searchParams, setSearchParams, currentProjectStatus, initialWorkspaceState
+    isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, searchParams, setSearchParams, currentProjectStatus, initialWorkspaceState, workspaceloading
   };
 };
 

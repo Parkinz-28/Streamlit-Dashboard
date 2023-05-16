@@ -19,7 +19,17 @@ const initialState = {
     majorVersion: null,
     allVersions: [],
     selectedDropDownVersion: "",
-    showVersionPopup: false
+    showVersionPopup: false,
+    getInitialEdges:[],
+    createEdgesFunction:null,
+    deleteEdgesFunction:null,
+    discardDraftFunction:null,
+    arrestInputJSON:{"input":{}},
+    generateArresterData:{},
+    siplandliplinputs:{"input":{}},
+    currentSharingParam:[],
+    insertValueToggle:false,
+    isDirtyArresterTable:false
 }
 
 export const workspaceManagementSlice = createSlice({
@@ -78,8 +88,55 @@ export const workspaceManagementSlice = createSlice({
         },
         setShowVersionPopup:(state, action)=>{
             state.showVersionPopup = action.payload;
-        }
-    }
+        },
+        setArresterInputJSON: (state,action) => {
+            state.arrestInputJSON = action.payload;
+        },
+        updateArresterInputValue:(state,action)=>{
+            const {key,inputvalue,itemKey} = action.payload;
+            state.arrestInputJSON.input[key][itemKey].value = inputvalue;
+        },
+        setGenerateArresterData: (state,action) => {
+            state.generateArresterData = action.payload;
+        },
+        setSIPLandLIPLInputs: (state,action) => {
+            state.siplandliplinputs = action.payload;
+        },
+        setCurrentSharingParams: (state,action) => {
+            state.currentSharingParam = action.payload;
+        },
+        setInsertValueButtonDisable: (state,action) => {
+            state.insertValueToggle = action.payload;
+        },
+        setArresterErrorMessage:(state,action) => {
+            const {object,isError} = action.payload;
+            const key = object?.groupKey;
+            state.arrestInputJSON.input[key]['isErrorMessages'] = isError; 
+        },
+        updateCurrentSharingParams : (state,action) => {
+            const {key,inputvalue,itemKey} = action.payload;
+            state.siplandliplinputs.input[key][itemKey].value = inputvalue;
+        },
+        setCurrentParamErrors:(state,action) => {
+            const {index,isError} = action.payload;
+            state.currentSharingParam[index][1]['isErrorMessages'] = isError; 
+        },
+        setIsDirtyArresterTable:(state,action) => {
+            state.isDirtyArresterTable = action.payload
+        },
+        getInitialEdges:(state, action)=>{
+            state.getInitialEdges = action.payload;
+        },
+        createEdgesFunction:(state, action)=>{
+            state.createEdgesFunction = action.payload;
+        },
+        deleteEdgesFunction:(state, action)=>{
+            state.deleteEdgesFunction = action.payload;
+        },
+        discardDraftFunction:(state, action)=>{
+            state.discardDraftFunction = action.payload;
+        },
+   }
 });
 
 export const {
@@ -100,7 +157,21 @@ export const {
     setAllVersions,
     setMajorVersion,
     setSelectedDropdownVersion,
-    setShowVersionPopup
+    setShowVersionPopup,
+    getInitialEdges,
+    discardDraftFunction,
+    deleteEdgesFunction,
+    createEdgesFunction,
+    setArresterInputJSON,
+    setSIPLandLIPLInputs,
+    setIsDirtyArresterTable,
+    setGenerateArresterData,
+    setCurrentParamErrors,
+    setCurrentSharingParams,
+    setArresterErrorMessage,
+    setInsertValueButtonDisable,
+    updateArresterInputValue,
+    updateCurrentSharingParams
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

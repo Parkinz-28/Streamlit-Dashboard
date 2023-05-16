@@ -1,0 +1,383 @@
+import { HvButton, HvDialog, HvDialogActions, HvEmptyState, HvTooltip, HvOverflowTooltip, HvDialogContent, HvDialogTitle, HvGrid, HvInput, HvTypography } from '@hitachivantara/uikit-react-core'
+import { ICONS } from "../../../../assets/icons/icons";
+import { useTranslation } from 'react-i18next';
+import React from 'react'
+import { defaultAppStyles } from 'core/themes/defaultAppStyles';
+import { makeStyles, useTheme } from "@mui/styles";
+import useFormulasDialog from './useFormulasDialog';
+import EmptyVariableInput from './variableInput/EmptyVariableInput';
+import { Close, Add, Fail } from "@hitachivantara/uikit-react-icons";
+import DataBindingView from 'components/dataModel/dataBinding/DataBindingView';
+import { ALIAS_START, LIPL, SIPL } from 'core/constants';
+import { AMPERSAND } from 'core/constants';
+import { resolveAlias } from '../vectorGenerator/vectorGeneratorUtil';
+
+const FormulasDialog = (props) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const appStyles = defaultAppStyles();
+
+  const {
+    formulaVariables,
+    addVariableClickHandler,
+    cancelClickHandler,
+    removeVariableClickHandler,
+    openDataBindingPopup,
+    setOpenDataBindingPopup,
+    sourceNodeName,
+    setSourceNodeName,
+    unitValue,
+    setUnitValue,
+    bindingItemData,
+    setBindingItemData,
+    clearAllClickHandler,
+    updateVariableName,
+    updateVariableVal,
+    bindingIconClickHandler,
+    selectedParameterName,
+    submitClickHandler,
+    boundDataCallBack,
+    resolveBoundedPath,
+    formulaExpressions,
+    expressionSuggestion,
+    expressionNameOnChangeHandler,
+    expressionValueOnBlurHandler,
+    variableNameOnBlurHandler,
+    updateExpressionValueOnBlur
+  } = useFormulasDialog(props);
+
+  const useStyles = makeStyles((theme) => ({
+    dialogStyle: {
+      "& .HvDialog-paper": {
+        width: "100%",
+        maxHeight: "100%",
+        minWidth: "60%",
+      },
+      "& .HvDialog-closeButton": {
+        minWidth: "auto",
+      },
+    },
+    titleStyle: {
+      height: 75,
+      borderBottom: `2px solid ${theme.hv.palette.accent.acce9}`,
+      marginBottom: 20,
+      "& .HvTypography-xxsTitle": {
+        fontSize: "24px",
+        fontWeight: "500px"
+      }
+    },
+    contentStyle: {
+      height: 300,
+      marginBottom: 5,
+    },
+    actionStyle: {
+      height: 75,
+      "& .HvDialogActions-root": {
+        borderTop: "none",
+      },
+    },
+    variableExpressionSplliter: {
+      borderRight: `2px solid ${theme.hv.palette.accent.acce9}`
+    },
+    expressionInputStyles: {
+      display: "flex",
+      alignItems: "center",
+      padding: "5px 0px"
+    },
+    hasErrorStyle: {
+      height: "20px",
+      justifyContent: "flex-start",
+      "& .HvEmptyState-messageContainer": {
+        color: theme.hv.palette.accent.acce3,
+      },
+    },
+    bindingBtnStyle: {
+      textDecoration: "none",
+      height: 34,
+      display: "flex",
+      alignContent: "center",
+      justifyContent: "center",
+      flexWrap: "wrap",
+      fontSize: "small",
+      flex: "auto",
+      background: theme.hv.palette.accent.acce8,
+      background: theme.hv.palette.semantic.sema7,
+    },
+    iconStyles: {
+      padding: "8px 0px 0px 3px"
+    },
+    expressionNameStyles: {
+      display: "flex",
+      alignItems: "center"
+    },
+    variableInputStyles: {
+      display: "flex",
+      padding: "5px 0px"
+    },
+    bindingIconStyles: {
+      display: "flex",
+      justifyContent: "center",
+      height: "34px"
+    },
+    bindingTextStyles: {
+      background: theme.hv.palette.semantic.sema7,
+      height: "34px",
+      textDecoration: "none",
+      fontSize: "small",
+      textAlign: "center",
+      paddingTop: "8px",
+      paddingRight: "3px"
+    },
+    expressionTextBoxStyles: {
+      height: "34px",
+      textDecoration: "none",
+      fontSize: "small",
+      textAlign: "center",
+      paddingTop: "8px",
+      paddingRight: "3px"
+    },
+    variableSectionStyles: {
+      height: "300px",
+      overflowX: "hidden"
+    },
+    actionBarStyles: {
+      display: "flex",
+      justifyContent: "flex-end"
+    },
+    buttonTextStyles: {
+      color: theme.hv.palette.accent.acce8
+    },
+    variableInputBoxStyles: {
+      "& .HvBaseInput-inputRootFocused": {
+        boxShadow: 'none'
+      },
+    },
+    variableAndExpressionLabelStyles:{
+      fontSize:"16px", 
+      fontWeight:"400px"
+    },
+    bindingButtonShadowStyles:{
+      boxShadow:"none"
+    }
+  }))
+  const classes = useStyles();
+
+  const displayVariableInput = () => {
+    return formulaVariables.map((e, index) => {
+      const isBinding = e.value.toString().includes(ALIAS_START)
+      return <>
+        <HvGrid
+          container
+          spacing={0}
+          key={e.order}
+          className={classes.variableInputStyles}>
+          <HvGrid item xs={7} md={7}>
+            <HvInput
+              value={e.name}
+              onChange={(e, val) => updateVariableName(val, index)}
+              className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
+              onBlur={(e, val) => variableNameOnBlurHandler(val, index)}
+              style={{ borderColor: e.errors ? theme.hv.palette.accent.acce3 : "" }}
+              disableClear
+              readOnly={props.isProjectArchived}
+            ></HvInput>
+          </HvGrid>
+          <HvGrid item xs={1} md={1} className={classes.bindingIconStyles}>
+            {isBinding ? <HvTooltip
+              className={`${classes.bindingBtnStyle}`}
+              title={
+                <HvTypography>{resolveBoundedPath(e.value)}
+                </HvTypography>
+              }>
+              <HvTypography variant="link">{AMPERSAND}</HvTypography>
+            </HvTooltip> : <HvButton
+              category="ghost"
+              icon
+              onClick={() => bindingIconClickHandler(e)}
+              disabled={props.isProjectArchived}
+              className={classes.bindingButtonShadowStyles}
+            ><img src={ICONS.BIND} /></HvButton>}
+          </HvGrid>
+          <HvGrid item xs={3} md={3}>
+            {isBinding ?
+              <HvTypography
+                variant="link"
+                className={classes.bindingTextStyles}>
+                <HvOverflowTooltip data={resolveAlias(e.value, props.inputMetaData.aliases)} />
+              </HvTypography> :
+              <HvInput
+                className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
+                value={e.value}
+                onChange={(e) => { updateVariableVal(e.target.value, index) }}
+                onBlur={(e) => { updateExpressionValueOnBlur(e.target.value, index) }}
+                disableClear
+                readOnly={props.isProjectArchived}
+              ></HvInput>}
+          </HvGrid>
+          <HvGrid item xs={1} md={1} className={classes.bindingIconStyles}>
+            <HvButton
+              icon
+              variant='secondaryGhost'
+              onClick={() => removeVariableClickHandler(index)}
+              disabled={props.isProjectArchived}>
+              <Close />
+            </HvButton>
+          </HvGrid>
+        </HvGrid>
+        {e.errors && (
+          <HvEmptyState
+            className={classes.hasErrorStyle}
+            message={e.errors}
+            icon={<Fail color={theme.hv.palette.accent.acce3} />}
+          />)}
+      </>
+    })
+  }
+
+  const siplAndLiplDisplay = (data, key) => {
+    const displayValue = data[key]?.value.toString().includes(ALIAS_START) ? resolveAlias(data[key]?.value, props.inputMetaData.aliases) : data[key]?.value;
+    return (
+      <>
+        <HvGrid
+          container
+          id={key}
+          spacing={0}>
+          <HvGrid item xs={1} md={1} className={classes.expressionNameStyles}>
+            <HvTypography>{key}</HvTypography>
+          </HvGrid>
+          <HvGrid item xs={6} md={6}>
+            <HvInput
+              value={data[key]?.formula}
+              className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
+              onChange={(e, name) => expressionNameOnChangeHandler(name, key)}
+              onBlur={(e, val) => expressionValueOnBlurHandler(val, key)}
+              suggestionListCallback={expressionSuggestion}
+              disableClear
+              readOnly={props.isProjectArchived}>
+            </HvInput>
+          </HvGrid>
+          <HvGrid item xs={1}
+            className={classes.bindingIconStyles}
+            style={{ backgroundColor: `${displayValue ? theme.hv.palette.semantic.sema7 : theme.hv.palette.accent.acce7}` }}>
+            <HvButton
+              icon
+              disabled>
+              {displayValue ? <img src={ICONS.FORMULAICONEXECUTED} /> : <img src={ICONS.FORMULAICON} />}
+            </HvButton>
+          </HvGrid>
+          <HvGrid item xs={3}>
+            <HvTypography
+              variant="link"
+              style={{ backgroundColor: `${displayValue ? theme.hv.palette.semantic.sema7 : theme.hv.palette.accent.acce7}` }}
+              className={classes.expressionTextBoxStyles}>
+              <HvOverflowTooltip data={displayValue} />
+            </HvTypography>
+          </HvGrid>
+          <HvGrid xs={1} className={classes.iconStyles}>
+            {(displayValue && displayValue !== "--") ? <img src={ICONS.CORRECTICON} /> : <img src={ICONS.ERRORICON} />}
+          </HvGrid>
+        </HvGrid>
+      </>
+    )
+  }
+
+  return (
+    <>
+      <HvDialog
+        open={props.showFormulaDialog}
+        className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
+        onClose={cancelClickHandler}
+        disableBackdropClick>
+        <HvDialogTitle
+          customIcon={<img src={ICONS.FORMULAICON} />}
+          className={classes.titleStyle}>
+          {`${t("Formulas")}`}
+        </HvDialogTitle>
+        <HvDialogContent
+          className={classes.contentStyle}>
+          <HvGrid container>
+            <HvGrid item xs={6}
+              className={classes.variableExpressionSplliter}>
+              <HvTypography
+                className={classes.variableAndExpressionLabelStyles}>
+                {t("Variables")}
+              </HvTypography>
+              {formulaVariables.length > 0 ?
+                <div className={classes.variableSectionStyles}>
+                  {displayVariableInput()}
+                  <HvButton
+                    startIcon={<Add />}
+                    variant='secondary'
+                    disabled={props.isProjectArchived}>
+                    <HvTypography
+                      variant='body'
+                      className={classes.buttonTextStyles}
+                      onClick={addVariableClickHandler}>
+                      {`${t("AddVariable")}`}
+                    </HvTypography>
+                  </HvButton>
+                </div>
+                : <EmptyVariableInput addVariableClickHandler={addVariableClickHandler} isProjectArchived={props.isProjectArchived} />}
+            </HvGrid>
+            <HvGrid item xs={6}>
+              <HvTypography
+                className={classes.variableAndExpressionLabelStyles}>
+                {t("Expressions")}
+              </HvTypography>
+              <div className={classes.expressionInputStyles}>
+                {siplAndLiplDisplay(formulaExpressions, SIPL)}
+              </div>
+              <div className={classes.expressionInputStyles}>
+                {siplAndLiplDisplay(formulaExpressions, LIPL)}
+              </div>
+            </HvGrid>
+          </HvGrid>
+        </HvDialogContent>
+        <HvDialogActions
+          className={classes.actionStyle}>
+          <HvGrid container>
+            <HvGrid item xs={6}>
+              <HvButton variant='secondary'
+                startIcon={<Close />}
+                disabled={(!formulaVariables.length > 0 || props.isProjectArchived)}
+                onClick={clearAllClickHandler}>
+                {t("ClearAll")}
+              </HvButton>
+            </HvGrid>
+            <HvGrid item xs={6}
+              className={classes.actionBarStyles}
+              gap="10px">
+              <HvButton
+                variant='secondary'
+                onClick={cancelClickHandler}>
+                {t("CancelBtnLabel")}
+              </HvButton>
+              <HvButton
+                onClick={submitClickHandler}
+                disabled={props.isProjectArchived}>
+                {t("SubmitBtnLabel")}
+              </HvButton>
+            </HvGrid>
+          </HvGrid>
+        </HvDialogActions>
+        {openDataBindingPopup && <DataBindingView
+          nodes={props.nodes}
+          workspaceId={props.workspaceId}
+          dataBindingNodes={props.nodes}
+          setOpenDataBindingDialog={setOpenDataBindingPopup}
+          openDataBindingDialog={openDataBindingPopup}
+          title={selectedParameterName}
+          sourceNodeName={sourceNodeName}
+          setSourceNodeName={setSourceNodeName}
+          unitValue={unitValue}
+          setUnitValue={setUnitValue}
+          bindingItemData={bindingItemData}
+          setBindingItemData={setBindingItemData}
+          boundDataCallBack={boundDataCallBack}
+        />}
+      </HvDialog>
+    </>
+  )
+}
+
+export default FormulasDialog
