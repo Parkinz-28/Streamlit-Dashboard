@@ -63,49 +63,49 @@ stages:
               command: "custom"
               customCommand: "run build"
 
-          # - task: SonarCloudPrepare@1
-          #   condition: eq(${{ parameters.sonarscan }}, true)
-          #   inputs:
-          #     SonarCloud: "Gridstar-SC"
-          #     organization: "hesc1"
-          #     scannerMode: "CLI"
-          #     configMode: "manual"
-          #     cliProjectKey: "GridStar"
-          #     cliProjectName: "GridStar"
-          #     cliSources: "."
+          - task: SonarCloudPrepare@1
+            condition: eq(${{ parameters.sonarscan }}, true)
+            inputs:
+              SonarCloud: "Gridstar-SC"
+              organization: "hesc1"
+              scannerMode: "CLI"
+              configMode: "manual"
+              cliProjectKey: "GridStar"
+              cliProjectName: "GridStar"
+              cliSources: "."
 
-          # - task: SonarCloudAnalyze@1
-          #   condition: eq(${{ parameters.sonarscan }}, true)
+          - task: SonarCloudAnalyze@1
+            condition: eq(${{ parameters.sonarscan }}, true)
 
-          # - task: SonarCloudPublish@1
-          #   condition: eq(${{ parameters.sonarscan }}, true)
-          #   inputs:
-          #     pollingTimeoutSec: "300"
+          - task: SonarCloudPublish@1
+            condition: eq(${{ parameters.sonarscan }}, true)
+            inputs:
+              pollingTimeoutSec: "300"
 
-          # - task: SynopsysDetectTask@8
-          #   condition: eq(${{ parameters.sonarscan }}, true)
-          #   inputs:
-          #     BlackDuckService: "Gridstar-Blackduck"
-              # DetectArguments: |
-              #   --detect.code.location.name: $(Build.Repository.Name)
-              #   --detect.dotnet.path="/opt/hostedtoolcache/dotnet/dotnet"
-              #   --logging.level.com.synopsys.integration=DEBUG
-              #   --detect.blackduck.signature.scanner.copyright.search=true
-              #   --detect.blackduck.signature.scanner.license.search=true
-              #   --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING
-              #   --detect.blackduck.signature.scanner.upload.source.mode=true
-              #   --detect.blackduck.signature.scanner.individual.file.matching=BINARY
-              #   --detect.cleanup=false
-              #   --detect.bdio.file.name=Gridstar_GridStar.WebApp-Main-bdio
-              #   --detect.detector.search.continue=true
-              #   --detect.detector.search.depth=20
-              #   --detect.npm.dependency.types.excluded=DEV
-              #   --detect.project.name=GridStar_ GridStar.WebApp
-              #   --detect.project.version.name=Main
-              #   --detect.source.path=$(Pipeline.Workspace)/s
-              #   --detect.timeout=300
-              # DetectVersion: "latest"
-              #--detect.docker.image=$(Build.Repository.Name)-$(Build.SourceBranchName):$(Build.SourceVersion)
+          - task: SynopsysDetectTask@8
+            condition: eq(${{ parameters.sonarscan }}, true)
+            inputs:
+              BlackDuckService: "Gridstar-Blackduck"
+              DetectArguments: |
+                --detect.code.location.name: $(Build.Repository.Name)
+                --detect.dotnet.path="/opt/hostedtoolcache/dotnet/dotnet"
+                --logging.level.com.synopsys.integration=DEBUG
+                --detect.blackduck.signature.scanner.copyright.search=true
+                --detect.blackduck.signature.scanner.license.search=true
+                --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING
+                --detect.blackduck.signature.scanner.upload.source.mode=true
+                --detect.blackduck.signature.scanner.individual.file.matching=BINARY
+                --detect.cleanup=false
+                --detect.bdio.file.name=Gridstar_GridStar.WebApp-Main-bdio
+                --detect.detector.search.continue=true
+                --detect.detector.search.depth=20
+                --detect.npm.dependency.types.excluded=DEV
+                --detect.project.name=GridStar_ GridStar.WebApp
+                --detect.project.version.name=Main
+                --detect.source.path=$(Pipeline.Workspace)/s
+                --detect.timeout=300
+              DetectVersion: "latest"
+              --detect.docker.image=$(Build.Repository.Name)-$(Build.SourceBranchName):$(Build.SourceVersion)
 
           - task: Docker@0
             displayName: "Build an image"
