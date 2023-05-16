@@ -112,7 +112,7 @@ stages:
             displayName: "Build an image"
             inputs:
               containerregistrytype: "Azure Container Registry"
-              azureSubscription: "$(subscriptionName)"
+              azureSubscription: "Gridstar-non-prod-sc"
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               action: "Build an image"
               dockerFile: "Dockerfile"
