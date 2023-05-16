@@ -123,7 +123,7 @@ stages:
             condition: succeeded()
             inputs:
               containerregistrytype: "Azure Container Registry"
-              azureSubscription: "$(subscriptionName)"
+              azureSubscription: "Gridstar-non-prod-sc"
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               action: "Push an image"
               imageName: "$(Build.Repository.Name)-$(Build.SourceBranchName):$(Build.SourceVersion)"
