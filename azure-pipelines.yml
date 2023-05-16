@@ -1,4 +1,5 @@
-trigger: none
+trigger:
+  - dev
 
 parameters:
   - name: deployQA
@@ -19,13 +20,13 @@ parameters:
 pool:
   vmImage: ubuntu-latest
 
-variables:
-  - group: commonVariable
+# variables:
+#   - group: commonVariable
 
 stages:
   - stage: DevBuild
     variables:
-      - group: env-dev
+      - group: env-dev-utilityservice
     displayName: "Webapp dev build"
     condition: |
       and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true))
@@ -86,26 +87,26 @@ stages:
             condition: eq(${{ parameters.sonarscan }}, true)
             inputs:
               BlackDuckService: "Gridstar-Blackduck"
-              DetectArguments: |
-                --detect.code.location.name: $(Build.Repository.Name)
-                --detect.dotnet.path="/opt/hostedtoolcache/dotnet/dotnet"
-                --logging.level.com.synopsys.integration=DEBUG
-                --detect.blackduck.signature.scanner.copyright.search=true
-                --detect.blackduck.signature.scanner.license.search=true
-                --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING
-                --detect.blackduck.signature.scanner.upload.source.mode=true
-                --detect.blackduck.signature.scanner.individual.file.matching=BINARY
-                --detect.cleanup=false
-                --detect.bdio.file.name=Gridstar_GridStar.WebApp-Main-bdio
-                --detect.detector.search.continue=true
-                --detect.detector.search.depth=20
-                --detect.npm.dependency.types.excluded=DEV
-                --detect.project.name=GridStar_ GridStar.WebApp
-                --detect.project.version.name=Main
-                --detect.source.path=$(Pipeline.Workspace)/s
-                --detect.timeout=300
+              # DetectArguments: |
+              #   --detect.code.location.name: $(Build.Repository.Name)
+              #   --detect.dotnet.path="/opt/hostedtoolcache/dotnet/dotnet"
+              #   --logging.level.com.synopsys.integration=DEBUG
+              #   --detect.blackduck.signature.scanner.copyright.search=true
+                # --detect.blackduck.signature.scanner.license.search=true
+                # --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING
+                # --detect.blackduck.signature.scanner.upload.source.mode=true
+                # --detect.blackduck.signature.scanner.individual.file.matching=BINARY
+                # --detect.cleanup=false
+                # --detect.bdio.file.name=Gridstar_GridStar.WebApp-Main-bdio
+                # --detect.detector.search.continue=true
+                # --detect.detector.search.depth=20
+                # --detect.npm.dependency.types.excluded=DEV
+                # --detect.project.name=GridStar_ GridStar.WebApp
+                # --detect.project.version.name=Main
+                # --detect.source.path=$(Pipeline.Workspace)/s
+                # --detect.timeout=300
               DetectVersion: "latest"
-              --detect.docker.image=$(Build.Repository.Name)-$(Build.SourceBranchName):$(Build.SourceVersion)
+              # --detect.docker.image=$(Build.Repository.Name)-$(Build.SourceBranchName):$(Build.SourceVersion)
 
           - task: Docker@0
             displayName: "Build an image"
@@ -119,7 +120,7 @@ stages:
 
           - task: Docker@0
             displayName: "push an image"
-            condition: and(succeeded(),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
+            condition: succeeded()
             inputs:
               containerregistrytype: "Azure Container Registry"
               azureSubscription: "$(subscriptionName)"
