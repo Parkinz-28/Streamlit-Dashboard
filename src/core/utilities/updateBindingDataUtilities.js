@@ -1,4 +1,5 @@
 import { IS_ERROR_MESSAGE, EMPTY_VAL } from "../constants";
+import { evaluate } from 'core/utilities/misc';
 
 
 const compareAndMeregeObjects = (obj1, obj2)=>{
@@ -47,7 +48,7 @@ export const getEvaluatedValue = (item) => {
   if (item?.unit_conversion?.sourceValue === EMPTY_VAL) {
     return item?.unit_conversion?.sourceValue;
   }
-  return eval(item?.unit_conversion?.sourceValue + item?.unit_conversion?.operator + parseFloat(item?.unit_conversion?.operand));  
+  return evaluate(item?.unit_conversion?.sourceValue + item?.unit_conversion?.operator + parseFloat(item?.unit_conversion?.operand));  
 }
 
 // Delete Binding data in json
