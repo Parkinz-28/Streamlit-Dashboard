@@ -53,7 +53,7 @@ const useVectorGenerator = (props) => {
             props.setInputMetaData(updatedInputMetaData);
             props.setVectorResults(generatedVectorValues);
             props.handleShowHideVectorGenerator(false);
-            if (isFormDirty && generatedVectorValues.length) {
+            if (isFormDirty) {
                 handleIsDirty();
             }
         }
@@ -100,7 +100,7 @@ const useVectorGenerator = (props) => {
         if (isNaN(evt.target.value))
             return;
         let parameterValues = vectorGeneratorSource[parameterName];
-        if(parameterValues[index] !== evt.target.value){
+        if(parameterValues[index].toString() !== evt.target.value.toString()){
             parameterValues[index] = evt.target.value;
             setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
             validateForm();
