@@ -749,6 +749,7 @@ function DataModelTable(props) {
             "& .HvBaseInput-root": {
                 "& .HvBaseInput-inputRoot": {
                     height: 30,
+                    marginTop: 1
                 },
             },
             "& .HvInput-inputRootDisabled": {

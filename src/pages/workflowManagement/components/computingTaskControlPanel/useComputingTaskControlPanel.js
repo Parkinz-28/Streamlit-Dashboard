@@ -177,6 +177,7 @@ const useComputingTaskControlPanel = (props) => {
       let isVector = res?.data?.fn_new_calculation[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
       setModelData({ "input": input !== null ? input : res.data.fn_new_calculation[0].in_jsonb, "output": res.data.fn_new_calculation[0].out_jsonb });
+      setInputMetaData(res.data.fn_new_calculation[0]?.in_metadata);
       setShowError(false);
 
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id != parseInt(props.taskInstanceId)) {
