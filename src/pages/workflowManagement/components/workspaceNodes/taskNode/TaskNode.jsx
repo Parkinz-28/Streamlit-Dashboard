@@ -163,7 +163,10 @@ const TaskNode = (props) => {
     snackMessage,
     setText,
     text,
-    handleKeyDown
+    handleKeyDown,
+    setCheckRightClick,
+    checkRightClick,
+    showBorder
   } = useTaskNode(props);
 
   const { t } = useTranslation();
@@ -272,6 +275,13 @@ const Spinner = styled.div`
           <textarea
             className={`${classes.labelWrapper} ${border ? classes.inputBorder : classes.borderNone}`}
             value={text}
+            onContextMenu={(event) =>{
+              if(event.button === 2){
+                setCheckRightClick(true)
+              } else {
+                setCheckRightClick(false)
+              }
+            }}
             placeholder={t("EnterLabel")}
             onClick={(e) => onClickEvnt(e)}
             onChange={(e) => {setText(e.target.value)}}
@@ -279,7 +289,12 @@ const Spinner = styled.div`
             onDoubleClick={() => onDoubleClick()}
             onKeyDown={(e) =>handleKeyDown(e)}
             maxlength="49"
-            onBlur={(e) => onBlurhandler(e)}
+            onBlur={(e) => {
+              if(!checkRightClick){
+                onBlurhandler(e)
+              }
+              else return showBorder(false)
+            }}
             rows={
               props?.data?.label?.length <= 16
                 ? ROWS.ONE_ROW

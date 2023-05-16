@@ -14,6 +14,7 @@ const useTaskNode = (props) => {
   const [border, showBorder] = useState(false);
   const [text, setText] = useState(props?.data?.label)
   const [snackMessage,setSnackMessage] = useState("")
+  const [checkRightClick, setCheckRightClick] = useState(false)
 
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const { data: statusData, loading: statusLoading } = useSubscription(GET_NODE_STATUS_ID, {
@@ -82,11 +83,15 @@ const useTaskNode = (props) => {
     setDisabled(false);
     showBorder(true)
     setInitialText(text)
+    setCheckRightClick(false)
   }
 
 
   const onClickEvnt = (e) => {
     e.stopPropagation()
+    if(props?.data?.setOpenContext){
+      props?.data?.setOpenContext(false)
+    }
   }
 
   /**
@@ -124,7 +129,9 @@ const useTaskNode = (props) => {
     snackMessage,
     setText,
     text,
-    handleKeyDown
+    handleKeyDown,
+    setCheckRightClick,
+    checkRightClick
   };
 
 };
