@@ -194,7 +194,7 @@ const useWorkspaceCanvas = (props) => {
       const addCustom = allTaskNodes.nodes.map(
         element =>
         (
-          { ...element, data: { ...element.data ,textNodeHandler, setTaskNodeText, setTaskNodeId, setTaskNodeStatus } })
+          { ...element, data: { ...element.data ,textNodeHandler, setTaskNodeText, setTaskNodeId, setTaskNodeStatus,setOpenContext } })
       )
 
       const newWorkSpaceObj = {
@@ -267,7 +267,8 @@ const useWorkspaceCanvas = (props) => {
               setSaveButton: props.setSaveButton,
               setTaskNodeStatus,
               taskNodeStatus,
-              copiedFrom:node?.data?.copiedFrom
+              copiedFrom:node?.data?.copiedFrom,
+              setOpenContext
             },
           };
         })

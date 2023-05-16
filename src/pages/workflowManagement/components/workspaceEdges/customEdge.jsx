@@ -24,7 +24,8 @@ export default function CustomEdge({
   });
 
   const theme = useTheme();
-  const style = { stroke: theme.hv.palette.accent.acce1 ,strokeWidth:"1.3px"}
+  //const style = { stroke: theme.hv.palette.accent.acce1 ,strokeWidth:"1.3px"}
+  const style = { stroke: "transparent"}
 
   return (
     <>
@@ -33,7 +34,7 @@ export default function CustomEdge({
         style={style}
         className="react-flow__edge-path"
         d={edgePath}
-        markerEnd={markerEnd}
+        //markerEnd={markerEnd}
       />
     </>
   );
