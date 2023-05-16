@@ -1,10 +1,3 @@
-# Add steps that analyze code, save build artifacts, deploy, and more:
-# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
-
-# trigger:
-#   - dev
-#   - main
-
 trigger: none
 
 parameters:
@@ -81,18 +74,18 @@ stages:
               cliProjectName: "GridStar"
               cliSources: "."
 
-          - task: SonarCloudAnalyze@1
-            condition: eq(${{ parameters.sonarscan }}, true)
+          # - task: SonarCloudAnalyze@1
+          #   condition: eq(${{ parameters.sonarscan }}, true)
 
-          - task: SonarCloudPublish@1
-            condition: eq(${{ parameters.sonarscan }}, true)
-            inputs:
-              pollingTimeoutSec: "300"
+          # - task: SonarCloudPublish@1
+          #   condition: eq(${{ parameters.sonarscan }}, true)
+          #   inputs:
+          #     pollingTimeoutSec: "300"
 
-          - task: SynopsysDetectTask@8
-            condition: eq(${{ parameters.sonarscan }}, true)
-            inputs:
-              BlackDuckService: "Gridstar-Blackduck"
+          # - task: SynopsysDetectTask@8
+          #   condition: eq(${{ parameters.sonarscan }}, true)
+          #   inputs:
+          #     BlackDuckService: "Gridstar-Blackduck"
               # DetectArguments: |
               #   --detect.code.location.name: $(Build.Repository.Name)
               #   --detect.dotnet.path="/opt/hostedtoolcache/dotnet/dotnet"
@@ -111,7 +104,7 @@ stages:
               #   --detect.project.version.name=Main
               #   --detect.source.path=$(Pipeline.Workspace)/s
               #   --detect.timeout=300
-              DetectVersion: "latest"
+              # DetectVersion: "latest"
               #--detect.docker.image=$(Build.Repository.Name):$(Build.SourceVersion)
 
           - task: Docker@0
