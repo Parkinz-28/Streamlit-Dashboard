@@ -1,7 +1,9 @@
 FROM nginx:stable-alpine
 COPY ./build /usr/share/nginx/html 
 COPY ./nginx.conf /etc/nginx/conf.d/default.conf
-RUN adduser -D myuser && chown -R myuser /usr/share/nginx/html
+RUN adduser -D myuser \
+    && chown -R myuser /usr/share/nginx/html \
+    && chmod -R 755 /usr/share/nginx/html
 USER myuser
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
