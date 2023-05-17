@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, resolveAllParamValues, dispalyNullIndicator, deleteAlias } from './vectorGeneratorUtil';
-import { UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_NUMBER, DEFAULTVECTORTABNAME, CLICK_AWAY, ALIAS_START, ALIAS_END } from '../../../../core/constants';
+import { UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_NUMBER, DEFAULTVECTORTABNAME, CLICK_AWAY, ALIAS_START, ALIAS_END, EMPTY_VALUE } from '../../../../core/constants';
 import { useDispatch } from "react-redux";
 import { setControlPanelStatus } from "../../useWorkspaceManagementSlice";
 import { isFloatNumber } from "core/utilities/dataModelUtilities";
@@ -116,7 +116,7 @@ const useVectorGenerator = (props) => {
         if (isNaN(evt.target.value))
             return;
         let parameterValues = vectorGeneratorSource[parameterName];
-        if(parameterValues[index].toString() !== evt.target.value.toString()){
+        if(parameterValues[index].toString() !== evt.target.value.toString() || evt.target.value.toString() === EMPTY_VALUE){
             parameterValues[index] = evt.target.value;
             setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
             validateForm();
