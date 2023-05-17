@@ -111,7 +111,13 @@ function DataModelTable(props) {
 
                 {(parameter[parameter.valueKey]?.ui_type === "Checkbox" || parameter[parameter.valueKey + 'cb']?.ui_type === "Checkbox") &&
                     <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.checkBox : styling.checkBoxProperty}>
-                        <HvCheckBox id={parameter?.path?.split(".")[1]+"-checkbox"} checked={parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.value : parameter[parameter.valueKey]?.value} disabled={(currentExecutingStatus || props.isProjectArchived || isexcutionSuccessorFailed) ? true : false} onChange={(e) => { const value = e.target.checked; updateValue(value, parameter.groupKey, parameter.valueKey, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? `${parameter.valueKey}cb` : parameter.valueKey); updateModelJson(parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`] + '.value' : parameter[parameter.valueKey] + '.value', value, false, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.rules : parameter[parameter.valueKey]?.rules) }} />
+                        <HvCheckBox id={parameter?.path?.split(".")[1]+"-checkbox"} checked={parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.value : parameter[parameter.valueKey]?.value} 
+                        disabled={(currentExecutingStatus || props.isProjectArchived || isexcutionSuccessorFailed) ? true : false} 
+                        onChange={(e) => { 
+                            const value = e.target.checked;
+                            updateValue(value, parameter.groupKey, parameter.valueKey, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? `${parameter.valueKey}cb` : parameter.valueKey); updateModelJson(parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`] + '.value' : parameter[parameter.valueKey] + '.value', value, false, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.rules : parameter[parameter.valueKey]?.rules) 
+                            handleIsDirty();
+                            }} />
                     </div>}
 
                 {Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop() ?

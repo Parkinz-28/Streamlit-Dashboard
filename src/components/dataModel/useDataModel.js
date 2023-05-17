@@ -208,7 +208,7 @@ const useDataModel = (props) => {
             setPropValue(modelData, errorPath, []);
             let errorPathIndex = pageErrorNodes.indexOf(errorPath);
             if(errorPathIndex !== -1) {
-              pageErrorNodes.splice(errorPath,1);
+              pageErrorNodes.splice(errorPathIndex,1);
             }
             setPageErrorNodes(pageErrorNodes);
             props.setErrorCounter(pageErrorNodes.length);
