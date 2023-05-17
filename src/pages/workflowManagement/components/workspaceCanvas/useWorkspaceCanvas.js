@@ -916,6 +916,7 @@ const deleteNodes = (nodeID) => {
       else if(clicked.isStageClicked) {
         props.setStage(stageData);
         props.setStudyFlag(!props.studyFlag);
+        props.setSaveButton(true);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}`)
       }
       else if(clicked.isNodeClicked) {
