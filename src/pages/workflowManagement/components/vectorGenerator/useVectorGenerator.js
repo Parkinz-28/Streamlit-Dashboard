@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, resolveAllParamValues, dispalyNullIndicator, deleteAlias } from './vectorGeneratorUtil';
-import { UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_NUMBER, DEFAULTVECTORTABNAME, CLICK_AWAY, ALIAS_START, ALIAS_END } from '../../../../core/constants';
+import { UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, CLICK_AWAY, ALIAS_START, ALIAS_END } from '../../../../core/constants';
 import { useDispatch } from "react-redux";
 import { setControlPanelStatus } from "../../useWorkspaceManagementSlice";
 import { isFloatNumber } from "core/utilities/dataModelUtilities";
@@ -19,6 +19,7 @@ const useVectorGenerator = (props) => {
     const [hasAnyNulls, setHasAnyNulls] = useState(false);
     const [displayPopper, setDisplayPopper] = useState(false);
     const [isFormDirty, setIsFormDirty] = useState(false)
+    const [tempDeletebindings, setTempDeletebindings] = useState([]);
 
     const validateForm = () => {
         const displayValues = resolveAllParamValues({ ...vectorGeneratorSource }, props.inputMetaData?.aliases)
@@ -40,11 +41,26 @@ const useVectorGenerator = (props) => {
         props.setIsDirty(true);
         dispatch(setControlPanelStatus(true));
     }
+
+    const removeTempDeletedBindings = () => {
+        let updatedInputMetaData = props?.inputMetaData;
+        if (tempDeletebindings.length > 0) {
+            tempDeletebindings.forEach((parameterValue) => {
+                updatedInputMetaData = deleteAlias(parameterValue, updatedInputMetaData);
+            })
+            props.setInputMetaData({ ...updatedInputMetaData });
+            setTempDeletebindings([]);
+        }
+        return updatedInputMetaData.aliases;
+    }
+
     const onOKClick = () => {
         if (isValidForm(formErrors)) {
+            const updatedAliases = removeTempDeletedBindings(tempDeletebindings);
             const generatedVectorValues = getParameterVectors(vectorGeneratorSource)
             const updatedInputMetaData = {
                 ...props?.inputMetaData,
+                aliases: updatedAliases,
                 vectorGeneratorSource: {
                     ...props?.inputMetaData?.vectorGeneratorSource,
                     [DEFAULTVECTORTABNAME]: vectorGeneratorSource
@@ -93,10 +109,10 @@ const useVectorGenerator = (props) => {
         if (isNaN(evt.target.value))
             return;
         let parameterValues = vectorGeneratorSource[parameterName];
-        if(parameterValues[index].toString() !== evt.target.value.toString()){
-        parameterValues[index] = evt.target.value;
-        setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
-        validateForm();
+        if (parameterValues[index].toString() !== evt.target.value.toString()) {
+            parameterValues[index] = evt.target.value;
+            setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
+            validateForm();
         }
     }
 
@@ -123,7 +139,7 @@ const useVectorGenerator = (props) => {
                     parameterValuseErrors[key] = tempArray;
                 }
                 else {
-                    if (!isFloatNumber(parameter[i])) { 
+                    if (!isFloatNumber(parameter[i])) {
                         formErrors[key] = INVALID_NUMBER;
                         tempInvalidNumArray.push(i);
                         parameterValuseErrors[key] = tempInvalidNumArray;
@@ -179,8 +195,7 @@ const useVectorGenerator = (props) => {
     const deleteDataBinding = (parameterName, index, parameterValue) => {
         let parameterValues = vectorGeneratorSource[parameterName];
         parameterValues[index] = '';
-        const updatedMetaData = deleteAlias(parameterValue, props.inputMetaData);
-        props.setInputMetaData({ ...updatedMetaData });
+        tempDeletebindings.push(parameterValue);
         setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
         validateForm();
     }
