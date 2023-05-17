@@ -243,3 +243,4 @@ export const CONVERTER_VALVE_BUS_TASKID = 34;
 export const DC_CABLE_TERMINATION_TASKID = 35;
 export const PH_PH_VOLTAGE_TASKID = 36;
 export const GETARRESTERTABLE_URL_ENDPOINT = "/ArresterTable";
+export const FORMULA_VALUE_TOOLTIP = 8

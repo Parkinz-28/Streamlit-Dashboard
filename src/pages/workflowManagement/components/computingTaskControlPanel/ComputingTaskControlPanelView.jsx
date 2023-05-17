@@ -192,12 +192,6 @@ function ComputingTaskControlPanelView(props) {
         backgroundColor:`${theme.hv.palette.accent.acce5}`
       }
     },
-    formulaButton:{
-      color:`${theme.hv.palette.accent.acce2}`,
-      "&:hover":{
-        backgroundColor:`${theme.hv.palette.accent.acce5}`
-    }
-  }
   }));
   const classes = useStyles();
   const { t } = useTranslation();
@@ -318,7 +312,6 @@ function ComputingTaskControlPanelView(props) {
                     onClick={()=>setShowFormulaDialog(true)} 
                     variant="secondary" 
                     startIcon={<img src={executionStatus===taskExecutionStatus.Success || currentExecutingStatus || props.isProjectArchived ? ICONS.FormulaIconDisabled : ICONS.FORMULAICON} className={classes.formulaButtonStyle}/>}
-                    className={classes.formulaButton}
                     disabled={executionStatus===taskExecutionStatus.Success || currentExecutingStatus || props.isProjectArchived}
                     >{t("Formulas")}</HvButton>
                     }
@@ -361,7 +354,7 @@ function ComputingTaskControlPanelView(props) {
       {openMinMaxDialog && <MinMaxDialogView open={openMinMaxDialog} closeDialog={closeMinMaxDialog} nodes={props.nodes} taskId={props.taskId} workspaceId={props.workspaceId} taskInstanceId={props.taskInstanceId} handleApiResponse={handleApiResponse} setIsMMTSubmit={setIsMMTSubmit} setIsLoading={setIsLoading}/> } 
 
       {showVectorGenerator && <VectorGeneratorView modelData={modelData} setIsDirty={props.setIsDirty} modelInput={modelData.input} handleShowHideVectorGenerator={handleShowHideVectorGenerator} setVectorResults={handleVectorResults} setInputMetaData={setInputMetaData} inputMetaData={inputMetaData} nodes={props.nodes} workspaceId={props.workspaceId} setSearchParams={props.setSearchParams}></VectorGeneratorView>}
-      {showFormulaDialog && <FormulasDialog setShowFormulaDialog={setShowFormulaDialog} showFormulaDialog={showFormulaDialog} nodes={props.nodes} workspaceId={props.workspaceId} inputMetaData={inputMetaData} modelData={modelData} setInputMetaData={setInputMetaData} isProjectArchived={props.isProjectArchived}/>}
+      {showFormulaDialog && <FormulasDialog setShowFormulaDialog={setShowFormulaDialog} showFormulaDialog={showFormulaDialog} nodes={props.nodes} workspaceId={props.workspaceId} inputMetaData={inputMetaData} modelData={modelData} setInputMetaData={setInputMetaData} isProjectArchived={props.isProjectArchived} setSearchParams={props.setSearchParams}/>}
       {creepageVoltageSLD && <CreepageVoltageView taskId={props?.node?.data?.taskId} handleCloseCreepageVoltageSLD={handleCloseCreepageVoltageSLD}></CreepageVoltageView>}
       {showArresterTable && <ArresterTable showArresterTable={showArresterTable} handleArresterTableDialogPopup={handleArresterTableDialogPopup}/>}
       <SnackBarView

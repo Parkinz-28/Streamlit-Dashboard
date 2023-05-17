@@ -39,25 +39,32 @@ export const formulasSlice = createSlice({
         },
         addVariable: (state, action) => {
             state.variables.push({ order: action.payload, name: "", value: "" });
+            state.isFromulaFormDirty = true;
         },
         updateVariable: (state, action) => {
             const { Name, index } = action.payload;
             state.variables[index].name = Name;
+            state.isFromulaFormDirty = true;
         },
         updateVariableValue: (state, action) => {
-            const { Value, index } = action.payload;
+            const { Value, index, bindingKey } = action.payload;
             state.variables[index].value = Value;
+            state.isFromulaFormDirty = true;
+            state.variables[index].isBinding = bindingKey
         },
         updateExpressionName: (state, action) => {
             const { Name, key } = action.payload;
-            state.expressions[key].formula = Name
+            state.expressions[key].formula = Name;
+            state.isFromulaFormDirty = true;
         },
         updateExpressionValue: (state, action) => {
             const { Value, key } = action.payload;
-            state.expressions[key].value = Value
+            state.expressions[key].value = Value;
+            state.isFromulaFormDirty = true;
         },
         removeVariable: (state, action) => {
             state.variables = [...action.payload.value]
+            state.isFromulaFormDirty = true;
         },
         updateVariableNameError: (state, action) => {
             const { errorMessage, index } = action.payload;
@@ -65,6 +72,9 @@ export const formulasSlice = createSlice({
         },
         updateDeletedVariableName: (state, action) => {
             state.deletedVariable = action.payload;
+        },
+        makeFormDirty: (state, action) => {
+            state.isFromulaFormDirty = true
         },
         resetFormulas: (state) => initialState,
     }
@@ -83,7 +93,9 @@ export const {
     loadInitialSIPLExpression,
     updateExpressionName,
     updateExpressionValue,
-    updateDeletedVariableName
+    updateDeletedVariableName,
+    makeFormDirty,
+    displayConfirmationPopup
 } = formulasSlice.actions;
 
 export default formulasSlice.reducer;
