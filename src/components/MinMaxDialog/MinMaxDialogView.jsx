@@ -21,7 +21,7 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import { Down } from "@hitachivantara/uikit-react-icons";
 import { Controller } from "react-hook-form";
-import { PARAMETER } from "../../core/constants";
+import { PARAMETER, COMPLEX, STRING } from "../../core/constants";
 import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
@@ -190,7 +190,6 @@ const MinMaxDialogView = (props) => {
                     )}
                 />
             </HvGrid>
-
         )
     }
 
@@ -210,7 +209,11 @@ const MinMaxDialogView = (props) => {
                         </HvGrid>
                     </AccordionSummary>
                     <AccordionDetails className={styling.dataAccordionTable}>
-                    {Object.values(group).sort((a, b) => a.order - b.order).filter((e)=>(e.type=== PARAMETER)).sort((a,b)=>(a.order -b.order)).map((parameter)=>getCheckBoxAndParameter(parameter))}
+                        {Object.values(group).sort((a, b) => a.order - b.order).filter((e) => (e.type === PARAMETER)).sort((a, b) => (a.order - b.order)).map((parameter) => {
+                            if (parameter?.value?.value_type !== COMPLEX && parameter?.value?.value_type !== STRING) {
+                                return getCheckBoxAndParameter(parameter)
+                            }
+                        })}
                     </AccordionDetails>
                 </Accordion>
             )

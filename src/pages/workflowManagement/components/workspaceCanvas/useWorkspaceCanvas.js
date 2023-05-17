@@ -378,10 +378,10 @@ const useWorkspaceCanvas = (props) => {
   };
 
   const openControlPanelClick = (event, node) => {
-     resetDefaults();
     event.stopPropagation();
-    if(isDirty === true && isSelectedNode != node.id) {
-      setIsSelectedNode(node.id);
+    if (isDirty === true && isSelectedNode != node.id) {
+      let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e)=> (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? {...e, selected: true} : {...e, selected: false}));
+      reactFlowInstance.setNodes(nodeHighlightArray);
       setConfirmationModalTrue();
       setClicked(prevState => ({
         ...initialClickedData,
@@ -919,8 +919,13 @@ const deleteNodes = (nodeID) => {
         props.setSaveButton(true);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}`)
       }
-      else if(clicked.isNodeClicked) {
-        props.setSearchParams({expand: navigationNode?.data?.label?.toLowerCase()})
+      else if (clicked.isNodeClicked) {
+        if(navigationNode?.type === "text"){
+          props.setSearchParams({})
+        } else {
+          setIsSelectedNode(navigationNode.id);
+          props.setSearchParams({ expand: navigationNode?.data?.label?.toLowerCase() });
+        }
       }
       else if(clicked.isStudyClicked) {
         setSelection(index);
