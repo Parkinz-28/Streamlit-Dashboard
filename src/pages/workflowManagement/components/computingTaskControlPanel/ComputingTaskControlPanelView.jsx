@@ -28,6 +28,7 @@ import DataModelTable from "../../../../components/dataModel/DataModelTable";
 import FormulasDialog from "../formulasDialog/FormulasDialog";
 import CreepageVoltageView from "./ComputingTaskActionPanel/dialogs/CreepageVoltage/CreepageVoltageView";
 import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
+import { useSelector } from "react-redux";
 
 function ComputingTaskControlPanelView(props) {
   const { handleCloseCreepageVoltageSLD, creepageVoltageSLD, handleCreepageVoltageSLD, handleSnackClose,openSnack,variant,snackMessage,handleDiscardDraft,setConfirmationDialog,handleDraftBtnClick,handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
@@ -120,7 +121,7 @@ function ComputingTaskControlPanelView(props) {
       padding: "0 5px",
     },
     marginAlign: {
-      top: 6,
+      top: 2,
       marginLeft: 20,
       position: "relative"
     },
@@ -179,7 +180,7 @@ function ComputingTaskControlPanelView(props) {
       display: "flex",
     },
     formulaButtonStyle: {
-      margin:"0px 10px 0px 0px"
+      margin:"0px 10px 0px 10px",
     },
     generateTable:{
       border: `1px solid ${theme.hv.palette.accent.acce2}`,
@@ -190,12 +191,19 @@ function ComputingTaskControlPanelView(props) {
         borderRadius: 2,
         backgroundColor:`${theme.hv.palette.accent.acce5}`
       }
+    },
+    formulaButton:{
+      color:`${theme.hv.palette.accent.acce2}`,
+      "&:hover":{
+        backgroundColor:`${theme.hv.palette.accent.acce5}`
     }
+  }
   }));
   const classes = useStyles();
   const { t } = useTranslation();
   const [hidePopper, setHidePopper] = useState(true);
-
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+    const currentExecutingStatus = (workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Initiated || workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating);
 
   const onScroll = (e) => {
     if (e.target.scrollTop) {
@@ -305,7 +313,15 @@ function ComputingTaskControlPanelView(props) {
                     {!props.isProjectArchived  &&  isVectorValidationRequired ? <HvButton onClick={() => {handleShowHideVectorGenerator(true)}} category="semantic" className={classes.vectorgeneratedStyle} startIcon={isVectorGenerated ? (<img src={ICONS.VECTORGENERATED} />) : (<img src={ICONS.VECTORGENERATOR} style={{opacity: executionStatus===taskExecutionStatus.Success || !isVectorValidationRequired ? '0.4' : '1'}}/>)} aria-label="Play"  disabled={executionStatus===taskExecutionStatus.Success || !isVectorValidationRequired}>
                       {t("VectorGenerator")}
                     </HvButton> : ''}
-                    {isOtherEquipmentsOrPhVoltageTask && <HvButton onClick={()=>setShowFormulaDialog(true)} variant="secondaryGhost" startIcon={<img src={ICONS.FORMULAICON} className={classes.formulaButtonStyle}/>}>{t("Formulas")}</HvButton>}
+                    {isOtherEquipmentsOrPhVoltageTask && 
+                    <HvButton 
+                    onClick={()=>setShowFormulaDialog(true)} 
+                    variant="secondary" 
+                    startIcon={<img src={executionStatus===taskExecutionStatus.Success || currentExecutingStatus || props.isProjectArchived ? ICONS.FormulaIconDisabled : ICONS.FORMULAICON} className={classes.formulaButtonStyle}/>}
+                    className={classes.formulaButton}
+                    disabled={executionStatus===taskExecutionStatus.Success || currentExecutingStatus || props.isProjectArchived}
+                    >{t("Formulas")}</HvButton>
+                    }
                     <Search className={classes.marginAlign} />
                   </div>
                 </div>

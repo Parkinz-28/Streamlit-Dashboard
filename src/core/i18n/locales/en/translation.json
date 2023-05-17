@@ -319,5 +319,6 @@
     "DuplicateVariablenameError": "Duplicates variable names are not allowed",
     "InsertValues":"Insert Values",
     "RegenerateTable":"Regenerate Table",
-    "CurrentSharing":"Current Sharing"
+    "CurrentSharing":"Current Sharing",
+    "GenerateTable":"Generate Table"
 }
