@@ -74,14 +74,12 @@ const useDataModel = (props) => {
     Object.entries(pNode).forEach(item => {
       const [key, value] = item;
       if (value && typeof value !== 'string' && !value.length && key !== BINDING) {
-        if (!pNode[nodeKey] && pNode[nodeKey] != undefined) {
+        if (!pNode[nodeKey]) {
           pNode[nodeKey] = [];
         }
         let processedNode = processNode(value, path + '.' + key);
-        if (pNode[nodeKey] != undefined) {
-          if (pNode[nodeKey].indexOf(processedNode) === -1)
-            pNode[nodeKey].push(processedNode);
-        }
+        if (pNode[nodeKey].indexOf(processedNode) === -1)
+          pNode[nodeKey].push(processedNode);
       }
       if (key === BINDING) {
         if (pNode?.binding !== null) {
@@ -89,14 +87,13 @@ const useDataModel = (props) => {
         }
       }
     });
-    if (pNode[nodeKey] != undefined) {
-      if (typeof pNode === 'object') {
-        pNode['path'] = path;
-      }
+
+    if (typeof pNode === 'object'){ 
+      pNode['path'] = path;
     }
     return pNode;
   };
-  
+
   const [processedJson, setProcessedJson] = useState(processObjectToArray(modelData));
   
   const checkAllErrors = (pJson) => {
