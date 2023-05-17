@@ -220,3 +220,5 @@ export const COPIEDNOTSAVED = 'CopiedNotSaved'
 export const EMPTY_VECTOR_VALUES = "Some vectors are empty. Results may vary after dependency task(s) are recalculated."
 export const ALIASES = "aliases"
 export const MAX_TEXT_LIMIT =51;
+export const MIN_CHAR_INPUT_LIMIT_DMT = 14
+export const MIN_CHAR_OUTPUT_LIMIT_DMT = 20

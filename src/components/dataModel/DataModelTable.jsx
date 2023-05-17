@@ -13,7 +13,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Accordion, AccordionDetails, AccordionSummary, InputAdornment } from "@mui/material";
 import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
-import { OUTPUT, FLOAT, PARAMETER, AMPERSAND, MMT_TASKID } from "../../core/constants";
+import { OUTPUT, FLOAT, PARAMETER, AMPERSAND, MMT_TASKID, MIN_CHAR_INPUT_LIMIT_DMT, MIN_CHAR_OUTPUT_LIMIT_DMT } from "../../core/constants";
 import { ICONS } from "../../assets/icons/icons";
 import { displayArrayToVector } from "core/utilities/misc";
 import { makeStyles } from "@mui/styles";
@@ -169,11 +169,11 @@ function DataModelTable(props) {
                                                 disabled={currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))||isexcutionSuccessorFailed}
                                             onClick={() => { handleBinidngBtnClick(parameter) }}
                                         ></HvButton>                                       
-                                        <HvTooltip 
-                                             title={parameter?.value?.value == null || parameter?.value?.value == '' ?(""):(
-                                             <HvTypography>{parameter?.value?.value}</HvTypography>)}
-                                             >                                           
-                                             <div>
+                                        <HvTooltip
+                                        title={parameter?.value?.value?.toString()?.length > MIN_CHAR_INPUT_LIMIT_DMT ? parameter?.value?.value == null || parameter?.value?.value == '' ? ("") : (
+                                            <HvTypography>{parameter?.value?.value}</HvTypography>) : ""}
+                                        >
+                                        <div>
                                         <HvInput
                                             value={(tempText.groupIndex === groupIndex && tempText.index === index) ? displayArrayToVector(tempText.value) : displayArrayToVector(parameter?.value?.value)}
                                             defaultValue={parameter?.value?.value}
@@ -246,8 +246,8 @@ function DataModelTable(props) {
                             </> :
                             <div>
                             <HvTooltip
-                                title={parameter?.value?.value == '' ?(""):(
-                                <HvTypography>{parameter?.value?.value}</HvTypography>)}
+                                title={parameter?.value?.value?.toString()?.length > MIN_CHAR_OUTPUT_LIMIT_DMT ? parameter?.value?.value == '' ? ("") : (
+                                    <HvTypography>{parameter?.value?.value}</HvTypography>) : ""}
                                 >
                                 <div>
                                 <HvInput

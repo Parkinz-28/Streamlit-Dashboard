@@ -293,7 +293,6 @@ const useWorkspaceCanvas = (props) => {
     };
   }, []);
       const resetDefaults = () => {
-       props.setSearchParams({});
        setClicked(prevState => ({
        ...initialClickedData
         }))
@@ -452,7 +451,7 @@ const useWorkspaceCanvas = (props) => {
 
       //This function for getting the last number of the label and push it into the array
       const getNumberFromLabel = (label, array) => {
-        lastNumber = label.match(/\d+$/);
+        lastNumber = label.match(/[1-9][0-9]*/);
         if (lastNumber !== null) {
           array.push(parseInt(lastNumber[0]));
         }
@@ -687,7 +686,7 @@ const useWorkspaceCanvas = (props) => {
     let lastNumber = ''
 //for getting the last number from the end of the string of task node label
     const getNumberFromLabel = (label, array) => {
-      lastNumber = label.match(/\d+$/);
+      lastNumber = label.match(/[1-9][0-9]*/);
       if (lastNumber !== null) {
         array.push(parseInt(lastNumber[0]));
       }
@@ -905,19 +904,23 @@ const deleteNodes = (nodeID) => {
       unSelectAllNodes();
       if(openDrawer === false && clicked.isDrawerClicked) {
         setOpenDrawer(true);
+        resetDefaults()
       } 
       else if(openContext === false && clicked.isNodeRightClicked){
         const selectedNode = nodes.find((e) => e.selected === true)
         setPositionAndOpenContextMenu(contextEvent,selectedNode)
+        resetDefaults()
       }
       else if(clicked.isTextLabelClicked) {
         setAddText(true)
+        resetDefaults()
       }
       else if(clicked.isStageClicked) {
         props.setStage(stageData);
         props.setStudyFlag(!props.studyFlag);
         props.setSaveButton(true);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}`)
+        resetDefaults()
       }
       else if (clicked.isNodeClicked) {
         if(navigationNode?.type === "text"){
@@ -926,11 +929,13 @@ const deleteNodes = (nodeID) => {
           setIsSelectedNode(navigationNode.id);
           props.setSearchParams({ expand: navigationNode?.data?.label?.toLowerCase() });
         }
+        resetDefaults()
       }
       else if(clicked.isStudyClicked) {
         setSelection(index);
         props.setStudyId(study.study_id);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
+        resetDefaults()
       }
     }
     else {
