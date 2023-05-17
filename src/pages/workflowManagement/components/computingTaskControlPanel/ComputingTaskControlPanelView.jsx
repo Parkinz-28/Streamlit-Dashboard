@@ -277,7 +277,7 @@ function ComputingTaskControlPanelView(props) {
               </HvTooltip>
             </div>
           </HvContainer>
-          {(props.taskId === MMT_TASKID || arresterTaskIdExists(props.taskId)) && (!isLoading && executionStatus !== taskExecutionStatus.New && executionStatus !== taskExecutionStatus.Draft  && executionStatus !== taskExecutionStatus.Queued && executionStatus !== taskExecutionStatus.Success && executionStatus !== taskExecutionStatus.Calculating) || (executionStatus === taskExecutionStatus.NotSaved || executionStatus === taskExecutionStatus.CopiedNotSaved)) ? (
+          {(props.taskId === MMT_TASKID || arresterTaskIdExists(props.taskId)) && ((!isLoading && executionStatus !== taskExecutionStatus.New && executionStatus !== taskExecutionStatus.Draft  && executionStatus !== taskExecutionStatus.Queued && executionStatus !== taskExecutionStatus.Success && executionStatus !== taskExecutionStatus.Calculating) || (executionStatus === taskExecutionStatus.NotSaved || executionStatus === taskExecutionStatus.CopiedNotSaved)) ? (
             <div className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter}`}>
               {props.taskId === MMT_TASKID && modelData.input === null && 
                 <>

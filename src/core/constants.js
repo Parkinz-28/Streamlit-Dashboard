@@ -246,3 +246,5 @@ export const DC_CABLE_TERMINATION_TASKID = 35;
 export const PH_PH_VOLTAGE_TASKID = 36;
 export const GETARRESTERTABLE_URL_ENDPOINT = "/ArresterTable";
 export const FORMULA_VALUE_TOOLTIP = 8
+export const MIN_CHAR_INPUT_LIMIT_DMT = 14
+export const MIN_CHAR_OUTPUT_LIMIT_DMT = 20
