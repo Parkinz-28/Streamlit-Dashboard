@@ -285,7 +285,7 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handlePanelClose = () => {
-    if (props.isDirty === true || executionStatus === COPIEDNOTSAVED) {
+    if (props.isDirty === true) {
       props.handleConfirmationModal();
       setDisplayPanel(true);
     }
