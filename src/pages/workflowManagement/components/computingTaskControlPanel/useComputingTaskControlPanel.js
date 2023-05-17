@@ -149,6 +149,7 @@ const useComputingTaskControlPanel = (props) => {
     setModelData(initialData);
     setOutputUpdate(false);
     setOutputToggle(false);
+    props.setIsDirty(false);
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data?.length !== undefined) {
       let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
