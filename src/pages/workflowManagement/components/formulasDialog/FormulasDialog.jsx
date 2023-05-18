@@ -5,7 +5,7 @@ import React from 'react'
 import { defaultAppStyles } from 'core/themes/defaultAppStyles';
 import { makeStyles, useTheme } from "@mui/styles";
 import useFormulasDialog from './useFormulasDialog';
-import EmptyVariableInput from './variableInput/EmptyVariableInput';
+import EmptyVariableInput from './emptyVariableInput/EmptyVariableInput';
 import { Close, Add, Fail } from "@hitachivantara/uikit-react-icons";
 import DataBindingView from 'components/dataModel/dataBinding/DataBindingView';
 import { ALIAS_START, LIPL, SIPL, MAX_CHAR_BINDING_INPUT, FORMULA_VALUE_TOOLTIP } from 'core/constants';
@@ -232,8 +232,8 @@ const FormulasDialog = (props) => {
               }>
               <HvTypography
                 variant="link"
-                onContextMenu={(evt) => { handleBindingRightClick(evt, e.value, e.name, index) }}
-                onClick={() => { handleBindingNavigation(e.value) }}>{AMPERSAND}</HvTypography>
+                onContextMenu={(evt) => { handleBindingRightClick(evt, e, index) }}
+                onClick={() => { handleBindingNavigation(index) }}>{AMPERSAND}</HvTypography>
             </HvTooltip> : <HvButton
               category="ghost"
               icon
@@ -280,14 +280,6 @@ const FormulasDialog = (props) => {
             message={e.errors}
             icon={<Fail color={theme.hv.palette.accent.acce3} />}
           />)}
-        {openConfirmationDialog && (
-          <ConfirmationDialogView
-            confirmationMsg={openConfirmationDialog}
-            setConfirmationMsg={setOpenConfirmationDialog}
-            onConfirmation={() => { closingBindingPopup(e.value) }}
-            messageId={t("FormulaDialogClosingMessage")}
-          />
-        )}
       </>
     })
   }
@@ -457,6 +449,14 @@ const FormulasDialog = (props) => {
           onEdit={onEditBindingHandler}
           onDelete={onDeleteBindingHandler}
         />
+        {openConfirmationDialog && (
+          <ConfirmationDialogView
+            confirmationMsg={openConfirmationDialog}
+            setConfirmationMsg={setOpenConfirmationDialog}
+            onConfirmation={() => { closingBindingPopup() }}
+            messageId={t("FormulaDialogClosingMessage")}
+          />
+        )}
       </HvDialog>
     </>
   )

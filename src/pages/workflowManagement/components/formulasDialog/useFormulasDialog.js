@@ -28,8 +28,14 @@ const useFormulasDialog = (props) => {
 
   useEffect(() => {
     dispatch(loadInitialVariables(props.inputMetaData?.formulas?.variables || []))
-    dispatch(loadInitialSIPLExpression(props.inputMetaData?.formulas?.[SIPL] || {}))
-    dispatch(loadInitialLIPLExpression(props.inputMetaData?.formulas?.[LIPL] || {}))
+    dispatch(loadInitialSIPLExpression(props.inputMetaData?.formulas?.[SIPL] || {
+      formula: "",
+      value: ""
+    }))
+    dispatch(loadInitialLIPLExpression(props.inputMetaData?.formulas?.[LIPL] || {
+      formula: "",
+      value: ""
+    }))
   }, [])
 
   useEffect(() => {
@@ -210,27 +216,29 @@ const useFormulasDialog = (props) => {
     resetBindingData()
   }
 
-  const handleBindingRightClick = (evt, value, name, index) => {
+  const handleBindingRightClick = (evt, obj, index) => {
     evt.preventDefault();
     setAnchorEl(evt.target.parentElement);
-    const aliaseData = getAliasesData(value, props.inputMetaData);
+    const aliaseData = getAliasesData(obj.value, props.inputMetaData);
     const result = props.nodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
     const parameterValues = {
       value: {
-        value: value,
+        value: obj.value,
         isBinding: true
       }
     }
+    setSelectedOrder(obj?.order);
     setEditOrDeleteIndex(index);
-    setSelectedParameterName(name);
+    setSelectedParameterName(obj.name);
     setBindingItemData({ ...parameterValues })
     setSourceNodeName(result?.data?.label)
     setUnitValue([])
   }
 
-  const handleBindingNavigation = () => {
+  const handleBindingNavigation = (index) => {
+    setEditOrDeleteIndex(index);
     if (formulaDirtyPopup) {
       setOpenConfirmationDialog(true)
     } else {
@@ -238,17 +246,19 @@ const useFormulasDialog = (props) => {
     }
   }
 
-  const closingBindingPopup = (parameterValue) => {
+  const closingBindingPopup = () => {
+    const parameterValue = formulaVariables[editOrDeleteIndex]?.value
     const aliaseData = getAliasesData(parameterValue, props.inputMetaData);
     const result = props.nodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
     props.setSearchParams({ expand: result?.data?.label.toLowerCase() })
     props.setShowFormulaDialog(false)
+    setEditOrDeleteIndex(-1)
   }
 
   const resetBindingData = () => {
-    setEditOrDeleteIndex('')
+    setEditOrDeleteIndex(-1)
     setSelectedParameterName('')
     setBindingItemData({})
     setSourceNodeName('')
