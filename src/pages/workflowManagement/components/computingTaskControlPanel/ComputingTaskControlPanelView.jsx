@@ -307,12 +307,12 @@ function ComputingTaskControlPanelView(props) {
                     {!props.isProjectArchived  &&  isVectorValidationRequired && props.taskId !== MMT_TASKID ? <HvButton onClick={() => {handleShowHideVectorGenerator(true)}} category="semantic" className={classes.vectorgeneratedStyle} startIcon={isVectorGenerated ? (<img src={ICONS.VECTORGENERATED} />) : (<img src={ICONS.VECTORGENERATOR} style={{opacity: executionStatus===taskExecutionStatus.Success || !isVectorValidationRequired ? '0.4' : '1'}}/>)} aria-label="Play"  disabled={executionStatus===taskExecutionStatus.Success || !isVectorValidationRequired}>
                       {t("VectorGenerator")}
                     </HvButton> : ''}
-                    {isOtherEquipmentsOrPhVoltageTask && 
+                    {!props.isProjectArchived && isOtherEquipmentsOrPhVoltageTask && 
                     <HvButton 
                     onClick={()=>setShowFormulaDialog(true)} 
                     variant="secondary" 
-                    startIcon={<img src={executionStatus===taskExecutionStatus.Success || currentExecutingStatus || props.isProjectArchived ? ICONS.FormulaIconDisabled : ICONS.FORMULAICON} className={classes.formulaButtonStyle}/>}
-                    disabled={executionStatus===taskExecutionStatus.Success || currentExecutingStatus || props.isProjectArchived}
+                    startIcon={<img src={executionStatus===taskExecutionStatus.Success || currentExecutingStatus ? ICONS.FormulaIconDisabled : ICONS.FORMULAICON} className={classes.formulaButtonStyle}/>}
+                    disabled={executionStatus===taskExecutionStatus.Success || currentExecutingStatus}
                     >{t("Formulas")}</HvButton>
                     }
                     <Search className={classes.marginAlign} />

@@ -92,7 +92,7 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     gap: 5,
     "& .HvTypography-normalText": {
-      color: theme.hv.palette.semantic.sema3
+      color: theme.hv.palette.accent.acce3,
     }
   },
   targetValueDailogStyle: {
@@ -111,7 +111,7 @@ const useStyles = makeStyles((theme) => ({
       alignItems: "flex-start"
     },
     "& .HvTypography-normalText": {
-      color: theme.hv.palette.semantic.sema3,
+      color: theme.hv.palette.accent.acce3,
     }
   },
   emptyParamSuggestionStyle: {
@@ -122,7 +122,7 @@ const useStyles = makeStyles((theme) => ({
       alignItems: "flex-start"
     },
     "& .HvTypography-normalText": {
-      color: theme.hv.palette.semantic.sema3,
+      color: theme.hv.palette.accent.acce3,
     }
   },
   warningMsgPosition: {

@@ -317,5 +317,6 @@
     "InsertValues":"Insert Values",
     "RegenerateTable":"Regenerate Table",
     "CurrentSharing":"Current Sharing",
-    "GenerateTable":"Generate Table"
+    "GenerateTable":"Generate Table",
+    "EvaluateBtnLabel":"Evaluate"
 }

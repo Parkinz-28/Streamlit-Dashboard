@@ -26,10 +26,10 @@ export const formulasSlice = createSlice({
     initialState,
     reducers: {
         loadInitialLIPLExpression: (state, action) => {
-            state.expressions[LIPL] = { ...state.expressions[LIPL], ...action.payload }
+            state.expressions[LIPL] = { ...action.payload }
         },
         loadInitialSIPLExpression: (state, action) => {
-            state.expressions[SIPL] = { ...state.expressions[SIPL], ...action.payload }
+            state.expressions[SIPL] = { ...action.payload }
         },
         loadInitialVariables: (state, action) => {
             state.variables = [...action.payload]
