@@ -1,6 +1,5 @@
 trigger:
-  - dev
-  - main
+  - none
 
 parameters:
   - name: deployQA
@@ -88,32 +87,13 @@ stages:
             condition: eq(${{ parameters.sonarscan }}, true)
             inputs:
               BlackDuckService: "Gridstar-Blackduck"
-              # DetectArguments: |
-              #   --detect.code.location.name: $(Build.Repository.Name)
-              #   --detect.dotnet.path="/opt/hostedtoolcache/dotnet/dotnet"
-              #   --logging.level.com.synopsys.integration=DEBUG
-              #   --detect.blackduck.signature.scanner.copyright.search=true
-                # --detect.blackduck.signature.scanner.license.search=true
-                # --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING
-                # --detect.blackduck.signature.scanner.upload.source.mode=true
-                # --detect.blackduck.signature.scanner.individual.file.matching=BINARY
-                # --detect.cleanup=false
-                # --detect.bdio.file.name=Gridstar_GridStar.WebApp-Main-bdio
-                # --detect.detector.search.continue=true
-                # --detect.detector.search.depth=20
-                # --detect.npm.dependency.types.excluded=DEV
-                # --detect.project.name=GridStar_ GridStar.WebApp
-                # --detect.project.version.name=Main
-                # --detect.source.path=$(Pipeline.Workspace)/s
-                # --detect.timeout=300
               DetectVersion: "latest"
-              # --detect.docker.image=$(Build.Repository.Name)-$(Build.SourceBranchName):$(Build.SourceVersion)
 
           - task: Docker@0
             displayName: "Build an image"
             inputs:
               containerregistrytype: "Azure Container Registry"
-              azureSubscription: "Gridstar-non-prod-sc"
+              azureSubscription: "$(subscriptionName)"
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               action: "Build an image"
               dockerFile: "Dockerfile"
@@ -124,7 +104,7 @@ stages:
             condition: succeeded()
             inputs:
               containerregistrytype: "Azure Container Registry"
-              azureSubscription: "Gridstar-non-prod-sc"
+              azureSubscription: "$(subscriptionName)"
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               action: "Push an image"
               imageName: "$(Build.Repository.Name)-$(Build.SourceBranchName):$(Build.SourceVersion)"
@@ -209,7 +189,7 @@ stages:
             displayName: "Build an image"
             inputs:
               containerregistrytype: "Azure Container Registry"
-              azureSubscription: "Gridstar-non-prod-sc"
+              azureSubscription: "$(subscriptionName)"
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               action: "Build an image"
               dockerFile: "Dockerfile"
@@ -220,7 +200,7 @@ stages:
             condition: succeeded()
             inputs:
               containerregistrytype: "Azure Container Registry"
-              azureSubscription: "Gridstar-non-prod-sc"
+              azureSubscription: "$(subscriptionName)"
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               action: "Push an image"
               imageName: "$(Build.Repository.Name)-$(Build.SourceBranchName):$(Build.SourceVersion)"
