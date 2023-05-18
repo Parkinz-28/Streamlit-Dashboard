@@ -1155,25 +1155,62 @@ const deleteNodes = (nodeID) => {
     },100)
   }
 
-  const creteDynamicAggIntNodes = (position,label) => {
+  const creteDynamicAggIntNodes = (position, label) => {
 
+    const getAllNodes = reactFlowInstance.getNodes()
+
+    let nodePosition = {}
+    //setting left most position of node
+    if (position === "left") {
+      let leftmostNode = null;
+      let leftmostX = Infinity;
+
+      getAllNodes.forEach((node) => {
+        if (node.type ===  taskNodeTypes.text && node.position.x < leftmostX) {
+          leftmostX = node.position.x;
+          leftmostNode = node;
+        }
+      })
+
+      if (leftmostNode) {
+        nodePosition = {
+          "x": leftmostNode.position.x - 90,
+          "y": leftmostNode.position.y
+        }
+      }
+    }
+    //setting right most position of node
+    
+    else if (position === "right") {
+      let rightmostNode = null;
+      let rightmostX = Infinity;
+
+      getAllNodes.forEach((node,i) => {
+        if(i === 0){
+          rightmostX = node.position.x;
+          rightmostNode = node;
+        } 
+        else if (node.type ===  taskNodeTypes.text && node.position.x > rightmostX) {
+          rightmostX = node.position.x;
+          rightmostNode = node;
+        }
+      });
+
+      if (rightmostNode) {
+        nodePosition = {
+          "x": rightmostNode.position.x + 90,
+          "y": rightmostNode.position.y
+        }
+      }
+    }
+    
     setnextNodeId(nextNodeId + 1)
     let nodeId = nextNodeId.toString()
-
-    let left = {
-      "x": -337.61600688786973,
-      "y": -292.5569604132722
-    }
-
-    const right = {
-      "x": 843.3839931121303,
-      "y": -298.5569604132722
-    }
 
     let newNode = {
       id: nodeId,
       type: taskNodeTypes.intAggNode,
-      position: position === "left" ? left : position === "right" ? right : "",
+      position:nodePosition,
       data: {
         taskId: "10",
         workspaceId: props.currentWorkspace.workspaceId,
