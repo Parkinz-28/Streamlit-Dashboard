@@ -67,7 +67,6 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const AggNodes = (props) => {
-  console.log(props,"in agg pr")
 
   const classes = useStyles();
 
