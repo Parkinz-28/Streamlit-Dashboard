@@ -13,7 +13,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Accordion, AccordionDetails, AccordionSummary, InputAdornment } from "@mui/material";
 import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
-import { OUTPUT, FLOAT, PARAMETER, AMPERSAND, MMT_TASKID } from "../../core/constants";
+import { OUTPUT, FLOAT, PARAMETER, AMPERSAND, MMT_TASKID, MIN_CHAR_INPUT_LIMIT_DMT, MIN_CHAR_OUTPUT_LIMIT_DMT } from "../../core/constants";
 import { ICONS } from "../../assets/icons/icons";
 import { displayArrayToVector } from "core/utilities/misc";
 import { makeStyles } from "@mui/styles";
@@ -111,7 +111,13 @@ function DataModelTable(props) {
 
                 {(parameter[parameter.valueKey]?.ui_type === "Checkbox" || parameter[parameter.valueKey + 'cb']?.ui_type === "Checkbox") &&
                     <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.checkBox : styling.checkBoxProperty}>
-                        <HvCheckBox id={parameter?.path?.split(".")[1]+"-checkbox"} checked={parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.value : parameter[parameter.valueKey]?.value} disabled={(currentExecutingStatus || props.isProjectArchived || isexcutionSuccessorFailed) ? true : false} onChange={(e) => { const value = e.target.checked; updateValue(value, parameter.groupKey, parameter.valueKey, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? `${parameter.valueKey}cb` : parameter.valueKey); updateModelJson(parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`] + '.value' : parameter[parameter.valueKey] + '.value', value, false, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.rules : parameter[parameter.valueKey]?.rules) }} />
+                        <HvCheckBox id={parameter?.path?.split(".")[1]+"-checkbox"} checked={parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.value : parameter[parameter.valueKey]?.value} 
+                        disabled={(currentExecutingStatus || props.isProjectArchived || isexcutionSuccessorFailed) ? true : false} 
+                        onChange={(e) => { 
+                            const value = e.target.checked;
+                            updateValue(value, parameter.groupKey, parameter.valueKey, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? `${parameter.valueKey}cb` : parameter.valueKey); updateModelJson(parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`] + '.value' : parameter[parameter.valueKey] + '.value', value, false, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.rules : parameter[parameter.valueKey]?.rules) 
+                            handleIsDirty();
+                            }} />
                     </div>}
 
                 {Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop() ?
@@ -172,10 +178,10 @@ function DataModelTable(props) {
                                                 disabled={currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))||isexcutionSuccessorFailed}
                                             onClick={() => { handleBinidngBtnClick(parameter) }}
                                         ></HvButton>                                       
-                                        <HvTooltip 
-                                             title={parameter?.value?.value == null || parameter?.value?.value == '' ?(""):(
-                                             <HvTypography>{parameter?.value?.value}</HvTypography>)}
-                                             >                                           
+                                        <HvTooltip
+                                        title={parameter?.value?.value?.toString()?.length > MIN_CHAR_INPUT_LIMIT_DMT ? parameter?.value?.value == null || parameter?.value?.value == '' ? ("") : (
+                                            <HvTypography>{parameter?.value?.value}</HvTypography>) : ""}
+                                        >                                           
                                              <div>
                                         <HvInput
                                             id={parameter?.path?.split(".")[1]+"-input1"}
@@ -250,8 +256,8 @@ function DataModelTable(props) {
                             </> :
                             <div>
                             <HvTooltip
-                                title={parameter?.value?.value == '' ?(""):(
-                                <HvTypography>{parameter?.value?.value}</HvTypography>)}
+                                title={parameter?.value?.value?.toString()?.length > MIN_CHAR_OUTPUT_LIMIT_DMT ? parameter?.value?.value == '' ? ("") : (
+                                    <HvTypography>{parameter?.value?.value}</HvTypography>) : ""}
                                 >
                                 <div>
                                 <HvInput
@@ -749,6 +755,7 @@ function DataModelTable(props) {
             "& .HvBaseInput-root": {
                 "& .HvBaseInput-inputRoot": {
                     height: 30,
+                    marginTop: 1
                 },
             },
             "& .HvInput-inputRootDisabled": {

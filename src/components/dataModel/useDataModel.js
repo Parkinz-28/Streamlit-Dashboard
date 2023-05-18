@@ -1,4 +1,4 @@
-import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT,COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY} from "../../core/constants";
+import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT,COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY, MMT_TASKID} from "../../core/constants";
 import { useState, useEffect } from "react";
 import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
@@ -116,8 +116,7 @@ const useDataModel = (props) => {
   const checkAllParametersErrors = (param, index, length) => {
     param.forEach((items, ind) => {
       if (items.type == PARAMETER) {
-        // items.props.forEach((prop, i) => {
-        let prop = {...items.value};
+          let prop = props.taskId === MMT_TASKID ? {...items.tolPctMax} : {...items.value}
           let isEnableTextbox = isEnabledTextBox(prop);
           if (isEnableTextbox) {
             if(prop?.isBinding){
@@ -209,7 +208,7 @@ const useDataModel = (props) => {
             setPropValue(modelData, errorPath, []);
             let errorPathIndex = pageErrorNodes.indexOf(errorPath);
             if(errorPathIndex !== -1) {
-              pageErrorNodes.splice(errorPath,1);
+              pageErrorNodes.splice(errorPathIndex,1);
             }
             setPageErrorNodes(pageErrorNodes);
             props.setErrorCounter(pageErrorNodes.length);

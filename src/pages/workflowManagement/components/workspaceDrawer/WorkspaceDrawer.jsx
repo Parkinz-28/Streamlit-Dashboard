@@ -5,7 +5,7 @@ import { makeStyles } from "@mui/styles";
 import { ICONS } from "../../../../assets/icons/icons";
 import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
 import { useTranslation } from 'react-i18next';
-import { MAX_TASK_DESCRIPTION_LENGTH } from "../../../../core/constants";
+import { MAX_TASK_DESCRIPTION_LENGTH, MAX_TASK_NAME } from "../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   headerStyle: {
@@ -147,15 +147,16 @@ const WorkspaceDrawer = (props) => {
                     {data?.tasks?.length !== 0 ? data?.tasks?.map((insideData) => (
                       <>
                         <HvListItem draggable startAdornment={<img src={ICONS.COMPUTINGTASK} className={classes.iconStyle}></img>} onDragStart={(event) => {onDragStart(event, JSON.stringify(insideData)); handleDragEnd()}} className={classes.listStyle}>
-                         <HvTypography   className={classes.taskName}>{insideData.task_name ? insideData.task_name : t('NoTaskFound')} </HvTypography> 
-                        
+                        <HvTooltip title={insideData.task_name.length > MAX_TASK_NAME && <HvTypography>{insideData.task_name ? insideData.task_name : t('NoTaskFound')}</HvTypography> }>
+                            <HvTypography   className={`${classes.taskName} ${classes.descriptionStyle}`}>{insideData.task_name ? insideData.task_name : t('NoTaskFound')} </HvTypography> 
+                        </HvTooltip>
                         {insideData.description !== "" &&
                           <div className={classes.descriptionListStyle} onMouseMove={() => setTooltipVisibility(true)}>
                             <HvTooltip
                               placement="bottom"
                               title={ tooltipVisibility 
                                 && insideData.description.length > MAX_TASK_DESCRIPTION_LENGTH &&
-                                <HvTypography>
+                                <HvTypography className={classes.descriptionStyle}>
                                   {insideData.description}
                                 </HvTypography>
                               }

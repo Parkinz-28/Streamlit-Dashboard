@@ -66,6 +66,7 @@ import CorrectIcon from "./CorrectIcon.svg";
 import ErrorIcon from "./ErrorIcon.svg";
 import FormulaIconExecuted from "./FormulaIconExecuted.svg";
 import Table from "./Table.svg";
+import FormulaIconDisabled from "./FormulaIconDisabled.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -135,5 +136,6 @@ export const ICONS = {
   CORRECTICON: CorrectIcon,
   ERRORICON: ErrorIcon,
   FORMULAICONEXECUTED: FormulaIconExecuted,
-  TABLE:Table
+  TABLE:Table,
+  FormulaIconDisabled:FormulaIconDisabled
 };

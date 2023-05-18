@@ -8,7 +8,7 @@ import { SnackBarView } from "../../../../../components";
 import { ERROR, ROWS, MINMAXTOLERANCES } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import useTaskNode from "./useTaskNode";
-import { TASK_STATUS_FAILED, TASK_STATUS_CALCULATING, MMT_TASKID} from "./../../../../../core/constants";
+import { TASK_STATUS_FAILED, TASK_STATUS_CALCULATING, MMT_TASKID } from "./../../../../../core/constants";
 import { CurrentStep } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
 import { HvTypography } from "@hitachivantara/uikit-react-core";
@@ -176,7 +176,7 @@ const TaskNode = (props) => {
   }
 `;
 
-const Spinner = styled.div`
+  const Spinner = styled.div`
   position: absolute;
   width: 45px;
   height: 45px;
@@ -205,18 +205,18 @@ const Spinner = styled.div`
     case props.data.taskState === taskNodeStates.Executed:
       className = `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}`;
       break;
-    case (props?.data?.taskId === MMT_TASKID || arresterTaskIdExists(props?.data?.taskId)) && (statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Uninitialized || props?.data?.current_status === taskExecutionStatus.Uninitialized):
+    case props.data.taskId === MMT_TASKID && statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Uninitialized:
       className = `${classes.uninitializedStyle}  ${props.selected ? classes.selectedExecutedMinMaxNode : ""} ${classes.nodeWrapper}`;
       break;
-    case  props?.data?.current_status === undefined && props?.data?.taskId === MMT_TASKID && props?.data?.taskName === MINMAXTOLERANCES:
+    case props?.data?.taskId === MMT_TASKID && statusData?.task_instance_execution[0]?.execution_status === undefined:
       className = `${classes.uninitializedStyle} ${props.selected ? classes.selectedExecutedMinMaxNode : ""} ${classes.nodeWrapper}`;
-      break; 
-    case  props?.data?.current_status === undefined && arresterTaskIdExists(props?.data?.taskId):
+      break;
+    case props?.data?.taskId === MMT_TASKID && statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.New:
+      className = `${classes.notExecutedStyle} ${props.selected ? classes.selectedNotExecutedNode : ""}`;
+      break;
+    case props?.data?.current_status === undefined && arresterTaskIdExists(props?.data?.taskId):
       className = `${classes.uninitializedStyle} ${props.selected ? classes.selectedExecutedMinMaxNode : ""} ${classes.nodeWrapper}`;
-      break;  
-    case  props?.data?.taskId === MMT_TASKID && statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.New:
-      className = `${classes.notExecutedStyle} ${props.selected ? classes.selectedNotExecutedNode : ""}`; 
-      break;  
+      break;
     case statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating:
       className = `${classes.executedStyle} ${classes.calculatingNode}`;
       break;
@@ -230,70 +230,70 @@ const Spinner = styled.div`
 
   return (
     <>
-        <div
-          className={className}
-          selected={props.selected}
-          onContextMenu={(e) => e.preventDefault()}>
-          {(!statusLoading && statusData && statusData?.task_instance_execution?.length > 0 && statusData?.task_instance_execution[0]?.execution_status === TASK_STATUS_FAILED || props.data.current_status === TASK_STATUS_FAILED) &&
-            <CurrentStep className={classes.statusIcon} onMouseLeave={handleClickInfoLeave} onMouseOver={handleClickInfoEnter} />
+      <div
+        className={className}
+        selected={props.selected}
+        onContextMenu={(e) => e.preventDefault()}>
+        {(!statusLoading && statusData && statusData?.task_instance_execution?.length > 0 && statusData?.task_instance_execution[0]?.execution_status === TASK_STATUS_FAILED || props.data.current_status === TASK_STATUS_FAILED) &&
+          <CurrentStep className={classes.statusIcon} onMouseLeave={handleClickInfoLeave} onMouseOver={handleClickInfoEnter} />
+        }
+        <Popper
+          open={open}
+          anchorEl={anchorEl}
+          placement="bottom-start"
+          className={classes.popperStyle}
+          modifiers={[
+            {
+              name: 'flip',
+              enabled: true,
+              options: {
+                altBoundary: false,
+                rootBoundary: 'viewport',
+                padding: 8,
+              },
+            }]}>
+          <HvTypography variant="selectedNavText" className={classes.taskErrorTitle}>{t("TaskErrorTitle")}</HvTypography>
+          <HvTypography variant="normalText" className={classes.taskErrorMsg}>{t("TaskErrorMessage")}</HvTypography>
+        </Popper>
+        {statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating && <Spinner />}
+        <TaskNodeSvg
+          className={classes.iconWrapper}
+          taskState={props.data.current_status ? props.data.current_status : statusData?.task_instance_execution[0]?.execution_status}
+          size={statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating ? 20 : 30}
+        />
+        <Handle
+          className={classes.leftHandleWrapper}
+          type="target"
+          position="left"
+          onClick={(e) => e.stopPropagation()}
+        />
+        <Handle
+          className={classes.rightHandleWrapper}
+          type="source"
+          position="right"
+          onClick={(e) => e.stopPropagation()}
+        />
+        <textarea
+          className={`${classes.labelWrapper} ${border ? classes.inputBorder : classes.borderNone}`}
+          value={text}
+          placeholder={t("EnterLabel")}
+          onClick={(e) => onClickEvnt(e)}
+          onChange={(e) => { setText(e.target.value) }}
+          readOnly={disabled}
+          onDoubleClick={() => onDoubleClick()}
+          onKeyDown={(e) => handleKeyDown(e)}
+          maxlength="49"
+          onBlur={(e) => onBlurhandler(e)}
+          rows={
+            props?.data?.label?.length <= 16
+              ? ROWS.ONE_ROW
+              : props?.data?.label?.length <= 32
+                ? ROWS.TWO_ROW : ROWS.FOUR_ROW
           }
-          <Popper
-            open={open}
-            anchorEl={anchorEl}
-            placement="bottom-start"
-            className={classes.popperStyle}
-            modifiers={[
-              {
-                name: 'flip',
-                enabled: true,
-                options: {
-                  altBoundary: false,
-                  rootBoundary: 'viewport',
-                  padding: 8,
-                },
-              }]}>
-            <HvTypography variant="selectedNavText" className={classes.taskErrorTitle}>{t("TaskErrorTitle")}</HvTypography>
-            <HvTypography variant="normalText" className={classes.taskErrorMsg}>{t("TaskErrorMessage")}</HvTypography>
-          </Popper>
-          {statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating &&  <Spinner />}
-          <TaskNodeSvg
-            className={classes.iconWrapper}
-            taskState={props.data.current_status ? props.data.current_status : statusData?.task_instance_execution[0]?.execution_status}
-            size={statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating ? 20 : 30}
-            />
-          <Handle
-            className={classes.leftHandleWrapper}
-            type="target"
-            position="left"
-            onClick={(e) => e.stopPropagation()}
-          />
-          <Handle
-            className={classes.rightHandleWrapper}
-            type="source"
-            position="right"
-            onClick={(e) => e.stopPropagation()}
-          />
-          <textarea
-            className={`${classes.labelWrapper} ${border ? classes.inputBorder : classes.borderNone}`}
-            value={text}
-            placeholder={t("EnterLabel")}
-            onClick={(e) => onClickEvnt(e)}
-            onChange={(e) => {setText(e.target.value)}}
-            readOnly={disabled}
-            onDoubleClick={() => onDoubleClick()}
-            onKeyDown={(e) =>handleKeyDown(e)}
-            maxlength="49"
-            onBlur={(e) => onBlurhandler(e)}
-            rows={
-              props?.data?.label?.length <= 16
-                ? ROWS.ONE_ROW
-                : props?.data?.label?.length <= 32
-                  ? ROWS.TWO_ROW : ROWS.FOUR_ROW
-            }
-            spellCheck="false"
-          />
-        </div>
-        <SnackBarView
+          spellCheck="false"
+        />
+      </div>
+      <SnackBarView
         openSnack={openSnack}
         handleSnackClose={handleSnackClose}
         snackMessage={t(`${snackMessage}`)}
