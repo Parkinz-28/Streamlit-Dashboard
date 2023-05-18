@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
+import AggNodes from "../workspaceNodes/AggNodes/AggNodes";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { useEdgesState, useNodesState } from "reactflow";
 import { taskNodeTypes, taskExecutionStatus } from "../../../../core/enums";
@@ -22,6 +23,7 @@ import { batch } from 'react-redux';
 const nodeTypes = {
   text: planeTextNode,
   task: TaskNode,
+  intAggNode: AggNodes
 };
 
 const edgeTypes = {
@@ -476,7 +478,7 @@ const useWorkspaceCanvas = (props) => {
         x: event.clientX - reactFlowBounds.left,
         y: event.clientY - 85 - reactFlowBounds.top,
       });
-
+      
 
       nodes.map((nodeData) => {
 //here all task nodes last labels number will be pushed into the allNodesLabelNumber array
@@ -1153,6 +1155,71 @@ const deleteNodes = (nodeID) => {
     },100)
   }
 
+  const creteDynamicAggIntNodes = (position, label) => {
+
+    const getAllNodes = reactFlowInstance.getNodes()
+
+    let nodePosition = {}
+    //setting left most position of node
+    if (position === "left") {
+      let leftmostNode = null;
+      let leftmostX = Infinity;
+
+      getAllNodes.forEach((node) => {
+        if (node.type ===  taskNodeTypes.text && node.position.x < leftmostX) {
+          leftmostX = node.position.x;
+          leftmostNode = node;
+        }
+      })
+
+      if (leftmostNode) {
+        nodePosition = {
+          "x": leftmostNode.position.x - 90,
+          "y": leftmostNode.position.y
+        }
+      }
+    }
+    //setting right most position of node
+    
+    else if (position === "right") {
+      let rightmostNode = null;
+      let rightmostX = Infinity;
+
+      getAllNodes.forEach((node,i) => {
+        if(i === 0){
+          rightmostX = node.position.x;
+          rightmostNode = node;
+        } 
+        else if (node.type ===  taskNodeTypes.text && node.position.x > rightmostX) {
+          rightmostX = node.position.x;
+          rightmostNode = node;
+        }
+      });
+
+      if (rightmostNode) {
+        nodePosition = {
+          "x": rightmostNode.position.x + 90,
+          "y": rightmostNode.position.y
+        }
+      }
+    }
+    
+    setnextNodeId(nextNodeId + 1)
+    let nodeId = nextNodeId.toString()
+
+    let newNode = {
+      id: nodeId,
+      type: taskNodeTypes.intAggNode,
+      position:nodePosition,
+      data: {
+        taskId: "10",
+        workspaceId: props.currentWorkspace.workspaceId,
+        label: label
+      },
+    }
+    reactFlowInstance.addNodes(newNode);
+  }
+
   return {
     reactFlowWrapper,
     addTextNode,
@@ -1227,7 +1294,8 @@ const deleteNodes = (nodeID) => {
     setShowPaneContext,
     setClicked,
     setContextEvent,
-    initialClickedData
+    initialClickedData,
+    creteDynamicAggIntNodes
   };
 };
 
