@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
+import AggNodes from "../workspaceNodes/AggNodes/AggNodes";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { useEdgesState, useNodesState } from "reactflow";
 import { taskNodeTypes, taskExecutionStatus } from "../../../../core/enums";
@@ -22,6 +23,7 @@ import { batch } from 'react-redux';
 const nodeTypes = {
   text: planeTextNode,
   task: TaskNode,
+  intAggNode: AggNodes
 };
 
 const edgeTypes = {
@@ -476,7 +478,7 @@ const useWorkspaceCanvas = (props) => {
         x: event.clientX - reactFlowBounds.left,
         y: event.clientY - 85 - reactFlowBounds.top,
       });
-
+      
 
       nodes.map((nodeData) => {
 //here all task nodes last labels number will be pushed into the allNodesLabelNumber array
@@ -1153,6 +1155,34 @@ const deleteNodes = (nodeID) => {
     },100)
   }
 
+  const creteDynamicAggIntNodes = (position,label) => {
+
+    setnextNodeId(nextNodeId + 1)
+    let nodeId = nextNodeId.toString()
+
+    let left = {
+      "x": -337.61600688786973,
+      "y": -292.5569604132722
+    }
+
+    const right = {
+      "x": 843.3839931121303,
+      "y": -298.5569604132722
+    }
+
+    let newNode = {
+      id: nodeId,
+      type: taskNodeTypes.intAggNode,
+      position: position === "left" ? left : position === "right" ? right : "",
+      data: {
+        taskId: "10",
+        workspaceId: props.currentWorkspace.workspaceId,
+        label: label
+      },
+    }
+    reactFlowInstance.addNodes(newNode);
+  }
+
   return {
     reactFlowWrapper,
     addTextNode,
@@ -1227,7 +1257,8 @@ const deleteNodes = (nodeID) => {
     setShowPaneContext,
     setClicked,
     setContextEvent,
-    initialClickedData
+    initialClickedData,
+    creteDynamicAggIntNodes
   };
 };
 
