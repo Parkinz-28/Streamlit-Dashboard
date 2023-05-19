@@ -1119,7 +1119,7 @@ const deleteNodes = (nodeID) => {
     //if user try to delete the binding, node connection will also be deleted
     const allNodes = reactFlowInstance?.getNodes()
     const allEdges = reactFlowInstance?.getEdges()
- 
+
     const targetNodeId = allNodes?.find((e) => e.selected === true).id
 
     const createEdgeID = `t${targetNodeId}-s${sourceNodeId}`
@@ -1160,9 +1160,14 @@ const deleteNodes = (nodeID) => {
 
   const handleEdgesOnEditDatabinding = (nodeName) => {
     const allNodes = reactFlowInstance?.getNodes()
-    const getAllEdges = reactFlowInstance?.getEdges()
-
+    // checking if we are getting node name and delting the edge targeted to the given node if user try to edit the data binding
     if (nodeName) {
+      const getAllEdges = reactFlowInstance?.getEdges()
+      // saving all the edges before edit if user try to close the edit popup , previous edges will be saved
+      if (getAllEdges && getAllEdges.length && getAllEdges.length > 0) {
+        localStorage.setItem('edgesArrayAfterEdit', JSON.stringify(getAllEdges));
+      }
+
       const targetNodeId = allNodes?.find((e) => e.selected === true).id
       const sourceNode = allNodes?.filter((node) => node.data.label === nodeName)
       let sourceNodeId = sourceNode[0].id
@@ -1173,7 +1178,9 @@ const deleteNodes = (nodeID) => {
       if (deletedEdgeDetails[0] && deletedEdgeDetails[0].count <= 1) {
         reactFlowInstance.setEdges(foundEdges)
       }
+
       else {
+        // finding the edge if count is more than 1 , -1 from it
         const newObj = {
           id: deletedEdgeDetails[0].id,
           type: deletedEdgeDetails[0].type,
@@ -1187,8 +1194,13 @@ const deleteNodes = (nodeID) => {
       }
 
     } else {
-      reactFlowInstance?.setEdges(getAllEdges)
-    }}
+      //if user close the edit data binding popup, previously stored edges will be created
+      const storedArray = localStorage.getItem('edgesArrayAfterEdit');
+      if (storedArray) {
+        reactFlowInstance?.setEdges(JSON.parse(storedArray))
+      }
+    }
+  }
 
 
   const creteDynamicAggIntNodes = (position, label) => {
