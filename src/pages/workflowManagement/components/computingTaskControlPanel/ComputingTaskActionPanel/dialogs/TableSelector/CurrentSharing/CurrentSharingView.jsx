@@ -170,9 +170,12 @@ const CurrentSharingView = (props) => {
                             <br></br>
                             <HvTypography className={classes.textStylesCurrentS} variant="title4">{t("CurrentSubTitleTwo")}</HvTypography>
                         </HvGrid>
-                        <HvGrid item style={{width: '100%'}}>
-                            <HvDialogTitle className={classes.dialogBorder}></HvDialogTitle>
-                            <HvTypography className={classes.textStyles} variant="highlightText" >{energyFactor ? t("SuggestedEnergyText")+ " " + `${energyFactor}` +  ", " +t("SuggestedEnergyTextTwo") : <HvLoading />}</HvTypography>
+                        <HvGrid item style={{ width: '100%' }}>
+                            { props.defualtEnergyFactor != energyFactor &&
+                                <> 
+                                    <HvDialogTitle className={classes.dialogBorder}></HvDialogTitle>
+                                    <HvTypography className={classes.textStyles} variant="highlightText" >{energyFactor ? t("SuggestedEnergyText") + " " + `${energyFactor}` + ", " + t("SuggestedEnergyTextTwo") : <HvLoading />}</HvTypography>
+                                </>}
                         </HvGrid>
                     </HvGrid>
                     <SnackBarView
@@ -183,17 +186,20 @@ const CurrentSharingView = (props) => {
                     />
                 </HvDialogContent>
                 <HvDialogActions className={classes.actionStyle}>
-                            <HvButton
-                                disabled={energyFactor ? false: true}
-                                id="cancel"
-                                category="ghost"
-                                onClick={(e) => { props.handleCloseCurrentSharing() }}
-                            >
-                                {t("NoKeepCurrentValue")}
-                            </HvButton>
-                            <HvButton disabled={energyFactor ? false: true} id="apply" onClick={(e) => { onYesClick() }} category="primary" type="submit">
-                                {t("YesChangeValue")}
-                            </HvButton>
+                    {props.defualtEnergyFactor != energyFactor && <>
+                        <HvButton
+                            disabled={energyFactor ? false : true}
+                            id="cancel"
+                            category="ghost"
+                            onClick={(e) => { props.handleCloseCurrentSharing() }}
+                        >
+                            {t("NoKeepCurrentValue")}
+                        </HvButton>
+                        <HvButton disabled={energyFactor ? false : true} id="apply" onClick={(e) => { onYesClick() }} category="primary" type="submit">
+                            {t("YesChangeValue")}
+                        </HvButton>
+                    </>
+                    }
                 </HvDialogActions>
             </HvDialog>
         </>
