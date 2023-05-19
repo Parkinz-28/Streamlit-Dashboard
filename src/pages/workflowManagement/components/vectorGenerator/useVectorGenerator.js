@@ -110,6 +110,7 @@ const useVectorGenerator = (props) => {
         parameterValues.splice(index, 1);
         setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
         setIsFormDirty(true);
+        validateForm();
     }
 
     const onParameterInputValueChange = (evt, parameterName, index) => {

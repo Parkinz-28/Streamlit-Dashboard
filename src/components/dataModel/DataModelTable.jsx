@@ -209,10 +209,10 @@ function DataModelTable(props) {
                                                 <div className={[(parameter.isErrorMessages && parameter.isErrorMessages.length) == true ? styling.rightBase :styling.bindingBackground]}>
                                                 <HvTooltip
                                                     className={`${styling.bindingBtnStyle}`}
-                                                    title={
-                                                        <HvTypography>
-                                                            {boundedPathValue(parameter)}
-                                                        </HvTypography>
+                                                    title={boundedPathValue(parameter)?.toString()?.length > MIN_CHAR_INPUT_LIMIT_DMT ?
+                                                    <HvTypography>
+                                                        {boundedPathValue(parameter)}
+                                                    </HvTypography> : ""
                                                     }>
                                                     <HvTypography variant="link"
                                                         onClick={(e) => { handleBindNavigation(e, parameter) }}
@@ -235,11 +235,11 @@ function DataModelTable(props) {
                                                 >
                                                 </HvBadge>
                                                 <HvTooltip
-                                                        title={
-                                                            <HvTypography>{resolveAlias(parameter?.value?.value,props.inputMetaData?.aliases)}</HvTypography>
-                                                        }
-                                                        >
-                                                        <div>
+                                                title={resolveAlias(parameter?.value?.value, props.inputMetaData?.aliases)?.toString()?.length > MIN_CHAR_INPUT_LIMIT_DMT ?
+                                                    <HvTypography>{resolveAlias(parameter?.value?.value, props.inputMetaData?.aliases)}</HvTypography> : ""
+                                                }
+                                                >
+                                                <div>
                                                 <HvInput
                                                 disableClear={true}                                            
                                                 className={props.isProjectArchived ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}` : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`}
@@ -421,7 +421,7 @@ function DataModelTable(props) {
             backgroundColor: theme.hv.palette.atmosphere.atmo3,
         },
         vectoriconStyle: {
-            height: '31px',
+            height: '30px',
             width: '70px',
             paddingLeft: '15px',
             backgroundColor: theme.hv.palette.semantic.sema7,
@@ -548,12 +548,10 @@ function DataModelTable(props) {
             },
             "& .HvBaseInput-inputBorderContainer": {
                 display: "none",
-                backgroundColor: "none",
             },
             "& .HvBaseInput-root": {
                 "& .HvBaseInput-inputRoot": {
-                    height: 32,
-                    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+                    height: 31,
                 },
             },
             "&:hover ": {
@@ -573,12 +571,10 @@ function DataModelTable(props) {
             paddingRight: "1.5px",
             "& .HvBaseInput-inputBorderContainer": {
                 display: "none",
-                backgroundColor: "none",
             },
             "& .HvBaseInput-root": {
                 "& .HvBaseInput-inputRoot": {
-                    height: 32,
-                    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+                    height: 31,
                 },
             },
             "& .HvBaseInput-readOnly": {
@@ -742,7 +738,7 @@ function DataModelTable(props) {
             marginLeft: 0,
             paddingRight: 2,
             paddingBottom: 3,
-            height: 32,
+            height: 30,
             "& .HvBaseInput-inputBorderContainer": {
                 display: "none",
                 backgroundColor: "none",
@@ -755,7 +751,7 @@ function DataModelTable(props) {
             "& .HvBaseInput-root": {
                 "& .HvBaseInput-inputRoot": {
                     height: 30,
-                    marginTop: 1
+                    marginTop: 0
                 },
             },
             "& .HvInput-inputRootDisabled": {
@@ -786,9 +782,6 @@ function DataModelTable(props) {
                 "& .HvBaseDropdown-header": {
                     backgroundColor: theme.hv.palette.semantic.sema9,
                 },
-                "& .HvBaseInput-inputRoot": {
-                    backgroundColor: theme.hv.palette.semantic.sema9,
-                }
             },
             "&[data-error='false']": {
                 "&:hover": {

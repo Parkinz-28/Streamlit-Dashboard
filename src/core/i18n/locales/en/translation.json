@@ -318,5 +318,12 @@
     "RegenerateTable":"Regenerate Table",
     "CurrentSharing":"Current Sharing",
     "GenerateTable":"Generate Table",
-    "EvaluateBtnLabel":"Evaluate"
+    "NoKeepCurrentValue": "No, Keep Current Value",
+    "CurrentSubTitle" : "*) Current sharing test on completely assembled arrester units",
+    "CurrentSubTitleTwo":"**) Current sharing test performed on blocks before assembly",
+    "SuggestedEnergyText": "Suggested energy factor value is",
+    "SuggestedEnergyTextTwo":"do you want to accept the change?",
+    "EvaluateBtnLabel":"Evaluate",
+    "YesChangeValue": "Yes, Change Value",
+    "UREFMIN" : "Urefmin"
 }

@@ -9,6 +9,7 @@ import useArresterTable from './useArresterTable';
 import { t } from 'i18next';
 import { SnackBarView } from "../../../../../../../components";
 import ConfirmationDialogView from 'components/confirmationDialog/ConfimationDialogView';
+import CurrentSharingView from './CurrentSharing/CurrentSharingView';
 
 const useStyles = makeStyles((theme)=>({
   editButton:{
@@ -66,7 +67,7 @@ const useStyles = makeStyles((theme)=>({
 }))
 const ArresterTable = (props) => {
   const styling = useStyles();
-  const {onGenerateClick, showArresterTable, setShowArresterTable, openSnack, variant, snackMessage, handleSnackClose,onCloseClick,setConfirmationDialog,openConfirmationDialog,onConfirmationClick} = useArresterTable(props);
+  const {handleCloseCurrentSharing, showCurrentSharing, handleCurrentSharing, onGenerateClick, showArresterTable, setShowArresterTable, openSnack, variant, snackMessage, handleSnackClose,onCloseClick,setConfirmationDialog,openConfirmationDialog,onConfirmationClick,setEnergyFactor,energyFactor} = useArresterTable(props);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   
   return (
@@ -74,7 +75,8 @@ const ArresterTable = (props) => {
       <HvDialog open={props.showArresterTable} onClose={onCloseClick} className={styling.dialogPopUp}>
         <HvDialogTitle className={styling.dialogTitle} customIcon={<Table/>}>Arrester Table</HvDialogTitle>
         <HvDialogContent className={styling.dialogContent}>
-          {!showArresterTable ? <FirstTableSelector/> : <SecondTableSelector/>}
+        {!showArresterTable ? <FirstTableSelector/> : <SecondTableSelector handleCurrentSharing={handleCurrentSharing} energyFact={energyFactor}/>}
+        {showCurrentSharing && <CurrentSharingView defualtEnergyFactor={workSpaceSliceInfo.currentSharingParam[3][1]?.value?.value} handleCloseCurrentSharing={handleCloseCurrentSharing} setEnergyFactor={setEnergyFactor} />}
         </HvDialogContent>
         <HvDialogActions className={styling.dialogAction}>
           {showArresterTable && <HvButton category='secondary' className={styling.editButton} startIcon={<Previous/>} onClick={() => setShowArresterTable(false)}>{t("Edit")}</HvButton>}
