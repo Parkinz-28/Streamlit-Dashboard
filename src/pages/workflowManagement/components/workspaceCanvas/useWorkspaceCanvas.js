@@ -8,7 +8,7 @@ import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
 import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT, DROPDOWN_VERSION, MMT_TASKID, CUSTOM_EDGE } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { checkCopiedNodeStatus,setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState, setShowVersionPopup, setSelectedDropdownVersion, setMajorVersion,getInitialEdges,createEdgesFunction,deleteEdgesFunction,discardDraftFunction} from "../../useWorkspaceManagementSlice";
+import { checkCopiedNodeStatus,setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState, setShowVersionPopup, setSelectedDropdownVersion, setMajorVersion,getInitialEdges,createEdgesFunction,deleteEdgesFunction,discardDraftFunction,handleEdgesOnEdit} from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
@@ -71,6 +71,7 @@ const useWorkspaceCanvas = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+
   const [contextEvent,setContextEvent] = useState();
   const [isSelectedNode,setIsSelectedNode] = useState('');
   const initialClickedData = {
@@ -186,6 +187,9 @@ const useWorkspaceCanvas = (props) => {
   useEffect(() => {
 
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
+
+      const allTaskNodes = JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb }))
+      
       batch(() => {
         dispatch(setCanvasInstance(reactFlowInstance));
         dispatch(removeUnsavedEdges(undoUnsavedBindingConnections));
@@ -194,10 +198,9 @@ const useWorkspaceCanvas = (props) => {
         dispatch(createEdgesFunction(createNodeConnectionForDatabinding))
         dispatch(deleteEdgesFunction(deleteNodeConnections))
         dispatch(discardDraftFunction(discardAllEdges))
+        dispatch(handleEdgesOnEdit(handleEdgesOnEditDatabinding))
       })
       
-      const allTaskNodes = JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb }))
-      dispatch(getInitialEdges(allTaskNodes.edges))
 
       setnextNodeId(allTaskNodes.nextNodeId)
 
@@ -1097,12 +1100,13 @@ const deleteNodes = (nodeID) => {
     props.setSaveButton(false)
   }
 
+
   const deleteNodeConnections = (sourceNodeId) => {
 
     //if user try to delete the binding, node connection will also be deleted
     const allNodes = reactFlowInstance?.getNodes()
     const allEdges = reactFlowInstance?.getEdges()
-
+ 
     const targetNodeId = allNodes?.find((e) => e.selected === true).id
 
     const createEdgeID = `t${targetNodeId}-s${sourceNodeId}`
@@ -1110,7 +1114,6 @@ const deleteNodes = (nodeID) => {
     //checking if edge is the canvas or not
     const filterdArray = allEdges.filter((edge) => edge.id !== createEdgeID)
     const deletedEdgeDetails = allEdges.filter((edge) => (edge.id === createEdgeID))
-    
     // if edge count is more than 1 , change the count to count -1 so the edge will stay there for different bindings
     if (deletedEdgeDetails[0].count <= 1) {
       reactFlowInstance.setEdges(filterdArray)
@@ -1140,6 +1143,39 @@ const deleteNodes = (nodeID) => {
     setTimeout(() => {
       handleSaveClick();
     },100)
+  }
+
+  const handleEdgesOnEditDatabinding = (nodeName) => {
+    const allNodes = reactFlowInstance?.getNodes()
+    const getAllEdges = reactFlowInstance?.getEdges()
+
+    if (nodeName) {
+      const targetNodeId = allNodes?.find((e) => e.selected === true).id
+      const sourceNode = allNodes?.filter((node) => node.data.label === nodeName)
+      let sourceNodeId = sourceNode[0].id
+      let edgeID = `t${targetNodeId}-s${sourceNodeId}`
+      const foundEdges = getAllEdges.filter((data) => data.id !== edgeID)
+      const deletedEdgeDetails = getAllEdges.filter((data) => (data.id === edgeID))
+
+      if (deletedEdgeDetails[0] && deletedEdgeDetails[0].count <= 1) {
+        reactFlowInstance.setEdges(foundEdges)
+      }
+      else {
+        const newObj = {
+          id: deletedEdgeDetails[0].id,
+          type: deletedEdgeDetails[0].type,
+          count: +deletedEdgeDetails[0].count - 1,
+          source: deletedEdgeDetails[0].source,
+          target: deletedEdgeDetails[0].target,
+          markerEnd: deletedEdgeDetails[0].markerEnd,
+          isSaved: true
+        }
+        reactFlowInstance?.setEdges((edges) => edges.map((edge) => (edge.id === deletedEdgeDetails[0].id ? newObj : edge)));
+      }
+
+    } else {
+      reactFlowInstance?.setEdges(getAllEdges)
+    }
   }
 
   return {
