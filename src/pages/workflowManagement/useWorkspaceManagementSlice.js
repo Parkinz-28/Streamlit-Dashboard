@@ -8,9 +8,14 @@ const initialState = {
     variant: '',
     isControlPanelChangesSaved: false,
     workSpaceId: '',
-    reactFlowInstance:null,
-    saveButton: null,
-    setTaskNodeFunc: null
+    reactFlowInstance: {},
+    saveButton:null,
+    removeUnsavedEdges:null,
+    setTaskNodeFunc: null,
+    saveDraftFunction:null,
+    copiedNodeStatus:'Not saved',
+    conformationPopUpState:{popupMessage:"", popupTitle:""},
+    nodeStatus:''
 }
 
 export const workspaceManagementSlice = createSlice({
@@ -40,12 +45,42 @@ export const workspaceManagementSlice = createSlice({
         saveButton: (state, action) => {
             state.saveButton = action.payload;
         },
+        removeUnsavedEdges: (state, action) => {
+            state.removeUnsavedEdges = action.payload;
+        },
         setTaskNodeFunc: (state, action) => {
             state.setTaskNodeFunc = action.payload;
         },
+        saveDraftFunction: (state, action) => {
+            state.saveDraftFunction = action.payload;
+        },
+        checkCopiedNodeStatus: (state, action) => {
+            state.copiedNodeStatus = action.payload
+        },
+        conformationPopUpState: (state, action) => {
+            state.conformationPopUpState = action.payload;
+        },
+        setNodeExecutionStatus: (state, action) => {
+            state.nodeStatus = action.payload;
+        }
     }
 });
 
-export const { setWorkSpaceMsg, setProjectIconClick, setWorkSpaceStatus, setControlPanelStatus, setWorkspaceId, setCanvasInstance, saveButton, setTaskNodeFunc } = workspaceManagementSlice.actions;
+export const {
+    setWorkSpaceMsg,
+    setProjectIconClick,
+    setWorkSpaceStatus,
+    setControlPanelStatus,
+    setWorkspaceId,
+    setCanvasInstance,
+    setSelectedNode,
+    saveButton,
+    removeUnsavedEdges,
+    setTaskNodeFunc,
+    saveDraftFunction,
+    checkCopiedNodeStatus,
+    conformationPopUpState,
+    setNodeExecutionStatus,
+} = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

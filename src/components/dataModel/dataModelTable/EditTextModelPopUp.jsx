@@ -45,7 +45,15 @@ const EditTextModelPopUp = (props) => {
     const joinedValues = values.join(';')
     const value = (props?.editInputInfo?.value !== "" && props?.editInputInfo?.value !== null) ? ((props?.editInputInfo?.value && typeof props?.editInputInfo?.value != 'array') ? props?.editInputInfo?.value.toString().replace(/\r?\n?/g, '').replace(/;/g, ";\n") : joinedValues) : "";
     let isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)
-    const disableTextArea = props.isProjectArchived ? true : !props.editInputInfo.isEnabled
+    const disableTextArea = props.editInputInfo?.isVectorGenerated || props.isProjectArchived || isexcutionSuccessorFailed? true : !props.editInputInfo.isEnabled
+    const handlePageRefresh = () => {
+        window.addEventListener("beforeunload", function (e) {
+            var confirmationMessage = t("WorkspaceDirtyWarningMsg");
+        
+            (e || window.event).returnValue = confirmationMessage; 
+            return confirmationMessage;
+        });
+    }
     return (
         <div>
             <HvDialog open={props.showTextModel} className={styling.dialogPopUp} onClose={props.handleCancelDialog}>
@@ -57,23 +65,26 @@ const EditTextModelPopUp = (props) => {
                             evt.preventDefault();
                             if(props.editInputInfo.isEnabled) {
                             const formData = new FormData(evt.target);
-                            let value = formData.get('body').trim().replace(/\n/g, "");
+                            let formValue  = formData.get('body').trim().replace(/\n/g, "");
                             props.setTempText({value: value, index: props.index, groupIndex: props.groupIndex});
-                            props.updateValue(value, props.editInputInfo.groupKey, props.editInputInfo.valueKey, "value");
-                            props.updateJson(props.editInputInfo,value,true);
+                            if(formValue !== value){
+                                props.updateValue(formValue, props.editInputInfo.groupKey, props.editInputInfo.valueKey, "value");
+                                props.updateJson({...props.editInputInfo,value:formValue},formValue,true);
+                                props.setIsDirty(true);
+                            }
                             }
                             props.setShowTextModel(false);
-                            props.setIsDirty(true);
+                            handlePageRefresh();
                         }}
                     >
-                        <HvTextArea className={!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ''} name="body" readOnly={disableTextArea} defaultValue={value} rows={6} />
+                        <HvTextArea className={!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ''} name="body" readOnly={disableTextArea || props.type === OUTPUT} defaultValue={value} rows={6} />
                     </form>
                 </HvDialogContent>
-                {!props.isProjectArchived && <HvDialogActions className={styling.dialogAction}>
-                    <HvButton className={styling.okBtnStyle} type="submit" form="dialog-form" category="ghost" disabled={(props.type === OUTPUT)?true:false}>
+                {!props.isProjectArchived &&  !props.editInputInfo?.isVectorGenerated ?<HvDialogActions className={styling.dialogAction}>
+                    <HvButton className={styling.okBtnStyle} type="submit" form="dialog-form" category="ghost" disabled={isexcutionSuccessorFailed || props.type === OUTPUT?true:false}>
                         {t("OK")}
                     </HvButton>
-                </HvDialogActions>}
+                </HvDialogActions> : <></>}
             </HvDialog>
         </div>
     );

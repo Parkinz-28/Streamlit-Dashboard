@@ -127,7 +127,12 @@ const getAccordion = (handleEditTextClick, updateModelJson, getFilterData, data,
           </div>
         );
       })}
-      <DataModelTableView setIsDirty={props.setIsDirty} handleEditTextClick={handleEditTextClick} updateModel={updateModelJson} tableData={getFilterData(data, PARAMETER)} type={props.type} nodes={props.nodes} workspaceId={props.workspaceId} updateBindingDataInJson = {updateBindingDataInJson} dataBindingNodes= {props.dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick = {props.openControlPanelClick} modelData = {props.modelData} hidePopper={props.hidePopper} executionStatus={props.executionStatus} setHidePopper={props.setHidePopper}/>
+      <DataModelTableView setIsDirty={props.setIsDirty} handleEditTextClick={handleEditTextClick} updateModel={updateModelJson} tableData={getFilterData(data, PARAMETER)} type={props.type} 
+      nodes={props.nodes} workspaceId={props.workspaceId} updateBindingDataInJson = {updateBindingDataInJson} 
+      dataBindingNodes= {props.dataBindingNodes} isProjectArchived={props.isProjectArchived} 
+      openControlPanelClick = {props.openControlPanelClick} modelData = {props.modelData} 
+      hidePopper={props.hidePopper} executionStatus={props.executionStatus} 
+      setHidePopper={props.setHidePopper} setInputMetaData={props.setInputMetaData} inputMetaData={props.inputMetaData}/>
     </>
   );
 };
@@ -148,7 +153,7 @@ function DataModelView(props) {
         </div>
       )}
       {
-        showTextModel ? <EditTextModelPopUp setIsDirty={props.setIsDirty} setShowTextModel={setShowTextModel} updateJson={updateJson} editInputInfo={editInputInfo} showTextModel={showTextModel} handleCancelDialog={handleCancelDialog} isProjectArchived={props.isProjectArchived}/> : null
+        showTextModel ? <EditTextModelPopUp setIsDirty={props.setIsDirty} setShowTextModel={setShowTextModel} updateJson={updateJson} editInputInfo={editInputInfo} showTextModel={showTextModel} handleCancelDialog={handleCancelDialog} isProjectArchived={props.isProjectArchived} executionStatus={props.executionStatus}/> : null
       }
     </div>
   );

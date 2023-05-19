@@ -161,14 +161,14 @@ const DataBindingView = (props) => {
   const classes = useStyles();
   const appStyles = defaultAppStyles();
   const { handleTaskChange, handleSelection, open, suggestionList, taskValue, paramValue, openParam,
-    inputRef, setOpen, inputParamRef, handleParamSelection, suggestionParamList,
+    inputRef, setOpen, inputParamRef, handleParamChange, handleParamSelection, suggestionParamList,
     setOpenParam, handleClose, handleSubmit, parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, 
     setOperator,  onSubmit, control, setValue, targetValue, sourceTargetUnit, operatorList, handleSnackClose, openSnack, variant, snackMessage,setTargetUnit, invalidTaskName, setInvalidTaskName, invalidParameter,parameterValidation} = useDataBinding(props);
 
   const values = suggestionList.map((data) => ({ id: String(data.id), label: data.status === 'Success' ? parser(`<span></span>${data.label}`) : parser(`<strong></strong>${data.label}`), taskId: data.taskId }));  
 
   const paramValues = suggestionParamList.map((i, id) => ({ id: String(id), label: i.value_type == FLOAT ? i.label : parser(`<div>${i.label}</div>`), VALUETYPE : i.value_type}));
-  
+
   return (
     <HvDialog
       open={props.openDataBindingDialog}
@@ -220,7 +220,7 @@ const DataBindingView = (props) => {
                               status={parseStatus(name)}
                               statusMessage={parseStatusMessage(name)}
                               autoComplete="off"
-                              onBlur={(evt, value) => {  
+                              onBlur={(evt, value) => {
                                 setValue(name, value, { shouldValidate: true });
                               }
                             }
@@ -284,7 +284,7 @@ const DataBindingView = (props) => {
                         onSuggestionSelected={handleParamSelection}
                         suggestionValues={paramValues}
                       />
-                      {((paramValues.length === 0 && paramValue !== "")|| (paramValues.length > 0 && paramValue !== "" && invalidParameter)) && (
+                      {(paramValue !== "" && invalidParameter) && (
                         <div className={classes.emptyParamSuggestionStyle}>
                           <HvEmptyState message={t("InvalidParameterMessage")} icon={<img src={ICONS.INFORMATION} />} />
                         </div>
@@ -412,7 +412,7 @@ const DataBindingView = (props) => {
         </HvDialogContent>
         <HvDialogActions className={classes.actionStyle}>
           <HvButton category="ghost" onClick={handleClose}>{t("Cancel")}</HvButton>
-          <HvButton type="submit" id={"data_Binding_submit"} category="primary" >{t("Submit")}</HvButton>
+          <HvButton type="submit" id={"data_Binding_submit"} category="primary" >{t("SubmitBtnLabel")}</HvButton>
         </HvDialogActions>
       </form>
       <SnackBarView

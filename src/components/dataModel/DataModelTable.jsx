@@ -1,67 +1,57 @@
 import { useState, useEffect } from "react";
 import {
-    HvDialog,
-    HvDialogActions,
     HvButton,
-    HvDialogTitle,
     HvTypography,
-    HvDialogContent,
     HvDropdown,
     HvGrid,
     HvCheckBox,
-    HvTagsInput,
-    HvPanel,
-    HvSelectionList,
-    HvWarningText,
     HvOverflowTooltip,
     HvInput,
-    HvTooltip
+    HvTooltip,
+    HvBadge,
+    HvTextArea
 } from "@hitachivantara/uikit-react-core";
-import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, InputAdornment } from "@mui/material";
 import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
-import { OUTPUT, FLOAT, PARAMETER, AMPERSAND } from "../../core/constants";
+import { OUTPUT, FLOAT, PARAMETER, AMPERSAND, MMT_TASKID, MIN_CHAR_INPUT_LIMIT_DMT, MIN_CHAR_OUTPUT_LIMIT_DMT } from "../../core/constants";
 import { ICONS } from "../../assets/icons/icons";
-// import useMinMaxDialog from "./useMinMaxDialog";
+import { displayArrayToVector } from "core/utilities/misc";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import { Down } from "@hitachivantara/uikit-react-icons";
 import { dataModelInputTypeEnum, taskExecutionStatus } from "../../core/enums";
-import { checkVector } from "../../core/utilities/misc";
 import EditTextModelPopUp from "./dataModelTable/EditTextModelPopUp";
-// import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
 import useDataModel from "./useDataModel";
 import DataBindingView from "./dataBinding/DataBindingView";
 import EditDataBindingPopup from "./dataBinding/EditDataBindingPopup"
 import SnackBarView from "../snackBar/SnackBarView";
-import { useDispatch, useSelector } from "react-redux";
+import { resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { useSelector } from "react-redux";
 
 function DataModelTable(props) {
     const { t } = useTranslation();
-    const dispatch = useDispatch();
 
-    const { getFilterData, updateModelJson, displayJson, showTextModel, handleEditTextClick, handleCancelDialog, 
-        editInputInfo, setShowTextModel, updateJson, updateBindingDataInJson, handleBinidngBtnClick,setOpenDataBindingDialog,
-        openDataBindingDialog, bindingItemData, setBindingItemData, unitValue, setUnitValue, sourceNodeName, setSourceNodeName, 
+    const {  updateModelJson,  showTextModel, handleEditTextClick, handleCancelDialog,
+        editInputInfo, setShowTextModel,  updateBindingDataInJson, handleBinidngBtnClick, setOpenDataBindingDialog,
+        openDataBindingDialog, bindingItemData, setBindingItemData, unitValue, setUnitValue, sourceNodeName, setSourceNodeName,
         title, boundDataCallBack, openSnack, handleSnackClose, snackMessage, variant, hasBinding, boundedPathValue, boundedValue,
-        handleBindNavigation, handleBindingRightClick, anchorEl, setAnchorEl, boundedPath, handleIsDirty, parameter, setParameter, updateValue, tempText, setTempText } = useDataModel(props);
-
-    const currentExecutingStatus = (props.executionStatus === taskExecutionStatus.Initiated || props.executionStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating);
+        handleBindNavigation, handleBindingRightClick, anchorEl, setAnchorEl, boundedPath, handleIsDirty, parameter, setParameter, updateValue, tempText, setTempText, onEditBindingHandler, onDeleteBindingHandler  } = useDataModel(props);
+         
+    const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+    const currentExecutingStatus = (workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Initiated || workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating);
     const isexcutionSuccessorFailed = (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed)
-    const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-    
+
     const getParameterData = () => {
-        // if (res?.data?.get_task_instance_data?.length > 0) {
-            // debugger
-            const data = props.modelData;
-            const getProcessedData = processObjectToArray(data).sort((a,b)=>{ return a['order'] - b['order'] });
-            // const filteredData = getFilteredData(getProcessedData);
+        const data = props?.modelData;
+        if(data){
+            const getProcessedData = data && processObjectToArray(data).sort((a, b) => { return a['order'] - b['order'] });
             setParameter(getProcessedData);
-        // }
+        }
     }
 
-    useEffect(()=>{
+    useEffect(() => {
         getParameterData()
-    },[props.modelData])
+    }, [props.modelData])
     /**
      * To Process API data from Object to Array
     */
@@ -69,10 +59,10 @@ function DataModelTable(props) {
         if (modelData !== undefined && modelData !== null) {
             let output = [];
             Object.entries(modelData).forEach(item => {
-                    const [key, value] = item;
-                    if (Object.keys(value).length) {
-                        output.push({...value, groupKey: key});
-                    }
+                const [key, value] = item;
+                if (Object.keys(value).length) {
+                    output.push({ ...value, groupKey: key });
+                }
             });
             return output;
         }
@@ -84,27 +74,9 @@ function DataModelTable(props) {
             {errorMessages.map((e) => (<div className={styling.bodyStyles}><HvTypography style={{ color: "#CC0000" }} className={styling.bodyTextStyles}>{e}</HvTypography></div>))}
         </div>;
     }
-    /**
-     * To Filter data Based on Group
-    */
-    // const getFilteredData = (data) => {
-    //     console.log(data)
-    //     let output = data.filter(item => { return item.type === "group" });
-    //     const modifiedObject = output.map(group => {
-    //         const modifiedGroup = { ...group }; // create a copy of the group object
-    //         Object.keys(modifiedGroup).forEach(key => {
-    //             if (modifiedGroup[key].type === PARAMETER) {
-    //                 modifiedGroup[key].checked = false;
-    //             }
-    //         });
-    //         return modifiedGroup;
-    //     });
-    //     output = modifiedObject.sort((a, b) => { return a['order'] - b['order'] });
-    //     return output;
-    // };
-
+    
     const getAccordion = () => {
-        return parameter.sort((a,b) => a.order - b.order).map((group, groupIndex) => {
+        return parameter.sort((a, b) => a.order - b.order).map((group, groupIndex) => {
             return (
                 <Accordion
                     className={styling.accordionHeader}
@@ -114,13 +86,13 @@ function DataModelTable(props) {
                     <AccordionSummary expandIcon={<Down />} className={styling.accordionContainer}>
                         <HvGrid container spacing={0}>
                             <HvGrid item md={12} lg={12} xl={12}>
-                                <HvTypography variant="highlightText"> {group.displayName}</HvTypography>
+                                <HvTypography variant={props.type === OUTPUT && props.outputToggle?"disabledText":""}> {group.displayName}</HvTypography>
                             </HvGrid>
                         </HvGrid>
                     </AccordionSummary>
                     <AccordionDetails className={styling.dataAccordionTable}>
-                        {Object.entries(group).filter(parameter => parameter[1]?.type === PARAMETER).sort((a,b) => a[1]?.order - b[1]?.order).map((parameter, index) => {
-                                return getCheckBoxAndParameter({ ...parameter[1], valueKey: parameter[0], groupKey: group.groupKey }, index, groupIndex)
+                        {Object.entries(group).filter(parameter => parameter[1]?.type === PARAMETER).sort((a, b) => a[1]?.order - b[1]?.order).map((parameter, index) => {
+                            return getCheckBoxAndParameter({ ...parameter[1], valueKey: parameter[0], groupKey: group.groupKey }, index, groupIndex)
                         })}
                     </AccordionDetails>
                 </Accordion>
@@ -130,174 +102,261 @@ function DataModelTable(props) {
 
     const getCheckBoxAndParameter = (parameter, index, groupIndex) => {
         return (
-            <HvGrid item md={12} lg={12} xl={12} className={styling.rightBase} data-error = {(parameter.isErrorMessages && parameter.isErrorMessages.length)?true:false}>
+            <HvGrid item md={12} lg={12} xl={12} className={styling.rightBase} data-error={(parameter.isErrorMessages && parameter.isErrorMessages.length) ? true : false}>
                 <div className={styling.parameterDisplayName}>
                     <HvTooltip title={<HvTypography>{parameter?.description}</HvTypography>} placement="top-start">
-                        <HvTypography>{parameter.displayName}</HvTypography>
+                        <HvTypography variant={props.type === OUTPUT && props.outputToggle ? "disabledText":""}>{parameter.displayName}</HvTypography>
                     </HvTooltip>
                 </div>
-                
-                {(parameter[parameter.valueKey]?.ui_type === "Checkbox" || parameter[parameter.valueKey+'cb']?.ui_type === "Checkbox") && 
-                <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.checkBox : styling.checkBoxProperty }>
-                    <HvCheckBox checked={parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.value : parameter[parameter.valueKey]?.value} disabled={(currentExecutingStatus || props.isProjectArchived) ? true : false} onChange={(e)=> { const value = e.target.checked;updateValue(value, parameter.groupKey, parameter.valueKey, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? `${parameter.valueKey}cb` : parameter.valueKey); updateModelJson(parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]+'.value' : parameter[parameter.valueKey]+'.value', value, false, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.rules : parameter[parameter.valueKey]?.rules)}}/>
-                </div> }
 
-                {Object.keys(parameter).filter((e)=>(e.endsWith("dat"))).pop() ? 
-                <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.singleDropDown:styling.dropdownProperty}>
-                <HvDropdown
-                disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[Object.keys(parameter).filter((e)=>(e.endsWith("dat"))).pop()]?.isEnabled)}
-                classes={{rootList:styling.dropdownListContainerInner}}
-                value={parameter[Object.keys(parameter).filter((e)=>(e.endsWith("dat"))).pop()]?.value}
-                values={parameter[Object.keys(parameter).filter((e)=>(e.endsWith("dat"))).pop()]?.options?.map(option => {
-                    return { label: option, selected: option === parameter[Object.keys(parameter).filter((e)=>(e.endsWith("dat"))).pop()]?.value}})}
-                onChange={(e)=>{
-                    const value = e?.label;
-                    updateValue(value, parameter.groupKey, parameter.valueKey, Object.keys(parameter).filter((e)=>(e.endsWith("dat"))).pop());
-                    updateModelJson(parameter[Object.keys(parameter).filter((e)=>(e.endsWith("dat"))).pop()]+'.value', value, false, parameter[Object.keys(parameter).filter((e)=>(e.endsWith("dat"))).pop()]?.rules);
-                    handleIsDirty()
-                }}
-                hasTooltips={true}
-                title={parameter[Object.keys(parameter).filter((e)=>(e.endsWith("dat"))).pop()]?.value}
-                />
-                </div> : (parameter[parameter.valueKey] && parameter[parameter.valueKey]?.ui_type === "Dropdown") &&
+                {(parameter[parameter.valueKey]?.ui_type === "Checkbox" || parameter[parameter.valueKey + 'cb']?.ui_type === "Checkbox") &&
+                    <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.checkBox : styling.checkBoxProperty}>
+                        <HvCheckBox checked={parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.value : parameter[parameter.valueKey]?.value} disabled={(currentExecutingStatus || props.isProjectArchived || isexcutionSuccessorFailed) ? true : false} onChange={(e) => { const value = e.target.checked; updateValue(value, parameter.groupKey, parameter.valueKey, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? `${parameter.valueKey}cb` : parameter.valueKey); updateModelJson(parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`] + '.value' : parameter[parameter.valueKey] + '.value', value, false, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.rules : parameter[parameter.valueKey]?.rules) }} />
+                    </div>}
 
-                <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.singleDropDown:styling.dropdownProperty}>
-                <HvDropdown
-                disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[parameter.valueKey]?.isEnabled)} 
-                classes={{rootList:styling.dropdownListContainerInner}} 
-                value={parameter[parameter.valueKey].value} 
-                values={parameter[parameter.valueKey]?.options?.map(option => { 
-                return { label: option, selected: option ===parameter[parameter.valueKey]?.value}})} 
-                onChange={(e)=>{ 
-                const value = e?.label; 
-                updateValue(value, parameter.groupKey, parameter.valueKey, parameter.valueKey)
-                updateModelJson(parameter[parameter.valueKey]+'.value', value, false, parameter[parameter.valueKey]?.rules);
-                handleIsDirty()
-                }} 
-                hasTooltips={true}
-                title={parameter[parameter.valueKey]?.value}
-                />
-                </div>}
-                {parameter?.value?.ui_type === "Textbox"  && 
-                <>
-                {props.type !==OUTPUT ?
-                <>
-                {!hasBinding(parameter) ? (
-                <div className={styling.bindingBtn}><HvButton
-                    category="ghost"
-                    className={`${(currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))) ? styling.opacityClass : ""}`}
-                    startIcon={<img src={ICONS.BIND} />}
-                    readOnly={props.type === OUTPUT}
-                    disabled={currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))}
-                    onClick = {()=>{handleBinidngBtnClick(parameter)}}
-                        ></HvButton>
-                    <HvInput
-                    value={(tempText.groupIndex === groupIndex && tempText.index === index) ? tempText.value : parameter?.value?.value}
-                    defaultValue={parameter?.value?.value}
-                    className={styling.modelInputStyle}
-                    disableClear={true}
-                    disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.value !== null && !parameter?.value?.isEnabled}
-                    onChange={(e) => {
-                        setTempText({ value: e.target.value.trim(), index: index, groupIndex: groupIndex });
-                        handleIsDirty();
-                    }}
-                    onBlur={(e) => {
-                        const value = e.target.value.trim();
-                        updateValue(value, parameter.groupKey, parameter.valueKey, "value");
-                        updateModelJson(parameter.value, value, true);
-                        handleIsDirty();
-                    }}
-                    endAdornment={<DropRightXS
-                        className={styling.inputEditIconStyle}
-                        onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}
-                    />}
-                /></div> ) :(
-                <>
-                    { parameter.binding?.path && (
-                    <div className={styling.bindingBackground}>
-                        <HvTooltip
-                            className={`${styling.bindingBtnStyle}`}
-                            title={ 
-                                <HvTypography>
-                                    {boundedPathValue(parameter)}
-                                </HvTypography> 
-                            }>
-                            <HvTypography variant="link"
-                                onClick={(e)=>{handleBindNavigation(e, parameter)}} 
-                                onContextMenu={(event)=>{ 
-                                     handleBindingRightClick(event, parameter)}}>
-                                {AMPERSAND}</HvTypography>
-                        </HvTooltip>
-                        
-                        <HvTypography variant="link" className={styling.bindingStyle}>
-                            <HvOverflowTooltip data={boundedValue(parameter)} />
-                        </HvTypography>   
-                    </div>    
-                    )}
-                </>
-                )}
-                </>: 
-                <div>
-                    <HvInput 
-                        value={parameter?.value?.value}
-                        className={props.type===OUTPUT?!Object.keys(parameter).includes("guiunit")?styling.singleOutTextbox:styling.outputProperty : !Object.keys(parameter).includes("guiunit")? styling.singleTextbox:styling.inputProperty}
-                        disableClear={true}
-                        readOnly={true}
-                        classes={{input:styling.outputStyle}}
-                        endAdornment={<DropRightXS 
-                            className={styling.inputEditIconStyle}
-                            onClick={()=> {handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey)}}/>}
-                     ></HvInput>               
-                </div> }
-                </>}
-                
-                {Object.keys(parameter).includes("guiunit") ? 
-                <div>
-                {props.type === OUTPUT? 
-                <div className={styling.textboxUnit}>
-                 <HvTooltip title={<HvTypography>{parameter?.guiunit?.value}</HvTypography>}>
-                    <HvTypography className={styling.outputArea} nowrap={true}>{parameter?.guiunit?.value}</HvTypography>
-            </HvTooltip>
-            </div> : 
-            <div className={styling.dropdownProperty}>
-            <HvDropdown 
-                classes={{rootList:styling.dropdownListContainerInner}}
-                value={parameter?.binding?.targetUnitValue ? parameter?.binding?.targetUnitValue : parameter?.guiunit?.value}
-                values={parameter?.guiunit?.options.map(option => {
-                    const unitVal = parameter?.binding?.targetUnitValue;
-                    if(unitVal){
-                        return { label: option, selected: option === unitVal }
-                    }else{
-                        return { label: option, selected: option === parameter?.guiunit?.value }
-                    }
-                })}
-                title={parameter?.guiunit?.value}
-                onChange={(e)=>{
-                    const value = e?.label;
-                    updateValue(value, parameter.groupKey, parameter.valueKey, "guiunit");
-                    handleIsDirty();
-                    if(hasBinding(parameter)){
-                        const path = parameter.path+"."+"binding";
-                        updateBindingDataInJson(path.split("."), "targetUnitValue", e?.label)
-                    }
-                }}
-                hasTooltips={true}
-                disablePortal={false}
-                disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && !parameter?.guiunit?.isEnabled}
-                />
-                </div>
+                {Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop() ?
+                    <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.singleDropDown : styling.dropdownProperty}>
+                        <HvDropdown
+                            singleSelectionToggle={false}
+                            disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop()]?.isEnabled)}
+                            readOnly={isexcutionSuccessorFailed}
+                            classes={{ rootList: styling.dropdownListContainerInner }}
+                            value={parameter[Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop()]?.value}
+                            values={parameter[Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop()]?.options?.map(option => {
+                                return { label: option, selected: option === parameter[Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop()]?.value }
+                            })}
+                            onChange={(e) => {
+                                const value = e?.label;
+                                updateValue(value, parameter.groupKey, parameter.valueKey, Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop());
+                                updateModelJson(parameter[Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop()] + '.value', value, false, parameter[Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop()]?.rules);
+                                handleIsDirty()
+                            }}
+                            hasTooltips={true}
+                            title={parameter[Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop()]?.value}
+                        />
+                    </div> : (parameter[parameter.valueKey] && parameter[parameter.valueKey]?.ui_type === "Dropdown") &&
+
+                    <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.singleDropDown : styling.dropdownProperty}>
+                        <HvDropdown
+                            singleSelectionToggle={false}
+                            disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[parameter.valueKey]?.isEnabled)}
+                            classes={{ rootList: styling.dropdownListContainerInner }}
+                            value={parameter[parameter.valueKey].value}
+                            values={parameter[parameter.valueKey]?.options?.map(option => {
+                                return { label: option, selected: option === parameter[parameter.valueKey]?.value }
+                            })}
+                            onChange={(e) => {
+                                const value = e?.label;
+                                updateValue(value, parameter.groupKey, parameter.valueKey, parameter.valueKey)
+                                updateModelJson(parameter[parameter.valueKey] + '.value', value, false, parameter[parameter.valueKey]?.rules);
+                                handleIsDirty()
+                            }}
+                            hasTooltips={true}
+                            title={parameter[parameter.valueKey]?.value}
+                        />
+                    </div>}
+                {parameter?.value?.ui_type === "Textbox" &&
+                    <>
+                        {props.type !== OUTPUT ?
+                            <>
+                                {!hasBinding(parameter) ? (
+                                    <div className={styling.bindingBtn}>
+                                        <HvButton
+                                            category="ghost"
+                                            className={`${(currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))) ? styling.opacityClass : ""}`}
+                                            startIcon={<img src={ICONS.BIND} />}
+                                            readOnly={props.type === OUTPUT}
+                                                disabled={currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))||isexcutionSuccessorFailed}
+                                            onClick={() => { handleBinidngBtnClick(parameter) }}
+                                        ></HvButton>                                       
+                                        <HvTooltip
+                                        title={parameter?.value?.value?.toString()?.length > MIN_CHAR_INPUT_LIMIT_DMT ? parameter?.value?.value == null || parameter?.value?.value == '' ? ("") : (
+                                            <HvTypography>{parameter?.value?.value}</HvTypography>) : ""}
+                                        >
+                                        <div>
+                                        <HvInput
+                                            value={(tempText.groupIndex === groupIndex && tempText.index === index) ? displayArrayToVector(tempText.value) : displayArrayToVector(parameter?.value?.value)}
+                                            defaultValue={parameter?.value?.value}
+                                            className={styling.modelInputStyle}
+                                            disableClear={true}
+                                            disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.value !== null && !parameter?.value?.isEnabled}
+                                            onChange={(e) => {
+                                                setTempText({ value: e.target.value.trim(), index: index, groupIndex: groupIndex });
+                                                handleIsDirty();
+                                            }}
+                                                readOnly={isexcutionSuccessorFailed?true:false}
+                                                onBlur={(e) => {
+                                                    const value = e.target.value.trim();
+                                                    updateValue(value, parameter.groupKey, parameter.valueKey, "value");
+                                                    updateModelJson(parameter.value, value, true);
+                                                }}
+                                                endAdornment={!currentExecutingStatus && <DropRightXS
+                                                    className={styling.inputEditIconStyle}
+                                                    onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}
+                                                />}/></div>
+                                                </HvTooltip>
+                                                </div>) : !parameter?.value?.isVectorGenerated ?
+                                                <div className={[(parameter.isErrorMessages && parameter.isErrorMessages.length) == true ? styling.rightBase :styling.bindingBackground]}>
+                                                <HvTooltip
+                                                    className={`${styling.bindingBtnStyle}`}
+                                                    title={
+                                                        <HvTypography>
+                                                            {boundedPathValue(parameter)}
+                                                        </HvTypography>
+                                                    }>
+                                                    <HvTypography variant="link"
+                                                        onClick={(e) => { handleBindNavigation(e, parameter) }}
+                                                        onContextMenu={(event) => {
+                                                            if(!isexcutionSuccessorFailed &&!currentExecutingStatus && !props.isProjectArchived){
+                                                                handleBindingRightClick(event, parameter)
+                                                            }
+                                                        }}>
+                                                        {AMPERSAND}</HvTypography>
+                                                </HvTooltip>
+                                                <HvTypography variant="link" className={[(parameter.isErrorMessages && parameter.isErrorMessages.length) == true ? styling.inputLinkStyle :styling.bindingStyle]}>
+                                                    <HvOverflowTooltip data={boundedValue(parameter)} />
+                                                </HvTypography></div> : 
+                                                <div className={styling.bindingBtn}>
+                                                <HvBadge
+                                                category="ghost"
+                                                className={props.isProjectArchived ? styling.vectoriconArchiveStyle : `${parameter?.value_type !== FLOAT ? "" : ""} ${styling.vectoriconStyle}`}
+                                                icon={<img src={props.isProjectArchived ? ICONS.VECTORGENERATEDDISABLED : ICONS.VECTORGENERATED} />}
+                                                disabled={parameter?.value_type !== FLOAT || isexcutionSuccessorFailed}
+                                                >
+                                                </HvBadge>
+                                                <HvTooltip
+                                                        title={
+                                                            <HvTypography>{resolveAlias(parameter?.value?.value,props.inputMetaData?.aliases)}</HvTypography>
+                                                        }
+                                                        >
+                                                        <div>
+                                                <HvInput
+                                                disableClear={true}                                            
+                                                className={props.isProjectArchived ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}` : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`}
+                                                classes={{ input: styling.outputStyle }}
+                                                readOnly={isexcutionSuccessorFailed?true:false}
+                                                value={resolveAlias(parameter?.value?.value,props.inputMetaData?.aliases)}
+                                                endAdornment={<DropRightXS className={styling.inputEditIconStyle} onClick={() => {
+                                                    handleEditTextClick({ ...parameter, isEnabled: false });
+                                                }} />}
+                                                />
+                                                </div>
+                                             </HvTooltip>
+                                                </div>}
+                            </> :
+                            <div>
+                            <HvTooltip
+                                title={parameter?.value?.value?.toString()?.length > MIN_CHAR_OUTPUT_LIMIT_DMT ? parameter?.value?.value == '' ? ("") : (
+                                    <HvTypography>{parameter?.value?.value}</HvTypography>) : ""}
+                                >
+                                <div>
+                                <HvInput
+                                    value={parameter?.value?.value}
+                                    className={props.type === OUTPUT ? !Object.keys(parameter).includes("guiunit") ? styling.singleOutTextbox : styling.outputProperty : !Object.keys(parameter).includes("guiunit") ? styling.singleTextbox : styling.inputProperty}
+                                    disableClear={true}
+                                    readOnly={true}
+                                    classes={props.outputToggle ? {input: styling.calculatedoutputStyle}:{input:styling.outputStyle}}
+                                    output-toggle = {props.outputToggle}
+                                    endAdornment={!currentExecutingStatus && <DropRightXS
+                                        className={styling.inputEditIconStyle}
+                                        onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey) }} />}
+                                ></HvInput>
+                                </div>
+                            </HvTooltip>
+                            </div>}
+                    </>}
+
+                {Object.keys(parameter).includes("guiunit") ?
+                    <div>
+                        {props.type === OUTPUT ?
+                            <div className={styling.textboxUnit}>
+                                 {!props.outputToggle? 
+                                    <HvTooltip title={<HvTypography>{parameter?.guiunit?.value}</HvTypography>}>
+                                        <HvTypography className={styling.outputArea} nowrap={true}>{parameter?.guiunit?.value}</HvTypography>
+                                </HvTooltip>:<HvTypography className={styling.outputArea} variant="disabledText" nowrap={true}>{parameter?.guiunit?.value}</HvTypography>}
+                            </div> :
+                            <div className={styling.dropdownProperty}>
+                                <HvDropdown
+                                    singleSelectionToggle={false}
+                                    classes={{ rootList: styling.dropdownListContainerInner }}
+                                    value={parameter?.binding?.targetUnitValue ? parameter?.binding?.targetUnitValue : parameter?.guiunit?.value}
+                                    values={parameter?.guiunit?.options.map(option => {
+                                        const unitVal = parameter?.binding?.targetUnitValue;
+                                        if (unitVal) {
+                                            return { label: option, selected: option === unitVal }
+                                        } else {
+                                            return { label: option, selected: option === parameter?.guiunit?.value }
+                                        }
+                                    })}
+                                    title={parameter?.guiunit?.value}
+                                    onChange={(e) => {
+                                        const value = e?.label;
+                                        updateValue(value, parameter.groupKey, parameter.valueKey, "guiunit");
+                                        handleIsDirty();
+                                        if (hasBinding(parameter)) {
+                                            const path = parameter.path + "." + "binding";
+                                            updateBindingDataInJson(path.split("."), "targetUnitValue", e?.label)
+                                        }
+                                    }}
+                                    hasTooltips={true}
+                                    disablePortal={false}
+                                    readOnly={isexcutionSuccessorFailed?true:false}
+                                    disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && !parameter?.guiunit?.isEnabled}
+                                />
+                            </div>
+                        }
+                    </div> : props.taskId !== MMT_TASKID ? <div className={styling.emptyDropdown}></div> : ""
                 }
-                </div>:<div className={styling.emptyDropdown}></div>
-                }
+     
+                {(parameter?.tolPctMax !== null && Object.keys(parameter).includes("tolPctMax")) &&
+                    <div className={styling.inputPropertyMinMax}>
+                        <HvInput
+                            className={styling.inputMinBoxContainer}
+                            defaultValue={parameter?.tolPctMin?.value}
+                            disableClear={true}
+                            placeholder={parameter.tolPctMin.placeholder_text}
+                            disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.tolPctMin !== null && !parameter?.tolPctMin?.isEnabled}
+                            onChange={(e) => {
+                                handleIsDirty();
+                            }}
+                            readOnly={isexcutionSuccessorFailed?true:false}
+                            onBlur={(e) => {
+                                const value = e.target.value.trim();
+                                updateValue(value, parameter.groupKey, parameter.valueKey, "tolPctMin");
+                                updateModelJson(parameter.tolPctMin, value, true);
+                            }}
+                            endAdornment={<InputAdornment
+                                className={styling.percentageIcon}>%</InputAdornment>}
+                        />
+                        <HvInput
+                            className={styling.inputMaxBoxContainer}
+                            defaultValue={parameter?.tolPctMax?.value}
+                            disableClear={true}
+                            placeholder={parameter.tolPctMax.placeholder_text}
+                            disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.tolPctMax !== null && !parameter?.tolPctMax?.isEnabled}
+                            onChange={(e) => {
+                                handleIsDirty();
+                            }}
+                            readOnly={isexcutionSuccessorFailed?true:false}
+                            onBlur={(e) => {
+                                const value = e.target.value.trim();
+                                updateValue(value, parameter.groupKey, parameter.valueKey, "tolPctMax");
+                                updateModelJson(parameter.tolPctMax, value, true);                                
+                            }}
+                            endAdornment={<InputAdornment
+                                className={styling.percentageIcon}>%</InputAdornment>}
+                        />
+                    </div>}
                 
+
                 {props.type !== OUTPUT &&
-                <div className={styling.warningIcon}>
-                    {(parameter.isErrorMessages && parameter.isErrorMessages.length)? 
-                    <HvTooltip title={getToolTip(parameter.isErrorMessages)}>
-                        <img src={ICONS.WARNINGTRIANGLE} />
-                    </HvTooltip> : <div style={{minWidth:32}}></div>
-                    }
-                </div>
+                    <div className={styling.warningIcon}>
+                        {(parameter.isErrorMessages && parameter.isErrorMessages.length) ?
+                            <HvTooltip title={getToolTip(parameter.isErrorMessages)}>
+                                <img src={ICONS.WARNINGTRIANGLE} />
+                            </HvTooltip> : <div style={{ minWidth: 32 }}></div>
+                        }
+                    </div>
                 }
             </HvGrid>
 
@@ -305,15 +364,65 @@ function DataModelTable(props) {
     }
 
     const useStyles = makeStyles((theme) => ({
-        textboxUnit:{
+        disableOutput:{
+            width: 200,
+            marginLeft: 0,
+            paddingRight: 8.5,
+            display: "flex",
+            justifyContent: "flex-end",
+            alignContent: "center",
+            flexWrap: "wrap",
             height:32,
-            width:100,
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         },
-        bindingBackground:{
-            display:"flex",
-            alignItems:"center",
-            height:31,
+        inputEditIconStyle: {
+            cursor: 'pointer',
+            visibility: 'hidden',
+            "&:hover": {
+                visibility: "visible",
+            }
+        },
+        calculatedoutputStyle: {
+            textAlign: 'right',
+            color: `${theme.hv.palette.atmosphere.atmo5}`
+        },
+        vectoroutputStyle: {
+            "& .HvBaseInput-inputRoot": {
+                height: '32px',
+                marginLeft: '1px',
+                backgroundColor: theme.hv.palette.semantic.sema7,
+            }
+        },
+        vectoroutputArchiveStyle: {
+            "& .HvBaseInput-inputRoot": {
+                height: '32px',
+                marginLeft: '1px',
+                backgroundColor: theme.hv.palette.atmosphere.atmo3,
+            }
+        },
+        vectoriconArchiveStyle: {
+            height: '31px',
+            width: '70px',
+            paddingLeft: '15px',
+            backgroundColor: theme.hv.palette.atmosphere.atmo3,
+        },
+        vectoriconStyle: {
+            height: '31px',
+            width: '70px',
+            paddingLeft: '15px',
+            backgroundColor: theme.hv.palette.semantic.sema7,
+        },
+        vectoriconStyleBgc: {
+            background: theme.hv.palette.semantic.sema7,
+        },
+        textboxUnit: {
+            height: 32,
+            width: 100,
+            borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        },
+        bindingBackground: {
+            display: "flex",
+            alignItems: "center",
             width: 221,
             justifyContent: "right",
             background: theme.hv.palette.semantic.sema7,
@@ -346,12 +455,12 @@ function DataModelTable(props) {
                 display: "flow-root",
             },
         },
-        bindingBtn:{
+        bindingBtn: {
             display: "flex",
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         },
-        checkBox:{
-            marginRight:220,
+        checkBox: {
+            marginRight: 220,
             position: "relative",
             borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
         },
@@ -359,12 +468,12 @@ function DataModelTable(props) {
             marginLeft: "5px",
             position: "relative",
         },
-        singleDropDown:{
+        singleDropDown: {
             width: 221,
             "& .HvBaseDropdown-header": {
                 border: "none",
                 height: "32px",
-                background:"initial",
+                background: "initial",
                 borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
             },
         },
@@ -385,133 +494,154 @@ function DataModelTable(props) {
         opacityClass: {
             opacity: "0.5"
         },
-        dialogPopUp: {
-            "& .HvDialog-paper": {
-                width: "100%",
-                maxHeight: "100%",
-                minWidth: "50%"
-            },
-            "& .HvDialog-closeButton": {
-                minWidth: "auto ",
-            }
-        },
-        contentBox: {
-            marginTop: "20px",
-            overflowY: "scroll",
-            height: "56vh"
-        },
-        dialogSubTitle: {
-            fontSize: "14px",
-            fontWeight: 400,
-            lineHeight: "20px",
-            marginBottom: "8px",
-            letterSpacing: "0.36px"
-        },
-        dialogTitle: {
-            flex: "none !important",
-            padding: "20px 0 20px 0",
-            margin: "0px 20px 0px 20px",
-            borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo2}`
-        },
         outputArea: {
-            overflow:"hidden",
+            overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
-            marginLeft: 5,    
+            marginLeft: 5,
             position: "relative",
-            top: 8,        
+            top: 8,
         },
         dataAccordionTable: {
             padding: "0",
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
             borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         },
-        bindingBtnStyle:{
+        bindingBtnStyle: {
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-            textDecoration:"none",
-            height:32,
-            display:"flex",
-            alignContent:"center",
+            textDecoration: "none",
+            height: 30,
+            display: "flex",
+            alignContent: "center",
             flexWrap: "wrap",
             paddingLeft: 23,
             fontSize: "small",
-            flex:"auto"
+            flex: "auto",
+            paddingRight: 23,
+            background: theme.hv.palette.semantic.sema7
         },
-        singleOutTextbox:{
+        singleOutTextbox: {
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
             width: 200,
             marginLeft: 0,
             height: "32px",
-            paddingRight:"1.5px",
-            "& .HvBaseInput-inputBorderContainer": {
-                display: "none",
-                backgroundColor: "none",
-            },
-            "& .HvBaseInput-root": {
-                "& .HvBaseInput-inputRoot":{
-                    height: 32,
-                    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-                },
-            },
-            "&:hover ":{
-                "& $inputEditIconStyle":{
-                    visibility:"visible"
-                }
-            }
-        },
-        outText:{
-            marginRight: 99,
-        },
-        outputProperty:{
-            borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-            width: "200px",
-            marginLeft:0,
-            height: "32px",
-            paddingRight:"1.5px",
-            "& .HvBaseInput-inputBorderContainer": {
-                display: "none",
-                backgroundColor: "none",
-            },
-            "& .HvBaseInput-root": {
-                "& .HvBaseInput-inputRoot":{
-                    height: 32,
-                    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-                },
-            },
+            paddingRight: "1.5px",
             "& .HvBaseInput-readOnly":{
                 "& .HvBaseInput-inputRootFocused":{
                     boxShadow:"none",
                     outline:"none"
                 },
             },
-            "&:hover ":{
-                "& $inputEditIconStyle":{
-                    visibility:"visible"
+            "& .HvBaseInput-inputBorderContainer": {
+                display: "none",
+                backgroundColor: "none",
+            },
+            "& .HvBaseInput-root": {
+                "& .HvBaseInput-inputRoot": {
+                    height: 32,
+                    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+                },
+            },
+            "&:hover ": {
+                "& $inputEditIconStyle": {
+                    visibility: "visible"
+                }
+            }
+        },
+        outText: {
+            marginRight: 99,
+        },
+        outputProperty: {
+            borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+            width: "200px",
+            marginLeft: 0,
+            height: "32px",
+            paddingRight: "1.5px",
+            "& .HvBaseInput-inputBorderContainer": {
+                display: "none",
+                backgroundColor: "none",
+            },
+            "& .HvBaseInput-root": {
+                "& .HvBaseInput-inputRoot": {
+                    height: 32,
+                    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+                },
+            },
+            "& .HvBaseInput-readOnly": {
+                "& .HvBaseInput-inputRootFocused": {
+                    boxShadow: "none",
+                    outline: "none"
+                },
+            },
+            "&:hover ": {
+                "& $inputEditIconStyle": {
+                    visibility: "visible"
                 }
             }
         },
         inputProperty: {
-        width: 150,
-        marginLeft: 0,
-        height: "32px",
-        paddingRight:"2px",
-        textAlign: 'right',
-        "& .HvBaseInput-inputBorderContainer": {
-            display: "none",
-            backgroundColor: "none",
-        },
-        "& .HvBaseInput-input": {
+            width: 150,
+            marginLeft: 0,
+            height: "32px",
+            paddingRight: "2px",
             textAlign: 'right',
-            marginLeft: 5,
-            marginRight: 5
-        },
-        "& .HvBaseInput-root": {
-            "& .HvBaseInput-inputRoot":{
-                height: 32,
-                borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+            "& .HvBaseInput-inputBorderContainer": {
+                display: "none",
+                backgroundColor: "none",
+            },
+            "& .HvBaseInput-input": {
+                textAlign: 'right',
+                marginLeft: 5,
+                marginRight: 5
+            },
+            "& .HvBaseInput-root": {
+                "& .HvBaseInput-inputRoot": {
+                    height: 32,
+                    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+                },
             },
         },
-    },
+        inputPropertyMinMax: {
+            marginLeft: 0,
+            paddingRight: 2,
+            paddingBottom: 3,
+            height: 32,
+            display: "flex",
+            borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+            "& .HvBaseInput-inputBorderContainer": {
+                display: "none",
+                backgroundColor: "none",
+            },
+            "& .HvBaseInput-input": {
+                textAlign: 'right',
+                marginLeft: 5,
+                marginRight: 5,
+                marginTop: -2
+            },
+            "& .HvBaseInput-root": {
+                "& .HvBaseInput-inputRoot": {
+                    height: 30,
+                },
+            },
+            "& .HvInput-inputRootDisabled": {
+                paddingBottom: 1
+            },
+        },
+        inputMinBoxContainer: {
+            width: "80px",
+            paddingLeft:"1px",
+            borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        },
+        inputMaxBoxContainer: {
+            paddingLeft: "1px",
+            width: "79px",
+            borderRight: `${theme.hv.palette.atmosphere.atmo4}`,
+        },
+        percentageIcon: {
+            padding: "3.5px",
+            marginRight: "-12px",
+            alignSelf: "center",
+        },
         checkBoxContainer: {
             borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
             padding: "5px 16px 5px 16px",
@@ -580,10 +710,10 @@ function DataModelTable(props) {
         dropDown: {
             height: "110px"
         },
-        emptyDropdown:{
+        emptyDropdown: {
             width: 100,
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-            height:32
+            height: 32
         },
         dropdownProperty: {
             marginLeft: "0px",
@@ -598,7 +728,7 @@ function DataModelTable(props) {
             marginLeft: 0,
             paddingRight: 2,
             paddingBottom: 3,
-            height:32,
+            height: 32,
             "& .HvBaseInput-inputBorderContainer": {
                 display: "none",
                 backgroundColor: "none",
@@ -609,18 +739,19 @@ function DataModelTable(props) {
                 marginRight: 5
             },
             "& .HvBaseInput-root": {
-                "& .HvBaseInput-inputRoot":{
+                "& .HvBaseInput-inputRoot": {
                     height: 30,
+                    marginTop: 1
                 },
             },
-            "& .HvInput-inputRootDisabled":{
-                paddingBottom:1
+            "& .HvInput-inputRootDisabled": {
+                paddingBottom: 1
             },
-            "&:hover ":{
-            "& $inputEditIconStyle":{
-                visibility:"visible"
+            "&:hover ": {
+                "& $inputEditIconStyle": {
+                    visibility: "visible"
+                }
             }
-        }
         },
         dropdownListContainerInner: {
             minWidth: 100,
@@ -628,10 +759,12 @@ function DataModelTable(props) {
                 padding: 5
             }
         },
-        rightBase: { 
+        rightBase: {
             display: "flex",
-            justifyContent: 'flex-end', 
-            height: "32px", 
+            justifyContent: 'flex-end',
+            paddingRight:"12px",
+            paddingLeft:'10px',
+            height: "32px",
             alignItems: 'center',
             borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
             "&[data-error='true']": {
@@ -643,97 +776,84 @@ function DataModelTable(props) {
                     backgroundColor: theme.hv.palette.semantic.sema9,
                 }
             },
-            "&[data-error='false']":{
+            "&[data-error='false']": {
                 "&:hover": {
                     cursor: "pointer",
-                    background:theme.hv.palette.atmosphere.atmo3
+                    background: theme.hv.palette.atmosphere.atmo3
+                }
             }
-        }
-         },
+        },
+        inputLinkStyle: {
+            textDecoration: "none",
+            paddingRight: 40,
+            fontSize: "small",
+            textAlign: "right",
+            width: 150,
+            color: theme.hv.palette.accent.acce1
+        },
         inputInlineEdit: {
             display: "flex",
-            "& .HvBaseInput-readOnly":{
-                "& .HvBaseInput-inputRootFocused":{
-                    boxShadow:"none",
-                    outline:"none"
+            "& .HvBaseInput-readOnly": {
+                "& .HvBaseInput-inputRootFocused": {
+                    boxShadow: "none",
+                    outline: "none"
                 },
             },
-            "& .HvButton-ghostDisabled":{
+            "& .HvButton-ghostDisabled": {
                 borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
             }
         },
-        warningIcon:{
-            minWidth:30,
-            display:"revert",
-            height:32,
+        warningIcon: {
+            minWidth: 30,
+            display: "revert",
+            height: 32,
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
         },
-        parameterDisplayName:{
-            flex:"auto",
-            paddingLeft:23,
-            "& .HvTypography-normalText":{
-                width:170
+        parameterDisplayName: {
+            flex: "auto",
+            paddingLeft: 23,
+            "& .HvTypography-normalText": {
+                width: 170
             }
         },
-        bindingStyle:{
+        bindingStyle: {
             textDecoration: "none",
-            paddingRight: 30,
+            paddingRight: 40,
             fontSize: "small",
             textAlign: "right",
             width: 150,
         }
     }))
-    
-    // const displayValues= (data) => {
-    //     return(
-    //         <>
-    //         <HvStack       
-    //         direction={{
-    //         md: 'row',
-    //         xs: 'column'
-    //         }}>
-    //         <HvTypography>{data[1].displayName}</HvTypography>
-    //         {Object.keys(data[1]).includes("value") && <HvInput readOnly={props.type === OUTPUT}/>}
-    //         {Object.keys(data[1]).includes("guiunit") && 
-    //         <HvDropdown 
-    //         value={data[1]?.guiunit?.value}
-    //         values={data[1]?.guiunit?.options.map(option => {
-    //             return { label: option, selected: option === data[1]?.guiunit?.value }
-    //         })}
-    //         readOnly={props.type === OUTPUT}
-    //         />}
-    //         </HvStack>
-    //         </>
-    //     )
-    // }
 
     const styling = useStyles();
-  return(
-    <>
-        {/* {Object.entries(props.modelData).map((e)=>(getAccordion(e)))} */}
-        {getAccordion()}
-        {showTextModel && <EditTextModelPopUp setIsDirty={props.setIsDirty} setShowTextModel={setShowTextModel} editInputInfo={editInputInfo} showTextModel={showTextModel} isProjectArchived={props.isProjectArchived} executionStatus={props.executionStatus} handleCancelDialog={handleCancelDialog} updateJson={updateModelJson} type={props.type} updateValue={updateValue} setTempText={setTempText}/>}
-        {openDataBindingDialog && <DataBindingView nodes={props.nodes} setOpenDataBindingDialog={setOpenDataBindingDialog} workspaceId={props.workspaceId} dataBindingNodes= {props.dataBindingNodes}
-                openDataBindingDialog={openDataBindingDialog} unitValue={unitValue} setUnitValue={setUnitValue} title={title} boundDataCallBack={boundDataCallBack} 
-                bindingItemData= {bindingItemData} sourceNodeName={sourceNodeName} setBindingItemData = {setBindingItemData} setSourceNodeName = {setSourceNodeName}></DataBindingView>}
-        <SnackBarView
-            openSnack={openSnack}
-            handleSnackClose={handleSnackClose}
-            snackMessage={snackMessage}
-            variant={variant}
-        />
-        <EditDataBindingPopup
+    return (
+        <>
+            {getAccordion()}
+            {showTextModel && <EditTextModelPopUp setIsDirty={props.setIsDirty} setShowTextModel={setShowTextModel} editInputInfo={editInputInfo} showTextModel={showTextModel} isProjectArchived={props.isProjectArchived} executionStatus={props.executionStatus} handleCancelDialog={handleCancelDialog} updateJson={updateModelJson} type={props.type} updateValue={updateValue} setTempText={setTempText} />}
+            {openDataBindingDialog && <DataBindingView nodes={props.nodes} setOpenDataBindingDialog={setOpenDataBindingDialog} workspaceId={props.workspaceId} dataBindingNodes={props.dataBindingNodes} openDataBindingDialog={openDataBindingDialog} unitValue={unitValue} setUnitValue={setUnitValue} title={title} boundDataCallBack={boundDataCallBack}
+                bindingItemData={bindingItemData} sourceNodeName={sourceNodeName} setBindingItemData={setBindingItemData} setSourceNodeName={setSourceNodeName} inputMetaData= {props.inputMetaData}></DataBindingView>}      
+            <SnackBarView
+                openSnack={openSnack}
+                handleSnackClose={handleSnackClose}
+                snackMessage={snackMessage}
+                variant={variant}
+            />
+            <EditDataBindingPopup
                 anchorEl={anchorEl}
                 setAnchorEl={setAnchorEl}
-                id = "popper"
-                bindingItemData = {bindingItemData}
+                id="popper"
+                bindingItemData={bindingItemData}
                 setOpenDataBindingDialog={setOpenDataBindingDialog}
                 path= {boundedPath}
                 modelData = {props.modelData}
                 handleIsDirty = {handleIsDirty}
+                inputMetaData= {props.inputMetaData}
+                setUnitValue= {setUnitValue}
+                onEdit={onEditBindingHandler}
+                onDelete={onDeleteBindingHandler}
             />
-    </>
-  )
+        </>
+    )
 }
 
 export default DataModelTable;

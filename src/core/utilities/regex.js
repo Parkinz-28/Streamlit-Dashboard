@@ -1,1 +1,1 @@
-export const NumberRegex  = new RegExp(/\d+$/)
+export const NumberRegex = new RegExp(/[1-9][0-9]*/)

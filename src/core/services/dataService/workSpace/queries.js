@@ -58,9 +58,12 @@ query GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,
     {
      get_task_instance_data(args: $objects)
     {
-     last_execution_status
-     in_jsonb
+    current_status
+    prev_execution_out_jsonb
+    prev_execution_status
+    in_jsonb
      out_jsonb
+     in_metadata
      is_vector_validation
      }
   }`
@@ -71,8 +74,11 @@ query GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,
      get_task_instance_data(args: $objects)
     {
      in_jsonb
-     last_execution_status
+     current_status
+    prev_execution_out_jsonb
+    prev_execution_status
      out_jsonb
+     in_metadata
      is_vector_validation
      }
   }`

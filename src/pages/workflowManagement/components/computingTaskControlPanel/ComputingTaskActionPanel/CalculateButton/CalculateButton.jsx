@@ -2,11 +2,11 @@ import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import { HvButton, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
-import { Download, Play, Report } from "@hitachivantara/uikit-react-icons";
+import { Download, Play, Report, Add } from "@hitachivantara/uikit-react-icons";
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
 import { taskExecutionStatus } from "../../../../../../core/enums";
-import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, TASKID } from "../../../../../../core/constants";
+import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, MMT_TASKID } from "../../../../../../core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import { SnackBarView } from "../../../../../../components";
 import styled, { keyframes } from 'styled-components';
@@ -34,7 +34,8 @@ function CalculateButton(props) {
         variant,
         snackMessage, 
         handleSnackClose,
-        handleCancelRunningExecution
+        handleCancelRunningExecution,
+        enableInputControlPanel
      } = useCalculateButton(props);
         const theme = useTheme();
     
@@ -113,9 +114,11 @@ function CalculateButton(props) {
     return (
         <>
             {!calculating && <>
-                <HvButton category="ghost" startIcon={<Play />} aria-label="Play" onClick={handleCalculate} disabled={props.taskId === TASKID ? true : false}>
+                {props.newCalculateButtonVisible? <HvButton category="ghost" startIcon={<Add/>} aria-label={t("Add")} onClick={enableInputControlPanel}>
+                    {t("NewCalculation")}
+                </HvButton> : <HvButton category="ghost" startIcon={<Play />} aria-label={t("Play")} onClick={handleCalculate} disabled={(props.taskId === MMT_TASKID && (executionStatus === taskExecutionStatus.CopiedNotSaved || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.NotSaved))}>
                     {t("Calculate")}
-                </HvButton>
+                </HvButton> }
                 <HvButton category="semantic" className={classes.splitter}>
                 </HvButton>
                 {executionStatus === taskExecutionStatus.Success && <HvDropDownMenu

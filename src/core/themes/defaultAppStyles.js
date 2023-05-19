@@ -49,6 +49,9 @@ export const defaultAppStyles = makeStyles((theme) => ({
         maxHeight: "calc(100vh - 220px)",
         height: "100%"
     },
+    hidingTagDetails:{
+        display:"none"
+    },
     hidingDom:{
         display:"none !important"
     },

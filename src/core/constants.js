@@ -1,5 +1,6 @@
 export const PI = 3.14159;
 export const INVALID = "invalid";
+export const EMPTY_VALUE = "";
 export const SHORT_NAME_SCHEMA = "shortName";
 export const NAME_SCHEMA = "name";
 export const DISPLAY_NAME_SCHEMA = "displayName";
@@ -166,6 +167,7 @@ export const OBJECT = "object"
 export const CHECKBOX = "Checkbox"
 export const STAGE = "Stage"
 export const UI_TYPE = "ui_type"
+export const VALUES =  "values"
 
 export const INITIAL_OPERATOR_VALUE = [
     { id: "id-1", label: "*", selected: true },
@@ -185,6 +187,7 @@ export const ERRORS_MESSAGES = {
     "InvalidVector": "Invalid vector"
 }
 
+export const DEFAULTVECTORTABNAME="tabName1"
 export const BINDING = "binding"
 export const FLOAT = "float"
 export const VECTOR = "vector"
@@ -201,4 +204,21 @@ export const EXPAND = 'expand'
 export const PAN="pan"
 export const TARGET_UNIT_DEFAULT_VALUE = 1
 export const INFINITY = "Infinity"
-export const TASKID =5
+export const MMT_TASKID = 4
+export const MINMAXTOLERANCES = "Min/Max and Tolerances"
+export const CUSTOM_EDGE = "customEdge"
+export const DRAFT_NODE = "Draft"
+export const INVALID_INPUT = "Enter parameter values"
+export const VECTOR_VALUE_UNIQUE = "The vector values should be unique."
+export const PATH = "path"
+export const INVALID_NUMBER = 'Invalid number'
+export const SOURCEVALUE = "sourceValue"
+export const ALIAS_START = "[["
+export const ALIAS_END = "]]"
+export const UNDEFINED = 'undefined'
+export const COPIEDNOTSAVED = 'CopiedNotSaved'
+export const EMPTY_VECTOR_VALUES = "Some vectors are empty. Results may vary after dependency task(s) are recalculated."
+export const ALIASES = "aliases"
+export const MAX_TEXT_LIMIT =51;
+export const MIN_CHAR_INPUT_LIMIT_DMT = 14
+export const MIN_CHAR_OUTPUT_LIMIT_DMT = 20

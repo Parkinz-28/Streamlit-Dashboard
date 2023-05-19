@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { GET_NODE_STATUS_ID } from "../../../../../core/services/dataService/workSpace/subscription.js";
 import { useSubscription } from "@apollo/client";
-import { CLICK_AWAY,NODE_TASK  } from "../../../../../core/constants";
+import { CLICK_AWAY,NODE_TASK } from "../../../../../core/constants";
 import { useSelector } from "react-redux";
 
 const useTaskNode = (props) => {
@@ -14,7 +14,8 @@ const useTaskNode = (props) => {
   const [border, showBorder] = useState(false);
   const [text, setText] = useState(props?.data?.label)
   const [snackMessage,setSnackMessage] = useState("")
-  
+  const [checkRightClick, setCheckRightClick] = useState(false)
+
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const { data: statusData, loading: statusLoading } = useSubscription(GET_NODE_STATUS_ID, {
     variables: {
@@ -32,12 +33,11 @@ const useTaskNode = (props) => {
   }, [statusData, statusLoading]);
   
   useEffect(() => {
-    setInitialText(props.data.label)
+    setInitialText(text)
   }, []);
   
   const handleKeyDown = event => {
     if (event.keyCode === 13) {
-      console.log()
       event.preventDefault();
     }
   };
@@ -48,7 +48,6 @@ const useTaskNode = (props) => {
   };
 
   const onBlurhandler = (e) => {
- 
     setText(text.trim())
     //Get all edges data and compare labels of all node to text 
     let getInitalNodes = workSpaceSliceInfo?.reactFlowInstance?.getNodes()
@@ -84,10 +83,15 @@ const useTaskNode = (props) => {
     setDisabled(false);
     showBorder(true)
     setInitialText(text)
+    setCheckRightClick(false)
   }
+
 
   const onClickEvnt = (e) => {
     e.stopPropagation()
+    if(props?.data?.setOpenContext){
+      props?.data?.setOpenContext(false)
+    }
   }
 
   /**
@@ -125,8 +129,10 @@ const useTaskNode = (props) => {
     snackMessage,
     setText,
     text,
-    handleKeyDown
-   };
+    handleKeyDown,
+    setCheckRightClick,
+    checkRightClick
+  };
 
 };
 

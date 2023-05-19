@@ -10,6 +10,7 @@ import { makeStyles } from "@mui/styles";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
 import { defaultAppStyles } from "./../../core/themes/defaultAppStyles";
+
 const AppBarView = () => {
   const { variant, snackMessage, openSnack, handleSnackClose, anchorEl, getProjectName, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, onRoleNavigate, userInfo, projectDetail } = useAppBar();
   const useStyles = makeStyles((theme) => ({
@@ -110,7 +111,7 @@ const AppBarView = () => {
           <HvButton icon onClick={onRoleNavigate} disabled className={appStyles.hidingDom}>
             <HvBadge icon={<People />} />
           </HvButton>
-          <HvButton icon onClick={onStudy} disabled className={classes.disabledStudy, appStyles.hidingDom}>
+          <HvButton icon onClick={onStudy} disabled className={[classes.disabledStudy, appStyles.hidingDom]}>
             <HvBadge icon={<StudyLogo />} />
           </HvButton>
           <HvButton icon disabled className={appStyles.hidingDom}>

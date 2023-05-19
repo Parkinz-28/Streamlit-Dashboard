@@ -53,7 +53,12 @@ const useStyles = makeStyles((theme) => ({
   controlPosition: {
     bottom: 260,
     top: "auto !important"
-  }
+  },
+  visible:{
+    "&:focus-visible":{
+      outline:"none"
+    }
+ }
 }));
 
 const WorkSpaceCanvas = (props) => {
@@ -62,9 +67,11 @@ const WorkSpaceCanvas = (props) => {
     addTextNode,
     nodes,
     edges,
+    onEdgesChange,
     onNodesChange,
     setReactFlowInstance,
     nodeTypes,
+    edgeTypes,
     proOptions,
     addText,
     setAddText,
@@ -132,7 +139,7 @@ const WorkSpaceCanvas = (props) => {
 
   
   return (
-      <div tabIndex={0} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
+      <div className={classes.visible} tabIndex={0} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
         <WorkspaceHeaderView setClicked={setClicked} setShowPaneContext={setShowPaneContext} isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} setTempStage={setTempStage} studyFlag={props.studyFlag}
           setStudyFlag={props.setStudyFlag} setStudy={setStudy} studyOrStageChange={studyOrStageChange} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} selectedStudyIndex={props.selectedStudyIndex} isProjectArchived={props.isProjectArchived} initialClickedData={props.initialClickedData}/>
         <ReactFlowProvider >
@@ -147,7 +154,9 @@ const WorkSpaceCanvas = (props) => {
                 nodes={nodes}
                 edges={edges}
                 nodeTypes={nodeTypes}
+                edgeTypes={edgeTypes}
                 onNodesChange={onNodesChange}
+                onEdgesChange={onEdgesChange}
                 proOptions={proOptions}
                 onInit={setReactFlowInstance}
                 attributionPosition="top-right"
@@ -171,16 +180,12 @@ const WorkSpaceCanvas = (props) => {
                 {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
                   <img src={ICONS.COMPUTINGTASK} alt="computing task" />
                 </Fab>}
-                <Fab className={classes.flowTxtBtnStyle}>
-                  <img src={ICONS.FLOW} alt="flowIcon" />
-                </Fab>
                 <Fab ref={wrapperRef} disabled={addText ? true : false} onClick={() => {setAddText(!addText); displayConfirmationPopup()}} className={classes.flowTxtBtnStyle}>
                   <img src={ICONS.TEXT} alt="textIcon" />
                 </Fab></>}
               </ReactFlow>
             </div>
-            {openDrawer && <WorkspaceDrawer setClicked={setClicked} setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
-
+            {openDrawer && <WorkspaceDrawer reactFlowWrapper={reactFlowWrapper} setClicked={setClicked} setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
             {(props.searchParams.get(EXPAND) || panel) && <ComputingTaskControlPanelView isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspaceId} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} getTaskNodeStatus={taskNodeStatus} searchParams={props.searchParams} setSearchParams={props.setSearchParams} nodes={nodes} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={openControlPanelClick}/>}
           </div>
         </ReactFlowProvider>
@@ -208,6 +213,7 @@ const WorkSpaceCanvas = (props) => {
           deleteNodeConfirmation={deleteNodeConfirmation}
           deletNodeConfirmation={deletNodeConfirmation}
           deleteNodeConfirmationClose={deleteNodeConfirmationClose}
+          useCloseIfOutsideWindow={useCloseIfOutsideWindow}
         />}
       </div>
   );

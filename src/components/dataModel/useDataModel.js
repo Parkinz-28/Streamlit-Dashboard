@@ -1,8 +1,8 @@
-import { PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT,COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY} from "../../core/constants";
+import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT,COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY, MMT_TASKID} from "../../core/constants";
 import { useState, useEffect } from "react";
 import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
-import { updateModelDataJson, getEvaluatedValue } from "../../core/utilities/updateBindingDataUtilities";
+import { updateModelDataJson, getEvaluatedValue,  deleteModelDataJson, deleteAlieseJsonData } from "../../core/utilities/updateBindingDataUtilities";
 import { isVectorSizeValid, resetRowsandColumns } from "../../core/utilities/vectorValidation";
 import { hasCommaOrSemiColon, getValidationRuleErrors, isDimensionErrorExist } from "../../core/utilities/dataModelUtilities";
 import { checkVector } from "../../core/utilities/misc";
@@ -10,7 +10,10 @@ import { convertVectorArrayToString, hasAnEntry } from "../../core/utilities/mis
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
 import { setControlPanelStatus } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
-import { deleteModelDataJson } from "../../core/utilities/updateBindingDataUtilities";
+import { addBindingToMetaData, getAliasesData, resolveAlias} from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+
+// Unit Conversion may require in future so removeing this code.
+// import { evaluate } from 'core/utilities/misc';
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
@@ -44,14 +47,14 @@ const useDataModel = (props) => {
   }, [props.hidePopper]);
 
   useEffect(() => {
-    if (props.checkError) {
+    if (props.checkError || props.validateErrors) {
       props.setErrorCounter(0);
       if (props.isVectorValidationRequired) {
         resetRowsandColumns();
       }
       checkAllErrors(displayJson);
     }
-  }, [props.checkError]);
+  }, [props.checkError,props.validateErrors]);
 
   const processObjectToArray = (modelData) => {
     if(modelData !== undefined  && modelData !== null){
@@ -91,7 +94,6 @@ const useDataModel = (props) => {
 
   const [processedJson, setProcessedJson] = useState(processObjectToArray(modelData));
   
-
   const checkAllErrors = (pJson) => {
     isVectorSizeErrorFound=false;
     setPageErrorNodes([]);
@@ -112,16 +114,17 @@ const useDataModel = (props) => {
   const checkAllParametersErrors = (param, index, length) => {
     param.forEach((items, ind) => {
       if (items.type == PARAMETER) {
-        // items.props.forEach((prop, i) => {
-        const prop = items.value;
-        if (!items.hasOwnProperty(BINDING)) {
+          let prop = props.taskId === MMT_TASKID ? {...items.tolPctMax} : {...items.value}
           let isEnableTextbox = isEnabledTextBox(prop);
           if (isEnableTextbox) {
+            if(prop?.isBinding){
+              prop.value = resolveAlias(prop?.value,props.inputMetaData?.aliases)    
+            }
             let ruleErrors = getValidationRuleErrors(prop, props.isVectorValidationRequired, props.checkError);
             if (props.isVectorValidationRequired) {
               const stringValue = convertVectorArrayToString(prop?.value);
               if (isEligibleVectorProperty(prop)) {
-                const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && props.checkError;
+                const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && (props.checkError || props.validateErrors);
                 if (isVectorSizeValidFlag) {
                   isVectorSizeErrorFound = true;
                 }
@@ -129,10 +132,10 @@ const useDataModel = (props) => {
             }
             passingErrorsToParameters(prop, ruleErrors);
           }
-        }
+
         // });
         if (length === index && param.length - 1 == ind) {
-          props.setTriggerCalulate(true);
+          props.setTriggerCalulate(!props.validateErrors);
         }
       }
     });
@@ -152,11 +155,12 @@ const useDataModel = (props) => {
         let param = item.nodes;
         param.forEach((items) => {
           if (items.type == PARAMETER) {
-            const prop=items?.value;
+            const prop={...items?.value};
             // items.props.forEach((prop, i) => {
               if(prop && prop.hasOwnProperty('value') && prop?.ui_type === 'Textbox'){
                 if (isEligibleVectorProperty(prop)) {
-                  passingErrorsToParameters(prop,[ERRORS_MESSAGES['DimensionMismatch']]);
+                const validationruleErrors = getValidationRuleErrors(prop, true);
+                passingErrorsToParameters(prop, [ERRORS_MESSAGES['DimensionMismatch'], ...validationruleErrors]);
                 }
               }
             // })
@@ -278,10 +282,10 @@ const useDataModel = (props) => {
   };
   
   const handleEditTextClick = (obj, groupKey, valueKey) => {
-    const value = checkVector(obj.value);
+    const value = checkVector(obj?.value);
     const info = {
        ...obj.value,      
-       value: value,      
+       value: resolveAlias(value,props.inputMetaData?.aliases),      
        displayName: obj.displayName,      
        groupKey: groupKey,      
        valueKey: valueKey      
@@ -298,19 +302,29 @@ const useDataModel = (props) => {
     updateModelJson(path, value, isValidate);
   };
 
-  const updateBindingDataInJson = (path, key, value)=>{
+  const updateBindingDataInJson = (path, key, value, isEmpty = false)=>{
     updateModelDataJson(path, key, value, modelData);
-    // path.splice(path.length - 1, 1, [IS_ERROR_MESSAGE]);
+    let key1 = path[0];
+    let key2 = path[1];
+    let rules = modelData[key1][key2]?.value?.validation_rules;
+    let isRequired = rules.filter(e => e.type === 'Required');
     let errorPath = path.join('.');
     errorPath=errorPath+'.' + IS_ERROR_MESSAGE;
     let errorPathIndex = pageErrorNodes.indexOf(errorPath);
-    if(errorPathIndex !== -1) {
-      pageErrorNodes.splice(errorPath,1);
+    if(isEmpty && isRequired.length > 0){
+      if(errorPathIndex === -1) {
+        pageErrorNodes.push(errorPath);
+      }
+      setPropValue(modelData, errorPath, [ERRORS_MESSAGES['Required']]);
+    }else{
+      if(errorPathIndex !== -1) {
+        pageErrorNodes.splice(errorPath,1);
+      }
+      setPropValue(modelData, errorPath, []);
     }
-    setPageErrorNodes(pageErrorNodes);
-    props.setErrorCounter(pageErrorNodes.length);
-    props.setShowError(pageErrorNodes.length ? true : false);
-    
+      setPageErrorNodes(pageErrorNodes);
+      props.setErrorCounter(pageErrorNodes.length);
+      props.setShowError(pageErrorNodes.length ? true : false);
   };
 
   
@@ -320,17 +334,17 @@ const handleSnackClose = (event, reason) => {
 };
 
 const hasBinding = (item) => {
-  // console.log("item", item);
-  return item?.binding?.path || item?.isVectorGenerated;
+  return item?.binding?.path || item?.value?.isBinding || item?.value?.isVectorGenerated;
 }
 
-  // get the source node object value
-  const sourceNodePathName = (item)=>{
-    const result =  props.nodes.find((data)=>{
-         return data?.id === item?.binding?.sourceNodeId;
-     });
-     return result;
-  };
+// get the source node object value
+const sourceNodePathName = (item)=>{
+  const aliaseData  = getAliasesData(item?.value?.value , props.inputMetaData);
+  const result =  props.nodes.find((data)=>{
+      return data?.id == aliaseData?.sourceNodeId;
+    });
+    return result;
+};
 
   // Navigate the binding source and open the control panel
   const handleBindNavigation = (e, item)=>{
@@ -342,11 +356,10 @@ const hasBinding = (item) => {
   // On Right Click open edit/delete popup
   const handleBindingRightClick = (event, item)=>{
     event.preventDefault();
-    // console.log("item=>", item);
      setBoundedPath(item?.path)
      props.setHidePopper(true);
      setTitle(item?.displayName);
-     const selectedUnitVal = item?.binding?.targetUnitValue;
+     const selectedUnitVal = item?.value?.unit_conversion?.targetUnitValue;
      item?.guiunit?.options.map((val, index) => {
          setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: selectedUnitVal === val && true }]);
      });
@@ -357,10 +370,27 @@ const hasBinding = (item) => {
 
 
   //get the completed bounded path
-  const boundedPathValue = (item)=>{
+  const boundedPathValue = (item) => {
+    let splitPath = item.path.split('.');
+    splitPath.push('isErrorMessages');
+    let errorPath = splitPath.join('.');
     const result = sourceNodePathName(item);
-    return `${result?.data?.label}.${item?.binding?.path}(${item?.binding?.unit_conversion?.sourceValue} ${item?.binding?.unit_conversion?.sourceUnit})`
-    
+    const aliaseData = getAliasesData(item?.value?.value, props.inputMetaData);
+    let errorPathIndex = pageErrorNodes.indexOf(errorPath);
+    if (aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL) {
+      if (errorPathIndex === -1) {
+        pageErrorNodes.push(errorPath);
+      }
+      setPropValue(modelData, errorPath, [ERRORS_MESSAGES['Required']]);
+    } else if (aliaseData !== "") {
+      if (errorPathIndex !== -1) {
+        pageErrorNodes.splice(errorPath, 1);
+      }
+      setPropValue(modelData, errorPath, []);
+    }
+    props.setErrorCounter(pageErrorNodes.length);
+    props.setShowError(pageErrorNodes.length ? true : false);
+    return `${result?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL} ${aliaseData?.sourceUnit})`
   };
 
   // Get data from binding component and update the json
@@ -371,9 +401,7 @@ const hasBinding = (item) => {
         setOpenSnack(true);
         return;
     }
-    const path = boundedPath?.split(".");
-    const sPath = boundpath?.split(".");
-    const sourceParamName = sPath[sPath.length -1];
+    setOpenDataBindingDialog(false);
     let pathWithOutNodeLabel;
     if(taskName !== "" && taskName !== undefined ){
         let taskIndex = boundpath.indexOf(taskName); 
@@ -385,37 +413,44 @@ const hasBinding = (item) => {
             pathWithOutNodeLabel = pathWithOutNodeLabel.slice(0, index) + pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
         }
     }
-    const value = {"sourceNodeId":sourceNodeId ? sourceNodeId : "",
-                   "path": pathWithOutNodeLabel ? pathWithOutNodeLabel : "",
-                   "targetUnitValue": data?.Unit ? data?.Unit : "",
-                   "unit_conversion":{
-                        "operator": data?.targetUnitOperatorValue ? data?.targetUnitOperatorValue : "" ,
-                        "operand": data?.targetUnitValue ? data?.targetUnitValue : data?.targetUnitValue === 0 ? 0 : "",
-                        "sourceUnit": sourceParamUnitValue ? sourceParamUnitValue : "",
-                        "sourceValue": sourceParamValue ? sourceParamValue : sourceParamValue === 0 ? 0 :"",
-                        "sourceParamName" : sourceParamName
-                    }
-                  };
-    updateBindingDataInJson(path, BINDING, value); 
-    handleIsDirty();
-    setUnitValue([]);
-    setOpenDataBindingDialog(false);
+    const keyValue = addBindingToMetaData(props.inputMetaData, props.setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue);
+    const newValue = {
+      "value": `[[${keyValue}]]`,
+      "unit_conversion": {
+          "operator": data?.targetUnitOperatorValue ? data?.targetUnitOperatorValue : "" ,
+          "operand": data?.targetUnitValue ? data?.targetUnitValue : data?.targetUnitValue === 0 ? 0 : "",
+          "targetUnitValue": data?.Unit ? data?.Unit : "",
+      },
+      "isVectorGenerated": false,
+      "isBinding": true
+  }
+  
+  const newPath = boundedPath?.split(".");
+  if(sourceParamValue !== EMPTY_VAL){
+    updateBindingDataInJson(newPath, "value", newValue);
+  }else{
+    updateBindingDataInJson(newPath, "value", newValue,true);
+  }
+  setUnitValue([]);
+  handleIsDirty();
 };
 
 // Calculate the unit conversion value
 const boundedValue= (item)=>{
-  if(item?.isVectorGenerated){
-      return item.value;
+  if(item?.value?.isVectorGenerated){
+      return item?.value?.value;
   }
   let outPut;
-  if(item?.binding?.unit_conversion?.sourceValue !== EMPTY_VAL && !isNaN(item?.binding?.unit_conversion?.operand) && item?.binding?.unit_conversion?.operator !== undefined && item?.binding?.unit_conversion?.operator !== "" && item?.binding?.unit_conversion?.operand !== undefined && item?.binding?.unit_conversion?.operand !== ""){
-      try{
-          outPut = eval(item?.binding?.unit_conversion?.sourceValue + item?.binding?.unit_conversion?.operator + parseFloat(item?.binding?.unit_conversion?.operand));
-      }catch(error){
-      };
-  }else{
-      outPut = item?.binding?.unit_conversion?.sourceValue;
-  }
+  const aliaseData  = getAliasesData(item?.value?.value , props.inputMetaData);
+  // Unit Conversion may require in future so ot removeing this code. 
+  // if(aliaseData?.sourceValue && aliaseData?.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
+  //     try{
+  //         outPut = evaluate(aliaseData.sourceValue + item?.value?.unit_conversion?.operator + parseFloat(item?.value?.unit_conversion?.operand));
+  //     }catch(error){
+  //     };
+  // }else{
+        outPut = aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL;
+  // }
   return outPut;
 };
 
@@ -454,6 +489,18 @@ const updateValue = (value, groupKey, valueKey, category, conditionalDelete = fa
       setTempText({ value: value, index: paramIndex, groupIndex: groupIndex });
     }, 100);
   }
+}
+
+const onEditBindingHandler = () => {
+  setOpenDataBindingDialog(true);
+}
+
+const onDeleteBindingHandler = () => {
+  const path = boundedPath?.split(".");
+  deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData);
+  deleteModelDataJson(path, VALUE, modelData);
+  setUnitValue([]);
+  handleIsDirty();
 }
 
   return {
@@ -496,7 +543,9 @@ const updateValue = (value, groupKey, valueKey, category, conditionalDelete = fa
     setParameter,
     updateValue,
     tempText,
-    setTempText
+    setTempText,
+    onEditBindingHandler,
+    onDeleteBindingHandler
   };
 };
 

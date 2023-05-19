@@ -5,10 +5,10 @@ import TaskNodeSvg from "../TaskNodeSvg";
 import PropTypes from "prop-types";
 import { taskNodeStates } from "../../../../../core/enums";
 import { SnackBarView } from "../../../../../components";
-import { ERROR, ROWS } from "../../../../../core/constants";
+import { ERROR, ROWS, MINMAXTOLERANCES } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import useTaskNode from "./useTaskNode";
-import { TASK_STATUS_FAILED, TASK_STATUS_CALCULATING, TASKID } from "./../../../../../core/constants";
+import { TASK_STATUS_FAILED, TASK_STATUS_CALCULATING, MMT_TASKID } from "./../../../../../core/constants";
 import { CurrentStep } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
 import { HvTypography } from "@hitachivantara/uikit-react-core";
@@ -101,6 +101,12 @@ const useStyles = makeStyles((theme) => ({
       marginTop: "4px",
     },
   },
+  selectedExecutedMinMaxNode: {
+    boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
+    "& $labelWrapper": {
+      marginTop: "4px",
+    },
+  },
   calculatingNode: {
     backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
     boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
@@ -157,8 +163,11 @@ const TaskNode = (props) => {
     snackMessage,
     setText,
     text,
-    handleKeyDown
-   } = useTaskNode(props);
+    handleKeyDown,
+    setCheckRightClick,
+    checkRightClick,
+    showBorder
+  } = useTaskNode(props);
 
   const { t } = useTranslation();
   const theme = useTheme();
@@ -193,15 +202,20 @@ const Spinner = styled.div`
 `;
 
   const classes = useStyles();
-
   let className = "";
   switch (true) {
     case props.data.taskState === taskNodeStates.Executed:
       className = `${classes.executedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}`;
       break;
-    case statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Uninitialized && props.data.taskId === TASKID:
-      className = `${classes.uninitializedStyle} ${props.selected ? classes.selectedExecutedNode : ""} ${classes.nodeWrapper}`;
+    case props.data.taskId === MMT_TASKID && statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Uninitialized:
+      className = `${classes.uninitializedStyle}  ${props.selected ? classes.selectedExecutedMinMaxNode : ""} ${classes.nodeWrapper}`;
       break;
+    case props?.data?.taskId === MMT_TASKID && statusData?.task_instance_execution[0]?.execution_status === undefined :
+      className = `${classes.uninitializedStyle} ${props.selected ? classes.selectedExecutedMinMaxNode : ""} ${classes.nodeWrapper}`;
+      break;  
+    case  props?.data?.taskId === MMT_TASKID && statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.New:
+      className = `${classes.notExecutedStyle} ${props.selected ? classes.selectedNotExecutedNode : ""}`; 
+      break;  
     case statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Calculating:
       className = `${classes.executedStyle} ${classes.calculatingNode}`;
       break;
@@ -212,7 +226,7 @@ const Spinner = styled.div`
     default:
       className = `${classes.notExecutedStyle} ${props.selected ? classes.selectedNotExecutedNode : ""}`;
   }
-  
+
   return (
     <>
         <div
@@ -261,14 +275,26 @@ const Spinner = styled.div`
           <textarea
             className={`${classes.labelWrapper} ${border ? classes.inputBorder : classes.borderNone}`}
             value={text}
+            onContextMenu={(event) =>{
+              if(event.button === 2){
+                setCheckRightClick(true)
+              } else {
+                setCheckRightClick(false)
+              }
+            }}
             placeholder={t("EnterLabel")}
             onClick={(e) => onClickEvnt(e)}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {setText(e.target.value)}}
             readOnly={disabled}
             onDoubleClick={() => onDoubleClick()}
             onKeyDown={(e) =>handleKeyDown(e)}
             maxlength="49"
-            onBlur={(e) => onBlurhandler(e)}
+            onBlur={(e) => {
+              if(!checkRightClick){
+                onBlurhandler(e)
+              }
+              else return showBorder(false)
+            }}
             rows={
               props?.data?.label?.length <= 16
                 ? ROWS.ONE_ROW
@@ -278,8 +304,7 @@ const Spinner = styled.div`
             spellCheck="false"
           />
         </div>
-     
-      <SnackBarView
+        <SnackBarView
         openSnack={openSnack}
         handleSnackClose={handleSnackClose}
         snackMessage={t(`${snackMessage}`)}

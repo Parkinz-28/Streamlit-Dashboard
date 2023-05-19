@@ -1,0 +1,114 @@
+import React from "react";
+import { makeStyles, useTheme } from "@mui/styles";
+import {
+  HvInput,
+  HvTooltip,
+  HvTypography,
+} from "@hitachivantara/uikit-react-core";
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { MAX_CHAR_CTRL_PANAL_INPUT } from "core/constants";
+import Binding from "./Binding";
+
+const useStyles = makeStyles((theme) => ({
+  parameterInputStyle: {
+    width: 100,
+    marginRight: "5px",
+    marginBottom: "5px",
+    display: "flex",
+  },
+  bindingStyle: {
+    textDecoration: "none",
+    backgroundColor: theme.hv.palette.semantic.sema7,
+  },
+  bindingIconStyles: {
+    minWidth: 30,
+    alignItems: "center",
+    display: "flex",
+    justifyContent: "center",
+    backgroundColor: theme.hv.palette.atmosphere.atmo8,
+    textDecoration: "none",
+    height: "34px",
+  },
+  bindingIconButtonStyles: {
+    paddingLeft: 15,
+    minWidth: 30,
+  },
+}));
+
+const InputParameterValue = (props) => {
+  const theme = useTheme();
+  const classes = useStyles();
+  const appStyles = defaultAppStyles();
+
+  const parameterValue = props.parameterValue;
+  const displayValue = props.displayValue;
+  const parameterValuseErrors = props.parameterValuseErrors;
+  const index = props.index;
+  const parameterName = props.parameterName;
+  const isBinding = props.isBinding;
+  const inputMetaData = props.inputMetaData;
+  const nodes = props.nodes;
+  const vectorGeneratorSource = props.vectorGeneratorSource;
+  const setVectorGeneratorSource = props.setVectorGeneratorSource;
+  const setInputMetaData = props.setInputMetaData;
+  const validateInput = props.validateInput;
+  let isLastInput = props.vectorGeneratorSource[props.parameterName]?.length-1 === index;
+  const hasValue = displayValue?.toString()?.length > 0;
+
+  return (
+    <div className={classes.parameterInputStyle}>
+      <Binding
+        hasBinding={isBinding}
+        parameterValue={parameterValue}
+        inputMetaData={inputMetaData}
+        parameterName={parameterName}
+        index={index}
+        nodes={nodes}
+        workspaceId={props.workspaceId}
+        vectorGeneratorSource={vectorGeneratorSource}
+        setVectorGeneratorSource={setVectorGeneratorSource}
+        setInputMetaData={setInputMetaData}
+        validateInput={validateInput}
+        modelInput={props.modelInput}
+        modelData={props.modelData}
+        deleteDataBinding={props.deleteDataBinding}
+        setSearchParams={props.setSearchParams}
+        handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
+        isDirty={props.isDirty}
+      />
+      <HvTooltip
+        title={
+          displayValue?.toString()?.length > MAX_CHAR_CTRL_PANAL_INPUT ? (
+            <HvTypography>{displayValue}</HvTypography>
+          ) : (
+            ""
+          )
+        }
+      >
+        <HvInput
+          autoFocus={isLastInput && !hasValue}
+          style={{
+            borderColor: parameterValuseErrors?.[parameterName]?.includes(index)
+              ? theme.hv.palette.accent.acce3
+              : "",
+            width: 70,
+            background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""}`,
+          }}
+          value={displayValue}
+          className={`${appStyles.inputDefaultStyle}`}
+          disableClear
+          readOnly={isBinding}
+          onChange={(evt) =>
+            props.onParameterInputValueChange(evt, parameterName, index)
+          }
+          onBlur={(evt) => {
+            if (!isBinding) {
+              props.onParameterInputValueChange(evt, parameterName, index);
+            }
+          }}
+        ></HvInput>
+      </HvTooltip>
+    </div>
+  );
+};
+export default InputParameterValue;

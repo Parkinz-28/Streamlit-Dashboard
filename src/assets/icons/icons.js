@@ -37,6 +37,8 @@ import TimeMini from "./TimeMini.svg";
 import Value from "./Value.svg";
 import Valves from "./Valves.svg";
 import VectorGenerator from "./VectorGenerator.svg";
+import VectorGenerated from "./VectorGenerated.svg";
+import VectorGeneratedDisabled from "./VectorGeneratedDisabled.svg";
 import Version from "./Version.svg";
 import Warning from "./Warning.svg";
 import ComputingTask from "./ComputingTask.svg";
@@ -57,6 +59,7 @@ import Bind from "./Bind.svg";
 import BindTitle from "./Bind-title.svg";
 import Duplicate from "./Duplicate.svg";
 import AtTheRate from "./AtTheRate.svg";
+import List from "./Shape.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -103,6 +106,8 @@ export const ICONS = {
   VALUE: Value,
   VALVES: Valves,
   VECTORGENERATOR: VectorGenerator,
+  VECTORGENERATED: VectorGenerated,
+  VECTORGENERATEDDISABLED:VectorGeneratedDisabled,
   VERSION: Version,
   WARNING: Warning,
   COMPLETED: Completed,
@@ -117,5 +122,6 @@ export const ICONS = {
   BIND: Bind,
   BINDTITLE: BindTitle,
   DUPLICATE: Duplicate,
-  ATTHERATE: AtTheRate
+  ATTHERATE: AtTheRate,
+  LIST: List
 };

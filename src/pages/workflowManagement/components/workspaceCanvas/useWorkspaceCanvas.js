@@ -2,29 +2,34 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { useEdgesState, useNodesState } from "reactflow";
-import { taskNodeTypes } from "../../../../core/enums";
+import { taskNodeTypes, taskExecutionStatus } from "../../../../core/enums";
 import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
-import { SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN } from "../../../../core/constants";
+import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT, MMT_TASKID} from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance,saveButton, setTaskNodeFunc } from "../../useWorkspaceManagementSlice";
+import { checkCopiedNodeStatus,setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState} from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
 import { STAGE, STUDY } from "../../../../core/constants";
+import CustomEdge from "../workspaceEdges/customEdge";
 import { NumberRegex} from "../../../../core/utilities/regex";
+
 const nodeTypes = {
   text: planeTextNode,
   task: TaskNode,
 };
 
+const edgeTypes = {
+  customEdge:CustomEdge
+}
 const useWorkspaceCanvas = (props) => {
   const reactFlowWrapper = useRef(null);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [study, setStudy] = useState();
   const [nodes, setNodes, onNodesChange] = useNodesState(props.currentWorkspace.nodes);
-  const [edges, setEdges] = useEdgesState(props.currentWorkspace.edges);
+  const [edges, setEdges,onEdgesChange] = useEdgesState(props.currentWorkspace.edges);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
   const [addText, setAddText] = useState(false);
   const [openDrawer, setOpenDrawer] = useState(false);
@@ -43,7 +48,7 @@ const useWorkspaceCanvas = (props) => {
   const [selection, setSelection] = useState(0);
   const [index, setIndex] = useState(0);
   const [taskNodeText, setTaskNodeText] = useState("")
-  const [taskNodeId, setTaskNodeId] = useState("")
+  const [taskNodeId, setTaskNodeId] = useState("");
   const [taskNodeStatus, setTaskNodeStatus] = useState();
   const [contextNode, setcontextNode] = useState()
   const [deleteNodeConfirmation, setDeleteNodeConfirmation] = useState(false)
@@ -55,6 +60,7 @@ const useWorkspaceCanvas = (props) => {
   const [isDirty, setIsDirty] = useState(false);
   const [dataBindingNodes, setDataBindingNodes] = useState(props?.currentWorkspace?.workspace_jsonb?.nodes);
   const [selectedStudyIndex, setSelectedStudyIndex] = useState(-1);
+  const [navigationNode, setNavigationNode] = useState();
   const Navigate = useNavigate();
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? SIMPLE_POPPER : undefined;
@@ -62,6 +68,7 @@ const useWorkspaceCanvas = (props) => {
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [contextEvent,setContextEvent] = useState();
+  const [isSelectedNode,setIsSelectedNode] = useState('');
   const initialClickedData = {
     isDrawerClicked: false,
     isTextLabelClicked: false,
@@ -70,8 +77,24 @@ const useWorkspaceCanvas = (props) => {
     isStudyClicked: false,
     isNodeRightClicked: false
   }
-  const [clicked, setClicked] = useState(initialClickedData)
+  const [clicked, setClicked] = useState(initialClickedData);
 
+  
+  useEffect(() => {
+    if (isDirty) {
+      window.addEventListener("beforeunload", handleLeavePage);
+    }
+
+    return () => { window.removeEventListener('beforeunload', handleLeavePage); }
+
+  }, [isDirty])
+
+  // function to check for dirty and display popup when user tries to refresh page
+  const handleLeavePage = (e) => {
+    var confirmationMessage = t("WorkspaceDirtyWarningMsg");
+    e.returnValue = confirmationMessage;
+    return confirmationMessage;
+  }
   useEffect(() => {
     if (workSpaceSliceInfo.projectIconClick && !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
       setConfirmationDialog(true);
@@ -85,14 +108,20 @@ const useWorkspaceCanvas = (props) => {
   },[workSpaceSliceInfo.projectIconClick,workSpaceSliceInfo.isControlPanelChangesSaved])
 
   const keydownHandler = (event) => {
-    if(!props.isProjectArchived){
-      if(event.ctrlKey && event.key.toLowerCase() === "s") {
+    if(!props.isProjectArchived) {
+      if(event?.ctrlKey && event?.key?.toLowerCase() === "s"){
         event.preventDefault();
         reactFlowWrapper.current.focus();
         if(openConfirmationDialog){
           handleSaveConfirmation();
           setConfirmationDialog(false);
-        }else{
+        }
+        if(props.saveButton === true && isDirty === true){
+          setTimeout(() => {
+            workSpaceSliceInfo.saveDraftFunction()
+          }, 10)
+        }
+        else{
           if(!props.saveButton){
             handleSaveClick();
           }
@@ -100,6 +129,7 @@ const useWorkspaceCanvas = (props) => {
       }
     }
   };
+
 
   useEffect(() => {
     if (props.selectedStudies !== undefined) {
@@ -150,19 +180,21 @@ const useWorkspaceCanvas = (props) => {
   },[isDirty])
   
   useEffect(() => {
+
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
+      dispatch(setCanvasInstance(reactFlowInstance));
+      dispatch(removeUnsavedEdges(undoUnsavedBindingConnections));
+      dispatch(saveButton(props?.setSaveButton));
+      dispatch(setTaskNodeFunc(setTaskNodeStatus))
 
       const allTaskNodes = JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb }))
-      dispatch(setCanvasInstance(reactFlowInstance));
-      dispatch(saveButton(props?.setSaveButton))
-      dispatch(setTaskNodeFunc(setTaskNodeStatus))
 
       setnextNodeId(allTaskNodes.nextNodeId)
 
       const addCustom = allTaskNodes.nodes.map(
         element =>
         (
-          { ...element, data: { ...element.data ,textNodeHandler, setTaskNodeText, setTaskNodeId, setTaskNodeStatus } })
+          { ...element, data: { ...element.data ,textNodeHandler, setTaskNodeText, setTaskNodeId, setTaskNodeStatus,setOpenContext } })
       )
 
       const newWorkSpaceObj = {
@@ -235,7 +267,8 @@ const useWorkspaceCanvas = (props) => {
               setSaveButton: props.setSaveButton,
               setTaskNodeStatus,
               taskNodeStatus,
-              copiedFrom:node?.data?.copiedFrom
+              copiedFrom:node?.data?.copiedFrom,
+              setOpenContext
             },
           };
         })
@@ -259,7 +292,11 @@ const useWorkspaceCanvas = (props) => {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
-
+      const resetDefaults = () => {
+       setClicked(prevState => ({
+       ...initialClickedData
+        }))
+       };
   useEffect(() => {
     if(taskNodeStatus){
       let tempBindData = nodes;
@@ -314,7 +351,6 @@ const useWorkspaceCanvas = (props) => {
         }
         setTextNodeId(nodeId);
       }
-
     });
 
   const unSelectAllNodes = () => {
@@ -342,16 +378,25 @@ const useWorkspaceCanvas = (props) => {
 
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
-    if(isDirty === true) {
+    if (isDirty === true && isSelectedNode != node.id) {
+      let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e)=> (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? {...e, selected: true} : {...e, selected: false}));
+      reactFlowInstance.setNodes(nodeHighlightArray);
       setConfirmationModalTrue();
       setClicked(prevState => ({
         ...initialClickedData,
         isNodeClicked: true
-      }))
+      }));
+      if(node){
+        const selectedNode = nodes.find(i => node.id === i.id);
+        setNavigationNode(selectedNode);
+      }
     }
     else {
-      props.setSearchParams({expand: node?.data?.label.toLowerCase()})
-      props.nodeSelection(node);
+      if (node.type !== taskNodeTypes.text) {
+        setIsSelectedNode(node.id);
+        props.setSearchParams({ expand: node?.data?.label.toLowerCase() })
+        props.nodeSelection(node);
+      }
       if (node.type === taskNodeTypes.text) {
         event.preventDefault();
         event.stopPropagation();
@@ -377,12 +422,22 @@ const useWorkspaceCanvas = (props) => {
     event.dataTransfer.dropEffect = DROP_EFFECT;
   }, []);
 
+  const handlePanelMovement =()=>{
+   setPanel(false)
+    if (workSpaceSliceInfo.isControlPanelChangesSaved === true) {
+      setConfirmationModalTrue();
+    }
+    if(workSpaceSliceInfo.isControlPanelChangesSaved === false){
+    props.setSearchParams({});
+    }
+  }
   const onNodeDrag = useCallback((event) => {
     event.preventDefault();
     props.setSaveButton(false);
-    setOpenContext(false)
-    setAnchorEl(null)
-  }, []);
+    setOpenContext(false);
+    setAnchorEl(null);
+    handlePanelMovement();
+  }, [workSpaceSliceInfo.isControlPanelChangesSaved]);
 
   const onDrop = (
     (event) => {
@@ -396,7 +451,7 @@ const useWorkspaceCanvas = (props) => {
 
       //This function for getting the last number of the label and push it into the array
       const getNumberFromLabel = (label, array) => {
-        lastNumber = label.match(/\d+$/);
+        lastNumber = label.match(/[1-9][0-9]*/);
         if (lastNumber !== null) {
           array.push(parseInt(lastNumber[0]));
         }
@@ -481,8 +536,25 @@ const useWorkspaceCanvas = (props) => {
   const onSave = useCallback((handleSaveCallback) => {
     if (reactFlowInstance) {
       const flow = reactFlowInstance.toObject();
+
+      const newEdgesArray = []
+      flow.edges.map((data) => {
+        const newEdgeData = {
+          id: data.id,
+          type: data.type,
+          count: data.count,
+          source: data.source,
+          target: data.target,
+          isSaved: true,
+          markerEnd: data.markerEnd
+        }
+        newEdgesArray.push(newEdgeData)
+      })
+
+      reactFlowInstance.setEdges(newEdgesArray)
+
       if (handleSaveCallback)
-        handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
+        handleSaveCallback(flow.nodes, newEdgesArray, flow.viewport);
     }
   }, [reactFlowInstance])
 
@@ -511,6 +583,17 @@ const useWorkspaceCanvas = (props) => {
         },
       },
     }).then(res => {
+      //setting nodes again to remove copidFrom from the existing nodes on canvas
+  
+      let newNodeData = res?.data?.fun_insert_task_instance[0]?.workspace_jsonb?.nodes
+      const newData = newNodeData.map(
+        element =>
+        (
+          { ...element, data: { ...element.data, textNodeHandler, setTaskNodeText, setTaskNodeId, setTaskNodeStatus } })
+      )
+      reactFlowInstance.setNodes(newData)
+
+
       setVariant(SUCCESS);
       setSnackMessage(t("WorkspaceSuccessMsg"));
       dispatch(setWorkSpaceMsg({ workSpaceMsg: t("WorkspaceSuccessMsg"), showWorkSpaceMsg: true, variant: SUCCESS }));
@@ -541,12 +624,12 @@ const useWorkspaceCanvas = (props) => {
   *This function is created to set the position of the context menu and to set the openContext to true.
   */
   const setPositionAndOpenContextMenu = (e,node) => {
-      setPosition({ x: e.clientX, y: e.clientY })
-      setOpenContext(true)
-      setTaskNodeId(node.id)
-      setTaskNodeText(node.data.label);
+    setPosition({ x: e.clientX, y: e.clientY })
+    setOpenContext(true)
+    setTaskNodeId(node.id)
+    setTaskNodeText(node.data.label);
   }
-
+  
   //on opening context menu previous states will be saved to the state
   const contextHandler = (e, node) => {
 
@@ -564,16 +647,16 @@ const useWorkspaceCanvas = (props) => {
     }
 
     if (node.type === NODE_TASK) {
-        if(isDirty){
-          setConfirmationModalTrue();
-          setClicked(prevState => ({
-            ...initialClickedData,
-            isNodeRightClicked: true
-          }))
-        }
-      else{
-        setPositionAndOpenContextMenu(e,node);
+      if(isDirty){
+        setConfirmationModalTrue();
+        setClicked(prevState => ({
+          ...initialClickedData,
+          isNodeRightClicked: true
+        }))
       }
+    else{
+      setPositionAndOpenContextMenu(e,node);
+    }
     }
   }
 
@@ -603,7 +686,7 @@ const useWorkspaceCanvas = (props) => {
     let lastNumber = ''
 //for getting the last number from the end of the string of task node label
     const getNumberFromLabel = (label, array) => {
-      lastNumber = label.match(/\d+$/);
+      lastNumber = label.match(/[1-9][0-9]*/);
       if (lastNumber !== null) {
         array.push(parseInt(lastNumber[0]));
       }
@@ -622,7 +705,7 @@ const useWorkspaceCanvas = (props) => {
     let maxValOFNode = Math.max.apply(Math, allTaskArray);
     let maxValOfAllNodes = Math.max.apply(Math, allNodesLabel);
 
-    let labelWithNoNumber = copiedNodeDetails?.data?.label?.replace(NumberRegex, '');
+    let labelWithNoNumber = copiedNodeDetails.data.label.replace(NumberRegex, '');
     let newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1}`;
 
 
@@ -631,6 +714,8 @@ const useWorkspaceCanvas = (props) => {
         newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOfAllNodes + 1}`;
       }
     })
+
+    let checkCopiedId = copiedNodeDetails?.data?.copiedFrom
 
     const newNode = {
       id: nodeId,
@@ -644,25 +729,61 @@ const useWorkspaceCanvas = (props) => {
         taskName: copiedNodeDetails.data.taskName,
         description: copiedNodeDetails.data.description,
         workspaceId: copiedNodeDetails.data.workspaceId,
-        copiedFrom: copiedNodeDetails.id,
+        copiedFrom: checkCopiedId? checkCopiedId :copiedNodeDetails?.id,
         setTaskNodeStatus,
-        version:copiedNodeDetails.data.version
+        version:copiedNodeDetails.data.version,
+        current_status: copiedNodeDetails.data.taskId != MMT_TASKID ? taskExecutionStatus.New : copiedNodeDetails.data.current_status 
       },
     };
     reactFlowInstance.addNodes(newNode);
     setShowPaneContext(false)
     setnextNodeId(nextNodeId + 1)
     props.setSaveButton(false)
+
+    //COPY EDGES FOR DATABINDING IF COPIED NODE HAVE BINDINGS AND EDGES
+    const getAllEdges = reactFlowInstance?.getEdges()
+    const edgeDetails = `t${copiedNodeDetails?.id}`
+    getAllEdges.map((data) => {
+      if (data?.id) {
+        let edgeId = data.id;
+        const foundEdgeId = data?.id?.substring(0, data.id.indexOf("-"));
+        if (edgeId.indexOf(edgeDetails) > -1 && edgeDetails === foundEdgeId) {
+          let newEdgeObject = {
+            id: `t${nodeId}-s${data.source}`,
+            type: data.type,
+            count: data.count,
+            source: data.source,
+            target: nodeId,
+            isSaved: true,
+            markerEnd: data.markerEnd
+          }
+          reactFlowInstance?.addEdges(newEdgeObject)
+        }
+      }
+    })
+    reactFlowWrapper.current.focus();
+    dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED))
   }
-//for deleting text and task nodes.
-  const deleteNodes = (nodeID) => {
-    reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID))
-    props.setSaveButton(false)
-    setOpenContext(false)
-    setAnchorEl(false)
-    props.setSearchParams({})
-    setPanel(false)
-  }
+//for deleting text and task nodes
+const deleteNodes = (nodeID) => {
+  reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID));
+  const getAlledges = reactFlowInstance?.getEdges();
+  let sourceEdgeID = `t${taskNodeId}`
+  let foundEdges = getAlledges.filter((data) => data?.id !== undefined && `${data?.id?.slice(0, 2)}` === sourceEdgeID);
+//deleting edges of taget node if any are present
+  let someArray = getAlledges?.filter(function (obj) {
+    return !this.has(obj.id);
+  }, new Set(foundEdges?.map(obj => obj.id)));
+
+  reactFlowInstance?.setEdges(someArray);
+
+  props.setSaveButton(false);
+  setOpenContext(false);
+  setAnchorEl(false);
+  props.setSearchParams({});
+  setPanel(false);
+  reactFlowWrapper.current.focus();
+}
 
   const handleDropdownClick = (event, item) => {
     if (item.id === 2) {
@@ -674,7 +795,28 @@ const useWorkspaceCanvas = (props) => {
     }
     //for deleteing task nodes
     if (item.id === 6) {
-      setDeleteNodeConfirmation(true)
+      const getAlledges = reactFlowInstance?.getEdges()
+      let sourceEdgeID = `s${taskNodeId}`
+      let foundEdges = getAlledges.filter((data) => data?.id!== undefined && `s${data?.id?.match(/\d+$/)}` === sourceEdgeID)
+      if (foundEdges.length > 0) {
+        dispatch(conformationPopUpState({
+          popupMessage:"deleteDependencyMessage",
+          popupTitle:"deleteDependencyTitle",
+          defaultButton:true,
+          showCancelButton:true,
+          closePopup:true
+        }))
+        setDeleteNodeConfirmation(true)
+        // 
+      } else {
+        dispatch(conformationPopUpState({
+          popupMessage: "DeleteNodeWarning",
+          popupTitle: "Confirmation",
+          defaultButton: false
+        }))
+        setDeleteNodeConfirmation(true)
+      }
+      reactFlowWrapper.current.focus();
     }
     //copying the taks node
     if (item.id === 4) {
@@ -693,10 +835,14 @@ const useWorkspaceCanvas = (props) => {
 
   //confirmation ok popup for deleting node
   const deletNodeConfirmation = () => {
-    deleteNodes(taskNodeId)
-    setVariant(SUCCESS);
-    setSnackMessage(t("taskDeleted"));
-    setOpenSnack(true);
+    if (workSpaceSliceInfo.conformationPopUpState.closePopup === true) {
+      return
+    } else {
+      deleteNodes(taskNodeId)
+      setVariant(SUCCESS);
+      setSnackMessage(t("taskDeleted"));
+      setOpenSnack(true);
+    }
   }
   //confirmation close popup for deleting node
   const deleteNodeConfirmationClose = () => {
@@ -733,12 +879,21 @@ const useWorkspaceCanvas = (props) => {
   const textNodeHandler = (e, data) => {
     if(!props.isProjectArchived){
     props.setSaveButton(false)
-    setNodeText(e.target.value)
+    var val=e.target.value.length
+    if(val < MAX_TEXT_LIMIT){   
+      setNodeText(e.target.value.trim())  
+    }
     }
   }
   const studyOrStageChange = (label) => {
     setStudyOrStageLabel(label)
     setConfirmationDialog(true);
+  }
+
+  const undoUnsavedBindingConnections = () => {
+    const getAllEdges = reactFlowInstance?.getEdges()
+    const checkSavedOrNot = getAllEdges.filter(x => x.isSaved === true);
+    reactFlowInstance?.setEdges(checkSavedOrNot)
   }
 
   // handle Save confirmation Dialog  and save the workspace details
@@ -749,41 +904,55 @@ const useWorkspaceCanvas = (props) => {
       unSelectAllNodes();
       if(openDrawer === false && clicked.isDrawerClicked) {
         setOpenDrawer(true);
+        resetDefaults()
       } 
       else if(openContext === false && clicked.isNodeRightClicked){
         const selectedNode = nodes.find((e) => e.selected === true)
         setPositionAndOpenContextMenu(contextEvent,selectedNode)
+        resetDefaults()
       }
       else if(clicked.isTextLabelClicked) {
         setAddText(true)
+        resetDefaults()
       }
       else if(clicked.isStageClicked) {
         props.setStage(stageData);
         props.setStudyFlag(!props.studyFlag);
+        props.setSaveButton(true);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}`)
+        resetDefaults()
       }
-      else if(clicked.isNodeClicked) {
-        const selectedNode = nodes.find((e) => e.selected === true)
-        props.setSearchParams({expand: selectedNode.data.label.toLowerCase()})
+      else if (clicked.isNodeClicked) {
+        if(navigationNode?.type === "text"){
+          props.setSearchParams({})
+        } else {
+          setIsSelectedNode(navigationNode.id);
+          props.setSearchParams({ expand: navigationNode?.data?.label?.toLowerCase() });
+        }
+        resetDefaults()
       }
       else if(clicked.isStudyClicked) {
         setSelection(index);
         props.setStudyId(study.study_id);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
+        resetDefaults()
       }
     }
     else {
       handleSaveClick();
+      props.setSearchParams({});
+      setPanel(false);
+      unSelectAllNodes();
       if (studyOrStageLabel === STAGE) {
         props.setStage(stageData);
+        props.setStudyFlag(!props.studyFlag)
       }
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
         props.setStudyId(study.study_id);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
+        props.setStudyFlag(!props.studyFlag)
       }
-      props.setStudyFlag(!props.studyFlag)
-
     }
     if (workSpaceSliceInfo.projectIconClick) {
       Navigate(`/${ROUTECONTANT.PROJECT}`)
@@ -791,12 +960,16 @@ const useWorkspaceCanvas = (props) => {
     dispatch(setProjectIconClick(false));
     setIsDirty(false);
     dispatch(setControlPanelStatus(false));
+    undoUnsavedBindingConnections()
   }
 
   // handle cancel confirmation Dialog Close and refetch the workspace details
   const confirmationDialogClose = () => {
     if (isDirty === true) {
       setConfirmationDialog(false);
+    } 
+    else if(workSpaceSliceInfo.copiedNodeStatus === COPIEDNOTSAVED) {
+      setConfirmationDialog(false)
     }
     else {
       props.setSaveButton(true)
@@ -817,11 +990,15 @@ const useWorkspaceCanvas = (props) => {
   }
 
   function useCloseIfOutsideWindow(ref) {
+    const NodeType = contextNode?.type !==NODE_TEXT
     useEffect(() => {
 
       function handleClickOutside(event) {
         if (ref.current && !ref.current.contains(event.target) && addText === true) {
           setAddText(false)
+        }
+        if(ref.current && !ref.current.contains(event.target) && !NodeType){
+          setAnchorEl(false)
         }
       }
       document.addEventListener("mousedown", handleClickOutside);
@@ -851,15 +1028,16 @@ const useWorkspaceCanvas = (props) => {
     }
   }
 
-
   return {
     reactFlowWrapper,
     addTextNode,
     nodes,
     edges,
     onNodesChange,
+    onEdgesChange,
     setReactFlowInstance,
     nodeTypes,
+    edgeTypes,
     proOptions,
     addText,
     setAddText,

@@ -1,4 +1,4 @@
-import { PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES } from '../constants';
+import { PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars } from './vectorValidation';
 
@@ -16,6 +16,49 @@ export function createParameters(dataModel, output, taskName) {
         path += "." + element['displayName'];
         for (const propKey in element) {
           let name = element['displayName'];
+          if (typeof element[propKey] === OBJECT) {
+            if (propKey === GUIUNIT) {
+              if (output[name] === undefined) {
+                output[name] = { GUIUNIT: element[propKey].guiunit }
+              }
+              else {
+                output[name].guiunit = element[propKey].value;
+              }
+            }
+            else if (propKey === VALUE
+              || element[propKey].ui_type == DROPDOWN
+              || element[propKey].ui_type == CHECKBOX) {
+              if (output[name] === undefined) {
+                output[name] = { VALUE: element[propKey].value, path, "value_type": element[propKey].value_type }
+              }
+              else {
+                output[name].value = element[propKey].value;
+              }
+            }
+
+          }
+        }
+      }
+    }
+
+  }
+}
+
+// Get parameter for binding
+export function createParametersForBinding(dataModel, output, taskName) {
+  for (const key in dataModel) {
+    let path = taskName;
+    const element = dataModel[key];
+    if (typeof element === OBJECT) {
+      if (element.type === GROUP) {
+        path += "." + key;
+        createParametersForBinding(element, output, path);
+      }
+      else if (element.type === PARAMETER) {
+        path += "." + key;
+        for (const propKey in element) {
+          let dName = path.split(".");
+          let name = dName[dName.length -1];
           if (typeof element[propKey] === OBJECT) {
             if (propKey === GUIUNIT) {
               if (output[name] === undefined) {
@@ -132,7 +175,7 @@ export const isVectorHasAllValidEntries = (input, isComplexAllowed) => {
 }
 
 export const getRequiredError = (value, errorRule) => {
-  if (value?.length === 0 || value == null || value == undefined) {
+  if (value?.length === 0 || value == null || value == undefined || value === EMPTY_VAL) {
     return [ERRORS_MESSAGES[errorRule.messageKey]];
   }
   return [];
@@ -175,12 +218,7 @@ export const getRangeCheckError = (value, errorRule) => {
 
 export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
   let errors = [];
-  let isTypeVerified = false;
-  if(item.binding && Object.keys(item.binding).length) {
-    return [];
-  }
-  if (hasAnEntry(item.value)) {
-    isTypeVerified = true;
+  if (hasAnEntry(item.value) && !item.hasOwnProperty('validation_rules')) {
     const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired);
     if (InputTypeCheckError.length > 0) {
       errors = [...errors, InputTypeCheckError]
@@ -197,7 +235,7 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
           }
           break;
         case 'InputCheck':
-          if (!isTypeVerified) {
+          if(hasAnEntry(item.value) && item.value !== EMPTY_VAL){
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, InputCheckerrors]
@@ -241,4 +279,19 @@ export const isDimensionErrorExist = (displayJson, path) => {
   }
 
   return [];
+}
+
+export const getParameterByName = (parameterName, inputModel) => {
+  let outputParamObject = {};
+  Object.values(inputModel).forEach((item, index) => {
+    if (item.type == GROUP) {
+      let param = item.nodes;
+      param.forEach((items) => {
+        if (items.type == PARAMETER && items.displayName === parameterName) {
+          outputParamObject = items
+        }
+      });
+    }
+  });
+  return outputParamObject
 }

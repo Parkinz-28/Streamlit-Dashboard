@@ -12,20 +12,63 @@ mutation CreateWorkSpace($objects:[workspace_insert_input!]!)
 }`;
 
 
-export const UPDATE_WORKSPACE = gql`mutation UpdateWorkSpaceJSON($workspaceid : Int!,$workspacejson:jsonb) {
-    update_workspace(where: {workspace_id:{_eq:$workspaceid}},
-    _set:{workspace_jsonb: $workspacejson}
-    )
-    {
-      returning{
-        workspace_id
-      }
-    }
-  }`;
+export const UPDATE_WORKSPACE = gql`mutation SaveWorkspaceDetail($workspaceid: Int!, $workspacejson: jsonb!) {
+  fun_insert_task_instance(args: {workspaceid: $workspaceid, workspacejsonb: $workspacejson})
+  {
+    workspace_id
+    workspace_jsonb
+  }
+}`;
   export const REQUEST_CANCELLATION = gql`
 mutation Request_Cancellation($workspaceid: Int!, $taskinstanceid: Int!) {
   fn_request_cancellation(args: {workspaceid: $workspaceid, taskinstanceid: $taskinstanceid}) {
     execution_id
     execution_status
   }
+}`
+
+export const SAVE_DRAFT_DATA = gql`
+mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $inputjsonbui: jsonb!,$input_metadata:jsonb!) {
+  fn_save_draft(args: {workspaceid: $workspace_id, taskinstanceid: $task_instance_id,
+    inputjsonbui: $inputjsonbui,inputmetadata:$input_metadata}) {
+      current_status
+      prev_execution_out_jsonb
+      prev_execution_status
+      in_jsonb
+      out_jsonb
+      in_metadata
+      is_vector_validation
+    }
+  }`
+
+
+export const SAVE_DRAFT_NEW_CALCULATION = gql`
+  mutation NewCalculation($workspace_id : Int!,$task_instance_id:Int! )
+  {
+  fn_new_calculation(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id})
+  {
+    task_instance_id,
+    current_status
+    prev_execution_out_jsonb
+    prev_execution_status
+    in_jsonb
+    out_jsonb
+    in_metadata
+    is_vector_validation
+  }
+}`
+
+export const DISCARD_DRAFT_CHANGES = gql`
+mutation DiscardDraft($workspace_id : Int!,$task_instance_id:Int! )
+{
+fn_discard_draft(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id})
+{
+  current_status
+  prev_execution_out_jsonb
+  prev_execution_status
+  in_jsonb,
+  out_jsonb,
+  in_metadata
+  is_vector_validation
+}
 }`

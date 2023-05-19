@@ -3,7 +3,8 @@ import { splitByChar } from './misc';
 
 let totalRows = 0, totalColumns = 0;
 export function isVectorSizeValid(value){
-  let type = getVectorType(value);
+  let temp= trimSpecialchars(value);
+  let type = getVectorType(temp);
   switch(type){
     case vectorType.ROWSCOLUMNS: 
       if(isRowColumnSizeValid(value)){
@@ -41,7 +42,7 @@ function isRowColumnSizeValid (input){
   if(checkRowSize(inputRowLength)){
     isError = true;
   }
-  input.split(';').forEach((s) => {
+  splitByChar(input,';').forEach((s) => {
    let inputColumnsLength= getLength(',',s);
       if(totalColumns === 0){
         totalColumns =inputColumnsLength;
@@ -78,12 +79,14 @@ const checkColSize = (currentColLength) => {
  
 
 export const trimSpecialchars = (value) => { 
-  if(value[value.length -1 ] === ';'){
-    value = value.replace(/;$/,'');
-  }else if(value[value.length -1 ] === ','){
-    value = value.replace(/,$/,'');
+  if(value && value.length > 0){
+    if(value[value.length -1 ] === ';'){
+      value = value.replace(/;$/,'');
+    }else if(value[value.length -1 ] === ','){
+      value = value.replace(/,$/,'');
+    }
   }
-  return value;
+    return value;
 }
 
 //Below function checks the type of vector value
@@ -108,4 +111,3 @@ export function getVectorType(input){
     }
   return result;
 }
-
