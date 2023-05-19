@@ -95,6 +95,11 @@ export const workspaceManagementSlice = createSlice({
         updateArresterInputValue:(state,action)=>{
             const {key,inputvalue,itemKey} = action.payload;
             state.arrestInputJSON.input[key][itemKey].value = inputvalue;
+            state.currentSharingParam?.map(([csParamKey,csParamValue]) => {
+                if (csParamKey === key) {
+                    csParamValue[itemKey].value = inputvalue
+                }
+            })
         },
         setGenerateArresterData: (state,action) => {
             state.generateArresterData = action.payload;
@@ -116,6 +121,11 @@ export const workspaceManagementSlice = createSlice({
         updateCurrentSharingParams : (state,action) => {
             const {key,inputvalue,itemKey} = action.payload;
             state.siplandliplinputs.input[key][itemKey].value = inputvalue;
+            state.currentSharingParam?.map(([csParamKey,csParamValue]) => {
+                if (csParamKey === key) {
+                    csParamValue[itemKey].value = inputvalue
+                }
+            })
         },
         setCurrentParamErrors:(state,action) => {
             const {index,isError} = action.payload;

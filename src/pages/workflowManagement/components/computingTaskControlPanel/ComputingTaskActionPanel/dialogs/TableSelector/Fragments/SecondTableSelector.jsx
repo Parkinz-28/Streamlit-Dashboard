@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { makeStyles } from "@mui/styles";
 import { useDispatch, useSelector } from 'react-redux';
-import { setInsertValueButtonDisable, setIsDirtyArresterTable } from 'pages/workflowManagement/useWorkspaceManagementSlice';
+import { setIsDirtyArresterTable } from 'pages/workflowManagement/useWorkspaceManagementSlice';
 import useArresterTable from '../useArresterTable';
 import { t } from 'i18next';
 import { HvButton, HvDropdown, HvInput, HvRadio, HvTypography,
@@ -10,10 +10,8 @@ import { HvButton, HvDropdown, HvInput, HvRadio, HvTypography,
   HvTableRow,
   HvTableCell,
   HvTableBody,
-  HvContainer,
   HvPagination,
   useHvData,
-  useHvGlobalFilter,
   useHvPagination,
   HvTableHead,
   HvTableHeader,
@@ -21,12 +19,13 @@ import { HvButton, HvDropdown, HvInput, HvRadio, HvTypography,
   HvWarningText
 } from '@hitachivantara/uikit-react-core';
 import { ICONS } from 'assets/icons/icons';
+import { checkEmptyval } from '../CurrentSharing/CurrentSharingUtils';
+import { ENERGYFACTOR } from 'core/constants';
 
 const useStyles = makeStyles((theme)=>({
   firstLayout:{
     display: 'flex',
     flexDirection: 'row',
-    width: 1050,
     height: 90,
     border: '1px solid #E8E8E8',
     borderRadius: 4,
@@ -178,9 +177,19 @@ const useStyles = makeStyles((theme)=>({
       top: 150,
     }
   },
-  radioButton:{
-    display:'flex',
-    justifyContent:'center'
+  radioButton: {
+    display: 'flex',
+    justifyContent: 'center'
+  },
+  urefMinStyles: {
+    display: 'flex',
+    flexDirection: 'row',
+    marginTop: '1rem'
+  },
+  urefMinLabel: {
+    fontWeight: 600,
+    fontSize: 12,
+    paddingRight: '0.5rem'
   }
 }))
 const SecondTableSelector = (props) => {
@@ -190,15 +199,17 @@ const SecondTableSelector = (props) => {
   const [data, setData] = useState();
   const dispatch = useDispatch();
   const [headerValues, setHeaderValues] = useState();
-  const {updateValueForCurrentSharingParam,validationCheckCurrentParams} = useArresterTable();
+  const {updateValueForCurrentSharingParam,validationCheckCurrentParams,onGenerateClick} = useArresterTable();
   const [checkedIndex,setCheckedIndex] = useState(null);
+  const [urefmin,setUrefMin] = useState();
 
   useEffect(() => {
-    if (getArresterTableData && workSpaceSliceInfo?.generateArresterData?.length > 0) {
-      setData([...workSpaceSliceInfo.generateArresterData])
-      setHeaderValues(Object.keys(workSpaceSliceInfo.generateArresterData[0]))
+    if (getArresterTableData && workSpaceSliceInfo?.generateArresterData?.arrester_table?.length > 0) {
+      setData([...workSpaceSliceInfo.generateArresterData?.arrester_table])
+      setHeaderValues(Object.keys(workSpaceSliceInfo.generateArresterData.arrester_table[0]))
+      setUrefMin(workSpaceSliceInfo?.generateArresterData?.Urefmin)
     }
-  }, [getArresterTableData]); 
+  }, [getArresterTableData]);
 
   let headerDetails = headerValues?.map((e) => {
     if (e === "index") {
@@ -238,31 +249,31 @@ const SecondTableSelector = (props) => {
 
   const { getTableProps, getTableHeadProps, getTableBodyProps, prepareRow, headerGroups, page, state: { pageSize }, getHvPaginationProps } = useHvData({ columns, data, stickyHeader: true }, useHvPagination, useHvTableSticky);
 
+  const [tempText,setTempText] = useState();
   const EmptyRow = () => {
     <HvTableRow>
       <HvTableCell colSpan={100}></HvTableCell>
     </HvTableRow>
   };
-
+ 
   return (
     <div style={{alignItems:'center'}}>
       <div className={classes.firstLayout}>
-      { workSpaceSliceInfo.currentSharingParam.map((e,index) => {
+      { workSpaceSliceInfo.currentSharingParam.map((e,index) => { 
           return(
             <div>
             {e[1]?.value? 
             <>
               <HvInput 
+              readOnly={e[0] === ENERGYFACTOR ? true : false}
               label={<HvTypography>{e[1]?.displayName
               }</HvTypography>}
-              defaultValue={e[1]?.value.value}
+              value={tempText?.index === index && index !== undefined ? tempText.value : e[1]?.value.value}
               classes={{label:`${classes.label}`, input:`${classes.input}`}}
               className={classes.inputStyle}
               disableClear={true}
               onChange={(event)=>{
-                if(e[0] === 'energyFactor' && event.target.value !== ""){
-                  dispatch(setInsertValueButtonDisable(true))
-                }
+                setTempText({value: event.target.value, index: index})
               }}
               onBlur={(event)=>{
                 updateValueForCurrentSharingParam(e[0],event.target.value,'value');
@@ -291,11 +302,17 @@ const SecondTableSelector = (props) => {
             </div>
           )
         })}
-        <HvButton className={classes.currentSharingButtonStyles} category='secondary' disabled>{t("CurrentSharing")}</HvButton>
+        <HvButton className={classes.currentSharingButtonStyles} category='secondary' onClick={() => { props.handleCurrentSharing() }} disabled={checkEmptyval( workSpaceSliceInfo?.currentSharingParam) || workSpaceSliceInfo.insertValueToggle}>{t("CurrentSharing")}</HvButton>
       </div>
+      {urefmin &&
+        <div className={classes.urefMinStyles}>
+          <HvTypography className={classes.urefMinLabel}>{t("UREFMIN")}</HvTypography>
+          <HvTypography>{urefmin?.value}</HvTypography>
+        </div>
+      }
       {!workSpaceSliceInfo.insertValueToggle && workSpaceSliceInfo.generateArresterData ? 
       <>          
-      <HvTableContainer style={{maxHeight: 250}}>
+      <HvTableContainer style={{maxHeight: 200}}>
             <HvTable {...getTableProps()}>
               <HvTableHead {...getTableHeadProps()}>
                 {headerGroups.map((headerGroup) => (
@@ -329,7 +346,9 @@ const SecondTableSelector = (props) => {
       </>:
       <div className={classes.regenerateTable}>
           <img src={ICONS.TABLE} className={classes.iconStyle} />
-          <HvButton category="secondary" classes={{secondary:classes.generateTable}}>
+          <HvButton category="secondary" classes={{secondary:classes.generateTable}} onClick={() => {
+            onGenerateClick();
+          }}>
                 {t("RegenerateTable")}
           </HvButton>
       </div>
