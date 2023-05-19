@@ -189,7 +189,6 @@ function ComputingTaskControlPanelView(props) {
       "&:hover":{
         border: `1px solid ${theme.hv.palette.accent.acce2}`,
         borderRadius: 2,
-        backgroundColor:`${theme.hv.palette.accent.acce5}`
       }
     },
   }));
