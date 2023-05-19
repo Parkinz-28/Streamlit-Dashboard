@@ -47,11 +47,11 @@ const EmptyVariableInput = (props) => {
         startIcon={<Add color={theme.hv.palette.accent.acce8} />}
         variant='secondary'
         className={classes.buttonStyles}
-        disabled={props.isProjectArchived}>
+        disabled={props.isProjectArchived}
+        onClick={props.addVariableClickHandler}>
         <HvTypography
           variant='body'
-          className={classes.buttonTextStyles}
-          onClick={props.addVariableClickHandler}>
+          className={classes.buttonTextStyles}>
           {`${t("NewVariable")}`}
         </HvTypography>
       </HvButton>

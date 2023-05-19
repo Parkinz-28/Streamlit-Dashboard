@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
+import AggNodes from "../workspaceNodes/AggNodes/AggNodes";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { useEdgesState, useNodesState } from "reactflow";
 import { taskNodeTypes, taskExecutionStatus } from "../../../../core/enums";
@@ -22,6 +23,7 @@ import { batch } from 'react-redux';
 const nodeTypes = {
   text: planeTextNode,
   task: TaskNode,
+  intAggNode: AggNodes
 };
 
 const edgeTypes = {
@@ -305,7 +307,6 @@ const useWorkspaceCanvas = (props) => {
     };
   }, []);
       const resetDefaults = () => {
-       props.setSearchParams({});
        setClicked(prevState => ({
        ...initialClickedData
         }))
@@ -390,10 +391,10 @@ const useWorkspaceCanvas = (props) => {
   };
 
   const openControlPanelClick = (event, node) => {
-     resetDefaults();
     event.stopPropagation();
-    if(isDirty === true && isSelectedNode != node.id) {
-      setIsSelectedNode(node.id);
+    if (isDirty === true && isSelectedNode != node.id) {
+      let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e)=> (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? {...e, selected: true} : {...e, selected: false}));
+      reactFlowInstance.setNodes(nodeHighlightArray);
       setConfirmationModalTrue();
       setClicked(prevState => ({
         ...initialClickedData,
@@ -464,7 +465,7 @@ const useWorkspaceCanvas = (props) => {
 
       //This function for getting the last number of the label and push it into the array
       const getNumberFromLabel = (label, array) => {
-        lastNumber = label.match(/\d+$/);
+        lastNumber = label.match(/[1-9][0-9]*/);
         if (lastNumber !== null) {
           array.push(parseInt(lastNumber[0]));
         }
@@ -480,7 +481,7 @@ const useWorkspaceCanvas = (props) => {
         x: event.clientX - reactFlowBounds.left,
         y: event.clientY - 85 - reactFlowBounds.top,
       });
-
+      
 
       nodes.map((nodeData) => {
 //here all task nodes last labels number will be pushed into the allNodesLabelNumber array
@@ -685,7 +686,7 @@ const useWorkspaceCanvas = (props) => {
     let lastNumber = ''
 //for getting the last number from the end of the string of task node label
     const getNumberFromLabel = (label, array) => {
-      lastNumber = label.match(/\d+$/);
+      lastNumber = label.match(/[1-9][0-9]*/);
       if (lastNumber !== null) {
         array.push(parseInt(lastNumber[0]));
       }
@@ -912,26 +913,38 @@ const deleteNodes = (nodeID) => {
       unSelectAllNodes();
       if(openDrawer === false && clicked.isDrawerClicked) {
         setOpenDrawer(true);
+        resetDefaults()
       } 
       else if(openContext === false && clicked.isNodeRightClicked){
         const selectedNode = nodes.find((e) => e.selected === true)
         setPositionAndOpenContextMenu(contextEvent,selectedNode)
+        resetDefaults()
       }
       else if(clicked.isTextLabelClicked) {
         setAddText(true)
+        resetDefaults()
       }
       else if(clicked.isStageClicked) {
         props.setStage(stageData);
         props.setStudyFlag(!props.studyFlag);
+        props.setSaveButton(true);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
+        resetDefaults()
       }
       else if(clicked.isNodeClicked) {
-        props.setSearchParams({expand: navigationNode?.data?.label?.toLowerCase()})
+        if(navigationNode?.type === "text"){
+          props.setSearchParams({})
+        } else {
+          setIsSelectedNode(navigationNode.id);
+          props.setSearchParams({ expand: navigationNode?.data?.label?.toLowerCase() });
+        }
+        resetDefaults()
       }
       else if(clicked.isStudyClicked) {
         setSelection(index);
         props.setStudyId(study.study_id);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
+        resetDefaults()
       }
       else if(DROPDOWN_VERSION  === studyOrStageLabel){
         dispatch(setShowVersionPopup(versionValue));
@@ -1175,7 +1188,72 @@ const deleteNodes = (nodeID) => {
 
     } else {
       reactFlowInstance?.setEdges(getAllEdges)
+    }}
+
+
+  const creteDynamicAggIntNodes = (position, label) => {
+
+    const getAllNodes = reactFlowInstance.getNodes()
+
+    let nodePosition = {}
+    //setting left most position of node
+    if (position === "left") {
+      let leftmostNode = null;
+      let leftmostX = Infinity;
+
+      getAllNodes.forEach((node) => {
+        if (node.type ===  taskNodeTypes.text && node.position.x < leftmostX) {
+          leftmostX = node.position.x;
+          leftmostNode = node;
+        }
+      })
+
+      if (leftmostNode) {
+        nodePosition = {
+          "x": leftmostNode.position.x - 90,
+          "y": leftmostNode.position.y
+        }
+      }
     }
+    //setting right most position of node
+    
+    else if (position === "right") {
+      let rightmostNode = null;
+      let rightmostX = Infinity;
+
+      getAllNodes.forEach((node,i) => {
+        if(i === 0){
+          rightmostX = node.position.x;
+          rightmostNode = node;
+        } 
+        else if (node.type ===  taskNodeTypes.text && node.position.x > rightmostX) {
+          rightmostX = node.position.x;
+          rightmostNode = node;
+        }
+      });
+
+      if (rightmostNode) {
+        nodePosition = {
+          "x": rightmostNode.position.x + 90,
+          "y": rightmostNode.position.y
+        }
+      }
+    }
+    
+    setnextNodeId(nextNodeId + 1)
+    let nodeId = nextNodeId.toString()
+
+    let newNode = {
+      id: nodeId,
+      type: taskNodeTypes.intAggNode,
+      position:nodePosition,
+      data: {
+        taskId: "10",
+        workspaceId: props.currentWorkspace.workspaceId,
+        label: label
+      },
+    }
+    reactFlowInstance.addNodes(newNode);
   }
 
   return {
@@ -1252,7 +1330,8 @@ const deleteNodes = (nodeID) => {
     setShowPaneContext,
     setClicked,
     setContextEvent,
-    initialClickedData
+    initialClickedData,
+    creteDynamicAggIntNodes
   };
 };
 

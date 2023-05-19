@@ -28,6 +28,7 @@ import DataModelTable from "../../../../components/dataModel/DataModelTable";
 import FormulasDialog from "../formulasDialog/FormulasDialog";
 import CreepageVoltageView from "./ComputingTaskActionPanel/dialogs/CreepageVoltage/CreepageVoltageView";
 import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
+import { useSelector } from "react-redux";
 
 function ComputingTaskControlPanelView(props) {
   const { handleCloseCreepageVoltageSLD, creepageVoltageSLD, handleCreepageVoltageSLD, handleSnackClose,openSnack,variant,snackMessage,handleDiscardDraft,setConfirmationDialog,handleDraftBtnClick,handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel, handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
@@ -120,7 +121,7 @@ function ComputingTaskControlPanelView(props) {
       padding: "0 5px",
     },
     marginAlign: {
-      top: 6,
+      top: 2,
       marginLeft: 20,
       position: "relative"
     },
@@ -179,7 +180,7 @@ function ComputingTaskControlPanelView(props) {
       display: "flex",
     },
     formulaButtonStyle: {
-      margin:"0px 10px 0px 0px"
+      margin:"0px 10px 0px 10px",
     },
     generateTable:{
       border: `1px solid ${theme.hv.palette.accent.acce2}`,
@@ -190,12 +191,13 @@ function ComputingTaskControlPanelView(props) {
         borderRadius: 2,
         backgroundColor:`${theme.hv.palette.accent.acce5}`
       }
-    }
+    },
   }));
   const classes = useStyles();
   const { t } = useTranslation();
   const [hidePopper, setHidePopper] = useState(true);
-
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+    const currentExecutingStatus = (workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Initiated || workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.Calculating);
 
   const onScroll = (e) => {
     if (e.target.scrollTop) {
@@ -277,7 +279,7 @@ function ComputingTaskControlPanelView(props) {
           </HvContainer>
           {(props.taskId === MMT_TASKID || arresterTaskIdExists(props.taskId)) && ((!isLoading && executionStatus !== taskExecutionStatus.New && executionStatus !== taskExecutionStatus.Draft  && executionStatus !== taskExecutionStatus.Queued && executionStatus !== taskExecutionStatus.Success && executionStatus !== taskExecutionStatus.Calculating) || (executionStatus === taskExecutionStatus.NotSaved || executionStatus === taskExecutionStatus.CopiedNotSaved)) ? (
             <div className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter}`}>
-              {props.taskId === MMT_TASKID && 
+              {props.taskId === MMT_TASKID && modelData.input === null && 
                 <>
             <img src={ICONS.ATTHERATE} className={classes.iconStyle} />
               <HvButton category="ghost" disabled={!nodeLength?.length > 0 || props.isProjectArchived} onClick={() => onAddParameterClick()} startIcon={<Add />} className={classes.buttonsGroup}>
@@ -302,10 +304,17 @@ function ComputingTaskControlPanelView(props) {
                   <img src={ICONS.INPUT} alt="tasknode" />
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
-                    {!props.isProjectArchived  &&  isVectorValidationRequired ? <HvButton onClick={() => {handleShowHideVectorGenerator(true)}} category="semantic" className={classes.vectorgeneratedStyle} startIcon={isVectorGenerated ? (<img src={ICONS.VECTORGENERATED} />) : (<img src={ICONS.VECTORGENERATOR} style={{opacity: executionStatus===taskExecutionStatus.Success || !isVectorValidationRequired ? '0.4' : '1'}}/>)} aria-label="Play"  disabled={executionStatus===taskExecutionStatus.Success || !isVectorValidationRequired}>
+                    {!props.isProjectArchived  &&  isVectorValidationRequired && props.taskId !== MMT_TASKID ? <HvButton onClick={() => {handleShowHideVectorGenerator(true)}} category="semantic" className={classes.vectorgeneratedStyle} startIcon={isVectorGenerated ? (<img src={ICONS.VECTORGENERATED} />) : (<img src={ICONS.VECTORGENERATOR} style={{opacity: executionStatus===taskExecutionStatus.Success || !isVectorValidationRequired ? '0.4' : '1'}}/>)} aria-label="Play"  disabled={executionStatus===taskExecutionStatus.Success || !isVectorValidationRequired}>
                       {t("VectorGenerator")}
                     </HvButton> : ''}
-                    {isOtherEquipmentsOrPhVoltageTask && <HvButton onClick={()=>setShowFormulaDialog(true)} variant="secondaryGhost" startIcon={<img src={ICONS.FORMULAICON} className={classes.formulaButtonStyle}/>}>{t("Formulas")}</HvButton>}
+                    {!props.isProjectArchived && isOtherEquipmentsOrPhVoltageTask && 
+                    <HvButton 
+                    onClick={()=>setShowFormulaDialog(true)} 
+                    variant="secondary" 
+                    startIcon={<img src={executionStatus===taskExecutionStatus.Success || currentExecutingStatus ? ICONS.FormulaIconDisabled : ICONS.FORMULAICON} className={classes.formulaButtonStyle}/>}
+                    disabled={executionStatus===taskExecutionStatus.Success || currentExecutingStatus}
+                    >{t("Formulas")}</HvButton>
+                    }
                     <Search className={classes.marginAlign} />
                   </div>
                 </div>
@@ -345,7 +354,7 @@ function ComputingTaskControlPanelView(props) {
       {openMinMaxDialog && <MinMaxDialogView open={openMinMaxDialog} closeDialog={closeMinMaxDialog} nodes={props.nodes} taskId={props.taskId} workspaceId={props.workspaceId} taskInstanceId={props.taskInstanceId} handleApiResponse={handleApiResponse} setIsMMTSubmit={setIsMMTSubmit} setIsLoading={setIsLoading}/> } 
 
       {showVectorGenerator && <VectorGeneratorView modelData={modelData} setIsDirty={props.setIsDirty} modelInput={modelData.input} handleShowHideVectorGenerator={handleShowHideVectorGenerator} setVectorResults={handleVectorResults} setInputMetaData={setInputMetaData} inputMetaData={inputMetaData} nodes={props.nodes} workspaceId={props.workspaceId} setSearchParams={props.setSearchParams}></VectorGeneratorView>}
-      {showFormulaDialog && <FormulasDialog setShowFormulaDialog={setShowFormulaDialog} showFormulaDialog={showFormulaDialog} nodes={props.nodes} workspaceId={props.workspaceId} inputMetaData={inputMetaData} modelData={modelData} setInputMetaData={setInputMetaData} isProjectArchived={props.isProjectArchived}/>}
+      {showFormulaDialog && <FormulasDialog setShowFormulaDialog={setShowFormulaDialog} showFormulaDialog={showFormulaDialog} nodes={props.nodes} workspaceId={props.workspaceId} inputMetaData={inputMetaData} modelData={modelData} setInputMetaData={setInputMetaData} isProjectArchived={props.isProjectArchived} setSearchParams={props.setSearchParams}/>}
       {creepageVoltageSLD && <CreepageVoltageView taskId={props?.node?.data?.taskId} handleCloseCreepageVoltageSLD={handleCloseCreepageVoltageSLD}></CreepageVoltageView>}
       {showArresterTable && <ArresterTable showArresterTable={showArresterTable} handleArresterTableDialogPopup={handleArresterTableDialogPopup}/>}
       <SnackBarView

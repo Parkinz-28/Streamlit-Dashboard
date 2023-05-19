@@ -1,4 +1,4 @@
-import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT,COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY} from "../../core/constants";
+import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT,COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY, MMT_TASKID} from "../../core/constants";
 import { useState, useEffect } from "react";
 import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
@@ -11,6 +11,10 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
 import { setControlPanelStatus } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { addBindingToMetaData, getAliasesData, resolveAlias} from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+
+// Unit Conversion may require in future so removeing this code.
+// import { evaluate } from 'core/utilities/misc';
+
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
   const [showTextModel, setShowTextModel] = useState(false);
@@ -112,8 +116,7 @@ const useDataModel = (props) => {
   const checkAllParametersErrors = (param, index, length) => {
     param.forEach((items, ind) => {
       if (items.type == PARAMETER) {
-        // items.props.forEach((prop, i) => {
-        let prop = {...items.value};
+          let prop = props.taskId === MMT_TASKID ? {...items.tolPctMax} : {...items.value}
           let isEnableTextbox = isEnabledTextBox(prop);
           if (isEnableTextbox) {
             if(prop?.isBinding){
@@ -205,7 +208,7 @@ const useDataModel = (props) => {
             setPropValue(modelData, errorPath, []);
             let errorPathIndex = pageErrorNodes.indexOf(errorPath);
             if(errorPathIndex !== -1) {
-              pageErrorNodes.splice(errorPath,1);
+              pageErrorNodes.splice(errorPathIndex,1);
             }
             setPageErrorNodes(pageErrorNodes);
             props.setErrorCounter(pageErrorNodes.length);
@@ -443,7 +446,7 @@ const boundedValue= (item)=>{
   // Unit Conversion may require in future so ot removeing this code. 
   // if(aliaseData?.sourceValue && aliaseData?.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
   //     try{
-  //         outPut = eval(aliaseData.sourceValue + item?.value?.unit_conversion?.operator + parseFloat(item?.value?.unit_conversion?.operand));
+  //         outPut = evaluate(aliaseData.sourceValue + item?.value?.unit_conversion?.operator + parseFloat(item?.value?.unit_conversion?.operand));
   //     }catch(error){
   //     };
   // }else{

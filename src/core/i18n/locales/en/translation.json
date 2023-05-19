@@ -306,18 +306,17 @@
     "creepageVoltageSLD" : "Creepage Voltage SLD",
     "Formulas": "Formulas",
     "AddVariable": "Add Variable",
-    "NewVariable": "New Varible",
+    "NewVariable": "New Variable",
     "NoVariable": "NO VARIABLES",
     "ClearAll": "Clear All",
     "newVersion": "New Version",
     "newVersionMsg": "Do you want to copy the tasks and data in this flow as a template to the new version?",
     "emptyVersion":  "Create Empty Version",
     "basedVersion": "Create Based on this Version",
-    "EnterVariableName": "Enter Variable Name",
-    "InvalidCharacters": "Invalid characters",
-    "VariableNameLengthError": "Variable name must be 1 and 30 characters long",
-    "DuplicateVariablenameError": "Duplicates variable names are not allowed",
+    "FormulaDialogClosingMessage": "Navigating to another task will close this dialog and task, are you sure you would like to discard your changes?",
     "InsertValues":"Insert Values",
     "RegenerateTable":"Regenerate Table",
-    "CurrentSharing":"Current Sharing"
+    "CurrentSharing":"Current Sharing",
+    "GenerateTable":"Generate Table",
+    "EvaluateBtnLabel":"Evaluate"
 }

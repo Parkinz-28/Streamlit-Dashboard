@@ -149,6 +149,7 @@ const useComputingTaskControlPanel = (props) => {
     setModelData(initialData);
     setOutputUpdate(false);
     setOutputToggle(false);
+    props.setIsDirty(false);
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data?.length !== undefined) {
       let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
@@ -177,6 +178,7 @@ const useComputingTaskControlPanel = (props) => {
       let isVector = res?.data?.fn_new_calculation[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
       setModelData({ "input": input !== null ? input : res.data.fn_new_calculation[0].in_jsonb, "output": res.data.fn_new_calculation[0].out_jsonb });
+      setInputMetaData(res.data.fn_new_calculation[0]?.in_metadata);
       setShowError(false);
 
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id != parseInt(props.taskInstanceId)) {
@@ -300,7 +302,7 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handlePanelClose = () => {
-    if (props.isDirty === true || executionStatus === COPIEDNOTSAVED) {
+    if (props.isDirty === true) {
       props.handleConfirmationModal();
       setDisplayPanel(true);
     }
