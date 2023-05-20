@@ -485,14 +485,15 @@ const updateValue = (value, groupKey, valueKey, category, conditionalDelete = fa
   const index = parameter.findIndex((e) => e.groupKey === groupKey);
     const newItems = [...parameter]
     newItems[index][valueKey][category].value = value;
-    setParameter(newItems);
   if (conditionalDelete) {
+    newItems[index][valueKey][category].isBinding = false;
     const groupIndex = parameter.sort((a, b) => a.order - b.order).findIndex((e) => e.groupKey === groupKey);
     const paramIndex = Object.entries(parameter[groupIndex]).filter(parameter => parameter[1]?.type === PARAMETER).sort((a, b) => a[1]?.order - b[1]?.order).findIndex((e) => e[0] === valueKey);
     setTimeout(() => {
       setTempText({ value: value, index: paramIndex, groupIndex: groupIndex });
     }, 100);
   }
+  setParameter(newItems);
 }
 
 const onEditBindingHandler = () => {

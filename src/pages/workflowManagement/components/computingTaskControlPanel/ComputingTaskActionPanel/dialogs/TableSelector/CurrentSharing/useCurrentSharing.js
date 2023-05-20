@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from 'react-redux';
 import { getCurrentShare } from "./CurrentSharingUtils";
 import { ERROR, CLICK_AWAY, ENERGYFACTOR } from "core/constants";
-import { setInsertValueButtonDisable, updateArresterInputValue } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { setInsertValueButtonDisable, updateArresterInputValue, updateCurrentSharingParams } from "pages/workflowManagement/useWorkspaceManagementSlice";
 
 const useCurrentSharing = (props) => {
     const dispatch = useDispatch();
@@ -26,7 +26,8 @@ const useCurrentSharing = (props) => {
 
     const onYesClick = () => {
         if (energyFactor != undefined) {
-            dispatch(updateArresterInputValue({ key: ENERGYFACTOR , inputvalue:energyFactor, itemKey: 'value' }));
+            dispatch(updateArresterInputValue({ key: ENERGYFACTOR , inputvalue:energyFactor, itemKey: 'value',index:3 }));
+            dispatch(updateCurrentSharingParams({key: ENERGYFACTOR,itemKey:'value',inputvalue:energyFactor}))
         }
         dispatch(setInsertValueButtonDisable(true))
         props.setEnergyFactor(energyFactor)

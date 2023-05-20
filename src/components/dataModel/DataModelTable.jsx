@@ -756,6 +756,9 @@ function DataModelTable(props) {
             paddingRight: 2,
             paddingBottom: 3,
             height: 30,
+            "& .HvBaseInput-inputRootFocused":{
+                boxShadow:'none'
+              },
             "& .HvBaseInput-inputBorderContainer": {
                 display: "none",
                 backgroundColor: "none",

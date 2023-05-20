@@ -46,6 +46,9 @@ const useStyles = makeStyles((theme)=>({
     alignItems:'center',
     border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     borderRadius:2,
+    "&[data-error='true']": {
+        border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+    }
   },
   leftBase:{
     display:'flex',
@@ -81,7 +84,7 @@ const useStyles = makeStyles((theme)=>({
     },
     "& .HvBaseInput-root": {
         "& .HvBaseInput-inputRoot": {
-            height: 30,
+            height: 26,
         },
     },
   },
@@ -143,7 +146,7 @@ export default function FirstTableSelector() {
             </div>
         </div>
         <div className={styling.rightBase}>
-          <div className={styling.rightBaseBorder}>
+          <div className={styling.rightBaseBorder} data-error = {item?.isErrorMessages && item?.isErrorMessages.length>0?true:false}>
             {
               
                 item?.[item.groupKey] && !item.value &&

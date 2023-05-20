@@ -96,11 +96,6 @@ export const workspaceManagementSlice = createSlice({
         updateArresterInputValue:(state,action)=>{
             const {key,inputvalue,itemKey} = action.payload;
             state.arrestInputJSON.input[key][itemKey].value = inputvalue;
-            state.currentSharingParam?.map(([csParamKey,csParamValue]) => {
-                if (csParamKey === key) {
-                    csParamValue[itemKey].value = inputvalue
-                }
-            })
         },
         setGenerateArresterData: (state,action) => {
             state.generateArresterData = action.payload;
@@ -119,18 +114,21 @@ export const workspaceManagementSlice = createSlice({
             const key = object?.groupKey;
             state.arrestInputJSON.input[key]['isErrorMessages'] = isError; 
         },
-        updateCurrentSharingParams : (state,action) => {
+        updateSiplandLiplParams : (state,action) => {
             const {key,inputvalue,itemKey} = action.payload;
             state.siplandliplinputs.input[key][itemKey].value = inputvalue;
-            state.currentSharingParam?.map(([csParamKey,csParamValue]) => {
-                if (csParamKey === key) {
-                    csParamValue[itemKey].value = inputvalue
-                }
-            })
         },
         setCurrentParamErrors:(state,action) => {
             const {index,isError} = action.payload;
-            state.currentSharingParam[index][1]['isErrorMessages'] = isError; 
+            state.currentSharingParam[index]['isErrorMessages'] = isError; 
+        },
+        updateCurrentSharingParams:(state,action)=>{
+            const {key,itemKey,inputvalue} = action.payload;
+            state.currentSharingParam.map(e=>{
+                if(e.groupKey === key){
+                    e[itemKey].value = inputvalue
+                }
+            })
         },
         setIsDirtyArresterTable:(state,action) => {
             state.isDirtyArresterTable = action.payload
@@ -185,6 +183,7 @@ export const {
     setArresterErrorMessage,
     setInsertValueButtonDisable,
     updateArresterInputValue,
+    updateSiplandLiplParams,
     updateCurrentSharingParams,
     setSaveDraftAggregator
 } = workspaceManagementSlice.actions;

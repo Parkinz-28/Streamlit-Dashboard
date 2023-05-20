@@ -7,10 +7,10 @@ export const getCurrentShare = (currentSharingParam) => {
         'Content-Type': 'application/json',
     }
     let payload = {
-        "ArresterType": { "value": currentSharingParam[0][1]?.ArresterType?.value},
-        "columnsSIPL": { "value": parseInt(currentSharingParam[1][1]?.value?.value)},
-        "energyFactor": { "value": parseInt(currentSharingParam[3][1]?.value?.value)},
-        "CordCurrentSIPL": { "value": parseInt(currentSharingParam[2][1]?.value?.value)}
+        "ArresterType": { "value": currentSharingParam[0]?.ArresterType?.value},
+        "columnsSIPL": { "value": parseInt(currentSharingParam[1]?.value?.value)},
+        "energyFactor": { "value": parseInt(currentSharingParam[3]?.value?.value)},
+        "CordCurrentSIPL": { "value": parseInt(currentSharingParam[2]?.value?.value)}
 
     }
     const instance = axios.post(url, payload, {
@@ -23,8 +23,8 @@ export const getCurrentShare = (currentSharingParam) => {
 export const checkEmptyval = (currentSharingParam) => {
     let flag; 
     for (let element of currentSharingParam) {
-      if(element[1]?.displayName != 'Arrester Type'){
-        if(element[1]?.value?.value === ""){
+      if(element?.displayName != 'Arrester Type'){
+        if(element?.value?.value === ""){
           flag = true;
           break;
         } else{

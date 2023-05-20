@@ -67,6 +67,7 @@ import ErrorIcon from "./ErrorIcon.svg";
 import FormulaIconExecuted from "./FormulaIconExecuted.svg";
 import Table from "./Table.svg";
 import FormulaIconDisabled from "./FormulaIconDisabled.svg";
+import BlueArresterTable from "./BlueArresterTable.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -137,5 +138,6 @@ export const ICONS = {
   ERRORICON: ErrorIcon,
   FORMULAICONEXECUTED: FormulaIconExecuted,
   TABLE:Table,
-  FormulaIconDisabled:FormulaIconDisabled
+  FormulaIconDisabled:FormulaIconDisabled,
+  BLUEARRESTERTABLE: BlueArresterTable
 };
