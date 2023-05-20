@@ -182,7 +182,7 @@ const WorkSpaceCanvas = (props) => {
                 deleteKeyCode={null}
                 nodesDraggable={!props.isProjectArchived}
               >
-                 {studyShortName === STUDY_MCP && <IntAggNode selected={true} dataChanged={false} studyName={"Study"} selectedSide={"right"} buttonClick={openAggregatorPanel} selected={isAggregatorPanelOpen} />}
+                 {studyShortName === STUDY_MCP && <IntAggNode selected={true} dataChanged={false} studyName={t("TO_MDS")} selectedSide={"right"} buttonClick={openAggregatorPanel} selected={isAggregatorPanelOpen} />}
                 <Background />
                 {!props.isProjectArchived && <><Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
                 {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>

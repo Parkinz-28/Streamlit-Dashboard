@@ -331,5 +331,6 @@
     "SuggestedEnergyText": "Suggested energy factor value is",
     "SuggestedEnergyTextTwo":"do you want to accept the change?",
     "YesChangeValue": "Yes, Change Value",
-    "UREFMIN" : "Urefmin"
+    "UREFMIN" : "Urefmin",
+    "TO_MDS": "To MDS"
 }

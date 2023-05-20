@@ -86,7 +86,7 @@ const useAggregatorPanel = (props) => {
   };
 
     useEffect(() => {
-        if (!props.saveButton && !workSpaceSliceInfo?.saveDraftAggregator) {
+        if (!props.saveButton && props.isDirty && !workSpaceSliceInfo?.saveDraftAggregator) {
             aggregatorPanelSaveDraft();
         }
         if (workSpaceSliceInfo?.saveDraftFunction === null) {

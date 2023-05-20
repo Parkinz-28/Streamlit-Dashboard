@@ -170,7 +170,7 @@ const AggregatorPanelView = (props) => {
         <HvDialogTitle id="min-max-title" className={classes.textWidth} customIcon={<img src={ICONS.STUDYINPUT} />}>
           {t("studyoutput")}
         </HvDialogTitle>
-        {props.isProjectArchived && <HvButton startIcon={<Deploy color={'atmo1'} />} className={[classes.buttonMargin, classes.buttonBack]} category="primary" aria-label="Play" onClick={() => handlePublishClick()}>
+        {!props.isProjectArchived && <HvButton startIcon={<Deploy color={'atmo1'} />} className={[classes.buttonMargin, classes.buttonBack]} category="primary" aria-label="Play" onClick={() => handlePublishClick()}>
         {t("Publish")}
         </HvButton>}
         < HvButton className={classes.buttonMargin} icon aria-label="Close" id="Close" onClick={(e) => props.setAggregatorPanel(false)}>
