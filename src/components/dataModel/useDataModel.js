@@ -9,7 +9,7 @@ import { checkVector } from "../../core/utilities/misc";
 import { convertVectorArrayToString, hasAnEntry } from "../../core/utilities/misc";
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
-import { setControlPanelStatus } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
+import { setControlPanelStatus, setSaveDraftAggregator } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { addBindingToMetaData, getAliasesData, resolveAlias} from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 // Unit Conversion may require in future so removeing this code.
@@ -175,6 +175,9 @@ const useDataModel = (props) => {
   const handleIsDirty = () => {
     props.setIsDirty(true);
     dispatch(setControlPanelStatus(true));
+    if(props.aggregatorPanel){
+      dispatch(setSaveDraftAggregator(true));
+    }
   }
   
   const updateModelJson = (path, value, isValidate = false, rules = null) => {

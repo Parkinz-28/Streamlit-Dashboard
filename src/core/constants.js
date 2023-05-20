@@ -257,3 +257,5 @@ export const ENTER_VARIABLE_NAME = "Enter Variable Name"
 export const SQUARE_BRACKET_START = "["
 export const SQUARE_BRACKET_END = "]"
 export const TILDE = "~"
+export const INTAGGNODE = "intAggNode";
+export const STUDY_MCP = "MCP";

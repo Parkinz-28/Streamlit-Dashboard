@@ -29,7 +29,8 @@ const initialState = {
     siplandliplinputs:{"input":{}},
     currentSharingParam:[],
     insertValueToggle:false,
-    isDirtyArresterTable:false
+    isDirtyArresterTable:false,
+    saveDraftAggregator:false
 }
 
 export const workspaceManagementSlice = createSlice({
@@ -146,6 +147,9 @@ export const workspaceManagementSlice = createSlice({
         discardDraftFunction:(state, action)=>{
             state.discardDraftFunction = action.payload;
         },
+        setSaveDraftAggregator: (state, action) => {
+            state.saveDraftAggregator = action.payload;
+        }
    }
 });
 
@@ -181,7 +185,8 @@ export const {
     setArresterErrorMessage,
     setInsertValueButtonDisable,
     updateArresterInputValue,
-    updateCurrentSharingParams
+    updateCurrentSharingParams,
+    setSaveDraftAggregator
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

@@ -103,7 +103,7 @@ function DataModelTable(props) {
     const getCheckBoxAndParameter = (parameter, index, groupIndex) => {
         return (
             <HvGrid item md={12} lg={12} xl={12} className={styling.rightBase} data-error={(parameter.isErrorMessages && parameter.isErrorMessages.length) ? true : false}>
-                <div className={styling.parameterDisplayName}>
+                <div className={props.aggregatorPanel ? styling.parameterDisplayNameAggre : styling.parameterDisplayName}>
                     <HvTooltip title={<HvTypography>{parameter?.description}</HvTypography>} placement="top-start">
                         <HvTypography id={parameter?.path?.split(".")[1]} variant={props.type === OUTPUT && props.outputToggle ? "disabledText":""}>{parameter.displayName}</HvTypography>
                     </HvTooltip>
@@ -147,6 +147,7 @@ function DataModelTable(props) {
                         <HvDropdown
                             id={parameter?.path?.split(".")[1]+"-dropdown2"}
                             singleSelectionToggle={false}
+                            readOnly={true}
                             disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[parameter.valueKey]?.isEnabled)}
                             classes={{ rootList: styling.dropdownListContainerInner }}
                             value={parameter[parameter.valueKey].value}
@@ -168,7 +169,7 @@ function DataModelTable(props) {
                         {props.type !== OUTPUT ?
                             <>
                                 {!hasBinding(parameter) ? (
-                                    <div className={styling.bindingBtn}>
+                                    <div className={props.aggregatorPanel ? styling.bindingBtnBorder : styling.bindingBtn}>
                                     <HvButton
                                         id={parameter?.path?.split(".")[1]+"-button1"}
                                             category="ghost"
@@ -286,7 +287,7 @@ function DataModelTable(props) {
                                         <HvTypography id={parameter?.path?.split(".")[1]+"-guiunit"} className={styling.outputArea} nowrap={true}>{parameter?.guiunit?.value}</HvTypography>
                                 </HvTooltip>:<HvTypography className={styling.outputArea} variant="disabledText" nowrap={true}>{parameter?.guiunit?.value}</HvTypography>}
                             </div> :
-                            <div className={styling.dropdownProperty}>
+                            <div className={props.aggregatorPanel ? styling.dropdownPropertyAggre : styling.dropdownProperty}>
                                 <HvDropdown
                                     id={parameter?.path?.split(".")[1]+"-dropdown3"}
                                     singleSelectionToggle={false}
@@ -317,7 +318,7 @@ function DataModelTable(props) {
                                 />
                             </div>
                         }
-                    </div> : props.taskId !== MMT_TASKID ? <div className={styling.emptyDropdown}></div> : ""
+                    </div> : props.taskId !== MMT_TASKID ? <div className={props.aggregatorPanel ? styling.emptyDropdownAggre : styling.emptyDropdown}></div> : ""
                 }
      
                 {(parameter?.tolPctMax !== null && Object.keys(parameter).includes("tolPctMax")) &&
@@ -364,7 +365,7 @@ function DataModelTable(props) {
                 
 
                 {props.type !== OUTPUT &&
-                    <div className={styling.warningIcon}>
+                    <div className={props.aggregatorPanel ? styling.warningIconAggr : styling.warningIcon}>
                         {(parameter.isErrorMessages && parameter.isErrorMessages.length) ?
                             <HvTooltip title={getToolTip(parameter.isErrorMessages)}>
                                 <img src={ICONS.WARNINGTRIANGLE} />
@@ -472,6 +473,10 @@ function DataModelTable(props) {
         bindingBtn: {
             display: "flex",
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        },
+        bindingBtnBorder:{
+            display: "flex",
+            borderLeft: "none"
         },
         checkBox: {
             marginRight: 220,
@@ -725,12 +730,24 @@ function DataModelTable(props) {
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
             height: 32
         },
+        emptyDropdownAggre: {
+            width: 100,
+            borderLeft: "none",
+            height: 32
+        },
         dropdownProperty: {
             marginLeft: "0px",
             width: 100,
             "& .HvBaseDropdown-header": {
                 border: "none",
                 borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+            },
+        },
+        dropdownPropertyAggre: {
+            marginLeft: "0px",
+            "& .HvBaseDropdown-header": {
+                border: "none",
+                borderLeft: "none",
             },
         },
         modelInputStyle: {
@@ -816,11 +833,24 @@ function DataModelTable(props) {
             height: 32,
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
         },
+        warningIconAggr:{
+            minWidth: 30,
+            display: "revert",
+            height: 32,
+            borderLeft: "none"
+        },
         parameterDisplayName: {
             flex: "auto",
             paddingLeft: 23,
             "& .HvTypography-normalText": {
                 width: 170
+            }
+        },
+        parameterDisplayNameAggre: {
+            flex: "auto",
+            paddingLeft: "20px",
+            "& .HvTypography-normalText": {
+                width: "150px"
             }
         },
         bindingStyle: {

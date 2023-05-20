@@ -99,3 +99,13 @@ query GetProjectNames($project_id:Int!) {
     status
   }
 }`
+
+export const GET_AGGREGATOR_DATA = gql`
+query GetAggregatorData($workspace_id: Int!) {
+  get_task_instance_data: get_aggregator_instance_data(args: { workspaceid: $workspace_id }) {
+    current_status
+    in_jsonb
+    in_metadata
+    is_vector_validation
+  }
+}`

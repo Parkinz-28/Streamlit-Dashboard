@@ -81,3 +81,18 @@ mutation CreateNewVersion ($empty_flag:Boolean!, $workspace_id : Int!){
     version_num
   }
 }`
+
+export const PUBLISH_AGGREGATOR = gql`
+mutation PublishAggregator($outputstatus:String!,$studyoutputdata:jsonb!,
+  $workspace_id:Int!,$studyoutputmetadata:jsonb!, $releasenotes:String!) {
+ fn_publish_study(args: {
+  outputstatus: $outputstatus,
+  studyoutputdata: $studyoutputdata, 
+  releasenotes: $releasenotes, 
+  workspaceid: $workspace_id, 
+  studyoutputmetadata: $studyoutputmetadata
+}) {
+   study_id
+   workspace_id
+   }
+}`

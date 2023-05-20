@@ -105,7 +105,8 @@ const WorkspaceHeaderView = (props) => {
           </HvMultiButton>
         </div>
         {!props.isProjectArchived && <div className={classes.workspaceSave}>
-          <HvButton startIcon={<CompletedStep color={'atmo1'} />} disabled={props.saveButton} onClick={props.handleSaveClick}>{t('Save')}</HvButton>
+          {console.log(workSpaceSliceInfo?.saveDraftAggregator, props.saveButton, "(!workSpaceSliceInfo?.saveDraftAggregator , props.saveButton)")}
+          <HvButton id={"save-Button"} startIcon={<CompletedStep color={'atmo1'} />} disabled={props.saveButton && !workSpaceSliceInfo?.saveDraftAggregator} onClick={props.handleSaveClick}>{t('Save')}</HvButton>
         </div>}
         <HvDropdown className = {props.isProjectArchived ? [classes.workspaceSave, classes.versionDropRootList] : classes.versionDropRootList} classes={{
           dropdownListContainer: classes.dropdownListContainer

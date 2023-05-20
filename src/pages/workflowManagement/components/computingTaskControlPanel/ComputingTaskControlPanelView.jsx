@@ -267,7 +267,7 @@ function ComputingTaskControlPanelView(props) {
               outputToggle={outputToggle} inputMetaData={inputMetaData} setIsDirty={props.setIsDirty} setShowOutputToggle={setShowOutputToggle} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} isVectorValidationRequired={isVectorValidationRequired} taskId={props.taskId} newCalculateButtonVisible={newCalculateButtonVisible} setNewCalculateButtonVisible={setNewCalculateButtonVisible} handlePanelResponseData={handlePanelResponseData} setIsLoading={setIsLoading} isDirty={props.isDirty}/>}
 
               <HvButton id="toggle" icon aria-label="Expand/Collapse">
-                <img src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
+                <img src={panelToggle ? ICONS.CdropdownPropertyOLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
               </HvButton>
               <HvTooltip placement="bottom" title={<HvTypography position="bottom">{t("Close")}</HvTypography>}>
                 <HvButton id="close" onClick={() => { handlePanelClose() }} icon aria-label="Actions">
