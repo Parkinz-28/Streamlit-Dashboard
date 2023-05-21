@@ -3,7 +3,7 @@ import {
   HvAvatar, HvLoading, HvDialogTitle,
   HvTooltip, HvTypography, HvButton,
   HvPanel, HvListItem, HvListContainer,
-  HvInput, HvBanner, HvOverflowTooltip
+  HvInput, HvBanner, HvOverflowTooltip, HvTextArea
 } from "@hitachivantara/uikit-react-core";
 import useAggregatorPanel from "./useAggregatorPanel";
 import { Close, Deploy, CompletedStep } from "@hitachivantara/uikit-react-icons"
@@ -18,6 +18,7 @@ import PublishDialogView from "./Dialogs/PublishModel/PublishDialogView";
 import DataModelTable from "components/dataModel/DataModelTable";
 import { setSaveDraftAggregator } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { useSelector, useDispatch } from 'react-redux';
+import { publishType } from "../../core/enums";
 
 const useStyles = makeStyles((theme) => ({
   wrapper: {
@@ -41,7 +42,13 @@ const useStyles = makeStyles((theme) => ({
     width: "496px",
     padding: 0,
     overflowY: "scroll",
-    height: "calc(100vh - 200px)"
+    height: "calc(100vh - 302px)"
+  },
+  listContainerHeight: {
+    width: "496px",
+    padding: 0,
+    overflowY: "scroll",
+    height: "calc(100vh - 182px)"
   },
   listItem: {
     width: "100%",
@@ -66,8 +73,8 @@ const useStyles = makeStyles((theme) => ({
     background: '#DFECD1',
     marginLeft: 15,
     marginRight: 15,
-    padding: "7px",
-    marginBottom: "20px"
+    padding: 0,
+    marginBottom: "10px"
   },
   releaseNoteInfo: {
     marginLeft: 10,
@@ -150,67 +157,106 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   loader: {
+    width: "495px",
     height: "100%"
   },
+  releaseNoteWrapper: {
+    marginTop: "10px",
+    display: "block",
+    paddingLeft: "15px",
+    marginRight: "15px",
+    marginBottom: "10px"
+  },
+  releaseNoteText: {
+    fontSize: "12px",
+    fontWeight: 600,
+    lineHeight: "18px",
+  },
+  releaseNoteSubText: {
+    fontSize: "12px",
+    fontWeight: 400,
+    lineHeight: "18px",
+    paddingLeft: "8px"
+  }
 }));
 
 const AggregatorPanelView = (props) => {
   const classes = useStyles();
 
-  const { checkError, showError, setShowError, inputData, setInputData, isLoading, workSpaceSliceInfo,
-    handlePublishClick, setPublishDialog, openPublishDialog, modelData, validateErrors, hidePopper, setHidePopper,
-    loadingInOut, setErrorCounter, errorCounter, isVectorValidationRequired, inputMetaData, setInputMetaData, onScroll, closePublish} = useAggregatorPanel(props);
+  const { checkError, showError, setShowError, inputData, setInputData, isLoading, workSpaceSliceInfo, onPublishButtonClick, setReleaseNotes, outputToggle, setOutputToggle,
+    handlePublishClick, setPublishDialog, openPublishDialog, modelData, validateErrors, hidePopper, setHidePopper, releaseNotes, setIsDirty, isDirty,
+    loadingInOut, setErrorCounter, errorCounter, isVectorValidationRequired, inputMetaData, setInputMetaData, onScroll, closePublish, status, releaseNotesApi } = useAggregatorPanel(props);
 
   const parameterName = props.parameterName;
   const { t } = useTranslation();
   const dispatch = useDispatch();
   return (
     <div className={classes.wrapper}>
+     {(!loadingInOut && !isLoading) ? <div>
       <div className={classes.headerAndButton}>
         <HvDialogTitle id="min-max-title" className={classes.textWidth} customIcon={<img src={ICONS.STUDYINPUT} />}>
           {t("studyoutput")}
         </HvDialogTitle>
-        {!props.isProjectArchived && <HvButton startIcon={<Deploy color={'atmo1'} />} className={[classes.buttonMargin, classes.buttonBack]} category="primary" aria-label="Play" onClick={() => handlePublishClick()}>
+        {!props.isProjectArchived ? (status === publishType.Preliminary || status === publishType.Approved) ?
+        <HvButton startIcon={<Deploy color={'atmo1'} />} disabled={true} className={[classes.buttonMargin, classes.buttonBack]} category="primary" aria-label="Play" onClick={() => handlePublishClick()}>
+          {t("Published")}
+        </HvButton> :
+        <HvButton startIcon={<Deploy color={'atmo1'} />} className={[classes.buttonMargin, classes.buttonBack]} category="primary" aria-label="Play" onClick={() => handlePublishClick()}>
         {t("Publish")}
-        </HvButton>}
+      </HvButton> : null}
         < HvButton className={classes.buttonMargin} icon aria-label="Close" id="Close" onClick={(e) => props.setAggregatorPanel(false)}>
           <Close />
         </HvButton>
       </div>
-      {false && <div className={classes.updateInformation}>
+      {(status === publishType.Preliminary || status === publishType.Approved) && <div className={classes.updateInformation}>
         <div className={classes.updateInformationMsg}>
           <CompletedStep />
-          <HvTypography>{t("newDataavailable")}</HvTypography>
+          <HvTypography>{t("publishedtoMaster")}</HvTypography>
         </div>
       </div>}
       <Divider className={classes.divider}></Divider>
-      <HvPanel className={classes.listContainer}>
-        {(!loadingInOut && !isLoading) ? <DataModelTable
+      {(status === publishType.Preliminary || status === publishType.Approved) && <div className={classes.releaseNoteWrapper}>
+        <HvTextArea
+          hideCounter
+          className={classes.textArea}
+          defaultValue={releaseNotesApi}
+          label={t("ReleaseNotes")}
+          readOnly
+          rows={1} />
+      </div>}
+      <HvPanel className={status === publishType.Preliminary || status === publishType.Approved ? classes.listContainer : classes.listContainerHeight}>
+        <DataModelTable
           modelData={modelData.input}
           nodes={props.nodes}
           type={INPUT}
           workspaceId={props.workspaceId}
-          checkError={checkError} 
-          setShowError={setShowError} 
+          checkError={checkError}
+          setShowError={setShowError}
           showError={showError}
-          isProjectArchived={props.isProjectArchived}
+          isProjectArchived={props.isProjectArchived || status === publishType.Preliminary || status === publishType.Approved}
           executionStatus={'Initiated'}
           publish={true}
           setdata={setInputData}
-          setIsDirty={props.setIsDirty}
-          isDirty={props.isDirty}
-          errorCounter={errorCounter} 
+          setIsDirty={setIsDirty}
+          isDirty={isDirty}
+          errorCounter={errorCounter}
           setErrorCounter={setErrorCounter}
           dataBindingNodes={props.dataBindingNodes}
-          isVectorValidationRequired={isVectorValidationRequired} 
-          setInputMetaData={setInputMetaData} 
-          inputMetaData={inputMetaData} 
+          isVectorValidationRequired={isVectorValidationRequired}
+          setInputMetaData={setInputMetaData}
+          inputMetaData={inputMetaData}
           validateErrors={validateErrors}
-          aggregatorPanel={true}/>
-          : (<HvLoading className={classes.loader} />)}
-
+          aggregatorPanel={true} />
       </HvPanel>
-      {/* {openPublishDialog && <PublishDialogView openPublishDialog={openPublishDialog} setPublishDialog={setPublishDialog} closeDialog={closePublish} />} */}
+      {openPublishDialog && <PublishDialogView
+        onPublishClicked={onPublishButtonClick}
+        openPublishDialog={openPublishDialog}
+        setPublishDialog={setPublishDialog}
+        closeDialog={closePublish}
+        setReleaseNotes={setReleaseNotes}
+        releaseNotes={releaseNotes}
+        outputToggle={outputToggle} setOutputToggle={setOutputToggle} />}
+        </div> : (<HvLoading className={classes.loader} />)}
     </div>
   );
 };

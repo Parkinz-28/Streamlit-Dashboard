@@ -54,7 +54,7 @@ export const GET_WORKSPACE_DETAIL = gql`
     }
 }`
 
-  export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
+export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
      $objects: get_task_instance_data_args!)
     {
      get_task_instance_data(args: $objects)
@@ -69,7 +69,7 @@ export const GET_WORKSPACE_DETAIL = gql`
      }
   }`
 
-  export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
+export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
      $objects: get_task_instance_data_args!)
     {
      get_task_instance_data(args: $objects)
@@ -103,9 +103,11 @@ query GetProjectNames($project_id:Int!) {
 export const GET_AGGREGATOR_DATA = gql`
 query GetAggregatorData($workspace_id: Int!) {
   get_task_instance_data: get_aggregator_instance_data(args: { workspaceid: $workspace_id }) {
-    current_status
-    in_jsonb
-    in_metadata
     is_vector_validation
+    output_status
+    release_notes
+    study_id
+    publish_output_jsonb
+    publish_output_metadata
   }
 }`

@@ -332,5 +332,9 @@
     "SuggestedEnergyTextTwo":"do you want to accept the change?",
     "YesChangeValue": "Yes, Change Value",
     "UREFMIN" : "Urefmin",
-    "TO_MDS": "To MDS"
+    "TO_MDS": "To MDS",
+    "publishApproved": "Publish Approved",
+    "publishedtoMaster": "Published to the Master Data Sheet",
+    "releaseNotesError": "Enter Release Notes",
+    "Published": "Published"
 }

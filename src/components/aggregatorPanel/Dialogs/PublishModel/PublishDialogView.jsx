@@ -9,9 +9,12 @@ import {
     HvDialogContent
 } from "@hitachivantara/uikit-react-core";
 import usePublishDialog from "./usePublishDialog";
+import Divider from '@mui/material/Divider';
 import { Deploy } from "@hitachivantara/uikit-react-icons"
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
+import { Controller } from "react-hook-form";
+
 const useStyles = makeStyles((theme) => ({
 
     dialogPopUp: {
@@ -24,7 +27,8 @@ const useStyles = makeStyles((theme) => ({
     dialogActions: {
         flex: "none !important",
         margin: "0 20px",
-        padding: "20px 0"
+        padding: "20px 0",
+        borderTop: "none"
     },
     dialogStyles: {
         display: "flex",
@@ -33,22 +37,27 @@ const useStyles = makeStyles((theme) => ({
     toggleStyle: {
         display: "flex",
         alignItems: "center",
-        marginLeft: "10px",
-        borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+        marginTop: "10px",
         paddingBottom: 12,
         "&.HvDialogContent-root": {
-          paddingTop: 9
+            paddingTop: 9
         }
     },
     outputToggle: {
         marginRight: "10px",
         display: "flex",
     },
+    publishPreliminary: {
+        backgroundColor: theme.hv.palette.semantic.sema1,
+        "&:hover": {
+            backgroundColor: theme.hv.palette.semantic.sema1,
+        }
+    }
 }))
 
 
 const PublishDialogView = (props) => {
-    const { onPublishCloseClick, handleSwitch } = usePublishDialog(props);
+    const { onPublishCloseClick, handleSwitch, outputToggle, onPublishClick, getReleaseNotes, onPublishClickedDialog, control, onSubmit, parseStatusMessage } = usePublishDialog(props);
     const styling = useStyles();
     const { t } = useTranslation();
 
@@ -65,21 +74,34 @@ const PublishDialogView = (props) => {
                     <div className={styling.dialogStyles}><Deploy />{t("Publish")}</div>
                 </HvDialogTitle>
 
-
+                <Divider className={styling.divider}></Divider>
                 <HvDialogContent>
                     <div className={styling.toggleStyle} >
                         <HvSwitch className={styling.outputToggle} onChange={handleSwitch} />
                         <HvTypography >{t("ResultApprove")}</HvTypography>
                     </div>
-                    <HvTextArea
-                        label={t("ReleaseNotes")}
-                        placeholder={t("DescriptionAreaPlaceHolder")}
-                        rows={4} />
+                    <Controller
+                        name={"releaseNotes"}
+                        control={control}
+                        render={({ field: { name } }) => (
+                            <HvTextArea
+                                hideCounter
+                                blockMax
+                                maxCharQuantity={1000}
+                                className={styling.textArea}
+                                defaultValue={props.releaseNotes}
+                                onBlur={(e) => getReleaseNotes(e)}
+                                label={t("ReleaseNotes")}
+                                statusMessage={parseStatusMessage("releaseNotes")}
+                                placeholder={t("DescriptionAreaPlaceHolder")}
+                                rows={4} />
+                        )}
+                    />
                 </HvDialogContent>
-
+                <Divider className={styling.divider}></Divider>
                 <HvDialogActions className={styling.dialogActions}>
                     <HvButton id="cancel" category="ghost" onClick={onPublishCloseClick}>{t("Cancel")}</HvButton>
-                    <HvButton id="publishpreliminary" category="primary"><Deploy />{t("PublishPreliminary")}</HvButton>
+                    <HvButton id="publishpreliminary" className={styling.publishPreliminary} category="primary" onClick={(e) => onSubmit(e)}><Deploy color={'atmo1'} />{!outputToggle ? t("PublishPreliminary") : t("publishApproved")}</HvButton>
                 </HvDialogActions>
             </HvDialog>
         </>

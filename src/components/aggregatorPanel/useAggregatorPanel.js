@@ -15,6 +15,7 @@ import { formatInputMetaData } from "../../pages/workflowManagement/components/v
 import { cleanInput } from "../../core/utilities/clearInput";
 import { saveDraftFunction, setSaveDraftAggregator } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { INTAGGNODE } from "../../core/constants";
+import { publishType } from "../../core/enums";
 
 const useAggregatorPanel = (props) => {
     const [loading, setLoading] = useState(true);
@@ -34,7 +35,12 @@ const useAggregatorPanel = (props) => {
     const [hidePopper, setHidePopper] = useState(true);
     const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const [saveDraft] = useMutation(PUBLISH_AGGREGATOR, { fetchPolicy: 'no-cache' });
+    const [outputToggle, setOutputToggle] = useState(false);
+    const [releaseNotes, setReleaseNotes] = useState("");
+    const [isDirty, setIsDirty] = useState();
     const dispatch = useDispatch();
+    const [status, setStatus] = useState();
+    const [releaseNotesApi, setReleaseNotesApi] = useState();
 
     const getParameterData = () => {
         getAggregatorData({
@@ -46,10 +52,12 @@ const useAggregatorPanel = (props) => {
         }).then((res) => {
             if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data?.length !== undefined) {
                 let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
-                setModelData({ "input": res.data.get_task_instance_data[0].in_jsonb });
+                setModelData({ "input": res.data.get_task_instance_data[0].publish_output_jsonb });
                 setShowError(false);
                 setIsVectorValidationRequired(isVector);
-                setInputMetaData(res?.data?.get_task_instance_data[0]?.in_metadata || {});
+                setInputMetaData(res?.data?.get_task_instance_data[0]?.publish_output_metadata || {});
+                setReleaseNotesApi(res?.data?.get_task_instance_data[0]?.release_notes);
+                setStatus(res?.data?.get_task_instance_data[0]?.output_status);
             }
         }).catch((err) => {
         });
@@ -86,7 +94,7 @@ const useAggregatorPanel = (props) => {
   };
 
     useEffect(() => {
-        if (!props.saveButton && props.isDirty && !workSpaceSliceInfo?.saveDraftAggregator) {
+        if (!props.saveButton && isDirty && !workSpaceSliceInfo?.saveDraftAggregator) {
             aggregatorPanelSaveDraft();
         }
         if (workSpaceSliceInfo?.saveDraftFunction === null) {
@@ -124,14 +132,36 @@ const useAggregatorPanel = (props) => {
             fetchPolicy: 'network-only'
           }).then(res => {
             dispatch(setSaveDraftAggregator(false));
-            props.setIsDirty(false);
+            setIsDirty(false);
+          })
+    }
+
+    const onPublishButtonClick = () => {
+        let metaData =  formatInputMetaData(inputMetaData);
+        var cleanedInputData = cleanInput(JSON.parse(JSON.stringify(modelData.input)));
+        saveDraft({
+            variables: {
+                outputstatus: !outputToggle ? "Preliminary" : "Approved",
+                studyoutputdata: cleanedInputData,
+                releasenotes: releaseNotes,
+                workspace_id: props.workspaceId,
+                studyoutputmetadata: metaData
+              }
+          }, {
+            fetchPolicy: 'network-only'
+          }).then(res => {
+            getParameterData();
+            setPublishDialog(false);
+          })
+          .catch(error => {
+            setPublishDialog(false);
           })
     }
 
     return {
-        checkError, showError, setShowError, inputData, setInputData, isLoading, inputMetaData, setInputMetaData,
-        handlePublishClick, setPublishDialog, openPublishDialog, modelData, onScroll,
-        loadingInOut, setErrorCounter, errorCounter, isVectorValidationRequired, hidePopper, setHidePopper, workSpaceSliceInfo, closePublish
+        checkError, showError, setShowError, inputData, setInputData, isLoading, inputMetaData, setInputMetaData, outputToggle, setOutputToggle,
+        handlePublishClick, setPublishDialog, openPublishDialog, modelData, onScroll, onPublishButtonClick, setReleaseNotes, releaseNotes, setIsDirty, isDirty,
+        loadingInOut, setErrorCounter, errorCounter, isVectorValidationRequired, hidePopper, setHidePopper, workSpaceSliceInfo, closePublish, status, releaseNotesApi
     }
 };
 
