@@ -236,8 +236,8 @@ function DataModelTable(props) {
                                                 >
                                                 </HvBadge>
                                                 <HvTooltip
-                                                title={resolveAlias(parameter?.value?.value, props.inputMetaData?.aliases)?.toString()?.length > MIN_CHAR_INPUT_LIMIT_DMT ?
-                                                    <HvTypography>{resolveAlias(parameter?.value?.value, props.inputMetaData?.aliases)}</HvTypography> : ""
+                                                title={resolveAlias(parameter?.value?.value, props.inputMetaData?.aliases,true)?.toString()?.length > MIN_CHAR_INPUT_LIMIT_DMT ?
+                                                    <HvTypography>{resolveAlias(parameter?.value?.value, props.inputMetaData?.aliases,true)}</HvTypography> : ""
                                                 }
                                                 >
                                                 <div>
@@ -246,7 +246,7 @@ function DataModelTable(props) {
                                                 className={props.isProjectArchived ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}` : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`}
                                                 classes={{ input: styling.outputStyle }}
                                                 readOnly={isexcutionSuccessorFailed?true:false}
-                                                value={resolveAlias(parameter?.value?.value,props.inputMetaData?.aliases)}
+                                                value={resolveAlias(parameter?.value?.value,props.inputMetaData?.aliases,true)}
                                                 endAdornment={<DropRightXS className={styling.inputEditIconStyle} onClick={() => {
                                                     handleEditTextClick({ ...parameter, isEnabled: false });
                                                 }} />}

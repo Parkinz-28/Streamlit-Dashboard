@@ -1,4 +1,4 @@
-import { INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END } from "../../../../core/constants";
+import { INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL } from "../../../../core/constants";
 
 export const getFilteredParameters = (taskParameters, existingParameters) => {
   const Names = Object.keys(existingParameters);
@@ -72,7 +72,14 @@ export const dispalyNullIndicator = (source) => {
 }
 
 export const getParameterVectors = (source) => {
-  const vectorGenerator = Object.values(source).map((param) => param.filter((value) => value.toString() != '--')).filter((param) => param.length > 0);
+  const removeDuplicateNulls = Object.values(source).map((value)=>{
+    return [...new Set(value)];
+  })
+
+  const vectorGenerator = Object.values(removeDuplicateNulls).filter((param) => param.length > 0).map((val) => {
+    return val.toString() === '--' ? 'null' : val
+  })
+
   let prameterVectors = getParameterVectorValues(vectorGenerator);
   let vectorValues = [];
   Object.keys(source).forEach((key, index) => {
@@ -130,7 +137,9 @@ export const isValidForm = (formErrors) => {
 
 export const getParameterErrorIfAny = (parameterValues) => {
   const anyBlanks = parameterValues?.find((param) => param === '');
-  const isNotNumber = parameterValues?.filter((param) => isNaN(param)).filter((param) => !param.includes(ALIAS_START)).filter((param) => !param.includes('--'));
+  const isNotNumber = parameterValues?.filter((param) => !param.includes('--'))
+  .filter((param) => isNaN(param))
+  .filter((param) => !param.includes(ALIAS_START))
 
   if (anyBlanks !== undefined)
     return INVALID_INPUT;
@@ -177,12 +186,12 @@ export const checkEmptyValidations = (inputArrya) => {
 }
 
 export const resolveTooltipAliases = (parameterName, inputMetaData) => {
-  const bindingKey = parameterName.replace("[[","").replace("]]","");
+  const bindingKey = parameterName.replace("[[", "").replace("]]", "");
   return inputMetaData?.aliases?.[bindingKey]?.path
 }
 
 export const getAliasesData = (parameterName, inputMetaData) => {
-  const bindingKey = parameterName.replace("[[","").replace("]]","");
+  const bindingKey = parameterName.replace("[[", "").replace("]]", "");
   const path = inputMetaData?.aliases?.[bindingKey]?.path;
   const value = inputMetaData?.aliases?.[bindingKey]?.sourceValue;
   const sourceNodeId = inputMetaData?.aliases?.[bindingKey]?.sourceNodeId;
@@ -200,7 +209,8 @@ export const addBindingToMetaData = (inputMetaData, setInputMetaData, binding, n
     origin: "output",
     sourceUnit: sourceParamUnitValue
   }
-  setInputMetaData({...inputMetaData, aliases: {...aliases, [newKey]: aliasesData}})
+  inputMetaData.aliases = {...aliases, [newKey]: aliasesData};
+  setInputMetaData({...inputMetaData})
   return newKey
 }
 
@@ -254,24 +264,25 @@ export const resolveAliases = (parameterName, inputMetaData, indicator) => {
   return inputMetaData?.aliases?.[bindingKey]?.[indicator]
 }
 
-export const resolveAlias = (input, aliases) => {
-
+export const resolveAlias = (input, aliases,displayNull=false) => { 
   if (Array.isArray(input)) {
     return input.map((value) => {
-      return resolveAlias(value, aliases)
+      return resolveAlias(value, aliases,displayNull)
     })
   }
   if (typeof (input) === 'string') {
     if (input?.includes(',')) {
       if (input?.includes(ALIAS_START)) {
         return input.split(',').map((value) => {
-          return resolveAlias(value, aliases)
+          return resolveAlias(value, aliases,displayNull)
         }).join(',');
       }
     }
     if (input?.includes(ALIAS_START)) {
       const bindingKey = extractAliasKey(input);
-      return aliases?.[bindingKey]?.sourceValue
+      const inputValue = aliases?.[bindingKey]?.sourceValue;
+      if((inputValue === '' || inputValue === '--') && displayNull ) return 'null';
+      return inputValue === '' ? '--' : inputValue
     }
   }
 
@@ -299,7 +310,7 @@ export const resolveAllParamValues = (source, aliases) => {
   return { ...source };
 }
 
-export const deleteAlias = (aliasName,inputMetaData) => {
+export const deleteAlias = (aliasName, inputMetaData) => {
   const aliasesKey = aliasName.toString().replace(ALIAS_START, "").replace(ALIAS_END, "")
   delete inputMetaData?.['aliases']?.[aliasesKey];
   return inputMetaData;
