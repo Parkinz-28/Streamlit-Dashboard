@@ -24,7 +24,7 @@ const IntAggNode = (props) => {
             borderBottomRightRadius: "3px",
             marginTop: "8px",
             backgroundColor:  theme.hv.palette.semantic.sema3 ,
-            boxShadow: "rgb(249, 200, 70, 0.5) 0px 0px 0px 8px",
+            boxShadow: props?.selected &&  "rgb(249, 200, 70, 0.5) 0px 0px 0px 8px",
             "&:hover": {
                 backgroundColor: theme.hv.palette.semantic.hover.sema3,
             },
@@ -36,7 +36,7 @@ const IntAggNode = (props) => {
             borderBottomRightRadius: "3px",
             marginTop: "8px",
             backgroundColor: theme.hv.palette.semantic.sema1,
-            // boxShadow: "rgb(60, 132, 13, 0.5) 0px 0px 0px 8px",
+             boxShadow: props?.selected && "rgb(60, 132, 13, 0.5) 0px 0px 0px 8px",
             "&:hover": {
                 backgroundColor:  theme.hv.palette.semantic.hover.sema1,
             },

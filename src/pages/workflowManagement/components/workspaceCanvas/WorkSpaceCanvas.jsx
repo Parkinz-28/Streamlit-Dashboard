@@ -199,7 +199,7 @@ const WorkSpaceCanvas = (props) => {
                 deleteKeyCode={null}
                 nodesDraggable={!props.isProjectArchived}
               >
-                 {studyShortName !== STUDY_MCP && <IntAggNode selected={false} resourceData= {resourceData} selectedSide={LEFT} handleOpenIntregtorDrawer= { handleOpenIntregtorDrawer} />}
+                 {studyShortName !== STUDY_MCP && <IntAggNode selected={openIntregtorDrawer} resourceData= {resourceData} selectedSide={LEFT} handleOpenIntregtorDrawer= { handleOpenIntregtorDrawer} />}
                  {studyShortName === STUDY_MCP && <IntAggNode selected={true} dataChanged={false} studyName={t("TO_MDS")} selectedSide={"right"} buttonClick={openAggregatorPanel} selected={isAggregatorPanelOpen} />}
                 <Background />
                 {!props.isProjectArchived && <><Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />

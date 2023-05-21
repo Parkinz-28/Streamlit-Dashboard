@@ -82,7 +82,7 @@ const AggNodes = (props) => {
   const classes = useStyles();
   return (
     <>
-      <div className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${props?.data?.agrInteNode?.is_latest ? classes.activeStatus : classes.notActiveStatus}`}>
+      <div className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${props?.data?.agrInteNode?.is_latest ? classes.activeStatus : props?.data?.agrInteNode?.is_latest ? classes.notActiveStatus : ""}`}>
         <TaskNodeSvg nodeType = {props?.type}
           className={classes.iconWrapper}
         />

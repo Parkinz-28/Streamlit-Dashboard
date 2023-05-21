@@ -8,7 +8,7 @@ import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpac
 import {GET_INTEGRATOR} from "../../../../core/services/dataService/workSpace/queries"
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery } from "@apollo/client";
-import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT, DROPDOWN_VERSION, MMT_TASKID, CUSTOM_EDGE, INTAGGNODE, STUDY_MCP } from "../../../../core/constants";
+import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT, DROPDOWN_VERSION, MMT_TASKID, CUSTOM_EDGE, INTAGGNODE, STUDY_MCP, LEFT } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
 import { checkCopiedNodeStatus,setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState, setShowVersionPopup, setSelectedDropdownVersion, setMajorVersion,getInitialEdges,createEdgesFunction,deleteEdgesFunction,discardDraftFunction, setSaveDraftAggregator} from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
@@ -1288,10 +1288,9 @@ const deleteNodes = (nodeID) => {
       type: taskNodeTypes.intAggNode,
       position:nodePosition,
       data: {
-        taskId: "10",
         workspaceId: props.currentWorkspace.workspaceId,
         label: label,
-        agrInteNode: selectedInegratorBtnData
+        agrInteNode: position === LEFT ?  selectedInegratorBtnData : {}
       },
     }
     reactFlowInstance.addNodes(newNode);
