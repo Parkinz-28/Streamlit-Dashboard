@@ -63,17 +63,27 @@ const useStyles = makeStyles((theme) => ({
  
   nodeWrapper: {
     position: "relative"
+  },
+  activeStatus: {
+    backgroundColor: theme.hv.palette.semantic.sema1,
+    "&:hover": {
+        backgroundColor:  theme.hv.palette.semantic.hover.sema1,
+    }
+  },
+  notActiveStatus: {
+    backgroundColor: theme.hv.palette.semantic.sema3,
+    "&:hover": {
+        backgroundColor:  theme.hv.palette.semantic.hover.sema3,
+    }
   }
 }));
 
 const AggNodes = (props) => {
-
   const classes = useStyles();
-
   return (
     <>
-      <div className={`${classes.notExecutedStyle} ${classes.nodeWrapper}`}>
-        <TaskNodeSvg
+      <div className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${props?.data?.agrInteNode?.is_latest ? classes.activeStatus : classes.notActiveStatus}`}>
+        <TaskNodeSvg nodeType = {props?.type}
           className={classes.iconWrapper}
         />
         <Handle

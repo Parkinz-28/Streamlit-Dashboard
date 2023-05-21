@@ -112,7 +112,7 @@ function DataModelTable(props) {
                 {(parameter[parameter.valueKey]?.ui_type === "Checkbox" || parameter[parameter.valueKey + 'cb']?.ui_type === "Checkbox") &&
                     <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.checkBox : styling.checkBoxProperty}>
                         <HvCheckBox id={parameter?.path?.split(".")[1]+"-checkbox"} checked={parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.value : parameter[parameter.valueKey]?.value} 
-                        disabled={(currentExecutingStatus || props.isProjectArchived || isexcutionSuccessorFailed) ? true : false} 
+                        disabled={(currentExecutingStatus || props.isProjectArchived || isexcutionSuccessorFailed || props.isIntregrator) ? true : false} 
                         onChange={(e) => { 
                             const value = e.target.checked;
                             updateValue(value, parameter.groupKey, parameter.valueKey, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? `${parameter.valueKey}cb` : parameter.valueKey); updateModelJson(parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`] + '.value' : parameter[parameter.valueKey] + '.value', value, false, parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.rules : parameter[parameter.valueKey]?.rules) 
@@ -126,7 +126,7 @@ function DataModelTable(props) {
                              id={parameter?.path?.split(".")[1]+"-dropdown1"}
                             singleSelectionToggle={false}
                             disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop()]?.isEnabled)}
-                            readOnly={isexcutionSuccessorFailed}
+                            readOnly={isexcutionSuccessorFailed || props.isIntregrator}
                             classes={{ rootList: styling.dropdownListContainerInner }}
                             value={parameter[Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop()]?.value}
                             values={parameter[Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop()]?.options?.map(option => {
@@ -147,8 +147,7 @@ function DataModelTable(props) {
                         <HvDropdown
                             id={parameter?.path?.split(".")[1]+"-dropdown2"}
                             singleSelectionToggle={false}
-                            readOnly={true}
-                            disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[parameter.valueKey]?.isEnabled)}
+                            disabled={(currentExecutingStatus || props.isProjectArchived || props.isIntregrator) ? true : !(parameter[parameter.valueKey]?.isEnabled)}
                             classes={{ rootList: styling.dropdownListContainerInner }}
                             value={parameter[parameter.valueKey].value}
                             values={parameter[parameter.valueKey]?.options?.map(option => {
@@ -170,15 +169,16 @@ function DataModelTable(props) {
                             <>
                                 {!hasBinding(parameter) ? (
                                     <div className={props.aggregatorPanel ? styling.bindingBtnBorder : styling.bindingBtn}>
-                                    <HvButton
-                                        id={parameter?.path?.split(".")[1]+"-button1"}
-                                            category="ghost"
-                                            className={`${(currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))) ? styling.opacityClass : ""}`}
-                                            startIcon={<img src={ICONS.BIND} />}
-                                            readOnly={props.type === OUTPUT}
-                                                disabled={currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))||isexcutionSuccessorFailed}
-                                            onClick={() => { handleBinidngBtnClick(parameter) }}
-                                        ></HvButton>                                       
+                                    {!props.isIntregrator &&
+                                        <HvButton
+                                            id={parameter?.path?.split(".")[1]+"-button1"}
+                                                category="ghost"
+                                                className={`${(currentExecutingStatus || props.isProjectArchived || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))) ? styling.opacityClass : ""}`}
+                                                startIcon={<img src={ICONS.BIND} />}
+                                                readOnly={props.type === OUTPUT || props.isIntregrator}
+                                                    disabled={currentExecutingStatus || props.isProjectArchived ||  props.isIntregrator || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))||isexcutionSuccessorFailed}
+                                                onClick={() => { handleBinidngBtnClick(parameter) }}
+                                            ></HvButton> }                                      
                                         <HvTooltip
                                         title={parameter?.value?.value?.toString()?.length > MIN_CHAR_INPUT_LIMIT_DMT ? parameter?.value?.value == null || parameter?.value?.value == '' ? ("") : (
                                             <HvTypography>{parameter?.value?.value}</HvTypography>) : ""}
@@ -195,19 +195,21 @@ function DataModelTable(props) {
                                                 setTempText({ value: e.target.value.trim(), index: index, groupIndex: groupIndex });
                                                 handleIsDirty();
                                             }}
-                                                readOnly={isexcutionSuccessorFailed?true:false}
+                                                readOnly={props.isIntregrator || isexcutionSuccessorFailed?true:false }
                                                 onBlur={(e) => {
                                                     const value = e.target.value.trim();
                                                     updateValue(value, parameter.groupKey, parameter.valueKey, "value");
                                                     updateModelJson(parameter.value, value, true);
                                                 }}
-                                                endAdornment={!currentExecutingStatus && <DropRightXS
+                                                endAdornment={!currentExecutingStatus && !props.isIntregrator && <DropRightXS
+                                                    disabled = {props.isIntregrator}
                                                     className={styling.inputEditIconStyle}
                                                     onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey, index, groupIndex) }}
                                                 />}/></div>
                                                 </HvTooltip>
                                                 </div>) : !parameter?.value?.isVectorGenerated ?
-                                                <div className={[(parameter.isErrorMessages && parameter.isErrorMessages.length) == true ? styling.rightBase :styling.bindingBackground]}>
+                                                <div className={[(parameter.isErrorMessages && parameter.isErrorMessages.length) == true ? styling.rightBase : props.isIntregrator == true ? styling.modelInputStyle : styling.bindingBackground]}>
+                                                {! props.isIntregrator &&
                                                 <HvTooltip
                                                     className={`${styling.bindingBtnStyle}`}
                                                     title={boundedPathValue(parameter)?.toString()?.length > MIN_CHAR_INPUT_LIMIT_DMT ?
@@ -223,8 +225,8 @@ function DataModelTable(props) {
                                                             }
                                                         }}>
                                                         {AMPERSAND}</HvTypography>
-                                                </HvTooltip>
-                                                <HvTypography variant="link" className={[(parameter.isErrorMessages && parameter.isErrorMessages.length) == true ? styling.inputLinkStyle :styling.bindingStyle]}>
+                                                </HvTooltip>}
+                                                <HvTypography variant="link" className={[(parameter?.isErrorMessages && parameter?.isErrorMessages.length) == true ? styling.inputLinkStyle  : styling.bindingStyle]}>
                                                     <HvOverflowTooltip data={boundedValue(parameter)} />
                                                 </HvTypography></div> : 
                                                 <div className={styling.bindingBtn}>
@@ -232,7 +234,7 @@ function DataModelTable(props) {
                                                 category="ghost"
                                                 className={props.isProjectArchived ? styling.vectoriconArchiveStyle : `${parameter?.value_type !== FLOAT ? "" : ""} ${styling.vectoriconStyle}`}
                                                 icon={<img src={props.isProjectArchived ? ICONS.VECTORGENERATEDDISABLED : ICONS.VECTORGENERATED} />}
-                                                disabled={parameter?.value_type !== FLOAT || isexcutionSuccessorFailed}
+                                                disabled={parameter?.value_type !== FLOAT || isexcutionSuccessorFailed || props.isIntregrator}
                                                 >
                                                 </HvBadge>
                                                 <HvTooltip
@@ -245,7 +247,7 @@ function DataModelTable(props) {
                                                 disableClear={true}                                            
                                                 className={props.isProjectArchived ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}` : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`}
                                                 classes={{ input: styling.outputStyle }}
-                                                readOnly={isexcutionSuccessorFailed?true:false}
+                                                readOnly={props.isIntregrator || isexcutionSuccessorFailed?true:false}
                                                 value={resolveAlias(parameter?.value?.value,props.inputMetaData?.aliases,true)}
                                                 endAdornment={<DropRightXS className={styling.inputEditIconStyle} onClick={() => {
                                                     handleEditTextClick({ ...parameter, isEnabled: false });
@@ -269,7 +271,7 @@ function DataModelTable(props) {
                                     readOnly={true}
                                     classes={props.outputToggle ? {input: styling.calculatedoutputStyle}:{input:styling.outputStyle}}
                                     output-toggle = {props.outputToggle}
-                                    endAdornment={!currentExecutingStatus && <DropRightXS
+                                    endAdornment={!currentExecutingStatus && !props.isIntregrator && <DropRightXS
                                         className={styling.inputEditIconStyle}
                                         onClick={() => { handleEditTextClick(parameter, parameter.groupKey, parameter.valueKey) }} />}
                                 ></HvInput>
@@ -313,7 +315,7 @@ function DataModelTable(props) {
                                     }}
                                     hasTooltips={true}
                                     disablePortal={false}
-                                    readOnly={isexcutionSuccessorFailed?true:false}
+                                    readOnly={props.isIntregrator || isexcutionSuccessorFailed?true:false}
                                     disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && !parameter?.guiunit?.isEnabled}
                                 />
                             </div>
@@ -333,7 +335,7 @@ function DataModelTable(props) {
                             onChange={(e) => {
                                 handleIsDirty();
                             }}
-                            readOnly={isexcutionSuccessorFailed?true:false}
+                            readOnly={props.isIntregrator || isexcutionSuccessorFailed?true:false}
                             onBlur={(e) => {
                                 const value = e.target.value.trim();
                                 updateValue(value, parameter.groupKey, parameter.valueKey, "tolPctMin");
@@ -352,7 +354,7 @@ function DataModelTable(props) {
                             onChange={(e) => {
                                 handleIsDirty();
                             }}
-                            readOnly={isexcutionSuccessorFailed?true:false}
+                            readOnly={props.isIntregrator || isexcutionSuccessorFailed?true:false}
                             onBlur={(e) => {
                                 const value = e.target.value.trim();
                                 updateValue(value, parameter.groupKey, parameter.valueKey, "tolPctMax");
@@ -364,7 +366,7 @@ function DataModelTable(props) {
                     </div>}
                 
 
-                {props.type !== OUTPUT &&
+                {props.type !== OUTPUT && !props.isIntregrator &&
                     <div className={props.aggregatorPanel ? styling.warningIconAggr : styling.warningIcon}>
                         {(parameter.isErrorMessages && parameter.isErrorMessages.length) ?
                             <HvTooltip title={getToolTip(parameter.isErrorMessages)}>

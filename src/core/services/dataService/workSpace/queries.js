@@ -49,8 +49,9 @@ export const GET_WORKSPACE_DETAIL = gql`
       }
       version_num
     }
-    allversions: workspace(where: {_and: [{project_id: {_eq: $projectid}}, {study_id: {_eq: $studyid}}, {stage_name: {_ilike: $stageName}}]},order_by: {major_version: desc, minor_version: desc}) {
-      version_num
+    allversions: get_version_list(args: {projectid: $projectid, stagename: $stageName, studyid: $studyid}) {
+      version_num,
+      display_name
     }
 }`
 
@@ -100,6 +101,41 @@ query GetProjectNames($project_id:Int!) {
   }
 }`
 
+export const GET_INTEGRATOR = gql`
+query GetIntegrators($workspaceid: Int!) {
+  fn_list_of_available_study_integrator(args: {workspaceid: $workspaceid}) {
+    study_name
+    study_id
+    version_num
+    is_latest
+    release_notes
+    already_pulled
+    output_status
+  }
+}`
+
+export const GET_SPECIFIC_INTEGRATOR = gql`
+query GetIntegrators($workspaceid: Int!, $sourcestudyid: Int!) {
+  fn_list_of_available_study_integrator(args: {workspaceid: $workspaceid, sourcestudyid: $sourcestudyid}) {
+    study_name
+    study_id
+    version_num
+    is_latest
+    release_notes
+    already_pulled
+    output_status
+  }
+}`
+
+export const GET_INTEGRATOR_DATA = gql`
+query GetIntegratorData($target_workspace_id: Int!, $source_study_id: Int!) {
+  get_task_instance_data: get_integrator_instance_data(args: {targetworkspaceid: $target_workspace_id, sourcestudyid: $source_study_id}) {
+      current_status
+      in_jsonb
+      in_metadata
+    }
+  }`
+  
 export const GET_AGGREGATOR_DATA = gql`
 query GetAggregatorData($workspace_id: Int!) {
   get_task_instance_data: get_aggregator_instance_data(args: { workspaceid: $workspace_id }) {

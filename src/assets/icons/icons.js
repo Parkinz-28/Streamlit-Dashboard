@@ -60,6 +60,7 @@ import BindTitle from "./Bind-title.svg";
 import Duplicate from "./Duplicate.svg";
 import AtTheRate from "./AtTheRate.svg";
 import List from "./Shape.svg";
+import Integrator from "./integrator.svg";
 import FormulaIcon from "./FormulaIcon.svg";
 import NoVariable from "./NoVariable.svg";
 import CorrectIcon from "./CorrectIcon.svg";
@@ -132,6 +133,7 @@ export const ICONS = {
   DUPLICATE: Duplicate,
   ATTHERATE: AtTheRate,
   LIST: List,
+  INTEGRATOR: Integrator,
   FORMULAICON: FormulaIcon,
   NOVARIABLE: NoVariable,
   CORRECTICON: CorrectIcon,

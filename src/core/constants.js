@@ -259,3 +259,4 @@ export const SQUARE_BRACKET_END = "]"
 export const TILDE = "~"
 export const INTAGGNODE = "intAggNode";
 export const STUDY_MCP = "MCP";
+export const LEFT = "left"

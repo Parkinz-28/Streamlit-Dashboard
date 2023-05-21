@@ -7,7 +7,7 @@ import { workspaceStageType } from "../../core/enums.js";
 import { CREATE_WORKSPACE } from "../../core/services/dataService/workSpace/mutations";
 import { setWorkSpaceStatus, setWorkspaceId, setMajorVersion, setAllVersions, setSelectedDropdownVersion } from "./useWorkspaceManagementSlice.js";
 import { useDispatch, useSelector } from 'react-redux';
-import { EXPAND, NEXT_NODEID } from "../../core/constants.js";
+import { NEXT_NODEID } from "../../core/constants.js";
 
 const useWorkspaceManagement = (props) => {
   const { urlProjectId, projectStage, studyShortName } = useParams();
@@ -160,7 +160,6 @@ const useWorkspaceManagement = (props) => {
       });
     }
   }
-
 
   const handleStudyChange = (id) => {
     setStudyId(id);
