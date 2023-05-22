@@ -125,7 +125,7 @@ function DataModelTable(props) {
                         <HvDropdown
                              id={parameter?.path?.split(".")[1]+"-dropdown1"}
                             singleSelectionToggle={false}
-                            disabled={(currentExecutingStatus || props.isProjectArchived) ? true : !(parameter[Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop()]?.isEnabled)}
+                            disabled={(currentExecutingStatus || props.isProjectArchived || isexcutionSuccessorFailed) ? true : !(parameter[Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop()]?.isEnabled)}
                             readOnly={isexcutionSuccessorFailed || props.isIntregrator}
                             classes={{ rootList: styling.dropdownListContainerInner }}
                             value={parameter[Object.keys(parameter).filter((e) => (e.endsWith("dat"))).pop()]?.value}
@@ -147,7 +147,7 @@ function DataModelTable(props) {
                         <HvDropdown
                             id={parameter?.path?.split(".")[1]+"-dropdown2"}
                             singleSelectionToggle={false}
-                            disabled={(currentExecutingStatus || props.isProjectArchived || props.isIntregrator) ? true : !(parameter[parameter.valueKey]?.isEnabled)}
+                            disabled={(currentExecutingStatus || props.isProjectArchived || props.isIntregrator || isexcutionSuccessorFailed) ? true : !(parameter[parameter.valueKey]?.isEnabled)}
                             classes={{ rootList: styling.dropdownListContainerInner }}
                             value={parameter[parameter.valueKey].value}
                             values={parameter[parameter.valueKey]?.options?.map(option => {

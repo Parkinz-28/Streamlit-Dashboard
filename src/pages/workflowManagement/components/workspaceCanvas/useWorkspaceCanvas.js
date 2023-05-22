@@ -488,6 +488,8 @@ const useWorkspaceCanvas = (props) => {
   const handlePanelMovement =()=>{
    setPanel(false)
     if (workSpaceSliceInfo.isControlPanelChangesSaved === true) {
+      let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e)=> (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? {...e, selected: true} : {...e, selected: false}));
+      reactFlowInstance.setNodes(nodeHighlightArray);
       setConfirmationModalTrue();
     }
     if(workSpaceSliceInfo.isControlPanelChangesSaved === false){
