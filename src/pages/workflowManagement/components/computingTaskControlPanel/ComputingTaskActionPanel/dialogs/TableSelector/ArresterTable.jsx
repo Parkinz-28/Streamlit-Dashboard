@@ -76,7 +76,7 @@ const ArresterTable = (props) => {
         <HvDialogTitle className={styling.dialogTitle} customIcon={<Table/>}>Arrester Table</HvDialogTitle>
         <HvDialogContent className={styling.dialogContent}>
         {!showArresterTable ? <FirstTableSelector/> : <SecondTableSelector handleCurrentSharing={handleCurrentSharing} energyFact={energyFactor}/>}
-        {showCurrentSharing && <CurrentSharingView defualtEnergyFactor={workSpaceSliceInfo.currentSharingParam[3][1]?.value?.value} handleCloseCurrentSharing={handleCloseCurrentSharing} setEnergyFactor={setEnergyFactor} />}
+        {showCurrentSharing && <CurrentSharingView defualtEnergyFactor={workSpaceSliceInfo.currentSharingParam[3]?.value?.value} handleCloseCurrentSharing={handleCloseCurrentSharing} setEnergyFactor={setEnergyFactor} />}
         </HvDialogContent>
         <HvDialogActions className={styling.dialogAction}>
           {showArresterTable && <HvButton category='secondary' className={styling.editButton} startIcon={<Previous/>} onClick={() => setShowArresterTable(false)}>{t("Edit")}</HvButton>}
