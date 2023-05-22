@@ -30,6 +30,7 @@ const initialState = {
     currentSharingParam:[],
     insertValueToggle:false,
     isDirtyArresterTable:false,
+    handleEdgesOnEdit:null,
     saveDraftAggregator:false
 }
 
@@ -145,6 +146,9 @@ export const workspaceManagementSlice = createSlice({
         discardDraftFunction:(state, action)=>{
             state.discardDraftFunction = action.payload;
         },
+        handleEdgesOnEdit: (state, action) => {
+            state.handleEdgesOnEdit = action.payload;
+        },
         setSaveDraftAggregator: (state, action) => {
             state.saveDraftAggregator = action.payload;
         }
@@ -183,8 +187,9 @@ export const {
     setArresterErrorMessage,
     setInsertValueButtonDisable,
     updateArresterInputValue,
-    updateSiplandLiplParams,
     updateCurrentSharingParams,
+    handleEdgesOnEdit,
+    updateSiplandLiplParams,
     setSaveDraftAggregator
 } = workspaceManagementSlice.actions;
 

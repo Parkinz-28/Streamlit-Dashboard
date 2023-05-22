@@ -110,6 +110,11 @@ const useDataBinding = (props) => {
     });
     setValue(t("targetUnitValue"), TARGET_UNIT_DEFAULT_VALUE);
     setValue(BIND_TASK, props?.sourceNodeName ? props?.sourceNodeName : "");
+
+    if(props?.sourceNodeName){
+      workSpaceSliceInfo?.handleEdgesOnEdit(props?.sourceNodeName)
+    }
+
   }, []);
   // clear parameter value on task change
   useEffect(() => {
@@ -252,7 +257,7 @@ const useDataBinding = (props) => {
     setOpen(newList.length > 0);
     setTaskValue(val);
     setValue(BIND_TASK, val, { shouldValidate: true });
-  };
+    };
 
   // Handle task selection from suggestion
   const handleSelection = (e, val) => {
@@ -296,10 +301,13 @@ const useDataBinding = (props) => {
 
   //Dialog close handle
   const handleClose = () => {
+    if(workSpaceSliceInfo?.handleEdgesOnEdit){
+      workSpaceSliceInfo?.handleEdgesOnEdit()
+    }
     props.setOpenDataBindingDialog(false);
-    props.setUnitValue([]);
-    props.setBindingItemData({});
-    props.setSourceNodeName("");
+      props.setUnitValue([]);
+      props.setBindingItemData({});
+      props.setSourceNodeName("");
   };
 
   //This function is created to check weather parameter entered in textbox is correct parameter or not

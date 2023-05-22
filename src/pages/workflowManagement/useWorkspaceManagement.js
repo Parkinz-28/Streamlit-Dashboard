@@ -5,7 +5,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
 import ROUTECONTANT from "../../core/routeConstants.js";
 import { workspaceStageType } from "../../core/enums.js";
 import { CREATE_WORKSPACE } from "../../core/services/dataService/workSpace/mutations";
-import { setWorkSpaceStatus, setWorkspaceId, setMajorVersion, setAllVersions, setSelectedDropdownVersion } from "./useWorkspaceManagementSlice.js";
+import { setWorkSpaceStatus, setWorkspaceId, setMajorVersion, setAllVersions, setSelectedDropdownVersion,getInitialEdges } from "./useWorkspaceManagementSlice.js";
 import { useDispatch, useSelector } from 'react-redux';
 import { NEXT_NODEID } from "../../core/constants.js";
 
@@ -103,6 +103,7 @@ const useWorkspaceManagement = (props) => {
               && res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb
               ? newItems = { ...res?.data?.get_specific_or_latest_workspace_version[0], workspaceId: res?.data?.get_specific_or_latest_workspace_version[0].workspace_id }
               : newItems = { ...initialWorkspaceState, workspaceId: res?.data?.get_specific_or_latest_workspace_version[0].workspace_id };
+              dispatch(getInitialEdges(newItems?.workspace_jsonb?.edges))
             return newItems;
           })
         } else {
