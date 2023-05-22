@@ -1,8 +1,8 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
+import {useState} from "react";
 
 const IntAggNode = (props) => {
-
     const useStyles = makeStyles((theme) => ({
         leftButtonMainConntainer: {
             textAlign: "center",
@@ -23,19 +23,22 @@ const IntAggNode = (props) => {
             borderTopRightRadius: "5px",
             borderBottomRightRadius: "3px",
             marginTop: "8px",
-            backgroundColor: `${props?.dataChanged ? theme.hv.palette.semantic.sema3 : theme.hv.palette.semantic.sema1}`,
-            boxShadow: `${props?.selected && props?.dataChanged === true
-                ?
-                "rgb(249, 200, 70, 0.5) 0px 0px 0px 8px"
-                :
-                props?.selected && props?.dataChanged === false
-                    ?
-                    "rgb(60, 132, 13, 0.5) 0px 0px 0px 8px"
-                    :
-                    ""
-                }`,
+            backgroundColor:  theme.hv.palette.semantic.sema3 ,
+            boxShadow: props?.selected &&  "rgb(249, 200, 70, 0.5) 0px 0px 0px 8px",
             "&:hover": {
-                backgroundColor: `${props?.dataChanged ? theme.hv.palette.semantic.hover.sema3 : theme.hv.palette.semantic.hover.sema1}`,
+                backgroundColor: theme.hv.palette.semantic.hover.sema3,
+            },
+        },
+        leftLatestButtonCommonStyle: {
+            width: "60px",
+            height: "60px",
+            borderTopRightRadius: "5px",
+            borderBottomRightRadius: "3px",
+            marginTop: "8px",
+            backgroundColor: theme.hv.palette.semantic.sema1,
+             boxShadow: props?.selected && "rgb(60, 132, 13, 0.5) 0px 0px 0px 8px",
+            "&:hover": {
+                backgroundColor:  theme.hv.palette.semantic.hover.sema1,
             },
         },
 
@@ -95,18 +98,9 @@ const IntAggNode = (props) => {
         </>
     )
 
-    const leftSideButton = (
-        <>
-            <div className={classes.leftButtonCommonStyle}>
-                {commonSvgComp}
-            </div>
-            <p>{props?.studyName}</p>
-        </>
-    );
-
     const rightSideButton = (
         <>
-            <div className={classes.rightButtonCommonStyle}>
+            <div className={classes.rightButtonCommonStyle} onClick={() => props.buttonClick() }>
                 {commonSvgComp}
             </div>
             <p>{props?.studyName}</p>
@@ -118,7 +112,14 @@ const IntAggNode = (props) => {
             props.selectedSide === "left"
                 ?
                 <div className={classes.leftButtonMainConntainer}>
-                    {leftSideButton}
+                    {Object.keys(props.resourceData).length !== 0 && Object.values(props.resourceData.fn_list_of_available_study_integrator).map((data, index) => (
+                        <>
+                            <div className={data?.is_latest ? classes.leftLatestButtonCommonStyle : classes.leftButtonCommonStyle} onClick={()=>{props.handleOpenIntregtorDrawer(data)}}>
+                                {commonSvgComp}
+                            </div>
+                            <p>{data?.study_name}</p>
+                        </>
+                    ))}
                 </div>
                 :
                 props.selectedSide === "right"

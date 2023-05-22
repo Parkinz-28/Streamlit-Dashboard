@@ -8,6 +8,9 @@ export const defaultAppStyles = makeStyles((theme) => ({
         textAlign: "center"
     },
     inputDefaultStyle: {
+        "& .HvBaseInput-inputRootFocused":{
+            boxShadow:'none'
+          },
         "& .HvBaseInput-inputRoot": {
             border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
             "&:hover": {

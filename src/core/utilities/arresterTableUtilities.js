@@ -1,14 +1,18 @@
 import { AC_DC_ARRESTOR_TASKIDS, currentSharingParamkeys } from "core/constants";
 
 //This function is to flatten the object
-export const flattenJSON = (modelData,filter) => {
+export const flattenJSON = (modelData,filter,isError) => {
   let res = {};
   Object.entries(modelData).forEach(element => {
     if(typeof element[1] === 'object'){
       if(currentSharingParamkeys.includes(element[0])){
-        filter.push(element);
+        filter.push({...element[1],groupKey:element[0]});
       }
       if(element[1].hasOwnProperty('value')){
+        if(element[1].isErrorMessages && element[1].isErrorMessages.length>0){
+          isError = true;
+          return;
+        }
         if(element[1]?.value?.value_type === 'float'){
           res[element[0]] = {"value": Number.parseFloat(element[1]?.value?.value)};
         }else{
@@ -28,13 +32,13 @@ export const getFilterdData = (modelData,filter) => {
   Object.entries(modelData).forEach(
     element => {
       if(currentSharingParamkeys.includes(element[0])){
-        filter.push(element);
+          filter.push({...element[1],groupKey:element[0]});
       }
     }
   )
   filter = filter.sort((a,b)=>{
-    const sort = currentSharingParamkeys
-    return ((sort.indexOf(a[0]) - sort.indexOf(b[0])));
+    const sort = currentSharingParamkeys;
+    return ((sort.indexOf(a.groupKey) - sort.indexOf(b.groupKey)));
   })
 }
 

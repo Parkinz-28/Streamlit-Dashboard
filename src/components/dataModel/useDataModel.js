@@ -9,7 +9,7 @@ import { checkVector } from "../../core/utilities/misc";
 import { convertVectorArrayToString, hasAnEntry } from "../../core/utilities/misc";
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
-import { setControlPanelStatus } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
+import { setControlPanelStatus, setSaveDraftAggregator } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { addBindingToMetaData, getAliasesData, resolveAlias} from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 // Unit Conversion may require in future so removeing this code.
@@ -175,6 +175,9 @@ const useDataModel = (props) => {
   const handleIsDirty = () => {
     props.setIsDirty(true);
     dispatch(setControlPanelStatus(true));
+    if(props.aggregatorPanel){
+      dispatch(setSaveDraftAggregator(true));
+    }
   }
   
   const updateModelJson = (path, value, isValidate = false, rules = null) => {
@@ -482,14 +485,15 @@ const updateValue = (value, groupKey, valueKey, category, conditionalDelete = fa
   const index = parameter.findIndex((e) => e.groupKey === groupKey);
     const newItems = [...parameter]
     newItems[index][valueKey][category].value = value;
-    setParameter(newItems);
   if (conditionalDelete) {
+    newItems[index][valueKey][category].isBinding = false;
     const groupIndex = parameter.sort((a, b) => a.order - b.order).findIndex((e) => e.groupKey === groupKey);
     const paramIndex = Object.entries(parameter[groupIndex]).filter(parameter => parameter[1]?.type === PARAMETER).sort((a, b) => a[1]?.order - b[1]?.order).findIndex((e) => e[0] === valueKey);
     setTimeout(() => {
       setTempText({ value: value, index: paramIndex, groupIndex: groupIndex });
     }, 100);
   }
+  setParameter(newItems);
 }
 
 const onEditBindingHandler = () => {

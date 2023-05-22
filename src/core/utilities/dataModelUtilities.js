@@ -115,7 +115,17 @@ export const isValidComplexNumber = (inputString) => {
   return complexRegex.test(trimmedInput) || isFloatNumber(trimmedInput)
 }
 
-export const isVectorHasAllValidEntries = (input, isComplexAllowed) => {
+export const isVectorHasAllValidEntries = (item, isComplexAllowed) => {
+  const input = item.value;
+  const isVectorGenerated = item.isVectorGenerated;
+
+  const isNullInVectorValue = (input, isVectorGenerated) => {
+    if ((input === 'null' || input === '--') && isVectorGenerated) {
+      return false;
+    }
+    return true;
+  }
+
   const isValidVectorByIgnoreLastComma = (input) => {
     if(input?.toString().includes(",")){
       const inputStrings = input?.toString().split(',');
@@ -144,7 +154,7 @@ export const isVectorHasAllValidEntries = (input, isComplexAllowed) => {
     }
   }
 
-  const inputRowStrings = splitByChar(input,';'); 
+  const inputRowStrings = splitByChar(input,';');
   let isValidEntry = true;
   if (hasAnEntry(inputRowStrings)) {
     const lastValue = inputRowStrings[inputRowStrings.length - 1];
@@ -161,9 +171,11 @@ export const isVectorHasAllValidEntries = (input, isComplexAllowed) => {
         isValidEntry = false;
         break;
       }
-      if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && !isFloatNumber(entry) && isValidEntry) {
-        isValidEntry = false;
-        break;
+      if(isNullInVectorValue(entry,isVectorGenerated)){
+        if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && !isFloatNumber(entry) && isValidEntry) {
+          isValidEntry = false;
+          break;
+        }
       }
     }
     if (!isValidEntry) {
@@ -185,7 +197,7 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired) 
   let errorFound = false;
   switch (item.value_type) {
     case STRING: break;
-    case COMPLEX: if (!isVectorHasAllValidEntries(item.value, true)) {
+    case COMPLEX: if (!isVectorHasAllValidEntries(item, true)) {
       errorFound = true;
     }
       break;
@@ -193,7 +205,7 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired) 
       if (!isVectorValidationRequired) {
         errorFound = !isFloatNumber(item.value);
       } else {
-        errorFound = !isVectorHasAllValidEntries(item.value, false);
+        errorFound = !isVectorHasAllValidEntries(item, false);
       }
       break;
   }

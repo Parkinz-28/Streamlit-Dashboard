@@ -95,6 +95,7 @@ const InputParameterValue = (props) => {
         setSearchParams={props.setSearchParams}
         handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
         isDirty={props.isDirty}
+        updateAllInputsValidations={props.updateAllInputsValidations}
       />
       <HvTooltip
         title={

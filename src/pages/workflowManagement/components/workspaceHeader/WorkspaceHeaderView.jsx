@@ -42,7 +42,7 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseDropdown-selection": {
       "& .HvTypography-normalText": {
         fontSize: 18,
-        lineHeight: 21
+        lineHeight: 2
       },
     }
   },
@@ -105,15 +105,16 @@ const WorkspaceHeaderView = (props) => {
           </HvMultiButton>
         </div>
         {!props.isProjectArchived && <div className={classes.workspaceSave}>
-          <HvButton startIcon={<CompletedStep color={'atmo1'} />} disabled={props.saveButton} onClick={props.handleSaveClick}>{t('Save')}</HvButton>
+          <HvButton id={"save-Button"} startIcon={<CompletedStep color={'atmo1'} />} disabled={props.saveButton && !workSpaceSliceInfo?.saveDraftAggregator} onClick={props.handleSaveClick}>{t('Save')}</HvButton>
         </div>}
         <HvDropdown className = {props.isProjectArchived ? [classes.workspaceSave, classes.versionDropRootList] : classes.versionDropRootList} classes={{
           dropdownListContainer: classes.dropdownListContainer
         }} onChange= {handleVersionChange} values={workSpaceSliceInfo?.allVersions?.map((data)=>{
           return{
-            label: `Version ${data.version_num}`,
+            label: `Version ${data.display_name}`,
             selected: workSpaceSliceInfo?.majorVersion === data.version_num}
-           })}></HvDropdown>
+          })}
+          hasTooltips={true}></HvDropdown>
         {!props.isProjectArchived && <HvButton startIcon={<Add />} variant = "secondaryGhost" onClick = {handleVersionCreation}>{t("newVersion")}</HvButton>}        
       </HvContainer>
       {workSpaceSliceInfo?.showVersionPopup && <NewVersionPopup />}

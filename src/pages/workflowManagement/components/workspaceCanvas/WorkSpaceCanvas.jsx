@@ -13,13 +13,24 @@ import ConfirmationDialogView from "../../../../components/confirmationDialog/Co
 import { useTranslation } from 'react-i18next';
 import { useRef } from "react"
 import ContextMenu from "../ContextMenu/ContextMenu";
-import { EXPAND } from "../../../../core/constants";
+import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceIntegratorDrawer";
+import { EXPAND, STUDY_MCP, LEFT } from "../../../../core/constants";
 import IntAggNode from "../../../../components/IntAggNodes/IntAggNode"
+import AggregatorPanelView from "../../../../components/aggregatorPanel/AggregatorPanelView";
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
     float: "right",
     marginRight: "20px",
+    marginTop: "15px",
+    marginBottom: "5px",
+    background: theme.hv.palette.atmosphere.atmo1,
+    boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
+  },
+
+  fabIntegtorStyle: {
+    float: "right",
+    marginRight: "50px",
     marginTop: "15px",
     marginBottom: "5px",
     background: theme.hv.palette.atmosphere.atmo1,
@@ -59,7 +70,8 @@ const useStyles = makeStyles((theme) => ({
     "&:focus-visible":{
       outline:"none"
     }
- }
+ },
+
 }));
 
 const WorkSpaceCanvas = (props) => {
@@ -79,6 +91,9 @@ const WorkSpaceCanvas = (props) => {
     openDrawer,
     setOpenDrawer,
     handleOpenDrawer,
+    handleOpenIntregtorDrawer,
+    openIntregtorDrawer,
+    setOpenIntregtorDrawer,
     onDragOver,
     onDrop,
     unSelectAllNodes,
@@ -130,7 +145,14 @@ const WorkSpaceCanvas = (props) => {
     setShowPaneContext,
     setClicked,
     setContextEvent,
-    initialClickedData
+    initialClickedData,
+    resourceData,
+    selectedInegratorBtnData,
+    isAggregatorPanelOpen,
+    openAggregatorPanel,
+    setAggregatorPanel,
+    studyShortName,
+    creteDynamicAggIntNodes
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
@@ -145,6 +167,7 @@ const WorkSpaceCanvas = (props) => {
           setStudyFlag={props.setStudyFlag} setStudy={setStudy} headerChangeHandler={headerChangeHandler} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} selectedStudyIndex={props.selectedStudyIndex} isProjectArchived={props.isProjectArchived} initialClickedData={props.initialClickedData}/>
         <ReactFlowProvider >
           <div className={classes.wrapperStyle}>
+           {openIntregtorDrawer && <WorkspaceIntegratorDrawer setOpenIntregtorDrawer = {setOpenIntregtorDrawer} selectedInegratorBtnData={selectedInegratorBtnData} workspaceId={props.currentWorkspace?.workspaceId} creteDynamicAggIntNodes={creteDynamicAggIntNodes} nodes={nodes} dataBindingNodes = {dataBindingNodes} handleSaveClick={handleSaveClick}/>}
             <div className={classes.flowStyle}>
               <ReactFlow
                 onNodeClick={(event, node) => {
@@ -176,7 +199,8 @@ const WorkSpaceCanvas = (props) => {
                 deleteKeyCode={null}
                 nodesDraggable={!props.isProjectArchived}
               >
-                 <IntAggNode selected={true} dataChanged={false} studyName={"MCP"} />
+                 {studyShortName !== STUDY_MCP && <IntAggNode selected={openIntregtorDrawer} resourceData= {resourceData} selectedSide={LEFT} handleOpenIntregtorDrawer= { handleOpenIntregtorDrawer} />}
+                 {studyShortName === STUDY_MCP && <IntAggNode selected={true} dataChanged={false} studyName={t("TO_MDS")} selectedSide={"right"} buttonClick={openAggregatorPanel} selected={isAggregatorPanelOpen} />}
                 <Background />
                 {!props.isProjectArchived && <><Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
                 {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
@@ -187,6 +211,7 @@ const WorkSpaceCanvas = (props) => {
                 </Fab></>}
               </ReactFlow>
             </div>
+            {isAggregatorPanelOpen && <AggregatorPanelView handleSaveClick={handleSaveClick} isDirty={isDirty} setAggregatorPanel={openAggregatorPanel} nodes={nodes} workspaceId={props.currentWorkspace?.workspaceId} setIsDirty={setIsDirty} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived} creteDynamicAggIntNodes={creteDynamicAggIntNodes} saveButton={props.saveButton}/> }
             {openDrawer && <WorkspaceDrawer reactFlowWrapper={reactFlowWrapper} setClicked={setClicked} setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
             {(props.searchParams.get(EXPAND) || panel) && <ComputingTaskControlPanelView isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspaceId} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} getTaskNodeStatus={taskNodeStatus} searchParams={props.searchParams} setSearchParams={props.setSearchParams} nodes={nodes} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={openControlPanelClick}/>}
           </div>

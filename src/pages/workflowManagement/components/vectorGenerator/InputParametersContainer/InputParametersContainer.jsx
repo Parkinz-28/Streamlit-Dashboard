@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
 import InputParameterDropDown from "../InputParameterDropDown/InputParameterDropDown";
 import InputParameterValue from "../InputParameterValue/InputParameterValue";
-import { resolveAliases } from "../vectorGeneratorUtil";
+import {resolveAlias } from "../vectorGeneratorUtil";
 import { SOURCEVALUE } from "core/constants";
 import { SnackBarView } from "components";
 import {
@@ -94,7 +94,7 @@ const InputParametersContainer = (props) => {
         (parameterValue, index) => {
           const isBinding = parameterValue.toString().includes("[[");
           const displayValue = isBinding
-            ? resolveAliases(parameterValue, inputMetaData, SOURCEVALUE)
+            ? resolveAlias(parameterValue, inputMetaData.aliases)
             : parameterValue;
           return (
             <>
@@ -121,6 +121,7 @@ const InputParametersContainer = (props) => {
                 handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
                 onRemoveParameterInput={onRemoveParameterInput}
                 isDirty={props.isDirty}
+                updateAllInputsValidations={props.updateAllInputsValidations}
               />
             </>
           );

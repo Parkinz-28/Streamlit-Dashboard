@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { makeStyles } from "@mui/styles";
+import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import useComputingTaskControlPanel from "./useComputingTaskControlPanel";
 import { ICONS } from "../../../../assets/icons/icons";
@@ -12,7 +12,7 @@ import {
   HvLoading,
   HvSwitch
 } from "@hitachivantara/uikit-react-core";
-import { Close, Info, Search, Add } from "@hitachivantara/uikit-react-icons";
+import { Close, Info, Search, Add, Table } from "@hitachivantara/uikit-react-icons";
 import Popper from '@mui/material/Popper';
 // import { DataModelView } from "../../../../components";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
@@ -191,6 +191,10 @@ function ComputingTaskControlPanelView(props) {
         borderRadius: 2,
       }
     },
+    tableIcon:{
+      marginLeft: 8,
+      marginRight: 8
+    }
   }));
   const classes = useStyles();
   const { t } = useTranslation();
@@ -205,7 +209,7 @@ function ComputingTaskControlPanelView(props) {
       setHidePopper(true);
     }
   }
-
+  const theme = useTheme();
   const isOtherEquipmentsOrPhVoltageTask = (props?.node?.data?.taskId === PREINSERTION_RESISTOR_TASKID || props?.node?.data?.taskId === CONVERTER_REACTOR_TASKID || props?.node?.data?.taskId === SMOOTHING_REACTOR_SYMMETRICAL_TASKID || props?.node?.data?.taskId === SMOOTHING_REACTOR_ASYMMETRICAL_TASKID || props?.node?.data?.taskId === SMOOTHING_REACTOR_NEUTRAL_TASKID || props?.node?.data?.taskId === DC_DISCONNECTOR_POLES_TASKID || props?.node?.data?.taskId === DC_DISCONNECTOR_NEUTRAL_TASKID || props?.node?.data?.taskId === VALVE_ARM_TASKID || props?.node?.data?.taskId === CONVERTER_AC_BUS_TASKID || props?.node?.data?.taskId === DC_POLE_TASKID || props?.node?.data?.taskId === CONVERTER_VALVE_BUS_TASKID || props?.node?.data?.taskId === DC_CABLE_TERMINATION_TASKID || props?.node?.data?.taskId === PH_PH_VOLTAGE_TASKID)
   
   return (
@@ -288,7 +292,7 @@ function ComputingTaskControlPanelView(props) {
               {AC_DC_ARRESTOR_TASKIDS.includes(props.taskId) && 
                 <>
                 <img src={ICONS.TABLE} className={classes.iconStyle} />
-                <HvButton category="secondary" onClick={() => setShowArresterTable(true)} classes={{secondary:classes.generateTable}}>
+                <HvButton category="secondary" disabled={props.isProjectArchived} onClick={() => setShowArresterTable(true)} classes={{secondary:classes.generateTable}} startIcon={<span className={classes.tableIcon}><img src={props.isProjectArchived?ICONS.TABLE:ICONS.BLUEARRESTERTABLE}/></span>}>
                  {t("GenerateTable")}
                 </HvButton>
                 </>

@@ -88,8 +88,7 @@ const useStyles = makeStyles((theme)=>({
     width: 190.5,
     height: 32, 
     border:`1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    textAlign:'right'
-    
+    textAlign:'right',
   },
   dropDown:{
     display: 'flex',
@@ -195,7 +194,7 @@ const useStyles = makeStyles((theme)=>({
 const SecondTableSelector = (props) => {
   const classes = useStyles();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  const getArresterTableData = workSpaceSliceInfo.generateArresterData;
+  const getArresterTableData = workSpaceSliceInfo.generateArresterData?.arrester_table;
   const [data, setData] = useState();
   const dispatch = useDispatch();
   const [headerValues, setHeaderValues] = useState();
@@ -255,20 +254,20 @@ const SecondTableSelector = (props) => {
       <HvTableCell colSpan={100}></HvTableCell>
     </HvTableRow>
   };
- 
+
   return (
     <div style={{alignItems:'center'}}>
       <div className={classes.firstLayout}>
       { workSpaceSliceInfo.currentSharingParam.map((e,index) => { 
           return(
             <div>
-            {e[1]?.value? 
+            {e?.value? 
             <>
               <HvInput 
-              readOnly={e[0] === ENERGYFACTOR ? true : false}
-              label={<HvTypography>{e[1]?.displayName
+              readOnly={e.groupKey === ENERGYFACTOR ? true : false}
+              label={<HvTypography>{e?.displayName
               }</HvTypography>}
-              value={tempText?.index === index && index !== undefined ? tempText.value : e[1]?.value.value}
+              value={tempText?.index === index && index !== undefined ? tempText.value : e?.value.value}
               classes={{label:`${classes.label}`, input:`${classes.input}`}}
               className={classes.inputStyle}
               disableClear={true}
@@ -276,28 +275,33 @@ const SecondTableSelector = (props) => {
                 setTempText({value: event.target.value, index: index})
               }}
               onBlur={(event)=>{
-                updateValueForCurrentSharingParam(e[0],event.target.value,'value');
+                updateValueForCurrentSharingParam(e.groupKey,event.target.value,'value');
                 validationCheckCurrentParams(index,event.target.value);
                 dispatch(setIsDirtyArresterTable(true));
               }}
               ></HvInput> 
-              { (e[1]?.isErrorMessages && e[1]?.isErrorMessages.length > 0) &&
+              { (e?.isErrorMessages && e?.isErrorMessages.length > 0) &&
             <div  className={classes.warningStyle}>
                 <HvWarningText 
                 isVisible={true}>
-                  {e[1]?.isErrorMessages[0]}
+                  {e?.isErrorMessages[0]}
                 </HvWarningText>
             </div>
           }
               </>: 
               <HvDropdown classes={{label:`${classes.label}`}}
                   className={classes.dropDown}
-                label={<HvTypography>{e[1]?.displayName}</HvTypography>}
-                value={e[1][e[0]]?.value}
-                values={e[1][e[0]]?.options?.map(option => {
-                  return { label: option, selected: option === e[1][e[0]]?.value }
+                label={<HvTypography>{e?.displayName}</HvTypography>}
+                value={e[e?.groupKey]?.value}
+                values={e[e?.groupKey]?.options?.map(option => {
+                  return { label: option, selected: option === e[e?.groupKey]?.value }
                   })}
                 singleSelectionToggle={false}
+                onChange={(event) => {
+                  let value = event?.label
+                  let key = e?.groupKey
+                  updateValueForCurrentSharingParam(key,value,key);
+                }}
               ></HvDropdown>}
             </div>
           )

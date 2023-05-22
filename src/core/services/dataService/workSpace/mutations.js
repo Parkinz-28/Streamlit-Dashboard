@@ -81,3 +81,26 @@ mutation CreateNewVersion ($empty_flag:Boolean!, $workspace_id : Int!){
     version_num
   }
 }`
+
+export const COPY_DATA_MASTER_TO_LOCAL = gql`
+mutation CopyDataFromMasterToLocal($workspace_id: Int!, $study_id: Int!) {
+    fn_copy_from_master_local(args: {targetworkspaceid: $workspace_id, sourcestudyid: $study_id}) {
+    workspace_id,
+    source_study_output_id
+    }
+  }
+`
+export const PUBLISH_AGGREGATOR = gql`
+mutation PublishAggregator($outputstatus:String!,$studyoutputdata:jsonb!,
+  $workspace_id:Int!,$studyoutputmetadata:jsonb!, $releasenotes:String!) {
+ fn_publish_study(args: {
+  outputstatus: $outputstatus,
+  studyoutputdata: $studyoutputdata, 
+  releasenotes: $releasenotes, 
+  workspaceid: $workspace_id, 
+  studyoutputmetadata: $studyoutputmetadata
+}) {
+   study_id
+   workspace_id
+   }
+}`

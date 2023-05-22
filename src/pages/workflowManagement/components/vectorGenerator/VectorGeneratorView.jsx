@@ -129,7 +129,8 @@ const VectorGeneratorView = (props) => {
     setAnchorEl,
     deleteDataBinding,
     isFormDirty,
-    setIsFormDirty
+    setIsFormDirty,
+    updateAllInputsValidations
   } = useVectorGenerator(props);
   const lastParameterValues = getFilteredParameters(
     proptsInputParameters,
@@ -208,6 +209,7 @@ const VectorGeneratorView = (props) => {
             setSearchParams={props.setSearchParams}
             handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
             isDirty={isFormDirty}
+            updateAllInputsValidations={updateAllInputsValidations}
           />
           {lastParameterValues.length > 1 && (
             <>
