@@ -1,4 +1,4 @@
-import { INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL } from "../../../../core/constants";
+import { INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL, STRING } from "../../../../core/constants";
 
 export const getFilteredParameters = (taskParameters, existingParameters) => {
   const Names = Object.keys(existingParameters);
@@ -14,10 +14,17 @@ export const getNewParameters = (taskParameters, existingParameters, lastParamet
     })
 }
 
-export const getAllParametersNames = (modelData) => {
+export const getAllParametersNames = (modelData,type) => {
   let parametersNames = [];
   parametersNames = getParametsList(modelData);
-  return parametersNames;
+  if(type == 'Name') {
+    return parametersNames.map(item => {
+      return item.name;
+    })
+  } else {
+    return parametersNames;
+  }
+  
 }
 
 export const getParametsList = (modelData) => {
@@ -25,8 +32,11 @@ export const getParametsList = (modelData) => {
   if (modelData) {
     Object.values(modelData).forEach((item) => {
       if (item.type === PARAMETER) {
-        if ((item.value?.value_type === FLOAT || item.value?.value_type === COMPLEX) && item.value?.isEnabled)
-          getParametersNames.push(item.displayName)
+        if ((item.value?.value_type === FLOAT || item.value?.value_type === COMPLEX || item.value?.value_type === STRING) && item.value?.isEnabled)
+          getParametersNames.push({
+            name:item.displayName,
+            type:item.value?.value_type
+          });
       }
       if (item.type === GROUP) {
         const groupParams = getParametsList(item.nodes);

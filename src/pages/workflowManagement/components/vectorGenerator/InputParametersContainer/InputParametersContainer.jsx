@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
 import InputParameterDropDown from "../InputParameterDropDown/InputParameterDropDown";
 import InputParameterValue from "../InputParameterValue/InputParameterValue";
-import {resolveAlias } from "../vectorGeneratorUtil";
-import { SOURCEVALUE } from "core/constants";
+import { resolveAlias } from "../vectorGeneratorUtil";
+import { SOURCEVALUE, FLOAT } from "core/constants";
 import { SnackBarView } from "components";
 import {
   HvButton,
@@ -76,6 +76,7 @@ const InputParametersContainer = (props) => {
   const validateInput = props.validateInput;
   const onRemoveParameterInput=props.onRemoveParameterInput;
   const sourceParameterNames = Object.keys(vectorGeneratorSource);
+  const proptsInputParameterWithType = props.proptsInputParameterWithType;
   const Parameters = sourceParameterNames.map((parameterName, index) => {
     const isLastParameterIndex = sourceParameterNames.length - 1;
     const hasError = formErrors?.[parameterName]?.length > 0;
@@ -93,6 +94,13 @@ const InputParametersContainer = (props) => {
       const displayInputValues = parameterValues?.map(
         (parameterValue, index) => {
           const isBinding = parameterValue.toString().includes("[[");
+          let paramterType = FLOAT;
+          let parameterTypeObj = proptsInputParameterWithType.filter((item)=>{
+            return item.name===parameterName
+          });
+          if(parameterTypeObj.length) {
+            paramterType = parameterTypeObj[0].type;
+          }
           const displayValue = isBinding
             ? resolveAlias(parameterValue, inputMetaData.aliases)
             : parameterValue;
@@ -122,6 +130,7 @@ const InputParametersContainer = (props) => {
                 onRemoveParameterInput={onRemoveParameterInput}
                 isDirty={props.isDirty}
                 updateAllInputsValidations={props.updateAllInputsValidations}
+                paramterType={paramterType}
               />
             </>
           );

@@ -11,8 +11,9 @@ const useBinding = (props) => {
     const [unitValue, setUnitValue] = useState([]);
     const [sourceNodeName, setSourceNodeName] = useState("");
     const [bindingItemData, setBindingItemData] = useState(null);
-    const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false)
+    const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null);
+    const [showError, setShowError] = useState(false);
     const [boundedPath, setBoundedPath] = useState({});
     const vectorGeneratorSource = props.vectorGeneratorSource;
     const inputMetaData = props.inputMetaData;
@@ -101,6 +102,9 @@ const useBinding = (props) => {
     const onDeleteBindingHandler = () => {
         props.deleteDataBinding(selectedParameterName, selectedIndex, props.parameterValue);
     }
+    const handleSnackClose = () => {
+        setShowError(false);
+    }
 
     const resetBindingData= () => {
         setSelectedIndex('')
@@ -134,7 +138,9 @@ const useBinding = (props) => {
         openConfirmationDialog,
         setOpenConfirmationDialog,
         closingBindingPopup,
-        boundedVectorValue
+        boundedVectorValue,
+        showError, setShowError,
+        handleSnackClose
     };
 }
 

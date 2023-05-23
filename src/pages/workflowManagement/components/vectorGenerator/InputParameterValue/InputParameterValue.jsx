@@ -70,6 +70,7 @@ const InputParameterValue = (props) => {
   const setVectorGeneratorSource = props.setVectorGeneratorSource;
   const setInputMetaData = props.setInputMetaData;
   const validateInput = props.validateInput;
+  const paramterType = props.paramterType;
   const onRemoveParameterInput = props.onRemoveParameterInput;
   let isLastInput =
     props.vectorGeneratorSource[props.parameterName]?.length - 1 === index;
@@ -96,6 +97,7 @@ const InputParameterValue = (props) => {
         handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
         isDirty={props.isDirty}
         updateAllInputsValidations={props.updateAllInputsValidations}
+        paramterType={paramterType}
       />
       <HvTooltip
         title={
@@ -124,7 +126,7 @@ const InputParameterValue = (props) => {
           }
           onBlur={(evt) => {
             if (!isBinding) {
-              props.onParameterInputValueChange(evt, parameterName, index);
+              props.onParameterInputValueChange(evt, parameterName, index, paramterType);
             }
           }}
           endAdornment={

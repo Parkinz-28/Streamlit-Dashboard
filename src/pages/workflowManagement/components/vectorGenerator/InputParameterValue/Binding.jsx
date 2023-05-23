@@ -1,16 +1,18 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
+import { useTranslation } from 'react-i18next';
 import {
   HvButton,
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { AMPERSAND, PATH } from "core/constants";
+import { AMPERSAND, PATH, FLOAT } from "core/constants";
 import { ICONS } from "assets/icons/icons";
 import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
 import useBinding from "./useBinding";
 import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import SnackBarView from "components/snackBar/SnackBarView";
 
 const useStyles = makeStyles((theme) => ({
   bindingStyle: {
@@ -33,11 +35,13 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const Binding = (props) => {
+  const { t } = useTranslation();
   const classes = useStyles();
   const hasBinding = props.hasBinding;
   const parameterValue = props.parameterValue;
   const inputMetaData = props.inputMetaData;
   const parameterName = props.parameterName;
+  const paramterType = props.paramterType;
   const index = props.index;
   const {
     dataBindingPopup,
@@ -63,6 +67,8 @@ const Binding = (props) => {
     setOpenConfirmationDialog,
     closingBindingPopup,
     boundedVectorValue,
+    showError, setShowError,
+    handleSnackClose
   } = useBinding(props);
 
   return (
@@ -97,7 +103,12 @@ const Binding = (props) => {
           category="ghost"
           startIcon={<img src={ICONS.BIND} />}
           onClick={(evt) => {
-            onDataBindingIconClick(evt, parameterName, index);
+            if(paramterType == FLOAT) {
+              onDataBindingIconClick(evt, parameterName, index);
+            } else {
+              setShowError(true);
+            }
+            
           }}
           className={classes.bindingIconButtonStyles}
         ></HvButton>
@@ -145,6 +156,12 @@ const Binding = (props) => {
           }}
         />
       )}
+      {showError && <SnackBarView
+          openSnack={showError}
+          handleSnackClose={handleSnackClose}
+          snackMessage={t("NotSupportedDataBinding")}
+          variant={'error'}
+        />}
     </>
   );
 };
