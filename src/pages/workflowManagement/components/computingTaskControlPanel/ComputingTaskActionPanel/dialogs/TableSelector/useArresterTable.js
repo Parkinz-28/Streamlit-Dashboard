@@ -1,4 +1,4 @@
-import { setArresterErrorMessage, setCurrentParamErrors, setCurrentSharingParams, setGenerateArresterData, setInsertValueButtonDisable, setIsDirtyArresterTable, updateArresterInputValue, updateCurrentSharingParams, updateSiplandLiplParams } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { resetCurrentSharingParams, setArresterErrorMessage, setCurrentParamErrors, setCurrentSharingParams, setGenerateArresterData, setInsertValueButtonDisable, setIsDirtyArresterTable, updateArresterInputValue, updateCurrentSharingParams, updateSiplandLiplParams } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { getArresterData } from "../../../../../../../core/services/executionService/ArresterUtils";
 import { getToken } from "core/services/authService/authService";
@@ -106,6 +106,12 @@ const useArresterTable = (props) => {
   const handleCloseCurrentSharing = () => {
     setShowCurrentSharing(false);
   }
+
+  //this function is to reset the values onEdit
+  const onEdit = () => {
+    dispatch(resetCurrentSharingParams());
+  }
+  
   return {
     parameters,
     updateValuetoJSON,
@@ -127,7 +133,8 @@ const useArresterTable = (props) => {
     showCurrentSharing,
     handleCloseCurrentSharing,
     setEnergyFactor,
-    energyFactor
+    energyFactor,
+    onEdit
   }
 }
 export default useArresterTable;

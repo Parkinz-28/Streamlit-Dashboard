@@ -131,6 +131,10 @@ export const workspaceManagementSlice = createSlice({
                 }
             })
         },
+        resetCurrentSharingParams:(state,action) => {
+            state.siplandliplinputs.input.columnsSIPL.value.value = '';
+            state.siplandliplinputs.input.CordCurrentSIPL.value.value = '';
+        },
         setIsDirtyArresterTable:(state,action) => {
             state.isDirtyArresterTable = action.payload
         },
@@ -190,7 +194,8 @@ export const {
     updateCurrentSharingParams,
     handleEdgesOnEdit,
     updateSiplandLiplParams,
-    setSaveDraftAggregator
+    setSaveDraftAggregator,
+    resetCurrentSharingParams
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

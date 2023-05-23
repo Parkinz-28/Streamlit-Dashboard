@@ -6,6 +6,7 @@ import useArresterTable from '../useArresterTable';
 import { useDispatch } from 'react-redux';
 import { setIsDirtyArresterTable} from 'pages/workflowManagement/useWorkspaceManagementSlice';
 import { createParameters } from 'core/utilities/dataModelUtilities';
+import { ARRESTER_ASYMMETRICAL, ARRESTER_SYMMETRICAL, CONFIG_TYPE, VT_ASYMMETRICAL_ARRESTER, VT_SYMMETRICAL_ARRESTER } from 'core/constants';
 
 const useStyles = makeStyles((theme)=>({
   displayFirstTable:{
@@ -97,8 +98,8 @@ const useStyles = makeStyles((theme)=>({
   },
   guiUnitStyle:{
     padding:2,
-    width: 40,
     height: 21,
+    marginRight:6
   },
   dropDownStyle:{
     "& .HvBaseDropdown-header": {
@@ -128,7 +129,7 @@ const useStyles = makeStyles((theme)=>({
   }
 }));
 
-export default function FirstTableSelector() {
+export default function FirstTableSelector(props) {
   const styling = useStyles();
   const dispatch = useDispatch();
   const {parameters,updateValuetoJSON} = useArresterTable();
@@ -150,10 +151,21 @@ export default function FirstTableSelector() {
             {
               
                 item?.[item.groupKey] && !item.value &&
-                <HvDropdown className={!item.guiunit?styling.singleDropDownStyle:styling.dropDownStyle} singleSelectionToggle={false} value={item?.[item.groupKey]?.value}
-                values={item?.[item.groupKey]?.options?.map(option => {
-                  return { label: option, selected: option === item?.[item.groupKey]?.value }
-                  })}
+                <HvDropdown 
+                className={!item.guiunit?styling.singleDropDownStyle:styling.dropDownStyle} 
+                singleSelectionToggle={false} 
+                value={item?.[item.groupKey]?.value}
+                values={
+                  item.groupKey === CONFIG_TYPE && VT_SYMMETRICAL_ARRESTER.includes(props?.taskID) ? item?.[item.groupKey]?.options.filter((i) => i!== ARRESTER_ASYMMETRICAL).map(option => {
+                    return { label: option, selected: option === item?.[item.groupKey]?.value }
+                    }): 
+                    item.groupKey === CONFIG_TYPE && VT_ASYMMETRICAL_ARRESTER.includes(props?.taskID)?item?.[item.groupKey]?.options.filter((i) => i!== ARRESTER_SYMMETRICAL).map(option => {
+                      return { label: option, selected: option === ARRESTER_ASYMMETRICAL }
+                    }):
+                    item?.[item.groupKey]?.options?.map(option => {
+                    return { label: option, selected: option === item?.[item.groupKey]?.value }
+                    })
+                  }
                   onChange={(e) => {
                     const value = e?.label;
                     updateValuetoJSON(item?.groupKey,value,item?.groupKey,index)

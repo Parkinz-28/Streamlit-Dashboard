@@ -359,7 +359,7 @@ function ComputingTaskControlPanelView(props) {
       {showVectorGenerator && <VectorGeneratorView modelData={modelData} setIsDirty={props.setIsDirty} modelInput={modelData.input} handleShowHideVectorGenerator={handleShowHideVectorGenerator} setVectorResults={handleVectorResults} setInputMetaData={setInputMetaData} inputMetaData={inputMetaData} nodes={props.nodes} workspaceId={props.workspaceId} setSearchParams={props.setSearchParams}></VectorGeneratorView>}
       {showFormulaDialog && <FormulasDialog setShowFormulaDialog={setShowFormulaDialog} showFormulaDialog={showFormulaDialog} nodes={props.nodes} workspaceId={props.workspaceId} inputMetaData={inputMetaData} modelData={modelData} setInputMetaData={setInputMetaData} isProjectArchived={props.isProjectArchived} setSearchParams={props.setSearchParams}/>}
       {creepageVoltageSLD && <CreepageVoltageView taskId={props?.node?.data?.taskId} handleCloseCreepageVoltageSLD={handleCloseCreepageVoltageSLD}></CreepageVoltageView>}
-      {showArresterTable && <ArresterTable showArresterTable={showArresterTable} handleArresterTableDialogPopup={handleArresterTableDialogPopup}/>}
+      {showArresterTable && <ArresterTable showArresterTable={showArresterTable} handleArresterTableDialogPopup={handleArresterTableDialogPopup} taskID = {props.taskId}/>}
       <SnackBarView
         openSnack={openSnack}
         handleSnackClose={handleSnackClose}

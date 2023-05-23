@@ -67,7 +67,7 @@ const useStyles = makeStyles((theme)=>({
 }))
 const ArresterTable = (props) => {
   const styling = useStyles();
-  const {handleCloseCurrentSharing, showCurrentSharing, handleCurrentSharing, onGenerateClick, showArresterTable, setShowArresterTable, openSnack, variant, snackMessage, handleSnackClose,onCloseClick,setConfirmationDialog,openConfirmationDialog,onConfirmationClick,setEnergyFactor,energyFactor} = useArresterTable(props);
+  const {handleCloseCurrentSharing, showCurrentSharing, handleCurrentSharing, onGenerateClick, showArresterTable, setShowArresterTable, openSnack, variant, snackMessage, handleSnackClose,onCloseClick,setConfirmationDialog,openConfirmationDialog,onConfirmationClick,setEnergyFactor,energyFactor,onEdit} = useArresterTable(props);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   
   return (
@@ -75,11 +75,14 @@ const ArresterTable = (props) => {
       <HvDialog open={props.showArresterTable} onClose={onCloseClick} className={styling.dialogPopUp}>
         <HvDialogTitle className={styling.dialogTitle} customIcon={<Table/>}>Arrester Table</HvDialogTitle>
         <HvDialogContent className={styling.dialogContent}>
-        {!showArresterTable ? <FirstTableSelector/> : <SecondTableSelector handleCurrentSharing={handleCurrentSharing} energyFact={energyFactor}/>}
+        {!showArresterTable ? <FirstTableSelector taskID={props?.taskID}/> : <SecondTableSelector handleCurrentSharing={handleCurrentSharing} energyFact={energyFactor}/>}
         {showCurrentSharing && <CurrentSharingView defualtEnergyFactor={workSpaceSliceInfo.currentSharingParam[3]?.value?.value} handleCloseCurrentSharing={handleCloseCurrentSharing} setEnergyFactor={setEnergyFactor} />}
         </HvDialogContent>
         <HvDialogActions className={styling.dialogAction}>
-          {showArresterTable && <HvButton category='secondary' className={styling.editButton} startIcon={<Previous/>} onClick={() => setShowArresterTable(false)}>{t("Edit")}</HvButton>}
+          {showArresterTable && <HvButton category='secondary' className={styling.editButton} startIcon={<Previous/>} onClick={() => {
+            onEdit();
+            setShowArresterTable(false);
+            }}>{t("Edit")}</HvButton>}
           <HvButton category='ghost' onClick={() => onCloseClick()}>Cancel</HvButton>
           {!showArresterTable ? <HvButton onClick={() =>{ 
               onGenerateClick();
