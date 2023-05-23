@@ -1,24 +1,20 @@
 
 import {
-  HvAvatar, HvLoading, HvDialogTitle,
-  HvTooltip, HvTypography, HvButton,
-  HvPanel, HvListItem, HvListContainer,
-  HvInput, HvBanner, HvOverflowTooltip, HvTextArea
+  HvLoading, HvDialogTitle,
+  HvTypography, HvButton,
+  HvPanel, HvTextArea
 } from "@hitachivantara/uikit-react-core";
 import useAggregatorPanel from "./useAggregatorPanel";
 import { Close, Deploy, CompletedStep } from "@hitachivantara/uikit-react-icons"
-import { makeStyles, useTheme } from "@mui/styles";
-import PropTypes from "prop-types";
+import { makeStyles } from "@mui/styles";
 import Divider from '@mui/material/Divider';
 import { ICONS } from "../../assets/icons/icons";
-import { OUTPUT, FLOAT, PARAMETER, INPUT } from "../../core/constants";
+import { INPUT } from "../../core/constants";
 import { useTranslation } from 'react-i18next';
-import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
 import PublishDialogView from "./Dialogs/PublishModel/PublishDialogView";
 import DataModelTable from "components/dataModel/DataModelTable";
-import { setSaveDraftAggregator } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
-import { useSelector, useDispatch } from 'react-redux';
 import { publishType } from "../../core/enums";
+import { SnackBarView } from "components";
 
 const useStyles = makeStyles((theme) => ({
   wrapper: {
@@ -183,18 +179,16 @@ const useStyles = makeStyles((theme) => ({
 const AggregatorPanelView = (props) => {
   const classes = useStyles();
 
-  const { checkError, showError, setShowError, inputData, setInputData, isLoading, workSpaceSliceInfo, onPublishButtonClick, setReleaseNotes, outputToggle, setOutputToggle,
+  const { checkError, showError, setShowError, isMDSstatus, setInputData, isLoading, onPublishButtonClick, setReleaseNotes, outputToggle, setOutputToggle,
     handlePublishClick, setPublishDialog, openPublishDialog, modelData, validateErrors, hidePopper, setHidePopper, releaseNotes, setIsDirty, isDirty,
-    loadingInOut, setErrorCounter, errorCounter, isVectorValidationRequired, inputMetaData, setInputMetaData, onScroll, closePublish, status, releaseNotesApi } = useAggregatorPanel(props);
+    openSnack, handleSnackClose, snackMessage, variant, loadingInOut, setErrorCounter, errorCounter, isVectorValidationRequired, inputMetaData, setInputMetaData, onScroll, closePublish, status, releaseNotesApi } = useAggregatorPanel(props);
 
-  const parameterName = props.parameterName;
   const { t } = useTranslation();
-  const dispatch = useDispatch();
   return (
     <div className={classes.wrapper}>
      {(!loadingInOut && !isLoading) ? <div>
       <div className={classes.headerAndButton}>
-        <HvDialogTitle id="min-max-title" className={classes.textWidth} customIcon={<img src={ICONS.STUDYINPUT} />}>
+        <HvDialogTitle id="min-max-title" className={classes.textWidth} customIcon={<img src={ICONS.INTEGRATOR} />}>
           {t("studyoutput")}
         </HvDialogTitle>
         {!props.isProjectArchived ? (status === publishType.Preliminary || status === publishType.Approved) ?
@@ -208,7 +202,7 @@ const AggregatorPanelView = (props) => {
           <Close />
         </HvButton>
       </div>
-      {(status === publishType.Preliminary || status === publishType.Approved) && <div className={classes.updateInformation}>
+      {isMDSstatus && (status === publishType.Preliminary || status === publishType.Approved) && <div className={classes.updateInformation}>
         <div className={classes.updateInformationMsg}>
           <CompletedStep />
           <HvTypography>{t("publishedtoMaster")}</HvTypography>
@@ -233,7 +227,7 @@ const AggregatorPanelView = (props) => {
           checkError={checkError}
           setShowError={setShowError}
           showError={showError}
-          isProjectArchived={props.isProjectArchived || status === publishType.Preliminary || status === publishType.Approved}
+          isProjectArchived={props.isProjectArchived || (status === publishType.Preliminary || status === publishType.Approved)}
           executionStatus={'Initiated'}
           publish={true}
           setdata={setInputData}
@@ -246,7 +240,8 @@ const AggregatorPanelView = (props) => {
           setInputMetaData={setInputMetaData}
           inputMetaData={inputMetaData}
           validateErrors={validateErrors}
-          aggregatorPanel={true} />
+          aggregatorPanel={true} 
+          openControlPanelClick={props.openControlPanelClick}/>
       </HvPanel>
       {openPublishDialog && <PublishDialogView
         onPublishClicked={onPublishButtonClick}
@@ -257,6 +252,12 @@ const AggregatorPanelView = (props) => {
         releaseNotes={releaseNotes}
         outputToggle={outputToggle} setOutputToggle={setOutputToggle} />}
         </div> : (<HvLoading className={classes.loader} />)}
+        <SnackBarView
+          openSnack={openSnack}
+          handleSnackClose={handleSnackClose}
+          snackMessage={snackMessage}
+          variant={variant}
+        />
     </div>
   );
 };

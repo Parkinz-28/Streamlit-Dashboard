@@ -7,8 +7,6 @@ import { useForm } from "react-hook-form";
 import { INVALID, VALID } from "../../../../core/constants";
 
 const usePublishDialog = (props) => {
-    const [outputToggle, setOutputToggle] = useState(false);
-    const { instance } = useMsal();
     const { t } = useTranslation();
 
     /**
@@ -63,19 +61,19 @@ const usePublishDialog = (props) => {
      * To Submit form data
     */
     const onSubmit = (e) => {
-        console.log(e);
-        // props.onPublishClicked();
-        const error = Object.keys(errors).length
-        if (error) {
+        const error = Object.keys(errors).length;
+        if (error > 1) {
             return;
         }
         else {
-            props.onPublishClicked();
+            if(props.releaseNotes.length > 0){
+                props.onPublishClicked();
+            }
         }
     }
 
     return {
-        onPublishCloseClick, handleSwitch, outputToggle, getReleaseNotes, onPublishClickedDialog, control, onSubmit, parseStatusMessage
+        onPublishCloseClick, handleSwitch, getReleaseNotes, onPublishClickedDialog, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit
     };
 }
 

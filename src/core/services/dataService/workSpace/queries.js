@@ -43,6 +43,7 @@ export const GET_WORKSPACE_DETAIL = gql`
     get_specific_or_latest_workspace_version(args: {projectid: $projectid, stagename: $stageName, studyid: $studyid, version: $version}) {
       workspace_id,
       workspace_jsonb,
+      is_published
       project {
         project_name
         short_name
@@ -145,5 +146,6 @@ query GetAggregatorData($workspace_id: Int!) {
     study_id
     publish_output_jsonb
     publish_output_metadata
+    is_current_published
   }
 }`

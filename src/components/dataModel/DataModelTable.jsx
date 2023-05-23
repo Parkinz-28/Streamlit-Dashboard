@@ -218,7 +218,7 @@ function DataModelTable(props) {
                                                     </HvTypography> : ""
                                                     }>
                                                     <HvTypography variant="link"
-                                                        onClick={(e) => { handleBindNavigation(e, parameter) }}
+                                                        onClick={(e) => { !props.isProjectArchived && handleBindNavigation(e, parameter) }}
                                                         onContextMenu={(event) => {
                                                             if(!isexcutionSuccessorFailed &&!currentExecutingStatus && !props.isProjectArchived){
                                                                 handleBindingRightClick(event, parameter)

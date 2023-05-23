@@ -31,7 +31,8 @@ const initialState = {
     insertValueToggle:false,
     isDirtyArresterTable:false,
     handleEdgesOnEdit:null,
-    saveDraftAggregator:false
+    saveDraftAggregator:false,
+    isPublished: false
 }
 
 export const workspaceManagementSlice = createSlice({
@@ -155,6 +156,9 @@ export const workspaceManagementSlice = createSlice({
         },
         setSaveDraftAggregator: (state, action) => {
             state.saveDraftAggregator = action.payload;
+        },
+        setIsPublished: (state, action) => {
+            state.isPublished = action.payload;
         }
    }
 });
@@ -195,6 +199,7 @@ export const {
     handleEdgesOnEdit,
     updateSiplandLiplParams,
     setSaveDraftAggregator,
+    setIsPublished,
     resetCurrentSharingParams
 } = workspaceManagementSlice.actions;
 

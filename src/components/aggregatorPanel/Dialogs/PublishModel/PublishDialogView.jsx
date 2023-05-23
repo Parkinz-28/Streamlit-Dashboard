@@ -20,8 +20,7 @@ const useStyles = makeStyles((theme) => ({
     dialogPopUp: {
         overflow: "hidden",
         "& .HvDialog-paper": {
-            width: "700px",
-            height: "350px",
+            width: "700px"
         },
     },
     dialogActions: {
@@ -57,7 +56,7 @@ const useStyles = makeStyles((theme) => ({
 
 
 const PublishDialogView = (props) => {
-    const { onPublishCloseClick, handleSwitch, outputToggle, onPublishClick, getReleaseNotes, onPublishClickedDialog, control, onSubmit, parseStatusMessage } = usePublishDialog(props);
+    const { onPublishCloseClick, handleSwitch, outputToggle, onPublishClick, getReleaseNotes, onPublishClickedDialog, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit } = usePublishDialog(props);
     const styling = useStyles();
     const { t } = useTranslation();
 
@@ -70,12 +69,14 @@ const PublishDialogView = (props) => {
                 className={styling.dialogPopUp}
                 onClose={onPublishCloseClick}
             >
+                 <form onSubmit={handleSubmit(onSubmit)} mode="onBlur" autoComplete="off">
                 <HvDialogTitle>
                     <div className={styling.dialogStyles}><Deploy />{t("Publish")}</div>
                 </HvDialogTitle>
 
                 <Divider className={styling.divider}></Divider>
                 <HvDialogContent>
+               
                     <div className={styling.toggleStyle} >
                         <HvSwitch className={styling.outputToggle} onChange={handleSwitch} />
                         <HvTypography >{t("ResultApprove")}</HvTypography>
@@ -92,7 +93,8 @@ const PublishDialogView = (props) => {
                                 defaultValue={props.releaseNotes}
                                 onBlur={(e) => getReleaseNotes(e)}
                                 label={t("ReleaseNotes")}
-                                statusMessage={parseStatusMessage("releaseNotes")}
+                                status={parseStatus(name)}
+                                statusMessage={parseStatusMessage(name)}
                                 placeholder={t("DescriptionAreaPlaceHolder")}
                                 rows={4} />
                         )}
@@ -101,8 +103,9 @@ const PublishDialogView = (props) => {
                 <Divider className={styling.divider}></Divider>
                 <HvDialogActions className={styling.dialogActions}>
                     <HvButton id="cancel" category="ghost" onClick={onPublishCloseClick}>{t("Cancel")}</HvButton>
-                    <HvButton id="publishpreliminary" className={styling.publishPreliminary} category="primary" onClick={(e) => onSubmit(e)}><Deploy color={'atmo1'} />{!outputToggle ? t("PublishPreliminary") : t("publishApproved")}</HvButton>
+                    <HvButton id="Submit" type="submit" className={styling.publishPreliminary} category="primary" onClick={(e) => onSubmit(e)}><Deploy color={'atmo1'} />{!props.outputToggle ? t("PublishPreliminary") : t("publishApproved")}</HvButton>
                 </HvDialogActions>
+                </form>
             </HvDialog>
         </>
     )

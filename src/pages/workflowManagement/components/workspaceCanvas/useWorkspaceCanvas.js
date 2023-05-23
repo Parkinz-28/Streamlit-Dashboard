@@ -129,7 +129,7 @@ const useWorkspaceCanvas = (props) => {
   },[workSpaceSliceInfo.projectIconClick,workSpaceSliceInfo.isControlPanelChangesSaved])
 
   const keydownHandler = (event) => {
-    if(!props.isProjectArchived) {
+    if(!props.isProjectArchived && !props.isPublished) {
       if(event?.ctrlKey && event?.key?.toLowerCase() === "s"){
         event.preventDefault();
         reactFlowWrapper.current.focus();
@@ -934,7 +934,7 @@ const deleteNodes = (nodeID) => {
   }
 //taks node text handler function
   const textNodeHandler = (e, data) => {
-    if(!props.isProjectArchived){
+    if(!props.isProjectArchived && !props.isPublished){
     props.setSaveButton(false)
     var val=e.target.value.length
     if(val < MAX_TEXT_LIMIT){   
@@ -1268,7 +1268,7 @@ const deleteNodes = (nodeID) => {
       setOpenDrawer(false);
     }
     if(getAggreNode.length === 0){
-      
+      setTimeout(()=>{ handleSaveClick() }, 100);
       creteDynamicAggIntNodes("right", "MCP");
     }
      setAggregatorPanel(!isAggregatorPanelOpen);
@@ -1332,7 +1332,6 @@ const deleteNodes = (nodeID) => {
     
     setnextNodeId(nextNodeId + 1)
     let nodeId = nextNodeId.toString()
-
     let newNode = {
       id: nodeId,
       type: taskNodeTypes.intAggNode,
@@ -1340,7 +1339,7 @@ const deleteNodes = (nodeID) => {
       data: {
         workspaceId: props.currentWorkspace.workspaceId,
         label: label,
-        agrInteNode: position === LEFT ?  selectedInegratorBtnData : {}
+        agrInteNode: position === LEFT ?  selectedInegratorBtnData : {is_latest: true}
       },
     }
     reactFlowInstance.addNodes(newNode);

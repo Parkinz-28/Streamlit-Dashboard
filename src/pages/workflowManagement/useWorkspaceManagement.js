@@ -26,6 +26,8 @@ const useWorkspaceManagement = (props) => {
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const isWorkSpaceSavedOrNot = workSpaceSliceInfo.isWorkSpaceSavedOrNot;
+  const [isPublished, setIsPublished] = useState(false);
+  const isPublishClicked = workSpaceSliceInfo.isPublished;
   const setWorkSpaceState = (state) => {
     dispatch(setWorkSpaceStatus(state));
   }
@@ -97,6 +99,7 @@ const useWorkspaceManagement = (props) => {
         if (res?.data?.get_specific_or_latest_workspace_version?.length > 0) {
           dispatch(setMajorVersion(res?.data?.get_specific_or_latest_workspace_version[0]?.version_num));
           dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id));
+          setIsPublished(res?.data?.get_specific_or_latest_workspace_version[0]?.is_published);
           setCurrentWorkspace(prevItems => {
             let newItems = { ...prevItems };
             res?.data?.get_specific_or_latest_workspace_version && res?.data?.get_specific_or_latest_workspace_version?.length > 0
@@ -120,7 +123,7 @@ const useWorkspaceManagement = (props) => {
         }
       });
     }
-  }, [studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion]);
+  }, [studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked]);
 
   useEffect(()=>{
     getProjectStatus({
@@ -175,7 +178,7 @@ const useWorkspaceManagement = (props) => {
     setNode(newNode);
   }
   return {
-    node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading,
+    node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading,isPublished,
     isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, searchParams, setSearchParams, currentProjectStatus, initialWorkspaceState, workspaceloading
   };
 };
