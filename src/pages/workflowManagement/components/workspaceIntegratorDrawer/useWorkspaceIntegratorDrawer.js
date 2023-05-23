@@ -68,7 +68,7 @@ const useWorkspaceIntegratorDrawer = (props)=>{
       fetchPolicy: 'network-only'
     }).then(async (res)=>{
       await props.creteDynamicAggIntNodes(LEFT, props?.selectedInegratorBtnData?.study_name);
-      //props.handleSaveClick();
+      setTimeout(()=>{props.handleSaveClick()},100);
       setHidePullBtn(true);
     });
   }

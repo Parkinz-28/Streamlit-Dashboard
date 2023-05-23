@@ -1,4 +1,4 @@
-import { HvDialogTitle, HvTooltip, HvTypography, HvButton, HvPanel, HvListItem } from "@hitachivantara/uikit-react-core";
+import { HvDialogTitle, HvTooltip, HvTypography, HvButton, HvPanel, HvListItem, HvTextArea } from "@hitachivantara/uikit-react-core";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import Divider from '@mui/material/Divider';
@@ -11,10 +11,9 @@ import { HvLoading } from "@hitachivantara/uikit-react-core";
 
 const useStyles = makeStyles((theme) => ({
   wrapper: {
-    minWidth: "40%",
-    height: "100%",
+    minWidth: 500,
+    borderTop: `1px solid ${theme.hv.palette.accent.acce7}`,
     left: 0,
-    marginTop: 2,
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
   },
   latestBorder:{
@@ -29,6 +28,9 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
+    "& .HvDialogTitle-root":{
+      padding: 10
+    }
   },
 
   updateInformationMsg:{
@@ -56,31 +58,36 @@ const useStyles = makeStyles((theme) => ({
     height: 40,
     marginLeft: 10
   },
-  
-  releaseNoteInfo:{
-    marginLeft: 34,
-    marginBottom: 20,
-    marginTop: 15
-  },
 
   panelStyle:{
-    height: "80%",
-    overflow: 'auto',
-    padding: 0
+    padding: 0,
+    overflowY: "scroll",
+    height: "calc(100vh - 230px)"
   },
 
   pullBtnStyle:{
     marginLeft: 15,
     marginTop: 10
   },
-  releaseNote:{
-    marginLeft: 22,
-    marginTop: 10,
-    font: "icon"
-  },
+
   loader: {
     height: "100%"
   },
+  releaseNoteWrapper: {
+    marginTop: "10px",
+    display: "block",
+    paddingLeft: "15px",
+    marginRight: "15px",
+    marginBottom: "10px"
+  },
+  releaseNoteText: {
+    fontSize: "12px",
+    fontWeight: 600,
+    lineHeight: "18px",
+  },
+  headerLoader:{
+    marginTop: 15
+  }
 }));
 
 const WorkspaceIntegratorDrawer = (props) => {
@@ -96,7 +103,7 @@ const WorkspaceIntegratorDrawer = (props) => {
  return (
     <>  
     <div className={`${classes.wrapper} ${props?.selectedInegratorBtnData?.is_latest ? classes.latestBorder : classes.notLatestBorder}`}>
-      {specificIntDataLoading ? <HvLoading  /> :
+      {specificIntDataLoading ? <HvLoading  className={classes.headerLoader}/> :
         <> 
           <div className={classes.dialogHeader}>
             <HvDialogTitle id="integration-title"  customIcon={<img src={ICONS.INTEGRATOR} />}>
@@ -129,14 +136,21 @@ const WorkspaceIntegratorDrawer = (props) => {
             </div>
           }
           <Divider className={classes.divider}></Divider>
-          <HvPanel className= {classes.panelStyle}>
-          <HvTypography  className={classes.releaseNote}>{t("releaseNotes")}</HvTypography>  
-          <HvTypography className={classes.releaseNoteInfo}>{specificIntDetails?.release_notes}</HvTypography>    
+          <div className= {classes.panelStyle}>
+          {specificIntDetails?.release_notes && <div className={classes.releaseNoteWrapper}>
+            <HvTextArea
+              hideCounter
+              className={classes.textArea}
+              value={specificIntDetails?.release_notes}
+              label={t("ReleaseNotes")}
+              readOnly
+              rows={2} />
+          </div>}
           {resourceIntLoading ? <HvLoading className= {classes.loader} /> : 
               <DataModelTable  modelData={modelData.input} type={INPUT} isIntregrator = {true} setInputMetaData={setInputMetaData} inputMetaData={inputMetaData} dataBindingNodes={props.dataBindingNodes} nodes={props.nodes} errorCounter={errorCounter} setErrorCounter={setErrorCounter}
               checkError={checkError}  setShowError={setShowError} showError={showError}/>
           }
-          </HvPanel>
+          </div>
         </>
       }       
     </div>

@@ -109,8 +109,10 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handleVersionChange = (selectedVersion)=>{
-    props.setShowPaneContext(false);
-   if(selectedVersion && selectedVersion !== undefined){
+    if(selectedVersion === undefined || selectedVersion === null || workSpaceSliceInfo?.majorVersion === selectedVersion?.label.split(" ")[1]){
+      return;
+    }else{
+      props.setShowPaneContext(false);
       const ver = selectedVersion?.label.split(" ");
       if (!props.saveButton || props.isDirty) { 
         props.headerChangeHandler(t("newVersion"), ver[1]);
