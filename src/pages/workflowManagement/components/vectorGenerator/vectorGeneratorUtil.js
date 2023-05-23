@@ -325,3 +325,19 @@ export const deleteAlias = (aliasName, inputMetaData) => {
   delete inputMetaData?.['aliases']?.[aliasesKey];
   return inputMetaData;
 }
+
+export const sortParameterValues = (values) => {
+  const parameterValues = values?.sort((a, b) => {
+    let fa = a.id.toLowerCase(),
+      fb = b.id.toLowerCase();
+
+    if (fa < fb) {
+      return -1;
+    }
+    if (fa > fb) {
+      return 1;
+    }
+    return 0;
+  });
+  return parameterValues;
+}
