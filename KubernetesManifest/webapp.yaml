@@ -51,10 +51,10 @@ spec:
   ingressClassName: nginx
   tls:
   - hosts:
-    - $(rgname).gridstar.ml
+    - $(rgName).gridstar.ml
     secretName: tls-secret
   rules:
-  - host: $(rgname).gridstar.ml
+  - host: $(rgName).gridstar.ml
     http:
       paths:
       - path: /(.*)
