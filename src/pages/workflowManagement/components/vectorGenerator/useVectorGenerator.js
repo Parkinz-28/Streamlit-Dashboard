@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { extractAliasKey,checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, resolveAllParamValues, dispalyNullIndicator, deleteAlias } from './vectorGeneratorUtil';
-import { UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_NUMBER, DEFAULTVECTORTABNAME, CLICK_AWAY, ALIAS_START, ALIAS_END, EMPTY_VALUE, FLOAT, COMPLEX } from '../../../../core/constants';
+import { BINDING_UNIQUE_VECTOR_VALUE,UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_NUMBER, DEFAULTVECTORTABNAME, CLICK_AWAY, ALIAS_START, ALIAS_END, EMPTY_VALUE, FLOAT, COMPLEX } from '../../../../core/constants';
 import { useDispatch } from "react-redux";
 import { setControlPanelStatus } from "../../useWorkspaceManagementSlice";
 import { isFloatNumber, isValidComplexNumber} from "core/utilities/dataModelUtilities";
@@ -23,7 +23,7 @@ const useVectorGenerator = (props) => {
     const [tempDeletebindings, setTempDeletebindings] = useState([]);
 
     const validateForm = () => {
-        updateAllInputsValidations(vectorGeneratorSource,props.inputMetaData.aliases);
+        updateAllInputsValidations(vectorGeneratorSource,props?.inputMetaData?.aliases);
         setIsFormDirty(true);
     }
 
@@ -157,7 +157,6 @@ const useVectorGenerator = (props) => {
     const updateAllInputsValidations = (vectorgeneratorSource,aliases) => {
         let formErrors = {};
         let parameterValuseErrors = {};
-        console.log(vectorgeneratorSource);
         Object.keys(vectorgeneratorSource).forEach((key, index) => {
             let tempArray = [];
             let tempInvalidNumArray = [];
@@ -185,7 +184,8 @@ const useVectorGenerator = (props) => {
             if (formErrors[key] !== INVALID_INPUT && formErrors[key] !== INVALID_NUMBER) {
                 let duplicatesArray = hasAnyDuplicateEntries(parameter,aliases);
                 if (duplicatesArray.length > 0) {
-                    formErrors[key] = VECTOR_VALUE_UNIQUE;
+                    const parameter = vectorgeneratorSource[key];
+                    formErrors[key] = parameter.toString().includes('[[') ? BINDING_UNIQUE_VECTOR_VALUE : VECTOR_VALUE_UNIQUE;
                     parameterValuseErrors[key] = duplicatesArray;
                 }
             }

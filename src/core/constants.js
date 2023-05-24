@@ -211,6 +211,7 @@ export const CUSTOM_EDGE = "customEdge"
 export const DRAFT_NODE = "Draft"
 export const INVALID_INPUT = "Enter parameter values"
 export const VECTOR_VALUE_UNIQUE = "The vector values should be unique."
+export const BINDING_UNIQUE_VECTOR_VALUE = 'Duplicate data-binding sources found.'
 export const PATH = "path"
 export const INVALID_NUMBER = 'Invalid number'
 export const SOURCEVALUE = "sourceValue"
