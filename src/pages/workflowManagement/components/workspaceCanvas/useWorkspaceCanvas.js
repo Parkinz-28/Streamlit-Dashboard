@@ -347,7 +347,7 @@ const useWorkspaceCanvas = (props) => {
       else {
         setPanel(false);
         props.setSearchParams({})
-        let nodeId = nextNodeId.toString()
+        let nodeId = nextNodeId?.toString()
 
         const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
 
@@ -1339,7 +1339,7 @@ const deleteNodes = (nodeID) => {
       data: {
         workspaceId: props.currentWorkspace.workspaceId,
         label: label,
-        agrInteNode: position === LEFT ?  selectedInegratorBtnData : {is_latest: true}
+        agrInteNode: position === LEFT ? true : false
       },
     }
     reactFlowInstance.addNodes(newNode);

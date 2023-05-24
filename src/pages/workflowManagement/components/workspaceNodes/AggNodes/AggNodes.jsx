@@ -2,6 +2,7 @@ import React, { memo } from "react";
 import { Handle } from "reactflow";
 import { makeStyles } from "@mui/styles";
 import TaskNodeSvg from "../TaskNodeSvg";
+import useAggNodes from "./useAggNodes";
 
 const useStyles = makeStyles((theme) => ({
   notExecutedStyle: {
@@ -80,9 +81,10 @@ const useStyles = makeStyles((theme) => ({
 
 const AggNodes = (props) => {
   const classes = useStyles();
+  const { statusData, statusLoading } = useAggNodes(props);
   return (
     <>
-      <div className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${props?.data?.agrInteNode?.is_latest ? classes.activeStatus : props?.data?.agrInteNode?.is_latest ? classes.notActiveStatus : ""}`}>
+      { !statusLoading && <div className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${statusData !== undefined && props?.data?.agrInteNode && statusData?.fn_list_of_available_study_integrator[0]?.is_latest ? classes.activeStatus : statusData !== undefined && props?.data?.agrInteNode && !statusData?.fn_list_of_available_study_integrator[0]?.is_latest ? classes.notActiveStatus : classes.activeStatus }`}>
         <TaskNodeSvg nodeType = {props?.type}
           className={classes.iconWrapper}
         />
@@ -103,7 +105,7 @@ const AggNodes = (props) => {
           value={props.data.label}
           disable={true}
         />
-      </div>
+      </div>}
     </>
   );
 }
