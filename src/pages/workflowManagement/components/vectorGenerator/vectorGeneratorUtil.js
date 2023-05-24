@@ -77,7 +77,7 @@ export const getParameterVectorValues = (parameterInputs) => {
 }
 
 export const dispalyNullIndicator = (source) => {
-  const vectorGenerator = Object.values(source).map((param) => param.filter((value) => value.toString() === '--')).filter((param) => param.length > 0);
+  const vectorGenerator = Object.values(source).map((param) => param.filter((value) => value.toString() === 'null')).filter((param) => param.length > 0);
   return vectorGenerator.length > 0;
 }
 
