@@ -83,14 +83,14 @@ function DataModelTable(props) {
                     classes={{ root: styling.accordionRoot }}
                     defaultExpanded
                 >
-                    <AccordionSummary expandIcon={<Down />} className={styling.accordionContainer}>
+                    <AccordionSummary expandIcon={<Down />} className={`${styling.accordionContainer} ${props.isIntregrator || props.aggregatorPanel ? styling.accordionContainerAggInt : ''}`}>
                         <HvGrid container spacing={0}>
                             <HvGrid item md={12} lg={12} xl={12}>
                                 <HvTypography variant={props.type === OUTPUT && props.outputToggle?"disabledText":""}> {group.displayName}</HvTypography>
                             </HvGrid>
                         </HvGrid>
                     </AccordionSummary>
-                    <AccordionDetails className={styling.dataAccordionTable}>
+                    <AccordionDetails className={`${styling.dataAccordionTable} ${props.isIntregrator || props.aggregatorPanel ? styling.dataAccordionTableAggInt : ''}`}>
                         {Object.entries(group).filter(parameter => parameter[1]?.type === PARAMETER).sort((a, b) => a[1]?.order - b[1]?.order).map((parameter, index) => {
                             return getCheckBoxAndParameter({ ...parameter[1], valueKey: parameter[0], groupKey: group.groupKey }, index, groupIndex)
                         })}
@@ -102,15 +102,16 @@ function DataModelTable(props) {
 
     const getCheckBoxAndParameter = (parameter, index, groupIndex) => {
         return (
-            <HvGrid item md={12} lg={12} xl={12} className={styling.rightBase} data-error={(parameter.isErrorMessages && parameter.isErrorMessages.length) ? true : false}>
-                <div className={props.aggregatorPanel ? styling.parameterDisplayNameAggre : styling.parameterDisplayName}>
+            <HvGrid item md={12} lg={12} xl={12} className={`${styling.rightBase}
+            ${props.isIntregrator || props.aggregatorPanel ? styling.rightBaseAggInt : ''}`} data-error={(parameter.isErrorMessages && parameter.isErrorMessages.length) ? true : false}>
+                <div className={props.aggregatorPanel ? styling.parameterDisplayNameAggre : props.isIntregrator ? styling.parameterDisplaNameInt : styling.parameterDisplayName}>
                     <HvTooltip title={<HvTypography>{parameter?.description}</HvTypography>} placement="top-start">
                         <HvTypography id={parameter?.path?.split(".")[1]} variant={props.type === OUTPUT && props.outputToggle ? "disabledText":""}>{parameter.displayName}</HvTypography>
                     </HvTooltip>
                 </div>
 
                 {(parameter[parameter.valueKey]?.ui_type === "Checkbox" || parameter[parameter.valueKey + 'cb']?.ui_type === "Checkbox") &&
-                    <div className={!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.checkBox : styling.checkBoxProperty}>
+                    <div className={`${!Object.keys(parameter).includes("guiunit") && !Object.keys(parameter).includes("value") ? styling.checkBox : styling.checkBoxProperty} ${props.isIntregrator || props.aggregatorPanel ? styling.checkBoxAggInt : ''}`}>
                         <HvCheckBox id={parameter?.path?.split(".")[1]+"-checkbox"} checked={parameter[`${parameter.valueKey}cb`]?.value !== undefined ? parameter[`${parameter.valueKey}cb`]?.value : parameter[parameter.valueKey]?.value} 
                         disabled={(currentExecutingStatus || props.isProjectArchived || isexcutionSuccessorFailed || props.isIntregrator) ? true : false} 
                         onChange={(e) => { 
@@ -168,7 +169,7 @@ function DataModelTable(props) {
                         {props.type !== OUTPUT ?
                             <>
                                 {!hasBinding(parameter) ? (
-                                    <div className={props.aggregatorPanel ? styling.bindingBtnBorder : styling.bindingBtn}>
+                                    <div className={props.aggregatorPanel || props.isIntregrator ? styling.bindingBtnBorder : styling.bindingBtn}>
                                     {!props.isIntregrator &&
                                         <HvButton
                                             id={parameter?.path?.split(".")[1]+"-button1"}
@@ -188,7 +189,7 @@ function DataModelTable(props) {
                                             id={parameter?.path?.split(".")[1]+"-input1"}
                                             value={(tempText.groupIndex === groupIndex && tempText.index === index) ? displayArrayToVector(tempText.value) : displayArrayToVector(parameter?.value?.value)}
                                             defaultValue={parameter?.value?.value}
-                                            className={styling.modelInputStyle}
+                                            className={`${styling.modelInputStyle} ${props.isIntregrator ? styling.modelInputStyleInt : ''}`}
                                             disableClear={true}
                                             disabled={(currentExecutingStatus || props.isProjectArchived) ? true : props.type !== OUTPUT && parameter?.value !== null && !parameter?.value?.isEnabled}
                                             onChange={(e) => {
@@ -208,7 +209,7 @@ function DataModelTable(props) {
                                                 />}/></div>
                                                 </HvTooltip>
                                                 </div>) : !parameter?.value?.isVectorGenerated ?
-                                                <div className={[(parameter.isErrorMessages && parameter.isErrorMessages.length) == true ? styling.rightBase : props.isIntregrator == true ? styling.modelInputStyle : styling.bindingBackground]}>
+                                                <div className={`${[(parameter.isErrorMessages && parameter.isErrorMessages.length) == true ? styling.rightBase : styling.bindingBackground]} ${props.aggregatorPanel ? styling.rightBaseBindingAggInt : ''} ${props.isIntregrator == true ? styling.modelInputStyleInt : ''}`}>
                                                 {! props.isIntregrator &&
                                                 <HvTooltip
                                                     className={`${styling.bindingBtnStyle}`}
@@ -226,7 +227,7 @@ function DataModelTable(props) {
                                                         }}>
                                                         {AMPERSAND}</HvTypography>
                                                 </HvTooltip>}
-                                                <HvTypography variant="link" className={[(parameter?.isErrorMessages && parameter?.isErrorMessages.length) == true ? styling.inputLinkStyle  : styling.bindingStyle]}>
+                                                <HvTypography variant="link" className={`${[(parameter?.isErrorMessages && parameter?.isErrorMessages.length) == true ? styling.inputLinkStyle : styling.bindingStyle]} ${props.isIntregrator ? styling.bindingStyleInt : ''}`}>
                                                     <HvOverflowTooltip data={boundedValue(parameter)} />
                                                 </HvTypography></div> : 
                                                 <div className={styling.bindingBtn}>
@@ -282,9 +283,9 @@ function DataModelTable(props) {
 
                 {Object.keys(parameter).includes("guiunit") ?
                     <div>
-                        {props.type === OUTPUT ?
-                            <div className={styling.textboxUnit}>
-                                 {!props.outputToggle? 
+                        {props.type === OUTPUT || props.isIntregrator ?
+                            <div className={`${styling.textboxUnit} ${props.isIntregrator ? styling.textboxUnitAgg : ''}`}>
+                                 {!props.outputToggle ? 
                                     <HvTooltip title={<HvTypography>{parameter?.guiunit?.value}</HvTypography>}>
                                         <HvTypography id={parameter?.path?.split(".")[1]+"-guiunit"} className={styling.outputArea} nowrap={true}>{parameter?.guiunit?.value}</HvTypography>
                                 </HvTooltip>:<HvTypography className={styling.outputArea} variant="disabledText" nowrap={true}>{parameter?.guiunit?.value}</HvTypography>}
@@ -320,7 +321,7 @@ function DataModelTable(props) {
                                 />
                             </div>
                         }
-                    </div> : props.taskId !== MMT_TASKID ? <div className={props.aggregatorPanel ? styling.emptyDropdownAggre : styling.emptyDropdown}></div> : ""
+                    </div> : props.taskId !== MMT_TASKID ? <div className={props.aggregatorPanel ? styling.emptyDropdownAggre : props.isIntregrator ? styling.emptyDropdownInt : styling.emptyDropdown}></div> : ""
                 }
      
                 {(parameter?.tolPctMax !== null && Object.keys(parameter).includes("tolPctMax")) &&
@@ -437,6 +438,10 @@ function DataModelTable(props) {
             width: 100,
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         },
+        textboxUnitAgg: {
+            width: 60,
+            border: 0
+        },
         bindingBackground: {
             display: "flex",
             alignItems: "center",
@@ -472,18 +477,26 @@ function DataModelTable(props) {
                 display: "flow-root",
             },
         },
+        accordionContainerAggInt: {
+            backgroundColor: `${theme.hv.palette.atmosphere.atmo6}`
+        },
         bindingBtn: {
             display: "flex",
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         },
         bindingBtnBorder:{
             display: "flex",
-            borderLeft: "none"
+            border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+            borderRadius: 2
         },
         checkBox: {
             marginRight: 220,
             position: "relative",
             borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
+        },
+        checkBoxAggInt: {
+            borderRight: 0,
+            marginRight: 205
         },
         checkBoxProperty: {
             marginLeft: "5px",
@@ -527,6 +540,9 @@ function DataModelTable(props) {
             padding: "0",
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
             borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        },
+        dataAccordionTableAggInt: {
+            border: 0
         },
         bindingBtnStyle: {
             borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -737,6 +753,11 @@ function DataModelTable(props) {
             borderLeft: "none",
             height: 32
         },
+        emptyDropdownInt: {
+            width: 100,
+            borderLeft: 0,
+            height: 32
+        },
         dropdownProperty: {
             marginLeft: "0px",
             width: 100,
@@ -746,11 +767,8 @@ function DataModelTable(props) {
             },
         },
         dropdownPropertyAggre: {
-            marginLeft: "0px",
-            "& .HvBaseDropdown-header": {
-                border: "none",
-                borderLeft: "none",
-            },
+            marginLeft: "10px",
+            width: 66,
         },
         modelInputStyle: {
             width: 150,
@@ -785,6 +803,9 @@ function DataModelTable(props) {
                 }
             }
         },
+        modelInputStyleInt: {
+            width: 228
+        },
         dropdownListContainerInner: {
             minWidth: 100,
             "& .HvDropdownList-listContainer": {
@@ -809,6 +830,41 @@ function DataModelTable(props) {
                 "&:hover": {
                     cursor: "pointer",
                     background: theme.hv.palette.atmosphere.atmo3
+                }
+            }
+        },
+        rightBaseAggInt: {
+            border: 0,
+            margin: "5px 0",
+            "&[data-error='true']": {
+                background: "none",
+                "& .HvBaseDropdown-header": {
+                    backgroundColor: "none",
+                },
+            },
+            "&[data-error='false']": {
+                "&:hover": {
+                    cursor: "pointer",
+                    background: "none"
+                }
+            }
+        },
+        rightBaseBindingAggInt: {
+            border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+            paddingLeft: 0,
+            margin: "5px 0",
+            width: 228,
+            borderRadius: 2,
+            "&[data-error='true']": {
+                background: "none",
+                "& .HvBaseDropdown-header": {
+                    backgroundColor: "none",
+                },
+            },
+            "&[data-error='false']": {
+                "&:hover": {
+                    cursor: "pointer",
+                    background: "none"
                 }
             }
         },
@@ -854,9 +910,22 @@ function DataModelTable(props) {
         parameterDisplayNameAggre: {
             flex: "auto",
             paddingLeft: "20px",
+            width: 140,
+            minWidth: 138,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
             "& .HvTypography-normalText": {
                 width: "150px"
             }
+        },
+        parameterDisplaNameInt: {
+            flex: "auto",
+            width: 280,
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            paddingLeft: 20,
+            textOverflow: "ellipsis"
         },
         bindingStyle: {
             textDecoration: "none",
@@ -864,6 +933,13 @@ function DataModelTable(props) {
             fontSize: "small",
             textAlign: "right",
             width: 150,
+        },
+        bindingStyleInt: {
+            width: 230,
+            padding: "8px 5px",
+            height: 34,
+            border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+            borderRadius: 2
         }
     }))
 
