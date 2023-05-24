@@ -21,7 +21,18 @@ const useStyles = makeStyles((theme)=>({
         border: `1px solid ${theme.hv.palette.accent.acce1}`,
       }
   },
-  dialogPopUp: {
+  firstDialogPopUp: {
+    overflow: "hidden",
+    "& .HvDialog-paper": {
+      width: "auto",
+      maxHeight: "90%",
+      minWidth: "40%",
+    },
+    "& .HvDialog-closeButton":{
+      minWidth:30
+    }
+  },
+  secondDialogPopUp: {
     overflow: "hidden",
     "& .HvDialog-paper": {
       width: "100%",
@@ -40,6 +51,7 @@ const useStyles = makeStyles((theme)=>({
     position: "relative"
   },
   dialogContent:{
+    width:'auto'
   },
   inputStyle:{
     marginTop:10,
@@ -72,7 +84,7 @@ const ArresterTable = (props) => {
   
   return (
     <div>
-      <HvDialog open={props.showArresterTable} onClose={onCloseClick} className={styling.dialogPopUp}>
+      <HvDialog open={props.showArresterTable} onClose={onCloseClick} className={!showArresterTable?styling.firstDialogPopUp:styling.secondDialogPopUp}>
         <HvDialogTitle className={styling.dialogTitle} customIcon={<Table/>}>Arrester Table</HvDialogTitle>
         <HvDialogContent className={styling.dialogContent}>
         {!showArresterTable ? <FirstTableSelector taskID={props?.taskID}/> : <SecondTableSelector handleCurrentSharing={handleCurrentSharing} energyFact={energyFactor}/>}

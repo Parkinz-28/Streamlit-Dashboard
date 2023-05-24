@@ -16,7 +16,8 @@ import { HvButton, HvDropdown, HvInput, HvRadio, HvTypography,
   HvTableHead,
   HvTableHeader,
   useHvTableSticky,
-  HvWarningText
+  HvWarningText,
+  HvTooltip
 } from '@hitachivantara/uikit-react-core';
 import { ICONS } from 'assets/icons/icons';
 import { checkEmptyval } from '../CurrentSharing/CurrentSharingUtils';
@@ -114,24 +115,25 @@ const useStyles = makeStyles((theme)=>({
   loader: {
     height: "100%"
   },
-  secondLayout:{
-    width:940, 
-    height:'100%', 
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-    display:'flex',
-    flexDirection:'column',
-    flexWrap: "wrap"
-  },
   rootTableHeaderAlign: {
     verticalAlign: "bottom",
     border: "0 !important",
     paddingLeft: 0,
-    paddingBottom: 5
+    paddingBottom: 5,
+    minWidth: 23,
+    maxWidth: 75,
+    "&:first-child":{
+      width:10
+    }
   },
   bodyTableCell: {
     border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     lineHeight: 0,
-    padding: "2px 5px"
+    padding: "2px 5px",
+    "& .HvRadio-root":{
+      display:'flex',
+      justifyContent:'center',
+    },
   },
   currentSharingButtonStyles:{
     position: 'relative',
@@ -148,7 +150,7 @@ const useStyles = makeStyles((theme)=>({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 0,
-    height: 300,
+    height: 260,
   },
   generateTable:{
     border: `1px solid ${theme.hv.palette.accent.acce2}`,
@@ -189,6 +191,12 @@ const useStyles = makeStyles((theme)=>({
     fontWeight: 600,
     fontSize: 12,
     paddingRight: '0.5rem'
+  },
+  cellData:{
+    textOverflow: 'ellipsis',
+    overflow: "hidden",
+    whiteSpace: 'nowrap',
+    width:55
   }
 }))
 const SecondTableSelector = (props) => {
@@ -239,7 +247,14 @@ const SecondTableSelector = (props) => {
         Header: "Energy/column Corr", accessor: "EnergyCol"
       }
     } else {
-    return { "Header": e, "accessor": e }
+    return { "Header": e, "accessor": e ,Cell: (cellData) => { 
+      return (
+        <HvTooltip 
+        title={cellData.cell.row.original[e].toString().length > 6 ? <HvTypography>{cellData.cell.row.original[e]}</HvTypography>:""}>
+          <HvTypography className={classes.cellData}>{cellData.cell.row.original[e]}</HvTypography>
+        </HvTooltip>
+      )
+   }}
     }
   })
 
@@ -338,7 +353,10 @@ const SecondTableSelector = (props) => {
                   {row.cells.map((cell) => (
                     <HvTableCell classes={{
                       body: classes.bodyTableCell
-                    }}  {...cell.getCellProps()}>{cell.render("Cell")}</HvTableCell>
+                    }}  {...cell.getCellProps()}
+                    >
+                      {cell.render("Cell")}
+                    </HvTableCell>
                   ))}
                 </HvTableRow>
               );
@@ -363,3 +381,4 @@ const SecondTableSelector = (props) => {
 
 export default SecondTableSelector
 
+    
