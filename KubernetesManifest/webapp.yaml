@@ -16,7 +16,7 @@ spec:
         app: gridstarapp
     spec:
       containers:
-      - image: gridstar.azurecr.io/gridstar.webapp:$(Build.SourceVersion)
+      - image: gridstar.azurecr.io/gridstar.webapp-$(Build.SourceBranchName):$(Build.SourceVersion)
         imagePullPolicy: IfNotPresent
         name: gridstarapp
         stdin: true
