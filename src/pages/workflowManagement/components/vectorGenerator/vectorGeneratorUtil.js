@@ -1,4 +1,4 @@
-import { INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL, STRING } from "../../../../core/constants";
+import { TEXTBOX,INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL, STRING } from "../../../../core/constants";
 
 export const getFilteredParameters = (taskParameters, existingParameters) => {
   const Names = Object.keys(existingParameters);
@@ -32,7 +32,7 @@ export const getParametsList = (modelData) => {
   if (modelData) {
     Object.values(modelData).forEach((item) => {
       if (item.type === PARAMETER) {
-        if ((item.value?.value_type === FLOAT || item.value?.value_type === COMPLEX || item.value?.value_type === STRING) && item.value?.isEnabled)
+        if ((item.value?.ui_type === TEXTBOX) && item.value?.isEnabled)
           getParametersNames.push({
             name:item.displayName,
             type:item.value?.value_type
