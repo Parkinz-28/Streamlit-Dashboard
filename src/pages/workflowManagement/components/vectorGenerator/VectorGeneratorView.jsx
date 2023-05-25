@@ -209,7 +209,8 @@ const VectorGeneratorView = (props) => {
             modelData={props.modelData}
             setSearchParams={props.setSearchParams}
             handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
-            isDirty={isFormDirty}
+            isFormDirty={isFormDirty}
+            setIsFormDirty={setIsFormDirty}
             updateAllInputsValidations={updateAllInputsValidations}
             proptsInputParameterWithType={proptsInputParameterWithType}
           />

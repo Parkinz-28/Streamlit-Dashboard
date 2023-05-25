@@ -27,6 +27,7 @@ const useBinding = (props) => {
     }
 
     const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
+        props.setIsFormDirty(true);
         let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName], inputMetaData?.aliases)
         resolvedparamValues[selectedIndex] = sourceParamValue;
         let pathWithOutNodeLabel = "";
@@ -58,6 +59,7 @@ const useBinding = (props) => {
         });
         props.setSearchParams({ expand: result?.data?.label.toLowerCase() })
         props.handleShowHideVectorGenerator(false)
+        props.setIsFormDirty(false);
     }
 
     const boundedVectorValue = (parameterValue) => {
@@ -69,7 +71,7 @@ const useBinding = (props) => {
     }
 
     const handleBindNavigation = (e, parameterValue, index) => {
-        if (props.isDirty) {
+        if (props.isFormDirty) {
             setOpenConfirmationDialog(true);
         } else {
             closingBindingPopup(parameterValue);

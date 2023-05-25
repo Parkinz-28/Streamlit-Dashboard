@@ -128,9 +128,10 @@ const InputParametersContainer = (props) => {
                 setSearchParams={props.setSearchParams}
                 handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
                 onRemoveParameterInput={onRemoveParameterInput}
-                isDirty={props.isDirty}
+                isFormDirty={props.isFormDirty}
                 updateAllInputsValidations={props.updateAllInputsValidations}
                 paramterType={paramterType}
+                setIsFormDirty={props.setIsFormDirty}
               />
             </>
           );
