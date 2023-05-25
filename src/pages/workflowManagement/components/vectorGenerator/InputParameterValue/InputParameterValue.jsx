@@ -95,7 +95,8 @@ const InputParameterValue = (props) => {
         deleteDataBinding={props.deleteDataBinding}
         setSearchParams={props.setSearchParams}
         handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
-        isDirty={props.isDirty}
+        setIsFormDirty={props.setIsFormDirty}
+        isFormDirty={props.isFormDirty}
         updateAllInputsValidations={props.updateAllInputsValidations}
         paramterType={paramterType}
       />

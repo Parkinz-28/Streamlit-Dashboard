@@ -154,6 +154,7 @@ const Binding = (props) => {
           onConfirmation={() => {
             closingBindingPopup(parameterValue);
           }}
+          messageId={t("WorkspaceDirtyWarningMsg")}
         />
       )}
       {showError && <SnackBarView
