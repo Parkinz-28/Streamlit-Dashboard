@@ -190,6 +190,7 @@ export const ERRORS_MESSAGES = {
 export const DEFAULTVECTORTABNAME="tabName1"
 export const BINDING = "binding"
 export const FLOAT = "float"
+export const TEXTBOX = "Textbox"
 export const VECTOR = "vector"
 export const COMPLEX = "complex"
 export const INVALID_VALUE = "invalid value"

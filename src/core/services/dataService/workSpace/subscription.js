@@ -7,3 +7,16 @@ export const GET_NODE_STATUS_ID = gql`
           task_instance_id
      }
 }`;
+
+export const GET_INTEGRATOR_SUBSCRIPTION_DATA = gql`
+     subscription GetIntegrators($workspaceid: Int!) {
+          fn_list_of_available_study_integrator(args: {workspaceid: $workspaceid}) {
+               study_name
+               study_id
+               version_num
+               is_latest
+               release_notes
+               already_pulled
+               output_status
+          }
+}`

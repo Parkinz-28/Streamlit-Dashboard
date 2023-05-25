@@ -204,7 +204,7 @@ const useVectorGenerator = (props) => {
                 const currentaliasKey = extractAliasKey(paramValue);
                 const BindingValue = aliases[currentaliasKey].sourceValue;
                 const CurrentBindingPath = aliases[currentaliasKey].sourceNodeId + '.' + aliases[currentaliasKey].path
-                if (BindingValue === '--') {
+                if (BindingValue === '--' || BindingValue === '') {
                     const allOtherBindings = parameterValues.filter((param) => param != paramValue && param.toString().includes('[['));
                     let foundDuplicate = false;
                     const allParameterPaths = allOtherBindings.map((otherparameterExpression) => {

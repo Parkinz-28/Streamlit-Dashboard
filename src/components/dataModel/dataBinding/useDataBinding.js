@@ -12,6 +12,7 @@ import { INFINITY, TARGET_UNIT_DEFAULT_VALUE } from '../../../core/constants';
 import { useSelector } from "react-redux";
 import { getAliasesData } from "../../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { evaluate } from 'core/utilities/misc';
+import { taskExecutionStatus } from "core/enums";
 
 const useDataBinding = (props) => {
   const suggestions = [];
@@ -138,6 +139,7 @@ const useDataBinding = (props) => {
         fetchPolicy: 'network-only'
       }).then((res) => {
         let outputData = {};
+        if(res.data.get_task_instance_data[0].current_status !== taskExecutionStatus.Uninitialized){
         let taskName = taskValue;
         setTaskName(taskName);
         createParametersForBinding(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
@@ -168,6 +170,7 @@ const useDataBinding = (props) => {
           setValue("targetUnitValue", props?.bindingItemData?.value?.unit_conversion?.operand);
           setIsEditBinding(null);
         }
+      }
       }).catch(err => {
         setParamValue("");
         setTargetValue(t("BoundDataMsg"));

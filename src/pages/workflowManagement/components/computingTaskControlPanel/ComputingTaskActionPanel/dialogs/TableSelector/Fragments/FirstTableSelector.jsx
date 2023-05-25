@@ -24,9 +24,6 @@ const useStyles = makeStyles((theme)=>({
     padding: '4px 8px',
     gap: 4,
     "&:hover":{
-      border:`1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      padding: '3px 7px',
-      borderRadius:5,
       "& $displayOnHover":{
         visibility:'visible'
       }
@@ -38,7 +35,7 @@ const useStyles = makeStyles((theme)=>({
     }
   },
   rightBase:{    
-    width:"100%",
+    width:"55%",
     height:34
   },
   rightBaseBorder:{
@@ -120,7 +117,7 @@ const useStyles = makeStyles((theme)=>({
     height: 32,
   },
   warningStyle: {
-    marginLeft: 165,
+    marginLeft: 210,
     "& .HvWarningText-topBorder": {
       borderTop:0,
       margin:0,
@@ -152,22 +149,22 @@ export default function FirstTableSelector(props) {
               
                 item?.[item.groupKey] && !item.value &&
                 <HvDropdown 
-                className={!item.guiunit?styling.singleDropDownStyle:styling.dropDownStyle} 
+                className={styling.singleDropDownStyle} 
                 singleSelectionToggle={false} 
                 value={item?.[item.groupKey]?.value}
                 values={
                   item.groupKey === CONFIG_TYPE && VT_SYMMETRICAL_ARRESTER.includes(props?.taskID) ? item?.[item.groupKey]?.options.filter((i) => i!== ARRESTER_ASYMMETRICAL).map(option => {
-                    return { label: option, selected: option === item?.[item.groupKey]?.value }
+                    return { label: option, selected: option === item?.[item.groupKey]?.value, value: option}
                     }): 
                     item.groupKey === CONFIG_TYPE && VT_ASYMMETRICAL_ARRESTER.includes(props?.taskID)?item?.[item.groupKey]?.options.filter((i) => i!== ARRESTER_SYMMETRICAL).map(option => {
-                      return { label: option, selected: option === ARRESTER_ASYMMETRICAL }
+                      return { label: option, selected: option === ARRESTER_ASYMMETRICAL, value: option}
                     }):
                     item?.[item.groupKey]?.options?.map(option => {
-                    return { label: option, selected: option === item?.[item.groupKey]?.value }
+                    return { label: item?.guiunit ? option +" "+item?.guiunit?.value : option , selected: option ===  item?.[item.groupKey]?.value, value: option}
                     })
                   }
                   onChange={(e) => {
-                    const value = e?.label;
+                    const value = e?.value;
                     updateValuetoJSON(item?.groupKey,value,item?.groupKey,index)
                 }}
                />
@@ -186,11 +183,10 @@ export default function FirstTableSelector(props) {
                 ></HvInput>
             </div>}
             {
-              item?.guiunit &&
+              item?.guiunit && item?.value &&
               <HvTypography className={styling.guiUnitStyle}>{item?.guiunit?.value}</HvTypography>
             }
           </div>
-          <HvDropDownMenu style={{visibility:'hidden'}} dataList={[]}/>
         </div>
         </div>
         <>
