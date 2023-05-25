@@ -16,7 +16,7 @@ spec:
         app: gridstarapp
     spec:
       containers:
-      - image: gridstar.azurecr.io/gridstar.webapp:$(Build.SourceVersion)
+      - image: gridstar.azurecr.io/gridstar.webapp-$(rgName):$(Build.SourceVersion)
         imagePullPolicy: IfNotPresent
         name: gridstarapp
         stdin: true
@@ -51,10 +51,10 @@ spec:
   ingressClassName: nginx
   tls:
   - hosts:
-    - $(rgname).gridstar.ml
+    - $(rgName).gridstar.ml
     secretName: tls-secret
   rules:
-  - host: $(rgname).gridstar.ml
+  - host: $(rgName).gridstar.ml
     http:
       paths:
       - path: /(.*)
