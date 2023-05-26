@@ -110,7 +110,8 @@ export const isValidComplexNumber = (inputString) => {
   if (inputString?.toString().includes("\"") || inputString?.toString().includes("'")) {
     return false;
   }
-  const trimmedInput = inputString.replace(/['"]+/g, '');
+  
+  const trimmedInput = inputString?inputString.toString().trim().replace(/['"]+/g, ''):'';
   const complexRegex = /^(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i]$/
   return complexRegex.test(trimmedInput) || isFloatNumber(trimmedInput)
 }

@@ -7,7 +7,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { Close } from "@hitachivantara/uikit-react-icons";
-import { MAX_CHAR_CTRL_PANAL_INPUT } from "core/constants";
+import { MAX_CHAR_CTRL_PANAL_INPUT, BLUR } from "core/constants";
 import Binding from "./Binding";
 
 const useStyles = makeStyles((theme) => ({
@@ -125,11 +125,9 @@ const InputParameterValue = (props) => {
           onChange={(evt) =>
             props.onParameterInputValueChange(evt, parameterName, index)
           }
-          onBlur={(evt) => {
-            if (!isBinding) {
-              props.onParameterInputValueChange(evt, parameterName, index, paramterType);
-            }
-          }}
+          onBlur={(evt) => 
+            props.onParameterInputValueChange(evt, parameterName, index, BLUR)
+          }
           endAdornment={
            !hasOnlyOneInput &&  (<Close
               className={`${classes.inputRemoveIconStyle}`}

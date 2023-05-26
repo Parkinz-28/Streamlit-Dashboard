@@ -117,13 +117,17 @@ const useVectorGenerator = (props) => {
         validateForm();
     }
 
-    const onParameterInputValueChange = (evt, parameterName, index, paramterType = '') => {
+    const onParameterInputValueChange = (evt, parameterName, index, eventType = '') => {
         let parameterValues = vectorGeneratorSource[parameterName];
-        if(parameterValues[index].toString() !== evt.target.value.toString() || evt.target.value.toString() === EMPTY_VALUE){
-            parameterValues[index] = evt.target.value;
-            setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } });
-            validateForm(paramterType);
+        if(evt.target.value.toString() !== EMPTY_VALUE){
+            if(!eventType) {
+                parameterValues[index] = evt.target.value;
+            } else {
+                parameterValues[index] = isNaN(evt.target.value)?evt.target.value.toString().trim():evt.target.value;
+            } 
         }
+        setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } });
+        validateForm();
     }
 
     const onLastParameterChange = (selectedParameter) => {
