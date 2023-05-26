@@ -16,7 +16,7 @@ import { Close, Info, Search, Add, Table } from "@hitachivantara/uikit-react-ico
 import Popper from '@mui/material/Popper';
 // import { DataModelView } from "../../../../components";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
-import {MCPCREEPAGE_ASYMMETRICAL_TASKID, MCPCREEPAGE_SYMMETRICAL_TASKID, OUTPUT, INPUT, EXPAND, MMT_TASKID, DEFAULTVECTORTABNAME, NODE_TEXT, MINMAXTOLERANCES, PREINSERTION_RESISTOR_TASKID, CONVERTER_REACTOR_TASKID, SMOOTHING_REACTOR_SYMMETRICAL_TASKID, SMOOTHING_REACTOR_ASYMMETRICAL_TASKID, SMOOTHING_REACTOR_NEUTRAL_TASKID, DC_DISCONNECTOR_POLES_TASKID, DC_DISCONNECTOR_NEUTRAL_TASKID, VALVE_ARM_TASKID, CONVERTER_AC_BUS_TASKID, DC_POLE_TASKID, CONVERTER_VALVE_BUS_TASKID, DC_CABLE_TERMINATION_TASKID, PH_PH_VOLTAGE_TASKID, AC_DC_ARRESTOR_TASKIDS } from "../../../../core/constants";
+import {MCPCREEPAGE_ASYMMETRICAL_TASKID, MCPCREEPAGE_SYMMETRICAL_TASKID, OUTPUT, INPUT, EXPAND, MMT_TASKID, DEFAULTVECTORTABNAME, NODE_TEXT, MINMAXTOLERANCES, AC_DC_ARRESTOR_GROUP_IDS, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { MinMaxDialogView } from "../../../../components";
 import SaveDraftView from "./ComputingTaskActionPanel/SaveDraft/SaveDraftView";
@@ -215,7 +215,7 @@ function ComputingTaskControlPanelView(props) {
     }
   }
   const theme = useTheme();
-  const isOtherEquipmentsOrPhVoltageTask = (props?.node?.data?.taskId === PREINSERTION_RESISTOR_TASKID || props?.node?.data?.taskId === CONVERTER_REACTOR_TASKID || props?.node?.data?.taskId === SMOOTHING_REACTOR_SYMMETRICAL_TASKID || props?.node?.data?.taskId === SMOOTHING_REACTOR_ASYMMETRICAL_TASKID || props?.node?.data?.taskId === SMOOTHING_REACTOR_NEUTRAL_TASKID || props?.node?.data?.taskId === DC_DISCONNECTOR_POLES_TASKID || props?.node?.data?.taskId === DC_DISCONNECTOR_NEUTRAL_TASKID || props?.node?.data?.taskId === VALVE_ARM_TASKID || props?.node?.data?.taskId === CONVERTER_AC_BUS_TASKID || props?.node?.data?.taskId === DC_POLE_TASKID || props?.node?.data?.taskId === CONVERTER_VALVE_BUS_TASKID || props?.node?.data?.taskId === DC_CABLE_TERMINATION_TASKID || props?.node?.data?.taskId === PH_PH_VOLTAGE_TASKID)
+  const isOtherEquipmentsOrPhVoltageTask = (OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(props?.node?.data?.study_resource_group_id))
   
   return (
     <>
@@ -273,7 +273,7 @@ function ComputingTaskControlPanelView(props) {
               { !props.isProjectArchived && !loadingInOut && <SaveDraftView workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} executionStatus={executionStatus} isDirty={props.isDirty} setIsDirty={props.setIsDirty} isVectorValidationRequired={isVectorValidationRequired} saveButtonStatus={props.saveButton} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} inputMetaData = {inputMetaData} showError={ showError} setOutputToggle={setOutputToggle} outputToggle={outputToggle}></SaveDraftView>}
               {showError && errorCounter > 0 && <HvButton category="semantic"><img className={classes.linkImg} src={ICONS.WARNINGTRIANGLE} /><HvTypography className={classes.ValidationErrorImg}>{t("ValidationError")}</HvTypography></HvButton>}
               {!props.isProjectArchived && !loadingInOut && <CalculateButton 
-              outputToggle={outputToggle} inputMetaData={inputMetaData} setIsDirty={props.setIsDirty} setShowOutputToggle={setShowOutputToggle} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} isVectorValidationRequired={isVectorValidationRequired} taskId={props.taskId} newCalculateButtonVisible={newCalculateButtonVisible} setNewCalculateButtonVisible={setNewCalculateButtonVisible} handlePanelResponseData={handlePanelResponseData} setIsLoading={setIsLoading} isDirty={props.isDirty}/>}
+              outputToggle={outputToggle} inputMetaData={inputMetaData} setIsDirty={props.setIsDirty} setShowOutputToggle={setShowOutputToggle} checkIsValid={checkIsValid} handleSaveClick={props.handleSaveClick} workspaceId={props.workspaceId} taskName={props?.node?.data?.label} taskInstanceId={props.taskInstanceId} modelData={modelData} saveButtonStatus={props.saveButton} executionStatus={executionStatus} errorCounter={errorCounter} triggerCalulate={triggerCalulate} setTriggerCalulate={setTriggerCalulate} isVectorValidationRequired={isVectorValidationRequired} taskId={props.taskId} newCalculateButtonVisible={newCalculateButtonVisible} setNewCalculateButtonVisible={setNewCalculateButtonVisible} handlePanelResponseData={handlePanelResponseData} setIsLoading={setIsLoading} isDirty={props.isDirty} studyResourceGroupId={props?.node?.data?.study_resource_group_id} />}
 
               <HvButton id="toggle" icon aria-label="Expand/Collapse">
                 <img src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND} onClick={() => handleExpandPanel(!panelToggle)} alt="toggle" />
@@ -285,7 +285,7 @@ function ComputingTaskControlPanelView(props) {
               </HvTooltip>
             </div>
           </HvContainer>
-          {(props.taskId === MMT_TASKID || arresterTaskIdExists(props.taskId)) && ((!isLoading && executionStatus !== taskExecutionStatus.New && executionStatus !== taskExecutionStatus.Draft  && executionStatus !== taskExecutionStatus.Queued && executionStatus !== taskExecutionStatus.Success && executionStatus !== taskExecutionStatus.Calculating) || (executionStatus === taskExecutionStatus.NotSaved || executionStatus === taskExecutionStatus.CopiedNotSaved)) ? (
+          {(props.taskId === MMT_TASKID || arresterTaskIdExists(props?.node?.data?.study_resource_group_id)) && ((!isLoading && executionStatus !== taskExecutionStatus.New && executionStatus !== taskExecutionStatus.Draft  && executionStatus !== taskExecutionStatus.Queued && executionStatus !== taskExecutionStatus.Success && executionStatus !== taskExecutionStatus.Calculating) || (executionStatus === taskExecutionStatus.NotSaved || executionStatus === taskExecutionStatus.CopiedNotSaved)) ? (
             <div className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter}`}>
               {props.taskId === MMT_TASKID && modelData.input === null && 
                 <>
@@ -294,7 +294,7 @@ function ComputingTaskControlPanelView(props) {
                 {t("AddParameters")}
               </HvButton></>
               }
-              {AC_DC_ARRESTOR_TASKIDS.includes(props.taskId) && 
+              {arresterTaskIdExists(props?.node?.data?.study_resource_group_id) && 
                 <>
                 <img src={ICONS.TABLE} className={classes.iconStyle} />
                 <HvButton category="secondary" disabled={props.isProjectArchived} onClick={() => setShowArresterTable(true)} classes={{secondary:classes.generateTable}} startIcon={<span className={classes.tableIcon}><img src={props.isProjectArchived?ICONS.TABLE:ICONS.BLUEARRESTERTABLE}/></span>}>

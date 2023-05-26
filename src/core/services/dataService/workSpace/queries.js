@@ -28,6 +28,7 @@ query GetGroupTasksByStudyId($study_id: Int!){
      name
      study_resource_group_id
       tasks{
+      study_resource_group_id
       task_id
       task_name
       description

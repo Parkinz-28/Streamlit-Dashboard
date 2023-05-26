@@ -1,4 +1,4 @@
-import { AC_DC_ARRESTOR_TASKIDS, currentSharingParamkeys } from "core/constants";
+import { AC_DC_ARRESTOR_GROUP_IDS, currentSharingParamkeys } from "core/constants";
 
 //This function is to flatten the object
 export const flattenJSON = (modelData,filter,isError) => {
@@ -58,6 +58,6 @@ export const processObjectToArray = (modelData) => {
   }
 };
 
-export const arresterTaskIdExists = (taskId) => {
-  return AC_DC_ARRESTOR_TASKIDS.includes(taskId)
+export const arresterTaskIdExists = (groupId) => {
+  return AC_DC_ARRESTOR_GROUP_IDS.includes(groupId)
 }

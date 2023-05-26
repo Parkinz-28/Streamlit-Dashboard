@@ -4,11 +4,12 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
-import { SUCCESS,CLICK_AWAY,COPIEDNOTSAVED,MMT_TASKID, AC_DC_ARRESTOR_TASKIDS } from "../../../../core/constants";
+import { SUCCESS,CLICK_AWAY,MMT_TASKID, AC_DC_ARRESTOR_GROUP_IDS } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
 import { setArresterInputJSON, setSIPLandLIPLInputs } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -165,7 +166,7 @@ const useComputingTaskControlPanel = (props) => {
         setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
         }
       }      
-      if(AC_DC_ARRESTOR_TASKIDS.includes(props.taskId)){
+      if(arresterTaskIdExists(props?.node?.data?.study_resource_group_id)){
         setGeneralInputs(res?.data?.get_task_instance_data[0]?.in_jsonb?.General_inputs);
         setSiplAndlipl(res?.data?.get_task_instance_data[0]?.in_jsonb?.SIPL_and_LIPL_inputs);
         dispatch(setSIPLandLIPLInputs({ input: res?.data?.get_task_instance_data[0]?.in_jsonb?.SIPL_and_LIPL_inputs }));

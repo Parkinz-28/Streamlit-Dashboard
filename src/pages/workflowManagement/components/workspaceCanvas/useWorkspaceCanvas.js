@@ -283,13 +283,8 @@ const useWorkspaceCanvas = (props) => {
           return {
             ...node,
             data: {
-              current_status: node?.data?.current_status,
-              description: node.data.description,
-              taskName: node.data.taskName,
-              version: node.data.version,
-              id: node.id,
+              ...node.data,
               label: taskNodeText,
-              taskId: node.data.taskId,
               workspaceId: props.currentWorkspace.workspaceId,
               setTaskNodeText,
               taskNodeText,
@@ -581,7 +576,7 @@ const useWorkspaceCanvas = (props) => {
         type: taskNodeTypes.task,
         position,
         data: {
-          label: `${data?.task_name} ${counter === 0 ? "" : counter}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name, version: data?.version,
+          label: `${data?.task_name} ${counter === 0 ? "" : counter}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name, study_resource_group_id: data?.study_resource_group_id, useWorkspaceCanvas, version: data?.version,
           workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus
         },
       }
@@ -785,6 +780,7 @@ const useWorkspaceCanvas = (props) => {
         label: newNodeLabel,
         taskId: copiedNodeDetails.data.taskId,
         taskName: copiedNodeDetails.data.taskName,
+        study_resource_group_id: copiedNodeDetails?.data?.study_resource_group_id,
         description: copiedNodeDetails.data.description,
         workspaceId: copiedNodeDetails.data.workspaceId,
         copiedFrom: checkCopiedId? checkCopiedId :copiedNodeDetails?.id,
