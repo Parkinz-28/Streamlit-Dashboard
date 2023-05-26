@@ -244,7 +244,14 @@ const SecondTableSelector = (props) => {
       }
     } else if(e === "EnergyCol"){
       return {
-        Header: "Energy/column Corr", accessor: "EnergyCol"
+        Header: "Energy/column Corr", accessor: "EnergyCol", Cell: (cellData) => { 
+          return (
+            <HvTooltip 
+            title={cellData.cell.row.original.EnergyCol.toString().length > 6 ? <HvTypography>{cellData.cell.row.original.EnergyCol}</HvTypography>:""}>
+              <HvTypography className={classes.cellData}>{cellData.cell.row.original.EnergyCol}</HvTypography>
+            </HvTooltip>
+          )
+       }
       }
     } else {
     return { "Header": e, "accessor": e ,Cell: (cellData) => { 
