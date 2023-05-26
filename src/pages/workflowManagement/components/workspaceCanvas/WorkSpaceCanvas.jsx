@@ -168,7 +168,7 @@ const WorkSpaceCanvas = (props) => {
           setStudyFlag={props.setStudyFlag} setStudy={setStudy} headerChangeHandler={headerChangeHandler} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} selectedStudyIndex={props.selectedStudyIndex} isProjectArchived={props.isProjectArchived} initialClickedData={props.initialClickedData}/>
         <ReactFlowProvider >
           <div className={classes.wrapperStyle}>
-           {openIntregtorDrawer && <WorkspaceIntegratorDrawer setOpenIntregtorDrawer = {setOpenIntregtorDrawer} selectedInegratorBtnData={selectedInegratorBtnData} workspaceId={props.currentWorkspace?.workspaceId} creteDynamicAggIntNodes={creteDynamicAggIntNodes} nodes={nodes} dataBindingNodes = {dataBindingNodes} handleSaveClick={handleSaveClick}/>}
+           {openIntregtorDrawer && <WorkspaceIntegratorDrawer setOpenIntregtorDrawer = {setOpenIntregtorDrawer} selectedInegratorBtnData={selectedInegratorBtnData} workspaceId={props.currentWorkspace?.workspaceId} creteDynamicAggIntNodes={creteDynamicAggIntNodes} nodes={nodes} dataBindingNodes = {dataBindingNodes} handleSaveClick={handleSaveClick} isProjectArchived={props.isProjectArchived}/>}
             <div className={classes.flowStyle}>
               <ReactFlow
                 onNodeClick={(event, node) => {

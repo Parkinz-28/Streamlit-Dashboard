@@ -128,7 +128,7 @@ const WorkspaceIntegratorDrawer = (props) => {
               <HvButton variant="ghost" >{t("updateBtnTitle")}</HvButton>
             </div>
           }
-          { (!specificIntDetails?.already_pulled && !hidePullBtn) &&
+          { (!specificIntDetails?.already_pulled && !hidePullBtn && !props.isProjectArchived) &&
             <div className= {classes.pullBtnStyle}>
               <HvButton onClick={handlePullClick}>
               {(!localCopyLoading && t("Pull")) || <HvLoading small hidden={!localCopyLoading} />}

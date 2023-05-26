@@ -981,7 +981,6 @@ const deleteNodes = (nodeID) => {
       }
       else if(clicked.isStageClicked) {
         props.setStage(stageData);
-        props.setStudyFlag(!props.studyFlag);
         props.setSaveButton(true);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
         resetDefaults()
@@ -997,7 +996,6 @@ const deleteNodes = (nodeID) => {
       }
       else if(clicked.isStudyClicked) {
         setSelection(index);
-        props.setStudyId(study.study_id);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
         resetDefaults()
       }
@@ -1005,12 +1003,14 @@ const deleteNodes = (nodeID) => {
         dispatch(setShowVersionPopup(versionValue));
         setPanel(false);
         setVersionValue();
+        props.setSaveButton(true);
       }
       else if(studyOrStageLabel === t("newVersion")){
         dispatch(setSelectedDropdownVersion(versionValue));
         dispatch(setMajorVersion(versionValue));
         setPanel(false);
         setVersionValue();
+        props.setSaveButton(true);
       }
     }
     else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
@@ -1036,7 +1036,6 @@ const deleteNodes = (nodeID) => {
       else if(clicked.isStageClicked) {
         dispatch(setSaveDraftAggregator(false));
         props.setStage(stageData);
-        props.setStudyFlag(!props.studyFlag);
         props.setSaveButton(true);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
         resetDefaults();
@@ -1080,24 +1079,20 @@ const deleteNodes = (nodeID) => {
       unSelectAllNodes();
       if (studyOrStageLabel === STAGE) {
         props.setStage(stageData);
-        props.setStudyFlag(!props.studyFlag)
       }
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
         props.setStudyId(study.study_id);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
-        props.setStudyFlag(!props.studyFlag);
       }
       if(DROPDOWN_VERSION  === studyOrStageLabel){
         dispatch(setShowVersionPopup(versionValue));
         setPanel(false);
-        props.setStudyFlag(!props.studyFlag)
       }
       if(studyOrStageLabel === t("newVersion")){
         dispatch(setSelectedDropdownVersion(versionValue));
         dispatch(setMajorVersion(versionValue));
         setPanel(false);
-        props.setStudyFlag(!props.studyFlag)
       }
     }
     if (workSpaceSliceInfo.projectIconClick) {
@@ -1132,7 +1127,6 @@ const deleteNodes = (nodeID) => {
         props.setStudyId(study.study_id);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
       }
-      props.setStudyFlag(!props.studyFlag)
       if (workSpaceSliceInfo.projectIconClick) {
         Navigate(`/${ROUTECONTANT.PROJECT}`)
       }
