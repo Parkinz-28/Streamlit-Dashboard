@@ -58,4 +58,7 @@ export const defaultAppStyles = makeStyles((theme) => ({
     hidingDom:{
         display:"none !important"
     },
+    bindingButtonShawdowStyles:{
+        boxShadow: "none"
+    }
 }));

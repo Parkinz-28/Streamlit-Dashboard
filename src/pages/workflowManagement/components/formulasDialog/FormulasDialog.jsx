@@ -190,9 +190,6 @@ const FormulasDialog = (props) => {
     variableAndExpressionLabelStyles: {
       fontSize: "16px",
       fontWeight: "400px"
-    },
-    bindingButtonShadowStyles: {
-      boxShadow: "none"
     }
   }))
   const classes = useStyles();
@@ -239,7 +236,7 @@ const FormulasDialog = (props) => {
               icon
               onClick={() => bindingIconClickHandler(e)}
               disabled={props.isProjectArchived}
-              className={classes.bindingButtonShadowStyles}
+              focusVisibleClassName={appStyles.bindingButtonShadowStyles}
             ><img src={ICONS.BIND} /></HvButton>}
           </HvGrid>
           <HvGrid item xs={3} md={3}>

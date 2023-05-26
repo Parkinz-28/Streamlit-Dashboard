@@ -11,6 +11,7 @@ import {
     HvBadge,
     HvTextArea
 } from "@hitachivantara/uikit-react-core";
+import { defaultAppStyles } from 'core/themes/defaultAppStyles';
 import { Accordion, AccordionDetails, AccordionSummary, InputAdornment } from "@mui/material";
 import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons"
 import { OUTPUT, FLOAT, PARAMETER, AMPERSAND, MMT_TASKID, MIN_CHAR_INPUT_LIMIT_DMT, MIN_CHAR_OUTPUT_LIMIT_DMT } from "../../core/constants";
@@ -179,6 +180,7 @@ function DataModelTable(props) {
                                                 readOnly={props.type === OUTPUT || props.isIntregrator}
                                                     disabled={currentExecutingStatus || props.isProjectArchived ||  props.isIntregrator || (parameter?.value !== null && (parameter?.value?.value_type !== FLOAT || !parameter?.value?.isEnabled))||isexcutionSuccessorFailed}
                                                 onClick={() => { handleBinidngBtnClick(parameter) }}
+                                                focusVisibleClassName={appStyles.bindingButtonShadowStyles}
                                             ></HvButton> }                                      
                                         <HvTooltip
                                         title={parameter?.value?.value?.toString()?.length > MIN_CHAR_INPUT_LIMIT_DMT ? parameter?.value?.value == null || parameter?.value?.value == '' ? ("") : (
@@ -944,6 +946,7 @@ function DataModelTable(props) {
     }))
 
     const styling = useStyles();
+    const appStyles = defaultAppStyles();
     return (
         <>
             {getAccordion()}
