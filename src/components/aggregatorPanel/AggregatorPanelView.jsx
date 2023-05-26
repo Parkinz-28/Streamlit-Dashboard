@@ -140,7 +140,10 @@ const useStyles = makeStyles((theme) => ({
     },
     "&:active":{
       backgroundColor: "transparent"
-    }
+    },
+    "&:focus":{
+      backgroundColor: "transparent"
+  }
   },
   rightBase: {
     display: "flex",
@@ -163,6 +166,11 @@ const useStyles = makeStyles((theme) => ({
         cursor: "pointer",
         background: theme.hv.palette.atmosphere.atmo3
       }
+    },"&:active":{
+      backgroundColor: theme.hv.palette.semantic.sema1
+    },
+    "&:focus":{
+      backgroundColor: theme.hv.palette.semantic.sema1
     }
   },
   loader: {

@@ -159,6 +159,7 @@ const WorkSpaceCanvas = (props) => {
   const { t } = useTranslation();
   const wrapperRef = useRef(null);
   useCloseIfOutsideWindow(wrapperRef);
+  const isMcpPublished = (props.isPublished && studyShortName === STUDY_MCP);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   
   return (
@@ -212,7 +213,7 @@ const WorkSpaceCanvas = (props) => {
             </div>
             {isAggregatorPanelOpen && <AggregatorPanelView handleSaveClick={handleSaveClick} isDirty={isDirty} setAggregatorPanel={openAggregatorPanel} nodes={nodes} workspaceId={props.currentWorkspace?.workspaceId} setIsDirty={setIsDirty} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived} creteDynamicAggIntNodes={creteDynamicAggIntNodes} saveButton={props.saveButton} openControlPanelClick={openControlPanelClick} closAggregatorPanel={closAggregatorPanel}/> }
             {openDrawer && <WorkspaceDrawer reactFlowWrapper={reactFlowWrapper} setClicked={setClicked} setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
-            {(props.searchParams.get(EXPAND) || panel) && <ComputingTaskControlPanelView isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspaceId} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} getTaskNodeStatus={taskNodeStatus} searchParams={props.searchParams} setSearchParams={props.setSearchParams} nodes={nodes} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={openControlPanelClick}/>}
+            {(props.searchParams.get(EXPAND) || panel) && <ComputingTaskControlPanelView isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspaceId} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} getTaskNodeStatus={taskNodeStatus} searchParams={props.searchParams} setSearchParams={props.setSearchParams} nodes={nodes} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived || isMcpPublished} openControlPanelClick={openControlPanelClick}/>}
           </div>
         </ReactFlowProvider>
         {openConfirmationDialog && <ConfirmationDialogView onConfirmation={() => handleSaveConfirmation(true)} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={ isDirty ? t("WorkspaceDirtyWarningMsg") : (workSpaceSliceInfo.saveDraftAggregator ? t("AggregatorDirtyWarningMsg") : t("UnSavedCanvas"))} confirmationDialogClose={confirmationDialogClose} />}

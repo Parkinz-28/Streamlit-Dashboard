@@ -54,6 +54,9 @@ const useStyles = makeStyles((theme) => ({
         },
         "&:active":{
             backgroundColor: theme.hv.palette.semantic.sema1
+        },
+        "&:focus":{
+            backgroundColor: theme.hv.palette.semantic.sema1
         }
     }
 }))

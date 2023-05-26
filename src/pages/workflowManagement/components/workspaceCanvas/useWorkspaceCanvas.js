@@ -473,6 +473,7 @@ const useWorkspaceCanvas = (props) => {
         setOpenDrawer(false);
         setOpenIntregtorDrawer(false);
         handleOpenPanel();
+        setAggregatorPanel(false);
       }
     }
 
@@ -1116,6 +1117,7 @@ const deleteNodes = (nodeID) => {
     }
     else if(workSpaceSliceInfo?.saveDraftAggregator === true){
       setConfirmationDialog(false);
+      setPanel(false);
     }
     else if(workSpaceSliceInfo.copiedNodeStatus === COPIEDNOTSAVED) {
       setConfirmationDialog(false)
