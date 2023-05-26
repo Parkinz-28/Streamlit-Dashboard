@@ -2,7 +2,7 @@ import { CREATE_NEW_VERSION } from "../../../../core/services/dataService/workSp
 import { useMutation } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
 import { setMajorVersion, setShowVersionPopup } from "../../useWorkspaceManagementSlice"
-
+import { EMPTY, BASED } from "../../../../core/constants";
 const useNewVersionPopup = ()=>{
 
   const [CreateVersion] = useMutation(CREATE_NEW_VERSION);
@@ -17,7 +17,7 @@ const useNewVersionPopup = ()=>{
   const handleCreateVersion = (isEmptyVersion)=>{
     CreateVersion({
       variables: {
-        "empty_flag": isEmptyVersion,
+        "option_code": isEmptyVersion ? EMPTY : BASED,
         "workspace_id": workSpaceSliceInfo?.workSpaceId,
       }
     }, {

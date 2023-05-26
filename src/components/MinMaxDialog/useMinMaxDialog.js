@@ -5,7 +5,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
-import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER } from "../../core/constants";
+import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, INTAGGNODE } from "../../core/constants";
 import postUpdateMinMaxToleranceRequest from "../../core/services/executionService/updateMinMaxToleranceRequest";
 import { getToken } from "../../core/services/authService/authService";
 import { sasApiRequest } from "../../core/services/authService/authConfig";
@@ -72,7 +72,7 @@ const useMinMaxDialog = (props) => {
      * To Process node data, filter the nodes to remove text node and MinMax node and to sort and remove duplicate
     */
     const getTaskExecution = (nodes) => {
-        const filteredData = nodes.filter(v => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES);
+        const filteredData = nodes.filter(v => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES && v.type !== INTAGGNODE);
         const getValues = filteredData.map(d => ({ label: d.data.taskName, id: d.data.id, workspaceid: d.data.workspaceId, taskid: d.data.taskId, selected: false }))
             .sort((a, b) => a.label.localeCompare(b.label));
         let removeDuplicate = getValues.filter((obj, index, self) => self.findIndex((t) => t.label === obj.label) === index);

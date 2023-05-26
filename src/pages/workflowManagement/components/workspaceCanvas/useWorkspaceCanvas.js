@@ -10,7 +10,7 @@ import { useParams } from "react-router-dom";
 import { useMutation, useQuery } from "@apollo/client";
 import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT, DROPDOWN_VERSION, MMT_TASKID, CUSTOM_EDGE, INTAGGNODE, STUDY_MCP, LEFT } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { checkCopiedNodeStatus,setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState, setShowVersionPopup, setSelectedDropdownVersion, setMajorVersion,getInitialEdges,createEdgesFunction,deleteEdgesFunction,discardDraftFunction,handleEdgesOnEdit, setSaveDraftAggregator} from "../../useWorkspaceManagementSlice";
+import { checkCopiedNodeStatus,setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState, setShowVersionPopup, setSelectedDropdownVersion, setMajorVersion,getInitialEdges,createEdgesFunction,deleteEdgesFunction,discardDraftFunction,handleEdgesOnEdit, setSaveDraftAggregator, setIsPublished} from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
@@ -129,7 +129,7 @@ const useWorkspaceCanvas = (props) => {
   },[workSpaceSliceInfo.projectIconClick,workSpaceSliceInfo.isControlPanelChangesSaved])
 
   const keydownHandler = (event) => {
-    if(!props.isProjectArchived && !props.isPublished) {
+    if(!props.isProjectArchived && !(props.isPublished && studyShortName === STUDY_MCP)) {
       if(event?.ctrlKey && event?.key?.toLowerCase() === "s"){
         event.preventDefault();
         reactFlowWrapper.current.focus();
@@ -395,7 +395,15 @@ const useWorkspaceCanvas = (props) => {
         ...initialClickedData,
         isDrawerClicked: true
       }))
-    } else {
+    }
+    else if(workSpaceSliceInfo.saveDraftAggregator === true){
+        setConfirmationModalTrue();
+        setClicked(prevState => ({
+          ...initialClickedData,
+          isDrawerClicked: true
+        }))
+    }
+     else {
       setAggregatorPanel(false);
       setOpenDrawer(true);
       unSelectAllNodes();
@@ -424,8 +432,7 @@ const useWorkspaceCanvas = (props) => {
 
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
-    setAggregatorPanel(false);
-    if (isDirty === true && isSelectedNode != node.id) {
+    if (isDirty === true && isSelectedNode != node.id || workSpaceSliceInfo?.saveDraftAggregator === true) {
       let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e)=> (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? {...e, selected: true} : {...e, selected: false}));
       reactFlowInstance.setNodes(nodeHighlightArray);
       setConfirmationModalTrue();
@@ -462,6 +469,7 @@ const useWorkspaceCanvas = (props) => {
         event.preventDefault();
         event.stopPropagation();
         setPanel(false);
+        setOpenDrawer(false);
         setAggregatorPanel(!isAggregatorPanelOpen);
         unSelectAllNodes();
         return;
@@ -934,7 +942,7 @@ const deleteNodes = (nodeID) => {
   }
 //taks node text handler function
   const textNodeHandler = (e, data) => {
-    if(!props.isProjectArchived && !props.isPublished){
+    if(!props.isProjectArchived && !(props.isPublished && studyShortName === STUDY_MCP)){
     props.setSaveButton(false)
     var val=e.target.value.length
     if(val < MAX_TEXT_LIMIT){   
@@ -1008,6 +1016,66 @@ const deleteNodes = (nodeID) => {
         setVersionValue();
       }
     }
+    else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
+      setAggregatorPanel(false);
+      dispatch(setSaveDraftAggregator(false));
+      if(openDrawer === false && clicked.isDrawerClicked) {
+        setOpenDrawer(true);
+        resetDefaults();
+        setPanel(false);
+        unSelectAllNodes();
+      } 
+      else if(openContext === false && clicked.isNodeRightClicked){
+        const selectedNode = nodes.find((e) => e.selected === true)
+        setPositionAndOpenContextMenu(contextEvent,selectedNode);
+        dispatch(setSaveDraftAggregator(false));
+        resetDefaults();
+      }
+      else if(clicked.isTextLabelClicked) {
+        dispatch(setSaveDraftAggregator(false));
+        setAddText(true);
+        resetDefaults();
+      }
+      else if(clicked.isStageClicked) {
+        dispatch(setSaveDraftAggregator(false));
+        props.setStage(stageData);
+        props.setStudyFlag(!props.studyFlag);
+        props.setSaveButton(true);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
+        resetDefaults();
+      }
+      else if(clicked.isNodeClicked) {
+        if(navigationNode?.type === "text"){
+          props.setSearchParams({})
+        } else {
+          setIsSelectedNode(navigationNode.id);
+          props.setSearchParams({ expand: navigationNode?.data?.label?.toLowerCase() });
+        }
+        dispatch(setSaveDraftAggregator(false));
+        resetDefaults();
+      }
+      else if(clicked.isStudyClicked) {
+        dispatch(setSaveDraftAggregator(false));
+        setSelection(index);
+        props.setStudyId(study.study_id);
+        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
+        resetDefaults();
+  
+      }
+      else if(DROPDOWN_VERSION  === studyOrStageLabel){
+        dispatch(setSaveDraftAggregator(false));
+        dispatch(setShowVersionPopup(versionValue));
+        setPanel(false);
+        setVersionValue();
+      }
+      else if(studyOrStageLabel === t("newVersion")){
+        dispatch(setSaveDraftAggregator(false));
+        dispatch(setSelectedDropdownVersion(versionValue));
+        dispatch(setMajorVersion(versionValue));
+        setPanel(false);
+        setVersionValue();
+      }
+    }
     else {
       handleSaveClick();
       props.setSearchParams({});
@@ -1049,7 +1117,10 @@ const deleteNodes = (nodeID) => {
   const confirmationDialogClose = () => {
     if (isDirty === true) {
       setConfirmationDialog(false);
-    } 
+    }
+    else if(workSpaceSliceInfo?.saveDraftAggregator === true){
+      setConfirmationDialog(false);
+    }
     else if(workSpaceSliceInfo.copiedNodeStatus === COPIEDNOTSAVED) {
       setConfirmationDialog(false)
     }
@@ -1174,7 +1245,7 @@ const deleteNodes = (nodeID) => {
     const allNodes = reactFlowInstance?.getNodes()
     const allEdges = reactFlowInstance?.getEdges()
 
-    const targetNodeId = allNodes?.find((e) => e.selected === true).id
+    const targetNodeId = allNodes?.find((e) => e.selected === true || e.type === INTAGGNODE).id
 
     const createEdgeID = `t${targetNodeId}-s${sourceNodeId}`
 
@@ -1222,7 +1293,7 @@ const deleteNodes = (nodeID) => {
         localStorage.setItem('edgesArrayAfterEdit', JSON.stringify(getAllEdges));
       }
 
-      const targetNodeId = allNodes?.find((e) => e.selected === true).id
+      const targetNodeId = allNodes?.find((e) => e.selected === true || e.type === INTAGGNODE).id
       const sourceNode = allNodes?.filter((node) => node.data.label === nodeName)
       let sourceNodeId = sourceNode[0].id
       let edgeID = `t${targetNodeId}-s${sourceNodeId}`
@@ -1256,6 +1327,14 @@ const deleteNodes = (nodeID) => {
     }
   }
 
+  const closAggregatorPanel = () => {
+    if(workSpaceSliceInfo?.saveDraftAggregator === true){
+      setConfirmationModalTrue();
+    }
+    else{
+      setAggregatorPanel(false);
+    }
+  }
 
   const openAggregatorPanel = () => {
     const getAggreNode = nodes.filter(v => v.type === INTAGGNODE);
@@ -1271,11 +1350,12 @@ const deleteNodes = (nodeID) => {
       setTimeout(()=>{ handleSaveClick() }, 100);
       creteDynamicAggIntNodes("right", "MCP");
     }
-     setAggregatorPanel(!isAggregatorPanelOpen);
+    dispatch(setIsPublished(false));
+    setAggregatorPanel(!isAggregatorPanelOpen);
   }
 
   const creteDynamicAggIntNodes = (position, label) => {
-    props.setSaveButton(false);
+     props.setSaveButton(false);
     const getAllNodes = reactFlowInstance.getNodes();
     let nodePosition = {}
     //setting left most position of node
@@ -1430,7 +1510,8 @@ const deleteNodes = (nodeID) => {
     isAggregatorPanelOpen,
     openAggregatorPanel,
     creteDynamicAggIntNodes,
-    studyShortName
+    studyShortName,
+    closAggregatorPanel
   };
 };
 

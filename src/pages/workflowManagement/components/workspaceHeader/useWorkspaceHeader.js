@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import ROUTECONTANT from "../../../../core/routeConstants";
 import { STAGE, STUDY, DROPDOWN_VERSION } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "../../useWorkspaceManagementSlice"
+import { setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setIsPublished } from "../../useWorkspaceManagementSlice"
 import { useTranslation } from 'react-i18next';
 
 const useWorkspaceHeader = (props) => {
@@ -30,6 +30,16 @@ const useWorkspaceHeader = (props) => {
   const handleStudyTabsChange = (e, data, index) => {
     props.setShowPaneContext(false);
     if(props.isDirty=== true) {
+      props.handleConfirmationModal();
+      props.setClicked(prevState => ({
+        ...props.initialClickedData,
+        isStudyClicked: true
+      }));
+      if (data?.study_id !== props.studyId) {
+        props.setStudy(data);
+      }
+    }
+    else if(workSpaceSliceInfo?.saveDraftAggregator === true) {
       props.handleConfirmationModal();
       props.setClicked(prevState => ({
         ...props.initialClickedData,
@@ -73,6 +83,17 @@ const useWorkspaceHeader = (props) => {
         props.headerChangeHandler(STAGE);
       }
     }
+   else if(workSpaceSliceInfo?.saveDraftAggregator === true) {
+      props.handleConfirmationModal();
+      props.setClicked(prevState => ({
+        ...props.initialClickedData,
+        isStageClicked: true
+      }));
+      if (props.stage !== selection.data) {
+        props.setTempStage(selection.data);
+        props.headerChangeHandler(STAGE);
+      }
+    }
     else {
       stages.map(obj => selection.label === obj.label);
       props.setStage(selection.data);
@@ -101,9 +122,10 @@ const useWorkspaceHeader = (props) => {
 
   const handleVersionCreation = ()=>{
     props.setShowPaneContext(false);
-    if (!props.saveButton || props.isDirty) { 
+    if (!props.saveButton || props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) { 
       props.headerChangeHandler(DROPDOWN_VERSION, true);
     }else{
+      dispatch(setIsPublished(false));
       dispatch(setShowVersionPopup(true));
     }
   }
@@ -114,7 +136,7 @@ const useWorkspaceHeader = (props) => {
     }else{
       props.setShowPaneContext(false);
       const ver = selectedVersion?.label.split(" ");
-      if (!props.saveButton || props.isDirty) { 
+      if (!props.saveButton || props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) { 
         props.headerChangeHandler(t("newVersion"), ver[1]);
       }else{
         dispatch(setSelectedDropdownVersion(ver[1]));

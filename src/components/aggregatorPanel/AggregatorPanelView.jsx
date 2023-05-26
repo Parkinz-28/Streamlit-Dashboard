@@ -4,6 +4,7 @@ import {
   HvTypography, HvButton,
   HvPanel, HvTextArea
 } from "@hitachivantara/uikit-react-core";
+import { useTheme } from "@mui/styles";
 import useAggregatorPanel from "./useAggregatorPanel";
 import { Close, Deploy, CompletedStep } from "@hitachivantara/uikit-react-icons"
 import { makeStyles } from "@mui/styles";
@@ -129,6 +130,18 @@ const useStyles = makeStyles((theme) => ({
     textAlign: "right",
     width: 150,
   },
+  buttonPublished: {
+    pointerEvents: "none",
+    margin: "auto",
+    backgroundColor: "transparent",
+    color: theme.hv.palette.semantic.sema1,
+    "&:hover": {
+      backgroundColor: "transparent",
+    },
+    "&:active":{
+      backgroundColor: "transparent"
+    }
+  },
   rightBase: {
     display: "flex",
     justifyContent: 'flex-end',
@@ -178,7 +191,7 @@ const useStyles = makeStyles((theme) => ({
 
 const AggregatorPanelView = (props) => {
   const classes = useStyles();
-
+  const theme = useTheme();
   const { checkError, showError, setShowError, isMDSstatus, setInputData, isLoading, onPublishButtonClick, setReleaseNotes, outputToggle, setOutputToggle,
     handlePublishClick, setPublishDialog, openPublishDialog, modelData, validateErrors, hidePopper, setHidePopper, releaseNotes, setIsDirty, isDirty,
     openSnack, handleSnackClose, snackMessage, variant, loadingInOut, setErrorCounter, errorCounter, isVectorValidationRequired, inputMetaData, setInputMetaData, onScroll, closePublish, status, releaseNotesApi } = useAggregatorPanel(props);
@@ -192,13 +205,13 @@ const AggregatorPanelView = (props) => {
           {t("studyoutput")}
         </HvDialogTitle>
         {!props.isProjectArchived ? (status === publishType.Preliminary || status === publishType.Approved) ?
-        <HvButton startIcon={<Deploy color={'atmo1'} />} disabled={true} className={[classes.buttonMargin, classes.buttonBack]} category="primary" aria-label="Play" onClick={() => handlePublishClick()}>
+        <HvButton startIcon={<Deploy color={theme.hv.palette.semantic.sema1}/>} className={classes.buttonPublished} category="primary" aria-label="Play" onClick={() => handlePublishClick()}>
           {t("Published")}
         </HvButton> :
-        <HvButton startIcon={<Deploy color={'atmo1'} />} className={[classes.buttonMargin, classes.buttonBack]} category="primary" aria-label="Play" onClick={() => handlePublishClick()}>
+        <HvButton startIcon={<Deploy color={'atmo1'}/>} className={[classes.buttonMargin, classes.buttonBack]} category="primary" aria-label="Play" onClick={() => handlePublishClick()}>
         {t("Publish")}
       </HvButton> : null}
-        < HvButton className={classes.buttonMargin} icon aria-label="Close" id="Close" onClick={(e) => props.setAggregatorPanel(false)}>
+        < HvButton className={classes.buttonMargin} icon aria-label="Close" id="Close" onClick={(e) => props.closAggregatorPanel()}>
           <Close />
         </HvButton>
       </div>
@@ -240,8 +253,10 @@ const AggregatorPanelView = (props) => {
           setInputMetaData={setInputMetaData}
           inputMetaData={inputMetaData}
           validateErrors={validateErrors}
-          aggregatorPanel={true} 
-          openControlPanelClick={props.openControlPanelClick}/>
+          aggregatorPanel={true}
+          openControlPanelClick={props.openControlPanelClick}
+          setHidePopper={setHidePopper}
+          hidePopper={hidePopper}/>
       </HvPanel>
       {openPublishDialog && <PublishDialogView
         onPublishClicked={onPublishButtonClick}

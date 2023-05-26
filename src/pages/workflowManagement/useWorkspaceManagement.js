@@ -124,7 +124,6 @@ const useWorkspaceManagement = (props) => {
       });
     }
   }, [studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked]);
-
   useEffect(()=>{
     getProjectStatus({
       variables: {
@@ -179,7 +178,7 @@ const useWorkspaceManagement = (props) => {
   }
   return {
     node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading,isPublished,
-    isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, searchParams, setSearchParams, currentProjectStatus, initialWorkspaceState, workspaceloading
+    isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, searchParams, setSearchParams, currentProjectStatus, initialWorkspaceState, workspaceloading, setIsPublished
   };
 };
 

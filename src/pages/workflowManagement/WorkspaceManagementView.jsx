@@ -17,7 +17,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 function WorkspaceManagementView(props) {
-	const { node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading, isPublished,
+	const { node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading, isPublished, setIsPublished,
 		isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, searchParams, setSearchParams, currentProjectStatus, initialWorkspaceState, workspaceloading } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
 	const classes = useStyles();
 
@@ -45,6 +45,7 @@ function WorkspaceManagementView(props) {
 						isProjectArchived={currentProjectStatus === projectStatus.ARCHIVED}
 						isPublished={isPublished}
 						initialWorkspaceState={initialWorkspaceState}
+						setIsPublished={setIsPublished}
 					/>
 				</div>
 			}

@@ -267,3 +267,5 @@ export const LEFT = "left";
 export const ARRESTER_ASYMMETRICAL = 'ASYMMETRICAL';
 export const ARRESTER_SYMMETRICAL = 'SYMMETRICAL';
 export const CONFIG_TYPE ='ConfigType';
+export const EMPTY = "empty"; 
+export const BASED = "based";

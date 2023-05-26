@@ -50,6 +50,9 @@ const useStyles = makeStyles((theme) => ({
         backgroundColor: theme.hv.palette.semantic.sema1,
         "&:hover": {
             backgroundColor: theme.hv.palette.semantic.sema1,
+        },
+        "&:active":{
+            backgroundColor: theme.hv.palette.semantic.sema1
         }
     }
 }))
@@ -88,7 +91,7 @@ const PublishDialogView = (props) => {
                             <HvTextArea
                                 hideCounter
                                 blockMax
-                                maxCharQuantity={1000}
+                                maxCharQuantity={1000}  
                                 className={styling.textArea}
                                 defaultValue={props.releaseNotes}
                                 onBlur={(e) => getReleaseNotes(e)}

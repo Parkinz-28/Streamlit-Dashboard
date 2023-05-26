@@ -163,7 +163,7 @@ const useAggregatorPanel = (props) => {
       setSnackMessage(t("publishDraft"));
       setOpenSnack(true);
       props.handleSaveClick();
-      setTimeout(()=>{dispatch(setIsPublished(true))}, 200);
+      setTimeout(()=>{dispatch(setIsPublished(true))}, 100);
     }).catch(error => {
       setReleaseNotes("");
       setPublishDialog(false);

@@ -14,9 +14,10 @@ import { useTranslation } from 'react-i18next';
 import { useRef } from "react"
 import ContextMenu from "../ContextMenu/ContextMenu";
 import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceIntegratorDrawer";
-import { EXPAND, STUDY_MCP, LEFT, INTAGGNODE } from "../../../../core/constants";
+import { EXPAND, STUDY_MCP, LEFT } from "../../../../core/constants";
 import IntAggNode from "../../../../components/IntAggNodes/IntAggNode"
 import AggregatorPanelView from "../../../../components/aggregatorPanel/AggregatorPanelView";
+import { useSelector } from 'react-redux';
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
@@ -145,20 +146,20 @@ const WorkSpaceCanvas = (props) => {
     setShowPaneContext,
     setClicked,
     setContextEvent,
-    initialClickedData,
     resourceData,
     selectedInegratorBtnData,
     isAggregatorPanelOpen,
     openAggregatorPanel,
-    setAggregatorPanel,
     studyShortName,
-    creteDynamicAggIntNodes
+    creteDynamicAggIntNodes,
+    closAggregatorPanel
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
   const { t } = useTranslation();
   const wrapperRef = useRef(null);
   useCloseIfOutsideWindow(wrapperRef);
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   
   return (
       <div className={classes.visible} tabIndex={0} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
@@ -195,12 +196,12 @@ const WorkSpaceCanvas = (props) => {
                 onNodeDoubleClick={(event, node) => openTextNode(event, node)}
                 onPaneContextMenu={paneContextHandler}
                 deleteKeyCode={null}
-                nodesDraggable={!props.isProjectArchived && !props.isPublished}
+                nodesDraggable={!props.isProjectArchived && !(props.isPublished && studyShortName === STUDY_MCP)}
               >
                  {studyShortName !== STUDY_MCP && <IntAggNode selected={openIntregtorDrawer} resourceData= {resourceData} selectedSide={LEFT} handleOpenIntregtorDrawer= { handleOpenIntregtorDrawer} />}
                  {studyShortName === STUDY_MCP && <IntAggNode dataChanged={false} studyName={t("TO_MDS")} selectedSide={"right"} buttonClick={openAggregatorPanel} selected={isAggregatorPanelOpen} />}
                 <Background />
-                {!props.isProjectArchived && !props.isPublished && <><Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
+                {!props.isProjectArchived && !(props.isPublished && studyShortName === STUDY_MCP) && <><Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
                 {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
                   <img src={ICONS.COMPUTINGTASK} alt="computing task" />
                 </Fab>}
@@ -209,12 +210,12 @@ const WorkSpaceCanvas = (props) => {
                 </Fab></>}
               </ReactFlow>
             </div>
-            {isAggregatorPanelOpen && <AggregatorPanelView handleSaveClick={handleSaveClick} isDirty={isDirty} setAggregatorPanel={openAggregatorPanel} nodes={nodes} workspaceId={props.currentWorkspace?.workspaceId} setIsDirty={setIsDirty} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived} creteDynamicAggIntNodes={creteDynamicAggIntNodes} saveButton={props.saveButton} openControlPanelClick={openControlPanelClick}/> }
+            {isAggregatorPanelOpen && <AggregatorPanelView handleSaveClick={handleSaveClick} isDirty={isDirty} setAggregatorPanel={openAggregatorPanel} nodes={nodes} workspaceId={props.currentWorkspace?.workspaceId} setIsDirty={setIsDirty} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived} creteDynamicAggIntNodes={creteDynamicAggIntNodes} saveButton={props.saveButton} openControlPanelClick={openControlPanelClick} closAggregatorPanel={closAggregatorPanel}/> }
             {openDrawer && <WorkspaceDrawer reactFlowWrapper={reactFlowWrapper} setClicked={setClicked} setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
             {(props.searchParams.get(EXPAND) || panel) && <ComputingTaskControlPanelView isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspaceId} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} getTaskNodeStatus={taskNodeStatus} searchParams={props.searchParams} setSearchParams={props.setSearchParams} nodes={nodes} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived} openControlPanelClick={openControlPanelClick}/>}
           </div>
         </ReactFlowProvider>
-        {openConfirmationDialog && <ConfirmationDialogView onConfirmation={() => handleSaveConfirmation(true)} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={ isDirty ? t("WorkspaceDirtyWarningMsg") : t("UnSavedCanvas")} confirmationDialogClose={confirmationDialogClose} />}
+        {openConfirmationDialog && <ConfirmationDialogView onConfirmation={() => handleSaveConfirmation(true)} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={ isDirty ? t("WorkspaceDirtyWarningMsg") : (workSpaceSliceInfo.saveDraftAggregator ? t("AggregatorDirtyWarningMsg") : t("UnSavedCanvas"))} confirmationDialogClose={confirmationDialogClose} />}
         <SnackBarView
           openSnack={openSnack}
           handleSnackClose={handleSnackClose}
@@ -222,7 +223,7 @@ const WorkSpaceCanvas = (props) => {
           variant={variant}
         />
         {/* Node and Canvas context menu */}
-        {!props.isProjectArchived && !props.isPublished && <ContextMenu
+        {!props.isProjectArchived && !(props.isPublished && studyShortName === STUDY_MCP) && <ContextMenu
           position={position}
           openContext={openContext}
           setOpenContext={setOpenContext}
