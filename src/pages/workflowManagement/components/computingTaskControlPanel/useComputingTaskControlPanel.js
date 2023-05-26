@@ -326,7 +326,7 @@ const useComputingTaskControlPanel = (props) => {
 
   const handleDiscardDraft = () => {
     //discard all edges of the target node
-    workSpaceSliceInfo.discardDraftFunction(props.taskInstanceId)
+    //workSpaceSliceInfo.discardDraftFunction(props.taskInstanceId)
     setTimeout(() => {
       setIsLoading(true);
       discardDraftChanges({
