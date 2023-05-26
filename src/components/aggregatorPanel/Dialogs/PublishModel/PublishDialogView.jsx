@@ -14,6 +14,7 @@ import { Deploy } from "@hitachivantara/uikit-react-icons"
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from 'react-i18next';
 import { Controller } from "react-hook-form";
+import ConfirmationDialogView from "../../../../components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
 
@@ -59,7 +60,7 @@ const useStyles = makeStyles((theme) => ({
 
 
 const PublishDialogView = (props) => {
-    const { onPublishCloseClick, handleSwitch, outputToggle, onPublishClick, getReleaseNotes, onPublishClickedDialog, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit } = usePublishDialog(props);
+    const { onPublishCloseClick, handleSwitch, getReleaseNotes, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, openConfirmationDialog, setConfirmationDialog, onConfirmationClick} = usePublishDialog(props);
     const styling = useStyles();
     const { t } = useTranslation();
 
@@ -78,7 +79,7 @@ const PublishDialogView = (props) => {
                 </HvDialogTitle>
 
                 <Divider className={styling.divider}></Divider>
-                <HvDialogContent>
+                <HvDialogContent>              
                
                     <div className={styling.toggleStyle} >
                         <HvSwitch className={styling.outputToggle} onChange={handleSwitch} />
@@ -91,7 +92,6 @@ const PublishDialogView = (props) => {
                             <HvTextArea
                                 hideCounter
                                 blockMax
-                                maxCharQuantity={1000}  
                                 className={styling.textArea}
                                 defaultValue={props.releaseNotes}
                                 onBlur={(e) => getReleaseNotes(e)}
@@ -110,6 +110,7 @@ const PublishDialogView = (props) => {
                 </HvDialogActions>
                 </form>
             </HvDialog>
+            {openConfirmationDialog && <ConfirmationDialogView onConfirmation={onConfirmationClick} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
         </>
     )
 }

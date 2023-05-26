@@ -8,12 +8,14 @@ import { INVALID, VALID } from "../../../../core/constants";
 
 const usePublishDialog = (props) => {
     const { t } = useTranslation();
+    const [isDirty,setIsDirty] = useState(false);
+    const [openConfirmationDialog, setConfirmationDialog] = useState(false);
 
     /**
      * Form Validation schema
     */
     let schemaDetails = {
-         releaseNotes: yup.string().required(t("releaseNotesError"))
+         releaseNotes: yup.string().required(t("releaseNotesError")).max(1000, t('releaseNotesError')).min(1,t("releaseNotesError")).trim(),
     };
 
     const schema = yup.object().shape(schemaDetails);
@@ -27,9 +29,17 @@ const usePublishDialog = (props) => {
     });
 
     const onPublishCloseClick = () => {
+        if(isDirty === true){
+            setConfirmationDialog(true);
+        }
+        else{
+            props.closeDialog();
+        }
+    }
+    const onConfirmationClick = () => {
+        setIsDirty(false);
         props.closeDialog();
     }
-
     const onPublishClickedDialog = () => {
         props.onPublishClicked();
     }
@@ -41,6 +51,9 @@ const usePublishDialog = (props) => {
     const getReleaseNotes = (e) => {
         setValue("releaseNotes", e.target.value, { shouldValidate: true });
         props.setReleaseNotes(e.target.value);
+        if(e.target.value !== ""){
+            setIsDirty(true);
+        }
     }
 
     /**
@@ -73,7 +86,7 @@ const usePublishDialog = (props) => {
     }
 
     return {
-        onPublishCloseClick, handleSwitch, getReleaseNotes, onPublishClickedDialog, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit
+        onPublishCloseClick, handleSwitch, getReleaseNotes, onPublishClickedDialog, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, openConfirmationDialog,  setConfirmationDialog, onConfirmationClick
     };
 }
 

@@ -44,7 +44,7 @@ function ComputingTaskControlPanelView(props) {
     const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle:{
       "&:hover":{
-        backgroundColor:`${isVectorGenerated ? theme.hv.palette.semantic.sema7 : ''}`
+        backgroundColor:`${isVectorGenerated ? theme.hv.palette.semantic.sema7 : theme.hv.palette.atmosphere.atmo2}`
       },
       color: `${isVectorGenerated ? theme.hv.palette.accent.acce2 : ''}`,
       margin: '5px',
@@ -194,7 +194,12 @@ function ComputingTaskControlPanelView(props) {
     tableIcon:{
       marginLeft: 8,
       marginRight: 8
+    },
+    discardBtn:{
+      "&:hover":{
+        backgroundColor:`${ theme.hv.palette.atmosphere.atmo2}`
     }
+  }
   }));
   const classes = useStyles();
   const { t } = useTranslation();
@@ -251,7 +256,7 @@ function ComputingTaskControlPanelView(props) {
             </div>
             <div className={classes.calculateAlign}>
             {
-                !props.isProjectArchived && !loadingInOut && executionStatus === t("Draft") && <HvButton category="semantic" onClick={ ()=>{
+                !props.isProjectArchived && !loadingInOut && executionStatus === t("Draft") && <HvButton className={classes.discardBtn} category="semantic" onClick={ ()=>{
                   handleDraftBtnClick();
                   if(outputToggle){
                     setOutputToggle(false);
