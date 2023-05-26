@@ -219,18 +219,32 @@ const useVectorGenerator = (props) => {
                         duplicateIndexes.push(paramindex)
                     }
                 }
+                // commenting the below code since the validation for binded values should not happen for now
+                // in future we can make use of below code if the validation is required
+                
                 else {
                     parameterValues.forEach((otherparameter, otherparamindex) => {
                         if (otherparamindex != paramindex) {
                             let foundDuplicate = false;
                             const isBinding = otherparameter.toString().includes('[[');
                             if (isBinding) {
-                                const aliasKey3 = extractAliasKey(otherparameter);
-                                const aliasValue = aliases[aliasKey3].sourceValue;
-                                if (aliasValue === BindingValue) {
-                                    duplicateIndexes.push(otherparamindex);
-                                    foundDuplicate = true;
-                                }
+                                const bindingValues = parameterValues.filter((param) => param != paramValue && param.toString().includes('[['));
+                                const allParameterPaths = bindingValues.map((otherparameterExpression) => {
+                                    const aliasKey3 = extractAliasKey(otherparameterExpression);
+                                    const otherBindingPath = aliases[aliasKey3].sourceNodeId + '.' + aliases[aliasKey3].path
+                                    if (otherBindingPath === CurrentBindingPath) {
+                                        duplicateIndexes.push(parameterValues.indexOf(otherparameterExpression))
+                                        foundDuplicate = true;
+                                    }
+                                })
+                                // const bindingValues = parameterValues.filter((param) => param != paramValue && param.toString().includes('[['));
+                                // const aliasKey3 = extractAliasKey(otherparameter);
+                                // const boundedValuePath = aliases[aliasKey3].sourceNodeId + '.' + aliases[aliasKey3].path
+                                // const aliasValue = aliases[aliasKey3].sourceValue;
+                                // if (aliasValue === BindingValue) {
+                                //     duplicateIndexes.push(otherparamindex);
+                                //     foundDuplicate = true;
+                                // }
                             }
                             if (!isBinding) {
                                 if (otherparameter === BindingValue) {
@@ -250,11 +264,14 @@ const useVectorGenerator = (props) => {
                 parameterValues.forEach((otherparameter, otherparamindex) => {
                     let currentvalue = otherparameter;
                     if (otherparamindex != paramindex) {
-                        const isBinding = otherparameter.toString().includes('[[');
-                        if (isBinding) {
-                            const currentaliasKey = extractAliasKey(otherparameter); // V1
-                            currentvalue = aliases[currentaliasKey].sourceValue;
-                        }
+                    // commenting the below code since the validation for binded values should not happen for now
+                    // in future we can make use of below code if the validation is required
+
+                        // const isBinding = otherparameter.toString().includes('[[');
+                        // if (isBinding) {
+                        //     const currentaliasKey = extractAliasKey(otherparameter); // V1
+                        //     currentvalue = aliases[currentaliasKey].sourceValue;
+                        // }
                         if (currentvalue.toString() === paramValue.toString()) {
                             duplicateIndexes.push(otherparamindex);
                             foundDuplicate = true;
