@@ -137,7 +137,7 @@ query GetIntegratorData($target_workspace_id: Int!, $source_study_id: Int!) {
       in_metadata
     }
   }`
-  
+
 export const GET_AGGREGATOR_DATA = gql`
 query GetAggregatorData($workspace_id: Int!) {
   get_task_instance_data: get_aggregator_instance_data(args: { workspaceid: $workspace_id }) {

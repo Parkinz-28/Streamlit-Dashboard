@@ -9,29 +9,29 @@ const initialState = {
     isControlPanelChangesSaved: false,
     workSpaceId: '',
     reactFlowInstance: {},
-    saveButton:null,
-    removeUnsavedEdges:null,
+    saveButton: null,
+    removeUnsavedEdges: null,
     setTaskNodeFunc: null,
-    saveDraftFunction:null,
-    copiedNodeStatus:'Not saved',
-    conformationPopUpState:{popupMessage:"", popupTitle:""},
-    nodeStatus:'',
+    saveDraftFunction: null,
+    copiedNodeStatus: 'Not saved',
+    conformationPopUpState: { popupMessage: "", popupTitle: "" },
+    nodeStatus: '',
     majorVersion: null,
     allVersions: [],
     selectedDropDownVersion: "",
     showVersionPopup: false,
-    getInitialEdges:[],
-    createEdgesFunction:null,
-    deleteEdgesFunction:null,
-    discardDraftFunction:null,
-    arrestInputJSON:{"input":{}},
-    generateArresterData:{},
-    siplandliplinputs:{"input":{}},
-    currentSharingParam:[],
-    insertValueToggle:false,
-    isDirtyArresterTable:false,
-    handleEdgesOnEdit:null,
-    saveDraftAggregator:false,
+    getInitialEdges: [],
+    createEdgesFunction: null,
+    deleteEdgesFunction: null,
+    discardDraftFunction: null,
+    arrestInputJSON: { "input": {} },
+    generateArresterData: {},
+    siplandliplinputs: { "input": {} },
+    currentSharingParam: [],
+    insertValueToggle: false,
+    isDirtyArresterTable: false,
+    handleEdgesOnEdit: null,
+    saveDraftAggregator: false,
     isPublished: false
 }
 
@@ -89,66 +89,66 @@ export const workspaceManagementSlice = createSlice({
         setSelectedDropdownVersion: (state, action) => {
             state.selectedDropDownVersion = action.payload;
         },
-        setShowVersionPopup:(state, action)=>{
+        setShowVersionPopup: (state, action) => {
             state.showVersionPopup = action.payload;
         },
-        setArresterInputJSON: (state,action) => {
+        setArresterInputJSON: (state, action) => {
             state.arrestInputJSON = action.payload;
         },
-        updateArresterInputValue:(state,action)=>{
-            const {key,inputvalue,itemKey} = action.payload;
+        updateArresterInputValue: (state, action) => {
+            const { key, inputvalue, itemKey } = action.payload;
             state.arrestInputJSON.input[key][itemKey].value = inputvalue;
         },
-        setGenerateArresterData: (state,action) => {
+        setGenerateArresterData: (state, action) => {
             state.generateArresterData = action.payload;
         },
-        setSIPLandLIPLInputs: (state,action) => {
+        setSIPLandLIPLInputs: (state, action) => {
             state.siplandliplinputs = action.payload;
         },
-        setCurrentSharingParams: (state,action) => {
+        setCurrentSharingParams: (state, action) => {
             state.currentSharingParam = action.payload;
         },
-        setInsertValueButtonDisable: (state,action) => {
+        setInsertValueButtonDisable: (state, action) => {
             state.insertValueToggle = action.payload;
         },
-        setArresterErrorMessage:(state,action) => {
-            const {object,isError} = action.payload;
+        setArresterErrorMessage: (state, action) => {
+            const { object, isError } = action.payload;
             const key = object?.groupKey;
-            state.arrestInputJSON.input[key]['isErrorMessages'] = isError; 
+            state.arrestInputJSON.input[key]['isErrorMessages'] = isError;
         },
-        updateSiplandLiplParams : (state,action) => {
-            const {key,inputvalue,itemKey} = action.payload;
+        updateSiplandLiplParams: (state, action) => {
+            const { key, inputvalue, itemKey } = action.payload;
             state.siplandliplinputs.input[key][itemKey].value = inputvalue;
         },
-        setCurrentParamErrors:(state,action) => {
-            const {index,isError} = action.payload;
-            state.currentSharingParam[index]['isErrorMessages'] = isError; 
+        setCurrentParamErrors: (state, action) => {
+            const { index, isError } = action.payload;
+            state.currentSharingParam[index]['isErrorMessages'] = isError;
         },
-        updateCurrentSharingParams:(state,action)=>{
-            const {key,itemKey,inputvalue} = action.payload;
-            state.currentSharingParam.map(e=>{
-                if(e.groupKey === key){
+        updateCurrentSharingParams: (state, action) => {
+            const { key, itemKey, inputvalue } = action.payload;
+            state.currentSharingParam.map(e => {
+                if (e.groupKey === key) {
                     e[itemKey].value = inputvalue
                 }
             })
         },
-        resetCurrentSharingParams:(state,action) => {
+        resetCurrentSharingParams: (state, action) => {
             state.siplandliplinputs.input.columnsSIPL.value.value = '';
             state.siplandliplinputs.input.CordCurrentSIPL.value.value = '';
         },
-        setIsDirtyArresterTable:(state,action) => {
+        setIsDirtyArresterTable: (state, action) => {
             state.isDirtyArresterTable = action.payload
         },
-        getInitialEdges:(state, action)=>{
+        getInitialEdges: (state, action) => {
             state.getInitialEdges = action.payload;
         },
-        createEdgesFunction:(state, action)=>{
+        createEdgesFunction: (state, action) => {
             state.createEdgesFunction = action.payload;
         },
-        deleteEdgesFunction:(state, action)=>{
+        deleteEdgesFunction: (state, action) => {
             state.deleteEdgesFunction = action.payload;
         },
-        discardDraftFunction:(state, action)=>{
+        discardDraftFunction: (state, action) => {
             state.discardDraftFunction = action.payload;
         },
         handleEdgesOnEdit: (state, action) => {
@@ -160,7 +160,7 @@ export const workspaceManagementSlice = createSlice({
         setIsPublished: (state, action) => {
             state.isPublished = action.payload;
         }
-   }
+    }
 });
 
 export const {

@@ -1,5 +1,15 @@
 import React from "react";
-import { HvTag, HvButton, HvGrid, HvSuggestions, HvFormElement, HvBaseInput, HvTypography, HvTooltip, HvContainer } from "@hitachivantara/uikit-react-core";
+import {
+  HvTag,
+  HvButton,
+  HvGrid,
+  HvSuggestions,
+  HvFormElement,
+  HvBaseInput,
+  HvTypography,
+  HvTooltip,
+  HvContainer,
+} from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import { Add } from "@hitachivantara/uikit-react-icons";
@@ -49,12 +59,12 @@ const useStyles = makeStyles((theme) => ({
       backgroundColor: theme.hv.palette.atmosphere.atmo7,
     },
     "& .HvButton-focusVisible": {
-      backgroundColor: theme.hv.palette.atmosphere.atmo7
-    } 
+      backgroundColor: theme.hv.palette.atmosphere.atmo7,
+    },
   },
   tagAlignment: {
-    display: 'flex',
-    paddingLeft: 0
+    display: "flex",
+    paddingLeft: 0,
   },
   suggestInput: {
     "& .HvSuggestions-popper": {
@@ -89,105 +99,117 @@ const TagsView = (props) => {
     inputRef,
     inputRefValue,
     isTagValid,
-    tagEllipsis
-  } = useTags(props)
+    tagEllipsis,
+  } = useTags(props);
 
   const { t } = useTranslation();
 
   //**
   // This function is to display form with input fields and button to add tag
-  //** 
+  //**
   const addTagForm = () => {
     return (
       <>
         <HvGrid spacing={0} container>
-          {props.listOfTags?.map((tag,index) => {
+          {props.listOfTags?.map((tag, index) => {
             return (
-              <HvTooltip title={<HvTypography>{tag.name + ": " + tag.value}</HvTypography>}>
-              <HvGrid item>
-                <HvTag
-                  id={"formTag" + [index]}
-                  label={tagEllipsis(tag.name) + ": " + tagEllipsis(tag.value)}
-                  onDelete={() => props.onDeleteTagCallback(tag.name)}
-                  className={classes.chip} />
-              </HvGrid>
+              <HvTooltip
+                title={
+                  <HvTypography>{tag.name + ": " + tag.value}</HvTypography>
+                }
+              >
+                <HvGrid item>
+                  <HvTag
+                    id={"formTag" + [index]}
+                    label={
+                      tagEllipsis(tag.name) + ": " + tagEllipsis(tag.value)
+                    }
+                    onDelete={() => props.onDeleteTagCallback(tag.name)}
+                    className={classes.chip}
+                  />
+                </HvGrid>
               </HvTooltip>
             );
           })}
           <HvContainer className={classes.tagAlignment}>
-          <HvGrid item className={classes.inputFieldSpacing}>
-            <HvFormElement>
-              <HvBaseInput
-                id="tagNameId"
-                inputProps={{ maxLength: 30 }}
-                disableClear
-                value={name.toString()}
-                onChange={tagNameChange}
-                placeholder={t("EnterName")}
-                status={isTagPresent(name)}
-                className={classes.errorDisplay}
-                onBlur={handleOnBlur}
-                inputRef={inputRef}
-              />
-              <HvSuggestions
-                className={classes.suggestInput}
-                expanded={openTagName}
-                anchorEl={inputRef?.current?.parentElement}
-                onClose={() => setTagNameOpen(false)}
-                onSuggestionSelected={handleSelection}
-                suggestionValues={filterDataNames}
-              />
-            </HvFormElement>
-          </HvGrid>
+            <HvGrid item className={classes.inputFieldSpacing}>
+              <HvFormElement>
+                <HvBaseInput
+                  id="tagNameId"
+                  inputProps={{ maxLength: 30 }}
+                  disableClear
+                  value={name.toString()}
+                  onChange={tagNameChange}
+                  placeholder={t("EnterName")}
+                  status={isTagPresent(name)}
+                  className={classes.errorDisplay}
+                  onBlur={handleOnBlur}
+                  inputRef={inputRef}
+                />
+                <HvSuggestions
+                  className={classes.suggestInput}
+                  expanded={openTagName}
+                  anchorEl={inputRef?.current?.parentElement}
+                  onClose={() => setTagNameOpen(false)}
+                  onSuggestionSelected={handleSelection}
+                  suggestionValues={filterDataNames}
+                />
+              </HvFormElement>
+            </HvGrid>
 
-          <HvGrid item className={classes.inputFieldSpacing}>
-            <HvFormElement>
-              <HvBaseInput
-                id="tagValueId"
-                inputProps={{ maxLength: 30 }}
-                disableClear
-                value={value.toString()}
-                onChange={tagValueChange}
-                status={isTagPresent(value)}
-                placeholder={t("EnterValue")}
-                className={classes.errorDisplay}
-                onBlur={handleOnBlur}
-                inputRef={inputRefValue}
-              />
-              <HvSuggestions
-                className={classes.suggestInput}
-                expanded={openTagValue}
-                anchorEl={inputRefValue?.current?.parentElement}
-                onClose={() => setTagValueOpen(false)}
-                onSuggestionSelected={handleSelectionValue}
-                suggestionValues={filterDataValues}
-              />
-            </HvFormElement>
-          </HvGrid>
-          {isTagValid() ? (
-            <HvGrid item>
-              <div className={appStyles.secondaryLayoutBtn}>
-              <HvButton
-                id="addTagId"
-                category="secondary"
-                className={classes.addButton}
-                size="XS"
-                onClick={() => {
-                  props.onAddTagCallback({ name, value });
-                  resetTagNameValue();
-                }}
-              >
-                {t("AddTagButton")}
-              </HvButton>
-              </div>
+            <HvGrid item className={classes.inputFieldSpacing}>
+              <HvFormElement>
+                <HvBaseInput
+                  id="tagValueId"
+                  inputProps={{ maxLength: 30 }}
+                  disableClear
+                  value={value.toString()}
+                  onChange={tagValueChange}
+                  status={isTagPresent(value)}
+                  placeholder={t("EnterValue")}
+                  className={classes.errorDisplay}
+                  onBlur={handleOnBlur}
+                  inputRef={inputRefValue}
+                />
+                <HvSuggestions
+                  className={classes.suggestInput}
+                  expanded={openTagValue}
+                  anchorEl={inputRefValue?.current?.parentElement}
+                  onClose={() => setTagValueOpen(false)}
+                  onSuggestionSelected={handleSelectionValue}
+                  suggestionValues={filterDataValues}
+                />
+              </HvFormElement>
             </HvGrid>
-          ) : (
-            <HvGrid item>
-              <HvButton id="disabledBtn" className={classes.addButton} size="XS" disabled>
-                {t("AddTagButton")}
-              </HvButton>
-            </HvGrid>
-          )}
+            {isTagValid() ? (
+              <HvGrid item>
+                <div className={appStyles.secondaryLayoutBtn}>
+                  <HvButton
+                    id="addTagId"
+                    category="secondary"
+                    className={classes.addButton}
+                    size="XS"
+                    onClick={() => {
+                      props.onAddTagCallback({ name, value });
+                      resetTagNameValue();
+                    }}
+                  >
+                    {t("AddTagButton")}
+                  </HvButton>
+                </div>
+              </HvGrid>
+            ) : (
+              <HvGrid item>
+                <HvButton
+                  id="disabledBtn"
+                  className={classes.addButton}
+                  size="XS"
+                  disabled
+                >
+                  {t("AddTagButton")}
+                </HvButton>
+              </HvGrid>
+            )}
           </HvContainer>
         </HvGrid>
       </>
@@ -196,22 +218,28 @@ const TagsView = (props) => {
 
   //**
   // This function is to display tag and plus button
-  //** 
+  //**
   const showResult = () => {
     return (
       <>
         <HvGrid spacing={0} container>
-          {props.listOfTags?.map((tag,index) => {
+          {props.listOfTags?.map((tag, index) => {
             return (
-              <HvTooltip title={<HvTypography>{tag.name + ": " + tag.value}</HvTypography>}>
-              <HvGrid item>
-                <HvTag
-                  id={"displayTag" + [index]}
-                  label={tagEllipsis(tag.name) + ": " + tagEllipsis(tag.value)}
-                  onDelete={() => props.onDeleteTagCallback(tag.name)}
-                  className={classes.chip}
-                />
-              </HvGrid>
+              <HvTooltip
+                title={
+                  <HvTypography>{tag.name + ": " + tag.value}</HvTypography>
+                }
+              >
+                <HvGrid item>
+                  <HvTag
+                    id={"displayTag" + [index]}
+                    label={
+                      tagEllipsis(tag.name) + ": " + tagEllipsis(tag.value)
+                    }
+                    onDelete={() => props.onDeleteTagCallback(tag.name)}
+                    className={classes.chip}
+                  />
+                </HvGrid>
               </HvTooltip>
             );
           })}

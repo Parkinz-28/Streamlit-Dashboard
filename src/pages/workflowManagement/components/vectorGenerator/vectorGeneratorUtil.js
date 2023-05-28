@@ -1,4 +1,4 @@
-import { TEXTBOX,INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL, STRING } from "../../../../core/constants";
+import { TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL, STRING } from "../../../../core/constants";
 
 export const getFilteredParameters = (taskParameters, existingParameters) => {
   const Names = Object.keys(existingParameters);
@@ -14,17 +14,17 @@ export const getNewParameters = (taskParameters, existingParameters, lastParamet
     })
 }
 
-export const getAllParametersNames = (modelData,type) => {
+export const getAllParametersNames = (modelData, type) => {
   let parametersNames = [];
   parametersNames = getParametsList(modelData);
-  if(type == 'Name') {
+  if (type == 'Name') {
     return parametersNames.map(item => {
       return item.name;
     })
   } else {
     return parametersNames;
   }
-  
+
 }
 
 export const getParametsList = (modelData) => {
@@ -34,8 +34,8 @@ export const getParametsList = (modelData) => {
       if (item.type === PARAMETER) {
         if ((item.value?.ui_type === TEXTBOX) && item.value?.isEnabled)
           getParametersNames.push({
-            name:item.displayName,
-            type:item.value?.value_type
+            name: item.displayName,
+            type: item.value?.value_type
           });
       }
       if (item.type === GROUP) {
@@ -82,7 +82,7 @@ export const dispalyNullIndicator = (source) => {
 }
 
 export const getParameterVectors = (source) => {
-  const removeDuplicateNulls = Object.values(source).map((value)=>{
+  const removeDuplicateNulls = Object.values(source).map((value) => {
     return [...new Set(value)];
   })
 
@@ -148,8 +148,8 @@ export const isValidForm = (formErrors) => {
 export const getParameterErrorIfAny = (parameterValues) => {
   const anyBlanks = parameterValues?.find((param) => param === '');
   const isNotNumber = parameterValues?.filter((param) => !param.includes('--'))
-  .filter((param) => isNaN(param))
-  .filter((param) => !param.includes(ALIAS_START))
+    .filter((param) => isNaN(param))
+    .filter((param) => !param.includes(ALIAS_START))
 
   if (anyBlanks !== undefined)
     return INVALID_INPUT;
@@ -211,7 +211,7 @@ export const getAliasesData = (parameterName, inputMetaData) => {
 
 export const addBindingToMetaData = (inputMetaData, setInputMetaData, binding, nodeId, targetValue, sourceParamUnitValue = "") => {
   const aliases = inputMetaData?.aliases || {};
-  const newKey = Object.keys(aliases).length === 0 ? 'V1' : `V${+Object?.keys(aliases)?.pop()?.replace("V","")+1}`;
+  const newKey = Object.keys(aliases).length === 0 ? 'V1' : `V${+Object?.keys(aliases)?.pop()?.replace("V", "") + 1}`;
   const aliasesData = {
     sourceNodeId: parseInt(nodeId),
     path: binding,
@@ -219,8 +219,8 @@ export const addBindingToMetaData = (inputMetaData, setInputMetaData, binding, n
     origin: "output",
     sourceUnit: sourceParamUnitValue
   }
-  inputMetaData.aliases = {...aliases, [newKey]: aliasesData};
-  setInputMetaData({...inputMetaData})
+  inputMetaData.aliases = { ...aliases, [newKey]: aliasesData };
+  setInputMetaData({ ...inputMetaData })
   return newKey
 }
 
@@ -274,24 +274,24 @@ export const resolveAliases = (parameterName, inputMetaData, indicator) => {
   return inputMetaData?.aliases?.[bindingKey]?.[indicator]
 }
 
-export const resolveAlias = (input, aliases,displayNull=false) => { 
+export const resolveAlias = (input, aliases, displayNull = false) => {
   if (Array.isArray(input)) {
     return input.map((value) => {
-      return resolveAlias(value, aliases,displayNull)
+      return resolveAlias(value, aliases, displayNull)
     })
   }
   if (typeof (input) === 'string') {
     if (input?.includes(',')) {
       if (input?.includes(ALIAS_START)) {
         return input.split(',').map((value) => {
-          return resolveAlias(value, aliases,displayNull)
+          return resolveAlias(value, aliases, displayNull)
         }).join(',');
       }
     }
     if (input?.includes(ALIAS_START)) {
       const bindingKey = extractAliasKey(input);
       const inputValue = aliases?.[bindingKey]?.sourceValue;
-      if((inputValue === '' || inputValue === '--') && displayNull ) return 'null';
+      if ((inputValue === '' || inputValue === '--') && displayNull) return 'null';
       return inputValue === '' ? '--' : inputValue
     }
   }

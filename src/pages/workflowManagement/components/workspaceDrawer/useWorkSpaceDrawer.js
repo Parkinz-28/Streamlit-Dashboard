@@ -20,14 +20,14 @@ const useWorkSpaceDrawer = (props) => {
     props.reactFlowWrapper.current.focus();
   }
 
-  const onDragStart = (event,label) => {
+  const onDragStart = (event, label) => {
     event.dataTransfer.setData('application/reactflow', label);
     event.dataTransfer.effectAllowed = 'move';
   }
-   
-  const handleDragEnd = () => { 
-    setTooltipVisibility(false); 
+
+  const handleDragEnd = () => {
+    setTooltipVisibility(false);
   }
-  return { handleCloseDrawer, resourceData, resourceLoading,onDragStart,handleDragEnd,tooltipVisibility,setTooltipVisibility };
+  return { handleCloseDrawer, resourceData, resourceLoading, onDragStart, handleDragEnd, tooltipVisibility, setTooltipVisibility };
 };
 export default useWorkSpaceDrawer;

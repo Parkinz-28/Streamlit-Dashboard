@@ -1,8 +1,6 @@
-
-import React from 'react';
-import { getSmoothStepPath } from 'reactflow';
+import React from "react";
+import { getSmoothStepPath } from "reactflow";
 import { useTheme } from "@mui/styles";
-
 
 export default function CustomEdge({
   id,
@@ -20,11 +18,11 @@ export default function CustomEdge({
     sourcePosition,
     targetX,
     targetY,
-    targetPosition
+    targetPosition,
   });
 
   const theme = useTheme();
-  const style = { stroke: theme.hv.palette.accent.acce1 ,strokeWidth:"1.3px"}
+  const style = { stroke: theme.hv.palette.accent.acce1, strokeWidth: "1.3px" };
 
   return (
     <>

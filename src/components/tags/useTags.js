@@ -44,7 +44,7 @@ const useTags = (props) => {
 
   /**
  * Function to check if tag name exists
- */ 
+ */
   const isTagPresent = (tagName) =>
     props.listOfTags?.map((item) => item.name).includes(tagName)
       ? validationState
@@ -61,7 +61,7 @@ const useTags = (props) => {
  * Function to show tag values in ellipsis if exceeds given length
  */
   const tagEllipsis = (tagData) => {
-    return tagData.length < TAG_MAX_LENGTH ? tagData : tagData.substr(0,TAG_MAX_LENGTH) + "..."
+    return tagData.length < TAG_MAX_LENGTH ? tagData : tagData.substr(0, TAG_MAX_LENGTH) + "..."
   }
 
   const tagNameChange = (e, val) => {

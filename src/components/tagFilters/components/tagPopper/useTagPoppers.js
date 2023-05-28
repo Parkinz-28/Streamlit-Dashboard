@@ -26,12 +26,12 @@ function useTagPoppers({ setShowContextMenu, applyFilterData, setApplyFilterData
     setFilterGroupOpen(false)
   }
 
-    return{
-      tagFilterData,
-      setTagFilterData,
-      tagsClearFilter,
-      tagsApplyFilter
-    }
+  return {
+    tagFilterData,
+    setTagFilterData,
+    tagsClearFilter,
+    tagsApplyFilter
+  }
 }
 
 export default useTagPoppers

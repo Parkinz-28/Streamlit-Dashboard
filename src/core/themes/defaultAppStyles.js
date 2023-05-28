@@ -8,9 +8,9 @@ export const defaultAppStyles = makeStyles((theme) => ({
         textAlign: "center"
     },
     inputDefaultStyle: {
-        "& .HvBaseInput-inputRootFocused":{
-            boxShadow:'none'
-          },
+        "& .HvBaseInput-inputRootFocused": {
+            boxShadow: 'none'
+        },
         "& .HvBaseInput-inputRoot": {
             border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
             "&:hover": {
@@ -47,18 +47,18 @@ export const defaultAppStyles = makeStyles((theme) => ({
             maxHeight: "95%",
         }
     },
-    dialogContentScroller: {        
+    dialogContentScroller: {
         minHeight: "100px",
         maxHeight: "calc(100vh - 220px)",
         height: "100%"
     },
-    hidingTagDetails:{
-        display:"none"
+    hidingTagDetails: {
+        display: "none"
     },
-    hidingDom:{
-        display:"none !important"
+    hidingDom: {
+        display: "none !important"
     },
-    bindingButtonShawdowStyles:{
+    bindingButtonShawdowStyles: {
         boxShadow: "none"
     }
 }));

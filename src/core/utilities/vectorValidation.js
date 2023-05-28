@@ -2,112 +2,112 @@ import { vectorType } from "../enums";
 import { splitByChar } from './misc';
 
 let totalRows = 0, totalColumns = 0;
-export function isVectorSizeValid(value){
-  let temp= trimSpecialchars(value);
+export function isVectorSizeValid(value) {
+  let temp = trimSpecialchars(value);
   let type = getVectorType(temp);
-  switch(type){
-    case vectorType.ROWSCOLUMNS: 
-      if(isRowColumnSizeValid(value)){
+  switch (type) {
+    case vectorType.ROWSCOLUMNS:
+      if (isRowColumnSizeValid(value)) {
         return true;
-      } 
-    break;
+      }
+      break;
     case vectorType.ONLYROWS:
-        let currentRowLength =getLength(';',value);
-        if(totalRows === 0){
-          totalRows = currentRowLength;
-        } else if(checkRowSize(currentRowLength)){
-            return true;
-        }
+      let currentRowLength = getLength(';', value);
+      if (totalRows === 0) {
+        totalRows = currentRowLength;
+      } else if (checkRowSize(currentRowLength)) {
+        return true;
+      }
       break;
     case vectorType.ONLYCOLUMNS:
-      let currentColLength = getLength(',',value);
-        if (totalColumns === 0) {
-          totalColumns = currentColLength;
-        } else if(checkColSize(currentColLength)){
-          return true
-        }
-        break;
+      let currentColLength = getLength(',', value);
+      if (totalColumns === 0) {
+        totalColumns = currentColLength;
+      } else if (checkColSize(currentColLength)) {
+        return true
+      }
+      break;
   }
-  
+
   return false;
 }
 
 
-function isRowColumnSizeValid (input){
+function isRowColumnSizeValid(input) {
   let isError = false;
-  let inputRowLength= getLength(';',input);
-  if(totalRows === 0){
+  let inputRowLength = getLength(';', input);
+  if (totalRows === 0) {
     totalRows = inputRowLength;
   }
-  if(checkRowSize(inputRowLength)){
+  if (checkRowSize(inputRowLength)) {
     isError = true;
   }
-  splitByChar(input,';').forEach((s) => {
-   let inputColumnsLength= getLength(',',s);
-      if(totalColumns === 0){
-        totalColumns =inputColumnsLength;
-      }
-      if(checkColSize(inputColumnsLength)){
-        isError = true;
-      }
+  splitByChar(input, ';').forEach((s) => {
+    let inputColumnsLength = getLength(',', s);
+    if (totalColumns === 0) {
+      totalColumns = inputColumnsLength;
+    }
+    if (checkColSize(inputColumnsLength)) {
+      isError = true;
+    }
   });
   return isError;
 }
 
-export function resetRowsandColumns(){
+export function resetRowsandColumns() {
   totalColumns = 0;
-  totalRows=0;
+  totalRows = 0;
 }
 
-const getLength =(splitter,comparewith)=>{
-  if(comparewith) {
-    const result = splitByChar(comparewith,splitter)
-      return result.length;
+const getLength = (splitter, comparewith) => {
+  if (comparewith) {
+    const result = splitByChar(comparewith, splitter)
+    return result.length;
   }
   return 0;
 }
 const checkRowSize = (currentRowLength) => {
-  if(currentRowLength !== totalRows) {
+  if (currentRowLength !== totalRows) {
     return true;
   }
 }
 const checkColSize = (currentColLength) => {
-  if(currentColLength !== totalColumns) {
+  if (currentColLength !== totalColumns) {
     return true;
   }
 }
- 
 
-export const trimSpecialchars = (value) => { 
-  if(value && value.length > 0){
-    if(value[value.length -1 ] === ';'){
-      value = value.replace(/;$/,'');
-    }else if(value[value.length -1 ] === ','){
-      value = value.replace(/,$/,'');
+
+export const trimSpecialchars = (value) => {
+  if (value && value.length > 0) {
+    if (value[value.length - 1] === ';') {
+      value = value.replace(/;$/, '');
+    } else if (value[value.length - 1] === ',') {
+      value = value.replace(/,$/, '');
     }
   }
-    return value;
+  return value;
 }
 
 //Below function checks the type of vector value
-export function getVectorType(input){
+export function getVectorType(input) {
   let result;
-    if(input[input.length -1] === ';'){
-      input = input.substring(0, input.length - 1);
-    }
-    if((/,-?[0-9]*;/.test(input))
-    || (/[,](?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][;]/.test(input))){
-      return vectorType.ROWSCOLUMNS;    
-    } 
-     
-    if(input.includes(',') && 
-    ((/(^(-?\d+(\.\d+)?,)+-?\d+(\.\d+)?)$/.test(input)) 
-    || (/(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][,]*/.test(input)))){
-      return vectorType.ONLYCOLUMNS;  
-    } 
-    if(input.includes(';') &&  ((/(^(-?\d+(\.\d+)?\s*;\s*)+-?\d+(\.\d+)?)$/.test(input))
-    || (/(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][;]*/.test(input)))){
-      return vectorType.ONLYROWS; 
-    }
+  if (input[input.length - 1] === ';') {
+    input = input.substring(0, input.length - 1);
+  }
+  if ((/,-?[0-9]*;/.test(input))
+    || (/[,](?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][;]/.test(input))) {
+    return vectorType.ROWSCOLUMNS;
+  }
+
+  if (input.includes(',') &&
+    ((/(^(-?\d+(\.\d+)?,)+-?\d+(\.\d+)?)$/.test(input))
+      || (/(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][,]*/.test(input)))) {
+    return vectorType.ONLYCOLUMNS;
+  }
+  if (input.includes(';') && ((/(^(-?\d+(\.\d+)?\s*;\s*)+-?\d+(\.\d+)?)$/.test(input))
+    || (/(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][;]*/.test(input)))) {
+    return vectorType.ONLYROWS;
+  }
   return result;
 }

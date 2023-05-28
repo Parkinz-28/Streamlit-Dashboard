@@ -74,7 +74,8 @@ const InputParameterValue = (props) => {
   const onRemoveParameterInput = props.onRemoveParameterInput;
   let isLastInput =
     props.vectorGeneratorSource[props.parameterName]?.length - 1 === index;
-  let hasOnlyOneInput = props.vectorGeneratorSource[props.parameterName]?.length === 1;
+  let hasOnlyOneInput =
+    props.vectorGeneratorSource[props.parameterName]?.length === 1;
   const hasValue = displayValue?.toString()?.length > 0;
   return (
     <div className={classes.parameterInputStyle}>
@@ -125,16 +126,18 @@ const InputParameterValue = (props) => {
           onChange={(evt) =>
             props.onParameterInputValueChange(evt, parameterName, index)
           }
-          onBlur={(evt) => 
+          onBlur={(evt) =>
             props.onParameterInputValueChange(evt, parameterName, index, BLUR)
           }
           endAdornment={
-           !hasOnlyOneInput &&  (<Close
-              className={`${classes.inputRemoveIconStyle}`}
-              onClick={() => {
-                props.onRemoveParameterInput(parameterName, index);
-              }}
-            />)
+            !hasOnlyOneInput && (
+              <Close
+                className={`${classes.inputRemoveIconStyle}`}
+                onClick={() => {
+                  props.onRemoveParameterInput(parameterName, index);
+                }}
+              />
+            )
           }
         ></HvInput>
       </HvTooltip>

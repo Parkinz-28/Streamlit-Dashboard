@@ -1,8 +1,8 @@
-import React from 'react'
-import { ICONS } from "assets/icons/icons"
-import { HvButton, HvTypography } from '@hitachivantara/uikit-react-core'
+import React from "react";
+import { ICONS } from "assets/icons/icons";
+import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
 import { Add } from "@hitachivantara/uikit-react-icons";
-import { useTranslation } from 'react-i18next'
+import { useTranslation } from "react-i18next";
 import { makeStyles, useTheme } from "@mui/styles";
 
 const EmptyVariableInput = (props) => {
@@ -13,28 +13,28 @@ const EmptyVariableInput = (props) => {
       alignItems: "center",
       display: "flex",
       flexDirection: "column",
-      height: "300px"
+      height: "300px",
     },
     imageStyles: {
       display: "flex",
       justifyContent: "center",
-      marginTop: "50px"
+      marginTop: "50px",
     },
     buttonStyles: {
       width: "127px",
       border: `1px solid ${theme.hv.palette.accent.acce6}`,
-      borderRadius: "2px"
+      borderRadius: "2px",
     },
     textStyles: {
       fontWeight: "bold",
-      fontSize: '10px',
+      fontSize: "10px",
       color: theme.hv.palette.atmosphere.atmo8,
-      padding: "20px"
+      padding: "20px",
     },
     buttonTextStyles: {
-      color: theme.hv.palette.accent.acce6
-    }
-  }))
+      color: theme.hv.palette.accent.acce6,
+    },
+  }));
   const classes = useStyles();
 
   return (
@@ -42,21 +42,22 @@ const EmptyVariableInput = (props) => {
       <div className={classes.imageStyles}>
         <img src={ICONS.NOVARIABLE} />
       </div>
-      <HvTypography className={classes.textStyles}>{t("NoVariable")}</HvTypography>
+      <HvTypography className={classes.textStyles}>
+        {t("NoVariable")}
+      </HvTypography>
       <HvButton
         startIcon={<Add color={theme.hv.palette.accent.acce8} />}
-        variant='secondary'
+        variant="secondary"
         className={classes.buttonStyles}
         disabled={props.isProjectArchived}
-        onClick={props.addVariableClickHandler}>
-        <HvTypography
-          variant='body'
-          className={classes.buttonTextStyles}>
+        onClick={props.addVariableClickHandler}
+      >
+        <HvTypography variant="body" className={classes.buttonTextStyles}>
           {`${t("NewVariable")}`}
         </HvTypography>
       </HvButton>
     </div>
-  )
-}
+  );
+};
 
-export default EmptyVariableInput
+export default EmptyVariableInput;

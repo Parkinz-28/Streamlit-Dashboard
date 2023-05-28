@@ -167,7 +167,7 @@ export const OBJECT = "object"
 export const CHECKBOX = "Checkbox"
 export const STAGE = "Stage"
 export const UI_TYPE = "ui_type"
-export const VALUES =  "values"
+export const VALUES = "values"
 
 export const INITIAL_OPERATOR_VALUE = [
     { id: "id-1", label: "*", selected: true },
@@ -177,17 +177,17 @@ export const INITIAL_OPERATOR_VALUE = [
 ]
 export const INPUT = "input"
 
-export const NEXT_NODEID=1
+export const NEXT_NODEID = 1
 
 export const ERRORS_MESSAGES = {
     "Required": "This field is required",
     "InvalidInput": "Invalid Input type",
     "RangeMismatch": ["The value should not be less than [MIN]", "The value should not be greater than [MAX]", "Value should not be equal to [VALUE]"],
-    "DimensionMismatch":"Dimensions mismatch",
+    "DimensionMismatch": "Dimensions mismatch",
     "InvalidVector": "Invalid vector"
 }
 
-export const DEFAULTVECTORTABNAME="tabName1"
+export const DEFAULTVECTORTABNAME = "tabName1"
 export const BINDING = "binding"
 export const FLOAT = "float"
 export const TEXTBOX = "Textbox"
@@ -198,13 +198,13 @@ export const STRING = "string"
 export const BLUR = "Blur"
 export const DOWNLOAD_ASSETS = "DownloadAssets"
 export const EXPORT_TO_CSV = "ExporttoCSV"
-export const IS_ERROR_MESSAGE= "isErrorMessages"
+export const IS_ERROR_MESSAGE = "isErrorMessages"
 export const MAX_TASK_DESCRIPTION_LENGTH = 35
 export const MAX_TASK_NAME = 30
 export const MAX_CHAR_BINDING_INPUT = 15
 export const AMPERSAND = "@"
 export const EXPAND = 'expand'
-export const PAN="pan"
+export const PAN = "pan"
 export const TARGET_UNIT_DEFAULT_VALUE = 1
 export const INFINITY = "Infinity"
 export const MMT_TASKID = 4
@@ -223,7 +223,7 @@ export const UNDEFINED = 'undefined'
 export const COPIEDNOTSAVED = 'CopiedNotSaved'
 export const EMPTY_VECTOR_VALUES = "Some vectors are empty. Results may vary after dependency task(s) are recalculated."
 export const ALIASES = "aliases"
-export const MAX_TEXT_LIMIT =51;
+export const MAX_TEXT_LIMIT = 51;
 export const MCPCREEPAGE_ASYMMETRICAL_TASKID = 5;
 export const MCPCREEPAGE_SYMMETRICAL_TASKID = 6;
 export const ASYMMETRICAL = "Asymmetrical";
@@ -233,9 +233,9 @@ export const DROPDOWN_VERSION = "dropDownVersion";
 export const SIPL = "SIPL";
 export const LIPL = "LIPL";
 export const AC_DC_ARRESTOR_TASKIDS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
-export let currentSharingParamkeys = ["ArresterType","columnsSIPL","CordCurrentSIPL","energyFactor"];
-export const VT_SYMMETRICAL_ARRESTER = [9,10];
-export const VT_ASYMMETRICAL_ARRESTER = [22,23];
+export let currentSharingParamkeys = ["ArresterType", "columnsSIPL", "CordCurrentSIPL", "energyFactor"];
+export const VT_SYMMETRICAL_ARRESTER = [9, 10];
+export const VT_ASYMMETRICAL_ARRESTER = [22, 23];
 export const PREINSERTION_RESISTOR_TASKID = 24;
 export const CONVERTER_REACTOR_TASKID = 25;
 export const SMOOTHING_REACTOR_SYMMETRICAL_TASKID = 26;
@@ -267,8 +267,8 @@ export const STUDY_MCP = "MCP";
 export const LEFT = "left";
 export const ARRESTER_ASYMMETRICAL = 'ASYMMETRICAL';
 export const ARRESTER_SYMMETRICAL = 'SYMMETRICAL';
-export const CONFIG_TYPE ='ConfigType';
+export const CONFIG_TYPE = 'ConfigType';
 export const AC_DC_ARRESTOR_GROUP_IDS = [5, 6];
 export const OTHER_EQUIPMENTS_PH_PH_GROUP_IDS = [7, 8];
-export const EMPTY = "empty"; 
+export const EMPTY = "empty";
 export const BASED = "based";

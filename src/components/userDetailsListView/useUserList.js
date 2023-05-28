@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLazyQuery} from "@apollo/client";
+import { useLazyQuery } from "@apollo/client";
 import { useEffect } from "react";
 import { GET_PROJECT_MEMBER_ID } from "../../core/services/dataService/role/queries";
 import { ROLE_ACCESS_STUDIES, CLICK_AWAY, SUCCESS } from "../../core/constants.js"
@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { getRolesByTitleCase } from "../../core/utilities/misc";
 
 const useUserList = (props, tableData) => {
-  const {selectedAccess, studyId, role, projectId, canRemoveUser} = props;
+  const { selectedAccess, studyId, role, projectId, canRemoveUser } = props;
   const [getRoles, { refetch }] = useLazyQuery(GET_PROJECT_MEMBER_ID, { fetchPolicy: 'network-only' });
   const [data, setTableData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -29,7 +29,7 @@ const useUserList = (props, tableData) => {
   useEffect(() => {
     setColData(tableData)
   }, [canRemoveUser]);
-  
+
   useEffect(() => {
     if (props.refreshState || refreshData) {
       props.afterRefreshState(false);
@@ -76,8 +76,8 @@ const useUserList = (props, tableData) => {
   };
 
   const hideNewMemberDialog = () => {
-		setShowRevokrMemberDialog(false);
-	}
+    setShowRevokrMemberDialog(false);
+  }
 
   const handleListRefresh = (status, message) => {
     if (message === SUCCESS) {
@@ -91,12 +91,12 @@ const useUserList = (props, tableData) => {
 
   const setCurrentRow = (cellData) => {
     setRowData(cellData.row.original.userID);
-     setShowRevokrMemberDialog(true);
-    }
+    setShowRevokrMemberDialog(true);
+  }
 
-    const handleSnackClose = (event, reason) => {
-      if (reason === CLICK_AWAY) return;
-      setOpenSnack(false);
+  const handleSnackClose = (event, reason) => {
+    if (reason === CLICK_AWAY) return;
+    setOpenSnack(false);
   };
 
   return { data, isLoading, columns, setCurrentRow, openRevoke, hideNewMemberDialog, rowValue, handleListRefresh, openSnack, variant, snackMessage, handleSnackClose };

@@ -1,4 +1,4 @@
-import {useState} from "react";
+import { useState } from "react";
 // Every function must have comments
 /**
  * <Function description>
@@ -10,7 +10,7 @@ import {useState} from "react";
 
 const useProjectConfiguration = () => {
 
-	return {  }
+	return {}
 };
 
 export default useProjectConfiguration;

@@ -3,18 +3,18 @@ import { useMutation } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
 import { setMajorVersion, setShowVersionPopup } from "../../useWorkspaceManagementSlice"
 import { EMPTY, BASED } from "../../../../core/constants";
-const useNewVersionPopup = ()=>{
+const useNewVersionPopup = () => {
 
   const [CreateVersion] = useMutation(CREATE_NEW_VERSION);
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   // Close New Version Popup
-  const handleClose = ()=>{
+  const handleClose = () => {
     dispatch(setShowVersionPopup(false));
   };
 
   // Create version based on parameter
-  const handleCreateVersion = (isEmptyVersion)=>{
+  const handleCreateVersion = (isEmptyVersion) => {
     CreateVersion({
       variables: {
         "option_code": isEmptyVersion ? EMPTY : BASED,
@@ -30,7 +30,7 @@ const useNewVersionPopup = ()=>{
     });
   };
 
-  return {handleClose, handleCreateVersion, workSpaceSliceInfo};
+  return { handleClose, handleCreateVersion, workSpaceSliceInfo };
 };
 
 export default useNewVersionPopup;

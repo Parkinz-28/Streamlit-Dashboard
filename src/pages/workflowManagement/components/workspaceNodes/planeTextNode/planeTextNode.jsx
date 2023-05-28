@@ -1,15 +1,13 @@
 import React, { memo, useState, useEffect } from "react";
 import { makeStyles } from "@mui/styles";
-import {
-  HvTextArea,
-} from "@hitachivantara/uikit-react-core";
-import { useTranslation } from 'react-i18next'
+import { HvTextArea } from "@hitachivantara/uikit-react-core";
+import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { BIG, MID, SMALL } from "../../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   nodeWrapper: {
-    width:"300px",
+    width: "300px",
     "& .HvBaseInput-inputRootMultiline": {
       border: "none",
     },
@@ -18,7 +16,7 @@ const useStyles = makeStyles((theme) => ({
       backgroundColor: "transparent",
       fontWeight: "400",
       cursor: "pointer",
-      whiteSpace:'normal'
+      whiteSpace: "normal",
     },
     "& .HvBaseInput-inputRoot": {
       MozUserSelect: "none",
@@ -47,40 +45,34 @@ const useStyles = makeStyles((theme) => ({
   },
 
   fontSizeSmall: {
-    width:"300px",
+    width: "300px",
     "& .HvBaseInput-input": {
       fontSize: "12px",
       lineHeight: "18px",
-     
     },
   },
   fontSizeMid: {
-    width:"440px",
+    width: "440px",
     "& .HvBaseInput-input": {
       fontSize: "18px",
       lineHeight: "26px",
       fontWeight: "400",
-      
     },
-   
   },
   fontSizeBig: {
-    width:"770px",
+    width: "770px",
     "& .HvBaseInput-input": {
       fontSize: "32px",
       lineHeight: "42px",
       fontWeight: "400",
-    
     },
   },
-
 }));
 
 const PlaneTextNode = (props) => {
-
   const { t } = useTranslation();
   const [editText, setEditText] = useState(false);
- 
+
   const onKeyDownInput = (event) => {
     if (event.key === "Enter" || event.key === "Escape") {
       setEditText(true);
@@ -97,18 +89,15 @@ const PlaneTextNode = (props) => {
     }, 100);
 
     if (props.data.textValue === "") {
-      setEditText(false)
+      setEditText(false);
     } else {
-      setEditText(true)
+      setEditText(true);
     }
 
     return () => {
       clearTimeout(timeout);
     };
   }, []);
-
-
-
 
   return (
     <React.Fragment>
@@ -123,15 +112,15 @@ const PlaneTextNode = (props) => {
         hideCounter={true}
         onChange={(e) => props.data.textNodeHandler(e, props.data)}
         defaultValue={props?.data?.textValue ? props.data.textValue : ""}
-        className={`${classes.nodeWrapper} ${props?.data?.fontSize === BIG
-          ? classes.fontSizeBig
-          : props?.data?.fontSize === MID
+        className={`${classes.nodeWrapper} ${
+          props?.data?.fontSize === BIG
+            ? classes.fontSizeBig
+            : props?.data?.fontSize === MID
             ? classes.fontSizeMid
             : props?.data?.fontSize === SMALL
-              ? classes.fontSizeSmall
-              : ""
-          }`}
-
+            ? classes.fontSizeSmall
+            : ""
+        }`}
         onBlur={() => setEditText(true)}
         onContextMenu={(e) => e.preventDefault()}
         onDoubleClick={() => {
@@ -141,17 +130,13 @@ const PlaneTextNode = (props) => {
       />
     </React.Fragment>
   );
-}
-
+};
 
 PlaneTextNode.propTypes = {
   setNodeText: PropTypes.func,
   textValue: PropTypes.string,
   fontSize: PropTypes.string,
-  textNodeHandler: PropTypes.func
+  textNodeHandler: PropTypes.func,
 };
 
-
-export default memo(PlaneTextNode)
-
-
+export default memo(PlaneTextNode);

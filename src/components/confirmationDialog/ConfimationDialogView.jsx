@@ -3,18 +3,18 @@ import {
   HvDialogTitle,
   HvDialogContent,
   HvDialogActions,
-  HvButton
+  HvButton,
 } from "@hitachivantara/uikit-react-core";
-import { useTranslation } from 'react-i18next';
-import useConfirmationDialog from './useConfirmationDialog';
+import { useTranslation } from "react-i18next";
+import useConfirmationDialog from "./useConfirmationDialog";
 import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
 import { t } from "i18next";
 
 const useStyles = makeStyles((theme) => ({
   titleStyle: {
-    marginBottom: 20
-  }
+    marginBottom: 20,
+  },
 }));
 
 const ConfirmationDialogView = (props) => {
@@ -35,31 +35,45 @@ const ConfirmationDialogView = (props) => {
         {props.isArchive ? t("ArchiveConfirmationMsg") : t(props.messageId)}
       </HvDialogContent>
       <HvDialogActions>
-
-        {props.defaultButton ?
-          <><HvButton onClick={handleClickOK} autoFocus>{t("OK")}</HvButton>
-            {props?.showCancelButton ?  "": <HvButton onClick={handleClose} category="ghost">{t("cancelPopup")}</HvButton>}
+        {props.defaultButton ? (
+          <>
+            <HvButton onClick={handleClickOK} autoFocus>
+              {t("OK")}
+            </HvButton>
+            {props?.showCancelButton ? (
+              ""
+            ) : (
+              <HvButton onClick={handleClose} category="ghost">
+                {t("cancelPopup")}
+              </HvButton>
+            )}
           </>
-          :
-          <> <HvButton onClick={handleClickOK} category="ghost">{t("OK")}</HvButton>
-            <HvButton onClick={handleClose} autoFocus>{t("cancelPopup")}</HvButton>
+        ) : (
+          <>
+            {" "}
+            <HvButton onClick={handleClickOK} category="ghost">
+              {t("OK")}
+            </HvButton>
+            <HvButton onClick={handleClose} autoFocus>
+              {t("cancelPopup")}
+            </HvButton>
           </>
-        }
+        )}
       </HvDialogActions>
-    </HvDialog >
+    </HvDialog>
   );
-}
+};
 
 ConfirmationDialogView.propTypes = {
   messageId: PropTypes.string.isRequired,
   titleId: PropTypes.string.isRequired,
   defaultButton: PropTypes.bool,
-}
+};
 
 ConfirmationDialogView.defaultProps = {
-  messageId: 'OnCancelConfimationMessage',
-  titleId: 'Confirmation',
-  defaultButton: false
-}
+  messageId: "OnCancelConfimationMessage",
+  titleId: "Confirmation",
+  defaultButton: false,
+};
 
 export default ConfirmationDialogView;

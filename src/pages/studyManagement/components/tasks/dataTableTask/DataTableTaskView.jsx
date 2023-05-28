@@ -1,9 +1,7 @@
 import React from "react";
 
 function DataTableTaskView() {
-    return (
-        <div>DataTables</div>
-    )
+  return <div>DataTables</div>;
 }
 
 export default DataTableTaskView;

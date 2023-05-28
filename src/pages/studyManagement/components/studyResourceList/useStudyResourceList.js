@@ -24,7 +24,7 @@ const useStudyResourceList = (props, classes) => {
     const { t } = useTranslation();
     const [applicationRoles, setApplicationRoles] = useState("");
     const [studiesRoles, setStudiesRoles] = useState("");
-    const[clickableResourceRow, setClickableResourceRow] = useState("");
+    const [clickableResourceRow, setClickableResourceRow] = useState("");
     const roles = useSelector((appSlice) => appSlice.appPrivileges);
 
     const editStudyGroupResources = (event, selectedResource) => {

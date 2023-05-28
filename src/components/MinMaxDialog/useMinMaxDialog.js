@@ -45,7 +45,7 @@ const useMinMaxDialog = (props) => {
     } = useForm({
         resolver: yupResolver(schema),
     });
-    
+
     /**
      * To Get checked parameters from object
      *  @param {*} value 
@@ -53,14 +53,14 @@ const useMinMaxDialog = (props) => {
     const getSelectedParameter = (object) => {
         const checkedData = [];
         object.forEach(group => {
-          Object.values(group).forEach(parameter => { 
-            if (parameter.type === PARAMETER && parameter.checked) { 
-              checkedData.push(parameter);
-            }
-          });
+            Object.values(group).forEach(parameter => {
+                if (parameter.type === PARAMETER && parameter.checked) {
+                    checkedData.push(parameter);
+                }
+            });
         });
         return checkedData;
-      }
+    }
 
     useEffect(() => {
         if (nodes) {
@@ -237,14 +237,14 @@ const useMinMaxDialog = (props) => {
         if (error) {
             return;
         }
-        else{
-            if(taskSelected ,selectSubTaskChecked.length > 0, selectedParameter.length > 0){
+        else {
+            if (taskSelected, selectSubTaskChecked.length > 0, selectedParameter.length > 0) {
                 handlePanel();
                 props.closeDialog();
                 setIsDirty(false);
             }
         }
-        
+
     }
 
     /**
@@ -281,55 +281,55 @@ const useMinMaxDialog = (props) => {
         props.closeDialog();
     }
 
-           /**
-    * * To get the selected parameter on control panel
-    */
+    /**
+* * To get the selected parameter on control panel
+*/
 
-           let ValueArr = [];
-           const getSelectedData = (parameter) => {
-               const modifiedObject = parameter.map(group => {
-                   const modifiedGroup = { ...group };
-                   Object.keys(modifiedGroup).forEach(key => {
-                       if (modifiedGroup[key].type === PARAMETER && modifiedGroup[key].checked ) {                 
-                           const getAllValue = {
-                               "name": key,
-                               "bindingPath": modifiedGroup[key].finalPath,
-                               "description": modifiedGroup[key].description
-                           }
-                           ValueArr.push(getAllValue);
-                       }
-                   })
-               });
-               return ValueArr;
-           }
-    
-           const sorceNodeIds = selectSubTask.map(getId => getId.id);
-           const taskIds = selectSubTask.map(getTaskId => getTaskId.taskid);
-           const Label = selectSubTask.map(getLabel => getLabel.label);
-           const selectedParameters = getSelectedData(parameter);
-         
-           const payload =
-           {
-               "taskId": props.taskId,
-               "workspaceId": props.workspaceId,
-               "taskInstanceId": props.taskInstanceId,
-               "taskInfo": {
-                   "taskInstances": selectSubTask.filter(item => item.selected).map(d => ({ name: d.label, sourceNodeId: d.id })),
-                   "parameters": selectedParameters
-               }
-           }
-           const handlePanel = async (data) => {
-            props.setIsMMTSubmit(true)
-               getToken(instance, sasApiRequest).then((data) => {
-                   const token = data?.accessToken;
-                   props.setIsLoading(true);
-                   postUpdateMinMaxToleranceRequest(token, payload)
-                       .then((response) => {
-                           props.handleApiResponse(response);
-                       })
-                       props.setIsMMTSubmit(false)
-               })
-           };
+    let ValueArr = [];
+    const getSelectedData = (parameter) => {
+        const modifiedObject = parameter.map(group => {
+            const modifiedGroup = { ...group };
+            Object.keys(modifiedGroup).forEach(key => {
+                if (modifiedGroup[key].type === PARAMETER && modifiedGroup[key].checked) {
+                    const getAllValue = {
+                        "name": key,
+                        "bindingPath": modifiedGroup[key].finalPath,
+                        "description": modifiedGroup[key].description
+                    }
+                    ValueArr.push(getAllValue);
+                }
+            })
+        });
+        return ValueArr;
+    }
+
+    const sorceNodeIds = selectSubTask.map(getId => getId.id);
+    const taskIds = selectSubTask.map(getTaskId => getTaskId.taskid);
+    const Label = selectSubTask.map(getLabel => getLabel.label);
+    const selectedParameters = getSelectedData(parameter);
+
+    const payload =
+    {
+        "taskId": props.taskId,
+        "workspaceId": props.workspaceId,
+        "taskInstanceId": props.taskInstanceId,
+        "taskInfo": {
+            "taskInstances": selectSubTask.filter(item => item.selected).map(d => ({ name: d.label, sourceNodeId: d.id })),
+            "parameters": selectedParameters
+        }
+    }
+    const handlePanel = async (data) => {
+        props.setIsMMTSubmit(true)
+        getToken(instance, sasApiRequest).then((data) => {
+            const token = data?.accessToken;
+            props.setIsLoading(true);
+            postUpdateMinMaxToleranceRequest(token, payload)
+                .then((response) => {
+                    props.handleApiResponse(response);
+                })
+            props.setIsMMTSubmit(false)
+        })
+    };
 
     return {
         onMinMaxCloseClick,

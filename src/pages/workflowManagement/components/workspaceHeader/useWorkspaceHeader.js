@@ -29,7 +29,7 @@ const useWorkspaceHeader = (props) => {
 
   const handleStudyTabsChange = (e, data, index) => {
     props.setShowPaneContext(false);
-    if(props.isDirty=== true) {
+    if (props.isDirty === true) {
       props.handleConfirmationModal();
       props.setClicked(prevState => ({
         ...props.initialClickedData,
@@ -39,7 +39,7 @@ const useWorkspaceHeader = (props) => {
         props.setStudy(data);
       }
     }
-    else if(workSpaceSliceInfo?.saveDraftAggregator === true) {
+    else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
       props.handleConfirmationModal();
       props.setClicked(prevState => ({
         ...props.initialClickedData,
@@ -59,7 +59,7 @@ const useWorkspaceHeader = (props) => {
             props.headerChangeHandler(STUDY);
             props.setIndex(index)
           }
-        }  else {
+        } else {
           props.setSelection(index)
           props.setStudyId(data.study_id);
           navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${data.short_name}/V${workSpaceSliceInfo?.majorVersion}`)
@@ -72,7 +72,7 @@ const useWorkspaceHeader = (props) => {
   const handleStageChange = (selection) => {
     props.setShowPaneContext(false)
     workSpaceSliceInfo.setTaskNodeFunc();
-    if(props.isDirty=== true) {
+    if (props.isDirty === true) {
       props.handleConfirmationModal();
       props.setClicked(prevState => ({
         ...props.initialClickedData,
@@ -83,7 +83,7 @@ const useWorkspaceHeader = (props) => {
         props.headerChangeHandler(STAGE);
       }
     }
-   else if(workSpaceSliceInfo?.saveDraftAggregator === true) {
+    else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
       props.handleConfirmationModal();
       props.setClicked(prevState => ({
         ...props.initialClickedData,
@@ -110,8 +110,8 @@ const useWorkspaceHeader = (props) => {
       props.setPanel(false);
       navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
     }
-    }
-    
+  }
+
   stageData?.project_stage.map((data) => {
     stages.push({
       label: data?.description,
@@ -120,25 +120,25 @@ const useWorkspaceHeader = (props) => {
     });
   });
 
-  const handleVersionCreation = ()=>{
+  const handleVersionCreation = () => {
     props.setShowPaneContext(false);
-    if (!props.saveButton || props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) { 
+    if (!props.saveButton || props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) {
       props.headerChangeHandler(DROPDOWN_VERSION, true);
-    }else{
+    } else {
       dispatch(setIsPublished(false));
       dispatch(setShowVersionPopup(true));
     }
   }
 
-  const handleVersionChange = (selectedVersion)=>{
-    if(selectedVersion === undefined || selectedVersion === null || workSpaceSliceInfo?.majorVersion === selectedVersion?.label.split(" ")[1]){
+  const handleVersionChange = (selectedVersion) => {
+    if (selectedVersion === undefined || selectedVersion === null || workSpaceSliceInfo?.majorVersion === selectedVersion?.label.split(" ")[1]) {
       return;
-    }else{
+    } else {
       props.setShowPaneContext(false);
       const ver = selectedVersion?.label.split(" ");
-      if (!props.saveButton || props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) { 
+      if (!props.saveButton || props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) {
         props.headerChangeHandler(t("newVersion"), ver[1]);
-      }else{
+      } else {
         dispatch(setSelectedDropdownVersion(ver[1]));
         dispatch(setMajorVersion(ver[1]));
         props.setPanel(false);

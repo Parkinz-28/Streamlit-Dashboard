@@ -16,7 +16,7 @@ import ProjectCard from './projectCard/ProjectCard'
  * @return  {<type>}        <description>
  */
 
-const useProjects = ({isPinnedClicked, setIsPinnedClicked, allProjectsRefetch}) => {
+const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch }) => {
   const { instance } = useMsal();
   const [count, setCount] = useState(DISPLAY_PROJECTS_MAX)
   const { data } = useQuery(GET_ALL_PROJECT_STAGES);
@@ -37,15 +37,15 @@ const useProjects = ({isPinnedClicked, setIsPinnedClicked, allProjectsRefetch}) 
     },
   });
 
-    const fetchMore = ()=> {
-      setCount(prev => prev + DISPLAY_PROJECTS_MAX)
-    }
+  const fetchMore = () => {
+    setCount(prev => prev + DISPLAY_PROJECTS_MAX)
+  }
 
-  const {data: studiesData} = useQuery(GET_ALL_STUDIES_IN_PROJECT);
+  const { data: studiesData } = useQuery(GET_ALL_STUDIES_IN_PROJECT);
 
   const projectCardDisplay = (data) => {
-    return <ProjectCard projectStatusInfo={projectStatusInfo} data={data} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData}/>
-}
+    return <ProjectCard projectStatusInfo={projectStatusInfo} data={data} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} />
+  }
 
   return {
     pinnedProjectsData,

@@ -4,9 +4,7 @@ import { useTranslation } from "react-i18next";
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import useVectorGenerator from "./useVectorGenerator";
 import { Add } from "@hitachivantara/uikit-react-icons";
-import {
-  getFilteredParameters,
-} from "./vectorGeneratorUtil";
+import { getFilteredParameters } from "./vectorGeneratorUtil";
 
 import {
   HvDialog,
@@ -167,101 +165,105 @@ const VectorGeneratorView = (props) => {
 
   return (
     <>
-    <HvDialog
-      open={true}
-      onClose={() => onCloseVectorGenerator(false)}
-      aria-labelledby="alert-dialog-title"
-      aria-describedby="alert-dialog-description"
-      disableBackdropClick
-      className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
-    >
-      <HvDialogTitle
-        id="data-binding-title"
-        customIcon={<img src={ICONS.VECTORGENERATOR} />}
-        className={classes.titleStyle}
+      <HvDialog
+        open={true}
+        onClose={() => onCloseVectorGenerator(false)}
+        aria-labelledby="alert-dialog-title"
+        aria-describedby="alert-dialog-description"
+        disableBackdropClick
+        className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
       >
-        {`${t("VectorGenerator")}`}
-      </HvDialogTitle>
-      {!isPreviewMode ? (
-        <HvDialogContent className={classes.contentStyle}>
-          <InputParametersContainer
-            vectorGeneratorSource={vectorGeneratorSource}
-            formErrors={formErrors}
-            lastParameterValues={lastParameterValues}
-            parameterValuseErrors={parameterValuseErrors}
-            inputMetaData={props.inputMetaData}
-            onParameterInputValueChange={onParameterInputValueChange}
-            onLastParameterChange={onLastParameterChange}
-            onAddParameterInput={onAddParameterInput}
-            onRemoveParameterInput={onRemoveParameterInput}
-            onRemoveParameter={onRemoveParameter}
-            nodes={props.nodes}
-            workspaceId={props.workspaceId}
-            openSnack={openSnack}
-            handleSnackClose={handleSnackClose}
-            snackMessage={snackMessage}
-            variant={variant}
-            validateInput={validateInput}
-            setVectorGeneratorSource={setVectorGeneratorSource}
-            setInputMetaData={props.setInputMetaData}
-            deleteDataBinding={deleteDataBinding}
-            modelInput={props.modelInput}
-            modelData={props.modelData}
-            setSearchParams={props.setSearchParams}
-            handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
-            isFormDirty={isFormDirty}
-            setIsFormDirty={setIsFormDirty}
-            updateAllInputsValidations={updateAllInputsValidations}
-            proptsInputParameterWithType={proptsInputParameterWithType}
+        <HvDialogTitle
+          id="data-binding-title"
+          customIcon={<img src={ICONS.VECTORGENERATOR} />}
+          className={classes.titleStyle}
+        >
+          {`${t("VectorGenerator")}`}
+        </HvDialogTitle>
+        {!isPreviewMode ? (
+          <HvDialogContent className={classes.contentStyle}>
+            <InputParametersContainer
+              vectorGeneratorSource={vectorGeneratorSource}
+              formErrors={formErrors}
+              lastParameterValues={lastParameterValues}
+              parameterValuseErrors={parameterValuseErrors}
+              inputMetaData={props.inputMetaData}
+              onParameterInputValueChange={onParameterInputValueChange}
+              onLastParameterChange={onLastParameterChange}
+              onAddParameterInput={onAddParameterInput}
+              onRemoveParameterInput={onRemoveParameterInput}
+              onRemoveParameter={onRemoveParameter}
+              nodes={props.nodes}
+              workspaceId={props.workspaceId}
+              openSnack={openSnack}
+              handleSnackClose={handleSnackClose}
+              snackMessage={snackMessage}
+              variant={variant}
+              validateInput={validateInput}
+              setVectorGeneratorSource={setVectorGeneratorSource}
+              setInputMetaData={props.setInputMetaData}
+              deleteDataBinding={deleteDataBinding}
+              modelInput={props.modelInput}
+              modelData={props.modelData}
+              setSearchParams={props.setSearchParams}
+              handleShowHideVectorGenerator={
+                props.handleShowHideVectorGenerator
+              }
+              isFormDirty={isFormDirty}
+              setIsFormDirty={setIsFormDirty}
+              updateAllInputsValidations={updateAllInputsValidations}
+              proptsInputParameterWithType={proptsInputParameterWithType}
+            />
+            {lastParameterValues.length > 1 && (
+              <>
+                <HvButton
+                  id="AddStation"
+                  category="ghost"
+                  startIcon={<Add />}
+                  className={classes.addParameterBtn}
+                  onClick={() => onAddParameter()}
+                >
+                  {t("AddParameter")}
+                </HvButton>
+              </>
+            )}
+          </HvDialogContent>
+        ) : (
+          <HvDialogContent className={classes.contentStyle}>
+            <HvGrid container spacing={2}>
+              <HvGrid item md={12} className={classes.parentGridStyle}>
+                <HvTypography
+                  variant="highlightText"
+                  className={classes.parameterTitle}
+                >
+                  {t("Parameter")}
+                </HvTypography>
+                <HvTypography variant="highlightText">
+                  {t("Vector")}
+                </HvTypography>
+              </HvGrid>
+              <HvGrid item>
+                {vectorDetails}
+                <div className={classes.warningStyle}>
+                  <HvWarningText isVisible={hasAnyNulls}>
+                    {EMPTY_VECTOR_VALUES}
+                  </HvWarningText>
+                </div>
+              </HvGrid>
+            </HvGrid>
+          </HvDialogContent>
+        )}
+        <HvDialogActions className={classes.actionStyle}>
+          <VectorGeneratorActions
+            isPreviewMode={isPreviewMode}
+            onEditClick={onEditClick}
+            onPreviewClick={onPreviewClick}
+            onCloseVectorGenerator={onCloseVectorGenerator}
+            onOKClick={onOKClick}
           />
-          {lastParameterValues.length > 1 && (
-            <>
-              <HvButton
-                id="AddStation"
-                category="ghost"
-                startIcon={<Add />}
-                className={classes.addParameterBtn}
-                onClick={() => onAddParameter()}
-              >
-                {t("AddParameter")}
-              </HvButton>
-            </>
-          )}
-        </HvDialogContent>
-      ) : (
-        <HvDialogContent className={classes.contentStyle}>
-          <HvGrid container spacing={2}>
-            <HvGrid item md={12} className={classes.parentGridStyle}>
-              <HvTypography
-                variant="highlightText"
-                className={classes.parameterTitle}
-              >
-                {t("Parameter")}
-              </HvTypography>
-              <HvTypography variant="highlightText">{t("Vector")}</HvTypography>
-            </HvGrid>
-            <HvGrid item>
-              {vectorDetails}
-              <div className={classes.warningStyle}>
-                <HvWarningText isVisible={hasAnyNulls}>
-                  {EMPTY_VECTOR_VALUES}
-                </HvWarningText>
-              </div>
-            </HvGrid>
-          </HvGrid>
-        </HvDialogContent>
-      )}
-      <HvDialogActions className={classes.actionStyle}>
-        <VectorGeneratorActions
-          isPreviewMode={isPreviewMode}
-          onEditClick={onEditClick}
-          onPreviewClick={onPreviewClick}
-          onCloseVectorGenerator={onCloseVectorGenerator}
-          onOKClick={onOKClick}
-        />
-      </HvDialogActions>
-    </HvDialog>
-  </>
+        </HvDialogActions>
+      </HvDialog>
+    </>
   );
 };
 

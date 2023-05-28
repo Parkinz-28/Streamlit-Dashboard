@@ -1,25 +1,31 @@
-import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle} from '@hitachivantara/uikit-react-core'
+import {
+  HvButton,
+  HvDialog,
+  HvDialogActions,
+  HvDialogContent,
+  HvDialogTitle,
+} from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
-import React from 'react';
-import FirstTableSelector from './Fragments/FirstTableSelector';
+import React from "react";
+import FirstTableSelector from "./Fragments/FirstTableSelector";
 import { Table, Previous } from "@hitachivantara/uikit-react-icons";
-import SecondTableSelector from './Fragments/SecondTableSelector';
+import SecondTableSelector from "./Fragments/SecondTableSelector";
 import { useSelector } from "react-redux";
-import useArresterTable from './useArresterTable';
-import { t } from 'i18next';
+import useArresterTable from "./useArresterTable";
+import { t } from "i18next";
 import { SnackBarView } from "../../../../../../../components";
-import ConfirmationDialogView from 'components/confirmationDialog/ConfimationDialogView';
-import CurrentSharingView from './CurrentSharing/CurrentSharingView';
+import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import CurrentSharingView from "./CurrentSharing/CurrentSharingView";
 
-const useStyles = makeStyles((theme)=>({
-  editButton:{
+const useStyles = makeStyles((theme) => ({
+  editButton: {
     border: `1px solid ${theme.hv.palette.accent.acce1}`,
     position: "absolute",
     top: 20,
     left: 20,
-      "&:hover":{
-        border: `1px solid ${theme.hv.palette.accent.acce1}`,
-      }
+    "&:hover": {
+      border: `1px solid ${theme.hv.palette.accent.acce1}`,
+    },
   },
   firstDialogPopUp: {
     overflow: "hidden",
@@ -28,9 +34,9 @@ const useStyles = makeStyles((theme)=>({
       maxHeight: "90%",
       minWidth: "40%",
     },
-    "& .HvDialog-closeButton":{
-      minWidth:30
-    }
+    "& .HvDialog-closeButton": {
+      minWidth: 30,
+    },
   },
   secondDialogPopUp: {
     overflow: "hidden",
@@ -39,71 +45,141 @@ const useStyles = makeStyles((theme)=>({
       maxHeight: "90%",
       minWidth: "80%",
     },
-    "& .HvDialog-closeButton":{
-      minWidth:30
-    }
+    "& .HvDialog-closeButton": {
+      minWidth: 30,
+    },
   },
-  dialogTitle:{
-    paddingTop:20,
+  dialogTitle: {
+    paddingTop: 20,
     borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
   },
-  dialogAction: {    
-    position: "relative"
+  dialogAction: {
+    position: "relative",
   },
-  dialogContent:{
-    width:'auto'
+  dialogContent: {
+    width: "auto",
   },
-  inputStyle:{
-    marginTop:10,
+  inputStyle: {
+    marginTop: 10,
     width: 150,
     marginLeft: 0,
     paddingRight: 2,
     paddingBottom: 3,
     height: 32,
-    border: '1px solid black',
+    border: "1px solid black",
     "& .HvBaseInput-inputBorderContainer": {
-        display:"none",
-        backgroundColor: "none",
+      display: "none",
+      backgroundColor: "none",
     },
     "& .HvBaseInput-input": {
-        textAlign: 'right',
-        marginLeft: 5,
-        marginRight: 5
+      textAlign: "right",
+      marginLeft: 5,
+      marginRight: 5,
     },
     "& .HvBaseInput-root": {
-        "& .HvBaseInput-inputRoot": {
-            height: 30,
-        },
+      "& .HvBaseInput-inputRoot": {
+        height: 30,
+      },
     },
-  }
-}))
+  },
+}));
 const ArresterTable = (props) => {
   const styling = useStyles();
-  const {handleCloseCurrentSharing, showCurrentSharing, handleCurrentSharing, onGenerateClick, showArresterTable, setShowArresterTable, openSnack, variant, snackMessage, handleSnackClose,onCloseClick,setConfirmationDialog,openConfirmationDialog,onConfirmationClick,setEnergyFactor,energyFactor,onEdit} = useArresterTable(props);
-  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  
+  const {
+    handleCloseCurrentSharing,
+    showCurrentSharing,
+    handleCurrentSharing,
+    onGenerateClick,
+    showArresterTable,
+    setShowArresterTable,
+    openSnack,
+    variant,
+    snackMessage,
+    handleSnackClose,
+    onCloseClick,
+    setConfirmationDialog,
+    openConfirmationDialog,
+    onConfirmationClick,
+    setEnergyFactor,
+    energyFactor,
+    onEdit,
+  } = useArresterTable(props);
+  const workSpaceSliceInfo = useSelector(
+    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+  );
+
   return (
     <div>
-      <HvDialog open={props.showArresterTable} onClose={onCloseClick} className={!showArresterTable?styling.firstDialogPopUp:styling.secondDialogPopUp}>
-        <HvDialogTitle className={styling.dialogTitle} customIcon={<Table/>}>Arrester Table</HvDialogTitle>
+      <HvDialog
+        open={props.showArresterTable}
+        onClose={onCloseClick}
+        className={
+          !showArresterTable
+            ? styling.firstDialogPopUp
+            : styling.secondDialogPopUp
+        }
+      >
+        <HvDialogTitle className={styling.dialogTitle} customIcon={<Table />}>
+          Arrester Table
+        </HvDialogTitle>
         <HvDialogContent className={styling.dialogContent}>
-        {!showArresterTable ? <FirstTableSelector taskID={props?.taskID}/> : <SecondTableSelector handleCurrentSharing={handleCurrentSharing} energyFact={energyFactor}/>}
-        {showCurrentSharing && <CurrentSharingView defualtEnergyFactor={workSpaceSliceInfo.currentSharingParam[3]?.value?.value} handleCloseCurrentSharing={handleCloseCurrentSharing} setEnergyFactor={setEnergyFactor} />}
+          {!showArresterTable ? (
+            <FirstTableSelector taskID={props?.taskID} />
+          ) : (
+            <SecondTableSelector
+              handleCurrentSharing={handleCurrentSharing}
+              energyFact={energyFactor}
+            />
+          )}
+          {showCurrentSharing && (
+            <CurrentSharingView
+              defualtEnergyFactor={
+                workSpaceSliceInfo.currentSharingParam[3]?.value?.value
+              }
+              handleCloseCurrentSharing={handleCloseCurrentSharing}
+              setEnergyFactor={setEnergyFactor}
+            />
+          )}
         </HvDialogContent>
         <HvDialogActions className={styling.dialogAction}>
-          {showArresterTable && <HvButton category='secondary' className={styling.editButton} startIcon={<Previous/>} onClick={() => {
-            onEdit();
-            setShowArresterTable(false);
-            }}>{t("Edit")}</HvButton>}
-          <HvButton category='ghost' onClick={() => onCloseClick()}>Cancel</HvButton>
-          {!showArresterTable ? <HvButton onClick={() =>{ 
-              onGenerateClick();
-              }}>{t("GenerateTable")}</HvButton> : 
-              <HvButton disabled={workSpaceSliceInfo.insertValueToggle}>
-                {t("InsertValues")}</HvButton>}
+          {showArresterTable && (
+            <HvButton
+              category="secondary"
+              className={styling.editButton}
+              startIcon={<Previous />}
+              onClick={() => {
+                onEdit();
+                setShowArresterTable(false);
+              }}
+            >
+              {t("Edit")}
+            </HvButton>
+          )}
+          <HvButton category="ghost" onClick={() => onCloseClick()}>
+            Cancel
+          </HvButton>
+          {!showArresterTable ? (
+            <HvButton
+              onClick={() => {
+                onGenerateClick();
+              }}
+            >
+              {t("GenerateTable")}
+            </HvButton>
+          ) : (
+            <HvButton disabled={workSpaceSliceInfo.insertValueToggle}>
+              {t("InsertValues")}
+            </HvButton>
+          )}
         </HvDialogActions>
       </HvDialog>
-      {openConfirmationDialog && <ConfirmationDialogView onConfirmation={onConfirmationClick} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} />}
+      {openConfirmationDialog && (
+        <ConfirmationDialogView
+          onConfirmation={onConfirmationClick}
+          confirmationMsg={openConfirmationDialog}
+          setConfirmationMsg={setConfirmationDialog}
+        />
+      )}
       <SnackBarView
         openSnack={openSnack}
         handleSnackClose={handleSnackClose}
@@ -111,7 +187,7 @@ const ArresterTable = (props) => {
         variant={variant}
       />
     </div>
-  )
-}
+  );
+};
 
 export default ArresterTable;

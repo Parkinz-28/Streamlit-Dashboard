@@ -20,7 +20,7 @@ const useArresterTable = (props) => {
   const dispatch = useDispatch();
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [showCurrentSharing, setShowCurrentSharing] = useState(false);
-  const [energyFactor,setEnergyFactor] = useState('');
+  const [energyFactor, setEnergyFactor] = useState('');
   var parameters = processObjectToArray(workSpaceSliceInfo.arrestInputJSON.input);
 
   //This function is to check validation of each parameter in the First Table Arrester
@@ -31,7 +31,7 @@ const useArresterTable = (props) => {
 
   //This function is to update the value to the reducer state for the First Table Arrester
   const updateValuetoJSON = (key, inputvalue, itemKey, index) => {
-    dispatch(updateArresterInputValue({ key, inputvalue, itemKey,index : -1 }));
+    dispatch(updateArresterInputValue({ key, inputvalue, itemKey, index: -1 }));
     checkValidationRules({ ...workSpaceSliceInfo.arrestInputJSON.input[key].value, value: inputvalue }, index);
   }
 
@@ -39,10 +39,10 @@ const useArresterTable = (props) => {
   const updateValueForCurrentSharingParam = (key, inputvalue, itemKey) => {
     if (workSpaceSliceInfo.arrestInputJSON.input.hasOwnProperty(key)) {
       dispatch(updateArresterInputValue({ key, inputvalue, itemKey }));
-    } else if (workSpaceSliceInfo.siplandliplinputs.input.hasOwnProperty(key)){
-      dispatch(updateSiplandLiplParams({ key, inputvalue, itemKey}));
+    } else if (workSpaceSliceInfo.siplandliplinputs.input.hasOwnProperty(key)) {
+      dispatch(updateSiplandLiplParams({ key, inputvalue, itemKey }));
     }
-    dispatch(updateCurrentSharingParams({key,itemKey,inputvalue}));
+    dispatch(updateCurrentSharingParams({ key, itemKey, inputvalue }));
   }
 
   //This function is to check validation for current sharing params in Second Table Arrester
@@ -55,10 +55,10 @@ const useArresterTable = (props) => {
   //This function is to send the flattenJson to payload and get the response from api
   const onGenerateClick = () => {
     let isError = false;
-    let payload = flattenJSON(workSpaceSliceInfo.arrestInputJSON.input,filter,isError);
-    if(!isError){
+    let payload = flattenJSON(workSpaceSliceInfo.arrestInputJSON.input, filter, isError);
+    if (!isError) {
       dispatch(setInsertValueButtonDisable(false));
-      getFilterdData(workSpaceSliceInfo.siplandliplinputs.input,filter);
+      getFilterdData(workSpaceSliceInfo.siplandliplinputs.input, filter);
       dispatch(setCurrentSharingParams(filter));
       getToken(instance, sasApiRequest).then((data) => {
         let token = data?.accessToken;
@@ -111,7 +111,7 @@ const useArresterTable = (props) => {
   const onEdit = () => {
     dispatch(resetCurrentSharingParams());
   }
-  
+
   return {
     parameters,
     updateValuetoJSON,

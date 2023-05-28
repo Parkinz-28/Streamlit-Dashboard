@@ -2,10 +2,10 @@ import { IS_ERROR_MESSAGE, EMPTY_VAL } from "../constants";
 import { evaluate } from 'core/utilities/misc';
 
 
-const compareAndMeregeObjects = (obj1, obj2)=>{
-  for (var key in obj2){
-    if(obj2.hasOwnProperty(key)){
-      if(!obj1.hasOwnProperty(key) || obj1[key] !== obj2[key]){
+const compareAndMeregeObjects = (obj1, obj2) => {
+  for (var key in obj2) {
+    if (obj2.hasOwnProperty(key)) {
+      if (!obj1.hasOwnProperty(key) || obj1[key] !== obj2[key]) {
         obj1[key] = obj2[key];
       }
     }
@@ -14,19 +14,19 @@ const compareAndMeregeObjects = (obj1, obj2)=>{
 }
 
 // Update Binding data in json
-export const updateModelDataJson = (path, key, value, modelData)=>{
+export const updateModelDataJson = (path, key, value, modelData) => {
   let targetObj = modelData;
-  for (let i = 0; i < path.length ; i++) {
+  for (let i = 0; i < path.length; i++) {
     const key = path[i];
     const key2 = IS_ERROR_MESSAGE;
     if (!targetObj.hasOwnProperty(key)) {
       targetObj[key] = {};
     }
-    if(targetObj.hasOwnProperty(key2)){
+    if (targetObj.hasOwnProperty(key2)) {
       delete targetObj[key2];
     }
     if (i === path.length - 1 && targetObj.hasOwnProperty(key)) {
-      if(value?.isBinding){
+      if (value?.isBinding) {
         delete targetObj[key]?.[key2]
       }
     }
@@ -48,19 +48,19 @@ export const getEvaluatedValue = (item) => {
   if (item?.unit_conversion?.sourceValue === EMPTY_VAL) {
     return item?.unit_conversion?.sourceValue;
   }
-  return evaluate(item?.unit_conversion?.sourceValue + item?.unit_conversion?.operator + parseFloat(item?.unit_conversion?.operand));  
+  return evaluate(item?.unit_conversion?.sourceValue + item?.unit_conversion?.operator + parseFloat(item?.unit_conversion?.operand));
 }
 
 // Delete Binding data in json
 export const deleteModelDataJson = (path, key, modelData) => {
   let targetObj = modelData;
-  for (let i = 0; i < path.length ; i++) {
+  for (let i = 0; i < path.length; i++) {
     const key = path[i];
     const key2 = IS_ERROR_MESSAGE;
     if (!targetObj.hasOwnProperty(key)) {
       targetObj[key] = {};
     }
-    if(targetObj.hasOwnProperty(key2)){
+    if (targetObj.hasOwnProperty(key2)) {
       delete targetObj[key2];
     }
     targetObj = targetObj[key];
@@ -73,13 +73,13 @@ export const deleteModelDataJson = (path, key, modelData) => {
 };
 
 // Delete Aliese from metadata
-export const deleteAlieseJsonData = (path, key, metaData,deleteEdgesFunction) => {
-  key = key.replace("[[","").replace("]]","")
+export const deleteAlieseJsonData = (path, key, metaData, deleteEdgesFunction) => {
+  key = key.replace("[[", "").replace("]]", "")
   let targetObj = metaData;
   path = path?.split(".");
-  for (let i = 0; i < path.length ; i++) {
+  for (let i = 0; i < path.length; i++) {
     const key = path[i];
-  
+
     if (!targetObj.hasOwnProperty(key)) {
       targetObj[key] = {};
     }

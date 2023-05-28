@@ -6,11 +6,11 @@ export const store = configureStore({
   reducer: {
     appPrivileges: appReducer,
     workSpaceSaveInfo: workSpaceSaveInfoReducer,
-    formulasStore:formulasReducer
+    formulasStore: formulasReducer
   },
   //FOR REMOVING THE ERROR FROM THE CONSOLE FOR CHECKING serializableCheck
   middleware: getDefaultMiddleware =>
-  getDefaultMiddleware({
-    serializableCheck: false,
-  }),
+    getDefaultMiddleware({
+      serializableCheck: false,
+    }),
 })

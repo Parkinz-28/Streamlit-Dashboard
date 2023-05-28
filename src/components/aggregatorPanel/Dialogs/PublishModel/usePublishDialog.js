@@ -8,14 +8,14 @@ import { INVALID, VALID } from "../../../../core/constants";
 
 const usePublishDialog = (props) => {
     const { t } = useTranslation();
-    const [isDirty,setIsDirty] = useState(false);
+    const [isDirty, setIsDirty] = useState(false);
     const [openConfirmationDialog, setConfirmationDialog] = useState(false);
 
     /**
      * Form Validation schema
     */
     let schemaDetails = {
-         releaseNotes: yup.string().required(t("releaseNotesError")).max(1000, t('releaseNotesError')).min(1,t("releaseNotesError")).trim(),
+        releaseNotes: yup.string().required(t("releaseNotesError")).max(1000, t('releaseNotesError')).min(1, t("releaseNotesError")).trim(),
     };
 
     const schema = yup.object().shape(schemaDetails);
@@ -29,10 +29,10 @@ const usePublishDialog = (props) => {
     });
 
     const onPublishCloseClick = () => {
-        if(isDirty === true){
+        if (isDirty === true) {
             setConfirmationDialog(true);
         }
-        else{
+        else {
             props.closeDialog();
         }
     }
@@ -43,7 +43,7 @@ const usePublishDialog = (props) => {
     const onPublishClickedDialog = () => {
         props.onPublishClicked();
     }
-  
+
     const handleSwitch = () => {
         props.setOutputToggle(!props.outputToggle);
     }
@@ -51,7 +51,7 @@ const usePublishDialog = (props) => {
     const getReleaseNotes = (e) => {
         setValue("releaseNotes", e.target.value, { shouldValidate: true });
         props.setReleaseNotes(e.target.value);
-        if(e.target.value !== ""){
+        if (e.target.value !== "") {
             setIsDirty(true);
         }
     }
@@ -79,14 +79,14 @@ const usePublishDialog = (props) => {
             return;
         }
         else {
-            if(props.releaseNotes.length > 0){
+            if (props.releaseNotes.length > 0) {
                 props.onPublishClicked();
             }
         }
     }
 
     return {
-        onPublishCloseClick, handleSwitch, getReleaseNotes, onPublishClickedDialog, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, openConfirmationDialog,  setConfirmationDialog, onConfirmationClick
+        onPublishCloseClick, handleSwitch, getReleaseNotes, onPublishClickedDialog, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, openConfirmationDialog, setConfirmationDialog, onConfirmationClick
     };
 }
 

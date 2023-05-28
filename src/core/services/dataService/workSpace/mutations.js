@@ -20,7 +20,7 @@ export const UPDATE_WORKSPACE = gql`mutation SaveWorkspaceDetail($workspaceid: I
     workspace_jsonb
   }
 }`;
-  export const REQUEST_CANCELLATION = gql`
+export const REQUEST_CANCELLATION = gql`
 mutation Request_Cancellation($workspaceid: Int!, $taskinstanceid: Int!) {
   fn_request_cancellation(args: {workspaceid: $workspaceid, taskinstanceid: $taskinstanceid}) {
     execution_id

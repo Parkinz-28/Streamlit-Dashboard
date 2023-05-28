@@ -1,17 +1,32 @@
-import { Close, Info } from "@hitachivantara/uikit-react-icons"
-import { HvLabel, HvPanel, HvInput, HvAccordion, HvListContainer, HvListItem, HvButton, HvLoading, HvTypography, HvContainer, HvTooltip } from "@hitachivantara/uikit-react-core"
+import { Close, Info } from "@hitachivantara/uikit-react-icons";
+import {
+  HvLabel,
+  HvPanel,
+  HvInput,
+  HvAccordion,
+  HvListContainer,
+  HvListItem,
+  HvButton,
+  HvLoading,
+  HvTypography,
+  HvContainer,
+  HvTooltip,
+} from "@hitachivantara/uikit-react-core";
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import { makeStyles } from "@mui/styles";
 import { ICONS } from "../../../../assets/icons/icons";
 import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
-import { useTranslation } from 'react-i18next';
-import { MAX_TASK_DESCRIPTION_LENGTH, MAX_TASK_NAME } from "../../../../core/constants";
+import { useTranslation } from "react-i18next";
+import {
+  MAX_TASK_DESCRIPTION_LENGTH,
+  MAX_TASK_NAME,
+} from "../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   headerStyle: {
     display: "flex",
     justifyContent: "space-between",
-    marginBottom: "10px"
+    marginBottom: "10px",
   },
   headerContent: {
     display: "flex",
@@ -20,35 +35,35 @@ const useStyles = makeStyles((theme) => ({
   listPostion: {
     "& .HvListItem-gutters": {
       padding: 0,
-      userSelect:'none',
-    }
+      userSelect: "none",
+    },
   },
   accodionStyle: {
     marginTop: "1px",
     marginBottom: "10px",
     "& .HvAccordion-label": {
-      flexDirection: 'row-reverse',
-      justifyContent: "space-between"
+      flexDirection: "row-reverse",
+      justifyContent: "space-between",
     },
   },
   listStyle: {
-    height:'60px',
-    margin:'4px',
-    "&:focus":{
+    height: "60px",
+    margin: "4px",
+    "&:focus": {
       background: `${theme.hv.palette.atmosphere.atmo1}`,
       boxShadow: `0 0 0 1px ${theme.hv.viz.palette.categorical.cviz16}, 0 0 0 4px rgba(29,155,209,.3)`,
       outlineColor: `${theme.hv.viz.palette.categorical.cviz16}`,
       outlineStyle: "solid",
       outlineWidth: "0px",
-      outlineOffset: "-1px"
-    }
+      outlineOffset: "-1px",
+    },
   },
-  taskName:{
-    fontWeight:"bold",
-    paddingTop:"9px",
-    margin:'0',
+  taskName: {
+    fontWeight: "bold",
+    paddingTop: "9px",
+    margin: "0",
   },
-  versionName:{
+  versionName: {
     lineHeight: "16px",
     height: "16px",
     marginLeft: "45px",
@@ -62,13 +77,13 @@ const useStyles = makeStyles((theme) => ({
     left: "45%",
     textAlign: "center",
     position: "absolute",
-    backgroundColor: theme.hv.palette.atmosphere.atmo1
+    backgroundColor: theme.hv.palette.atmosphere.atmo1,
   },
   closeBtnStyle: {
     "& .HvIconBase-s": {
       "&:hover": {
-        backgroundColor: theme.hv.palette.atmosphere.atmo3
-      }
+        backgroundColor: theme.hv.palette.atmosphere.atmo3,
+      },
     },
     "& .HvButton-root": {
       padding: 0,
@@ -76,62 +91,77 @@ const useStyles = makeStyles((theme) => ({
     "& .HvButton-startIcon": {
       marginLeft: "20px",
       marginRight: "-20px",
-    }
+    },
   },
   panelStyle: {
     height: "calc(100vh - 101px)",
     width: "calc(100vh / 2)",
     borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     "& .HvPanel-root": {
-      padding: "12px"
-    }
+      padding: "12px",
+    },
   },
   drawerContent: {
     padding: 0,
-   overflow: "auto"
+    overflow: "auto",
   },
   descriptionListStyle: {
     lineHeight: "16px",
     height: "16px",
     marginLeft: "36px",
-    width:"200px",
+    width: "200px",
   },
   iconStyle: {
     marginRight: "5px",
     width: "45px",
     paddingTop: "10px",
   },
-  descriptionStyle:{   
-    textOverflow: 'ellipsis',
+  descriptionStyle: {
+    textOverflow: "ellipsis",
     overflow: "hidden",
-    whiteSpace: 'nowrap',
-  }
+    whiteSpace: "nowrap",
+  },
 }));
-
 
 const WorkspaceDrawer = (props) => {
   const classes = useStyles();
   const appStyles = defaultAppStyles();
   const { t } = useTranslation();
-  const { handleCloseDrawer, resourceData, resourceLoading, onDragStart,handleDragEnd,tooltipVisibility,setTooltipVisibility } = useWorkSpaceDrawer(props);
-  ;
-
+  const {
+    handleCloseDrawer,
+    resourceData,
+    resourceLoading,
+    onDragStart,
+    handleDragEnd,
+    tooltipVisibility,
+    setTooltipVisibility,
+  } = useWorkSpaceDrawer(props);
   return (
     <aside className={classes.panelStyle}>
       <HvPanel className={classes.panelStyle}>
-        {resourceLoading ? <HvLoading className={classes.loaderContainer} /> :
+        {resourceLoading ? (
+          <HvLoading className={classes.loaderContainer} />
+        ) : (
           <>
             <div className={classes.headerStyle}>
               <div className={classes.headerContent}>
                 <img src={ICONS.COMPUTINGTASK} className={classes.iconStyle} />
-                <HvTypography variant="xxsTitle">{t('TaskDrawer')}</HvTypography>
+                <HvTypography variant="xxsTitle">
+                  {t("TaskDrawer")}
+                </HvTypography>
               </div>
-              <HvTooltip placement="bottom" title={<HvTypography position="bottom">{t("Close")}</HvTypography>}>
-                <HvButton startIcon={
-                  <Close
-                    id="closeBtn"
-                    iconSize="S"
-                  />} category="semantic" className={classes.closeBtnStyle} onClick={handleCloseDrawer} />
+              <HvTooltip
+                placement="bottom"
+                title={
+                  <HvTypography position="bottom">{t("Close")}</HvTypography>
+                }
+              >
+                <HvButton
+                  startIcon={<Close id="closeBtn" iconSize="S" />}
+                  category="semantic"
+                  className={classes.closeBtnStyle}
+                  onClick={handleCloseDrawer}
+                />
               </HvTooltip>
             </div>
             <HvInput
@@ -141,47 +171,120 @@ const WorkspaceDrawer = (props) => {
               placeholder="Search"
             />
             <HvContainer className={classes.drawerContent}>
-              {Object.keys(resourceData).length !== 0 && Object.values(resourceData.study_resource_group).map((data, index) => (
-                < HvAccordion id={"item1" + [index]} label={data?.name} headingLevel={3} className={classes.accodionStyle} defaultExpanded={true}>
-                  <HvListContainer interactive condensed className={classes.listPostion}>
-                    {data?.tasks?.length !== 0 ? data?.tasks?.map((insideData) => (
-                      <>
-                        <HvListItem draggable startAdornment={<img src={ICONS.COMPUTINGTASK} className={classes.iconStyle}></img>} onDragStart={(event) => {onDragStart(event, JSON.stringify(insideData)); handleDragEnd()}} className={classes.listStyle}>
-                        <HvTooltip title={insideData.task_name.length > MAX_TASK_NAME && <HvTypography>{insideData.task_name ? insideData.task_name : t('NoTaskFound')}</HvTypography> }>
-                            <HvTypography   className={`${classes.taskName} ${classes.descriptionStyle}`}>{insideData.task_name ? insideData.task_name : t('NoTaskFound')} </HvTypography> 
-                        </HvTooltip>
-                        {insideData.description !== "" &&
-                          <div className={classes.descriptionListStyle} onMouseMove={() => setTooltipVisibility(true)}>
-                            <HvTooltip
-                              placement="bottom"
-                              title={ tooltipVisibility 
-                                && insideData.description.length > MAX_TASK_DESCRIPTION_LENGTH &&
-                                <HvTypography className={classes.descriptionStyle}>
-                                  {insideData.description}
+              {Object.keys(resourceData).length !== 0 &&
+                Object.values(resourceData.study_resource_group).map(
+                  (data, index) => (
+                    <HvAccordion
+                      id={"item1" + [index]}
+                      label={data?.name}
+                      headingLevel={3}
+                      className={classes.accodionStyle}
+                      defaultExpanded={true}
+                    >
+                      <HvListContainer
+                        interactive
+                        condensed
+                        className={classes.listPostion}
+                      >
+                        {data?.tasks?.length !== 0 ? (
+                          data?.tasks?.map((insideData) => (
+                            <>
+                              <HvListItem
+                                draggable
+                                startAdornment={
+                                  <img
+                                    src={ICONS.COMPUTINGTASK}
+                                    className={classes.iconStyle}
+                                  ></img>
+                                }
+                                onDragStart={(event) => {
+                                  onDragStart(
+                                    event,
+                                    JSON.stringify(insideData)
+                                  );
+                                  handleDragEnd();
+                                }}
+                                className={classes.listStyle}
+                              >
+                                <HvTooltip
+                                  title={
+                                    insideData.task_name.length >
+                                      MAX_TASK_NAME && (
+                                      <HvTypography>
+                                        {insideData.task_name
+                                          ? insideData.task_name
+                                          : t("NoTaskFound")}
+                                      </HvTypography>
+                                    )
+                                  }
+                                >
+                                  <HvTypography
+                                    className={`${classes.taskName} ${classes.descriptionStyle}`}
+                                  >
+                                    {insideData.task_name
+                                      ? insideData.task_name
+                                      : t("NoTaskFound")}{" "}
+                                  </HvTypography>
+                                </HvTooltip>
+                                {insideData.description !== "" && (
+                                  <div
+                                    className={classes.descriptionListStyle}
+                                    onMouseMove={() =>
+                                      setTooltipVisibility(true)
+                                    }
+                                  >
+                                    <HvTooltip
+                                      placement="bottom"
+                                      title={
+                                        tooltipVisibility &&
+                                        insideData.description.length >
+                                          MAX_TASK_DESCRIPTION_LENGTH && (
+                                          <HvTypography
+                                            className={classes.descriptionStyle}
+                                          >
+                                            {insideData.description}
+                                          </HvTypography>
+                                        )
+                                      }
+                                    >
+                                      <HvTypography
+                                        variant="vizText"
+                                        className={classes.descriptionStyle}
+                                      >
+                                        {insideData.description}
+                                      </HvTypography>
+                                    </HvTooltip>
+                                  </div>
+                                )}
+                                <HvTypography
+                                  variant="normalText"
+                                  className={classes.versionName}
+                                >
+                                  {t("version")}{" "}
+                                  {insideData.version
+                                    ? insideData.version
+                                    : t("NoTaskFound")}{" "}
                                 </HvTypography>
-                              }
-                            >
-                              <HvTypography  variant="vizText" className={classes.descriptionStyle}>
-                                {insideData.description}
-                              </HvTypography>
-                            </HvTooltip>
-                          </div>}
-                          <HvTypography variant="normalText" className={classes.versionName}>{t('version')} {insideData.version ? insideData.version : t('NoTaskFound')} </HvTypography>
-                          </HvListItem>
-                      </>
-                    )) :
-                      <div className={classes.headerContent} >
-                        <Info />
-                        <HvLabel>{`${t('NoTaskFound')} ${data?.name}`}</HvLabel>
-                      </div>}
-                  </HvListContainer>
-                </HvAccordion>
-              ))}
+                              </HvListItem>
+                            </>
+                          ))
+                        ) : (
+                          <div className={classes.headerContent}>
+                            <Info />
+                            <HvLabel>{`${t("NoTaskFound")} ${
+                              data?.name
+                            }`}</HvLabel>
+                          </div>
+                        )}
+                      </HvListContainer>
+                    </HvAccordion>
+                  )
+                )}
             </HvContainer>
           </>
-        }
-      </HvPanel >
-    </aside >
+        )}
+      </HvPanel>
+    </aside>
   );
 };
 

@@ -1,10 +1,11 @@
-import { makeStyles } from '@mui/styles'
+import { makeStyles } from "@mui/styles";
+import { HvContainer } from "@hitachivantara/uikit-react-core";
+import Popper from "@mui/material/Popper";
 import {
-  HvContainer,
-} from "@hitachivantara/uikit-react-core";
-import Popper from '@mui/material/Popper';
-import {
-  SIMPLE_POPPER, FLIP, RIGHT_START, VIEWPORT
+  SIMPLE_POPPER,
+  FLIP,
+  RIGHT_START,
+  VIEWPORT,
 } from "./../../core/constants";
 const useStyles = makeStyles((theme) => ({
   panel: {
@@ -13,12 +14,12 @@ const useStyles = makeStyles((theme) => ({
     height: "auto",
     padding: "20px",
     "& .HvCheckBoxGroup-root": {
-      width: "100%"
-    }
+      width: "100%",
+    },
   },
   popperStyle: {
-    boxShadow: `0 2px 12px ${theme.hv.palette.shadow.shad1}`
-  }
+    boxShadow: `0 2px 12px ${theme.hv.palette.shadow.shad1}`,
+  },
 }));
 
 function PopperComponent(props) {
@@ -40,12 +41,12 @@ function PopperComponent(props) {
             rootBoundary: { VIEWPORT },
             padding: 8,
           },
-        }]}>
-      <HvContainer className={pageStyles.panel}>
-        {props.children}
-      </HvContainer>
+        },
+      ]}
+    >
+      <HvContainer className={pageStyles.panel}>{props.children}</HvContainer>
     </Popper>
-  )
+  );
 }
 
 export default PopperComponent;

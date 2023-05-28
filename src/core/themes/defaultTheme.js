@@ -14,9 +14,9 @@ export const defaultAppTheme = {
         atmo7: "#f7f7f7",
         atmo8: "#999999"
       },
-      semantic:{
-        sema21:"#2D825D",
-        sema1:"#3C840D",
+      semantic: {
+        sema21: "#2D825D",
+        sema1: "#3C840D",
         sema3: "#F9C846",
         hover: {
           sema1: "#31660e",
@@ -26,7 +26,7 @@ export const defaultAppTheme = {
       base: {
         base3: "#3c3c3c",
       },
-      shadow:{
+      shadow: {
         shad2: "rgba(32,84,164,1)"
       },
       viz: {

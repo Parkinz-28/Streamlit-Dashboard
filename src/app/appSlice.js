@@ -5,9 +5,9 @@ const initialState = {
     application: [],
     projects: [],
     studies: [],
-  }
+}
 
-  export const appSlice = createSlice({
+export const appSlice = createSlice({
     name: 'appPrivileges',
     initialState,
     reducers: {
@@ -24,10 +24,10 @@ const initialState = {
                     state.studies.push(privilege)
                 }
             });
-      }
+        }
     },
-  });
-  
+});
+
 export const { setPrivileges } = appSlice.actions;
-  
+
 export default appSlice.reducer;

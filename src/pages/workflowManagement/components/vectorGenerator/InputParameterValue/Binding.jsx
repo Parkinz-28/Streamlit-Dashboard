@@ -1,6 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from "react-i18next";
 import {
   HvButton,
   HvTooltip,
@@ -67,8 +67,9 @@ const Binding = (props) => {
     setOpenConfirmationDialog,
     closingBindingPopup,
     boundedVectorValue,
-    showError, setShowError,
-    handleSnackClose
+    showError,
+    setShowError,
+    handleSnackClose,
   } = useBinding(props);
 
   return (
@@ -103,12 +104,11 @@ const Binding = (props) => {
           category="ghost"
           startIcon={<img src={ICONS.BIND} />}
           onClick={(evt) => {
-            if(paramterType == FLOAT) {
+            if (paramterType == FLOAT) {
               onDataBindingIconClick(evt, parameterName, index);
             } else {
               setShowError(true);
             }
-            
           }}
           className={classes.bindingIconButtonStyles}
         ></HvButton>
@@ -142,7 +142,7 @@ const Binding = (props) => {
         setOpenDataBindingDialog={setDataBindingPopup}
         path={boundedPath}
         modelData={props.modelData}
-        handleIsDirty={()=>{}}
+        handleIsDirty={() => {}}
         inputMetaData={props.inputMetaData}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
@@ -157,12 +157,14 @@ const Binding = (props) => {
           messageId={t("WorkspaceDirtyWarningMsg")}
         />
       )}
-      {showError && <SnackBarView
+      {showError && (
+        <SnackBarView
           openSnack={showError}
           handleSnackClose={handleSnackClose}
           snackMessage={t("NotSupportedDataBinding")}
-          variant={'error'}
-        />}
+          variant={"error"}
+        />
+      )}
     </>
   );
 };

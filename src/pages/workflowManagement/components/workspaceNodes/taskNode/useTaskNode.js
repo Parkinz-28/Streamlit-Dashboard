@@ -1,19 +1,19 @@
 import { useEffect, useState } from "react";
 import { GET_NODE_STATUS_ID } from "../../../../../core/services/dataService/workSpace/subscription.js";
 import { useSubscription } from "@apollo/client";
-import { CLICK_AWAY,NODE_TASK } from "../../../../../core/constants";
+import { CLICK_AWAY, NODE_TASK } from "../../../../../core/constants";
 import { useSelector } from "react-redux";
 
 const useTaskNode = (props) => {
-  
+
   const [open, setOpen] = useState(false);
-  const [anchorEl, setAnchorEl] = useState(null);  
+  const [anchorEl, setAnchorEl] = useState(null);
   const [disabled, setDisabled] = useState(true);
   const [initialText, setInitialText] = useState("");
   const [openSnack, setOpenSnack] = useState(false);
   const [border, showBorder] = useState(false);
   const [text, setText] = useState(props?.data?.label)
-  const [snackMessage,setSnackMessage] = useState("")
+  const [snackMessage, setSnackMessage] = useState("")
 
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const { data: statusData, loading: statusLoading } = useSubscription(GET_NODE_STATUS_ID, {
@@ -22,7 +22,7 @@ const useTaskNode = (props) => {
       "task_instance_id": parseInt(props.id)
     }
   });
- 
+
   useEffect(() => {
     if (!statusLoading && statusData) {
       if (statusData?.task_instance_execution?.length > 0) {
@@ -30,11 +30,11 @@ const useTaskNode = (props) => {
       }
     }
   }, [statusData, statusLoading]);
-  
+
   useEffect(() => {
     setInitialText(text)
   }, []);
-  
+
   const handleKeyDown = event => {
     if (event.keyCode === 13) {
       event.preventDefault();
@@ -71,7 +71,7 @@ const useTaskNode = (props) => {
       props?.data?.setTaskNodeText(text)
     }
     //if someone edit the name save bitton will open
-    if(text !== initialText ){
+    if (text !== initialText) {
       props?.data?.setSaveButton(false)
     }
     showBorder(false)
@@ -108,8 +108,9 @@ const useTaskNode = (props) => {
     setAnchorEl(event.currentTarget);
     setOpen(false);
   };
-  
-  return { statusData, statusLoading, open, anchorEl, handleClickInfoLeave, handleClickInfoEnter, disabled,
+
+  return {
+    statusData, statusLoading, open, anchorEl, handleClickInfoLeave, handleClickInfoEnter, disabled,
     setDisabled,
     initialText,
     setInitialText,

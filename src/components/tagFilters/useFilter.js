@@ -23,8 +23,8 @@ const useFilter = () => {
 	*/
 	const addButtonClick = () => {
 		setShowContextMenu(!showContextMenu);
-		if(!showContextMenu){
-			setShowPoppers({...initialPoppersState});
+		if (!showContextMenu) {
+			setShowPoppers({ ...initialPoppersState });
 			setSelectedTagIndex();
 			setSelectedTagName();
 		}
@@ -43,7 +43,7 @@ const useFilter = () => {
 	*	showing users Popper
 	*/
 	const usersClick = (event) => {
-		if(showPoppers.users){
+		if (showPoppers.users) {
 			showFilter(event, null);
 			setShowPoppers({ ...initialPoppersState, users: false });
 		} else {
@@ -56,7 +56,7 @@ const useFilter = () => {
 	*	showing state Popper
 	*/
 	const stateClick = (event) => {
-		if(showPoppers.state){
+		if (showPoppers.state) {
 			showFilter(event, null)
 			setShowPoppers({ ...initialPoppersState, state: false })
 		} else {
@@ -69,7 +69,7 @@ const useFilter = () => {
 	*	showing date Popper
 	*/
 	const dateClick = (event) => {
-		if(showPoppers.date){
+		if (showPoppers.date) {
 			showFilter(event, null)
 			setShowPoppers({ ...initialPoppersState, date: false })
 		} else {
@@ -82,12 +82,12 @@ const useFilter = () => {
 	*	showing tags Poppers
 	*/
 	const tagItemsClick = (event, value, tagName) => {
-		if(selectedTagIndex === value){
+		if (selectedTagIndex === value) {
 			showFilter(event, null)
 			setShowPoppers({ ...initialPoppersState, tag: false })
 			setSelectedTagIndex()
 			setSelectedTagName("")
-		}else {
+		} else {
 			showFilter(event, TAGS_CONTAINER)
 			setSelectedTagIndex(value)
 			setSelectedTagName(tagName)
@@ -97,25 +97,25 @@ const useFilter = () => {
 
 	const clearAllFilter = (clearData) => {
 		clearData({
-            users: [],
-            states: [],
-            date: {},
-            ProjectTags: {},
-            StudyTags: {}
-        })
+			users: [],
+			states: [],
+			date: {},
+			ProjectTags: {},
+			StudyTags: {}
+		})
 		setShowContextMenu(false);
 	}
 
 	const toggleContextMenu = (evt, open) => {
-		if(evt === null) return;
+		if (evt === null) return;
 		setApplyHandler(true)
 		setAnchorEl(null);
-		setShowPoppers({...initialPoppersState});
-		if(!open) setApplyHandler(false)
+		setShowPoppers({ ...initialPoppersState });
+		if (!open) setApplyHandler(false)
 	}
 
 	const tagsTextClick = (event) => {
-		setShowPoppers({...initialPoppersState});
+		setShowPoppers({ ...initialPoppersState });
 		showFilter(event, null);
 		setSelectedTagIndex();
 		setSelectedTagName("");
@@ -129,7 +129,7 @@ const useFilter = () => {
 		showPoppers,
 		selectedTagIndex,
 		addButtonClick,
-		usersClick,	
+		usersClick,
 		stateClick,
 		dateClick,
 		tagItemsClick,

@@ -11,14 +11,14 @@ import { handleLogout } from "../../core/services/authService/authService";
 
 const useNoAccess = () => {
     const { instance } = useMsal();
-	
+
     /**
      * Logout the application and navigate back to login page
      */
     const handleLogoutApp = () => {
         handleLogout(instance);
     }
-	
+
 
     return { handleLogoutApp };
 };

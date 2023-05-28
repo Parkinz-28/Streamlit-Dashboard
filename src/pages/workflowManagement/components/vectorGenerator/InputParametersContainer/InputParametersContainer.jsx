@@ -44,7 +44,7 @@ const useStyles = makeStyles((theme) => ({
     height: "13px",
   },
   hasErrorStyle: {
-    marginTop: '3px',
+    marginTop: "3px",
     "& .HvEmptyState-messageContainer": {
       color: theme.hv.palette.accent.acce3,
       marginLeft: "5px",
@@ -56,8 +56,8 @@ const useStyles = makeStyles((theme) => ({
   parameterSettings: {
     marginBottom: "10px",
   },
-  addBtnCss:{
-    marginLeft: "8px"
+  addBtnCss: {
+    marginLeft: "8px",
   },
 }));
 
@@ -74,7 +74,7 @@ const InputParametersContainer = (props) => {
   const setVectorGeneratorSource = props.setVectorGeneratorSource;
   const setInputMetaData = props.setInputMetaData;
   const validateInput = props.validateInput;
-  const onRemoveParameterInput=props.onRemoveParameterInput;
+  const onRemoveParameterInput = props.onRemoveParameterInput;
   const sourceParameterNames = Object.keys(vectorGeneratorSource);
   const proptsInputParameterWithType = props.proptsInputParameterWithType;
   const Parameters = sourceParameterNames.map((parameterName, index) => {
@@ -95,10 +95,10 @@ const InputParametersContainer = (props) => {
         (parameterValue, index) => {
           const isBinding = parameterValue.toString().includes("[[");
           let paramterType = FLOAT;
-          let parameterTypeObj = proptsInputParameterWithType.filter((item)=>{
-            return item.name===parameterName
+          let parameterTypeObj = proptsInputParameterWithType.filter((item) => {
+            return item.name === parameterName;
           });
-          if(parameterTypeObj.length) {
+          if (parameterTypeObj.length) {
             paramterType = parameterTypeObj[0].type;
           }
           const displayValue = isBinding
@@ -126,7 +126,9 @@ const InputParametersContainer = (props) => {
                 modelInput={props.modelInput}
                 modelData={props.modelData}
                 setSearchParams={props.setSearchParams}
-                handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
+                handleShowHideVectorGenerator={
+                  props.handleShowHideVectorGenerator
+                }
                 onRemoveParameterInput={onRemoveParameterInput}
                 isFormDirty={props.isFormDirty}
                 updateAllInputsValidations={props.updateAllInputsValidations}
@@ -167,7 +169,7 @@ const InputParametersContainer = (props) => {
             <HvButton
               id={"addbtn" + parameterName}
               category="ghost"
-              startIcon={<Add className={classes.addBtnCss}/>}
+              startIcon={<Add className={classes.addBtnCss} />}
               className={classes.addParameterBtn}
               onClick={(evt) => props.onAddParameterInput(parameterName)}
             ></HvButton>

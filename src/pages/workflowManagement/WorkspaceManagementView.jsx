@@ -6,60 +6,79 @@ import { HvLoading } from "@hitachivantara/uikit-react-core";
 import { projectStatus } from "../../core/enums";
 
 const useStyles = makeStyles((theme) => ({
-	mainWrapper: {
-		height: 'calc(100vh - 50px)',
-	},
-	loaderContainerPostion: {
-		position: "fixed",
+  mainWrapper: {
+    height: "calc(100vh - 50px)",
+  },
+  loaderContainerPostion: {
+    position: "fixed",
     top: "50%",
-    left: "50%"
-  }
+    left: "50%",
+  },
 }));
 
 function WorkspaceManagementView(props) {
-	const { node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading, isPublished, setIsPublished,
-		isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, searchParams, setSearchParams, currentProjectStatus, initialWorkspaceState, workspaceloading } = useWorkspaceManagement(props);// Gets a data to be rendered on UI and UI event handlers
-	const classes = useStyles();
+  const {
+    node,
+    handleNodeSelection,
+    handleStudyChange,
+    handleStageChange,
+    studyId,
+    stage,
+    selectedStudies,
+    currentWorkspace,
+    setCurrentWorkspace,
+    projectloading,
+    isPublished,
+    setIsPublished,
+    isWorkSpaceSavedOrNot,
+    setWorkSpaceState,
+    studyFlag,
+    setStudyFlag,
+    searchParams,
+    setSearchParams,
+    currentProjectStatus,
+    initialWorkspaceState,
+    workspaceloading,
+  } = useWorkspaceManagement(props); // Gets a data to be rendered on UI and UI event handlers
+  const classes = useStyles();
 
-	return (
-		<>
-			{projectloading || workspaceloading ? <HvLoading  className={classes.loaderContainerPostion} /> :
-				<div className={classes.mainWrapper} >
-					<WorkSpaceCanvas
-						ableLock={false}
-						setStudyId={handleStudyChange}
-						setStage={handleStageChange}
-						studyId={studyId}
-						stage={stage}
-						selectedNode={node}
-						selectedStudies={selectedStudies}
-						currentWorkspace={currentWorkspace}
-						setCurrentWorkspace={setCurrentWorkspace}
-						nodeSelection={handleNodeSelection}
-						saveButton={isWorkSpaceSavedOrNot}
-						setSaveButton={setWorkSpaceState}
-						studyFlag={studyFlag}
-						setStudyFlag={setStudyFlag}
-						searchParams={searchParams}
-						setSearchParams={setSearchParams}
-						isProjectArchived={currentProjectStatus === projectStatus.ARCHIVED}
-						isPublished={isPublished}
-						initialWorkspaceState={initialWorkspaceState}
-						setIsPublished={setIsPublished}
-					/>
-				</div>
-			}
-		</>
-	);
-};
+  return (
+    <>
+      {projectloading || workspaceloading ? (
+        <HvLoading className={classes.loaderContainerPostion} />
+      ) : (
+        <div className={classes.mainWrapper}>
+          <WorkSpaceCanvas
+            ableLock={false}
+            setStudyId={handleStudyChange}
+            setStage={handleStageChange}
+            studyId={studyId}
+            stage={stage}
+            selectedNode={node}
+            selectedStudies={selectedStudies}
+            currentWorkspace={currentWorkspace}
+            setCurrentWorkspace={setCurrentWorkspace}
+            nodeSelection={handleNodeSelection}
+            saveButton={isWorkSpaceSavedOrNot}
+            setSaveButton={setWorkSpaceState}
+            studyFlag={studyFlag}
+            setStudyFlag={setStudyFlag}
+            searchParams={searchParams}
+            setSearchParams={setSearchParams}
+            isProjectArchived={currentProjectStatus === projectStatus.ARCHIVED}
+            isPublished={isPublished}
+            initialWorkspaceState={initialWorkspaceState}
+            setIsPublished={setIsPublished}
+          />
+        </div>
+      )}
+    </>
+  );
+}
 
 // Prop Type and Default props are must for all the components going to be implemented in Gridstar
 
-WorkspaceManagementView.propTypes = {
-}
-WorkspaceManagementView.defaultProps = {
-
-}
-
+WorkspaceManagementView.propTypes = {};
+WorkspaceManagementView.defaultProps = {};
 
 export default WorkspaceManagementView;

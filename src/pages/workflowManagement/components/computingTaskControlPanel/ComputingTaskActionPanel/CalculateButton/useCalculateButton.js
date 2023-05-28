@@ -11,8 +11,8 @@ import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "../../../../..
 import { useMutation } from "@apollo/client";
 import { cleanInput } from "../../../../../../core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
-import { useDispatch} from 'react-redux';
-import {setNodeExecutionStatus } from "../../../../useWorkspaceManagementSlice";
+import { useDispatch } from 'react-redux';
+import { setNodeExecutionStatus } from "../../../../useWorkspaceManagementSlice";
 const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
@@ -30,21 +30,21 @@ const useCalculateButton = (props) => {
   const [NewCalculation] = useMutation(SAVE_DRAFT_NEW_CALCULATION);
   const dispatch = useDispatch();
 
-  useEffect(()=>{
-    if(props?.executionStatus == taskExecutionStatus.Success
-      || props?.executionStatus == taskExecutionStatus.Failed || props?.executionStatus == taskExecutionStatus.NotExecuted){
+  useEffect(() => {
+    if (props?.executionStatus == taskExecutionStatus.Success
+      || props?.executionStatus == taskExecutionStatus.Failed || props?.executionStatus == taskExecutionStatus.NotExecuted) {
       setCalculating(false);
-    }else if (props?.executionStatus == taskExecutionStatus.Queued
-      || props?.executionStatus == taskExecutionStatus.Calculating){
+    } else if (props?.executionStatus == taskExecutionStatus.Queued
+      || props?.executionStatus == taskExecutionStatus.Calculating) {
       setCalculating(true);
     } else {
       setCalculating(false);
     }
     setExecutionStatus(props?.executionStatus);
     dispatch(setNodeExecutionStatus(props?.executionStatus));
-    if(props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed){
+    if (props.executionStatus === taskExecutionStatus.Success || props.executionStatus === taskExecutionStatus.Failed) {
       props.setNewCalculateButtonVisible(true);
-    }else{
+    } else {
       props.setNewCalculateButtonVisible(false);
     }
   }, [props?.executionStatus]);
@@ -93,7 +93,7 @@ const useCalculateButton = (props) => {
   }
 
   const onCalculate = useCallback(() => {
-    let  inputMetaData =  formatInputMetaData(props.inputMetaData);
+    let inputMetaData = formatInputMetaData(props.inputMetaData);
     const payload = {
       "workspaceId": props.workspaceId,
       "taskInstanceId": props.taskInstanceId,
@@ -104,7 +104,7 @@ const useCalculateButton = (props) => {
     props.setShowOutputToggle(false);
     setExecutionStatus(taskExecutionStatus.Initiated);
     dispatch(setNodeExecutionStatus('Initiated'));
-    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify( props.modelData?.input)),true);
+    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify(props.modelData?.input)), true);
     payload["executionInputJson"] = cleanedInputData;
     getToken(instance, sasApiRequest).then((data) => {
       const token = data?.accessToken;
@@ -131,9 +131,9 @@ const useCalculateButton = (props) => {
 
   const onDownloadClick = (item) => {
     setSelectOption(item.name);
-    if(item.name == EXPORT_TO_CSV){
+    if (item.name == EXPORT_TO_CSV) {
       setIsDownloadDialogOpened(true);
-    }else if(item.name == DOWNLOAD_ASSETS){
+    } else if (item.name == DOWNLOAD_ASSETS) {
       setIsAssetDialogOpened(true);
     }
     setIsMenuOpen(false);
@@ -164,7 +164,7 @@ const useCalculateButton = (props) => {
   };
 
   return {
-    handleCancelRunningExecution, handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation,executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, openSnack, variant, snackMessage, handleSnackClose, enableInputControlPanel
+    handleCancelRunningExecution, handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, openSnack, variant, snackMessage, handleSnackClose, enableInputControlPanel
   };
 };
 

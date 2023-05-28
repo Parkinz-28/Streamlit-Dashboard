@@ -16,7 +16,7 @@ export const FILE_SAS_QUERY = gql`
     }
     `;
 
-    export const GET_TAG_NAMES = gql`
+export const GET_TAG_NAMES = gql`
     query SearchTagNames($tagName: String!) {
         tagged(where: {name: {_ilike: $tagName}}, distinct_on: name) {
           name
@@ -24,15 +24,15 @@ export const FILE_SAS_QUERY = gql`
     }
     `;
 
-    export const GET_TAG_VALUES = gql`
+export const GET_TAG_VALUES = gql`
     query SearchTagValues($tagName: String!, $tagValueSearchText: String!) {
         tagged(where: {name: {_ilike: $tagName}, value: {_ilike: $tagValueSearchText}}, distinct_on: value) {
          value
         }
     }
     `;
-    
-    export const GET_COUNTRIES = gql `
+
+export const GET_COUNTRIES = gql`
     query MyQuery {
         country(order_by: {country_name: asc}) {
           country_name

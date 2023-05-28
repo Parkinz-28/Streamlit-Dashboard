@@ -23,7 +23,7 @@ const useNewMemberDialog = (props) => {
 
     const { t } = useTranslation();
     const [addMember] = useMutation(ADD_MEMBER);
-      
+
     /**
      * Schema to display validation message
      */
@@ -51,13 +51,13 @@ const useNewMemberDialog = (props) => {
             setUserResults();
         }
     }, [userResults, errors]);
-        
+
     /**
      * Search event to clear the input after selecting from auto suggestions
      * @param {*} _evt 
      * @param {*} val 
      */
-    const handleSearch = (_evt, val) => {        
+    const handleSearch = (_evt, val) => {
         setFilterValue([]);
         setUserResults();
     };
@@ -90,7 +90,7 @@ const useNewMemberDialog = (props) => {
      * @param {*} value 
      */
     const onSubmit = (value) => {
-        if(isSaveinProcess) {
+        if (isSaveinProcess) {
             return;
         }
         setIsSaveinProcess(true);
@@ -109,7 +109,7 @@ const useNewMemberDialog = (props) => {
             props.refresh(false, ERROR);
         });
     }
-    
+
     /**
      * Function to hide the opened new member dialog window
      */
@@ -147,16 +147,16 @@ const useNewMemberDialog = (props) => {
         clearErrors();
     }
 
-  /**
-   * Function to display error message
-   */
+    /**
+     * Function to display error message
+     */
     const parseStatus = (name) => {
         return errors?.[name] ? INVALID : VALID;
     };
 
-  /**
-   * Function to display error message
-   */
+    /**
+     * Function to display error message
+     */
     const parseStatusMessage = (name) => {
         return errors?.[name]?.message ? t("AddMemberError") : "";
     };

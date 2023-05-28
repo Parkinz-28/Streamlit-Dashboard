@@ -1,162 +1,240 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from "react-i18next";
 import { HvButton, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
 import { Download, Play, Report, Add } from "@hitachivantara/uikit-react-icons";
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
 import { taskExecutionStatus } from "../../../../../../core/enums";
-import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, MMT_TASKID, AC_DC_ARRESTOR_GROUP_IDS } from "core/constants";
+import {
+  EXPORT_TO_CSV,
+  DOWNLOAD_ASSETS,
+  MMT_TASKID,
+  AC_DC_ARRESTOR_GROUP_IDS,
+} from "core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import { SnackBarView } from "../../../../../../components";
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes } from "styled-components";
 import { useTheme } from "@mui/styles";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
 
 function CalculateButton(props) {
-    const { t } = useTranslation();
-    const { handleCalculate, calculating, 
-        handleCancelCalculate, 
-        openConfirmationDialog, 
-        setConfirmationDialog, 
-        handleSaveConfirmation, 
-        executionStatus, 
-        isDownloadDialogOpened, 
-        setIsDownloadDialogOpened, 
-        onDownloadClick, 
-        onDownloadCloseClick, 
-        closeDownload, 
-        selectOption, 
-        setSelectOption, 
-        isAssetDialogOpened, 
-        setIsAssetDialogOpened, 
-        closeAsset, openSnack, 
-        variant,
-        snackMessage, 
-        handleSnackClose,
-        handleCancelRunningExecution,
-        enableInputControlPanel
-     } = useCalculateButton(props);
-        const theme = useTheme();
-    
-        const SpinnerAnimation = keyframes`
+  const { t } = useTranslation();
+  const {
+    handleCalculate,
+    calculating,
+    handleCancelCalculate,
+    openConfirmationDialog,
+    setConfirmationDialog,
+    handleSaveConfirmation,
+    executionStatus,
+    isDownloadDialogOpened,
+    setIsDownloadDialogOpened,
+    onDownloadClick,
+    onDownloadCloseClick,
+    closeDownload,
+    selectOption,
+    setSelectOption,
+    isAssetDialogOpened,
+    setIsAssetDialogOpened,
+    closeAsset,
+    openSnack,
+    variant,
+    snackMessage,
+    handleSnackClose,
+    handleCancelRunningExecution,
+    enableInputControlPanel,
+  } = useCalculateButton(props);
+  const theme = useTheme();
+
+  const SpinnerAnimation = keyframes`
             to {
                 transform: rotate(360deg);
             }
         `;
-    
-        const Spinner = styled.div`
-            position: relative;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            border: 2px solid ${theme.hv.palette.atmosphere.atmo4};
-            animation: ${SpinnerAnimation} 0.8s linear infinite;
-            &::after {
-                content: "";
-                box-sizing: box-border;
-                position: absolute;
-                left: 0;
-                top: 0;
-                background: ${theme.hv.palette.accent.acce1};
-                width: 10px;
-                height: 10px;
-                transform: translate(-50%, 50%);
-                border-radius: 50%;
-            }
-            &::before {
-                content: "";
-                position: absolute;
-                background: ${theme.hv.palette.accent.acce1};
-                width: 8px;
-                height: 8px;
-                left: 50%;
-                top: 50%;
-                transform: translate(-50%,-50%);
-                border-radius: 50%;
-            }
-        `;
-    
-    const useStyles = makeStyles((theme) => ({
-        splitter: {
-            borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-            margin: "0 5px",
-            padding: 0,
-            minWidth: 2
-        }
-    }));
-    const classes = useStyles();
-    const getExecutionMessage = (executionStatus) => {
-        let message = "";
-        switch (executionStatus) {
-            case taskExecutionStatus.Initiated:
-                message = t('Initiated');
-                break;
-            case taskExecutionStatus.FailedToInitiate:
-                message = t('FailedToInitiate');
-                break;
-            case taskExecutionStatus.Queued:
-                message = t('Queued');
-                break;
-            case taskExecutionStatus.Calculating:
-                message = t('Calculating');
-                break;
-            case taskExecutionStatus.Success:
-                message = t('ExecutationSuccess');
-                break;
-            case taskExecutionStatus.Failed:
-                message = t('ExecutationFailed');
-                break;
-        }
-        return message;
-    };
 
-    return (
+  const Spinner = styled.div`
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid ${theme.hv.palette.atmosphere.atmo4};
+    animation: ${SpinnerAnimation} 0.8s linear infinite;
+    &::after {
+      content: "";
+      box-sizing: box-border;
+      position: absolute;
+      left: 0;
+      top: 0;
+      background: ${theme.hv.palette.accent.acce1};
+      width: 10px;
+      height: 10px;
+      transform: translate(-50%, 50%);
+      border-radius: 50%;
+    }
+    &::before {
+      content: "";
+      position: absolute;
+      background: ${theme.hv.palette.accent.acce1};
+      width: 8px;
+      height: 8px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+    }
+  `;
+
+  const useStyles = makeStyles((theme) => ({
+    splitter: {
+      borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      margin: "0 5px",
+      padding: 0,
+      minWidth: 2,
+    },
+  }));
+  const classes = useStyles();
+  const getExecutionMessage = (executionStatus) => {
+    let message = "";
+    switch (executionStatus) {
+      case taskExecutionStatus.Initiated:
+        message = t("Initiated");
+        break;
+      case taskExecutionStatus.FailedToInitiate:
+        message = t("FailedToInitiate");
+        break;
+      case taskExecutionStatus.Queued:
+        message = t("Queued");
+        break;
+      case taskExecutionStatus.Calculating:
+        message = t("Calculating");
+        break;
+      case taskExecutionStatus.Success:
+        message = t("ExecutationSuccess");
+        break;
+      case taskExecutionStatus.Failed:
+        message = t("ExecutationFailed");
+        break;
+    }
+    return message;
+  };
+
+  return (
+    <>
+      {!calculating && (
         <>
-            {!calculating && <>
-                {props.newCalculateButtonVisible? <HvButton id="new_calculation" category="ghost" startIcon={<Add/>} aria-label={t("Add")} onClick={enableInputControlPanel}>
-                    {t("NewCalculation")}
-                </HvButton> : <HvButton id="calculate" category="ghost" startIcon={<Play />} aria-label={t("Play")} onClick={handleCalculate} disabled={((props.taskId === MMT_TASKID || AC_DC_ARRESTOR_GROUP_IDS.includes(props?.studyResourceGroupId)) && (executionStatus === taskExecutionStatus.CopiedNotSaved || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.NotSaved))}>
-                    {t("Calculate")} 
-                </HvButton> }
-                <HvButton category="semantic" className={classes.splitter}>
-                </HvButton>
-                {executionStatus === taskExecutionStatus.Success && <HvDropDownMenu
-                    id="download_dropdown"
-                    keepOpened={false}
-                    dataList={[{ label: t("DownloadAssets"), name: DOWNLOAD_ASSETS, icon: <Download  />}, { label: t("ExportToCSV"), name: EXPORT_TO_CSV, icon: <Report /> }]}
-                    value={selectOption}
-                    onContainerCreation={""}
-                    onClick={(e, item) => {
-                        onDownloadClick(item)
-                    }}
-                />
-                }
-            </>
-            }
-            {calculating &&
-                <>
-                {executionStatus == taskExecutionStatus.Calculating && <Spinner />}
-                <HvButton id={getExecutionMessage(executionStatus)} category="semantic">
-                    {getExecutionMessage(executionStatus)}
-                </HvButton>
-                {executionStatus == taskExecutionStatus.Calculating && <HvButton id="cancel" onClick={() => {
-                    handleCancelRunningExecution();
-                }} category="semantic">
-                    { t("Cancel")}
-                </HvButton>}
-                </>
-            }
-            {openConfirmationDialog && <ConfirmationDialogView defaultButton={true} onConfirmation={handleSaveConfirmation} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={t("UnSavedCanvas")} />}
-            {isDownloadDialogOpened && <ExportToCSV modelData={props.modelData} taskName={props.taskName} openDialog={isDownloadDialogOpened} closeDialog={closeDownload} />}
-            {isAssetDialogOpened && <DownloadAssetDialog openDialog={isAssetDialogOpened} closeDialog={closeAsset} workspaceId={props.workspaceId} taskInstanceId={props.taskInstanceId} fileNames={props.fileNames} taskName={props.taskName}/>}
-            <SnackBarView
-                openSnack={openSnack}
-                handleSnackClose={handleSnackClose}
-                snackMessage={snackMessage}
-                variant={variant}
+          {props.newCalculateButtonVisible ? (
+            <HvButton
+              id="new_calculation"
+              category="ghost"
+              startIcon={<Add />}
+              aria-label={t("Add")}
+              onClick={enableInputControlPanel}
+            >
+              {t("NewCalculation")}
+            </HvButton>
+          ) : (
+            <HvButton
+              id="calculate"
+              category="ghost"
+              startIcon={<Play />}
+              aria-label={t("Play")}
+              onClick={handleCalculate}
+              disabled={
+                (props.taskId === MMT_TASKID ||
+                  AC_DC_ARRESTOR_GROUP_IDS.includes(
+                    props?.studyResourceGroupId
+                  )) &&
+                (executionStatus === taskExecutionStatus.CopiedNotSaved ||
+                  executionStatus === taskExecutionStatus.Uninitialized ||
+                  executionStatus === taskExecutionStatus.NotSaved)
+              }
+            >
+              {t("Calculate")}
+            </HvButton>
+          )}
+          <HvButton category="semantic" className={classes.splitter}></HvButton>
+          {executionStatus === taskExecutionStatus.Success && (
+            <HvDropDownMenu
+              id="download_dropdown"
+              keepOpened={false}
+              dataList={[
+                {
+                  label: t("DownloadAssets"),
+                  name: DOWNLOAD_ASSETS,
+                  icon: <Download />,
+                },
+                {
+                  label: t("ExportToCSV"),
+                  name: EXPORT_TO_CSV,
+                  icon: <Report />,
+                },
+              ]}
+              value={selectOption}
+              onContainerCreation={""}
+              onClick={(e, item) => {
+                onDownloadClick(item);
+              }}
             />
+          )}
         </>
-    )
+      )}
+      {calculating && (
+        <>
+          {executionStatus == taskExecutionStatus.Calculating && <Spinner />}
+          <HvButton
+            id={getExecutionMessage(executionStatus)}
+            category="semantic"
+          >
+            {getExecutionMessage(executionStatus)}
+          </HvButton>
+          {executionStatus == taskExecutionStatus.Calculating && (
+            <HvButton
+              id="cancel"
+              onClick={() => {
+                handleCancelRunningExecution();
+              }}
+              category="semantic"
+            >
+              {t("Cancel")}
+            </HvButton>
+          )}
+        </>
+      )}
+      {openConfirmationDialog && (
+        <ConfirmationDialogView
+          defaultButton={true}
+          onConfirmation={handleSaveConfirmation}
+          confirmationMsg={openConfirmationDialog}
+          setConfirmationMsg={setConfirmationDialog}
+          messageId={t("UnSavedCanvas")}
+        />
+      )}
+      {isDownloadDialogOpened && (
+        <ExportToCSV
+          modelData={props.modelData}
+          taskName={props.taskName}
+          openDialog={isDownloadDialogOpened}
+          closeDialog={closeDownload}
+        />
+      )}
+      {isAssetDialogOpened && (
+        <DownloadAssetDialog
+          openDialog={isAssetDialogOpened}
+          closeDialog={closeAsset}
+          workspaceId={props.workspaceId}
+          taskInstanceId={props.taskInstanceId}
+          fileNames={props.fileNames}
+          taskName={props.taskName}
+        />
+      )}
+      <SnackBarView
+        openSnack={openSnack}
+        handleSnackClose={handleSnackClose}
+        snackMessage={snackMessage}
+        variant={variant}
+      />
+    </>
+  );
 }
 export default CalculateButton;

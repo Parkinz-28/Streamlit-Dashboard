@@ -19,26 +19,26 @@ const useDataModelParametersTable = (props, classes) => {
             variant: "Checkbox",
             align: "left",
             style: {
-              borderLeft: "none",
-              padding: 0,
-              width: 34,
-              maxWidth: 34,
+                borderLeft: "none",
+                padding: 0,
+                width: 34,
+                maxWidth: 34,
             },
             Cell: ({ dragHandleProps }) => {
-              return (
-                <HvButton
-                  icon
-                  className={classes.dragBase}
-                  category="ghost"
-                  aria-label="Drag"
-                  {...{ component: "div" }}
-                  {...dragHandleProps}
-                >
-                  <Drag />
-                </HvButton>
-              );
+                return (
+                    <HvButton
+                        icon
+                        className={classes.dragBase}
+                        category="ghost"
+                        aria-label="Drag"
+                        {...{ component: "div" }}
+                        {...dragHandleProps}
+                    >
+                        <Drag />
+                    </HvButton>
+                );
             },
-          }),
+        }),
         hvTextColumn({
             Header: "Title",
             accessor: "display_name",
@@ -56,7 +56,7 @@ const useDataModelParametersTable = (props, classes) => {
                             {cellData.row.original.props.map(prop => {
                                 return (
                                     <div>
-                                        {prop.prop_type == dataModelInputTypeEnum.checkBox && <div style={{marginLeft: "5px"}}>
+                                        {prop.prop_type == dataModelInputTypeEnum.checkBox && <div style={{ marginLeft: "5px" }}>
                                             <HvCheckBox checked disabled />
                                         </div>}
                                         {prop.prop_type == dataModelInputTypeEnum.Number && <div className={classes.inputProperty}>
@@ -69,8 +69,8 @@ const useDataModelParametersTable = (props, classes) => {
                                         {prop.prop_type == dataModelInputTypeEnum.dropdown && <div className={classes.dropdownProperty}>
                                             <HvDropdown
                                                 disabled
-                                                values={prop.options.map(option=>{
-                                                    return {id:option,label:option}
+                                                values={prop.options.map(option => {
+                                                    return { id: option, label: option }
                                                 })}
                                             />
                                         </div>}
@@ -86,7 +86,7 @@ const useDataModelParametersTable = (props, classes) => {
         hvTextColumn({
             id: "secundaryActions",
             variant: "actions",
-            style: {width: 32,},
+            style: { width: 32, },
             Cell: () => {
                 return (
                     <HvDropDownMenu

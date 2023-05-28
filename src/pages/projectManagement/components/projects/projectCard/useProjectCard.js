@@ -267,7 +267,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
    * Displaying expert group popup
    */
   const handleGropus = (label, data) => {
-    const selectedFirstStudy = studiesData?.study?.find((e)=>(e.study_id === data?.selected_studies[0]))
+    const selectedFirstStudy = studiesData?.study?.find((e) => (e.study_id === data?.selected_studies[0]))
     const baseURL = `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}`;
     const selectedGroup = getSelectedGroup(label);
     Navigate({ pathname: `${baseURL}/${selectedGroup}/${selectedFirstStudy?.short_name}` })

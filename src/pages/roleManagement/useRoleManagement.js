@@ -22,23 +22,23 @@ const useRoleManagement = () => {
 	const [getStudyRoleList] = useLazyQuery(GET_ALL_STUDY_ROLE);
 	const [getRoleList] = useLazyQuery(GET_ROLES);
 
-    const [selectedAccess, setSelectedAccess] = useState("Application");
-    const [selectedStudy, setSelectedStudy] = useState();
+	const [selectedAccess, setSelectedAccess] = useState("Application");
+	const [selectedStudy, setSelectedStudy] = useState();
 	const [rolesData, setRolesData] = useState([]);
 	const [roleContent, setRoleContent] = useState("default");
-    const [studiesData, setStudiesData] = useState([]);
+	const [studiesData, setStudiesData] = useState([]);
 	const [showStudies, setShowStudies] = useState(false);
 	const [showNewMemberDialog, setShowNewMemberDialog] = useState(false);
 	const [search, setOnSearch] = useState("");
 	const [refreshData, setRefreshData] = useState(false);
-    const [openSnack, setOpenSnack] = useState(false);
-    const [variant, setVariant] = useState("default");
+	const [openSnack, setOpenSnack] = useState(false);
+	const [variant, setVariant] = useState("default");
 	const [snackMessage, setSnackMessage] = useState("");
 	const [applicationRoles, setApplicationRoles] = useState("");
 	const [studiesRoles, setStudiesRoles] = useState([]);
 	const [studiesPrivileges, setStudiesPrivileges] = useState("");
 	const [isSearched, setIsSearched] = useState(false);
-	
+
 	const { t } = useTranslation();
 
 	const roles = useSelector((appSlice) => appSlice.appPrivileges);
@@ -63,12 +63,12 @@ const useRoleManagement = () => {
 				setRolesData(data.data.role)
 				setRoleContent(data.data.role[0]);
 				setSelectedStudy(study);
-				getSelectStudyPrivileges(study === ROLE_ACCESS_APPLICATION? "" : study);
+				getSelectStudyPrivileges(study === ROLE_ACCESS_APPLICATION ? "" : study);
 			} else {
 				setRolesData([]);
 				setRoleContent({});
 			}
-		})  	
+		})
 	}
 
 	const getSelectStudyPrivileges = (studyData) => {
@@ -86,7 +86,7 @@ const useRoleManagement = () => {
 			setStudiesData(data?.data?.study);
 		});
 	};
-	
+
 	/**
 	 * Click event to show the new member dialog
 	 */
@@ -104,10 +104,10 @@ const useRoleManagement = () => {
 		setIsSearched(!isSearched);
 	}
 
-	const onSearchChange = (e, value)=>{
-		if(value.trim().length === 0){
-		setOnSearch(value);
-		setIsSearched(!isSearched);
+	const onSearchChange = (e, value) => {
+		if (value.trim().length === 0) {
+			setOnSearch(value);
+			setIsSearched(!isSearched);
 		}
 	}
 
@@ -123,16 +123,16 @@ const useRoleManagement = () => {
 	 * @param {*} status 
 	 */
 	const updateExitingList = (status, message) => {
-		if (message === SUCCESS) {	
-			setRefreshData(status);	
-			setShowNewMemberDialog(false);	
-            setVariant(SUCCESS);
-            setSnackMessage(t("AddUserSuccess"));
-            setOpenSnack(true);
+		if (message === SUCCESS) {
+			setRefreshData(status);
+			setShowNewMemberDialog(false);
+			setVariant(SUCCESS);
+			setSnackMessage(t("AddUserSuccess"));
+			setOpenSnack(true);
 		} else {
 			setVariant(ERROR);
 			setSnackMessage(t("AddUserFailed"));
-            setOpenSnack(true);
+			setOpenSnack(true);
 		}
 	}
 
@@ -142,16 +142,16 @@ const useRoleManagement = () => {
 	 */
 	const handleRefreshState = (status) => {
 		setRefreshData(status);
-	}	
+	}
 
 	/**
 	 * Function to handle the close snack bar
 	 */
-    const handleSnackClose = () => {
-        setOpenSnack(false);
-    }  
-	
-	return {selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, openSnack, variant, snackMessage, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, studiesRoles, studiesPrivileges,isSearched, onSearchChange }
+	const handleSnackClose = () => {
+		setOpenSnack(false);
+	}
+
+	return { selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, openSnack, variant, snackMessage, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, studiesRoles, studiesPrivileges, isSearched, onSearchChange }
 };
 
 export default useRoleManagement;

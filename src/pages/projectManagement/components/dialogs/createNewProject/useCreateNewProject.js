@@ -4,7 +4,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
-import { CREATE_PROJECT,EDIT_PROJECT } from "../../../../../core/services/dataService/projects/mutations";
+import { CREATE_PROJECT, EDIT_PROJECT } from "../../../../../core/services/dataService/projects/mutations";
 import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries";
 import {
   INVALID,
@@ -28,7 +28,7 @@ const useCreateNewProject = (props) => {
 
   const [listOfTags, setListOfTags] = useState([]);
   const [name, setName] = useState("");
-  const [shortName,setShortName] =useState("");
+  const [shortName, setShortName] = useState("");
   const [countryList, setCountryList] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState([]);
   const [stations, setListOfStation] = useState([]);
@@ -85,10 +85,10 @@ const useCreateNewProject = (props) => {
   })
   const { data } = useQuery(GET_ALL_STUDY);
   useEffect(() => {
-      countryData.data?.country.map(
-        (data) => {
-          return setCountryList(prevValue => [...prevValue, { label: data.country_name, selected: false }])
-        });    
+    countryData.data?.country.map(
+      (data) => {
+        return setCountryList(prevValue => [...prevValue, { label: data.country_name, selected: false }])
+      });
     if (!loading && data?.study?.length > 0) {
       const studyData = data?.study.map((item, itemIndex) => {
         return { name: item.name + " " + '(' + item.short_name + ')', checked: true, study_id: item.study_id };
@@ -103,19 +103,19 @@ const useCreateNewProject = (props) => {
   }, [stations, studyData]);
 
   useEffect(() => {
-    if(Object.keys(props?.selectedProjectData || {}).length !== 0 && countryList?.length > 0) {
+    if (Object.keys(props?.selectedProjectData || {}).length !== 0 && countryList?.length > 0) {
       setDefaultValue({
         name: props?.selectedProjectData?.project_name,
-        shortName:props?.selectedProjectData?.short_name,
+        shortName: props?.selectedProjectData?.short_name,
         stationName: props?.selectedProjectData?.project_stations.map(i => i.station_name),
         stationCountry: props?.selectedProjectData?.project_stations.map(i => i.country_name)
       })
       setValue(NAME_SCHEMA, props?.selectedProjectData?.project_name);
       setValue(SHORT_NAME_SCHEMA, props?.selectedProjectData?.short_name);
-      props?.selectedProjectData?.project_stations.map((i,index) => setValue("stationName" + index, i.station_name));
-      props?.selectedProjectData?.project_stations.map((i,index) => setValue("stationCountry" + index, i.country_name));
+      props?.selectedProjectData?.project_stations.map((i, index) => setValue("stationName" + index, i.station_name));
+      props?.selectedProjectData?.project_stations.map((i, index) => setValue("stationCountry" + index, i.country_name));
 
-      const stationData = props?.selectedProjectData?.project_stations ;
+      const stationData = props?.selectedProjectData?.project_stations;
       stationData?.map(i => i.station_name)
       const newStations = stationData?.map((item, index) => {
         let tempCountryList = countryData.data?.country.map(
@@ -126,14 +126,14 @@ const useCreateNewProject = (props) => {
           return val.label === item.country_name
         });
         tempCountryList[ind].selected = true;
-        return { stationName: item?.station_name, stationCountry: tempCountryList}
+        return { stationName: item?.station_name, stationCountry: tempCountryList }
       })
       setListOfStation([...newStations]);
     } else {
       setListOfStation([{ stationName: "", stationCountry: '' }, { stationName: "", stationCountry: '' }]);
 
     }
-  },[countryList])
+  }, [countryList])
 
   /**
  * Function to add tag
@@ -162,7 +162,7 @@ const useCreateNewProject = (props) => {
  */
   let schemaDetails = {
     name: yup.string().required(t("ProjectTitleReqMessage")).max(50, t('TitleLimitErrMessage')).trim(),
-    shortName: Object.keys(props?.selectedProjectData || {}).length ? yup.string().required(t("ProjectShortTitleReqMessage")).max(4, t('ShortTitleLimitErrMessage')).trim() : null 
+    shortName: Object.keys(props?.selectedProjectData || {}).length ? yup.string().required(t("ProjectShortTitleReqMessage")).max(4, t('ShortTitleLimitErrMessage')).trim() : null
   };
 
   stations.map((element, index) => {
@@ -212,7 +212,7 @@ const useCreateNewProject = (props) => {
 
     setListOfStation(newStaion);
   };
-  const removeStation = (index) => { 
+  const removeStation = (index) => {
     setListOfStation(
       stations.filter((item, itemIndex) => {
         return index !== itemIndex;
@@ -267,7 +267,7 @@ const useCreateNewProject = (props) => {
       return { ...item, stationCountry: getStationCountry(item.stationCountry) };
     });
     const newStations = newfilteredStation.map((item) => {
-      return { station_name: item.stationName, country_name: item.stationCountry, project_id : props.projectId };
+      return { station_name: item.stationName, country_name: item.stationCountry, project_id: props.projectId };
     });
     return newStations;
   }
@@ -297,7 +297,7 @@ const useCreateNewProject = (props) => {
       event.preventDefault();
       event.target.blur();
     }
-   }
+  }
 
 
   /**
@@ -332,14 +332,14 @@ const useCreateNewProject = (props) => {
    * @param {object} data <store the study form data>
    */
   const onSubmit = (data) => {
-      if (errors.length) {
-        return;
-      }
-      let stationsValue = filteredStations();
-      let studiesId = getFilteredStudyId();
-      let getNewProjectResponse;
-      if (stationsValue?.length >= 2 && studiesId?.length >= 1) {
-        if(isNewProject) {
+    if (errors.length) {
+      return;
+    }
+    let stationsValue = filteredStations();
+    let studiesId = getFilteredStudyId();
+    let getNewProjectResponse;
+    if (stationsValue?.length >= 2 && studiesId?.length >= 1) {
+      if (isNewProject) {
         getNewProjectResponse = createNewProject({
           variables: {
             objects: {
@@ -361,25 +361,25 @@ const useCreateNewProject = (props) => {
             projectid: props.projectId,
             projectname: keyDownValue.length > 0 ? keyDownValue : data.name,
             shortname: data.shortName,
-            objects: 
+            objects:
               stationsValue
           },
         });
         setKeyDownValue('');
       }
-      }
-      getNewProjectResponse.then(
-        (res) => {
-          props.handleCreateProjectDialog(false, true);
-        },
-        (err) => {
-          setVariant(ERROR);
-          const displayErrorMessage = isNewProject ? t("CreateProjectFailedMessage") : t("EditProjectFailedMessage");
-          setSnackMessage(displayErrorMessage)
-          setOpenSnack(true);
-        }
-      );
     }
+    getNewProjectResponse.then(
+      (res) => {
+        props.handleCreateProjectDialog(false, true);
+      },
+      (err) => {
+        setVariant(ERROR);
+        const displayErrorMessage = isNewProject ? t("CreateProjectFailedMessage") : t("EditProjectFailedMessage");
+        setSnackMessage(displayErrorMessage)
+        setOpenSnack(true);
+      }
+    );
+  }
   /**
    * Function to close the popup on cancel button.
    */

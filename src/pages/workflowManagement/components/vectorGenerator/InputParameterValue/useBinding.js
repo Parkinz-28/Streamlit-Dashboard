@@ -49,7 +49,7 @@ const useBinding = (props) => {
         })
         setUnitValue([]);
         setDataBindingPopup(false)
-        props.updateAllInputsValidations({...vectorGeneratorSource,[selectedParameterName]: selectedTaskArray},inputMetaData.aliases)
+        props.updateAllInputsValidations({ ...vectorGeneratorSource, [selectedParameterName]: selectedTaskArray }, inputMetaData.aliases)
     };
 
     const closingBindingPopup = (parameterValue) => {
@@ -108,7 +108,7 @@ const useBinding = (props) => {
         setShowError(false);
     }
 
-    const resetBindingData= () => {
+    const resetBindingData = () => {
         setSelectedIndex('')
         setSelectedParameterName('')
         setBindingItemData({})

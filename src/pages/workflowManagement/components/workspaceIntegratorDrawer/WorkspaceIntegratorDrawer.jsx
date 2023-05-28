@@ -1,10 +1,18 @@
-import { HvDialogTitle, HvTooltip, HvTypography, HvButton, HvPanel, HvListItem, HvTextArea } from "@hitachivantara/uikit-react-core";
+import {
+  HvDialogTitle,
+  HvTooltip,
+  HvTypography,
+  HvButton,
+  HvPanel,
+  HvListItem,
+  HvTextArea,
+} from "@hitachivantara/uikit-react-core";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
-import Divider from '@mui/material/Divider';
+import Divider from "@mui/material/Divider";
 import { ICONS } from "../../../../assets/icons/icons";
-import { useTranslation } from 'react-i18next';
-import {INPUT} from "../../../../core/constants";
+import { useTranslation } from "react-i18next";
+import { INPUT } from "../../../../core/constants";
 import DataModelTable from "../../../../components/dataModel/DataModelTable";
 import useWorkspaceIntegratorDrawer from "./useWorkspaceIntegratorDrawer";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
@@ -16,37 +24,37 @@ const useStyles = makeStyles((theme) => ({
     left: 0,
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
   },
-  latestBorder:{
-    borderRight: `3px solid ${theme.hv.palette.semantic.sema1}`
+  latestBorder: {
+    borderRight: `3px solid ${theme.hv.palette.semantic.sema1}`,
   },
 
-  notLatestBorder:{
-    borderRight: `3px solid ${theme.hv.palette.semantic.sema3}`
+  notLatestBorder: {
+    borderRight: `3px solid ${theme.hv.palette.semantic.sema3}`,
   },
 
-  dialogHeader:{
+  dialogHeader: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    "& .HvDialogTitle-root":{
-      padding: 10
-    }
+    "& .HvDialogTitle-root": {
+      padding: 10,
+    },
   },
 
-  updateInformationMsg:{
+  updateInformationMsg: {
     display: "flex",
     alignItems: "center",
     gap: 10,
   },
 
-  updateInformation:{
+  updateInformation: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
     background: theme.hv.palette.semantic.sema3,
     marginLeft: 15,
     marginRight: 15,
-    paddingLeft: 5
+    paddingLeft: 5,
   },
 
   divider: {
@@ -56,106 +64,163 @@ const useStyles = makeStyles((theme) => ({
   verDivider: {
     marginTop: 5,
     height: 40,
-    marginLeft: 10
+    marginLeft: 10,
   },
 
-  panelStyle:{
+  panelStyle: {
     padding: 0,
     overflowY: "scroll",
-    height: "calc(100vh - 230px)"
+    height: "calc(100vh - 230px)",
   },
 
-  pullBtnStyle:{
+  pullBtnStyle: {
     marginLeft: 15,
-    marginTop: 10
+    marginTop: 10,
   },
 
   loader: {
-    height: "100%"
+    height: "100%",
   },
   releaseNoteWrapper: {
     marginTop: "10px",
     display: "block",
     paddingLeft: "15px",
     marginRight: "15px",
-    marginBottom: "10px"
+    marginBottom: "10px",
   },
   releaseNoteText: {
     fontSize: "12px",
     fontWeight: 600,
     lineHeight: "18px",
   },
-  headerLoader:{
-    marginTop: 15
-  }
+  headerLoader: {
+    marginTop: 15,
+  },
 }));
 
 const WorkspaceIntegratorDrawer = (props) => {
- const classes = useStyles();
- const { t } = useTranslation();
- const {resourceIntLoading, modelData, inputMetaData, setInputMetaData, handlePullClick, errorCounter, 
-  setErrorCounter, checkError, setShowError, showError, hidePullBtn, specificIntDetails, specificIntDataLoading, localCopyLoading} = useWorkspaceIntegratorDrawer(props);
+  const classes = useStyles();
+  const { t } = useTranslation();
+  const {
+    resourceIntLoading,
+    modelData,
+    inputMetaData,
+    setInputMetaData,
+    handlePullClick,
+    errorCounter,
+    setErrorCounter,
+    checkError,
+    setShowError,
+    showError,
+    hidePullBtn,
+    specificIntDetails,
+    specificIntDataLoading,
+    localCopyLoading,
+  } = useWorkspaceIntegratorDrawer(props);
 
- const handleCloseIntegrator = ()=>{
-  props.setOpenIntregtorDrawer(false);
- }
- 
- return (
-    <>  
-    <div className={`${classes.wrapper} ${props?.selectedInegratorBtnData?.is_latest ? classes.latestBorder : classes.notLatestBorder}`}>
-      {specificIntDataLoading ? <HvLoading  className={classes.headerLoader}/> :
-        <> 
-          <div className={classes.dialogHeader}>
-            <HvDialogTitle id="integration-title"  customIcon={<img src={ICONS.INTEGRATOR} />}>
-                {t("integrationTitle")} </HvDialogTitle>
+  const handleCloseIntegrator = () => {
+    props.setOpenIntregtorDrawer(false);
+  };
+
+  return (
+    <>
+      <div
+        className={`${classes.wrapper} ${
+          props?.selectedInegratorBtnData?.is_latest
+            ? classes.latestBorder
+            : classes.notLatestBorder
+        }`}
+      >
+        {specificIntDataLoading ? (
+          <HvLoading className={classes.headerLoader} />
+        ) : (
+          <>
             <div className={classes.dialogHeader}>
-              <HvTypography variant="highlightText">{`${specificIntDetails?.study_name}-V${specificIntDetails?.version_num} ${specificIntDetails?.output_status}`}</HvTypography>
-              <Divider orientation="vertical" flexItem className={classes.verDivider}/>
-              <HvTooltip placement="bottom" title={<HvTypography position="bottom">{t("Close")}</HvTypography>}>
-                  <HvButton startIcon={ <Close
-                      id="closeBtn"
-                      iconSize="S"
-                      />} category="semantic" onClick= {handleCloseIntegrator}/>
-              </HvTooltip>
-            </div>    
-          </div>
-          { !specificIntDetails?.is_latest &&
-            <div className={classes.updateInformation}>
-              <div className={classes.updateInformationMsg}>
+              <HvDialogTitle
+                id="integration-title"
+                customIcon={<img src={ICONS.INTEGRATOR} />}
+              >
+                {t("integrationTitle")}{" "}
+              </HvDialogTitle>
+              <div className={classes.dialogHeader}>
+                <HvTypography variant="highlightText">{`${specificIntDetails?.study_name}-V${specificIntDetails?.version_num} ${specificIntDetails?.output_status}`}</HvTypography>
+                <Divider
+                  orientation="vertical"
+                  flexItem
+                  className={classes.verDivider}
+                />
+                <HvTooltip
+                  placement="bottom"
+                  title={
+                    <HvTypography position="bottom">{t("Close")}</HvTypography>
+                  }
+                >
+                  <HvButton
+                    startIcon={<Close id="closeBtn" iconSize="S" />}
+                    category="semantic"
+                    onClick={handleCloseIntegrator}
+                  />
+                </HvTooltip>
+              </div>
+            </div>
+            {!specificIntDetails?.is_latest && (
+              <div className={classes.updateInformation}>
+                <div className={classes.updateInformationMsg}>
                   <img src={ICONS.WARNING}></img>
                   <HvTypography>{t("updateInfoMsg")}</HvTypography>
+                </div>
+                <HvButton variant="ghost">{t("updateBtnTitle")}</HvButton>
               </div>
-              <HvButton variant="ghost" >{t("updateBtnTitle")}</HvButton>
+            )}
+            {!specificIntDetails?.already_pulled &&
+              !hidePullBtn &&
+              !props.isProjectArchived && (
+                <div className={classes.pullBtnStyle}>
+                  <HvButton onClick={handlePullClick}>
+                    {(!localCopyLoading && t("Pull")) || (
+                      <HvLoading small hidden={!localCopyLoading} />
+                    )}
+                  </HvButton>
+                </div>
+              )}
+            <Divider className={classes.divider}></Divider>
+            <div className={classes.panelStyle}>
+              {specificIntDetails?.release_notes && (
+                <div className={classes.releaseNoteWrapper}>
+                  <HvTextArea
+                    hideCounter
+                    className={classes.textArea}
+                    value={specificIntDetails?.release_notes}
+                    label={t("ReleaseNotes")}
+                    readOnly
+                    rows={2}
+                  />
+                </div>
+              )}
+              {resourceIntLoading ? (
+                <HvLoading className={classes.loader} />
+              ) : (
+                <DataModelTable
+                  modelData={modelData.input}
+                  type={INPUT}
+                  isIntregrator={true}
+                  setInputMetaData={setInputMetaData}
+                  inputMetaData={inputMetaData}
+                  dataBindingNodes={props.dataBindingNodes}
+                  nodes={props.nodes}
+                  errorCounter={errorCounter}
+                  setErrorCounter={setErrorCounter}
+                  checkError={checkError}
+                  setShowError={setShowError}
+                  showError={showError}
+                />
+              )}
             </div>
-          }
-          { (!specificIntDetails?.already_pulled && !hidePullBtn && !props.isProjectArchived) &&
-            <div className= {classes.pullBtnStyle}>
-              <HvButton onClick={handlePullClick}>
-              {(!localCopyLoading && t("Pull")) || <HvLoading small hidden={!localCopyLoading} />}
-                </HvButton>
-            </div>
-          }
-          <Divider className={classes.divider}></Divider>
-          <div className= {classes.panelStyle}>
-          {specificIntDetails?.release_notes && <div className={classes.releaseNoteWrapper}>
-            <HvTextArea
-              hideCounter
-              className={classes.textArea}
-              value={specificIntDetails?.release_notes}
-              label={t("ReleaseNotes")}
-              readOnly
-              rows={2} />
-          </div>}
-          {resourceIntLoading ? <HvLoading className= {classes.loader} /> : 
-              <DataModelTable  modelData={modelData.input} type={INPUT} isIntregrator = {true} setInputMetaData={setInputMetaData} inputMetaData={inputMetaData} dataBindingNodes={props.dataBindingNodes} nodes={props.nodes} errorCounter={errorCounter} setErrorCounter={setErrorCounter}
-              checkError={checkError}  setShowError={setShowError} showError={showError}/>
-          }
-          </div>
-        </>
-      }       
-    </div>
-  </>
- );
+          </>
+        )}
+      </div>
+    </>
+  );
 };
 
 export default WorkspaceIntegratorDrawer;

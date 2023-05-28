@@ -56,7 +56,7 @@ const EditDataBindingPopup = (props) => {
   };
 
   // Delete binding value
-  const deleteButtonHandler = ()=>{
+  const deleteButtonHandler = () => {
     props.onDelete();
     handleClose();
   };

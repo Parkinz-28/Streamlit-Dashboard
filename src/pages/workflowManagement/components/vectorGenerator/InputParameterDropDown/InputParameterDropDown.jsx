@@ -46,12 +46,12 @@ const InputParameterDropDown = (props) => {
         props.isLastParameter
           ? parameterValues
           : [
-            {
-              id: props.parameterName,
-              label: props.parameterName,
-              selected: true,
-            },
-          ]
+              {
+                id: props.parameterName,
+                label: props.parameterName,
+                selected: true,
+              },
+            ]
       }
       value={props.parameterName}
       disabled={!props.isLastParameter}

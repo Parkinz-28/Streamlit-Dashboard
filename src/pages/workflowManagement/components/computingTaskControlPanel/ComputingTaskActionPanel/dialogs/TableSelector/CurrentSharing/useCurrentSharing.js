@@ -19,15 +19,15 @@ const useCurrentSharing = (props) => {
                 setOpenSnack(true);
             } else {
                 setEnergyFactor(response?.data?.energyFactor?.value)
-               
+
             }
         }));
     }, [])
 
     const onYesClick = () => {
         if (energyFactor != undefined) {
-            dispatch(updateArresterInputValue({ key: ENERGYFACTOR , inputvalue:energyFactor, itemKey: 'value',index:3 }));
-            dispatch(updateCurrentSharingParams({key: ENERGYFACTOR,itemKey:'value',inputvalue:energyFactor}))
+            dispatch(updateArresterInputValue({ key: ENERGYFACTOR, inputvalue: energyFactor, itemKey: 'value', index: 3 }));
+            dispatch(updateCurrentSharingParams({ key: ENERGYFACTOR, itemKey: 'value', inputvalue: energyFactor }))
         }
         dispatch(setInsertValueButtonDisable(true))
         props.setEnergyFactor(energyFactor)

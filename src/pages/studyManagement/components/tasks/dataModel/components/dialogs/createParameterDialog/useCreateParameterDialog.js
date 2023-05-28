@@ -43,7 +43,7 @@ const useDataModelParameters = (props) => {
 
     const handleClose = () => {
         if (getValues('displayName') || getValues('systemName')
-        || getValues('description') || propertiesData.length !== 0) {
+            || getValues('description') || propertiesData.length !== 0) {
             setConfirmationDialog(true);
         } else {
             props.closeDialog(CLOSE);

@@ -58,7 +58,7 @@ export function createParametersForBinding(dataModel, output, taskName) {
         path += "." + key;
         for (const propKey in element) {
           let dName = path.split(".");
-          let name = dName[dName.length -1];
+          let name = dName[dName.length - 1];
           if (typeof element[propKey] === OBJECT) {
             if (propKey === GUIUNIT) {
               if (output[name] === undefined) {
@@ -88,8 +88,8 @@ export function createParametersForBinding(dataModel, output, taskName) {
 }
 
 export const hasCommaOrSemiColon = (input) => {
-  let stringValue=convertVectorArrayToString(input);
-  stringValue=trimSpecialchars(stringValue);
+  let stringValue = convertVectorArrayToString(input);
+  stringValue = trimSpecialchars(stringValue);
   return stringValue?.toString().includes(',') || stringValue?.toString().includes(';')
 }
 
@@ -110,8 +110,8 @@ export const isValidComplexNumber = (inputString) => {
   if (inputString?.toString().includes("\"") || inputString?.toString().includes("'")) {
     return false;
   }
-  
-  const trimmedInput = inputString?inputString.toString().trim().replace(/['"]+/g, ''):'';
+
+  const trimmedInput = inputString ? inputString.toString().trim().replace(/['"]+/g, '') : '';
   const complexRegex = /^(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i]$/
   return complexRegex.test(trimmedInput) || isFloatNumber(trimmedInput)
 }
@@ -128,11 +128,11 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed) => {
   }
 
   const isValidVectorByIgnoreLastComma = (input) => {
-    if(input?.toString().includes(",")){
+    if (input?.toString().includes(",")) {
       const inputStrings = input?.toString().split(',');
-      if(inputStrings.length > 2){
+      if (inputStrings.length > 2) {
         const lastValue = inputStrings[inputStrings.length - 1];
-        if(!hasAnEntry(lastValue)){
+        if (!hasAnEntry(lastValue)) {
           return false;
         }
       }
@@ -145,7 +145,7 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed) => {
   if (input?.toString().includes("\"") || input?.toString().includes("'") || input === "," || input === ";") {
     return false;
   }
-  if(!isValidVectorByIgnoreLastComma(input)){
+  if (!isValidVectorByIgnoreLastComma(input)) {
     return false;
   }
   if (input?.toString().includes(",") && input?.toString().includes(";")) {
@@ -155,7 +155,7 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed) => {
     }
   }
 
-  const inputRowStrings = splitByChar(input,';');
+  const inputRowStrings = splitByChar(input, ';');
   let isValidEntry = true;
   if (hasAnEntry(inputRowStrings)) {
     const lastValue = inputRowStrings[inputRowStrings.length - 1];
@@ -163,27 +163,27 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed) => {
       isValidEntry = false;
     }
   }
-  if(inputRowStrings && inputRowStrings?.length > 0){
-  for (let i = 0; i < inputRowStrings.length; i++) {
-    const inputColumnStrings = inputRowStrings.length === 1 ? splitByChar(inputRowStrings[i],','):inputRowStrings[i].split(','); 
-    for (let j = 0; j < inputColumnStrings.length; j++) {
-      const entry = inputColumnStrings[j];
-      if (entry.trim().length === 0) {
-        isValidEntry = false;
-        break;
-      }
-      if(isNullInVectorValue(entry,isVectorGenerated)){
-        if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && !isFloatNumber(entry) && isValidEntry) {
+  if (inputRowStrings && inputRowStrings?.length > 0) {
+    for (let i = 0; i < inputRowStrings.length; i++) {
+      const inputColumnStrings = inputRowStrings.length === 1 ? splitByChar(inputRowStrings[i], ',') : inputRowStrings[i].split(',');
+      for (let j = 0; j < inputColumnStrings.length; j++) {
+        const entry = inputColumnStrings[j];
+        if (entry.trim().length === 0) {
           isValidEntry = false;
           break;
         }
+        if (isNullInVectorValue(entry, isVectorGenerated)) {
+          if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && !isFloatNumber(entry) && isValidEntry) {
+            isValidEntry = false;
+            break;
+          }
+        }
+      }
+      if (!isValidEntry) {
+        break;
       }
     }
-    if (!isValidEntry) {
-      break;
-    }
   }
-}
   return isValidEntry;
 }
 
@@ -248,7 +248,7 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
           }
           break;
         case 'InputCheck':
-          if(hasAnEntry(item.value) && item.value !== EMPTY_VAL){
+          if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, InputCheckerrors]

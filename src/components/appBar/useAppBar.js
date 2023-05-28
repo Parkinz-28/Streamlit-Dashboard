@@ -60,11 +60,11 @@ const useAppBar = () => {
     if (!workSpaceSliceInfo.isWorkSpaceSavedOrNot && !workSpaceSliceInfo.isControlPanelChangesSaved) {
       dispatch(setProjectIconClick(true));
     }
-    else if(workSpaceSliceInfo.isControlPanelChangesSaved) {
+    else if (workSpaceSliceInfo.isControlPanelChangesSaved) {
       dispatch(setProjectIconClick(true));
-    } 
+    }
     else {
-        Navigate(`/${ROUTECONTANT.PROJECT}`)      
+      Navigate(`/${ROUTECONTANT.PROJECT}`)
     }
     document.title = t('Gridstar');
   };
@@ -110,10 +110,10 @@ const useAppBar = () => {
 
   }, [studiesLoading, selectedStudies]);
   useEffect(() => {
-    if(projectDetail?.project_name && param[1] === ROUTECONTANT.WORKSPACE && (param[3] === workspaceStageType.EXPERT_GROUP || param[3] === workspaceStageType.TENDER || param[3] === workspaceStageType.EXECUTION)){
-      document.title = `${t('Gridstar')} - ${projectDetail?.project_name}` 
+    if (projectDetail?.project_name && param[1] === ROUTECONTANT.WORKSPACE && (param[3] === workspaceStageType.EXPERT_GROUP || param[3] === workspaceStageType.TENDER || param[3] === workspaceStageType.EXECUTION)) {
+      document.title = `${t('Gridstar')} - ${projectDetail?.project_name}`
     }
-  },[projectDetail?.project_name]);
+  }, [projectDetail?.project_name]);
   /**
    * Redirect to study managment page
    */
@@ -138,7 +138,7 @@ const useAppBar = () => {
     setProjectNav(false);
     Navigate(`/${ROUTECONTANT.ROLE}`)
   };
-  return {variant, snackMessage, openSnack, handleSnackClose, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo, projectDetail}
+  return { variant, snackMessage, openSnack, handleSnackClose, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo, projectDetail }
 };
 
 export default useAppBar;

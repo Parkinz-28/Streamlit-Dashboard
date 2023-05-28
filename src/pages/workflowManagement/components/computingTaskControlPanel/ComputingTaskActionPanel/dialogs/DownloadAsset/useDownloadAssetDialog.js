@@ -3,7 +3,7 @@ import postAssetListRequest from "../../../../../../../core/services/executionSe
 import postDownloadAssetRequest from "../../../../../../../core/services/executionService/downloadAssetRequest";
 import { sasApiRequest } from "../../../../../../../core/services/authService/authConfig";
 import { getToken } from "../../../../../../../core/services/authService/authService";
-import { ERROR, CLICK_AWAY  } from "../../../../../../../core/constants";
+import { ERROR, CLICK_AWAY } from "../../../../../../../core/constants";
 import { useMsal } from "@azure/msal-react";
 import { useTranslation } from 'react-i18next';
 import FileDownload from 'react-file-download';
@@ -64,17 +64,17 @@ const useDownloadAssetDialog = (props) => {
                 })
                 .catch((error) => {
                     setVariant(ERROR);
-                    setSnackMessage(t("DownloadingFailed"));   
+                    setSnackMessage(t("DownloadingFailed"));
                     setOpenSnack(true);
                     setIsLoading(false);
-                  });
+                });
         });
     };
 
     const handleSnackClose = (event, reason) => {
         if (reason === CLICK_AWAY) return;
         setOpenSnack(false);
-      };
+    };
 
     const onDownloadCloseClick = () => {
         props.closeDialog();

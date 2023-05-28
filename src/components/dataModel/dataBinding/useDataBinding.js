@@ -56,7 +56,7 @@ const useDataBinding = (props) => {
         label: arr.data.label.toString().trim(),
         taskId: arr.data.taskId,
         status: arr?.data?.current_status,
-        groupID:arr?.data?.study_resource_group_id
+        groupID: arr?.data?.study_resource_group_id
       });
     }
   });
@@ -115,7 +115,7 @@ const useDataBinding = (props) => {
     setValue(t("targetUnitValue"), TARGET_UNIT_DEFAULT_VALUE);
     setValue(BIND_TASK, props?.sourceNodeName ? props?.sourceNodeName : "");
 
-    if(props?.sourceNodeName){
+    if (props?.sourceNodeName) {
       workSpaceSliceInfo?.handleEdgesOnEdit(props?.sourceNodeName)
     }
 
@@ -142,7 +142,7 @@ const useDataBinding = (props) => {
         fetchPolicy: 'network-only'
       }).then((res) => {
         let outputData = {};
-        if((res.data.get_task_instance_data[0].current_status !== taskExecutionStatus.Uninitialized || res.data.get_task_instance_data[0].current_status !== taskExecutionStatus.NotSaved) && !arresterTaskIdExists(slectedTaskData.groupID)){
+        if ((res.data.get_task_instance_data[0].current_status !== taskExecutionStatus.Uninitialized || res.data.get_task_instance_data[0].current_status !== taskExecutionStatus.NotSaved) && !arresterTaskIdExists(slectedTaskData.groupID)) {
           let taskName = taskValue;
           setTaskName(taskName);
           createParametersForBinding(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
@@ -173,7 +173,7 @@ const useDataBinding = (props) => {
             setValue("targetUnitValue", props?.bindingItemData?.value?.unit_conversion?.operand);
             setIsEditBinding(null);
           }
-      }
+        }
       }).catch(err => {
         setParamValue("");
         setTargetValue(t("BoundDataMsg"));
@@ -210,9 +210,9 @@ const useDataBinding = (props) => {
         //   setValue(t("targetUnitValue"), unitTargetValue && targetValue != t("BoundDataMsg") ? unitTargetValue : 1, { shouldValidate: true });
         //   setUnitTargetValue(unitTargetValue && targetValue != t("BoundDataMsg") ? unitTargetValue : 1);
         // } else {
-          setValue(t("targetUnitValue"), 1, { shouldValidate: true });
-          setUnitTargetValue(1);
-          //setSourceTargetUnit(false);
+        setValue(t("targetUnitValue"), 1, { shouldValidate: true });
+        setUnitTargetValue(1);
+        //setSourceTargetUnit(false);
         // }
       };
     } else {
@@ -263,7 +263,7 @@ const useDataBinding = (props) => {
     setOpen(newList.length > 0);
     setTaskValue(val);
     setValue(BIND_TASK, val, { shouldValidate: true });
-    };
+  };
 
   // Handle task selection from suggestion
   const handleSelection = (e, val) => {
@@ -307,13 +307,13 @@ const useDataBinding = (props) => {
 
   //Dialog close handle
   const handleClose = () => {
-    if(workSpaceSliceInfo?.handleEdgesOnEdit){
+    if (workSpaceSliceInfo?.handleEdgesOnEdit) {
       workSpaceSliceInfo?.handleEdgesOnEdit()
     }
     props.setOpenDataBindingDialog(false);
-      props.setUnitValue([]);
-      props.setBindingItemData({});
-      props.setSourceNodeName("");
+    props.setUnitValue([]);
+    props.setBindingItemData({});
+    props.setSourceNodeName("");
   };
 
   //This function is created to check weather parameter entered in textbox is correct parameter or not
@@ -335,11 +335,11 @@ const useDataBinding = (props) => {
     const selectedSourceNode = props?.nodes?.filter(obj =>
       obj?.type === BIND_TASK && obj?.data?.label.toString().trim() === taskName.toString().trim()
     );
-    
+
     const sourceNodeId = selectedSourceNode[0]?.data?.id;
 
     if (sourceNodeId !== undefined && matches?.length !== 0) {
-       getCanvasDetails.createEdgesFunction(sourceNodeId)
+      getCanvasDetails.createEdgesFunction(sourceNodeId)
       props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
     }
   }

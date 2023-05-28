@@ -1,23 +1,23 @@
 import ReactFlow, { Controls, Background, ReactFlowProvider } from "reactflow";
-import 'reactflow/dist/style.css';
+import "reactflow/dist/style.css";
 import PropTypes from "prop-types";
 import { ICONS } from "../../../../assets/icons/icons";
 import { makeStyles } from "@mui/styles";
 import WorkspaceDrawer from "../workspaceDrawer/WorkspaceDrawer";
-import Fab from '@mui/material/Fab';
+import Fab from "@mui/material/Fab";
 import useWorkspaceCanvas from "./useWorkspaceCanvas";
 import ComputingTaskControlPanelView from "../computingTaskControlPanel/ComputingTaskControlPanelView";
 import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
 import { SnackBarView } from "../../../../components";
 import ConfirmationDialogView from "../../../../components/confirmationDialog/ConfimationDialogView";
-import { useTranslation } from 'react-i18next';
-import { useRef } from "react"
+import { useTranslation } from "react-i18next";
+import { useRef } from "react";
 import ContextMenu from "../ContextMenu/ContextMenu";
 import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceIntegratorDrawer";
 import { EXPAND, STUDY_MCP, LEFT } from "../../../../core/constants";
-import IntAggNode from "../../../../components/IntAggNodes/IntAggNode"
+import IntAggNode from "../../../../components/IntAggNodes/IntAggNode";
 import AggregatorPanelView from "../../../../components/aggregatorPanel/AggregatorPanelView";
-import { useSelector } from 'react-redux';
+import { useSelector } from "react-redux";
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
@@ -49,7 +49,7 @@ const useStyles = makeStyles((theme) => ({
     boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
   },
   gridStyle: {
-    height: '100%'
+    height: "100%",
   },
   wrapperStyle: {
     height: "calc(100vh - 100px)",
@@ -61,18 +61,17 @@ const useStyles = makeStyles((theme) => ({
   flowStyle: {
     flexGrow: 1,
     height: "100%",
-    width: "100%"
+    width: "100%",
   },
   controlPosition: {
     bottom: 260,
-    top: "auto !important"
+    top: "auto !important",
   },
-  visible:{
-    "&:focus-visible":{
-      outline:"none"
-    }
- },
-
+  visible: {
+    "&:focus-visible": {
+      outline: "none",
+    },
+  },
 }));
 
 const WorkSpaceCanvas = (props) => {
@@ -152,97 +151,242 @@ const WorkSpaceCanvas = (props) => {
     openAggregatorPanel,
     studyShortName,
     creteDynamicAggIntNodes,
-    closAggregatorPanel
+    closAggregatorPanel,
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
   const { t } = useTranslation();
   const wrapperRef = useRef(null);
   useCloseIfOutsideWindow(wrapperRef);
-  const isMcpPublished = (props.isPublished && studyShortName === STUDY_MCP);
-  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  
+  const isMcpPublished = props.isPublished && studyShortName === STUDY_MCP;
+  const workSpaceSliceInfo = useSelector(
+    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+  );
+
   return (
-      <div className={classes.visible} tabIndex={0} ref={reactFlowWrapper} onKeyDown={(e) => { keydownHandler(e) }} >
-        <WorkspaceHeaderView setClicked={setClicked} setShowPaneContext={setShowPaneContext} isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} setTempStage={setTempStage} studyFlag={props.studyFlag}
-          setStudyFlag={props.setStudyFlag} setStudy={setStudy} headerChangeHandler={headerChangeHandler} setStudyId={props.setStudyId} studyId={props.studyId} handleSaveClick={() => handleSaveClick()} selectedStudies={props.selectedStudies} setStage={props.setStage} stage={props.stage} setOpenDrawer={setOpenDrawer} setPanel={setPanel} saveButton={props.saveButton} selection={selection} setSelection={setSelection} setIndex={setIndex} selectedStudyIndex={props.selectedStudyIndex} isProjectArchived={props.isProjectArchived} initialClickedData={props.initialClickedData}/>
-        <ReactFlowProvider >
-          <div className={classes.wrapperStyle}>
-           {openIntregtorDrawer && <WorkspaceIntegratorDrawer setOpenIntregtorDrawer = {setOpenIntregtorDrawer} selectedInegratorBtnData={selectedInegratorBtnData} workspaceId={props.currentWorkspace?.workspaceId} creteDynamicAggIntNodes={creteDynamicAggIntNodes} nodes={nodes} dataBindingNodes = {dataBindingNodes} handleSaveClick={handleSaveClick} isProjectArchived={props.isProjectArchived}/>}
-            <div className={classes.flowStyle}>
-              <ReactFlow
-                onNodeClick={(event, node) => {
-                  openControlPanelClick(event, node)
-                }}
-                onPaneClick={addTextNode}
-                nodes={nodes}
-                edges={edges}
-                nodeTypes={nodeTypes}
-                edgeTypes={edgeTypes}
-                onNodesChange={onNodesChange}
-                onEdgesChange={onEdgesChange}
-                proOptions={proOptions}
-                onInit={setReactFlowInstance}
-                attributionPosition="top-right"
-                onDragOver={onDragOver}
-                onDrop={onDrop}
-                onNodeContextMenu={(event, node) =>{
-                  if(isDirty){
-                    setContextEvent(event);
-                  }
-                  contextHandler(event, node)
-                }}
-                onNodeDrag={onNodeDrag}
-                onMove={onPanMovement}
-                onNodeDoubleClick={(event, node) => openTextNode(event, node)}
-                onPaneContextMenu={paneContextHandler}
-                deleteKeyCode={null}
-                nodesDraggable={!props.isProjectArchived && !(props.isPublished && studyShortName === STUDY_MCP)}
-              >
-                 {studyShortName !== STUDY_MCP && <IntAggNode selected={openIntregtorDrawer} resourceData= {resourceData} selectedSide={LEFT} handleOpenIntregtorDrawer= { handleOpenIntregtorDrawer} />}
-                 {studyShortName === STUDY_MCP && <IntAggNode dataChanged={false} studyName={t("TO_MDS")} selectedSide={"right"} buttonClick={openAggregatorPanel} selected={isAggregatorPanelOpen} />}
-                <Background />
-                {!props.isProjectArchived && !(props.isPublished && studyShortName === STUDY_MCP) && <><Controls showInteractive={props.ableLock} className={panel ? classes.controlPosition : ""} position={panel ? "top-right" : "bottom-right"} />
-                {!openDrawer && <Fab onClick={handleOpenDrawer} className={classes.fabStyle}>
-                  <img src={ICONS.COMPUTINGTASK} alt="computing task" />
-                </Fab>}
-                <Fab ref={wrapperRef} disabled={addText ? true : false} onClick={() => {setAddText(!addText); displayConfirmationPopup()}} className={classes.flowTxtBtnStyle}>
-                  <img src={ICONS.TEXT} alt="textIcon" />
-                </Fab></>}
-              </ReactFlow>
-            </div>
-            {isAggregatorPanelOpen && <AggregatorPanelView handleSaveClick={handleSaveClick} isDirty={isDirty} setAggregatorPanel={openAggregatorPanel} nodes={nodes} workspaceId={props.currentWorkspace?.workspaceId} setIsDirty={setIsDirty} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived} creteDynamicAggIntNodes={creteDynamicAggIntNodes} saveButton={props.saveButton} openControlPanelClick={openControlPanelClick} closAggregatorPanel={closAggregatorPanel}/> }
-            {openDrawer && <WorkspaceDrawer reactFlowWrapper={reactFlowWrapper} setClicked={setClicked} setOpenDrawer={setOpenDrawer} studyId={props.studyId} />}
-            {(props.searchParams.get(EXPAND) || panel) && <ComputingTaskControlPanelView isDirty={isDirty} setIsDirty={setIsDirty} handleConfirmationModal={handleConfirmationModal} node={props.selectedNode} setPanel={setPanel} unSelectNode={() => unSelectAllNodes()} workspaceId={props.currentWorkspace?.workspaceId} taskInstanceId={props.selectedNode?.data?.id} taskId={props.selectedNode?.data?.taskId} handleSaveClick={handleSaveClick} saveButton={props.saveButton} getTaskNodeStatus={taskNodeStatus} searchParams={props.searchParams} setSearchParams={props.setSearchParams} nodes={nodes} dataBindingNodes = {dataBindingNodes} isProjectArchived={props.isProjectArchived || isMcpPublished} openControlPanelClick={openControlPanelClick}/>}
+    <div
+      className={classes.visible}
+      tabIndex={0}
+      ref={reactFlowWrapper}
+      onKeyDown={(e) => {
+        keydownHandler(e);
+      }}
+    >
+      <WorkspaceHeaderView
+        setClicked={setClicked}
+        setShowPaneContext={setShowPaneContext}
+        isDirty={isDirty}
+        setIsDirty={setIsDirty}
+        handleConfirmationModal={handleConfirmationModal}
+        setTempStage={setTempStage}
+        studyFlag={props.studyFlag}
+        setStudyFlag={props.setStudyFlag}
+        setStudy={setStudy}
+        headerChangeHandler={headerChangeHandler}
+        setStudyId={props.setStudyId}
+        studyId={props.studyId}
+        handleSaveClick={() => handleSaveClick()}
+        selectedStudies={props.selectedStudies}
+        setStage={props.setStage}
+        stage={props.stage}
+        setOpenDrawer={setOpenDrawer}
+        setPanel={setPanel}
+        saveButton={props.saveButton}
+        selection={selection}
+        setSelection={setSelection}
+        setIndex={setIndex}
+        selectedStudyIndex={props.selectedStudyIndex}
+        isProjectArchived={props.isProjectArchived}
+        initialClickedData={props.initialClickedData}
+      />
+      <ReactFlowProvider>
+        <div className={classes.wrapperStyle}>
+          {openIntregtorDrawer && (
+            <WorkspaceIntegratorDrawer
+              setOpenIntregtorDrawer={setOpenIntregtorDrawer}
+              selectedInegratorBtnData={selectedInegratorBtnData}
+              workspaceId={props.currentWorkspace?.workspaceId}
+              creteDynamicAggIntNodes={creteDynamicAggIntNodes}
+              nodes={nodes}
+              dataBindingNodes={dataBindingNodes}
+              handleSaveClick={handleSaveClick}
+              isProjectArchived={props.isProjectArchived}
+            />
+          )}
+          <div className={classes.flowStyle}>
+            <ReactFlow
+              onNodeClick={(event, node) => {
+                openControlPanelClick(event, node);
+              }}
+              onPaneClick={addTextNode}
+              nodes={nodes}
+              edges={edges}
+              nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              proOptions={proOptions}
+              onInit={setReactFlowInstance}
+              attributionPosition="top-right"
+              onDragOver={onDragOver}
+              onDrop={onDrop}
+              onNodeContextMenu={(event, node) => {
+                if (isDirty) {
+                  setContextEvent(event);
+                }
+                contextHandler(event, node);
+              }}
+              onNodeDrag={onNodeDrag}
+              onMove={onPanMovement}
+              onNodeDoubleClick={(event, node) => openTextNode(event, node)}
+              onPaneContextMenu={paneContextHandler}
+              deleteKeyCode={null}
+              nodesDraggable={
+                !props.isProjectArchived &&
+                !(props.isPublished && studyShortName === STUDY_MCP)
+              }
+            >
+              {studyShortName !== STUDY_MCP && (
+                <IntAggNode
+                  selected={openIntregtorDrawer}
+                  resourceData={resourceData}
+                  selectedSide={LEFT}
+                  handleOpenIntregtorDrawer={handleOpenIntregtorDrawer}
+                />
+              )}
+              {studyShortName === STUDY_MCP && (
+                <IntAggNode
+                  dataChanged={false}
+                  studyName={t("TO_MDS")}
+                  selectedSide={"right"}
+                  buttonClick={openAggregatorPanel}
+                  selected={isAggregatorPanelOpen}
+                />
+              )}
+              <Background />
+              {!props.isProjectArchived &&
+                !(props.isPublished && studyShortName === STUDY_MCP) && (
+                  <>
+                    <Controls
+                      showInteractive={props.ableLock}
+                      className={panel ? classes.controlPosition : ""}
+                      position={panel ? "top-right" : "bottom-right"}
+                    />
+                    {!openDrawer && (
+                      <Fab
+                        onClick={handleOpenDrawer}
+                        className={classes.fabStyle}
+                      >
+                        <img src={ICONS.COMPUTINGTASK} alt="computing task" />
+                      </Fab>
+                    )}
+                    <Fab
+                      ref={wrapperRef}
+                      disabled={addText ? true : false}
+                      onClick={() => {
+                        setAddText(!addText);
+                        displayConfirmationPopup();
+                      }}
+                      className={classes.flowTxtBtnStyle}
+                    >
+                      <img src={ICONS.TEXT} alt="textIcon" />
+                    </Fab>
+                  </>
+                )}
+            </ReactFlow>
           </div>
-        </ReactFlowProvider>
-        {openConfirmationDialog && <ConfirmationDialogView onConfirmation={() => handleSaveConfirmation(true)} confirmationMsg={openConfirmationDialog} setConfirmationMsg={setConfirmationDialog} messageId={ isDirty ? t("WorkspaceDirtyWarningMsg") : (workSpaceSliceInfo.saveDraftAggregator ? t("AggregatorDirtyWarningMsg") : t("UnSavedCanvas"))} confirmationDialogClose={confirmationDialogClose} />}
-        <SnackBarView
-          openSnack={openSnack}
-          handleSnackClose={handleSnackClose}
-          snackMessage={snackMessage}
-          variant={variant}
+          {isAggregatorPanelOpen && (
+            <AggregatorPanelView
+              handleSaveClick={handleSaveClick}
+              isDirty={isDirty}
+              setAggregatorPanel={openAggregatorPanel}
+              nodes={nodes}
+              workspaceId={props.currentWorkspace?.workspaceId}
+              setIsDirty={setIsDirty}
+              dataBindingNodes={dataBindingNodes}
+              isProjectArchived={props.isProjectArchived}
+              creteDynamicAggIntNodes={creteDynamicAggIntNodes}
+              saveButton={props.saveButton}
+              openControlPanelClick={openControlPanelClick}
+              closAggregatorPanel={closAggregatorPanel}
+            />
+          )}
+          {openDrawer && (
+            <WorkspaceDrawer
+              reactFlowWrapper={reactFlowWrapper}
+              setClicked={setClicked}
+              setOpenDrawer={setOpenDrawer}
+              studyId={props.studyId}
+            />
+          )}
+          {(props.searchParams.get(EXPAND) || panel) && (
+            <ComputingTaskControlPanelView
+              isDirty={isDirty}
+              setIsDirty={setIsDirty}
+              handleConfirmationModal={handleConfirmationModal}
+              node={props.selectedNode}
+              setPanel={setPanel}
+              unSelectNode={() => unSelectAllNodes()}
+              workspaceId={props.currentWorkspace?.workspaceId}
+              taskInstanceId={props.selectedNode?.data?.id}
+              taskId={props.selectedNode?.data?.taskId}
+              handleSaveClick={handleSaveClick}
+              saveButton={props.saveButton}
+              getTaskNodeStatus={taskNodeStatus}
+              searchParams={props.searchParams}
+              setSearchParams={props.setSearchParams}
+              nodes={nodes}
+              dataBindingNodes={dataBindingNodes}
+              isProjectArchived={props.isProjectArchived || isMcpPublished}
+              openControlPanelClick={openControlPanelClick}
+            />
+          )}
+        </div>
+      </ReactFlowProvider>
+      {openConfirmationDialog && (
+        <ConfirmationDialogView
+          onConfirmation={() => handleSaveConfirmation(true)}
+          confirmationMsg={openConfirmationDialog}
+          setConfirmationMsg={setConfirmationDialog}
+          messageId={
+            isDirty
+              ? t("WorkspaceDirtyWarningMsg")
+              : workSpaceSliceInfo.saveDraftAggregator
+              ? t("AggregatorDirtyWarningMsg")
+              : t("UnSavedCanvas")
+          }
+          confirmationDialogClose={confirmationDialogClose}
         />
-        {/* Node and Canvas context menu */}
-        {!props.isProjectArchived && !(props.isPublished && studyShortName === STUDY_MCP) && <ContextMenu
-          position={position}
-          openContext={openContext}
-          setOpenContext={setOpenContext}
-          popperId={popperId}
-          openPopper={openPopper}
-          handleDropdownClick={handleDropdownClick}
-          anchorEl={anchorEl}
-          setAnchorEl={setAnchorEl}
-          setFontSize={setFontSize}
-          setSaveButton={props.setSaveButton}
-          contextNode={contextNode}
-          setDeleteNodeConfirmation={setDeleteNodeConfirmation}
-          deleteNodeConfirmation={deleteNodeConfirmation}
-          deletNodeConfirmation={deletNodeConfirmation}
-          deleteNodeConfirmationClose={deleteNodeConfirmationClose}
-          useCloseIfOutsideWindow={useCloseIfOutsideWindow}
-        />}
-      </div>
+      )}
+      <SnackBarView
+        openSnack={openSnack}
+        handleSnackClose={handleSnackClose}
+        snackMessage={snackMessage}
+        variant={variant}
+      />
+      {/* Node and Canvas context menu */}
+      {!props.isProjectArchived &&
+        !(props.isPublished && studyShortName === STUDY_MCP) && (
+          <ContextMenu
+            position={position}
+            openContext={openContext}
+            setOpenContext={setOpenContext}
+            popperId={popperId}
+            openPopper={openPopper}
+            handleDropdownClick={handleDropdownClick}
+            anchorEl={anchorEl}
+            setAnchorEl={setAnchorEl}
+            setFontSize={setFontSize}
+            setSaveButton={props.setSaveButton}
+            contextNode={contextNode}
+            setDeleteNodeConfirmation={setDeleteNodeConfirmation}
+            deleteNodeConfirmation={deleteNodeConfirmation}
+            deletNodeConfirmation={deletNodeConfirmation}
+            deleteNodeConfirmationClose={deleteNodeConfirmationClose}
+            useCloseIfOutsideWindow={useCloseIfOutsideWindow}
+          />
+        )}
+    </div>
   );
 };
 
@@ -259,10 +403,10 @@ WorkSpaceCanvas.propTypes = {
   anchorEl: PropTypes.oneOfType([PropTypes.object, PropTypes.bool]),
   contextNode: PropTypes.object,
   paneContextHandler: PropTypes.func,
-  setDeleteNodeConfirmation:PropTypes.func,
-  deleteNodeConfirmation:PropTypes.bool,
-  deletNodeConfirmation:PropTypes.func,
-  deleteNodeConfirmationClose:PropTypes.func,
+  setDeleteNodeConfirmation: PropTypes.func,
+  deleteNodeConfirmation: PropTypes.bool,
+  deletNodeConfirmation: PropTypes.func,
+  deleteNodeConfirmationClose: PropTypes.func,
 };
 WorkSpaceCanvas.defaultProps = {
   ableLock: true,
