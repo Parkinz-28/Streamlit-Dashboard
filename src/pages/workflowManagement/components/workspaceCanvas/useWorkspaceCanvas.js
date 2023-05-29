@@ -123,10 +123,10 @@ const useWorkspaceCanvas = (props) => {
   }, [workSpaceSliceInfo.projectIconClick]);
 
   useEffect(() => {
-    if (workSpaceSliceInfo.isControlPanelChangesSaved && workSpaceSliceInfo.projectIconClick) {
+    if (workSpaceSliceInfo.isControlPanelChangesSaved && workSpaceSliceInfo.projectIconClick && workSpaceSliceInfo.saveDraftAggregator) {
       setConfirmationDialog(true);
     }
-  }, [workSpaceSliceInfo.projectIconClick, workSpaceSliceInfo.isControlPanelChangesSaved])
+  }, [workSpaceSliceInfo.projectIconClick, workSpaceSliceInfo.isControlPanelChangesSaved, workSpaceSliceInfo.saveDraftAggregator])
 
   const keydownHandler = (event) => {
     if (!props.isProjectArchived && !(props.isPublished && studyShortName === STUDY_MCP)) {
@@ -494,6 +494,11 @@ const useWorkspaceCanvas = (props) => {
   const handlePanelMovement = () => {
     setPanel(false)
     if (workSpaceSliceInfo.isControlPanelChangesSaved === true) {
+      let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e) => (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? { ...e, selected: true } : { ...e, selected: false }));
+      reactFlowInstance.setNodes(nodeHighlightArray);
+      setConfirmationModalTrue();
+    }
+    if (workSpaceSliceInfo.saveDraftAggregator === true) {
       let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e) => (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? { ...e, selected: true } : { ...e, selected: false }));
       reactFlowInstance.setNodes(nodeHighlightArray);
       setConfirmationModalTrue();
@@ -1344,7 +1349,6 @@ const useWorkspaceCanvas = (props) => {
       setTimeout(() => { handleSaveClick() }, 100);
       creteDynamicAggIntNodes("right", "MCP");
     }
-    dispatch(setIsPublished(false));
     setAggregatorPanel(!isAggregatorPanelOpen);
   }
 

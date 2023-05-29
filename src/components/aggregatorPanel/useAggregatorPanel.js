@@ -99,7 +99,7 @@ const useAggregatorPanel = (props) => {
     if (workSpaceSliceInfo?.saveDraftFunction === null) {
       dispatch(saveDraftFunction(simulateDraftButtonClickEvent));
     }
-  }, [props.saveButton, workSpaceSliceInfo?.saveDraftAggregator]);
+  }, [props.saveButton, workSpaceSliceInfo?.saveDraftAggregator, isDirty]);
 
   const checkIsValid = () => {
     setCheckError(true);
@@ -129,11 +129,11 @@ const useAggregatorPanel = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then(res => {
+      dispatch(setSaveDraftAggregator(false));
+      setIsDirty(false);
       setVariant(SUCCESS);
       setSnackMessage(t("publishDraft"));
       setOpenSnack(true);
-      dispatch(setSaveDraftAggregator(false));
-      setIsDirty(false);
     })
   }
 
@@ -156,14 +156,13 @@ const useAggregatorPanel = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then(res => {
-      getParameterData();
+      dispatch(setSaveDraftAggregator(false));
+      setTimeout(() => { dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished)) }, 100);
       setReleaseNotes("");
       setPublishDialog(false);
       setVariant(SUCCESS);
       setSnackMessage(t("publishDraft"));
       setOpenSnack(true);
-      props.handleSaveClick();
-      setTimeout(() => { dispatch(setIsPublished(true)) }, 100);
     }).catch(error => {
       setReleaseNotes("");
       setPublishDialog(false);

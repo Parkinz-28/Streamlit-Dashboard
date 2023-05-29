@@ -173,10 +173,13 @@ const useDataModel = (props) => {
   }
 
   const handleIsDirty = () => {
-    props.setIsDirty(true);
-    dispatch(setControlPanelStatus(true));
     if (props.aggregatorPanel) {
       dispatch(setSaveDraftAggregator(true));
+      props.setIsDirty(true);
+    }
+    else {
+      props.setIsDirty(true);
+      dispatch(setControlPanelStatus(true));
     }
   }
 

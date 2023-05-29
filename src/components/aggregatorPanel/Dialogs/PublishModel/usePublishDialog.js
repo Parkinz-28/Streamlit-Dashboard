@@ -40,10 +40,7 @@ const usePublishDialog = (props) => {
         setIsDirty(false);
         props.closeDialog();
     }
-    const onPublishClickedDialog = () => {
-        props.onPublishClicked();
-    }
-
+   
     const handleSwitch = () => {
         props.setOutputToggle(!props.outputToggle);
     }
@@ -86,7 +83,7 @@ const usePublishDialog = (props) => {
     }
 
     return {
-        onPublishCloseClick, handleSwitch, getReleaseNotes, onPublishClickedDialog, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, openConfirmationDialog, setConfirmationDialog, onConfirmationClick
+        onPublishCloseClick, handleSwitch, getReleaseNotes, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, openConfirmationDialog, setConfirmationDialog, onConfirmationClick
     };
 }
 

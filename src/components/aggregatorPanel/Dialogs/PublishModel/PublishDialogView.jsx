@@ -140,7 +140,6 @@ const PublishDialogView = (props) => {
               type="submit"
               className={styling.publishPreliminary}
               category="primary"
-              onClick={(e) => onSubmit(e)}
             >
               <Deploy color={"atmo1"} />
               {!props.outputToggle

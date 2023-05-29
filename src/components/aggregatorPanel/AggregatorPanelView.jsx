@@ -32,8 +32,8 @@ const useStyles = makeStyles((theme) => ({
   },
   headerAndButton: {
     display: "flex",
-    marginBottom: "10px",
     justifyContent: "space-between",
+    height: "63px"
   },
   buttonMargin: {
     margin: "auto",
@@ -74,10 +74,10 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     justifyContent: "space-between",
     background: "#DFECD1",
-    marginLeft: 15,
-    marginRight: 15,
+    marginLeft: "15px",
+    marginRight: "15px",
     padding: 0,
-    marginBottom: "10px",
+    marginBottom: "5px",
   },
   releaseNoteInfo: {
     marginLeft: 10,
@@ -162,11 +162,11 @@ const useStyles = makeStyles((theme) => ({
     height: "100%",
   },
   releaseNoteWrapper: {
-    marginTop: "10px",
+    marginTop: "5px",
     display: "block",
     paddingLeft: "15px",
     marginRight: "15px",
-    marginBottom: "10px",
+    marginBottom: "5px",
   },
   releaseNoteText: {
     fontSize: "12px",
@@ -242,7 +242,6 @@ const AggregatorPanelView = (props) => {
                   className={classes.buttonPublished}
                   category="primary"
                   aria-label="Play"
-                  onClick={() => handlePublishClick()}
                 >
                   {t("Published")}
                 </HvButton>
@@ -288,7 +287,7 @@ const AggregatorPanelView = (props) => {
                 defaultValue={releaseNotesApi}
                 label={t("ReleaseNotes")}
                 readOnly
-                rows={1}
+                rows={2}
               />
             </div>
           )}
