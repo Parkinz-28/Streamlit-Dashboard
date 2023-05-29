@@ -114,7 +114,11 @@ const useWorkspaceManagement = (props) => {
             dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
             getCreatedWorkSpace(res?.data?.get_specific_or_latest_workspace_version);
           }
-          if (res?.data?.allversions?.length > 0) {
+          if (res?.data?.allversions?.length === 0) {
+            dispatch(setMajorVersion(1));
+            dispatch(setAllVersions([...{version_num: '1', display_name: '1'}]));
+          }
+          else if (res?.data?.allversions?.length > 0) {
             dispatch(setAllVersions(res?.data?.allversions));
           }
           dispatch(setSelectedDropdownVersion(""));

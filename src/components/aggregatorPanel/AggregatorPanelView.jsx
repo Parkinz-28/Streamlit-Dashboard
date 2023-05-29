@@ -89,6 +89,12 @@ const useStyles = makeStyles((theme) => ({
     "&:hover": {
       backgroundColor: theme.hv.palette.semantic.sema1,
     },
+    "&:active": {
+      backgroundColor: theme.hv.palette.semantic.sema1,
+    },
+    "&:focus": {
+      backgroundColor: theme.hv.palette.semantic.sema1,
+    },
   },
   outputArea: {
     overflow: "hidden",
@@ -149,35 +155,6 @@ const useStyles = makeStyles((theme) => ({
     },
     "&:focus": {
       backgroundColor: "transparent",
-    },
-  },
-  rightBase: {
-    display: "flex",
-    justifyContent: "flex-end",
-    height: "32px",
-    alignItems: "center",
-    margin: "5px 0",
-    padding: "16px 0",
-    "&[data-error='true']": {
-      background: theme.hv.palette.semantic.sema9,
-      "& .HvBaseDropdown-header": {
-        backgroundColor: theme.hv.palette.semantic.sema9,
-      },
-      "& .HvBaseInput-inputRoot": {
-        backgroundColor: theme.hv.palette.semantic.sema9,
-      },
-    },
-    "&[data-error='false']": {
-      "&:hover": {
-        cursor: "pointer",
-        background: theme.hv.palette.atmosphere.atmo3,
-      },
-    },
-    "&:active": {
-      backgroundColor: theme.hv.palette.semantic.sema1,
-    },
-    "&:focus": {
-      backgroundColor: theme.hv.palette.semantic.sema1,
     },
   },
   loader: {
