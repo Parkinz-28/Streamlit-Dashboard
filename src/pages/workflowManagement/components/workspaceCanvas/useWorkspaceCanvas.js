@@ -86,7 +86,8 @@ const useWorkspaceCanvas = (props) => {
     isNodeClicked: false,
     isStudyClicked: false,
     isNodeRightClicked: false,
-    isIntregtorClick: false
+    isIntregtorClick: false,
+    isAggregatorPanel: true,
   }
   const [clicked, setClicked] = useState(initialClickedData);
   const [openIntregtorDrawer, setOpenIntregtorDrawer] = useState(false);
@@ -1001,6 +1002,9 @@ const useWorkspaceCanvas = (props) => {
         }
         resetDefaults()
       }
+      else if (workSpaceSliceInfo.isControlPanelChangesSaved === true && clicked.isAggregatorPanel){
+        setAggregatorPanel(!isAggregatorPanelOpen);
+      }
       else if (clicked.isStudyClicked) {
         setSelection(index);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
@@ -1337,20 +1341,33 @@ const useWorkspaceCanvas = (props) => {
 
   const openAggregatorPanel = () => {
     const getAggreNode = nodes.filter(v => v.type === INTAGGNODE);
-    if (panel) {
+    if(isDirty === true){
+      setConfirmationModalTrue();
+    }
+    else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
+      setConfirmationModalTrue();
+    }
+    else if (workSpaceSliceInfo.isControlPanelChangesSaved === false){
+      props.setSearchParams({})
+      setAggregatorPanel(!isAggregatorPanelOpen);
+    }
+   else if (panel) {
       setPanel(!panel);
       unSelectAllNodes();
       props.nodeSelection(null);
     }
-    if (openDrawer) {
+   else if (openDrawer) {
       setOpenDrawer(false);
     }
-    if (getAggreNode.length === 0) {
+   else if (getAggreNode.length === 0) {
       setTimeout(() => { handleSaveClick() }, 100);
       creteDynamicAggIntNodes("right", "MCP");
     }
-    setAggregatorPanel(!isAggregatorPanelOpen);
+    else{
+    dispatch(setIsPublished(false));
+    setAggregatorPanel(true);
   }
+}
 
   const creteDynamicAggIntNodes = (position, label) => {
     props.setSaveButton(false);

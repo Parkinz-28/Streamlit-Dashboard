@@ -1100,7 +1100,7 @@ function DataModelTable(props) {
     bindingBtnBorder: {
       display: "flex",
       border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      borderRadius: 2,
+      height: "32px",
     },
     checkBox: {
       marginRight: 220,
@@ -1241,6 +1241,7 @@ function DataModelTable(props) {
         marginRight: 5,
       },
       "& .HvBaseInput-root": {
+       background: "none",
         "& .HvBaseInput-inputRoot": {
           height: 32,
           borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -1386,7 +1387,6 @@ function DataModelTable(props) {
     modelInputStyle: {
       width: 150,
       marginLeft: 0,
-      paddingRight: 2,
       paddingBottom: 3,
       height: 30,
       "& .HvBaseInput-inputRootFocused": {
@@ -1397,6 +1397,7 @@ function DataModelTable(props) {
         backgroundColor: "none",
       },
       "& .HvBaseInput-input": {
+        height: "5px",
         textAlign: "right",
         marginLeft: 5,
         marginRight: 5,
@@ -1450,7 +1451,6 @@ function DataModelTable(props) {
       border: 0,
       margin: "5px 0",
       "&[data-error='true']": {
-        background: "none",
         "& .HvBaseDropdown-header": {
           backgroundColor: "none",
         },
@@ -1469,7 +1469,6 @@ function DataModelTable(props) {
       width: 228,
       borderRadius: 2,
       "&[data-error='true']": {
-        background: "none",
         "& .HvBaseDropdown-header": {
           backgroundColor: "none",
         },
