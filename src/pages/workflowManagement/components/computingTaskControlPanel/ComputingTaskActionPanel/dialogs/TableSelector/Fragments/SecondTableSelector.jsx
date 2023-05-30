@@ -221,6 +221,7 @@ const SecondTableSelector = (props) => {
   } = useArresterTable();
   const [checkedIndex, setCheckedIndex] = useState(null);
   const [urefmin, setUrefMin] = useState();
+  const [urefdcmin, setUrefdcmin] = useState();
 
   useEffect(() => {
     if (
@@ -231,7 +232,11 @@ const SecondTableSelector = (props) => {
       setHeaderValues(
         Object.keys(workSpaceSliceInfo.generateArresterData.arrester_table[0])
       );
-      setUrefMin(workSpaceSliceInfo?.generateArresterData?.Urefmin);
+      if (workSpaceSliceInfo?.generateArresterData.hasOwnProperty(t("UREFMIN"))) {
+        setUrefMin(workSpaceSliceInfo?.generateArresterData?.Urefmin);
+      } else {
+        setUrefdcmin(workSpaceSliceInfo?.generateArresterData?.Urefdcmin);
+      }
     }
   }, [getArresterTableData]);
 
@@ -420,16 +425,24 @@ const SecondTableSelector = (props) => {
           {t("CurrentSharing")}
         </HvButton>
       </div>
-      {urefmin && (
-        <div className={classes.urefMinStyles}>
-          <HvTypography className={classes.urefMinLabel}>
-            {t("UREFMIN")}
-          </HvTypography>
-          <HvTypography>{urefmin?.value}</HvTypography>
-        </div>
-      )}
+      <div className={classes.urefMinStyles}>
+        {urefmin ?
+          <>
+            <HvTypography className={classes.urefMinLabel}>
+              {t("UREFMIN")}
+            </HvTypography>
+            <HvTypography>{urefmin?.value}</HvTypography>
+          </> : urefdcmin &&
+          <>
+            <HvTypography className={classes.urefMinLabel}>
+              {t("UREFDCMIN")}
+            </HvTypography>
+            <HvTypography>{urefdcmin?.value}</HvTypography>
+          </>
+        }
+      </div>
       {!workSpaceSliceInfo.insertValueToggle &&
-      workSpaceSliceInfo.generateArresterData ? (
+        workSpaceSliceInfo.generateArresterData ? (
         <>
           <HvTableContainer style={{ maxHeight: 200 }}>
             <HvTable {...getTableProps()}>

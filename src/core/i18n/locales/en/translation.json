@@ -345,5 +345,6 @@
   "Published": "Published",
   "publishDraft": "Draft saved for publish",
   "dataPublished": "Data Published",
-  "AggregatorDirtyWarningMsg": "Your input values will be unsaved if you navigate away without publishing, are you sure you would like to discard it?"
+  "AggregatorDirtyWarningMsg": "Your input values will be unsaved if you navigate away without publishing, are you sure you would like to discard it?",
+  "UREFDCMIN": "Urefdcmin"
 }

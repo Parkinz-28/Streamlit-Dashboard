@@ -44,28 +44,28 @@ export const PROJECT = "Project";
 export const EXECUTION = "Execution Settings";
 export const PROGRESS = "progress";
 export const FAIL = "fail";
-export const RESTYPE = 'restype=directory';
-export const STATE = "State"
-export const SEARCH_USERS = "Search Users"
-export const SEARCH = "Search"
-export const USER_CHECKBOX_GROUP = "User CheckBox Group"
-export const SIMPLE_POPPER = "simple-popper"
-export const ACTIVE = "ACTIVE"
-export const ARCHIVED = "ARCHIVED"
-export const COMPLETED = "COMPLETED"
-export const DRAFT = "DRAFT"
-export const ON_HOLD = "ON_HOLD"
-export const FILTER_SELECTION_LIST = "filterSelectionList"
-export const TAGS_CONTAINER = "tagsContainer"
-export const USERS = "Users"
-export const DATE = "Date"
-export const TAGS = "Tags"
-export const TASK = "TASK"
-export const OBJECTS = "objects"
-export const FLIP = "flip"
-export const RIGHT_START = "right-start"
-export const VIEWPORT = "viewport"
-export const ROLE_TYPE = "role_type"
+export const RESTYPE = "restype=directory";
+export const STATE = "State";
+export const SEARCH_USERS = "Search Users";
+export const SEARCH = "Search";
+export const USER_CHECKBOX_GROUP = "User CheckBox Group";
+export const SIMPLE_POPPER = "simple-popper";
+export const ACTIVE = "ACTIVE";
+export const ARCHIVED = "ARCHIVED";
+export const COMPLETED = "COMPLETED";
+export const DRAFT = "DRAFT";
+export const ON_HOLD = "ON_HOLD";
+export const FILTER_SELECTION_LIST = "filterSelectionList";
+export const TAGS_CONTAINER = "tagsContainer";
+export const USERS = "Users";
+export const DATE = "Date";
+export const TAGS = "Tags";
+export const TASK = "TASK";
+export const OBJECTS = "objects";
+export const FLIP = "flip";
+export const RIGHT_START = "right-start";
+export const VIEWPORT = "viewport";
+export const ROLE_TYPE = "role_type";
 export const ON_HOLD_ID = "onHold";
 export const RESUME = "resume";
 export const ARCHIVE = "archive";
@@ -83,146 +83,152 @@ export const LABEL = "label";
 export const VALUETYPE = "valueType";
 export const OUTPUT = "Output";
 export const PRIVILEGES = {
-    APPLICATION: {
-        ASSIGN_APP_ROLES: "ASSIGN_APP_ROLES",
-        ASSIGN_PROJECT_ROLES: "ASSIGN_PROJECT_ROLES",
-        ASSIGN_STUDY_ROLES: "ASSIGN_STUDY_ROLES",
-        EDIT_PROJECT_STATUS: "EDIT_PROJECT_STATUS",
-        EDIT_RESOURCE: "EDIT_RESOURCE",
-        EDIT_WORKSPACE: "EDIT_WORKSPACE",
-        NEW_PROJECT: "NEW_PROJECT",
-        NEW_RESOURCE: "NEW_RESOURCE",
-        NEW_STUDY: "NEW_STUDY",
-        EDIT_STUDY: "EDIT_STUDY",
-        NEW_STUDY_GROUP: "NEW_STUDY_GROUP",
-        EDIT_STUDY_GROUP: "EDIT_STUDY_GROUP",
-        NEW_WORKSPACE: "NEW_WORKSPACE",
-        REVOKE_APP_ROLES: "REVOKE_APP_ROLES",
-        REVOKE_PROJECT_ROLES: "REVOKE_PROJECT_ROLES",
-        REVOKE_STUDY_ROLES: "REVOKE_STUDY_ROLES",
-        VIEW_ALL_DATA: "VIEW_ALL_DATA"
-    },
-    PROJECTS: {
-        ASSIGN_PROJECT_ROLES: "ASSIGN_PROJECT_ROLES",
-        EDIT_PROJECT_STATUS: "EDIT_PROJECT_STATUS",
-        EDIT_WORKSPACE: "EDIT_WORKSPACE",
-        NEW_WORKSPACE: "NEW_WORKSPACE",
-        REVOKE_PROJECT_ROLES: "REVOKE_PROJECT_ROLES"
-    },
-    STUDIES: {
-        EDIT_STUDY: "EDIT_STUDY",
-        EXECUTE_TASK: "EXECUTE_TASK",
-        ASSIGN_STUDY_ROLES: "ASSIGN_STUDY_ROLES",
-        EDIT_RESOURCE: "EDIT_RESOURCE",
-        NEW_RESOURCE: "NEW_RESOURCE",
-        NEW_STUDY_GROUP: "NEW_STUDY_GROUP",
-        EDIT_STUDY_GROUP: "EDIT_STUDY_GROUP",
-        REVOKE_STUDY_ROLES: "REVOKE_STUDY_ROLES"
-    }
-}
+  APPLICATION: {
+    ASSIGN_APP_ROLES: "ASSIGN_APP_ROLES",
+    ASSIGN_PROJECT_ROLES: "ASSIGN_PROJECT_ROLES",
+    ASSIGN_STUDY_ROLES: "ASSIGN_STUDY_ROLES",
+    EDIT_PROJECT_STATUS: "EDIT_PROJECT_STATUS",
+    EDIT_RESOURCE: "EDIT_RESOURCE",
+    EDIT_WORKSPACE: "EDIT_WORKSPACE",
+    NEW_PROJECT: "NEW_PROJECT",
+    NEW_RESOURCE: "NEW_RESOURCE",
+    NEW_STUDY: "NEW_STUDY",
+    EDIT_STUDY: "EDIT_STUDY",
+    NEW_STUDY_GROUP: "NEW_STUDY_GROUP",
+    EDIT_STUDY_GROUP: "EDIT_STUDY_GROUP",
+    NEW_WORKSPACE: "NEW_WORKSPACE",
+    REVOKE_APP_ROLES: "REVOKE_APP_ROLES",
+    REVOKE_PROJECT_ROLES: "REVOKE_PROJECT_ROLES",
+    REVOKE_STUDY_ROLES: "REVOKE_STUDY_ROLES",
+    VIEW_ALL_DATA: "VIEW_ALL_DATA",
+  },
+  PROJECTS: {
+    ASSIGN_PROJECT_ROLES: "ASSIGN_PROJECT_ROLES",
+    EDIT_PROJECT_STATUS: "EDIT_PROJECT_STATUS",
+    EDIT_WORKSPACE: "EDIT_WORKSPACE",
+    NEW_WORKSPACE: "NEW_WORKSPACE",
+    REVOKE_PROJECT_ROLES: "REVOKE_PROJECT_ROLES",
+  },
+  STUDIES: {
+    EDIT_STUDY: "EDIT_STUDY",
+    EXECUTE_TASK: "EXECUTE_TASK",
+    ASSIGN_STUDY_ROLES: "ASSIGN_STUDY_ROLES",
+    EDIT_RESOURCE: "EDIT_RESOURCE",
+    NEW_RESOURCE: "NEW_RESOURCE",
+    NEW_STUDY_GROUP: "NEW_STUDY_GROUP",
+    EDIT_STUDY_GROUP: "EDIT_STUDY_GROUP",
+    REVOKE_STUDY_ROLES: "REVOKE_STUDY_ROLES",
+  },
+};
 export const PROJECT_USERS = "PROJECT";
-export const DROPDOWN_MENU = "DROPDOWN_MENU"
-export const PROJECT_STATE_VERIFICATION = "{DRAFT, ACTIVE, COMPLETED, ON_HOLD}"
-export const PROJECT_ARCHIVED = "ARCHIVED"
-export const PROJECT_STATES = "states"
-export const PROJECT_TAGS = "ProjectTags"
-export const PROJECT_DISPLAY_USERS = "users"
-export const PROJECT_DATE = "date"
-export const PERMISSION_ERROR = "permission-error"
-export const EDIT_PROJECT = "editProject"
-export const EXPORT_GROUP = "Expert Group"
-export const TENDER_GROUP = "Tender"
-export const EXECUTION_GROUP = "Execution"
-export const ENTER = "Enter"
-export const ESCAPE = "Escape"
-export const FONT_SIZE = "Font Size"
-export const MID = "mid"
-export const SMALL = "small"
-export const BIG = "big"
-export const TEXTNODE = "text node"
-export const PARAMETER = "Parameter"
-export const NODES = "nodes"
-export const PROPS = "props"
-export const GROUP = "Group"
-export const PANEL_HEADER = "panel1bh-header"
-export const PANEL_CONTENT = "panel1bh-content"
-export const BIND_TASK = "task"
-export const BIND_PARAM = "parameter"
-export const BIND_VALUE = "boundValue"
-export const EMPTY_VAL = "--"
-export const DUPLICATE_PROJECT = "duplicateProject"
-export const TASK_STATUS_FAILED = "Failed"
-export const TASK_STATUS_CALCULATING = "Calculating"
-export const NODE_TEXT = "text"
-export const NODE_TASK = "task"
+export const DROPDOWN_MENU = "DROPDOWN_MENU";
+export const PROJECT_STATE_VERIFICATION = "{DRAFT, ACTIVE, COMPLETED, ON_HOLD}";
+export const PROJECT_ARCHIVED = "ARCHIVED";
+export const PROJECT_STATES = "states";
+export const PROJECT_TAGS = "ProjectTags";
+export const PROJECT_DISPLAY_USERS = "users";
+export const PROJECT_DATE = "date";
+export const PERMISSION_ERROR = "permission-error";
+export const EDIT_PROJECT = "editProject";
+export const EXPORT_GROUP = "Expert Group";
+export const TENDER_GROUP = "Tender";
+export const EXECUTION_GROUP = "Execution";
+export const ENTER = "Enter";
+export const ESCAPE = "Escape";
+export const FONT_SIZE = "Font Size";
+export const MID = "mid";
+export const SMALL = "small";
+export const BIG = "big";
+export const TEXTNODE = "text node";
+export const PARAMETER = "Parameter";
+export const NODES = "nodes";
+export const PROPS = "props";
+export const GROUP = "Group";
+export const PANEL_HEADER = "panel1bh-header";
+export const PANEL_CONTENT = "panel1bh-content";
+export const BIND_TASK = "task";
+export const BIND_PARAM = "parameter";
+export const BIND_VALUE = "boundValue";
+export const EMPTY_VAL = "--";
+export const DUPLICATE_PROJECT = "duplicateProject";
+export const TASK_STATUS_FAILED = "Failed";
+export const TASK_STATUS_CALCULATING = "Calculating";
+export const NODE_TEXT = "text";
+export const NODE_TASK = "task";
 export const ROWS = {
-    ONE_ROW: 1,
-    TWO_ROW: 2,
-    FOUR_ROW: 4
-}
-export const DROP_EFFECT = "move"
-export const GUIUNIT = "guiunit"
-export const VALUE = "value"
-export const OBJECT = "object"
-export const CHECKBOX = "Checkbox"
-export const STAGE = "Stage"
-export const UI_TYPE = "ui_type"
-export const VALUES = "values"
+  ONE_ROW: 1,
+  TWO_ROW: 2,
+  FOUR_ROW: 4,
+};
+export const DROP_EFFECT = "move";
+export const GUIUNIT = "guiunit";
+export const VALUE = "value";
+export const OBJECT = "object";
+export const CHECKBOX = "Checkbox";
+export const STAGE = "Stage";
+export const UI_TYPE = "ui_type";
+export const VALUES = "values";
 
 export const INITIAL_OPERATOR_VALUE = [
-    { id: "id-1", label: "*", selected: true },
-    { id: "id-2", label: "/", selected: false },
-    { id: "id-3", label: "+", selected: false },
-    { id: "id-4", label: "-", selected: false },
-]
-export const INPUT = "input"
+  { id: "id-1", label: "*", selected: true },
+  { id: "id-2", label: "/", selected: false },
+  { id: "id-3", label: "+", selected: false },
+  { id: "id-4", label: "-", selected: false },
+];
+export const INPUT = "input";
 
-export const NEXT_NODEID = 1
+export const NEXT_NODEID = 1;
 
 export const ERRORS_MESSAGES = {
-    "Required": "This field is required",
-    "InvalidInput": "Invalid Input type",
-    "RangeMismatch": ["The value should not be less than [MIN]", "The value should not be greater than [MAX]", "Value should not be equal to [VALUE]"],
-    "DimensionMismatch": "Dimensions mismatch",
-    "InvalidVector": "Invalid vector"
-}
+  Required: "This field is required",
+  InvalidInput: "Invalid Input type",
+  RangeMismatch: [
+    "The value should not be less than [MIN]",
+    "The value should not be greater than [MAX]",
+    "Value should not be equal to [VALUE]",
+  ],
+  DimensionMismatch: "Dimensions mismatch",
+  InvalidVector: "Invalid vector",
+};
 
-export const DEFAULTVECTORTABNAME = "tabName1"
-export const BINDING = "binding"
-export const FLOAT = "float"
-export const TEXTBOX = "Textbox"
-export const VECTOR = "vector"
-export const COMPLEX = "complex"
-export const INVALID_VALUE = "invalid value"
-export const STRING = "string"
-export const BLUR = "Blur"
-export const DOWNLOAD_ASSETS = "DownloadAssets"
-export const EXPORT_TO_CSV = "ExporttoCSV"
-export const IS_ERROR_MESSAGE = "isErrorMessages"
-export const MAX_TASK_DESCRIPTION_LENGTH = 35
-export const MAX_TASK_NAME = 30
-export const MAX_CHAR_BINDING_INPUT = 15
-export const AMPERSAND = "@"
-export const EXPAND = 'expand'
-export const PAN = "pan"
-export const TARGET_UNIT_DEFAULT_VALUE = 1
-export const INFINITY = "Infinity"
-export const MMT_TASKID = 4
-export const MINMAXTOLERANCES = "Min/Max and Tolerances"
-export const CUSTOM_EDGE = "customEdge"
-export const DRAFT_NODE = "Draft"
-export const INVALID_INPUT = "Enter parameter values"
-export const VECTOR_VALUE_UNIQUE = "The vector values should be unique."
-export const BINDING_UNIQUE_VECTOR_VALUE = 'Duplicate data-binding sources found.'
-export const PATH = "path"
-export const INVALID_NUMBER = 'Invalid number'
-export const SOURCEVALUE = "sourceValue"
-export const ALIAS_START = "[["
-export const ALIAS_END = "]]"
-export const UNDEFINED = 'undefined'
-export const COPIEDNOTSAVED = 'CopiedNotSaved'
-export const EMPTY_VECTOR_VALUES = "Some vectors are empty. Results may vary after dependency task(s) are recalculated."
-export const ALIASES = "aliases"
+export const DEFAULTVECTORTABNAME = "tabName1";
+export const BINDING = "binding";
+export const FLOAT = "float";
+export const TEXTBOX = "Textbox";
+export const VECTOR = "vector";
+export const COMPLEX = "complex";
+export const INVALID_VALUE = "invalid value";
+export const STRING = "string";
+export const BLUR = "Blur";
+export const DOWNLOAD_ASSETS = "DownloadAssets";
+export const EXPORT_TO_CSV = "ExporttoCSV";
+export const IS_ERROR_MESSAGE = "isErrorMessages";
+export const MAX_TASK_DESCRIPTION_LENGTH = 35;
+export const MAX_TASK_NAME = 30;
+export const MAX_CHAR_BINDING_INPUT = 15;
+export const AMPERSAND = "@";
+export const EXPAND = "expand";
+export const PAN = "pan";
+export const TARGET_UNIT_DEFAULT_VALUE = 1;
+export const INFINITY = "Infinity";
+export const MMT_TASKID = 4;
+export const MINMAXTOLERANCES = "Min/Max and Tolerances";
+export const CUSTOM_EDGE = "customEdge";
+export const DRAFT_NODE = "Draft";
+export const INVALID_INPUT = "Enter parameter values";
+export const VECTOR_VALUE_UNIQUE = "The vector values should be unique.";
+export const BINDING_UNIQUE_VECTOR_VALUE =
+  "Duplicate data-binding sources found.";
+export const PATH = "path";
+export const INVALID_NUMBER = "Invalid number";
+export const SOURCEVALUE = "sourceValue";
+export const ALIAS_START = "[[";
+export const ALIAS_END = "]]";
+export const UNDEFINED = "undefined";
+export const COPIEDNOTSAVED = "CopiedNotSaved";
+export const EMPTY_VECTOR_VALUES =
+  "Some vectors are empty. Results may vary after dependency task(s) are recalculated.";
+export const ALIASES = "aliases";
 export const MAX_TEXT_LIMIT = 51;
 export const MCPCREEPAGE_ASYMMETRICAL_TASKID = 5;
 export const MCPCREEPAGE_SYMMETRICAL_TASKID = 6;
@@ -232,8 +238,15 @@ export const URLBLOBIMAGE = "/BlobStorage/DownloadSLDImage";
 export const DROPDOWN_VERSION = "dropDownVersion";
 export const SIPL = "SIPL";
 export const LIPL = "LIPL";
-export const AC_DC_ARRESTOR_TASKIDS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
-export let currentSharingParamkeys = ["ArresterType", "columnsSIPL", "CordCurrentSIPL", "energyFactor"];
+export const AC_DC_ARRESTOR_TASKIDS = [
+  7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+];
+export let currentSharingParamkeys = [
+  "ArresterType",
+  "columnsSIPL",
+  "CordCurrentSIPL",
+  "energyFactor",
+];
 export const VT_SYMMETRICAL_ARRESTER = [9, 10];
 export const VT_ASYMMETRICAL_ARRESTER = [22, 23];
 export const PREINSERTION_RESISTOR_TASKID = 24;
@@ -250,25 +263,28 @@ export const CONVERTER_VALVE_BUS_TASKID = 34;
 export const DC_CABLE_TERMINATION_TASKID = 35;
 export const PH_PH_VOLTAGE_TASKID = 36;
 export const GETARRESTERTABLE_URL_ENDPOINT = "/ArresterTable";
-export const FORMULA_VALUE_TOOLTIP = 8
-export const MIN_CHAR_INPUT_LIMIT_DMT = 14
-export const MIN_CHAR_OUTPUT_LIMIT_DMT = 20
-export const CURRENTSHARE_URL = '/CurrentShare'
-export const ENERGYFACTOR = 'energyFactor'
-export const DUPLICATES_NOT_ALLOWED = "Duplicate variable names are not allowed"
-export const REACHED_MAX_NAME_LENGTH = "Variable name must be 1 and 30 characters long"
-export const INVALID_CHARACTERS = "Invalid characters"
-export const ENTER_VARIABLE_NAME = "Enter Variable Name"
-export const SQUARE_BRACKET_START = "["
-export const SQUARE_BRACKET_END = "]"
-export const TILDE = "~"
+export const FORMULA_VALUE_TOOLTIP = 8;
+export const MIN_CHAR_INPUT_LIMIT_DMT = 14;
+export const MIN_CHAR_OUTPUT_LIMIT_DMT = 20;
+export const CURRENTSHARE_URL = "/CurrentShare";
+export const ENERGYFACTOR = "energyFactor";
+export const DUPLICATES_NOT_ALLOWED =
+  "Duplicate variable names are not allowed";
+export const REACHED_MAX_NAME_LENGTH =
+  "Variable name must be 1 and 30 characters long";
+export const INVALID_CHARACTERS = "Invalid characters";
+export const ENTER_VARIABLE_NAME = "Enter Variable Name";
+export const SQUARE_BRACKET_START = "[";
+export const SQUARE_BRACKET_END = "]";
+export const TILDE = "~";
 export const INTAGGNODE = "intAggNode";
 export const STUDY_MCP = "MCP";
 export const LEFT = "left";
-export const ARRESTER_ASYMMETRICAL = 'ASYMMETRICAL';
-export const ARRESTER_SYMMETRICAL = 'SYMMETRICAL';
-export const CONFIG_TYPE = 'ConfigType';
+export const ARRESTER_ASYMMETRICAL = "ASYMMETRICAL";
+export const ARRESTER_SYMMETRICAL = "SYMMETRICAL";
+export const CONFIG_TYPE = "ConfigType";
 export const AC_DC_ARRESTOR_GROUP_IDS = [5, 6];
 export const OTHER_EQUIPMENTS_PH_PH_GROUP_IDS = [7, 8];
 export const EMPTY = "empty";
 export const BASED = "based";
+export const ARRESTER_TYPE = "Arrester Type";
