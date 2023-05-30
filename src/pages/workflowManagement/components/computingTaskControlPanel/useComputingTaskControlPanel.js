@@ -4,7 +4,7 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
-import { SUCCESS, CLICK_AWAY, MMT_TASKID, AC_DC_ARRESTOR_GROUP_IDS } from "../../../../core/constants";
+import { SUCCESS, CLICK_AWAY, MMT_TASKID, AC_DC_ARRESTOR_GROUP_IDS, EXPAND } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";

@@ -287,4 +287,6 @@ export const AC_DC_ARRESTOR_GROUP_IDS = [5, 6];
 export const OTHER_EQUIPMENTS_PH_PH_GROUP_IDS = [7, 8];
 export const EMPTY = "empty";
 export const BASED = "based";
+export const AGGREGATOR = ['aggregator', 'Aggregator'];
+export const INTEGRATOR = ['integrator', 'Integrator'];
 export const ARRESTER_TYPE = "Arrester Type";

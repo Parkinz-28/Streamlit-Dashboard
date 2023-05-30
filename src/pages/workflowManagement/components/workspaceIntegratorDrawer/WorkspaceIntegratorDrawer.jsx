@@ -13,9 +13,11 @@ import Divider from "@mui/material/Divider";
 import { ICONS } from "../../../../assets/icons/icons";
 import { useTranslation } from "react-i18next";
 import { INPUT } from "../../../../core/constants";
+import { integratorStatus } from "../../../../core/enums";
 import DataModelTable from "../../../../components/dataModel/DataModelTable";
 import useWorkspaceIntegratorDrawer from "./useWorkspaceIntegratorDrawer";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
+
 
 const useStyles = makeStyles((theme) => ({
   wrapper: {
@@ -29,6 +31,10 @@ const useStyles = makeStyles((theme) => ({
   },
 
   notLatestBorder: {
+    borderRight: `3px solid ${theme.hv.palette.accent.acce1}`,
+  },
+
+  outdatedBorder: {
     borderRight: `3px solid ${theme.hv.palette.semantic.sema3}`,
   },
 
@@ -125,8 +131,9 @@ const WorkspaceIntegratorDrawer = (props) => {
   return (
     <>
       <div
-        className={`${classes.wrapper} ${props?.selectedInegratorBtnData?.is_latest
-            ? classes.latestBorder
+        className={`${classes.wrapper} ${
+          specificIntDetails?.current_status === integratorStatus.Latest
+            ? classes.latestBorder : specificIntDetails?.current_status === integratorStatus.Outdated ? classes.outdatedBorder
             : classes.notLatestBorder
           }`}
       >
@@ -142,7 +149,7 @@ const WorkspaceIntegratorDrawer = (props) => {
                 {t("integrationTitle")}{" "}
               </HvDialogTitle>
               <div className={classes.dialogHeader}>
-                <HvTypography variant="highlightText">{`${specificIntDetails?.study_name}-V${specificIntDetails?.version_num} ${specificIntDetails?.output_status}`}</HvTypography>
+                {specificIntDetails?.current_status === integratorStatus.Latest && <HvTypography variant="highlightText">{`${specificIntDetails?.study_name}-V${specificIntDetails?.version_num} ${specificIntDetails?.output_status}`}</HvTypography>}
                 <Divider
                   orientation="vertical"
                   flexItem
@@ -161,27 +168,21 @@ const WorkspaceIntegratorDrawer = (props) => {
                   />
                 </HvTooltip>
               </div>
-            </div>
-            {!specificIntDetails?.is_latest && (
-              <div className={classes.updateInformation}>
-                <div className={classes.updateInformationMsg}>
-                  <img src={ICONS.WARNING}></img>
-                  <HvTypography>{t("updateInfoMsg")}</HvTypography>
-                </div>
-                <HvButton variant="ghost">{t("updateBtnTitle")}</HvButton>
               </div>
-            )}
-            {!specificIntDetails?.already_pulled &&
-              !hidePullBtn &&
-              !props.isProjectArchived && (
-                <div className={classes.pullBtnStyle}>
-                  <HvButton onClick={handlePullClick}>
+              {specificIntDetails?.current_status !== integratorStatus.NotAvailable && specificIntDetails?.current_status !== undefined && specificIntDetails?.current_status !== integratorStatus.Latest && (
+                <div className={classes.updateInformation}>
+                  <div className={classes.updateInformationMsg}>
+                    <img src={ICONS.WARNING}></img>
+                    <HvTypography>{t("updateInfoMsg")}</HvTypography>
+                  </div>
+                  {specificIntDetails?.current_status === integratorStatus.Latest || specificIntDetails?.current_status === integratorStatus.Outdated && < HvButton variant="ghost">{t("updateBtnTitle")}</HvButton>}
+                  {specificIntDetails?.current_status === integratorStatus.Available && <HvButton variant="ghost" onClick={handlePullClick}>
                     {(!localCopyLoading && t("Pull")) || (
                       <HvLoading small hidden={!localCopyLoading} />
                     )}
-                  </HvButton>
-                </div>
-              )}
+                  </HvButton>}
+              </div>
+            )}
             <Divider className={classes.divider}></Divider>
             <div className={classes.panelStyle}>
               {specificIntDetails?.release_notes && (

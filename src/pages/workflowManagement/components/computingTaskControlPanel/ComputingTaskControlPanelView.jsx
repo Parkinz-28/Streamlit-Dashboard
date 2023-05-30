@@ -317,7 +317,6 @@ function ComputingTaskControlPanelView(props) {
     OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
       props?.node?.data?.study_resource_group_id
     );
-
   return (
     <>
       {props.searchParams.get(EXPAND) && displayPanel && (

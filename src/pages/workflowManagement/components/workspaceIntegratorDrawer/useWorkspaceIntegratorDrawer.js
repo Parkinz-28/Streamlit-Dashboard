@@ -18,49 +18,39 @@ const useWorkspaceIntegratorDrawer = (props) => {
   const [specificIntDetails, setSpecificIntDetails] = useState({});
 
   useEffect(() => {
-    getSpecificIntData({
-      variables:
-      {
-        workspaceid: props?.workspaceId,
-        sourcestudyid: props?.selectedInegratorBtnData?.study_id
-      },
-    }, {
-      fetchPolicy: 'network-only'
-    }).then((res) => {
-      if (res?.data?.fn_list_of_available_study_integrator?.length !== 0 && res?.data?.fn_list_of_available_study_integrator?.length !== undefined) {
-        setSpecificIntDetails(res?.data?.fn_list_of_available_study_integrator[0]);
-      }
-    });
+    getIntegratorData();
+  }, [props?.selectedInegratorBtnData?.study_id]);
 
-    {
-      props?.nodes && props?.nodes?.length > 0 && props.nodes.map((data) => {
-        if (data?.type === INTAGGNODE && props?.selectedInegratorBtnData?.study_name === data?.data?.label) {
-          setHidePullBtn(true);
-        }
-      })
-    }
-  }, [])
-
-  useEffect(() => {
+  /**
+   * Get integrator data on click function
+   */
+  const getIntegratorData = () => {    
     getIntegratorDetails({
       variables:
       {
-        target_workspace_id: props?.workspaceId,
+        targetworkspaceid: props?.workspaceId,
         source_study_id: props?.selectedInegratorBtnData?.study_id
       }
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
-      if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data?.length !== undefined) {
-        setModelData({ "input": res.data.get_task_instance_data[0].in_jsonb });
-        setInputMetaData(res?.data?.get_task_instance_data[0]?.in_metadata || {});
-
+      if (res?.data?.get_integrator_instance_data?.length !== 0 && res?.data?.get_integrator_instance_data?.length !== undefined) {
+        setModelData({ "input": res?.data?.get_integrator_instance_data[0]?.pulled_jsonb });
+        setInputMetaData(res?.data?.get_integrator_instance_data[0]?.pulled_metadata || {});
+        setSpecificIntDetails({
+          study_name: res?.data?.get_integrator_instance_data[0]?.source_study_name,
+          version_num: res?.data?.get_integrator_instance_data[0]?.pulled_version_num,
+          output_status: res?.data?.get_integrator_instance_data[0]?.pulled_output_status,
+          current_status: res?.data?.get_integrator_instance_data[0]?.current_status,
+          release_notes: res?.data?.get_integrator_instance_data[0]?.pulled_release_notes,
+        });
       }
     });
-  }, [props?.selectedInegratorBtnData?.study_id]);
+  }
 
   // Create a node on pull btn click
   const handlePullClick = () => {
+    setTimeout(() => { props.handleSaveClick() }, 100);
     copyMasterToLocal({
       variables: {
         workspace_id: props?.workspaceId,
@@ -68,10 +58,8 @@ const useWorkspaceIntegratorDrawer = (props) => {
       }
     }, {
       fetchPolicy: 'network-only'
-    }).then(async (res) => {
-      await props.creteDynamicAggIntNodes(LEFT, props?.selectedInegratorBtnData?.study_name);
-      setTimeout(() => { props.handleSaveClick() }, 100);
-      setHidePullBtn(true);
+    }).then((res) => {
+      getIntegratorData();
     });
   }
 

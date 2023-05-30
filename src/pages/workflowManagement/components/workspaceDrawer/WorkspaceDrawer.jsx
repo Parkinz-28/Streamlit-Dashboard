@@ -20,6 +20,8 @@ import { useTranslation } from "react-i18next";
 import {
   MAX_TASK_DESCRIPTION_LENGTH,
   MAX_TASK_NAME,
+  AGGREGATOR,
+  INTEGRATOR
 } from "../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
@@ -121,6 +123,11 @@ const useStyles = makeStyles((theme) => ({
     overflow: "hidden",
     whiteSpace: "nowrap",
   },
+  disableNode: {
+    cursor: "none",
+    pointerEvents: "none",
+    opacity: 0.5
+  }
 }));
 
 const WorkspaceDrawer = (props) => {
@@ -135,7 +142,15 @@ const WorkspaceDrawer = (props) => {
     handleDragEnd,
     tooltipVisibility,
     setTooltipVisibility,
+    workSpaceSliceInfo,
   } = useWorkSpaceDrawer(props);
+  const aggregatorNode = props?.nodes?.filter((item) => {
+    return item?.data?.taskType === AGGREGATOR[1]
+  });
+  const integratorNode = props?.nodes?.filter((item) => {
+    return item?.data?.taskType === INTEGRATOR[1]
+  });
+
   return (
     <aside className={classes.panelStyle}>
       <HvPanel className={classes.panelStyle}>
@@ -172,7 +187,7 @@ const WorkspaceDrawer = (props) => {
             />
             <HvContainer className={classes.drawerContent}>
               {Object.keys(resourceData).length !== 0 &&
-                Object.values(resourceData.study_resource_group).map(
+                Object.values(resourceData.view_study_groups).map(
                   (data, index) => (
                     <HvAccordion
                       id={"item1" + [index]}
@@ -204,7 +219,7 @@ const WorkspaceDrawer = (props) => {
                                   );
                                   handleDragEnd();
                                 }}
-                                className={classes.listStyle}
+                                className={`${classes.listStyle} ${(insideData?.task_type === INTEGRATOR[1] && integratorNode?.length === 1) || (insideData?.task_type === AGGREGATOR[1] && aggregatorNode?.length === 1) ? classes.disableNode : ''}`}
                               >
                                 <HvTooltip
                                   title={

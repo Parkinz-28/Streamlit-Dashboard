@@ -7,7 +7,7 @@ import { workspaceStageType } from "../../core/enums.js";
 import { CREATE_WORKSPACE } from "../../core/services/dataService/workSpace/mutations";
 import { setWorkSpaceStatus, setWorkspaceId, setMajorVersion, setAllVersions, setSelectedDropdownVersion, getInitialEdges } from "./useWorkspaceManagementSlice.js";
 import { useDispatch, useSelector } from 'react-redux';
-import { NEXT_NODEID } from "../../core/constants.js";
+import { NEXT_NODEID, EXPAND } from "../../core/constants.js";
 
 const useWorkspaceManagement = (props) => {
   const { urlProjectId, projectStage, studyShortName } = useParams();
@@ -124,8 +124,8 @@ const useWorkspaceManagement = (props) => {
           dispatch(setSelectedDropdownVersion(""));
           {
             res?.data?.get_specific_or_latest_workspace_version[0]?.version_num && res?.data?.get_specific_or_latest_workspace_version[0]?.version_num !== undefined
-            ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}`)
-            : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}`)
+            ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}`: ''}`)
+            : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}`: ''}`)
           }
         });
     }

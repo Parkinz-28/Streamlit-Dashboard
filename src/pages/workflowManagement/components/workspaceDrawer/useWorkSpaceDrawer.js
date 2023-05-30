@@ -1,9 +1,11 @@
 import { GET_RESOURCE_BY_STUDYID } from "../../../../core/services/dataService/workSpace/queries";
 import { useQuery } from "@apollo/client";
 import { useState } from "react";
+import { useSelector } from 'react-redux';
 
 const useWorkSpaceDrawer = (props) => {
   const [tooltipVisibility, setTooltipVisibility] = useState(true);
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const { loading: resourceLoading, error: resourceError, data: resourceData = {} } = useQuery(GET_RESOURCE_BY_STUDYID, {
     variables:
     {
@@ -28,6 +30,6 @@ const useWorkSpaceDrawer = (props) => {
   const handleDragEnd = () => {
     setTooltipVisibility(false);
   }
-  return { handleCloseDrawer, resourceData, resourceLoading, onDragStart, handleDragEnd, tooltipVisibility, setTooltipVisibility };
+  return { handleCloseDrawer, resourceData, resourceLoading, onDragStart, handleDragEnd, tooltipVisibility, setTooltipVisibility, workSpaceSliceInfo };
 };
 export default useWorkSpaceDrawer;

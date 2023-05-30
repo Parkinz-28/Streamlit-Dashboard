@@ -48,7 +48,6 @@ const useDataBinding = (props) => {
   const [invalidParameter, setInvalidParameter] = useState(false);
 
   // Fill all node details in suggestion
-  console.log(props);
   props.nodes?.filter((arr) => {
     if (arr.type === TASK.toLowerCase() && !arr.selected) {
       suggestions.push({

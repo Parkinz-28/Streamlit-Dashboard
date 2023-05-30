@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
-import AggNodes from "../workspaceNodes/AggNodes/AggNodes";
+import AggIntNodes from "../workspaceNodes/AggIntNodes/AggIntNodes";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { useEdgesState, useNodesState } from "reactflow";
 import { taskNodeTypes, taskExecutionStatus } from "../../../../core/enums";
@@ -8,9 +8,9 @@ import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpac
 import { GET_INTEGRATOR } from "../../../../core/services/dataService/workSpace/queries"
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery } from "@apollo/client";
-import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT, DROPDOWN_VERSION, MMT_TASKID, CUSTOM_EDGE, INTAGGNODE, STUDY_MCP, LEFT } from "../../../../core/constants";
+import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT, DROPDOWN_VERSION, MMT_TASKID, CUSTOM_EDGE, INTAGGNODE, STUDY_MCP, LEFT, AGGREGATOR, INTEGRATOR, BIND_TASK } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { checkCopiedNodeStatus, setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg, setCanvasInstance, saveButton, removeUnsavedEdges, setTaskNodeFunc, conformationPopUpState, setShowVersionPopup, setSelectedDropdownVersion, setMajorVersion, getInitialEdges, createEdgesFunction, deleteEdgesFunction, discardDraftFunction, handleEdgesOnEdit, setSaveDraftAggregator, setIsPublished } from "../../useWorkspaceManagementSlice";
+import { checkCopiedNodeStatus, setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg, setCanvasInstance, saveButton, removeUnsavedEdges, setTaskNodeFunc, conformationPopUpState, setShowVersionPopup, setSelectedDropdownVersion, setMajorVersion, getInitialEdges, createEdgesFunction, deleteEdgesFunction, discardDraftFunction, handleEdgesOnEdit, setSaveDraftAggregator, setIsPublished, setIntegratorResourceData } from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
@@ -24,7 +24,8 @@ import { batch } from 'react-redux';
 const nodeTypes = {
   text: planeTextNode,
   task: TaskNode,
-  intAggNode: AggNodes
+  aggregator: AggIntNodes,
+  integrator: AggIntNodes  
 };
 
 const edgeTypes = {
@@ -94,14 +95,6 @@ const useWorkspaceCanvas = (props) => {
   const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
   const theme = useTheme();
 
-  const { loading: resourceLoading, error: resourceError, data: resourceData = {} } = useQuery(GET_INTEGRATOR, {
-    variables:
-    {
-      workspaceid: props.currentWorkspace.workspaceId
-    },
-    fetchPolicy: "no-cache"
-  });
-
   useEffect(() => {
     if (isDirty) {
       window.addEventListener("beforeunload", handleLeavePage);
@@ -122,7 +115,7 @@ const useWorkspaceCanvas = (props) => {
       setConfirmationDialog(true);
     }
   }, [workSpaceSliceInfo.projectIconClick]);
-
+  
   useEffect(() => {
     if (workSpaceSliceInfo.isControlPanelChangesSaved && workSpaceSliceInfo.projectIconClick && workSpaceSliceInfo.saveDraftAggregator) {
       setConfirmationDialog(true);
@@ -165,9 +158,17 @@ const useWorkspaceCanvas = (props) => {
   }, [props.selectedStudies, studyShortName, props.searchParams.get('expand'), props.currentWorkspace, selectedStudyIndex]);
 
   useEffect(() => {
-    let selectedNodeData = reactFlowInstance?.getNodes()?.find((e) => (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand')));
-    let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e) => (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? { ...e, selected: true } : { ...e, selected: false }));
-    if (selectedNodeData != undefined) {
+    let selectedNodeData = reactFlowInstance?.getNodes()?.find((e) => (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand'))) || props.currentWorkspace?.workspace_jsonb?.nodes?.find((e) => (e?.data?.label?.toLowerCase()?.trim() === props.searchParams?.get('expand')))
+    let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e) => (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? { ...e, selected: true } : { ...e, selected: false })) || props.currentWorkspace?.workspace_jsonb?.nodes?.map((e) => (e?.data?.label?.toLowerCase()?.trim() === props.searchParams?.get('expand') ? { ...e, selected: true } : { ...e, selected: false }))
+    if (selectedNodeData?.type === AGGREGATOR[0]) {
+      setAggregatorPanel(true);
+      setOpenIntregtorDrawer(false);
+    }
+    if (selectedNodeData?.type === INTEGRATOR[0]) {
+      setOpenIntregtorDrawer(true);
+      setAggregatorPanel(false);
+    }
+    if (selectedNodeData != undefined && reactFlowInstance?.getNodes()?.length > 0 && selectedNodeData?.type === BIND_TASK) {
       reactFlowInstance.setNodes(nodeHighlightArray);
       props.nodeSelection(selectedNodeData)
       reactFlowInstance.setViewport({ x: -selectedNodeData.position.x + window.innerWidth / 2, y: -selectedNodeData.position.y + window.innerHeight / 5, zoom: 1 })
@@ -342,6 +343,8 @@ const useWorkspaceCanvas = (props) => {
       }
       else {
         setPanel(false);
+        setOpenIntregtorDrawer(false);
+        setAggregatorPanel(false);
         props.setSearchParams({})
         let nodeId = nextNodeId?.toString()
 
@@ -405,6 +408,7 @@ const useWorkspaceCanvas = (props) => {
       unSelectAllNodes();
       setPanel(false);
       setOpenIntregtorDrawer(false);
+      props.setSearchParams({})
       props.nodeSelection(null);
     }
 
@@ -424,6 +428,7 @@ const useWorkspaceCanvas = (props) => {
       ...initialClickedData,
       isIntregtorClick: true
     }));
+    props.setSearchParams({ expand: data?.label.toLowerCase() })
   }
 
   const openControlPanelClick = (event, node) => {
@@ -453,17 +458,8 @@ const useWorkspaceCanvas = (props) => {
         setPanel(false)
         return;
 
-      } else if (node.type === taskNodeTypes.intAggNode && studyShortName !== STUDY_MCP) {
-        event.preventDefault();
-        {
-          Object.keys(resourceData).length !== 0 && Object.values(resourceData.fn_list_of_available_study_integrator).map((data, index) => {
-            if (data?.study_name === node?.data?.label) {
-              handleOpenIntregtorDrawer(data);
-            }
-          })
-        }
       }
-      else if (node.type === taskNodeTypes.intAggNode && studyShortName === STUDY_MCP) {
+      else if (node.type === taskNodeTypes.Aggregator && studyShortName === STUDY_MCP) {
         event.preventDefault();
         event.stopPropagation();
         setPanel(false);
@@ -582,10 +578,10 @@ const useWorkspaceCanvas = (props) => {
 
       newNode = {
         id: nodeId,
-        type: taskNodeTypes.task,
+        type: data?.task_type === INTEGRATOR[1] ? taskNodeTypes.integrator : data?.task_type === AGGREGATOR[1] ? taskNodeTypes.aggregator : taskNodeTypes.task,
         position,
         data: {
-          label: `${data?.task_name} ${counter === 0 ? "" : counter}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name, study_resource_group_id: data?.study_resource_group_id, useWorkspaceCanvas, version: data?.version,
+          label: `${data?.task_name} ${counter === 0 ? "" : counter}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name, study_resource_group_id: data?.study_resource_group_id, study_id: data?.source_study_id, taskType: data?.task_type, useWorkspaceCanvas, version: data?.version,
           workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus
         },
       }
@@ -1002,7 +998,7 @@ const useWorkspaceCanvas = (props) => {
         }
         resetDefaults()
       }
-      else if (workSpaceSliceInfo.isControlPanelChangesSaved === true && clicked.isAggregatorPanel){
+      else if (workSpaceSliceInfo.isControlPanelChangesSaved === true && clicked.isAggregatorPanel) {
         setAggregatorPanel(!isAggregatorPanelOpen);
       }
       else if (clicked.isStudyClicked) {
@@ -1336,38 +1332,32 @@ const useWorkspaceCanvas = (props) => {
     }
     else {
       setAggregatorPanel(false);
+      props.setSearchParams({})
     }
   }
 
-  const openAggregatorPanel = () => {
-    const getAggreNode = nodes.filter(v => v.type === INTAGGNODE);
-    if(isDirty === true){
+  const openAggregatorPanel = (data) => {
+    if (isDirty === true) {
       setConfirmationModalTrue();
-    }
-    else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
+    } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
       setConfirmationModalTrue();
-    }
-    else if (workSpaceSliceInfo.isControlPanelChangesSaved === false){
+    } else if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
       props.setSearchParams({})
       setAggregatorPanel(!isAggregatorPanelOpen);
     }
-   else if (panel) {
+    if (panel) {
       setPanel(!panel);
       unSelectAllNodes();
       props.nodeSelection(null);
     }
-   else if (openDrawer) {
+    if (openDrawer) {
       setOpenDrawer(false);
     }
-   else if (getAggreNode.length === 0) {
-      setTimeout(() => { handleSaveClick() }, 100);
-      creteDynamicAggIntNodes("right", "MCP");
-    }
-    else{
     dispatch(setIsPublished(false));
     setAggregatorPanel(true);
+    props.setSearchParams({ expand: data?.label.toLowerCase() });
   }
-}
+
 
   const creteDynamicAggIntNodes = (position, label) => {
     props.setSaveButton(false);
@@ -1519,7 +1509,6 @@ const useWorkspaceCanvas = (props) => {
     openIntregtorDrawer,
     setOpenIntregtorDrawer,
     handleOpenIntregtorDrawer,
-    resourceData,
     selectedInegratorBtnData,
     creteDynamicAggIntNodes,
     isAggregatorPanelOpen,

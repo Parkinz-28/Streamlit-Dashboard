@@ -22,19 +22,18 @@ export const GET_PROJECT_SELECTED_STUDIES = gql`
 `;
 
 export const GET_RESOURCE_BY_STUDYID = gql`
-query GetGroupTasksByStudyId($study_id: Int!){
-  study_resource_group(order_by:{order_by : asc }
-  where: { study_id: { _eq: $study_id } }){
-     name
-     study_resource_group_id
-      tasks{
-      study_resource_group_id
+query GetAllTaskGroups($study_id: Int!) {
+  view_study_groups(where: {study_id: {_eq: $study_id}}) {
+    study_resource_group_id
+    name
+    tasks {
+      task_type
+      description
       task_id
       task_name
-      description
-      version
-      task_status
-      task_type
+      study_resource_group_id
+      task_name
+      source_study_id
     }
   }
 }`;
@@ -130,13 +129,18 @@ query GetIntegrators($workspaceid: Int!, $sourcestudyid: Int!) {
 }`
 
 export const GET_INTEGRATOR_DATA = gql`
-query GetIntegratorData($target_workspace_id: Int!, $source_study_id: Int!) {
-  get_task_instance_data: get_integrator_instance_data(args: {targetworkspaceid: $target_workspace_id, sourcestudyid: $source_study_id}) {
-      current_status
-      in_jsonb
-      in_metadata
-    }
-  }`
+query GetIntegratorData($source_study_id:Int!,$targetworkspaceid:Int! ) {
+  get_integrator_instance_data(args: {sourcestudyid: $source_study_id, targetworkspaceid: $targetworkspaceid}) {
+    current_status
+    pulled_jsonb
+    pulled_metadata
+    pulled_output_status
+    pulled_release_notes
+    pulled_version_num
+    source_study_name
+    source_study_id
+  }
+}`;
 
 export const GET_AGGREGATOR_DATA = gql`
 query GetAggregatorData($workspace_id: Int!) {

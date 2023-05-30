@@ -29,6 +29,9 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: "#FBFCFC",
     borderTop: `1px solid ${theme.hv.palette.accent.acce7}`,
     borderLeft: `3px solid ${theme.hv.palette.semantic.sema1}`,
+    position: "absolute",
+    right: 0,
+    height: "calc(100% - 50px)"
   },
   headerAndButton: {
     display: "flex",
@@ -159,7 +162,7 @@ const useStyles = makeStyles((theme) => ({
   },
   loader: {
     width: "495px",
-    height: "100%",
+    height: "100vh"
   },
   releaseNoteWrapper: {
     marginTop: "5px",

@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import { useRef } from "react";
 import ContextMenu from "../ContextMenu/ContextMenu";
 import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceIntegratorDrawer";
-import { EXPAND, STUDY_MCP, LEFT } from "../../../../core/constants";
+import { EXPAND, STUDY_MCP, LEFT, AGGREGATOR, INTEGRATOR } from "../../../../core/constants";
 import IntAggNode from "../../../../components/IntAggNodes/IntAggNode";
 import AggregatorPanelView from "../../../../components/aggregatorPanel/AggregatorPanelView";
 import { useSelector } from "react-redux";
@@ -72,6 +72,11 @@ const useStyles = makeStyles((theme) => ({
       outline: "none",
     },
   },
+  aggregatorOpened: {
+    right: 500,
+    position: "absolute",
+    height: "calc(100% - 55px)"
+ }
 }));
 
 const WorkSpaceCanvas = (props) => {
@@ -145,7 +150,6 @@ const WorkSpaceCanvas = (props) => {
     setShowPaneContext,
     setClicked,
     setContextEvent,
-    resourceData,
     selectedInegratorBtnData,
     isAggregatorPanelOpen,
     openAggregatorPanel,
@@ -213,10 +217,16 @@ const WorkSpaceCanvas = (props) => {
               isProjectArchived={props.isProjectArchived}
             />
           )}
-          <div className={classes.flowStyle}>
+          <div className={`${classes.flowStyle} ${isAggregatorPanelOpen ? classes.aggregatorOpened : ''}`}>
             <ReactFlow
               onNodeClick={(event, node) => {
-                openControlPanelClick(event, node);
+                if (node?.data?.taskType === INTEGRATOR[1]) {
+                  handleOpenIntregtorDrawer(node?.data);
+                } else if(node?.data?.taskType === AGGREGATOR[1]) {
+                  openAggregatorPanel(node?.data);
+                } else {
+                  openControlPanelClick(event, node);
+                }
               }}
               onPaneClick={addTextNode}
               nodes={nodes}
@@ -234,7 +244,9 @@ const WorkSpaceCanvas = (props) => {
                 if (isDirty) {
                   setContextEvent(event);
                 }
-                contextHandler(event, node);
+                if (node?.data?.taskType !== AGGREGATOR[1] || node?.data?.taskType !== INTEGRATOR[1]) {
+                  contextHandler(event, node);
+                }
               }}
               onNodeDrag={onNodeDrag}
               onMove={onPanMovement}
@@ -246,23 +258,6 @@ const WorkSpaceCanvas = (props) => {
                 !(props.isPublished && studyShortName === STUDY_MCP)
               }
             >
-              {studyShortName !== STUDY_MCP && (
-                <IntAggNode
-                  selected={openIntregtorDrawer}
-                  resourceData={resourceData}
-                  selectedSide={LEFT}
-                  handleOpenIntregtorDrawer={handleOpenIntregtorDrawer}
-                />
-              )}
-              {studyShortName === STUDY_MCP && (
-                <IntAggNode
-                  dataChanged={false}
-                  studyName={t("TO_MDS")}
-                  selectedSide={"right"}
-                  buttonClick={openAggregatorPanel}
-                  selected={isAggregatorPanelOpen}
-                />
-              )}
               <Background />
               {!props.isProjectArchived &&
                 !(props.isPublished && studyShortName === STUDY_MCP) && (
@@ -317,9 +312,10 @@ const WorkSpaceCanvas = (props) => {
               setClicked={setClicked}
               setOpenDrawer={setOpenDrawer}
               studyId={props.studyId}
+              nodes={nodes} 
             />
           )}
-          {(props.searchParams.get(EXPAND) || panel) && (
+          {props.searchParams.get(EXPAND) && panel && !isAggregatorPanelOpen && (
             <ComputingTaskControlPanelView
               isDirty={isDirty}
               setIsDirty={setIsDirty}
