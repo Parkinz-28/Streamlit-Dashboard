@@ -93,6 +93,7 @@ const useStyles = makeStyles((theme) => ({
   },
   parameterButtonContainer: {
     paddingLeft: "2%",
+    paddingBottom: "2%",
   },
 }));
 
@@ -270,7 +271,7 @@ const VectorGeneratorView = (props) => {
           onConfirmation={handleDirtyCheckConfirmation}
           confirmationMsg={openConfirmationModal}
           setConfirmationMsg={setOpenConfirmationModal}
-          messageId={t("WorkspaceDirtyWarningMsg")}
+          messageId={t("VectorGeneratoreDirtyWarningMsg")}
         />
       )}
     </>
