@@ -37,7 +37,7 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     justifyContent: "space-between",
     "& .HvDialogTitle-root": {
-      padding: 10,
+      padding: 5,
     },
   },
 
@@ -58,7 +58,7 @@ const useStyles = makeStyles((theme) => ({
   },
 
   divider: {
-    marginTop: 15,
+    marginTop: 5,
   },
 
   verDivider: {
@@ -70,7 +70,7 @@ const useStyles = makeStyles((theme) => ({
   panelStyle: {
     padding: 0,
     overflowY: "scroll",
-    height: "calc(100vh - 230px)",
+    height: "calc(100vh - 155px)",
   },
 
   pullBtnStyle: {
@@ -125,11 +125,10 @@ const WorkspaceIntegratorDrawer = (props) => {
   return (
     <>
       <div
-        className={`${classes.wrapper} ${
-          props?.selectedInegratorBtnData?.is_latest
+        className={`${classes.wrapper} ${props?.selectedInegratorBtnData?.is_latest
             ? classes.latestBorder
             : classes.notLatestBorder
-        }`}
+          }`}
       >
         {specificIntDataLoading ? (
           <HvLoading className={classes.headerLoader} />

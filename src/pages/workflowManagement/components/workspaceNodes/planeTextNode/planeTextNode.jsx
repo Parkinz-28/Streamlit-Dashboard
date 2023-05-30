@@ -112,15 +112,14 @@ const PlaneTextNode = (props) => {
         hideCounter={true}
         onChange={(e) => props.data.textNodeHandler(e, props.data)}
         defaultValue={props?.data?.textValue ? props.data.textValue : ""}
-        className={`${classes.nodeWrapper} ${
-          props?.data?.fontSize === BIG
+        className={`${classes.nodeWrapper} ${props?.data?.fontSize == BIG
             ? classes.fontSizeBig
-            : props?.data?.fontSize === MID
-            ? classes.fontSizeMid
-            : props?.data?.fontSize === SMALL
-            ? classes.fontSizeSmall
-            : ""
-        }`}
+            : props?.data?.fontSize == MID
+              ? classes.fontSizeMid
+              : props?.data?.fontSize == SMALL
+                ? classes.fontSizeSmall
+                : ""
+          }`}
         onBlur={() => setEditText(true)}
         onContextMenu={(e) => e.preventDefault()}
         onDoubleClick={() => {
