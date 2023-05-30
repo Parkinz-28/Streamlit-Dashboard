@@ -253,7 +253,7 @@ const DataBindingView = (props) => {
               <HvGrid container spacing={1}>
                 <HvGrid item xs={6}>
                   <HvFormElement className={classes.suggestionTaskStyle}>
-                    <HvLabel id="countries" label={t("TaskMandatory")}>
+                    <HvLabel id="taskLabel" label={t("TaskMandatory")}>
                       <HvTooltip
                         title={
                           taskValue?.toString()?.length >
@@ -270,6 +270,7 @@ const DataBindingView = (props) => {
                             control={control}
                             render={({ field: { name } }) => (
                               <HvInput
+                                id="task"
                                 name={name}
                                 value={taskValue}
                                 inputRef={inputRef}
@@ -330,7 +331,10 @@ const DataBindingView = (props) => {
                 </HvGrid>
                 <HvGrid item xs={6}>
                   <HvFormElement className={classes.suggestionParamStyle}>
-                    <HvLabel id="countries" label={t("ParameterMandatory")}>
+                    <HvLabel
+                      id="parameterLabel"
+                      label={t("ParameterMandatory")}
+                    >
                       <HvTooltip
                         title={
                           paramValue?.toString()?.length >
@@ -347,6 +351,7 @@ const DataBindingView = (props) => {
                             control={control}
                             render={({ field: { name } }) => (
                               <HvInput
+                                id="parameter"
                                 name={name}
                                 value={paramValue}
                                 inputRef={inputParamRef}
@@ -394,7 +399,7 @@ const DataBindingView = (props) => {
                 {sourceTargetUnit && (
                   <>
                     <HvGrid item xs={6} className={classes.dropDownStyle}>
-                      <HvLabel label={t("Operator")}>
+                      <HvLabel id="labelOperator" label={t("Operator")}>
                         <Controller
                           name={t("TargetUnitOperatorValue")}
                           control={control}
@@ -460,15 +465,15 @@ const DataBindingView = (props) => {
                   </>
                 )}
                 <HvGrid item xs={6}>
-                  <HvLabel label={t("Value")}>
+                  <HvLabel id="valueLabel" label={t("Value")}>
                     <Controller
                       name={BIND_VALUE}
                       control={control}
                       render={({ field: { name } }) => (
                         <HvInput
+                          id="bindValue"
                           name={name}
                           value={targetValue}
-                          id={""}
                           className={`${appStyles.inputDefaultStyle} ${classes.targetValueDailogStyle}`}
                           status={parseStatus(name)}
                           statusMessage={parseStatusMessage(name)}
@@ -480,7 +485,7 @@ const DataBindingView = (props) => {
                 </HvGrid>
                 {props.unitValue.length !== 0 && (
                   <HvGrid item xs={6} className={classes.dropDownStyle}>
-                    <HvLabel label={t("UnitMandatory")}>
+                    <HvLabel id="unitLabel" label={t("UnitMandatory")}>
                       <Controller
                         name={t("Unit")}
                         control={control}
@@ -522,7 +527,7 @@ const DataBindingView = (props) => {
           </div>
         </HvDialogContent>
         <HvDialogActions className={classes.actionStyle}>
-          <HvButton category="ghost" onClick={handleClose}>
+          <HvButton id="cancelDataBind" category="ghost" onClick={handleClose}>
             {t("Cancel")}
           </HvButton>
           <HvButton type="submit" id={"data_Binding_submit"} category="primary">

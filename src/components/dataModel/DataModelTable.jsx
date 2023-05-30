@@ -455,6 +455,7 @@ function DataModelTable(props) {
               <>
                 {!hasBinding(parameter) ? (
                   <div
+                    id="bindingInDataModel"
                     className={
                       props.aggregatorPanel || props.isIntregrator
                         ? styling.bindingBtnBorder
@@ -644,6 +645,7 @@ function DataModelTable(props) {
                 ) : (
                   <div className={styling.bindingBtn}>
                     <HvBadge
+                      id="bindingAmpersandBtn"
                       category="ghost"
                       className={
                         props.isProjectArchived

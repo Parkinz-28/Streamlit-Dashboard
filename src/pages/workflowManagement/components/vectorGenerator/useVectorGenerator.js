@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, resolveAllParamValues, dispalyNullIndicator, deleteAlias } from './vectorGeneratorUtil';
 import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, CLICK_AWAY, ALIAS_START, ALIAS_END, EMPTY_VALUE, FLOAT, COMPLEX } from '../../../../core/constants';
 import { useDispatch } from "react-redux";
 import { setControlPanelStatus } from "../../useWorkspaceManagementSlice";
 import { isFloatNumber, isValidComplexNumber } from "core/utilities/dataModelUtilities";
+import { useTranslation } from 'react-i18next';
 
 const useVectorGenerator = (props) => {
     const dispatch = useDispatch();
@@ -21,7 +22,24 @@ const useVectorGenerator = (props) => {
     const [displayPopper, setDisplayPopper] = useState(false);
     const [isFormDirty, setIsFormDirty] = useState(false)
     const [tempDeletebindings, setTempDeletebindings] = useState([]);
+    const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+    const { t } = useTranslation();
 
+    useEffect(() => {
+        if (isFormDirty) {
+            window.addEventListener("beforeunload", handleLeavePage);
+        }
+
+        return () => { window.removeEventListener('beforeunload', handleLeavePage); }
+
+    }, [isFormDirty])
+
+    // function to check for dirty and display popup when user tries to refresh page
+    const handleLeavePage = (e) => {
+        var confirmationMessage = t("WorkspaceDirtyWarningMsg");
+        e.returnValue = confirmationMessage;
+        return confirmationMessage;
+    }
     const validateForm = () => {
         updateAllInputsValidations(vectorGeneratorSource, props?.inputMetaData?.aliases);
         setIsFormDirty(true);
@@ -85,7 +103,12 @@ const useVectorGenerator = (props) => {
     }
 
     const onCloseVectorGenerator = (flag) => {
-        props.handleShowHideVectorGenerator(flag);
+        if (isFormDirty) {
+            setOpenConfirmationModal(true)
+        }
+        else {
+            props.handleShowHideVectorGenerator(flag);
+        }
     }
 
     const onAddParameter = () => {
@@ -334,6 +357,11 @@ const useVectorGenerator = (props) => {
         validateForm();
     }
 
+    const handleDirtyCheckConfirmation = () => {
+        props.handleShowHideVectorGenerator(false);
+        setIsFormDirty(false);
+    }
+
     return {
         parameterValuseErrors,
         onOKClick,
@@ -364,7 +392,10 @@ const useVectorGenerator = (props) => {
         isFormDirty,
         setIsFormDirty,
         updateAllInputsValidations,
-        proptsInputParameterWithType
+        proptsInputParameterWithType,
+        openConfirmationModal,
+        setOpenConfirmationModal,
+        handleDirtyCheckConfirmation
     };
 };
 

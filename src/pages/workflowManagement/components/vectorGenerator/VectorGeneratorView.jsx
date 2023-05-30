@@ -20,7 +20,7 @@ import { ICONS } from "../../../../assets/icons/icons";
 import InputParametersContainer from "./InputParametersContainer/InputParametersContainer";
 import VectorGeneratorActions from "./VectorGeneratorActions/VectorGeneratorActions";
 import { EMPTY_VECTOR_VALUES } from "core/constants";
-import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
+import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   parameterMainContainer: {
@@ -91,6 +91,9 @@ const useStyles = makeStyles((theme) => ({
       marginTop: "5px",
     },
   },
+  parameterButtonContainer: {
+    paddingLeft: "2%",
+  },
 }));
 
 const VectorGeneratorView = (props) => {
@@ -121,15 +124,14 @@ const VectorGeneratorView = (props) => {
     setVectorGeneratorSource,
     validateInput,
     hasAnyNulls,
-    displayPopper,
-    setDisplayPopper,
-    anchorEl,
-    setAnchorEl,
     deleteDataBinding,
     isFormDirty,
     setIsFormDirty,
     updateAllInputsValidations,
     proptsInputParameterWithType,
+    openConfirmationModal,
+    setOpenConfirmationModal,
+    handleDirtyCheckConfirmation,
   } = useVectorGenerator(props);
   const lastParameterValues = getFilteredParameters(
     proptsInputParameters,
@@ -214,19 +216,6 @@ const VectorGeneratorView = (props) => {
               updateAllInputsValidations={updateAllInputsValidations}
               proptsInputParameterWithType={proptsInputParameterWithType}
             />
-            {lastParameterValues.length > 1 && (
-              <>
-                <HvButton
-                  id="AddStation"
-                  category="ghost"
-                  startIcon={<Add />}
-                  className={classes.addParameterBtn}
-                  onClick={() => onAddParameter()}
-                >
-                  {t("AddParameter")}
-                </HvButton>
-              </>
-            )}
           </HvDialogContent>
         ) : (
           <HvDialogContent className={classes.contentStyle}>
@@ -253,6 +242,19 @@ const VectorGeneratorView = (props) => {
             </HvGrid>
           </HvDialogContent>
         )}
+        {!isPreviewMode && lastParameterValues.length > 1 && (
+          <div className={classes.parameterButtonContainer}>
+            <HvButton
+              id="AddStation"
+              category="ghost"
+              startIcon={<Add />}
+              className={classes.addParameterBtn}
+              onClick={() => onAddParameter()}
+            >
+              {t("AddParameter")}
+            </HvButton>
+          </div>
+        )}
         <HvDialogActions className={classes.actionStyle}>
           <VectorGeneratorActions
             isPreviewMode={isPreviewMode}
@@ -263,6 +265,14 @@ const VectorGeneratorView = (props) => {
           />
         </HvDialogActions>
       </HvDialog>
+      {openConfirmationModal && (
+        <ConfirmationDialogView
+          onConfirmation={handleDirtyCheckConfirmation}
+          confirmationMsg={openConfirmationModal}
+          setConfirmationMsg={setOpenConfirmationModal}
+          messageId={t("WorkspaceDirtyWarningMsg")}
+        />
+      )}
     </>
   );
 };
