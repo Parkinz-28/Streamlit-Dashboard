@@ -147,6 +147,12 @@ const useWorkspaceCanvas = (props) => {
 
 
   useEffect(() => {
+    if (props.searchParams?.get("expand")) {
+      const sourceStudyId = props?.currentWorkspace?.workspace_jsonb?.nodes.find((item) => {
+        return props.searchParams.get("expand").toLowerCase().trim() === item?.data?.label.toLowerCase().trim();
+      });
+      setSelectedInegratorBtnData(sourceStudyId?.data);
+    }
     if (props.selectedStudies !== undefined) {
       const study = props.selectedStudies?.study.find((e) => (studyShortName.toUpperCase() === e.short_name))
       const isValidStudy = props.selectedStudies?.project[0]?.selected_studies?.includes(study?.study_id)

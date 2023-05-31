@@ -26,7 +26,7 @@ query GetAllTaskGroups($study_id: Int!) {
   view_study_groups(where: {study_id: {_eq: $study_id}}) {
     study_resource_group_id
     name
-    tasks {
+    tasks (order_by: {task_name: asc}) {
       task_type
       description
       task_id
