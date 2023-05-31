@@ -148,8 +148,8 @@ const useWorkspaceCanvas = (props) => {
 
   useEffect(() => {
     if (props.searchParams?.get("expand")) {
-      const sourceStudyId = props?.currentWorkspace?.workspace_jsonb?.nodes.find((item) => {
-        return props.searchParams.get("expand").toLowerCase().trim() === item?.data?.label.toLowerCase().trim();
+      const sourceStudyId = props?.currentWorkspace?.workspace_jsonb?.nodes?.find((item) => {
+        return props.searchParams?.get("expand").toLowerCase().trim() === item?.data?.label?.toLowerCase().trim();
       });
       setSelectedInegratorBtnData(sourceStudyId?.data);
     }
