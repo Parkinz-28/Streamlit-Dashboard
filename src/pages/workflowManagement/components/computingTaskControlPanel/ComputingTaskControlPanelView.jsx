@@ -518,8 +518,9 @@ function ComputingTaskControlPanelView(props) {
               </HvTooltip>
             </div>
           </HvContainer>
-          {(props.taskId === MMT_TASKID ||
-            arresterTaskIdExists(props?.node?.data?.study_resource_group_id)) &&
+          {/* {(props.taskId === MMT_TASKID ||
+            arresterTaskIdExists(props?.node?.data?.study_resource_group_id)) */}
+          {props.taskId === MMT_TASKID &&
           ((!isLoading &&
             executionStatus !== taskExecutionStatus.New &&
             executionStatus !== taskExecutionStatus.Draft &&
