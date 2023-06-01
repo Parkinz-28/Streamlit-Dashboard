@@ -256,9 +256,11 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
           }
           break;
         case 'RangeCheck':
-          const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
-          if (RangeCheckerrors.length > 0) {
-            errors = [...errors, RangeCheckerrors]
+          if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+            const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
+            if (RangeCheckerrors.length > 0) {
+              errors = [...errors, RangeCheckerrors]
+            }
           }
           break;
       }
