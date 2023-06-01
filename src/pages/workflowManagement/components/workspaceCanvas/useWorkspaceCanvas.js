@@ -292,7 +292,8 @@ const useWorkspaceCanvas = (props) => {
             ...node,
             data: {
               ...node.data,
-              label: taskNodeText,
+              taskName: taskNodeText?.trim(),
+              label: taskNodeText?.trim(),
               workspaceId: props.currentWorkspace.workspaceId,
               setTaskNodeText,
               taskNodeText,
