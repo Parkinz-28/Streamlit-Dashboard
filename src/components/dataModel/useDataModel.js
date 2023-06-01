@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
 import { setControlPanelStatus, setSaveDraftAggregator } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { addBindingToMetaData, getAliasesData, resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { setPropValue } from "../../core/utilities/dataModelUtilities";
 
 // Unit Conversion may require in future so removeing this code.
 // import { evaluate } from 'core/utilities/misc';
@@ -262,23 +263,6 @@ const useDataModel = (props) => {
     props.setErrorCounter(pageErrorNodes.length);
     props.setShowError(pageErrorNodes.length ? true : false);
     setProcessedJson(processObjectToArray(modelData));
-  }
-
-  const setPropValue = (obj, path, value) => {
-    const getProperty = (obj, parts, value) => {
-      if (parts == undefined || parts.length == 0)
-        return null;
-      if (parts.length == 1) {
-        obj[parts[0]] = value;
-        return obj[parts[0]];
-      }
-      else {
-        if (obj[parts[0]])
-          return getProperty(obj[parts[0]], parts.slice(1), value);
-      }
-    }
-    const parts = path.split('.');
-    return getProperty(obj, parts, value);
   }
 
 

@@ -67,6 +67,7 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
     in_jsonb
      out_jsonb
      in_metadata
+     default_value
      is_vector_validation
      }
   }`

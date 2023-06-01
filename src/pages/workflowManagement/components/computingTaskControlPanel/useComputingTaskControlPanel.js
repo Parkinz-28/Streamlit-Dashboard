@@ -15,6 +15,7 @@ import { sasApiRequest } from "core/services/authService/authConfig";
 import { postFormulaExecutionRequest } from "core/services/executionService/queueExecutionRequest";
 import { useMsal } from "@azure/msal-react";
 import { updateExpressionValue } from "../formulasDialog/store/formulasSlice";
+import { setPropValue } from "core/utilities/dataModelUtilities";
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -218,7 +219,12 @@ const useComputingTaskControlPanel = (props) => {
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data?.length !== undefined) {
       let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
-      setModelData({ "input": input !== null ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
+      let defaultValues = res.data.get_task_instance_data[0].default_value;
+      
+      if(defaultValues){
+        defaultValues = defaultValues[props.taskId]?defaultValues[props.taskId]:null;
+      }
+      setModelDataWithDefaultValues(input !== null ? input : res.data.get_task_instance_data[0].in_jsonb, res.data.get_task_instance_data[0].out_jsonb,defaultValues);
       setInputMetaData(res?.data?.get_task_instance_data[0]?.in_metadata || {});
       setShowError(false);
       dispatch(updateControlPanelData({
@@ -240,7 +246,7 @@ const useComputingTaskControlPanel = (props) => {
     } else if (!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation?.length !== 0) {
       let isVector = res?.data?.fn_new_calculation[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
-      setModelData({ "input": input !== null ? input : res.data.fn_new_calculation[0].in_jsonb, "output": res.data.fn_new_calculation[0].out_jsonb });
+      setModelDataWithDefaultValues(input !== null ? input : res.data.fn_new_calculation[0].in_jsonb, res.data.fn_new_calculation[0].out_jsonb,null);
       setInputMetaData(res.data.fn_new_calculation[0]?.in_metadata);
       setShowError(false);
 
@@ -254,7 +260,7 @@ const useComputingTaskControlPanel = (props) => {
     } else if (res?.data?.fn_discard_draft?.length !== 0) {
       let isVector = res?.data?.fn_discard_draft[0].is_vector_validation;
       setIsVectorValidationRequired(isVector);
-      setModelData({ "input": input !== null ? input : res.data.fn_discard_draft[0].in_jsonb, "output": res.data.fn_discard_draft[0].out_jsonb });
+      setModelDataWithDefaultValues(input !== null ? input : res.data.fn_discard_draft[0].in_jsonb, res.data.fn_discard_draft[0].out_jsonb,null);
       setInputMetaData(res.data.fn_discard_draft[0]?.in_metadata ? res.data.fn_discard_draft[0]?.in_metadata : {});
       setShowError(false);
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
@@ -302,6 +308,17 @@ const useComputingTaskControlPanel = (props) => {
       setOpenMinMaxDialog(true);
     }
   }
+
+  const setModelDataWithDefaultValues = (input,output,defalutValues) => {
+    if(defalutValues) {
+      Object.entries(defalutValues).forEach(item=>{
+       setPropValue(input, item[0]+'.value', item[1]);
+      });
+    }
+    setModelData({ "input": input, "output": output });
+  }
+
+  
 
   const handleSaveConfirmation = () => {
     props.handleSaveClick();

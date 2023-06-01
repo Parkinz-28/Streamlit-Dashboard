@@ -310,3 +310,20 @@ export const getParameterByName = (parameterName, inputModel) => {
   });
   return outputParamObject
 }
+
+export const setPropValue = (obj, path, value) => {
+  const getProperty = (obj, parts, value) => {
+    if (parts == undefined || parts.length == 0)
+      return null;
+    if (parts.length == 1) {
+      obj[parts[0]] = value;
+      return obj[parts[0]];
+    }
+    else {
+      if (obj[parts[0]])
+        return getProperty(obj[parts[0]], parts.slice(1), value);
+    }
+  }
+  const parts = path.split('.');
+  return getProperty(obj, parts, value);
+}
