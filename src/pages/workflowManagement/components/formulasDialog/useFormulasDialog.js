@@ -102,16 +102,17 @@ const useFormulasDialog = (props) => {
     );
     dispatch(
       loadInitialSIPLExpression(
-        props.inputMetaData?.formulas?.[SIPL] || SIPLANDLIPLINITIALSTATE
+        (props.inputMetaData?.formulas?.[SIPL] && props.inputMetaData?.formulas?.[SIPL]?.formula !== null) ? props.inputMetaData?.formulas?.[SIPL] : SIPLANDLIPLINITIALSTATE
       )
     );
     dispatch(
       loadInitialLIPLExpression(
-        props.inputMetaData?.formulas?.[LIPL] || SIPLANDLIPLINITIALSTATE
+        (props.inputMetaData?.formulas?.[LIPL] && props.inputMetaData?.formulas?.[LIPL]?.formula !== null) ? props.inputMetaData?.formulas?.[LIPL] : SIPLANDLIPLINITIALSTATE
       )
     );
   }, []);
 
+  console.log(props.inputMetaData?.formulas)
   useEffect(() => {
     expressionValueChanger();
   }, [expressionDataLoader]);
@@ -334,7 +335,8 @@ const useFormulasDialog = (props) => {
   };
 
   const expressionNameOnChangeHandler = (Name, key) => {
-    dispatch(updateExpressionName({ Name, key }));
+    let enteredName = Name.length > 0 ? Name : null;
+    dispatch(updateExpressionName({ Name: enteredName, key }));
     props.setIsDirty(true);
   };
 

@@ -116,7 +116,8 @@ function ComputingTaskControlPanelView(props) {
     setShowArresterTable,
     handleArresterTableDialogPopup,
     handleFormulaDialogResults,
-    isOtherEquipmentsOrPhVoltageTask
+    isOtherEquipmentsOrPhVoltageTask,
+    formulaExpressions
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -130,9 +131,8 @@ function ComputingTaskControlPanelView(props) {
       (v) => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES
     );
   const isFormulaGenerated =
-    inputMetaData?.formulas?.[SIPL]?.value ||
-    inputMetaData?.formulas?.[LIPL]?.value;
-
+    formulaExpressions?.[SIPL]?.value ||
+    formulaExpressions?.[LIPL]?.value;
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
       "&:hover": {
