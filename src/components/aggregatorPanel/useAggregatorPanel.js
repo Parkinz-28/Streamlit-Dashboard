@@ -143,6 +143,7 @@ const useAggregatorPanel = (props) => {
   };
 
   const onPublishButtonClick = () => {
+    props.handleSaveClick();
     let metaData = formatInputMetaData(inputMetaData);
     var cleanedInputData = cleanInput(JSON.parse(JSON.stringify(modelData.input)));
     saveDraft({
