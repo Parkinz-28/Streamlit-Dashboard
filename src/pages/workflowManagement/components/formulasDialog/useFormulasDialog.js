@@ -1,134 +1,282 @@
 import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux"
-import { addBindingToMetaData, getAliasesData } from "../vectorGenerator/vectorGeneratorUtil";
-import { addVariable, removeVariable, resetFormulas, makeFormDirty, updateExpressionValue, updateDeletedVariableName, updateExpressionName, updateVariable, loadInitialSIPLExpression, loadInitialLIPLExpression, loadInitialVariables, updateVariableValue, updateVariableNameError } from "./store/formulasSlice";
-import { ALIAS_END, EMPTY_VAL, LIPL, SIPL, ALIAS_START } from "core/constants";
+import { useDispatch, useSelector } from "react-redux";
+import { useMsal } from "@azure/msal-react";
+import {
+  addBindingToMetaData,
+  getAliasesData,
+} from "../vectorGenerator/vectorGeneratorUtil";
+import {
+  addVariable,
+  removeVariable,
+  resetFormulas,
+  makeFormDirty,
+  updateExpressionValue,
+  updateDeletedVariableName,
+  updateExpressionName,
+  updateVariable,
+  loadInitialSIPLExpression,
+  loadInitialLIPLExpression,
+  loadInitialVariables,
+  updateVariableValue,
+  updateVariableNameError,
+  updateSnackDetails,
+  updateExpressionNameError
+} from "./store/formulasSlice";
+import {
+  ALIAS_END,
+  EMPTY_VAL,
+  LIPL,
+  SIPL,
+  ALIAS_START,
+  CLICK_AWAY,
+  STRING,
+  CUSTOM,
+  PIPE,
+  COMMA,
+  SIPLANDLIPLINITIALSTATE,
+} from "core/constants";
 import { useTranslation } from "react-i18next";
-import { validateVariableName } from "core/utilities/formulaDialogUtilitis";
+import {
+  validateExpressionName,
+  validateVariableName,
+} from "core/utilities/formulaDialogUtilitis";
+import { PREDEFINED_LIPL_SIPL_LIST } from "core/services/dataService/workSpace/queries";
+import { useQuery } from "@apollo/client";
+import { postFormulaExecutionRequest } from "core/services/executionService/queueExecutionRequest";
+import { sasApiRequest } from "core/services/authService/authConfig";
+import { getToken } from "core/services/authService/authService";
 
 const useFormulasDialog = (props) => {
-  const dispatch = useDispatch()
-  const { t } = useTranslation()
-  const formulaVariables = useSelector((state) => state.formulasStore.variables);
-  const formulaExpressions = useSelector((state) => state.formulasStore.expressions);
-  const deletedVariable = useSelector((state) => state.formulasStore.deletedVariable);
-  const formulaDirtyPopup = useSelector((state) => state.formulasStore.isFromulaFormDirty)
+  const dispatch = useDispatch();
+  const { instance } = useMsal();
+  const { t } = useTranslation();
+
+  const { loading: loadingPredefinedLiplSipl, data: predefinedLiplSiplData } =
+    useQuery(PREDEFINED_LIPL_SIPL_LIST, {
+      variables: {
+        task_id: props.taskId,
+      },
+      fetchPolicy: "network-only",
+    });
+
+  const formulaVariables = useSelector(
+    (state) => state.formulasStore.variables
+  );
+  const formulaExpressions = useSelector(
+    (state) => state.formulasStore.expressions
+  );
+  const formulaDirtyPopup = useSelector(
+    (state) => state.formulasStore.isFromulaFormDirty
+  );
+  const snackBarStatus = useSelector(
+    (state) => state.formulasStore.snackStatus
+  );
+  const snackBarMessage = useSelector(
+    (state) => state.formulasStore.snackMessage
+  );
+  const snackBarVariant = useSelector(
+    (state) => state.formulasStore.snackVariant
+  );
+  const expressionDataLoader = useSelector(
+    (state) => state.formulasStore.dataLoader
+  );
+  const validationIconDisplay = useSelector(
+    (state) => state.formulasStore.displayIcon
+  );
   const [openDataBindingPopup, setOpenDataBindingPopup] = useState(false);
-  const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false)
-  const [sourceNodeName, setSourceNodeName] = useState("")
-  const [unitValue, setUnitValue] = useState([])
+  const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
+  const [sourceNodeName, setSourceNodeName] = useState("");
+  const [unitValue, setUnitValue] = useState([]);
   const [bindingItemData, setBindingItemData] = useState(null);
   const [selectedParameterName, setSelectedParameterName] = useState("");
-  const [selectedOrder, setSelectedOrder] = useState("")
-  const [refreshExpression, setRefreshExpression] = useState(false)
-  const [refreshExpressionValue, setRefreshExpressionValue] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState("");
   const [anchorEl, setAnchorEl] = useState(null);
   const [boundedPath, setBoundedPath] = useState({});
-  const [editOrDeleteIndex, setEditOrDeleteIndex] = useState(-1)
+  const [editOrDeleteIndex, setEditOrDeleteIndex] = useState(-1);
+  let verifySiplExpressionError = formulaExpressions[SIPL]?.errors === "";
+  let verifyLiplExpressionError = formulaExpressions[LIPL]?.errors === "";
 
   useEffect(() => {
-    dispatch(loadInitialVariables(props.inputMetaData?.formulas?.variables || []))
-    dispatch(loadInitialSIPLExpression(props.inputMetaData?.formulas?.[SIPL] || {
-      formula: "",
-      value: ""
-    }))
-    dispatch(loadInitialLIPLExpression(props.inputMetaData?.formulas?.[LIPL] || {
-      formula: "",
-      value: ""
-    }))
-  }, [])
+    dispatch(
+      loadInitialVariables(props.inputMetaData?.formulas?.variables || [])
+    );
+    dispatch(
+      loadInitialSIPLExpression(
+        props.inputMetaData?.formulas?.[SIPL] || SIPLANDLIPLINITIALSTATE
+      )
+    );
+    dispatch(
+      loadInitialLIPLExpression(
+        props.inputMetaData?.formulas?.[LIPL] || SIPLANDLIPLINITIALSTATE
+      )
+    );
+  }, []);
 
   useEffect(() => {
-    if (refreshExpression) {
-      updateExpression(LIPL);
-      updateExpression(SIPL);
-    }
-    setRefreshExpression(false);
-  }, [refreshExpression]);
-
-  useEffect(() => {
-    if (refreshExpressionValue) {
-      updateExpressionOnDelete(LIPL);
-      updateExpressionOnDelete(SIPL);
-      dispatch(updateDeletedVariableName(""));
-    }
-    setRefreshExpressionValue(false);
-  }, [refreshExpressionValue])
+    expressionValueChanger();
+  }, [expressionDataLoader]);
 
   const cancelClickHandler = () => {
-    closeFormulaDialog()
+    props.setIsDirty(false);
+    closeFormulaDialog();
   };
 
   const closeFormulaDialog = () => {
-    props.setShowFormulaDialog(false)
-    dispatch(resetFormulas())
-  }
+    props.setShowFormulaDialog(false);
+    dispatch(resetFormulas());
+  };
+
+  const verifyAllInputs = () => {
+    formulaVariables.map((e, index) => {
+      let errorMessage = validateVariableName(e.name, index, formulaVariables);
+      dispatch(updateVariableNameError({ errorMessage, index }));
+    });
+  };
+
+  const expressionValueChanger = () => {
+    const aliasesData = props.inputMetaData?.aliases
+      ? Object.entries(props.inputMetaData?.aliases).reduce(
+          (prev, curr) => ({ ...prev, [curr[0]]: curr[1].sourceValue }),
+          {}
+        )
+      : {};
+    const variablesData = formulaVariables.reduce(
+      (prev, curr) => ({
+        ...prev,
+        [curr.name]: curr.value,
+      }),
+      {}
+    );
+    const payload = {
+      alias: aliasesData,
+      variables: variablesData,
+      expression: formulaExpressions,
+    };
+    getToken(instance, sasApiRequest)
+      .then((data) => {
+        const token = data?.accessToken;
+        postFormulaExecutionRequest(token, payload)
+          .then((res) => {
+            res.data?.success?.map((e)=> e.expression !== null && dispatch(
+              updateExpressionValue({
+                Value: e.value,
+                key: e.expression,
+                errorMessage: e.error,
+              })))
+          })
+          .catch((error) => {});
+      })
+      .catch((error) => {});
+  };
 
   const submitClickHandler = () => {
-    const verifyError = formulaVariables.filter((e) => (e.errors !== ""))
-    if (verifyError.length > 0) {
-      formulaVariables.map((e, index) => {
-        let errorMessage = validateVariableName(e.name, index, formulaVariables);
-        dispatch(updateVariableNameError({ errorMessage, index }))
+    let expressionErrorArray = [];
+    const verifyVariableError =
+      formulaVariables.filter((e) => e.errors !== null).length > 0;
+    const aliasesData = props.inputMetaData?.aliases
+      ? Object.entries(props.inputMetaData?.aliases).reduce(
+          (prev, curr) => ({ ...prev, [curr[0]]: curr[1].sourceValue }),
+          {}
+        )
+      : {};
+    const variablesData = formulaVariables.reduce(
+      (prev, curr) => ({
+        ...prev,
+        [curr.name]: curr.value,
+      }),
+      {}
+    );
+    const payload = {
+      alias: aliasesData,
+      variables: variablesData,
+      expression: formulaExpressions,
+    };
+    getToken(instance, sasApiRequest)
+      .then((data) => {
+        const token = data?.accessToken;
+        postFormulaExecutionRequest(token, payload)
+          .then((res) => {
+            res.data?.success?.map((e)=> e.expression !== null && e.formula !== null && e.error !== "" && expressionErrorArray.push(e.error));
+            res.data?.success?.map((e)=> e.expression !== null && dispatch(
+              updateExpressionValue({
+                Value: e.value,
+                key: e.expression,
+                errorMessage: e.error,
+              })
+            ))
+            if (verifyVariableError || expressionErrorArray.length > 0) {
+              verifyAllInputs();
+            } else {
+              const updatedFormulaData = {
+                variables: formulaVariables,
+                ...formulaExpressions,
+              };
+              props.setInputMetaData({
+                ...props.inputMetaData,
+                formulas: updatedFormulaData,
+              });
+              props.setFormulaDialogResults(formulaExpressions);
+              closeFormulaDialog();
+            }
+          })
+          .catch((error) => {});
       })
-    }
-  }
+      .catch((error) => {});
+  };
 
   const addVariableClickHandler = () => {
     let idNumber;
     if (formulaVariables.length > 0) {
       const lastVariable = formulaVariables.slice(-1);
-      idNumber = +lastVariable[0].order + 1
+      idNumber = +lastVariable[0].order + 1;
     } else {
-      idNumber = 1
+      idNumber = 1;
     }
     dispatch(addVariable(idNumber));
-
-  }
+    props.setIsDirty(true);
+  };
 
   const removeVariableClickHandler = (index) => {
     let formulaVariablesDuplicate = [...formulaVariables];
-    formulaVariablesDuplicate.splice(index, 1)
+    formulaVariablesDuplicate.splice(index, 1);
     dispatch(removeVariable({ value: formulaVariablesDuplicate }));
-    dispatch(updateDeletedVariableName([...formulaVariables].splice(index, 1).pop()))
-    setRefreshExpressionValue(true);
-
-  }
+    dispatch(
+      updateDeletedVariableName([...formulaVariables].splice(index, 1).pop())
+    );
+    props.setIsDirty(true);
+  };
 
   const clearAllClickHandler = () => {
     dispatch(resetFormulas());
     dispatch(makeFormDirty());
-  }
+    props.setIsDirty(true);
+  };
 
   const updateVariableName = (Name, index) => {
     dispatch(updateVariable({ Name, index }));
-
-  }
+    props.setIsDirty(true);
+  };
 
   const updateVariableVal = (Value, index) => {
-    if (isNaN(Value))
-      return;
+    if (isNaN(Value)) return;
     dispatch(updateVariableValue({ Value, index, bindingKey: false }));
-
-  }
-
-  const updateExpressionValueOnBlur = (index) => {
-    let variableName = formulaVariables[index]?.name
-    if (variableName?.trim()?.length !== 0 && formulaExpressions[SIPL]?.formula.length !== 0 && formulaExpressions[SIPL]?.formula.includes(variableName)) {
-      setRefreshExpression(true)
-    }
-    if (variableName?.trim()?.length !== 0 && formulaExpressions[LIPL]?.formula.length !== 0 && formulaExpressions[LIPL]?.formula.includes(variableName)) {
-      setRefreshExpression(true)
-    }
-  }
+    props.setIsDirty(true);
+  };
 
   const bindingIconClickHandler = (e) => {
     setSelectedParameterName(e?.name);
     setSelectedOrder(e?.order);
     setOpenDataBindingPopup(true);
-  }
+  };
 
-  const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
+  const boundDataCallBack = (
+    data,
+    path,
+    sourceParamValue,
+    sourceParamUnitValue,
+    sourceNodeId,
+    taskName
+  ) => {
     let pathWithOutNodeLabel = "";
     if (taskName !== "" && taskName !== undefined) {
       let taskIndex = path.indexOf(taskName);
@@ -137,84 +285,83 @@ const useFormulasDialog = (props) => {
       }
       let index = pathWithOutNodeLabel.indexOf(".");
       if (index !== -1) {
-        pathWithOutNodeLabel = pathWithOutNodeLabel.slice(0, index) + pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
+        pathWithOutNodeLabel =
+          pathWithOutNodeLabel.slice(0, index) +
+          pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
       }
     }
-    const Value = `${ALIAS_START}${addBindingToMetaData(props.inputMetaData, props.setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue)}${ALIAS_END}`;
-    const index = formulaVariables.findIndex((e) => e.order === selectedOrder)
+    const Value = `${ALIAS_START}${addBindingToMetaData(
+      props.inputMetaData,
+      props.setInputMetaData,
+      pathWithOutNodeLabel,
+      sourceNodeId,
+      sourceParamValue,
+      sourceParamUnitValue
+    )}${ALIAS_END}`;
+    const index = formulaVariables.findIndex((e) => e.order === selectedOrder);
     dispatch(updateVariableValue({ Value, index, bindingKey: true }));
     setUnitValue([]);
     setOpenDataBindingPopup(false);
-    setRefreshExpression(true);
+    props.setIsDirty(true);
   };
 
   const resolveBoundedPath = (item) => {
     const aliaseData = getAliasesData(item, props.inputMetaData);
-    const result = props.nodes.filter((e) => (e.data.id == aliaseData.sourceNodeId))
-    return `${result[0]?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL} ${aliaseData?.sourceUnit})`
-  }
+    const result = props.nodes.filter(
+      (e) => e.data.id == aliaseData.sourceNodeId
+    );
+    return `${result[0]?.data?.label}.${aliaseData?.path}(${
+      aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL
+    } ${aliaseData?.sourceUnit})`;
+  };
 
-  const expressionSuggestion = (val) => {
-    if (typeof val !== "string" || val.trim() === "") return null;
-    const foundValues = formulaVariables.filter((e) => e.name.startsWith(val));
+  const expressionSuggestion = (val, key) => {
+    if (typeof val !== STRING || val.trim() === "") return null;
+    const predefinedListFromDB =
+      predefinedLiplSiplData.predefined_expression.find(
+        (e) => e.param_name === key
+      );
+    const modifiedPredefinedList = predefinedListFromDB?.expression_val.map(
+      (e) => {
+        if (e !== CUSTOM) return { name: e.replaceAll(PIPE, COMMA) };
+      }
+    );
+    const foundValues = [...modifiedPredefinedList, ...formulaVariables].filter(
+      (e) => e?.name?.startsWith(val)
+    );
     if (foundValues.length === 0) return null;
-    return foundValues.map((e) => ({ id: e.order, label: e.name }))
-  }
+    return foundValues.map((e, index) => ({ id: index + 1, label: e.name }));
+  };
 
   const expressionNameOnChangeHandler = (Name, key) => {
     dispatch(updateExpressionName({ Name, key }));
+    props.setIsDirty(true);
+  };
 
-  }
-
-  const expressionValueOnBlurHandler = (name, key) => {
-    const filteredVariablesList = formulaVariables.find((e) => (e.name.trim() === name))
-    if (filteredVariablesList === undefined) {
-      dispatch(updateExpressionValue({ Value: "", key }));
-
-    }
-    if (name.trim().length !== 0 && filteredVariablesList) {
-      let Value = filteredVariablesList.value
-      dispatch(updateExpressionValue({ Value, key }));
-
-    }
-  }
+  const expressionNameOnBlurHandler = (name, key) => {
+    let errorMessage = validateExpressionName(name, formulaVariables);
+    dispatch(updateExpressionNameError({ key: key, errorMessage }));
+  };
 
   const variableNameOnBlurHandler = (value, index) => {
-    let errorMessage = validateVariableName(value, index, formulaVariables);
-    dispatch(updateVariableNameError({ errorMessage, index }))
-    setRefreshExpression(true);
-  }
-
-  const updateExpression = (expression) => {
-    let filteredVariable = formulaVariables.find((e) => (e.name === formulaExpressions[expression]?.formula));
-    if (filteredVariable && filteredVariable.name.toString().length > 0) {
-      let Value = filteredVariable.value
-      dispatch(updateExpressionValue({ Value, key: expression }));
-
-    } else {
-      dispatch(updateExpressionValue({ Value: "", key: expression }));
-
-    }
-  }
-
-  const updateExpressionOnDelete = (expression) => {
-    let formulaCheck = formulaExpressions[expression]?.formula === deletedVariable?.name;
-    if (formulaCheck) {
-      dispatch(updateExpressionValue({ Value: "", key: expression }));
-      dispatch(updateExpressionName({ Name: "", key: expression }));
-
-    }
-  }
+    verifyAllInputs();
+  };
 
   const onEditBindingHandler = () => {
-    setOpenDataBindingPopup(true)
-  }
+    setOpenDataBindingPopup(true);
+  };
 
   const onDeleteBindingHandler = () => {
-    dispatch(updateVariableValue({ Value: "", index: editOrDeleteIndex, bindingKey: false }));
-    setRefreshExpression(true);
-    resetBindingData()
-  }
+    dispatch(
+      updateVariableValue({
+        Value: "",
+        index: editOrDeleteIndex,
+        bindingKey: false,
+      })
+    );
+    resetBindingData();
+    props.setIsDirty(true);
+  };
 
   const handleBindingRightClick = (evt, obj, index) => {
     evt.preventDefault();
@@ -226,45 +373,56 @@ const useFormulasDialog = (props) => {
     const parameterValues = {
       value: {
         value: obj.value,
-        isBinding: true
-      }
-    }
+        isBinding: true,
+      },
+    };
     setSelectedOrder(obj?.order);
     setEditOrDeleteIndex(index);
     setSelectedParameterName(obj.name);
-    setBindingItemData({ ...parameterValues })
-    setSourceNodeName(result?.data?.label)
-    setUnitValue([])
-  }
+    setBindingItemData({ ...parameterValues });
+    setSourceNodeName(result?.data?.label);
+    setUnitValue([]);
+  };
 
   const handleBindingNavigation = (index) => {
     setEditOrDeleteIndex(index);
     if (formulaDirtyPopup) {
-      setOpenConfirmationDialog(true)
+      setOpenConfirmationDialog(true);
     } else {
-      closingBindingPopup()
+      closingBindingPopup(index);
     }
-  }
+  };
 
-  const closingBindingPopup = () => {
-    const parameterValue = formulaVariables[editOrDeleteIndex]?.value
+  const closingBindingPopup = (index) => {
+    const parameterValue =
+      formulaVariables[editOrDeleteIndex]?.value ||
+      formulaVariables[index]?.value;
     const aliaseData = getAliasesData(parameterValue, props.inputMetaData);
     const result = props.nodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
-    props.setSearchParams({ expand: result?.data?.label.toLowerCase() })
-    props.setShowFormulaDialog(false)
-    setEditOrDeleteIndex(-1)
-  }
+    props.setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    props.setShowFormulaDialog(false);
+    setEditOrDeleteIndex(-1);
+  };
 
   const resetBindingData = () => {
-    setEditOrDeleteIndex(-1)
-    setSelectedParameterName('')
-    setBindingItemData({})
-    setSourceNodeName('')
-    setBoundedPath('')
-    setUnitValue([])
-  }
+    setEditOrDeleteIndex(-1);
+    setSelectedParameterName("");
+    setBindingItemData({});
+    setSourceNodeName("");
+    setBoundedPath("");
+    setUnitValue([]);
+  };
+
+  const evaluateClickHandler = () => {
+    expressionValueChanger();
+  };
+
+  const handleSnackClose = (e, reason) => {
+    if (reason === CLICK_AWAY) return;
+    dispatch(updateSnackDetails({ status: false, message: "", variant: "" }));
+  };
 
   return {
     formulaVariables,
@@ -290,9 +448,8 @@ const useFormulasDialog = (props) => {
     formulaExpressions,
     expressionSuggestion,
     expressionNameOnChangeHandler,
-    expressionValueOnBlurHandler,
+    expressionNameOnBlurHandler,
     variableNameOnBlurHandler,
-    updateExpressionValueOnBlur,
     boundedPath,
     anchorEl,
     setAnchorEl,
@@ -302,8 +459,17 @@ const useFormulasDialog = (props) => {
     handleBindingNavigation,
     openConfirmationDialog,
     setOpenConfirmationDialog,
-    closingBindingPopup
-  }
-}
+    closingBindingPopup,
+    evaluateClickHandler,
+    loadingPredefinedLiplSipl,
+    handleSnackClose,
+    snackBarMessage,
+    snackBarStatus,
+    snackBarVariant,
+    verifySiplExpressionError,
+    verifyLiplExpressionError,
+    validationIconDisplay,
+  };
+};
 
-export default useFormulasDialog
+export default useFormulasDialog;

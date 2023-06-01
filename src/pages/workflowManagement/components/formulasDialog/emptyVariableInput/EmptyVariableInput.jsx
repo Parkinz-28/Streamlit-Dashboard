@@ -21,7 +21,6 @@ const EmptyVariableInput = (props) => {
       marginTop: "50px",
     },
     buttonStyles: {
-      width: "127px",
       border: `1px solid ${theme.hv.palette.accent.acce6}`,
       borderRadius: "2px",
     },

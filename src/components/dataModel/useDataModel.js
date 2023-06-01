@@ -39,6 +39,7 @@ const useDataModel = (props) => {
   let isVectorSizeErrorFound = false;
 
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions)
 
   useEffect(() => {
     if (!props.hidePopper) {
@@ -342,7 +343,7 @@ const useDataModel = (props) => {
   };
 
   const hasBinding = (item) => {
-    return item?.binding?.path || item?.value?.isBinding || item?.value?.isVectorGenerated;
+    return item?.binding?.path || item?.value?.isFormulaGenerated || item?.value?.isBinding || item?.value?.isVectorGenerated;
   }
 
   // get the source node object value
@@ -554,7 +555,8 @@ const useDataModel = (props) => {
     tempText,
     setTempText,
     onEditBindingHandler,
-    onDeleteBindingHandler
+    onDeleteBindingHandler,
+    formulaExpressionValues
   };
 };
 

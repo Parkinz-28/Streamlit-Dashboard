@@ -32,8 +32,8 @@ import {
   DEFAULTVECTORTABNAME,
   NODE_TEXT,
   MINMAXTOLERANCES,
-  AC_DC_ARRESTOR_GROUP_IDS,
-  OTHER_EQUIPMENTS_PH_PH_GROUP_IDS,
+  SIPL,
+  LIPL,
 } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { MinMaxDialogView } from "../../../../components";
@@ -115,6 +115,8 @@ function ComputingTaskControlPanelView(props) {
     showArresterTable,
     setShowArresterTable,
     handleArresterTableDialogPopup,
+    handleFormulaDialogResults,
+    isOtherEquipmentsOrPhVoltageTask
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -127,6 +129,9 @@ function ComputingTaskControlPanelView(props) {
     props?.nodes?.filter(
       (v) => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES
     );
+  const isFormulaGenerated =
+    inputMetaData?.formulas?.[SIPL]?.value ||
+    inputMetaData?.formulas?.[LIPL]?.value;
 
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
@@ -143,7 +148,6 @@ function ComputingTaskControlPanelView(props) {
         isVectorGenerated ? theme.hv.palette.semantic.sema7 : ""
       }`,
     },
-
     panelRoot: {
       position: "fixed",
       bottom: 0,
@@ -275,6 +279,12 @@ function ComputingTaskControlPanelView(props) {
     formulaButtonStyle: {
       margin: "0px 10px 0px 10px",
     },
+    formulaGeneratedStyles: {
+      "&:hover": {
+        backgroundColor: theme.hv.palette.semantic.sema7,
+      },
+      color: theme.hv.palette.accent.acce2,
+    },
     generateTable: {
       border: `1px solid ${theme.hv.palette.accent.acce2}`,
       borderRadius: 2,
@@ -313,10 +323,7 @@ function ComputingTaskControlPanelView(props) {
     }
   };
   const theme = useTheme();
-  const isOtherEquipmentsOrPhVoltageTask =
-    OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
-      props?.node?.data?.study_resource_group_id
-    );
+
   return (
     <>
       {props.searchParams.get(EXPAND) && displayPanel && (
@@ -641,7 +648,7 @@ function ComputingTaskControlPanelView(props) {
                                 executionStatus ===
                                   taskExecutionStatus.Success ||
                                 currentExecutingStatus
-                                  ? ICONS.FormulaIconDisabled
+                                  ? ICONS.FormulaIconDisabled : isFormulaGenerated ? ICONS.FORMULAICONEXECUTED
                                   : ICONS.FORMULAICON
                               }
                               className={classes.formulaButtonStyle}
@@ -651,6 +658,7 @@ function ComputingTaskControlPanelView(props) {
                             executionStatus === taskExecutionStatus.Success ||
                             currentExecutingStatus
                           }
+                          className={isFormulaGenerated && classes.formulaGeneratedStyles}
                         >
                           {t("Formulas")}
                         </HvButton>
@@ -799,6 +807,9 @@ function ComputingTaskControlPanelView(props) {
           setInputMetaData={setInputMetaData}
           isProjectArchived={props.isProjectArchived}
           setSearchParams={props.setSearchParams}
+          setFormulaDialogResults={handleFormulaDialogResults}
+          taskId={props?.node?.data?.taskId}
+          setIsDirty={props.setIsDirty}
         />
       )}
       {creepageVoltageSLD && (

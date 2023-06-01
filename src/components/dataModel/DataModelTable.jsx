@@ -84,6 +84,7 @@ function DataModelTable(props) {
     setTempText,
     onEditBindingHandler,
     onDeleteBindingHandler,
+    formulaExpressionValues
   } = useDataModel(props);
 
   const workSpaceSliceInfo = useSelector(
@@ -579,8 +580,8 @@ function DataModelTable(props) {
                       </div>
                     </HvTooltip>
                   </div>
-                ) : !parameter?.value?.isVectorGenerated ? (
-                  <div
+                ) : (!parameter?.value?.isVectorGenerated && !parameter?.value?.isFormulaGenerated) ?
+                <div
                     className={`${[
                       (parameter.isErrorMessages &&
                         parameter.isErrorMessages.length) == true
@@ -641,9 +642,8 @@ function DataModelTable(props) {
                     >
                       <HvOverflowTooltip data={boundedValue(parameter)} />
                     </HvTypography>
-                  </div>
-                ) : (
-                  <div className={styling.bindingBtn}>
+                  </div> : !parameter?.value?.isFormulaGenerated ? 
+                <div className={styling.bindingBtn}>
                     <HvBadge
                       id="bindingAmpersandBtn"
                       category="ghost"
@@ -721,8 +721,18 @@ function DataModelTable(props) {
                         />
                       </div>
                     </HvTooltip>
-                  </div>
-                )}
+                  </div> : <div className={styling.bindingBackground}>
+                <HvBadge
+                category="ghost"
+                className={props.isProjectArchived ? styling.formulaiconArchiveStyle : `${parameter?.value_type !== FLOAT ? "" : ""} ${styling.formulaiconStyle}`}
+                icon={<img src={props.isProjectArchived ? ICONS.FormulaIconDisabled : ICONS.FORMULAICONEXECUTED} />}
+                disabled={parameter?.value_type !== FLOAT || isexcutionSuccessorFailed || props.isIntregrator}
+                >
+                </HvBadge>
+                <HvTypography variant="link" className={styling.bindingStyle}>
+                    <HvOverflowTooltip data={formulaExpressionValues[parameter?.displayName]?.value} />
+                </HvTypography>
+                </div>}
               </>
             ) : (
               <div>
@@ -1043,6 +1053,18 @@ function DataModelTable(props) {
       paddingLeft: "15px",
       backgroundColor: theme.hv.palette.semantic.sema7,
     },
+        formulaiconStyle: {
+            height: '30px',
+            width: '70px',
+            padding: '8px 0px 0px 22px',
+            backgroundColor: theme.hv.palette.semantic.sema7,
+        },
+        formulaiconArchiveStyle: {
+            height: '30px',
+            width: '70px',
+            padding: '8px 0px 0px 22px',
+            backgroundColor: theme.hv.palette.atmosphere.atmo3,
+        },
     vectoriconStyleBgc: {
       background: theme.hv.palette.semantic.sema7,
     },

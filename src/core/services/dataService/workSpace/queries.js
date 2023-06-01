@@ -154,3 +154,12 @@ query GetAggregatorData($workspace_id: Int!) {
     is_current_published
   }
 }`
+
+export const PREDEFINED_LIPL_SIPL_LIST = gql`
+query GetPredefineLiplExpression($task_id:Int!) {
+  predefined_expression(where: {task_id: {_eq: $task_id}})
+  {
+    param_name
+    expression_val
+  }
+}`

@@ -1,6 +1,6 @@
 
 import { useEffect, useState, useCallback } from "react";
-import postQueueExecutionRequest from "../../../../../../core/services/executionService/queueExecutionRequest";
+import { postQueueExecutionRequest } from "../../../../../../core/services/executionService/queueExecutionRequest";
 import { useMsal } from "@azure/msal-react";
 import { useTranslation } from 'react-i18next';
 import { getToken } from "../../../../../../core/services/authService/authService";

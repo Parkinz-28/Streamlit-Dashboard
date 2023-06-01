@@ -1,23 +1,119 @@
-import { DUPLICATES_NOT_ALLOWED, ENTER_VARIABLE_NAME, INVALID_CHARACTERS, REACHED_MAX_NAME_LENGTH, SQUARE_BRACKET_END, SQUARE_BRACKET_START, TILDE } from "core/constants";
+import {
+  DUPLICATES_NOT_ALLOWED,
+  ENTER_VARIABLE_NAME,
+  PARAMETER,
+  INVALID_CHARACTERS,
+  INVALID_SYNTAX,
+  MISSING_VARIABLE,
+  REACHED_MAX_NAME_LENGTH,
+  SQUARE_BRACKET_END,
+  SQUARE_BRACKET_START,
+  TILDE,
+  SIPL,
+  LIPL,
+  GROUP,
+  MAX_KEYWORD,
+  MIN_KEYWORD,
+  SQRT_KEYWORD,
+} from "core/constants";
+import {
+  expressionSpecialCharacterRegex,
+  expressionSplitRegex,
+  specialCharacterRegex,
+} from "./regex";
 
 export const validateVariableName = (val, index, formulaVariables) => {
-  let checkVariableNames = [...formulaVariables]
-  checkVariableNames.splice(index, 1)
-  let variableNames = checkVariableNames.map((e) => e.name)
-  let invalidCharacterCheck = val.charAt(0) === " " || val.includes(" ") || /[0-9]/.test(val.charAt(0));
+  const checkVariableNames = [...formulaVariables];
+  checkVariableNames.splice(index, 1);
+  const variableNames = checkVariableNames.map((e) => e.name);
+  const invalidCharacterCheck =
+    val.includes(" ") || /[0-9]/.test(val.charAt(0));
   if (val?.toString()?.trim().length === 0) {
-    return ENTER_VARIABLE_NAME
+    return ENTER_VARIABLE_NAME;
   } else if (invalidCharacterCheck) {
-    return INVALID_CHARACTERS
-  } else if (!!val.match(/[(){}".,:;!?'`@#$%^&*+=|></-]/)) {
-    return INVALID_CHARACTERS
-  } else if (val.includes(SQUARE_BRACKET_START) || val.includes(SQUARE_BRACKET_END) || val.includes("\\") || val.includes(TILDE)) {
-    return INVALID_CHARACTERS
+    return INVALID_CHARACTERS;
+  } else if (!!val.match(specialCharacterRegex)) {
+    return INVALID_CHARACTERS;
+  } else if (
+    val.includes(SQUARE_BRACKET_START) ||
+    val.includes(SQUARE_BRACKET_END) ||
+    val.includes("\\") ||
+    val.includes(TILDE)
+  ) {
+    return INVALID_CHARACTERS;
   } else if (val.length > 30) {
-    return REACHED_MAX_NAME_LENGTH
+    return REACHED_MAX_NAME_LENGTH;
   } else if (variableNames.includes(val.trim())) {
-    return DUPLICATES_NOT_ALLOWED
+    return DUPLICATES_NOT_ALLOWED;
   } else {
-    return ""
+    return null;
   }
-}
+};
+
+const checkExpressionName = (name, formulaVariables) => {
+  let variableNames = formulaVariables.map((e) => e.name);
+  let updatedName = name
+    .replace(expressionSplitRegex, ".")
+    .split(".")
+    .filter(
+      (e) =>
+        e.trim().toLowerCase() !== MAX_KEYWORD &&
+        e.trim().toLowerCase() !== MIN_KEYWORD &&
+        e !== "" &&
+        e.trim().toLowerCase() !== SQRT_KEYWORD
+    );
+  for (let i = 0; i < updatedName.length; i++) {
+    if (!variableNames.includes(updatedName[i].trim())) {
+      return true;
+    }
+  }
+  return false;
+};
+
+export const validateExpressionName = (name, formulaVariables) => {
+  const verifyExpressionName = checkExpressionName(name, formulaVariables);
+  if (name.includes(" ")) {
+    return INVALID_SYNTAX;
+  } else if (!!name.match(expressionSpecialCharacterRegex)) {
+    return INVALID_SYNTAX;
+  } else if (
+    name.includes(SQUARE_BRACKET_START) ||
+    name.includes(SQUARE_BRACKET_END) ||
+    name.includes("\\") ||
+    name.includes(TILDE)
+  ) {
+    return INVALID_SYNTAX;
+  } else if (verifyExpressionName) {
+    return MISSING_VARIABLE;
+  } else {
+    return null;
+  }
+};
+
+export const updateFormulaValues = (newModelData, formulaExpressions) => {
+  if (newModelData) {
+    Object.values(newModelData).forEach((item) => {
+      if (item?.type === PARAMETER) {
+        if (item?.value) {
+          if (item?.value?.isFormulaGenerated === true) {
+            item.value.value = "";
+            item.value.isVectorGenerated = false;
+            item.value.isBinding = false;
+            item.value.isFormulaGenerated = false;
+          }
+        }
+        if (
+          (item?.displayName === SIPL || item?.displayName === LIPL) &&
+          formulaExpressions[item.displayName]?.formula !== null
+        ) {
+          item.value.isFormulaGenerated = true;
+          item.value.value = formulaExpressions[item.displayName].formula;
+        }
+      }
+      if (item?.type === GROUP) {
+        updateFormulaValues(item.nodes, formulaExpressions);
+      }
+    });
+  }
+  return newModelData;
+};
