@@ -15,7 +15,7 @@ const usePublishDialog = (props) => {
      * Form Validation schema
     */
     let schemaDetails = {
-        releaseNotes: yup.string().required(t("releaseNotesError")).max(1000, t('releaseNotesError')).min(1, t("releaseNotesError")).trim(),
+        releaseNotes: yup.string().required(t("PublishPreliminaryError")).max(1000, t('releaseNotesError')).min(1, t("releaseNotesError")).trim(),
     };
 
     const schema = yup.object().shape(schemaDetails);

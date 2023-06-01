@@ -88,7 +88,7 @@ const useWorkspaceCanvas = (props) => {
     isStudyClicked: false,
     isNodeRightClicked: false,
     isIntregtorClick: false,
-    isAggregatorPanel: true,
+    isAggregatorPanel: false,
   }
   const [clicked, setClicked] = useState(initialClickedData);
   const [openIntregtorDrawer, setOpenIntregtorDrawer] = useState(false);
@@ -1001,11 +1001,12 @@ const useWorkspaceCanvas = (props) => {
         } else {
           setIsSelectedNode(navigationNode.id);
           props.setSearchParams({ expand: navigationNode?.data?.label?.toLowerCase() });
+          handleOpenPanel();
         }
         resetDefaults()
       }
-      else if (workSpaceSliceInfo.isControlPanelChangesSaved === true && clicked.isAggregatorPanel) {
-        setAggregatorPanel(!isAggregatorPanelOpen);
+      else if ( isAggregatorPanelOpen === false  && clicked.isAggregatorPanel) {
+        setAggregatorPanel(true);
       }
       else if (clicked.isStudyClicked) {
         setSelection(index);
@@ -1059,6 +1060,9 @@ const useWorkspaceCanvas = (props) => {
         } else {
           setIsSelectedNode(navigationNode.id);
           props.setSearchParams({ expand: navigationNode?.data?.label?.toLowerCase() });
+         setTimeout(()=>{
+          handleOpenPanel();
+         },100)
         }
         dispatch(setSaveDraftAggregator(false));
         resetDefaults();
@@ -1345,23 +1349,30 @@ const useWorkspaceCanvas = (props) => {
   const openAggregatorPanel = (data) => {
     if (isDirty === true) {
       setConfirmationModalTrue();
+      setClicked(prevState => ({
+        ...initialClickedData,
+        isAggregatorPanel: true
+      }))
+    }
+    else if (openDrawer) {
+      setOpenDrawer(false);
+      setAggregatorPanel(!isAggregatorPanelOpen);
     } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
       setConfirmationModalTrue();
     } else if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
       props.setSearchParams({})
       setAggregatorPanel(!isAggregatorPanelOpen);
     }
-    if (panel) {
+   else if (panel) {
       setPanel(!panel);
       unSelectAllNodes();
       props.nodeSelection(null);
     }
-    if (openDrawer) {
-      setOpenDrawer(false);
-    }
+    else {
     dispatch(setIsPublished(false));
     setAggregatorPanel(true);
     props.setSearchParams({ expand: data?.label.toLowerCase() });
+  }
   }
 
 
