@@ -1,7 +1,10 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { makeStyles } from "@mui/styles";
 import { useDispatch, useSelector } from "react-redux";
-import { setIsDirtyArresterTable } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import {
+  setIsDirtyArresterTable,
+  updateSelectedArresterTableRecord,
+} from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useArresterTable from "../useArresterTable";
 import { t } from "i18next";
 import {
@@ -127,6 +130,7 @@ const useStyles = makeStyles((theme) => ({
     paddingBottom: 5,
     minWidth: 23,
     maxWidth: 75,
+    height:20,
     "&:first-child": {
       width: 10,
     },
@@ -203,14 +207,32 @@ const useStyles = makeStyles((theme) => ({
     whiteSpace: "nowrap",
     width: 55,
   },
+  validationError: {
+    "& .HvWarningText-topBorder": {
+      borderTop: 0,
+      margin: 0,
+    },
+    "& .HvWarningText-show": {
+      position: "relative",
+      top: 7,
+    },
+  },
 }));
 const SecondTableSelector = (props) => {
   const classes = useStyles();
-  const workSpaceSliceInfo = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+  const generateArresterData = useSelector(
+    (store) => store.arresterTableStore.generateArresterData
   );
-  const getArresterTableData =
-    workSpaceSliceInfo.generateArresterData?.arrester_table;
+  const showValidationError = useSelector(
+    (store) => store.arresterTableStore.showValidationError
+  );
+  const currentSharingParam = useSelector(
+    (store) => store.arresterTableStore.currentSharingParam
+  );
+  const insertValueToggle = useSelector(
+    (store) => store.arresterTableStore.insertValueToggle
+  );
+  const getArresterTableData = generateArresterData?.arrester_table;
   const [data, setData] = useState();
   const dispatch = useDispatch();
   const [headerValues, setHeaderValues] = useState();
@@ -226,16 +248,14 @@ const SecondTableSelector = (props) => {
   useEffect(() => {
     if (
       getArresterTableData &&
-      workSpaceSliceInfo?.generateArresterData?.arrester_table?.length > 0
+      generateArresterData?.arrester_table?.length > 0
     ) {
-      setData([...workSpaceSliceInfo.generateArresterData?.arrester_table]);
-      setHeaderValues(
-        Object.keys(workSpaceSliceInfo.generateArresterData.arrester_table[0])
-      );
-      if (workSpaceSliceInfo?.generateArresterData.hasOwnProperty(t("UREFMIN"))) {
-        setUrefMin(workSpaceSliceInfo?.generateArresterData?.Urefmin);
+      setData([...generateArresterData?.arrester_table]);
+      setHeaderValues(Object.keys(generateArresterData.arrester_table[0]));
+      if (generateArresterData.hasOwnProperty(t("UREFMIN"))) {
+        setUrefMin(generateArresterData?.Urefmin);
       } else {
-        setUrefdcmin(workSpaceSliceInfo?.generateArresterData?.Urefdcmin);
+        setUrefdcmin(generateArresterData?.Urefdcmin);
       }
     }
   }, [getArresterTableData]);
@@ -254,6 +274,11 @@ const SecondTableSelector = (props) => {
                 value={cellData.cell.row.original.index}
                 onChange={(e) => {
                   setCheckedIndex(cellData.cell.row.original.index);
+                  dispatch(
+                    updateSelectedArresterTableRecord({
+                      ...cellData.cell.row.original,
+                    })
+                  );
                 }}
                 checked={cellData.cell.row.original.index === checkedIndex}
               />
@@ -348,7 +373,7 @@ const SecondTableSelector = (props) => {
   return (
     <div style={{ alignItems: "center" }}>
       <div className={classes.firstLayout}>
-        {workSpaceSliceInfo.currentSharingParam.map((e, index) => {
+        {currentSharingParam.map((e, index) => {
           return (
             <div>
               {e?.value ? (
@@ -417,32 +442,37 @@ const SecondTableSelector = (props) => {
           onClick={() => {
             props.handleCurrentSharing();
           }}
-          disabled={
-            checkEmptyval(workSpaceSliceInfo?.currentSharingParam) ||
-            workSpaceSliceInfo.insertValueToggle
-          }
+          disabled={checkEmptyval(currentSharingParam) || insertValueToggle}
         >
           {t("CurrentSharing")}
         </HvButton>
       </div>
       <div className={classes.urefMinStyles}>
-        {urefmin ?
+        {urefmin ? (
           <>
             <HvTypography className={classes.urefMinLabel}>
               {t("UREFMIN")}
             </HvTypography>
             <HvTypography>{urefmin?.value}</HvTypography>
-          </> : urefdcmin &&
-          <>
-            <HvTypography className={classes.urefMinLabel}>
-              {t("UREFDCMIN")}
-            </HvTypography>
-            <HvTypography>{urefdcmin?.value}</HvTypography>
           </>
-        }
+        ) : (
+          urefdcmin && (
+            <>
+              <HvTypography className={classes.urefMinLabel}>
+                {t("UREFDCMIN")}
+              </HvTypography>
+              <HvTypography>{urefdcmin?.value}</HvTypography>
+            </>
+          )
+        )}
       </div>
-      {!workSpaceSliceInfo.insertValueToggle &&
-        workSpaceSliceInfo.generateArresterData ? (
+      { showValidationError && 
+        <div className={classes.validationError}>
+          <HvWarningText isVisible={true}>
+          {t("SelectionIsMandatory")}
+          </HvWarningText>
+        </div>}
+      {!insertValueToggle && generateArresterData ? (
         <>
           <HvTableContainer style={{ maxHeight: 200 }}>
             <HvTable {...getTableProps()}>

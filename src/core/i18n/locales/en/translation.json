@@ -349,6 +349,7 @@
   "dataPublished": "Data Published",
   "InsertValuesBtnLabel": "Insert Values",
   "AggregatorDirtyWarningMsg": "Your input values will be unsaved if you navigate away without publishing, are you sure you would like to discard it?",
+  "SelectionIsMandatory": "Selection is mandatory",
   "errorInExpression": "Evaluation is not possible, there are errors in the expressions.",
   "UREFDCMIN": "Urefdcmin"
 }

@@ -8,9 +8,8 @@ import { SUCCESS, CLICK_AWAY, MMT_TASKID, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GRO
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
-import { setArresterInputJSON, setSIPLandLIPLInputs } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { updateControlPanelData } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { updateFormulaValues } from "core/utilities/formulaDialogUtilitis";
-import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
 import { getToken } from "core/services/authService/authService";
 import { sasApiRequest } from "core/services/authService/authConfig";
 import { postFormulaExecutionRequest } from "core/services/executionService/queueExecutionRequest";
@@ -59,6 +58,7 @@ const useComputingTaskControlPanel = (props) => {
   const [showFormulaDialog, setShowFormulaDialog] = useState(false);
   const [creepageVoltageSLD, setCreepageVoltageSLD] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const controlPanelData = useSelector((appstore) => appstore.arresterTableStore.controlPanelData);
   const [showArresterTable, setShowArresterTable] = useState(false);
   const [generalInputs, setGeneralInputs] = useState();
   const [siplAndlipl, setSiplAndlipl] = useState();
@@ -69,6 +69,10 @@ const useComputingTaskControlPanel = (props) => {
   );
 
 
+  const currentStatus = useSelector(
+    (store) => store.arresterTableStore.currentStatus
+  );
+
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
   */
@@ -76,6 +80,12 @@ const useComputingTaskControlPanel = (props) => {
     setModelData(initialData);
     getTaskDetailsInOut();
   }
+
+  useEffect(() => {
+    setExecutionStatus(currentStatus);
+    setModelData(JSON.parse(JSON.stringify(controlPanelData)));
+  }, [currentStatus]);
+
   useEffect(() => {
     initiateModelData()
   }, [props.workspaceId, props.taskInstanceId, props.taskId]);
@@ -211,6 +221,10 @@ const useComputingTaskControlPanel = (props) => {
       setModelData({ "input": input !== null ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
       setInputMetaData(res?.data?.get_task_instance_data[0]?.in_metadata || {});
       setShowError(false);
+      dispatch(updateControlPanelData({
+        input: JSON.parse(JSON.stringify(res.data.get_task_instance_data[0].in_jsonb)),
+        output: JSON.parse(JSON.stringify(res.data.get_task_instance_data[0].out_jsonb)),
+      }));
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
         setExecutionStatus(res.data.get_task_instance_data[0].current_status);
       } else {
@@ -219,12 +233,6 @@ const useComputingTaskControlPanel = (props) => {
         } else {
           setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
         }
-      }
-      if (arresterTaskIdExists(props?.node?.data?.study_resource_group_id)) {
-        setGeneralInputs(res?.data?.get_task_instance_data[0]?.in_jsonb?.General_inputs);
-        setSiplAndlipl(res?.data?.get_task_instance_data[0]?.in_jsonb?.SIPL_and_LIPL_inputs);
-        dispatch(setSIPLandLIPLInputs({ input: res?.data?.get_task_instance_data[0]?.in_jsonb?.SIPL_and_LIPL_inputs }));
-        dispatch(setArresterInputJSON({ input: res?.data?.get_task_instance_data[0]?.in_jsonb?.General_inputs }));
       }
       setPreveseResponceData(res?.data?.get_task_instance_data[0]?.prev_execution_out_jsonb)
       setShowOutputToggle((res?.data?.get_task_instance_data[0]?.current_status == taskExecutionStatus.New && res?.data?.get_task_instance_data[0]?.prev_execution_status == taskExecutionStatus.Success) || (res?.data?.get_task_instance_data[0]?.current_status == taskExecutionStatus.Draft && res?.data?.get_task_instance_data[0]?.prev_execution_status == taskExecutionStatus.Success));
@@ -413,8 +421,6 @@ const useComputingTaskControlPanel = (props) => {
    * Toggle arrester dialog window
    */
   const handleArresterTableDialogPopup = () => {
-    dispatch(setSIPLandLIPLInputs({ input: siplAndlipl }));
-    dispatch(setArresterInputJSON({ input: generalInputs }));
     setShowArresterTable(false);
   }
 

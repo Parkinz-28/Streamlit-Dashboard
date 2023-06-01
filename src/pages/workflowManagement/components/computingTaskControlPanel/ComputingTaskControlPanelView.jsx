@@ -303,6 +303,12 @@ function ComputingTaskControlPanelView(props) {
         backgroundColor: `${theme.hv.palette.atmosphere.atmo2}`,
       },
     },
+    arresterTableButton: {
+      border: `1px solid ${theme.hv.palette.accent.acce2}`,
+      borderRadius: 2,
+      background: `${theme.hv.palette.accent.acce5}`,
+      color: `${theme.hv.palette.accent.acce2}`,
+    },
   }));
   const classes = useStyles();
   const { t } = useTranslation();
@@ -661,6 +667,33 @@ function ComputingTaskControlPanelView(props) {
                           className={isFormulaGenerated && classes.formulaGeneratedStyles}
                         >
                           {t("Formulas")}
+                        </HvButton>
+                      )}
+                    {!props.isProjectArchived &&
+                      arresterTaskIdExists(
+                        props?.node?.data?.study_resource_group_id
+                      ) && (
+                        <HvButton
+                          variant="secondary"
+                          startIcon={
+                            <img
+                              src={
+                                executionStatus ===
+                                  taskExecutionStatus.Success ||
+                                currentExecutingStatus
+                                  ? ICONS.TABLE
+                                  : ICONS.BLUEARRESTERTABLE
+                              }
+                              className={classes.tableIcon}
+                            />
+                          }
+                          className={classes.arresterTableButton}
+                          disabled={
+                            executionStatus === taskExecutionStatus.Success ||
+                            currentExecutingStatus
+                          }
+                        >
+                          Arrester Table
                         </HvButton>
                       )}
                     <Search className={classes.marginAlign} />

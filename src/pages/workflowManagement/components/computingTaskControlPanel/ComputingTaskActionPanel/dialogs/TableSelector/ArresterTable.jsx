@@ -42,7 +42,7 @@ const useStyles = makeStyles((theme) => ({
     overflow: "hidden",
     "& .HvDialog-paper": {
       width: "100%",
-      maxHeight: "90%",
+      maxHeight: "100%",
       minWidth: "80%",
     },
     "& .HvDialog-closeButton": {
@@ -103,9 +103,13 @@ const ArresterTable = (props) => {
     setEnergyFactor,
     energyFactor,
     onEdit,
+    onInsertValuesClick
   } = useArresterTable(props);
-  const workSpaceSliceInfo = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+  const currentSharingParam = useSelector(
+    (store) => store.arresterTableStore.currentSharingParam
+  );
+  const insertValueToggle = useSelector(
+    (store) => store.arresterTableStore.insertValueToggle
   );
 
   return (
@@ -134,7 +138,7 @@ const ArresterTable = (props) => {
           {showCurrentSharing && (
             <CurrentSharingView
               defualtEnergyFactor={
-                workSpaceSliceInfo.currentSharingParam[3]?.value?.value
+                currentSharingParam[3]?.value?.value
               }
               handleCloseCurrentSharing={handleCloseCurrentSharing}
               setEnergyFactor={setEnergyFactor}
@@ -167,7 +171,8 @@ const ArresterTable = (props) => {
               {t("GenerateTable")}
             </HvButton>
           ) : (
-            <HvButton disabled={workSpaceSliceInfo.insertValueToggle}>
+            <HvButton disabled={insertValueToggle}
+              onClick={() => onInsertValuesClick()}>
               {t("InsertValues")}
             </HvButton>
           )}

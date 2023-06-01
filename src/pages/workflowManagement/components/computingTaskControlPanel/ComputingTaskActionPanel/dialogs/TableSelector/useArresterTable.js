@@ -1,68 +1,109 @@
-import { resetCurrentSharingParams, setArresterErrorMessage, setCurrentParamErrors, setCurrentSharingParams, setGenerateArresterData, setInsertValueButtonDisable, setIsDirtyArresterTable, updateArresterInputValue, updateCurrentSharingParams, updateSiplandLiplParams } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import {
+  addArresterTableRecord,
+  resetCurrentSharingParams,
+  setArresterErrorMessage,
+  setCurrentParamErrors,
+  setCurrentSharingParams,
+  setGenerateArresterData,
+  setInsertValueButtonDisable,
+  setIsDirtyArresterTable,
+  setShowValidationError,
+  updateArresterInputValue,
+  updateCurrentSharingParams,
+  updateSiplandLiplParams,
+  updateControlPanelData
+} from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { getArresterData } from "../../../../../../../core/services/executionService/ArresterUtils";
 import { getToken } from "core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
 import { sasApiRequest } from "core/services/authService/authConfig";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
 import { CLICK_AWAY, ERROR } from "core/constants.js";
-import { flattenJSON, getFilterdData, processObjectToArray } from "core/utilities/arresterTableUtilities";
+import {
+  flattenJSON,
+  getFilterdData,
+  processObjectToArray,
+} from "core/utilities/arresterTableUtilities";
 
 const useArresterTable = (props) => {
   const { instance } = useMsal();
   const [showArresterTable, setShowArresterTable] = useState(false);
   const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState('default');
-  const [snackMessage, setSnackMessage] = useState('');
+  const [variant, setVariant] = useState("default");
+  const [snackMessage, setSnackMessage] = useState("");
   let filter = [];
-  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const selectedArresterTableRecord = useSelector(
+    (store) => store.arresterTableStore.selectedArresterTableRecord
+  );
+  const isDirtyArresterTable = useSelector(
+    (store) => store.arresterTableStore.isDirtyArresterTable
+  );
+
+  const controlPanelData = useSelector(
+    (store) => store.arresterTableStore.controlPanelData
+  );
+  const arrestInputJSON = controlPanelData?.input?.general_inputs
+
+  const siplandliplinputs = controlPanelData?.input?.sipl_and_lipl_inputs
+
+  const currentSharingParam = useSelector(
+    (store) => store.arresterTableStore.currentSharingParam
+  );
   const dispatch = useDispatch();
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [showCurrentSharing, setShowCurrentSharing] = useState(false);
-  const [energyFactor, setEnergyFactor] = useState('');
-  var parameters = processObjectToArray(workSpaceSliceInfo.arrestInputJSON.input);
-
+  const [energyFactor, setEnergyFactor] = useState("");
+  var parameters = processObjectToArray(arrestInputJSON);
   //This function is to check validation of each parameter in the First Table Arrester
   const checkValidationRules = (item, index) => {
     let errors = getValidationRuleErrors(item);
-    dispatch(setArresterErrorMessage({ object: parameters[index], isError: errors }));
-  }
+    dispatch(
+      setArresterErrorMessage({ object: parameters[index], isError: errors })
+    );
+  };
 
   //This function is to update the value to the reducer state for the First Table Arrester
   const updateValuetoJSON = (key, inputvalue, itemKey, index) => {
     dispatch(updateArresterInputValue({ key, inputvalue, itemKey, index: -1 }));
-    checkValidationRules({ ...workSpaceSliceInfo.arrestInputJSON.input[key].value, value: inputvalue }, index);
-  }
+    checkValidationRules(
+      {
+        ...arrestInputJSON[key].value,
+        value: inputvalue,
+      },
+      index
+    );
+  };
 
   //This function is to update the value to the reducer state for the Second Table Arrester
   const updateValueForCurrentSharingParam = (key, inputvalue, itemKey) => {
-    if (workSpaceSliceInfo.arrestInputJSON.input.hasOwnProperty(key)) {
+    if (arrestInputJSON.hasOwnProperty(key)) {
       dispatch(updateArresterInputValue({ key, inputvalue, itemKey }));
-    } else if (workSpaceSliceInfo.siplandliplinputs.input.hasOwnProperty(key)) {
+    } else if (siplandliplinputs.hasOwnProperty(key)) {
       dispatch(updateSiplandLiplParams({ key, inputvalue, itemKey }));
     }
     dispatch(updateCurrentSharingParams({ key, itemKey, inputvalue }));
-  }
+  };
 
   //This function is to check validation for current sharing params in Second Table Arrester
   const validationCheckCurrentParams = (index, invalue) => {
-    let object = workSpaceSliceInfo.currentSharingParam[index];
+    let object = currentSharingParam[index];
     let errors = getValidationRuleErrors({ ...object?.value, value: invalue });
     dispatch(setCurrentParamErrors({ index, isError: errors }));
-  }
+  };
 
   //This function is to send the flattenJson to payload and get the response from api
   const onGenerateClick = () => {
     let isError = false;
-    let payload = flattenJSON(workSpaceSliceInfo.arrestInputJSON.input, filter, isError);
+    let payload = flattenJSON(arrestInputJSON, filter, isError);
     if (!isError) {
       dispatch(setInsertValueButtonDisable(false));
-      getFilterdData(workSpaceSliceInfo.siplandliplinputs.input, filter);
+      getFilterdData(siplandliplinputs, filter);
       dispatch(setCurrentSharingParams(filter));
       getToken(instance, sasApiRequest).then((data) => {
         let token = data?.accessToken;
-        getArresterData(token, payload).then((response => {
+        getArresterData(token, payload).then((response) => {
           if (response?.data?.error) {
             setVariant(ERROR);
             setSnackMessage(response?.data?.error);
@@ -72,10 +113,10 @@ const useArresterTable = (props) => {
             dispatch(setGenerateArresterData(arresterTable));
             setShowArresterTable(true);
           }
-        }));
+        });
       });
     }
-  }
+  };
 
   /**
    * Handle snackbar close
@@ -85,32 +126,45 @@ const useArresterTable = (props) => {
     setOpenSnack(false);
   };
 
-  //Confirmation pop when form is dirty
-  const onCloseClick = () => {
-    if (workSpaceSliceInfo.isDirtyArresterTable) {
-      setConfirmationDialog(true);
+  /**
+   * on Insert Value Click
+   */
+  const onInsertValuesClick = () => {
+    if (!selectedArresterTableRecord) {
+      dispatch(setShowValidationError(true));
+      return;
     }
-    else {
+    if (selectedArresterTableRecord) {
+      dispatch(addArresterTableRecord());
       props.handleArresterTableDialogPopup();
     }
-  }
+  };
+
+  //Confirmation pop when form is dirty
+  const onCloseClick = () => {
+    if (isDirtyArresterTable) {
+      setConfirmationDialog(true);
+    } else {
+      props.handleArresterTableDialogPopup();
+    }
+  };
 
   //this function is to close the confirmation pop up when OK button is clicked
   const onConfirmationClick = () => {
     dispatch(setIsDirtyArresterTable(false));
     props.handleArresterTableDialogPopup();
-  }
+  };
   const handleCurrentSharing = () => {
     setShowCurrentSharing(true);
-  }
+  };
   const handleCloseCurrentSharing = () => {
     setShowCurrentSharing(false);
-  }
+  };
 
   //this function is to reset the values onEdit
   const onEdit = () => {
     dispatch(resetCurrentSharingParams());
-  }
+  };
 
   return {
     parameters,
@@ -134,7 +188,8 @@ const useArresterTable = (props) => {
     handleCloseCurrentSharing,
     setEnergyFactor,
     energyFactor,
-    onEdit
-  }
-}
+    onEdit,
+    onInsertValuesClick,
+  };
+};
 export default useArresterTable;

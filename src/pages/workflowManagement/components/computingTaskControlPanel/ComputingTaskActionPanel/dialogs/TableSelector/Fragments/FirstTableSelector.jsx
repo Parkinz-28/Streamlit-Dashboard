@@ -10,7 +10,7 @@ import {
 import { Favorite, Info } from "@hitachivantara/uikit-react-icons";
 import useArresterTable from "../useArresterTable";
 import { useDispatch } from "react-redux";
-import { setIsDirtyArresterTable } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { setIsDirtyArresterTable } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { createParameters } from "core/utilities/dataModelUtilities";
 import {
   ARRESTER_ASYMMETRICAL,
@@ -172,20 +172,20 @@ export default function FirstTableSelector(props) {
                     value={item?.[item.groupKey]?.value}
                     values={
                       item.groupKey === CONFIG_TYPE &&
-                      VT_SYMMETRICAL_ARRESTER.includes(props?.taskID)
+                        VT_SYMMETRICAL_ARRESTER.includes(props?.taskID)
                         ? item?.[item.groupKey]?.options
-                            .filter((i) => i !== ARRESTER_ASYMMETRICAL)
-                            .map((option) => {
-                              return {
-                                label: option,
-                                selected:
-                                  option === item?.[item.groupKey]?.value,
-                                value: option,
-                              };
-                            })
+                          .filter((i) => i !== ARRESTER_ASYMMETRICAL)
+                          .map((option) => {
+                            return {
+                              label: option,
+                              selected:
+                                option === item?.[item.groupKey]?.value,
+                              value: option,
+                            };
+                          })
                         : item.groupKey === CONFIG_TYPE &&
                           VT_ASYMMETRICAL_ARRESTER.includes(props?.taskID)
-                        ? item?.[item.groupKey]?.options
+                          ? item?.[item.groupKey]?.options
                             .filter((i) => i !== ARRESTER_SYMMETRICAL)
                             .map((option) => {
                               return {
@@ -194,7 +194,7 @@ export default function FirstTableSelector(props) {
                                 value: option,
                               };
                             })
-                        : item?.[item.groupKey]?.options?.map((option) => {
+                          : item?.[item.groupKey]?.options?.map((option) => {
                             return {
                               label: item?.guiunit
                                 ? option + " " + item?.guiunit?.value
