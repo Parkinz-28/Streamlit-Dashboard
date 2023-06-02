@@ -1,8 +1,13 @@
-import { IS_ERROR_MESSAGE, EMPTY_VAL } from "../constants";
+import { IS_ERROR_MESSAGE, EMPTY_VAL, TARGETUNITVALUE } from "../constants";
 import { evaluate } from 'core/utilities/misc';
 
 
-const compareAndMeregeObjects = (obj1, obj2) => {
+const compareAndMeregeObjects = (obj1, obj2, isUpdateDropdown, keyObj) => {
+  if(isUpdateDropdown){
+    if(obj1.hasOwnProperty(keyObj)){
+      obj1[keyObj] = obj2;
+    }
+  }else{
   for (var key in obj2) {
     if (obj2.hasOwnProperty(key)) {
       if (!obj1.hasOwnProperty(key) || obj1[key] !== obj2[key]) {
@@ -10,11 +15,12 @@ const compareAndMeregeObjects = (obj1, obj2) => {
       }
     }
   }
+}
   return obj1;
 }
 
 // Update Binding data in json
-export const updateModelDataJson = (path, key, value, modelData) => {
+export const updateModelDataJson = (path, key, value, modelData,isUpdateDropdown) => {
   let targetObj = modelData;
   for (let i = 0; i < path.length; i++) {
     const key = path[i];
@@ -32,11 +38,13 @@ export const updateModelDataJson = (path, key, value, modelData) => {
     }
     targetObj = targetObj[key];
   }
-  if (targetObj.hasOwnProperty(key)) {
-    targetObj[key] = compareAndMeregeObjects(targetObj[key], value);
-  } else {
-    targetObj[key] = compareAndMeregeObjects(targetObj[key], value);
-  };
+  if (targetObj.hasOwnProperty(key) && !isUpdateDropdown) {
+    targetObj[key] = compareAndMeregeObjects(targetObj[key], value, isUpdateDropdown, key);
+  } else if(!isUpdateDropdown){
+    targetObj[key] = compareAndMeregeObjects(targetObj[key], value, isUpdateDropdown, key);
+  }else if(isUpdateDropdown){
+    targetObj[key] = compareAndMeregeObjects(targetObj[key], value, isUpdateDropdown, TARGETUNITVALUE);
+  }
   if (key === 'value' && targetObj[key].isBinding === true) {
     if (targetObj.hasOwnProperty(IS_ERROR_MESSAGE)) {
       delete targetObj[IS_ERROR_MESSAGE];

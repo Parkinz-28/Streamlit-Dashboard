@@ -27,7 +27,9 @@ import {
   MMT_TASKID,
   MIN_CHAR_INPUT_LIMIT_DMT,
   MIN_CHAR_OUTPUT_LIMIT_DMT,
-  STRING
+  STRING,
+  UNIT_CONVERSION,
+  VALUE
 } from "../../core/constants";
 import { ICONS } from "../../assets/icons/icons";
 import { displayArrayToVector } from "core/utilities/misc";
@@ -792,8 +794,8 @@ function DataModelTable(props) {
             )}
           </>
         )}
-
-        {Object.keys(parameter).includes("guiunit") ? (
+        {
+        Object.keys(parameter).includes("guiunit") ? (
           <div>
             {props.type === OUTPUT || props.isIntregrator ? (
               <div
@@ -837,13 +839,14 @@ function DataModelTable(props) {
                   singleSelectionToggle={false}
                   classes={{ rootList: styling.dropdownListContainerInner }}
                   value={
-                    parameter?.binding?.targetUnitValue
-                      ? parameter?.binding?.targetUnitValue
+                    parameter?.value?.unit_conversion?.targetUnitValue
+                      ? parameter?.value?.unit_conversion?.targetUnitValue
                       : parameter?.guiunit?.value
                   }
                   values={parameter?.guiunit?.options.map((option) => {
-                    const unitVal = parameter?.binding?.targetUnitValue;
-                    if (unitVal) {
+                    const unitVal = parameter?.value?.unit_conversion?.targetUnitValue;
+                    const isBinding = parameter?.value?.isBinding;
+                    if (unitVal && isBinding) {
                       return { label: option, selected: option === unitVal };
                     } else {
                       return {
@@ -857,17 +860,19 @@ function DataModelTable(props) {
                     const value = e?.label;
                     updateValue(
                       value,
-                      parameter.groupKey,
-                      parameter.valueKey,
+                      parameter?.groupKey,
+                      parameter?.valueKey,
                       "guiunit"
                     );
                     handleIsDirty();
                     if (hasBinding(parameter)) {
-                      const path = parameter.path + "." + "binding";
+                      const path = parameter?.path + "." + VALUE;
                       updateBindingDataInJson(
                         path.split("."),
-                        "targetUnitValue",
-                        e?.label
+                        UNIT_CONVERSION,
+                        e?.label,
+                        false,
+                        true
                       );
                     }
                   }}

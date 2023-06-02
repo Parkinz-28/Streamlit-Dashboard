@@ -295,8 +295,8 @@ const useDataModel = (props) => {
     updateModelJson(path, value, isValidate);
   };
 
-  const updateBindingDataInJson = (path, key, value, isEmpty = false) => {
-    updateModelDataJson(path, key, value, modelData);
+  const updateBindingDataInJson = (path, key, value, isEmpty = false,isUpdateDropdown=false) => {
+    updateModelDataJson(path, key, value, modelData,isUpdateDropdown);
     let key1 = path[0];
     let key2 = path[1];
     let rules = modelData[key1][key2]?.value?.validation_rules;

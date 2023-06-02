@@ -309,3 +309,5 @@ export const SIPLANDLIPLINITIALSTATE = {
   value: null,
   errors: null,
 }
+export const TARGETUNITVALUE = 'targetUnitValue';
+export const UNIT_CONVERSION = "unit_conversion";
