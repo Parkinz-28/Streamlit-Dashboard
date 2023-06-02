@@ -304,10 +304,12 @@ function ComputingTaskControlPanelView(props) {
       },
     },
     arresterTableButton: {
-      border: `1px solid ${theme.hv.palette.accent.acce2}`,
-      borderRadius: 2,
-      background: `${theme.hv.palette.accent.acce5}`,
+      "&:hover": {
+        backgroundColor: `${theme.hv.palette.semantic.sema7}`,
+      },
       color: `${theme.hv.palette.accent.acce2}`,
+      margin: "5px",
+      backgroundColor: `${theme.hv.palette.semantic.sema7}`,
     },
   }));
   const classes = useStyles();

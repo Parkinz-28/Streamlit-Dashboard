@@ -93,53 +93,6 @@ export const workspaceManagementSlice = createSlice({
     setShowVersionPopup: (state, action) => {
       state.showVersionPopup = action.payload;
     },
-    setArresterInputJSON: (state, action) => {
-      state.arrestInputJSON = action.payload;
-    },
-    updateArresterInputValue: (state, action) => {
-      const { key, inputvalue, itemKey } = action.payload;
-      state.arrestInputJSON.input[key][itemKey].value = inputvalue;
-    },
-    setGenerateArresterData: (state, action) => {
-      state.generateArresterData = action.payload;
-    },
-    setSIPLandLIPLInputs: (state, action) => {
-      state.siplandliplinputs = action.payload;
-    },
-    setCurrentSharingParams: (state, action) => {
-      state.currentSharingParam = action.payload;
-    },
-    setInsertValueButtonDisable: (state, action) => {
-      state.insertValueToggle = action.payload;
-    },
-    setArresterErrorMessage: (state, action) => {
-      const { object, isError } = action.payload;
-      const key = object?.groupKey;
-      state.arrestInputJSON.input[key]['isErrorMessages'] = isError;
-    },
-    updateSiplandLiplParams: (state, action) => {
-      const { key, inputvalue, itemKey } = action.payload;
-      state.siplandliplinputs.input[key][itemKey].value = inputvalue;
-    },
-    setCurrentParamErrors: (state, action) => {
-      const { index, isError } = action.payload;
-      state.currentSharingParam[index]['isErrorMessages'] = isError;
-    },
-    updateCurrentSharingParams: (state, action) => {
-      const { key, itemKey, inputvalue } = action.payload;
-      state.currentSharingParam.map(e => {
-        if (e.groupKey === key) {
-          e[itemKey].value = inputvalue
-        }
-      })
-    },
-    resetCurrentSharingParams: (state, action) => {
-      state.siplandliplinputs.input.columnsSIPL.value.value = '';
-      state.siplandliplinputs.input.CordCurrentSIPL.value.value = '';
-    },
-    setIsDirtyArresterTable: (state, action) => {
-      state.isDirtyArresterTable = action.payload
-    },
     getInitialEdges: (state, action) => {
       state.getInitialEdges = action.payload;
     },

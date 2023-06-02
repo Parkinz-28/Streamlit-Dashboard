@@ -65,6 +65,7 @@ const EditTextModelPopUp = (props) => {
     props.executionStatus === taskExecutionStatus.Success ||
     props.executionStatus === taskExecutionStatus.Failed;
   const disableTextArea =
+    props.editInputInfo?.value_type === "object" ||
     props.editInputInfo?.isVectorGenerated ||
     props.isProjectArchived ||
     isexcutionSuccessorFailed

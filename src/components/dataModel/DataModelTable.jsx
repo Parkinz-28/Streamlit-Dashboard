@@ -470,6 +470,10 @@ function DataModelTable(props) {
                               !parameter?.value?.isEnabled))
                           ? styling.opacityClass
                           : ""
+                          } ${
+                            parameter?.isArresterTable
+                              ? styling.tableIconStyle
+                              : ""
                           }`}
                         startIcon={parameter?.isArresterTable ? <img src={ICONS.BLUEARRESTERTABLE} /> : <img src={ICONS.BIND} />}
                         readOnly={props.type === OUTPUT || props.isIntregrator}
@@ -520,6 +524,10 @@ function DataModelTable(props) {
                           className={`${styling.modelInputStyle} ${props.isIntregrator
                             ? styling.modelInputStyleInt
                             : ""
+                            } ${
+                              parameter?.isArresterTable
+                                ? styling.tableStyle
+                                : ""
                             }`}
                           disableClear={true}
                           disabled={
@@ -1016,6 +1024,19 @@ function DataModelTable(props) {
     calculatedoutputStyle: {
       textAlign: "right",
       color: `${theme.hv.palette.atmosphere.atmo5}`,
+    },
+    tableIconStyle:{
+      "&:hover":{
+        backgroundColor: theme.hv.palette.semantic.sema7,
+      },
+      backgroundColor: theme.hv.palette.semantic.sema7
+    },
+    tableStyle: {
+      "& .HvBaseInput-inputRoot": {
+        height: "32px",
+        marginLeft: "1px",
+        backgroundColor: theme.hv.palette.semantic.sema7,
+      },
     },
     vectoroutputStyle: {
       "& .HvBaseInput-inputRoot": {
