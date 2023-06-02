@@ -216,6 +216,7 @@ const WorkSpaceCanvas = (props) => {
               dataBindingNodes={dataBindingNodes}
               handleSaveClick={handleSaveClick}
               isProjectArchived={props.isProjectArchived}
+              setSearchParams={props.setSearchParams}
             />
           )}
           <div className={`${classes.flowStyle} ${isAggregatorPanelOpen ? classes.aggregatorOpened : ''}`}>

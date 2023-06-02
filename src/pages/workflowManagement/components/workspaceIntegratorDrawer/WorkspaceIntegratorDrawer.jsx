@@ -126,6 +126,7 @@ const WorkspaceIntegratorDrawer = (props) => {
 
   const handleCloseIntegrator = () => {
     props.setOpenIntregtorDrawer(false);
+    props.setSearchParams({});
   };
 
   return (
