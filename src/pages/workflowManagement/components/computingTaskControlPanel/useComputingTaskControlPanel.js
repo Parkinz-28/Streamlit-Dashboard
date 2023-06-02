@@ -114,38 +114,38 @@ const useComputingTaskControlPanel = (props) => {
   }, [props.getTaskNodeStatus]);
 
   useEffect(() => {
-    if(!showFormulaDialog && isOtherEquipmentsOrPhVoltageTask){
+    if(inputMetaData !== {}){
       let aliasesData = inputMetaData?.aliases
         ? Object.entries(inputMetaData?.aliases).reduce(
             (prev, curr) => ({ ...prev, [curr[0]]: curr[1].sourceValue }),
             {}
           )
         : {};
-      let variablesData = inputMetaData?.formulas?.variables.reduce(
+      let variablesData = inputMetaData?.formulas?.variables ? inputMetaData?.formulas?.variables.reduce(
         (prev, curr) => ({
           ...prev,
           [curr.name]: curr.value,
         }),
         {}
-      );
+      ) : {};
       const payload = {
         alias: aliasesData,
         variables: variablesData,
         expression: {
-          [SIPL]: inputMetaData?.formulas?.[SIPL],
-          [LIPL]: inputMetaData?.formulas?.[LIPL],
+          [SIPL]: inputMetaData?.formulas ? inputMetaData?.formulas?.[SIPL] : {},
+          [LIPL]: inputMetaData?.formulas ? inputMetaData?.formulas?.[LIPL] : {}
         },
       };
       getToken(instance, sasApiRequest).then((data) => {
         const token = data?.accessToken;
         postFormulaExecutionRequest(token, payload)
           .then((res) => {
-            res.data.success.map((e) => {
+            res.data.success.map((e, index) => {
               dispatch(
                 updateExpressionValue({
                   Value: e.value,
-                  key: e.expression,
-                  errorMessage: e.error,
+                  key: e.expression === null ? index === 0 ? SIPL : LIPL : e.expression,
+                  errorMessage: e.expression === null ? null : e.error,
                 })
               );
             });
@@ -153,7 +153,7 @@ const useComputingTaskControlPanel = (props) => {
           .catch((error) => {});
       });
     }
-  }, [inputMetaData, showFormulaDialog]);
+  }, [inputMetaData,showFormulaDialog]);
 
   /**
    * Get Task Details for initial and well when status is success

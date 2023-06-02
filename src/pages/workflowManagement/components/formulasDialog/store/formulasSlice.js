@@ -78,6 +78,8 @@ export const formulasSlice = createSlice({
       state.variables = [...action.payload.value];
       state.isFromulaFormDirty = true;
       state.displayIcon = false;
+      state.expressions[SIPL].value = null;
+      state.expressions[LIPL].value = null;
     },
     updateVariableNameError: (state, action) => {
       const { errorMessage, index } = action.payload;
