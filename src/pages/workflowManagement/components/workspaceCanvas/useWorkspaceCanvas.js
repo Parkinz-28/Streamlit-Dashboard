@@ -470,6 +470,7 @@ const useWorkspaceCanvas = (props) => {
         setPanel(false);
         setOpenDrawer(false);
         setAggregatorPanel(!isAggregatorPanelOpen);
+        setOpenIntregtorDrawer(false);
         unSelectAllNodes();
         return;
       } else {

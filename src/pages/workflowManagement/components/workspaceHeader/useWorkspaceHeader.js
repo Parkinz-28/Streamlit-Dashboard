@@ -142,6 +142,7 @@ const useWorkspaceHeader = (props) => {
         dispatch(setSelectedDropdownVersion(ver[1]));
         dispatch(setMajorVersion(ver[1]));
         props.setPanel(false);
+        props.setSearchParams({});
       }
     }
   };

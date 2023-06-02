@@ -112,7 +112,6 @@ const useFormulasDialog = (props) => {
     );
   }, []);
 
-  console.log(props.inputMetaData?.formulas)
   useEffect(() => {
     expressionValueChanger();
   }, [expressionDataLoader]);

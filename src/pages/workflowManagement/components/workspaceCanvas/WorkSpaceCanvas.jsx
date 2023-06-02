@@ -202,6 +202,7 @@ const WorkSpaceCanvas = (props) => {
         selectedStudyIndex={props.selectedStudyIndex}
         isProjectArchived={props.isProjectArchived}
         initialClickedData={props.initialClickedData}
+        setSearchParams={props.setSearchParams}
       />
       <ReactFlowProvider>
         <div className={classes.wrapperStyle}>
@@ -315,7 +316,7 @@ const WorkSpaceCanvas = (props) => {
               nodes={nodes} 
             />
           )}
-          {props.searchParams.get(EXPAND) && panel && !isAggregatorPanelOpen && (
+          {props.searchParams.get(EXPAND) && panel && !isAggregatorPanelOpen && !openIntregtorDrawer && (
             <ComputingTaskControlPanelView
               isDirty={isDirty}
               setIsDirty={setIsDirty}

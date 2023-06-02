@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { GET_TASK_DETAILS } from "../../../core/services/dataService/workSpace/queries";
+import { GET_TASK_DETAILS, GET_INTEGRATOR_DATA } from "../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -12,7 +12,7 @@ import { INFINITY, TARGET_UNIT_DEFAULT_VALUE } from '../../../core/constants';
 import { useSelector } from "react-redux";
 import { getAliasesData } from "../../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { evaluate } from 'core/utilities/misc';
-import { taskExecutionStatus } from "core/enums";
+import { taskExecutionStatus, taskNodeTypes } from "core/enums";
 import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
 
 const useDataBinding = (props) => {
@@ -46,10 +46,11 @@ const useDataBinding = (props) => {
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [invalidTaskName, setInvalidTaskName] = useState(false);
   const [invalidParameter, setInvalidParameter] = useState(false);
+  const [getIntegratorDetails, { loading: resourceIntLoading }] = useLazyQuery(GET_INTEGRATOR_DATA, { fetchPolicy: 'no-cache' });
 
   // Fill all node details in suggestion
   props.nodes?.filter((arr) => {
-    if (arr.type === TASK.toLowerCase() && !arr.selected) {
+    if ((arr.type === TASK.toLowerCase() || arr.type === taskNodeTypes.integrator) && !arr.selected) {
       suggestions.push({
         id: arr.id,
         label: arr.data.label.toString().trim(),
@@ -119,9 +120,52 @@ const useDataBinding = (props) => {
     }
 
   }, []);
+
+  const getIntegratorNodeData = (arr, taskValue)=>{
+    getIntegratorDetails({
+      variables:
+      {
+        targetworkspaceid: workSpaceSliceInfo.workSpaceId || props.workspaceId,
+        source_study_id: arr?.data?.study_id
+      }
+    }, {
+      fetchPolicy: 'network-only'
+    }).then((res) => {
+      let outputData = {};
+      let taskName = taskValue;
+      setTaskName(taskName);
+      createParametersForBinding(res?.data?.get_integrator_instance_data[0].pulled_jsonb, outputData, taskName);
+      setOutput(outputData);
+      const result = Object.entries(outputData).map((data) => {
+        return ({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type });
+      });
+      setParameter(result);
+      setSuggestionParamList(result);
+      if (isEditBinding === 1) {
+        const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
+        const editParamValue = `${aliasesData?.path?.split(".").pop()} (${aliasesData?.sourceValue} ${aliasesData?.sourceUnit})`;
+        const operatorValue = props?.bindingItemData?.value?.unit_conversion?.operator || "*";
+        setParamValue(editParamValue);
+        setValue(BIND_PARAM, editParamValue);
+        setOperator(operatorValue);
+        setValue(t("TargetUnitOperatorValue"), operatorValue)
+        let opSeletedList = [];
+        operatorList.map(data => {
+          opSeletedList.push({
+            id: data.id,
+            label: data.label,
+            selected: data.label === operatorValue
+          });
+        });
+        setOperatorList(opSeletedList);
+        setUnitTargetValue(props?.bindingItemData?.value?.unit_conversion?.operand);
+        setValue(t("targetUnitValue"), props?.bindingItemData?.value?.unit_conversion?.operand);
+        setIsEditBinding(null);
+      }
+    });
+  }
   // clear parameter value on task change
   useEffect(() => {
-
     if (taskValue === "" || taskValue === undefined) {
       setParameter([]);
     }
@@ -129,54 +173,60 @@ const useDataBinding = (props) => {
       const slectedTaskData = suggestionList.find((data) => {
         return data?.label.toString().trim() === taskValue.toString().trim();
       });
-      getTaskDetails({
-        variables: {
-          "objects": {
-            "workspace_id": workSpaceSliceInfo.workSpaceId || props.workspaceId,
-            "task_instance_id": slectedTaskData?.id,
-            "task_id": slectedTaskData?.taskId,
-          }
-        }
-      }, {
-        fetchPolicy: 'network-only'
-      }).then((res) => {
-        let outputData = {};
-        if ((res.data.get_task_instance_data[0].current_status !== taskExecutionStatus.Uninitialized || res.data.get_task_instance_data[0].current_status !== taskExecutionStatus.NotSaved) && !arresterTaskIdExists(slectedTaskData.groupID)) {
-          let taskName = taskValue;
-          setTaskName(taskName);
-          createParametersForBinding(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
-          setOutput(outputData);
-          const result = Object.entries(outputData).map((data) => {
-            return ({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type });
-          });
-          setParameter(result);
-          setSuggestionParamList(result);
-          if (isEditBinding === 1) {
-            const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
-            const editParamValue = `${aliasesData?.path?.split(".").pop()} (${aliasesData?.sourceValue} ${aliasesData?.sourceUnit})`;
-            const operatorValue = props?.bindingItemData?.value?.unit_conversion?.operator || "*";
-            setParamValue(editParamValue);
-            setValue(BIND_PARAM, editParamValue);
-            setOperator(operatorValue);
-            setValue(t("TargetUnitOperatorValue"), operatorValue)
-            let opSeletedList = [];
-            operatorList.map(data => {
-              opSeletedList.push({
-                id: data.id,
-                label: data.label,
-                selected: data.label === operatorValue
+      props.nodes?.filter((arr) => {
+        if(arr?.data?.label?.trim() === taskValue?.trim() && arr?.type === taskNodeTypes.integrator){
+          getIntegratorNodeData(arr, taskValue);
+        }else if(arr?.data?.label?.trim() === taskValue?.trim() && arr?.type ===  TASK.toLowerCase()){
+          getTaskDetails({
+            variables: {
+              "objects": {
+                "workspace_id": workSpaceSliceInfo.workSpaceId || props.workspaceId,
+                "task_instance_id": slectedTaskData?.id,
+                "task_id": slectedTaskData?.taskId,
+              }
+            }
+          }, {
+            fetchPolicy: 'network-only'
+          }).then((res) => {
+            let outputData = {};
+            if ((res.data.get_task_instance_data[0].current_status !== taskExecutionStatus.Uninitialized || res.data.get_task_instance_data[0].current_status !== taskExecutionStatus.NotSaved) && !arresterTaskIdExists(slectedTaskData.groupID)) {
+              let taskName = taskValue;
+              setTaskName(taskName);
+              createParametersForBinding(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
+              setOutput(outputData);
+              const result = Object.entries(outputData).map((data) => {
+                return ({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type });
               });
-            });
-            setOperatorList(opSeletedList);
-            setUnitTargetValue(props?.bindingItemData?.value?.unit_conversion?.operand);
-            setValue("targetUnitValue", props?.bindingItemData?.value?.unit_conversion?.operand);
-            setIsEditBinding(null);
-          }
+              setParameter(result);
+              setSuggestionParamList(result);
+              if (isEditBinding === 1) {
+                const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
+                const editParamValue = `${aliasesData?.path?.split(".").pop()} (${aliasesData?.sourceValue} ${aliasesData?.sourceUnit})`;
+                const operatorValue = props?.bindingItemData?.value?.unit_conversion?.operator || "*";
+                setParamValue(editParamValue);
+                setValue(BIND_PARAM, editParamValue);
+                setOperator(operatorValue);
+                setValue(t("TargetUnitOperatorValue"), operatorValue)
+                let opSeletedList = [];
+                operatorList.map(data => {
+                  opSeletedList.push({
+                    id: data.id,
+                    label: data.label,
+                    selected: data.label === operatorValue
+                  });
+                });
+                setOperatorList(opSeletedList);
+                setUnitTargetValue(props?.bindingItemData?.value?.unit_conversion?.operand);
+                setValue("targetUnitValue", props?.bindingItemData?.value?.unit_conversion?.operand);
+                setIsEditBinding(null);
+              }
+            }
+          }).catch(err => {
+            setParamValue("");
+            setTargetValue(t("BoundDataMsg"));
+          });
         }
-      }).catch(err => {
-        setParamValue("");
-        setTargetValue(t("BoundDataMsg"));
-      });
+      })
     }
     if (paramValue !== "" && isEditBinding !== 1) {
       setParamValue("");
@@ -329,10 +379,9 @@ const useDataBinding = (props) => {
   }
 
   const onSubmit = (data) => {
-
     const matches = parameter.filter((v) => v?.label?.toUpperCase() === paramValue.toUpperCase());
     const selectedSourceNode = props?.nodes?.filter(obj =>
-      obj?.type === BIND_TASK && obj?.data?.label.toString().trim() === taskName.toString().trim()
+      (obj?.type === BIND_TASK || obj?.type === taskNodeTypes.integrator) && obj?.data?.label.toString().trim() === taskName.toString().trim()
     );
 
     const sourceNodeId = selectedSourceNode[0]?.data?.id;
