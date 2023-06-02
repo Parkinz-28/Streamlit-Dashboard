@@ -17,7 +17,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { getArresterData } from "../../../../../../../core/services/executionService/ArresterUtils";
 import { getToken } from "core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
-import { sasApiRequest } from "core/services/authService/authConfig";
+import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
 import { useState, useEffect } from "react";
 import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
 import { CLICK_AWAY, ERROR } from "core/constants.js";
@@ -101,7 +101,7 @@ const useArresterTable = (props) => {
       dispatch(setInsertValueButtonDisable(false));
       getFilterdData(siplandliplinputs, filter);
       dispatch(setCurrentSharingParams(filter));
-      getToken(instance, sasApiRequest).then((data) => {
+      getToken(instance, pythonUtilityApiRequest).then((data) => {
         let token = data?.accessToken;
         getArresterData(token, payload).then((response) => {
           if (response?.data?.error) {

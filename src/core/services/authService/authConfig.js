@@ -17,3 +17,7 @@ export const hasuraApiRequest = {
 export const sasApiRequest = {
     scopes: [process.env.REACT_APP_UTILITY_SERVICE_SCOPE]
 };
+
+export const pythonUtilityApiRequest = {
+    scopes: [process.env.REACT_APP_PYUTILITY_SCOPE]
+};

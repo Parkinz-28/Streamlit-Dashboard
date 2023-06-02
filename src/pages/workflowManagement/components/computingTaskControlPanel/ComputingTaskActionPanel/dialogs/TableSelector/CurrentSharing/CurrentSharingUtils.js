@@ -1,10 +1,11 @@
 import axios from "axios";
 import { ARRESTER_TYPE, CURRENTSHARE_URL } from "core/constants";
 
-export const getCurrentShare = (currentSharingParam) => {
+export const getCurrentShare = (currentSharingParam, token) => {
   const url = process.env.REACT_APP_PYUTILITY + CURRENTSHARE_URL;
   const headers = {
     "Content-Type": "application/json",
+    'Authorization': `Bearer ${token}`
   };
   let payload = {
     ArresterType: { value: currentSharingParam[0]?.ArresterType?.value },

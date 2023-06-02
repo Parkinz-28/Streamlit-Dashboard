@@ -7,9 +7,13 @@ import {
   updateArresterInputValue,
   updateCurrentSharingParams,
 } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
+import { getToken } from "core/services/authService/authService";
+import { useMsal } from "@azure/msal-react";
 
 const useCurrentSharing = (props) => {
   const dispatch = useDispatch();
+  const { instance } = useMsal();
   const [openSnack, setOpenSnack] = useState(false);
   const [variant, setVariant] = useState("default");
   const [snackMessage, setSnackMessage] = useState("");
@@ -18,17 +22,20 @@ const useCurrentSharing = (props) => {
     (store) => store.arresterTableStore.currentSharingParam
   );
   useEffect(() => {
-    getCurrentShare(currentSharingParam).then((response) => {
-      if (response?.data?.error) {
-        setVariant(ERROR);
-        setSnackMessage(response?.data?.error);
-        setOpenSnack(true);
-      } else {
-        setEnergyFactor(response?.data?.energyFactor?.value);
-      }
+    getToken(instance, pythonUtilityApiRequest).then((data) => {
+      let token = data?.accessToken;
+      getCurrentShare(currentSharingParam, token).then((response) => {
+        if (response?.data?.error) {
+          setVariant(ERROR);
+          setSnackMessage(response?.data?.error);
+          setOpenSnack(true);
+        } else {
+          setEnergyFactor(response?.data?.energyFactor?.value);
+        }
+      });
     });
   }, []);
-
+  
   const onYesClick = () => {
     if (energyFactor != undefined) {
       dispatch(
