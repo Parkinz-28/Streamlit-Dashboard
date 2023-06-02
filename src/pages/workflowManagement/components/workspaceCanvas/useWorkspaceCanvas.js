@@ -473,7 +473,14 @@ const useWorkspaceCanvas = (props) => {
         setOpenIntregtorDrawer(false);
         unSelectAllNodes();
         return;
-      } else {
+      } else if(node.type === taskNodeTypes.integrator){
+        event.preventDefault();
+        event.stopPropagation();
+        setAggregatorPanel(false);
+        handleOpenIntregtorDrawer(node?.data)
+        return;
+      }
+      else {
         event.preventDefault();
         setOpenDrawer(false);
         setOpenIntregtorDrawer(false);

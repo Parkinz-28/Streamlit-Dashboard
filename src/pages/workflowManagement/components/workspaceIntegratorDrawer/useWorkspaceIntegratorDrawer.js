@@ -24,28 +24,30 @@ const useWorkspaceIntegratorDrawer = (props) => {
   /**
    * Get integrator data on click function
    */
-  const getIntegratorData = () => {    
-    getIntegratorDetails({
-      variables:
-      {
-        targetworkspaceid: props?.workspaceId,
-        source_study_id: props?.selectedInegratorBtnData?.study_id
-      }
-    }, {
-      fetchPolicy: 'network-only'
-    }).then((res) => {
-      if (res?.data?.get_integrator_instance_data?.length !== 0 && res?.data?.get_integrator_instance_data?.length !== undefined) {
-        setModelData({ "input": res?.data?.get_integrator_instance_data[0]?.pulled_jsonb });
-        setInputMetaData(res?.data?.get_integrator_instance_data[0]?.pulled_metadata || {});
-        setSpecificIntDetails({
-          study_name: res?.data?.get_integrator_instance_data[0]?.source_study_name,
-          version_num: res?.data?.get_integrator_instance_data[0]?.pulled_version_num,
-          output_status: res?.data?.get_integrator_instance_data[0]?.pulled_output_status,
-          current_status: res?.data?.get_integrator_instance_data[0]?.current_status,
-          release_notes: res?.data?.get_integrator_instance_data[0]?.pulled_release_notes,
-        });
-      }
-    });
+  const getIntegratorData = () => {  
+    { props?.workspaceId && props?.selectedInegratorBtnData?.study_id && 
+      getIntegratorDetails({
+        variables:
+        {
+          targetworkspaceid: props?.workspaceId,
+          source_study_id: props?.selectedInegratorBtnData?.study_id
+        }
+      }, {
+        fetchPolicy: 'network-only'
+      }).then((res) => {
+        if (res?.data?.get_integrator_instance_data?.length !== 0 && res?.data?.get_integrator_instance_data?.length !== undefined) {
+          setModelData({ "input": res?.data?.get_integrator_instance_data[0]?.pulled_jsonb });
+          setInputMetaData(res?.data?.get_integrator_instance_data[0]?.pulled_metadata || {});
+          setSpecificIntDetails({
+            study_name: res?.data?.get_integrator_instance_data[0]?.source_study_name,
+            version_num: res?.data?.get_integrator_instance_data[0]?.pulled_version_num,
+            output_status: res?.data?.get_integrator_instance_data[0]?.pulled_output_status,
+            current_status: res?.data?.get_integrator_instance_data[0]?.current_status,
+            release_notes: res?.data?.get_integrator_instance_data[0]?.pulled_release_notes,
+          });
+        }
+      });
+    }
   }
 
   // Create a node on pull btn click
