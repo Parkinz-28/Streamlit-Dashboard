@@ -275,9 +275,9 @@ const WorkspaceDrawer = (props) => {
                                   variant="normalText"
                                   className={classes.versionName}
                                 >
-                                  {t("version")}{" "}
-                                  {insideData.version
-                                    ? insideData.version
+                                  {insideData?.task_type === AGGREGATOR[1] || insideData?.task_type === INTEGRATOR[1] ? ""
+                                    : insideData.version
+                                    ? `${t("version")} ${insideData.version}` 
                                     : t("NoTaskFound")}{" "}
                                 </HvTypography>
                               </HvListItem>

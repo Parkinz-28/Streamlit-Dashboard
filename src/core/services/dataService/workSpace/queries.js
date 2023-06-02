@@ -34,6 +34,7 @@ query GetAllTaskGroups($study_id: Int!) {
       study_resource_group_id
       task_name
       source_study_id
+      version
     }
   }
 }`;

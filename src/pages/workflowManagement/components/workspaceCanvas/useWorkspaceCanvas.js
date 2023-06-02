@@ -287,12 +287,10 @@ const useWorkspaceCanvas = (props) => {
           if (node.id !== taskNodeId) {
             return node;
           }
-
           return {
             ...node,
             data: {
               ...node.data,
-              taskName: taskNodeText?.trim(),
               label: taskNodeText?.trim(),
               workspaceId: props.currentWorkspace.workspaceId,
               setTaskNodeText,
