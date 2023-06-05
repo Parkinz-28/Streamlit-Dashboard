@@ -59,14 +59,18 @@ export const arresterTableSlice = createSlice({
       state.isDirtyArresterTable = action.payload;
     },
     updateControlPanelData: (state, action) => {
-      state.controlPanelData = action.payload;
-      state.currentStatus = "Uninitialized";
+      const {input,output} = action.payload
+      state.controlPanelData = {input,output};
+      state.controlPanelData = setModelPathValue(state.controlPanelData, 'input.inserted_values.Arrester_Table.value.value', JSON.stringify(state.controlPanelData?.input?.inserted_values?.Arrester_Table?.value?.value))
       state.generateArresterData = {};
       state.currentSharingParam = [];
       state.insertValueToggle = false;
       state.isDirtyArresterTable = false;
       state.selectedArresterTableRecord = null;
       state.showValidationError = false;
+    },
+    updateCurrentStatus:(state,action) => {
+      state.currentStatus = action.payload;
     },
     updateSelectedArresterTableRecord: (state, action) => {
       state.showValidationError = false;
@@ -75,30 +79,27 @@ export const arresterTableSlice = createSlice({
     addArresterTableRecord: (state) => {
       const recordWithoutIndex = { ...state.selectedArresterTableRecord };
       delete recordWithoutIndex.index;
-      state.currentStatus = "New"; //taskExecutionStatus.New
-      state.controlPanelData.input = {
-        ...state.controlPanelData.input,
-        general_inputs: state.controlPanelData.input.general_inputs,
-        inserted_values: {
-          ...state.controlPanelData.input.inserted_values,
-          Arrester_Table: {
-            ...state.controlPanelData.input.inserted_values.Arrester_Table,
-            value: {
-              ...state.controlPanelData.input.inserted_values.Arrester_Table
-                .value,
-              value: JSON.stringify(recordWithoutIndex),
-              isEnabled: true,
-            },
-            isArresterTable: true,
-          },
-        },
-      };
+      state.currentStatus = "New";
+      state.controlPanelData = setModelPathValue(state.controlPanelData, 'input.general_inputs', state.controlPanelData.input.general_inputs)
+      state.controlPanelData = setModelPathValue(state.controlPanelData, 'input.inserted_values.Arrester_Table.value.value', JSON.stringify(recordWithoutIndex))
+      state.controlPanelData = setModelPathValue(state.controlPanelData, 'input.inserted_values.Arrester_Table.value.isEnabled', true)
+      state.controlPanelData = setModelPathValue(state.controlPanelData, 'input.inserted_values.Arrester_Table.isArresterTable', true)
     },
     setShowValidationError: (state, action) => {
       state.showValidationError = action.payload;
     },
   },
 });
+
+const setModelPathValue = (model, path, newValue) => {
+  const [firstKey, ...remainingKeys] = path.split('.')
+  return {
+    ...model,
+    [firstKey]: remainingKeys.length
+      ? setModelPathValue(model[firstKey], remainingKeys.join('.'), newValue)
+      : newValue
+  }
+}
 
 export const {
   updateArresterInputValue,
@@ -115,6 +116,7 @@ export const {
   updateSelectedArresterTableRecord,
   addArresterTableRecord,
   setShowValidationError,
+  updateCurrentStatus
 } = arresterTableSlice.actions;
 
 export default arresterTableSlice.reducer;
