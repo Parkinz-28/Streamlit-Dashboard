@@ -369,7 +369,7 @@ const useDataModel = (props) => {
     const result = sourceNodePathName(item);
     const aliaseData = getAliasesData(item?.value?.value, props.inputMetaData);
     let errorPathIndex = pageErrorNodes.indexOf(errorPath);
-    if (aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL) {
+    if (aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL || aliaseData?.sourceValue === null) {
       if (errorPathIndex === -1) {
         pageErrorNodes.push(errorPath);
       }
