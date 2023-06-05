@@ -139,7 +139,7 @@ const EditTextModelPopUp = (props) => {
             />
           </form>
         </HvDialogContent>
-        {!props.isProjectArchived && !props.editInputInfo?.isVectorGenerated ? (
+        {!props.isProjectArchived && !props.editInputInfo?.isVectorGenerated && props.editInputInfo?.value_type !== "object" ? (
           <HvDialogActions className={styling.dialogAction}>
             <HvButton
               className={styling.okBtnStyle}

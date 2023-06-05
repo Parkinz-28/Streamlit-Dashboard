@@ -8,7 +8,7 @@ import { SUCCESS, CLICK_AWAY, MMT_TASKID, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GRO
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
-import { updateControlPanelData } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { updateControlPanelData, updateCurrentStatus } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { updateFormulaValues } from "core/utilities/formulaDialogUtilitis";
 import { getToken } from "core/services/authService/authService";
 import { sasApiRequest } from "core/services/authService/authConfig";
@@ -17,6 +17,7 @@ import { useMsal } from "@azure/msal-react";
 import { resetSiplLiplValues, updateExpressionValue } from "../formulasDialog/store/formulasSlice";
 import { setPropValue } from "core/utilities/dataModelUtilities";
 import { displayFormulaIcon } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -224,65 +225,71 @@ const useComputingTaskControlPanel = (props) => {
     setOutputUpdate(false);
     setOutputToggle(false);
     props.setIsDirty(false);
+    const isArresterTaskNode = arresterTaskIdExists(props?.node?.data?.study_resource_group_id)
+    let responseData = null;
+    let isInstanceData = false;
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data?.length !== undefined) {
-      let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
-      setIsVectorValidationRequired(isVector);
-      let defaultValues = res.data.get_task_instance_data[0].default_value;
-      
-      if(defaultValues){
-        defaultValues = defaultValues[props.taskId]?defaultValues[props.taskId]:null;
-      }
-      setModelDataWithDefaultValues(input !== null ? input : res.data.get_task_instance_data[0].in_jsonb, res.data.get_task_instance_data[0].out_jsonb,defaultValues);
-      setInputMetaData(res?.data?.get_task_instance_data[0]?.in_metadata || {});
-      setShowError(false);
-      dispatch(updateControlPanelData({
-        input: JSON.parse(JSON.stringify(res.data.get_task_instance_data[0].in_jsonb)),
-        output: JSON.parse(JSON.stringify(res.data.get_task_instance_data[0].out_jsonb)),
-      }));
-      dispatch(resetSiplLiplValues())
-      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
-        setExecutionStatus(res.data.get_task_instance_data[0].current_status);
-      } else {
-        if (props.taskId === MMT_TASKID) {
-          setExecutionStatus(res.data.get_task_instance_data[0].current_status);
-        } else {
-          setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
-        }
-      }
-      setPreveseResponceData(res?.data?.get_task_instance_data[0]?.prev_execution_out_jsonb)
-      setShowOutputToggle((res?.data?.get_task_instance_data[0]?.current_status == taskExecutionStatus.New && res?.data?.get_task_instance_data[0]?.prev_execution_status == taskExecutionStatus.Success) || (res?.data?.get_task_instance_data[0]?.current_status == taskExecutionStatus.Draft && res?.data?.get_task_instance_data[0]?.prev_execution_status == taskExecutionStatus.Success));
-
+      responseData = res?.data?.get_task_instance_data[0];
+      isInstanceData = true;
     } else if (!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation?.length !== 0) {
-      let isVector = res?.data?.fn_new_calculation[0].is_vector_validation;
-      setIsVectorValidationRequired(isVector);
-      setModelDataWithDefaultValues(input !== null ? input : res.data.fn_new_calculation[0].in_jsonb, res.data.fn_new_calculation[0].out_jsonb,null);
-      setInputMetaData(res.data.fn_new_calculation[0]?.in_metadata);
-      setShowError(false);
-
-      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id != parseInt(props.taskInstanceId)) {
-        setExecutionStatus(res.data.fn_new_calculation[0].current_status);
-      } else {
-        setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
-      }
-      setShowOutputToggle((res?.data?.fn_new_calculation[0]?.current_status === taskExecutionStatus.New && res?.data?.fn_new_calculation[0]?.prev_execution_status == taskExecutionStatus.Success) || (res?.data?.fn_new_calculation[0]?.current_status === taskExecutionStatus.Draft && res?.data?.fn_new_calculation[0]?.prev_execution_status == taskExecutionStatus.Success));
-      setPreveseResponceData(res?.data?.fn_new_calculation[0]?.prev_execution_out_jsonb);
+      responseData = res?.data?.fn_new_calculation[0];
     } else if (res?.data?.fn_discard_draft?.length !== 0) {
-      let isVector = res?.data?.fn_discard_draft[0].is_vector_validation;
-      setIsVectorValidationRequired(isVector);
-      setModelDataWithDefaultValues(input !== null ? input : res.data.fn_discard_draft[0].in_jsonb, res.data.fn_discard_draft[0].out_jsonb,null);
-      setInputMetaData(res.data.fn_discard_draft[0]?.in_metadata ? res.data.fn_discard_draft[0]?.in_metadata : {});
-      setShowError(false);
-      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
-        setExecutionStatus(res?.data?.fn_discard_draft[0].current_status);
-      } else {
-        setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
-      }
-      setShowOutputToggle((res?.data?.fn_discard_draft[0]?.current_status === taskExecutionStatus.New && res?.data?.fn_discard_draft[0]?.prev_execution_status === taskExecutionStatus.Success) || (res?.data?.fn_discard_draft[0]?.current_status === taskExecutionStatus.Draft && res?.data?.fn_discard_draft[0]?.prev_execution_status === taskExecutionStatus.Success));
-      setPreveseResponceData(res?.data?.fn_discard_draft[0]?.prev_execution_out_jsonb);
-    } else {
+      responseData = res?.data?.fn_discard_draft[0];
+    }
+    if(input != null){
+      responseData.in_jsonb = input
+    }
+    processResponseData(responseData, isArresterTaskNode, isInstanceData);
+    if (responseData === null) {
       setShowOutputToggle(false);
       setModelData(initialData);
     }
+  }
+
+  const processResponseData = (responseData, isArresterTaskNode, isInstanceData = false) => {
+    const [input, output, current_status] = [responseData.in_jsonb, responseData.out_jsonb, responseData?.current_status]
+    const isUnintialized = current_status === taskExecutionStatus.Uninitialized || current_status === taskExecutionStatus.NotSaved;
+    const currentTaskId = props.taskId;
+    let defaultValues = null;
+    let isVector = responseData.is_vector_validation;
+    setIsVectorValidationRequired(isVector);
+
+    if (isInstanceData && isArresterTaskNode && isUnintialized) {
+      if (responseData.default_value[currentTaskId]) {
+        defaultValues = responseData.default_value[currentTaskId];
+      }
+      if (defaultValues) {
+        Object.entries(defaultValues).forEach(([key, value]) => {
+          setPropValue(input, key + '.value', value);
+        });
+      }
+    }
+
+    if (isArresterTaskNode) {
+      dispatch(updateControlPanelData({
+        input: JSON.parse(JSON.stringify(input)),
+        output: JSON.parse(JSON.stringify(output)),
+      }));
+    }
+
+    setModelData({ "input": input, "output": output });
+    setInputMetaData(responseData?.in_metadata || {});
+    setShowError(false);
+    dispatch(resetSiplLiplValues())
+    if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
+      setExecutionStatus(responseData.current_status);
+    } else {
+      if (currentTaskId === MMT_TASKID) {
+        setExecutionStatus(responseData.current_status);
+      } else {
+        setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
+      }
+    }
+    if (isArresterTaskNode) {
+      dispatch(updateCurrentStatus(current_status))
+    }
+    setPreveseResponceData(responseData?.prev_execution_out_jsonb)
+    setShowOutputToggle((responseData?.current_status === taskExecutionStatus.New && responseData?.prev_execution_status === taskExecutionStatus.Success) || (responseData?.current_status === taskExecutionStatus.Draft && responseData?.prev_execution_status === taskExecutionStatus.Success));
   }
 
   useEffect(() => {

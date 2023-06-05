@@ -1036,13 +1036,6 @@ function DataModelTable(props) {
       },
       backgroundColor: theme.hv.palette.semantic.sema7
     },
-    tableStyle: {
-      "& .HvBaseInput-inputRoot": {
-        height: "32px",
-        marginLeft: "1px",
-        backgroundColor: theme.hv.palette.semantic.sema7,
-      },
-    },
     vectoroutputStyle: {
       "& .HvBaseInput-inputRoot": {
         height: "32px",
@@ -1590,6 +1583,14 @@ function DataModelTable(props) {
       height: 34,
       border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       borderRadius: 2,
+    },
+    tableStyle: {
+      "& .HvBaseInput-root": {
+        "& .HvBaseInput-inputRoot": {
+          height: 32,
+          backgroundColor: theme.hv.palette.semantic.sema7,
+        },
+      }
     },
   }));
 
