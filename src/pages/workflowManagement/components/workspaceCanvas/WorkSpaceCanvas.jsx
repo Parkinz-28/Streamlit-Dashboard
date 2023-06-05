@@ -14,7 +14,13 @@ import { useTranslation } from "react-i18next";
 import { useRef } from "react";
 import ContextMenu from "../ContextMenu/ContextMenu";
 import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceIntegratorDrawer";
-import { EXPAND, STUDY_MCP, LEFT, AGGREGATOR, INTEGRATOR } from "../../../../core/constants";
+import {
+  EXPAND,
+  STUDY_MCP,
+  LEFT,
+  AGGREGATOR,
+  INTEGRATOR,
+} from "../../../../core/constants";
 import IntAggNode from "../../../../components/IntAggNodes/IntAggNode";
 import AggregatorPanelView from "../../../../components/aggregatorPanel/AggregatorPanelView";
 import { useSelector } from "react-redux";
@@ -75,8 +81,8 @@ const useStyles = makeStyles((theme) => ({
   aggregatorOpened: {
     right: 500,
     position: "absolute",
-    height: "calc(100% - 55px)"
- }
+    height: "calc(100% - 55px)",
+  },
 }));
 
 const WorkSpaceCanvas = (props) => {
@@ -219,14 +225,19 @@ const WorkSpaceCanvas = (props) => {
               handleSaveClick={handleSaveClick}
               isProjectArchived={props.isProjectArchived}
               setSearchParams={props.setSearchParams}
+              searchParams={props.searchParams}
             />
           )}
-          <div className={`${classes.flowStyle} ${isAggregatorPanelOpen ? classes.aggregatorOpened : ''}`}>
+          <div
+            className={`${classes.flowStyle} ${
+              isAggregatorPanelOpen ? classes.aggregatorOpened : ""
+            }`}
+          >
             <ReactFlow
               onNodeClick={(event, node) => {
                 if (node?.data?.taskType === INTEGRATOR[1]) {
                   handleOpenIntregtorDrawer(node?.data);
-                } else if(node?.data?.taskType === AGGREGATOR[1]) {
+                } else if (node?.data?.taskType === AGGREGATOR[1]) {
                   openAggregatorPanel(node);
                 } else {
                   openControlPanelClick(event, node);
@@ -248,7 +259,10 @@ const WorkSpaceCanvas = (props) => {
                 if (isDirty) {
                   setContextEvent(event);
                 }
-                if (node?.data?.taskType !== AGGREGATOR[1] || node?.data?.taskType !== INTEGRATOR[1]) {
+                if (
+                  node?.data?.taskType !== AGGREGATOR[1] ||
+                  node?.data?.taskType !== INTEGRATOR[1]
+                ) {
                   contextHandler(event, node);
                 }
               }}
@@ -317,31 +331,34 @@ const WorkSpaceCanvas = (props) => {
               setClicked={setClicked}
               setOpenDrawer={setOpenDrawer}
               studyId={props.studyId}
-              nodes={nodes} 
-            />
-          )}
-          {props.searchParams.get(EXPAND) && panel && !isAggregatorPanelOpen && !openIntregtorDrawer && (
-            <ComputingTaskControlPanelView
-              isDirty={isDirty}
-              setIsDirty={setIsDirty}
-              handleConfirmationModal={handleConfirmationModal}
-              node={props.selectedNode}
-              setPanel={setPanel}
-              unSelectNode={() => unSelectAllNodes()}
-              workspaceId={props.currentWorkspace?.workspaceId}
-              taskInstanceId={props.selectedNode?.data?.id}
-              taskId={props.selectedNode?.data?.taskId}
-              handleSaveClick={handleSaveClick}
-              saveButton={props.saveButton}
-              getTaskNodeStatus={taskNodeStatus}
-              searchParams={props.searchParams}
-              setSearchParams={props.setSearchParams}
               nodes={nodes}
-              dataBindingNodes={dataBindingNodes}
-              isProjectArchived={props.isProjectArchived || isMcpPublished}
-              openControlPanelClick={openControlPanelClick}
             />
           )}
+          {props.searchParams.get(EXPAND) &&
+            panel &&
+            !isAggregatorPanelOpen &&
+            !openIntregtorDrawer && (
+              <ComputingTaskControlPanelView
+                isDirty={isDirty}
+                setIsDirty={setIsDirty}
+                handleConfirmationModal={handleConfirmationModal}
+                node={props.selectedNode}
+                setPanel={setPanel}
+                unSelectNode={() => unSelectAllNodes()}
+                workspaceId={props.currentWorkspace?.workspaceId}
+                taskInstanceId={props.selectedNode?.data?.id}
+                taskId={props.selectedNode?.data?.taskId}
+                handleSaveClick={handleSaveClick}
+                saveButton={props.saveButton}
+                getTaskNodeStatus={taskNodeStatus}
+                searchParams={props.searchParams}
+                setSearchParams={props.setSearchParams}
+                nodes={nodes}
+                dataBindingNodes={dataBindingNodes}
+                isProjectArchived={props.isProjectArchived || isMcpPublished}
+                openControlPanelClick={openControlPanelClick}
+              />
+            )}
         </div>
       </ReactFlowProvider>
       {openConfirmationDialog && (

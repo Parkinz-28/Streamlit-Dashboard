@@ -176,9 +176,12 @@ const WorkspaceHeaderView = (props) => {
           </HvButton>
         )}
       </HvContainer>
-      {workSpaceSliceInfo?.showVersionPopup && <NewVersionPopup 
-      closAggregatorPanel={props.closAggregatorPanel}
-      unSelectNode={props.unSelectNode}/>}
+      {
+        <NewVersionPopup
+          closAggregatorPanel={props.closAggregatorPanel}
+          unSelectNode={props.unSelectNode}
+        />
+      }
     </>
   );
 };

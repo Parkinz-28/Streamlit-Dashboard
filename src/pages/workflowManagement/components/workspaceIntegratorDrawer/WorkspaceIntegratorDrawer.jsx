@@ -17,7 +17,7 @@ import { integratorStatus } from "../../../../core/enums";
 import DataModelTable from "../../../../components/dataModel/DataModelTable";
 import useWorkspaceIntegratorDrawer from "./useWorkspaceIntegratorDrawer";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
-
+import NewDataAvailableDialogView from "./Dialogs/NewDataAvailableDialogView";
 
 const useStyles = makeStyles((theme) => ({
   wrapper: {
@@ -122,6 +122,10 @@ const WorkspaceIntegratorDrawer = (props) => {
     specificIntDetails,
     specificIntDataLoading,
     localCopyLoading,
+    updateBtnClick,
+    openNewDataDialog,
+    setNewDataDialog,
+    closeDataDialog,
   } = useWorkspaceIntegratorDrawer(props);
 
   const handleCloseIntegrator = () => {
@@ -134,9 +138,11 @@ const WorkspaceIntegratorDrawer = (props) => {
       <div
         className={`${classes.wrapper} ${
           specificIntDetails?.current_status === integratorStatus.Latest
-            ? classes.latestBorder : specificIntDetails?.current_status === integratorStatus.Outdated ? classes.outdatedBorder
+            ? classes.latestBorder
+            : specificIntDetails?.current_status === integratorStatus.Outdated
+            ? classes.outdatedBorder
             : classes.notLatestBorder
-          }`}
+        }`}
       >
         {specificIntDataLoading ? (
           <HvLoading className={classes.headerLoader} />
@@ -150,7 +156,12 @@ const WorkspaceIntegratorDrawer = (props) => {
                 {t("integrationTitle")}{" "}
               </HvDialogTitle>
               <div className={classes.dialogHeader}>
-                {specificIntDetails?.current_status === integratorStatus.Latest || specificIntDetails?.current_status === integratorStatus.Outdated && <HvTypography variant="highlightText">{`${specificIntDetails?.study_name}-V${specificIntDetails?.version_num} ${specificIntDetails?.output_status}`}</HvTypography>}
+                {specificIntDetails?.current_status ===
+                  integratorStatus.Latest ||
+                  (specificIntDetails?.current_status ===
+                    integratorStatus.Outdated && (
+                    <HvTypography variant="highlightText">{`${specificIntDetails?.study_name}-V${specificIntDetails?.version_num} ${specificIntDetails?.output_status}`}</HvTypography>
+                  ))}
                 <Divider
                   orientation="vertical"
                   flexItem
@@ -169,21 +180,38 @@ const WorkspaceIntegratorDrawer = (props) => {
                   />
                 </HvTooltip>
               </div>
-              </div>
-              {specificIntDetails?.current_status !== integratorStatus.NotAvailable && specificIntDetails?.current_status !== undefined && specificIntDetails?.current_status !== integratorStatus.Latest && (
+            </div>
+            {specificIntDetails?.current_status !==
+              integratorStatus.NotAvailable &&
+              specificIntDetails?.current_status !== undefined &&
+              specificIntDetails?.current_status !==
+                integratorStatus.Latest && (
                 <div className={classes.updateInformation}>
                   <div className={classes.updateInformationMsg}>
                     <img src={ICONS.WARNING}></img>
                     <HvTypography>{t("updateInfoMsg")}</HvTypography>
                   </div>
-                  {specificIntDetails?.current_status === integratorStatus.Latest || specificIntDetails?.current_status === integratorStatus.Outdated && < HvButton variant="ghost">{t("updateBtnTitle")}</HvButton>}
-                  {specificIntDetails?.current_status === integratorStatus.Available && <HvButton variant="ghost" onClick={handlePullClick}>
-                    {(!localCopyLoading && t("Pull")) || (
-                      <HvLoading small hidden={!localCopyLoading} />
-                    )}
-                  </HvButton>}
-              </div>
-            )}
+                  {specificIntDetails?.current_status ===
+                    integratorStatus.Latest ||
+                    (specificIntDetails?.current_status ===
+                      integratorStatus.Outdated && (
+                      <HvButton
+                        variant="ghost"
+                        onClick={() => updateBtnClick()}
+                      >
+                        {t("updateBtnTitle")}
+                      </HvButton>
+                    ))}
+                  {specificIntDetails?.current_status ===
+                    integratorStatus.Available && (
+                    <HvButton variant="ghost" onClick={handlePullClick}>
+                      {(!localCopyLoading && t("Pull")) || (
+                        <HvLoading small hidden={!localCopyLoading} />
+                      )}
+                    </HvButton>
+                  )}
+                </div>
+              )}
             <Divider className={classes.divider}></Divider>
             <div className={classes.panelStyle}>
               {specificIntDetails?.release_notes && (
@@ -219,6 +247,16 @@ const WorkspaceIntegratorDrawer = (props) => {
             </div>
           </>
         )}
+        {
+          <NewDataAvailableDialogView
+            openDialog={openNewDataDialog}
+            setNewDataDialog={setNewDataDialog}
+            closeDialog={closeDataDialog}
+            handleCloseIntegrator={handleCloseIntegrator}
+            setSearchParams={props.setSearchParams}
+            searchParams={props.searchParams}
+          />
+        }
       </div>
     </>
   );

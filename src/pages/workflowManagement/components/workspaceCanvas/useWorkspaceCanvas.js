@@ -25,7 +25,7 @@ const nodeTypes = {
   text: planeTextNode,
   task: TaskNode,
   aggregator: AggIntNodes,
-  integrator: AggIntNodes  
+  integrator: AggIntNodes
 };
 
 const edgeTypes = {
@@ -115,7 +115,7 @@ const useWorkspaceCanvas = (props) => {
       setConfirmationDialog(true);
     }
   }, [workSpaceSliceInfo.projectIconClick]);
-  
+
   useEffect(() => {
     if (workSpaceSliceInfo.isControlPanelChangesSaved && workSpaceSliceInfo.projectIconClick && workSpaceSliceInfo.saveDraftAggregator) {
       setConfirmationDialog(true);
@@ -151,7 +151,7 @@ const useWorkspaceCanvas = (props) => {
       const sourceStudyId = props?.currentWorkspace?.workspace_jsonb?.nodes?.find((item) => {
         return props.searchParams?.get("expand").toLowerCase().trim() === item?.data?.label?.toLowerCase().trim();
       });
-      if(sourceStudyId) {
+      if (sourceStudyId) {
         setSelectedInegratorBtnData(sourceStudyId?.data);
       }
     }
@@ -476,7 +476,7 @@ const useWorkspaceCanvas = (props) => {
         setOpenIntregtorDrawer(false);
         unSelectAllNodes();
         return;
-      } else if(node.type === taskNodeTypes.integrator){
+      } else if (node.type === taskNodeTypes.integrator) {
         event.preventDefault();
         event.stopPropagation();
         setAggregatorPanel(false);
@@ -1015,7 +1015,7 @@ const useWorkspaceCanvas = (props) => {
         }
         resetDefaults()
       }
-      else if ( isAggregatorPanelOpen === false  && clicked.isAggregatorPanel) {
+      else if (isAggregatorPanelOpen === false && clicked.isAggregatorPanel) {
         setAggregatorPanel(true);
       }
       else if (clicked.isStudyClicked) {
@@ -1070,9 +1070,9 @@ const useWorkspaceCanvas = (props) => {
         } else {
           setIsSelectedNode(navigationNode.id);
           props.setSearchParams({ expand: navigationNode?.data?.label?.toLowerCase() });
-         setTimeout(()=>{
-          handleOpenPanel();
-         },100)
+          setTimeout(() => {
+            handleOpenPanel();
+          }, 100)
         }
         dispatch(setSaveDraftAggregator(false));
         resetDefaults();
@@ -1356,7 +1356,7 @@ const useWorkspaceCanvas = (props) => {
     }
   }
 
-  const openAggregatorPanel = (data) => {    
+  const openAggregatorPanel = (node) => {
     props.setSearchParams({});
     setOpenIntregtorDrawer(false);
     if (isDirty === true) {
@@ -1372,13 +1372,13 @@ const useWorkspaceCanvas = (props) => {
     } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
       setConfirmationModalTrue();
     }
-   else if (panel) {
+    else if (panel) {
       setPanel(!panel);
       unSelectAllNodes();
       props.nodeSelection(null);
     }
-      setAggregatorPanel(true);
-      props.setSearchParams({ expand: data?.label.toLowerCase() });
+    setAggregatorPanel(true);
+    props.setSearchParams({ expand: node?.data?.label?.toLowerCase() });
   }
 
 
