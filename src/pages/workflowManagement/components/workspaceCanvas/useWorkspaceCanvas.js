@@ -1216,7 +1216,7 @@ const useWorkspaceCanvas = (props) => {
     //Creating node connections if user try to databind a node, edges will be created
     const allNodes = reactFlowInstance?.getNodes()
 
-    const targetNodeId = allNodes?.find((e) => e.selected === true || e.type === INTAGGNODE).id;
+    const targetNodeId = allNodes?.find((e) => e.selected === true).id;
 
     //creating initial edge object after data binding  
     if (targetNodeId && sourceNodeId) {
