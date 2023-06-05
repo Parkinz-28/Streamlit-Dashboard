@@ -349,7 +349,13 @@
   "dataPublished": "Data Published",
   "InsertValuesBtnLabel": "Insert Values",
   "AggregatorDirtyWarningMsg": "Your input values will be unsaved if you navigate away without publishing, are you sure you would like to discard it?",
+  "UREFDCMIN": "Urefdcmin",
+  "DeviationTitle": "Data is deviating from Master Data Sheet",
+  "DeviationMsg": "This version cannot be published since the data it's based on is deviating from the Master Data Sheet.",
+  "DeviationNextMsg": "Do you want to create a new version to work with the new data, or override existing data in this version?",
+  "OverrideVersion": "Override Data in This Version",
+  "CreateNewVersion": "Create New Version",
   "SelectionIsMandatory": "Selection is mandatory",
   "errorInExpression": "Evaluation is not possible, there are errors in the expressions.",
-  "UREFDCMIN": "Urefdcmin"
+  "FailedToOverride": "Failed To Override this version"
 }

@@ -202,6 +202,8 @@ const WorkSpaceCanvas = (props) => {
         selectedStudyIndex={props.selectedStudyIndex}
         isProjectArchived={props.isProjectArchived}
         initialClickedData={props.initialClickedData}
+        closAggregatorPanel={closAggregatorPanel}
+        unSelectNode={unSelectAllNodes}
         setSearchParams={props.setSearchParams}
       />
       <ReactFlowProvider>
@@ -225,7 +227,7 @@ const WorkSpaceCanvas = (props) => {
                 if (node?.data?.taskType === INTEGRATOR[1]) {
                   handleOpenIntregtorDrawer(node?.data);
                 } else if(node?.data?.taskType === AGGREGATOR[1]) {
-                  openAggregatorPanel(node?.data);
+                  openAggregatorPanel(node);
                 } else {
                   openControlPanelClick(event, node);
                 }
@@ -306,6 +308,7 @@ const WorkSpaceCanvas = (props) => {
               saveButton={props.saveButton}
               openControlPanelClick={openControlPanelClick}
               closAggregatorPanel={closAggregatorPanel}
+              unSelectNode={unSelectAllNodes}
             />
           )}
           {openDrawer && (

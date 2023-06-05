@@ -20,7 +20,7 @@ const NewVersionPopup = (props) => {
   const classes = useStyles();
   const { t } = useTranslation();
   const { handleClose, handleCreateVersion, workSpaceSliceInfo } =
-    useNewVersionPopup();
+    useNewVersionPopup(props);
 
   return (
     <HvDialog

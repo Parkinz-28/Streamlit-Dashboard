@@ -1264,7 +1264,7 @@ const useWorkspaceCanvas = (props) => {
     const allNodes = reactFlowInstance?.getNodes()
     const allEdges = reactFlowInstance?.getEdges()
 
-    const targetNodeId = allNodes?.find((e) => e.selected === true || e.type === INTAGGNODE).id
+    const targetNodeId = allNodes?.find((e) => e.selected === true).id
 
     const createEdgeID = `t${targetNodeId}-s${sourceNodeId}`
 
@@ -1312,7 +1312,7 @@ const useWorkspaceCanvas = (props) => {
         localStorage.setItem('edgesArrayAfterEdit', JSON.stringify(getAllEdges));
       }
 
-      const targetNodeId = allNodes?.find((e) => e.selected === true || e.type === INTAGGNODE).id
+      const targetNodeId = allNodes?.find((e) => e.selected === true).id
       const sourceNode = allNodes?.filter((node) => node.data.label === nodeName)
       let sourceNodeId = sourceNode[0].id
       let edgeID = `t${targetNodeId}-s${sourceNodeId}`
@@ -1371,20 +1371,14 @@ const useWorkspaceCanvas = (props) => {
       setAggregatorPanel(!isAggregatorPanelOpen);
     } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
       setConfirmationModalTrue();
-    } else if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
-      props.setSearchParams({})
-      setAggregatorPanel(!isAggregatorPanelOpen);
     }
    else if (panel) {
       setPanel(!panel);
       unSelectAllNodes();
       props.nodeSelection(null);
     }
-    // else {
-      dispatch(setIsPublished(false));
       setAggregatorPanel(true);
       props.setSearchParams({ expand: data?.label.toLowerCase() });
-    // }
   }
 
 

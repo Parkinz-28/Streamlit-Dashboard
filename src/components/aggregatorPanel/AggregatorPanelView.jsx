@@ -22,6 +22,7 @@ import PublishDialogView from "./Dialogs/PublishModel/PublishDialogView";
 import DataModelTable from "components/dataModel/DataModelTable";
 import { publishType } from "../../core/enums";
 import { SnackBarView } from "components";
+import DeviationDialogView from "./Dialogs/deviationPopup/DeviationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   wrapper: {
@@ -162,7 +163,7 @@ const useStyles = makeStyles((theme) => ({
   },
   loader: {
     width: "495px",
-    height: "100vh"
+    height: "83vh"
   },
   releaseNoteWrapper: {
     marginTop: "5px",
@@ -222,6 +223,8 @@ const AggregatorPanelView = (props) => {
     closePublish,
     status,
     releaseNotesApi,
+    openDeviationview,
+    setOpenDeviationview
   } = useAggregatorPanel(props);
 
   const { t } = useTranslation();
@@ -355,6 +358,7 @@ const AggregatorPanelView = (props) => {
         snackMessage={snackMessage}
         variant={variant}
       />
+      {openDeviationview && <DeviationDialogView openDeviationview={openDeviationview} setOpenDeviationview={setOpenDeviationview} workspaceId={props.workspaceId} closePublish={closePublish} closAggregatorPanel={props.closAggregatorPanel} unSelectNode={props.unSelectNode}/>}
     </div>
   );
 };

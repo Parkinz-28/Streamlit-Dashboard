@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import ROUTECONTANT from "../../../../core/routeConstants";
 import { STAGE, STUDY, DROPDOWN_VERSION } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setIsPublished } from "../../useWorkspaceManagementSlice"
+import { setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "../../useWorkspaceManagementSlice"
 import { useTranslation } from 'react-i18next';
 
 const useWorkspaceHeader = (props) => {
@@ -125,7 +125,6 @@ const useWorkspaceHeader = (props) => {
     if (!props.saveButton || props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) {
       props.headerChangeHandler(DROPDOWN_VERSION, true);
     } else {
-      dispatch(setIsPublished(false));
       dispatch(setShowVersionPopup(true));
     }
   }

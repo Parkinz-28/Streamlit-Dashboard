@@ -3,7 +3,7 @@ import { useMutation } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
 import { setMajorVersion, setShowVersionPopup } from "../../useWorkspaceManagementSlice"
 import { EMPTY, BASED } from "../../../../core/constants";
-const useNewVersionPopup = () => {
+const useNewVersionPopup = (props) => {
 
   const [CreateVersion] = useMutation(CREATE_NEW_VERSION);
   const dispatch = useDispatch();
@@ -12,6 +12,15 @@ const useNewVersionPopup = () => {
   const handleClose = () => {
     dispatch(setShowVersionPopup(false));
   };
+
+  const closeAggregatorPanel = (isEmptyVersion) => {
+    if(!isEmptyVersion){
+      props.closAggregatorPanel();
+      setTimeout(() => {
+        props.unSelectNode();
+      }, 10);
+    }
+  }
 
   // Create version based on parameter
   const handleCreateVersion = (isEmptyVersion) => {
@@ -23,6 +32,7 @@ const useNewVersionPopup = () => {
     }, {
       fetchPolicy: 'network-only'
     }).then(res => {
+      closeAggregatorPanel(isEmptyVersion);
       dispatch(setMajorVersion(res?.data?.fn_create_new_study_version[0]?.version_num));
       handleClose();
     }).catch(error => {

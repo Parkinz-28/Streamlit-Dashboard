@@ -165,3 +165,10 @@ query GetPredefineLiplExpression($task_id:Int!) {
     expression_val
   }
 }`
+
+export const CHECK_DEVIATION = gql`
+query IsLocalDataOutdated($workspace_id: Int!) {
+  fn_check_study_stage_outdated(args: {workspaceid: $workspace_id}) {
+    is_study_outdated
+  }
+}`
