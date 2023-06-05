@@ -4,7 +4,7 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
-import { SUCCESS, CLICK_AWAY, MMT_TASKID, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS } from "../../../../core/constants";
+import { SUCCESS, CLICK_AWAY, MMT_TASKID, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, ERROR } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
@@ -14,8 +14,9 @@ import { getToken } from "core/services/authService/authService";
 import { sasApiRequest } from "core/services/authService/authConfig";
 import { postFormulaExecutionRequest } from "core/services/executionService/queueExecutionRequest";
 import { useMsal } from "@azure/msal-react";
-import { updateExpressionValue } from "../formulasDialog/store/formulasSlice";
+import { resetSiplLiplValues, updateExpressionValue } from "../formulasDialog/store/formulasSlice";
 import { setPropValue } from "core/utilities/dataModelUtilities";
+import { displayFormulaIcon } from "pages/workflowManagement/useWorkspaceManagementSlice";
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -58,11 +59,8 @@ const useComputingTaskControlPanel = (props) => {
   const [outputUpdate, setOutputUpdate] = useState(false);
   const [showFormulaDialog, setShowFormulaDialog] = useState(false);
   const [creepageVoltageSLD, setCreepageVoltageSLD] = useState(false);
-  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const controlPanelData = useSelector((appstore) => appstore.arresterTableStore.controlPanelData);
   const [showArresterTable, setShowArresterTable] = useState(false);
-  const [generalInputs, setGeneralInputs] = useState();
-  const [siplAndlipl, setSiplAndlipl] = useState();
   const dispatch = useDispatch();
   const isOtherEquipmentsOrPhVoltageTask =
   OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
@@ -71,7 +69,9 @@ const useComputingTaskControlPanel = (props) => {
   const formulaExpressions = useSelector(
     (state) => state.formulasStore.expressions
   );
-
+  const showFormulaIcon = useSelector(
+    (state) => state.workSpaceSaveInfo.showFormulaIcon
+  )
 
   const currentStatus = useSelector(
     (store) => store.arresterTableStore.currentStatus
@@ -114,7 +114,7 @@ const useComputingTaskControlPanel = (props) => {
   }, [props.getTaskNodeStatus]);
 
   useEffect(() => {
-    if(inputMetaData !== {}){
+    if(inputMetaData !== {} && isOtherEquipmentsOrPhVoltageTask){
       let aliasesData = inputMetaData?.aliases
         ? Object.entries(inputMetaData?.aliases).reduce(
             (prev, curr) => ({ ...prev, [curr[0]]: curr[1].sourceValue }),
@@ -128,32 +128,37 @@ const useComputingTaskControlPanel = (props) => {
         }),
         {}
       ) : {};
+      const siplValue = inputMetaData?.formulas?.[SIPL]?.formula !== null ? {[SIPL]: inputMetaData?.formulas?.[SIPL]} : {}
+      const liplValue = inputMetaData?.formulas?.[LIPL]?.formula !== null ? {[LIPL]: inputMetaData?.formulas?.[LIPL]} : {}
       const payload = {
         alias: aliasesData,
         variables: variablesData,
         expression: {
-          [SIPL]: inputMetaData?.formulas ? inputMetaData?.formulas?.[SIPL] : {},
-          [LIPL]: inputMetaData?.formulas ? inputMetaData?.formulas?.[LIPL] : {}
+          ...siplValue,
+          ...liplValue,
         },
       };
       getToken(instance, sasApiRequest).then((data) => {
         const token = data?.accessToken;
         postFormulaExecutionRequest(token, payload)
           .then((res) => {
-            res.data.success.map((e, index) => {
-              dispatch(
-                updateExpressionValue({
-                  Value: e.value,
-                  key: e.expression === null ? index === 0 ? SIPL : LIPL : e.expression,
-                  errorMessage: e.expression === null ? null : e.error,
-                })
-              );
-            });
+            dispatch(displayFormulaIcon(true))
+            res.data?.success?.map((e,index)=> e?.expression !== null && dispatch(
+              updateExpressionValue({
+                Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
+                key: e?.expression !== "" ? e?.expression : index === 0 ? SIPL : LIPL,
+                errorMessage: e?.error === NULL_BINDING ? null : e?.error,
+              })
+            ))
           })
-          .catch((error) => {});
+          .catch((error) => {
+            setVariant(ERROR);
+            setSnackMessage(t("FailedAPI"));
+            setOpenSnack(true);
+          });
       });
     }
-  }, [inputMetaData,showFormulaDialog]);
+  }, [inputMetaData?.formulas, showFormulaDialog, openSaveConfirmation]);
 
   /**
    * Get Task Details for initial and well when status is success
@@ -234,6 +239,7 @@ const useComputingTaskControlPanel = (props) => {
         input: JSON.parse(JSON.stringify(res.data.get_task_instance_data[0].in_jsonb)),
         output: JSON.parse(JSON.stringify(res.data.get_task_instance_data[0].out_jsonb)),
       }));
+      dispatch(resetSiplLiplValues())
       if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
         setExecutionStatus(res.data.get_task_instance_data[0].current_status);
       } else {
@@ -408,7 +414,6 @@ const useComputingTaskControlPanel = (props) => {
 
   const handleDiscardDraft = () => {
     //discard all edges of the target node
-    //workSpaceSliceInfo.discardDraftFunction(props.taskInstanceId)
     setTimeout(() => {
       setIsLoading(true);
       discardDraftChanges({
@@ -455,7 +460,7 @@ const useComputingTaskControlPanel = (props) => {
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
-    showOutputToggle, preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions
+    showOutputToggle, preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon
   };
 };
 

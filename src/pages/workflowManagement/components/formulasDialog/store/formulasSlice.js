@@ -89,7 +89,7 @@ export const formulasSlice = createSlice({
       state.deletedVariable = action.payload;
     },
     makeFormDirty: (state, action) => {
-      state.isFromulaFormDirty = true;
+      state.isFromulaFormDirty = action.payload;
     },
     updateSnackDetails: (state, action) => {
       const { status, message, variant } = action.payload;
@@ -104,7 +104,19 @@ export const formulasSlice = createSlice({
     updateSubmitButtonStatus: (state,action) => {
       state.submitButtonClicked = action.payload
     },
-    resetFormulas: (state) => initialState,
+    resetFormulas: (state) => {
+      state.variables = [];
+      state.expressions = {
+        SIPL: SIPLANDLIPLINITIALSTATE,
+        LIPL: SIPLANDLIPLINITIALSTATE,
+      };
+    },
+    resetSiplLiplValues: (state) => {
+      state.expressions[SIPL].errors = null;
+      state.expressions[SIPL].value = null;
+      state.expressions[LIPL].errors = null;
+      state.expressions[LIPL].value = null;
+    }
   },
 });
 
@@ -126,7 +138,8 @@ export const {
   displayConfirmationPopup,
   updateSnackDetails,
   updateExpressionNameError,
-  updateSubmitButtonStatus
+  updateSubmitButtonStatus,
+  resetSiplLiplValues
 } = formulasSlice.actions;
 
 export default formulasSlice.reducer;

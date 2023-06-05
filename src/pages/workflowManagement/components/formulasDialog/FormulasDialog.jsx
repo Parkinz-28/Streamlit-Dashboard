@@ -80,7 +80,10 @@ const FormulasDialog = (props) => {
     snackBarMessage,
     snackBarStatus,
     snackBarVariant,
-    validationIconDisplay
+    validationIconDisplay,
+    openCloseConfirmationDialog,
+    setOpenCloseConfirmationDialog,
+    closeFormulaDialog
   } = useFormulasDialog(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -127,7 +130,7 @@ const FormulasDialog = (props) => {
       "& .HvEmptyState-messageContainer": {
         color: theme.hv.palette.accent.acce3,
       },
-      "& .HvEmptyState-containerMessageOnly":{
+      "& .HvEmptyState-containerMessageOnly": {
         paddingTop: 5,
       }
     },
@@ -386,7 +389,7 @@ const FormulasDialog = (props) => {
             >
               <div>
                 <HvInput
-                  value={data[key]?.formula}
+                  value={data[key]?.formula === null ? "" : data[key]?.formula}
                   className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
                   onChange={(e, name) =>
                     expressionNameOnChangeHandler(name, key)
@@ -604,6 +607,16 @@ const FormulasDialog = (props) => {
               closingBindingPopup();
             }}
             messageId={t("FormulaDialogClosingMessage")}
+          />
+        )}
+        {openCloseConfirmationDialog && (
+          <ConfirmationDialogView
+            confirmationMsg={openCloseConfirmationDialog}
+            setConfirmationMsg={setOpenCloseConfirmationDialog}
+            onConfirmation={() => {
+              closeFormulaDialog();
+            }}
+            messageId={t("VectorGeneratoreDirtyWarningMsg")}
           />
         )}
       </HvDialog>

@@ -17,7 +17,6 @@ import {
   Info,
   Search,
   Add,
-  Table,
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 // import { DataModelView } from "../../../../components";
@@ -117,7 +116,8 @@ function ComputingTaskControlPanelView(props) {
     handleArresterTableDialogPopup,
     handleFormulaDialogResults,
     isOtherEquipmentsOrPhVoltageTask,
-    formulaExpressions
+    formulaExpressions,
+    showFormulaIcon
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -646,7 +646,7 @@ function ComputingTaskControlPanelView(props) {
                       ""
                     )}
                     {!props.isProjectArchived && !loadingInOut &&
-                      isOtherEquipmentsOrPhVoltageTask && (
+                      isOtherEquipmentsOrPhVoltageTask && showFormulaIcon && (
                         <HvButton
                           onClick={() => setShowFormulaDialog(true)}
                           variant="secondary"

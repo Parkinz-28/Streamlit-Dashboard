@@ -5,12 +5,11 @@ import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { useEdgesState, useNodesState } from "reactflow";
 import { taskNodeTypes, taskExecutionStatus } from "../../../../core/enums";
 import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
-import { GET_INTEGRATOR } from "../../../../core/services/dataService/workSpace/queries"
 import { useParams } from "react-router-dom";
-import { useMutation, useQuery } from "@apollo/client";
-import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT, DROPDOWN_VERSION, MMT_TASKID, CUSTOM_EDGE, INTAGGNODE, STUDY_MCP, LEFT, AGGREGATOR, INTEGRATOR, BIND_TASK } from "../../../../core/constants";
+import { useMutation } from "@apollo/client";
+import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, MAX_TEXT_LIMIT, DROPDOWN_VERSION, MMT_TASKID, CUSTOM_EDGE, STUDY_MCP, LEFT, AGGREGATOR, INTEGRATOR, BIND_TASK } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { checkCopiedNodeStatus, setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg, setCanvasInstance, saveButton, removeUnsavedEdges, setTaskNodeFunc, conformationPopUpState, setShowVersionPopup, setSelectedDropdownVersion, setMajorVersion, getInitialEdges, createEdgesFunction, deleteEdgesFunction, discardDraftFunction, handleEdgesOnEdit, setSaveDraftAggregator, setIsPublished, setIntegratorResourceData } from "../../useWorkspaceManagementSlice";
+import { checkCopiedNodeStatus, setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg, setCanvasInstance, saveButton, removeUnsavedEdges, setTaskNodeFunc, conformationPopUpState, setShowVersionPopup, setSelectedDropdownVersion, setMajorVersion, getInitialEdges, createEdgesFunction, deleteEdgesFunction, discardDraftFunction, handleEdgesOnEdit, setSaveDraftAggregator, displayFormulaIcon } from "../../useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../core/routeConstants";
@@ -441,6 +440,7 @@ const useWorkspaceCanvas = (props) => {
 
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
+    dispatch(displayFormulaIcon(false))
     if (isDirty === true && isSelectedNode != node.id || workSpaceSliceInfo?.saveDraftAggregator === true) {
       let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e) => (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? { ...e, selected: true } : { ...e, selected: false }));
       reactFlowInstance.setNodes(nodeHighlightArray);

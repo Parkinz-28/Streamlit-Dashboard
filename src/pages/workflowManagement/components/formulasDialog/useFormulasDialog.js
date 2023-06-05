@@ -20,7 +20,8 @@ import {
   updateVariableValue,
   updateVariableNameError,
   updateSnackDetails,
-  updateExpressionNameError
+  updateExpressionNameError,
+  resetSiplLiplValues
 } from "./store/formulasSlice";
 import {
   ALIAS_END,
@@ -34,6 +35,7 @@ import {
   PIPE,
   COMMA,
   SIPLANDLIPLINITIALSTATE,
+  NULL_BINDING,
 } from "core/constants";
 import { useTranslation } from "react-i18next";
 import {
@@ -85,6 +87,7 @@ const useFormulasDialog = (props) => {
   );
   const [openDataBindingPopup, setOpenDataBindingPopup] = useState(false);
   const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
+  const [openCloseConfirmationDialog, setOpenCloseConfirmationDialog] = useState(false);
   const [sourceNodeName, setSourceNodeName] = useState("");
   const [unitValue, setUnitValue] = useState([]);
   const [bindingItemData, setBindingItemData] = useState(null);
@@ -95,6 +98,7 @@ const useFormulasDialog = (props) => {
   const [editOrDeleteIndex, setEditOrDeleteIndex] = useState(-1);
   let verifySiplExpressionError = formulaExpressions[SIPL]?.errors === "";
   let verifyLiplExpressionError = formulaExpressions[LIPL]?.errors === "";
+  let expressionErrorArray = [];
 
   useEffect(() => {
     dispatch(
@@ -110,6 +114,8 @@ const useFormulasDialog = (props) => {
         (props.inputMetaData?.formulas?.[LIPL] && props.inputMetaData?.formulas?.[LIPL]?.formula !== null) ? props.inputMetaData?.formulas?.[LIPL] : SIPLANDLIPLINITIALSTATE
       )
     );
+    props.setIsDirty(false);
+    dispatch(makeFormDirty(false));
   }, []);
 
   useEffect(() => {
@@ -117,8 +123,12 @@ const useFormulasDialog = (props) => {
   }, [expressionDataLoader]);
 
   const cancelClickHandler = () => {
-    props.setIsDirty(false);
-    closeFormulaDialog();
+    if (formulaDirtyPopup) {
+      setOpenCloseConfirmationDialog(true);
+    } else {
+      props.setIsDirty(false);
+      closeFormulaDialog();
+    }
   };
 
   const closeFormulaDialog = () => {
@@ -134,35 +144,49 @@ const useFormulasDialog = (props) => {
   };
 
   const expressionValueChanger = () => {
+    dispatch(resetSiplLiplValues())
+    expressionErrorArray = [];
     const aliasesData = props.inputMetaData?.aliases
       ? Object.entries(props.inputMetaData?.aliases).reduce(
-          (prev, curr) => ({ ...prev, [curr[0]]: curr[1].sourceValue }),
+          (prev, curr) => ({ ...prev, [curr[0]]: (curr[1]?.sourceValue === "" || curr[1]?.sourceValue === EMPTY_VAL) ? EMPTY_VAL : curr[1]?.sourceValue}),
           {}
         )
       : {};
     const variablesData = formulaVariables.reduce(
       (prev, curr) => ({
         ...prev,
-        [curr.name]: curr.value,
+        [curr?.name]: curr?.value,
       }),
+      {}
+    );
+    const expressionData = Object.entries(formulaExpressions).reduce(
+      (prev, curr) => {
+        if(curr[1]?.formula !== null){
+          return {...prev, [curr[0]]: curr[1]}
+        } else
+        return { ...prev };
+      },
       {}
     );
     const payload = {
       alias: aliasesData,
       variables: variablesData,
-      expression: formulaExpressions,
+      expression: expressionData,
     };
-    getToken(instance, sasApiRequest)
+
+     getToken(instance, sasApiRequest)
       .then((data) => {
         const token = data?.accessToken;
         postFormulaExecutionRequest(token, payload)
           .then((res) => {
-            res.data?.success?.map((e)=> e.expression !== null && dispatch(
+            res.data?.success?.map((e)=> e?.expression !== null && e?.formula !== null && e?.error !== "" && e?.error !== NULL_BINDING && expressionErrorArray.push(e.error));
+            res.data?.success?.map((e)=> e?.expression !== null && dispatch(
               updateExpressionValue({
-                Value: e.value,
-                key: e.expression,
-                errorMessage: e.error,
-              })))
+                Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
+                key: e?.expression,
+                errorMessage: e?.error === NULL_BINDING ? null : e?.error,
+              })
+            ))
           })
           .catch((error) => {});
       })
@@ -170,38 +194,49 @@ const useFormulasDialog = (props) => {
   };
 
   const submitClickHandler = () => {
-    let expressionErrorArray = [];
+    dispatch(resetSiplLiplValues())
+    expressionErrorArray = [];
     const verifyVariableError =
       formulaVariables.filter((e) => e.errors !== null).length > 0;
-    const aliasesData = props.inputMetaData?.aliases
+      const aliasesData = props.inputMetaData?.aliases
       ? Object.entries(props.inputMetaData?.aliases).reduce(
-          (prev, curr) => ({ ...prev, [curr[0]]: curr[1].sourceValue }),
+          (prev, curr) => ({ ...prev, [curr[0]]: (curr[1]?.sourceValue === "" || curr[1]?.sourceValue === EMPTY_VAL) ? EMPTY_VAL : curr[1]?.sourceValue}),
           {}
         )
       : {};
     const variablesData = formulaVariables.reduce(
       (prev, curr) => ({
         ...prev,
-        [curr.name]: curr.value,
+        [curr?.name]: curr?.value,
       }),
+      {}
+    );
+    const expressionData = Object.entries(formulaExpressions).reduce(
+      (prev, curr) => {
+        if(curr[1]?.formula !== null){
+          return {...prev, [curr[0]]: curr[1]}
+        } else
+        return { ...prev };
+      },
       {}
     );
     const payload = {
       alias: aliasesData,
       variables: variablesData,
-      expression: formulaExpressions,
+      expression: expressionData,
     };
-    getToken(instance, sasApiRequest)
+
+     getToken(instance, sasApiRequest)
       .then((data) => {
         const token = data?.accessToken;
         postFormulaExecutionRequest(token, payload)
           .then((res) => {
-            res.data?.success?.map((e)=> e.expression !== null && e.formula !== null && e.error !== "" && expressionErrorArray.push(e.error));
-            res.data?.success?.map((e)=> e.expression !== null && dispatch(
+            res.data?.success?.map((e)=> e?.expression !== null && e?.formula !== null && e?.error !== "" && e?.error !== NULL_BINDING && expressionErrorArray.push(e?.error));
+            res.data?.success?.map((e)=> e?.expression !== null && dispatch(
               updateExpressionValue({
-                Value: e.value,
-                key: e.expression,
-                errorMessage: e.error,
+                Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
+                key: e?.expression,
+                errorMessage: e?.error === NULL_BINDING ? null : e?.error,
               })
             ))
             if (verifyVariableError || expressionErrorArray.length > 0) {
@@ -248,7 +283,7 @@ const useFormulasDialog = (props) => {
 
   const clearAllClickHandler = () => {
     dispatch(resetFormulas());
-    dispatch(makeFormDirty());
+    dispatch(makeFormDirty(true));
     props.setIsDirty(true);
   };
 
@@ -303,6 +338,7 @@ const useFormulasDialog = (props) => {
     setUnitValue([]);
     setOpenDataBindingPopup(false);
     props.setIsDirty(true);
+    dispatch(resetSiplLiplValues());
   };
 
   const resolveBoundedPath = (item) => {
@@ -470,6 +506,9 @@ const useFormulasDialog = (props) => {
     verifySiplExpressionError,
     verifyLiplExpressionError,
     validationIconDisplay,
+    openCloseConfirmationDialog,
+    setOpenCloseConfirmationDialog,
+    closeFormulaDialog
   };
 };
 

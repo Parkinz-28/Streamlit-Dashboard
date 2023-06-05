@@ -34,6 +34,7 @@ const initialState = {
   saveDraftAggregator: false,
   isPublished: false,
   integratorResourceData: {},
+  showFormulaIcon: false,
   overRideFlag: false,
   versionClick: false,
 }
@@ -119,6 +120,9 @@ export const workspaceManagementSlice = createSlice({
     setIntegratorResourceData: (state, action) => {
       state.integratorResourceData = action.payload;
     },
+    displayFormulaIcon: (state,action) => {
+      state.showFormulaIcon = action.payload
+    },
     setOverideFlag: (state, action) => {
       state.overRideFlag = action.payload;
     },
@@ -167,6 +171,7 @@ export const {
   setIsPublished,
   resetCurrentSharingParams,
   setIntegratorResourceData,
+  displayFormulaIcon,
   setOverideFlag,
   setVersionClick
 } = workspaceManagementSlice.actions;
