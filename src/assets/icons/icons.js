@@ -69,6 +69,8 @@ import FormulaIconExecuted from "./FormulaIconExecuted.svg";
 import Table from "./Table.svg";
 import FormulaIconDisabled from "./FormulaIconDisabled.svg";
 import BlueArresterTable from "./BlueArresterTable.svg";
+import AggNode from "./AggNode.svg";
+import IntNode from "./IntNode.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -141,5 +143,7 @@ export const ICONS = {
   FORMULAICONEXECUTED: FormulaIconExecuted,
   TABLE:Table,
   FormulaIconDisabled:FormulaIconDisabled,
-  BLUEARRESTERTABLE: BlueArresterTable
+  BLUEARRESTERTABLE: BlueArresterTable,
+  AGGNODE: AggNode,
+  INTNODE: IntNode
 };

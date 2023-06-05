@@ -208,7 +208,7 @@ const WorkspaceDrawer = (props) => {
                                 draggable
                                 startAdornment={
                                   <img
-                                    src={ICONS.COMPUTINGTASK}
+                                    src={insideData?.task_type === AGGREGATOR[1] ? ICONS.AGGNODE : insideData?.task_type === INTEGRATOR[1] ? ICONS.INTNODE : ICONS.COMPUTINGTASK}
                                     className={classes.iconStyle}
                                   ></img>
                                 }

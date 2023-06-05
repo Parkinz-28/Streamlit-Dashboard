@@ -151,7 +151,9 @@ const useWorkspaceCanvas = (props) => {
       const sourceStudyId = props?.currentWorkspace?.workspace_jsonb?.nodes?.find((item) => {
         return props.searchParams?.get("expand").toLowerCase().trim() === item?.data?.label?.toLowerCase().trim();
       });
-      setSelectedInegratorBtnData(sourceStudyId?.data);
+      if(sourceStudyId) {
+        setSelectedInegratorBtnData(sourceStudyId?.data);
+      }
     }
     if (props.selectedStudies !== undefined) {
       const study = props.selectedStudies?.study.find((e) => (studyShortName.toUpperCase() === e.short_name))
@@ -420,6 +422,7 @@ const useWorkspaceCanvas = (props) => {
   };
 
   const handleOpenIntregtorDrawer = (data) => {
+    props.setSearchParams({});
     if (openIntregtorDrawer === false) {
       setOpenIntregtorDrawer(true);
     } else {
@@ -433,7 +436,7 @@ const useWorkspaceCanvas = (props) => {
       ...initialClickedData,
       isIntregtorClick: true
     }));
-    props.setSearchParams({ expand: data?.label.toLowerCase() })
+    props.setSearchParams({ expand: data?.label.toLowerCase() });
   }
 
   const openControlPanelClick = (event, node) => {
@@ -1353,7 +1356,9 @@ const useWorkspaceCanvas = (props) => {
     }
   }
 
-  const openAggregatorPanel = (data) => {
+  const openAggregatorPanel = (data) => {    
+    props.setSearchParams({});
+    setOpenIntregtorDrawer(false);
     if (isDirty === true) {
       setConfirmationModalTrue();
       setClicked(prevState => ({
@@ -1375,11 +1380,11 @@ const useWorkspaceCanvas = (props) => {
       unSelectAllNodes();
       props.nodeSelection(null);
     }
-    else {
-    dispatch(setIsPublished(false));
-    setAggregatorPanel(true);
-    props.setSearchParams({ expand: data?.label.toLowerCase() });
-  }
+    // else {
+      dispatch(setIsPublished(false));
+      setAggregatorPanel(true);
+      props.setSearchParams({ expand: data?.label.toLowerCase() });
+    // }
   }
 
 

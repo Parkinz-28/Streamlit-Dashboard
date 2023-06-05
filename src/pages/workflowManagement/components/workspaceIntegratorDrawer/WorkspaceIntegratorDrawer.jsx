@@ -150,7 +150,7 @@ const WorkspaceIntegratorDrawer = (props) => {
                 {t("integrationTitle")}{" "}
               </HvDialogTitle>
               <div className={classes.dialogHeader}>
-                {specificIntDetails?.current_status === integratorStatus.Latest && <HvTypography variant="highlightText">{`${specificIntDetails?.study_name}-V${specificIntDetails?.version_num} ${specificIntDetails?.output_status}`}</HvTypography>}
+                {specificIntDetails?.current_status === integratorStatus.Latest || specificIntDetails?.current_status === integratorStatus.Outdated && <HvTypography variant="highlightText">{`${specificIntDetails?.study_name}-V${specificIntDetails?.version_num} ${specificIntDetails?.output_status}`}</HvTypography>}
                 <Divider
                   orientation="vertical"
                   flexItem
