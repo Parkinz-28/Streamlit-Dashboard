@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { GET_NODE_STATUS_ID } from "../../../../../core/services/dataService/workSpace/subscription.js";
 import { useSubscription } from "@apollo/client";
-import { CLICK_AWAY, NODE_TASK } from "../../../../../core/constants";
+import { CLICK_AWAY, NODE_TEXT } from "../../../../../core/constants";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 
 const useTaskNode = (props) => {
 
@@ -14,6 +15,7 @@ const useTaskNode = (props) => {
   const [border, showBorder] = useState(false);
   const [text, setText] = useState(props?.data?.label)
   const [snackMessage, setSnackMessage] = useState("")
+  const { t } = useTranslation();
 
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const { data: statusData, loading: statusLoading } = useSubscription(GET_NODE_STATUS_ID, {
@@ -50,19 +52,19 @@ const useTaskNode = (props) => {
     setText(text.trim())
     //Get all edges data and compare labels of all node to text 
     let getInitalNodes = workSpaceSliceInfo?.reactFlowInstance?.getNodes()
-    let filteredTaskNodes = getInitalNodes?.filter((node) => node.type === NODE_TASK)
+    let filteredTaskNodes = getInitalNodes?.filter((node) => node.type !== NODE_TEXT)
     let isDuplicate = filteredTaskNodes?.filter((node) => node?.data?.label?.trim().toLowerCase() === text.trim().toLowerCase())
     //if duplicate text found revert value to initial value
     if (isDuplicate.length > 0) {
       if (initialText.trim() !== text.trim()) {
-        setSnackMessage("NameAlreadyTaken")
+        setSnackMessage(t("NameAlreadyTaken"));
         setOpenSnack(true)
         setText(initialText)
       }
     }
     //if text is empty revert it to previous value
     if (text.trim() === "") {
-      setSnackMessage("NodeEmpty")
+      setSnackMessage(t("NodeEmpty"));
       setOpenSnack(true)
       setText(initialText)
     }

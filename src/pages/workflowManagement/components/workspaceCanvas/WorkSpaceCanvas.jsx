@@ -16,7 +16,6 @@ import ContextMenu from "../ContextMenu/ContextMenu";
 import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceIntegratorDrawer";
 import {
   EXPAND,
-  STUDY_MCP,
   LEFT,
   AGGREGATOR,
   INTEGRATOR,
@@ -168,7 +167,7 @@ const WorkSpaceCanvas = (props) => {
   const { t } = useTranslation();
   const wrapperRef = useRef(null);
   useCloseIfOutsideWindow(wrapperRef);
-  const isMcpPublished = props.isPublished && studyShortName === STUDY_MCP;
+  const isMcpPublished = props.isPublished;
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
@@ -273,12 +272,12 @@ const WorkSpaceCanvas = (props) => {
               deleteKeyCode={null}
               nodesDraggable={
                 !props.isProjectArchived &&
-                !(props.isPublished && studyShortName === STUDY_MCP)
+                !(props.isPublished)
               }
             >
               <Background />
               {!props.isProjectArchived &&
-                !(props.isPublished && studyShortName === STUDY_MCP) && (
+                !(props.isPublished) && (
                   <>
                     <Controls
                       showInteractive={props.ableLock}
@@ -384,7 +383,7 @@ const WorkSpaceCanvas = (props) => {
       />
       {/* Node and Canvas context menu */}
       {!props.isProjectArchived &&
-        !(props.isPublished && studyShortName === STUDY_MCP) && (
+        !(props.isPublished) && (
           <ContextMenu
             position={position}
             openContext={openContext}
