@@ -121,6 +121,13 @@ const useDataModel = (props) => {
         let prop = props.taskId === MMT_TASKID ? { ...items.tolPctMax } : { ...items.value }
         let isEnableTextbox = isEnabledTextBox(prop);
         if (isEnableTextbox) {
+          if(prop.isFormulaGenerated){
+            const keys = prop.path?.split(".");
+            if(keys.length > 1){
+              const splitKey = keys?.splice(1,1)?.pop();
+              prop.value = formulaExpressionValues[splitKey]?.value;
+            }
+          }
           if (prop?.isBinding) {
             prop.value = resolveAlias(prop?.value, props.inputMetaData?.aliases)
           }

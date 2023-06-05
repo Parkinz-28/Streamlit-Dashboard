@@ -18,6 +18,9 @@ export const cleanInput = (obj, isVectorConversionRequired = false) => {
       cleanInput(value, isVectorConversionRequired);
     }
     else if (value['type'] === "Property" && !value['isBinding']) {
+      if (value?.isFormulaGenerated === true) {
+        return value.value; 
+      } 
       if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";") || value?.value?.toString().includes(ALIAS_START)) && (value["value_type"] === FLOAT || value["value_type"] === COMPLEX)) {
         if (typeof value.value === 'string' && isVectorConversionRequired)
           value.value = convertVectorToArray(value.value);
