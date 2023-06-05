@@ -165,8 +165,8 @@ const useWorkspaceCanvas = (props) => {
   }, [props.selectedStudies, studyShortName, props.searchParams.get('expand'), props.currentWorkspace, selectedStudyIndex]);
 
   useEffect(() => {
-    let selectedNodeData = reactFlowInstance?.getNodes()?.find((e) => (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand'))) || props.currentWorkspace?.workspace_jsonb?.nodes?.find((e) => (e?.data?.label?.toLowerCase()?.trim() === props.searchParams?.get('expand')))
-    let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e) => (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? { ...e, selected: true } : { ...e, selected: false })) || props.currentWorkspace?.workspace_jsonb?.nodes?.map((e) => (e?.data?.label?.toLowerCase()?.trim() === props.searchParams?.get('expand') ? { ...e, selected: true } : { ...e, selected: false }))
+    let selectedNodeData = reactFlowInstance?.getNodes()?.find((e) => (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand')?.toLowerCase())) || props.currentWorkspace?.workspace_jsonb?.nodes?.find((e) => (e?.data?.label?.toLowerCase()?.trim() === props.searchParams?.get('expand')?.toLowerCase()))
+    let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e) => (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand')?.toLowerCase() ? { ...e, selected: true } : { ...e, selected: false })) || props.currentWorkspace?.workspace_jsonb?.nodes?.map((e) => (e?.data?.label?.toLowerCase()?.trim() === props.searchParams?.get('expand')?.toLowerCase() ? { ...e, selected: true } : { ...e, selected: false }))
     if (selectedNodeData?.type === AGGREGATOR[0]) {
       setAggregatorPanel(true);
       setOpenIntregtorDrawer(false);
