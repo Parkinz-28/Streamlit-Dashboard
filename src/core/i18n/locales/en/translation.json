@@ -362,5 +362,6 @@
   "NewDataAvailable": "New Data Available",
   "NewDataAvailableSubTitle": "Do you want to create a new version to work with the new data or override existing data in this version?",
   "OverrideDataInThisVersion": "Override Data in this version",
-  "CreateNewVersion": "Create New Version"
+  "CreateNewVersion": "Create New Version",
+  "EXPORTING":"Exporting..."
 }

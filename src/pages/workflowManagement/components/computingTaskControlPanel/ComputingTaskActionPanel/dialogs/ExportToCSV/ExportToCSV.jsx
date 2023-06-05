@@ -1,4 +1,3 @@
-import Papa from "papaparse";
 import {
   HvDialog,
   HvDialogActions,
@@ -6,17 +5,13 @@ import {
   HvDialogTitle,
   HvTypography,
   HvDialogContent,
+  HvLoading,
 } from "@hitachivantara/uikit-react-core";
 import useExportToCSV from "./useExportToCSV";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import {
-  OBJECT,
-  VALUES,
-  BIND_PARAM,
-  GUIUNIT,
-} from "../../../../../../../core/constants";
-import { getTimeandDate } from "../../../../../../../core/utilities/dateFormatUtilities";
+import { SnackBarView } from "components";
+
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
     overflow: "hidden",
@@ -57,62 +52,9 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const ExportToCSV = (props) => {
-  const { onDownloadCloseClick, data, dataExport } = useExportToCSV(props);
+  const { onDownloadCloseClick, data, dataExport, onExportClick, handleSnackClose, variant, openSnack, snackMessage, isLoading} = useExportToCSV(props);
   const styling = useStyles();
   const { t } = useTranslation();
-
-  let headers = [
-    { label: t("Parameter"), key: BIND_PARAM },
-    { label: t("Unit"), key: GUIUNIT },
-    { label: t("Value(s)"), key: VALUES },
-  ];
-
-  const valArr = [];
-  const checkedObject =
-    Array.isArray(data) && data.filter((obj) => obj.checked);
-  const csvData =
-    Array.isArray(checkedObject) &&
-    checkedObject.map((v, index) => {
-      let temp = {};
-      temp.parameter = v[0];
-      temp.guiunit = v[1].guiunit;
-      if (typeof v[1].VALUE === OBJECT && v[1].VALUE !== null) {
-        v[1].VALUE.forEach((val, i) => {
-          temp[VALUES + i] = val;
-          if (i === 0) {
-            headers[2].key = VALUES + i;
-          } else {
-            headers.push({ label: "", key: VALUES + i });
-          }
-          valArr.push(temp);
-        });
-      } else {
-        temp.values = v[1].VALUE;
-        valArr.push(temp);
-      }
-      return temp;
-    });
-
-  const taskName = props.taskName;
-
-  const downloadCsv = () => {
-    const csv = Papa.unparse(
-      {
-        fields: headers.map((h) => h.label),
-        data: csvData.map((item) => headers.map((h) => item[h.key])),
-      },
-      { delimiter: ";" }
-    );
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    const url = URL.createObjectURL(blob);
-    link.setAttribute("href", url);
-    link.setAttribute("download", `${taskName}_${getTimeandDate()}.csv`);
-    link.style.visibility = "hidden";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
 
   return (
     <>
@@ -152,11 +94,18 @@ const ExportToCSV = (props) => {
           <HvButton id="cancel" category="ghost" onClick={onDownloadCloseClick}>
             {t("Cancel")}
           </HvButton>
-          <HvButton id="Export" category="primary" onClick={downloadCsv}>
-            {t("Export")}
+          <HvButton id="Export" category="primary" onClick={onExportClick} startIcon={ isLoading && <HvLoading small color="white" style={{padding:'0 2px 0 2px'}}></HvLoading>}>
+          { isLoading ? t("EXPORTING") : t("Export") }
           </HvButton>
         </HvDialogActions>
       </HvDialog>
+
+      <SnackBarView
+        openSnack={openSnack}
+        handleSnackClose={handleSnackClose}
+        snackMessage={snackMessage}
+        variant={variant}
+      />
     </>
   );
 };
