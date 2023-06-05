@@ -362,5 +362,6 @@
   "NewDataAvailableSubTitle": "Do you want to create a new version to work with the new data or override existing data in this version?",
   "OverrideDataInThisVersion": "Override Data in this version",
   "EXPORTING":"Exporting...",
-  "FailedAPI": "API Failed"
+  "FailedAPI": "API Failed",
+  "SELECTATLEASTONEPARAMETER":"Select atleast one parameter"
 }

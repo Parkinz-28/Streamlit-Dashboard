@@ -7,6 +7,7 @@ import { useMsal } from "@azure/msal-react";
 import { sasApiRequest } from "core/services/authService/authConfig";
 import { getTimeandDate } from "core/utilities/dateFormatUtilities";
 import { CLICK_AWAY, ERROR } from "core/constants";
+import { t } from "i18next";
 
 const useExportToCSV = (props) => {
     const { instance } = useMsal();
@@ -55,36 +56,43 @@ const useExportToCSV = (props) => {
 
     const onExportClick = () => {
         let paramValues = getAllCheckedParams(data);
-        let payload = {
-            "workspaceId": workspaceId,
-            "taskInstanceId": parseInt(props.taskInstanceId),
-            "fileName": props.taskName,
-            "paramInfo": paramValues
-        }
-        setIsLoading(true);
-        getToken(instance, sasApiRequest).then((data) => {
-            let token = data?.accessToken;
-            getExportToCSV(token, payload)
-            .then((response) => {
-                if(response?.data){
-                      const blob = new Blob([response.data], { type: "text/csv" });
-                      const link = document.createElement("a");
-                      const url = URL.createObjectURL(blob);
-                      link.setAttribute("href", url);
-                      link.setAttribute("download", `${props.taskName}_${getTimeandDate()}.csv`);
-                      link.style.visibility = "hidden";
-                      document.body.appendChild(link);
-                      link.click();
-                      document.body.removeChild(link);
-                      setIsLoading(false);
-                }
-            }).catch((error) => {
-                setVariant(ERROR);
-                setSnackMessage(error?.response?.data?.detail);
-                setOpenSnack(true);
-                setIsLoading(false);
+        if(paramValues.length === 0){
+            setVariant(ERROR);
+            setSnackMessage(t("SELECTATLEASTONEPARAMETER"));
+            setOpenSnack(true);
+            setIsLoading(false);
+        }else{
+            let payload = {
+                "workspaceId": workspaceId,
+                "taskInstanceId": parseInt(props.taskInstanceId),
+                "fileName": props.taskName,
+                "paramInfo": paramValues
+            }
+            setIsLoading(true);
+            getToken(instance, sasApiRequest).then((data) => {
+                let token = data?.accessToken;
+                getExportToCSV(token, payload)
+                .then((response) => {
+                    if(response?.data){
+                        const blob = new Blob([response.data], { type: "text/csv" });
+                        const link = document.createElement("a");
+                        const url = URL.createObjectURL(blob);
+                        link.setAttribute("href", url);
+                        link.setAttribute("download", `${props.taskName}_${getTimeandDate()}.csv`);
+                        link.style.visibility = "hidden";
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        setIsLoading(false);
+                    }
+                }).catch((error) => {
+                    setVariant(ERROR);
+                    setSnackMessage(error?.response?.data?.detail);
+                    setOpenSnack(true);
+                    setIsLoading(false);
+                });
             });
-          });
+        }
     }
 
     const handleSnackClose = (event, reason) => {
