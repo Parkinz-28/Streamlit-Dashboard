@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, resolveAllParamValues, dispalyNullIndicator, deleteAlias } from './vectorGeneratorUtil';
+import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, resolveAllParamValues, dispalyNullIndicator, deleteAlias } from './vectorGeneratorUtil';
 import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, CLICK_AWAY, ALIAS_START, ALIAS_END, EMPTY_VALUE, FLOAT, COMPLEX } from '../../../../core/constants';
 import { useDispatch } from "react-redux";
 import { setControlPanelStatus } from "../../useWorkspaceManagementSlice";
@@ -210,7 +210,27 @@ const useVectorGenerator = (props) => {
                 let duplicatesArray = hasAnyDuplicateEntries(parameter, aliases);
                 if (duplicatesArray.length > 0) {
                     const parameter = vectorgeneratorSource[key];
-                    formErrors[key] = parameter.toString().includes('[[') ? BINDING_UNIQUE_VECTOR_VALUE : VECTOR_VALUE_UNIQUE;
+                    let isDataBindingValue = false
+                    if (parameter.toString().includes(ALIAS_START)) {
+                        const value = parameter.map((paramValue) => {
+                            if (paramValue.toString().includes(ALIAS_START)) {
+                                return getAliasesData(paramValue.replace(ALIAS_START, "").replace(ALIAS_END, ""), props.inputMetaData)
+                            } else return paramValue
+                        })
+                        for (let i = 0; i < parameter.length; i++) {
+                            for (let j = i + 1; j < parameter.length; j++) {
+                                if (typeof value[j] === "object" && value[i].sourceNodeId === value[j].sourceNodeId && value[i].path === value[j].path) {
+                                    isDataBindingValue = true;
+                                    break
+                                }
+                            }
+                        }
+                    }
+                    if (isDataBindingValue) {
+                        formErrors[key] = BINDING_UNIQUE_VECTOR_VALUE
+                    } else {
+                        formErrors[key] = VECTOR_VALUE_UNIQUE;
+                    }
                     parameterValuseErrors[key] = duplicatesArray;
                 }
             }
@@ -271,12 +291,12 @@ const useVectorGenerator = (props) => {
                                 //     foundDuplicate = true;
                                 // }
                             }
-                            if (!isBinding) {
-                                if (otherparameter === BindingValue) {
-                                    duplicateIndexes.push(otherparamindex);
-                                    foundDuplicate = true;
-                                }
-                            }
+                            // if (!isBinding) {
+                            //     if (otherparameter === BindingValue) {
+                            //         duplicateIndexes.push(otherparamindex);
+                            //         foundDuplicate = true;
+                            //     }
+                            // }
                             if (foundDuplicate) {
                                 duplicateIndexes.push(paramindex);
                             }

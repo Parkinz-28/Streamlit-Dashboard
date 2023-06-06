@@ -95,13 +95,13 @@ const useWorkspaceCanvas = (props) => {
   const theme = useTheme();
 
   useEffect(() => {
-    if (isDirty) {
+    if (isDirty || !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
       window.addEventListener("beforeunload", handleLeavePage);
     }
 
     return () => { window.removeEventListener('beforeunload', handleLeavePage); }
 
-  }, [isDirty])
+  }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot])
 
   // function to check for dirty and display popup when user tries to refresh page
   const handleLeavePage = (e) => {

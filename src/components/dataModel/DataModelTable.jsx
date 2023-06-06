@@ -1300,9 +1300,6 @@ function DataModelTable(props) {
           height: 30,
         },
       },
-      "& .HvInput-inputRootDisabled": {
-        paddingBottom: 1,
-      },
     },
     inputMinBoxContainer: {
       width: "80px",
@@ -1437,9 +1434,6 @@ function DataModelTable(props) {
           height: 30,
           marginTop: 0,
         },
-      },
-      "& .HvInput-inputRootDisabled": {
-        paddingBottom: 1,
       },
       "&:hover ": {
         "& $inputEditIconStyle": {

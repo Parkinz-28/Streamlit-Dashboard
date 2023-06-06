@@ -70,7 +70,7 @@ const useStyles = makeStyles((theme) => ({
   },
   contentStyle: {
     height: 327,
-    marginBottom: 5,
+    paddingBottom: 0,
   },
   actionStyle: {
     height: 75,
