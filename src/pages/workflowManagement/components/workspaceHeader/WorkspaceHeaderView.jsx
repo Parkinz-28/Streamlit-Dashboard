@@ -103,6 +103,7 @@ const WorkspaceHeaderView = (props) => {
       <HvContainer className={classes.appBorder}>
         <div className={classes.workspaceDetailsLeft}>
           <HvDropdown
+            singleSelectionToggle={false}
             id="stagesId"
             values={stages}
             classes={{

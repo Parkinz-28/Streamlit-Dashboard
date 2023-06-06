@@ -96,7 +96,6 @@ const useWorkspaceHeader = (props) => {
     }
     else {
       stages.map(obj => selection.label === obj.label);
-      props.setStage(selection.data);
       if (!props.saveButton) {
         if (props.stage !== selection.data) {
           props.setTempStage(selection.data);

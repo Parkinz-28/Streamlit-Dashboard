@@ -129,7 +129,7 @@ const useWorkspaceManagement = (props) => {
             }
           });
     }
-  }, [studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag]);
+  }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag]);
   useEffect(() => {
     getProjectStatus({
       variables: {
