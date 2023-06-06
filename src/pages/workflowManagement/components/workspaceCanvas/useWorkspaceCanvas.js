@@ -1013,6 +1013,7 @@ const useWorkspaceCanvas = (props) => {
       else if (clicked.isStageClicked) {
         props.setStage(stageData);
         props.setSaveButton(true);
+        props.setStudyFlag(!props.studyFlag);
         Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
         resetDefaults()
       }

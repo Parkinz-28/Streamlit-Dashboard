@@ -249,7 +249,7 @@ const WorkspaceDrawer = (props) => {
                                     }
                                   >
                                     <HvTooltip
-                                      placement="bottom"
+                                      placement="bottom-start"
                                       title={
                                         tooltipVisibility &&
                                         insideData.description.length >
