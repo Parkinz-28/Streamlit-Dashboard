@@ -62,6 +62,7 @@ const useNewDataAvaialbleDialog = (props) => {
 
   const handleVersionClick = () => {
     dispatch(setShowVersionPopup(true));
+    onCloseClick();
   };
 
   return {
