@@ -5,7 +5,7 @@ import AggNodeSvg from "./AggNodeSvg";
 import IntNodeSvg from "./IntNodeSvg";
 import useAggIntNodes from "./useAggIntNodes";
 import { integratorStatus } from "../../../../../core/enums";
-import { AGGREGATOR, INTEGRATOR } from "../../../../../core/constants";
+import { AGGREGATOR, INTEGRATOR, PRELIMINARY, APPROVED } from "../../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   notExecutedStyle: {
@@ -92,12 +92,11 @@ const AggIntNodes = (props) => {
   const { statusData, statusLoading } = useAggIntNodes(props);
   return (
     <>
-      {!statusLoading && (        
-        <>
-          {props?.type === AGGREGATOR[0] && 
-            <>
+      <>
+        {props?.type === AGGREGATOR[0] &&
+          <>
             <div
-              className={`${classes.notExecutedStyle} ${classes.nodeWrapper}`}
+              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${props?.data?.current_status && (props?.data?.current_status === PRELIMINARY || props?.data?.current_status === APPROVED) ? classes.activeStatus : ''}`}
             >
               <AggNodeSvg nodeType={props?.type} className={classes.iconWrapper} />
               <Handle
@@ -105,14 +104,14 @@ const AggIntNodes = (props) => {
                 type="target"
                 position="left"
                 onClick={(e) => e.stopPropagation()}
-                />
+              />
             </div>
-            </>
-          }
-          {props?.type === INTEGRATOR[0] && 
-            <>
+          </>
+        }
+        {props?.type === INTEGRATOR[0] &&
+          <>
             <div
-              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${statusData?.get_integrator_instance_data[0]?.current_status === integratorStatus.Latest ? classes.activeStatus : statusData?.get_integrator_instance_data[0]?.current_status === integratorStatus.Outdated ? classes.outdatedStyle : classes.notExecutedStyle}`}
+              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${statusData?.get_integrator_instance_data[0]?.current_status === integratorStatus.Latest || (props?.data?.current_status && props?.data?.current_status === integratorStatus.Latest) ? classes.activeStatus : statusData?.get_integrator_instance_data[0]?.current_status === integratorStatus.Outdated || (props?.data?.current_status && props?.data?.current_status === integratorStatus.Outdated) ? classes.outdatedStyle : classes.notExecutedStyle}`}
             >
               <IntNodeSvg nodeType={props?.type} className={classes.iconWrapper} />
               <Handle
@@ -120,17 +119,16 @@ const AggIntNodes = (props) => {
                 type="source"
                 position="right"
                 onClick={(e) => e.stopPropagation()}
-                />
+              />
             </div>
-            </>
-          }
+          </>
+        }
         <textarea
           className={`${classes.labelWrapper} ${classes.borderNone}`}
           value={props.data.label}
           disable={true}
         />
-        </>
-      )}
+      </>
     </>
   );
 };

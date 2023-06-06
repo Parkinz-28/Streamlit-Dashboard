@@ -16,7 +16,7 @@ const useWorkspaceManagement = (props) => {
   const [currentProjectStatus, setCurrentProjectStatus] = useState('');
   const [studyId, setStudyId] = useState(null);
   const [stage, setStage] = useState(projectStage);
-  const [getWorkspaceData, { data: workspaceDetail, loading: workspaceloading, error: workspaceError }] = useLazyQuery(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
+  const [getWorkspaceData, { data: workspaceDetail, loading: workspaceloading, error: workspaceError }] = useMutation(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
   const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const Navigate = useNavigate();

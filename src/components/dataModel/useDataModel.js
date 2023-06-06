@@ -340,7 +340,7 @@ const useDataModel = (props) => {
   // get the source node object value
   const sourceNodePathName = (item) => {
     const aliaseData = getAliasesData(item?.value?.value, props.inputMetaData);
-    const result = props.nodes.find((data) => {
+    const result = props?.nodes?.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
     return result;
