@@ -564,8 +564,16 @@ const useWorkspaceCanvas = (props) => {
         }
         //if dragged node type is already in the canvas this statement assign a counter value of the specifc type node and +1 for the new dragged node
         if (nodeData.data.taskName === data.task_name) {
+          if (nodeData.data?.taskNodeText?.trim() === undefined) {
+            counter = counter + 1
+            //here specific dragged task node last labels number will be pushed into the nodeLabelNumber array, it will create array of numbers for specific type task node
+            if (nodeData.type === taskNodeTypes.task) {
+              getNumberFromLabel(nodeData.data.label, nodeLabelNumber)
+            }
+          }
+        }
+        if (nodeData.data?.taskNodeText?.trim() === data.task_name) {
           counter = counter + 1
-          //here specific dragged task node last labels number will be pushed into the nodeLabelNumber array, it will create array of numbers for specific type task node
           if (nodeData.type === taskNodeTypes.task) {
             getNumberFromLabel(nodeData.data.label, nodeLabelNumber)
           }
