@@ -21,7 +21,8 @@ import {
   updateVariableNameError,
   updateSnackDetails,
   updateExpressionNameError,
-  resetSiplLiplValues
+  resetSiplLiplValues,
+  updateInitialDraftStatus
 } from "./store/formulasSlice";
 import {
   ALIAS_END,
@@ -85,6 +86,9 @@ const useFormulasDialog = (props) => {
   const validationIconDisplay = useSelector(
     (state) => state.formulasStore.displayIcon
   );
+  const draftStatusOnFormulaClick = useSelector(
+    (state) => state.formulasStore.initialDraftStatus
+  )
   const [openDataBindingPopup, setOpenDataBindingPopup] = useState(false);
   const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [openCloseConfirmationDialog, setOpenCloseConfirmationDialog] = useState(false);
@@ -114,7 +118,7 @@ const useFormulasDialog = (props) => {
         (props.inputMetaData?.formulas?.[LIPL] && props.inputMetaData?.formulas?.[LIPL]?.formula !== null) ? props.inputMetaData?.formulas?.[LIPL] : SIPLANDLIPLINITIALSTATE
       )
     );
-    props.setIsDirty(false);
+    dispatch(updateInitialDraftStatus(props.isDirty))
     dispatch(makeFormDirty(false));
   }, []);
 
@@ -132,6 +136,7 @@ const useFormulasDialog = (props) => {
   };
 
   const closeFormulaDialog = () => {
+    draftStatusOnFormulaClick ? props.setIsDirty(true) : props.setIsDirty(false);
     props.setShowFormulaDialog(false);
     dispatch(resetFormulas());
   };
@@ -194,7 +199,6 @@ const useFormulasDialog = (props) => {
   };
 
   const submitClickHandler = () => {
-    dispatch(resetSiplLiplValues())
     expressionErrorArray = [];
     const verifyVariableError =
       formulaVariables.filter((e) => e.errors !== null).length > 0;
@@ -251,6 +255,7 @@ const useFormulasDialog = (props) => {
                 formulas: updatedFormulaData,
               });
               props.setFormulaDialogResults(formulaExpressions);
+              dispatch(resetSiplLiplValues())
               closeFormulaDialog();
             }
           })

@@ -845,6 +845,7 @@ function ComputingTaskControlPanelView(props) {
           setFormulaDialogResults={handleFormulaDialogResults}
           taskId={props?.node?.data?.taskId}
           setIsDirty={props.setIsDirty}
+          isDirty={props.isDirty}
         />
       )}
       {creepageVoltageSLD && (

@@ -134,6 +134,16 @@ const FormulasDialog = (props) => {
         paddingTop: 5,
       }
     },
+    hasExpressionErrorStyle: {
+      height: "calc(100-10)",
+      justifyContent: "flex-start",
+      "& .HvEmptyState-messageContainer": {
+        color: theme.hv.palette.accent.acce3,
+      },
+      "& .HvEmptyState-containerMessageOnly": {
+        paddingTop: 5,
+      }
+    },
     bindingBtnStyle: {
       textDecoration: "none",
       height: 34,
@@ -444,7 +454,7 @@ const FormulasDialog = (props) => {
         <HvGrid>
           {data[key]?.errors && (
             <HvEmptyState
-              className={classes.hasErrorStyle}
+              className={classes.hasExpressionErrorStyle}
               message={data[key]?.errors}
               icon={<Fail color={theme.hv.palette.accent.acce3} />}
             />

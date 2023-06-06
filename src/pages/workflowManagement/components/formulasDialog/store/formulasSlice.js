@@ -17,7 +17,7 @@ const initialState = {
   snackMessage: "",
   snackVariant: "",
   dataLoader: false,
-  submitButtonClicked: false,
+  initialDraftStatus: false,
   displayIcon: false
 };
 
@@ -101,8 +101,8 @@ export const formulasSlice = createSlice({
       const { key, errorMessage } = action.payload;
       state.expressions[key].errors = errorMessage;
     },
-    updateSubmitButtonStatus: (state,action) => {
-      state.submitButtonClicked = action.payload
+    updateInitialDraftStatus: (state,action) => {
+      state.initialDraftStatus = action.payload
     },
     resetFormulas: (state) => {
       state.variables = [];
@@ -138,7 +138,7 @@ export const {
   displayConfirmationPopup,
   updateSnackDetails,
   updateExpressionNameError,
-  updateSubmitButtonStatus,
+  updateInitialDraftStatus,
   resetSiplLiplValues
 } = formulasSlice.actions;
 
