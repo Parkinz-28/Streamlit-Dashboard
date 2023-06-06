@@ -59,6 +59,7 @@ const useStyles = makeStyles((theme) => ({
     marginLeft: 15,
     marginRight: 15,
     paddingLeft: 5,
+    height: "32px"
   },
 
   divider: {
@@ -184,9 +185,9 @@ const WorkspaceIntegratorDrawer = (props) => {
                     <img src={ICONS.WARNING}></img>
                     <HvTypography>{t("updateInfoMsg")}</HvTypography>
                   </div>
-                  {specificIntDetails?.current_status ===
+                  {!props.isProjectArchived && specificIntDetails?.current_status ===
                     integratorStatus.Latest ||
-                    (specificIntDetails?.current_status ===
+                    specificIntDetails?.current_status ===
                       integratorStatus.Outdated && (
                       <HvButton
                         variant="ghost"
@@ -194,8 +195,8 @@ const WorkspaceIntegratorDrawer = (props) => {
                       >
                         {t("updateBtnTitle")}
                       </HvButton>
-                    ))}
-                  {specificIntDetails?.current_status ===
+                    )}
+                  {!props.isProjectArchived && specificIntDetails?.current_status ===
                     integratorStatus.Available && (
                     <HvButton variant="ghost" onClick={handlePullClick}>
                       {(!localCopyLoading && t("Pull")) || (
