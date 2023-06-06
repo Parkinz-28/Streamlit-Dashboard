@@ -4,8 +4,6 @@ import {
   HvButton,
   HvDialogTitle,
   HvTypography,
-  HvTextArea,
-  HvDialogContent,
 } from "@hitachivantara/uikit-react-core";
 import useNewDataAvailableDialog from "./useNewDataAvailableDialog";
 import Divider from "@mui/material/Divider";

@@ -2,7 +2,7 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { GET_INTEGRATOR_DATA, GET_SPECIFIC_INTEGRATOR } from "../../../../core/services/dataService/workSpace/queries";
 import { COPY_DATA_MASTER_TO_LOCAL } from "../../../../core/services/dataService/workSpace/mutations";
 import { useEffect, useState } from "react";
-import { LEFT } from "../../../../core/constants";
+import { useSelector } from 'react-redux';
 
 const useWorkspaceIntegratorDrawer = (props) => {
   const [getSpecificIntData, { loading: specificIntDataLoading }] = useLazyQuery(GET_SPECIFIC_INTEGRATOR, { fetchPolicy: 'no-cache' });
@@ -17,6 +17,7 @@ const useWorkspaceIntegratorDrawer = (props) => {
   const [hidePullBtn, setHidePullBtn] = useState(false);
   const [specificIntDetails, setSpecificIntDetails] = useState({});
   const [openNewDataDialog, setNewDataDialog] = useState(false);
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
 
   useEffect(() => {
     getIntegratorData();
@@ -75,6 +76,17 @@ const useWorkspaceIntegratorDrawer = (props) => {
     setNewDataDialog(false);
   };
 
+  const handleCloseIntegrator = () => {
+    props.setOpenIntregtorDrawer(false);
+    props.setSearchParams({});
+  };
+
+  useEffect(() => {
+    if (workSpaceSliceInfo.versionClose) {
+      handleCloseIntegrator();
+    }
+  }, [workSpaceSliceInfo.versionClose]);
+
   return {
     resourceIntLoading,
     modelData,
@@ -94,6 +106,7 @@ const useWorkspaceIntegratorDrawer = (props) => {
     openNewDataDialog,
     closeDataDialog,
     setNewDataDialog,
+    handleCloseIntegrator
   };
 };
 

@@ -1,7 +1,7 @@
 import { CREATE_NEW_VERSION } from "../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
-import { setMajorVersion, setShowVersionPopup } from "../../useWorkspaceManagementSlice"
+import { setMajorVersion, setShowVersionPopup, setVersionClose } from "../../useWorkspaceManagementSlice"
 import { EMPTY, BASED } from "../../../../core/constants";
 const useNewVersionPopup = (props) => {
 
@@ -14,7 +14,7 @@ const useNewVersionPopup = (props) => {
   };
 
   const closeAggregatorPanel = (isEmptyVersion) => {
-    if(!isEmptyVersion){
+    if (!isEmptyVersion) {
       props.closAggregatorPanel();
       setTimeout(() => {
         props.unSelectNode();
@@ -32,7 +32,10 @@ const useNewVersionPopup = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then(res => {
-      closeAggregatorPanel(isEmptyVersion);
+      if (props.isAggregatorPanelOpen) {
+        closeAggregatorPanel(isEmptyVersion)
+      }
+      dispatch(setVersionClose(true))
       dispatch(setMajorVersion(res?.data?.fn_create_new_study_version[0]?.version_num));
       handleClose();
     }).catch(error => {

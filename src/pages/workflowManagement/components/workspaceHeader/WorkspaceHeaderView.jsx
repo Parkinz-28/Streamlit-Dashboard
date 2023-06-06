@@ -180,6 +180,7 @@ const WorkspaceHeaderView = (props) => {
         <NewVersionPopup
           closAggregatorPanel={props.closAggregatorPanel}
           unSelectNode={props.unSelectNode}
+          isAggregatorPanelOpen={props.isAggregatorPanelOpen}
         />
       }
     </>

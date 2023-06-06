@@ -3,8 +3,6 @@ import {
   HvTooltip,
   HvTypography,
   HvButton,
-  HvPanel,
-  HvListItem,
   HvTextArea,
 } from "@hitachivantara/uikit-react-core";
 import { Close } from "@hitachivantara/uikit-react-icons";
@@ -126,13 +124,8 @@ const WorkspaceIntegratorDrawer = (props) => {
     openNewDataDialog,
     setNewDataDialog,
     closeDataDialog,
+    handleCloseIntegrator,
   } = useWorkspaceIntegratorDrawer(props);
-
-  const handleCloseIntegrator = () => {
-    props.setOpenIntregtorDrawer(false);
-    props.setSearchParams({});
-  };
-
   return (
     <>
       <div
@@ -160,8 +153,8 @@ const WorkspaceIntegratorDrawer = (props) => {
                   integratorStatus.Latest ||
                   specificIntDetails?.current_status ===
                     integratorStatus.Outdated) && (
-                    <HvTypography variant="highlightText">{`${specificIntDetails?.study_name}-V${specificIntDetails?.version_num} ${specificIntDetails?.output_status}`}</HvTypography>
-                  )}
+                  <HvTypography variant="highlightText">{`${specificIntDetails?.study_name}-V${specificIntDetails?.version_num} ${specificIntDetails?.output_status}`}</HvTypography>
+                )}
                 <Divider
                   orientation="vertical"
                   flexItem

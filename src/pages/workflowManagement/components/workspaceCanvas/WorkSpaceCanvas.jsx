@@ -210,6 +210,7 @@ const WorkSpaceCanvas = (props) => {
         closAggregatorPanel={closAggregatorPanel}
         unSelectNode={unSelectAllNodes}
         setSearchParams={props.setSearchParams}
+        isAggregatorPanelOpen={isAggregatorPanelOpen}
       />
       <ReactFlowProvider>
         <div className={classes.wrapperStyle}>
@@ -270,41 +271,37 @@ const WorkSpaceCanvas = (props) => {
               onNodeDoubleClick={(event, node) => openTextNode(event, node)}
               onPaneContextMenu={paneContextHandler}
               deleteKeyCode={null}
-              nodesDraggable={
-                !props.isProjectArchived &&
-                !(props.isPublished)
-              }
+              nodesDraggable={!props.isProjectArchived && !props.isPublished}
             >
               <Background />
-              {!props.isProjectArchived &&
-                !(props.isPublished) && (
-                  <>
-                    <Controls
-                      showInteractive={props.ableLock}
-                      className={panel ? classes.controlPosition : ""}
-                      position={panel ? "top-right" : "bottom-right"}
-                    />
-                    {!openDrawer && (
-                      <Fab
-                        onClick={handleOpenDrawer}
-                        className={classes.fabStyle}
-                      >
-                        <img src={ICONS.COMPUTINGTASK} alt="computing task" />
-                      </Fab>
-                    )}
+              {!props.isProjectArchived && !props.isPublished && (
+                <>
+                  <Controls
+                    showInteractive={props.ableLock}
+                    className={panel ? classes.controlPosition : ""}
+                    position={panel ? "top-right" : "bottom-right"}
+                  />
+                  {!openDrawer && (
                     <Fab
-                      ref={wrapperRef}
-                      disabled={addText ? true : false}
-                      onClick={() => {
-                        setAddText(!addText);
-                        displayConfirmationPopup();
-                      }}
-                      className={classes.flowTxtBtnStyle}
+                      onClick={handleOpenDrawer}
+                      className={classes.fabStyle}
                     >
-                      <img src={ICONS.TEXT} alt="textIcon" />
+                      <img src={ICONS.COMPUTINGTASK} alt="computing task" />
                     </Fab>
-                  </>
-                )}
+                  )}
+                  <Fab
+                    ref={wrapperRef}
+                    disabled={addText ? true : false}
+                    onClick={() => {
+                      setAddText(!addText);
+                      displayConfirmationPopup();
+                    }}
+                    className={classes.flowTxtBtnStyle}
+                  >
+                    <img src={ICONS.TEXT} alt="textIcon" />
+                  </Fab>
+                </>
+              )}
             </ReactFlow>
           </div>
           {isAggregatorPanelOpen && (
@@ -382,27 +379,26 @@ const WorkSpaceCanvas = (props) => {
         variant={variant}
       />
       {/* Node and Canvas context menu */}
-      {!props.isProjectArchived &&
-        !(props.isPublished) && (
-          <ContextMenu
-            position={position}
-            openContext={openContext}
-            setOpenContext={setOpenContext}
-            popperId={popperId}
-            openPopper={openPopper}
-            handleDropdownClick={handleDropdownClick}
-            anchorEl={anchorEl}
-            setAnchorEl={setAnchorEl}
-            setFontSize={setFontSize}
-            setSaveButton={props.setSaveButton}
-            contextNode={contextNode}
-            setDeleteNodeConfirmation={setDeleteNodeConfirmation}
-            deleteNodeConfirmation={deleteNodeConfirmation}
-            deletNodeConfirmation={deletNodeConfirmation}
-            deleteNodeConfirmationClose={deleteNodeConfirmationClose}
-            useCloseIfOutsideWindow={useCloseIfOutsideWindow}
-          />
-        )}
+      {!props.isProjectArchived && !props.isPublished && (
+        <ContextMenu
+          position={position}
+          openContext={openContext}
+          setOpenContext={setOpenContext}
+          popperId={popperId}
+          openPopper={openPopper}
+          handleDropdownClick={handleDropdownClick}
+          anchorEl={anchorEl}
+          setAnchorEl={setAnchorEl}
+          setFontSize={setFontSize}
+          setSaveButton={props.setSaveButton}
+          contextNode={contextNode}
+          setDeleteNodeConfirmation={setDeleteNodeConfirmation}
+          deleteNodeConfirmation={deleteNodeConfirmation}
+          deletNodeConfirmation={deletNodeConfirmation}
+          deleteNodeConfirmationClose={deleteNodeConfirmationClose}
+          useCloseIfOutsideWindow={useCloseIfOutsideWindow}
+        />
+      )}
     </div>
   );
 };

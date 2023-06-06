@@ -37,6 +37,7 @@ const initialState = {
   showFormulaIcon: false,
   overRideFlag: false,
   versionClick: false,
+  versionClose: false
 }
 
 export const workspaceManagementSlice = createSlice({
@@ -120,7 +121,7 @@ export const workspaceManagementSlice = createSlice({
     setIntegratorResourceData: (state, action) => {
       state.integratorResourceData = action.payload;
     },
-    displayFormulaIcon: (state,action) => {
+    displayFormulaIcon: (state, action) => {
       state.showFormulaIcon = action.payload
     },
     setOverideFlag: (state, action) => {
@@ -128,6 +129,9 @@ export const workspaceManagementSlice = createSlice({
     },
     setVersionClick: (state, action) => {
       state.versionClick = action.payload;
+    },
+    setVersionClose: (state, action) => {
+      state.versionClose = action.payload;
     },
   }
 });
@@ -173,7 +177,8 @@ export const {
   setIntegratorResourceData,
   displayFormulaIcon,
   setOverideFlag,
-  setVersionClick
+  setVersionClick,
+  setVersionClose
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

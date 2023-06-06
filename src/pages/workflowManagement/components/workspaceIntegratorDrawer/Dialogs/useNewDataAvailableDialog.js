@@ -1,11 +1,9 @@
 import { useState, useEffect } from "react";
-import { useMsal } from "@azure/msal-react";
 import { useTranslation } from "react-i18next";
 import { useMutation } from "@apollo/client";
 import { useSelector, useDispatch } from "react-redux";
 import { CREATE_NEW_VERSION } from "../../../../../core/services/dataService/workSpace/mutations";
 import {
-  setOptionCodeFlag,
   setShowVersionPopup,
   setOverideFlag,
   setMajorVersion,
