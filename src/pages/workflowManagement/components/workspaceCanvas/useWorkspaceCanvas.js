@@ -344,8 +344,11 @@ const useWorkspaceCanvas = (props) => {
   const addTextNode = (
     (event) => {
       event.preventDefault();
-      if (isDirty === true) {
-        setConfirmationModalTrue()
+      if (isDirty === true ) {
+        setConfirmationModalTrue();
+      } else if (workSpaceSliceInfo?.saveDraftAggregator === true){
+        setConfirmationModalTrue();
+        setPanel(false);
       }
       else {
         setPanel(false);
@@ -1365,7 +1368,6 @@ const useWorkspaceCanvas = (props) => {
   }
 
   const openAggregatorPanel = (node) => {
-    props.setSearchParams({});
     setOpenIntregtorDrawer(false);
     if (isDirty === true) {
       setConfirmationModalTrue();
@@ -1379,15 +1381,22 @@ const useWorkspaceCanvas = (props) => {
       setAggregatorPanel(!isAggregatorPanelOpen);
     } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
       setConfirmationModalTrue();
+      setPanel(false);
+    } else if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
+      props.setSearchParams({});
+      setAggregatorPanel(true);
+      setPanel(false);
     }
-    else if (panel) {
+      else if (panel) {
       setPanel(!panel);
       unSelectAllNodes();
       props.nodeSelection(null);
     }
+    else{
     setAggregatorPanel(true);
     props.setSearchParams({ expand: node?.data?.label?.toLowerCase() });
   }
+}
 
 
   const creteDynamicAggIntNodes = (position, label) => {
