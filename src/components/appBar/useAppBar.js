@@ -19,8 +19,8 @@ const useAppBar = () => {
   const { instance } = useMsal();
   const userDetails = instance.getActiveAccount();
   const userNameInfo = userDetails?.name.split(' ');
-  const given_name = userNameInfo[0];
-  const family_name = userNameInfo[1];
+  const given_name = userNameInfo[0] ? userNameInfo[0] : "";
+  const family_name = userNameInfo[1] ? userNameInfo[1] : "";
   const value = { user_id: userDetails?.idTokenClaims?.oid, given_name: given_name, family_name: family_name };
   const userInfo = { 'value': value, 'name': userDetails?.name, 'userName': userDetails?.username }
   const [anchorEl, setAnchorEl] = useState(null);
