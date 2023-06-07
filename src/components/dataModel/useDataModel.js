@@ -262,7 +262,7 @@ const useDataModel = (props) => {
     if (errorPathIndex === -1 && errors.length) {
       pageErrorNodes.push(errorPath);
     } else if (errorPathIndex !== -1 && !errors.length) {
-      pageErrorNodes.splice(errorPathIndex, 1, ['isErrorMessages']);
+      pageErrorNodes.splice(errorPathIndex, 1);
     }
     setPropValue(modelData, errorPath, errors);
     setPageErrorNodes(pageErrorNodes);
