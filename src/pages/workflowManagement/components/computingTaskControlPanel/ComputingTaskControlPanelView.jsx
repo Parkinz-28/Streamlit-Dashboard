@@ -131,8 +131,8 @@ function ComputingTaskControlPanelView(props) {
       (v) => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES
     );
   const isFormulaGenerated =
-    formulaExpressions?.[SIPL]?.value ||
-    formulaExpressions?.[LIPL]?.value;
+    (inputMetaData?.formulas?.[SIPL]?.formula && inputMetaData?.formulas?.[SIPL]?.formula) ||
+    (inputMetaData?.formulas?.[LIPL]?.formula && inputMetaData?.formulas?.[LIPL]?.formula);
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
       "&:hover": {
