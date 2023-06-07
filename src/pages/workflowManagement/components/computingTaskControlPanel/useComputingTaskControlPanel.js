@@ -159,7 +159,7 @@ const useComputingTaskControlPanel = (props) => {
           });
       });
     }
-  }, [inputMetaData?.formulas, showFormulaDialog, openSaveConfirmation]);
+  }, [inputMetaData?.formulas, showFormulaDialog, openSaveConfirmation, modelData]);
 
   /**
    * Get Task Details for initial and well when status is success
