@@ -267,7 +267,7 @@ const useComputingTaskControlPanel = (props) => {
       }
       if (defaultValues) {
         Object.entries(defaultValues).forEach(([key, value]) => {
-          setPropValue(input, key + '.value', value);
+          setPropValue(input, key, value);
         });
       }
     }

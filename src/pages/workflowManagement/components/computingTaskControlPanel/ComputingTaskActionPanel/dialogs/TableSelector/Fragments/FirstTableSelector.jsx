@@ -212,6 +212,7 @@ export default function FirstTableSelector(props) {
                         item?.groupKey,
                         index
                       );
+                      dispatch(setIsDirtyArresterTable(true));
                     }}
                   />
                 )}
