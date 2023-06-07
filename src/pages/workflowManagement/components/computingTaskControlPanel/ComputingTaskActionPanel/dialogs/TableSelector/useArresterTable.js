@@ -11,14 +11,14 @@ import {
   updateArresterInputValue,
   updateCurrentSharingParams,
   updateSiplandLiplParams,
-  updateControlPanelData
+  setToggleTableArresterWindow
 } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { getArresterData } from "../../../../../../../core/services/executionService/ArresterUtils";
 import { getToken } from "core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
 import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
 import { CLICK_AWAY, ERROR } from "core/constants.js";
 import {
@@ -26,6 +26,7 @@ import {
   getFilterdData,
   processObjectToArray,
 } from "core/utilities/arresterTableUtilities";
+import { setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
 
 const useArresterTable = (props) => {
   const { instance } = useMsal();
@@ -50,6 +51,9 @@ const useArresterTable = (props) => {
 
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
+  );
+  const generateArresterData = useSelector(
+    (store) => store.arresterTableStore.generateArresterData
   );
   const dispatch = useDispatch();
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
@@ -111,7 +115,7 @@ const useArresterTable = (props) => {
           } else {
             let arresterTable = response?.data;
             dispatch(setGenerateArresterData(arresterTable));
-            setShowArresterTable(true);
+            dispatch(setToggleTableArresterWindow(true));
           }
         });
       });
@@ -135,16 +139,21 @@ const useArresterTable = (props) => {
       return;
     }
     if (selectedArresterTableRecord) {
+      props.setInputMetaData({...props.inputMetaData,arresterData:generateArresterData});
       dispatch(addArresterTableRecord());
+      dispatch(setToggleTableArresterWindow(false));
+      props.setIsDirty(true);
+      dispatch(setControlPanelStatus(true));
       props.handleArresterTableDialogPopup();
     }
   };
 
   //Confirmation pop when form is dirty
   const onCloseClick = () => {
-    if (isDirtyArresterTable) {
+    if (isDirtyArresterTable && !props.isProjectArchived) {
       setConfirmationDialog(true);
     } else {
+      dispatch(setToggleTableArresterWindow(false));
       props.handleArresterTableDialogPopup();
     }
   };
@@ -152,6 +161,7 @@ const useArresterTable = (props) => {
   //this function is to close the confirmation pop up when OK button is clicked
   const onConfirmationClick = () => {
     dispatch(setIsDirtyArresterTable(false));
+    dispatch(setToggleTableArresterWindow(false));
     props.handleArresterTableDialogPopup();
   };
   const handleCurrentSharing = () => {

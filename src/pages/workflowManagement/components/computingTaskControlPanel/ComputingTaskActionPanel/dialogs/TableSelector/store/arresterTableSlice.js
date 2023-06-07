@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { taskExecutionStatus } from "core/enums";
 
 const initialState = {
   controlPanelData: null,
@@ -9,6 +10,7 @@ const initialState = {
   isDirtyArresterTable: false,
   selectedArresterTableRecord: null,
   showValidationError: false,
+  toggleTableArresterWindow:false
 };
 
 export const arresterTableSlice = createSlice({
@@ -78,7 +80,9 @@ export const arresterTableSlice = createSlice({
     },
     addArresterTableRecord: (state) => {
       const selectedRecord = { ...state.selectedArresterTableRecord };
-      state.currentStatus = "New";
+      if(state.currentStatus === taskExecutionStatus.Uninitialized || state.currentStatus === taskExecutionStatus.NotSaved){
+        state.currentStatus =  taskExecutionStatus.New;
+      }
       state.controlPanelData = setModelPathValue(state.controlPanelData, 'input.general_inputs', state.controlPanelData.input.general_inputs)
       state.controlPanelData = setModelPathValue(state.controlPanelData, 'input.inserted_values.Arrester_Table.value.value', JSON.stringify(selectedRecord))
       state.controlPanelData = setModelPathValue(state.controlPanelData, 'input.inserted_values.Arrester_Table.value.isEnabled', true)
@@ -87,6 +91,9 @@ export const arresterTableSlice = createSlice({
     setShowValidationError: (state, action) => {
       state.showValidationError = action.payload;
     },
+    setToggleTableArresterWindow:(state,action) => {
+      state.toggleTableArresterWindow = action.payload
+    }
   },
 });
 
@@ -115,7 +122,8 @@ export const {
   updateSelectedArresterTableRecord,
   addArresterTableRecord,
   setShowValidationError,
-  updateCurrentStatus
+  updateCurrentStatus,
+  setToggleTableArresterWindow
 } = arresterTableSlice.actions;
 
 export default arresterTableSlice.reducer;

@@ -10,12 +10,13 @@ import React from "react";
 import FirstTableSelector from "./Fragments/FirstTableSelector";
 import { Table, Previous } from "@hitachivantara/uikit-react-icons";
 import SecondTableSelector from "./Fragments/SecondTableSelector";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import useArresterTable from "./useArresterTable";
 import { t } from "i18next";
 import { SnackBarView } from "../../../../../../../components";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 import CurrentSharingView from "./CurrentSharing/CurrentSharingView";
+import { setToggleTableArresterWindow } from "./store/arresterTableSlice";
 
 const useStyles = makeStyles((theme) => ({
   editButton: {
@@ -111,14 +112,16 @@ const ArresterTable = (props) => {
   const insertValueToggle = useSelector(
     (store) => store.arresterTableStore.insertValueToggle
   );
+  const toggleTableArresterWindow = useSelector((store) => store.arresterTableStore.toggleTableArresterWindow);
 
+  const dispatch = useDispatch();
   return (
     <div>
       <HvDialog
         open={props.showArresterTable}
         onClose={onCloseClick}
         className={
-          !showArresterTable
+          !toggleTableArresterWindow
             ? styling.firstDialogPopUp
             : styling.secondDialogPopUp
         }
@@ -127,12 +130,13 @@ const ArresterTable = (props) => {
           Arrester Table
         </HvDialogTitle>
         <HvDialogContent className={styling.dialogContent}>
-          {!showArresterTable ? (
-            <FirstTableSelector taskID={props?.taskID} />
+          {!toggleTableArresterWindow ? (
+            <FirstTableSelector taskID={props?.taskID} isProjectArchived = {props.isProjectArchived}/>
           ) : (
             <SecondTableSelector
               handleCurrentSharing={handleCurrentSharing}
               energyFact={energyFactor}
+              isProjectArchived = {props.isProjectArchived}
             />
           )}
           {showCurrentSharing && (
@@ -146,15 +150,16 @@ const ArresterTable = (props) => {
           )}
         </HvDialogContent>
         <HvDialogActions className={styling.dialogAction}>
-          {showArresterTable && (
+          {toggleTableArresterWindow && (
             <HvButton
               category="secondary"
               className={styling.editButton}
               startIcon={<Previous />}
               onClick={() => {
                 onEdit();
-                setShowArresterTable(false);
+                dispatch(setToggleTableArresterWindow(false));
               }}
+              disabled={props.isProjectArchived}
             >
               {t("Edit")}
             </HvButton>
@@ -162,16 +167,17 @@ const ArresterTable = (props) => {
           <HvButton category="ghost" onClick={() => onCloseClick()}>
             Cancel
           </HvButton>
-          {!showArresterTable ? (
+          {!toggleTableArresterWindow ? (
             <HvButton
               onClick={() => {
                 onGenerateClick();
               }}
+              disabled={props.isProjectArchived}
             >
               {t("GenerateTable")}
             </HvButton>
           ) : (
-            <HvButton disabled={insertValueToggle}
+            <HvButton disabled={insertValueToggle || props.isProjectArchived}
               onClick={() => onInsertValuesClick()}>
               {t("InsertValues")}
             </HvButton>

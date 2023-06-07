@@ -671,8 +671,7 @@ function ComputingTaskControlPanelView(props) {
                           {t("Formulas")}
                         </HvButton>
                       )}
-                    {!props.isProjectArchived &&
-                      arresterTaskIdExists(
+                    {arresterTaskIdExists(
                         props?.node?.data?.study_resource_group_id
                       ) && (
                         <HvButton
@@ -689,13 +688,14 @@ function ComputingTaskControlPanelView(props) {
                               className={classes.tableIcon}
                             />
                           }
+                          onClick={() => setShowArresterTable(true)}
                           className={classes.arresterTableButton}
                           disabled={
                             executionStatus === taskExecutionStatus.Success ||
                             currentExecutingStatus
                           }
                         >
-                          Arrester Table
+                          {t("ARRESTERTABLE")}
                         </HvButton>
                       )}
                     <Search className={classes.marginAlign} />
@@ -732,6 +732,7 @@ function ComputingTaskControlPanelView(props) {
                       setInputMetaData={setInputMetaData}
                       inputMetaData={inputMetaData}
                       validateErrors={validateErrors}
+                      handleArresterTableDialogPopup={handleArresterTableDialogPopup}
                     />
                   ) : (
                     <HvLoading className={classes.loader} />
@@ -859,6 +860,10 @@ function ComputingTaskControlPanelView(props) {
           showArresterTable={showArresterTable}
           handleArresterTableDialogPopup={handleArresterTableDialogPopup}
           taskID={props.taskId}
+          isProjectArchived={props.isProjectArchived}
+          setIsDirty={props.setIsDirty}
+          setInputMetaData={setInputMetaData}
+          inputMetaData={inputMetaData}
         />
       )}
       <SnackBarView

@@ -13,9 +13,6 @@ import { setControlPanelStatus, setSaveDraftAggregator } from "../../pages/workf
 import { addBindingToMetaData, getAliasesData, resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { setPropValue } from "../../core/utilities/dataModelUtilities";
 
-// Unit Conversion may require in future so removeing this code.
-// import { evaluate } from 'core/utilities/misc';
-
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
   const [showTextModel, setShowTextModel] = useState(false);

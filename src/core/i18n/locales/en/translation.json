@@ -363,5 +363,6 @@
   "OverrideDataInThisVersion": "Override Data in this version",
   "EXPORTING":"Exporting...",
   "FailedAPI": "API Failed",
-  "SELECTATLEASTONEPARAMETER":"Select atleast one parameter"
+  "SELECTATLEASTONEPARAMETER":"Select atleast one parameter",
+  "ARRESTERTABLE":"Arrester Table"
 }

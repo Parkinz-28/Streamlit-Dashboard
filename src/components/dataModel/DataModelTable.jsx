@@ -8,8 +8,7 @@ import {
   HvOverflowTooltip,
   HvInput,
   HvTooltip,
-  HvBadge,
-  HvTextArea,
+  HvBadge
 } from "@hitachivantara/uikit-react-core";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import {
@@ -18,7 +17,7 @@ import {
   AccordionSummary,
   InputAdornment,
 } from "@mui/material";
-import { Drag, DropRightXS, Caution } from "@hitachivantara/uikit-react-icons";
+import { DropRightXS, Caution } from "@hitachivantara/uikit-react-icons";
 import {
   OUTPUT,
   FLOAT,
@@ -36,14 +35,16 @@ import { displayArrayToVector } from "core/utilities/misc";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Down } from "@hitachivantara/uikit-react-icons";
-import { dataModelInputTypeEnum, taskExecutionStatus } from "../../core/enums";
+import { taskExecutionStatus } from "../../core/enums";
 import EditTextModelPopUp from "./dataModelTable/EditTextModelPopUp";
 import useDataModel from "./useDataModel";
 import DataBindingView from "./dataBinding/DataBindingView";
 import EditDataBindingPopup from "./dataBinding/EditDataBindingPopup";
 import SnackBarView from "../snackBar/SnackBarView";
 import { resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import ArresterTable from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
+import { setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 
 function DataModelTable(props) {
   const { t } = useTranslation();
@@ -100,7 +101,8 @@ function DataModelTable(props) {
   const isexcutionSuccessorFailed =
     props.executionStatus === taskExecutionStatus.Success ||
     props.executionStatus === taskExecutionStatus.Failed;
-
+  const [openArrester,setOpenArrester] = useState(false);
+  const dispatch = useDispatch();
   const getParameterData = () => {
     const data = props?.modelData;
     if (data) {
@@ -112,6 +114,15 @@ function DataModelTable(props) {
       setParameter(getProcessedData);
     }
   };
+
+  const handleArresterBtnClick = () => {
+    dispatch(setToggleTableArresterWindow(true));
+    setOpenArrester(true);
+  }
+
+  const handleArresterTableDialogPopup = () => {
+    setOpenArrester(false);
+  }
 
   useEffect(() => {
     getParameterData();
@@ -462,6 +473,24 @@ function DataModelTable(props) {
                     }
                   >
                     {!props.isIntregrator && (
+                      parameter?.isArresterTable ?
+                      <HvButton
+                        id={parameter?.path?.split(".")[1] + "-button1"}
+                        category="ghost"
+                        className={`${
+                            parameter?.isArresterTable
+                              ? styling.tableIconStyle
+                              : ""
+                          }`}
+                        startIcon={<img src={ICONS.BLUEARRESTERTABLE} />}
+                        readOnly={props.type === OUTPUT || props.isIntregrator}
+                        onClick={() => {
+                          handleArresterBtnClick();
+                        }}
+                        focusVisibleClassName={
+                          appStyles.bindingButtonShadowStyles
+                        }
+                      ></HvButton> :
                       <HvButton
                         id={parameter?.path?.split(".")[1] + "-button1"}
                         category="ghost"
@@ -472,15 +501,11 @@ function DataModelTable(props) {
                               !parameter?.value?.isEnabled))
                           ? styling.opacityClass
                           : ""
-                          } ${
-                            parameter?.isArresterTable
-                              ? styling.tableIconStyle
-                              : ""
                           }`}
-                        startIcon={parameter?.isArresterTable ? <img src={ICONS.BLUEARRESTERTABLE} /> : <img src={ICONS.BIND} />}
+                        startIcon={<img src={ICONS.BIND} />}
                         readOnly={props.type === OUTPUT || props.isIntregrator}
                         disabled={
-                          currentExecutingStatus ||
+                         currentExecutingStatus ||
                           props.isProjectArchived ||
                           props.isIntregrator ||
                           (parameter?.value !== null &&
@@ -489,7 +514,7 @@ function DataModelTable(props) {
                           isexcutionSuccessorFailed
                         }
                         onClick={() => {
-                          handleBinidngBtnClick(parameter);
+                         handleBinidngBtnClick(parameter);
                         }}
                         focusVisibleClassName={
                           appStyles.bindingButtonShadowStyles
@@ -1625,6 +1650,15 @@ function DataModelTable(props) {
           inputMetaData={props.inputMetaData}
         ></DataBindingView>
       )}
+       {openArrester && 
+       <ArresterTable 
+       showArresterTable={openArrester} 
+       handleArresterTableDialogPopup={handleArresterTableDialogPopup} 
+       isProjectArchived={props.isProjectArchived} 
+       inputMetaData={props.inputMetaData}  
+       setInputMetaData={ props.setInputMetaData} 
+       setIsDirty={props.setIsDirty}/>
+       }
       <SnackBarView
         openSnack={openSnack}
         handleSnackClose={handleSnackClose}

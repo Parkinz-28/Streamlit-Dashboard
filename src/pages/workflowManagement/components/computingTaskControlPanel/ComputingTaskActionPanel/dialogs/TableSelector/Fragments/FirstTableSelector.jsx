@@ -1,7 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import {
-  HvDropDownMenu,
   HvDropdown,
   HvInput,
   HvTypography,
@@ -11,7 +10,7 @@ import { Favorite, Info } from "@hitachivantara/uikit-react-icons";
 import useArresterTable from "../useArresterTable";
 import { useDispatch } from "react-redux";
 import { setIsDirtyArresterTable } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import { createParameters } from "core/utilities/dataModelUtilities";
+
 import {
   ARRESTER_ASYMMETRICAL,
   ARRESTER_SYMMETRICAL,
@@ -144,7 +143,7 @@ export default function FirstTableSelector(props) {
 
   return (
     <div className={styling.displayFirstTable}>
-      {parameters.map((item, index) => (
+      {parameters && parameters?.map((item, index) => (
         <>
           <div className={styling.displayItems}>
             <div className={styling.leftBase}>
@@ -204,6 +203,7 @@ export default function FirstTableSelector(props) {
                             };
                           })
                     }
+                    readOnly={props.isProjectArchived}
                     onChange={(e) => {
                       const value = e?.value;
                       updateValuetoJSON(
@@ -239,6 +239,7 @@ export default function FirstTableSelector(props) {
                         );
                         dispatch(setIsDirtyArresterTable(true));
                       }}
+                      readOnly={props.isProjectArchived}
                     ></HvInput>
                   </div>
                 )}
@@ -251,7 +252,7 @@ export default function FirstTableSelector(props) {
             </div>
           </div>
           <>
-            {item?.isErrorMessages && item?.isErrorMessages.length > 0 && (
+            {!props.isProjectArchived && item?.isErrorMessages && item?.isErrorMessages.length > 0 && (
               <div
                 className={styling.warningStyle}
                 data-length={item?.isErrorMessages[0].length}

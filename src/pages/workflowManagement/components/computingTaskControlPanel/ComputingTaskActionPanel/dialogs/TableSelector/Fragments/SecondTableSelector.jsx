@@ -26,6 +26,7 @@ import {
   useHvTableSticky,
   HvWarningText,
   HvTooltip,
+  useHvRowSelection,
 } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "assets/icons/icons";
 import { checkEmptyval } from "../CurrentSharing/CurrentSharingUtils";
@@ -110,6 +111,9 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseDropdown-selection": {
       height: 32,
     },
+    "& .HvBaseDropdown-headerReadOnly":{
+      border:`1px solid ${theme.hv.palette.atmosphere.atmo4}`
+    }
   },
   label: {
     display: "flex",
@@ -244,6 +248,16 @@ const SecondTableSelector = (props) => {
   const [checkedIndex, setCheckedIndex] = useState(null);
   const [urefmin, setUrefMin] = useState();
   const [urefdcmin, setUrefdcmin] = useState();
+  const [currentIndex,setCurrentIndex] = useState(null);
+  const selectedArresterTableRecord = useSelector((store) => store.arresterTableStore.selectedArresterTableRecord);
+  let indexColumn = 0;
+  let spliceHeader = [];
+  
+  useEffect(() => {
+    if(selectedArresterTableRecord){
+      setCurrentIndex(selectedArresterTableRecord.index);
+    }
+  },[selectedArresterTableRecord]);
 
   useEffect(() => {
     if (
@@ -260,6 +274,12 @@ const SecondTableSelector = (props) => {
     }
   }, [getArresterTableData]);
 
+  if(headerValues){
+    indexColumn = headerValues.indexOf('index');
+    spliceHeader = headerValues.splice(indexColumn,1)[0];
+    headerValues.splice(0,0,spliceHeader);
+  }
+
   let headerDetails = headerValues?.map((e) => {
     if (e === "index") {
       return {
@@ -274,13 +294,16 @@ const SecondTableSelector = (props) => {
                 value={cellData.cell.row.original.index}
                 onChange={(e) => {
                   setCheckedIndex(cellData.cell.row.original.index);
+                  setCurrentIndex(null);
                   dispatch(
                     updateSelectedArresterTableRecord({
                       ...cellData.cell.row.original,
                     })
                   );
                 }}
-                checked={cellData.cell.row.original.index === checkedIndex}
+                checked={
+                  currentIndex ? cellData.cell.row.original.index  === currentIndex : cellData.cell.row.original.index === checkedIndex
+                }
               />
             </>
           );
@@ -358,9 +381,15 @@ const SecondTableSelector = (props) => {
     state: { pageSize },
     getHvPaginationProps,
   } = useHvData(
-    { columns, data, stickyHeader: true },
+    { columns, 
+      data, 
+      stickyHeader: true, 
+      initialState:{
+        pageIndex: currentIndex ? Math.ceil(currentIndex/10) - 1 : 0,
+      } 
+    },
     useHvPagination,
-    useHvTableSticky
+    useHvTableSticky,
   );
 
   const [tempText, setTempText] = useState();
@@ -379,7 +408,7 @@ const SecondTableSelector = (props) => {
               {e?.value ? (
                 <>
                   <HvInput
-                    readOnly={e.groupKey === ENERGYFACTOR ? true : false}
+                    readOnly={e.groupKey === ENERGYFACTOR || props.isProjectArchived ? true : false}
                     label={<HvTypography>{e?.displayName}</HvTypography>}
                     value={
                       tempText?.index === index && index !== undefined
@@ -431,6 +460,7 @@ const SecondTableSelector = (props) => {
                     let key = e?.groupKey;
                     updateValueForCurrentSharingParam(key, value, key);
                   }}
+                  readOnly={props.isProjectArchived}
                 ></HvDropdown>
               )}
             </div>
@@ -442,7 +472,7 @@ const SecondTableSelector = (props) => {
           onClick={() => {
             props.handleCurrentSharing();
           }}
-          disabled={checkEmptyval(currentSharingParam) || insertValueToggle}
+          disabled={checkEmptyval(currentSharingParam) || insertValueToggle || props.isProjectArchived}
         >
           {t("CurrentSharing")}
         </HvButton>
@@ -466,7 +496,7 @@ const SecondTableSelector = (props) => {
           )
         )}
       </div>
-      { showValidationError && 
+      {!props.isProjectArchived  && showValidationError && 
         <div className={classes.validationError}>
           <HvWarningText isVisible={true}>
           {t("SelectionIsMandatory")}
@@ -515,7 +545,7 @@ const SecondTableSelector = (props) => {
             </HvTable>
           </HvTableContainer>
           {page?.length ? (
-            <HvPagination {...getHvPaginationProps()} />
+            <HvPagination {...getHvPaginationProps()}/>
           ) : undefined}
         </>
       ) : (

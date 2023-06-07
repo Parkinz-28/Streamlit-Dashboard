@@ -8,7 +8,7 @@ import { SUCCESS, CLICK_AWAY, MMT_TASKID, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GRO
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
-import { updateControlPanelData, updateCurrentStatus } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { setCurrentSharingParams, setGenerateArresterData, updateControlPanelData, updateCurrentStatus, updateSelectedArresterTableRecord } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { updateFormulaValues } from "core/utilities/formulaDialogUtilitis";
 import { getToken } from "core/services/authService/authService";
 import { sasApiRequest } from "core/services/authService/authConfig";
@@ -17,7 +17,7 @@ import { useMsal } from "@azure/msal-react";
 import { resetSiplLiplValues, updateExpressionValue } from "../formulasDialog/store/formulasSlice";
 import { setPropValue } from "core/utilities/dataModelUtilities";
 import { displayFormulaIcon } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
+import { arresterTaskIdExists, flattenJSON, getFilterdData } from "core/utilities/arresterTableUtilities";
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -63,6 +63,7 @@ const useComputingTaskControlPanel = (props) => {
   const controlPanelData = useSelector((appstore) => appstore.arresterTableStore.controlPanelData);
   const [showArresterTable, setShowArresterTable] = useState(false);
   const dispatch = useDispatch();
+  const nodeStatus = useSelector((store) => store.workSpaceSaveInfo.nodeStatus);
   const isOtherEquipmentsOrPhVoltageTask =
   OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
     props?.node?.data?.study_resource_group_id
@@ -77,7 +78,7 @@ const useComputingTaskControlPanel = (props) => {
   const currentStatus = useSelector(
     (store) => store.arresterTableStore.currentStatus
   );
-
+    let currentSharingFilterData = [];
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
   */
@@ -89,8 +90,14 @@ const useComputingTaskControlPanel = (props) => {
   useEffect(() => {
     setExecutionStatus(currentStatus);
     setModelData(JSON.parse(JSON.stringify(controlPanelData)));
-  }, [currentStatus]);
+  }, [currentStatus,controlPanelData]);
 
+  useEffect(() => {
+    if(nodeStatus && arresterTaskIdExists(props?.node?.data?.study_resource_group_id)){
+      dispatch(updateCurrentStatus(nodeStatus));
+    }
+  },[nodeStatus])
+  
   useEffect(() => {
     initiateModelData()
   }, [props.workspaceId, props.taskInstanceId, props.taskId]);
@@ -248,15 +255,15 @@ const useComputingTaskControlPanel = (props) => {
 
   const processResponseData = (responseData, isArresterTaskNode, isInstanceData = false) => {
     const [input, output, current_status] = [responseData.in_jsonb, responseData.out_jsonb, responseData?.current_status]
-    const isUnintialized = current_status === taskExecutionStatus.Uninitialized || current_status === taskExecutionStatus.NotSaved;
+    const isUnintialized = current_status === taskExecutionStatus.Uninitialized || current_status === taskExecutionStatus.NotSaved || taskExecutionStatus.New;
     const currentTaskId = props.taskId;
     let defaultValues = null;
     let isVector = responseData.is_vector_validation;
     setIsVectorValidationRequired(isVector);
 
-    if (isInstanceData && isArresterTaskNode && isUnintialized) {
+    if (isInstanceData && isUnintialized) {
       if (responseData.default_value[currentTaskId]) {
-        defaultValues = responseData.default_value[currentTaskId];
+        defaultValues = responseData?.default_value[currentTaskId];
       }
       if (defaultValues) {
         Object.entries(defaultValues).forEach(([key, value]) => {
@@ -286,7 +293,15 @@ const useComputingTaskControlPanel = (props) => {
       }
     }
     if (isArresterTaskNode) {
-      dispatch(updateCurrentStatus(current_status))
+      dispatch(updateCurrentStatus(current_status));
+    }
+    if(current_status !== taskExecutionStatus.Uninitialized && isArresterTaskNode){
+      let arresterData = responseData?.in_metadata?.arresterData;
+      flattenJSON(input?.general_inputs , currentSharingFilterData);
+      getFilterdData(input?.sipl_and_lipl_inputs, currentSharingFilterData);
+      dispatch(setCurrentSharingParams(currentSharingFilterData));
+      dispatch(setGenerateArresterData(arresterData));
+      dispatch(updateSelectedArresterTableRecord(input?.inserted_values?.Arrester_Table?.value?.value));
     }
     setPreveseResponceData(responseData?.prev_execution_out_jsonb)
     setShowOutputToggle((responseData?.current_status === taskExecutionStatus.New && responseData?.prev_execution_status === taskExecutionStatus.Success) || (responseData?.current_status === taskExecutionStatus.Draft && responseData?.prev_execution_status === taskExecutionStatus.Success));
