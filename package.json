@@ -34,7 +34,7 @@
     "react-infinite-scroll-component": "^6.1.0",
     "react-json-logic": "^2.1.0",
     "react-redux": "^8.0.4",
-    "react-router-dom": "^6.4.0",
+    "react-router-dom": "6.11.2",
     "react-scripts": "5.0.1",
     "reactflow": "^11.3.3",
     "styled-components": "^5.3.5",
