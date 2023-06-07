@@ -121,10 +121,10 @@ const useDataModel = (props) => {
         let prop = props.taskId === MMT_TASKID ? { ...items.tolPctMax } : { ...items.value }
         let isEnableTextbox = isEnabledTextBox(prop);
         if (isEnableTextbox) {
-          if(prop.isFormulaGenerated){
+          if (prop.isFormulaGenerated) {
             const keys = prop.path?.split(".");
-            if(keys.length > 1){
-              const splitKey = keys?.splice(1,1)?.pop();
+            if (keys.length > 1) {
+              const splitKey = keys?.splice(1, 1)?.pop();
               prop.value = formulaExpressionValues[splitKey]?.value;
             }
           }
@@ -262,7 +262,7 @@ const useDataModel = (props) => {
     if (errorPathIndex === -1 && errors.length) {
       pageErrorNodes.push(errorPath);
     } else if (errorPathIndex !== -1 && !errors.length) {
-      pageErrorNodes.splice(errorPathIndex, 1);
+      pageErrorNodes.splice(errorPathIndex, 1, ['isErrorMessages']);
     }
     setPropValue(modelData, errorPath, errors);
     setPageErrorNodes(pageErrorNodes);
@@ -302,8 +302,8 @@ const useDataModel = (props) => {
     updateModelJson(path, value, isValidate);
   };
 
-  const updateBindingDataInJson = (path, key, value, isEmpty = false,isUpdateDropdown=false) => {
-    updateModelDataJson(path, key, value, modelData,isUpdateDropdown);
+  const updateBindingDataInJson = (path, key, value, isEmpty = false, isUpdateDropdown = false) => {
+    updateModelDataJson(path, key, value, modelData, isUpdateDropdown);
     let key1 = path[0];
     let key2 = path[1];
     let rules = modelData[key1][key2]?.value?.validation_rules;
