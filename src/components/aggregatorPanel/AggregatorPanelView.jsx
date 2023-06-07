@@ -16,7 +16,7 @@ import {
 import { makeStyles } from "@mui/styles";
 import Divider from "@mui/material/Divider";
 import { ICONS } from "../../assets/icons/icons";
-import { INPUT } from "../../core/constants";
+import { INPUT, SUCCESS } from "../../core/constants";
 import { useTranslation } from "react-i18next";
 import PublishDialogView from "./Dialogs/PublishModel/PublishDialogView";
 import DataModelTable from "components/dataModel/DataModelTable";
@@ -318,7 +318,7 @@ const AggregatorPanelView = (props) => {
                 status === publishType.Preliminary ||
                 status === publishType.Approved
               }
-              executionStatus={"Initiated"}
+              executionStatus={SUCCESS}
               publish={true}
               setdata={setInputData}
               setIsDirty={setIsDirty}

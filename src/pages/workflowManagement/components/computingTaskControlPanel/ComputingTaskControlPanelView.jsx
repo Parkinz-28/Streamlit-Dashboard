@@ -33,6 +33,7 @@ import {
   MINMAXTOLERANCES,
   SIPL,
   LIPL,
+  AGGREGATOR
 } from "../../../../core/constants";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { MinMaxDialogView } from "../../../../components";
@@ -128,7 +129,7 @@ function ComputingTaskControlPanelView(props) {
     props?.nodes &&
     props?.nodes?.length &&
     props?.nodes?.filter(
-      (v) => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES
+      (v) => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES && v.type !== AGGREGATOR[0]
     );
   const isFormulaGenerated =
     (inputMetaData?.formulas?.[SIPL]?.formula && inputMetaData?.formulas?.[SIPL]?.formula) ||

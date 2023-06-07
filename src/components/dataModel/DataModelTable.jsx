@@ -42,6 +42,7 @@ import DataBindingView from "./dataBinding/DataBindingView";
 import EditDataBindingPopup from "./dataBinding/EditDataBindingPopup";
 import SnackBarView from "../snackBar/SnackBarView";
 import { resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import PropTypes from "prop-types";
 import { useSelector, useDispatch } from "react-redux";
 import ArresterTable from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
 import { setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
@@ -95,9 +96,9 @@ function DataModelTable(props) {
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
   const currentExecutingStatus =
-    workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Initiated ||
+    (workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Initiated ||
     workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Queued ||
-    props.executionStatus === taskExecutionStatus.Calculating;
+    props.executionStatus === taskExecutionStatus.Calculating) && !props.aggregatorPanel;
   const isexcutionSuccessorFailed =
     props.executionStatus === taskExecutionStatus.Success ||
     props.executionStatus === taskExecutionStatus.Failed;
@@ -1682,5 +1683,13 @@ function DataModelTable(props) {
     </>
   );
 }
+
+
+DataModelTable.propTypes = {
+  aggregatorPanel: PropTypes.bool
+};
+DataModelTable.defaultProps = {
+  aggregatorPanel: false
+};
 
 export default DataModelTable;
