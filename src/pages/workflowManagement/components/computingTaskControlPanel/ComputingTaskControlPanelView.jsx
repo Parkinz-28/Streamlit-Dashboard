@@ -141,15 +141,15 @@ function ComputingTaskControlPanelView(props) {
       "&:hover": {
         backgroundColor: `${
           isVectorGenerated
-            ? theme.hv.palette.semantic.sema7
-            : theme.hv.palette.atmosphere.atmo2
-        }`,
+          ? theme.hv.palette.semantic.sema7
+          : theme.hv.palette.atmosphere.atmo2
+          }`,
       },
       color: `${isVectorGenerated ? theme.hv.palette.accent.acce2 : ""}`,
       margin: "5px",
       backgroundColor: `${
         isVectorGenerated ? theme.hv.palette.semantic.sema7 : ""
-      }`,
+        }`,
     },
     panelRoot: {
       position: "fixed",
@@ -440,7 +440,7 @@ function ComputingTaskControlPanelView(props) {
                 />
               )}
               {props?.node?.data?.taskId === MCPCREEPAGE_ASYMMETRICAL_TASKID ||
-              props?.node?.data?.taskId === MCPCREEPAGE_SYMMETRICAL_TASKID ? (
+                props?.node?.data?.taskId === MCPCREEPAGE_SYMMETRICAL_TASKID ? (
                 <HvButton
                   onClick={() => handleCreepageVoltageSLD()}
                   variant="secondary"
@@ -551,7 +551,7 @@ function ComputingTaskControlPanelView(props) {
             <div
               className={`${classes.buttonsWrapper} ${
                 panelToggle ? classes.buttonsHeight : classes.buttonsCenter
-              }`}
+                }`}
             >
               {(props.taskId === MMT_TASKID || modelData?.input === null) && (
                 <>
@@ -614,8 +614,8 @@ function ComputingTaskControlPanelView(props) {
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
                     {!props.isProjectArchived &&
-                    isVectorValidationRequired &&
-                    props.taskId !== MMT_TASKID ? (
+                      isVectorValidationRequired &&
+                      props.taskId !== MMT_TASKID ? (
                       <HvButton
                         onClick={() => {
                           handleShowHideVectorGenerator(true);
@@ -632,7 +632,7 @@ function ComputingTaskControlPanelView(props) {
                                 opacity:
                                   executionStatus ===
                                     taskExecutionStatus.Success ||
-                                  !isVectorValidationRequired
+                                    !isVectorValidationRequired
                                     ? "0.4"
                                     : "1",
                               }}
@@ -771,10 +771,10 @@ function ComputingTaskControlPanelView(props) {
                 </div>
                 <div className={classes.inputOutputContent}>
                   {executionStatus === taskExecutionStatus.Queued ||
-                  executionStatus === taskExecutionStatus.Calculating ||
-                  loadingInOut ||
-                  isLoading ||
-                  outputUpdate ? (
+                    executionStatus === taskExecutionStatus.Calculating ||
+                    loadingInOut ||
+                    isLoading ||
+                    outputUpdate ? (
                     <HvLoading className={classes.loader} />
                   ) : (
                     <DataModelTable
@@ -835,6 +835,7 @@ function ComputingTaskControlPanelView(props) {
           nodes={props.nodes}
           workspaceId={props.workspaceId}
           setSearchParams={props.setSearchParams}
+          executionStatus={executionStatus}
         ></VectorGeneratorView>
       )}
       {showFormulaDialog && (
