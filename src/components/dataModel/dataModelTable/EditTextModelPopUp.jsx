@@ -134,7 +134,7 @@ const EditTextModelPopUp = (props) => {
               }
               name="body"
               readOnly={disableTextArea || props.type === OUTPUT}
-              defaultValue={value}
+              defaultValue={ props.editInputInfo?.value_type !== "object"? value : JSON.stringify(JSON.parse(value.toString()), null, 2)}
               rows={6}
             />
           </form>

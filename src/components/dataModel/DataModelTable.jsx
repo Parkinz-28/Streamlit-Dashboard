@@ -89,7 +89,8 @@ function DataModelTable(props) {
     setTempText,
     onEditBindingHandler,
     onDeleteBindingHandler,
-    formulaExpressionValues
+    formulaExpressionValues,
+    generateArresterData
   } = useDataModel(props);
 
   const workSpaceSliceInfo = useSelector(
@@ -117,6 +118,7 @@ function DataModelTable(props) {
   };
 
   const handleArresterBtnClick = () => {
+    generateArresterData();
     dispatch(setToggleTableArresterWindow(true));
     setOpenArrester(true);
   }

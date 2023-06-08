@@ -240,7 +240,7 @@ export default function FirstTableSelector(props) {
                         );
                         dispatch(setIsDirtyArresterTable(true));
                       }}
-                      readOnly={props.isProjectArchived}
+                      readOnly={props.isProjectArchived || !item?.value?.isEnabled}
                     ></HvInput>
                   </div>
                 )}

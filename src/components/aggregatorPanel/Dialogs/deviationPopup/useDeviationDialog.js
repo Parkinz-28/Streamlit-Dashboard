@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
-import { setShowVersionPopup, setMajorVersion, setOverideFlag } from "../../../../pages/workflowManagement/useWorkspaceManagementSlice";
+import { setShowVersionPopup, setMajorVersion, setOverideFlag, setSelectedDropdownVersion } from "../../../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { CREATE_NEW_VERSION } from "../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
 import { OVERRIDE, ERROR, CLICK_AWAY } from "../../../../core/constants";
@@ -35,6 +35,7 @@ const useDeviationDialog = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then(res => {
+      dispatch(setSelectedDropdownVersion(""));
       props.closAggregatorPanel();
       setTimeout(() => {
         props.unSelectNode();
@@ -43,7 +44,7 @@ const useDeviationDialog = (props) => {
       dispatch(setMajorVersion(res?.data?.fn_create_new_study_version[0]?.version_num));
       handleClose();
     }).catch(error => {
-       setVariant(ERROR);
+      setVariant(ERROR);
       setSnackMessage(t("FailedToOverride"));
       setOpenSnack(true);
     });
@@ -54,14 +55,15 @@ const useDeviationDialog = (props) => {
     setOpenSnack(false);
   };
 
-  return { 
-    handleClose, 
-    handleVersionCreation, 
+  return {
+    handleClose,
+    handleVersionCreation,
     handleOverrideVersion,
     openSnack,
     handleSnackClose,
     snackMessage,
-    variant };
+    variant
+  };
 };
 
 export default useDeviationDialog;

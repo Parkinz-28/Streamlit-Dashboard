@@ -32,7 +32,7 @@ const useSaveDraft = (props) => {
 
   useEffect(() => {
     if (props.saveButtonStatus && props.isDirty) {
-      saveApiHandler()
+      saveApiHandler();
     }
     if (workSpaceSliceInfo?.saveDraftFunction === null) {
       dispatch(saveDraftFunction(simulateDraftButtonClickEvent));

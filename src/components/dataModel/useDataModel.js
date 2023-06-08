@@ -1,4 +1,4 @@
-import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY, MMT_TASKID } from "../../core/constants";
+import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY, MMT_TASKID, REQUIRED } from "../../core/constants";
 import { useState, useEffect } from "react";
 import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
@@ -12,6 +12,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { setControlPanelStatus, setSaveDraftAggregator } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { addBindingToMetaData, getAliasesData, resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { setPropValue } from "../../core/utilities/dataModelUtilities";
+import { setGenerateArresterData, setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { useMsal } from "@azure/msal-react";
+import { getToken } from "core/services/authService/authService";
+import { getArresterData } from "core/services/executionService/ArresterUtils";
+import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
+import { flattenJSON } from "core/utilities/arresterTableUtilities";
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
@@ -33,11 +39,13 @@ const useDataModel = (props) => {
   const [tempText, setTempText] = useState({});
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const { instance } = useMsal();
 
   let isVectorSizeErrorFound = false;
 
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions)
+  const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
+  const general_inputs = useSelector((store) => store.arresterTableStore.controlPanelData?.input?.general_inputs);
 
   useEffect(() => {
     if (!props.hidePopper) {
@@ -304,11 +312,11 @@ const useDataModel = (props) => {
     let key1 = path[0];
     let key2 = path[1];
     let rules = modelData[key1][key2]?.value?.validation_rules;
-    let isRequired = rules.filter(e => e.type === 'Required');
+    let isRequired = rules && rules?.filter(e => e.type === REQUIRED);
     let errorPath = path.join('.');
     errorPath = errorPath + '.' + IS_ERROR_MESSAGE;
     let errorPathIndex = pageErrorNodes.indexOf(errorPath);
-    if (isEmpty && isRequired.length > 0) {
+    if (isEmpty && isRequired && isRequired?.length > 0) {
       if (errorPathIndex === -1) {
         pageErrorNodes.push(errorPath);
       }
@@ -501,6 +509,24 @@ const useDataModel = (props) => {
     handleIsDirty();
   }
 
+  const generateArresterData = () => {
+   let payload = flattenJSON(general_inputs);
+    getToken(instance, pythonUtilityApiRequest).then((data) => {
+      let token = data?.accessToken;
+      getArresterData(token, payload).then((response) => {
+        if (response?.data?.error) {
+          setVariant(ERROR);
+          setSnackMessage(response?.data?.error);
+          setOpenSnack(true);
+        } else {
+          let arresterTable = response?.data;
+          dispatch(setGenerateArresterData(arresterTable));
+          dispatch(setToggleTableArresterWindow(true));
+        }
+      });
+    });
+  }
+
   return {
     getFilterData,
     updateModelJson,
@@ -544,7 +570,8 @@ const useDataModel = (props) => {
     setTempText,
     onEditBindingHandler,
     onDeleteBindingHandler,
-    formulaExpressionValues
+    formulaExpressionValues,
+    generateArresterData
   };
 };
 

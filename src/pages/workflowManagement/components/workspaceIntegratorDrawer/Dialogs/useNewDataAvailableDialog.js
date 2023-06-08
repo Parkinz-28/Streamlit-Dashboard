@@ -7,6 +7,7 @@ import {
   setShowVersionPopup,
   setOverideFlag,
   setMajorVersion,
+  setSelectedDropdownVersion
 } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { OVERRIDE, ERROR, CLICK_AWAY } from "../../../../../core/constants";
 
@@ -45,6 +46,7 @@ const useNewDataAvaialbleDialog = (props) => {
             res?.data?.fn_create_new_study_version[0]?.version_num
           )
         );
+        dispatch(setSelectedDropdownVersion(""));
         onCloseClick();
         props.handleCloseIntegrator();
       })

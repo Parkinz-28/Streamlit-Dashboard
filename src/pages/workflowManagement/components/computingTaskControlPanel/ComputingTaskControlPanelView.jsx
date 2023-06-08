@@ -118,7 +118,9 @@ function ComputingTaskControlPanelView(props) {
     handleFormulaDialogResults,
     isOtherEquipmentsOrPhVoltageTask,
     formulaExpressions,
-    showFormulaIcon
+    showFormulaIcon,
+    nodeStatus,
+    onGenerateTableClick
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -537,13 +539,14 @@ function ComputingTaskControlPanelView(props) {
           {(props.taskId === MMT_TASKID ||
             arresterTaskIdExists(props?.node?.data?.study_resource_group_id)) &&
           ((!isLoading &&
-            executionStatus !== taskExecutionStatus.New &&
-            executionStatus !== taskExecutionStatus.Draft &&
-            executionStatus !== taskExecutionStatus.Queued &&
-            executionStatus !== taskExecutionStatus.Success &&
-            executionStatus !== taskExecutionStatus.Calculating) ||
-            executionStatus === taskExecutionStatus.NotSaved ||
-            executionStatus === taskExecutionStatus.CopiedNotSaved) ? (
+            nodeStatus !== taskExecutionStatus.New &&
+            nodeStatus !== taskExecutionStatus.Draft &&
+            nodeStatus !== taskExecutionStatus.Queued &&
+            nodeStatus !== taskExecutionStatus.Success &&
+            nodeStatus !== taskExecutionStatus.Initiated &&
+            nodeStatus !== taskExecutionStatus.Calculating) ||
+            nodeStatus === taskExecutionStatus.NotSaved ||
+            nodeStatus === taskExecutionStatus.CopiedNotSaved) ? (
             <div
               className={`${classes.buttonsWrapper} ${
                 panelToggle ? classes.buttonsHeight : classes.buttonsCenter
@@ -573,7 +576,7 @@ function ComputingTaskControlPanelView(props) {
                   <HvButton
                     category="secondary"
                     disabled={props.isProjectArchived}
-                    onClick={() => setShowArresterTable(true)}
+                    onClick={() => onGenerateTableClick()}
                     classes={{ secondary: classes.generateTable }}
                     startIcon={
                       <span className={classes.tableIcon}>
@@ -713,7 +716,7 @@ function ComputingTaskControlPanelView(props) {
                       checkError={checkError}
                       setShowError={setShowError}
                       showError={showError}
-                      modelData={modelData.input}
+                      modelData={modelData?.input}
                       setdata={setInputData}
                       errorCounter={errorCounter}
                       setErrorCounter={setErrorCounter}
@@ -776,7 +779,7 @@ function ComputingTaskControlPanelView(props) {
                     <DataModelTable
                       setdata={setOutputData}
                       modelData={
-                        outputToggle ? preveseResponceData : modelData.output
+                        outputToggle ? preveseResponceData : modelData?.output
                       }
                       type={OUTPUT}
                       nodes={props.nodes}

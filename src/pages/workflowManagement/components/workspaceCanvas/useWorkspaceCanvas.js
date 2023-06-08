@@ -1036,9 +1036,13 @@ const useWorkspaceCanvas = (props) => {
         resetDefaults()
       }
       else if (clicked.isNodeClicked) {
-        if (navigationNode?.type === "text") {
+        if (navigationNode?.type === taskNodeTypes.text) {
           props.setSearchParams({})
-        } else {
+        } else if(navigationNode?.type === taskNodeTypes.integrator){
+          setAggregatorPanel(false);
+          handleOpenIntregtorDrawer(navigationNode?.data);
+        }
+        else {
           setIsSelectedNode(navigationNode.id);
           props.setSearchParams({ expand: navigationNode?.data?.label?.toLowerCase() });
           handleOpenPanel();
