@@ -3,7 +3,7 @@ import { taskExecutionStatus } from "core/enums";
 
 const initialState = {
   controlPanelData: null,
-  currentStatus: "Uninitialized",
+  currentStatus: "",
   generateArresterData: {},
   currentSharingParam: [],
   insertValueToggle: false,
@@ -23,7 +23,6 @@ export const arresterTableSlice = createSlice({
     },
     setGenerateArresterData: (state, action) => {
       state.showValidationError = false;
-      state.selectedArresterTableRecord = null;
       state.generateArresterData = action.payload;
     },
     setCurrentSharingParams: (state, action) => {
@@ -93,6 +92,10 @@ export const arresterTableSlice = createSlice({
     },
     setToggleTableArresterWindow:(state,action) => {
       state.toggleTableArresterWindow = action.payload
+      state.selectedArresterTableRecord = JSON.parse(state.controlPanelData?.input?.inserted_values?.Arrester_Table?.value?.value.toString());
+    },
+    resetSelectedRecord:(state,action) => {
+      state.selectedArresterTableRecord = null;
     }
   },
 });
@@ -123,7 +126,8 @@ export const {
   addArresterTableRecord,
   setShowValidationError,
   updateCurrentStatus,
-  setToggleTableArresterWindow
+  setToggleTableArresterWindow,
+  resetSelectedRecord
 } = arresterTableSlice.actions;
 
 export default arresterTableSlice.reducer;

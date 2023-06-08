@@ -1,13 +1,10 @@
 import { AC_DC_ARRESTOR_GROUP_IDS, currentSharingParamkeys } from "core/constants";
 
 //This function is to flatten the object
-export const flattenJSON = (modelData, filter, isError) => {
+export const flattenJSON = (modelData, isError) => {
   let res = {};
   Object.entries(modelData).forEach(element => {
     if (typeof element[1] === 'object') {
-      if (currentSharingParamkeys.includes(element[0])) {
-        filter.push({ ...element[1], groupKey: element[0] });
-      }
       if (element[1].hasOwnProperty('value')) {
         if (element[1].isErrorMessages && element[1].isErrorMessages.length > 0) {
           isError = true;

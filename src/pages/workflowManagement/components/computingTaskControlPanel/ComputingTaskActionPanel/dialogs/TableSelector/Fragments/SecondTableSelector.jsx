@@ -248,16 +248,9 @@ const SecondTableSelector = (props) => {
   const [checkedIndex, setCheckedIndex] = useState(null);
   const [urefmin, setUrefMin] = useState();
   const [urefdcmin, setUrefdcmin] = useState();
-  const [currentIndex,setCurrentIndex] = useState(null);
-  const selectedArresterTableRecord = useSelector((store) => store.arresterTableStore.selectedArresterTableRecord);
+  let currentIndex = useSelector((store) => store.arresterTableStore.selectedArresterTableRecord?.index);
   let indexColumn = 0;
   let spliceHeader = [];
-  
-  useEffect(() => {
-    if(selectedArresterTableRecord){
-      setCurrentIndex(selectedArresterTableRecord.index);
-    }
-  },[selectedArresterTableRecord]);
 
   useEffect(() => {
     if (
@@ -294,7 +287,6 @@ const SecondTableSelector = (props) => {
                 value={cellData.cell.row.original.index}
                 onChange={(e) => {
                   setCheckedIndex(cellData.cell.row.original.index);
-                  setCurrentIndex(null);
                   dispatch(
                     updateSelectedArresterTableRecord({
                       ...cellData.cell.row.original,
@@ -302,7 +294,7 @@ const SecondTableSelector = (props) => {
                   );
                 }}
                 checked={
-                  currentIndex ? cellData.cell.row.original.index  === currentIndex : cellData.cell.row.original.index === checkedIndex
+                  currentIndex && currentIndex !== null ? cellData.cell.row.original.index  === currentIndex : cellData.cell.row.original.index === checkedIndex
                 }
               />
             </>
@@ -398,7 +390,7 @@ const SecondTableSelector = (props) => {
       <HvTableCell colSpan={100}></HvTableCell>
     </HvTableRow>;
   };
-
+  
   return (
     <div style={{ alignItems: "center" }}>
       <div className={classes.firstLayout}>
@@ -425,13 +417,15 @@ const SecondTableSelector = (props) => {
                       setTempText({ value: event.target.value, index: index });
                     }}
                     onBlur={(event) => {
-                      updateValueForCurrentSharingParam(
-                        e.groupKey,
-                        event.target.value,
-                        "value"
-                      );
-                      validationCheckCurrentParams(index, event.target.value);
-                      dispatch(setIsDirtyArresterTable(true));
+                      if(!props.isProjectArchived){
+                        updateValueForCurrentSharingParam(
+                          e.groupKey,
+                          event.target.value,
+                          "value"
+                        );
+                        validationCheckCurrentParams(index, event.target.value);
+                        dispatch(setIsDirtyArresterTable(true));
+                      }
                     }}
                   ></HvInput>
                   {e?.isErrorMessages && e?.isErrorMessages.length > 0 && (
@@ -496,7 +490,7 @@ const SecondTableSelector = (props) => {
           )
         )}
       </div>
-      {!props.isProjectArchived  && showValidationError && 
+      {showValidationError && 
         <div className={classes.validationError}>
           <HvWarningText isVisible={true}>
           {t("SelectionIsMandatory")}

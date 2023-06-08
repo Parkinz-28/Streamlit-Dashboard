@@ -8,7 +8,7 @@ import { SUCCESS, CLICK_AWAY, MMT_TASKID, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GRO
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
-import { setCurrentSharingParams, setGenerateArresterData, updateControlPanelData, updateCurrentStatus, updateSelectedArresterTableRecord } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { setCurrentSharingParams, updateControlPanelData, updateCurrentStatus } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { updateFormulaValues } from "core/utilities/formulaDialogUtilitis";
 import { getToken } from "core/services/authService/authService";
 import { sasApiRequest } from "core/services/authService/authConfig";
@@ -260,6 +260,7 @@ const useComputingTaskControlPanel = (props) => {
     let defaultValues = null;
     let isVector = responseData.is_vector_validation;
     setIsVectorValidationRequired(isVector);
+    
 
     if (isInstanceData && isUnintialized) {
       if (responseData.default_value?.[currentTaskId]) {
@@ -278,7 +279,11 @@ const useComputingTaskControlPanel = (props) => {
         output: JSON.parse(JSON.stringify(output)),
       }));
     }
-
+    if(!isUnintialized && isArresterTaskNode){
+      getFilterdData(input?.general_inputs, currentSharingFilterData);
+      getFilterdData(input?.sipl_and_lipl_inputs, currentSharingFilterData);
+      dispatch(setCurrentSharingParams(currentSharingFilterData));
+    }
     setModelData({ "input": input, "output": output });
     setInputMetaData(responseData?.in_metadata || {});
     setShowError(false);
@@ -294,14 +299,6 @@ const useComputingTaskControlPanel = (props) => {
     }
     if (isArresterTaskNode) {
       dispatch(updateCurrentStatus(current_status));
-    }
-    if(current_status !== taskExecutionStatus.Uninitialized && isArresterTaskNode){
-      let arresterData = responseData?.in_metadata?.arresterData;
-      flattenJSON(input?.general_inputs , currentSharingFilterData);
-      getFilterdData(input?.sipl_and_lipl_inputs, currentSharingFilterData);
-      dispatch(setCurrentSharingParams(currentSharingFilterData));
-      dispatch(setGenerateArresterData(arresterData));
-      dispatch(updateSelectedArresterTableRecord(input?.inserted_values?.Arrester_Table?.value?.value));
     }
     setPreveseResponceData(responseData?.prev_execution_out_jsonb)
     setShowOutputToggle((responseData?.current_status === taskExecutionStatus.New && responseData?.prev_execution_status === taskExecutionStatus.Success) || (responseData?.current_status === taskExecutionStatus.Draft && responseData?.prev_execution_status === taskExecutionStatus.Success));
@@ -340,6 +337,15 @@ const useComputingTaskControlPanel = (props) => {
     }
   }
 
+  const onGenerateTableClick = () => {
+    if (!props.saveButton) {
+      setSaveConfirmation(!props.saveButton);
+    }
+    else {
+      setShowArresterTable(true);
+    }
+  }
+
   const setModelDataWithDefaultValues = (input,output,defalutValues) => {
     if(defalutValues) {
       Object.entries(defalutValues).forEach(item=>{
@@ -353,7 +359,11 @@ const useComputingTaskControlPanel = (props) => {
 
   const handleSaveConfirmation = () => {
     props.handleSaveClick();
-    setOpenMinMaxDialog(true);
+    if(arresterTaskIdExists(props?.node?.data?.study_resource_group_id)){
+      setShowArresterTable(true);
+    }else{
+      setOpenMinMaxDialog(true);
+    }
   }
 
 
@@ -482,7 +492,7 @@ const useComputingTaskControlPanel = (props) => {
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
-    showOutputToggle, preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon
+    showOutputToggle, preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon,nodeStatus,onGenerateTableClick
   };
 };
 

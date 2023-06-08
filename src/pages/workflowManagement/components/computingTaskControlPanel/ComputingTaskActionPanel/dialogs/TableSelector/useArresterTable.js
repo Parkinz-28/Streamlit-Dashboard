@@ -11,7 +11,8 @@ import {
   updateArresterInputValue,
   updateCurrentSharingParams,
   updateSiplandLiplParams,
-  setToggleTableArresterWindow
+  setToggleTableArresterWindow,
+  resetSelectedRecord
 } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { getArresterData } from "../../../../../../../core/services/executionService/ArresterUtils";
@@ -52,14 +53,12 @@ const useArresterTable = (props) => {
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
   );
-  const generateArresterData = useSelector(
-    (store) => store.arresterTableStore.generateArresterData
-  );
   const dispatch = useDispatch();
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [showCurrentSharing, setShowCurrentSharing] = useState(false);
   const [energyFactor, setEnergyFactor] = useState("");
   var parameters = processObjectToArray(arrestInputJSON);
+
   //This function is to check validation of each parameter in the First Table Arrester
   const checkValidationRules = (item, index) => {
     let errors = getValidationRuleErrors(item);
@@ -100,9 +99,10 @@ const useArresterTable = (props) => {
   //This function is to send the flattenJson to payload and get the response from api
   const onGenerateClick = () => {
     let isError = false;
-    let payload = flattenJSON(arrestInputJSON, filter, isError);
+    let payload = flattenJSON(arrestInputJSON, isError);
     if (!isError) {
       dispatch(setInsertValueButtonDisable(false));
+      getFilterdData(arrestInputJSON, filter);
       getFilterdData(siplandliplinputs, filter);
       dispatch(setCurrentSharingParams(filter));
       getToken(instance, pythonUtilityApiRequest).then((data) => {
@@ -139,7 +139,6 @@ const useArresterTable = (props) => {
       return;
     }
     if (selectedArresterTableRecord) {
-      props.setInputMetaData({...props.inputMetaData,arresterData:generateArresterData});
       dispatch(addArresterTableRecord());
       dispatch(setToggleTableArresterWindow(false));
       props.setIsDirty(true);
@@ -165,6 +164,7 @@ const useArresterTable = (props) => {
     props.handleArresterTableDialogPopup();
   };
   const handleCurrentSharing = () => {
+    dispatch(resetSelectedRecord());
     setShowCurrentSharing(true);
   };
   const handleCloseCurrentSharing = () => {
