@@ -19,6 +19,7 @@ import { NumberRegex } from "../../../../core/utilities/regex";
 import { MarkerType } from 'reactflow';
 import { useTheme } from "@mui/styles";
 import { batch } from 'react-redux';
+import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
 
 const nodeTypes = {
   text: planeTextNode,
@@ -822,7 +823,9 @@ const useWorkspaceCanvas = (props) => {
         copiedFrom: checkCopiedId ? checkCopiedId : copiedNodeDetails?.id,
         setTaskNodeStatus,
         version: copiedNodeDetails.data.version,
-        current_status: copiedNodeDetails.data.taskId != MMT_TASKID ? taskExecutionStatus.New : copiedNodeDetails.data.current_status
+        current_status: copiedNodeDetails.data.taskId != MMT_TASKID &&
+        !arresterTaskIdExists(
+          copiedNodeDetails?.data?.study_resource_group_id)? taskExecutionStatus.New : copiedNodeDetails.data.current_status
       },
     };
     reactFlowInstance.addNodes(newNode);

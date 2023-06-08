@@ -553,7 +553,7 @@ function ComputingTaskControlPanelView(props) {
                 panelToggle ? classes.buttonsHeight : classes.buttonsCenter
               }`}
             >
-              {props.taskId === MMT_TASKID && modelData.input === null && (
+              {(props.taskId === MMT_TASKID || modelData?.input === null) && (
                 <>
                   <img src={ICONS.ATTHERATE} className={classes.iconStyle} />
                   <HvButton
@@ -567,8 +567,8 @@ function ComputingTaskControlPanelView(props) {
                   >
                     {t("AddParameters")}
                   </HvButton>
-                </>
-              )}
+                </>)
+              }
               {arresterTaskIdExists(
                 props?.node?.data?.study_resource_group_id
               ) && (
