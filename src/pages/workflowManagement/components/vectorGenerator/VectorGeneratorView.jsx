@@ -95,6 +95,9 @@ const useStyles = makeStyles((theme) => ({
     paddingLeft: "2%",
     paddingBottom: "2%",
   },
+  contentStylePreview: {
+    marginBottom: "5px",
+  },
 }));
 
 const VectorGeneratorView = (props) => {
@@ -219,7 +222,7 @@ const VectorGeneratorView = (props) => {
             />
           </HvDialogContent>
         ) : (
-          <HvDialogContent className={classes.contentStyle}>
+          <HvDialogContent className={classes.contentStylePreview}>
             <HvGrid container spacing={2}>
               <HvGrid item md={12} className={classes.parentGridStyle}>
                 <HvTypography
