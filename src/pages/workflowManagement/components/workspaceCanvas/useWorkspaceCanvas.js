@@ -171,7 +171,7 @@ const useWorkspaceCanvas = (props) => {
       setAggregatorPanel(true);
       setOpenIntregtorDrawer(false);
     }
-    if (selectedNodeData === undefined) {
+    if (selectedNodeData === undefined && reactFlowInstance?.getNodes()?.length > 0) {
       props.setSearchParams({});
     }
     if (selectedNodeData?.type === INTEGRATOR[0]) {
@@ -448,10 +448,24 @@ const useWorkspaceCanvas = (props) => {
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
     dispatch(displayFormulaIcon(false))
-    if (isDirty === true && isSelectedNode != node.id || workSpaceSliceInfo?.saveDraftAggregator === true) {
+    if (isDirty === true && isSelectedNode != node.id){
       let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e) => (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? { ...e, selected: true } : { ...e, selected: false }));
       reactFlowInstance.setNodes(nodeHighlightArray);
       setConfirmationModalTrue();
+      setClicked(prevState => ({
+        ...initialClickedData,
+        isNodeClicked: true
+      }));
+      if (node) {
+        const selectedNode = nodes.find(i => node.id === i.id);
+        setNavigationNode(selectedNode);
+      }
+    }
+   else if(workSpaceSliceInfo?.saveDraftAggregator === true){
+    let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e) => (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? { ...e, selected: true } : { ...e, selected: false }));
+      reactFlowInstance.setNodes(nodeHighlightArray);
+      setConfirmationModalTrue();
+      setPanel(false);
       setClicked(prevState => ({
         ...initialClickedData,
         isNodeClicked: true
@@ -1031,8 +1045,10 @@ const useWorkspaceCanvas = (props) => {
         }
         resetDefaults()
       }
-      else if (isAggregatorPanelOpen === false && clicked.isAggregatorPanel) {
+      else if (clicked.isAggregatorPanel) {
         setAggregatorPanel(true);
+        props.setSearchParams({ expand: navigationNode?.data?.label?.toLowerCase()});
+        resetDefaults();
       }
       else if (clicked.isStudyClicked) {
         setSelection(index);
@@ -1055,6 +1071,7 @@ const useWorkspaceCanvas = (props) => {
     }
     else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
       setAggregatorPanel(false);
+      unSelectAllNodes();
       dispatch(setSaveDraftAggregator(false));
       if (openDrawer === false && clicked.isDrawerClicked) {
         setOpenDrawer(true);
@@ -1379,20 +1396,22 @@ const useWorkspaceCanvas = (props) => {
       setClicked(prevState => ({
         ...initialClickedData,
         isAggregatorPanel: true
-      }))
-    }
+      }));
+      if (node) {
+        const selectedNode = nodes.find(i => node.id === i.id);
+        setNavigationNode(selectedNode);
+      }
+    } 
     else if (openDrawer) {
       setOpenDrawer(false);
       setAggregatorPanel(!isAggregatorPanelOpen);
-    } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
-      setConfirmationModalTrue();
-      setPanel(false);
+      props.setSearchParams({ expand: node?.data?.label?.toLowerCase() });
     } else if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
       props.setSearchParams({});
       setAggregatorPanel(true);
+      props.setSearchParams({ expand: node?.data?.label?.toLowerCase() });
       setPanel(false);
-    }
-    else if (panel) {
+    } else if (panel) {
       setPanel(!panel);
       unSelectAllNodes();
       props.nodeSelection(null);
