@@ -481,12 +481,13 @@ function DataModelTable(props) {
                         id={parameter?.path?.split(".")[1] + "-button1"}
                         category="ghost"
                         className={`${
-                            parameter?.isArresterTable
+                            parameter?.isArresterTable && (!isexcutionSuccessorFailed || !currentExecutingStatus)
                               ? styling.tableIconStyle
-                              : ""
+                              : styling.tableIconDisabledStyle
                           }`}
                         startIcon={<img src={ICONS.BLUEARRESTERTABLE} />}
                         readOnly={props.type === OUTPUT || props.isIntregrator}
+                        disabled={ isexcutionSuccessorFailed || currentExecutingStatus}
                         onClick={() => {
                           handleArresterBtnClick();
                         }}
@@ -1062,6 +1063,9 @@ function DataModelTable(props) {
         backgroundColor: theme.hv.palette.semantic.sema7,
       },
       backgroundColor: theme.hv.palette.semantic.sema7
+    },
+    tableIconDisabledStyle:{
+      backgroundColor: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
     },
     vectoroutputStyle: {
       "& .HvBaseInput-inputRoot": {

@@ -11,6 +11,7 @@ const initialState = {
   selectedArresterTableRecord: null,
   showValidationError: false,
   toggleTableArresterWindow:false,
+  isGeneralInputsError : false,
   initialGeneralData:{}
 };
 
@@ -101,6 +102,9 @@ export const arresterTableSlice = createSlice({
     resetSelectedRecord:(state,action) => {
       state.selectedArresterTableRecord = null;
     },
+    setIsGeneralInputsError: (state, action) => {
+      state.isGeneralInputsError = action.payload;
+    },
     resetGeneralData: (state,action) => {
       state.controlPanelData.input.general_inputs = state.initialGeneralData;
     }
@@ -135,6 +139,7 @@ export const {
   updateCurrentStatus,
   setToggleTableArresterWindow,
   resetSelectedRecord,
+  setIsGeneralInputsError,
   setInitialGeneralData,
   resetGeneralData
 } = arresterTableSlice.actions;
