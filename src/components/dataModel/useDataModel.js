@@ -1,4 +1,4 @@
-import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY, MMT_TASKID } from "../../core/constants";
+import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY, MMT_TASKID, REQUIRED } from "../../core/constants";
 import { useState, useEffect } from "react";
 import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
@@ -312,11 +312,11 @@ const useDataModel = (props) => {
     let key1 = path[0];
     let key2 = path[1];
     let rules = modelData[key1][key2]?.value?.validation_rules;
-    let isRequired = rules.filter(e => e.type === 'Required');
+    let isRequired = rules && rules?.filter(e => e.type === REQUIRED);
     let errorPath = path.join('.');
     errorPath = errorPath + '.' + IS_ERROR_MESSAGE;
     let errorPathIndex = pageErrorNodes.indexOf(errorPath);
-    if (isEmpty && isRequired.length > 0) {
+    if (isEmpty && isRequired && isRequired?.length > 0) {
       if (errorPathIndex === -1) {
         pageErrorNodes.push(errorPath);
       }
