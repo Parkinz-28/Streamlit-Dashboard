@@ -544,6 +544,7 @@ function ComputingTaskControlPanelView(props) {
             nodeStatus !== taskExecutionStatus.Queued &&
             nodeStatus !== taskExecutionStatus.Success &&
             nodeStatus !== taskExecutionStatus.Initiated &&
+            nodeStatus !== taskExecutionStatus.Failed &&
             nodeStatus !== taskExecutionStatus.Calculating) ||
             nodeStatus === taskExecutionStatus.NotSaved ||
             nodeStatus === taskExecutionStatus.CopiedNotSaved) ? (
