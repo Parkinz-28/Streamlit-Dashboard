@@ -171,6 +171,9 @@ const useWorkspaceCanvas = (props) => {
       setAggregatorPanel(true);
       setOpenIntregtorDrawer(false);
     }
+    if (selectedNodeData === undefined) {
+      props.setSearchParams({});
+    }
     if (selectedNodeData?.type === INTEGRATOR[0]) {
       setOpenIntregtorDrawer(true);
       setAggregatorPanel(false);
@@ -196,6 +199,7 @@ const useWorkspaceCanvas = (props) => {
         setConfirmationModalTrue()
       }
       else {
+        setOpenIntregtorDrawer(false);
         setOpenDrawer(false);
         setPanel(false)
         unSelectAllNodes();
@@ -344,9 +348,9 @@ const useWorkspaceCanvas = (props) => {
   const addTextNode = (
     (event) => {
       event.preventDefault();
-      if (isDirty === true ) {
+      if (isDirty === true) {
         setConfirmationModalTrue();
-      } else if (workSpaceSliceInfo?.saveDraftAggregator === true){
+      } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
         setConfirmationModalTrue();
         setPanel(false);
       }
@@ -1392,16 +1396,16 @@ const useWorkspaceCanvas = (props) => {
       setAggregatorPanel(true);
       setPanel(false);
     }
-      else if (panel) {
+    else if (panel) {
       setPanel(!panel);
       unSelectAllNodes();
       props.nodeSelection(null);
     }
-    else{
-    setAggregatorPanel(true);
-    props.setSearchParams({ expand: node?.data?.label?.toLowerCase() });
+    else {
+      setAggregatorPanel(true);
+      props.setSearchParams({ expand: node?.data?.label?.toLowerCase() });
+    }
   }
-}
 
 
   const creteDynamicAggIntNodes = (position, label) => {

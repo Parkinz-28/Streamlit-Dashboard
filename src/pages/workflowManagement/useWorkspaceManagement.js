@@ -83,7 +83,7 @@ const useWorkspaceManagement = (props) => {
         getWorkspaceData({
           variables: {
             projectid: urlProjectId,
-            stageName: stage,
+            stageName: stage.toUpperCase(),
             studyid: studyId,
             version: workSpaceSliceInfo?.selectedDropDownVersion
           }
@@ -155,7 +155,7 @@ const useWorkspaceManagement = (props) => {
           variables: {
             objects: {
               project_id: urlProjectId,
-              stage_name: stage,
+              stage_name: stage.toUpperCase(),
               study_id: studyId
             }
           }

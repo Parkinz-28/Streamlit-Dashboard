@@ -76,14 +76,9 @@ const useWorkspaceIntegratorDrawer = (props) => {
     setNewDataDialog(false);
   };
 
-  const handleCloseIntegrator = () => {
-    props.setOpenIntregtorDrawer(false);
-    props.setSearchParams({});
-  };
-
   useEffect(() => {
     if (workSpaceSliceInfo.versionClose) {
-      handleCloseIntegrator();
+      props.setOpenIntregtorDrawer(false);
     }
   }, [workSpaceSliceInfo.versionClose]);
 
@@ -106,7 +101,6 @@ const useWorkspaceIntegratorDrawer = (props) => {
     openNewDataDialog,
     closeDataDialog,
     setNewDataDialog,
-    handleCloseIntegrator
   };
 };
 

@@ -59,7 +59,7 @@ const useStyles = makeStyles((theme) => ({
     marginLeft: 15,
     marginRight: 15,
     paddingLeft: 5,
-    height: "32px"
+    height: "32px",
   },
 
   divider: {
@@ -125,8 +125,13 @@ const WorkspaceIntegratorDrawer = (props) => {
     openNewDataDialog,
     setNewDataDialog,
     closeDataDialog,
-    handleCloseIntegrator,
   } = useWorkspaceIntegratorDrawer(props);
+
+  const handleCloseIntegrator = () => {
+    props.setOpenIntregtorDrawer(false);
+    props.setSearchParams({});
+  };
+
   return (
     <>
       <div
@@ -185,9 +190,10 @@ const WorkspaceIntegratorDrawer = (props) => {
                     <img src={ICONS.WARNING}></img>
                     <HvTypography>{t("updateInfoMsg")}</HvTypography>
                   </div>
-                  {!props.isProjectArchived && specificIntDetails?.current_status ===
-                    integratorStatus.Latest ||
+                  {(!props.isProjectArchived &&
                     specificIntDetails?.current_status ===
+                      integratorStatus.Latest) ||
+                    (specificIntDetails?.current_status ===
                       integratorStatus.Outdated && (
                       <HvButton
                         variant="ghost"
@@ -195,15 +201,16 @@ const WorkspaceIntegratorDrawer = (props) => {
                       >
                         {t("updateBtnTitle")}
                       </HvButton>
+                    ))}
+                  {!props.isProjectArchived &&
+                    specificIntDetails?.current_status ===
+                      integratorStatus.Available && (
+                      <HvButton variant="ghost" onClick={handlePullClick}>
+                        {(!localCopyLoading && t("Pull")) || (
+                          <HvLoading small hidden={!localCopyLoading} />
+                        )}
+                      </HvButton>
                     )}
-                  {!props.isProjectArchived && specificIntDetails?.current_status ===
-                    integratorStatus.Available && (
-                    <HvButton variant="ghost" onClick={handlePullClick}>
-                      {(!localCopyLoading && t("Pull")) || (
-                        <HvLoading small hidden={!localCopyLoading} />
-                      )}
-                    </HvButton>
-                  )}
                 </div>
               )}
             <Divider className={classes.divider}></Divider>

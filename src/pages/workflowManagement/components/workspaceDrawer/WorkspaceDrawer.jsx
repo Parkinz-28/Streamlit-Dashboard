@@ -21,7 +21,7 @@ import {
   MAX_TASK_DESCRIPTION_LENGTH,
   MAX_TASK_NAME,
   AGGREGATOR,
-  INTEGRATOR
+  INTEGRATOR,
 } from "../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
@@ -46,6 +46,7 @@ const useStyles = makeStyles((theme) => ({
     "& .HvAccordion-label": {
       flexDirection: "row-reverse",
       justifyContent: "space-between",
+      textTransform: "uppercase",
     },
   },
   listStyle: {
@@ -126,8 +127,8 @@ const useStyles = makeStyles((theme) => ({
   disableNode: {
     cursor: "none",
     pointerEvents: "none",
-    opacity: 0.5
-  }
+    opacity: 0.5,
+  },
 }));
 
 const WorkspaceDrawer = (props) => {
@@ -145,10 +146,10 @@ const WorkspaceDrawer = (props) => {
     workSpaceSliceInfo,
   } = useWorkSpaceDrawer(props);
   const aggregatorNode = props?.nodes?.filter((item) => {
-    return item?.data?.taskType === AGGREGATOR[1]
+    return item?.data?.taskType === AGGREGATOR[1];
   });
   const integratorNode = props?.nodes?.filter((item) => {
-    return item?.data?.taskType === INTEGRATOR[1]
+    return item?.data?.taskType === INTEGRATOR[1];
   });
 
   return (
@@ -208,7 +209,14 @@ const WorkspaceDrawer = (props) => {
                                 draggable
                                 startAdornment={
                                   <img
-                                    src={insideData?.task_type === AGGREGATOR[1] ? ICONS.AGGNODE : insideData?.task_type === INTEGRATOR[1] ? ICONS.INTNODE : ICONS.COMPUTINGTASK}
+                                    src={
+                                      insideData?.task_type === AGGREGATOR[1]
+                                        ? ICONS.AGGNODE
+                                        : insideData?.task_type ===
+                                          INTEGRATOR[1]
+                                        ? ICONS.INTNODE
+                                        : ICONS.COMPUTINGTASK
+                                    }
                                     className={classes.iconStyle}
                                   ></img>
                                 }
@@ -219,7 +227,14 @@ const WorkspaceDrawer = (props) => {
                                   );
                                   handleDragEnd();
                                 }}
-                                className={`${classes.listStyle} ${(insideData?.task_type === INTEGRATOR[1] && integratorNode?.length === 1) || (insideData?.task_type === AGGREGATOR[1] && aggregatorNode?.length === 1) ? classes.disableNode : ''}`}
+                                className={`${classes.listStyle} ${
+                                  (insideData?.task_type === INTEGRATOR[1] &&
+                                    integratorNode?.length === 1) ||
+                                  (insideData?.task_type === AGGREGATOR[1] &&
+                                    aggregatorNode?.length === 1)
+                                    ? classes.disableNode
+                                    : ""
+                                }`}
                               >
                                 <HvTooltip
                                   title={
@@ -275,9 +290,11 @@ const WorkspaceDrawer = (props) => {
                                   variant="normalText"
                                   className={classes.versionName}
                                 >
-                                  {insideData?.task_type === AGGREGATOR[1] || insideData?.task_type === INTEGRATOR[1] ? ""
+                                  {insideData?.task_type === AGGREGATOR[1] ||
+                                  insideData?.task_type === INTEGRATOR[1]
+                                    ? ""
                                     : insideData.version
-                                    ? `${t("version")} ${insideData.version}` 
+                                    ? `${t("version")} ${insideData.version}`
                                     : t("NoTaskFound")}{" "}
                                 </HvTypography>
                               </HvListItem>
