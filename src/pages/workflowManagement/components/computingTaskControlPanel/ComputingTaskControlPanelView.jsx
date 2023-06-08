@@ -827,7 +827,7 @@ function ComputingTaskControlPanelView(props) {
         <VectorGeneratorView
           modelData={modelData}
           setIsDirty={props.setIsDirty}
-          modelInput={modelData.input}
+          modelInput={modelData?.input}
           handleShowHideVectorGenerator={handleShowHideVectorGenerator}
           setVectorResults={handleVectorResults}
           setInputMetaData={setInputMetaData}

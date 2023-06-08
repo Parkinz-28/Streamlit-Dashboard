@@ -12,7 +12,8 @@ import {
   updateCurrentSharingParams,
   updateSiplandLiplParams,
   setToggleTableArresterWindow,
-  resetSelectedRecord
+  resetSelectedRecord,
+  resetGeneralData
 } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { getArresterData } from "../../../../../../../core/services/executionService/ArresterUtils";
@@ -141,6 +142,7 @@ const useArresterTable = (props) => {
     if (selectedArresterTableRecord) {
       dispatch(addArresterTableRecord());
       dispatch(setToggleTableArresterWindow(false));
+      dispatch(setIsDirtyArresterTable(false));
       props.setIsDirty(true);
       dispatch(setControlPanelStatus(true));
       props.handleArresterTableDialogPopup();
@@ -159,6 +161,7 @@ const useArresterTable = (props) => {
 
   //this function is to close the confirmation pop up when OK button is clicked
   const onConfirmationClick = () => {
+    dispatch(resetGeneralData());
     dispatch(setIsDirtyArresterTable(false));
     dispatch(setToggleTableArresterWindow(false));
     props.handleArresterTableDialogPopup();
