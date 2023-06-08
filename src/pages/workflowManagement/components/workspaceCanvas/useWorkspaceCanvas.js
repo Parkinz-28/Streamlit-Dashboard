@@ -1321,7 +1321,7 @@ const useWorkspaceCanvas = (props) => {
       const getAllEdges = reactFlowInstance?.getEdges()
       // saving all the edges before edit if user try to close the edit popup , previous edges will be saved
       if (getAllEdges && getAllEdges.length && getAllEdges.length > 0) {
-        localStorage.setItem('edgesArrayAfterEdit', JSON.stringify(getAllEdges));
+        sessionStorage.setItem('edgesArrayAfterEdit', JSON.stringify(getAllEdges));
       }
 
       const targetNodeId = allNodes?.find((e) => e.selected === true).id
@@ -1351,9 +1351,13 @@ const useWorkspaceCanvas = (props) => {
 
     } else {
       //if user close the edit data binding popup, previously stored edges will be created
-      const storedArray = localStorage.getItem('edgesArrayAfterEdit');
+      const storedArray = sessionStorage.getItem('edgesArrayAfterEdit');
       if (storedArray) {
         reactFlowInstance?.setEdges(JSON.parse(storedArray))
+
+        setTimeout(() => {
+          sessionStorage.removeItem('edgesArrayAfterEdit')
+        }, 100)
       }
     }
   }

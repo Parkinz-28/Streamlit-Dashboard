@@ -1,6 +1,6 @@
 import React from "react";
 import { getSmoothStepPath } from "reactflow";
-import { useTheme } from "@mui/styles";
+//import { useTheme } from "@mui/styles";
 
 export default function CustomEdge({
   id,
@@ -21,8 +21,9 @@ export default function CustomEdge({
     targetPosition,
   });
 
-  const theme = useTheme();
-  const style = { stroke: theme.hv.palette.accent.acce1, strokeWidth: "1.3px" };
+  //const theme = useTheme();
+  const style = { stroke: "transparent"};
+  //const style = { stroke: theme.hv.palette.accent.acce1, strokeWidth: "1.3px" };
 
   return (
     <>
@@ -31,7 +32,7 @@ export default function CustomEdge({
         style={style}
         className="react-flow__edge-path"
         d={edgePath}
-        markerEnd={markerEnd}
+        //markerEnd={markerEnd}
       />
     </>
   );
