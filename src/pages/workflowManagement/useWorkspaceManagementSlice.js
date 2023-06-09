@@ -3,19 +3,19 @@ import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
   projectIconClick: false,
   isWorkSpaceSavedOrNot: true,
-  workSpaceMsg: '',
+  workSpaceMsg: "",
   showWorkSpaceMsg: false,
-  variant: '',
+  variant: "",
   isControlPanelChangesSaved: false,
-  workSpaceId: '',
+  workSpaceId: "",
   reactFlowInstance: {},
   saveButton: null,
   removeUnsavedEdges: null,
   setTaskNodeFunc: null,
   saveDraftFunction: null,
-  copiedNodeStatus: 'Not saved',
+  copiedNodeStatus: "Not saved",
   conformationPopUpState: { popupMessage: "", popupTitle: "" },
-  nodeStatus: '',
+  nodeStatus: "",
   majorVersion: null,
   allVersions: [],
   selectedDropDownVersion: "",
@@ -24,9 +24,9 @@ const initialState = {
   createEdgesFunction: null,
   deleteEdgesFunction: null,
   discardDraftFunction: null,
-  arrestInputJSON: { "input": {} },
+  arrestInputJSON: { input: {} },
   generateArresterData: {},
-  siplandliplinputs: { "input": {} },
+  siplandliplinputs: { input: {} },
   currentSharingParam: [],
   insertValueToggle: false,
   isDirtyArresterTable: false,
@@ -37,11 +37,11 @@ const initialState = {
   showFormulaIcon: false,
   overRideFlag: false,
   versionClick: false,
-  versionClose: false
-}
+  versionClose: false,
+};
 
 export const workspaceManagementSlice = createSlice({
-  name: 'workSpaceSaveInfo',
+  name: "workSpaceSaveInfo",
   initialState,
   reducers: {
     setProjectIconClick: (state, action) => {
@@ -77,7 +77,7 @@ export const workspaceManagementSlice = createSlice({
       state.saveDraftFunction = action.payload;
     },
     checkCopiedNodeStatus: (state, action) => {
-      state.copiedNodeStatus = action.payload
+      state.copiedNodeStatus = action.payload;
     },
     conformationPopUpState: (state, action) => {
       state.conformationPopUpState = action.payload;
@@ -122,7 +122,7 @@ export const workspaceManagementSlice = createSlice({
       state.integratorResourceData = action.payload;
     },
     displayFormulaIcon: (state, action) => {
-      state.showFormulaIcon = action.payload
+      state.showFormulaIcon = action.payload;
     },
     setOverideFlag: (state, action) => {
       state.overRideFlag = action.payload;
@@ -133,7 +133,7 @@ export const workspaceManagementSlice = createSlice({
     setVersionClose: (state, action) => {
       state.versionClose = action.payload;
     },
-  }
+  },
 });
 
 export const {
@@ -178,7 +178,7 @@ export const {
   displayFormulaIcon,
   setOverideFlag,
   setVersionClick,
-  setVersionClose
+  setVersionClose,
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;
