@@ -467,6 +467,7 @@ function ComputingTaskControlPanelView(props) {
                   showError={showError}
                   setOutputToggle={setOutputToggle}
                   outputToggle={outputToggle}
+                  handleSaveDraftResponse={handleApiResponse}
                 ></SaveDraftView>
               )}
               {showError && errorCounter > 0 && (

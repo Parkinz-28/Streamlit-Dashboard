@@ -288,16 +288,8 @@ const useComputingTaskControlPanel = (props) => {
     setModelData({ "input": input, "output": output });
     setInputMetaData(responseData?.in_metadata || {});
     setShowError(false);
-    dispatch(resetSiplLiplValues())
-    if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
-      setExecutionStatus(responseData.current_status);
-    } else {
-      if (currentTaskId === MMT_TASKID) {
-        setExecutionStatus(responseData.current_status);
-      } else {
-        setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
-      }
-    }
+    dispatch(resetSiplLiplValues());
+    setExecutionStatus(responseData?.current_status);
     if (isArresterTaskNode) {
       dispatch(updateCurrentStatus(current_status));
     }

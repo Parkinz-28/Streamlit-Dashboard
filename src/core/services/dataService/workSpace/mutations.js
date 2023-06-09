@@ -30,7 +30,7 @@ mutation Request_Cancellation($workspaceid: Int!, $taskinstanceid: Int!) {
 
 export const SAVE_DRAFT_DATA = gql`
 mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $inputjsonbui: jsonb!,$input_metadata:jsonb!) {
-  fn_save_draft(args: {workspaceid: $workspace_id, taskinstanceid: $task_instance_id,
+  get_task_instance_data: fn_save_draft(args: {workspaceid: $workspace_id, taskinstanceid: $task_instance_id,
     inputjsonbui: $inputjsonbui,inputmetadata:$input_metadata}) {
       current_status
       prev_execution_out_jsonb
