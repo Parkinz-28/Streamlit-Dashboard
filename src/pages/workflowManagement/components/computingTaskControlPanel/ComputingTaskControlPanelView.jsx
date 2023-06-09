@@ -660,7 +660,7 @@ function ComputingTaskControlPanelView(props) {
                             <img
                               src={
                                 executionStatus ===
-                                  taskExecutionStatus.Success ||
+                                  taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Calculating ||
                                 currentExecutingStatus
                                   ? ICONS.FormulaIconDisabled : isFormulaGenerated ? ICONS.FORMULAICONEXECUTED
                                   : ICONS.FORMULAICON
@@ -669,7 +669,7 @@ function ComputingTaskControlPanelView(props) {
                             />
                           }
                           disabled={
-                            executionStatus === taskExecutionStatus.Success ||
+                            executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Calculating ||
                             currentExecutingStatus
                           }
                           className={isFormulaGenerated && classes.formulaGeneratedStyles}
