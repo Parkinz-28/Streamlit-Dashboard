@@ -275,7 +275,7 @@ const useWorkspaceCanvas = (props) => {
       setAggregatorPanel(true);
       setOpenIntregtorDrawer(false);
     }
-    if (selectedNodeData === undefined && reactFlowInstance?.getNodes()?.length > 0) {
+    if (selectedNodeData === undefined && props.currentWorkspace?.workspace_jsonb?.nodes.length > 0) {
       props.setSearchParams({});
     }
     if (selectedNodeData?.type === INTEGRATOR[0]) {
@@ -569,8 +569,7 @@ const useWorkspaceCanvas = (props) => {
     event.stopPropagation();
     dispatch(displayFormulaIcon(false));
     if (
-      (isDirty === true && isSelectedNode != node.id) ||
-      workSpaceSliceInfo?.saveDraftAggregator === true
+      isDirty === true && isSelectedNode != node.id
     ) {
       let nodeHighlightArray = reactFlowInstance
         ?.getNodes()
@@ -589,6 +588,26 @@ const useWorkspaceCanvas = (props) => {
         const selectedNode = nodes.find((i) => node.id === i.id);
         setNavigationNode(selectedNode);
       }
+    }
+    else if(workSpaceSliceInfo?.saveDraftAggregator === true){
+      let nodeHighlightArray = reactFlowInstance
+      ?.getNodes()
+      ?.map((e) =>
+        e?.data?.label?.toLowerCase() === props.searchParams?.get("expand")
+          ? { ...e, selected: true }
+          : { ...e, selected: false }
+      );
+    reactFlowInstance.setNodes(nodeHighlightArray);
+    setConfirmationModalTrue();
+    setPanel(false);
+    setClicked((prevState) => ({
+      ...initialClickedData,
+      isNodeClicked: true,
+    }));
+    if (node) {
+      const selectedNode = nodes.find((i) => node.id === i.id);
+      setNavigationNode(selectedNode);
+    }
     } else {
       if (node.type !== taskNodeTypes.text) {
         setIsSelectedNode(node.id);
@@ -1253,6 +1272,8 @@ const useWorkspaceCanvas = (props) => {
         resetDefaults();
       } else if (isAggregatorPanelOpen === false && clicked.isAggregatorPanel) {
         setAggregatorPanel(true);
+        props.setSearchParams({ expand: navigationNode?.data?.label?.toLowerCase(), });
+        resetDefaults();
       } else if (clicked.isStudyClicked) {
         setSelection(index);
         Navigate(
@@ -1617,6 +1638,10 @@ const useWorkspaceCanvas = (props) => {
         ...initialClickedData,
         isAggregatorPanel: true,
       }));
+      if (node) {
+        const selectedNode = nodes.find((i) => node.id === i.id);
+        setNavigationNode(selectedNode);
+      }
     } else if (openDrawer) {
       setOpenDrawer(false);
       setAggregatorPanel(!isAggregatorPanelOpen);
