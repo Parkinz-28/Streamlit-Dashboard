@@ -23,6 +23,7 @@ import DataModelTable from "components/dataModel/DataModelTable";
 import { publishType } from "../../core/enums";
 import { SnackBarView } from "components";
 import DeviationDialogView from "./Dialogs/deviationPopup/DeviationDialogView";
+import LoaderView from "../loader/LoaderView";
 
 const useStyles = makeStyles((theme) => ({
   wrapper: {
@@ -224,11 +225,13 @@ const AggregatorPanelView = (props) => {
     status,
     releaseNotesApi,
     openDeviationview,
-    setOpenDeviationview
+    setOpenDeviationview,
+    loader
   } = useAggregatorPanel(props);
 
   const { t } = useTranslation();
   return (
+    <>
     <div className={classes.wrapper}>
       {!loadingInOut && !isLoading ? (
         <div>
@@ -360,6 +363,8 @@ const AggregatorPanelView = (props) => {
       />
       {openDeviationview && <DeviationDialogView openDeviationview={openDeviationview} setOpenDeviationview={setOpenDeviationview} workspaceId={props.workspaceId} closePublish={closePublish} closAggregatorPanel={props.closAggregatorPanel} unSelectNode={props.unSelectNode}/>}
     </div>
+    <LoaderView loader={loader}/>
+    </>
   );
 };
 

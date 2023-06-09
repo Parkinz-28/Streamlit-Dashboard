@@ -8,7 +8,7 @@ import { SUCCESS, CLICK_AWAY, MMT_TASKID, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GRO
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
-import { setCurrentSharingParams, updateControlPanelData, updateCurrentStatus } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { setCurrentSharingParams, setInitialGeneralData, updateControlPanelData, updateCurrentStatus } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { updateFormulaValues } from "core/utilities/formulaDialogUtilitis";
 import { getToken } from "core/services/authService/authService";
 import { sasApiRequest } from "core/services/authService/authConfig";
@@ -278,6 +278,7 @@ const useComputingTaskControlPanel = (props) => {
         input: JSON.parse(JSON.stringify(input)),
         output: JSON.parse(JSON.stringify(output)),
       }));
+      dispatch(setInitialGeneralData(input?.general_inputs));
     }
     if(!isUnintialized && isArresterTaskNode){
       getFilterdData(input?.general_inputs, currentSharingFilterData);
@@ -287,16 +288,8 @@ const useComputingTaskControlPanel = (props) => {
     setModelData({ "input": input, "output": output });
     setInputMetaData(responseData?.in_metadata || {});
     setShowError(false);
-    dispatch(resetSiplLiplValues())
-    if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
-      setExecutionStatus(responseData.current_status);
-    } else {
-      if (currentTaskId === MMT_TASKID) {
-        setExecutionStatus(responseData.current_status);
-      } else {
-        setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
-      }
-    }
+    dispatch(resetSiplLiplValues());
+    setExecutionStatus(responseData?.current_status);
     if (isArresterTaskNode) {
       dispatch(updateCurrentStatus(current_status));
     }

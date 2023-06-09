@@ -76,7 +76,7 @@ const useStyles = makeStyles((theme) => ({
     marginRight: 5,
   },
   versionDropRootList: {
-    maxWidth: 150,
+    maxWidth: 250,
     "& .HvBaseDropdown-selection": {
       "& .HvTypography-normalText": {
         fontWeight: "bold",
@@ -158,6 +158,7 @@ const WorkspaceHeaderView = (props) => {
           classes={{
             dropdownListContainer: classes.dropdownListContainer,
           }}
+          singleSelectionToggle={false}
           onChange={handleVersionChange}
           values={workSpaceSliceInfo?.allVersions?.map((data) => {
             return {

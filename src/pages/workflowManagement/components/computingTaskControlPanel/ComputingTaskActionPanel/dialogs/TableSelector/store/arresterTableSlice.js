@@ -10,13 +10,18 @@ const initialState = {
   isDirtyArresterTable: false,
   selectedArresterTableRecord: null,
   showValidationError: false,
-  toggleTableArresterWindow:false
+  toggleTableArresterWindow:false,
+  isGeneralInputsError : false,
+  initialGeneralData:{}
 };
 
 export const arresterTableSlice = createSlice({
   name: "arresterTableStore",
   initialState,
   reducers: {
+    setInitialGeneralData: (state,action) => {
+      state.initialGeneralData = action.payload;
+    },
     updateArresterInputValue: (state, action) => {
       const { key, inputvalue, itemKey } = action.payload;
       state.controlPanelData.input.general_inputs[key][itemKey].value = inputvalue;
@@ -96,6 +101,12 @@ export const arresterTableSlice = createSlice({
     },
     resetSelectedRecord:(state,action) => {
       state.selectedArresterTableRecord = null;
+    },
+    setIsGeneralInputsError: (state, action) => {
+      state.isGeneralInputsError = action.payload;
+    },
+    resetGeneralData: (state,action) => {
+      state.controlPanelData.input.general_inputs = state.initialGeneralData;
     }
   },
 });
@@ -127,7 +138,10 @@ export const {
   setShowValidationError,
   updateCurrentStatus,
   setToggleTableArresterWindow,
-  resetSelectedRecord
+  resetSelectedRecord,
+  setIsGeneralInputsError,
+  setInitialGeneralData,
+  resetGeneralData
 } = arresterTableSlice.actions;
 
 export default arresterTableSlice.reducer;

@@ -12,7 +12,9 @@ import {
   updateCurrentSharingParams,
   updateSiplandLiplParams,
   setToggleTableArresterWindow,
-  resetSelectedRecord
+  resetSelectedRecord,
+  setIsGeneralInputsError,
+  resetGeneralData
 } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { getArresterData } from "../../../../../../../core/services/executionService/ArresterUtils";
@@ -28,6 +30,7 @@ import {
   processObjectToArray,
 } from "core/utilities/arresterTableUtilities";
 import { setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { t } from "i18next";
 
 const useArresterTable = (props) => {
   const { instance } = useMsal();
@@ -53,6 +56,7 @@ const useArresterTable = (props) => {
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
   );
+  const isGeneralInputsError = useSelector((store) => store.arresterTableStore.isGeneralInputsError);
   const dispatch = useDispatch();
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [showCurrentSharing, setShowCurrentSharing] = useState(false);
@@ -62,6 +66,11 @@ const useArresterTable = (props) => {
   //This function is to check validation of each parameter in the First Table Arrester
   const checkValidationRules = (item, index) => {
     let errors = getValidationRuleErrors(item);
+    if(errors && errors.length > 0) {
+      dispatch(setIsGeneralInputsError(true));
+    }else{
+      dispatch(setIsGeneralInputsError(false));
+    }
     dispatch(
       setArresterErrorMessage({ object: parameters[index], isError: errors })
     );
@@ -100,7 +109,7 @@ const useArresterTable = (props) => {
   const onGenerateClick = () => {
     let isError = false;
     let payload = flattenJSON(arrestInputJSON, isError);
-    if (!isError) {
+    if (!isGeneralInputsError) {
       dispatch(setInsertValueButtonDisable(false));
       getFilterdData(arrestInputJSON, filter);
       getFilterdData(siplandliplinputs, filter);
@@ -119,6 +128,10 @@ const useArresterTable = (props) => {
           }
         });
       });
+    }else{
+      setVariant(ERROR);
+      setSnackMessage(t("REMOVEVALIDATIONMESSAGE"));
+      setOpenSnack(true);
     }
   };
 
@@ -141,6 +154,7 @@ const useArresterTable = (props) => {
     if (selectedArresterTableRecord) {
       dispatch(addArresterTableRecord());
       dispatch(setToggleTableArresterWindow(false));
+      dispatch(setIsDirtyArresterTable(false));
       props.setIsDirty(true);
       dispatch(setControlPanelStatus(true));
       props.handleArresterTableDialogPopup();
@@ -159,6 +173,7 @@ const useArresterTable = (props) => {
 
   //this function is to close the confirmation pop up when OK button is clicked
   const onConfirmationClick = () => {
+    dispatch(resetGeneralData());
     dispatch(setIsDirtyArresterTable(false));
     dispatch(setToggleTableArresterWindow(false));
     props.handleArresterTableDialogPopup();

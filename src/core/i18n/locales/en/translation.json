@@ -364,5 +364,6 @@
   "EXPORTING":"Exporting...",
   "FailedAPI": "API Failed",
   "SELECTATLEASTONEPARAMETER":"Select atleast one parameter",
-  "ARRESTERTABLE":"Arrester Table"
+  "ARRESTERTABLE":"Arrester Table",
+  "REMOVEVALIDATIONMESSAGE":"Please remove validation error(s)"
 }
