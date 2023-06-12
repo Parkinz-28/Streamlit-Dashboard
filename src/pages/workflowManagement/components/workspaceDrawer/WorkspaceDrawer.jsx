@@ -143,7 +143,6 @@ const WorkspaceDrawer = (props) => {
     handleDragEnd,
     tooltipVisibility,
     setTooltipVisibility,
-    workSpaceSliceInfo,
     setSearchFilter,
     searchFilter,
   } = useWorkSpaceDrawer(props);

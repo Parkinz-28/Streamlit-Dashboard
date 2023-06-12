@@ -31,7 +31,7 @@ const useWorkSpaceDrawer = (props) => {
   const handleDragEnd = () => {
     setTooltipVisibility(false);
   }
-  return { handleCloseDrawer, resourceData, resourceLoading, onDragStart, handleDragEnd, tooltipVisibility, setTooltipVisibility, workSpaceSliceInfo, searchFilter,
-    setSearchFilter, };
+  return { handleCloseDrawer, resourceData, resourceLoading, onDragStart, handleDragEnd, tooltipVisibility, setTooltipVisibility, searchFilter,
+    setSearchFilter };
 };
 export default useWorkSpaceDrawer;
