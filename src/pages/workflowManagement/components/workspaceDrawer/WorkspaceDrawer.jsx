@@ -182,7 +182,7 @@ const WorkspaceDrawer = (props) => {
                 />
               </HvTooltip>
             </div>
-            {/* This is Removed the search textbox
+            {/* Hiding the search box and it
             it will used in feature.
             <HvInput
                 className={appStyles.inputDefaultStyle}
