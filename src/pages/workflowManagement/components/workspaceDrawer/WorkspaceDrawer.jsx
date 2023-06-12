@@ -143,7 +143,8 @@ const WorkspaceDrawer = (props) => {
     handleDragEnd,
     tooltipVisibility,
     setTooltipVisibility,
-    workSpaceSliceInfo,
+    setSearchFilter,
+    searchFilter,
   } = useWorkSpaceDrawer(props);
   const aggregatorNode = props?.nodes?.filter((item) => {
     return item?.data?.taskType === AGGREGATOR[1];
@@ -180,12 +181,17 @@ const WorkspaceDrawer = (props) => {
                 />
               </HvTooltip>
             </div>
+            {/* Hiding the search box and it
+            it will used in feature.
             <HvInput
               className={appStyles.inputDefaultStyle}
               type="search"
               aria-label="Select country"
               placeholder="Search"
-            />
+              onChange={(e) => {
+                setSearchFilter(e.target.value);
+              }}
+            /> */}
             <HvContainer className={classes.drawerContent}>
               {Object.keys(resourceData).length !== 0 &&
                 Object.values(resourceData.view_study_groups).map(
@@ -203,7 +209,15 @@ const WorkspaceDrawer = (props) => {
                         className={classes.listPostion}
                       >
                         {data?.tasks?.length !== 0 ? (
-                          data?.tasks?.map((insideData) => (
+                        data?.tasks?.filter((insideData) => {
+                        if (searchFilter !== "" && searchFilter !== null && searchFilter !== undefined) {
+                        if (insideData?.task_name?.toLowerCase().includes(searchFilter.toLowerCase())) {
+                        return insideData;
+                        }
+                        } else {
+                            return insideData;
+                          }
+                            }).map((insideData) => (
                             <>
                               <HvListItem
                                 draggable

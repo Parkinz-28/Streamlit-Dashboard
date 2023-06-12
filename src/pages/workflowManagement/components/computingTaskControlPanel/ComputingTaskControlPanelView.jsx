@@ -704,7 +704,9 @@ function ComputingTaskControlPanelView(props) {
                           {t("ARRESTERTABLE")}
                         </HvButton>
                       )}
-                    <Search className={classes.marginAlign} />
+                    {/* Hiding the search icon and it
+                        it will used in feature. 
+                    <Search className={classes.marginAlign} /> */}
                   </div>
                 </div>
                 <div
@@ -767,7 +769,9 @@ function ComputingTaskControlPanelView(props) {
                         </HvTypography>
                       </div>
                     )}
-                    <Search className={classes.alignRight} />
+                    {/* Hiding the search icon and it
+                        it will used in feature.
+                    <Search className={classes.alignRight} /> */}
                   </div>
                 </div>
                 <div className={classes.inputOutputContent}>
