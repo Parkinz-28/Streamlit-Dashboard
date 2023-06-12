@@ -147,11 +147,11 @@ const useArresterTable = (props) => {
    * on Insert Value Click
    */
   const onInsertValuesClick = () => {
-    if (!selectedArresterTableRecord) {
+    if (Object.keys(selectedArresterTableRecord).length === 0) {
       dispatch(setShowValidationError(true));
       return;
     }
-    if (selectedArresterTableRecord) {
+    if (Object.keys(selectedArresterTableRecord).length > 0) {
       dispatch(addArresterTableRecord());
       dispatch(setToggleTableArresterWindow(false));
       dispatch(setIsDirtyArresterTable(false));

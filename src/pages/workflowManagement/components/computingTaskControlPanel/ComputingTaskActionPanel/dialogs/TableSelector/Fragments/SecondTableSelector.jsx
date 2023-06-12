@@ -236,7 +236,7 @@ const SecondTableSelector = (props) => {
   const insertValueToggle = useSelector(
     (store) => store.arresterTableStore.insertValueToggle
   );
-  const getArresterTableData = generateArresterData?.arrester_table;
+  const getArresterTableData = generateArresterData?.Arrester_Table;
   const [data, setData] = useState();
   const dispatch = useDispatch();
   const [headerValues, setHeaderValues] = useState();
@@ -255,10 +255,10 @@ const SecondTableSelector = (props) => {
   useEffect(() => {
     if (
       getArresterTableData &&
-      generateArresterData?.arrester_table?.length > 0
+      generateArresterData?.Arrester_Table?.length > 0
     ) {
-      setData([...generateArresterData?.arrester_table]);
-      setHeaderValues(Object.keys(generateArresterData.arrester_table[0]));
+      setData([...generateArresterData?.Arrester_Table]);
+      setHeaderValues(Object.keys(generateArresterData.Arrester_Table[0]));
       if (generateArresterData.hasOwnProperty(t("UREFMIN"))) {
         setUrefMin(generateArresterData?.Urefmin);
       } else {
