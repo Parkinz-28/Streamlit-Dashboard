@@ -11,7 +11,10 @@ import {
   updateArresterInputValue,
   updateCurrentSharingParams,
   updateSiplandLiplParams,
-  setToggleTableArresterWindow
+  setToggleTableArresterWindow,
+  resetSelectedRecord,
+  setIsGeneralInputsError,
+  resetGeneralData
 } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { getArresterData } from "../../../../../../../core/services/executionService/ArresterUtils";
@@ -27,6 +30,7 @@ import {
   processObjectToArray,
 } from "core/utilities/arresterTableUtilities";
 import { setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { t } from "i18next";
 
 const useArresterTable = (props) => {
   const { instance } = useMsal();
@@ -52,17 +56,21 @@ const useArresterTable = (props) => {
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
   );
-  const generateArresterData = useSelector(
-    (store) => store.arresterTableStore.generateArresterData
-  );
+  const isGeneralInputsError = useSelector((store) => store.arresterTableStore.isGeneralInputsError);
   const dispatch = useDispatch();
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [showCurrentSharing, setShowCurrentSharing] = useState(false);
   const [energyFactor, setEnergyFactor] = useState("");
   var parameters = processObjectToArray(arrestInputJSON);
+
   //This function is to check validation of each parameter in the First Table Arrester
   const checkValidationRules = (item, index) => {
     let errors = getValidationRuleErrors(item);
+    if(errors && errors.length > 0) {
+      dispatch(setIsGeneralInputsError(true));
+    }else{
+      dispatch(setIsGeneralInputsError(false));
+    }
     dispatch(
       setArresterErrorMessage({ object: parameters[index], isError: errors })
     );
@@ -100,9 +108,10 @@ const useArresterTable = (props) => {
   //This function is to send the flattenJson to payload and get the response from api
   const onGenerateClick = () => {
     let isError = false;
-    let payload = flattenJSON(arrestInputJSON, filter, isError);
-    if (!isError) {
+    let payload = flattenJSON(arrestInputJSON, isError);
+    if (!isGeneralInputsError) {
       dispatch(setInsertValueButtonDisable(false));
+      getFilterdData(arrestInputJSON, filter);
       getFilterdData(siplandliplinputs, filter);
       dispatch(setCurrentSharingParams(filter));
       getToken(instance, pythonUtilityApiRequest).then((data) => {
@@ -119,6 +128,10 @@ const useArresterTable = (props) => {
           }
         });
       });
+    }else{
+      setVariant(ERROR);
+      setSnackMessage(t("REMOVEVALIDATIONMESSAGE"));
+      setOpenSnack(true);
     }
   };
 
@@ -139,9 +152,9 @@ const useArresterTable = (props) => {
       return;
     }
     if (selectedArresterTableRecord) {
-      props.setInputMetaData({...props.inputMetaData,arresterData:generateArresterData});
       dispatch(addArresterTableRecord());
       dispatch(setToggleTableArresterWindow(false));
+      dispatch(setIsDirtyArresterTable(false));
       props.setIsDirty(true);
       dispatch(setControlPanelStatus(true));
       props.handleArresterTableDialogPopup();
@@ -160,11 +173,13 @@ const useArresterTable = (props) => {
 
   //this function is to close the confirmation pop up when OK button is clicked
   const onConfirmationClick = () => {
+    dispatch(resetGeneralData());
     dispatch(setIsDirtyArresterTable(false));
     dispatch(setToggleTableArresterWindow(false));
     props.handleArresterTableDialogPopup();
   };
   const handleCurrentSharing = () => {
+    dispatch(resetSelectedRecord());
     setShowCurrentSharing(true);
   };
   const handleCloseCurrentSharing = () => {

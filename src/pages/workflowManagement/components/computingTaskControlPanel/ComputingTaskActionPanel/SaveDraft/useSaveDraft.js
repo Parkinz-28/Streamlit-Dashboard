@@ -32,7 +32,7 @@ const useSaveDraft = (props) => {
 
   useEffect(() => {
     if (props.saveButtonStatus && props.isDirty) {
-      saveApiHandler()
+      saveApiHandler();
     }
     if (workSpaceSliceInfo?.saveDraftFunction === null) {
       dispatch(saveDraftFunction(simulateDraftButtonClickEvent));
@@ -52,7 +52,8 @@ const useSaveDraft = (props) => {
         input_metadata: props?.inputMetaData ? props?.inputMetaData : {}
       }
     }).then(async res => {
-      dispatch(getInitialEdges(workSpaceSliceInfo?.reactFlowInstance?.getEdges()))
+      dispatch(getInitialEdges(workSpaceSliceInfo?.reactFlowInstance?.getEdges()));
+      props.handleSaveDraftResponse(res);
       setVariant(SUCCESS);
       setSnackMessage(t("SaveDraftMessage"));
       setOpenSnack(true)

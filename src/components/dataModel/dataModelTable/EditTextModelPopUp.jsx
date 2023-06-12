@@ -134,23 +134,21 @@ const EditTextModelPopUp = (props) => {
               }
               name="body"
               readOnly={disableTextArea || props.type === OUTPUT}
-              defaultValue={value}
+              defaultValue={ props.editInputInfo?.value_type !== "object"? value : JSON.stringify(JSON.parse(value.toString()), null, 2)}
               rows={6}
             />
           </form>
         </HvDialogContent>
-        {!props.isProjectArchived && !props.editInputInfo?.isVectorGenerated && props.editInputInfo?.value_type !== "object" ? (
+        {!props.isProjectArchived &&
+        !props.editInputInfo?.isVectorGenerated &&
+        props.editInputInfo?.value_type !== "object" ? (
           <HvDialogActions className={styling.dialogAction}>
             <HvButton
               className={styling.okBtnStyle}
               type="submit"
               form="dialog-form"
               category="ghost"
-              disabled={
-                isexcutionSuccessorFailed || props.type === OUTPUT
-                  ? true
-                  : false
-              }
+              disabled={disableTextArea || props.type === OUTPUT ? true : false}
             >
               {t("OK")}
             </HvButton>

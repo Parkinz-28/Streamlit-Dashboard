@@ -62,6 +62,7 @@ const useAggregatorPanel = (props) => {
   const [isMDSstatus, setIsMDSstatus] = useState(false);
   const [deviationFlag, setDeviationFlag] = useState(false);
   const [openDeviationview, setOpenDeviationview] = useState(false);
+  const [loader, setLoader] = useState(false);
 
   const getParameterData = () => {
     getAggregatorData(
@@ -73,31 +74,28 @@ const useAggregatorPanel = (props) => {
       {
         fetchPolicy: "network-only",
       }
-    )
-      .then((res) => {
-        if (
-          res?.data?.get_task_instance_data?.length !== 0 &&
-          res?.data?.get_task_instance_data?.length !== undefined
-        ) {
-          let isVector =
-            res?.data?.get_task_instance_data[0].is_vector_validation;
-          setModelData({
-            input: res.data.get_task_instance_data[0].publish_output_jsonb,
-          });
-          setShowError(false);
-          setIsVectorValidationRequired(isVector);
-          setInputMetaData(
-            res?.data?.get_task_instance_data[0]?.publish_output_metadata || {}
-          );
-          setReleaseNotesApi(
-            res?.data?.get_task_instance_data[0]?.release_notes
-          );
-          setStatus(res?.data?.get_task_instance_data[0]?.output_status);
-          setIsMDSstatus(
-            res?.data?.get_task_instance_data[0]?.is_current_published
-          );
-        }
-      });
+    ).then((res) => {
+      if (
+        res?.data?.get_task_instance_data?.length !== 0 &&
+        res?.data?.get_task_instance_data?.length !== undefined
+      ) {
+        let isVector =
+          res?.data?.get_task_instance_data[0].is_vector_validation;
+        setModelData({
+          input: res.data.get_task_instance_data[0].publish_output_jsonb,
+        });
+        setShowError(false);
+        setIsVectorValidationRequired(isVector);
+        setInputMetaData(
+          res?.data?.get_task_instance_data[0]?.publish_output_metadata || {}
+        );
+        setReleaseNotesApi(res?.data?.get_task_instance_data[0]?.release_notes);
+        setStatus(res?.data?.get_task_instance_data[0]?.output_status);
+        setIsMDSstatus(
+          res?.data?.get_task_instance_data[0]?.is_current_published
+        );
+      }
+    });
   };
 
   useEffect(() => {
@@ -126,7 +124,6 @@ const useAggregatorPanel = (props) => {
     if (errorCounter === 0) {
       setReleaseNotes("");
       setPublishDialog(true);
-      props.handleSaveClick();
     }
   };
 
@@ -217,6 +214,10 @@ const useAggregatorPanel = (props) => {
   };
 
   const publishApiCall = () => {
+    setPublishDialog(false);
+    if (!props.saveButton || !workSpaceSliceInfo?.saveDraftAggregator) {
+      props.handleSaveClick();
+    }
     let metaData = formatInputMetaData(inputMetaData);
     var cleanedInputData = cleanInput(
       JSON.parse(JSON.stringify(modelData.input))
@@ -236,7 +237,6 @@ const useAggregatorPanel = (props) => {
       }
     )
       .then((res) => {
-        setPublishDialog(false);
         dispatch(setSaveDraftAggregator(false));
         setTimeout(() => {
           dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
@@ -245,6 +245,9 @@ const useAggregatorPanel = (props) => {
         setVariant(SUCCESS);
         setSnackMessage(t("publishDraft"));
         setOpenSnack(true);
+        setTimeout(() => {
+          setLoader(false);
+        }, 50);
       })
       .catch((error) => {
         setReleaseNotes("");
@@ -256,6 +259,7 @@ const useAggregatorPanel = (props) => {
     if (deviationFlag) {
       setOpenDeviationview(true);
     } else {
+      setLoader(true);
       publishApiCall();
     }
   };
@@ -298,6 +302,7 @@ const useAggregatorPanel = (props) => {
     status,
     releaseNotesApi,
     setOpenDeviationview,
+    loader,
   };
 };
 

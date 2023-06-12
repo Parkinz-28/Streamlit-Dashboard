@@ -5,6 +5,7 @@ import { useDispatch } from "react-redux";
 import { setControlPanelStatus } from "../../useWorkspaceManagementSlice";
 import { isFloatNumber, isValidComplexNumber } from "core/utilities/dataModelUtilities";
 import { useTranslation } from 'react-i18next';
+import { taskExecutionStatus } from "core/enums";
 
 const useVectorGenerator = (props) => {
     const dispatch = useDispatch();
@@ -91,7 +92,7 @@ const useVectorGenerator = (props) => {
             props.setInputMetaData(updatedInputMetaData);
             props.setVectorResults(generatedVectorValues);
             props.handleShowHideVectorGenerator(false);
-            if (isFormDirty && generatedVectorValues.length) {
+            if (isFormDirty && (generatedVectorValues.length || props.executionStatus === taskExecutionStatus.Draft)) {
                 handleIsDirty();
             }
         }
