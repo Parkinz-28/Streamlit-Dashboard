@@ -183,7 +183,7 @@ const WorkspaceDrawer = (props) => {
               </HvTooltip>
             </div>
             {/* Hiding the search box and it
-            it will used in feature. */}
+            it will used in feature.
             <HvInput
               className={appStyles.inputDefaultStyle}
               type="search"
@@ -192,7 +192,7 @@ const WorkspaceDrawer = (props) => {
               onChange={(e) => {
                 setSearchFilter(e.target.value);
               }}
-            />
+            /> */}
             <HvContainer className={classes.drawerContent}>
               {Object.keys(resourceData).length !== 0 &&
                 Object.values(resourceData.view_study_groups).map(
