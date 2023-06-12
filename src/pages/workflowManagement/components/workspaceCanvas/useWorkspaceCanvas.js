@@ -128,6 +128,7 @@ const useWorkspaceCanvas = (props) => {
   const [contextEvent, setContextEvent] = useState();
   const [isSelectedNode, setIsSelectedNode] = useState("");
   const [isAggregatorPanelOpen, setAggregatorPanel] = useState(false);
+  const [searchFilter, setSearchFilter] = useState("");
 
   const initialClickedData = {
     isDrawerClicked: false,
@@ -1818,6 +1819,8 @@ const useWorkspaceCanvas = (props) => {
     creteDynamicAggIntNodes,
     studyShortName,
     closAggregatorPanel,
+    searchFilter,
+    setSearchFilter,
   };
 };
 
