@@ -151,10 +151,11 @@ const useComputingTaskControlPanel = (props) => {
         postFormulaExecutionRequest(token, payload)
           .then((res) => {
             dispatch(displayFormulaIcon(true))
+            dispatch(resetSiplLiplValues())
             res.data?.success?.map((e,index)=> e?.expression !== null && dispatch(
               updateExpressionValue({
                 Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
-                key: e?.expression !== "" ? e?.expression : index === 0 ? SIPL : LIPL,
+                key: e?.expression,
                 errorMessage: e?.error === NULL_BINDING ? null : e?.error,
               })
             ))
