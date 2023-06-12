@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux';
 
 const useWorkSpaceDrawer = (props) => {
   const [tooltipVisibility, setTooltipVisibility] = useState(true);
+  const [searchFilter, setSearchFilter] = useState("");
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const { loading: resourceLoading, error: resourceError, data: resourceData = {} } = useQuery(GET_RESOURCE_BY_STUDYID, {
     variables:
@@ -30,6 +31,7 @@ const useWorkSpaceDrawer = (props) => {
   const handleDragEnd = () => {
     setTooltipVisibility(false);
   }
-  return { handleCloseDrawer, resourceData, resourceLoading, onDragStart, handleDragEnd, tooltipVisibility, setTooltipVisibility, workSpaceSliceInfo };
+  return { handleCloseDrawer, resourceData, resourceLoading, onDragStart, handleDragEnd, tooltipVisibility, setTooltipVisibility, workSpaceSliceInfo, searchFilter,
+    setSearchFilter, };
 };
 export default useWorkSpaceDrawer;
