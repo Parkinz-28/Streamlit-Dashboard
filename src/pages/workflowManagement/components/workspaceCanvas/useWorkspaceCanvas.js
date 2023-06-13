@@ -1818,6 +1818,7 @@ const useWorkspaceCanvas = (props) => {
     creteDynamicAggIntNodes,
     studyShortName,
     closAggregatorPanel,
+    openIntregtorDrawer
   };
 };
 

@@ -183,6 +183,7 @@ const useFormulasDialog = (props) => {
         const token = data?.accessToken;
         postFormulaExecutionRequest(token, payload)
           .then((res) => {
+            dispatch(resetSiplLiplValues())
             res.data?.success?.map((e)=> e?.expression !== null && e?.formula !== null && e?.error !== "" && e?.error !== NULL_BINDING && expressionErrorArray.push(e.error));
             res.data?.success?.map((e)=> e?.expression !== null && dispatch(
               updateExpressionValue({
@@ -428,7 +429,7 @@ const useFormulasDialog = (props) => {
 
   const handleBindingNavigation = (index) => {
     setEditOrDeleteIndex(index);
-    if (formulaDirtyPopup) {
+    if (formulaDirtyPopup || props.isDirty) {
       setOpenConfirmationDialog(true);
     } else {
       closingBindingPopup(index);
@@ -444,6 +445,7 @@ const useFormulasDialog = (props) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
     props.setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    props.setIsDirty(false)
     props.setShowFormulaDialog(false);
     setEditOrDeleteIndex(-1);
   };

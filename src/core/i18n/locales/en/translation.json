@@ -181,7 +181,7 @@
   "RemovingMembersProject": "REVOKE_PROJECT_ROLES",
   "NewProjectCreator": "NEW_PROJECT",
   "DataModelParametersDuplicateGroup": "Group must be unique.",
-  "MinStationRequiredMsg": "A minimum of 2 stations is required",
+  "MinStationRequiredMsg": "A minimum of 1 station is required",
   "NoTaskFound": "There are no tasks found in group",
   "version": "Version",
   "TaskDrawer": "Task Drawer",
@@ -365,5 +365,7 @@
   "FailedAPI": "API Failed",
   "SELECTATLEASTONEPARAMETER":"Select atleast one parameter",
   "ARRESTERTABLE":"Arrester Table",
-  "REMOVEVALIDATIONMESSAGE":"Please remove validation error(s)"
+  "REMOVEVALIDATIONMESSAGE":"Please remove validation error(s)",
+  "DISALLOWEDNAME": "Name contains forbidden pattern - start with 'From' or ending with 'Out' is disallowed.",
+  "OUT": "out"
 }

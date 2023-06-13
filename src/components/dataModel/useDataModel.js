@@ -127,11 +127,8 @@ const useDataModel = (props) => {
         let isEnableTextbox = isEnabledTextBox(prop);
         if (isEnableTextbox) {
           if (prop.isFormulaGenerated) {
-            const keys = prop.path?.split(".");
-            if (keys.length > 1) {
-              const splitKey = keys?.splice(1, 1)?.pop();
-              prop.value = formulaExpressionValues[splitKey]?.value;
-            }
+            const [output, keys, exp] = prop.path?.split(".");
+            prop.value = formulaExpressionValues[keys]?.value?.toString();
           }
           if (prop?.isBinding) {
             prop.value = resolveAlias(prop?.value, props.inputMetaData?.aliases)

@@ -478,7 +478,7 @@ function CreateNewProject(props) {
             >
               {t("AddStation")}
             </HvButton>
-            {stationCount < 2 ? (
+            {stationCount < 1 ? (
               <HvPanel className={styling.errorStyle}>
                 <Fail></Fail>
                 <HvTypography>{t("MinStationRequiredMsg")}</HvTypography>

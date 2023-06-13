@@ -20,8 +20,10 @@ const useWorkspaceIntegratorDrawer = (props) => {
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
 
   useEffect(() => {
+    if(props.openIntregtorDrawer){
     getIntegratorData();
-  }, [props?.selectedInegratorBtnData?.study_id]);
+    }
+  }, [props?.selectedInegratorBtnData?.study_id, props.openIntregtorDrawer]);
 
   /**
    * Get integrator data on click function

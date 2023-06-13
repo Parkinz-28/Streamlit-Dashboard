@@ -325,7 +325,7 @@ const FormulasDialog = (props) => {
                   className={classes.bindingTextStyles}
                 >
                   <HvOverflowTooltip
-                    data={resolveAlias(e.value, props.inputMetaData.aliases)}
+                    data={resolveAlias(e.value, props.inputMetaData.aliases) === null ? '--' : resolveAlias(e.value, props.inputMetaData.aliases)}
                   />
                 </HvTypography>
               ) : (
@@ -378,7 +378,6 @@ const FormulasDialog = (props) => {
   };
 
   const siplAndLiplDisplay = (data, key) => {
-    const displayValue = data[key]?.value
     return (
       <div>
         <HvGrid container id={key} spacing={0} style={{ paddingTop: 10 }}>
@@ -418,14 +417,14 @@ const FormulasDialog = (props) => {
             xs={1}
             className={classes.bindingIconStyles}
             style={{
-              backgroundColor: `${displayValue
+              backgroundColor: `${data[key]?.value !== null
                 ? theme.hv.palette.semantic.sema7
                 : theme.hv.palette.accent.acce7
                 }`,
             }}
           >
             <HvButton icon disabled>
-              {displayValue ? (
+              {data[key]?.value !== null ? (
                 <img src={ICONS.FORMULAICONEXECUTED} />
               ) : (
                 <img src={ICONS.FORMULAICON} />
@@ -433,12 +432,12 @@ const FormulasDialog = (props) => {
             </HvButton>
           </HvGrid>
           <HvGrid item xs={3}>
-            {displayValue ? (
+            {data[key]?.value !== null ? (
               <HvTypography
                 variant="link"
                 className={classes.bindingTextStyles}
               >
-                <HvOverflowTooltip data={displayValue} />
+                <HvOverflowTooltip data={data[key]?.value} />
               </HvTypography>
             ) : (
               <HvTypography
