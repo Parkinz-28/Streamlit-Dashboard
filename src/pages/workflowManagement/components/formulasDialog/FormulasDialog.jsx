@@ -325,7 +325,7 @@ const FormulasDialog = (props) => {
                   className={classes.bindingTextStyles}
                 >
                   <HvOverflowTooltip
-                    data={resolveAlias(e.value, props.inputMetaData.aliases)}
+                    data={resolveAlias(e.value, props.inputMetaData.aliases) === null ? '--' : resolveAlias(e.value, props.inputMetaData.aliases)}
                   />
                 </HvTypography>
               ) : (
