@@ -28,7 +28,8 @@ import {
   MIN_CHAR_OUTPUT_LIMIT_DMT,
   STRING,
   UNIT_CONVERSION,
-  VALUE
+  VALUE,
+  OBJECT
 } from "../../core/constants";
 import { ICONS } from "../../assets/icons/icons";
 import { displayArrayToVector } from "core/utilities/misc";
@@ -46,6 +47,7 @@ import PropTypes from "prop-types";
 import { useSelector, useDispatch } from "react-redux";
 import ArresterTable from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
 import { setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
 
 function DataModelTable(props) {
   const { t } = useTranslation();
@@ -90,7 +92,8 @@ function DataModelTable(props) {
     onEditBindingHandler,
     onDeleteBindingHandler,
     formulaExpressionValues,
-    generateArresterData
+    generateArresterData,
+    isLoading
   } = useDataModel(props);
 
   const workSpaceSliceInfo = useSelector(
@@ -532,7 +535,14 @@ function DataModelTable(props) {
                           parameter?.value?.value == null ||
                             parameter?.value?.value == "" ? (
                             ""
-                          ) : (
+                          ) : parameter.value.value_type === OBJECT ? 
+                              (
+                                <HvTypography>
+                                {orderSelectedObject(JSON.parse(parameter?.value?.value.toString()))}
+                              </HvTypography>
+                              )
+                          :
+                          (
                             <HvTypography>
                               {parameter?.value?.value}
                             </HvTypography>
@@ -547,11 +557,11 @@ function DataModelTable(props) {
                           id={parameter?.path?.split(".")[1] + "-input1"}
                           value={
                             tempText.groupIndex === groupIndex &&
-                              tempText.index === index
+                              tempText.index === index && parameter.value.value_type !== OBJECT
                               ? displayArrayToVector(tempText.value)
-                              : displayArrayToVector(parameter?.value?.value)
+                              : parameter.value.value_type === OBJECT? orderSelectedObject(JSON.parse(parameter?.value?.value.toString())) : displayArrayToVector(parameter?.value?.value)
                           }
-                          defaultValue={parameter?.value?.value}
+                          defaultValue={parameter.value.value_type === OBJECT? orderSelectedObject(JSON.parse(parameter?.value?.value)):parameter?.value?.value}
                           className={`${styling.modelInputStyle} ${props.isIntregrator
                             ? styling.modelInputStyleInt
                             : ""
@@ -1664,7 +1674,9 @@ function DataModelTable(props) {
        isProjectArchived={props.isProjectArchived} 
        inputMetaData={props.inputMetaData}  
        setInputMetaData={ props.setInputMetaData} 
-       setIsDirty={props.setIsDirty}/>
+       setIsDirty={props.setIsDirty}
+       isLoading={isLoading}
+       />
        }
       <SnackBarView
         openSnack={openSnack}

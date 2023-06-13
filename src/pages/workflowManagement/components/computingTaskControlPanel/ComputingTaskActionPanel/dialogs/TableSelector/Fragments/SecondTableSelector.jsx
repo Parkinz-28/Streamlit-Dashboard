@@ -27,6 +27,7 @@ import {
   HvWarningText,
   HvTooltip,
   useHvRowSelection,
+  HvLoading,
 } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "assets/icons/icons";
 import { checkEmptyval } from "../CurrentSharing/CurrentSharingUtils";
@@ -224,6 +225,12 @@ const useStyles = makeStyles((theme) => ({
       top: 7,
     },
   },
+  loaderStyle:{
+    height: '200px',
+    alignItems: 'center',
+    display: 'flex',
+    justifyContent: 'center',
+  }
 }));
 const SecondTableSelector = (props) => {
   const classes = useStyles();
@@ -511,8 +518,9 @@ const SecondTableSelector = (props) => {
           <HvWarningText isVisible={true}>
             {t("SelectionIsMandatory")}
           </HvWarningText>
-        </div>
-      )}
+        </div>)}
+      { !props?.isLoading ?
+      <>
       {!insertValueToggle && generateArresterData ? (
         <>
           <HvTableContainer style={{ maxHeight: 200 }}>
@@ -573,6 +581,10 @@ const SecondTableSelector = (props) => {
           </HvButton>
         </div>
       )}
+      </>
+      : <div className={classes.loaderStyle}>
+        <HvLoading></HvLoading>
+      </div>}
     </div>
   );
 };

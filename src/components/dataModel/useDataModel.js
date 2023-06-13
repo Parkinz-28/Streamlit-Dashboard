@@ -43,6 +43,7 @@ const useDataModel = (props) => {
 
   let isVectorSizeErrorFound = false;
 
+  const [isLoading,setIsLoading] = useState(false);
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const general_inputs = useSelector((store) => store.arresterTableStore.controlPanelData?.input?.general_inputs);
@@ -508,14 +509,17 @@ const useDataModel = (props) => {
 
   const generateArresterData = () => {
    let payload = flattenJSON(general_inputs);
+   setIsLoading(true);
     getToken(instance, pythonUtilityApiRequest).then((data) => {
       let token = data?.accessToken;
       getArresterData(token, payload).then((response) => {
         if (response?.data?.error) {
+          setIsLoading(false);
           setVariant(ERROR);
           setSnackMessage(response?.data?.error);
           setOpenSnack(true);
         } else {
+          setIsLoading(false);
           let arresterTable = response?.data;
           dispatch(setGenerateArresterData(arresterTable));
           dispatch(setToggleTableArresterWindow(true));
@@ -568,7 +572,8 @@ const useDataModel = (props) => {
     onEditBindingHandler,
     onDeleteBindingHandler,
     formulaExpressionValues,
-    generateArresterData
+    generateArresterData,
+    isLoading
   };
 };
 

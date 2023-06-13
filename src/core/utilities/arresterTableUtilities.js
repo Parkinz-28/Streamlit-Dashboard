@@ -58,3 +58,13 @@ export const processObjectToArray = (modelData) => {
 export const arresterTaskIdExists = (groupId) => {
   return AC_DC_ARRESTOR_GROUP_IDS.includes(groupId)
 }
+
+export const orderSelectedObject = (object) => {
+  let sortKeys = Object.keys(object);
+  sortKeys.sort();
+  let temp_obj = {};
+  for (let key of sortKeys) {
+    temp_obj[key] = object[key]
+ }
+ return JSON.stringify(temp_obj);
+}

@@ -56,6 +56,7 @@ const useArresterTable = (props) => {
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
   );
+  const [isLoading,setIsLoading] = useState(false);
   const isGeneralInputsError = useSelector((store) => store.arresterTableStore.isGeneralInputsError);
   const dispatch = useDispatch();
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
@@ -110,6 +111,7 @@ const useArresterTable = (props) => {
     let isError = false;
     let payload = flattenJSON(arrestInputJSON, isError);
     if (!isGeneralInputsError) {
+      setIsLoading(true);
       dispatch(setInsertValueButtonDisable(false));
       getFilterdData(arrestInputJSON, filter);
       getFilterdData(siplandliplinputs, filter);
@@ -118,10 +120,12 @@ const useArresterTable = (props) => {
         let token = data?.accessToken;
         getArresterData(token, payload).then((response) => {
           if (response?.data?.error) {
+            setIsLoading(false);
             setVariant(ERROR);
             setSnackMessage(response?.data?.error);
             setOpenSnack(true);
           } else {
+            setIsLoading(false);
             let arresterTable = response?.data;
             dispatch(setGenerateArresterData(arresterTable));
             dispatch(setToggleTableArresterWindow(true));
@@ -215,6 +219,7 @@ const useArresterTable = (props) => {
     energyFactor,
     onEdit,
     onInsertValuesClick,
+    isLoading
   };
 };
 export default useArresterTable;

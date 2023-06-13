@@ -11,7 +11,8 @@ import {
   HvDialogActions,
 } from "@hitachivantara/uikit-react-core";
 import { taskExecutionStatus } from "../../../core/enums";
-import { OUTPUT } from "../../../core/constants";
+import { ARRAY, OBJECT, OUTPUT } from "../../../core/constants";
+import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
     "& .HvDialog-paper": {
@@ -52,14 +53,16 @@ const EditTextModelPopUp = (props) => {
   const values = Object.values(objStr); // Get an array of the object's values
   const joinedValues = values.join(";");
   const value =
-    props?.editInputInfo?.value !== "" && props?.editInputInfo?.value !== null
+    props?.editInputInfo?.value !== "" && props?.editInputInfo?.value !== null && props?.editInputInfo?.value_type !== OBJECT
       ? props?.editInputInfo?.value &&
-        typeof props?.editInputInfo?.value != "array"
+        typeof props?.editInputInfo?.value != ARRAY
         ? props?.editInputInfo?.value
             .toString()
             .replace(/\r?\n?/g, "")
             .replace(/;/g, ";\n")
         : joinedValues
+      :  props?.editInputInfo?.value_type === OBJECT ? 
+      orderSelectedObject(JSON.parse(props?.editInputInfo?.value.toString())) 
       : "";
   let isexcutionSuccessorFailed =
     props.executionStatus === taskExecutionStatus.Success ||
