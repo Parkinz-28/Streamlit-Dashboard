@@ -24,7 +24,7 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     display: "flex",
     justifyContent: "center",
-    backgroundColor: theme.hv.palette.atmosphere.atmo8,
+    backgroundColor: theme.hv.palette.semantic.sema7,
     textDecoration: "none",
     height: "34px",
   },
