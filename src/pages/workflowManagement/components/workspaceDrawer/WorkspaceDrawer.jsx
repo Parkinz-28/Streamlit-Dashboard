@@ -52,6 +52,7 @@ const useStyles = makeStyles((theme) => ({
   listStyle: {
     height: "60px",
     margin: "4px",
+    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     "&:focus": {
       background: `${theme.hv.palette.atmosphere.atmo1}`,
       boxShadow: `0 0 0 1px ${theme.hv.viz.palette.categorical.cviz16}, 0 0 0 4px rgba(29,155,209,.3)`,
@@ -209,111 +210,123 @@ const WorkspaceDrawer = (props) => {
                         className={classes.listPostion}
                       >
                         {data?.tasks?.length !== 0 ? (
-                        data?.tasks?.filter((insideData) => {
-                        if (searchFilter !== "" && searchFilter !== null && searchFilter !== undefined) {
-                        if (insideData?.task_name?.toLowerCase().includes(searchFilter.toLowerCase())) {
-                        return insideData;
-                        }
-                        } else {
-                            return insideData;
-                          }
-                            }).map((insideData) => (
-                            <>
-                              <HvListItem
-                                draggable
-                                startAdornment={
-                                  <img
-                                    src={
-                                      insideData?.task_type === AGGREGATOR[1]
-                                        ? ICONS.AGGNODE
-                                        : insideData?.task_type ===
-                                          INTEGRATOR[1]
-                                        ? ICONS.INTNODE
-                                        : ICONS.COMPUTINGTASK
-                                    }
-                                    className={classes.iconStyle}
-                                  ></img>
+                          data?.tasks
+                            ?.filter((insideData) => {
+                              if (
+                                searchFilter !== "" &&
+                                searchFilter !== null &&
+                                searchFilter !== undefined
+                              ) {
+                                if (
+                                  insideData?.task_name
+                                    ?.toLowerCase()
+                                    .includes(searchFilter.toLowerCase())
+                                ) {
+                                  return insideData;
                                 }
-                                onDragStart={(event) => {
-                                  onDragStart(
-                                    event,
-                                    JSON.stringify(insideData)
-                                  );
-                                  handleDragEnd();
-                                }}
-                                className={`${classes.listStyle} ${
-                                  (insideData?.task_type === INTEGRATOR[1] &&
-                                    integratorNode?.length === 1) ||
-                                  (insideData?.task_type === AGGREGATOR[1] &&
-                                    aggregatorNode?.length === 1)
-                                    ? classes.disableNode
-                                    : ""
-                                }`}
-                              >
-                                <HvTooltip
-                                  title={
-                                    insideData.task_name.length >
-                                      MAX_TASK_NAME && (
-                                      <HvTypography>
-                                        {insideData.task_name
-                                          ? insideData.task_name
-                                          : t("NoTaskFound")}
-                                      </HvTypography>
-                                    )
+                              } else {
+                                return insideData;
+                              }
+                            })
+                            .map((insideData) => (
+                              <>
+                                <HvListItem
+                                  draggable
+                                  startAdornment={
+                                    <img
+                                      src={
+                                        insideData?.task_type === AGGREGATOR[1]
+                                          ? ICONS.AGGNODE
+                                          : insideData?.task_type ===
+                                            INTEGRATOR[1]
+                                          ? ICONS.INTNODE
+                                          : ICONS.COMPUTINGTASK
+                                      }
+                                      className={classes.iconStyle}
+                                    ></img>
                                   }
+                                  onDragStart={(event) => {
+                                    onDragStart(
+                                      event,
+                                      JSON.stringify(insideData)
+                                    );
+                                    handleDragEnd();
+                                  }}
+                                  className={`${classes.listStyle} ${
+                                    (insideData?.task_type === INTEGRATOR[1] &&
+                                      integratorNode?.length === 1) ||
+                                    (insideData?.task_type === AGGREGATOR[1] &&
+                                      aggregatorNode?.length === 1)
+                                      ? classes.disableNode
+                                      : ""
+                                  }`}
                                 >
-                                  <HvTypography
-                                    className={`${classes.taskName} ${classes.descriptionStyle}`}
-                                  >
-                                    {insideData.task_name
-                                      ? insideData.task_name
-                                      : t("NoTaskFound")}{" "}
-                                  </HvTypography>
-                                </HvTooltip>
-                                {insideData.description !== "" && (
-                                  <div
-                                    className={classes.descriptionListStyle}
-                                    onMouseMove={() =>
-                                      setTooltipVisibility(true)
+                                  <HvTooltip
+                                    title={
+                                      insideData.task_name.length >
+                                        MAX_TASK_NAME && (
+                                        <HvTypography>
+                                          {insideData.task_name
+                                            ? insideData.task_name
+                                            : t("NoTaskFound")}
+                                        </HvTypography>
+                                      )
                                     }
                                   >
-                                    <HvTooltip
-                                      placement="bottom-start"
-                                      title={
-                                        tooltipVisibility &&
-                                        insideData.description.length >
-                                          MAX_TASK_DESCRIPTION_LENGTH && (
-                                          <HvTypography
-                                            className={classes.descriptionStyle}
-                                          >
-                                            {insideData.description}
-                                          </HvTypography>
-                                        )
+                                    <HvTypography
+                                      className={`${classes.taskName} ${classes.descriptionStyle}`}
+                                    >
+                                      {insideData.task_name
+                                        ? insideData.task_name
+                                        : t("NoTaskFound")}{" "}
+                                    </HvTypography>
+                                  </HvTooltip>
+                                  {insideData.description !== "" && (
+                                    <div
+                                      className={classes.descriptionListStyle}
+                                      onMouseMove={() =>
+                                        setTooltipVisibility(true)
                                       }
                                     >
-                                      <HvTypography
-                                        variant="vizText"
-                                        className={classes.descriptionStyle}
+                                      <HvTooltip
+                                        placement="bottom-start"
+                                        title={
+                                          tooltipVisibility &&
+                                          insideData.description.length >
+                                            MAX_TASK_DESCRIPTION_LENGTH && (
+                                            <HvTypography
+                                              className={
+                                                classes.descriptionStyle
+                                              }
+                                            >
+                                              {insideData.description}
+                                            </HvTypography>
+                                          )
+                                        }
                                       >
-                                        {insideData.description}
-                                      </HvTypography>
-                                    </HvTooltip>
-                                  </div>
-                                )}
-                                <HvTypography
-                                  variant="normalText"
-                                  className={classes.versionName}
-                                >
-                                  {insideData?.task_type === AGGREGATOR[1] ||
-                                  insideData?.task_type === INTEGRATOR[1]
-                                    ? ""
-                                    : insideData.version
-                                    ? `${t("version")} ${insideData.version}`
-                                    : t("NoTaskFound")}{" "}
-                                </HvTypography>
-                              </HvListItem>
-                            </>
-                          ))
+                                        <HvTypography
+                                          variant="vizText"
+                                          className={classes.descriptionStyle}
+                                        >
+                                          {insideData.description}
+                                        </HvTypography>
+                                      </HvTooltip>
+                                    </div>
+                                  )}
+                                  <HvTypography
+                                    variant="normalText"
+                                    className={classes.versionName}
+                                  >
+                                    {insideData?.task_type === AGGREGATOR[1] ||
+                                    insideData?.task_type === INTEGRATOR[1]
+                                      ? ""
+                                      : insideData.version
+                                      ? `${t("version")} ${insideData.version}`
+                                      : t("NoTaskFound")}{" "}
+                                  </HvTypography>
+                                </HvListItem>
+                              </>
+                            ))
                         ) : (
                           <div className={classes.headerContent}>
                             <Info />
