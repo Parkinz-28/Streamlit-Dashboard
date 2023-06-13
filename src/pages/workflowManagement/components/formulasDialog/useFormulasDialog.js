@@ -183,7 +183,6 @@ const useFormulasDialog = (props) => {
         const token = data?.accessToken;
         postFormulaExecutionRequest(token, payload)
           .then((res) => {
-            dispatch(resetSiplLiplValues())
             res.data?.success?.map((e)=> e?.expression !== null && e?.formula !== null && e?.error !== "" && e?.error !== NULL_BINDING && expressionErrorArray.push(e.error));
             res.data?.success?.map((e)=> e?.expression !== null && dispatch(
               updateExpressionValue({
@@ -229,7 +228,7 @@ const useFormulasDialog = (props) => {
       variables: variablesData,
       expression: expressionData,
     };
-
+    
      getToken(instance, sasApiRequest)
       .then((data) => {
         const token = data?.accessToken;
@@ -448,6 +447,7 @@ const useFormulasDialog = (props) => {
     props.setIsDirty(false)
     props.setShowFormulaDialog(false);
     setEditOrDeleteIndex(-1);
+    dispatch(resetFormulas())
   };
 
   const resetBindingData = () => {

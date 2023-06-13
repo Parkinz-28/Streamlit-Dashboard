@@ -191,7 +191,7 @@ const FormulasDialog = (props) => {
       backgroundColor: theme.hv.palette.accent.acce7,
     },
     variableSectionStyles: {
-      height: "300px",
+      height: "268px",
       overflowX: "hidden",
     },
     actionBarStyles: {
@@ -491,8 +491,11 @@ const FormulasDialog = (props) => {
                   {t("Variables")}
                 </HvTypography>
                 {formulaVariables.length > 0 ? (
-                  <div className={classes.variableSectionStyles}>
+                  <div>
+                    <div className={classes.variableSectionStyles}>
                     {displayVariableInput()}
+                    </div>
+                    <div>
                     <HvButton
                       startIcon={<Add />}
                       variant="secondary"
@@ -506,6 +509,7 @@ const FormulasDialog = (props) => {
                         {`${t("AddVariable")}`}
                       </HvTypography>
                     </HvButton>
+                    </div>
                   </div>
                 ) : (
                   <EmptyVariableInput
