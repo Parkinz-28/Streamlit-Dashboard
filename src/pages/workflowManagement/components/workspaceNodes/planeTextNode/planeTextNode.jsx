@@ -72,6 +72,7 @@ const useStyles = makeStyles((theme) => ({
 const PlaneTextNode = (props) => {
   const { t } = useTranslation();
   const [editText, setEditText] = useState(false);
+  const [disabled, setDisabled] = useState(true);
 
   const onKeyDownInput = (event) => {
     if (event.key === "Enter" || event.key === "Escape") {
@@ -104,7 +105,7 @@ const PlaneTextNode = (props) => {
       <HvTextArea
         id="textArea"
         placeholder={t("AddText")}
-        readOnly={editText}
+        readOnly={props.data.isProjectArchived ? disabled : editText}
         inputRef={inputRef}
         rows={0}
         maxCharQuantity={50}

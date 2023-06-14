@@ -481,9 +481,10 @@ function ComputingTaskControlPanelView(props) {
                   </HvTypography>
                 </HvButton>
               )}
-              {!props.isProjectArchived && !loadingInOut && (
+              {!loadingInOut && (
                 <CalculateButton
                   outputToggle={outputToggle}
+                  disabled={!props.isProjectArchived}
                   inputMetaData={inputMetaData}
                   setIsDirty={props.setIsDirty}
                   setShowOutputToggle={setShowOutputToggle}
@@ -504,6 +505,7 @@ function ComputingTaskControlPanelView(props) {
                   setNewCalculateButtonVisible={setNewCalculateButtonVisible}
                   handlePanelResponseData={handlePanelResponseData}
                   setIsLoading={setIsLoading}
+                  isProjectArchived ={props.isProjectArchived}
                   isDirty={props.isDirty}
                   studyResourceGroupId={
                     props?.node?.data?.study_resource_group_id
