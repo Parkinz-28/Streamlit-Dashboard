@@ -105,7 +105,7 @@ const PlaneTextNode = (props) => {
       <HvTextArea
         id="textArea"
         placeholder={t("AddText")}
-        readOnly={props.data.isProjectArchived ? disabled : editText}
+        readOnly={props.data.isProjectArchived ? true : editText}
         inputRef={inputRef}
         rows={0}
         maxCharQuantity={50}
