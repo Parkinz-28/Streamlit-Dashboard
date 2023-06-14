@@ -72,7 +72,6 @@ const useStyles = makeStyles((theme) => ({
 const PlaneTextNode = (props) => {
   const { t } = useTranslation();
   const [editText, setEditText] = useState(false);
-  const [disabled, setDisabled] = useState(true);
 
   const onKeyDownInput = (event) => {
     if (event.key === "Enter" || event.key === "Escape") {
