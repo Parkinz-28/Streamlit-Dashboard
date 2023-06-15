@@ -50,6 +50,7 @@ import {
   handleEdgesOnEdit,
   setSaveDraftAggregator,
   displayFormulaIcon,
+  handleSaveFunc
 } from "../../useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -343,6 +344,7 @@ const useWorkspaceCanvas = (props) => {
         dispatch(deleteEdgesFunction(deleteNodeConnections));
         dispatch(discardDraftFunction(discardAllEdges));
         dispatch(handleEdgesOnEdit(handleEdgesOnEditDatabinding));
+        dispatch(handleSaveFunc(handleSaveClick))
       });
 
       setnextNodeId(allTaskNodes.nextNodeId);
@@ -1471,49 +1473,76 @@ const useWorkspaceCanvas = (props) => {
   };
 
   const createNodeConnectionForDatabinding = (sourceNodeId, count) => {
+
     //Creating node connections if user try to databind a node, edges will be created
     const allNodes = reactFlowInstance?.getNodes();
 
     const targetNodeId = allNodes?.find((e) => e.selected === true)?.id;
 
-    //creating initial edge object after data binding
-    if (targetNodeId && sourceNodeId) {
-      const newEdgeObject = {
-        id: `t${targetNodeId}-s${sourceNodeId}`,
-        type: CUSTOM_EDGE,
-        count: count ? count : 1,
-        source: sourceNodeId,
-        target: targetNodeId,
-        markerEnd: {
-          type: MarkerType.Arrow,
-          width: "20px",
-          color: theme.hv.palette.accent.acce1,
-          strokeWidth: "3px",
-        },
-      };
+    const multipleNodesSelectedEdges = []
 
-      //find edges are repeating or not
-      const getAllEdges = reactFlowInstance?.getEdges();
-      var foundIds = getAllEdges.filter((x) => x.id === newEdgeObject.id);
-      let repeatedEdge = foundIds[0];
-
-      // if the edge is already there in canvas, in edge data change count to count +1 or else add the newly created edge
-      if (foundIds.length !== 0) {
-        const updatedEdgeObject = {
-          id: repeatedEdge.id,
-          type: repeatedEdge.type,
-          count: +repeatedEdge.count + 1,
-          source: repeatedEdge.source,
-          target: repeatedEdge.target,
-          markerEnd: repeatedEdge.markerEnd,
+    //if multiple node selected create multiple edges
+    if (sourceNodeId && Array.isArray(sourceNodeId)) {
+      sourceNodeId.map((node) => {
+        const newEdgeObject = {
+          id: `t${targetNodeId}-s${node.id}`,
+          type: CUSTOM_EDGE,
+          count: count ? count : 1,
+          source: node.id,
+          target: targetNodeId,
+          markerEnd: {
+            type: MarkerType.Arrow,
+            width: "20px",
+            color: theme.hv.palette.accent.acce1,
+            strokeWidth: "3px",
+          },
         };
-        reactFlowInstance?.setEdges((edges) =>
-          edges.map((edge) =>
-            edge.id === newEdgeObject.id ? updatedEdgeObject : edge
-          )
-        );
-      } else {
-        reactFlowInstance?.addEdges(newEdgeObject);
+        multipleNodesSelectedEdges.push(newEdgeObject)
+      })
+
+      reactFlowInstance?.addEdges(multipleNodesSelectedEdges);
+    } 
+    //If only single node create single edge 
+    else {
+      if (targetNodeId && sourceNodeId) {
+        //creating initial edge object after data binding
+        const newEdgeObject = {
+          id: `t${targetNodeId}-s${sourceNodeId}`,
+          type: CUSTOM_EDGE,
+          count: count ? count : 1,
+          source: sourceNodeId,
+          target: targetNodeId,
+          markerEnd: {
+            type: MarkerType.Arrow,
+            width: "20px",
+            color: theme.hv.palette.accent.acce1,
+            strokeWidth: "3px",
+          },
+        };
+
+        //find edges are repeating or not
+        const getAllEdges = reactFlowInstance?.getEdges();
+        var foundIds = getAllEdges.filter((x) => x.id === newEdgeObject.id);
+        let repeatedEdge = foundIds[0];
+
+        // if the edge is already there in canvas, in edge data change count to count +1 or else add the newly created edge
+        if (foundIds.length !== 0) {
+          const updatedEdgeObject = {
+            id: repeatedEdge.id,
+            type: repeatedEdge.type,
+            count: +repeatedEdge.count + 1,
+            source: repeatedEdge.source,
+            target: repeatedEdge.target,
+            markerEnd: repeatedEdge.markerEnd,
+          };
+          reactFlowInstance?.setEdges((edges) =>
+            edges.map((edge) =>
+              edge.id === newEdgeObject.id ? updatedEdgeObject : edge
+            )
+          );
+        } else {
+          reactFlowInstance?.addEdges(newEdgeObject);
+        }
       }
     }
     props.setSaveButton(false);
