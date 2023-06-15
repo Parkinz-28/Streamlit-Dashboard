@@ -261,13 +261,13 @@ const useWorkspaceCanvas = (props) => {
         ?.getNodes()
         ?.map((e) =>
           e?.data?.label?.toLowerCase() ===
-          props.searchParams?.get("expand")?.toLowerCase()
+            props.searchParams?.get("expand")?.toLowerCase()
             ? { ...e, selected: true }
             : { ...e, selected: false }
         ) ||
       props.currentWorkspace?.workspace_jsonb?.nodes?.map((e) =>
         e?.data?.label?.toLowerCase()?.trim() ===
-        props.searchParams?.get("expand")?.toLowerCase()
+          props.searchParams?.get("expand")?.toLowerCase()
           ? { ...e, selected: true }
           : { ...e, selected: false }
       );
@@ -284,12 +284,14 @@ const useWorkspaceCanvas = (props) => {
     }
     if (
       selectedNodeData != undefined &&
-      reactFlowInstance?.getNodes()?.length > 0 &&
+      props.currentWorkspace?.workspace_jsonb?.nodes?.length > 0 &&
       selectedNodeData?.type === BIND_TASK
     ) {
-      reactFlowInstance.setNodes(nodeHighlightArray);
+
+      setPanel(true)
+      reactFlowInstance?.setNodes(nodeHighlightArray);
       props.nodeSelection(selectedNodeData);
-      reactFlowInstance.setViewport({
+      reactFlowInstance?.setViewport({
         x: -selectedNodeData.position.x + window.innerWidth / 2,
         y: -selectedNodeData.position.y + window.innerHeight / 5,
         zoom: 1,
@@ -355,7 +357,7 @@ const useWorkspaceCanvas = (props) => {
           setTaskNodeText,
           setTaskNodeId,
           setTaskNodeStatus,
-          isProjectArchived: props.isProjectArchived, 
+          isProjectArchived: props.isProjectArchived,
         },
       }));
 
@@ -552,18 +554,19 @@ const useWorkspaceCanvas = (props) => {
     props.setSearchParams({});
     if (openIntregtorDrawer === false) {
       setOpenIntregtorDrawer(true);
+      setSelectedInegratorBtnData(data);
+      unSelectAllNodes();
+      setOpenDrawer(false);
+      setPanel(false);
+      setClicked((prevState) => ({
+        ...initialClickedData,
+        isIntregtorClick: true,
+      }));
+      props.setSearchParams({ expand: data?.label.toLowerCase() });
     } else {
       setOpenIntregtorDrawer(false);
+      props.setSearchParams({});
     }
-    setSelectedInegratorBtnData(data);
-    unSelectAllNodes();
-    setOpenDrawer(false);
-    setPanel(false);
-    setClicked((prevState) => ({
-      ...initialClickedData,
-      isIntregtorClick: true,
-    }));
-    props.setSearchParams({ expand: data?.label.toLowerCase() });
   };
 
   const openControlPanelClick = (event, node) => {
@@ -590,25 +593,25 @@ const useWorkspaceCanvas = (props) => {
         setNavigationNode(selectedNode);
       }
     }
-    else if(workSpaceSliceInfo?.saveDraftAggregator === true){
+    else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
       let nodeHighlightArray = reactFlowInstance
-      ?.getNodes()
-      ?.map((e) =>
-        e?.data?.label?.toLowerCase() === props.searchParams?.get("expand")
-          ? { ...e, selected: true }
-          : { ...e, selected: false }
-      );
-    reactFlowInstance.setNodes(nodeHighlightArray);
-    setConfirmationModalTrue();
-    setPanel(false);
-    setClicked((prevState) => ({
-      ...initialClickedData,
-      isNodeClicked: true,
-    }));
-    if (node) {
-      const selectedNode = nodes.find((i) => node.id === i.id);
-      setNavigationNode(selectedNode);
-    }
+        ?.getNodes()
+        ?.map((e) =>
+          e?.data?.label?.toLowerCase() === props.searchParams?.get("expand")
+            ? { ...e, selected: true }
+            : { ...e, selected: false }
+        );
+      reactFlowInstance.setNodes(nodeHighlightArray);
+      setConfirmationModalTrue();
+      setPanel(false);
+      setClicked((prevState) => ({
+        ...initialClickedData,
+        isNodeClicked: true,
+      }));
+      if (node) {
+        const selectedNode = nodes.find((i) => node.id === i.id);
+        setNavigationNode(selectedNode);
+      }
     } else {
       if (node.type !== taskNodeTypes.text) {
         setIsSelectedNode(node.id);
@@ -779,8 +782,8 @@ const useWorkspaceCanvas = (props) => {
         data?.task_type === INTEGRATOR[1]
           ? taskNodeTypes.integrator
           : data?.task_type === AGGREGATOR[1]
-          ? taskNodeTypes.aggregator
-          : taskNodeTypes.task,
+            ? taskNodeTypes.aggregator
+            : taskNodeTypes.task,
       position,
       data: {
         label: `${data?.task_name} ${counter === 0 ? "" : counter}`,
@@ -1011,15 +1014,13 @@ const useWorkspaceCanvas = (props) => {
       NumberRegex,
       ""
     );
-    let newNodeLabel = `${labelWithNoNumber}${
-      maxValOFNode <= 0 ? 1 : maxValOFNode + 1
-    }`;
+    let newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1
+      }`;
 
     nodes.map((nodeData) => {
       if (nodeData.data.label === newNodeLabel) {
-        newNodeLabel = `${labelWithNoNumber}${
-          maxValOFNode <= 0 ? 1 : maxValOfAllNodes + 1
-        }`;
+        newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOfAllNodes + 1
+          }`;
       }
     });
 
@@ -1044,9 +1045,9 @@ const useWorkspaceCanvas = (props) => {
         version: copiedNodeDetails.data.version,
         current_status:
           copiedNodeDetails.data.taskId != MMT_TASKID &&
-          !arresterTaskIdExists(
-            copiedNodeDetails?.data?.study_resource_group_id
-          )
+            !arresterTaskIdExists(
+              copiedNodeDetails?.data?.study_resource_group_id
+            )
             ? taskExecutionStatus.New
             : copiedNodeDetails.data.current_status,
       },
