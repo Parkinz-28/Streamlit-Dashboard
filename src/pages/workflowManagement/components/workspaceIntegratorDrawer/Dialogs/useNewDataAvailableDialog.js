@@ -40,13 +40,13 @@ const useNewDataAvaialbleDialog = (props) => {
       }
     )
       .then((res) => {
+        dispatch(setSelectedDropdownVersion(res?.data?.fn_create_new_study_version[0]?.version_num));
         dispatch(setOverideFlag(!workSpaceSliceInfo.overRideFlag));
         dispatch(
           setMajorVersion(
             res?.data?.fn_create_new_study_version[0]?.version_num
           )
         );
-        dispatch(setSelectedDropdownVersion(""));
         onCloseClick();
         props.handleCloseIntegrator();
       })
