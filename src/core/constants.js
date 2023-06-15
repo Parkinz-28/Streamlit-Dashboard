@@ -317,4 +317,5 @@ export const SIPLANDLIPLINITIALSTATE = {
 export const TARGETUNITVALUE = 'targetUnitValue';
 export const UNIT_CONVERSION = "unit_conversion";
 export const NULL_BINDING = "Data binding values missing";
-export const REQUIRED = "Required"
+export const REQUIRED = "Required";
+export const ARRAY = "array";

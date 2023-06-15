@@ -4,6 +4,7 @@ import {
   HvDialogActions,
   HvDialogContent,
   HvDialogTitle,
+  HvLoading,
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import React from "react";
@@ -91,8 +92,6 @@ const ArresterTable = (props) => {
     showCurrentSharing,
     handleCurrentSharing,
     onGenerateClick,
-    showArresterTable,
-    setShowArresterTable,
     openSnack,
     variant,
     snackMessage,
@@ -104,7 +103,8 @@ const ArresterTable = (props) => {
     setEnergyFactor,
     energyFactor,
     onEdit,
-    onInsertValuesClick
+    onInsertValuesClick,
+    isLoading
   } = useArresterTable(props);
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
@@ -137,6 +137,7 @@ const ArresterTable = (props) => {
               handleCurrentSharing={handleCurrentSharing}
               energyFact={energyFactor}
               isProjectArchived = {props.isProjectArchived}
+              isLoading={props?.isLoading}
             />
           )}
           {showCurrentSharing && (
@@ -173,6 +174,7 @@ const ArresterTable = (props) => {
                 onGenerateClick();
               }}
               disabled={props.isProjectArchived}
+              startIcon={ isLoading && <HvLoading small color="white" style={{padding:'0 2px 0 2px'}}></HvLoading>}
             >
               {t("GenerateTable")}
             </HvButton>

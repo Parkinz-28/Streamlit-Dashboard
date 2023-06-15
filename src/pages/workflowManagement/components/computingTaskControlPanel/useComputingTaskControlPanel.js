@@ -4,7 +4,7 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
-import { SUCCESS, CLICK_AWAY, MMT_TASKID, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, ERROR } from "../../../../core/constants";
+import { SUCCESS, CLICK_AWAY, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, ERROR } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
@@ -17,7 +17,7 @@ import { useMsal } from "@azure/msal-react";
 import { resetSiplLiplValues, updateExpressionValue } from "../formulasDialog/store/formulasSlice";
 import { setPropValue } from "core/utilities/dataModelUtilities";
 import { displayFormulaIcon } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { arresterTaskIdExists, flattenJSON, getFilterdData } from "core/utilities/arresterTableUtilities";
+import { arresterTaskIdExists, getFilterdData } from "core/utilities/arresterTableUtilities";
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -123,6 +123,7 @@ const useComputingTaskControlPanel = (props) => {
 
   useEffect(() => {
     if(inputMetaData !== {} && isOtherEquipmentsOrPhVoltageTask){
+      dispatch(resetSiplLiplValues());
       let aliasesData = inputMetaData?.aliases
         ? Object.entries(inputMetaData?.aliases).reduce(
             (prev, curr) => ({ ...prev, [curr[0]]: curr[1].sourceValue }),
@@ -154,7 +155,7 @@ const useComputingTaskControlPanel = (props) => {
             res.data?.success?.map((e,index)=> e?.expression !== null && dispatch(
               updateExpressionValue({
                 Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
-                key: e?.expression !== "" ? e?.expression : index === 0 ? SIPL : LIPL,
+                key: e?.expression,
                 errorMessage: e?.error === NULL_BINDING ? null : e?.error,
               })
             ))
@@ -288,7 +289,6 @@ const useComputingTaskControlPanel = (props) => {
     setModelData({ "input": input, "output": output });
     setInputMetaData(responseData?.in_metadata || {});
     setShowError(false);
-    dispatch(resetSiplLiplValues());
     setExecutionStatus(responseData?.current_status);
     if (isArresterTaskNode) {
       dispatch(updateCurrentStatus(current_status));

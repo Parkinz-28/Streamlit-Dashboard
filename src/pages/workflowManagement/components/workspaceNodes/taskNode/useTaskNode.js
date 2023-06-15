@@ -62,6 +62,12 @@ const useTaskNode = (props) => {
         setOpenSnack(true)
         setText(initialText)
       }
+    }else if(text?.trim()?.toLowerCase()?.startsWith(t("From")) || text?.trim()?.toLowerCase()?.endsWith(t("OUT")) ){
+      if (initialText.trim() !== text.trim()) {
+        setSnackMessage(t("DISALLOWEDNAME"));
+        setOpenSnack(true)
+        setText(initialText)
+      }
     }
     //if text is empty revert it to previous value
     if (text.trim() === "") {

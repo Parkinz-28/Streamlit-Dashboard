@@ -216,6 +216,7 @@ const WorkSpaceCanvas = (props) => {
         <div className={classes.wrapperStyle}>
           {openIntregtorDrawer && (
             <WorkspaceIntegratorDrawer
+              openIntregtorDrawer={openIntregtorDrawer}
               setOpenIntregtorDrawer={setOpenIntregtorDrawer}
               selectedInegratorBtnData={selectedInegratorBtnData}
               workspaceId={props.currentWorkspace?.workspaceId}

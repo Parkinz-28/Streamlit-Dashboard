@@ -358,7 +358,7 @@ const TaskNode = (props) => {
           placeholder={t("EnterLabel")}
           onClick={(e) => onClickEvnt(e)}
           onChange={(e) => {
-            setText(e.target.value);
+            setText(e.target.value.replace(/['"]/g, ''));
           }}
           readOnly={disabled}
           onDoubleClick={() => onDoubleClick()}

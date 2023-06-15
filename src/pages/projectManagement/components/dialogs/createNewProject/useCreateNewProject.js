@@ -13,7 +13,8 @@ import {
   CLICK_AWAY,
   NAME_SCHEMA,
   SHORT_NAME_SCHEMA,
-  ENTER
+  ENTER,
+  DRAFT
 } from "../../../../../core/constants";
 import { useEffect } from "react";
 import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/queries";
@@ -130,7 +131,7 @@ const useCreateNewProject = (props) => {
       })
       setListOfStation([...newStations]);
     } else {
-      setListOfStation([{ stationName: "", stationCountry: '' }, { stationName: "", stationCountry: '' }]);
+      setListOfStation([{ stationName: "", stationCountry: '' }]);
 
     }
   }, [countryList])
@@ -338,13 +339,13 @@ const useCreateNewProject = (props) => {
     let stationsValue = filteredStations();
     let studiesId = getFilteredStudyId();
     let getNewProjectResponse;
-    if (stationsValue?.length >= 2 && studiesId?.length >= 1) {
+    if (stationsValue?.length >= 1 && studiesId?.length >= 1) {
       if (isNewProject) {
         getNewProjectResponse = createNewProject({
           variables: {
             objects: {
               project_name: data.name,
-              status: "DRAFT",
+              status: DRAFT,
               selected_studies: "{" + studiesId.join() + "}",
               project_stations: {
                 data: stationsValue
@@ -368,7 +369,7 @@ const useCreateNewProject = (props) => {
         setKeyDownValue('');
       }
     }
-    getNewProjectResponse.then(
+    getNewProjectResponse?.then(
       (res) => {
         props.handleCreateProjectDialog(false, true);
       },

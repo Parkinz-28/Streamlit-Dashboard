@@ -357,7 +357,8 @@ const useWorkspaceCanvas = (props) => {
           setTaskNodeText,
           setTaskNodeId,
           setTaskNodeStatus,
-          setOpenContext
+          setOpenContext,
+          isProjectArchived: props.isProjectArchived, 
         },
       }));
 
@@ -1849,6 +1850,7 @@ const useWorkspaceCanvas = (props) => {
     openAggregatorPanel,
     studyShortName,
     closAggregatorPanel,
+    openIntregtorDrawer
   };
 };
 

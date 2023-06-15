@@ -228,7 +228,7 @@ const useFormulasDialog = (props) => {
       variables: variablesData,
       expression: expressionData,
     };
-
+    
      getToken(instance, sasApiRequest)
       .then((data) => {
         const token = data?.accessToken;
@@ -428,7 +428,7 @@ const useFormulasDialog = (props) => {
 
   const handleBindingNavigation = (index) => {
     setEditOrDeleteIndex(index);
-    if (formulaDirtyPopup) {
+    if (formulaDirtyPopup || props.isDirty) {
       setOpenConfirmationDialog(true);
     } else {
       closingBindingPopup(index);
@@ -444,8 +444,10 @@ const useFormulasDialog = (props) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
     props.setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    props.setIsDirty(false)
     props.setShowFormulaDialog(false);
     setEditOrDeleteIndex(-1);
+    dispatch(resetFormulas())
   };
 
   const resetBindingData = () => {
