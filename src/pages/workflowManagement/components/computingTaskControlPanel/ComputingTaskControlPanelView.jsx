@@ -119,6 +119,8 @@ function ComputingTaskControlPanelView(props) {
     isOtherEquipmentsOrPhVoltageTask,
     formulaExpressions,
     showFormulaIcon,
+    displayFormulaDialogWindow,
+    requiredVariableDetails,
     nodeStatus,
     onGenerateTableClick
   } = useComputingTaskControlPanel(props);
@@ -656,7 +658,7 @@ function ComputingTaskControlPanelView(props) {
                     {!props.isProjectArchived && !loadingInOut &&
                       isOtherEquipmentsOrPhVoltageTask && showFormulaIcon && (
                         <HvButton
-                          onClick={() => setShowFormulaDialog(true)}
+                          onClick={() => displayFormulaDialogWindow()}
                           variant="secondary"
                           startIcon={
                             <img
@@ -860,6 +862,7 @@ function ComputingTaskControlPanelView(props) {
           taskId={props?.node?.data?.taskId}
           setIsDirty={props.setIsDirty}
           isDirty={props.isDirty}
+          requiredVariableDetails={requiredVariableDetails}
         />
       )}
       {creepageVoltageSLD && (

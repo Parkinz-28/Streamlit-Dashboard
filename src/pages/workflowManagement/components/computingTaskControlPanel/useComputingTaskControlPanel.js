@@ -4,7 +4,7 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
-import { SUCCESS, CLICK_AWAY, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, ERROR } from "../../../../core/constants";
+import { SUCCESS, CLICK_AWAY, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, ERROR, AC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
@@ -62,6 +62,7 @@ const useComputingTaskControlPanel = (props) => {
   const [creepageVoltageSLD, setCreepageVoltageSLD] = useState(false);
   const controlPanelData = useSelector((appstore) => appstore.arresterTableStore.controlPanelData);
   const [showArresterTable, setShowArresterTable] = useState(false);
+  const [requiredVariableDetails, setRequiredVariableDetails] = useState({});
   const dispatch = useDispatch();
   const nodeStatus = useSelector((store) => store.workSpaceSaveInfo.nodeStatus);
   const isOtherEquipmentsOrPhVoltageTask =
@@ -479,13 +480,29 @@ const useComputingTaskControlPanel = (props) => {
     setModelData({...modelData,input:inputModelDatawithFormulas});
   }
 
+  const displayFormulaDialogWindow = () => {
+    let requiredDetails = {};
+    setRequiredVariableDetails({})
+    props.nodes.forEach((node) => {
+      if (
+        AC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
+          node?.data?.study_resource_group_id
+        )
+      ) {
+        const taskName=node.data.taskName.replaceAll(" ", "_");
+        requiredDetails[taskName] = requiredDetails[taskName] ? [{...node},...requiredDetails[taskName]] : [{...node}]
+      }
+    });{}
+    setRequiredVariableDetails({...requiredDetails})
+    setShowFormulaDialog(true)
+  }
   return {
     handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, handleSnackClose, openSnack, variant, handleDiscardDraft, snackMessage, openConfirmationDialog, setConfirmationDialog, handleDraftBtnClick, handleVectorResults, modelData, anchorEl, open, panelToggle, calutating, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
-    showOutputToggle, preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon,nodeStatus,onGenerateTableClick
+    showOutputToggle, preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick
   };
 };
 

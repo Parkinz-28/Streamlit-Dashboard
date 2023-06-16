@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
+import { useLazyQuery } from "@apollo/client";
 import {
   addBindingToMetaData,
   getAliasesData,
@@ -22,7 +23,9 @@ import {
   updateSnackDetails,
   updateExpressionNameError,
   resetSiplLiplValues,
-  updateInitialDraftStatus
+  loadSuggestedVariables,
+  updateInitialDraftStatus,
+  updatedAutoBindingVariables
 } from "./store/formulasSlice";
 import {
   ALIAS_END,
@@ -37,13 +40,21 @@ import {
   COMMA,
   SIPLANDLIPLINITIALSTATE,
   NULL_BINDING,
+  COMMON_CREEPAGE_PARAMETERS,
+  ARRESTER,
+  MCP_SYMMETRICAL_PARAMETERS,
+  MCP_ASYMMETRICAL_PARAMETERS,
+  MCP_CREEPAGE_SYMMETRICAL,
+  MCP_CREEPAGE_ASYMMETRICAL,
+  AC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS,
 } from "core/constants";
+import {taskExecutionStatus } from 'core/enums';
 import { useTranslation } from "react-i18next";
 import {
   validateExpressionName,
   validateVariableName,
 } from "core/utilities/formulaDialogUtilitis";
-import { PREDEFINED_LIPL_SIPL_LIST } from "core/services/dataService/workSpace/queries";
+import { PREDEFINED_LIPL_SIPL_LIST, GET_PREDEFINED_VARIABLES, GET_TASK_DETAILS } from "core/services/dataService/workSpace/queries";
 import { useQuery } from "@apollo/client";
 import { postFormulaExecutionRequest } from "core/services/executionService/queueExecutionRequest";
 import { sasApiRequest } from "core/services/authService/authConfig";
@@ -61,34 +72,37 @@ const useFormulasDialog = (props) => {
       },
       fetchPolicy: "network-only",
     });
+    const [getTaskDetails] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
+    const [getPredefinedVariables, { loading }] = useLazyQuery(GET_PREDEFINED_VARIABLES, { fetchPolicy: 'no-cache' });
 
-  const formulaVariables = useSelector(
-    (state) => state.formulasStore.variables
-  );
-  const formulaExpressions = useSelector(
-    (state) => state.formulasStore.expressions
-  );
-  const formulaDirtyPopup = useSelector(
-    (state) => state.formulasStore.isFromulaFormDirty
-  );
-  const snackBarStatus = useSelector(
-    (state) => state.formulasStore.snackStatus
-  );
-  const snackBarMessage = useSelector(
-    (state) => state.formulasStore.snackMessage
-  );
-  const snackBarVariant = useSelector(
-    (state) => state.formulasStore.snackVariant
-  );
-  const expressionDataLoader = useSelector(
-    (state) => state.formulasStore.dataLoader
-  );
-  const validationIconDisplay = useSelector(
-    (state) => state.formulasStore.displayIcon
-  );
+
+  const { formulaVariables, formulaExpressions, formulaDirtyPopup,
+    snackBarStatus, snackBarMessage, snackBarVariant,
+    expressionDataLoader, validationIconDisplay, 
+    masterVariables, suggestedVariables } = useSelector(
+      (state) => {
+        const store = state.formulasStore;
+        return {
+          formulaVariables: store.variables,
+          formulaExpressions: store.expressions,
+          formulaDirtyPopup: store.isFromulaFormDirty,
+          snackBarStatus: store.snackStatus,
+          snackBarMessage: store.snackMessage,
+          snackBarVariant: store.snackVariant,
+          expressionDataLoader: store.dataLoader,
+          validationIconDisplay: store.displayIcon,
+          masterVariables: store.masterVariables,
+          suggestedVariables: store.suggestedVariables
+        }
+      }
+    );
+
   const draftStatusOnFormulaClick = useSelector(
     (state) => state.formulasStore.initialDraftStatus
   )
+  const workSpaceSliceId = useSelector(
+    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId
+  );
   const [openDataBindingPopup, setOpenDataBindingPopup] = useState(false);
   const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [openCloseConfirmationDialog, setOpenCloseConfirmationDialog] = useState(false);
@@ -100,11 +114,39 @@ const useFormulasDialog = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [boundedPath, setBoundedPath] = useState({});
   const [editOrDeleteIndex, setEditOrDeleteIndex] = useState(-1);
+  const [nodesAvailableForBinding, setNodesAvailableForBinding] = useState([]);
+  const [isFormulaBinding, setIsFormulaBinding] = useState(false);
   let verifySiplExpressionError = formulaExpressions[SIPL]?.errors === "";
   let verifyLiplExpressionError = formulaExpressions[LIPL]?.errors === "";
   let expressionErrorArray = [];
 
+  useEffect(()=>{
+    if(!openDataBindingPopup){
+    setIsFormulaBinding(false);
+    }
+  },[openDataBindingPopup]);
+
   useEffect(() => {
+    let requiredDetails = [];
+    props.nodes.forEach((node) => {
+      if (
+        AC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
+          node?.data?.study_resource_group_id
+        )
+      ) {
+        requiredDetails = [...new Set([node.data.taskId, ...requiredDetails])];
+      }
+    });
+    getPredefinedVariables({
+      variables: {
+        "task_id": `{${requiredDetails.join(",")}}` // TODO: pass actual unique taskid's from canvas nodes. 
+      }
+    }, {
+      fetchPolicy: 'network-only'
+    }).then((res) => {
+      dispatch(loadSuggestedVariables({masterVariables:res.data.master_list_variables[0].variable,suggestedVariables:res.data.predefined_variables[0].variable}))
+    });
+
     dispatch(
       loadInitialVariables(props.inputMetaData?.formulas?.variables || [])
     );
@@ -120,12 +162,147 @@ const useFormulasDialog = (props) => {
     );
     dispatch(updateInitialDraftStatus(props.isDirty))
     dispatch(makeFormDirty(false));
+   
   }, []);
 
   useEffect(() => {
     expressionValueChanger();
   }, [expressionDataLoader]);
 
+  const autobinfingForVariables = (variable,index)=>{
+    if(variable.startsWith(SIPL) || variable.startsWith(LIPL)){
+      const [variableName,nodeType] = variable.split('_'); // A
+      if(props.requiredVariableDetails?.[nodeType+"_"+"Arrester"].length === 1){
+        let value = props.requiredVariableDetails?.[nodeType+"_"+"Arrester"];
+        getTaskDetails({
+          variables: {
+            "objects": {
+              "workspace_id": workSpaceSliceId || props.workspaceId,
+              "task_instance_id": value[0]?.data?.id,
+              "task_id": value[0]?.data?.taskId,
+            }
+          }
+        }, {
+          fetchPolicy: 'network-only'
+        })
+        .then((res)=>{
+          Object.entries(res?.data?.get_task_instance_data[0]?.out_jsonb?.sipl_lipl_margins).forEach(([key, val])=>{
+            const hasValidNode = res.data.get_task_instance_data[0].current_status === taskExecutionStatus.Draft || res.data.get_task_instance_data[0].current_status === taskExecutionStatus.Success
+            if (key === `output_${variableName}` && typeof val === "object" && hasValidNode ){
+              const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`outputs.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
+              dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
+            }
+          });
+        })
+      }
+      return;
+    }
+    if(COMMON_CREEPAGE_PARAMETERS.includes(variable)){
+      if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_SYMMETRICAL.replaceAll(" ","_")) && Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_ASYMMETRICAL.replaceAll(" ","_"))){
+        return
+      }
+      if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_SYMMETRICAL.replaceAll(" ","_"))){
+        if(props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(" ","_")].length === 1){
+          let value = props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(" ","_")];
+          getTaskDetails({
+            variables: {
+              "objects": {
+                "workspace_id": workSpaceSliceId || props.workspaceId,
+                "task_instance_id": value[0]?.data?.id,
+                "task_id": value[0]?.data?.taskId,
+              }
+            }
+          }, {
+            fetchPolicy: 'network-only'
+          })
+          .then((res)=>{
+            Object.entries(res?.data?.get_task_instance_data[0]?.out_jsonb?.outputs).forEach(([key, val])=>{
+              if (key === variable && typeof val === "object"){
+                const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`outputs.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
+                dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
+              }
+            });
+          })
+        }
+        return;
+      }
+      if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_ASYMMETRICAL.replaceAll(" ","_"))){
+        if(props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(" ","_")].length === 1){
+          let value = props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(" ","_")];
+          getTaskDetails({
+            variables: {
+              "objects": {
+                "workspace_id": workSpaceSliceId || props.workspaceId,
+                "task_instance_id": value[0]?.data?.id,
+                "task_id": value[0]?.data?.taskId,
+              }
+            }
+          }, {
+            fetchPolicy: 'network-only'
+          })
+          .then((res)=>{
+            Object.entries(res?.data?.get_task_instance_data[0]?.out_jsonb?.outputs).forEach(([key, val])=>{
+              if (key === variable && typeof val === "object"){
+                const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`outputs.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
+                dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
+              }
+            });
+          })
+        }
+        return;
+      }
+    }
+    if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_SYMMETRICAL.replaceAll(" ","_"))){
+      if(props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(" ","_")].length === 1){
+        let value = props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(" ","_")];
+        getTaskDetails({
+          variables: {
+            "objects": {
+              "workspace_id": workSpaceSliceId || props.workspaceId,
+              "task_instance_id": value[0]?.data?.id,
+              "task_id": value[0]?.data?.taskId,
+            }
+          }
+        }, {
+          fetchPolicy: 'network-only'
+        })
+        .then((res)=>{
+          Object.entries(res?.data?.get_task_instance_data[0]?.out_jsonb?.outputs).forEach(([key, val])=>{
+            if (key === variable && typeof val === "object"){
+              const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`outputs.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
+              dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
+            }
+          });
+        })
+        return;
+      }
+    }
+    if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_ASYMMETRICAL.replaceAll(" ","_"))){
+      if(props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(" ","_")].length === 1){
+        let value = props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(" ","_")];
+        getTaskDetails({
+          variables: {
+            "objects": {
+              "workspace_id": workSpaceSliceId || props.workspaceId,
+              "task_instance_id": value[0]?.data?.id,
+              "task_id": value[0]?.data?.taskId,
+            }
+          }
+        }, {
+          fetchPolicy: 'network-only'
+        })
+        .then((res)=>{
+          Object.entries(res?.data?.get_task_instance_data[0]?.out_jsonb?.outputs).forEach(([key, val])=>{
+            if (key === variable && typeof val === "object"){
+              const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`outputs.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
+              dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
+            }
+          });
+        })
+        return;
+      }
+    }
+  }
   const cancelClickHandler = () => {
     if (formulaDirtyPopup) {
       setOpenCloseConfirmationDialog(true);
@@ -142,7 +319,7 @@ const useFormulasDialog = (props) => {
 
   const verifyAllInputs = () => {
     formulaVariables.map((e, index) => {
-      let errorMessage = validateVariableName(e.name, index, formulaVariables);
+      let errorMessage = validateVariableName(e.name, index, formulaVariables,suggestedVariables,masterVariables);
       dispatch(updateVariableNameError({ errorMessage, index }));
     });
   };
@@ -152,9 +329,9 @@ const useFormulasDialog = (props) => {
     expressionErrorArray = [];
     const aliasesData = props.inputMetaData?.aliases
       ? Object.entries(props.inputMetaData?.aliases).reduce(
-          (prev, curr) => ({ ...prev, [curr[0]]: (curr[1]?.sourceValue === "" || curr[1]?.sourceValue === EMPTY_VAL) ? EMPTY_VAL : curr[1]?.sourceValue}),
-          {}
-        )
+        (prev, curr) => ({ ...prev, [curr[0]]: (curr[1]?.sourceValue === "" || curr[1]?.sourceValue === EMPTY_VAL) ? EMPTY_VAL : curr[1]?.sourceValue }),
+        {}
+      )
       : {};
     const variablesData = formulaVariables.reduce(
       (prev, curr) => ({
@@ -165,10 +342,10 @@ const useFormulasDialog = (props) => {
     );
     const expressionData = Object.entries(formulaExpressions).reduce(
       (prev, curr) => {
-        if(curr[1]?.formula !== null){
-          return {...prev, [curr[0]]: curr[1]}
+        if (curr[1]?.formula !== null) {
+          return { ...prev, [curr[0]]: curr[1] }
         } else
-        return { ...prev };
+          return { ...prev };
       },
       {}
     );
@@ -178,13 +355,13 @@ const useFormulasDialog = (props) => {
       expression: expressionData,
     };
 
-     getToken(instance, sasApiRequest)
+    getToken(instance, sasApiRequest)
       .then((data) => {
         const token = data?.accessToken;
         postFormulaExecutionRequest(token, payload)
           .then((res) => {
-            res.data?.success?.map((e)=> e?.expression !== null && e?.formula !== null && e?.error !== "" && e?.error !== NULL_BINDING && expressionErrorArray.push(e.error));
-            res.data?.success?.map((e)=> e?.expression !== null && dispatch(
+            res.data?.success?.map((e) => e?.expression !== null && e?.formula !== null && e?.error !== "" && e?.error !== NULL_BINDING && expressionErrorArray.push(e.error));
+            res.data?.success?.map((e) => e?.expression !== null && dispatch(
               updateExpressionValue({
                 Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
                 key: e?.expression,
@@ -192,20 +369,20 @@ const useFormulasDialog = (props) => {
               })
             ))
           })
-          .catch((error) => {});
+          .catch((error) => { });
       })
-      .catch((error) => {});
+      .catch((error) => { });
   };
 
   const submitClickHandler = () => {
     expressionErrorArray = [];
     const verifyVariableError =
       formulaVariables.filter((e) => e.errors !== null).length > 0;
-      const aliasesData = props.inputMetaData?.aliases
+    const aliasesData = props.inputMetaData?.aliases
       ? Object.entries(props.inputMetaData?.aliases).reduce(
-          (prev, curr) => ({ ...prev, [curr[0]]: (curr[1]?.sourceValue === "" || curr[1]?.sourceValue === EMPTY_VAL) ? EMPTY_VAL : curr[1]?.sourceValue}),
-          {}
-        )
+        (prev, curr) => ({ ...prev, [curr[0]]: (curr[1]?.sourceValue === "" || curr[1]?.sourceValue === EMPTY_VAL) ? EMPTY_VAL : curr[1]?.sourceValue }),
+        {}
+      )
       : {};
     const variablesData = formulaVariables.reduce(
       (prev, curr) => ({
@@ -216,10 +393,10 @@ const useFormulasDialog = (props) => {
     );
     const expressionData = Object.entries(formulaExpressions).reduce(
       (prev, curr) => {
-        if(curr[1]?.formula !== null){
-          return {...prev, [curr[0]]: curr[1]}
+        if (curr[1]?.formula !== null) {
+          return { ...prev, [curr[0]]: curr[1] }
         } else
-        return { ...prev };
+          return { ...prev };
       },
       {}
     );
@@ -235,8 +412,8 @@ const useFormulasDialog = (props) => {
         postFormulaExecutionRequest(token, payload)
           .then((res) => {
             dispatch(resetSiplLiplValues())
-            res.data?.success?.map((e)=> e?.expression !== null && e?.formula !== null && e?.error !== "" && e?.error !== NULL_BINDING && expressionErrorArray.push(e?.error));
-            res.data?.success?.map((e)=> e?.expression !== null && dispatch(
+            res.data?.success?.map((e) => e?.expression !== null && e?.formula !== null && e?.error !== "" && e?.error !== NULL_BINDING && expressionErrorArray.push(e?.error));
+            res.data?.success?.map((e) => e?.expression !== null && dispatch(
               updateExpressionValue({
                 Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
                 key: e?.expression,
@@ -259,9 +436,9 @@ const useFormulasDialog = (props) => {
               dispatch(resetFormulas());
             }
           })
-          .catch((error) => {});
+          .catch((error) => { });
       })
-      .catch((error) => {});
+      .catch((error) => { });
   };
 
   const addVariableClickHandler = () => {
@@ -303,9 +480,31 @@ const useFormulasDialog = (props) => {
     props.setIsDirty(true);
   };
 
+  const filteringRequiredNodes = (name) => {
+    setIsFormulaBinding(true);
+    if(name.trim().startsWith(LIPL) || name.trim().startsWith(SIPL)){
+      let key = name.split("_").pop();
+      let outputArray = props.nodes.filter((e)=>(e?.data?.taskName?.trim().startsWith(`${key} ${ARRESTER}`)));
+      return outputArray
+    } else {
+      if(COMMON_CREEPAGE_PARAMETERS.includes(name.trim())){
+        let outputArray = props.nodes.filter((e)=>(e?.data?.taskName === MCP_CREEPAGE_SYMMETRICAL || e?.data?.taskName === MCP_CREEPAGE_ASYMMETRICAL));
+        return outputArray
+      } else if(MCP_SYMMETRICAL_PARAMETERS.includes(name.trim())){
+        let outputArray = props.nodes.filter((e)=>(e?.data?.taskName === MCP_CREEPAGE_SYMMETRICAL));
+        return outputArray
+      } else if(MCP_ASYMMETRICAL_PARAMETERS.includes(name.trim())){
+        let outputArray = props.nodes.filter((e)=>(e?.data?.taskName === MCP_CREEPAGE_ASYMMETRICAL));
+        return outputArray
+      }
+    }
+  }
+
   const bindingIconClickHandler = (e) => {
     setSelectedParameterName(e?.name);
     setSelectedOrder(e?.order);
+    let requiredVariableList = suggestedVariables?.includes(e?.name) ? filteringRequiredNodes(e?.name) : props.nodes;
+    setNodesAvailableForBinding([...requiredVariableList])
     setOpenDataBindingPopup(true);
   };
 
@@ -351,10 +550,17 @@ const useFormulasDialog = (props) => {
     const result = props.nodes.filter(
       (e) => e.data.id == aliaseData.sourceNodeId
     );
-    return `${result[0]?.data?.label}.${aliaseData?.path}(${
-      aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL
-    } ${aliaseData?.sourceUnit})`;
+    return `${result[0]?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL
+      } ${aliaseData?.sourceUnit})`;
   };
+
+  const variableSuggestions = (val) => {
+    const foundValues = [...suggestedVariables].filter(
+      (e) => e?.startsWith(val)
+    );
+    if (foundValues.length === 0) return null;
+    return foundValues.map((e, index) => ({ id: index + 1, label: e }));
+  }
 
   const expressionSuggestion = (val, key) => {
     if (typeof val !== STRING || val.trim() === "") return null;
@@ -387,6 +593,10 @@ const useFormulasDialog = (props) => {
 
   const variableNameOnBlurHandler = (value, index) => {
     verifyAllInputs();
+    let errorMessage = validateVariableName(value, index, formulaVariables,suggestedVariables,masterVariables);
+    if(formulaVariables[index]?.value === "" && !errorMessage){
+      autobinfingForVariables(value,index)
+    }
   };
 
   const onEditBindingHandler = () => {
@@ -457,6 +667,7 @@ const useFormulasDialog = (props) => {
     setSourceNodeName("");
     setBoundedPath("");
     setUnitValue([]);
+    // setIsFormulaBinding(false);
   };
 
   const evaluateClickHandler = () => {
@@ -491,6 +702,7 @@ const useFormulasDialog = (props) => {
     resolveBoundedPath,
     formulaExpressions,
     expressionSuggestion,
+    variableSuggestions,
     expressionNameOnChangeHandler,
     expressionNameOnBlurHandler,
     variableNameOnBlurHandler,
@@ -515,7 +727,9 @@ const useFormulasDialog = (props) => {
     validationIconDisplay,
     openCloseConfirmationDialog,
     setOpenCloseConfirmationDialog,
-    closeFormulaDialog
+    closeFormulaDialog,
+    nodesAvailableForBinding,
+    isFormulaBinding
   };
 };
 

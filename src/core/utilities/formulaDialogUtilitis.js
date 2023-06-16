@@ -4,6 +4,7 @@ import {
   PARAMETER,
   INVALID_CHARACTERS,
   INVALID_SYNTAX,
+  INVALID_VARIABLE_NAME,
   MISSING_VARIABLE,
   REACHED_MAX_NAME_LENGTH,
   SQUARE_BRACKET_END,
@@ -22,12 +23,23 @@ import {
   specialCharacterRegex,
 } from "./regex";
 
-export const validateVariableName = (val, index, formulaVariables) => {
+export const validateVariableName = (val, index, formulaVariables, suggestedVariables, masterVariables) => {
   const checkVariableNames = [...formulaVariables];
   checkVariableNames.splice(index, 1);
   const variableNames = checkVariableNames.map((e) => e.name);
   const invalidCharacterCheck =
     val.includes(" ") || /[0-9]/.test(val.charAt(0));
+
+  const isValidVariable = (val) => {
+    if (suggestedVariables.includes(val)) {
+      return true;
+    }
+    if (masterVariables.includes(val)) {
+      return false;
+    }
+    return true;
+  }
+
   if (val?.toString()?.trim().length === 0) {
     return ENTER_VARIABLE_NAME;
   } else if (invalidCharacterCheck) {
@@ -45,8 +57,10 @@ export const validateVariableName = (val, index, formulaVariables) => {
     return REACHED_MAX_NAME_LENGTH;
   } else if (variableNames.includes(val.trim())) {
     return DUPLICATES_NOT_ALLOWED;
+  }else if (!isValidVariable(val.trim())) {
+    return INVALID_VARIABLE_NAME;
   } else {
-    return null;
+    return "";
   }
 };
 

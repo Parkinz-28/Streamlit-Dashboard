@@ -172,3 +172,12 @@ query IsLocalDataOutdated($workspace_id: Int!) {
     is_study_outdated
   }
 }`
+
+export const GET_PREDEFINED_VARIABLES = gql`query GetPredefineVariables($task_id: _int4!) {
+  predefined_variables:fn_get_predefined_variable_list(args: {taskid: $task_id}) {
+    variable
+  }
+  master_list_variables:fn_get_predefined_master_list{
+    variable
+  }
+}`

@@ -8,7 +8,7 @@ import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TA
 import { createParametersForBinding } from "../../../core/utilities/dataModelUtilities";
 import { focusNextElement } from "../../../core/utilities/focusNextElement";
 import { useTranslation } from 'react-i18next';
-import { INFINITY, TARGET_UNIT_DEFAULT_VALUE } from '../../../core/constants';
+import { INFINITY, TARGET_UNIT_DEFAULT_VALUE,SIPL,LIPL } from '../../../core/constants';
 import { useSelector } from "react-redux";
 import { getAliasesData } from "../../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { evaluate } from 'core/utilities/misc';
@@ -121,6 +121,15 @@ const useDataBinding = (props) => {
 
   }, []);
 
+  const showFilteredObjectList = (outputData, title) => {
+    if(title.startsWith(LIPL) || title.startsWith(SIPL)){
+      let searchingKey = `output_${title.split("_").shift()}`
+      return Object.entries(outputData).filter((data)=>data[0] === searchingKey).map((data) =>({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type }));
+    } else {
+      return Object.entries(outputData).filter((data)=>data[0] === title).map((data) =>({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type }));
+    }
+  }
+
   const getIntegratorNodeData = (arr, taskValue)=>{
     {arr?.data?.study_id && (workSpaceSliceInfo.workSpaceId || props.workspaceId) &&
       getIntegratorDetails({
@@ -191,12 +200,13 @@ const useDataBinding = (props) => {
             fetchPolicy: 'network-only'
           }).then((res) => {
             let outputData = {};
-            if ((res.data.get_task_instance_data[0].current_status !== taskExecutionStatus.Uninitialized || res.data.get_task_instance_data[0].current_status !== taskExecutionStatus.NotSaved) && !arresterTaskIdExists(slectedTaskData.groupID)) {
+            if (((res.data.get_task_instance_data[0].current_status !== taskExecutionStatus.Uninitialized || res.data.get_task_instance_data[0].current_status !== taskExecutionStatus.NotSaved) && !arresterTaskIdExists(slectedTaskData.groupID)) || ((res.data.get_task_instance_data[0].current_status === taskExecutionStatus.Draft || res.data.get_task_instance_data[0].current_status === taskExecutionStatus.Success) && arresterTaskIdExists(slectedTaskData.groupID))) {
               let taskName = taskValue;
               setTaskName(taskName);
               createParametersForBinding(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
               setOutput(outputData);
-              const result = Object.entries(outputData).map((data) => {
+              const result = props.isFormulaBinding ? showFilteredObjectList(outputData, props.title)
+              : Object.entries(outputData).map((data) => {
                 return ({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type });
               });
               setParameter(result);
