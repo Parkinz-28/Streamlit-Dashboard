@@ -62,6 +62,7 @@ const FormulasDialog = (props) => {
     resolveBoundedPath,
     formulaExpressions,
     expressionSuggestion,
+    variableSuggestions,
     expressionNameOnChangeHandler,
     variableNameOnBlurHandler,
     boundedPath,
@@ -83,7 +84,9 @@ const FormulasDialog = (props) => {
     validationIconDisplay,
     openCloseConfirmationDialog,
     setOpenCloseConfirmationDialog,
-    closeFormulaDialog
+    closeFormulaDialog,
+    nodesAvailableForBinding,
+    isFormulaBinding
   } = useFormulasDialog(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -248,8 +251,8 @@ const FormulasDialog = (props) => {
   const classes = useStyles();
 
   const displayVariableInput = () => {
-    return formulaVariables.map((e, index) => {
-      const isBinding = e.value.toString().includes(ALIAS_START);
+    return formulaVariables && formulaVariables?.map((e, index) => {
+      const isBinding = e?.isBinding || false;
       return (
         <>
           <HvGrid
@@ -262,7 +265,7 @@ const FormulasDialog = (props) => {
               <HvTooltip
                 title={
                   (e?.name !== null || e?.name !== "") &&
-                    e?.name.toString().trim().length < MAX_CHAR_BINDING_INPUT ? (
+                    e?.name?.toString().trim().length < MAX_CHAR_BINDING_INPUT ? (
                     ""
                   ) : (
                     <HvTypography>{e?.name}</HvTypography>
@@ -280,6 +283,9 @@ const FormulasDialog = (props) => {
                         ? theme.hv.palette.accent.acce3
                         : "",
                     }}
+                    suggestionListCallback={(val) =>
+                      variableSuggestions(val)
+                    }
                     disableClear
                     readOnly={props.isProjectArchived}
                   ></HvInput>
@@ -310,8 +316,9 @@ const FormulasDialog = (props) => {
                 <HvButton
                   category="ghost"
                   icon
+                 
                   onClick={() => bindingIconClickHandler(e)}
-                  disabled={props.isProjectArchived}
+                  disabled={props.isProjectArchived || e.errors}
                   focusVisibleClassName={appStyles.bindingButtonShadowStyles}
                 >
                   <img src={ICONS.BIND} />
@@ -332,7 +339,7 @@ const FormulasDialog = (props) => {
                 <HvTooltip
                   title={
                     (e?.value !== null || e?.value !== "") &&
-                      e?.value.toString().trim().length <
+                      e?.value?.toString().trim().length <
                       FORMULA_VALUE_TOOLTIP ? (
                       ""
                     ) : (
@@ -344,6 +351,7 @@ const FormulasDialog = (props) => {
                     <HvInput
                       className={`${appStyles.inputDefaultStyle} ${classes.variableValueBoxStyles}`}
                       value={e.value}
+                      disabled={e.errors}
                       onChange={(e) => {
                         updateVariableVal(e.target.value, index);
                       }}
@@ -388,7 +396,7 @@ const FormulasDialog = (props) => {
             <HvTooltip
               title={
                 data[key]?.formula === null ? "" :
-                  data[key]?.formula.toString().trim().length <
+                  data[key]?.formula?.toString().trim().length <
                   MAX_CHAR_BINDING_INPUT ? (
                   ""
                 ) : (
@@ -583,7 +591,7 @@ const FormulasDialog = (props) => {
         </HvDialogActions>
         {openDataBindingPopup && (
           <DataBindingView
-            nodes={props.nodes}
+            nodes={nodesAvailableForBinding}
             workspaceId={props.workspaceId}
             dataBindingNodes={props.nodes}
             setOpenDataBindingDialog={setOpenDataBindingPopup}
@@ -597,6 +605,7 @@ const FormulasDialog = (props) => {
             setBindingItemData={setBindingItemData}
             boundDataCallBack={boundDataCallBack}
             inputMetaData={props.inputMetaData}
+            isFormulaBinding={isFormulaBinding}
           />
         )}
         <EditDataBindingPopup

@@ -4,7 +4,37 @@ import { LIPL, SIPL, SIPLANDLIPLINITIALSTATE } from "core/constants";
 const initialState = {
   isFromulaFormDirty: false,
   formulaDataBindingPopup: false,
-  defaultVariables: [],
+  masterVariables: [
+    "LIPL_A",
+    "SIPL_A",
+    "LIPL_AUX",
+    "SIPL_AUX",
+    "LIPL_Yp",
+    "SIPL_Yp",
+    "LIPL_Ys",
+    "SIPL_Ys",
+    "LIPL_T",
+    "SIPL_T",
+    "LIPL_R",
+    "SIPL_R",
+    "COV_A",
+    "CCOV_CB",
+    "CCOV_DB",
+    "COV_R",
+    "fi",
+    "Ucpeak",
+    "Uvpeak",
+    "UDCpeakripple",
+    "COV_Ys",
+    "COV_V",
+    "COV_T",
+    "CCOV_E",
+    "CCOV_EL",
+    "CCOV_EM",
+    "CCOV_T",
+    "CCOV_V",
+  ],
+  suggestedVariables: ["LIPL_A", "SIPL_A"],
   variables: [],
   expressions: {
     SIPL: SIPLANDLIPLINITIALSTATE,
@@ -18,7 +48,7 @@ const initialState = {
   snackVariant: "",
   dataLoader: false,
   initialDraftStatus: false,
-  displayIcon: false
+  displayIcon: false,
 };
 
 export const formulasSlice = createSlice({
@@ -35,8 +65,16 @@ export const formulasSlice = createSlice({
     loadInitialVariables: (state, action) => {
       state.variables = [...action.payload];
     },
-    loadDefaultVairables: (state, action) => {
-      state.defaultVariables = [...action.payload];
+    loadMasterVariables: (state, action) => {
+      state.masterVariables = [...action.payload];
+    },
+    updatedAutoBindingVariables: (state,action) => {
+      state.variables = [...state.variables, action.payload];
+    },
+    loadSuggestedVariables: (state, action) => {
+      const { masterVariables, suggestedVariables } = action.payload;
+      state.masterVariables = masterVariables;
+      state.suggestedVariables = suggestedVariables;
     },
     addVariable: (state, action) => {
       state.variables.push({ order: action.payload, name: "", value: "" });
@@ -84,6 +122,10 @@ export const formulasSlice = createSlice({
     updateVariableNameError: (state, action) => {
       const { errorMessage, index } = action.payload;
       state.variables[index].errors = errorMessage;
+      if (errorMessage){
+        state.variables[index].value = '';
+        state.variables[index].isBinding=false;
+      }
     },
     updateDeletedVariableName: (state, action) => {
       state.deletedVariable = action.payload;
@@ -97,11 +139,11 @@ export const formulasSlice = createSlice({
       state.snackMessage = message;
       state.snackVariant = variant;
     },
-    updateExpressionNameError: (state, action)=>{
+    updateExpressionNameError: (state, action) => {
       const { key, errorMessage } = action.payload;
       state.expressions[key].errors = errorMessage;
     },
-    updateInitialDraftStatus: (state,action) => {
+    updateInitialDraftStatus: (state, action) => {
       state.initialDraftStatus = action.payload
     },
     resetFormulas: (state) => {
@@ -121,7 +163,8 @@ export const formulasSlice = createSlice({
 });
 
 export const {
-  loadDefaultVairables,
+  loadMasterVariables,
+  loadSuggestedVariables,
   addVariable,
   updateVariable,
   updateVariableValue,
@@ -139,7 +182,8 @@ export const {
   updateSnackDetails,
   updateExpressionNameError,
   updateInitialDraftStatus,
-  resetSiplLiplValues
+  resetSiplLiplValues,
+  updatedAutoBindingVariables
 } = formulasSlice.actions;
 
 export default formulasSlice.reducer;

@@ -28,10 +28,21 @@ const useWorkspaceManagement = (props) => {
   const isWorkSpaceSavedOrNot = workSpaceSliceInfo.isWorkSpaceSavedOrNot;
   const [isPublished, setIsPublished] = useState(false);
   const isPublishClicked = workSpaceSliceInfo.isPublished;
+  const [selectedStudies,setSelectedStudies] = useState();
   const setWorkSpaceState = (state) => {
     dispatch(setWorkSpaceStatus(state));
   }
+  const [getSelectedStudiesLazy,{ refetch }] = useLazyQuery(GET_PROJECT_SELECTED_STUDIES, { fetchPolicy: 'network-only' });
   useEffect(() => {
+    getSelectedStudiesLazy({
+      variables: {
+        project_id : urlProjectId
+      }
+    }).then((res) => {
+      if(res?.data){
+        setSelectedStudies(res?.data);
+      }
+    })
     getAllProjectId().then((res) => {
       if (res.data.project.filter((data) => {
         return data.project_id == parseInt(urlProjectId) && data.project_id;
@@ -57,15 +68,9 @@ const useWorkspaceManagement = (props) => {
   };
   const [currentWorkspace, setCurrentWorkspace] = useState(initialWorkspaceState);
 
-  const { loading: studyLoading, error: studyError, data: selectedStudies, refetch } = useQuery(GET_PROJECT_SELECTED_STUDIES, {
-    variables: {
-      project_id: urlProjectId
-    }
-  });
-
   useEffect(() => {
     const id = []
-    selectedStudies?.project[0]?.selected_studies?.map((data) => {
+    selectedStudies && selectedStudies?.project[0]?.selected_studies?.map((data) => {
       selectedStudies?.study?.map((studyData, index) => {
         if (studyShortName.toUpperCase() === studyData.short_name) {
           id.push(studyData.study_id);
@@ -98,18 +103,44 @@ const useWorkspaceManagement = (props) => {
               dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
             }
             if (res?.data?.get_specific_or_latest_workspace_version?.length > 0) {
-              dispatch(setMajorVersion(res?.data?.get_specific_or_latest_workspace_version[0]?.version_num));
-              dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id));
-              setIsPublished(res?.data?.get_specific_or_latest_workspace_version[0]?.is_published);
-              setCurrentWorkspace(prevItems => {
+              dispatch(
+                setMajorVersion(
+                  res?.data?.get_specific_or_latest_workspace_version[0]
+                    ?.version_num
+                )
+              );
+              dispatch(
+                setWorkspaceId(
+                  res?.data?.get_specific_or_latest_workspace_version[0]
+                    ?.workspace_id
+                )
+              );
+              setIsPublished(
+                res?.data?.get_specific_or_latest_workspace_version[0]
+                  ?.is_published
+              );
+              setCurrentWorkspace((prevItems) => {
                 let newItems = { ...prevItems };
-                res?.data?.get_specific_or_latest_workspace_version && res?.data?.get_specific_or_latest_workspace_version?.length > 0
-                  && res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb
-                  ? newItems = { ...res?.data?.get_specific_or_latest_workspace_version[0], workspaceId: res?.data?.get_specific_or_latest_workspace_version[0].workspace_id }
-                  : newItems = { ...initialWorkspaceState, workspaceId: res?.data?.get_specific_or_latest_workspace_version[0].workspace_id };
-                dispatch(getInitialEdges(newItems?.workspace_jsonb?.edges))
+                res?.data?.get_specific_or_latest_workspace_version &&
+                res?.data?.get_specific_or_latest_workspace_version?.length >
+                  0 &&
+                res?.data?.get_specific_or_latest_workspace_version[0]
+                  ?.workspace_jsonb
+                  ? (newItems = {
+                      ...res?.data?.get_specific_or_latest_workspace_version[0],
+                      workspaceId:
+                        res?.data?.get_specific_or_latest_workspace_version[0]
+                          .workspace_id,
+                    })
+                  : (newItems = {
+                      ...initialWorkspaceState,
+                      workspaceId:
+                        res?.data?.get_specific_or_latest_workspace_version[0]
+                          .workspace_id,
+                    });
+                dispatch(getInitialEdges(newItems?.workspace_jsonb?.edges));
                 return newItems;
-              })
+              });
             } else {
               dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
               getCreatedWorkSpace(res?.data?.get_specific_or_latest_workspace_version);
@@ -129,7 +160,7 @@ const useWorkspaceManagement = (props) => {
             }
           });
     }
-  }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag]);
+  }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies]);
   useEffect(() => {
     getProjectStatus({
       variables: {
