@@ -123,7 +123,7 @@ function CalculateButton(props) {
     <>
       {!calculating && (
         <>
-          {props.newCalculateButtonVisible ? (
+          {props.newCalculateButtonVisible && !props.isProjectArchived? (
             <HvButton
               id="new_calculation"
               category="ghost"
@@ -133,7 +133,7 @@ function CalculateButton(props) {
             >
               {t("NewCalculation")}
             </HvButton>
-          ) : (
+          ) : ( !props.isProjectArchived &&
             <HvButton
               id="calculate"
               category="ghost"
@@ -174,7 +174,7 @@ function CalculateButton(props) {
               onContainerCreation={""}
               onClick={(e, item) => {
                 onDownloadClick(item);
-              }}
+              }} 
             />
           )}
         </>

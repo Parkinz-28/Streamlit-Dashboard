@@ -348,7 +348,7 @@
   "releaseNotesError": "Release notes must be between 1 and 1000 characters long.",
   "Published": "Published",
   "publishDraft": "Draft saved for publish",
-  "dataPublished": "Data Published",
+  "dataPublished": "Published to the Master Data Sheet",
   "InsertValuesBtnLabel": "Insert Values",
   "AggregatorDirtyWarningMsg": "Your input values will be unsaved if you navigate away without publishing, are you sure you would like to discard it?",
   "UREFDCMIN": "Urefdcmin",
@@ -368,6 +368,7 @@
   "SELECTATLEASTONEPARAMETER":"Select atleast one parameter",
   "ARRESTERTABLE":"Arrester Table",
   "REMOVEVALIDATIONMESSAGE":"Please remove validation error(s)",
+  "NewDataAvailableTextAgg" : "New data available in Master Data Sheet - Update before publishing",
   "DISALLOWEDNAME": "Name contains forbidden pattern - start with 'From' or ending with 'Out' is disallowed.",
   "OUT": "out"
 }

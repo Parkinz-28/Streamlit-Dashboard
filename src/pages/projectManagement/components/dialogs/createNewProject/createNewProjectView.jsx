@@ -219,7 +219,12 @@ function CreateNewProject(props) {
             defaultChecked={props?.selectedProjectData.selected_studies.includes(
               index + 1
             )}
-            disabled={true}
+            disabled={props?.selectedProjectData.selected_studies.includes(
+              index + 1) ? true : false}
+            onChange={(e) => {
+              studySelectionCheck(e, study?.name);
+              setIsDirty(true);
+            }}
           />
         )}
       ></Controller>

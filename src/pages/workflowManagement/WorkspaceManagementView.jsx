@@ -38,7 +38,7 @@ function WorkspaceManagementView(props) {
     setSearchParams,
     currentProjectStatus,
     initialWorkspaceState,
-    workspaceloading,
+    workspaceloading
   } = useWorkspaceManagement(props); // Gets a data to be rendered on UI and UI event handlers
   const classes = useStyles();
 

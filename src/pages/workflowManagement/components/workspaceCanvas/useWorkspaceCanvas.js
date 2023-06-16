@@ -234,13 +234,11 @@ const useWorkspaceCanvas = (props) => {
         Navigate(`/${ROUTECONTANT.NOTFOUND}`);
       }
     }
-  }, [
-    props.selectedStudies,
+  }, [ props.selectedStudies,
     studyShortName,
     props.searchParams.get("expand"),
     props.currentWorkspace,
-    selectedStudyIndex,
-  ]);
+    selectedStudyIndex ]);
 
   useEffect(() => {
     let selectedNodeData =
@@ -261,13 +259,13 @@ const useWorkspaceCanvas = (props) => {
         ?.getNodes()
         ?.map((e) =>
           e?.data?.label?.toLowerCase() ===
-          props.searchParams?.get("expand")?.toLowerCase()
+            props.searchParams?.get("expand")?.toLowerCase()
             ? { ...e, selected: true }
             : { ...e, selected: false }
         ) ||
       props.currentWorkspace?.workspace_jsonb?.nodes?.map((e) =>
         e?.data?.label?.toLowerCase()?.trim() ===
-        props.searchParams?.get("expand")?.toLowerCase()
+          props.searchParams?.get("expand")?.toLowerCase()
           ? { ...e, selected: true }
           : { ...e, selected: false }
       );
@@ -284,12 +282,14 @@ const useWorkspaceCanvas = (props) => {
     }
     if (
       selectedNodeData != undefined &&
-      reactFlowInstance?.getNodes()?.length > 0 &&
+      props.currentWorkspace?.workspace_jsonb?.nodes?.length > 0 &&
       selectedNodeData?.type === BIND_TASK
     ) {
-      reactFlowInstance.setNodes(nodeHighlightArray);
+
+      setPanel(true)
+      reactFlowInstance?.setNodes(nodeHighlightArray);
       props.nodeSelection(selectedNodeData);
-      reactFlowInstance.setViewport({
+      reactFlowInstance?.setViewport({
         x: -selectedNodeData.position.x + window.innerWidth / 2,
         y: -selectedNodeData.position.y + window.innerHeight / 5,
         zoom: 1,
@@ -355,6 +355,7 @@ const useWorkspaceCanvas = (props) => {
           setTaskNodeText,
           setTaskNodeId,
           setTaskNodeStatus,
+          isProjectArchived: props.isProjectArchived,
         },
       }));
 
@@ -551,18 +552,19 @@ const useWorkspaceCanvas = (props) => {
     props.setSearchParams({});
     if (openIntregtorDrawer === false) {
       setOpenIntregtorDrawer(true);
+      setSelectedInegratorBtnData(data);
+      unSelectAllNodes();
+      setOpenDrawer(false);
+      setPanel(false);
+      setClicked((prevState) => ({
+        ...initialClickedData,
+        isIntregtorClick: true,
+      }));
+      props.setSearchParams({ expand: data?.label.toLowerCase() });
     } else {
       setOpenIntregtorDrawer(false);
+      props.setSearchParams({});
     }
-    setSelectedInegratorBtnData(data);
-    unSelectAllNodes();
-    setOpenDrawer(false);
-    setPanel(false);
-    setClicked((prevState) => ({
-      ...initialClickedData,
-      isIntregtorClick: true,
-    }));
-    props.setSearchParams({ expand: data?.label.toLowerCase() });
   };
 
   const openControlPanelClick = (event, node) => {
@@ -589,25 +591,25 @@ const useWorkspaceCanvas = (props) => {
         setNavigationNode(selectedNode);
       }
     }
-    else if(workSpaceSliceInfo?.saveDraftAggregator === true){
+    else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
       let nodeHighlightArray = reactFlowInstance
-      ?.getNodes()
-      ?.map((e) =>
-        e?.data?.label?.toLowerCase() === props.searchParams?.get("expand")
-          ? { ...e, selected: true }
-          : { ...e, selected: false }
-      );
-    reactFlowInstance.setNodes(nodeHighlightArray);
-    setConfirmationModalTrue();
-    setPanel(false);
-    setClicked((prevState) => ({
-      ...initialClickedData,
-      isNodeClicked: true,
-    }));
-    if (node) {
-      const selectedNode = nodes.find((i) => node.id === i.id);
-      setNavigationNode(selectedNode);
-    }
+        ?.getNodes()
+        ?.map((e) =>
+          e?.data?.label?.toLowerCase() === props.searchParams?.get("expand")
+            ? { ...e, selected: true }
+            : { ...e, selected: false }
+        );
+      reactFlowInstance.setNodes(nodeHighlightArray);
+      setConfirmationModalTrue();
+      setPanel(false);
+      setClicked((prevState) => ({
+        ...initialClickedData,
+        isNodeClicked: true,
+      }));
+      if (node) {
+        const selectedNode = nodes.find((i) => node.id === i.id);
+        setNavigationNode(selectedNode);
+      }
     } else {
       if (node.type !== taskNodeTypes.text) {
         setIsSelectedNode(node.id);
@@ -778,8 +780,8 @@ const useWorkspaceCanvas = (props) => {
         data?.task_type === INTEGRATOR[1]
           ? taskNodeTypes.integrator
           : data?.task_type === AGGREGATOR[1]
-          ? taskNodeTypes.aggregator
-          : taskNodeTypes.task,
+            ? taskNodeTypes.aggregator
+            : taskNodeTypes.task,
       position,
       data: {
         label: `${data?.task_name} ${counter === 0 ? "" : counter}`,
@@ -1010,15 +1012,13 @@ const useWorkspaceCanvas = (props) => {
       NumberRegex,
       ""
     );
-    let newNodeLabel = `${labelWithNoNumber}${
-      maxValOFNode <= 0 ? 1 : maxValOFNode + 1
-    }`;
+    let newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1
+      }`;
 
     nodes.map((nodeData) => {
       if (nodeData.data.label === newNodeLabel) {
-        newNodeLabel = `${labelWithNoNumber}${
-          maxValOFNode <= 0 ? 1 : maxValOfAllNodes + 1
-        }`;
+        newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOfAllNodes + 1
+          }`;
       }
     });
 
@@ -1043,9 +1043,9 @@ const useWorkspaceCanvas = (props) => {
         version: copiedNodeDetails.data.version,
         current_status:
           copiedNodeDetails.data.taskId != MMT_TASKID &&
-          !arresterTaskIdExists(
-            copiedNodeDetails?.data?.study_resource_group_id
-          )
+            !arresterTaskIdExists(
+              copiedNodeDetails?.data?.study_resource_group_id
+            )
             ? taskExecutionStatus.New
             : copiedNodeDetails.data.current_status,
       },
@@ -1084,6 +1084,34 @@ const useWorkspaceCanvas = (props) => {
     dispatch(getInitialEdges(newEdgesArrayObj));
     dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED));
   };
+  
+  //Copy a text node from the context menu
+  const copyTextNode = (event) => {
+    let nodeId = nextNodeId.toString();
+    const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+    const position = reactFlowInstance.project({
+      x: event.clientX - reactFlowBounds.left,
+      y: event.clientY - 85 - reactFlowBounds.top,
+    });
+    setFontSize(copiedNodeDetails.data.fontSize);
+    const newNode = {
+      id: nodeId,
+      type: taskNodeTypes.text,
+      position,
+      data: {
+        textValue: copiedNodeDetails.data.textValue,
+        textNodeHandler,
+        fontSize: copiedNodeDetails.data.fontSize,
+        setFontSize,
+      },
+    };
+    reactFlowInstance.addNodes(newNode);
+    props.setSaveButton(false);
+    setnextNodeId(nextNodeId + 1);
+    setAddText(false);
+    setTextNodeId(nodeId);
+  };
+
   //for deleting text and task nodes
   const deleteNodes = (nodeID) => {
     reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID));
@@ -1150,8 +1178,8 @@ const useWorkspaceCanvas = (props) => {
       }
       reactFlowWrapper.current.focus();
     }
-    //copying the taks node
-    if (item.id === 4) {
+ //copying the text node and task node
+    if (item.id === 1 || item.id === 4) {
       setCopiedNodeDetails(contextNode);
       setShowPaneContext(true);
       setOpenContext(false);
@@ -1159,7 +1187,11 @@ const useWorkspaceCanvas = (props) => {
     }
     //on clicking paste the node and pan context will disable
     if (item.id === 7) {
-      copyNode();
+      if (copiedNodeDetails.type === NODE_TEXT) {
+        copyTextNode(event);
+      } else {
+        copyNode();
+      }
       setOpenContext(false);
       setAnchorEl(false);
     }
@@ -1621,8 +1653,8 @@ const useWorkspaceCanvas = (props) => {
     }
   };
 
-  const closAggregatorPanel = () => {
-    if (workSpaceSliceInfo?.saveDraftAggregator === true) {
+  const closAggregatorPanel = (value = false) => {
+    if (workSpaceSliceInfo?.saveDraftAggregator === true && !value) {
       setConfirmationModalTrue();
     } else {
       setAggregatorPanel(false);

@@ -14,7 +14,7 @@ import {
   NAME_SCHEMA,
   SHORT_NAME_SCHEMA,
   ENTER,
-  DRAFT
+  ACTIVE
 } from "../../../../../core/constants";
 import { useEffect } from "react";
 import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/queries";
@@ -345,7 +345,7 @@ const useCreateNewProject = (props) => {
           variables: {
             objects: {
               project_name: data.name,
-              status: DRAFT,
+              status: ACTIVE,
               selected_studies: "{" + studiesId.join() + "}",
               project_stations: {
                 data: stationsValue
@@ -357,11 +357,13 @@ const useCreateNewProject = (props) => {
       }
       else {
         let stationsValue = filteredEditStations();
+        let studiesID = getFilteredStudyId();
         getNewProjectResponse = updateProject({
           variables: {
             projectid: props.projectId,
             projectname: keyDownValue.length > 0 ? keyDownValue : data.name,
             shortname: data.shortName,
+            selectstudies: "{" + studiesID.join() + "}",
             objects:
               stationsValue
           },

@@ -1131,6 +1131,7 @@ function DataModelTable(props) {
       display: "flex",
       alignItems: "center",
       width: 221,
+      height:31,
       justifyContent: "right",
       background: theme.hv.palette.semantic.sema7,
     },
@@ -1339,7 +1340,7 @@ function DataModelTable(props) {
       },
       "& .HvBaseInput-root": {
         "& .HvBaseInput-inputRoot": {
-          height: 30,
+          height: 31,
         },
       },
     },
@@ -1457,7 +1458,7 @@ function DataModelTable(props) {
       width: 150,
       marginLeft: 0,
       paddingBottom: 3,
-      height: 30,
+      height: 31,
       "& .HvBaseInput-inputRootFocused": {
         boxShadow: "none",
       },
@@ -1473,7 +1474,7 @@ function DataModelTable(props) {
       },
       "& .HvBaseInput-root": {
         "& .HvBaseInput-inputRoot": {
-          height: 30,
+          height: 31,
           marginTop: 0,
         },
       },
