@@ -140,19 +140,7 @@ const AppBarView = () => {
           />
         </HvButton>
         {isWorkspacePage && projectDetail ? (
-          <HvStack className={classes.projectDetails}>
-            <HvAvatar
-              className={classes.avatarIcon}
-              size="SM"
-              backgroundColor="acce2"
-            >
-              <HvTypography
-                variant="highlightText"
-                className={classes.avatarTextStyles}
-              >
-                {`${projectDetail?.short_name?.toUpperCase()}`}
-              </HvTypography>
-            </HvAvatar>
+          <HvStack className={classes.projectDetails}>            
             <div className={classes.projectNameText}>
               {projectDetail?.project_name}
             </div>
