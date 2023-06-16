@@ -1084,6 +1084,34 @@ const useWorkspaceCanvas = (props) => {
     dispatch(getInitialEdges(newEdgesArrayObj));
     dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED));
   };
+  
+  //Copy a text node from the context menu
+  const copyTextNode = (event) => {
+    let nodeId = nextNodeId.toString();
+    const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+    const position = reactFlowInstance.project({
+      x: event.clientX - reactFlowBounds.left,
+      y: event.clientY - 85 - reactFlowBounds.top,
+    });
+    setFontSize(copiedNodeDetails.data.fontSize);
+    const newNode = {
+      id: nodeId,
+      type: taskNodeTypes.text,
+      position,
+      data: {
+        textValue: copiedNodeDetails.data.textValue,
+        textNodeHandler,
+        fontSize: copiedNodeDetails.data.fontSize,
+        setFontSize,
+      },
+    };
+    reactFlowInstance.addNodes(newNode);
+    props.setSaveButton(false);
+    setnextNodeId(nextNodeId + 1);
+    setAddText(false);
+    setTextNodeId(nodeId);
+  };
+
   //for deleting text and task nodes
   const deleteNodes = (nodeID) => {
     reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID));
@@ -1150,8 +1178,8 @@ const useWorkspaceCanvas = (props) => {
       }
       reactFlowWrapper.current.focus();
     }
-    //copying the taks node
-    if (item.id === 4) {
+ //copying the text node and task node
+    if (item.id === 1 || item.id === 4) {
       setCopiedNodeDetails(contextNode);
       setShowPaneContext(true);
       setOpenContext(false);
@@ -1159,7 +1187,11 @@ const useWorkspaceCanvas = (props) => {
     }
     //on clicking paste the node and pan context will disable
     if (item.id === 7) {
-      copyNode();
+      if (copiedNodeDetails.type === NODE_TEXT) {
+        copyTextNode(event);
+      } else {
+        copyNode();
+      }
       setOpenContext(false);
       setAnchorEl(false);
     }
