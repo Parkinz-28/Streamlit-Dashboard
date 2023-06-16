@@ -38,6 +38,7 @@ const initialState = {
   overRideFlag: false,
   versionClick: false,
   versionClose: false,
+  handleSaveFunc:null,
   studyStatus: "",
 };
 
@@ -134,6 +135,9 @@ export const workspaceManagementSlice = createSlice({
     setVersionClose: (state, action) => {
       state.versionClose = action.payload;
     },
+    handleSaveFunc: (state, action) => {
+      state.handleSaveFunc = action.payload;
+    },
     setStudyStatus: (state, action) => {
       state.studyStatus = action.payload;
     },
@@ -183,6 +187,7 @@ export const {
   setOverideFlag,
   setVersionClick,
   setVersionClose,
+  handleSaveFunc,
   setStudyStatus,
 } = workspaceManagementSlice.actions;
 
