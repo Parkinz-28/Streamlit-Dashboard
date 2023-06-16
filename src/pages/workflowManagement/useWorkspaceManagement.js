@@ -98,18 +98,44 @@ const useWorkspaceManagement = (props) => {
               dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
             }
             if (res?.data?.get_specific_or_latest_workspace_version?.length > 0) {
-              dispatch(setMajorVersion(res?.data?.get_specific_or_latest_workspace_version[0]?.version_num));
-              dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id));
-              setIsPublished(res?.data?.get_specific_or_latest_workspace_version[0]?.is_published);
-              setCurrentWorkspace(prevItems => {
+              dispatch(
+                setMajorVersion(
+                  res?.data?.get_specific_or_latest_workspace_version[0]
+                    ?.version_num
+                )
+              );
+              dispatch(
+                setWorkspaceId(
+                  res?.data?.get_specific_or_latest_workspace_version[0]
+                    ?.workspace_id
+                )
+              );
+              setIsPublished(
+                res?.data?.get_specific_or_latest_workspace_version[0]
+                  ?.is_published
+              );
+              setCurrentWorkspace((prevItems) => {
                 let newItems = { ...prevItems };
-                res?.data?.get_specific_or_latest_workspace_version && res?.data?.get_specific_or_latest_workspace_version?.length > 0
-                  && res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb
-                  ? newItems = { ...res?.data?.get_specific_or_latest_workspace_version[0], workspaceId: res?.data?.get_specific_or_latest_workspace_version[0].workspace_id }
-                  : newItems = { ...initialWorkspaceState, workspaceId: res?.data?.get_specific_or_latest_workspace_version[0].workspace_id };
-                dispatch(getInitialEdges(newItems?.workspace_jsonb?.edges))
+                res?.data?.get_specific_or_latest_workspace_version &&
+                res?.data?.get_specific_or_latest_workspace_version?.length >
+                  0 &&
+                res?.data?.get_specific_or_latest_workspace_version[0]
+                  ?.workspace_jsonb
+                  ? (newItems = {
+                      ...res?.data?.get_specific_or_latest_workspace_version[0],
+                      workspaceId:
+                        res?.data?.get_specific_or_latest_workspace_version[0]
+                          .workspace_id,
+                    })
+                  : (newItems = {
+                      ...initialWorkspaceState,
+                      workspaceId:
+                        res?.data?.get_specific_or_latest_workspace_version[0]
+                          .workspace_id,
+                    });
+                dispatch(getInitialEdges(newItems?.workspace_jsonb?.edges));
                 return newItems;
-              })
+              });
             } else {
               dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
               getCreatedWorkSpace(res?.data?.get_specific_or_latest_workspace_version);

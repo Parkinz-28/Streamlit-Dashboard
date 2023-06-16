@@ -21,6 +21,7 @@ import {
   setIsPublished,
 } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
+import { integratorStatus } from "../../core/enums";
 
 const useAggregatorPanel = (props) => {
   const [openPublishDialog, setPublishDialog] = useState(false);
@@ -120,6 +121,15 @@ const useAggregatorPanel = (props) => {
     });
   };
 
+  const updateBtnClick = () => {
+    if (
+      workSpaceSliceInfo.studyStatus === integratorStatus.Outdated ||
+      deviationFlag
+    ) {
+      setOpenDeviationview(true);
+    }
+  };
+
   const handlePublishClick = () => {
     if (errorCounter === 0) {
       setReleaseNotes("");
@@ -156,7 +166,8 @@ const useAggregatorPanel = (props) => {
     if (
       !props.saveButton &&
       isDirty &&
-      !workSpaceSliceInfo?.saveDraftAggregator
+      !workSpaceSliceInfo?.saveDraftAggregator &&
+      !loader
     ) {
       aggregatorPanelSaveDraft();
     }
@@ -171,14 +182,6 @@ const useAggregatorPanel = (props) => {
       setCheckError(false);
     }, 1000);
     return false;
-  };
-
-  const onScroll = (e) => {
-    if (e.target.scrollTop) {
-      setHidePopper(false);
-    } else {
-      setHidePopper(true);
-    }
   };
 
   const aggregatorPanelSaveDraft = () => {
@@ -213,9 +216,16 @@ const useAggregatorPanel = (props) => {
     setOpenSnack(false);
   };
 
+  const closeAggregatorPanel = () => {
+    props.closAggregatorPanel();
+    setTimeout(() => {
+      props.unSelectNode();
+    }, 10);
+  };
+
   const publishApiCall = () => {
-    setPublishDialog(false);
-    if (!props.saveButton || !workSpaceSliceInfo?.saveDraftAggregator) {
+    if (!props.saveButton || workSpaceSliceInfo?.saveDraftAggregator) {
+      dispatch(setSaveDraftAggregator(false));
       props.handleSaveClick();
     }
     let metaData = formatInputMetaData(inputMetaData);
@@ -237,17 +247,21 @@ const useAggregatorPanel = (props) => {
       }
     )
       .then((res) => {
-        dispatch(setSaveDraftAggregator(false));
         setTimeout(() => {
           dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
         }, 10);
         setReleaseNotes("");
         setVariant(SUCCESS);
-        setSnackMessage(t("publishDraft"));
+        setSnackMessage(t("dataPublished"));
         setOpenSnack(true);
+        setLoader(false);
         setTimeout(() => {
           setLoader(false);
         }, 50);
+        props.closAggregatorPanel(true);
+        setTimeout(() => {
+          props.unSelectNode();
+        }, 10);
       })
       .catch((error) => {
         setReleaseNotes("");
@@ -261,6 +275,7 @@ const useAggregatorPanel = (props) => {
     } else {
       setLoader(true);
       publishApiCall();
+      setPublishDialog(false);
     }
   };
 
@@ -283,7 +298,6 @@ const useAggregatorPanel = (props) => {
     setPublishDialog,
     openPublishDialog,
     modelData,
-    onScroll,
     onPublishButtonClick,
     setReleaseNotes,
     releaseNotes,
@@ -303,6 +317,8 @@ const useAggregatorPanel = (props) => {
     releaseNotesApi,
     setOpenDeviationview,
     loader,
+    updateBtnClick,
+    deviationFlag,
   };
 };
 

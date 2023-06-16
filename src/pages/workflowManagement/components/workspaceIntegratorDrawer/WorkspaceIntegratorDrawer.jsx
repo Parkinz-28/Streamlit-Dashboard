@@ -190,19 +190,19 @@ const WorkspaceIntegratorDrawer = (props) => {
                     <img src={ICONS.WARNING}></img>
                     <HvTypography>{t("updateInfoMsg")}</HvTypography>
                   </div>
-                  {(!props.isProjectArchived &&
-                    specificIntDetails?.current_status ===
-                      integratorStatus.Latest) ||
+                  {!props.isProjectArchived && !props.isPublished &&
                     (specificIntDetails?.current_status ===
-                      integratorStatus.Outdated && (
+                      integratorStatus.Latest ||
+                    specificIntDetails?.current_status ===
+                      integratorStatus.Outdated) && (
                       <HvButton
                         variant="ghost"
                         onClick={() => updateBtnClick()}
                       >
                         {t("updateBtnTitle")}
                       </HvButton>
-                    ))}
-                  {!props.isProjectArchived &&
+                    )}
+                  {!props.isProjectArchived && !props.isPublished &&
                     specificIntDetails?.current_status ===
                       integratorStatus.Available && (
                       <HvButton variant="ghost" onClick={handlePullClick}>

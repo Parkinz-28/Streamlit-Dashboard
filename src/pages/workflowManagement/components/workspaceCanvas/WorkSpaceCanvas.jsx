@@ -227,6 +227,7 @@ const WorkSpaceCanvas = (props) => {
               isProjectArchived={props.isProjectArchived}
               setSearchParams={props.setSearchParams}
               searchParams={props.searchParams}
+              isPublished={props.isPublished}
             />
           )}
           <div
@@ -352,7 +353,7 @@ const WorkSpaceCanvas = (props) => {
                 setSearchParams={props.setSearchParams}
                 nodes={nodes}
                 dataBindingNodes={dataBindingNodes}
-                isProjectArchived={props.isProjectArchived || isMcpPublished}
+                isProjectArchived={props.isProjectArchived || props.isPublished}
                 openControlPanelClick={openControlPanelClick}
               />
             )}

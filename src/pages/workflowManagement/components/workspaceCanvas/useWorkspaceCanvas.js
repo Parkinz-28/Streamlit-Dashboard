@@ -1623,8 +1623,8 @@ const useWorkspaceCanvas = (props) => {
     }
   };
 
-  const closAggregatorPanel = () => {
-    if (workSpaceSliceInfo?.saveDraftAggregator === true) {
+  const closAggregatorPanel = (value = false) => {
+    if (workSpaceSliceInfo?.saveDraftAggregator === true && !value) {
       setConfirmationModalTrue();
     } else {
       setAggregatorPanel(false);

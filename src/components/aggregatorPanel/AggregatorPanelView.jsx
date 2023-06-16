@@ -24,6 +24,7 @@ import { publishType } from "../../core/enums";
 import { SnackBarView } from "components";
 import DeviationDialogView from "./Dialogs/deviationPopup/DeviationDialogView";
 import LoaderView from "../loader/LoaderView";
+import { integratorStatus } from "../../core/enums";
 
 const useStyles = makeStyles((theme) => ({
   wrapper: {
@@ -56,7 +57,7 @@ const useStyles = makeStyles((theme) => ({
     width: "496px",
     padding: 0,
     overflowY: "scroll",
-    height: "calc(100vh - 182px)",
+    height: "calc(100vh - 165px)",
   },
   listItem: {
     width: "100%",
@@ -74,15 +75,32 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     gap: 10,
   },
+  newDataAvailableMsg: {
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+    marginLeft: "10px"
+  },
   updateInformation: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    background: "#DFECD1",
+    background: theme.hv.palette.semantic.sema8,
     marginLeft: "15px",
     marginRight: "15px",
     padding: 0,
     marginBottom: "5px",
+  },
+  newDataAvailable: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginLeft: "15px",
+    marginRight: "15px",
+    padding: 0,
+    marginBottom: "5px",
+    height: "42px",
+    background: theme.hv.palette.semantic.sema3
   },
   releaseNoteInfo: {
     marginLeft: 10,
@@ -220,13 +238,15 @@ const AggregatorPanelView = (props) => {
     isVectorValidationRequired,
     inputMetaData,
     setInputMetaData,
-    onScroll,
     closePublish,
     status,
     releaseNotesApi,
     openDeviationview,
     setOpenDeviationview,
-    loader
+    loader,
+    deviationFlag,
+    workSpaceSliceInfo,
+    updateBtnClick
   } = useAggregatorPanel(props);
 
   const { t } = useTranslation();
@@ -260,6 +280,7 @@ const AggregatorPanelView = (props) => {
                   className={[classes.buttonMargin, classes.buttonBack]}
                   category="primary"
                   aria-label="Play"
+                  disabled={workSpaceSliceInfo.studyStatus === integratorStatus.Outdated || deviationFlag}
                   onClick={() => handlePublishClick()}
                 >
                   {t("Publish")}
@@ -276,7 +297,7 @@ const AggregatorPanelView = (props) => {
               <Close />
             </HvButton>
           </div>
-          {isMDSstatus &&
+          {isMDSstatus && !deviationFlag &&
             (status === publishType.Preliminary ||
               status === publishType.Approved) && (
               <div className={classes.updateInformation}>
@@ -286,6 +307,21 @@ const AggregatorPanelView = (props) => {
                 </div>
               </div>
             )}
+            {workSpaceSliceInfo.studyStatus === integratorStatus.Outdated || deviationFlag && !(status === publishType.Preliminary ||
+              status === publishType.Approved) ? (
+              <div className={classes.newDataAvailable}>
+                <div className={classes.newDataAvailableMsg}>
+                  <img src={ICONS.WARNING}></img>
+                  <HvTypography>{t("NewDataAvailableTextAgg")}</HvTypography>
+                </div>
+                <HvButton
+                  variant="ghost"
+                  onClick={() => updateBtnClick()}
+                >
+                {t("updateBtnTitle")}
+            </HvButton>
+              </div>
+            ) : null}
           <Divider className={classes.divider}></Divider>
           {(status === publishType.Preliminary ||
             status === publishType.Approved) && (
@@ -303,7 +339,7 @@ const AggregatorPanelView = (props) => {
           <HvPanel
             className={
               status === publishType.Preliminary ||
-              status === publishType.Approved
+              status === publishType.Approved || workSpaceSliceInfo.studyStatus === integratorStatus.Outdated || deviationFlag
                 ? classes.listContainer
                 : classes.listContainerHeight
             }
