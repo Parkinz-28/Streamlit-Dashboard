@@ -288,11 +288,13 @@ const useMinMaxDialog = (props) => {
         selectSubTaskChecked.length > 0 &&
         selectedParameter.length > 0
       ) {
-        const sourceNodeId = selectSubTaskChecked[0].id;
-        getCanvasDetails.createEdgesFunction(sourceNodeId, selectedParameter.length);
+        getCanvasDetails.createEdgesFunction(selectSubTaskChecked, selectedParameter.length);
         handlePanel();
         props.closeDialog();
         setIsDirty(false);
+        setTimeout(() => {
+          getCanvasDetails.handleSaveFunc()
+        },300)
       }
     }
   };
