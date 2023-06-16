@@ -234,13 +234,11 @@ const useWorkspaceCanvas = (props) => {
         Navigate(`/${ROUTECONTANT.NOTFOUND}`);
       }
     }
-  }, [
-    props.selectedStudies,
+  }, [ props.selectedStudies,
     studyShortName,
     props.searchParams.get("expand"),
     props.currentWorkspace,
-    selectedStudyIndex,
-  ]);
+    selectedStudyIndex ]);
 
   useEffect(() => {
     let selectedNodeData =
