@@ -234,11 +234,11 @@ const useWorkspaceCanvas = (props) => {
         Navigate(`/${ROUTECONTANT.NOTFOUND}`);
       }
     }
-  }, [ props.selectedStudies,
+  }, [props.selectedStudies,
     studyShortName,
-    props.searchParams.get("expand"),
-    props.currentWorkspace,
-    selectedStudyIndex ]);
+  props.searchParams.get("expand"),
+  props.currentWorkspace,
+    selectedStudyIndex]);
 
   useEffect(() => {
     let selectedNodeData =
@@ -282,14 +282,12 @@ const useWorkspaceCanvas = (props) => {
     }
     if (
       selectedNodeData != undefined &&
-      props.currentWorkspace?.workspace_jsonb?.nodes?.length > 0 &&
+      reactFlowInstance?.getNodes()?.length > 0 &&
       selectedNodeData?.type === BIND_TASK
     ) {
-
-      setPanel(true)
-      reactFlowInstance?.setNodes(nodeHighlightArray);
+      reactFlowInstance.setNodes(nodeHighlightArray);
       props.nodeSelection(selectedNodeData);
-      reactFlowInstance?.setViewport({
+      reactFlowInstance.setViewport({
         x: -selectedNodeData.position.x + window.innerWidth / 2,
         y: -selectedNodeData.position.y + window.innerHeight / 5,
         zoom: 1,
@@ -1084,7 +1082,7 @@ const useWorkspaceCanvas = (props) => {
     dispatch(getInitialEdges(newEdgesArrayObj));
     dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED));
   };
-  
+
   //Copy a text node from the context menu
   const copyTextNode = (event) => {
     let nodeId = nextNodeId.toString();
@@ -1178,7 +1176,7 @@ const useWorkspaceCanvas = (props) => {
       }
       reactFlowWrapper.current.focus();
     }
- //copying the text node and task node
+    //copying the text node and task node
     if (item.id === 1 || item.id === 4) {
       setCopiedNodeDetails(contextNode);
       setShowPaneContext(true);
