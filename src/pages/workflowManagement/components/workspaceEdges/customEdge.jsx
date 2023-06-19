@@ -29,7 +29,6 @@ export default function CustomEdge({
         style={style}
         className="react-flow__edge-path"
         d={edgePath}
-        markerEnd={markerEnd}
       />
     </>
   );
