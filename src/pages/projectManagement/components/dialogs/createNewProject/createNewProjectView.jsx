@@ -105,6 +105,9 @@ const useStyles = makeStyles((theme) => ({
     padding : "0px !important",
     overflowY : "hidden",
   },
+  textWrapper: {
+    marginTop: "6px",
+  },   
   contentScrollStyle: {
     height: "55vh",
     overflowY: "scroll",
@@ -146,10 +149,7 @@ const useStyles = makeStyles((theme) => ({
   shortNameDisplay: {
     display: "flex",
     justifyContent: "center",
-  },
-  textWrapper: {
-    marginTop: "6px",
-  },    
+  }, 
 }));
 
 function CreateNewProject(props) {
