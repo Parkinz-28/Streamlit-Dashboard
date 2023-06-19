@@ -60,7 +60,7 @@ const useStyles = makeStyles((theme) => ({
   },
   addStationBtn: {
     alignSelf: "flex-start",
-    margin: "0 0 0 15px",
+    margin: "0 0 15px 15px",
   },
   projectLabelIcon: {
     paddingLeft: 10,
@@ -88,23 +88,23 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   dialogTextStyle: {
-      fontWeight : "1000 !important",
+      fontWeight: "1000 !important",
   },
   dialogInfoStyle: {
-      fontStyle : "italic  !important",
-      fontSize : "9px",
-      fontWeight : "700 !important",
+      fontStyle: "italic  !important",
+      fontSize: "9px",
+      fontWeight: "700 !important",
   },
   infoGridStyle: {
-      display : "flex",
+      display: "flex",
   },
   infoIconStyle: {
-    marginLeft : "-7px !important",
+    marginLeft: "-7px !important",
   },
   panelStyle: {
-    minWidth : "200px",
-    padding : "0px !important",
-    overflowY : "hidden",
+    minWidth: "200px",
+    padding: "0px !important",
+    overflowY: "hidden",
   },
   textWrapper: {
     marginTop: "6px",
@@ -226,8 +226,11 @@ function CreateNewProject(props) {
             defaultChecked={props?.selectedProjectData.selected_studies.includes(
               index + 1
             )}
-            disabled={props?.selectedProjectData.selected_studies.includes(
-              index + 1) ? true : false}
+            disabled={
+              props?.selectedProjectData.selected_studies.includes(index + 1) 
+                ? true 
+                : false
+            }
             onChange={(e) => {
               studySelectionCheck(e, study?.name);
               setIsDirty(true);
