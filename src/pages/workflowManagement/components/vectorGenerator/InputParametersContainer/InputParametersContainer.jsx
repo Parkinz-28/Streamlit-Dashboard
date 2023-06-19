@@ -75,9 +75,9 @@ const InputParametersContainer = (props) => {
   const setInputMetaData = props.setInputMetaData;
   const validateInput = props.validateInput;
   const onRemoveParameterInput = props.onRemoveParameterInput;
-  const sourceParameterNames = Object.keys(vectorGeneratorSource);
+  const sourceParameterNames = Object.entries(vectorGeneratorSource).sort(([key1,value1],[key2,value2])=>value1?.order - value2?.order);
   const proptsInputParameterWithType = props.proptsInputParameterWithType;
-  const Parameters = sourceParameterNames.map((parameterName, index) => {
+  const Parameters = sourceParameterNames.map(([parameterName,value], index) => {
     const isLastParameterIndex = sourceParameterNames.length - 1;
     const hasError = formErrors?.[parameterName]?.length > 0;
 
@@ -88,8 +88,8 @@ const InputParametersContainer = (props) => {
         : [{ id: parameterName, label: parameterName, selected: true }];
 
     const getParameterValues = (parameterName) => {
-      let parameterValues = vectorGeneratorSource[parameterName]
-        ? vectorGeneratorSource[parameterName]
+      let parameterValues = vectorGeneratorSource[parameterName]?.["values"]
+        ? vectorGeneratorSource[parameterName]?.["values"]
         : [];
       const displayInputValues = parameterValues?.map(
         (parameterValue, index) => {

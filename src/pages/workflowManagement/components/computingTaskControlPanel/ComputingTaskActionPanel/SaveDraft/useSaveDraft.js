@@ -43,7 +43,6 @@ const useSaveDraft = (props) => {
   const saveApiHandler = () => {
     props.setIsDirty(false);
     var cleanedInputData = cleanInput(JSON.parse(JSON.stringify(props.modelData?.input)), false);
-    let inputMetaData = formatInputMetaData(props.inputMetaData);
     updateDraftData({
       variables: {
         task_instance_id: props.taskInstanceId,

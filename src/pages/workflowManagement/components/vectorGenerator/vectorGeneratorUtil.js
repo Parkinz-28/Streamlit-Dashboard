@@ -77,13 +77,13 @@ export const getParameterVectorValues = (parameterInputs) => {
 }
 
 export const dispalyNullIndicator = (source) => {
-  const vectorGenerator = Object.values(source).map((param) => param.filter((value) => value.toString() === 'null')).filter((param) => param.length > 0);
+  const vectorGenerator = Object.values(source).map((param) => param?.values.filter((value) => value.toString() === 'null')).filter((param) => param.length > 0)
   return vectorGenerator.length > 0;
 }
 
 export const getParameterVectors = (source) => {
-  const removeDuplicateNulls = Object.values(source).map((value) => {
-    return [...new Set(value)];
+  const removeDuplicateNulls = Object.values(source).map((item) => {
+    return [...new Set(item.values)];
   })
 
   const vectorGenerator = Object.values(removeDuplicateNulls).filter((param) => param.length > 0).map((val) => {
@@ -251,7 +251,7 @@ export const formatInputMetaData = (data) => {
   if (data?.vectorGeneratorSource) {
     let inputMetaData = data?.vectorGeneratorSource[DEFAULTVECTORTABNAME];
     Object.keys(inputMetaData).forEach((key, index) => {
-      inputMetaData[key] = inputMetaData[key].map((value) => {
+      inputMetaData[key].values = inputMetaData[key]?.values.map((value) => {
         if (!isNaN(value)) {
           return parseFloat(value);
         }
@@ -340,4 +340,14 @@ export const sortParameterValues = (values) => {
     return 0;
   });
   return parameterValues;
+}
+
+export const sortVectorObject = (source) => {
+  let duplicateObject = {};
+  if(Object.keys(source).length > 1){
+  let keys = Object.keys(source);
+  keys.sort((a,b)=>source[a]?.order - source[b]?.order)
+  keys.forEach((parameter)=> duplicateObject[parameter] = source[parameter])
+  return duplicateObject
+  } else return source
 }

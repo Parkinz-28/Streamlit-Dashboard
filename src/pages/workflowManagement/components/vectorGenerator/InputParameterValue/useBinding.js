@@ -28,7 +28,7 @@ const useBinding = (props) => {
 
     const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
         props.setIsFormDirty(true);
-        let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName], inputMetaData?.aliases)
+        let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName]?.values, inputMetaData?.aliases)
         resolvedparamValues[selectedIndex] = sourceParamValue;
         let pathWithOutNodeLabel = "";
         if (taskName !== "" && taskName !== undefined) {
@@ -42,8 +42,8 @@ const useBinding = (props) => {
             }
         }
         const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue)
-        const selectedTaskArray = Object.values(vectorGeneratorSource[selectedParameterName])
-        selectedTaskArray[selectedIndex] = `[[${bindingKey}]]`
+        const selectedTaskArray = vectorGeneratorSource[selectedParameterName];
+        selectedTaskArray.values[selectedIndex] = `[[${bindingKey}]]`
         props.setVectorGeneratorSource((prevState) => {
             return { ...prevState, [selectedParameterName]: selectedTaskArray }
         })
@@ -82,11 +82,11 @@ const useBinding = (props) => {
         e.preventDefault();
         setAnchorEl(e.target.parentElement);
         let parameterValues = getParameterByName(parameterName, props.modelInput)
-        const aliaseData = getAliasesData(props.vectorGeneratorSource?.[parameterName]?.[index], props.inputMetaData);
+        const aliaseData = getAliasesData(props.vectorGeneratorSource?.[parameterName]?.values?.[index], props.inputMetaData);
         const result = props.nodes.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
-        parameterValues.value.value = props.vectorGeneratorSource?.[parameterName]?.[index];
+        parameterValues.value.value = props.vectorGeneratorSource?.[parameterName]?.values?.[index];
         parameterValues.value.isBinding = true;
         parameterValues.value.isVectorGenerated = true;
         setSelectedIndex(index)

@@ -73,9 +73,9 @@ const InputParameterValue = (props) => {
   const paramterType = props.paramterType;
   const onRemoveParameterInput = props.onRemoveParameterInput;
   let isLastInput =
-    props.vectorGeneratorSource[props.parameterName]?.length - 1 === index;
+    props.vectorGeneratorSource[props.parameterName]?.values?.length - 1 === index;
   let hasOnlyOneInput =
-    props.vectorGeneratorSource[props.parameterName]?.length === 1;
+    props.vectorGeneratorSource[props.parameterName]?.values?.length === 1;
   const hasValue = displayValue?.toString()?.length > 0;
   return (
     <div className={classes.parameterInputStyle}>
