@@ -93,6 +93,7 @@ const useStyles = makeStyles((theme) => ({
   dialogInfoStyle: {
       fontStyle : "italic  !important",
       fontSize : "9px",
+      fontWeight : "700 !important",
   },
   infoGridStyle: {
       display : "flex",
@@ -428,7 +429,7 @@ function CreateNewProject(props) {
                     />
                   ) :
                   <HvPanel className={styling.panelStyle}>               
-                  <HvTypography className={styling.dialogTextStyle}>{t("ShortTitle")}</HvTypography>
+                  <HvTypography className={styling.dialogTextStyle}>{t("ShortTitleNewProject")}</HvTypography>
                   <HvGrid className={styling.infoGridStyle}>               
                   <Info className={styling.infoIconStyle}/>
                   <div className={styling.textWrapper}>
