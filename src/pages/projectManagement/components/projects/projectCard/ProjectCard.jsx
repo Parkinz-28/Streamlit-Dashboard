@@ -110,6 +110,7 @@ function ProjectCard({
       whiteSpace: "nowrap",
       opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
       pointerEvents: `${data.status === projectStatus.ARCHIVED ? "none" : 1}`,
+      paddingTop: 8
     },
     container: {
       display: "flex",
@@ -128,6 +129,7 @@ function ProjectCard({
     },
     containerZeroPadding: {
       padding: "0% 0%",
+      display: "flex"
     },
     containerLeftPadding: {
       paddingLeft: "2%",
@@ -188,6 +190,14 @@ function ProjectCard({
     avatarIcon: {
       opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
       pointerEvents: `${data.status === projectStatus.ARCHIVED ? "none" : 1}`,
+      minWidth: "60px !important",
+      width: "auto !important",
+      paddingLeft: 5,
+      paddingRight: 5,
+      marginRight: 10
+    },
+    avatarMD: {
+      width: "auto !important"
     },
     rightContainer: {
       display: "flex",
@@ -286,22 +296,24 @@ function ProjectCard({
   return (
     <HvCard className={pageStyles.cardStyle}>
       <HvGrid container spacing={0} className={pageStyles.topContainer}>
-        <HvGrid item xs={2}>
-          <HvAvatar
-            className={pageStyles.avatarIcon}
-            size="MD"
-            backgroundColor="acce1"
-          >
-            <HvTypography
-              id={"avatarShortName_" + [data.short_name.toUpperCase()]}
-              variant="highlightText"
-              className={pageStyles.avatarTextStyles}
-            >{`${data.short_name.toUpperCase()}`}</HvTypography>
-          </HvAvatar>
-        </HvGrid>
-        <HvGrid item xs={10} className={pageStyles.topContainer}>
+        <HvGrid item xs={12} className={pageStyles.topContainer}>
           <HvGrid spacing={0} container className={pageStyles.container}>
-            <HvGrid item xs={9} className={pageStyles.containerZeroPadding}>
+            <HvGrid item xs={9} className={pageStyles.containerZeroPadding}>              
+            <HvAvatar
+                className={pageStyles.avatarIcon}
+                variant="square"
+                size="MD"            
+                backgroundColor="acce1"
+                classes={{
+                  MD: pageStyles.avatarMD
+                }}
+              >
+                <HvTypography
+                  id={"avatarShortName_" + [data.short_name.toUpperCase()]}
+                  variant="highlightText"
+                  className={pageStyles.avatarTextStyles}
+                >{`${data.short_name.toUpperCase()}`}</HvTypography>
+              </HvAvatar>
               <HvTypography
                 id={"projectName_" + [data.project_name]}
                 variant="sTitle"

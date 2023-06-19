@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
 import { CREATE_PROJECT, EDIT_PROJECT } from "../../../../../core/services/dataService/projects/mutations";
-import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries";
+import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries"; 
 import {
   INVALID,
   VALID,
@@ -163,7 +163,7 @@ const useCreateNewProject = (props) => {
  */
   let schemaDetails = {
     name: yup.string().required(t("ProjectTitleReqMessage")).max(50, t('TitleLimitErrMessage')).trim(),
-    shortName: Object.keys(props?.selectedProjectData || {}).length ? yup.string().required(t("ProjectShortTitleReqMessage")).max(4, t('ShortTitleLimitErrMessage')).trim() : null
+    shortName: Object.keys(props?.selectedProjectData || {}).length ? yup.string().required(t("ProjectShortTitleReqMessage")).max(10, t('ShortTitleLimitErrMessage')).trim() : null
   };
 
   stations.map((element, index) => {
