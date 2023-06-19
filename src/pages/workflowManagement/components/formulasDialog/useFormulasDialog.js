@@ -377,7 +377,7 @@ const useFormulasDialog = (props) => {
   const submitClickHandler = () => {
     expressionErrorArray = [];
     const verifyVariableError =
-      formulaVariables.filter((e) => e.errors !== null).length > 0;
+      formulaVariables.filter((e) => e.errors !== "").length > 0;
     const aliasesData = props.inputMetaData?.aliases
       ? Object.entries(props.inputMetaData?.aliases).reduce(
         (prev, curr) => ({ ...prev, [curr[0]]: (curr[1]?.sourceValue === "" || curr[1]?.sourceValue === EMPTY_VAL) ? EMPTY_VAL : curr[1]?.sourceValue }),

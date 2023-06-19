@@ -92,12 +92,6 @@ const useComputingTaskControlPanel = (props) => {
     setExecutionStatus(currentStatus);
     setModelData(JSON.parse(JSON.stringify(controlPanelData)));
   }, [currentStatus,controlPanelData]);
-
-  useEffect(() => {
-    if(nodeStatus && arresterTaskIdExists(props?.node?.data?.study_resource_group_id)){
-      dispatch(updateCurrentStatus(nodeStatus));
-    }
-  },[nodeStatus])
   
   useEffect(() => {
     initiateModelData()
@@ -281,8 +275,6 @@ const useComputingTaskControlPanel = (props) => {
         output: JSON.parse(JSON.stringify(output)),
       }));
       dispatch(setInitialGeneralData(input?.general_inputs));
-    }
-    if(!isUnintialized && isArresterTaskNode){
       getFilterdData(input?.general_inputs, currentSharingFilterData);
       getFilterdData(input?.sipl_and_lipl_inputs, currentSharingFilterData);
       dispatch(setCurrentSharingParams(currentSharingFilterData));
@@ -291,7 +283,7 @@ const useComputingTaskControlPanel = (props) => {
     setInputMetaData(responseData?.in_metadata || {});
     setShowError(false);
     setExecutionStatus(responseData?.current_status);
-    if (isArresterTaskNode) {
+    if (isArresterTaskNode && currentStatus === "") {
       dispatch(updateCurrentStatus(current_status));
     }
     setPreveseResponceData(responseData?.prev_execution_out_jsonb)
