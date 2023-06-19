@@ -110,36 +110,57 @@ const InputParameterValue = (props) => {
           )
         }
       >
-        <HvInput
-          autoFocus={isLastInput && !hasValue}
-          style={{
-            borderColor: parameterValuseErrors?.[parameterName]?.includes(index)
-              ? theme.hv.palette.accent.acce3
-              : "",
-            width: 90,
-            background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""}`,
-          }}
-          value={displayValue}
-          className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle}`}
-          disableClear={true}
-          readOnly={isBinding}
-          onChange={(evt) =>
-            props.onParameterInputValueChange(evt, parameterName, index)
-          }
-          onBlur={(evt) =>
-            props.onParameterInputValueChange(evt, parameterName, index, BLUR)
-          }
-          endAdornment={
-            !hasOnlyOneInput && (
-              <Close
-                className={`${classes.inputRemoveIconStyle}`}
-                onClick={() => {
-                  props.onRemoveParameterInput(parameterName, index);
-                }}
-              />
-            )
-          }
-        ></HvInput>
+        {isBinding ? (
+          <HvInput
+            autoFocus={isLastInput && !hasValue}
+            style={{
+              borderColor: parameterValuseErrors?.[parameterName]?.includes(
+                index
+              )
+                ? theme.hv.palette.accent.acce3
+                : "",
+              width: 90,
+              background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""}`,
+            }}
+            value={displayValue}
+            className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle}`}
+            disableClear={true}
+            readOnly={isBinding}
+          ></HvInput>
+        ) : (
+          <HvInput
+            autoFocus={isLastInput && !hasValue}
+            style={{
+              borderColor: parameterValuseErrors?.[parameterName]?.includes(
+                index
+              )
+                ? theme.hv.palette.accent.acce3
+                : "",
+              width: 90,
+              background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""}`,
+            }}
+            value={displayValue}
+            className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle}`}
+            disableClear={true}
+            readOnly={isBinding}
+            onChange={(evt) =>
+              props.onParameterInputValueChange(evt, parameterName, index)
+            }
+            onBlur={(evt) =>
+              props.onParameterInputValueChange(evt, parameterName, index, BLUR)
+            }
+            endAdornment={
+              !hasOnlyOneInput && (
+                <Close
+                  className={`${classes.inputRemoveIconStyle}`}
+                  onClick={() => {
+                    props.onRemoveParameterInput(parameterName, index);
+                  }}
+                />
+              )
+            }
+          ></HvInput>
+        )}
       </HvTooltip>
     </div>
   );
