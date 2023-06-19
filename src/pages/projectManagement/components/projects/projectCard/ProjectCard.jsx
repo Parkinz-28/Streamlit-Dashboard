@@ -171,6 +171,11 @@ function ProjectCard({
     },
     avatarTextStyles: {
       color: theme.hv.palette.atmosphere.atmo1,
+      fontStyle: "normal",
+      fontWeight: 700,
+      fontSize: 10,
+      lineHeight: 14,
+      textTransform: "uppercase",
     },
     actionCardStyles: {
       padding: "0% 0%",
@@ -190,14 +195,19 @@ function ProjectCard({
     avatarIcon: {
       opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
       pointerEvents: `${data.status === projectStatus.ARCHIVED ? "none" : 1}`,
-      minWidth: "60px !important",
-      width: "auto !important",
-      paddingLeft: 5,
-      paddingRight: 5,
-      marginRight: 10
+      minWidth: "21px !important",
+      height: "22px !important",
+      padding: 4,
+      marginLeft: 6,
+      borderRadius: 2,
+      gap: 4,
+      display : "flex",
+      flexDirection : "column",
+      alignItems: "center",
+      marginTop: 14,
     },
-    avatarMD: {
-      width: "auto !important"
+    avatarXS: {
+      width: "auto !important",
     },
     rightContainer: {
       display: "flex",
@@ -298,14 +308,21 @@ function ProjectCard({
       <HvGrid container spacing={0} className={pageStyles.topContainer}>
         <HvGrid item xs={12} className={pageStyles.topContainer}>
           <HvGrid spacing={0} container className={pageStyles.container}>
-            <HvGrid item xs={9} className={pageStyles.containerZeroPadding}>              
-            <HvAvatar
+            <HvGrid item xs={9} className={pageStyles.containerZeroPadding}>           
+              <HvTypography
+                id={"projectName_" + [data.project_name]}
+                variant="sTitle"
+                className={pageStyles.textStyles}
+              >
+                <HvOverflowTooltip data={[data.project_name]} />
+              </HvTypography>{" "}
+              <HvAvatar
                 className={pageStyles.avatarIcon}
                 variant="square"
-                size="MD"            
+                size="XS"            
                 backgroundColor="acce1"
                 classes={{
-                  MD: pageStyles.avatarMD
+                  XS: pageStyles.avatarXS
                 }}
               >
                 <HvTypography
@@ -314,13 +331,6 @@ function ProjectCard({
                   className={pageStyles.avatarTextStyles}
                 >{`${data.short_name.toUpperCase()}`}</HvTypography>
               </HvAvatar>
-              <HvTypography
-                id={"projectName_" + [data.project_name]}
-                variant="sTitle"
-                className={pageStyles.textStyles}
-              >
-                <HvOverflowTooltip data={[data.project_name]} />
-              </HvTypography>{" "}
             </HvGrid>
             <HvGrid item xs={3} className={pageStyles.rightContainer}>
               <HvButton id={"pinnedIcon_" + [data.project_name]} icon>

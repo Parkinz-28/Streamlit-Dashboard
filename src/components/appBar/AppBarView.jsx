@@ -71,7 +71,7 @@ const AppBarView = () => {
       lineHeight: "18px",
       fontWeight: "600",
       color: theme.hv.palette.accent.acce2,
-      padding: "10px 0 0 8px",
+      padding: 6,
     },
     projectDetails: {
       display: "flex",
