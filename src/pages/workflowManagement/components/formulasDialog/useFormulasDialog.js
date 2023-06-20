@@ -46,7 +46,9 @@ import {
   MCP_ASYMMETRICAL_PARAMETERS,
   MCP_CREEPAGE_SYMMETRICAL,
   MCP_CREEPAGE_ASYMMETRICAL,
-  AC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS,
+  AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS,
+  SINGLE_SPACE,
+  UNDER_SCORE
 } from "core/constants";
 import {taskExecutionStatus } from 'core/enums';
 import { useTranslation } from "react-i18next";
@@ -130,7 +132,7 @@ const useFormulasDialog = (props) => {
     let requiredDetails = [];
     props.nodes.forEach((node) => {
       if (
-        AC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
+        AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
           node?.data?.study_resource_group_id
         )
       ) {
@@ -171,9 +173,9 @@ const useFormulasDialog = (props) => {
 
   const autobinfingForVariables = (variable,index)=>{
     if(variable.startsWith(SIPL) || variable.startsWith(LIPL)){
-      const [variableName,nodeType] = variable.split('_'); // A
-      if(props.requiredVariableDetails?.[nodeType+"_"+"Arrester"].length === 1){
-        let value = props.requiredVariableDetails?.[nodeType+"_"+"Arrester"];
+      const [variableName,nodeType] = variable.split(UNDER_SCORE); // A
+      if(props.requiredVariableDetails?.[nodeType+UNDER_SCORE+"Arrester"].length === 1){
+        let value = props.requiredVariableDetails?.[nodeType+UNDER_SCORE+"Arrester"];
         getTaskDetails({
           variables: {
             "objects": {
@@ -198,12 +200,12 @@ const useFormulasDialog = (props) => {
       return;
     }
     if(COMMON_CREEPAGE_PARAMETERS.includes(variable)){
-      if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_SYMMETRICAL.replaceAll(" ","_")) && Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_ASYMMETRICAL.replaceAll(" ","_"))){
+      if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE)) && Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE))){
         return
       }
-      if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_SYMMETRICAL.replaceAll(" ","_"))){
-        if(props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(" ","_")].length === 1){
-          let value = props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(" ","_")];
+      if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE))){
+        if(props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE)].length === 1){
+          let value = props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE)];
           getTaskDetails({
             variables: {
               "objects": {
@@ -226,9 +228,9 @@ const useFormulasDialog = (props) => {
         }
         return;
       }
-      if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_ASYMMETRICAL.replaceAll(" ","_"))){
-        if(props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(" ","_")].length === 1){
-          let value = props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(" ","_")];
+      if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE))){
+        if(props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE)].length === 1){
+          let value = props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE)];
           getTaskDetails({
             variables: {
               "objects": {
@@ -252,9 +254,9 @@ const useFormulasDialog = (props) => {
         return;
       }
     }
-    if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_SYMMETRICAL.replaceAll(" ","_"))){
-      if(props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(" ","_")].length === 1){
-        let value = props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(" ","_")];
+    if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE))){
+      if(props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE)].length === 1){
+        let value = props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE)];
         getTaskDetails({
           variables: {
             "objects": {
@@ -277,9 +279,9 @@ const useFormulasDialog = (props) => {
         return;
       }
     }
-    if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_ASYMMETRICAL.replaceAll(" ","_"))){
-      if(props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(" ","_")].length === 1){
-        let value = props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(" ","_")];
+    if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE))){
+      if(props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE)].length === 1){
+        let value = props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE)];
         getTaskDetails({
           variables: {
             "objects": {
@@ -483,7 +485,7 @@ const useFormulasDialog = (props) => {
   const filteringRequiredNodes = (name) => {
     setIsFormulaBinding(true);
     if(name.trim().startsWith(LIPL) || name.trim().startsWith(SIPL)){
-      let key = name.split("_").pop();
+      let key = name.split(UNDER_SCORE).pop();
       let outputArray = props.nodes.filter((e)=>(e?.data?.taskName?.trim().startsWith(`${key} ${ARRESTER}`)));
       return outputArray
     } else {
