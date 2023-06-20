@@ -20,10 +20,16 @@ parameters:
   
 pool:
   vmImage: ubuntu-latest
+  name: Gridstar Agent Pool
+  demands: 
+  - Agent.Name -equals gridstar-selfhosted-agent
+  - Agent.Version -equals 3.218.0
+  - Agent.ComputerName -equals gridstar-selfhosted-agent
 
 variables: 
   - group: commonVariable
- 
+  - name: disableEndpointHostCheck
+    value: true
 stages:
   - stage: DevBuild
     variables: 
