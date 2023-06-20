@@ -9,6 +9,7 @@ import { useMsal } from "@azure/msal-react";
 import { useSelector } from "react-redux";
 import { projectStatus } from "../../core/enums";
 import { dateFormating } from "../../core/utilities/dateFormatUtilities";
+import { RemoveDOMElement, RemoveMetaChar } from "../../core/utilities/regex";
 
 // Every function must have comments
 /**
@@ -139,7 +140,8 @@ const useProjectManagement = (props) => {
   };
 
   const searchProjects = (event, val) => {
-    if (val.length > 0) {
+    const value = val.replace(RemoveDOMElement, "").replace(RemoveMetaChar, '')
+    if (value.length > 0) {
       setSearchValue(val);
       searchingProjects();
       setIntialDisplay(false);

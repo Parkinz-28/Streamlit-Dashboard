@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
 import { CREATE_PROJECT, EDIT_PROJECT } from "../../../../../core/services/dataService/projects/mutations";
-import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries"; 
+import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries";
 import {
   INVALID,
   VALID,
@@ -20,6 +20,7 @@ import { useEffect } from "react";
 import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/queries";
 import { GET_ALL_PROJECTS } from "../../../../../core/services/dataService/projects/queries";
 import { useMsal } from "@azure/msal-react";
+import { RemoveDOMElement, RemoveMetaChar } from "../../../../../core/utilities/regex";
 
 const useCreateNewProject = (props) => {
   const [open, setOpen] = useState(false);
@@ -344,7 +345,7 @@ const useCreateNewProject = (props) => {
         getNewProjectResponse = createNewProject({
           variables: {
             objects: {
-              project_name: data.name,
+              project_name: data.name.replace(RemoveDOMElement, "").replace(RemoveMetaChar, ''),
               status: ACTIVE,
               selected_studies: "{" + studiesId.join() + "}",
               project_stations: {
@@ -361,7 +362,10 @@ const useCreateNewProject = (props) => {
         getNewProjectResponse = updateProject({
           variables: {
             projectid: props.projectId,
-            projectname: keyDownValue.length > 0 ? keyDownValue : data.name,
+            projectname:
+              keyDownValue.length > 0
+                ? keyDownValue.replace(RemoveDOMElement, "").replace(RemoveMetaChar, "")
+                : data.name,
             shortname: data.shortName,
             selectstudies: "{" + studiesID.join() + "}",
             objects:
