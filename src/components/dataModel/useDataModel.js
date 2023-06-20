@@ -499,8 +499,8 @@ const useDataModel = (props) => {
   }
 
   const onDeleteBindingHandler = () => {
-    const path = boundedPath?.split(".")
-    const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction
+    const path = boundedPath?.split(".");
+    const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
     deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData, deleteEdgesFunction);
     deleteModelDataJson(path, VALUE, modelData);
     setUnitValue([]);

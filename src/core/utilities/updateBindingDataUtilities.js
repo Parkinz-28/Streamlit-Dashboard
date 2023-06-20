@@ -65,13 +65,10 @@ export const deleteModelDataJson = (path, key, modelData) => {
   for (let i = 0; i < path.length; i++) {
     const key = path[i];
     const key2 = IS_ERROR_MESSAGE;
-    if (!targetObj.hasOwnProperty(key)) {
-      targetObj[key] = {};
-    }
+    targetObj = targetObj[key];
     if (targetObj.hasOwnProperty(key2)) {
       delete targetObj[key2];
     }
-    targetObj = targetObj[key];
   }
   if (targetObj.hasOwnProperty(key)) {
     delete targetObj["value"]["isBinding"];
