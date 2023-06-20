@@ -35,7 +35,7 @@ const useDeviationDialog = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then(res => {
-      dispatch(setSelectedDropdownVersion(""));
+      dispatch(setSelectedDropdownVersion(res?.data?.fn_create_new_study_version[0]?.version_num));
       props.closAggregatorPanel();
       setTimeout(() => {
         props.unSelectNode();
