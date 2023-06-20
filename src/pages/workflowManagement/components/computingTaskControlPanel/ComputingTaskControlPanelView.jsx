@@ -681,9 +681,9 @@ function ComputingTaskControlPanelView(props) {
                           {t("Formulas")}
                         </HvButton>
                       )}
-                    {arresterTaskIdExists(
+                    { !props.isProjectArchived && arresterTaskIdExists(
                         props?.node?.data?.study_resource_group_id
-                      ) && (
+                      ) &&(
                         <HvButton
                           variant="secondary"
                           startIcon={

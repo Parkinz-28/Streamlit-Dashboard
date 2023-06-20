@@ -6,8 +6,9 @@ export const getFilteredParameters = (taskParameters, existingParameters) => {
   return getNewParameters(taskParameters, existingParameters, lastParameter);
 }
 
-export const getNewParameters = (taskParameters, existingParameters, lastParameter = null) => {
+export const getNewParameters = (taskParam, existingParameters, lastParameter = null) => {
   const Names = Object.keys(existingParameters);
+  let taskParameters =  sortParameterValues(taskParam);
   return taskParameters.filter(parameter => (!Names.includes(parameter) || lastParameter === parameter))
     .map((parameter, index) => {
       return { id: parameter, label: parameter, selected: lastParameter === parameter }
@@ -328,8 +329,8 @@ export const deleteAlias = (aliasName, inputMetaData) => {
 
 export const sortParameterValues = (values) => {
   const parameterValues = values?.sort((a, b) => {
-    let fa = a.id.toLowerCase(),
-      fb = b.id.toLowerCase();
+    let fa = a.id ? a.id.toLowerCase() : a.toLowerCase(),
+      fb = b.id ?  b.id.toLowerCase() : b.toLowerCase();
 
     if (fa < fb) {
       return -1;
