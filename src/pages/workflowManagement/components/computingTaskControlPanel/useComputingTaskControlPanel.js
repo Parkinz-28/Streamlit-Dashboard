@@ -277,15 +277,13 @@ const useComputingTaskControlPanel = (props) => {
       dispatch(setInitialGeneralData(input?.general_inputs));
       getFilterdData(input?.general_inputs, currentSharingFilterData);
       getFilterdData(input?.sipl_and_lipl_inputs, currentSharingFilterData);
+      dispatch(updateCurrentStatus(current_status));
       dispatch(setCurrentSharingParams(currentSharingFilterData));
     }
     setModelData({ "input": input, "output": output });
     setInputMetaData(responseData?.in_metadata || {});
     setShowError(false);
     setExecutionStatus(responseData?.current_status);
-    if (isArresterTaskNode && currentStatus === "") {
-      dispatch(updateCurrentStatus(current_status));
-    }
     setPreveseResponceData(responseData?.prev_execution_out_jsonb)
     setShowOutputToggle((responseData?.current_status === taskExecutionStatus.New && responseData?.prev_execution_status === taskExecutionStatus.Success) || (responseData?.current_status === taskExecutionStatus.Draft && responseData?.prev_execution_status === taskExecutionStatus.Success));
   }

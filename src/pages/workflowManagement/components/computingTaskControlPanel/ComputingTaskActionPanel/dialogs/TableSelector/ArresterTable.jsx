@@ -165,7 +165,7 @@ const ArresterTable = (props) => {
               {t("Edit")}
             </HvButton>
           )}
-          <HvButton category="ghost" onClick={() => onCloseClick()}>
+          <HvButton category="ghost" onClick={() => onCloseClick()} disabled={isLoading}>
             Cancel
           </HvButton>
           {!toggleTableArresterWindow ? (

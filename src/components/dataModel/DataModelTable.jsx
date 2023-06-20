@@ -584,7 +584,7 @@ function DataModelTable(props) {
                           defaultValue={
                             parameter.value.value_type === OBJECT
                               ? orderSelectedObject(
-                                  JSON.parse(parameter?.value?.value)
+                                  JSON.parse(parameter?.value?.value.toString())
                                 )
                               : parameter?.value?.value
                           }
