@@ -247,20 +247,17 @@ const useAggregatorPanel = (props) => {
       }
     )
       .then((res) => {
-        setTimeout(() => {
-          dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
-        }, 10);
         setReleaseNotes("");
         setVariant(SUCCESS);
         setSnackMessage(t("dataPublished"));
         setOpenSnack(true);
-        setLoader(false);
         setTimeout(() => {
           setLoader(false);
-        }, 50);
-        props.closAggregatorPanel(true);
+        }, 500);
         setTimeout(() => {
+          props.closAggregatorPanel(true);
           props.unSelectNode();
+          dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
         }, 10);
       })
       .catch((error) => {
@@ -270,7 +267,10 @@ const useAggregatorPanel = (props) => {
   };
 
   const onPublishButtonClick = () => {
-    if (deviationFlag) {
+    if (
+      deviationFlag ||
+      workSpaceSliceInfo.studyStatus === integratorStatus.Outdated
+    ) {
       setOpenDeviationview(true);
     } else {
       setLoader(true);

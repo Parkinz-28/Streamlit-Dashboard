@@ -297,7 +297,7 @@ const AggregatorPanelView = (props) => {
               <Close />
             </HvButton>
           </div>
-          {isMDSstatus && !deviationFlag &&
+          {isMDSstatus &&
             (status === publishType.Preliminary ||
               status === publishType.Approved) && (
               <div className={classes.updateInformation}>
@@ -307,8 +307,7 @@ const AggregatorPanelView = (props) => {
                 </div>
               </div>
             )}
-            {workSpaceSliceInfo.studyStatus === integratorStatus.Outdated || deviationFlag && !(status === publishType.Preliminary ||
-              status === publishType.Approved) ? (
+            {(workSpaceSliceInfo.studyStatus === integratorStatus.Outdated || deviationFlag) && !isMDSstatus ? (
               <div className={classes.newDataAvailable}>
                 <div className={classes.newDataAvailableMsg}>
                   <img src={ICONS.WARNING}></img>
