@@ -91,9 +91,19 @@ const useCreateNewProject = (props) => {
       (data) => {
         return setCountryList(prevValue => [...prevValue, { label: data.country_name, selected: false }])
       });
-    if (!loading && data?.study?.length > 0) {
+    if (!loading && data?.study?.length > 0 && isNewProject) {
       const studyData = data?.study.map((item, itemIndex) => {
         return { name: item.name + " " + '(' + item.short_name + ')', checked: true, study_id: item.study_id };
+      });
+      setStudyData(studyData)
+    }
+    if(!isNewProject){
+      const studyData = data?.study.map((item, itemIndex) => {
+        if(props?.selectedProjectData?.selected_studies.includes(item.study_id)){
+          return { name: item.name + " " + '(' + item.short_name + ')', checked: true, study_id: item.study_id };
+        } else{
+          return { name: item.name + " " + '(' + item.short_name + ')', checked: false, study_id: item.study_id };
+        }
       });
       setStudyData(studyData)
     }
