@@ -27,8 +27,12 @@ export const arresterTableSlice = createSlice({
       state.controlPanelData.input.general_inputs[key][itemKey].value = inputvalue;
     },
     setGenerateArresterData: (state, action) => {
+      const {arresterTable, resetSelectedRecord} = action.payload;
       state.showValidationError = false;
-      state.generateArresterData = action.payload;
+      state.generateArresterData = arresterTable;
+      if(resetSelectedRecord){
+        state.selectedArresterTableRecord = null;
+      }
     },
     setCurrentSharingParams: (state, action) => {
       state.currentSharingParam = action.payload;
@@ -68,11 +72,12 @@ export const arresterTableSlice = createSlice({
       const {input,output} = action.payload
       state.controlPanelData = {input,output};
       state.controlPanelData = setModelPathValue(state.controlPanelData, 'input.inserted_values.Arrester_Table.value.value', JSON.stringify(state.controlPanelData?.input?.inserted_values?.Arrester_Table?.value?.value))
+      let tableSelectedRecord = state.controlPanelData?.input?.inserted_values?.Arrester_Table?.value?.value.toString();
+      state.selectedArresterTableRecord = tableSelectedRecord.length > 0 ? JSON.parse(tableSelectedRecord) : null ;
       state.generateArresterData = {};
       state.currentSharingParam = [];
       state.insertValueToggle = false;
       state.isDirtyArresterTable = false;
-      state.selectedArresterTableRecord = null;
       state.showValidationError = false;
     },
     updateCurrentStatus:(state,action) => {
@@ -97,16 +102,14 @@ export const arresterTableSlice = createSlice({
     },
     setToggleTableArresterWindow:(state,action) => {
       state.toggleTableArresterWindow = action.payload
-      state.selectedArresterTableRecord = JSON.parse(state.controlPanelData?.input?.inserted_values?.Arrester_Table?.value?.value.toString());
-    },
-    resetSelectedRecord:(state,action) => {
-      state.selectedArresterTableRecord = null;
     },
     setIsGeneralInputsError: (state, action) => {
       state.isGeneralInputsError = action.payload;
     },
     resetGeneralData: (state,action) => {
+      let tableRecord = state.controlPanelData?.input?.inserted_values?.Arrester_Table?.value?.value.toString();
       state.controlPanelData.input.general_inputs = state.initialGeneralData;
+      state.selectedArresterTableRecord = tableRecord.length > 0 ? JSON.parse(tableRecord) : null;
     }
   },
 });
@@ -138,10 +141,9 @@ export const {
   setShowValidationError,
   updateCurrentStatus,
   setToggleTableArresterWindow,
-  resetSelectedRecord,
   setIsGeneralInputsError,
   setInitialGeneralData,
-  resetGeneralData
+  resetGeneralData,
 } = arresterTableSlice.actions;
 
 export default arresterTableSlice.reducer;

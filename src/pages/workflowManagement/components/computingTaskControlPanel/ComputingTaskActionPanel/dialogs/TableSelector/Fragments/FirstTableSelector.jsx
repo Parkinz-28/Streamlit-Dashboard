@@ -140,7 +140,6 @@ export default function FirstTableSelector(props) {
   const styling = useStyles();
   const dispatch = useDispatch();
   const { parameters, updateValuetoJSON } = useArresterTable();
-
   return (
     <div className={styling.displayFirstTable}>
       {parameters && parameters?.map((item, index) => (
@@ -169,6 +168,7 @@ export default function FirstTableSelector(props) {
                     className={styling.singleDropDownStyle}
                     singleSelectionToggle={false}
                     value={item?.[item.groupKey]?.value}
+                    disabled = {!item[item.groupKey]?.isEnabled}
                     values={
                       item.groupKey === CONFIG_TYPE &&
                         VT_SYMMETRICAL_ARRESTER.includes(props?.taskID)

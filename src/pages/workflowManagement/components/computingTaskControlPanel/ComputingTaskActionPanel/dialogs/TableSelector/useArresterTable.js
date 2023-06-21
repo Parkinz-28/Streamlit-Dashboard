@@ -108,8 +108,7 @@ const useArresterTable = (props) => {
 
   //This function is to send the flattenJson to payload and get the response from api
   const onGenerateClick = () => {
-    let isError = false;
-    let payload = flattenJSON(arrestInputJSON, isError);
+    let payload = flattenJSON(arrestInputJSON);
     if (!isGeneralInputsError) {
       setIsLoading(true);
       dispatch(setInsertValueButtonDisable(false));
@@ -127,7 +126,7 @@ const useArresterTable = (props) => {
           } else {
             setIsLoading(false);
             let arresterTable = response?.data;
-            dispatch(setGenerateArresterData(arresterTable));
+            dispatch(setGenerateArresterData({arresterTable, resetSelectedRecord : true}));
             dispatch(setToggleTableArresterWindow(true));
           }
         });
@@ -170,6 +169,7 @@ const useArresterTable = (props) => {
     if (isDirtyArresterTable && !props.isProjectArchived) {
       setConfirmationDialog(true);
     } else {
+      dispatch(resetGeneralData());
       dispatch(setToggleTableArresterWindow(false));
       props.handleArresterTableDialogPopup();
     }
@@ -183,7 +183,6 @@ const useArresterTable = (props) => {
     props.handleArresterTableDialogPopup();
   };
   const handleCurrentSharing = () => {
-    dispatch(resetSelectedRecord());
     setShowCurrentSharing(true);
   };
   const handleCloseCurrentSharing = () => {
