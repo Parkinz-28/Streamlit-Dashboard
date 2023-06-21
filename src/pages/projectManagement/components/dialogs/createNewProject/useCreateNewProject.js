@@ -91,7 +91,7 @@ const useCreateNewProject = (props) => {
       (data) => {
         return setCountryList(prevValue => [...prevValue, { label: data.country_name, selected: false }])
       });
-    if (!loading && data?.study?.length > 0 && isNewProject) {
+    if (!loading && data?.study?.length > 0 ) {
       const studyData = data?.study.map((item, itemIndex) => {
       const isSelected = props?.selectedProjectData?.selected_studies?.includes(item.study_id);
       return {
