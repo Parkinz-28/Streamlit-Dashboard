@@ -93,17 +93,12 @@ const useCreateNewProject = (props) => {
       });
     if (!loading && data?.study?.length > 0 && isNewProject) {
       const studyData = data?.study.map((item, itemIndex) => {
-        return { name: item.name + " " + '(' + item.short_name + ')', checked: true, study_id: item.study_id };
-      });
-      setStudyData(studyData)
-    }
-    if(!isNewProject){
-      const studyData = data?.study.map((item, itemIndex) => {
-        if(props?.selectedProjectData?.selected_studies.includes(item.study_id)){
-          return { name: item.name + " " + '(' + item.short_name + ')', checked: true, study_id: item.study_id };
-        } else{
-          return { name: item.name + " " + '(' + item.short_name + ')', checked: false, study_id: item.study_id };
-        }
+      const isSelected = props?.selectedProjectData?.selected_studies?.includes(item.study_id);
+      return {
+        name: item.name + " " + "(" + item.short_name + ")",
+        checked: isNewProject ? true : isSelected,
+        study_id: item.study_id,
+      };
       });
       setStudyData(studyData)
     }
