@@ -60,11 +60,14 @@ export const arresterTaskIdExists = (groupId) => {
 }
 
 export const orderSelectedObject = (object) => {
+  if(typeof object === 'string'){
+    object = JSON.parse(object);
+  }
   let sortKeys = Object.keys(object);
   sortKeys.sort();
   let temp_obj = {};
   for (let key of sortKeys) {
-    temp_obj[key] = object[key]
+    temp_obj[key] = object[key];
  }
  return JSON.stringify(temp_obj);
 }

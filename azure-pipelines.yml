@@ -23,7 +23,7 @@ pool:
 
 variables: 
   - group: commonVariable
- 
+
 stages:
   - stage: DevBuild
     variables: 

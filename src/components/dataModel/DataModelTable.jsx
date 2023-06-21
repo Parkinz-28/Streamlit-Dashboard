@@ -422,8 +422,8 @@ function DataModelTable(props) {
           parameter[parameter.valueKey]?.ui_type === "Dropdown" && (
             <div
               className={
-                !Object.keys(parameter).includes("guiunit") &&
-                !Object.keys(parameter).includes("value")
+                ((!Object.keys(parameter).includes("guiunit") &&
+                !Object.keys(parameter).includes("value")) || (Object.keys(parameter).includes("guiunit") &&  !Object.keys(parameter).includes("value")))
                   ? styling.singleDropDown
                   : styling.dropdownProperty
               }
@@ -444,13 +444,16 @@ function DataModelTable(props) {
                 values={parameter[parameter.valueKey]?.options?.map(
                   (option) => {
                     return {
-                      label: option,
+                      label:parameter?.guiunit
+                      ? option + " " + parameter?.guiunit?.value
+                      : option,
                       selected: option === parameter[parameter.valueKey]?.value,
+                      value:option
                     };
                   }
                 )}
                 onChange={(e) => {
-                  const value = e?.label;
+                  const value = e?.value;
                   updateValue(
                     value,
                     parameter.groupKey,
@@ -584,7 +587,7 @@ function DataModelTable(props) {
                           defaultValue={
                             parameter.value.value_type === OBJECT
                               ? orderSelectedObject(
-                                  JSON.parse(parameter?.value?.value)
+                                  JSON.parse(parameter?.value?.value.toString())
                                 )
                               : parameter?.value?.value
                           }
@@ -891,7 +894,8 @@ function DataModelTable(props) {
             )}
           </>
         )}
-        {Object.keys(parameter).includes("guiunit") ? (
+        {
+        Object.keys(parameter).includes("guiunit") && Object.keys(parameter).includes("value") ? (
           <div>
             {props.type === OUTPUT || props.isIntregrator ? (
               <div

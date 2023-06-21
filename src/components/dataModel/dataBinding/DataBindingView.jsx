@@ -5,14 +5,10 @@ import {
   HvDialogActions,
   HvButton,
   HvTypography,
-  HvFormElement,
   HvLabel,
-  HvSuggestions,
   HvGrid,
   HvInput,
   HvDropdown,
-  HvEmptyState,
-  HvTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import useDataBinding from "./useDataBinding";
@@ -24,19 +20,19 @@ import {
   BIND_TASK,
   BIND_PARAM,
   BIND_VALUE,
-  EMPTY_VAL,
-  MAX_CHAR_BINDING_INPUT,
-  FLOAT,
+  EMPTY_VAL
 } from "../../../core/constants";
-import parser from "html-react-parser";
 import SnackBarView from "../../snackBar/SnackBarView";
 import { INFINITY } from "../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
     "& .HvDialog-paper:not(.fullscreen)": {
-      width: 640,
+      width: 740,
     },
+    "& .css-wgjviv-MuiPaper-root-MuiDialog-paper":{
+      maxWidth: "100%" 
+    }
   },
   titleStyle: {
     height: 75,
@@ -55,40 +51,14 @@ const useStyles = makeStyles((theme) => ({
       height: 32,
     },
   },
-  suggestionTaskStyle: {
-    "& .HvSuggestions-root": {
-      position: "absolute",
-      width: "60%",
-      boxShadow: "0 2px 12px rgb(65 65 65 / 12 %)",
-      padding: 5,
-      marginTop: 4,
-    },
-    "& .HvSuggestions-list": {
-      padding: 0,
-      overflowY: "scroll",
-      maxHeight: 210,
-    },
-  },
-  suggestionParamStyle: {
-    "& .HvSuggestions-root": {
-      position: "absolute",
-      width: "60%",
-      boxShadow: "0 2px 12px rgb(65 65 65 / 12 %)",
-      padding: 5,
-      marginTop: 4,
-    },
-    "& .HvSuggestions-list": {
-      padding: 0,
-      overflowY: "scroll",
-      maxHeight: 210,
-    },
-  },
+
   actionStyle: {
     height: 75,
     "& .HvDialogActions-root": {
       borderTop: "none",
     },
   },
+
   unitConversionStyle: {
     display: "flex",
     marginBottom: 10,
@@ -109,58 +79,21 @@ const useStyles = makeStyles((theme) => ({
       color: `${theme.hv.palette.atmosphere.atmo5}`,
     },
   },
-  emptyTaskSuggestionStyle: {
-    "& .HvEmptyState-containerMessageOnly": {
-      marginTop: 8,
-      marginRight: 25,
-      gap: 8,
-      alignItems: "flex-start",
-    },
-    "& .HvTypography-normalText": {
-      color: theme.hv.palette.accent.acce3,
-    },
-  },
-  emptyParamSuggestionStyle: {
-    "& .HvEmptyState-containerMessageOnly": {
-      marginTop: 8,
-      marginLeft: 8,
-      gap: 8,
-      alignItems: "flex-start",
-    },
-    "& .HvTypography-normalText": {
-      color: theme.hv.palette.accent.acce3,
-    },
-  },
+
   warningMsgPosition: {
     display: "flex",
     flexDirection: "column",
     marginTop: 30,
     gap: 5,
   },
-  dataList: {
-    "& ul": {
-      "& li": {
-        "& span": {
-          padding: 2,
-          background: theme.hv.palette.accent.acce2,
-          marginRight: 8,
-        },
-        "& strong": {
-          padding: 2,
-          background: theme.hv.palette.atmosphere.atmo2,
-          marginRight: 8,
-        },
-      },
-    },
+  
+  excutedNode:{
+    borderLeft: `3px solid ${theme.hv.palette.accent.acce2}`,
+    paddingLeft: 5
   },
-  parameterList: {
-    "& ul": {
-      "& li": {
-        "& div": {
-          opacity: "0.5",
-        },
-      },
-    },
+  notExcutedNode:{
+    borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    paddingLeft: 5
   },
 }));
 
@@ -170,19 +103,10 @@ const DataBindingView = (props) => {
   const appStyles = defaultAppStyles();
   const {
     handleTaskChange,
-    handleSelection,
-    open,
     suggestionList,
     taskValue,
-    paramValue,
-    openParam,
-    inputRef,
-    setOpen,
-    inputParamRef,
     handleParamChange,
-    handleParamSelection,
     suggestionParamList,
-    setOpenParam,
     handleClose,
     handleSubmit,
     parseStatusMessage,
@@ -201,26 +125,13 @@ const DataBindingView = (props) => {
     variant,
     snackMessage,
     setTargetUnit,
-    invalidTaskName,
-    setInvalidTaskName,
-    invalidParameter,
-    parameterValidation,
   } = useDataBinding(props);
 
-  const values = suggestionList.map((data) => ({
-    id: String(data.id),
-    label:
-      data.status === "Success"
-        ? parser(`<span></span>${data.label}`)
-        : parser(`<strong></strong>${data.label}`),
-    taskId: data.taskId,
-  }));
-
-  const paramValues = suggestionParamList.map((i, id) => ({
-    id: String(id),
-    label: i.value_type == FLOAT ? i.label : parser(`<div>${i.label}</div>`),
-    VALUETYPE: i.value_type,
-  }));
+  const TaskControlIcon = ({ Status, Label }) => {
+    return(<div>
+       <HvTypography className={`${Status === t("Success") ? classes.excutedNode : classes.notExcutedNode}`}>{Label}</HvTypography>
+    </div>)
+  };
 
   return (
     <HvDialog
@@ -252,145 +163,58 @@ const DataBindingView = (props) => {
             <HvGrid item xs={7}>
               <HvGrid container spacing={1}>
                 <HvGrid item xs={6}>
-                  <HvFormElement className={classes.suggestionTaskStyle}>
-                    <HvLabel id="taskLabel" label={t("TaskMandatory")}>
-                      <HvTooltip
-                        title={
-                          taskValue?.toString()?.length >
-                          MAX_CHAR_BINDING_INPUT ? (
-                            <HvTypography> {taskValue} </HvTypography>
-                          ) : (
-                            ""
-                          )
-                        }
-                      >
-                        <div>
-                          <Controller
-                            name={BIND_TASK}
-                            control={control}
-                            render={({ field: { name } }) => (
-                              <HvInput
-                                id="task"
-                                name={name}
-                                value={taskValue}
-                                inputRef={inputRef}
-                                placeholder={t("Task")}
-                                onChange={(e, val) => {
-                                  let taskName = values.find((item) => {
-                                    return (
-                                      item.label[1].toString().trim() ===
-                                      val.toString().trim()
-                                    );
-                                  });
-                                  if (
-                                    taskName &&
-                                    taskName.label[1].toString().trim() ===
-                                      val.toString().trim()
-                                  ) {
-                                    setInvalidTaskName(false);
-                                  } else {
-                                    setInvalidTaskName(true);
-                                  }
-                                  handleTaskChange(e, val);
-                                }}
-                                className={appStyles.inputDefaultStyle}
-                                status={parseStatus(name)}
-                                statusMessage={parseStatusMessage(name)}
-                                autoComplete="off"
-                                onBlur={(evt, value) => {
-                                  setValue(name, value, {
-                                    shouldValidate: true,
-                                  });
-                                }}
-                              />
-                            )}
+                  <HvLabel id="taskLabel" label={t("TaskMandatory")}>
+                    <Controller
+                        name={BIND_TASK}
+                        control={control}
+                        render={({ field: { name } }) => (
+                          <HvDropdown
+                            maxHeight={250}
+                            name={name}
+                            id={"nodeTask"}
+                            values = {suggestionList.map((arr)=>{
+                              return {
+                                id: arr.id,
+                                label: <TaskControlIcon Status={arr?.status} Label={arr?.label} />,
+                                taskId: arr?.taskId,
+                                status: arr?.status,
+                                groupID: arr?.groupID,
+                                selected: taskValue === arr?.label
+                              };
+                            })}
+                            onChange = {handleTaskChange}
+                            status={parseStatus(name)}
+                            showSearch
+                            hasTooltips
+                            statusMessage={parseStatusMessage(name)}
                           />
-                        </div>
-                      </HvTooltip>
-                      <HvSuggestions
-                        expanded={open}
-                        classes={{ list: classes.dataList }}
-                        anchorEl={inputRef.current?.parentElement}
-                        onClose={() => setOpen(false)}
-                        onSuggestionSelected={handleSelection}
-                        suggestionValues={values}
+                        )}
                       />
-                      {((values.length === 0 && taskValue !== "") ||
-                        (values.length > 0 &&
-                          taskValue !== "" &&
-                          invalidTaskName)) && (
-                        <div className={classes.emptyTaskSuggestionStyle}>
-                          <HvEmptyState
-                            message={t("InvalidTaskMessage")}
-                            icon={<img src={ICONS.INFORMATION} />}
-                          />
-                        </div>
-                      )}
-                    </HvLabel>
-                  </HvFormElement>
+                  </HvLabel>
                 </HvGrid>
                 <HvGrid item xs={6}>
-                  <HvFormElement className={classes.suggestionParamStyle}>
-                    <HvLabel
-                      id="parameterLabel"
-                      label={t("ParameterMandatory")}
-                    >
-                      <HvTooltip
-                        title={
-                          paramValue?.toString()?.length >
-                          MAX_CHAR_BINDING_INPUT ? (
-                            <HvTypography> {paramValue} </HvTypography>
-                          ) : (
-                            ""
-                          )
-                        }
-                      >
-                        <div>
-                          <Controller
-                            name={BIND_PARAM}
-                            control={control}
-                            render={({ field: { name } }) => (
-                              <HvInput
-                                id="parameter"
-                                name={name}
-                                value={paramValue}
-                                inputRef={inputParamRef}
-                                placeholder={t("Parameter")}
-                                onChange={(e, val) => {
-                                  parameterValidation(e, paramValues, val);
-                                }}
-                                className={appStyles.inputDefaultStyle}
-                                status={parseStatus(name)}
-                                autoComplete="off"
-                                statusMessage={parseStatusMessage(name)}
-                                onBlur={(evt, value) => {
-                                  setValue(name, value, {
-                                    shouldValidate: true,
-                                  });
-                                }}
-                              />
-                            )}
-                          />
-                        </div>
-                      </HvTooltip>
-                      <HvSuggestions
-                        expanded={openParam}
-                        classes={{ list: classes.parameterList }}
-                        anchorEl={inputParamRef.current?.parentElement}
-                        onClose={() => setOpenParam(false)}
-                        onSuggestionSelected={handleParamSelection}
-                        suggestionValues={paramValues}
-                      />
-                      {paramValue !== "" && invalidParameter && (
-                        <div className={classes.emptyParamSuggestionStyle}>
-                          <HvEmptyState
-                            message={t("InvalidParameterMessage")}
-                            icon={<img src={ICONS.INFORMATION} />}
-                          />
-                        </div>
+                  <HvLabel
+                    id="parameterLabel"
+                    label={t("ParameterMandatory")}>
+                    <Controller
+                      name={BIND_PARAM}
+                      control={control}
+                      render={({ field: { name } }) => (
+                        <HvDropdown
+                          maxHeight={250}
+                          name={name}
+                          id={"taskParameter"}
+                          values = {suggestionParamList}
+                          onChange = {handleParamChange}
+                          status={parseStatus(name)}
+                          showSearch
+                          hasTooltips
+                          statusMessage={parseStatusMessage(name)}
+                          classes={{ list: classes.parameterList }}
+                        />
                       )}
-                    </HvLabel>
-                  </HvFormElement>
+                    />
+                  </HvLabel>
                 </HvGrid>
               </HvGrid>
             </HvGrid>

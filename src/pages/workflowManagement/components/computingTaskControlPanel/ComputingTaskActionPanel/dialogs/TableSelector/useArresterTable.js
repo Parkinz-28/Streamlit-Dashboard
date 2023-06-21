@@ -12,9 +12,8 @@ import {
   updateCurrentSharingParams,
   updateSiplandLiplParams,
   setToggleTableArresterWindow,
-  resetSelectedRecord,
-  setIsGeneralInputsError,
-  resetGeneralData
+  resetGeneralData,
+  setRemoveErrorMessage
 } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { getArresterData } from "../../../../../../../core/services/executionService/ArresterUtils";
@@ -23,7 +22,7 @@ import { useMsal } from "@azure/msal-react";
 import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
 import { useState } from "react";
 import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
-import { CLICK_AWAY, ERROR } from "core/constants.js";
+import { CLICK_AWAY, ERROR, IS_ERROR_MESSAGE, OBJECT, VALUE } from "core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -57,26 +56,45 @@ const useArresterTable = (props) => {
     (store) => store.arresterTableStore.currentSharingParam
   );
   const [isLoading,setIsLoading] = useState(false);
-  const isGeneralInputsError = useSelector((store) => store.arresterTableStore.isGeneralInputsError);
   const dispatch = useDispatch();
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [showCurrentSharing, setShowCurrentSharing] = useState(false);
   const [energyFactor, setEnergyFactor] = useState("");
+  let errorParamKey = [];
   var parameters = processObjectToArray(arrestInputJSON);
 
   //This function is to check validation of each parameter in the First Table Arrester
   const checkValidationRules = (item, index) => {
     let errors = getValidationRuleErrors(item);
     if(errors && errors.length > 0) {
-      dispatch(setIsGeneralInputsError(true));
-    }else{
-      dispatch(setIsGeneralInputsError(false));
+      dispatch(
+        setArresterErrorMessage({ object: parameters[index], isError: errors })
+      );
+      errorParamKey.push(parameters[index]?.groupKey);
+    }else if(parameters[index].hasOwnProperty(IS_ERROR_MESSAGE) && parameters[index]?.isErrorMessages.length > 0){
+      let errorIndex = errorParamKey.indexOf(parameters[index]?.groupKey);
+      errorParamKey.splice(errorIndex,1);
+      dispatch(setRemoveErrorMessage({ object: parameters[index]}));
     }
-    dispatch(
-      setArresterErrorMessage({ object: parameters[index], isError: errors })
-    );
   };
 
+  const checkAllErrors = () => {
+    Object.entries(arrestInputJSON).map((paramObj) => {
+      const [key,value] = paramObj;
+      let errors = [];
+      if(typeof value === OBJECT) {
+        if(value.hasOwnProperty( VALUE )){
+          errors = getValidationRuleErrors(value?.value);
+        }
+        if(errors.length > 0 && !errorParamKey.includes(key)){
+          dispatch(
+            setArresterErrorMessage({ object: {...value, groupKey:key}, isError: errors })
+          );
+          errorParamKey.push(key);
+        }
+      }
+    })
+  }
   //This function is to update the value to the reducer state for the First Table Arrester
   const updateValuetoJSON = (key, inputvalue, itemKey, index) => {
     dispatch(updateArresterInputValue({ key, inputvalue, itemKey, index: -1 }));
@@ -108,9 +126,8 @@ const useArresterTable = (props) => {
 
   //This function is to send the flattenJson to payload and get the response from api
   const onGenerateClick = () => {
-    let isError = false;
-    let payload = flattenJSON(arrestInputJSON, isError);
-    if (!isGeneralInputsError) {
+    let payload = flattenJSON(arrestInputJSON);
+    if (errorParamKey.length === 0) {
       setIsLoading(true);
       dispatch(setInsertValueButtonDisable(false));
       getFilterdData(arrestInputJSON, filter);
@@ -127,7 +144,7 @@ const useArresterTable = (props) => {
           } else {
             setIsLoading(false);
             let arresterTable = response?.data;
-            dispatch(setGenerateArresterData(arresterTable));
+            dispatch(setGenerateArresterData({arresterTable, resetSelectedRecord : true}));
             dispatch(setToggleTableArresterWindow(true));
           }
         });
@@ -170,6 +187,7 @@ const useArresterTable = (props) => {
     if (isDirtyArresterTable && !props.isProjectArchived) {
       setConfirmationDialog(true);
     } else {
+      dispatch(resetGeneralData());
       dispatch(setToggleTableArresterWindow(false));
       props.handleArresterTableDialogPopup();
     }
@@ -183,7 +201,6 @@ const useArresterTable = (props) => {
     props.handleArresterTableDialogPopup();
   };
   const handleCurrentSharing = () => {
-    dispatch(resetSelectedRecord());
     setShowCurrentSharing(true);
   };
   const handleCloseCurrentSharing = () => {
@@ -219,7 +236,8 @@ const useArresterTable = (props) => {
     energyFactor,
     onEdit,
     onInsertValuesClick,
-    isLoading
+    isLoading,
+    checkAllErrors
   };
 };
 export default useArresterTable;

@@ -52,6 +52,7 @@ const useTaskNode = (props) => {
   const onBlurhandler = (e) => {
     setText(text.trim())
     //Get all edges data and compare labels of all node to text 
+    let isIntegratorDuplicateNode = false;
     let getInitalNodes = workSpaceSliceInfo?.reactFlowInstance?.getNodes()
     let filteredTaskNodes = getInitalNodes?.filter((node) => node.type !== NODE_TEXT)
     let isDuplicate = filteredTaskNodes?.filter((node) => node?.data?.label?.trim().toLowerCase() === text.trim().toLowerCase())
@@ -62,8 +63,9 @@ const useTaskNode = (props) => {
         setOpenSnack(true)
         setText(initialText)
       }
-    }else if(text?.trim()?.toLowerCase()?.startsWith(t("From")) || text?.trim()?.toLowerCase()?.endsWith(t("OUT")) ){
+    } else if (text?.trim()?.toLowerCase()?.startsWith(t("From")) || text?.trim()?.toLowerCase()?.endsWith(t("OUT"))) {
       if (initialText.trim() !== text.trim()) {
+        isIntegratorDuplicateNode = true;
         setSnackMessage(t("DISALLOWEDNAME"));
         setOpenSnack(true)
         setText(initialText)
@@ -76,7 +78,7 @@ const useTaskNode = (props) => {
       setText(initialText)
     }
     //if name is unique and not empty then set node name
-    if (text !== "" && isDuplicate.length <= 0) {
+    if (text !== "" && isDuplicate.length <= 0 && !isIntegratorDuplicateNode) {
       props?.data?.setTaskNodeText(text)
     }
     //if someone edit the name save bitton will open

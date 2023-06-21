@@ -4,7 +4,7 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
-import { SUCCESS, CLICK_AWAY, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, ERROR, AC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS } from "../../../../core/constants";
+import { SUCCESS, CLICK_AWAY, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, ERROR, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
@@ -87,6 +87,10 @@ const useComputingTaskControlPanel = (props) => {
     setModelData(initialData);
     getTaskDetailsInOut();
   }
+  
+  useEffect(()=>{
+    dispatch(displayFormulaIcon(false));
+  },[]);
 
   useEffect(() => {
     setExecutionStatus(currentStatus);
@@ -277,15 +281,13 @@ const useComputingTaskControlPanel = (props) => {
       dispatch(setInitialGeneralData(input?.general_inputs));
       getFilterdData(input?.general_inputs, currentSharingFilterData);
       getFilterdData(input?.sipl_and_lipl_inputs, currentSharingFilterData);
+      dispatch(updateCurrentStatus(current_status));
       dispatch(setCurrentSharingParams(currentSharingFilterData));
     }
     setModelData({ "input": input, "output": output });
     setInputMetaData(responseData?.in_metadata || {});
     setShowError(false);
     setExecutionStatus(responseData?.current_status);
-    if (isArresterTaskNode && currentStatus === "") {
-      dispatch(updateCurrentStatus(current_status));
-    }
     setPreveseResponceData(responseData?.prev_execution_out_jsonb)
     setShowOutputToggle((responseData?.current_status === taskExecutionStatus.New && responseData?.prev_execution_status === taskExecutionStatus.Success) || (responseData?.current_status === taskExecutionStatus.Draft && responseData?.prev_execution_status === taskExecutionStatus.Success));
   }
@@ -477,11 +479,14 @@ const useComputingTaskControlPanel = (props) => {
     setRequiredVariableDetails({})
     props.nodes.forEach((node) => {
       if (
-        AC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
+        AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
           node?.data?.study_resource_group_id
         )
       ) {
-        const taskName=node.data.taskName.replaceAll(" ", "_");
+        const [value1,value2,...rest]=node?.data?.taskName.split(SINGLE_SPACE)
+        const taskName= AC_DC_ARRESTOR_GROUP_IDS.includes(
+          node?.data?.study_resource_group_id
+        ) ? `${value1}_${value2}` : node?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
         requiredDetails[taskName] = requiredDetails[taskName] ? [{...node},...requiredDetails[taskName]] : [{...node}]
       }
     });{}
