@@ -104,7 +104,8 @@ const ArresterTable = (props) => {
     energyFactor,
     onEdit,
     onInsertValuesClick,
-    isLoading
+    isLoading,
+    checkAllErrors
   } = useArresterTable(props);
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
@@ -171,6 +172,7 @@ const ArresterTable = (props) => {
           {!toggleTableArresterWindow ? (
             <HvButton
               onClick={() => {
+                checkAllErrors();
                 onGenerateClick();
               }}
               disabled={props.isProjectArchived}
