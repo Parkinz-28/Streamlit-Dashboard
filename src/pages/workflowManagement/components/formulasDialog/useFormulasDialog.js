@@ -189,9 +189,10 @@ const useFormulasDialog = (props) => {
         })
         .then((res)=>{
           Object.entries(res?.data?.get_task_instance_data[0]?.out_jsonb?.sipl_lipl_margins).forEach(([key, val])=>{
-            const hasValidNode = res.data.get_task_instance_data[0].current_status === taskExecutionStatus.Draft || res.data.get_task_instance_data[0].current_status === taskExecutionStatus.Success
+            const currentStatus = res?.data?.get_task_instance_data[0]?.current_status;
+            const hasValidNode = currentStatus === taskExecutionStatus.Draft || currentStatus === taskExecutionStatus.Success || currentStatus === taskExecutionStatus.New 
             if (key === `output_${variableName}` && typeof val === "object" && hasValidNode ){
-              const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`outputs.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
+              const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`sipl_lipl_margins.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
               dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
             }
           });
@@ -561,7 +562,10 @@ const useFormulasDialog = (props) => {
       (e) => e?.startsWith(val)
     );
     if (foundValues.length === 0) return null;
-    return foundValues.map((e, index) => ({ id: index + 1, label: e }));
+    const sorted = [...foundValues].sort((a, b) => {
+      return a.localeCompare(b, undefined, {sensitivity: 'base'});
+    });
+    return sorted.map((e, index) => ({ id: index + 1, label: e }));
   }
 
   const expressionSuggestion = (val, key) => {

@@ -576,7 +576,6 @@ const useWorkspaceCanvas = (props) => {
 
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
-    dispatch(displayFormulaIcon(false));
     if (
       isDirty === true && isSelectedNode != node.id
     ) {

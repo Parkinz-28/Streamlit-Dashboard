@@ -87,6 +87,10 @@ const useComputingTaskControlPanel = (props) => {
     setModelData(initialData);
     getTaskDetailsInOut();
   }
+  
+  useEffect(()=>{
+    dispatch(displayFormulaIcon(false));
+  },[]);
 
   useEffect(() => {
     setExecutionStatus(currentStatus);
