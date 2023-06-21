@@ -38,7 +38,9 @@ function WorkspaceManagementView(props) {
     setSearchParams,
     currentProjectStatus,
     initialWorkspaceState,
-    workspaceloading
+    workspaceloading,
+    validProjectIDs,
+    projectId,
   } = useWorkspaceManagement(props); // Gets a data to be rendered on UI and UI event handlers
   const classes = useStyles();
 
@@ -69,6 +71,8 @@ function WorkspaceManagementView(props) {
             isPublished={isPublished}
             initialWorkspaceState={initialWorkspaceState}
             setIsPublished={setIsPublished}
+            validProjectIDs={validProjectIDs}
+            projectId={projectId}
           />
         </div>
       )}

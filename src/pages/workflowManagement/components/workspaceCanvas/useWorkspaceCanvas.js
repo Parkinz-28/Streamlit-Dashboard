@@ -210,6 +210,12 @@ const useWorkspaceCanvas = (props) => {
   };
 
   useEffect(() => {
+    if (props.projectId && !props.validProjectIDs?.includes(urlProjectId)) {
+      Navigate(`/${ROUTECONTANT.NOTFOUND}`);
+    }
+  }, [props.projectId, urlProjectId])
+
+  useEffect(() => {
     if (props.searchParams?.get("expand")) {
       const sourceStudyId =
         props?.currentWorkspace?.workspace_jsonb?.nodes?.find((item) => {
@@ -1530,7 +1536,7 @@ const useWorkspaceCanvas = (props) => {
       })
 
       reactFlowInstance?.addEdges(multipleNodesSelectedEdges);
-    } 
+    }
     //If only single node create single edge 
     else {
       if (targetNodeId && sourceNodeId) {

@@ -28,18 +28,18 @@ const useWorkspaceManagement = (props) => {
   const isWorkSpaceSavedOrNot = workSpaceSliceInfo.isWorkSpaceSavedOrNot;
   const [isPublished, setIsPublished] = useState(false);
   const isPublishClicked = workSpaceSliceInfo.isPublished;
-  const [selectedStudies,setSelectedStudies] = useState();
+  const [selectedStudies, setSelectedStudies] = useState();
   const setWorkSpaceState = (state) => {
     dispatch(setWorkSpaceStatus(state));
   }
-  const [getSelectedStudiesLazy,{ refetch }] = useLazyQuery(GET_PROJECT_SELECTED_STUDIES, { fetchPolicy: 'network-only' });
+  const [getSelectedStudiesLazy, { refetch }] = useLazyQuery(GET_PROJECT_SELECTED_STUDIES, { fetchPolicy: 'network-only' });
   useEffect(() => {
     getSelectedStudiesLazy({
       variables: {
-        project_id : urlProjectId
+        project_id: urlProjectId
       }
     }).then((res) => {
-      if(res?.data){
+      if (res?.data) {
         setSelectedStudies(res?.data);
       }
     })
@@ -52,6 +52,7 @@ const useWorkspaceManagement = (props) => {
     })
   }, [urlProjectId])
 
+  const validProjectIDs = projectId?.project?.map(e => (e?.project_id.toString()));
 
   let initialWorkspaceState = {
     "workspaceId": null,
@@ -122,22 +123,22 @@ const useWorkspaceManagement = (props) => {
               setCurrentWorkspace((prevItems) => {
                 let newItems = { ...prevItems };
                 res?.data?.get_specific_or_latest_workspace_version &&
-                res?.data?.get_specific_or_latest_workspace_version?.length >
+                  res?.data?.get_specific_or_latest_workspace_version?.length >
                   0 &&
-                res?.data?.get_specific_or_latest_workspace_version[0]
-                  ?.workspace_jsonb
+                  res?.data?.get_specific_or_latest_workspace_version[0]
+                    ?.workspace_jsonb
                   ? (newItems = {
-                      ...res?.data?.get_specific_or_latest_workspace_version[0],
-                      workspaceId:
-                        res?.data?.get_specific_or_latest_workspace_version[0]
-                          .workspace_id,
-                    })
+                    ...res?.data?.get_specific_or_latest_workspace_version[0],
+                    workspaceId:
+                      res?.data?.get_specific_or_latest_workspace_version[0]
+                        .workspace_id,
+                  })
                   : (newItems = {
-                      ...initialWorkspaceState,
-                      workspaceId:
-                        res?.data?.get_specific_or_latest_workspace_version[0]
-                          .workspace_id,
-                    });
+                    ...initialWorkspaceState,
+                    workspaceId:
+                      res?.data?.get_specific_or_latest_workspace_version[0]
+                        .workspace_id,
+                  });
                 dispatch(getInitialEdges(newItems?.workspace_jsonb?.edges));
                 return newItems;
               });
@@ -215,7 +216,7 @@ const useWorkspaceManagement = (props) => {
     setNode(newNode);
   }
   return {
-    node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading, isPublished,
+    projectId, validProjectIDs, node, handleNodeSelection, handleStudyChange, handleStageChange, studyId, stage, selectedStudies, currentWorkspace, setCurrentWorkspace, projectloading, isPublished,
     isWorkSpaceSavedOrNot, setWorkSpaceState, studyFlag, setStudyFlag, searchParams, setSearchParams, currentProjectStatus, initialWorkspaceState, workspaceloading, setIsPublished
   };
 };
