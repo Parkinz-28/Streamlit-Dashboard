@@ -46,12 +46,14 @@ const useVectorGenerator = (props) => {
         updateAllInputsValidations(vectorGeneratorSource, props?.inputMetaData?.aliases);
         setIsFormDirty(true);
     }
-
     const onPreviewClick = () => {
         let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(vectorGeneratorSource))
         Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
             const parameterValues = vectorGeneratorSourceCopy[key]?.values;
-            vectorGeneratorSourceCopy[key].values = resolveParamValues(parameterValues, props.inputMetaData.aliases).map((value) => value === '--' ? 'null' : value)
+            vectorGeneratorSourceCopy[key].values = resolveParamValues(
+                parameterValues,
+                props.inputMetaData.aliases
+            ).map((value) => (value === "--" ? "null" : value));
         });
         if (isValidForm(formErrors)) {
             setIsPreviewMode(true);
@@ -117,16 +119,16 @@ const useVectorGenerator = (props) => {
         const hasInvalidParam = hasAnyInvalidPrameters(vectorGeneratorSource)
         if (!hasInvalidParam) {
             const firstParameter = getNewParameters(proptsInputParameters, vectorGeneratorSource)[0]
-          const orderNumbers = Object.values(vectorGeneratorSource).map(e => parseInt(e.order))
-          setVectorGeneratorSource((prevState) => {
-            return {
-              ...prevState,
-              [firstParameter.label]: {
-                values: [""],
-                order: orderNumbers.length === 0 ? 1 : +Math.max(...orderNumbers)+1
-              },
-            };
-          });
+            const orderNumbers = Object.values(vectorGeneratorSource).map(e => parseInt(e.order))
+            setVectorGeneratorSource((prevState) => {
+                return {
+                    ...prevState,
+                    [firstParameter.label]: {
+                        values: [""],
+                        order: orderNumbers.length === 0 ? 1 : +Math.max(...orderNumbers) + 1
+                    },
+                };
+            });
         }
         setIsFormDirty(true);
     }
@@ -328,7 +330,7 @@ const useVectorGenerator = (props) => {
                         //     const currentaliasKey = extractAliasKey(otherparameter); // V1
                         //     currentvalue = aliases[currentaliasKey].sourceValue;
                         // }
-                        if (currentvalue.toString() === paramValue.toString()) {
+                        if (parseFloat(currentvalue.toString()) === parseFloat(paramValue.toString())) {
                             duplicateIndexes.push(otherparamindex);
                             foundDuplicate = true;
                         }
