@@ -1,4 +1,4 @@
-import { EDIT_PROJECT, MEMBER, SUCCESS, DUPLICATE_PROJECT, ERROR } from "../../../../../core/constants";
+import { EDIT_PROJECT, MEMBER, SUCCESS, DUPLICATE_PROJECT, ERROR, ACTIVE } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from "react";
 import {
@@ -111,7 +111,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
         updateProjectStatus({
           variables: {
             projectid: data.project_id,
-            new_status: data.previous_status
+            new_status: ACTIVE
           }
         }).then(() => {
           setIsPinnedClicked(!isPinnedClicked)
