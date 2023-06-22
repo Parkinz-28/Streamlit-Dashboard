@@ -50,7 +50,7 @@ const useStyles = makeStyles((theme) => ({
   },
   nameInputs: {
     margin: "0 15px 0px 15px",
-    maxHeight: "70px",
+    maxHeight: "120px",
   },
   stationSettings: {
     margin: "0 15px 0px 15px",
@@ -83,7 +83,6 @@ const useStyles = makeStyles((theme) => ({
   dialogStudiesBorder: {
     borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
     padding: 15,
-    marginTop: 41,
   },
   hyphenStyling: {
     "&.HvTypography-normalText": {
