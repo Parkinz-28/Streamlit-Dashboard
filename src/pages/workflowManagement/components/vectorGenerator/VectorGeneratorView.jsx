@@ -82,7 +82,7 @@ const useStyles = makeStyles((theme) => ({
     fontSize: "13px",
   },
   pTextStyle: {
-    width: "480px",
+    width: "100%",
     margin: "0px",
   },
   warningStyle: {
