@@ -5,12 +5,11 @@ import TaskNodeSvg from "../TaskNodeSvg";
 import PropTypes from "prop-types";
 import { taskNodeStates } from "../../../../../core/enums";
 import { SnackBarView } from "../../../../../components";
-import { ERROR, ROWS, MINMAXTOLERANCES } from "../../../../../core/constants";
+import { ERROR, ROWS } from "../../../../../core/constants";
 import { useTranslation } from "react-i18next";
 import useTaskNode from "./useTaskNode";
 import {
   TASK_STATUS_FAILED,
-  TASK_STATUS_CALCULATING,
   MMT_TASKID,
 } from "./../../../../../core/constants";
 import { CurrentStep } from "@hitachivantara/uikit-react-icons";
@@ -230,7 +229,7 @@ const TaskNode = (props) => {
         props.selected ? classes.selectedExecutedMinMaxNode : ""
       } ${classes.nodeWrapper}`;
       break;
-    case props?.data?.taskId === MMT_TASKID &&
+    case (props?.data?.taskId === MMT_TASKID || arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
       statusData?.task_instance_execution[0]?.execution_status === undefined:
       className = `${classes.uninitializedStyle} ${
         props.selected ? classes.selectedExecutedMinMaxNode : ""
@@ -243,11 +242,12 @@ const TaskNode = (props) => {
         props.selected ? classes.selectedNotExecutedNode : ""
       }`;
       break;
-    case props?.data?.current_status === undefined &&
+    case statusData?.task_instance_execution[0]?.execution_status ===
+    taskExecutionStatus.Draft &&
       arresterTaskIdExists(props?.data?.study_resource_group_id):
-      className = `${classes.uninitializedStyle} ${
-        props.selected ? classes.selectedExecutedMinMaxNode : ""
-      } ${classes.nodeWrapper}`;
+      className = `${classes.notExecutedStyle} ${
+        props.selected ? classes.selectedNotExecutedNode : ""
+      }`;
       break;
     case statusData?.task_instance_execution[0]?.execution_status ===
       taskExecutionStatus.Calculating:
@@ -256,9 +256,7 @@ const TaskNode = (props) => {
     case statusData?.task_instance_execution[0]?.execution_status ===
       taskExecutionStatus.Success ||
       statusData?.task_instance_execution[0]?.execution_status ===
-        taskExecutionStatus.Failed ||
-      props.data.current_status === taskExecutionStatus.Success ||
-      props.data.current_status === taskExecutionStatus.Failed:
+        taskExecutionStatus.Failed:
       className = `${classes.executedStyle} ${classes.successfulNode} ${
         props.selected ? classes.selectedExecutedNode : ""
       } `;
@@ -320,9 +318,7 @@ const TaskNode = (props) => {
         <TaskNodeSvg
           className={classes.iconWrapper}
           taskState={
-            props.data.current_status
-              ? props.data.current_status
-              : statusData?.task_instance_execution[0]?.execution_status
+           statusData?.task_instance_execution[0]?.execution_status
           }
           size={
             statusData?.task_instance_execution[0]?.execution_status ===

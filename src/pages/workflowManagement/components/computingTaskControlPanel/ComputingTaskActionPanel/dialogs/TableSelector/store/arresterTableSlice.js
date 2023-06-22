@@ -107,9 +107,11 @@ export const arresterTableSlice = createSlice({
       delete state.controlPanelData.input.general_inputs[key].isErrorMessages;
     },
     resetGeneralData: (state,action) => {
-      let tableRecord = state.controlPanelData?.input?.inserted_values?.Arrester_Table?.value?.value.toString();
       state.controlPanelData.input.general_inputs = state.initialGeneralData;
-      state.selectedArresterTableRecord = tableRecord.length > 0 ? JSON.parse(tableRecord) : null;
+    },
+    setSelectedRecord: (state,action) => {
+      let tableSelectedRecord = state.controlPanelData?.input?.inserted_values?.Arrester_Table?.value?.value.toString();
+      state.selectedArresterTableRecord = tableSelectedRecord.length > 0 ? JSON.parse(tableSelectedRecord) : null ;
     }
   },
 });
@@ -144,6 +146,8 @@ export const {
   setRemoveErrorMessage,
   setInitialGeneralData,
   resetGeneralData,
+  resetSelectedRecord,
+  setSelectedRecord
 } = arresterTableSlice.actions;
 
 export default arresterTableSlice.reducer;

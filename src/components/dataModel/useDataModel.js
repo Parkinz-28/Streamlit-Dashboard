@@ -12,7 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { setControlPanelStatus, setSaveDraftAggregator } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { addBindingToMetaData, getAliasesData, resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { setPropValue } from "../../core/utilities/dataModelUtilities";
-import { setGenerateArresterData, setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { setGenerateArresterData, setSelectedRecord, setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { useMsal } from "@azure/msal-react";
 import { getToken } from "core/services/authService/authService";
 import { getArresterData } from "core/services/executionService/ArresterUtils";
@@ -509,6 +509,7 @@ const useDataModel = (props) => {
 
   const generateArresterData = () => {
    let payload = flattenJSON(general_inputs);
+   dispatch(setSelectedRecord());
    setIsLoading(true);
     getToken(instance, pythonUtilityApiRequest).then((data) => {
       let token = data?.accessToken;
