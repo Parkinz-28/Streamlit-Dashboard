@@ -168,6 +168,9 @@ const useWorkspaceCanvas = (props) => {
     ) {
       setConfirmationDialog(true);
     }
+    if (workSpaceSliceInfo.projectIconClick) {
+      setConfirmationDialog(true);
+    }
   }, [workSpaceSliceInfo.projectIconClick]);
 
   useEffect(() => {
