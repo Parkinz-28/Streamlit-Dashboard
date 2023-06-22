@@ -187,7 +187,6 @@ const useArresterTable = (props) => {
     if (isDirtyArresterTable && !props.isProjectArchived) {
       setConfirmationDialog(true);
     } else {
-      dispatch(resetGeneralData());
       dispatch(setToggleTableArresterWindow(false));
       props.handleArresterTableDialogPopup();
     }
