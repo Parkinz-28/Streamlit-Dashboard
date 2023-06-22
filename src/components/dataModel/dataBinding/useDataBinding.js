@@ -321,8 +321,8 @@ const useDataBinding = (props) => {
 
   // Handle Task change
   const handleTaskChange = (val) => {
-    setValue(BIND_TASK, val?.label?.props?.Label, { shouldValidate: true });
-    setTaskValue(val?.label?.props?.Label);
+    setValue(BIND_TASK, val?.label?.props?.label, { shouldValidate: true });
+    setTaskValue(val?.label?.props?.label);
   };
 
   //Handle Parameter change

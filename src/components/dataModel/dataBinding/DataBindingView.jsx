@@ -28,10 +28,13 @@ import { INFINITY } from "../../../core/constants";
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
     "& .HvDialog-paper:not(.fullscreen)": {
-      width: 740,
+      minWidth: 760,
     },
     "& .css-wgjviv-MuiPaper-root-MuiDialog-paper":{
       maxWidth: "100%" 
+    },
+    "& .HvDialog-closeButton":{
+      minWidth: "auto"
     }
   },
   titleStyle: {
@@ -89,12 +92,23 @@ const useStyles = makeStyles((theme) => ({
   
   excutedNode:{
     borderLeft: `3px solid ${theme.hv.palette.accent.acce2}`,
-    paddingLeft: 5
+    paddingLeft: 5,
+    display: "initial"
   },
   notExcutedNode:{
     borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-    paddingLeft: 5
+    paddingLeft: 5,
+    display: "initial"
   },
+  rootDropdown: {
+    padding: 5,
+    "& .HvDropdownList-listContainer": {
+      padding: 5
+    },
+    "& .HvListItem-root": {
+      padding: 5
+    }
+  }
 }));
 
 const DataBindingView = (props) => {
@@ -127,9 +141,9 @@ const DataBindingView = (props) => {
     setTargetUnit,
   } = useDataBinding(props);
 
-  const TaskControlIcon = ({ Status, Label }) => {
+  const TaskControlIcon = ({ Status, label }) => {
     return(<div>
-       <HvTypography className={`${Status === t("Success") ? classes.excutedNode : classes.notExcutedNode}`}>{Label}</HvTypography>
+       <HvTypography className={`${Status === t("Success") ? classes.excutedNode : classes.notExcutedNode}`}>{label}</HvTypography>
     </div>)
   };
 
@@ -172,14 +186,16 @@ const DataBindingView = (props) => {
                             maxHeight={250}
                             name={name}
                             id={"nodeTask"}
+                            classes= {{rootList: classes.rootDropdown}}
                             values = {suggestionList.map((arr)=>{
                               return {
                                 id: arr.id,
-                                label: <TaskControlIcon Status={arr?.status} Label={arr?.label} />,
+                                label: <TaskControlIcon Status={arr?.status} label={arr?.label} />,
                                 taskId: arr?.taskId,
                                 status: arr?.status,
                                 groupID: arr?.groupID,
-                                selected: taskValue === arr?.label
+                                selected: taskValue?.trim() === arr?.label?.trim(),
+                                searchValue: arr?.label.trim()
                               };
                             })}
                             onChange = {handleTaskChange}
@@ -210,7 +226,7 @@ const DataBindingView = (props) => {
                           showSearch
                           hasTooltips
                           statusMessage={parseStatusMessage(name)}
-                          classes={{ list: classes.parameterList }}
+                          classes= {{rootList: classes.rootDropdown}}
                         />
                       )}
                     />
