@@ -1446,9 +1446,6 @@ const useWorkspaceCanvas = (props) => {
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
         props.setStudyId(study.study_id);
-        Navigate(
-          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
-        );
       }
       if (workSpaceSliceInfo.projectIconClick) {
         Navigate(`/${ROUTECONTANT.PROJECT}`);

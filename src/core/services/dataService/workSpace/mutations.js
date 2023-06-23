@@ -103,5 +103,6 @@ mutation PublishAggregator($outputstatus:String!,$studyoutputdata:jsonb!,
 }) {
    study_id
    workspace_id
+   version_num
    }
 }`
