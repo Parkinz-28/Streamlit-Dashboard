@@ -273,8 +273,8 @@ const useComputingTaskControlPanel = (props) => {
       }
     }
 
-    if (isArresterTaskNode) {
-      dispatch(updateControlPanelData({
+    if (isArresterTaskNode && current_status !== taskExecutionStatus.Queued && current_status !== taskExecutionStatus.Calculating) {
+    dispatch(updateControlPanelData({
         input: JSON.parse(JSON.stringify(input)),
         output: JSON.parse(JSON.stringify(output)),
       }));

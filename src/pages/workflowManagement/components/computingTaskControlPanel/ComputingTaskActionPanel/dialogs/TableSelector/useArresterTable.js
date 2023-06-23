@@ -168,7 +168,7 @@ const useArresterTable = (props) => {
    * on Insert Value Click
    */
   const onInsertValuesClick = () => {
-    if (Object.keys(selectedArresterTableRecord).length === 0) {
+    if (!selectedArresterTableRecord) {
       dispatch(setShowValidationError(true));
       return;
     }

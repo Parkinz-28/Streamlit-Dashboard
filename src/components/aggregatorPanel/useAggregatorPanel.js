@@ -126,6 +126,10 @@ const useAggregatorPanel = (props) => {
       workSpaceSliceInfo.studyStatus === integratorStatus.Outdated ||
       deviationFlag
     ) {
+      if (!props.saveButton || workSpaceSliceInfo?.saveDraftAggregator) {
+        dispatch(setSaveDraftAggregator(false));
+        props.handleSaveClick();
+      }
       setOpenDeviationview(true);
     }
   };
@@ -224,10 +228,6 @@ const useAggregatorPanel = (props) => {
   };
 
   const publishApiCall = () => {
-    if (!props.saveButton || workSpaceSliceInfo?.saveDraftAggregator) {
-      dispatch(setSaveDraftAggregator(false));
-      props.handleSaveClick();
-    }
     let metaData = formatInputMetaData(inputMetaData);
     var cleanedInputData = cleanInput(
       JSON.parse(JSON.stringify(modelData.input))
@@ -267,6 +267,10 @@ const useAggregatorPanel = (props) => {
   };
 
   const onPublishButtonClick = () => {
+    if (!props.saveButton || workSpaceSliceInfo?.saveDraftAggregator) {
+      dispatch(setSaveDraftAggregator(false));
+      props.handleSaveClick();
+    }
     if (
       deviationFlag ||
       workSpaceSliceInfo.studyStatus === integratorStatus.Outdated

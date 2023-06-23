@@ -557,7 +557,7 @@ function DataModelTable(props) {
                           ) : parameter.value.value_type === OBJECT ? (
                             <HvTypography>
                               {orderSelectedObject(
-                                JSON.parse(parameter?.value?.value.toString())
+                                parameter?.value?.value
                               )}
                             </HvTypography>
                           ) : (
@@ -579,16 +579,16 @@ function DataModelTable(props) {
                             parameter.value.value_type !== OBJECT
                               ? displayArrayToVector(tempText.value)
                               : parameter.value.value_type === OBJECT
-                              ? orderSelectedObject(
-                                  JSON.parse(parameter?.value?.value.toString())
-                                )
+                              ? 
+                                orderSelectedObject(
+                                parameter?.value?.value)
                               : displayArrayToVector(parameter?.value?.value)
                           }
                           defaultValue={
                             parameter.value.value_type === OBJECT
-                              ? orderSelectedObject(
-                                  JSON.parse(parameter?.value?.value.toString())
-                                )
+                              ? 
+                              orderSelectedObject(
+                                 parameter?.value?.value)
                               : parameter?.value?.value
                           }
                           className={`${styling.modelInputStyle} ${
