@@ -1400,6 +1400,8 @@ const useWorkspaceCanvas = (props) => {
       unSelectAllNodes();
       if (studyOrStageLabel === STAGE) {
         props.setStage(stageData);
+        resetDefaults();
+        setConfirmationDialog(false);
       }
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
@@ -1438,9 +1440,8 @@ const useWorkspaceCanvas = (props) => {
     } else if (workSpaceSliceInfo.copiedNodeStatus === COPIEDNOTSAVED) {
       setConfirmationDialog(false);
     } else {
-      props.setSaveButton(true);
       if (studyOrStageLabel === STAGE) {
-        props.setStage(stageData);
+        props.setStage(props.stage);
       }
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
