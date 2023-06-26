@@ -8,7 +8,7 @@ import {
   HvLabel,
   HvGrid,
   HvInput,
-  HvDropdown,
+  HvDropdown
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import useDataBinding from "./useDataBinding";

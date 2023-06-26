@@ -146,7 +146,13 @@ const useDataBinding = (props) => {
         setSuggestionParamList(result);
         if (isEditBinding === 1) {
           const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
-          const editParamValue = `${aliasesData?.path?.split(".").pop()} (${aliasesData?.sourceValue} ${aliasesData?.sourceUnit})`;
+          let sourceVal;
+          if(aliasesData?.sourceValue === "" || aliasesData?.sourceValue === null){
+            sourceVal = "--";
+          }else {
+            sourceVal = aliasesData?.sourceValue;
+          }
+          const editParamValue = `${aliasesData?.path?.split(".").pop()} (${sourceVal} ${aliasesData?.sourceUnit})`;
           const operatorValue = props?.bindingItemData?.value?.unit_conversion?.operator || "*";
           setSuggestionParamList(result.map((obj) => {
             if (editParamValue === obj?.label) {
@@ -212,7 +218,13 @@ const useDataBinding = (props) => {
               setSuggestionParamList(result);
               if (isEditBinding === 1) {
                 const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
-                const editParamValue = `${aliasesData?.path?.split(".").pop()} (${aliasesData?.sourceValue} ${aliasesData?.sourceUnit})`;
+                let sourceVal;
+                if(aliasesData?.sourceValue === "" || aliasesData?.sourceValue === null){
+                  sourceVal = "--";
+                }else {
+                  sourceVal = aliasesData?.sourceValue;
+                }
+                const editParamValue = `${aliasesData?.path?.split(".").pop()} (${sourceVal} ${aliasesData?.sourceUnit})`;
                 const operatorValue = props?.bindingItemData?.value?.unit_conversion?.operator || "*";
                 setSuggestionParamList(result.map((obj) => {
                   if (editParamValue === obj?.label) {
@@ -322,6 +334,8 @@ const useDataBinding = (props) => {
   // Handle Task change
   const handleTaskChange = (val) => {
     setValue(BIND_TASK, val?.label?.props?.label, { shouldValidate: true });
+    setValue(BIND_PARAM, "");
+    setSuggestionParamList([]);
     setTaskValue(val?.label?.props?.label);
   };
 
