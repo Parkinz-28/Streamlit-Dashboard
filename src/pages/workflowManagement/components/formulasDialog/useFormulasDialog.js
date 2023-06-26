@@ -640,6 +640,8 @@ const useFormulasDialog = (props) => {
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
     setUnitValue([]);
+    let requiredVariableList = suggestedVariables?.includes(obj?.name) ? filteringRequiredNodes(obj?.name) : props.nodes;
+    setNodesAvailableForBinding([...requiredVariableList])
   };
 
   const handleBindingNavigation = (index) => {

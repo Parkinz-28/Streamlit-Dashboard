@@ -386,7 +386,7 @@ const useDataModel = (props) => {
       setPropValue(modelData, errorPath, [ERRORS_MESSAGES['Required']]);
     } else if (aliaseData !== "") {
       if (errorPathIndex !== -1) {
-        pageErrorNodes.splice(errorPath, 1);
+        pageErrorNodes.splice(errorPathIndex, 1);
       }
       setPropValue(modelData, errorPath, []);
     }

@@ -6,8 +6,7 @@ const useConfirmationDialog = (props) => {
 
   const handleClickOK = () => {
     props.onConfirmation(false);
-
-    handleClose();
+    props.setConfirmationMsg(false);
   };
 
   return {

@@ -19,6 +19,7 @@ import {
   saveDraftFunction,
   setSaveDraftAggregator,
   setIsPublished,
+  setSelectedDropdownVersion
 } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import { integratorStatus } from "../../core/enums";
@@ -259,6 +260,7 @@ const useAggregatorPanel = (props) => {
           props.unSelectNode();
           dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
         }, 10);
+        dispatch(setSelectedDropdownVersion(res?.data?.fn_publish_study[0].version_num));
       })
       .catch((error) => {
         setReleaseNotes("");

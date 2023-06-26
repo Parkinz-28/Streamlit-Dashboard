@@ -1400,6 +1400,8 @@ const useWorkspaceCanvas = (props) => {
       unSelectAllNodes();
       if (studyOrStageLabel === STAGE) {
         props.setStage(stageData);
+        resetDefaults();
+        setConfirmationDialog(false);
       }
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
@@ -1438,16 +1440,12 @@ const useWorkspaceCanvas = (props) => {
     } else if (workSpaceSliceInfo.copiedNodeStatus === COPIEDNOTSAVED) {
       setConfirmationDialog(false);
     } else {
-      props.setSaveButton(true);
       if (studyOrStageLabel === STAGE) {
-        props.setStage(stageData);
+        props.setStage(props.stage);
       }
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
         props.setStudyId(study.study_id);
-        Navigate(
-          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
-        );
       }
       if (workSpaceSliceInfo.projectIconClick) {
         Navigate(`/${ROUTECONTANT.PROJECT}`);
@@ -1660,23 +1658,23 @@ const useWorkspaceCanvas = (props) => {
 
       if (deletedEdgeDetails[0] && deletedEdgeDetails[0].count <= 1) {
         reactFlowInstance.setEdges(foundEdges);
-      } else {
-        // finding the edge if count is more than 1 , -1 from it
-        const newObj = {
-          id: deletedEdgeDetails[0].id,
-          type: deletedEdgeDetails[0].type,
-          count: +deletedEdgeDetails[0].count - 1,
-          source: deletedEdgeDetails[0].source,
-          target: deletedEdgeDetails[0].target,
-          markerEnd: deletedEdgeDetails[0].markerEnd,
-          isSaved: true,
-        };
-        reactFlowInstance?.setEdges((edges) =>
-          edges.map((edge) =>
-            edge.id === deletedEdgeDetails[0].id ? newObj : edge
-          )
-        );
-      }
+      } else if (deletedEdgeDetails && deletedEdgeDetails[0]) {
+          // finding the edge if count is more than 1 , -1 from it
+          const newObj = {
+            id: deletedEdgeDetails[0].id,
+            type: deletedEdgeDetails[0].type,
+            count: +deletedEdgeDetails[0].count - 1,
+            source: deletedEdgeDetails[0].source,
+            target: deletedEdgeDetails[0].target,
+            markerEnd: deletedEdgeDetails[0].markerEnd,
+            isSaved: true,
+          };
+          reactFlowInstance?.setEdges((edges) =>
+            edges.map((edge) =>
+              edge.id === deletedEdgeDetails[0].id ? newObj : edge
+            )
+          );
+        }
     } else {
       //if user close the edit data binding popup, previously stored edges will be created
       const storedArray = sessionStorage.getItem('edgesArrayAfterEdit');

@@ -70,10 +70,11 @@ const useStyles = makeStyles((theme) => ({
   },
   textStyles: {
     fontSize: "15px",
-    marginLeft: "45px",
+    marginLeft: "2px",
   },
   textStylesCurrentS: {
     fontSize: "13px",
+    fontStyle: "italic  !important",
   },
   dialogBorder: {
     borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
@@ -91,10 +92,16 @@ const useStyles = makeStyles((theme) => ({
     paddingBottom: "3px",
     justifyContent: "left",
     textAlign: "left",
-    paddingLeft: "6px",
+    paddingLeft: "180px",
     flexGrow: 9,
     backgroundColor: theme.hv.palette.atmosphere.atmo2,
+    color: theme.hv.palette.accent.secondary,
+    fontWeight: "600"
   },
+  fontStyleCss:{
+    color: theme.hv.palette.accent.secondary,
+    fontWeight: "600"
+  }
 }));
 
 const CurrentSharingView = (props) => {
@@ -176,7 +183,7 @@ const CurrentSharingView = (props) => {
                       {value.map((e) => {
                         return (
                           <div
-                            className={classes.cellContent}
+                          className={`${classes.cellContent} ${classes.fontStyleCss}`}
                             style={{
                               backgroundColor:
                                 theme.hv.palette.atmosphere.atmo2,
