@@ -4,7 +4,7 @@ import { useLazyQuery } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, CLICK_AWAY, ERROR, CUSTOM_EDGE, AC_DC_ARRESTOR_TASKIDS } from "../../../core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, CLICK_AWAY, ERROR, CUSTOM_EDGE, AC_DC_ARRESTOR_TASKIDS, COMPLEX } from "../../../core/constants";
 import { createParametersForBinding } from "../../../core/utilities/dataModelUtilities";
 import { useTranslation } from 'react-i18next';
 import { INFINITY, TARGET_UNIT_DEFAULT_VALUE,SIPL,LIPL } from '../../../core/constants';
@@ -207,7 +207,7 @@ const useDataBinding = (props) => {
               setOutput(outputData);
               const result = props.isFormulaBinding ? showFilteredObjectList(outputData, props.title)
               : Object.entries(outputData).map((data) => {
-                return ({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type, "selected": false });
+                return ({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type, "selected": false, "disabled": data[1].value_type === COMPLEX ? true:false });
               });
               setSuggestionParamList(result);
               if (isEditBinding === 1) {

@@ -105,7 +105,8 @@ const ArresterTable = (props) => {
     onEdit,
     onInsertValuesClick,
     isLoading,
-    checkAllErrors
+    checkAllErrors,
+    selectedArresterTableRecord
   } = useArresterTable(props);
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
@@ -181,7 +182,7 @@ const ArresterTable = (props) => {
               {t("GenerateTable")}
             </HvButton>
           ) : (
-            <HvButton disabled={insertValueToggle || props.isProjectArchived}
+            <HvButton disabled={insertValueToggle || props.isProjectArchived || selectedArresterTableRecord === null}
               onClick={() => onInsertValuesClick()}>
               {t("InsertValues")}
             </HvButton>

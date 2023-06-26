@@ -9,7 +9,6 @@ const initialState = {
   insertValueToggle: false,
   isDirtyArresterTable: false,
   selectedArresterTableRecord: null,
-  showValidationError: false,
   toggleTableArresterWindow:false,
   initialGeneralData:{}
 };
@@ -27,7 +26,6 @@ export const arresterTableSlice = createSlice({
     },
     setGenerateArresterData: (state, action) => {
       const {arresterTable, resetSelectedRecord} = action.payload;
-      state.showValidationError = false;
       state.generateArresterData = arresterTable;
       if(resetSelectedRecord){
         state.selectedArresterTableRecord = null;
@@ -77,13 +75,11 @@ export const arresterTableSlice = createSlice({
       state.currentSharingParam = [];
       state.insertValueToggle = false;
       state.isDirtyArresterTable = false;
-      state.showValidationError = false;
     },
     updateCurrentStatus:(state,action) => {
       state.currentStatus = action.payload;
     },
     updateSelectedArresterTableRecord: (state, action) => {
-      state.showValidationError = false;
       state.selectedArresterTableRecord = action.payload;
     },
     addArresterTableRecord: (state) => {
@@ -95,9 +91,6 @@ export const arresterTableSlice = createSlice({
       state.controlPanelData = setModelPathValue(state.controlPanelData, 'input.inserted_values.Arrester_Table.value.value', JSON.stringify(selectedRecord))
       state.controlPanelData = setModelPathValue(state.controlPanelData, 'input.inserted_values.Arrester_Table.value.isEnabled', true)
       state.controlPanelData = setModelPathValue(state.controlPanelData, 'input.inserted_values.Arrester_Table.isArresterTable', true)
-    },
-    setShowValidationError: (state, action) => {
-      state.showValidationError = action.payload;
     },
     setToggleTableArresterWindow:(state,action) => {
       state.toggleTableArresterWindow = action.payload

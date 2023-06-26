@@ -7,7 +7,6 @@ import {
   setGenerateArresterData,
   setInsertValueButtonDisable,
   setIsDirtyArresterTable,
-  setShowValidationError,
   updateArresterInputValue,
   updateCurrentSharingParams,
   updateSiplandLiplParams,
@@ -168,10 +167,6 @@ const useArresterTable = (props) => {
    * on Insert Value Click
    */
   const onInsertValuesClick = () => {
-    if (!selectedArresterTableRecord) {
-      dispatch(setShowValidationError(true));
-      return;
-    }
     if (Object.keys(selectedArresterTableRecord).length > 0) {
       dispatch(addArresterTableRecord());
       dispatch(setToggleTableArresterWindow(false));
@@ -236,7 +231,8 @@ const useArresterTable = (props) => {
     onEdit,
     onInsertValuesClick,
     isLoading,
-    checkAllErrors
+    checkAllErrors,
+    selectedArresterTableRecord
   };
 };
 export default useArresterTable;

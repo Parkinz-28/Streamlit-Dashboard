@@ -115,6 +115,9 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseDropdown-headerReadOnly": {
       border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     },
+    "& .HvBaseDropdown-headerDisabled":{
+      background:'none'
+    }
   },
   label: {
     display: "flex",
@@ -236,9 +239,6 @@ const SecondTableSelector = (props) => {
   const classes = useStyles();
   const generateArresterData = useSelector(
     (store) => store.arresterTableStore.generateArresterData
-  );
-  const showValidationError = useSelector(
-    (store) => store.arresterTableStore.showValidationError
   );
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
@@ -467,6 +467,7 @@ const SecondTableSelector = (props) => {
                       selected: option === e[e?.groupKey]?.value,
                     };
                   })}
+                  disabled={true}
                   singleSelectionToggle={false}
                   onChange={(event) => {
                     let value = event?.label;
@@ -513,12 +514,7 @@ const SecondTableSelector = (props) => {
           )
         )}
       </div>
-      {showValidationError && (
-        <div className={classes.validationError}>
-          <HvWarningText isVisible={true}>
-            {t("SelectionIsMandatory")}
-          </HvWarningText>
-        </div>)}
+
       { !props?.isLoading ?
       <>
       {!insertValueToggle && generateArresterData ? (
