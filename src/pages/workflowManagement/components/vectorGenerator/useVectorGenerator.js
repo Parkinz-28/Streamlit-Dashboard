@@ -170,7 +170,7 @@ const useVectorGenerator = (props) => {
         const lastParameterName = Names[Names.length - 1];
         const lastParameterValues = vectorGeneratorSource[lastParameterName];
         for (let i = 0; i < lastParameterValues?.values.length; i++) {
-            if (lastParameterValues.values[i].includes('[[') && parameterType !== FLOAT) {
+            if (lastParameterValues?.values[i]?.toString()?.includes('[[') && parameterType !== FLOAT) {
                 lastParameterValues.values[i] = '';
             }
         }
