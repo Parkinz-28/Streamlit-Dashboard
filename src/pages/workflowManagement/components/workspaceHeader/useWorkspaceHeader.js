@@ -129,16 +129,15 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handleVersionChange = (selectedVersion) => {
-    if (selectedVersion === undefined || selectedVersion === null || workSpaceSliceInfo?.majorVersion === selectedVersion?.label.split(" ")[1]) {
+    if (selectedVersion === undefined || selectedVersion === null || workSpaceSliceInfo?.majorVersion === selectedVersion?.version) {
       return;
     } else {
       props.setShowPaneContext(false);
-      const ver = selectedVersion?.label.split(" ");
       if (!props.saveButton || props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) {
-        props.headerChangeHandler(t("newVersion"), ver[1]);
+        props.headerChangeHandler(t("newVersion"), selectedVersion?.version);
       } else {
-        dispatch(setSelectedDropdownVersion(ver[1]));
-        dispatch(setMajorVersion(ver[1]));
+        dispatch(setSelectedDropdownVersion(selectedVersion?.version));
+        dispatch(setMajorVersion(selectedVersion?.version));
         props.setPanel(false);
         props.setSearchParams({});
       }

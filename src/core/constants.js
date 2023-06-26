@@ -330,4 +330,6 @@ export const MCP_CREEPAGE_ASYMMETRICAL = "MCP Creepage Calc Asymmetrical";
 export const REQUIRED = "Required";
 export const ARRAY = "array";
 export const SINGLE_SPACE = " ";
-export const UNDER_SCORE = "_"
+export const UNDER_SCORE = "_";
+export const CURRENT = "Current";
+export const OUTDATED = "Outdated";
