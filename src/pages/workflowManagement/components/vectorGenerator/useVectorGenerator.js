@@ -84,9 +84,14 @@ const useVectorGenerator = (props) => {
     }
 
     const onOKClick = () => {
+        let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(vectorGeneratorSource))
+        Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
+            const parameterValues = vectorGeneratorSourceCopy[key]?.values;
+            vectorGeneratorSourceCopy[key].values = resolveParamValues(parameterValues, props.inputMetaData.aliases).map((value) => value === '--' ? 'null' : value)
+        });
         if (isValidForm(formErrors)) {
             const updatedAliases = removeTempDeletedBindings(tempDeletebindings);
-            const generatedVectorValues = getParameterVectors(vectorGeneratorSource)
+            const generatedVectorValues = getParameterVectors(vectorGeneratorSourceCopy)
             const updatedInputMetaData = {
                 ...props?.inputMetaData,
                 aliases: updatedAliases,
@@ -118,17 +123,32 @@ const useVectorGenerator = (props) => {
         }
     }
 
+    const getGroupAndParameterNames = (label) => {
+        let outputValues = {}
+        Object.entries(props.modelInput).forEach(([groupName,groupValues])=>{
+            Object.entries(groupValues).forEach(([parameterName,parameterValues])=>{
+                if(parameterValues?.displayName === label){
+                    outputValues.group = groupName;
+                    outputValues.parameter = parameterName;
+                }
+            })
+        })
+        return outputValues
+    }
+
     const onAddParameter = () => {
         const hasInvalidParam = hasAnyInvalidPrameters(vectorGeneratorSource)
         if (!hasInvalidParam) {
             const firstParameter = getNewParameters(proptsInputParameters, vectorGeneratorSource)[0]
+            const groupAndParameterNames = getGroupAndParameterNames(firstParameter?.label);
             const orderNumbers = Object.values(vectorGeneratorSource).map(e => parseInt(e.order))
             setVectorGeneratorSource((prevState) => {
                 return {
                     ...prevState,
                     [firstParameter.label]: {
                         values: [""],
-                        order: orderNumbers.length === 0 ? 1 : +Math.max(...orderNumbers) + 1
+                        order: orderNumbers.length === 0 ? 1 : +Math.max(...orderNumbers) + 1,
+                        ...groupAndParameterNames
                     },
                 };
             });
@@ -176,11 +196,14 @@ const useVectorGenerator = (props) => {
         const parameterType = getParameterType(selectedParameter.id);
         const lastParameterName = Names[Names.length - 1];
         const lastParameterValues = vectorGeneratorSource[lastParameterName];
+        const groupAndParameterNames = getGroupAndParameterNames(selectedParameter?.label);
         for (let i = 0; i < lastParameterValues?.values.length; i++) {
             if (lastParameterValues?.values[i]?.toString()?.includes('[[') && parameterType !== FLOAT) {
                 lastParameterValues.values[i] = '';
             }
         }
+        lastParameterValues.group = groupAndParameterNames?.group;
+        lastParameterValues.parameter = groupAndParameterNames?.parameter;
         delete vectorGeneratorSource[lastParameterName];
         vectorGeneratorSource[selectedParameter?.label] = lastParameterValues;
         setVectorGeneratorSource((prevState) => { return { ...prevState, [selectedParameter?.label]: lastParameterValues } });
@@ -396,6 +419,21 @@ const useVectorGenerator = (props) => {
     }
 
     const handleDirtyCheckConfirmation = () => {
+        let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(vectorData))
+        Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
+            const parameterValues = vectorGeneratorSourceCopy[key]?.values;
+            vectorGeneratorSourceCopy[key].values = resolveParamValues(parameterValues, props.inputMetaData.aliases).map((value) => value === '--' ? 'null' : value)
+        });
+        const generatedVectorValues = getParameterVectors(vectorGeneratorSourceCopy)
+        const updatedInputMetaData = {
+            ...props?.inputMetaData,
+            vectorGeneratorSource: {
+                ...props?.inputMetaData?.vectorGeneratorSource,
+                [DEFAULTVECTORTABNAME]: vectorData
+            }
+        }
+        props.setInputMetaData(updatedInputMetaData);
+        props.setVectorResults(generatedVectorValues);
         props.handleShowHideVectorGenerator(false);
         setIsFormDirty(false);
         workSpaceSliceInfo.getEdgesFromStorage()

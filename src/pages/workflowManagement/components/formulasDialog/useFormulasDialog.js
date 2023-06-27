@@ -579,7 +579,8 @@ const useFormulasDialog = (props) => {
         if (e !== CUSTOM) return { name: e.replaceAll(PIPE, COMMA) };
       }
     );
-    const foundValues = [...modifiedPredefinedList, ...formulaVariables].filter(
+    const availableFormulaVariables = formulaVariables.filter((e)=> e?.errors === "")
+    const foundValues = [...modifiedPredefinedList, ...availableFormulaVariables].filter(
       (e) => e?.name?.startsWith(val)
     );
     if (foundValues.length === 0) return null;

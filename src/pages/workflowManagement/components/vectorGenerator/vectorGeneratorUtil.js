@@ -105,7 +105,7 @@ export const getParameterVectors = (source) => {
 }
 
 export const updateParameterValues = (modelData, vectorresults) => {
-  const inputParameterNames = vectorresults.map(function (vectorresult) { return vectorresult.parameterName });
+  const inputParameterNames = vectorresults?.map(function (vectorresult) { return vectorresult.parameterName });
   let newModelData = { ...modelData };
   if (newModelData) {
     Object.values(newModelData).forEach((item) => {
@@ -297,6 +297,9 @@ export const resolveAlias = (input, aliases, displayNull = false) => {
       if ((inputValue === '' || inputValue === '--') && displayNull) return 'null';
       return inputValue === '' ? '--' : inputValue
     }
+  }
+  if(typeof input === "object"){
+    return "null"
   }
 
   return input;
