@@ -117,7 +117,7 @@ export function createParametersForBinding(dataModel, output, taskName) {
               || element[propKey].ui_type == DROPDOWN
               || element[propKey].ui_type == CHECKBOX) {
               if (output[name] === undefined) {
-                output[name] = { VALUE: element[propKey].value, path, "value_type": element[propKey].value_type }
+                output[name] = { VALUE: element[propKey].value, path, "value_type": element[propKey].value_type, "displayName": element.displayName }
               }
               else {
                 output[name].value = element[propKey].value;
