@@ -1,4 +1,6 @@
 export const PI = 3.14159;
+export const INF = "Inf";
+export const NEGATIVE_INF = "-Inf";
 export const INVALID = "invalid";
 export const EMPTY_VALUE = "";
 export const SHORT_NAME_SCHEMA = "shortName";

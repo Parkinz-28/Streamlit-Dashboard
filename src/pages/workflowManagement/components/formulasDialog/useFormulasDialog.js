@@ -27,6 +27,7 @@ import {
   updateInitialDraftStatus,
   updatedAutoBindingVariables
 } from "./store/formulasSlice";
+import { createEdgesFunction } from 'pages/workflowManagement/useWorkspaceManagementSlice';
 import {
   ALIAS_END,
   EMPTY_VAL,
@@ -194,6 +195,7 @@ const useFormulasDialog = (props) => {
             if (key === `output_${variableName}` && typeof val === "object" && hasValidNode ){
               const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`sipl_lipl_margins.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
               dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
+              dispatch(createEdgesFunction(value[0]?.data?.id))
             }
           });
         })
@@ -223,6 +225,7 @@ const useFormulasDialog = (props) => {
               if (key === variable && typeof val === "object"){
                 const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`outputs.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
                 dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
+                dispatch(createEdgesFunction(value[0]?.data?.id))
               }
             });
           })
@@ -248,6 +251,7 @@ const useFormulasDialog = (props) => {
               if (key === variable && typeof val === "object"){
                 const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`outputs.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
                 dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
+                dispatch(createEdgesFunction(value[0]?.data?.id))
               }
             });
           })
@@ -274,6 +278,7 @@ const useFormulasDialog = (props) => {
             if (key === variable && typeof val === "object"){
               const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`outputs.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
               dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
+              dispatch(createEdgesFunction(value[0]?.data?.id))
             }
           });
         })
@@ -299,6 +304,7 @@ const useFormulasDialog = (props) => {
             if (key === variable && typeof val === "object"){
               const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`outputs.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
               dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
+              dispatch(createEdgesFunction(value[0]?.data?.id))
             }
           });
         })
