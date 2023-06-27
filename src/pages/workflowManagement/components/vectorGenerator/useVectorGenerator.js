@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, resolveAllParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
 import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, CLICK_AWAY, ALIAS_START, ALIAS_END, EMPTY_VALUE, FLOAT, COMPLEX } from '../../../../core/constants';
-import { useDispatch } from "react-redux";
+import { useSelector,useDispatch } from "react-redux";
 import { setControlPanelStatus } from "../../useWorkspaceManagementSlice";
 import { isFloatNumber, isValidComplexNumber } from "core/utilities/dataModelUtilities";
 import { useTranslation } from 'react-i18next';
@@ -26,6 +26,9 @@ const useVectorGenerator = (props) => {
     const [tempDeletebindings, setTempDeletebindings] = useState([]);
     const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
     const { t } = useTranslation();
+    const workSpaceSliceInfo = useSelector(
+        (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+      );
 
     useEffect(() => {
         if (isFormDirty) {
@@ -134,6 +137,10 @@ const useVectorGenerator = (props) => {
     }
 
     const onRemoveParameter = (parameterName) => {
+        const allBindings = Object.values(props.inputMetaData.aliases)
+        let allSourceIdArray = []
+        allBindings.filter(data => data?.selectedParameter === parameterName ? allSourceIdArray.push(data?.sourceNodeId) : null)
+        workSpaceSliceInfo.deleteEdgesFunction(allSourceIdArray);
         setVectorGeneratorSource((prevState) => { delete prevState[parameterName]; return { ...prevState } })
         validateForm();
     }
@@ -391,6 +398,7 @@ const useVectorGenerator = (props) => {
     const handleDirtyCheckConfirmation = () => {
         props.handleShowHideVectorGenerator(false);
         setIsFormDirty(false);
+        workSpaceSliceInfo.getEdgesFromStorage()
     }
 
     return {

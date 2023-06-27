@@ -41,7 +41,7 @@ const useBinding = (props) => {
                 pathWithOutNodeLabel = pathWithOutNodeLabel.slice(0, index) + pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
             }
         }
-        const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue)
+        const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue,selectedParameterName)
         const selectedTaskArray = vectorGeneratorSource[selectedParameterName];
         selectedTaskArray.values[selectedIndex] = `[[${bindingKey}]]`
         props.setVectorGeneratorSource((prevState) => {

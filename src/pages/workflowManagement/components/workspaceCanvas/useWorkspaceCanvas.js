@@ -50,7 +50,9 @@ import {
   handleEdgesOnEdit,
   setSaveDraftAggregator,
   displayFormulaIcon,
-  handleSaveFunc
+  handleSaveFunc,
+  saveEdgesInStorage,
+  getEdgesFromStorage
 } from "../../useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -352,6 +354,8 @@ const useWorkspaceCanvas = (props) => {
         dispatch(discardDraftFunction(discardAllEdges));
         dispatch(handleEdgesOnEdit(handleEdgesOnEditDatabinding));
         dispatch(handleSaveFunc(handleSaveClick))
+        dispatch(saveEdgesInStorage(saveEdgesToSessionStorage))
+        dispatch(getEdgesFromStorage(getEdgesArrayFromStorage))
       });
 
       setnextNodeId(allTaskNodes.nextNodeId);
@@ -1584,38 +1588,41 @@ const useWorkspaceCanvas = (props) => {
   };
 
   const deleteNodeConnections = (sourceNodeId) => {
-    //if user try to delete the binding, node connection will also be deleted
+
     const allNodes = reactFlowInstance?.getNodes();
-    const allEdges = reactFlowInstance?.getEdges();
+    let allEdges = reactFlowInstance?.getEdges();
 
     const targetNodeId = allNodes?.find((e) => e.selected === true).id;
 
-    const createEdgeID = `t${targetNodeId}-s${sourceNodeId}`;
-
-    //checking if edge is the canvas or not
-    const filterdArray = allEdges.filter((edge) => edge.id !== createEdgeID);
-    const deletedEdgeDetails = allEdges.filter(
-      (edge) => edge.id === createEdgeID
-    );
-    // if edge count is more than 1 , change the count to count -1 so the edge will stay there for different bindings
-    if (deletedEdgeDetails[0].count <= 1) {
-      reactFlowInstance.setEdges(filterdArray);
-    } else {
-      const newObj = {
-        id: deletedEdgeDetails[0].id,
-        type: deletedEdgeDetails[0].type,
-        count: +deletedEdgeDetails[0].count - 1,
-        source: deletedEdgeDetails[0].source,
-        target: deletedEdgeDetails[0].target,
-        markerEnd: deletedEdgeDetails[0].markerEnd,
-        isSaved: true,
-      };
-      reactFlowInstance?.setEdges((edges) =>
-        edges.map((edge) =>
-          edge.id === deletedEdgeDetails[0].id ? newObj : edge
-        )
-      );
+    const commonEdgeDeleteFunction = (IDsource) => {
+      const createEdgeID = `t${targetNodeId}-s${IDsource}`; const filteredArray = allEdges.filter((edge) => edge.id !== createEdgeID);
+      //checking if edge is the canvas or not
+      const deletedEdgeDetails = allEdges.filter((edge) => edge.id === createEdgeID);
+      //if user try to delete the binding, node connection will also be deleted
+      if (deletedEdgeDetails[0].count <= 1) {
+        reactFlowInstance?.setEdges(filteredArray);
+      } else {
+        const updatedEdges = allEdges.map((edge) => {
+          if (edge.id === deletedEdgeDetails[0].id) {
+            const newObj = {
+              ...edge,
+              count: edge.count - 1
+            };
+            return newObj;
+          }
+          return edge;
+        });
+        reactFlowInstance?.setEdges(updatedEdges);
+        allEdges = updatedEdges
+      }
     }
+    //if multiple edges needed to be deleted
+    if (sourceNodeId && Array.isArray(sourceNodeId)) {
+      sourceNodeId.map((edge) => {
+        commonEdgeDeleteFunction(edge)
+      })
+    } else commonEdgeDeleteFunction(sourceNodeId)
+    
     props.setSaveButton(false);
   };
 
@@ -1687,6 +1694,22 @@ const useWorkspaceCanvas = (props) => {
       }
     }
   };
+
+
+  const saveEdgesToSessionStorage = () => {
+    const getAllEdges = reactFlowInstance?.getEdges();
+    sessionStorage.setItem('saveEdgesArray', JSON.stringify(getAllEdges));
+  }
+
+  const getEdgesArrayFromStorage = () => {
+    const storedArray = sessionStorage.getItem('saveEdgesArray');
+    if (storedArray) {
+      reactFlowInstance?.setEdges(JSON.parse(storedArray))
+      setTimeout(() => {
+        sessionStorage.removeItem('saveEdgesArray')
+      }, 100)
+    } 
+  }
 
   const closAggregatorPanel = (value = false) => {
     if (workSpaceSliceInfo?.saveDraftAggregator === true && !value) {

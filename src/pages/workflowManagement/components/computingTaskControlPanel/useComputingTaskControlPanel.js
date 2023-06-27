@@ -65,6 +65,9 @@ const useComputingTaskControlPanel = (props) => {
   const [requiredVariableDetails, setRequiredVariableDetails] = useState({});
   const dispatch = useDispatch();
   const nodeStatus = useSelector((store) => store.workSpaceSaveInfo.nodeStatus);
+  const workSpaceSliceInfo = useSelector(
+    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+  );
   const isOtherEquipmentsOrPhVoltageTask =
   OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
     props?.node?.data?.study_resource_group_id
@@ -424,8 +427,11 @@ const useComputingTaskControlPanel = (props) => {
     }
   }
 
-  const handleShowHideVectorGenerator = (shouldShow) => {
-    setShowVectorGenerator(shouldShow);
+  const handleShowHideVectorGenerator = (showVectorGeneratorBindingPopUp) => {
+    if(showVectorGeneratorBindingPopUp){
+      workSpaceSliceInfo.saveEdgesInStorage()
+    }
+    setShowVectorGenerator(showVectorGeneratorBindingPopUp);
   }
 
   const handleDraftBtnClick = () => {
