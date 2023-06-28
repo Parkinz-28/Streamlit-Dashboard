@@ -213,7 +213,17 @@ const useDataBinding = (props) => {
               setOutput(outputData);
               const result = props.isFormulaBinding ? showFilteredObjectList(outputData, props.title)
               : Object.entries(outputData).map((data) => {
-                return ({"label": `${data[1].displayName}  (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value": `${data[0]}  (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type, "selected": false, "disabled": data[1].value_type === COMPLEX ? true:false });
+                return {
+                  label: `${data[1].displayName} (${
+                    data[1].VALUE ? data[1].VALUE : "--"
+                  } ${data[1].guiunit ? data[1].guiunit : ""})`,
+                  value: `${data[0]}  (${
+                    data[1].VALUE ? data[1].VALUE : "--"
+                  } ${data[1].guiunit ? data[1].guiunit : ""})`,
+                  value_type: data[1].value_type,
+                  selected: false,
+                  disabled: data[1].value_type === COMPLEX ? true : false,
+                };
               });
               setSuggestionParamList(result);
               if (isEditBinding === 1) {
