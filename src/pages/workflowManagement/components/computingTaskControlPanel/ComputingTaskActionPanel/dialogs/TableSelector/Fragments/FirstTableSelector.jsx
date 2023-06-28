@@ -170,30 +170,7 @@ export default function FirstTableSelector(props) {
                     value={item?.[item.groupKey]?.value}
                     disabled = {!item[item.groupKey]?.isEnabled}
                     values={
-                      item.groupKey === CONFIG_TYPE &&
-                        VT_SYMMETRICAL_ARRESTER.includes(props?.taskID)
-                        ? item?.[item.groupKey]?.options
-                          .filter((i) => i !== ARRESTER_ASYMMETRICAL)
-                          .map((option) => {
-                            return {
-                              label: option,
-                              selected:
-                                option === item?.[item.groupKey]?.value,
-                              value: option,
-                            };
-                          })
-                        : item.groupKey === CONFIG_TYPE &&
-                          VT_ASYMMETRICAL_ARRESTER.includes(props?.taskID)
-                          ? item?.[item.groupKey]?.options
-                            .filter((i) => i !== ARRESTER_SYMMETRICAL)
-                            .map((option) => {
-                              return {
-                                label: option,
-                                selected: option === ARRESTER_ASYMMETRICAL,
-                                value: option,
-                              };
-                            })
-                          : item?.[item.groupKey]?.options?.map((option) => {
+                      item?.[item.groupKey]?.options?.map((option) => {
                             return {
                               label: item?.guiunit
                                 ? option + " " + item?.guiunit?.value
