@@ -1593,18 +1593,18 @@ const useWorkspaceCanvas = (props) => {
     const allNodes = reactFlowInstance?.getNodes();
     let allEdges = reactFlowInstance?.getEdges();
 
-    const targetNodeId = allNodes?.find((e) => e.selected === true).id;
+    const targetNodeId = allNodes?.find((e) => e?.selected === true)?.id;
 
     const commonEdgeDeleteFunction = (IDsource) => {
       const createEdgeID = `t${targetNodeId}-s${IDsource}`; const filteredArray = allEdges.filter((edge) => edge.id !== createEdgeID);
       //checking if edge is the canvas or not
       const deletedEdgeDetails = allEdges.filter((edge) => edge.id === createEdgeID);
       //if user try to delete the binding, node connection will also be deleted
-      if (deletedEdgeDetails[0].count <= 1) {
+      if (deletedEdgeDetails[0]?.count <= 1) {
         reactFlowInstance?.setEdges(filteredArray);
       } else {
         const updatedEdges = allEdges.map((edge) => {
-          if (edge.id === deletedEdgeDetails[0].id) {
+          if (edge?.id === deletedEdgeDetails[0]?.id) {
             const newObj = {
               ...edge,
               count: edge.count - 1
@@ -1653,36 +1653,36 @@ const useWorkspaceCanvas = (props) => {
         sessionStorage.setItem('edgesArrayAfterEdit', JSON.stringify(getAllEdges));
       }
 
-      const targetNodeId = allNodes?.find((e) => e.selected === true).id;
+      const targetNodeId = allNodes?.find((e) => e?.selected === true)?.id;
       const sourceNode = allNodes?.filter(
         (node) => node.data.label === nodeName
       );
-      let sourceNodeId = sourceNode[0].id;
+      let sourceNodeId = sourceNode[0]?.id;
       let edgeID = `t${targetNodeId}-s${sourceNodeId}`;
-      const foundEdges = getAllEdges.filter((data) => data.id !== edgeID);
+      const foundEdges = getAllEdges.filter((data) => data?.id !== edgeID);
       const deletedEdgeDetails = getAllEdges.filter(
-        (data) => data.id === edgeID
+        (data) => data?.id === edgeID
       );
 
-      if (deletedEdgeDetails[0] && deletedEdgeDetails[0].count <= 1) {
+      if (deletedEdgeDetails[0] && deletedEdgeDetails[0]?.count <= 1) {
         reactFlowInstance.setEdges(foundEdges);
       } else if (deletedEdgeDetails && deletedEdgeDetails[0]) {
-        // finding the edge if count is more than 1 , -1 from it
-        const newObj = {
-          id: deletedEdgeDetails[0].id,
-          type: deletedEdgeDetails[0].type,
-          count: +deletedEdgeDetails[0].count - 1,
-          source: deletedEdgeDetails[0].source,
-          target: deletedEdgeDetails[0].target,
-          markerEnd: deletedEdgeDetails[0].markerEnd,
-          isSaved: true,
-        };
-        reactFlowInstance?.setEdges((edges) =>
-          edges.map((edge) =>
-            edge.id === deletedEdgeDetails[0].id ? newObj : edge
-          )
-        );
-      }
+          // finding the edge if count is more than 1 , -1 from it
+          const newObj = {
+            id: deletedEdgeDetails[0]?.id,
+            type: deletedEdgeDetails[0]?.type,
+            count: +deletedEdgeDetails[0]?.count - 1,
+            source: deletedEdgeDetails[0]?.source,
+            target: deletedEdgeDetails[0]?.target,
+            markerEnd: deletedEdgeDetails[0]?.markerEnd,
+            isSaved: true,
+          };
+          reactFlowInstance?.setEdges((edges) =>
+            edges.map((edge) =>
+              edge.id === deletedEdgeDetails[0]?.id ? newObj : edge
+            )
+          );
+        }
     } else {
       //if user close the edit data binding popup, previously stored edges will be created
       const storedArray = sessionStorage.getItem('edgesArrayAfterEdit');

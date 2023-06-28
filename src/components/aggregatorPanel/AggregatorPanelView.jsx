@@ -280,7 +280,7 @@ const AggregatorPanelView = (props) => {
                   className={[classes.buttonMargin, classes.buttonBack]}
                   category="primary"
                   aria-label="Play"
-                  disabled={workSpaceSliceInfo.studyStatus === integratorStatus.Outdated || deviationFlag}
+                  disabled={workSpaceSliceInfo.studyStatus === integratorStatus.Outdated || deviationFlag || errorCounter > 0}
                   onClick={() => handlePublishClick()}
                 >
                   {t("Publish")}

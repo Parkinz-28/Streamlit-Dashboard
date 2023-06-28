@@ -503,6 +503,11 @@ const useDataModel = (props) => {
     const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
     deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData, deleteEdgesFunction);
     deleteModelDataJson(path, VALUE, modelData);
+    const errorCheck = path?.join(".")+".isErrorMessages";
+    const index = pageErrorNodes?.indexOf(errorCheck);
+    if(index !== -1){
+      pageErrorNodes?.splice(index, 1);
+    }
     setUnitValue([]);
     handleIsDirty();
   }
