@@ -54,7 +54,7 @@ const useTaskNode = (props) => {
     //Get all edges data and compare labels of all node to text 
     let isIntegratorDuplicateNode = false;
     let getInitalNodes = workSpaceSliceInfo?.reactFlowInstance?.getNodes()
-    let filteredTaskNodes = getInitalNodes?.filter((node) => node.type !== NODE_TEXT)
+    let filteredTaskNodes = getInitalNodes?.filter((node) => node.type !== NODE_TEXT && node?.selected !==  true)
     let isDuplicate = filteredTaskNodes?.filter((node) => node?.data?.label?.trim().toLowerCase() === text.trim().toLowerCase())
     //if duplicate text found revert value to initial value
     if (isDuplicate.length > 0) {
@@ -82,7 +82,7 @@ const useTaskNode = (props) => {
       props?.data?.setTaskNodeText(text)
     }
     //if someone edit the name save bitton will open
-    if (text !== initialText) {
+    if (text !== initialText && text !== "" && isDuplicate.length <= 0 && !isIntegratorDuplicateNode ) {
       props?.data?.setSaveButton(false)
     }
     showBorder(false)
