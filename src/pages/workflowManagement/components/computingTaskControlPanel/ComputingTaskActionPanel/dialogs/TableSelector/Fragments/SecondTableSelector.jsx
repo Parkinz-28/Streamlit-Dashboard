@@ -42,7 +42,7 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: 4,
     boxSizing: "border-box",
     marginTop: 5,
-    justifyContent: "space-evenly",
+    justifyContent: "flex-start",
   },
   titleStyle: {
     display: "flex",
@@ -76,8 +76,8 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: "column",
     alignItems: "flex-start",
     padding: 0,
-    width: 190.5,
-    height: 56,
+    width: 225,
+    height: 55,
     color: `${theme.hv.palette.accent.acce1}`,
     "& .HvBaseInput-inputRootFocused": {
       boxShadow: "none",
@@ -103,10 +103,12 @@ const useStyles = makeStyles((theme) => ({
   dropDown: {
     display: "flex",
     marginTop: 5,
+    marginLeft: 10,
+    marginRight: 10,
     flexDirection: "column",
     alignItems: "flex-start",
     padding: 0,
-    width: 190.5,
+    width: 215,
     height: 55,
     "& .HvBaseDropdown-selection": {
       height: 32,
