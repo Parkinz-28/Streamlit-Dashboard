@@ -23,7 +23,7 @@ const useStyles = makeStyles((theme) => ({
   editButton: {
     border: `1px solid ${theme.hv.palette.accent.acce1}`,
     position: "absolute",
-    top: 20,
+    top: 10,
     left: 20,
     "&:hover": {
       border: `1px solid ${theme.hv.palette.accent.acce1}`,
@@ -38,6 +38,7 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvDialog-closeButton": {
       minWidth: 30,
+      marginTop: -10
     },
   },
   secondDialogPopUp: {
@@ -49,17 +50,20 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvDialog-closeButton": {
       minWidth: 30,
+      marginTop: -10
     },
   },
   dialogTitle: {
-    paddingTop: 20,
+    padding: "10px 20px",
     borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
   },
   dialogAction: {
     position: "relative",
+    padding: "10px 20px"    
   },
   dialogContent: {
     width: "auto",
+    padding: "0px 20px 5px 20px"
   },
   inputStyle: {
     marginTop: 10,
@@ -128,7 +132,7 @@ const ArresterTable = (props) => {
         }
       >
         <HvDialogTitle className={styling.dialogTitle} customIcon={<Table />}>
-          Arrester Table
+          {!toggleTableArresterWindow ? t("GeneralInputs") : t("ARRESTERTABLE") }
         </HvDialogTitle>
         <HvDialogContent className={styling.dialogContent}>
           {!toggleTableArresterWindow ? (

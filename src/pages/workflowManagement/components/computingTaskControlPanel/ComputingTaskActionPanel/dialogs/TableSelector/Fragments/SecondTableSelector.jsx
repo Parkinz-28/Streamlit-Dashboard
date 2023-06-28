@@ -37,13 +37,12 @@ const useStyles = makeStyles((theme) => ({
   firstLayout: {
     display: "flex",
     flexDirection: "row",
-    height: 90,
-    border: "1px solid #E8E8E8",
+    height: 80,
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     borderRadius: 4,
     boxSizing: "border-box",
-    marginTop: 15,
+    marginTop: 5,
     justifyContent: "space-evenly",
-    marginBottom: 5,
   },
   titleStyle: {
     display: "flex",
@@ -73,7 +72,7 @@ const useStyles = makeStyles((theme) => ({
   },
   inputStyle: {
     display: "flex",
-    marginTop: 10,
+    marginTop: 5,
     flexDirection: "column",
     alignItems: "flex-start",
     padding: 0,
@@ -103,12 +102,12 @@ const useStyles = makeStyles((theme) => ({
   },
   dropDown: {
     display: "flex",
-    marginTop: 10,
+    marginTop: 5,
     flexDirection: "column",
     alignItems: "flex-start",
     padding: 0,
     width: 190.5,
-    height: 56,
+    height: 55,
     "& .HvBaseDropdown-selection": {
       height: 32,
     },
@@ -131,14 +130,17 @@ const useStyles = makeStyles((theme) => ({
   loader: {
     height: "100%",
   },
+  rootHeaderTableRow: {
+    height: "32px !important"
+  },
   rootTableHeaderAlign: {
     verticalAlign: "bottom",
     border: "0 !important",
-    paddingLeft: 0,
+    paddingLeft: 5,
     paddingBottom: 5,
     minWidth: 23,
-    maxWidth: 75,
-    height: 20,
+    height: "20px !important",
+    background: theme.hv.palette.atmosphere.atmo3,
     "&:first-child": {
       width: 10,
     },
@@ -146,7 +148,7 @@ const useStyles = makeStyles((theme) => ({
   bodyTableCell: {
     border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     lineHeight: 0,
-    padding: "2px 5px",
+    padding: "0px 5px",
     "& .HvRadio-root": {
       display: "flex",
       justifyContent: "center",
@@ -154,7 +156,7 @@ const useStyles = makeStyles((theme) => ({
   },
   currentSharingButtonStyles: {
     position: "relative",
-    top: 28,
+    top: 23,
     left: 2,
     border: `1px solid ${theme.hv.palette.accent.acce1}`,
     "&:hover": {
@@ -195,7 +197,7 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvWarningText-show": {
       position: "absolute",
-      top: 150,
+      top: 112,
     },
   },
   radioButton: {
@@ -205,7 +207,8 @@ const useStyles = makeStyles((theme) => ({
   urefMinStyles: {
     display: "flex",
     flexDirection: "row",
-    marginTop: "1rem",
+    marginTop: "0.5rem",
+    marginBottom: "0.5rem",
   },
   urefMinLabel: {
     fontWeight: 600,
@@ -216,7 +219,8 @@ const useStyles = makeStyles((theme) => ({
     textOverflow: "ellipsis",
     overflow: "hidden",
     whiteSpace: "nowrap",
-    width: 55,
+    width: "auto",
+    fontSize: "0.72rem"
   },
   validationError: {
     "& .HvWarningText-topBorder": {
@@ -233,6 +237,12 @@ const useStyles = makeStyles((theme) => ({
     alignItems: 'center',
     display: 'flex',
     justifyContent: 'center',
+  },
+  tableRadioButton: {
+    height: "30px !important"
+  },
+  tablePaginationRoot: {
+    marginTop: 5
   }
 }));
 const SecondTableSelector = (props) => {
@@ -310,6 +320,7 @@ const SecondTableSelector = (props) => {
                     ? cellData.cell.row.original.index === currentIndex
                     : cellData.cell.row.original.index === checkedIndex
                 }
+                className={classes.tableRadioButton}
               />
             </>
           );
@@ -327,6 +338,7 @@ const SecondTableSelector = (props) => {
       return {
         Header: "Energy/column Corr",
         accessor: "EnergyCol",
+        width: 150,
         Cell: (cellData) => {
           return (
             <HvTooltip
@@ -519,11 +531,11 @@ const SecondTableSelector = (props) => {
       <>
       {!insertValueToggle && generateArresterData ? (
         <>
-          <HvTableContainer style={{ maxHeight: 200 }}>
+          <HvTableContainer style={{ maxHeight: 360 }}>
             <HvTable {...getTableProps()}>
               <HvTableHead {...getTableHeadProps()}>
                 {headerGroups.map((headerGroup) => (
-                  <HvTableRow {...headerGroup.getHeaderGroupProps()}>
+                  <HvTableRow className={classes.rootHeaderTableRow} {...headerGroup.getHeaderGroupProps()}>
                     {headerGroup.headers.map((col) => (
                       <HvTableHeader
                         classes={{
@@ -560,7 +572,7 @@ const SecondTableSelector = (props) => {
             </HvTable>
           </HvTableContainer>
           {page?.length ? (
-            <HvPagination {...getHvPaginationProps()} />
+            <HvPagination className={classes.tablePaginationRoot} {...getHvPaginationProps()} />
           ) : undefined}
         </>
       ) : (

@@ -79,7 +79,7 @@ const useStyles = makeStyles((theme) => ({
     marginRight: 5,
   },
   versionDropRootList: {
-    maxWidth: 250,
+    maxWidth: 300,
     "& .HvDropdown-dropdown": {
       marginTop: 5
     },
@@ -91,21 +91,19 @@ const useStyles = makeStyles((theme) => ({
   },
   versionDropDownRoot: {
     height: "32px",
-    width: 195
+    width: 245
   },
   versionDropDownLabel: {
     float: "left",
     margin: "8px 5px 5px 0"
   },
   versionIcons: {
-    float: "right"
+    float: "right",
+    marginRight: 5
   }, 
   versionApproved: {
     color: theme.hv.palette.semantic.sema1
   },
-  versionOutdated: {
-    opacity: 0.5
-  }
 }));
 
 const WorkspaceHeaderView = (props) => {
