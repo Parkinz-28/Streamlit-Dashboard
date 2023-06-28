@@ -159,7 +159,7 @@ const useVectorGenerator = (props) => {
     const onRemoveParameter = (parameterName) => {
         const allBindings = Object.values(props.inputMetaData.aliases)
         let allSourceIdArray = []
-        allBindings.filter(data => data?.selectedParameter === parameterName ? allSourceIdArray.push(data?.sourceNodeId) : null)
+        allBindings.filter(data => data?.bindingKey === parameterName ? allSourceIdArray.push(data?.sourceNodeId) : null)
         workSpaceSliceInfo.deleteEdgesFunction(allSourceIdArray);
         setVectorGeneratorSource((prevState) => { delete prevState[parameterName]; return { ...prevState } })
         validateForm();
