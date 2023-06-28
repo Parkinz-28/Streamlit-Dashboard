@@ -896,6 +896,7 @@ const useWorkspaceCanvas = (props) => {
             setTaskNodeText,
             setTaskNodeId,
             setTaskNodeStatus,
+            setSaveButton: props.setSaveButton,
           },
         }));
         reactFlowInstance.setNodes(newData);
