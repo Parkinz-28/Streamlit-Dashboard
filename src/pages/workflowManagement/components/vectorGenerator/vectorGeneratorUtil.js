@@ -105,7 +105,7 @@ export const getParameterVectors = (source) => {
 }
 
 export const updateParameterValues = (modelData, vectorresults) => {
-  const inputParameterNames = vectorresults.map(function (vectorresult) { return vectorresult.parameterName });
+  const inputParameterNames = vectorresults?.map(function (vectorresult) { return vectorresult.parameterName });
   let newModelData = { ...modelData };
   if (newModelData) {
     Object.values(newModelData).forEach((item) => {
@@ -210,7 +210,7 @@ export const getAliasesData = (parameterName, inputMetaData) => {
   return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit };
 }
 
-export const addBindingToMetaData = (inputMetaData, setInputMetaData, binding, nodeId, targetValue, sourceParamUnitValue = "") => {
+export const addBindingToMetaData = (inputMetaData, setInputMetaData, binding, nodeId, targetValue, sourceParamUnitValue = "", bindingKey,selectedParameter) => {
   const aliases = inputMetaData?.aliases || {};
   const newKey = Object.keys(aliases).length === 0 ? 'V1' : `V${+Object?.keys(aliases)?.pop()?.replace("V", "") + 1}`;
   const aliasesData = {
@@ -218,7 +218,9 @@ export const addBindingToMetaData = (inputMetaData, setInputMetaData, binding, n
     path: binding,
     sourceValue: targetValue,
     origin: "output",
-    sourceUnit: sourceParamUnitValue
+    sourceUnit: sourceParamUnitValue,
+    bindingKey,
+    selectedParameter
   }
   inputMetaData.aliases = { ...aliases, [newKey]: aliasesData };
   setInputMetaData({ ...inputMetaData })
@@ -295,6 +297,9 @@ export const resolveAlias = (input, aliases, displayNull = false) => {
       if ((inputValue === '' || inputValue === '--') && displayNull) return 'null';
       return inputValue === '' ? '--' : inputValue
     }
+  }
+  if(typeof input === "object"){
+    return "null"
   }
 
   return input;

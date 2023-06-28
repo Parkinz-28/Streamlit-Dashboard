@@ -1,6 +1,7 @@
-import { PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL } from '../constants';
+import { PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars } from './vectorValidation';
+import { floatRegex } from 'core/utilities/regex';
 
 export function createParameters(dataModel, output, taskName) {
 
@@ -116,7 +117,7 @@ export function createParametersForBinding(dataModel, output, taskName) {
               || element[propKey].ui_type == DROPDOWN
               || element[propKey].ui_type == CHECKBOX) {
               if (output[name] === undefined) {
-                output[name] = { VALUE: element[propKey].value, path, "value_type": element[propKey].value_type }
+                output[name] = { VALUE: element[propKey].value, path, "value_type": element[propKey].value_type, "displayName": element.displayName }
               }
               else {
                 output[name].value = element[propKey].value;
@@ -141,13 +142,12 @@ export const isFloatNumber = (input) => {
   if (input?.toString().includes("\"") && input?.toString().includes("'")) {
     return false;
   }
-  const numberRegex = /^(?!(-)?Infinity$)[+-]?\d+(\.\d+)?$/;
 
   const value = typeof input === 'string' ? input.replace(/['"]+/g, '') : input;
-  if (['Inf', '-Inf'].includes(value)) {
+  if ([INF, NEGATIVE_INF].includes(value)) {
     return true;
   }
-  return numberRegex.test(value)
+  return floatRegex.test(value)
 }
 
 export const isValidComplexNumber = (inputString) => {
@@ -261,13 +261,17 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired) 
 }
 
 export const getRangeCheckError = (value, errorRule) => {
-  if (parseFloat(value) < errorRule?.condition?.minValue || (value === "" && errorRule?.condition?.minValue !== undefined)) {
+  let parsedValue = parseFloat(value);
+  if(value === INF  || value === NEGATIVE_INF){
+    parsedValue = value; 
+  }
+  if (parsedValue < errorRule?.condition?.minValue || (value === "" && errorRule?.condition?.minValue !== undefined)) {
     return [ERRORS_MESSAGES[errorRule.messageKey][0].replace('[MIN]', errorRule?.condition?.minValue)];
   }
-  if (parseFloat(value) > errorRule?.condition?.maxValue || (value === "" && errorRule?.condition?.maxValue !== undefined)) {
+  if (parsedValue > errorRule?.condition?.maxValue || (value === "" && errorRule?.condition?.maxValue !== undefined)) {
     return [ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxValue)];
   }
-  if ((errorRule?.condition?.excluded !== undefined && errorRule?.condition?.excluded?.includes(parseFloat(value))) || (value === "" && errorRule?.condition?.excluded !== undefined)) {
+  if ((errorRule?.condition?.excluded !== undefined && errorRule?.condition?.excluded?.includes(parsedValue)) || (value === "" && errorRule?.condition?.excluded !== undefined)) {
     return [ERRORS_MESSAGES[errorRule.messageKey][2].replace('[VALUE]', errorRule?.condition?.excluded)];
   }
   return [];

@@ -53,7 +53,8 @@ export const GET_WORKSPACE_DETAIL = gql`
     }
     allversions: get_workspace_versions(args: {projectid: $projectid, stagename: $stageName, studyid: $studyid}) {
       version_num,
-      display_name
+      display_name,
+      current_status
     }
 }`
 

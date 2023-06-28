@@ -3,12 +3,15 @@ import {
   HvDropdown,
   HvMultiButton,
   HvContainer,
+  HvTypography
 } from "@hitachivantara/uikit-react-core";
 import { CompletedStep, Add } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import { useTranslation } from "react-i18next";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
+import { ICONS } from "./../../../../assets/icons/icons.js";
+import { CURRENT, OUTDATED } from "./../../../../core/constants.js";
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -77,12 +80,32 @@ const useStyles = makeStyles((theme) => ({
   },
   versionDropRootList: {
     maxWidth: 250,
+    "& .HvDropdown-dropdown": {
+      marginTop: 5
+    },
     "& .HvBaseDropdown-selection": {
       "& .HvTypography-normalText": {
         fontWeight: "bold",
       },
     },
   },
+  versionDropDownRoot: {
+    height: "32px",
+    width: 195
+  },
+  versionDropDownLabel: {
+    float: "left",
+    margin: "8px 5px 5px 0"
+  },
+  versionIcons: {
+    float: "right"
+  }, 
+  versionApproved: {
+    color: theme.hv.palette.semantic.sema1
+  },
+  versionOutdated: {
+    opacity: 0.5
+  }
 }));
 
 const WorkspaceHeaderView = (props) => {
@@ -98,6 +121,15 @@ const WorkspaceHeaderView = (props) => {
     handleVersionChange,
   } = useWorkspaceHeader(props);
   const { t } = useTranslation();
+
+  const VersionControlIcon = ({ Status, Label }) => {
+    return (<div className={classes.versionDropDownRoot}>
+      <HvTypography variant="highlightText" className={`${classes.versionDropDownLabel} ${Status === CURRENT ? classes.versionApproved : Status === OUTDATED ? classes.versionOutdated : ''}`}>{Label}</HvTypography>
+      {Status === CURRENT ? <img src={ICONS.PUBLISHED} className={classes.versionIcons} /> : Status === OUTDATED ? <img src={ICONS.PREVIEW} className={classes.versionIcons} /> : ''}
+    </div>
+    )
+  };
+
   return (
     <>
       <HvContainer className={classes.appBorder}>
@@ -162,7 +194,8 @@ const WorkspaceHeaderView = (props) => {
           onChange={handleVersionChange}
           values={workSpaceSliceInfo?.allVersions?.map((data) => {
             return {
-              label: `Version ${data.display_name}`,
+              label: <VersionControlIcon Status={data?.current_status} Label={`Version ${data.display_name}`} />,
+              version: data.version_num,
               selected: workSpaceSliceInfo?.majorVersion === data.version_num,
             };
           })}

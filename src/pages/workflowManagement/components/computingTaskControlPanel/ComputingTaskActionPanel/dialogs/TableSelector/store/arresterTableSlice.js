@@ -58,10 +58,6 @@ export const arresterTableSlice = createSlice({
         }
       });
     },
-    resetCurrentSharingParams: (state, action) => {
-      state.controlPanelData.input.sipl_and_lipl_inputs.columnsSIPL.value.value = "";
-      state.controlPanelData.input.sipl_and_lipl_inputs.CordCurrentSIPL.value.value = "";
-    },
     setIsDirtyArresterTable: (state, action) => {
       state.isDirtyArresterTable = action.payload;
     },
@@ -100,7 +96,9 @@ export const arresterTableSlice = createSlice({
       delete state.controlPanelData.input.general_inputs[key].isErrorMessages;
     },
     resetGeneralData: (state,action) => {
-      state.controlPanelData.input.general_inputs = state.initialGeneralData;
+      const {general_inputs,sipl_and_lipl_inputs} = state.initialGeneralData
+      state.controlPanelData.input.general_inputs = general_inputs;
+      state.controlPanelData.input.sipl_and_lipl_inputs = sipl_and_lipl_inputs;
     },
     setSelectedRecord: (state,action) => {
       let tableSelectedRecord = state.controlPanelData?.input?.inserted_values?.Arrester_Table?.value?.value.toString();
@@ -128,7 +126,6 @@ export const {
   updateSiplandLiplParams,
   setCurrentParamErrors,
   updateCurrentSharingParams,
-  resetCurrentSharingParams,
   setIsDirtyArresterTable,
   updateControlPanelData,
   updateSelectedArresterTableRecord,

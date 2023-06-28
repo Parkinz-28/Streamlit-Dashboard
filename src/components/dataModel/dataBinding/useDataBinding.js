@@ -146,7 +146,13 @@ const useDataBinding = (props) => {
         setSuggestionParamList(result);
         if (isEditBinding === 1) {
           const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
-          const editParamValue = `${aliasesData?.path?.split(".").pop()} (${aliasesData?.sourceValue} ${aliasesData?.sourceUnit})`;
+          let sourceVal;
+          if(aliasesData?.sourceValue === "" || aliasesData?.sourceValue === null){
+            sourceVal = "--";
+          }else {
+            sourceVal = aliasesData?.sourceValue;
+          }
+          const editParamValue = `${aliasesData?.path?.split(".").pop()} (${sourceVal} ${aliasesData?.sourceUnit})`;
           const operatorValue = props?.bindingItemData?.value?.unit_conversion?.operator || "*";
           setSuggestionParamList(result.map((obj) => {
             if (editParamValue === obj?.label) {
@@ -207,12 +213,18 @@ const useDataBinding = (props) => {
               setOutput(outputData);
               const result = props.isFormulaBinding ? showFilteredObjectList(outputData, props.title)
               : Object.entries(outputData).map((data) => {
-                return ({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type, "selected": false, "disabled": data[1].value_type === COMPLEX ? true:false });
+                return ({"label": `${data[1].displayName}  (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value": `${data[0]}  (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type, "selected": false, "disabled": data[1].value_type === COMPLEX ? true:false });
               });
               setSuggestionParamList(result);
               if (isEditBinding === 1) {
                 const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
-                const editParamValue = `${aliasesData?.path?.split(".").pop()} (${aliasesData?.sourceValue} ${aliasesData?.sourceUnit})`;
+                let sourceVal;
+                if(aliasesData?.sourceValue === "" || aliasesData?.sourceValue === null){
+                  sourceVal = "--";
+                }else {
+                  sourceVal = aliasesData?.sourceValue;
+                }
+                const editParamValue = `${aliasesData?.path?.split(".").pop()} (${sourceVal} ${aliasesData?.sourceUnit})`;
                 const operatorValue = props?.bindingItemData?.value?.unit_conversion?.operator || "*";
                 setSuggestionParamList(result.map((obj) => {
                   if (editParamValue === obj?.label) {
@@ -322,13 +334,15 @@ const useDataBinding = (props) => {
   // Handle Task change
   const handleTaskChange = (val) => {
     setValue(BIND_TASK, val?.label?.props?.label, { shouldValidate: true });
+    setValue(BIND_PARAM, "");
+    setSuggestionParamList([]);
     setTaskValue(val?.label?.props?.label);
   };
 
   //Handle Parameter change
   const handleParamChange = (val) => {
     setValue(BIND_PARAM, val?.label, { shouldValidate: true });
-    setParamValue(val?.label);
+    setParamValue(val?.value);
   };
 
   const handleSnackClose = (event, reason) => {
@@ -361,7 +375,7 @@ const useDataBinding = (props) => {
   }
 
   const onSubmit = (data) => {
-    const matches = suggestionParamList?.filter((v) => v?.label?.toUpperCase() === paramValue.toUpperCase());
+    const matches = suggestionParamList?.filter((v) => v?.value?.toUpperCase() === paramValue.toUpperCase());
     const selectedSourceNode = props?.nodes?.filter(obj =>
       (obj?.type === BIND_TASK || obj?.type === taskNodeTypes.integrator) && obj?.data?.label.toString().trim() === taskName.toString().trim()
     );

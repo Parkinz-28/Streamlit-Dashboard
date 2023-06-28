@@ -1,6 +1,5 @@
 import {
   addArresterTableRecord,
-  resetCurrentSharingParams,
   setArresterErrorMessage,
   setCurrentParamErrors,
   setCurrentSharingParams,
@@ -201,11 +200,6 @@ const useArresterTable = (props) => {
     setShowCurrentSharing(false);
   };
 
-  //this function is to reset the values onEdit
-  const onEdit = () => {
-    dispatch(resetCurrentSharingParams());
-  };
-
   return {
     parameters,
     updateValuetoJSON,
@@ -228,7 +222,6 @@ const useArresterTable = (props) => {
     handleCloseCurrentSharing,
     setEnergyFactor,
     energyFactor,
-    onEdit,
     onInsertValuesClick,
     isLoading,
     checkAllErrors,

@@ -102,7 +102,6 @@ const ArresterTable = (props) => {
     onConfirmationClick,
     setEnergyFactor,
     energyFactor,
-    onEdit,
     onInsertValuesClick,
     isLoading,
     checkAllErrors,
@@ -159,7 +158,6 @@ const ArresterTable = (props) => {
               className={styling.editButton}
               startIcon={<Previous />}
               onClick={() => {
-                onEdit();
                 dispatch(setToggleTableArresterWindow(false));
               }}
               disabled={props.isProjectArchived}

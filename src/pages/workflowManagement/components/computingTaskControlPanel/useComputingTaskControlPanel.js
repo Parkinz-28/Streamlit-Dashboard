@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "../../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
-import { updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
+import { getParameterVectors, resolveParamValues, updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
-import { SUCCESS, CLICK_AWAY, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, ERROR, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE } from "../../../../core/constants";
+import { SUCCESS, CLICK_AWAY, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, ERROR, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
@@ -65,6 +65,9 @@ const useComputingTaskControlPanel = (props) => {
   const [requiredVariableDetails, setRequiredVariableDetails] = useState({});
   const dispatch = useDispatch();
   const nodeStatus = useSelector((store) => store.workSpaceSaveInfo.nodeStatus);
+  const workSpaceSliceInfo = useSelector(
+    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+  );
   const isOtherEquipmentsOrPhVoltageTask =
   OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
     props?.node?.data?.study_resource_group_id
@@ -278,12 +281,29 @@ const useComputingTaskControlPanel = (props) => {
         input: JSON.parse(JSON.stringify(input)),
         output: JSON.parse(JSON.stringify(output)),
       }));
-      dispatch(setInitialGeneralData(input?.general_inputs));
+      dispatch(setInitialGeneralData({general_inputs:input?.general_inputs, sipl_and_lipl_inputs:input?.sipl_and_lipl_inputs}));
       getFilterdData(input?.general_inputs, currentSharingFilterData);
       getFilterdData(input?.sipl_and_lipl_inputs, currentSharingFilterData);
       dispatch(updateCurrentStatus(current_status));
       dispatch(setCurrentSharingParams(currentSharingFilterData));
     }
+
+    if (
+      responseData?.is_vector_validation === true &&
+      Object.keys(responseData?.in_metadata?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {})?.length > 0 &&
+      responseData?.current_status !== taskExecutionStatus.Success &&
+      responseData?.current_status !== taskExecutionStatus.Failed) {
+      let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(responseData?.in_metadata?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME]));
+      Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
+        const parameterValues = vectorGeneratorSourceCopy[key]?.values;
+        vectorGeneratorSourceCopy[key].values = resolveParamValues(parameterValues,responseData?.in_metadata.aliases).map((value) => ((value === "--" || value === null)? "null" : value));
+      });;
+      const generatedVectorValues = getParameterVectors(vectorGeneratorSourceCopy)
+      generatedVectorValues.forEach((key)=>(
+        input[vectorGeneratorSourceCopy[key.parameterName].group][vectorGeneratorSourceCopy[key.parameterName].parameter].value.value = key.parameterVectorValue
+      ))
+    }
+
     setModelData({ "input": input, "output": output });
     setInputMetaData(responseData?.in_metadata || {});
     setShowError(false);
@@ -424,8 +444,11 @@ const useComputingTaskControlPanel = (props) => {
     }
   }
 
-  const handleShowHideVectorGenerator = (shouldShow) => {
-    setShowVectorGenerator(shouldShow);
+  const handleShowHideVectorGenerator = (showVectorGeneratorBindingPopUp) => {
+    if(showVectorGeneratorBindingPopUp){
+      workSpaceSliceInfo.saveEdgesInStorage()
+    }
+    setShowVectorGenerator(showVectorGeneratorBindingPopUp);
   }
 
   const handleDraftBtnClick = () => {
