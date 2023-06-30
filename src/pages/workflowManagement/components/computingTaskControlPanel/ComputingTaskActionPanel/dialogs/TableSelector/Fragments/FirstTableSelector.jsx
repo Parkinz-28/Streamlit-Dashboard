@@ -12,11 +12,9 @@ import { useDispatch } from "react-redux";
 import { setIsDirtyArresterTable } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 
 import {
-  ARRESTER_ASYMMETRICAL,
-  ARRESTER_SYMMETRICAL,
   CONFIG_TYPE,
-  VT_ASYMMETRICAL_ARRESTER,
-  VT_SYMMETRICAL_ARRESTER,
+  NAME,
+  SYMMETRICAL_ASYMMETRICAL_ARRESTER
 } from "core/constants";
 
 const useStyles = makeStyles((theme) => ({
@@ -168,7 +166,6 @@ export default function FirstTableSelector(props) {
                     className={styling.singleDropDownStyle}
                     singleSelectionToggle={false}
                     value={item?.[item.groupKey]?.value}
-                    disabled = {!item[item.groupKey]?.isEnabled}
                     values={
                       item?.[item.groupKey]?.options?.map((option) => {
                             return {
@@ -180,7 +177,8 @@ export default function FirstTableSelector(props) {
                             };
                           })
                     }
-                    readOnly={props.isProjectArchived}
+                    readOnly={props.isProjectArchived || (item.groupKey === CONFIG_TYPE &&
+                      SYMMETRICAL_ASYMMETRICAL_ARRESTER.includes(props?.taskID)) ? true : false}
                     onChange={(e) => {
                       const value = e?.value;
                       updateValuetoJSON(
@@ -217,7 +215,7 @@ export default function FirstTableSelector(props) {
                         );
                         dispatch(setIsDirtyArresterTable(true));
                       }}
-                      readOnly={props.isProjectArchived || !item?.value?.isEnabled}
+                      readOnly={props.isProjectArchived || item.groupKey === NAME }
                     ></HvInput>
                   </div>
                 )}
