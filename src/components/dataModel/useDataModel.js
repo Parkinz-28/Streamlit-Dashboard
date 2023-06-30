@@ -451,7 +451,7 @@ const useDataModel = (props) => {
     //     }catch(error){
     //     };
     // }else{
-    outPut = aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL;
+    outPut = aliaseData?.sourceValue?.toString().length > 0 ? aliaseData?.sourceValue : EMPTY_VAL;
     //}
     return outPut;
   };

@@ -111,6 +111,7 @@ const useFormulasDialog = (props) => {
   const workSpaceSliceId = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId
   );
+  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [openDataBindingPopup, setOpenDataBindingPopup] = useState(false);
   const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [openCloseConfirmationDialog, setOpenCloseConfirmationDialog] = useState(false);
@@ -205,7 +206,7 @@ const useFormulasDialog = (props) => {
             if (key === `output_${variableName}` && typeof val === "object" && hasValidNode ){
               const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`sipl_lipl_margins.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
               dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
-              dispatch(createEdgesFunction(value[0]?.data?.id))
+              getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
             }
           });
         })
@@ -235,7 +236,7 @@ const useFormulasDialog = (props) => {
               if (key === variable && typeof val === "object"){
                 const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`outputs.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
                 dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
-                dispatch(createEdgesFunction(value[0]?.data?.id))
+                getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
               }
             });
           })
@@ -261,7 +262,7 @@ const useFormulasDialog = (props) => {
               if (key === variable && typeof val === "object"){
                 const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`outputs.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
                 dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
-                dispatch(createEdgesFunction(value[0]?.data?.id))
+                getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
               }
             });
           })
@@ -288,7 +289,7 @@ const useFormulasDialog = (props) => {
             if (key === variable && typeof val === "object"){
               const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`outputs.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
               dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
-              dispatch(createEdgesFunction(value[0]?.data?.id))
+              getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
             }
           });
         })
@@ -314,7 +315,7 @@ const useFormulasDialog = (props) => {
             if (key === variable && typeof val === "object"){
               const bindingKey = addBindingToMetaData(props.inputMetaData, props.setInputMetaData,`outputs.${key}` ,value[0]?.data?.id,val?.value?.value, val?.guiunit?.value)
               dispatch(updateVariableValue({ Value:`${ALIAS_START}${bindingKey}${ALIAS_END}`, index, bindingKey: true }));
-              dispatch(createEdgesFunction(value[0]?.data?.id))
+              getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
             }
           });
         })
