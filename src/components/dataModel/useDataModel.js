@@ -508,6 +508,7 @@ const useDataModel = (props) => {
     if(index !== -1){
       pageErrorNodes?.splice(index, 1);
     }
+    props.setErrorCounter(pageErrorNodes.length);
     setUnitValue([]);
     handleIsDirty();
   }
