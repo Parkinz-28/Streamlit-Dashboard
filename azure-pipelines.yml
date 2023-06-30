@@ -22,12 +22,12 @@ pool:
   vmImage: ubuntu-latest
 
 variables: 
-  - group: commonVariable
+  - group: commonVariable-hvdcgridstar
 
 stages:
   - stage: DevBuild
     variables: 
-     - group: env-dev
+     - group: hvdcgridstar-dev
     displayName: "Webapp dev build"
     condition: |
       and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true))
