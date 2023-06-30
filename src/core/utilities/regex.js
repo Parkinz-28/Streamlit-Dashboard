@@ -5,3 +5,4 @@ export const expressionSpecialCharacterRegex = new RegExp(/[{}".:;!?'`@#$%&=|><]
 export const RemoveDOMElement = new RegExp(/(<([^>]+)>)/ig);
 export const RemoveMetaChar = new RegExp(/[^\w\s]/gi);
 export const floatRegex = /^-?\d*\.?\d+$/;
+export const stringSplitRegex = new RegExp(/([^\w\s])/)

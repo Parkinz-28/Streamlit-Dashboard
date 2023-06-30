@@ -62,12 +62,17 @@ import { useQuery } from "@apollo/client";
 import { postFormulaExecutionRequest } from "core/services/executionService/queueExecutionRequest";
 import { sasApiRequest } from "core/services/authService/authConfig";
 import { getToken } from "core/services/authService/authService";
+import { stringSplitRegex } from "core/utilities/regex";
 
 const useFormulasDialog = (props) => {
   const dispatch = useDispatch();
   const { instance } = useMsal();
   const { t } = useTranslation();
 
+  const initialTempData = {
+    LIPL: "",
+    SIPL: ""
+  }
   const { loading: loadingPredefinedLiplSipl, data: predefinedLiplSiplData } =
     useQuery(PREDEFINED_LIPL_SIPL_LIST, {
       variables: {
@@ -119,6 +124,8 @@ const useFormulasDialog = (props) => {
   const [editOrDeleteIndex, setEditOrDeleteIndex] = useState(-1);
   const [nodesAvailableForBinding, setNodesAvailableForBinding] = useState([]);
   const [isFormulaBinding, setIsFormulaBinding] = useState(false);
+  const [tempData, setTempData] = useState(initialTempData);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
   let verifySiplExpressionError = formulaExpressions[SIPL]?.errors === "";
   let verifyLiplExpressionError = formulaExpressions[LIPL]?.errors === "";
   let expressionErrorArray = [];
@@ -165,7 +172,10 @@ const useFormulasDialog = (props) => {
     );
     dispatch(updateInitialDraftStatus(props.isDirty))
     dispatch(makeFormDirty(false));
-   
+    setTempData({
+      LIPL: props.inputMetaData?.formulas?.[LIPL]?.formula,
+      SIPL: props.inputMetaData?.formulas?.[SIPL]?.formula,
+    })
   }, []);
 
   useEffect(() => {
@@ -564,6 +574,7 @@ const useFormulasDialog = (props) => {
   };
 
   const variableSuggestions = (val) => {
+    if (typeof val !== STRING || val.trim() === "") return null;
     const foundValues = [...suggestedVariables].filter(
       (e) => e?.startsWith(val)
     );
@@ -574,8 +585,19 @@ const useFormulasDialog = (props) => {
     return sorted.map((e, index) => ({ id: index + 1, label: e }));
   }
 
-  const expressionSuggestion = (val, key) => {
-    if (typeof val !== STRING || val.trim() === "") return null;
+  const expressionSuggestion = (value, key) => {
+    let searchText = ""
+    const tempExpressionData = tempData[key] && tempData[key].split(stringSplitRegex);
+    const expressionInput = value.split(stringSplitRegex);
+    expressionInput.forEach((e, index)=> {
+      if (tempExpressionData === undefined){
+        return searchText = e
+      }
+      if (tempExpressionData && tempExpressionData[index] !== e){
+        return searchText = e
+      }
+    })
+    if (typeof searchText !== STRING || searchText.trim() === "") return null;
     const predefinedListFromDB =
       predefinedLiplSiplData.predefined_expression.find(
         (e) => e.param_name === key
@@ -587,15 +609,52 @@ const useFormulasDialog = (props) => {
     );
     const availableFormulaVariables = formulaVariables.filter((e)=> e?.errors === "")
     const foundValues = [...modifiedPredefinedList, ...availableFormulaVariables].filter(
-      (e) => e?.name?.startsWith(val)
+      (e) => e?.name?.startsWith(searchText)
     );
     if (foundValues.length === 0) return null;
     return foundValues.map((e, index) => ({ id: index + 1, label: e.name }));
   };
 
   const expressionNameOnChangeHandler = (Name, key) => {
-    let enteredName = Name.length > 0 ? Name : null;
-    dispatch(updateExpressionName({ Name: enteredName, key }));
+    let previousValue = tempData;
+    const predefinedListFromDB =
+      predefinedLiplSiplData.predefined_expression.find(
+        (e) => e.param_name === key
+      );
+    const modifiedPredefinedList = predefinedListFromDB?.expression_val.map(
+      (e) => {
+        if (e !== CUSTOM) return { name: e.replaceAll(PIPE, COMMA) };
+      }
+    );
+    const availableFormulaVariables = formulaVariables.filter((e)=> e?.errors === "")
+    const foundValues = [...modifiedPredefinedList, ...availableFormulaVariables].find((e) => e?.name === Name);
+    if(!foundValues){
+      const tempExpressionData = previousValue[key] && previousValue[key].split(stringSplitRegex);
+      const expressionInput = Name.split(stringSplitRegex);
+      expressionInput.forEach((e, index)=> {
+        if (tempExpressionData === undefined){
+          setSelectedIndex(index)
+        }
+        if (tempExpressionData && tempExpressionData[index] !== e){
+          setSelectedIndex(index)
+        }
+      })
+    }
+    if ((previousValue[key] === null || (previousValue[key] && previousValue[key].split(stringSplitRegex).length < 2)) && Name.split(stringSplitRegex).length <= 2) {
+      let enteredName = Name?.toString().length > 0 ? Name : null;
+      dispatch(updateExpressionName({ Name: enteredName, key }));
+      setTempData({...tempData, [key]: Name.trim().length === 0 ? undefined : enteredName});
+    } else if(foundValues && (previousValue[key] && previousValue[key].split(stringSplitRegex).filter((e)=>e!=="").length > 2)){
+      let previousValueArray = previousValue[key].split(stringSplitRegex);
+      previousValueArray[selectedIndex] = Name;
+      let enteredName = previousValueArray.join("")
+      dispatch(updateExpressionName({ Name: enteredName, key }));
+      setTempData({...tempData, [key]: enteredName});
+    } else {
+      let enteredName = Name?.toString().length > 0 ? Name : null;
+      dispatch(updateExpressionName({ Name: enteredName, key }));
+      setTempData({...tempData, [key]: Name.trim().length === 0 ? undefined : enteredName});
+    }
     props.setIsDirty(true);
   };
 
