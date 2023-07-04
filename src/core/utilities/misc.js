@@ -94,7 +94,7 @@ export const convertVectorArrayToString = (value) => {
 }
 
 export const hasAnEntry = (input) => {
-  if (!input) return false;
+  if (!input?.toString()) return false;
   return input?.toString()?.length > 0;
 }
 

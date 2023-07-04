@@ -552,7 +552,6 @@ const FormulasDialog = (props) => {
                 startIcon={<Close />}
                 disabled={
                   loadingPredefinedLiplSipl ||
-                  !formulaVariables.length > 0 ||
                   props.isProjectArchived
                 }
                 onClick={clearAllClickHandler}

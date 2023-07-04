@@ -214,12 +214,8 @@ const useDataBinding = (props) => {
               const result = props.isFormulaBinding ? showFilteredObjectList(outputData, props.title)
               : Object.entries(outputData).map((data) => {
                 return {
-                  label: `${data[1].displayName} (${
-                    data[1].VALUE ? data[1].VALUE : "--"
-                  } ${data[1].guiunit ? data[1].guiunit : ""})`,
-                  value: `${data[0]}  (${
-                    data[1].VALUE ? data[1].VALUE : "--"
-                  } ${data[1].guiunit ? data[1].guiunit : ""})`,
+                  label: `${data[1].displayName} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
+                  value: `${data[0]}  (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
                   value_type: data[1].value_type,
                   selected: false,
                   disabled: data[1].value_type === COMPLEX ? true : false,
@@ -288,8 +284,8 @@ const useDataBinding = (props) => {
       if (output.hasOwnProperty(pVal)) {
         setPath(output[pVal].path);
         setValue(BIND_VALUE, output[pVal].VALUE);
-        setTargetValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
-        setSourceParamValue(output[pVal].VALUE ? output[pVal].VALUE : EMPTY_VAL);
+        setTargetValue(output[pVal].VALUE?.toString().length > 0 ? output[pVal].VALUE : EMPTY_VAL);
+        setSourceParamValue(output[pVal].VALUE?.toString().length > 0 ? output[pVal].VALUE : EMPTY_VAL);
         setSourceParamUnitValue(output[pVal].guiunit ? output[pVal].guiunit : "");
         // Unit Conversion may require in future so ot removeing this code. 
         // if (!invalidParameter && targetUnit && output[pVal].guiunit && targetUnit !== output[pVal].guiunit) {
