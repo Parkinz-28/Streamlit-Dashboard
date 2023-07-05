@@ -147,7 +147,7 @@ function CalculateButton(props) {
                   )) &&
                 (executionStatus === taskExecutionStatus.CopiedNotSaved ||
                   executionStatus === taskExecutionStatus.Uninitialized ||
-                  executionStatus === taskExecutionStatus.NotSaved)
+                  executionStatus === taskExecutionStatus.NotSaved) && props.modelData?.input === null
               }
             >
               {t("Calculate")}
