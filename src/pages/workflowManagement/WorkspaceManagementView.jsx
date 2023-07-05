@@ -4,7 +4,8 @@ import useWorkspaceManagement from "./useWorkspaceManagement";
 import { WorkSpaceCanvas } from "./components";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
 import { projectStatus } from "../../core/enums";
-
+import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
+import { COMPONENT_NAME, GRIDSTAR_APP_INSIGHTS } from '../../core/constants.js';
 const useStyles = makeStyles((theme) => ({
   mainWrapper: {
     height: "calc(100vh - 50px)",
@@ -17,6 +18,15 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 function WorkspaceManagementView(props) {
+  const appInsights = useAppInsightsContext();
+  const metricData = {
+      average: 10,
+      name: GRIDSTAR_APP_INSIGHTS,
+      sampleCount: 1
+    };
+  const additionalProperties = { COMPONENT_NAME : 'WorkspaceManagementView' };
+  appInsights.trackMetric(metricData, additionalProperties);
+
   const {
     node,
     handleNodeSelection,
