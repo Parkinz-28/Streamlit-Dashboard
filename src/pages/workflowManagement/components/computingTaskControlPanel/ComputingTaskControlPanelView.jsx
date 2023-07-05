@@ -15,7 +15,6 @@ import {
 import {
   Close,
   Info,
-  Search,
   Add,
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
@@ -326,7 +325,7 @@ function ComputingTaskControlPanelView(props) {
   const currentExecutingStatus =
     workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Initiated ||
     workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Queued ||
-    props.executionStatus === taskExecutionStatus.Calculating;
+    executionStatus === taskExecutionStatus.Calculating;
 
   const onScroll = (e) => {
     if (e.target.scrollTop) {
