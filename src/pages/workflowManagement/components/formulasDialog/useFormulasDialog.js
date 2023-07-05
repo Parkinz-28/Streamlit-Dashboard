@@ -699,6 +699,9 @@ const useFormulasDialog = (props) => {
       value: {
         value: obj.value,
         isBinding: true,
+        unit_conversion: {
+          operand: 1
+        }
       },
     };
     setSelectedOrder(obj?.order);
