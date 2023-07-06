@@ -49,7 +49,8 @@ import {
   MCP_CREEPAGE_ASYMMETRICAL,
   AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS,
   SINGLE_SPACE,
-  UNDER_SCORE
+  UNDER_SCORE,
+  ALIASES
 } from "core/constants";
 import {taskExecutionStatus } from 'core/enums';
 import { useTranslation } from "react-i18next";
@@ -63,6 +64,7 @@ import { postFormulaExecutionRequest } from "core/services/executionService/queu
 import { sasApiRequest } from "core/services/authService/authConfig";
 import { getToken } from "core/services/authService/authService";
 import { stringSplitRegex } from "core/utilities/regex";
+import { deleteAlieseJsonData } from 'core/utilities/updateBindingDataUtilities';
 
 const useFormulasDialog = (props) => {
   const dispatch = useDispatch();
@@ -130,6 +132,7 @@ const useFormulasDialog = (props) => {
   let verifySiplExpressionError = formulaExpressions[SIPL]?.errors === "";
   let verifyLiplExpressionError = formulaExpressions[LIPL]?.errors === "";
   let expressionErrorArray = [];
+  const [savedAliases,setSavedAliases] = useState({});
 
   useEffect(()=>{
     if(!openDataBindingPopup){
@@ -177,6 +180,7 @@ const useFormulasDialog = (props) => {
       LIPL: props.inputMetaData?.formulas?.[LIPL]?.formula,
       SIPL: props.inputMetaData?.formulas?.[SIPL]?.formula,
     })
+    setSavedAliases(props.inputMetaData?.aliases ? JSON.parse(JSON.stringify(props.inputMetaData?.aliases)) : {});
   }, []);
 
   useEffect(() => {
@@ -334,6 +338,17 @@ const useFormulasDialog = (props) => {
   const closeFormulaDialog = () => {
     draftStatusOnFormulaClick ? props.setIsDirty(true) : props.setIsDirty(false);
     props.setShowFormulaDialog(false);
+    if(JSON.stringify(savedAliases) !== JSON.stringify(props.inputMetaData?.aliases)){
+      if(Object.keys(savedAliases).length === 0){
+        Object.values(props.inputMetaData?.aliases).forEach((alias)=>{
+          getCanvasDetails.deleteEdgesFunction(alias?.sourceNodeId);
+        })
+       } 
+        props.setInputMetaData({
+          ...props.inputMetaData,
+          aliases: savedAliases,
+        });
+    }
     dispatch(resetFormulas());
   };
 
@@ -476,6 +491,8 @@ const useFormulasDialog = (props) => {
   const removeVariableClickHandler = (index) => {
     let formulaVariablesDuplicate = [...formulaVariables];
     formulaVariablesDuplicate.splice(index, 1);
+    const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
+    deleteAlieseJsonData(ALIASES, formulaVariables[index]?.value, props.inputMetaData, deleteEdgesFunction);
     dispatch(removeVariable({ value: formulaVariablesDuplicate }));
     dispatch(
       updateDeletedVariableName([...formulaVariables].splice(index, 1).pop())
@@ -684,6 +701,8 @@ const useFormulasDialog = (props) => {
         bindingKey: false,
       })
     );
+    const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
+    deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData, deleteEdgesFunction);
     resetBindingData();
     props.setIsDirty(true);
   };
