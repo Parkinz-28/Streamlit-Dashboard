@@ -38,25 +38,6 @@ spec:
   selector:
     app: gridstarapp
   type: ClusterIP
-# ---
-# apiVersion: networking.k8s.io/v1
-# kind: Ingress
-# metadata:
-#   name: react-ingress
-#   annotations:
-#     kubernetes.io/ingress.class: addon-http-application-routing
-# spec:
-#   rules:
-#   - host: dev.ecc2182f6b374cbbbb20.swedencentral.aksapp.io
-#     http:
-#       paths:
-#       - path: /(.*)
-#         pathType: Prefix
-#         backend:
-#           service: 
-#             name: react-svc
-#             port: 
-#               number: 80
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -64,16 +45,16 @@ metadata:
   name: react-ingress
   annotations:
     nginx.ingress.kubernetes.io/use-regex: "true"
-    kubernetes.io/ingress.class: addon-http-application-routing
     cert-manager.io/cluster-issuer: letsencrypt
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
 spec:
+  ingressClassName: nginx
   tls:
   - hosts:
-    - dev.ecc2182f6b374cbbbb20.swedencentral.aksapp.io
+    - dev.hvdcgridstar.hitachienergy.com
     secretName: tls-secret
   rules:
-  - host: dev.ecc2182f6b374cbbbb20.swedencentral.aksapp.io
+  - host: dev.hvdcgridstar.hitachienergy.com
     http:
       paths:
       - path: /(.*)
@@ -83,3 +64,29 @@ spec:
             name: react-svc
             port:
               number: 80
+#--
+# apiVersion: networking.k8s.io/v1
+# kind: Ingress
+# metadata:
+#   name: react-ingress
+#   annotations:
+#     nginx.ingress.kubernetes.io/use-regex: "true"
+#     kubernetes.io/ingress.class: addon-http-application-routing
+#     cert-manager.io/cluster-issuer: letsencrypt
+#     nginx.ingress.kubernetes.io/ssl-redirect: "false"
+# spec:
+#   tls:
+#   - hosts:
+#     - dev.ecc2182f6b374cbbbb20.swedencentral.aksapp.io
+#     secretName: tls-secret
+#   rules:
+#   - host: dev.ecc2182f6b374cbbbb20.swedencentral.aksapp.io
+#     http:
+#       paths:
+#       - path: /(.*)
+#         pathType: Prefix
+#         backend:
+#           service:
+#             name: react-svc
+#             port:
+#               number: 80
