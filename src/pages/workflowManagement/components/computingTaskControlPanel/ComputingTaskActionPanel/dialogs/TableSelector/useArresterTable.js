@@ -141,7 +141,7 @@ const useArresterTable = (props) => {
           } else {
             setIsLoading(false);
             let arresterTable = response?.data;
-            dispatch(setGenerateArresterData({arresterTable, resetSelectedRecord : true}));
+            dispatch(setGenerateArresterData(arresterTable));
             dispatch(setToggleTableArresterWindow(true));
           }
         });

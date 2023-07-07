@@ -25,17 +25,14 @@ export const arresterTableSlice = createSlice({
       state.controlPanelData.input.general_inputs[key][itemKey].value = inputvalue;
     },
     setGenerateArresterData: (state, action) => {
-      const {arresterTable, resetSelectedRecord} = action.payload;
-      state.generateArresterData = arresterTable;
-      if(resetSelectedRecord){
-        state.selectedArresterTableRecord = null;
-      }
+      state.generateArresterData = action.payload;
     },
     setCurrentSharingParams: (state, action) => {
       state.currentSharingParam = action.payload;
     },
     setInsertValueButtonDisable: (state, action) => {
       state.insertValueToggle = action.payload;
+      state.selectedArresterTableRecord = null;
     },
     setArresterErrorMessage: (state, action) => {
       const { object, isError } = action.payload;

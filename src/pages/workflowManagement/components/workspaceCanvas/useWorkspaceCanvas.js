@@ -52,7 +52,8 @@ import {
   displayFormulaIcon,
   handleSaveFunc,
   saveEdgesInStorage,
-  getEdgesFromStorage
+  getEdgesFromStorage,
+  setCopiedNodeCurrentStatus
 } from "../../useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -1037,7 +1038,7 @@ const useWorkspaceCanvas = (props) => {
     });
 
     let checkCopiedId = copiedNodeDetails?.data?.copiedFrom;
-
+    dispatch(setCopiedNodeCurrentStatus(copiedNodeDetails.data.current_status));
     const newNode = {
       id: nodeId,
       type: taskNodeTypes.task,
