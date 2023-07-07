@@ -23,6 +23,12 @@ spec:
         tty: true
         ports:
         - containerPort: 3000
+        volumeMounts:
+          - name: nginx-logs
+            mountPath: /var/log/nginx
+    volumes:
+      - name: nginx-logs
+        emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
