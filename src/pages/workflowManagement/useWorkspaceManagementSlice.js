@@ -41,7 +41,8 @@ const initialState = {
   handleSaveFunc:null,
   studyStatus: "",
   saveEdgesInStorage:null,
-  getEdgesFromStorage:null
+  getEdgesFromStorage:null,
+  copiedNodeCurrentStatus:""
 };
 
 export const workspaceManagementSlice = createSlice({
@@ -148,6 +149,9 @@ export const workspaceManagementSlice = createSlice({
     },
     getEdgesFromStorage: (state, action) => {
       state.getEdgesFromStorage = action.payload;
+    },
+    setCopiedNodeCurrentStatus: (state, action) => {
+      state.copiedNodeCurrentStatus = action.payload;
     }
   },
 });
@@ -186,7 +190,8 @@ export const {
   handleSaveFunc,
   setStudyStatus,
   saveEdgesInStorage,
-  getEdgesFromStorage
+  getEdgesFromStorage,
+  setCopiedNodeCurrentStatus
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;
