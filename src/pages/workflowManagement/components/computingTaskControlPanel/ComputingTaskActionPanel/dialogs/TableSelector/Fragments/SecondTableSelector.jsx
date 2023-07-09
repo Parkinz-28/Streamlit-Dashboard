@@ -265,7 +265,7 @@ const SecondTableSelector = (props) => {
   const {
     updateValueForCurrentSharingParam,
     validationCheckCurrentParams,
-    onGenerateClick,
+    onGenerateClick
   } = useArresterTable();
   const [checkedIndex, setCheckedIndex] = useState(null);
   const [urefmin, setUrefMin] = useState();
@@ -528,7 +528,6 @@ const SecondTableSelector = (props) => {
           )
         )}
       </div>
-
       { !props?.isLoading ?
       <>
       {!insertValueToggle && generateArresterData ? (
@@ -584,6 +583,7 @@ const SecondTableSelector = (props) => {
             category="secondary"
             classes={{ secondary: classes.generateTable }}
             onClick={() => {
+              setCheckedIndex(null);
               onGenerateClick();
             }}
           >

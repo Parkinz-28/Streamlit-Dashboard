@@ -623,11 +623,7 @@ function DataModelTable(props) {
                           }
                           onBlur={(e) => {
                             const value = e.target.value.trim();
-                            setTempText({
-                              value: e.target.value.trim(),
-                              index: index,
-                              groupIndex: groupIndex,
-                            });
+                            setTempText({});
                             updateValue(
                               value,
                               parameter.groupKey,

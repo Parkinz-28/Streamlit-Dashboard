@@ -17,6 +17,7 @@ import { SnackBarView } from "../../../../../../components";
 import styled, { keyframes } from "styled-components";
 import { useTheme } from "@mui/styles";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
+import { useSelector } from "react-redux";
 
 function CalculateButton(props) {
   const { t } = useTranslation();
@@ -93,6 +94,7 @@ function CalculateButton(props) {
       minWidth: 2,
     },
   }));
+  const copiedNodeCurrentStatus = useSelector((store) => store.workSpaceSaveInfo.copiedNodeCurrentStatus)
   const classes = useStyles();
   const getExecutionMessage = (executionStatus) => {
     let message = "";
@@ -141,13 +143,13 @@ function CalculateButton(props) {
               aria-label={t("Play")}
               onClick={handleCalculate}
               disabled={
-                (props.taskId === MMT_TASKID ||
+                (((props.taskId === MMT_TASKID) ||
                   AC_DC_ARRESTOR_GROUP_IDS.includes(
                     props?.studyResourceGroupId
-                  )) &&
-                (executionStatus === taskExecutionStatus.CopiedNotSaved ||
+                  ))) &&
+                ((executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) ||
                   executionStatus === taskExecutionStatus.Uninitialized ||
-                  executionStatus === taskExecutionStatus.NotSaved)
+                  executionStatus === taskExecutionStatus.NotSaved) ? true : false
               }
             >
               {t("Calculate")}

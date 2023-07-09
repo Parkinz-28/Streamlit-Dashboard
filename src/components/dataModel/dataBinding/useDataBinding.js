@@ -141,7 +141,9 @@ const useDataBinding = (props) => {
         createParametersForBinding(res?.data?.get_integrator_instance_data[0].pulled_jsonb, outputData, taskName);
         setOutput(outputData);
         const result = Object.entries(outputData).map((data) => {
-          return ({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type });
+          return ({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
+          "value": `${data[0]}  (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
+          "value_type": data[1].value_type });
         });
         setSuggestionParamList(result);
         if (isEditBinding === 1) {
@@ -215,7 +217,7 @@ const useDataBinding = (props) => {
               : Object.entries(outputData).map((data) => {
                 return {
                   label: `${data[1].displayName} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
-                  value: `${data[0]}  (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
+                  value: `${data[0]} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
                   value_type: data[1].value_type,
                   selected: false,
                   disabled: data[1].value_type === COMPLEX ? true : false,

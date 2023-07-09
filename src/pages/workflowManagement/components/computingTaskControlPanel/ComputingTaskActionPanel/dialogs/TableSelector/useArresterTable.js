@@ -27,7 +27,6 @@ import {
   processObjectToArray,
 } from "core/utilities/arresterTableUtilities";
 import { setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { t } from "i18next";
 
 const useArresterTable = (props) => {
   const { instance } = useMsal();
@@ -142,15 +141,11 @@ const useArresterTable = (props) => {
           } else {
             setIsLoading(false);
             let arresterTable = response?.data;
-            dispatch(setGenerateArresterData({arresterTable, resetSelectedRecord : true}));
+            dispatch(setGenerateArresterData(arresterTable));
             dispatch(setToggleTableArresterWindow(true));
           }
         });
       });
-    }else{
-      setVariant(ERROR);
-      setSnackMessage(t("REMOVEVALIDATIONMESSAGE"));
-      setOpenSnack(true);
     }
   };
 
@@ -181,6 +176,7 @@ const useArresterTable = (props) => {
     if (isDirtyArresterTable && !props.isProjectArchived) {
       setConfirmationDialog(true);
     } else {
+      dispatch(resetGeneralData());
       dispatch(setToggleTableArresterWindow(false));
       props.handleArresterTableDialogPopup();
     }

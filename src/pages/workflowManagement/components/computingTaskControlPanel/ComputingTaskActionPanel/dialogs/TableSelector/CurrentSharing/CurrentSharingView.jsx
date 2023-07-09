@@ -62,7 +62,7 @@ const useStyles = makeStyles((theme) => ({
     textAlign: "center",
     alignItems: "center",
     color: theme.hv.palette.accent.secondary_80,
-    width: "130px",
+    width: "100%",
     paddingTop: "3px",
     paddingBottom: "3px",
     wordWrap: "break-word",
@@ -71,6 +71,7 @@ const useStyles = makeStyles((theme) => ({
   textStyles: {
     fontSize: "15px",
     marginLeft: "2px",
+    textAlign: "center"
   },
   textStylesCurrentS: {
     fontSize: "13px",
@@ -84,7 +85,7 @@ const useStyles = makeStyles((theme) => ({
   cellFirstStyle: {
     paddingTop: "3px",
     paddingBottom: "3px",
-    width: "106px",
+    width: "18%",
     backgroundColor: theme.hv.palette.atmosphere.atmo2,
   },
   cellThirdStyle: {

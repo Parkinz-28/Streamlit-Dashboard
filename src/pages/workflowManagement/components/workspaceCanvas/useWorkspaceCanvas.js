@@ -52,7 +52,8 @@ import {
   displayFormulaIcon,
   handleSaveFunc,
   saveEdgesInStorage,
-  getEdgesFromStorage
+  getEdgesFromStorage,
+  setCopiedNodeCurrentStatus
 } from "../../useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -1037,7 +1038,7 @@ const useWorkspaceCanvas = (props) => {
     });
 
     let checkCopiedId = copiedNodeDetails?.data?.copiedFrom;
-
+    dispatch(setCopiedNodeCurrentStatus(copiedNodeDetails.data.current_status));
     const newNode = {
       id: nodeId,
       type: taskNodeTypes.task,
@@ -1437,36 +1438,7 @@ const useWorkspaceCanvas = (props) => {
 
   // handle cancel confirmation Dialog Close and refetch the workspace details
   const confirmationDialogClose = () => {
-    if (isDirty === true) {
-      setConfirmationDialog(false);
-    } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
-      setConfirmationDialog(false);
-      setPanel(false);
-    } else if (workSpaceSliceInfo.copiedNodeStatus === COPIEDNOTSAVED) {
-      setConfirmationDialog(false);
-    } else {
-      if (studyOrStageLabel === STAGE) {
-        props.setStage(props.stage);
-      }
-      if (studyOrStageLabel === STUDY) {
-        setSelection(index);
-        props.setStudyId(study.study_id);
-      }
-      if (workSpaceSliceInfo.projectIconClick) {
-        Navigate(`/${ROUTECONTANT.PROJECT}`);
-      }
-      if (DROPDOWN_VERSION === studyOrStageLabel) {
-        dispatch(setShowVersionPopup(versionValue));
-        setPanel(false);
-        setVersionValue();
-      }
-      if (studyOrStageLabel === t("newVersion")) {
-        dispatch(setSelectedDropdownVersion(versionValue));
-        dispatch(setMajorVersion(versionValue));
-        setPanel(false);
-        setVersionValue();
-      }
-    }
+    setConfirmationDialog(false);
     dispatch(setProjectIconClick(false));
   };
 

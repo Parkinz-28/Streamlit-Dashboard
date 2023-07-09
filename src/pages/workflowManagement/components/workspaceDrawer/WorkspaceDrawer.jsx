@@ -104,6 +104,8 @@ const useStyles = makeStyles((theme) => ({
     "& .HvPanel-root": {
       padding: "12px",
     },
+    userSelect:"none",
+    WebkitUserSelect: 'none',
   },
   drawerContent: {
     padding: 0,

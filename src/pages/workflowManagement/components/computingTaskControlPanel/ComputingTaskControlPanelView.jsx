@@ -15,7 +15,6 @@ import {
 import {
   Close,
   Info,
-  Search,
   Add,
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
@@ -326,7 +325,7 @@ function ComputingTaskControlPanelView(props) {
   const currentExecutingStatus =
     workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Initiated ||
     workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Queued ||
-    props.executionStatus === taskExecutionStatus.Calculating;
+    executionStatus === taskExecutionStatus.Calculating;
 
   const onScroll = (e) => {
     if (e.target.scrollTop) {
@@ -543,16 +542,8 @@ function ComputingTaskControlPanelView(props) {
           </HvContainer>
           {(props.taskId === MMT_TASKID ||
             arresterTaskIdExists(props?.node?.data?.study_resource_group_id)) &&
-          ((!isLoading &&
-            nodeStatus !== taskExecutionStatus.New &&
-            nodeStatus !== taskExecutionStatus.Draft &&
-            nodeStatus !== taskExecutionStatus.Queued &&
-            nodeStatus !== taskExecutionStatus.Success &&
-            nodeStatus !== taskExecutionStatus.Initiated &&
-            nodeStatus !== taskExecutionStatus.Failed &&
-            nodeStatus !== taskExecutionStatus.Calculating) ||
-            nodeStatus === taskExecutionStatus.NotSaved ||
-            nodeStatus === taskExecutionStatus.CopiedNotSaved) ? (
+          (!isLoading && (
+            ( nodeStatus === taskExecutionStatus.CopiedNotSaved && props?.node?.data?.current_status === taskExecutionStatus.Uninitialized ) || nodeStatus === taskExecutionStatus.Uninitialized || nodeStatus === taskExecutionStatus.NotSaved)) ? (
             <div
               className={`${classes.buttonsWrapper} ${
                 panelToggle ? classes.buttonsHeight : classes.buttonsCenter
