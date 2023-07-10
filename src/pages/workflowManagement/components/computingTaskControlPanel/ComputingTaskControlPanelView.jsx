@@ -616,6 +616,7 @@ function ComputingTaskControlPanelView(props) {
                         onClick={() => {
                           handleShowHideVectorGenerator(true);
                         }}
+                        id="vector-generator-btn"
                         category="semantic"
                         className={classes.vectorgeneratedStyle}
                         startIcon={
