@@ -30,6 +30,8 @@ import {
   UNIT_CONVERSION,
   VALUE,
   OBJECT,
+  MCP_CREEPAGE_GROUP_ID,
+  CONFIG_TYPE,
 } from "../../core/constants";
 import { ICONS } from "../../assets/icons/icons";
 import { displayArrayToVector } from "core/utilities/misc";
@@ -431,6 +433,7 @@ function DataModelTable(props) {
               <HvDropdown
                 id={parameter?.path?.split(".")[1] + "-dropdown2"}
                 singleSelectionToggle={false}
+                readOnly={parameter?.valueKey === CONFIG_TYPE && MCP_CREEPAGE_GROUP_ID?.includes(props?.groupId) }
                 disabled={
                   currentExecutingStatus ||
                   props.isProjectArchived ||

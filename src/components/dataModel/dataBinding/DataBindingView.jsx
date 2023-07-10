@@ -340,6 +340,7 @@ const DataBindingView = (props) => {
                               setTargetUnit(value);
                             }}
                             status={parseStatus(name)}
+                            singleSelectionToggle={false}
                             statusMessage={parseStatusMessage(name)}
                           />
                         )}

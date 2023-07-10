@@ -616,6 +616,7 @@ function ComputingTaskControlPanelView(props) {
                         onClick={() => {
                           handleShowHideVectorGenerator(true);
                         }}
+                        id="vector-generator-btn"
                         category="semantic"
                         className={classes.vectorgeneratedStyle}
                         startIcon={
@@ -735,6 +736,7 @@ function ComputingTaskControlPanelView(props) {
                       setInputMetaData={setInputMetaData}
                       inputMetaData={inputMetaData}
                       validateErrors={validateErrors}
+                      groupId = {props?.node?.data?.study_resource_group_id}
                       handleArresterTableDialogPopup={handleArresterTableDialogPopup}
                     />
                   ) : (
