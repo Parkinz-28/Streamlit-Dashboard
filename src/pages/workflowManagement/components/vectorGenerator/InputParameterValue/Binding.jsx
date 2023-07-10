@@ -82,6 +82,7 @@ const Binding = (props) => {
           }
         >
           <HvTypography
+            id="binded-ampersand"
             variant="link"
             className={classes.bindingIconStyles}
             onClick={(e) => {
@@ -101,6 +102,7 @@ const Binding = (props) => {
         </HvTooltip>
       ) : (
         <HvButton
+          id="ampersand-btn"
           category="ghost"
           startIcon={<img src={ICONS.BIND} />}
           onClick={(evt) => {
