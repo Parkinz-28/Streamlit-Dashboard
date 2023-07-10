@@ -1485,21 +1485,23 @@ const useWorkspaceCanvas = (props) => {
   };
 
   const createNodeConnectionForDatabinding = (sourceNodeId, count) => {
-
-    //Creating node connections if user try to databind a node, edges will be created
+//Creating node connections if user try to databind a node, edges will be created
     const allNodes = reactFlowInstance?.getNodes();
-
-    const targetNodeId = allNodes?.find((e) => e.selected === true)?.id;
-
-    const multipleNodesSelectedEdges = []
-
-    //if multiple node selected create multiple edges
-    if (sourceNodeId && Array.isArray(sourceNodeId)) {
-      sourceNodeId.map((node) => {
+    const targetNode = allNodes?.find((node) => node.selected);
+  
+    if (!targetNode || !sourceNodeId) {
+      return;
+    }
+  
+    const targetNodeId = targetNode.id;
+    const multipleNodesSelectedEdges = [];
+  //if multiple node selected create multiple edges
+    if (Array.isArray(sourceNodeId)) {
+      for (const node of sourceNodeId) {
         const newEdgeObject = {
           id: `t${targetNodeId}-s${node.id}`,
           type: CUSTOM_EDGE,
-          count: count ? count : 1,
+          count: count || 1,
           source: node.id,
           target: targetNodeId,
           markerEnd: {
@@ -1509,19 +1511,33 @@ const useWorkspaceCanvas = (props) => {
             strokeWidth: "3px",
           },
         };
-        multipleNodesSelectedEdges.push(newEdgeObject)
-      })
-
+        multipleNodesSelectedEdges.push(newEdgeObject);
+      }
+  
       reactFlowInstance?.addEdges(multipleNodesSelectedEdges);
-    }
-    //If only single node create single edge 
-    else {
-      if (targetNodeId && sourceNodeId) {
-        //creating initial edge object after data binding
+      //If only single node create single edge 
+    } else {
+      const newEdgeId = `t${targetNodeId}-s${sourceNodeId}`;
+      const getAllEdges = reactFlowInstance?.getEdges();
+      const existingEdge = getAllEdges?.find((edge) => edge.id === newEdgeId);
+  
+      if (existingEdge) {
+        const updatedEdgeObject = {
+          id: existingEdge.id,
+          type: existingEdge.type,
+          count: existingEdge.count + 1,
+          source: existingEdge.source,
+          target: existingEdge.target,
+          markerEnd: existingEdge.markerEnd,
+        };
+        reactFlowInstance?.setEdges((edges) =>
+          edges.map((edge) => (edge.id === newEdgeId ? updatedEdgeObject : edge))
+        );
+      } else {
         const newEdgeObject = {
-          id: `t${targetNodeId}-s${sourceNodeId}`,
+          id: newEdgeId,
           type: CUSTOM_EDGE,
-          count: count ? count : 1,
+          count: count || 1,
           source: sourceNodeId,
           target: targetNodeId,
           markerEnd: {
@@ -1531,71 +1547,54 @@ const useWorkspaceCanvas = (props) => {
             strokeWidth: "3px",
           },
         };
-
-        //find edges are repeating or not
-        const getAllEdges = reactFlowInstance?.getEdges();
-        var foundIds = getAllEdges.filter((x) => x.id === newEdgeObject.id);
-        let repeatedEdge = foundIds[0];
-
-        // if the edge is already there in canvas, in edge data change count to count +1 or else add the newly created edge
-        if (foundIds.length !== 0) {
-          const updatedEdgeObject = {
-            id: repeatedEdge.id,
-            type: repeatedEdge.type,
-            count: +repeatedEdge.count + 1,
-            source: repeatedEdge.source,
-            target: repeatedEdge.target,
-            markerEnd: repeatedEdge.markerEnd,
-          };
-          reactFlowInstance?.setEdges((edges) =>
-            edges.map((edge) =>
-              edge.id === newEdgeObject.id ? updatedEdgeObject : edge
-            )
-          );
-        } else {
-          reactFlowInstance?.addEdges(newEdgeObject);
-        }
+        reactFlowInstance?.addEdges(newEdgeObject);
       }
     }
+  
     props.setSaveButton(false);
   };
 
   const deleteNodeConnections = (sourceNodeId) => {
-
     const allNodes = reactFlowInstance?.getNodes();
-    let allEdges = reactFlowInstance?.getEdges();
+    const targetNodeId = allNodes?.find((node) => node?.selected)?.id;
 
-    const targetNodeId = allNodes?.find((e) => e?.selected === true)?.id;
+    if (!targetNodeId || !sourceNodeId) {
+      return;
+    }
 
-    const commonEdgeDeleteFunction = (IDsource) => {
-      const createEdgeID = `t${targetNodeId}-s${IDsource}`; const filteredArray = allEdges.filter((edge) => edge.id !== createEdgeID);
-      //checking if edge is the canvas or not
-      const deletedEdgeDetails = allEdges.filter((edge) => edge.id === createEdgeID);
-      //if user try to delete the binding, node connection will also be deleted
-      if (deletedEdgeDetails[0]?.count <= 1) {
-        reactFlowInstance?.setEdges(filteredArray);
+    const deleteEdge = (edgeId) => {
+      const filteredEdges = allEdges.filter((edge) => edge.id !== edgeId);
+
+      const deletedEdge = allEdges.find((edge) => edge.id === edgeId);
+      if (!deletedEdge) {
+        return;
+      }
+//if user try to delete the binding, node connection will also be deleted
+      if (deletedEdge.count <= 1) {
+        reactFlowInstance?.setEdges(filteredEdges);
       } else {
         const updatedEdges = allEdges.map((edge) => {
-          if (edge?.id === deletedEdgeDetails[0]?.id) {
-            const newObj = {
-              ...edge,
-              count: edge.count - 1
-            };
-            return newObj;
+          if (edge.id === deletedEdge.id) {
+            return { ...edge, count: edge.count - 1 };
           }
           return edge;
         });
+
         reactFlowInstance?.setEdges(updatedEdges);
-        allEdges = updatedEdges
+        allEdges = updatedEdges;
       }
+    };
+
+    let allEdges = reactFlowInstance?.getEdges();
+ //if multiple edges needed to be deleted
+    if (Array.isArray(sourceNodeId)) {
+      for (const edgeId of sourceNodeId) {
+        deleteEdge(`t${targetNodeId}-s${edgeId}`);
+      }
+    } else {
+      deleteEdge(`t${targetNodeId}-s${sourceNodeId}`);
     }
-    //if multiple edges needed to be deleted
-    if (sourceNodeId && Array.isArray(sourceNodeId)) {
-      sourceNodeId.map((edge) => {
-        commonEdgeDeleteFunction(edge)
-      })
-    } else commonEdgeDeleteFunction(sourceNodeId)
-    
+
     props.setSaveButton(false);
   };
 
