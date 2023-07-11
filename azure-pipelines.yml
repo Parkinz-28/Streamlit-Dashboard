@@ -22,15 +22,15 @@ pool:
   vmImage: ubuntu-latest
 
 variables: 
-  - group: commonVariable
+  - group: commonVariable-hvdcgridstar
 
 stages:
   - stage: DevBuild
     variables: 
-     - group: env-dev
+     - group: hvdcgridstar-dev
     displayName: "Webapp dev build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true))
     jobs:
       - job: Build
         displayName: "Build"
@@ -122,6 +122,23 @@ stages:
               enableRecursion: false
               useLegacyPattern: false
               enableTelemetry: true
+          - task: Kubernetes@1
+            displayName: 'Deploy on AKS'
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: '$(subscriptionName)'
+              azureResourceGroup: '$(rgName)'
+              kubernetesCluster: '$(clusterName)'
+              useClusterAdmin: true
+              command: 'create'
+              useConfigurationFile: true
+              configurationType: 'inline'
+              inline: 'ns gridstar-$(rgname)'
+              secretType: 'dockerRegistry'
+              containerRegistryType: 'Azure Container Registry'
+              azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
+              azureContainerRegistry: '$(acrloginServer)'
+              forceUpdate: false
     
           - task: Kubernetes@1
             displayName: 'Deploy on AKS'
@@ -139,11 +156,12 @@ stages:
               containerRegistryType: 'Azure Container Registry'
               azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
               azureContainerRegistry: '$(acrloginServer)'
-              forceUpdate: false     
+              forceUpdate: false
 
   - stage: QABuild
     displayName: "Webapp QA  Build"
     variables: 
+     - commonVariable
      - group: env-qa
     condition: |
       and(eq(${{ parameters.deployQA }}, true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
@@ -239,6 +257,7 @@ stages:
 
   - stage: SITBuild
     variables: 
+     - commonVariable
      - group: env-sit
     displayName: "Webapp SIT build"
     condition: |
@@ -335,6 +354,7 @@ stages:
 
   - stage: UATBuild
     variables: 
+     - commonVariable
      - group: env-uat
     displayName: "Webapp UAT build"
     condition: |
