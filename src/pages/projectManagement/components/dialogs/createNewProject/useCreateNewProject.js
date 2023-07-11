@@ -432,6 +432,7 @@ const useCreateNewProject = (props) => {
     getNewProjectResponse?.then(
       (res) => {
         props.handleCreateProjectDialog(false, true);
+        props.allProjectsRefetch();
       },
       (err) => {
         setVariant(ERROR);
