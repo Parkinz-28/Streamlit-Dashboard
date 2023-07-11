@@ -36,7 +36,7 @@ const useStyles = makeStyles((theme) => ({
   buttonTextStyle: { color: `${theme.hv.palette.atmosphere.atmo1}` },
   welcomContaner:{
     justify:"spaceBetween",
-    //padding:"20px",
+    userSelect: "none",
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
   },
   buttonIcon:{
@@ -91,7 +91,7 @@ function LoginView() {
           </HvButton>
        </HvGrid>
           <img
-           src={ICONS.HITACHI1} className={pageStyles.hitachiNextLogo}/>
+           src={ICONS.HITACHINEXT} className={pageStyles.hitachiNextLogo}/>
         </HvGrid>
       </HvGrid>
     </HvContainer>
