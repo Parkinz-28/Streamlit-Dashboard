@@ -73,6 +73,9 @@ import AggNode from "./AggNode.svg";
 import IntNode from "./IntNode.svg";
 import Published from "./Published.svg";
 import Preview from "./Preview.svg";
+import WelcomIcon from "./WelcomIcon.svg";
+import Hitachi1 from "./Hitachi1.svg";
+import LoginImage from "./LoginImage.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -149,5 +152,8 @@ export const ICONS = {
   AGGNODE: AggNode,
   INTNODE: IntNode,
   PUBLISHED: Published,
-  PREVIEW: Preview
+  PREVIEW: Preview,
+  WELCOMICON: WelcomIcon,
+  HITACHI1: Hitachi1,
+  LOGINIMAGE: LoginImage,
 };
