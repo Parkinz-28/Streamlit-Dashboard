@@ -74,7 +74,7 @@ import IntNode from "./IntNode.svg";
 import Published from "./Published.svg";
 import Preview from "./Preview.svg";
 import WelcomIcon from "./WelcomIcon.svg";
-import Hitachi1 from "./Hitachi1.svg";
+import HitachiNext from "./HitachiNext.svg";
 import LoginImage from "./LoginImage.svg";
 
 export const ICONS = {
@@ -154,6 +154,6 @@ export const ICONS = {
   PUBLISHED: Published,
   PREVIEW: Preview,
   WELCOMICON: WelcomIcon,
-  HITACHI1: Hitachi1,
+  HITACHINEXT: HitachiNext,
   LOGINIMAGE: LoginImage,
 };
