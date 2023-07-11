@@ -172,6 +172,7 @@ const VectorGeneratorView = (props) => {
   return (
     <>
       <HvDialog
+        id="cross-btn"
         open={true}
         onClose={() => onCloseVectorGenerator(false)}
         aria-labelledby="alert-dialog-title"
