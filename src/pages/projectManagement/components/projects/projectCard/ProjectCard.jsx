@@ -396,6 +396,7 @@ function ProjectCard({
                   selectedProjectData={selectedProjectData}
                   projectId={data.project_id}
                   openEditProject={openEditProject}
+                  allProjectsRefetch={allProjectsRefetch}
                 />
               )}
               <PopperComponent
