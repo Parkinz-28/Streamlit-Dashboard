@@ -1027,7 +1027,7 @@ const useWorkspaceCanvas = (props) => {
       NumberRegex,
       ""
     );
-    let newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1
+    let newNodeLabel = `${labelWithNoNumber.trim()}${" "}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1
       }`;
 
     nodes.map((nodeData) => {
