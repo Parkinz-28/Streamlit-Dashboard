@@ -161,7 +161,7 @@ stages:
   - stage: QABuild
     displayName: "Webapp QA  Build"
     variables: 
-     - commonVariable
+     - group: commonVariable
      - group: env-qa
     condition: |
       and(eq(${{ parameters.deployQA }}, true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
@@ -257,7 +257,7 @@ stages:
 
   - stage: SITBuild
     variables: 
-     - commonVariable
+     - group: commonVariable
      - group: env-sit
     displayName: "Webapp SIT build"
     condition: |
@@ -354,7 +354,7 @@ stages:
 
   - stage: UATBuild
     variables: 
-     - commonVariable
+     - group: commonVariable
      - group: env-uat
     displayName: "Webapp UAT build"
     condition: |
