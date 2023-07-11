@@ -3,7 +3,7 @@ FROM nginx:stable
 COPY ./build /usr/share/nginx/html
 COPY ./nginx.conf /etc/nginx/conf.d/default.conf
 
-RUN adduser -D myuser \
+RUN adduser --system myuser \
     && chown -R myuser /usr/share/nginx/html \
     && chown -R myuser /var
 
