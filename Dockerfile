@@ -1,4 +1,4 @@
-FROM nginx:stable-alpine
+FROM hvdcgridstarnonprod.azurecr.io/nginx:stable
 
 COPY ./build /usr/share/nginx/html
 COPY ./nginx.conf /etc/nginx/conf.d/default.conf
