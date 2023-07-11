@@ -16,19 +16,13 @@ spec:
         app: gridstarapp
     spec:
       containers:
-      - image: hvdcgridstarnonprod.azurecr.io/gridstar.webapp-$(Build.SourceBranchName):$(Build.SourceVersion)
+      - image: $(acrLoginServer)/gridstar.webapp-$(Build.SourceBranchName):$(Build.SourceVersion)
         imagePullPolicy: IfNotPresent
         name: gridstarapp
         stdin: true
         tty: true
         ports:
         - containerPort: 3000
-        volumeMounts:
-          - name: nginx-logs
-            mountPath: /var/log/nginx
-      volumes:
-        - name: nginx-logs
-          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
@@ -57,10 +51,10 @@ spec:
   ingressClassName: nginx
   tls:
   - hosts:
-    - dev.hvdcgridstar.hitachienergy.com
+    - $(rgName).hvdcgridstar.hitachienergy.com
     secretName: tls-secret
   rules:
-  - host: dev.hvdcgridstar.hitachienergy.com
+  - host: $(rgName).hvdcgridstar.hitachienergy.com
     http:
       paths:
       - path: /(.*)
@@ -70,29 +64,3 @@ spec:
             name: react-svc
             port:
               number: 80
-#--
-# apiVersion: networking.k8s.io/v1
-# kind: Ingress
-# metadata:
-#   name: react-ingress
-#   annotations:
-#     nginx.ingress.kubernetes.io/use-regex: "true"
-#     kubernetes.io/ingress.class: addon-http-application-routing
-#     cert-manager.io/cluster-issuer: letsencrypt
-#     nginx.ingress.kubernetes.io/ssl-redirect: "false"
-# spec:
-#   tls:
-#   - hosts:
-#     - dev.ecc2182f6b374cbbbb20.swedencentral.aksapp.io
-#     secretName: tls-secret
-#   rules:
-#   - host: dev.ecc2182f6b374cbbbb20.swedencentral.aksapp.io
-#     http:
-#       paths:
-#       - path: /(.*)
-#         pathType: Prefix
-#         backend:
-#           service:
-#             name: react-svc
-#             port:
-#               number: 80
