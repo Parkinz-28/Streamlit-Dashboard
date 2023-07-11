@@ -22,7 +22,7 @@ const useStyles = makeStyles((theme) => ({
     padding: "0%",
   },
   hitachiNextLogo:{
-    paddingTop:"125px "
+    paddingTop:"24%"
   },
   imageSpecs: {
     width: "100%",
@@ -31,21 +31,21 @@ const useStyles = makeStyles((theme) => ({
     objectPosition: "bottom",
   },
   topPadding: { paddingTop: "35%", display: "flex", justifyContent: "center" },
-  middlePadding: { padding: "20% 0% 5% 0%" },
-  loginButton: { width: "27%", height: "5%",padding:"5px" },
+  middlePadding: { padding: "12% 0% 5% 0%" },
+  loginButton: { width: "32%", height: "5%",padding:"5px" },
   buttonTextStyle: { color: `${theme.hv.palette.atmosphere.atmo1}` },
   welcomContaner:{
     justify:"spaceBetween",
-    padding:"20px",
+    //padding:"20px",
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
   },
   buttonIcon:{
     "& .HvIconBase-root svg":{
-    margin:"8px 0px 0px 0px"
+    margin:"8px 0px 0px 5px"
   }
 },
 hvdcLogo:{
-  paddingTop:"50px"
+  paddingTop:"20px"
 }
 }));
 
