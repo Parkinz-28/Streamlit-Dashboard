@@ -122,6 +122,27 @@ stages:
               enableRecursion: false
               useLegacyPattern: false
               enableTelemetry: true
+          - task: Kubernetes@1
+            displayName: 'Deploy on AKS'
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: '$(subscriptionName)'
+              azureResourceGroup: '$(rgName)'
+              kubernetesCluster: '$(clusterName)'
+              useClusterAdmin: true
+              command: 'apply'
+              useConfigurationFile: true
+              configurationType: 'inline'
+              inline: |
+                apiVersion: v1
+                kind: Namespace
+                metadata:
+                  name: gridstar-$(rgName)
+              secretType: 'dockerRegistry'
+              containerRegistryType: 'Azure Container Registry'
+              azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
+              azureContainerRegistry: '$(acrloginServer)'
+              forceUpdate: false
     
           - task: Kubernetes@1
             displayName: 'Deploy on AKS'
