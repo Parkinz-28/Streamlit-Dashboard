@@ -35,7 +35,6 @@ const useStyles = makeStyles((theme) => ({
   loginButton: { width: "32%", height: "5%", padding: "5px" },
   buttonTextStyle: { color: `${theme.hv.palette.atmosphere.atmo1}` },
   welcomeContaner: {
-    justify: "spaceBetween",
     userSelect: "none",
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
   },
