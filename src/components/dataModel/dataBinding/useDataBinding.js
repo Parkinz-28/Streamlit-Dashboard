@@ -117,9 +117,29 @@ const useDataBinding = (props) => {
   const showFilteredObjectList = (outputData, title) => {
     if(title.startsWith(LIPL) || title.startsWith(SIPL)){
       let searchingKey = `output_${title.split("_").shift()}`
-      return Object.entries(outputData).filter((data)=>data[0] === searchingKey).map((data) =>({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type }));
+      return Object.entries(outputData)
+        .filter((data) => data[0] === searchingKey)
+        .map((data) => ({
+          label: `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${
+            data[1].guiunit ? data[1].guiunit : ""
+          })`,
+          value: `${data[1].displayName} (${data[1].VALUE ? data[1].VALUE : "--"} ${
+            data[1].guiunit ? data[1].guiunit : ""
+          })`,
+          value_type: data[1].value_type,
+        }));
     } else {
-      return Object.entries(outputData).filter((data)=>data[0] === title).map((data) =>({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`, "value_type": data[1].value_type }));
+      return Object.entries(outputData)
+        .filter((data) => data[0] === title)
+        .map((data) => ({
+          label: `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${
+            data[1].guiunit ? data[1].guiunit : ""
+          })`,
+          value: `${data[1].displayName} (${data[1].VALUE ? data[1].VALUE : "--"} ${
+            data[1].guiunit ? data[1].guiunit : ""
+          })`,
+          value_type: data[1].value_type,
+        }));
     }
   }
 

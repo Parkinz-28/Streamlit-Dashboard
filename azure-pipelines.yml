@@ -22,15 +22,15 @@ pool:
   vmImage: ubuntu-latest
 
 variables: 
-  - group: commonVariable
+  - group: commonVariable-hvdcgridstar
 
 stages:
   - stage: DevBuild
     variables: 
-     - group: env-dev
+     - group: hvdcgridstar-dev
     displayName: "Webapp dev build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -104,7 +104,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }}, true))
+        condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }}, true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
         displayName: Deploy Job
         steps:
           - task: replacetokens@4
@@ -139,11 +139,12 @@ stages:
               containerRegistryType: 'Azure Container Registry'
               azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
               azureContainerRegistry: '$(acrloginServer)'
-              forceUpdate: false     
+              forceUpdate: false
 
   - stage: QABuild
     displayName: "Webapp QA  Build"
     variables: 
+     - group: commonVariable
      - group: env-qa
     condition: |
       and(eq(${{ parameters.deployQA }}, true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
@@ -239,6 +240,7 @@ stages:
 
   - stage: SITBuild
     variables: 
+     - group: commonVariable
      - group: env-sit
     displayName: "Webapp SIT build"
     condition: |
@@ -335,6 +337,7 @@ stages:
 
   - stage: UATBuild
     variables: 
+     - group: commonVariable
      - group: env-uat
     displayName: "Webapp UAT build"
     condition: |

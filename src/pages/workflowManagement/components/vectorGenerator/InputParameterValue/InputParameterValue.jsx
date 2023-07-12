@@ -114,6 +114,7 @@ const InputParameterValue = (props) => {
         <div>
           {isBinding ? (
             <HvInput
+              id="binded-input"
               autoFocus={isLastInput && !hasValue}
               style={{
                 borderColor: parameterValuseErrors?.[parameterName]?.includes(
@@ -133,6 +134,7 @@ const InputParameterValue = (props) => {
             ></HvInput>
           ) : (
             <HvInput
+              id="vector-input"
               autoFocus={isLastInput && !hasValue}
               style={{
                 borderColor: parameterValuseErrors?.[parameterName]?.includes(
