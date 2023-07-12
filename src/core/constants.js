@@ -338,3 +338,4 @@ export const OUTDATED = "Outdated";
 export const NAME = 'Name';
 export const GRIDSTAR_APP_INSIGHTS = 'GRIDSTAR_APP_INSIGHTS';
 export const COMPONENT_NAME = "Component Name";
+export const TEXT_NODE_FONT_SIZE = "textNodeFontSize"
