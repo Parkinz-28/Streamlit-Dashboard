@@ -265,7 +265,8 @@ const SecondTableSelector = (props) => {
   const {
     updateValueForCurrentSharingParam,
     validationCheckCurrentParams,
-    onGenerateClick
+    onGenerateClick,
+    isLoading
   } = useArresterTable();
   const [checkedIndex, setCheckedIndex] = useState(null);
   const [urefmin, setUrefMin] = useState();
@@ -528,9 +529,9 @@ const SecondTableSelector = (props) => {
           )
         )}
       </div>
-      { !props?.isLoading ?
+      { (!props?.isLoading && !isLoading) ?
       <>
-      {!insertValueToggle && generateArresterData ? (
+      {!insertValueToggle && Object.keys(generateArresterData).length > 0 ? (
         <>
           <HvTableContainer style={{ maxHeight: 360 }}>
             <HvTable {...getTableProps()}>
@@ -592,7 +593,8 @@ const SecondTableSelector = (props) => {
         </div>
       )}
       </>
-      : <div className={classes.loaderStyle}>
+      : (Object.keys(generateArresterData).length === 0 || props?.isLoading) && 
+      <div className={classes.loaderStyle}>
         <HvLoading></HvLoading>
       </div>}
     </div>
