@@ -343,7 +343,17 @@ const useFormulasDialog = (props) => {
         Object.values(props.inputMetaData?.aliases).forEach((alias)=>{
           getCanvasDetails.deleteEdgesFunction(alias?.sourceNodeId);
         })
-       } 
+       }
+       else{
+        const newAliases = Object.keys(props.inputMetaData?.aliases);
+        const oldAliases = Object.keys(savedAliases);
+        newAliases.forEach((alias)=>{
+          if(!oldAliases.includes(alias)){
+            getCanvasDetails.deleteEdgesFunction(props.inputMetaData?.aliases[alias]?.sourceNodeId);
+          }
+        })
+       }
+
         props.setInputMetaData({
           ...props.inputMetaData,
           aliases: savedAliases,
@@ -351,7 +361,6 @@ const useFormulasDialog = (props) => {
     }
     dispatch(resetFormulas());
   };
-
   const verifyAllInputs = () => {
     formulaVariables.map((e, index) => {
       let errorMessage = validateVariableName(e.name, index, formulaVariables,suggestedVariables,masterVariables);
@@ -501,6 +510,12 @@ const useFormulasDialog = (props) => {
   };
 
   const clearAllClickHandler = () => {
+    formulaVariables.forEach((formula)=>{
+      if(formula.value.toString().includes('[[')){
+        const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
+        deleteAlieseJsonData(ALIASES, formula.value, props.inputMetaData, deleteEdgesFunction);
+      }
+    });
     dispatch(resetFormulas());
     dispatch(makeFormDirty(true));
     props.setIsDirty(true);
