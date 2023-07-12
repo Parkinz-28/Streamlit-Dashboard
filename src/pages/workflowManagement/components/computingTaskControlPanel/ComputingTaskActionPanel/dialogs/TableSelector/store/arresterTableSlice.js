@@ -10,7 +10,8 @@ const initialState = {
   isDirtyArresterTable: false,
   selectedArresterTableRecord: null,
   toggleTableArresterWindow:false,
-  initialGeneralData:{}
+  initialGeneralData:{},
+  isLoading: false
 };
 
 export const arresterTableSlice = createSlice({
@@ -33,6 +34,7 @@ export const arresterTableSlice = createSlice({
     setInsertValueButtonDisable: (state, action) => {
       state.insertValueToggle = action.payload;
       state.selectedArresterTableRecord = null;
+      state.generateArresterData = {};
     },
     setArresterErrorMessage: (state, action) => {
       const { object, isError } = action.payload;
@@ -93,13 +95,18 @@ export const arresterTableSlice = createSlice({
       delete state.controlPanelData.input.general_inputs[key].isErrorMessages;
     },
     resetGeneralData: (state,action) => {
-      const {general_inputs,sipl_and_lipl_inputs} = state.initialGeneralData
+      const {general_inputs,sipl_and_lipl_inputs,currentSharingParam, selectedArresterTableRecord} = state.initialGeneralData
       state.controlPanelData.input.general_inputs = general_inputs;
       state.controlPanelData.input.sipl_and_lipl_inputs = sipl_and_lipl_inputs;
+      state.currentSharingParam = currentSharingParam;
+      state.selectedArresterTableRecord = selectedArresterTableRecord;
     },
     setSelectedRecord: (state,action) => {
       let tableSelectedRecord = state.controlPanelData?.input?.inserted_values?.Arrester_Table?.value?.value.toString();
       state.selectedArresterTableRecord = tableSelectedRecord.length > 0 ? JSON.parse(tableSelectedRecord) : null ;
+    },
+    setIsLoading: (state,action) => {
+      state.isLoading = action.payload;
     }
   },
 });
@@ -134,7 +141,8 @@ export const {
   setInitialGeneralData,
   resetGeneralData,
   resetSelectedRecord,
-  setSelectedRecord
+  setSelectedRecord,
+  setIsLoading
 } = arresterTableSlice.actions;
 
 export default arresterTableSlice.reducer;
