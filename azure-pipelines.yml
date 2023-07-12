@@ -144,8 +144,7 @@ stages:
   - stage: QABuild
     displayName: "Webapp QA  Build"
     variables: 
-     - group: commonVariable
-     - group: env-qa
+     - group: hvdcgridstar-qa
     condition: |
       and(eq(${{ parameters.deployQA }}, true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
     jobs:
