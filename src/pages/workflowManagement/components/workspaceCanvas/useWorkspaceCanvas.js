@@ -28,6 +28,7 @@ import {
   AGGREGATOR,
   INTEGRATOR,
   BIND_TASK,
+  TEXT_NODE_FONT_SIZE
 } from "../../../../core/constants";
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -1453,7 +1454,7 @@ const useWorkspaceCanvas = (props) => {
         ) {
           setAddText(false);
         }
-        if (ref.current && !ref.current.contains(event.target) && !NodeType) {
+        if (ref.current && !ref.current.contains(event.target) && !NodeType && event?.target?.getAttribute('id')!==TEXT_NODE_FONT_SIZE) {
           setAnchorEl(false);
         }
       }
@@ -1508,7 +1509,8 @@ const useWorkspaceCanvas = (props) => {
             type: MarkerType.Arrow,
             width: "20px",
             color: theme.hv.palette.accent.acce1,
-            strokeWidth: "3px",
+            strokeWidth: "2px",
+            orient:"horizontal"
           },
         };
         multipleNodesSelectedEdges.push(newEdgeObject);
@@ -1545,6 +1547,7 @@ const useWorkspaceCanvas = (props) => {
             width: "20px",
             color: theme.hv.palette.accent.acce1,
             strokeWidth: "3px",
+            orient:"horizontal"
           },
         };
         reactFlowInstance?.addEdges(newEdgeObject);
