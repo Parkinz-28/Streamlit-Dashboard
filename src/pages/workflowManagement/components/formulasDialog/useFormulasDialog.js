@@ -511,7 +511,7 @@ const useFormulasDialog = (props) => {
 
   const clearAllClickHandler = () => {
     formulaVariables.forEach((formula)=>{
-      if(formula.value.toString().includes('[[')){
+      if(formula.value.toString().includes(ALIAS_START)){
         const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
         deleteAlieseJsonData(ALIASES, formula.value, props.inputMetaData, deleteEdgesFunction);
       }
