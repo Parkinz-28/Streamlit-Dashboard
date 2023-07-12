@@ -146,7 +146,7 @@ stages:
     variables: 
      - group: hvdcgridstar-qa
     condition: |
-      and(eq(${{ parameters.deployQA }}, true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
+      and(eq(${{ parameters.deployQA }}, true),eq(variables['build.sourceBranch'], 'refs/heads/newsubscription'))
     jobs:
       - job: Build
         displayName: "Build"
