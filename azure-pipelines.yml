@@ -242,7 +242,7 @@ stages:
      - group: hvdcgridstar-test
     displayName: "Webapp SIT build"
     condition: |
-      and(eq(${{ parameters.deploySIT }},true), eq(variables['build.sourceBranch'], 'refs/heads/release'))     
+      and(eq(${{ parameters.deploySIT }},true), eq(variables['build.sourceBranch'], 'refs/heads/newsubscription'))     
     jobs:
       - job: Build
         displayName: "Build"
@@ -323,7 +323,6 @@ stages:
               azureResourceGroup: '$(rgName)'
               kubernetesCluster: '$(clusterName)'
               useClusterAdmin: true
-              namespace: 'gridstar-$(rgName)'
               command: 'apply'
               useConfigurationFile: true
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
@@ -335,8 +334,7 @@ stages:
 
   - stage: UATBuild
     variables: 
-     - group: commonVariable
-     - group: env-uat
+     - group: hvdcgridstar-stage
     displayName: "Webapp UAT build"
     condition: |
       and(ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.deployQA }}, true),eq(variables['build.SourceBranch'], 'refs/heads/main'))
