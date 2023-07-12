@@ -20,31 +20,32 @@ const useStyles = makeStyles((theme) => ({
     height: "100vh",
     overflow: "hidden",
     padding: "0%",
+    "& .css-aoy8jw-MuiContainer-root": {
+      maxWidth: "none",
+    },
   },
   hitachiNextLogo: {
-    paddingTop: "24%",
+    paddingTop: "40%",
   },
   imageSpecs: {
     width: "100%",
     height: "100vh",
     objectFit: "contain",
-    objectPosition: "bottom",
+    objectPosition: "center",
   },
-  topPadding: { paddingTop: "35%", display: "flex", justifyContent: "center" },
-  middlePadding: { padding: "12% 0% 5% 0%" },
-  loginButton: { width: "32%", height: "5%", padding: "5px" },
+  middlePadding: { padding: "17% 0% 5% 0%" },
+  loginButton: { height: "5%", padding: "5px 20px 5px 20px" },
   buttonTextStyle: { color: `${theme.hv.palette.atmosphere.atmo1}` },
   welcomeContaner: {
-    userSelect: "none",
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
   },
   buttonIcon: {
     "& .HvIconBase-root svg": {
-      margin: "8px 0px 0px 5px",
+      margin: "8px 0px 0px 3px",
     },
-  },
-  hvdcLogo: {
-    paddingTop: "20px",
   },
 }));
 
@@ -70,33 +71,38 @@ function LoginView() {
           textAlign="center"
           className={pageStyles.welcomeContaner}
         >
-          <img src={ICONS.WELCOMICON} className={pageStyles.hvdcLogo} />
-          <HvTypography
-            className={pageStyles.middlePadding}
-            variant="xxsTitle"
-            id="loginSignIn"
-          >
-            {t("SignInWith")}
-          </HvTypography>
-          <HvGrid>
-            <HvButton
-              className={pageStyles.loginButton}
-              category="primary"
-              onClick={onLogin}
-              id="loginButton"
+          <div>
+            <img src={ICONS.WELCOMICON} />
+            <HvTypography
+              className={pageStyles.middlePadding}
+              variant="xxsTitle"
+              id="loginSignIn"
             >
-              <div className={pageStyles.buttonIcon}>
-                <LogIn color={"atmo1"} />
-              </div>
-              <HvTypography
-                variant="xxsTitle"
-                className={pageStyles.buttonTextStyle}
+              {t("SignInWith")}
+            </HvTypography>
+            <HvGrid>
+              <HvButton
+                className={pageStyles.loginButton}
+                category="primary"
+                onClick={onLogin}
+                id="loginButton"
               >
-                {t("SignIn")}
-              </HvTypography>
-            </HvButton>
-          </HvGrid>
-          <img src={ICONS.HITACHINEXT} className={pageStyles.hitachiNextLogo} />
+                <div className={pageStyles.buttonIcon}>
+                  <LogIn color={"atmo1"} />
+                </div>
+                <HvTypography
+                  variant="xxsTitle"
+                  className={pageStyles.buttonTextStyle}
+                >
+                  {t("SignIn")}
+                </HvTypography>
+              </HvButton>
+            </HvGrid>
+            <img
+              src={ICONS.HITACHINEXT}
+              className={pageStyles.hitachiNextLogo}
+            />
+          </div>
         </HvGrid>
       </HvGrid>
     </HvContainer>
