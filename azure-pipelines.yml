@@ -239,8 +239,7 @@ stages:
 
   - stage: SITBuild
     variables: 
-     - group: commonVariable
-     - group: env-sit
+     - group: hvdcgridstar-test
     displayName: "Webapp SIT build"
     condition: |
       and(eq(${{ parameters.deploySIT }},true), eq(variables['build.sourceBranch'], 'refs/heads/release'))     
@@ -298,7 +297,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/release'))
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/newsubscription'))
         steps:
           - task: replacetokens@4
             displayName: 'Replace values in yaml files'
