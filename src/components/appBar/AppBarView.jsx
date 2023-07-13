@@ -116,9 +116,6 @@ const AppBarView = () => {
         >
           <HvBadge icon={<HitachiLogo />} onClick={onHome} />
         </HvButton>
-        <div className={classes.separator}>
-          <Separator />
-        </div>
         <HvButton
           id="gridStarHomeBtn"
           className={[
