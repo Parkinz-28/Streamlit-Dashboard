@@ -338,7 +338,11 @@ const MinMaxDialogView = (props) => {
                         id="selectionList"
                       >
                         {selectSubTask &&
-                          selectSubTask?.map((item, i) => (
+                          selectSubTask?.sort((a, b) =>
+                          a.label.localeCompare(b.label, "en", {
+                            numeric: true,
+                          })
+                        ).map((item, i) => (
                             <HvCheckBox
                               key={i}
                               label={
