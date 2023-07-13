@@ -131,7 +131,6 @@ stages:
               azureResourceGroup: '$(rgName)'
               kubernetesCluster: '$(clusterName)'
               useClusterAdmin: true
-              namespace: 'gridstar-$(rgName)'
               command: 'apply'
               useConfigurationFile: true
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
@@ -146,7 +145,7 @@ stages:
     variables: 
      - group: hvdcgridstar-qa
     condition: |
-      and(eq(${{ parameters.deployQA }}, true),eq(variables['build.sourceBranch'], 'refs/heads/newsubscription'))
+      and(eq(${{ parameters.deployQA }}, true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -200,7 +199,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/newsubscription'))
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
         displayName: Deploy Job
         steps:
           - task: replacetokens@4
@@ -227,7 +226,6 @@ stages:
               azureResourceGroup: '$(rgName)'
               kubernetesCluster: '$(clusterName)'
               useClusterAdmin: true
-              namespace: 'gridstar-$(rgName)'
               command: 'apply'
               useConfigurationFile: true
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
@@ -242,7 +240,7 @@ stages:
      - group: hvdcgridstar-test
     displayName: "Webapp SIT build"
     condition: |
-      and(eq(${{ parameters.deploySIT }},true), eq(variables['build.sourceBranch'], 'refs/heads/newsubscription'))     
+      and(eq(${{ parameters.deploySIT }},true), eq(variables['build.sourceBranch'], 'refs/heads/release'))     
     jobs:
       - job: Build
         displayName: "Build"
@@ -297,7 +295,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/newsubscription'))
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/release'))
         steps:
           - task: replacetokens@4
             displayName: 'Replace values in yaml files'
