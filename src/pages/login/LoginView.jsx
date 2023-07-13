@@ -12,6 +12,7 @@ import { ICONS } from "../../assets/icons/icons";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import useLogin from "./useLogin";
+import { LogIn } from "@hitachivantara/uikit-react-icons";
 
 const useStyles = makeStyles((theme) => ({
   containerStyle: {
@@ -19,18 +20,33 @@ const useStyles = makeStyles((theme) => ({
     height: "100vh",
     overflow: "hidden",
     padding: "0%",
+    "& .css-aoy8jw-MuiContainer-root": {
+      maxWidth: "none",
+    },
+  },
+  hitachiNextLogo: {
+    paddingTop: "40%",
   },
   imageSpecs: {
     width: "100%",
     height: "100vh",
     objectFit: "contain",
-    objectPosition: "bottom",
-    backgroundColor: theme.hv.palette.base.base3,
+    objectPosition: "center",
   },
-  topPadding: { paddingTop: "35%", display: "flex", justifyContent: "center" },
-  middlePadding: { padding: "25% 0% 5% 0%" },
-  loginButton: { width: "80%", height: "5%" },
+  middlePadding: { padding: "17% 0% 5% 0%" },
+  loginButton: { height: "5%", padding: "5px 20px 5px 20px" },
   buttonTextStyle: { color: `${theme.hv.palette.atmosphere.atmo1}` },
+  welcomeContaner: {
+    backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  buttonIcon: {
+    "& .HvIconBase-root svg": {
+      margin: "8px 0px 0px 3px",
+    },
+  },
 }));
 
 function LoginView() {
@@ -43,36 +59,50 @@ function LoginView() {
       <HvGrid container>
         <HvGrid item xs={4} sm={8}>
           <img
-            src={ICONS.LOGINPAGEIMAGE}
+            src={ICONS.LOGINIMAGE}
             alt={`${t("LandingImage")}`}
             className={pageStyles.imageSpecs}
           />
         </HvGrid>
-        <HvGrid item xs={4} sm={4} textAlign="center">
-          <HvTypography
-            variant="mTitle"
-            className={pageStyles.topPadding}
-            id="loginWelcome"
-          >
-            <strong>{t("WelcomeMessage")}</strong>
-          </HvTypography>
-          <HvTypography
-            className={pageStyles.middlePadding}
-            variant="xxsTitle"
-            id="loginSignIn"
-          >
-            {t("SignInWith")}
-          </HvTypography>
-          <HvButton
-            className={pageStyles.loginButton}
-            category="primary"
-            onClick={onLogin}
-            id="loginButton"
-          >
-            <HvTypography className={pageStyles.buttonTextStyle}>
-              {t("AzureAD")}
+        <HvGrid
+          item
+          xs={4}
+          sm={4}
+          textAlign="center"
+          className={pageStyles.welcomeContaner}
+        >
+          <div>
+            <img src={ICONS.WELCOMICON} />
+            <HvTypography
+              className={pageStyles.middlePadding}
+              variant="xxsTitle"
+              id="loginSignIn"
+            >
+              {t("SignInWith")}
             </HvTypography>
-          </HvButton>
+            <HvGrid>
+              <HvButton
+                className={pageStyles.loginButton}
+                category="primary"
+                onClick={onLogin}
+                id="loginButton"
+              >
+                <div className={pageStyles.buttonIcon}>
+                  <LogIn color={"atmo1"} />
+                </div>
+                <HvTypography
+                  variant="xxsTitle"
+                  className={pageStyles.buttonTextStyle}
+                >
+                  {t("SignIn")}
+                </HvTypography>
+              </HvButton>
+            </HvGrid>
+            <img
+              src={ICONS.HITACHINEXT}
+              className={pageStyles.hitachiNextLogo}
+            />
+          </div>
         </HvGrid>
       </HvGrid>
     </HvContainer>

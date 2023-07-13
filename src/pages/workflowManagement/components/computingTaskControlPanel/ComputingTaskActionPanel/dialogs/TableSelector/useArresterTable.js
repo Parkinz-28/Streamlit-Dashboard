@@ -11,7 +11,9 @@ import {
   updateSiplandLiplParams,
   setToggleTableArresterWindow,
   resetGeneralData,
-  setRemoveErrorMessage
+  setRemoveErrorMessage,
+  setInitialGeneralData,
+  setIsLoading
 } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { getArresterData } from "../../../../../../../core/services/executionService/ArresterUtils";
@@ -52,7 +54,7 @@ const useArresterTable = (props) => {
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
   );
-  const [isLoading,setIsLoading] = useState(false);
+  const isLoading = useSelector((store) => store.arresterTableStore.isLoading);
   const dispatch = useDispatch();
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [showCurrentSharing, setShowCurrentSharing] = useState(false);
@@ -125,7 +127,7 @@ const useArresterTable = (props) => {
   const onGenerateClick = () => {
     let payload = flattenJSON(arrestInputJSON);
     if (errorParamKey.length === 0) {
-      setIsLoading(true);
+      dispatch(setIsLoading(true));
       dispatch(setInsertValueButtonDisable(false));
       getFilterdData(arrestInputJSON, filter);
       getFilterdData(siplandliplinputs, filter);
@@ -133,13 +135,12 @@ const useArresterTable = (props) => {
       getToken(instance, pythonUtilityApiRequest).then((data) => {
         let token = data?.accessToken;
         getArresterData(token, payload).then((response) => {
+          dispatch(setIsLoading(false));
           if (response?.data?.error) {
-            setIsLoading(false);
             setVariant(ERROR);
             setSnackMessage(response?.data?.error);
             setOpenSnack(true);
           } else {
-            setIsLoading(false);
             let arresterTable = response?.data;
             dispatch(setGenerateArresterData(arresterTable));
             dispatch(setToggleTableArresterWindow(true));
@@ -162,6 +163,7 @@ const useArresterTable = (props) => {
    */
   const onInsertValuesClick = () => {
     if (Object.keys(selectedArresterTableRecord).length > 0) {
+      dispatch(setInitialGeneralData({general_inputs:arrestInputJSON, sipl_and_lipl_inputs:siplandliplinputs,currentSharingParam, selectedArresterTableRecord}));
       dispatch(addArresterTableRecord());
       dispatch(setToggleTableArresterWindow(false));
       dispatch(setIsDirtyArresterTable(false));
