@@ -345,11 +345,11 @@ const useFormulasDialog = (props) => {
         })
        }
        else{
-        const newAliases = Object.keys(props.inputMetaData?.aliases);
+        const newAliases = Object.keys(props?.inputMetaData?.aliases);
         const oldAliases = Object.keys(savedAliases);
-        newAliases.forEach((alias)=>{
-          if(!oldAliases.includes(alias)){
-            getCanvasDetails.deleteEdgesFunction(props.inputMetaData?.aliases[alias]?.sourceNodeId);
+        newAliases?.forEach((alias)=>{
+          if(!oldAliases?.includes(alias)){
+            getCanvasDetails.deleteEdgesFunction(props?.inputMetaData?.aliases[alias]?.sourceNodeId);
           }
         })
        }
@@ -511,9 +511,9 @@ const useFormulasDialog = (props) => {
 
   const clearAllClickHandler = () => {
     formulaVariables.forEach((formula)=>{
-      if(formula.value.toString().includes(ALIAS_START)){
+      if(formula?.value.toString().includes(ALIAS_START)){
         const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
-        deleteAlieseJsonData(ALIASES, formula.value, props.inputMetaData, deleteEdgesFunction);
+        deleteAlieseJsonData(ALIASES, formula?.value, props.inputMetaData, deleteEdgesFunction);
       }
     });
     dispatch(resetFormulas());
