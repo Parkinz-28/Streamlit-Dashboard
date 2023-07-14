@@ -180,6 +180,7 @@ const WorkspaceHeaderView = (props) => {
           </div>
         )}
         <HvDropdown
+          id="version"
           className={
             props.isProjectArchived
               ? [classes.workspaceSave, classes.versionDropRootList]
@@ -201,6 +202,7 @@ const WorkspaceHeaderView = (props) => {
         ></HvDropdown>
         {!props.isProjectArchived && (
           <HvButton
+            id="new-version-btn"
             startIcon={<Add />}
             variant="secondaryGhost"
             onClick={handleVersionCreation}

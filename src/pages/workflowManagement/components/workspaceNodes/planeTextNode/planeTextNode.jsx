@@ -84,19 +84,11 @@ const PlaneTextNode = (props) => {
   const inputRef = React.useRef();
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      inputRef.current.focus();
-    }, 100);
-
     if (props.data.textValue === "") {
       setEditText(false);
     } else {
       setEditText(true);
     }
-
-    return () => {
-      clearTimeout(timeout);
-    };
   }, []);
 
   return (

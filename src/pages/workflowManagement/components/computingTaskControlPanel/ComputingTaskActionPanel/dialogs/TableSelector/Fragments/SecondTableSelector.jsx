@@ -430,6 +430,7 @@ const SecondTableSelector = (props) => {
               {e?.value ? (
                 <>
                   <HvInput
+                    id="second-table-arrester"
                     readOnly={
                       e.groupKey === ENERGYFACTOR || props.isProjectArchived
                         ? true
@@ -472,6 +473,7 @@ const SecondTableSelector = (props) => {
                 </>
               ) : (
                 <HvDropdown
+                  id="second-table"
                   classes={{ label: `${classes.label}` }}
                   className={classes.dropDown}
                   label={<HvTypography>{e?.displayName}</HvTypography>}
@@ -496,6 +498,7 @@ const SecondTableSelector = (props) => {
           );
         })}
         <HvButton
+          id="current-sharing-btn"
           className={classes.currentSharingButtonStyles}
           category="secondary"
           onClick={() => {
@@ -559,6 +562,7 @@ const SecondTableSelector = (props) => {
                     <HvTableRow {...row.getRowProps()}>
                       {row.cells.map((cell) => (
                         <HvTableCell
+                          id="radio-btn-arrester"
                           classes={{
                             body: classes.bodyTableCell,
                           }}
@@ -574,7 +578,7 @@ const SecondTableSelector = (props) => {
             </HvTable>
           </HvTableContainer>
           {page?.length ? (
-            <HvPagination className={classes.tablePaginationRoot} {...getHvPaginationProps()} />
+            <HvPagination id="pagination" className={classes.tablePaginationRoot} {...getHvPaginationProps()} />
           ) : undefined}
         </>
       ) : (

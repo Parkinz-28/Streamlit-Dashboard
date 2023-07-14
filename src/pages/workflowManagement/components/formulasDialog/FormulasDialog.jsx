@@ -274,6 +274,7 @@ const FormulasDialog = (props) => {
               >
                 <div>
                   <HvInput
+                    id="formula-variable"
                     value={e.name}
                     onChange={(e, val) => updateVariableName(val, index)}
                     className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
@@ -301,6 +302,7 @@ const FormulasDialog = (props) => {
                   }
                 >
                   <HvTypography
+                    id="formula-binded"
                     variant="link"
                     onContextMenu={(evt) => {
                       handleBindingRightClick(evt, e, index);
@@ -320,6 +322,7 @@ const FormulasDialog = (props) => {
                   onClick={() => bindingIconClickHandler(e)}
                   disabled={props.isProjectArchived || e.errors}
                   focusVisibleClassName={appStyles.bindingButtonShadowStyles}
+                  id="formula-unbinded"
                 >
                   <img src={ICONS.BIND} />
                 </HvButton>
@@ -349,6 +352,7 @@ const FormulasDialog = (props) => {
                 >
                   <div>
                     <HvInput
+                      id="formula-binded-value"
                       className={`${appStyles.inputDefaultStyle} ${classes.variableValueBoxStyles}`}
                       value={e.value}
                       disabled={e.errors}
@@ -364,6 +368,7 @@ const FormulasDialog = (props) => {
             </HvGrid>
             <HvGrid item xs={1} md={1} className={classes.bindingIconStyles}>
               <HvButton
+                id="remove-variable-btn"
                 icon
                 variant="secondaryGhost"
                 onClick={() => removeVariableClickHandler(index)}
@@ -478,6 +483,7 @@ const FormulasDialog = (props) => {
         className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
         onClose={cancelClickHandler}
         disableBackdropClick
+        id="cross-btn-formula"
       >
         <HvDialogTitle
           customIcon={<img src={ICONS.FORMULAICON} />}
@@ -509,6 +515,7 @@ const FormulasDialog = (props) => {
                       variant="secondary"
                       disabled={props.isProjectArchived}
                       onClick={addVariableClickHandler}
+                      id="add-variable-btn"
                     >
                       <HvTypography
                         variant="body"
@@ -548,6 +555,7 @@ const FormulasDialog = (props) => {
           <HvGrid container>
             <HvGrid item xs={6}>
               <HvButton
+                id="clear-all-btn"
                 variant="secondary"
                 startIcon={<Close />}
                 disabled={
@@ -560,7 +568,7 @@ const FormulasDialog = (props) => {
               </HvButton>
             </HvGrid>
             <HvGrid item xs={6} className={classes.actionBarStyles} gap="10px">
-              <HvButton variant="secondary" onClick={cancelClickHandler}>
+              <HvButton id="cancel-formula-btn" variant="secondary" onClick={cancelClickHandler}>
                 {t("CancelBtnLabel")}
               </HvButton>
               <HvButton
@@ -568,6 +576,7 @@ const FormulasDialog = (props) => {
                 onClick={evaluateClickHandler}
                 className={classes.buttonStyles}
                 disabled={loadingPredefinedLiplSipl}
+                id="evaluate-btn"
               >
                 <HvTypography
                   variant="body"
@@ -577,6 +586,7 @@ const FormulasDialog = (props) => {
                 </HvTypography>
               </HvButton>
               <HvButton
+                id="insert-values-btn"
                 onClick={submitClickHandler}
                 disabled={
                   loadingPredefinedLiplSipl ||
