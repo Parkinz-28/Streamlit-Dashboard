@@ -3,6 +3,7 @@ export const INF = "Inf";
 export const NEGATIVE_INF = "-Inf";
 export const INVALID = "invalid";
 export const EMPTY_VALUE = "";
+export const NULL_STRING = "null";
 export const SHORT_NAME_SCHEMA = "shortName";
 export const NAME_SCHEMA = "name";
 export const DISPLAY_NAME_SCHEMA = "displayName";
