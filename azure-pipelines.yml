@@ -22,15 +22,15 @@ pool:
   vmImage: ubuntu-latest
 
 variables: 
-  - group: commonVariable
+  - group: commonVariable-hvdcgridstar
 
 stages:
   - stage: DevBuild
     variables: 
-     - group: env-dev
+     - group: hvdcgridstar-dev
     displayName: "Webapp dev build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -104,7 +104,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }}, true))
+        condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }}, true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
         displayName: Deploy Job
         steps:
           - task: replacetokens@4
@@ -131,7 +131,6 @@ stages:
               azureResourceGroup: '$(rgName)'
               kubernetesCluster: '$(clusterName)'
               useClusterAdmin: true
-              namespace: 'gridstar-$(rgName)'
               command: 'apply'
               useConfigurationFile: true
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
@@ -139,12 +138,12 @@ stages:
               containerRegistryType: 'Azure Container Registry'
               azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
               azureContainerRegistry: '$(acrloginServer)'
-              forceUpdate: false     
+              forceUpdate: false
 
   - stage: QABuild
     displayName: "Webapp QA  Build"
     variables: 
-     - group: env-qa
+     - group: hvdcgridstar-qa
     condition: |
       and(eq(${{ parameters.deployQA }}, true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
     jobs:
@@ -227,7 +226,6 @@ stages:
               azureResourceGroup: '$(rgName)'
               kubernetesCluster: '$(clusterName)'
               useClusterAdmin: true
-              namespace: 'gridstar-$(rgName)'
               command: 'apply'
               useConfigurationFile: true
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
@@ -239,7 +237,7 @@ stages:
 
   - stage: SITBuild
     variables: 
-     - group: env-sit
+     - group: hvdcgridstar-test
     displayName: "Webapp SIT build"
     condition: |
       and(eq(${{ parameters.deploySIT }},true), eq(variables['build.sourceBranch'], 'refs/heads/release'))     
@@ -323,7 +321,6 @@ stages:
               azureResourceGroup: '$(rgName)'
               kubernetesCluster: '$(clusterName)'
               useClusterAdmin: true
-              namespace: 'gridstar-$(rgName)'
               command: 'apply'
               useConfigurationFile: true
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
@@ -335,7 +332,7 @@ stages:
 
   - stage: UATBuild
     variables: 
-     - group: env-uat
+     - group: hvdcgridstar-stage
     displayName: "Webapp UAT build"
     condition: |
       and(ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.deployQA }}, true),eq(variables['build.SourceBranch'], 'refs/heads/main'))
