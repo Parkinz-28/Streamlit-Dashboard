@@ -201,7 +201,7 @@ const useComputingTaskControlPanel = (props) => {
    * 
    */
   const getTaskDetailsOutput = (input) => {
-    setModelData({ input: input, output: {} });
+    setModelData(JSON.parse(JSON.stringify({ input: input, output: {} })));
     getTaskDetailsOut({
       variables: {
         "objects": {
@@ -304,7 +304,7 @@ const useComputingTaskControlPanel = (props) => {
       ))
     }
 
-    setModelData({ "input": input, "output": output });
+    setModelData(JSON.parse(JSON.stringify({ "input": input, "output": output })));
     setInputMetaData(responseData?.in_metadata || {});
     setShowError(false);
     setExecutionStatus(responseData?.current_status);
@@ -331,7 +331,7 @@ const useComputingTaskControlPanel = (props) => {
 
   const handleVectorResults = (vectorGeneratorSource) => {
     const inputModelDatawithVectors = updateParameterValues(modelData.input, vectorGeneratorSource)
-    setModelData({ ...modelData, input: inputModelDatawithVectors });
+    setModelData(JSON.parse(JSON.stringify({ ...modelData, input: inputModelDatawithVectors })));
   }
   /**
      * To Open the MinMax Dialog on Add Parameters click
@@ -360,7 +360,7 @@ const useComputingTaskControlPanel = (props) => {
        setPropValue(input, item[0]+'.value', item[1]);
       });
     }
-    setModelData({ "input": input, "output": output });
+    setModelData(JSON.parse(JSON.stringify({ "input": input, "output": output })));
   }
 
   
@@ -494,7 +494,7 @@ const useComputingTaskControlPanel = (props) => {
 
   const handleFormulaDialogResults=(formulaExpressions)=>{
     const inputModelDatawithFormulas = updateFormulaValues(modelData.input,formulaExpressions)
-    setModelData({...modelData,input:inputModelDatawithFormulas});
+    setModelData(JSON.parse(JSON.stringify({...modelData,input:inputModelDatawithFormulas})));
   }
 
   const displayFormulaDialogWindow = () => {
