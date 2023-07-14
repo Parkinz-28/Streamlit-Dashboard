@@ -58,6 +58,7 @@ function DataModelTable(props) {
     updateModelJson,
     showTextModel,
     handleEditTextClick,
+    handleOutputValues,
     handleCancelDialog,
     editInputInfo,
     setShowTextModel,
@@ -848,7 +849,7 @@ function DataModelTable(props) {
                       parameter?.value?.value == "" ? (
                         ""
                       ) : (
-                        <HvTypography>{parameter?.value?.value}</HvTypography>
+                        <HvTypography>{handleOutputValues(parameter?.value?.value)}</HvTypography>
                       )
                     ) : (
                       ""
@@ -857,8 +858,8 @@ function DataModelTable(props) {
                 >
                   <div>
                     <HvInput
-                      id={parameter?.path?.split(".")[1] + "-output"}
-                      value={parameter?.value?.value}
+                      id={parameter?.path?.split(".")[1] + "-output"}                      
+                      value={handleOutputValues(parameter?.value?.value)}
                       className={
                         props.type === OUTPUT
                           ? !Object.keys(parameter).includes("guiunit")

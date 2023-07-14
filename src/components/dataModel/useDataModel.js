@@ -1,11 +1,11 @@
-import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY, MMT_TASKID, REQUIRED } from "../../core/constants";
+import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, EMPTY_VALUE, CLICK_AWAY, MMT_TASKID, REQUIRED, NULL_STRING } from "../../core/constants";
 import { useState, useEffect } from "react";
 import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
 import { updateModelDataJson, getEvaluatedValue, deleteModelDataJson, deleteAlieseJsonData } from "../../core/utilities/updateBindingDataUtilities";
 import { isVectorSizeValid, resetRowsandColumns } from "../../core/utilities/vectorValidation";
 import { hasCommaOrSemiColon, getValidationRuleErrors, isDimensionErrorExist } from "../../core/utilities/dataModelUtilities";
-import { checkVector } from "../../core/utilities/misc";
+import { checkVector, convertArrayToVector } from "../../core/utilities/misc";
 import { convertVectorArrayToString, hasAnEntry } from "../../core/utilities/misc";
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
@@ -284,6 +284,15 @@ const useDataModel = (props) => {
     return output;
   };
 
+  const handleOutputValues = (input) => {
+    if(Array.isArray(input))
+      return convertArrayToVector(input);
+    else if(input === null)
+      return NULL_STRING;
+    else
+      return input;      
+  };
+
   const handleEditTextClick = (obj, groupKey, valueKey) => {
     const value = checkVector(obj?.value);
     const info = {
@@ -541,6 +550,7 @@ const useDataModel = (props) => {
     processedJson,
     displayJson,
     handleEditTextClick,
+    handleOutputValues,
     showTextModel,
     handleCancelDialog,
     editInputInfo,
