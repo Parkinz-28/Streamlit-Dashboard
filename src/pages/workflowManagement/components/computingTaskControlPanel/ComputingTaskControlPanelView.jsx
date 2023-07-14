@@ -560,6 +560,7 @@ function ComputingTaskControlPanelView(props) {
                     onClick={() => onAddParameterClick()}
                     startIcon={<Add />}
                     className={classes.buttonsGroup}
+                    id="MMnT-add-parameter"
                   >
                     {t("AddParameters")}
                   </HvButton>
@@ -571,6 +572,7 @@ function ComputingTaskControlPanelView(props) {
                 <>
                   <img src={ICONS.TABLE} className={classes.iconStyle} />
                   <HvButton
+                    id="generate-table-btn"
                     category="secondary"
                     disabled={props.isProjectArchived}
                     onClick={() => onGenerateTableClick()}
@@ -650,6 +652,7 @@ function ComputingTaskControlPanelView(props) {
                     {!props.isProjectArchived && !loadingInOut &&
                       isOtherEquipmentsOrPhVoltageTask && showFormulaIcon && (
                         <HvButton
+                          id="formula-btn"
                           onClick={() => displayFormulaDialogWindow()}
                           variant="secondary"
                           startIcon={

@@ -123,6 +123,7 @@ const ArresterTable = (props) => {
   return (
     <div>
       <HvDialog
+        id="first-dialog-arrester"
         open={props.showArresterTable}
         onClose={onCloseClick}
         className={
@@ -158,6 +159,7 @@ const ArresterTable = (props) => {
         <HvDialogActions className={styling.dialogAction}>
           {toggleTableArresterWindow && (
             <HvButton
+              id="edit-arrester-table-btn"
               category="secondary"
               className={styling.editButton}
               startIcon={<Previous />}
@@ -169,7 +171,7 @@ const ArresterTable = (props) => {
               {t("Edit")}
             </HvButton>
           )}
-          <HvButton category="ghost" onClick={() => onCloseClick()} disabled={isLoading}>
+          <HvButton id="cancel-btn-arrester" category="ghost" onClick={() => onCloseClick()} disabled={isLoading}>
             Cancel
           </HvButton>
           {!toggleTableArresterWindow ? (
@@ -178,13 +180,14 @@ const ArresterTable = (props) => {
                 checkAllErrors();
                 onGenerateClick();
               }}
+              id="table-btn-arrester"
               disabled={props.isProjectArchived}
               startIcon={ isLoading && <HvLoading small color="white" style={{padding:'0 2px 0 2px'}}></HvLoading>}
             >
               {t("GenerateTable")}
             </HvButton>
           ) : (
-            <HvButton disabled={insertValueToggle || props.isProjectArchived || selectedArresterTableRecord === null}
+            <HvButton id="insert-value-btn" disabled={insertValueToggle || props.isProjectArchived || selectedArresterTableRecord === null}
               onClick={() => onInsertValuesClick()}>
               {t("InsertValues")}
             </HvButton>

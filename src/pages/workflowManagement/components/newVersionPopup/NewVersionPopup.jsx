@@ -28,6 +28,7 @@ const NewVersionPopup = (props) => {
       onClose={handleClose}
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
+      id="cross-newversion"
     >
       <HvDialogTitle
         id="alert-dialog-title"
@@ -37,7 +38,7 @@ const NewVersionPopup = (props) => {
       </HvDialogTitle>
       <HvDialogContent>{t("newVersionMsg")}</HvDialogContent>
       <HvDialogActions>
-        <HvButton category="ghost" onClick={handleClose}>
+        <HvButton id="cancel-version-btn" category="ghost" onClick={handleClose}>
           {t("Cancel")}
         </HvButton>
         <HvButton
@@ -46,6 +47,7 @@ const NewVersionPopup = (props) => {
             handleCreateVersion(true);
           }}
           variant="primarySubtle"
+          id="empty-version-btn"
         >
           {t("emptyVersion")}
         </HvButton>
@@ -53,6 +55,7 @@ const NewVersionPopup = (props) => {
           onClick={() => {
             handleCreateVersion(false);
           }}
+          id="based-version-btn"
         >
           {" "}
           {t("basedVersion")}{" "}

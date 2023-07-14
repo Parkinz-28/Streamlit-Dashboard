@@ -27,6 +27,7 @@ const ConfirmationDialogView = (props) => {
       onClose={handleClose}
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
+      id="confirmation-dialog-cross-btn"
     >
       <HvDialogTitle id="alert-dialog-title" className={classes.titleStyle}>
         {t(props.titleId)}
@@ -37,13 +38,13 @@ const ConfirmationDialogView = (props) => {
       <HvDialogActions>
         {props.defaultButton ? (
           <>
-            <HvButton onClick={handleClickOK} autoFocus>
+            <HvButton id="confirmation-dialog-ok-btn" onClick={handleClickOK} autoFocus>
               {t("OK")}
             </HvButton>
             {props?.showCancelButton ? (
               ""
             ) : (
-              <HvButton onClick={handleClose} category="ghost">
+              <HvButton id="confirmation-dialog-cancel" onClick={handleClose} category="ghost">
                 {t("cancelPopup")}
               </HvButton>
             )}
@@ -51,10 +52,10 @@ const ConfirmationDialogView = (props) => {
         ) : (
           <>
             {" "}
-            <HvButton onClick={handleClickOK} category="ghost">
+            <HvButton id="ok-confirmation" onClick={handleClickOK} category="ghost">
               {t("OK")}
             </HvButton>
-            <HvButton onClick={handleClose} autoFocus>
+            <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus>
               {t("cancelPopup")}
             </HvButton>
           </>

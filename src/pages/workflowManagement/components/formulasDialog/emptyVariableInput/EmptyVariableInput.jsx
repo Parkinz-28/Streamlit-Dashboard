@@ -45,6 +45,7 @@ const EmptyVariableInput = (props) => {
         {t("NoVariable")}
       </HvTypography>
       <HvButton
+        id="new-variable-btn"
         startIcon={<Add color={theme.hv.palette.accent.acce8} />}
         variant="secondary"
         className={classes.buttonStyles}

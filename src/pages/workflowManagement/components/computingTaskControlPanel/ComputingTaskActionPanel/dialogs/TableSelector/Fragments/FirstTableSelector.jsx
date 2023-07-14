@@ -144,7 +144,7 @@ export default function FirstTableSelector(props) {
         <>
           <div className={styling.displayItems}>
             <div className={styling.leftBase}>
-              <HvTypography className={styling.displayName}>
+              <HvTypography id={`${item.displayName}-label`} className={styling.displayName}>
                 {item.displayName}
               </HvTypography>
               <div style={{ visibility: "hidden" }}>
@@ -201,6 +201,7 @@ export default function FirstTableSelector(props) {
                   >
                     {/* <HvButton category="ghost" startIcon={<img src={ICONS.BIND} style={{ height: 32, width: 32}}/>}></HvButton> */}
                     <HvInput
+                      id="input-arrester-value"
                       type="text"
                       className={styling.inputStyle}
                       defaultValue={item?.value?.value}
