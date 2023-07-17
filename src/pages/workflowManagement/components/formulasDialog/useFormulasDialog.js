@@ -190,8 +190,8 @@ const useFormulasDialog = (props) => {
   const autobinfingForVariables = (variable,index)=>{
     if(variable.startsWith(SIPL) || variable.startsWith(LIPL)){
       const [variableName,nodeType] = variable.split(UNDER_SCORE); // A
-      if(props.requiredVariableDetails?.[nodeType+UNDER_SCORE+"Arrester"].length === 1){
-        let value = props.requiredVariableDetails?.[nodeType+UNDER_SCORE+"Arrester"];
+      if(props.requiredVariableDetails?.[nodeType+UNDER_SCORE+ARRESTER]?.length === 1){
+        let value = props.requiredVariableDetails?.[nodeType+UNDER_SCORE+ARRESTER];
         getTaskDetails({
           variables: {
             "objects": {
@@ -340,7 +340,7 @@ const useFormulasDialog = (props) => {
     props.setShowFormulaDialog(false);
     if(JSON.stringify(savedAliases) !== JSON.stringify(props.inputMetaData?.aliases)){
       if(Object.keys(savedAliases).length === 0){
-        Object.values(props.inputMetaData?.aliases).forEach((alias)=>{
+        Object.values(props.inputMetaData?.aliases || {}).forEach((alias)=>{
           getCanvasDetails.deleteEdgesFunction(alias?.sourceNodeId);
         })
        }
@@ -518,6 +518,7 @@ const useFormulasDialog = (props) => {
     });
     dispatch(resetFormulas());
     dispatch(makeFormDirty(true));
+    setTempData(initialTempData);
     props.setIsDirty(true);
   };
 
@@ -608,8 +609,15 @@ const useFormulasDialog = (props) => {
 
   const variableSuggestions = (val) => {
     if (typeof val !== STRING || val.trim() === "") return null;
-    const foundValues = [...suggestedVariables].filter(
-      (e) => e?.startsWith(val)
+    const availableVariables = formulaVariables.map((e) => { if(e?.name !== ""){
+      return e.name
+    }})
+    const foundValues = [...suggestedVariables].filter((variable) => {
+      if(!availableVariables.includes(variable)){
+        return variable
+      }
+    }).filter(
+      (variable) => variable?.startsWith(val)
     );
     if (foundValues.length === 0) return null;
     const sorted = [...foundValues].sort((a, b) => {
