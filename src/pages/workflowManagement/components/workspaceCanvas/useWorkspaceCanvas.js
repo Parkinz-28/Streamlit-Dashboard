@@ -729,7 +729,7 @@ const useWorkspaceCanvas = (props) => {
     };
 
     setnextNodeId(nextNodeId + 1);
-    let nodeId = nextNodeId.toString();
+    let nodeId = nextNodeId?.toString();
 
     const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
     const data = JSON.parse(

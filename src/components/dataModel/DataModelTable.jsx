@@ -32,6 +32,7 @@ import {
   OBJECT,
   MCP_CREEPAGE_GROUP_ID,
   CONFIG_TYPE,
+  AC_ARRESTOR_GROUP_ID,
 } from "../../core/constants";
 import { ICONS } from "../../assets/icons/icons";
 import { displayArrayToVector } from "core/utilities/misc";
@@ -124,9 +125,13 @@ function DataModelTable(props) {
     }
   };
 
-  const handleArresterBtnClick = () => {
-    generateArresterData();
-    dispatch(setToggleTableArresterWindow(true));
+  const handleArresterBtnClick = (page) => {
+    if(page === t("Arrester_Table_First_Step")){
+      dispatch(setToggleTableArresterWindow(false));
+    }else if(page === t("Arrester_Table_Second_Step")){
+      generateArresterData();
+      dispatch(setToggleTableArresterWindow(true));
+    }
     setOpenArrester(true);
   };
 
@@ -423,6 +428,7 @@ function DataModelTable(props) {
         ) : (
           parameter[parameter.valueKey] &&
           parameter[parameter.valueKey]?.ui_type === "Dropdown" && (
+            (parameter?.groupKey !== t('GENERAL_INPUTS') && AC_ARRESTOR_GROUP_ID.includes(props?.groupId)) && (parameter?.valueKey !== CONFIG_TYPE && MCP_CREEPAGE_GROUP_ID?.includes(props?.groupId))?
             <div
               className={
                 ((!Object.keys(parameter).includes("guiunit") &&
@@ -434,7 +440,6 @@ function DataModelTable(props) {
               <HvDropdown
                 id={parameter?.path?.split(".")[1] + "-dropdown2"}
                 singleSelectionToggle={false}
-                readOnly={parameter?.valueKey === CONFIG_TYPE && MCP_CREEPAGE_GROUP_ID?.includes(props?.groupId) }
                 disabled={
                   currentExecutingStatus ||
                   props.isProjectArchived ||
@@ -475,7 +480,42 @@ function DataModelTable(props) {
                 hasTooltips={true}
                 title={parameter[parameter.valueKey]?.value}
               />
-            </div>
+            </div> : 
+            <div
+                className={!AC_ARRESTOR_GROUP_ID.includes(props?.groupId) ? styling.configTypeDropdownMCPCreep:styling.textboxDropdownArrester}
+              >
+                <HvButton
+                          id={parameter?.path?.split(".")[1] + "-blueHighlightButton1"}
+                          category="ghost"
+                          className={`${
+                            ((parameter?.isArresterTable || parameter?.groupKey === t('GENERAL_INPUTS')) && AC_ARRESTOR_GROUP_ID.includes(props?.groupId)) &&
+                            (!isexcutionSuccessorFailed ||
+                              !currentExecutingStatus)
+                              ? styling.tableIconStyle
+                              : styling.tableIconDisabledStyle
+                          }`}
+                          startIcon={AC_ARRESTOR_GROUP_ID.includes(props?.groupId) && <img src={ICONS.BLUEARRESTERTABLE} />}
+                          readOnly={
+                            props.type === OUTPUT || props.isIntregrator
+                          }
+                          disabled={
+                            isexcutionSuccessorFailed || currentExecutingStatus
+                          }
+                          onClick={() => {
+                            parameter?.groupKey === t('GENERAL_INPUTS')? handleArresterBtnClick(t("Arrester_Table_First_Step")) : handleArresterBtnClick(t("Arrester_Table_Second_Step"))
+                          }}
+                          focusVisibleClassName={
+                            appStyles.bindingButtonShadowStyles
+                          }
+                ></HvButton>
+                    <HvTypography
+                      id={parameter?.path?.split(".")[1] + "-dropdownArrester"}
+                      nowrap={true}
+                      className={styling.dropdownArresterStyle}
+                    >
+                      {parameter?.guiunit ? parameter[parameter.valueKey]?.value + " " + parameter?.guiunit?.value : parameter[parameter.valueKey]?.value}
+                    </HvTypography>
+              </div>
           )
         )}
         {parameter?.value?.ui_type === "Textbox" && (
@@ -488,16 +528,16 @@ function DataModelTable(props) {
                     className={
                       props.aggregatorPanel || props.isIntregrator
                         ? styling.bindingBtnBorder
-                        : styling.bindingBtn
+                        :  (parameter?.groupKey === t('GENERAL_INPUTS') && AC_ARRESTOR_GROUP_ID.includes(props?.groupId)) ? styling.textboxDropdownArrester : styling.bindingBtn
                     }
                   >
                     {!props.isIntregrator &&
-                      (parameter?.isArresterTable ? (
+                      ((parameter?.isArresterTable || parameter?.groupKey === t('GENERAL_INPUTS')) && AC_ARRESTOR_GROUP_ID.includes(props?.groupId) ? (
                         <HvButton
                           id={parameter?.path?.split(".")[1] + "-button1"}
                           category="ghost"
                           className={`${
-                            parameter?.isArresterTable &&
+                            (parameter?.isArresterTable || parameter?.groupKey === t('GENERAL_INPUTS')) &&
                             (!isexcutionSuccessorFailed ||
                               !currentExecutingStatus)
                               ? styling.tableIconStyle
@@ -511,7 +551,7 @@ function DataModelTable(props) {
                             isexcutionSuccessorFailed || currentExecutingStatus
                           }
                           onClick={() => {
-                            handleArresterBtnClick();
+                            parameter?.groupKey === t('GENERAL_INPUTS')? handleArresterBtnClick(t("Arrester_Table_First_Step")) : handleArresterBtnClick(t("Arrester_Table_Second_Step"))
                           }}
                           focusVisibleClassName={
                             appStyles.bindingButtonShadowStyles
@@ -600,7 +640,7 @@ function DataModelTable(props) {
                               ? styling.modelInputStyleInt
                               : ""
                           } ${
-                            parameter?.isArresterTable ? styling.tableStyle : ""
+                            (parameter?.isArresterTable || parameter?.groupKey === t('GENERAL_INPUTS')) && AC_ARRESTOR_GROUP_ID.includes(props?.groupId) ? styling.tableStyle : ""
                           }`}
                           disableClear={true}
                           disabled={
@@ -608,7 +648,7 @@ function DataModelTable(props) {
                               ? true
                               : props.type !== OUTPUT &&
                                 parameter?.value !== null &&
-                                !parameter?.value?.isEnabled
+                                !parameter?.value?.isEnabled && (parameter?.groupKey !== t('GENERAL_INPUTS') && AC_ARRESTOR_GROUP_ID.includes(props?.groupId))
                           }
                           onChange={(e) => {
                             setTempText({
@@ -621,7 +661,7 @@ function DataModelTable(props) {
                           readOnly={
                             props.isIntregrator ||
                             isexcutionSuccessorFailed ||
-                            parameter?.isArresterTable
+                            ((parameter?.isArresterTable || parameter?.groupKey === t('GENERAL_INPUTS')) && AC_ARRESTOR_GROUP_ID.includes(props?.groupId))
                               ? true
                               : false
                           }
@@ -937,7 +977,7 @@ function DataModelTable(props) {
                 className={
                   props.aggregatorPanel
                     ? styling.dropdownPropertyAggre
-                    : styling.dropdownProperty
+                    : (parameter?.groupKey === t('GENERAL_INPUTS') && AC_ARRESTOR_GROUP_ID.includes(props?.groupId))? styling.dropdownArresterProperty : styling.dropdownProperty
                 }
               >
                 <HvDropdown
@@ -986,14 +1026,14 @@ function DataModelTable(props) {
                   hasTooltips={true}
                   disablePortal={false}
                   readOnly={
-                    props.isIntregrator || isexcutionSuccessorFailed
+                    props.isIntregrator || isexcutionSuccessorFailed || (parameter?.groupKey === t('GENERAL_INPUTS') && AC_ARRESTOR_GROUP_ID.includes(props?.groupId))
                       ? true
                       : false
                   }
                   disabled={
                     currentExecutingStatus || props.isProjectArchived
                       ? true
-                      : props.type !== OUTPUT && !parameter?.guiunit?.isEnabled
+                      : props.type !== OUTPUT && !parameter?.guiunit?.isEnabled && parameter?.groupKey !== t('GENERAL_INPUTS')
                   }
                 />
               </div>
@@ -1142,6 +1182,7 @@ function DataModelTable(props) {
         backgroundColor: theme.hv.palette.semantic.sema7,
       },
       backgroundColor: theme.hv.palette.semantic.sema7,
+      borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
     },
     tableIconDisabledStyle: {
       backgroundColor: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -1192,6 +1233,20 @@ function DataModelTable(props) {
       width: 100,
       borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     },
+    textboxDropdownArrester: {
+      height: 32,
+      width: 221,
+      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      background: theme.hv.palette.semantic.sema7,
+      display:'flex',
+      borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
+    },
+    configTypeDropdownMCPCreep: {
+      height: 32,
+      width: 221,
+      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      display:'flex'
+    },
     textboxUnitAgg: {
       width: 60,
       border: 0,
@@ -1231,6 +1286,12 @@ function DataModelTable(props) {
         marginLeft: theme.spacing(1),
         display: "flow-root",
       },
+    },
+    dropdownArresterStyle:{
+      position: 'relative',
+      top: '0.5rem',
+      marginLeft: 'auto',
+      right: '34px',
     },
     accordionContainerAggInt: {
       backgroundColor: `${theme.hv.palette.atmosphere.atmo6}`,
@@ -1519,6 +1580,15 @@ function DataModelTable(props) {
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       },
     },
+    dropdownArresterProperty: {
+      marginLeft: "0px",
+      width: 100,
+      "& .HvBaseDropdown-header": {
+        border: "none",
+        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        background:theme.hv.palette.semantic.sema7
+      },
+    },
     dropdownPropertyAggre: {
       marginLeft: "10px",
       width: 66,
@@ -1694,6 +1764,7 @@ function DataModelTable(props) {
         "& .HvBaseInput-inputRoot": {
           height: 32,
           backgroundColor: theme.hv.palette.semantic.sema7,
+          borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
         },
       },
     },
