@@ -177,6 +177,7 @@
   "FailedToRemove": "Failed to remove",
   "HasBeenRemovedFrom": "has been removed from",
   "From": "from",
+  "DOT" : ".",
   "RevokePermission": "Revoke this member permission?",
   "ArchivingViewer": "ASSIGN_APP_ROLES",
   "ViewArchivingBtn": "EDIT_PROJECT_STATUS",
@@ -370,7 +371,7 @@
   "SELECTATLEASTONEPARAMETER":"Select atleast one parameter",
   "ARRESTERTABLE":"Arrester Table",
   "NewDataAvailableTextAgg" : "New data available in Master Data Sheet - Update before publishing",
-  "DISALLOWEDNAME": "Name contains forbidden pattern - start with 'From' or ending with 'Out' is disallowed.",
+  "DISALLOWEDNAME": "Name contains forbidden pattern - start with 'From' or ending with 'Out' or anywhere '.' is disallowed.",
   "OUT": "out",
   "Success": "Success",
   "True/False":"True/False"
