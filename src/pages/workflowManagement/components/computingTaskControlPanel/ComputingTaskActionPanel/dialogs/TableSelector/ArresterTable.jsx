@@ -137,7 +137,7 @@ const ArresterTable = (props) => {
         </HvDialogTitle>
         <HvDialogContent className={styling.dialogContent}>
           {!toggleTableArresterWindow ? (
-            <FirstTableSelector taskID={props?.taskID} isProjectArchived = {props.isProjectArchived}/>
+            <FirstTableSelector setModelData={props.setModelData} modelData={props.modelData} setInputMetaData={props.setInputMetaData} inputMetaData={props.inputMetaData} workspaceId={props.workspaceId} nodes={props.nodes} taskID={props?.taskID} isProjectArchived = {props.isProjectArchived}/>
           ) : (
             <SecondTableSelector
               handleCurrentSharing={handleCurrentSharing}

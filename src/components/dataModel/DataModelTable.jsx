@@ -33,6 +33,8 @@ import {
   MCP_CREEPAGE_GROUP_ID,
   CONFIG_TYPE,
   AC_ARRESTOR_GROUP_ID,
+  UC,
+  CCOV
 } from "../../core/constants";
 import { ICONS } from "../../assets/icons/icons";
 import { displayArrayToVector } from "core/utilities/misc";
@@ -522,7 +524,7 @@ function DataModelTable(props) {
           <>
             {props.type !== OUTPUT ? (
               <>
-                {!hasBinding(parameter) ? (
+                {!hasBinding(parameter) || (parameter?.valueKey === UC || parameter?.valueKey === CCOV && parameter?.value?.isBinding) ? (
                   <div
                     id="bindingInDataModel"
                     className={
@@ -626,7 +628,7 @@ function DataModelTable(props) {
                               ? 
                                 orderSelectedObject(
                                 parameter?.value?.value)
-                              : displayArrayToVector(parameter?.value?.value)
+                              : parameter?.value?.isBinding ? resolveAlias(parameter?.value?.value, props.inputMetaData?.aliases) : displayArrayToVector(parameter?.value?.value)
                           }
                           defaultValue={
                             parameter.value.value_type === OBJECT
@@ -972,7 +974,8 @@ function DataModelTable(props) {
                   </HvTypography>
                 )}
               </div>
-            ) : (
+            ) :
+             (
               <div
                 className={
                   props.aggregatorPanel
@@ -1810,6 +1813,8 @@ function DataModelTable(props) {
       )}
       {openArrester && (
         <ArresterTable
+          workspaceId={props.workspaceId}
+          nodes={props.nodes}
           showArresterTable={openArrester}
           handleArresterTableDialogPopup={handleArresterTableDialogPopup}
           isProjectArchived={props.isProjectArchived}

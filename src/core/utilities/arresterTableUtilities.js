@@ -1,23 +1,29 @@
 import { AC_DC_ARRESTOR_GROUP_IDS, currentSharingParamkeys } from "core/constants";
+import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 //This function is to flatten the object
-export const flattenJSON = (modelData, isError) => {
+export const flattenJSON = (modelData,inputMetaDataAliases, isError) => {
   let res = {};
   Object.entries(modelData).forEach(element => {
-    if (typeof element[1] === 'object') {
-      if (element[1].hasOwnProperty('value')) {
-        if (element[1].isErrorMessages && element[1].isErrorMessages.length > 0) {
+    const [key, value] = element;
+    if (typeof value === 'object') {
+      if (value.hasOwnProperty('value')) {
+        if (value.isErrorMessages && value.isErrorMessages.length > 0) {
           isError = true;
           return;
         }
-        if (element[1]?.value?.value_type === 'float') {
-          res[element[0]] = { "value": Number.parseFloat(element[1]?.value?.value) };
+        if (value?.value?.value_type === 'float') {
+          if(value?.value.isBinding){
+            res[key] = { "value": resolveAlias(value?.value?.value, inputMetaDataAliases)};
+          } else{
+            res[key] = { "value": Number.parseFloat(value?.value?.value) };
+          }
         } else {
-          res[element[0]] = { "value": element[1]?.value?.value };
+          res[key] = { "value": value?.value?.value };
         }
       }
-      if (element[1].hasOwnProperty(element[0])) {
-        res[element[0]] = { "value": element[1]?.[element[0]]?.value };
+      if (value.hasOwnProperty(key)) {
+        res[key] = { "value": value?.[key]?.value };
       }
     }
   });

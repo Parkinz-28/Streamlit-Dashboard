@@ -121,7 +121,8 @@ function ComputingTaskControlPanelView(props) {
     displayFormulaDialogWindow,
     requiredVariableDetails,
     nodeStatus,
-    onGenerateTableClick
+    onGenerateTableClick,
+    setModelData
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -869,6 +870,8 @@ function ComputingTaskControlPanelView(props) {
       )}
       {showArresterTable && (
         <ArresterTable
+          workspaceId={props.workspaceId}
+          nodes={props.nodes}
           showArresterTable={showArresterTable}
           handleArresterTableDialogPopup={handleArresterTableDialogPopup}
           taskID={props.taskId}
@@ -876,6 +879,8 @@ function ComputingTaskControlPanelView(props) {
           setIsDirty={props.setIsDirty}
           setInputMetaData={setInputMetaData}
           inputMetaData={inputMetaData}
+          modelData={modelData}
+          setModelData={setModelData}
         />
       )}
       <SnackBarView

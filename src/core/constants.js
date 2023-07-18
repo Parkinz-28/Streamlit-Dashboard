@@ -339,4 +339,8 @@ export const OUTDATED = "Outdated";
 export const NAME = 'Name';
 export const GRIDSTAR_APP_INSIGHTS = 'GRIDSTAR_APP_INSIGHTS';
 export const COMPONENT_NAME = "Component Name";
-export const TEXT_NODE_FONT_SIZE = "textNodeFontSize"
+export const UC = "Uc";
+export const CCOV = "CCOV";
+export const TEXT_NODE_FONT_SIZE = "textNodeFontSize";
+export const AUX_DC_YP_ARRESTOR_GROUP_IDS = [8,15,14,11];
+
