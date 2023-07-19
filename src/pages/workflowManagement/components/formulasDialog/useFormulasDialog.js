@@ -50,7 +50,8 @@ import {
   AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS,
   SINGLE_SPACE,
   UNDER_SCORE,
-  ALIASES
+  ALIASES,
+  EMPTY_VALUE
 } from "core/constants";
 import {taskExecutionStatus } from 'core/enums';
 import { useTranslation } from "react-i18next";
@@ -631,7 +632,7 @@ const useFormulasDialog = (props) => {
     const tempExpressionData = tempData[key] && tempData[key].split(stringSplitRegex);
     const expressionInput = value.split(stringSplitRegex);
     expressionInput.forEach((e, index)=> {
-      if (tempExpressionData === undefined){
+      if (tempExpressionData === undefined || tempExpressionData === EMPTY_VALUE){
         return searchText = e
       }
       if (tempExpressionData && tempExpressionData[index] !== e){
