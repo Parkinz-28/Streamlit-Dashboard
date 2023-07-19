@@ -179,39 +179,49 @@ const DataBindingView = (props) => {
                 <HvGrid item xs={6}>
                   <HvLabel id="taskLabel" label={t("TaskMandatory")}>
                     <Controller
-                        name={BIND_TASK}
-                        control={control}
-                        render={({ field: { name } }) => (
-                          <HvDropdown
-                            maxHeight={250}
-                            name={name}
-                            id={"nodeTask"}
-                            classes= {{rootList: classes.rootDropdown}}
-                            values = {suggestionList.map((arr)=>{
+                      name={BIND_TASK}
+                      control={control}
+                      render={({ field: { name } }) => (
+                        <HvDropdown
+                          maxHeight={250}
+                          name={name}
+                          id={"nodeTask"}
+                          classes={{ rootList: classes.rootDropdown }}
+                          values={suggestionList
+                            .sort((a, b) =>
+                              a.label.localeCompare(b.label, "en", {
+                                numeric: true,
+                              })
+                            )
+                            .map((arr) => {
                               return {
                                 id: arr.id,
-                                label: <TaskControlIcon Status={arr?.status} label={arr?.label} />,
+                                label: (
+                                  <TaskControlIcon
+                                    Status={arr?.status}
+                                    label={arr?.label}
+                                  />
+                                ),
                                 taskId: arr?.taskId,
                                 status: arr?.status,
                                 groupID: arr?.groupID,
-                                selected: taskValue?.trim() === arr?.label?.trim(),
-                                searchValue: arr?.label.trim()
+                                selected:
+                                  taskValue?.trim() === arr?.label?.trim(),
+                                searchValue: arr?.label.trim(),
                               };
                             })}
-                            onChange = {handleTaskChange}
-                            status={parseStatus(name)}
-                            showSearch
-                            hasTooltips
-                            statusMessage={parseStatusMessage(name)}
-                          />
-                        )}
-                      />
+                          onChange={handleTaskChange}
+                          status={parseStatus(name)}
+                          showSearch
+                          hasTooltips
+                          statusMessage={parseStatusMessage(name)}
+                        />
+                      )}
+                    />
                   </HvLabel>
                 </HvGrid>
                 <HvGrid item xs={6}>
-                  <HvLabel
-                    id="parameterLabel"
-                    label={t("ParameterMandatory")}>
+                  <HvLabel id="parameterLabel" label={t("ParameterMandatory")}>
                     <Controller
                       name={BIND_PARAM}
                       control={control}
@@ -220,13 +230,13 @@ const DataBindingView = (props) => {
                           maxHeight={250}
                           name={name}
                           id={"taskParameter"}
-                          values = {suggestionParamList}
-                          onChange = {handleParamChange}
+                          values={suggestionParamList}
+                          onChange={handleParamChange}
                           status={parseStatus(name)}
                           showSearch
                           hasTooltips
                           statusMessage={parseStatusMessage(name)}
-                          classes= {{rootList: classes.rootDropdown}}
+                          classes={{ rootList: classes.rootDropdown }}
                         />
                       )}
                     />
