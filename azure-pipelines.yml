@@ -14,7 +14,7 @@ parameters:
   default: false
 
 - name: securityScan
-  displayName: Sonar & BlackDuck scan
+  displayName: SecurityScan
   type: boolean
   default: false
   
