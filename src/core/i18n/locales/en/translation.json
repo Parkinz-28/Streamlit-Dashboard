@@ -371,7 +371,7 @@
   "SELECTATLEASTONEPARAMETER":"Select atleast one parameter",
   "ARRESTERTABLE":"Arrester Table",
   "NewDataAvailableTextAgg" : "New data available in Master Data Sheet - Update before publishing",
-  "DISALLOWEDNAME": "Name contains forbidden pattern - start with 'From' or ending with 'Out' or anywhere '.' is disallowed.",
+  "DISALLOWEDNAME": "Name contains forbidden pattern - start with 'From' or ending with 'Out' or contain a period '.' is disallowed.",
   "OUT": "out",
   "Success": "Success",
   "True/False":"True/False"
