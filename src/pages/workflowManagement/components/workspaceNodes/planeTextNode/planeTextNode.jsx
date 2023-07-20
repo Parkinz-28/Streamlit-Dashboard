@@ -34,7 +34,6 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseInput-inputRootFocused": {
       border: "none",
       outline: "none",
-      boxShadow: "none",
     },
     "& .HvBaseInput-root:hover": {
       border: "none",
