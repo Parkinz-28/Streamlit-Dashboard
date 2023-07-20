@@ -177,7 +177,7 @@ const TaskNode = (props) => {
     handleKeyDown,
     setCheckRightClick,
     checkRightClick,
-    showBorder
+    showBorder,
   } = useTaskNode(props);
 
   const { t } = useTranslation();
@@ -236,14 +236,16 @@ const TaskNode = (props) => {
         props.selected ? classes.selectedExecutedMinMaxNode : ""
       } ${classes.nodeWrapper}`;
       break;
-    case (props?.data?.taskId === MMT_TASKID || arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
-      statusData?.task_instance_execution[0]?.execution_status === undefined &&  props?.data?.current_status === undefined:
+    case (props?.data?.taskId === MMT_TASKID ||
+      arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
+      statusData?.task_instance_execution[0]?.execution_status === undefined &&
+      props?.data?.current_status === undefined:
       className = `${classes.uninitializedStyle} ${
         props.selected ? classes.selectedExecutedMinMaxNode : ""
       } ${classes.nodeWrapper}`;
       break;
     case statusData?.task_instance_execution[0]?.execution_status ===
-    taskExecutionStatus.Draft &&
+      taskExecutionStatus.Draft &&
       arresterTaskIdExists(props?.data?.study_resource_group_id):
       className = `${classes.notExecutedStyle} ${
         props.selected ? classes.selectedNotExecutedNode : ""
@@ -274,18 +276,18 @@ const TaskNode = (props) => {
         selected={props.selected}
         onContextMenu={(e) => e.preventDefault()}
       >
-        {((!statusLoading &&
+        {!statusLoading &&
           statusData &&
           statusData?.task_instance_execution?.length > 0 &&
           statusData?.task_instance_execution[0]?.execution_status ===
-            TASK_STATUS_FAILED) &&
-          props.data.current_status === TASK_STATUS_FAILED) && (
-          <CurrentStep
-            className={classes.statusIcon}
-            onMouseLeave={handleClickInfoLeave}
-            onMouseOver={handleClickInfoEnter}
-          />
-        )}
+            TASK_STATUS_FAILED &&
+          props.data.current_status === TASK_STATUS_FAILED && (
+            <CurrentStep
+              className={classes.statusIcon}
+              onMouseLeave={handleClickInfoLeave}
+              onMouseOver={handleClickInfoEnter}
+            />
+          )}
         <Popper
           open={open}
           anchorEl={anchorEl}
@@ -317,9 +319,7 @@ const TaskNode = (props) => {
           taskExecutionStatus.Calculating && <Spinner />}
         <TaskNodeSvg
           className={classes.iconWrapper}
-          taskState={
-           statusData?.task_instance_execution[0]?.execution_status
-          }
+          taskState={statusData?.task_instance_execution[0]?.execution_status}
           size={
             statusData?.task_instance_execution[0]?.execution_status ===
             taskExecutionStatus.Calculating
@@ -344,27 +344,26 @@ const TaskNode = (props) => {
             border ? classes.inputBorder : classes.borderNone
           }`}
           value={text}
-          onContextMenu={(event) =>{
-            if(event.button === 2){
-              setCheckRightClick(true)
+          onContextMenu={(event) => {
+            if (event.button === 2) {
+              setCheckRightClick(true);
             } else {
-              setCheckRightClick(false)
+              setCheckRightClick(false);
             }
           }}
           placeholder={t("EnterLabel")}
           onClick={(e) => onClickEvnt(e)}
           onChange={(e) => {
-            setText(e.target.value.replace(/['".]/g, ''));
+            setText(e.target.value.replace(/['"]/g, ""));
           }}
           readOnly={disabled}
           onDoubleClick={() => onDoubleClick()}
           onKeyDown={(e) => handleKeyDown(e)}
           maxlength="49"
           onBlur={(e) => {
-            if(!checkRightClick){
-              onBlurhandler(e)
-            }
-            else return showBorder(false)
+            if (!checkRightClick) {
+              onBlurhandler(e);
+            } else return showBorder(false);
           }}
           rows={
             props?.data?.label?.length <= 16
