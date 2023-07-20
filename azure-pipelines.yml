@@ -13,11 +13,6 @@ parameters:
   type: boolean
   default: false
 
-- name: sonarscan
-  displayName: sonarscan
-  type: boolean
-  default: false
-
 - name: securityScan
   displayName: Sonar & BlackDuck scan
   type: boolean
@@ -67,7 +62,7 @@ stages:
               command: 'custom'
               customCommand: 'run build'
           - task: SonarCloudPrepare@1
-            condition: eq(${{ parameters.sonarscan }}, true)
+            condition: eq(${{ parameters.securityScan }}, true)
             inputs:
               SonarCloud: "Gridstar-SC"
               organization: "hesc1"
@@ -77,18 +72,18 @@ stages:
               cliProjectName: "GridStar"
               cliSources: "."
           - task: SonarCloudAnalyze@1
-            condition: eq(${{ parameters.sonarscan }}, true)
+            condition: eq(${{ parameters.securityScan }}, true)
           - task: SonarCloudPublish@1
-            condition: eq(${{ parameters.sonarscan }}, true)
+            condition: eq(${{ parameters.securityScan }}, true)
             inputs:
               pollingTimeoutSec: "300"
           - task: SynopsysDetectTask@8
-            condition: and(eq(${{ parameters.blackduck }}, true),eq(variables['build.SourceBranch'], 'refs/heads/dev'))
+            condition: and(eq(${{ parameters.securityScan }}, true),eq(variables['build.SourceBranch'], 'refs/heads/dev'))
             inputs:
               BlackDuckService: "Gridstar-Blackduck"
               DetectVersion: "latest"
           - task: Docker@0
-            condition: ne(${{ parameters.sonarscan }}, true)
+            condition: ne(${{ parameters.securityScan }}, true)
             displayName: 'Build an image'
             inputs:
               containerregistrytype: 'Azure Container Registry'
@@ -100,8 +95,7 @@ stages:
 
           - task: Docker@0
             displayName: 'push an image'
-            condition: and(succeeded(),ne(${{ parameters.sonarscan }}, true))
-            
+            condition: and(succeeded(),ne(${{ parameters.securityScan }}, true)) 
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
@@ -111,7 +105,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.sonarscan }}, true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
+        condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.securityScan }}, true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
         displayName: Deploy Job
         steps:
           - task: replacetokens@4
@@ -246,8 +240,7 @@ stages:
     variables: 
      - group: hvdcgridstar-test
     displayName: "Webapp SIT build"
-    condition: |
-      and(eq(${{ parameters.deploySIT }},true), eq(variables['build.sourceBranch'], 'refs/heads/release'))     
+    condition: eq(variables['build.sourceBranch'], 'refs/heads/release')  
     jobs:
       - job: Build
         displayName: "Build"
@@ -300,7 +293,7 @@ stages:
               DetectVersion: "latest"
         
           - task: Docker@0
-            condition: and(eq(${{ parameters.securityScan }})
+            condition: ne(${{ parameters.securityScan }}, true)
             displayName: 'Build an image'
             inputs:
               containerregistrytype: 'Azure Container Registry'
@@ -322,7 +315,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(), ne(${{ parameters.securityScan }}, true), eq(variables['build.sourceBranch'], 'refs/heads/release'))
+        condition: and(succeeded(), eq(${{ parameters.deploySIT }}, true), eq(variables['build.sourceBranch'], 'refs/heads/release'))
         steps:
           - task: replacetokens@4
             displayName: 'Replace values in yaml files'
