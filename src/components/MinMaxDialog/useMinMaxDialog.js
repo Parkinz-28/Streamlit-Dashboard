@@ -288,13 +288,16 @@ const useMinMaxDialog = (props) => {
         selectSubTaskChecked.length > 0 &&
         selectedParameter.length > 0
       ) {
-        getCanvasDetails.createEdgesFunction(selectSubTaskChecked, selectedParameter.length);
+        getCanvasDetails.createEdgesFunction(
+          selectSubTaskChecked,
+          selectedParameter.length
+        );
         handlePanel();
         props.closeDialog();
         setIsDirty(false);
         setTimeout(() => {
-          getCanvasDetails.handleSaveFunc()
-        },300)
+          props.handleSaveClick();
+        }, 300);
       }
     }
   };
@@ -346,7 +349,7 @@ const useMinMaxDialog = (props) => {
           modifiedGroup[key].checked
         ) {
           const getAllValue = {
-            name: key,
+            name: modifiedGroup[key].displayName,
             bindingPath: modifiedGroup[key].finalPath,
             description: modifiedGroup[key].description,
           };
