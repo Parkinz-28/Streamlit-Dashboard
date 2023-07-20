@@ -17,6 +17,11 @@ parameters:
   displayName: sonarscan
   type: boolean
   default: false
+
+- name: blackduck
+  displayName: blackduck
+  type: boolean
+  default: false
   
 pool:
   vmImage: ubuntu-latest
@@ -78,7 +83,7 @@ stages:
             inputs:
               pollingTimeoutSec: "300"
           - task: SynopsysDetectTask@8
-            condition: eq(${{ parameters.sonarscan }}, true)
+            condition: and(eq(${{ parameters.blackduck }}, true),eq(variables['build.SourceBranch'], 'refs/heads/dev'))
             inputs:
               BlackDuckService: "Gridstar-Blackduck"
               DetectVersion: "latest"
@@ -272,6 +277,28 @@ stages:
             inputs:
               command: 'custom'
               customCommand: 'run build'
+
+          - task: SonarCloudPrepare@1
+            condition: eq(${{ parameters.sonarscan }}, true)
+            inputs:
+              SonarCloud: "Gridstar-SC"
+              organization: "hesc1"
+              scannerMode: "CLI"
+              configMode: "manual"
+              cliProjectKey: "GridStar"
+              cliProjectName: "GridStar"
+              cliSources: "."
+          - task: SonarCloudAnalyze@1
+            condition: eq(${{ parameters.sonarscan }}, true)
+          - task: SonarCloudPublish@1
+            condition: eq(${{ parameters.sonarscan }}, true)
+            inputs:
+              pollingTimeoutSec: "300"
+          - task: SynopsysDetectTask@8
+            condition: and(eq(${{ parameters.blackduck }}, true),eq(variables['build.SourceBranch'], 'refs/heads/release'))
+            inputs:
+              BlackDuckService: "Gridstar-Blackduck"
+              DetectVersion: "latest"
         
           - task: Docker@0
             displayName: 'Build an image'
