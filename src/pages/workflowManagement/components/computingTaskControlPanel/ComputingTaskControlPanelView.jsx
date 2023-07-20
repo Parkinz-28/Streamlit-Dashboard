@@ -441,7 +441,7 @@ function ComputingTaskControlPanelView(props) {
                 />
               )}
               {props?.node?.data?.taskId === MCPCREEPAGE_ASYMMETRICAL_TASKID ||
-                props?.node?.data?.taskId === MCPCREEPAGE_SYMMETRICAL_TASKID ? (
+              props?.node?.data?.taskId === MCPCREEPAGE_SYMMETRICAL_TASKID ? (
                 <HvButton
                   onClick={() => handleCreepageVoltageSLD()}
                   variant="secondary"
@@ -506,7 +506,7 @@ function ComputingTaskControlPanelView(props) {
                   setNewCalculateButtonVisible={setNewCalculateButtonVisible}
                   handlePanelResponseData={handlePanelResponseData}
                   setIsLoading={setIsLoading}
-                  isProjectArchived ={props.isProjectArchived}
+                  isProjectArchived={props.isProjectArchived}
                   isDirty={props.isDirty}
                   studyResourceGroupId={
                     props?.node?.data?.study_resource_group_id
@@ -542,12 +542,16 @@ function ComputingTaskControlPanelView(props) {
           </HvContainer>
           {(props.taskId === MMT_TASKID ||
             arresterTaskIdExists(props?.node?.data?.study_resource_group_id)) &&
-          (!isLoading && (
-            ( nodeStatus === taskExecutionStatus.CopiedNotSaved && props?.node?.data?.current_status === taskExecutionStatus.Uninitialized ) || nodeStatus === taskExecutionStatus.Uninitialized || nodeStatus === taskExecutionStatus.NotSaved)) ? (
+          !isLoading &&
+          ((nodeStatus === taskExecutionStatus.CopiedNotSaved &&
+            props?.node?.data?.current_status ===
+              taskExecutionStatus.Uninitialized) ||
+            nodeStatus === taskExecutionStatus.Uninitialized ||
+            nodeStatus === taskExecutionStatus.NotSaved) ? (
             <div
               className={`${classes.buttonsWrapper} ${
                 panelToggle ? classes.buttonsHeight : classes.buttonsCenter
-                }`}
+              }`}
             >
               {(props.taskId === MMT_TASKID || modelData?.input === null) && (
                 <>
@@ -564,8 +568,8 @@ function ComputingTaskControlPanelView(props) {
                   >
                     {t("AddParameters")}
                   </HvButton>
-                </>)
-              }
+                </>
+              )}
               {arresterTaskIdExists(
                 props?.node?.data?.study_resource_group_id
               ) && (
@@ -612,8 +616,8 @@ function ComputingTaskControlPanelView(props) {
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
                     {!props.isProjectArchived &&
-                      isVectorValidationRequired &&
-                      props.taskId !== MMT_TASKID ? (
+                    isVectorValidationRequired &&
+                    props.taskId !== MMT_TASKID ? (
                       <HvButton
                         onClick={() => {
                           handleShowHideVectorGenerator(true);
@@ -631,7 +635,7 @@ function ComputingTaskControlPanelView(props) {
                                 opacity:
                                   executionStatus ===
                                     taskExecutionStatus.Success ||
-                                    !isVectorValidationRequired
+                                  !isVectorValidationRequired
                                     ? "0.4"
                                     : "1",
                               }}
@@ -649,8 +653,10 @@ function ComputingTaskControlPanelView(props) {
                     ) : (
                       ""
                     )}
-                    {!props.isProjectArchived && !loadingInOut &&
-                      isOtherEquipmentsOrPhVoltageTask && showFormulaIcon && (
+                    {!props.isProjectArchived &&
+                      !loadingInOut &&
+                      isOtherEquipmentsOrPhVoltageTask &&
+                      showFormulaIcon && (
                         <HvButton
                           id="formula-btn"
                           onClick={() => displayFormulaDialogWindow()}
@@ -659,26 +665,35 @@ function ComputingTaskControlPanelView(props) {
                             <img
                               src={
                                 executionStatus ===
-                                  taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Calculating ||
+                                  taskExecutionStatus.Success ||
+                                executionStatus ===
+                                  taskExecutionStatus.Calculating ||
                                 currentExecutingStatus
-                                  ? ICONS.FormulaIconDisabled : isFormulaGenerated ? ICONS.FORMULAICONEXECUTED
+                                  ? ICONS.FormulaIconDisabled
+                                  : isFormulaGenerated
+                                  ? ICONS.FORMULAICONEXECUTED
                                   : ICONS.FORMULAICON
                               }
                               className={classes.formulaButtonStyle}
                             />
                           }
                           disabled={
-                            executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Calculating ||
+                            executionStatus === taskExecutionStatus.Success ||
+                            executionStatus ===
+                              taskExecutionStatus.Calculating ||
                             currentExecutingStatus
                           }
-                          className={isFormulaGenerated && classes.formulaGeneratedStyles}
+                          className={
+                            isFormulaGenerated && classes.formulaGeneratedStyles
+                          }
                         >
                           {t("Formulas")}
                         </HvButton>
                       )}
-                    { !props.isProjectArchived && arresterTaskIdExists(
+                    {!props.isProjectArchived &&
+                      arresterTaskIdExists(
                         props?.node?.data?.study_resource_group_id
-                      ) &&(
+                      ) && (
                         <HvButton
                           variant="secondary"
                           startIcon={
@@ -739,7 +754,9 @@ function ComputingTaskControlPanelView(props) {
                       setInputMetaData={setInputMetaData}
                       inputMetaData={inputMetaData}
                       validateErrors={validateErrors}
-                      handleArresterTableDialogPopup={handleArresterTableDialogPopup}
+                      handleArresterTableDialogPopup={
+                        handleArresterTableDialogPopup
+                      }
                     />
                   ) : (
                     <HvLoading className={classes.loader} />
@@ -775,10 +792,10 @@ function ComputingTaskControlPanelView(props) {
                 </div>
                 <div className={classes.inputOutputContent}>
                   {executionStatus === taskExecutionStatus.Queued ||
-                    executionStatus === taskExecutionStatus.Calculating ||
-                    loadingInOut ||
-                    isLoading ||
-                    outputUpdate ? (
+                  executionStatus === taskExecutionStatus.Calculating ||
+                  loadingInOut ||
+                  isLoading ||
+                  outputUpdate ? (
                     <HvLoading className={classes.loader} />
                   ) : (
                     <DataModelTable
@@ -824,6 +841,7 @@ function ComputingTaskControlPanelView(props) {
           handleApiResponse={handleApiResponse}
           setIsMMTSubmit={setIsMMTSubmit}
           setIsLoading={setIsLoading}
+          handleSaveClick={props.handleSaveClick}
         />
       )}
 

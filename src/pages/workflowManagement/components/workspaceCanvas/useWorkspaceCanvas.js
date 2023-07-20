@@ -354,13 +354,12 @@ const useWorkspaceCanvas = (props) => {
         dispatch(deleteEdgesFunction(deleteNodeConnections));
         dispatch(discardDraftFunction(discardAllEdges));
         dispatch(handleEdgesOnEdit(handleEdgesOnEditDatabinding));
-        dispatch(handleSaveFunc(handleSaveClick))
-        dispatch(saveEdgesInStorage(saveEdgesToSessionStorage))
-        dispatch(getEdgesFromStorage(getEdgesArrayFromStorage))
+        dispatch(handleSaveFunc(handleSaveClick));
+        dispatch(saveEdgesInStorage(saveEdgesToSessionStorage));
+        dispatch(getEdgesFromStorage(getEdgesArrayFromStorage));
       });
 
       setnextNodeId(allTaskNodes.nextNodeId);
-
       const addCustom = allTaskNodes.nodes.map((element) => ({
         ...element,
         data: {
@@ -388,7 +387,6 @@ const useWorkspaceCanvas = (props) => {
       onRestore(newWorkSpaceObj);
     }
   }, [props.currentWorkspace.workspace_jsonb, reactFlowInstance]);
-
   useEffect(() => {
     if (textNodeId) {
       setNodes((nds) =>
@@ -437,7 +435,7 @@ const useWorkspaceCanvas = (props) => {
               setTaskNodeStatus,
               taskNodeStatus,
               copiedFrom: node?.data?.copiedFrom,
-              setOpenContext
+              setOpenContext,
             },
           };
         })
@@ -584,9 +582,7 @@ const useWorkspaceCanvas = (props) => {
 
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
-    if (
-      isDirty === true && isSelectedNode != node.id
-    ) {
+    if (isDirty === true && isSelectedNode != node.id) {
       let nodeHighlightArray = reactFlowInstance
         ?.getNodes()
         ?.map((e) =>
@@ -604,8 +600,7 @@ const useWorkspaceCanvas = (props) => {
         const selectedNode = nodes.find((i) => node.id === i.id);
         setNavigationNode(selectedNode);
       }
-    }
-    else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
+    } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
       let nodeHighlightArray = reactFlowInstance
         ?.getNodes()
         ?.map((e) =>
@@ -683,7 +678,7 @@ const useWorkspaceCanvas = (props) => {
             : { ...e, selected: false }
         );
       reactFlowInstance.setNodes(nodeHighlightArray);
-      setConfirmationDialog(true)
+      setConfirmationDialog(true);
     }
     if (workSpaceSliceInfo.saveDraftAggregator === true) {
       let nodeHighlightArray = reactFlowInstance
@@ -747,7 +742,10 @@ const useWorkspaceCanvas = (props) => {
       }
       //if dragged node type is already in the canvas this statement assign a counter value of the specifc type node and +1 for the new dragged node
       if (nodeData.data.taskName === data.task_name) {
-        if (nodeData.data?.taskNodeText?.trim() === undefined || nodeData.data?.taskNodeText?.trim() !== undefined) {
+        if (
+          nodeData.data?.taskNodeText?.trim() === undefined ||
+          nodeData.data?.taskNodeText?.trim() !== undefined
+        ) {
           counter = counter + 1;
           //here specific dragged task node last labels number will be pushed into the nodeLabelNumber array, it will create array of numbers for specific type task node
           if (nodeData.type === taskNodeTypes.task) {
@@ -755,7 +753,10 @@ const useWorkspaceCanvas = (props) => {
           }
         }
       }
-      if (nodeData.data?.taskNodeText?.trim() === data.task_name && nodeData.data?.taskNodeText?.trim() !== data.task_name) {
+      if (
+        nodeData.data?.taskNodeText?.trim() === data.task_name &&
+        nodeData.data?.taskNodeText?.trim() !== data.task_name
+      ) {
         counter = counter + 1;
         if (nodeData.type === taskNodeTypes.task) {
           getNumberFromLabel(nodeData.data.label, nodeLabelNumber);
@@ -794,8 +795,8 @@ const useWorkspaceCanvas = (props) => {
         data?.task_type === INTEGRATOR[1]
           ? taskNodeTypes.integrator
           : data?.task_type === AGGREGATOR[1]
-            ? taskNodeTypes.aggregator
-            : taskNodeTypes.task,
+          ? taskNodeTypes.aggregator
+          : taskNodeTypes.task,
       position,
       data: {
         label: `${data?.task_name} ${counter === 0 ? "" : counter}`,
