@@ -78,7 +78,7 @@ stages:
             inputs:
               pollingTimeoutSec: "300"
           - task: SynopsysDetectTask@8
-            condition: and(eq(${{ parameters.securityScan }}, true),eq(variables['build.SourceBranch'], 'refs/heads/dev'))
+            condition: eq(${{ parameters.securityScan }}, true)
             inputs:
               BlackDuckService: "Gridstar-Blackduck"
               DetectVersion: "latest"
@@ -287,7 +287,7 @@ stages:
             inputs:
               pollingTimeoutSec: "300"
           - task: SynopsysDetectTask@8
-            condition: and(eq(${{ parameters.securityScan }})
+            condition: eq(${{ parameters.securityScan }}, true)
             inputs:
               BlackDuckService: "Gridstar-Blackduck"
               DetectVersion: "latest"
