@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { GET_NODE_STATUS_ID } from "../../../../../core/services/dataService/workSpace/subscription.js";
 import { useSubscription } from "@apollo/client";
-import { CLICK_AWAY, NODE_TEXT } from "../../../../../core/constants";
+import { CLICK_AWAY, NODE_TEXT, DOT } from "../../../../../core/constants";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 
@@ -76,7 +76,7 @@ const useTaskNode = (props) => {
     } else if (
       text?.trim()?.toLowerCase()?.startsWith(t("From")) ||
       text?.trim()?.toLowerCase()?.endsWith(t("OUT")) ||
-      text?.trim()?.toLowerCase()?.match(t("DOT"))
+      text?.trim()?.toLowerCase()?.match(DOT)
     ) {
       if (initialText.trim() !== text.trim()) {
         isIntegratorDuplicateNode = true;

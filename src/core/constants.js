@@ -250,7 +250,9 @@ export let currentSharingParamkeys = [
   "CordCurrentSIPL",
   "energyFactor",
 ];
-export const SYMMETRICAL_ASYMMETRICAL_ARRESTER = [9, 10, 14, 15, 28, 27, 25 , 26, 17, 20 , 21, 18, 19, 16];
+export const SYMMETRICAL_ASYMMETRICAL_ARRESTER = [
+  9, 10, 14, 15, 28, 27, 25, 26, 17, 20, 21, 18, 19, 16,
+];
 export const VT_ASYMMETRICAL_ARRESTER = [22, 23];
 export const PREINSERTION_RESISTOR_TASKID = 29;
 export const CONVERTER_REACTOR_TASKID = 30;
@@ -267,10 +269,28 @@ export const CONVERTER_DC_BUS_TASKID = 40;
 export const DC_POLE_TASKID = 41;
 export const DC_CABLE_TERMINATION_TASKID = 42;
 export const PH_PH_VOLTAGE_TASKID = 43;
-export const OTHER_EQUIPMENTS_TASKIDS = [PREINSERTION_RESISTOR_TASKID, CONVERTER_REACTOR_TASKID, SMOOTHING_REACTOR_SYMMETRICAL_TASKID, SMOOTHING_REACTOR_ASYMMETRICAL_TASKID, SMOOTHING_REACTOR_NEUTRAL_TASKID, DC_DISCONNECTOR_POLES_TASKID, DC_DISCONNECTOR_NEUTRAL_TASKID, VALVE_ARM_TASKID];
-export const PH_VOLTAGE_TASKIDS = [PH_PH_VOLTAGE_TASKID, DC_CABLE_TERMINATION_TASKID, DC_POLE_TASKID, CONVERTER_DC_BUS_TASKID, CONVERTER_VALVE_BUS_TASKID, CONVERTER_AC_BUS_TASKID, AC_BUS_TASKID];
+export const OTHER_EQUIPMENTS_TASKIDS = [
+  PREINSERTION_RESISTOR_TASKID,
+  CONVERTER_REACTOR_TASKID,
+  SMOOTHING_REACTOR_SYMMETRICAL_TASKID,
+  SMOOTHING_REACTOR_ASYMMETRICAL_TASKID,
+  SMOOTHING_REACTOR_NEUTRAL_TASKID,
+  DC_DISCONNECTOR_POLES_TASKID,
+  DC_DISCONNECTOR_NEUTRAL_TASKID,
+  VALVE_ARM_TASKID,
+];
+export const PH_VOLTAGE_TASKIDS = [
+  PH_PH_VOLTAGE_TASKID,
+  DC_CABLE_TERMINATION_TASKID,
+  DC_POLE_TASKID,
+  CONVERTER_DC_BUS_TASKID,
+  CONVERTER_VALVE_BUS_TASKID,
+  CONVERTER_AC_BUS_TASKID,
+  AC_BUS_TASKID,
+];
 export const GETARRESTERTABLE_URL_ENDPOINT = "/ArresterTable";
-export const GETEXPORTTOCSV_URL_ENDPOINT = "/ExportParamInfoToCSV/ExportParamInfoToCSV";
+export const GETEXPORTTOCSV_URL_ENDPOINT =
+  "/ExportParamInfoToCSV/ExportParamInfoToCSV";
 export const FORMULA_VALUE_TOOLTIP = 8;
 export const MIN_CHAR_INPUT_LIMIT_DMT = 14;
 export const MIN_CHAR_OUTPUT_LIMIT_DMT = 20;
@@ -285,8 +305,8 @@ export const ENTER_VARIABLE_NAME = "Enter Variable Name";
 export const SQUARE_BRACKET_START = "[";
 export const SQUARE_BRACKET_END = "]";
 export const TILDE = "~";
-export const MISSING_VARIABLE = "Missing variable"
-export const INVALID_SYNTAX = "Invalid syntax"
+export const MISSING_VARIABLE = "Missing variable";
+export const INVALID_SYNTAX = "Invalid syntax";
 export const INTAGGNODE = "intAggNode";
 export const STUDY_MCP = "MCP";
 export const LEFT = "left";
@@ -297,37 +317,75 @@ export const SQRT_KEYWORD = "sqrt";
 export const ARRESTER_ASYMMETRICAL = "ASYMMETRICAL";
 export const ARRESTER_SYMMETRICAL = "SYMMETRICAL";
 export const CONFIG_TYPE = "ConfigType";
-export const ENTER_EXPRESSION_NAME = "Enter Expression Name"
+export const ENTER_EXPRESSION_NAME = "Enter Expression Name";
 export const AC_DC_ARRESTOR_GROUP_IDS = [5, 6];
 export const OTHER_EQUIPMENTS_PH_PH_GROUP_IDS = [7, 8];
-export const MCP_CREEPAGE_GROUP_ID = [4]
-export const AC_ARRESTOR_GROUP_ID = [5]
-export const AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS = [...AC_DC_ARRESTOR_GROUP_IDS, ...MCP_CREEPAGE_GROUP_ID]
+export const MCP_CREEPAGE_GROUP_ID = [4];
+export const AC_ARRESTOR_GROUP_ID = [5];
+export const AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS = [
+  ...AC_DC_ARRESTOR_GROUP_IDS,
+  ...MCP_CREEPAGE_GROUP_ID,
+];
 export const EMPTY = "empty";
 export const BASED = "based";
-export const AGGREGATOR = ['aggregator', 'Aggregator'];
-export const INTEGRATOR = ['integrator', 'Integrator'];
+export const AGGREGATOR = ["aggregator", "Aggregator"];
+export const INTEGRATOR = ["integrator", "Integrator"];
 export const ARRESTER_TYPE = "Arrester Type";
 export const PRELIMINARY = "Preliminary";
 export const APPROVED = "Approved";
 export const DRAFT_PUBLISH = "Draft";
 export const OVERRIDE = "override";
 export const CUSTOM = "Custom";
-export const PIPE = "|"
-export const COMMA = ","
+export const PIPE = "|";
+export const COMMA = ",";
 export const SIPLANDLIPLINITIALSTATE = {
   formula: null,
   value: null,
   errors: null,
-}
-export const TARGETUNITVALUE = 'targetUnitValue';
+};
+export const TARGETUNITVALUE = "targetUnitValue";
 export const UNIT_CONVERSION = "unit_conversion";
 export const NULL_BINDING = "Data binding values missing";
 export const INVALID_VARIABLE_NAME = "Invalid variable name";
-export const COMMON_CREEPAGE_PARAMETERS = ["COV_A","CCOV_CB","CCOV_DB","COV_R","fi","Ucpeak","Uvpeak","UDCpeakripple"];
-export const ARRESTER = "Arrester"
-export const MCP_SYMMETRICAL_PARAMETERS = ["COV_Ys","COV_V","COV_T","COV_A","CCOV_CB","CCOV_DB","COV_R","fi","Ucpeak","Uvpeak","UDCpeakripple"];
-export const MCP_ASYMMETRICAL_PARAMETERS = ["CCOV_E","CCOV_EL","CCOV_EM","CCOV_T","CCOV_V","COV_A","CCOV_CB","CCOV_DB","COV_R","fi","Ucpeak","Uvpeak","UDCpeakripple"];
+export const COMMON_CREEPAGE_PARAMETERS = [
+  "COV_A",
+  "CCOV_CB",
+  "CCOV_DB",
+  "COV_R",
+  "fi",
+  "Ucpeak",
+  "Uvpeak",
+  "UDCpeakripple",
+];
+export const ARRESTER = "Arrester";
+export const MCP_SYMMETRICAL_PARAMETERS = [
+  "COV_Ys",
+  "COV_V",
+  "COV_T",
+  "COV_A",
+  "CCOV_CB",
+  "CCOV_DB",
+  "COV_R",
+  "fi",
+  "Ucpeak",
+  "Uvpeak",
+  "UDCpeakripple",
+];
+export const MCP_ASYMMETRICAL_PARAMETERS = [
+  "CCOV_E",
+  "CCOV_EL",
+  "CCOV_EM",
+  "CCOV_T",
+  "CCOV_V",
+  "COV_A",
+  "CCOV_CB",
+  "CCOV_DB",
+  "COV_R",
+  "fi",
+  "Ucpeak",
+  "Uvpeak",
+  "UDCpeakripple",
+];
 export const MCP_CREEPAGE_SYMMETRICAL = "MCP Creepage Calc Symmetrical";
 export const MCP_CREEPAGE_ASYMMETRICAL = "MCP Creepage Calc Asymmetrical";
 export const REQUIRED = "Required";
@@ -336,4 +394,5 @@ export const SINGLE_SPACE = " ";
 export const UNDER_SCORE = "_";
 export const CURRENT = "Current";
 export const OUTDATED = "Outdated";
-export const NAME = 'Name'
+export const NAME = "Name";
+export const DOT = ".";
