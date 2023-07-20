@@ -365,7 +365,6 @@ const useWorkspaceCanvas = (props) => {
       });
 
       setnextNodeId(allTaskNodes.nextNodeId);
-
       const addCustom = allTaskNodes.nodes.map((element) => ({
         ...element,
         data: {
@@ -393,7 +392,6 @@ const useWorkspaceCanvas = (props) => {
       onRestore(newWorkSpaceObj);
     }
   }, [props.currentWorkspace.workspace_jsonb, reactFlowInstance]);
-
   useEffect(() => {
     if (textNodeId) {
       setNodes((nds) =>

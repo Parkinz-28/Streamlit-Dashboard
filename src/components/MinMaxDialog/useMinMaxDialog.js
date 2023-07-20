@@ -293,7 +293,7 @@ const useMinMaxDialog = (props) => {
         props.closeDialog();
         setIsDirty(false);
         setTimeout(() => {
-          getCanvasDetails.handleSaveFunc()
+          props.handleSaveClick();
         },300)
       }
     }
@@ -346,7 +346,7 @@ const useMinMaxDialog = (props) => {
           modifiedGroup[key].checked
         ) {
           const getAllValue = {
-            name: key,
+            name: modifiedGroup[key].displayName,
             bindingPath: modifiedGroup[key].finalPath,
             description: modifiedGroup[key].description,
           };
@@ -361,7 +361,7 @@ const useMinMaxDialog = (props) => {
   const taskIds = selectSubTask.map((getTaskId) => getTaskId.taskid);
   const Label = selectSubTask.map((getLabel) => getLabel.label);
   const selectedParameters = getSelectedData(parameter);
-
+  
   const payload = {
     taskId: props.taskId,
     workspaceId: props.workspaceId,

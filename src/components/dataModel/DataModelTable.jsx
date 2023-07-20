@@ -715,7 +715,7 @@ function DataModelTable(props) {
                           : styling.bindingStyle,
                       ]} ${props.isIntregrator ? styling.bindingStyleInt : ""}`}
                     >
-                      <HvOverflowTooltip data={boundedValue(parameter)} />
+                      <HvOverflowTooltip placement="right-end" data={boundedValue(parameter)} />
                     </HvTypography>
                   </div>
                 ) : !parameter?.value?.isFormulaGenerated ? (
