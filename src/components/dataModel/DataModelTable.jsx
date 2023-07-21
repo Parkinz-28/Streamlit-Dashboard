@@ -612,7 +612,7 @@ function DataModelTable(props) {
                             </HvTypography>
                           ) : (
                             <HvTypography>
-                              {parameter?.value?.value}
+                              {handleOutputValues(parameter?.value?.value)}
                             </HvTypography>
                           )
                         ) : (
