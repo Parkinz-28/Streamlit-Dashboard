@@ -20,10 +20,13 @@ import {
   BIND_TASK,
   BIND_PARAM,
   BIND_VALUE,
-  EMPTY_VAL
+  EMPTY_VAL,
+  MMT_TASKID
 } from "../../../core/constants";
 import SnackBarView from "../../snackBar/SnackBarView";
 import { INFINITY } from "../../../core/constants";
+import { taskExecutionStatus } from "core/enums";
+import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -194,6 +197,9 @@ const DataBindingView = (props) => {
                               })
                             )
                             .map((arr) => {
+                              let isDisabled = (arr?.status === taskExecutionStatus.Uninitialized || 
+                                ((arr?.status === taskExecutionStatus.NotSaved || arr?.status === undefined) &&
+                                  (arresterTaskIdExists(arr?.groupID) || arr?.taskId == MMT_TASKID))) ? true : false;
                               return {
                                 id: arr.id,
                                 label: (
@@ -208,6 +214,7 @@ const DataBindingView = (props) => {
                                 selected:
                                   taskValue?.trim() === arr?.label?.trim(),
                                 searchValue: arr?.label.trim(),
+                                disabled: isDisabled
                               };
                             })}
                           onChange={handleTaskChange}

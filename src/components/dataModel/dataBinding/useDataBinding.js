@@ -227,7 +227,6 @@ const useDataBinding = (props) => {
             fetchPolicy: 'network-only'
           }).then((res) => {
             let outputData = {};
-            if (((res.data.get_task_instance_data[0].current_status !== taskExecutionStatus.Uninitialized || res.data.get_task_instance_data[0].current_status !== taskExecutionStatus.NotSaved) && !arresterTaskIdExists(slectedTaskData.groupID)) || ((res.data.get_task_instance_data[0].current_status === taskExecutionStatus.Draft || res.data.get_task_instance_data[0].current_status === taskExecutionStatus.Success) && arresterTaskIdExists(slectedTaskData.groupID))) {
               let taskName = taskValue;
               setValue(BIND_TASK, taskValue)
               setTaskName(taskName);
@@ -278,7 +277,6 @@ const useDataBinding = (props) => {
                 setValue("targetUnitValue", props?.bindingItemData?.value?.unit_conversion?.operand);
                 setIsEditBinding(null);
               }
-            }
           }).catch(err => {
             setParamValue("");
             setTargetValue(t("BoundDataMsg"));
