@@ -402,3 +402,6 @@ export const CCOV = "CCOV";
 export const TEXT_NODE_FONT_SIZE = "textNodeFontSize";
 export const AUX_DC_YP_ARRESTOR_GROUP_IDS = [8, 15, 14, 11];
 export const DOT = ".";
+export const EVENTS = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', "click", "load"];
+export const SESSION_EXPIRY_DURATION = 60;
+export const MILLI_SECONDS = 1000;

@@ -147,17 +147,20 @@ const useWorkspaceCanvas = (props) => {
   const [clicked, setClicked] = useState(initialClickedData);
   const [openIntregtorDrawer, setOpenIntregtorDrawer] = useState(false);
   const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
+  const isLoggingOutInfo = useSelector((appSlice)=>appSlice.appPrivileges.isLoggingOut)
   const theme = useTheme();
 
   useEffect(() => {
-    if (isDirty || !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
-      window.addEventListener("beforeunload", handleLeavePage);
-    }
+    if (!isLoggingOutInfo) {
+      if (isDirty || !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
+        window.addEventListener("beforeunload", handleLeavePage);
+      }
 
-    return () => {
-      window.removeEventListener("beforeunload", handleLeavePage);
-    };
-  }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot]);
+      return () => {
+        window.removeEventListener("beforeunload", handleLeavePage);
+      };
+    }
+  }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot, isLoggingOutInfo]);
 
   // function to check for dirty and display popup when user tries to refresh page
   const handleLeavePage = (e) => {
