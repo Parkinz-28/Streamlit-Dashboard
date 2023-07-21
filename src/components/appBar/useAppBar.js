@@ -9,9 +9,12 @@ import { useDispatch } from 'react-redux';
 import { setProjectIconClick, setWorkSpaceMsg } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { GET_PROJECT_SELECTED_STUDIES, GET_WORKSPACE_DETAIL, GET_PROJECT_NAME } from "../../core/services/dataService/workSpace/queries";
-import { CLICK_AWAY, SUCCESS, ERROR } from "../../core/constants";
+import { CLICK_AWAY, SUCCESS, ERROR, EVENTS, SESSION_EXPIRY_DURATION } from "../../core/constants";
 import { useTranslation } from "react-i18next";
 import { workspaceStageType } from "../../core/enums";
+import { minutesDiff } from "core/utilities/dateFormatUtilities";
+import { setLogOutState } from "app/appSlice";
+
 const useAppBar = () => {
   const { t } = useTranslation();
   const location = useLocation();
@@ -39,6 +42,25 @@ const useAppBar = () => {
       project_id: param[2]
     }
   });
+
+  let currentTime = new Date();
+  let logOutTimer = currentTime;
+  const resetTimer = () => {
+    currentTime = new Date();
+    logOutTimer = new Date();
+  }
+
+  EVENTS.forEach(function(name) {
+  document.addEventListener(name, resetTimer, true);
+  });
+  
+  setInterval(() => {
+    currentTime = new Date();
+    if (minutesDiff(currentTime, logOutTimer) >= SESSION_EXPIRY_DURATION) {
+      dispatch(setLogOutState(true))
+      onLogout();
+    }
+  }, 1000);
   /**
    * Redirect to home page
    */
