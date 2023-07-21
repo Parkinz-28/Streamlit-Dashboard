@@ -28,6 +28,10 @@ import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
 import { AMPERSAND } from "core/constants";
 import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import {
+  RemoveDOMElement,
+  RemoveMetaChar,
+} from "core/utilities/regex";
 const useStyles = makeStyles((theme) => ({
   displayFirstTable: {
     display: "flex",
@@ -305,7 +309,7 @@ export default function FirstTableSelector(props) {
                           onBlur={(e) => {
                             updateValuetoJSON(
                               item?.groupKey,
-                              e.target.value,
+                              e.target.value.replace(RemoveDOMElement, "").replace(RemoveMetaChar, ""),
                               "value",
                               index
                             );
