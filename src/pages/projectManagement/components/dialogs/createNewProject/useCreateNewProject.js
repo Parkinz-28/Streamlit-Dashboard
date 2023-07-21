@@ -300,7 +300,7 @@ const useCreateNewProject = (props) => {
     });
     const newStations = newfilteredStation.map((item) => {
       return {
-        station_name: item.stationName,
+        station_name: item.stationName.replace(RemoveDOMElement, "").replace(RemoveMetaChar, ""),
         country_name: item.stationCountry,
       };
     });
@@ -319,7 +319,7 @@ const useCreateNewProject = (props) => {
     });
     const newStations = newfilteredStation.map((item) => {
       return {
-        station_name: item.stationName,
+        station_name: item.stationName.replace(RemoveDOMElement, "").replace(RemoveMetaChar, ""),
         country_name: item.stationCountry,
         project_id: props.projectId,
       };

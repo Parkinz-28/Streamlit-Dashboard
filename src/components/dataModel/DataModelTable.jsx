@@ -48,6 +48,10 @@ import { useSelector, useDispatch } from "react-redux";
 import ArresterTable from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
 import { setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
+import {
+  RemoveDOMElement,
+  RemoveMetaChar,
+} from "core/utilities/regex";
 
 function DataModelTable(props) {
   const { t } = useTranslation();
@@ -623,7 +627,7 @@ function DataModelTable(props) {
                               : false
                           }
                           onBlur={(e) => {
-                            const value = e.target.value.trim();
+                            const value = e.target.value.trim().replace(RemoveDOMElement, "").replace(RemoveMetaChar, "");
                             setTempText({});
                             updateValue(
                               value,

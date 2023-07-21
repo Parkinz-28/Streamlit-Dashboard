@@ -16,6 +16,10 @@ import {
   NAME,
   SYMMETRICAL_ASYMMETRICAL_ARRESTER
 } from "core/constants";
+import {
+  RemoveDOMElement,
+  RemoveMetaChar,
+} from "core/utilities/regex";
 
 const useStyles = makeStyles((theme) => ({
   displayFirstTable: {
@@ -210,7 +214,7 @@ export default function FirstTableSelector(props) {
                       onBlur={(e) => {
                         updateValuetoJSON(
                           item?.groupKey,
-                          e.target.value,
+                          e.target.value.replace(RemoveDOMElement, "").replace(RemoveMetaChar, ""),
                           "value",
                           index
                         );

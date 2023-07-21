@@ -2,6 +2,9 @@
   "name": "gridstar",
   "version": "0.1.0",
   "private": true,
+  "devDependencies": {
+    "react-scripts": "5.0.1"
+  },
   "dependencies": {
     "@apollo/client": "^3.6.9",
     "@apollo/react-hooks": "^4.0.0",
@@ -35,7 +38,6 @@
     "react-json-logic": "^2.1.0",
     "react-redux": "^8.0.4",
     "react-router-dom": "6.11.2",
-    "react-scripts": "5.0.1",
     "reactflow": "^11.3.3",
     "styled-components": "^5.3.5",
     "uuid": "^9.0.0",
