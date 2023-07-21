@@ -214,7 +214,7 @@ export default function FirstTableSelector(props) {
                       onBlur={(e) => {
                         updateValuetoJSON(
                           item?.groupKey,
-                          e.target.value.replace(RemoveDOMElement, "").replace(RemoveMetaChar, ""),
+                          e.target.value,
                           "value",
                           index
                         );

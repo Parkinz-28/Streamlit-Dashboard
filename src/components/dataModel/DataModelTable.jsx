@@ -627,7 +627,7 @@ function DataModelTable(props) {
                               : false
                           }
                           onBlur={(e) => {
-                            const value = e.target.value.trim().replace(RemoveDOMElement, "").replace(RemoveMetaChar, "");
+                            const value = e.target.value.trim();
                             setTempText({});
                             updateValue(
                               value,
