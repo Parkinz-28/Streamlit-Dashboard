@@ -28,6 +28,7 @@ import {
   AGGREGATOR,
   INTEGRATOR,
   BIND_TASK,
+  TEXT_NODE_FONT_SIZE
 } from "../../../../core/constants";
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -377,6 +378,7 @@ const useWorkspaceCanvas = (props) => {
           setTaskNodeId,
           setTaskNodeStatus,
           isProjectArchived: props.isProjectArchived,
+          ispublished:props.isPublished
         },
       }));
 
@@ -1453,7 +1455,11 @@ const useWorkspaceCanvas = (props) => {
           setAddText(false);
         }
         if (ref.current && !ref.current.contains(event.target) && !NodeType) {
-          setAnchorEl(false);
+          let className = event?.target?.className.split(" ")
+          let filteredClasses = className.filter((data) => data === TEXT_NODE_FONT_SIZE)
+          if (filteredClasses.length === 0) {
+            setAnchorEl(false);
+          }
         }
       }
       document.addEventListener("mousedown", handleClickOutside);
