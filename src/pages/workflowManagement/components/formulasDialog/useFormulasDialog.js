@@ -136,8 +136,10 @@ const useFormulasDialog = (props) => {
   const [savedAliases,setSavedAliases] = useState({});
 
   useEffect(()=>{
-    if(!openDataBindingPopup){
-    setIsFormulaBinding(false);
+    //opening the modal will save the edges to session storage
+    getCanvasDetails?.saveEdgesInStorage()
+    if (!openDataBindingPopup) {
+      setIsFormulaBinding(false);
     }
   },[openDataBindingPopup]);
 
@@ -511,12 +513,40 @@ const useFormulasDialog = (props) => {
   };
 
   const clearAllClickHandler = () => {
-    formulaVariables.forEach((formula)=>{
-      if(formula?.value.toString().includes(ALIAS_START)){
-        const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
-        deleteAlieseJsonData(ALIASES, formula?.value, props.inputMetaData, deleteEdgesFunction);
+
+    let allNodeIds = []
+    let AllKeys = []
+    let path = ALIASES
+    let multipleBinding = true
+    // code for getting node aliases from metadata
+    let inputMetaDataCopy = { ...props.inputMetaData };
+
+    path = path?.split(".");
+    for (let i = 0; i < path.length; i++) {
+      const key = path[i];
+
+      if (!inputMetaDataCopy.hasOwnProperty(key)) {
+        inputMetaDataCopy[key] = {};
+      }
+      inputMetaDataCopy = inputMetaDataCopy[key];
+    }
+
+    formulaVariables.forEach((formula) => {
+      if (formula?.value.toString().includes(ALIAS_START)) {
+        AllKeys.push(formula?.value.replace("[[", "").replace("]]", ""));
+        deleteAlieseJsonData(ALIASES, formula?.value, inputMetaDataCopy, multipleBinding);
       }
     });
+    // here with the help of aliases we can get node id
+    for (const key of AllKeys) {
+      if (inputMetaDataCopy.hasOwnProperty(key)) {
+        let sourceId = inputMetaDataCopy[key].sourceNodeId;
+        allNodeIds.push(sourceId);
+      }
+    }
+    const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
+    deleteEdgesFunction(allNodeIds)
+
     dispatch(resetFormulas());
     dispatch(makeFormDirty(true));
     setTempData(initialTempData);
