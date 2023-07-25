@@ -8,7 +8,8 @@ import {
   HvLabel,
   HvGrid,
   HvInput,
-  HvDropdown
+  HvDropdown,
+  HvLoading
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import useDataBinding from "./useDataBinding";
@@ -111,6 +112,10 @@ const useStyles = makeStyles((theme) => ({
     "& .HvListItem-root": {
       padding: 5
     }
+  },
+  loader:{
+    width: 760,
+    height: 385
   }
 }));
 
@@ -142,6 +147,7 @@ const DataBindingView = (props) => {
     variant,
     snackMessage,
     setTargetUnit,
+    isTaskLoading
   } = useDataBinding(props);
 
   const TaskControlIcon = ({ Status, label }) => {
@@ -166,6 +172,7 @@ const DataBindingView = (props) => {
       >
         {`${t("BindingTitle")}${props.title}`}
       </HvDialogTitle>
+      {isTaskLoading ? <HvLoading className={classes.loader} /> :
       <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
         <HvDialogContent className={classes.contentStyle}>
           <div className={classes.unitConversionStyle}>
@@ -392,7 +399,7 @@ const DataBindingView = (props) => {
             {t("SubmitBtnLabel")}
           </HvButton>
         </HvDialogActions>
-      </form>
+      </form> }
       <SnackBarView
         openSnack={openSnack}
         handleSnackClose={handleSnackClose}
