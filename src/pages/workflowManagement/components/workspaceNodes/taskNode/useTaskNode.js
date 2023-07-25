@@ -76,7 +76,7 @@ const useTaskNode = (props) => {
     } else if (
       text?.trim()?.toLowerCase()?.startsWith(t("From")) ||
       text?.trim()?.toLowerCase()?.endsWith(t("OUT")) ||
-      text?.trim()?.toLowerCase()?.endsWith(DOT)
+      text?.trim()?.toLowerCase()?.includes(DOT)
     ) {
       if (initialText.trim() !== text.trim()) {
         isIntegratorDuplicateNode = true;
