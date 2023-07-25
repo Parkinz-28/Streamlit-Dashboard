@@ -362,9 +362,9 @@ const useFormulasDialog = (props) => {
     }
     dispatch(resetFormulas());
   };
-  const verifyAllInputs = () => {
-    formulaVariables.map((e, index) => {
-      let errorMessage = validateVariableName(e.name, index, formulaVariables,suggestedVariables,masterVariables);
+  const verifyAllInputs = (formulaVariable) => {
+    formulaVariable.map((e, index) => {
+      let errorMessage = validateVariableName(e.name, index, formulaVariable,suggestedVariables,masterVariables);
       dispatch(updateVariableNameError({ errorMessage, index }));
     });
   };
@@ -466,7 +466,7 @@ const useFormulasDialog = (props) => {
               })
             ))
             if (verifyVariableError || expressionErrorArray.length > 0) {
-              verifyAllInputs();
+              verifyAllInputs(formulaVariables);
             } else {
               const updatedFormulaData = {
                 variables: formulaVariables,
@@ -507,6 +507,7 @@ const useFormulasDialog = (props) => {
     dispatch(
       updateDeletedVariableName([...formulaVariables].splice(index, 1).pop())
     );
+    verifyAllInputs(formulaVariablesDuplicate)
     props.setIsDirty(true);
   };
 
@@ -706,7 +707,7 @@ const useFormulasDialog = (props) => {
   };
 
   const variableNameOnBlurHandler = (value, index) => {
-    verifyAllInputs();
+    verifyAllInputs(formulaVariables);
     let errorMessage = validateVariableName(value, index, formulaVariables,suggestedVariables,masterVariables);
     if(formulaVariables[index]?.value === "" && !errorMessage){
       autobinfingForVariables(value,index)
