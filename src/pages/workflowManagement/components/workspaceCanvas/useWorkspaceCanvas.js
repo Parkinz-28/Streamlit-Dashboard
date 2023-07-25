@@ -379,7 +379,7 @@ const useWorkspaceCanvas = (props) => {
           setTaskNodeId,
           setTaskNodeStatus,
           isProjectArchived: props.isProjectArchived,
-          ispublished:props.isPublished
+          isPublished:props.isPublished
         },
       }));
 

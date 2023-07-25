@@ -94,7 +94,7 @@ const PlaneTextNode = (props) => {
     <React.Fragment>
       <HvTextArea
         id="textArea"
-        disabled={props?.data?.textValue==="" && props?.data?.ispublished }
+        disabled={props?.data?.textValue==="" && props?.data?.isPublished }
         placeholder={t("AddText")}
         readOnly={props.data.isProjectArchived ? true : editText}
         inputRef={inputRef}
