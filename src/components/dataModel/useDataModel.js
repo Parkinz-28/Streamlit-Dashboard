@@ -388,7 +388,8 @@ const useDataModel = (props) => {
     const result = sourceNodePathName(item);
     const aliaseData = getAliasesData(item?.value?.value, props.inputMetaData);
     let errorPathIndex = pageErrorNodes.indexOf(errorPath);
-    if (aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL || aliaseData?.sourceValue === null) {
+    let isRequired = item?.value?.validation_rules?.find(rule => rule.type === REQUIRED);
+    if ((aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL || aliaseData?.sourceValue === null) && isRequired !== undefined) {
       if (errorPathIndex === -1) {
         pageErrorNodes.push(errorPath);
       }
@@ -590,7 +591,8 @@ const useDataModel = (props) => {
     onDeleteBindingHandler,
     formulaExpressionValues,
     generateArresterData,
-    isLoading
+    isLoading,
+    MMT_TASKID
   };
 };
 
