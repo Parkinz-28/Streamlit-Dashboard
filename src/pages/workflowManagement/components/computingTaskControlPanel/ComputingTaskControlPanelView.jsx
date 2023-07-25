@@ -759,6 +759,7 @@ function ComputingTaskControlPanelView(props) {
                       handleArresterTableDialogPopup={
                         handleArresterTableDialogPopup
                       }
+                      selectedNode = {props.node}
                     />
                   ) : (
                     <HvLoading className={classes.loader} />
@@ -815,6 +816,7 @@ function ComputingTaskControlPanelView(props) {
                       outputToggle={outputToggle}
                       setInputMetaData={setInputMetaData}
                       inputMetaData={inputMetaData}
+					  selectedNode = {props.node}	
                     />
                   )}
                 </div>

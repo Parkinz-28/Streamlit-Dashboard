@@ -104,6 +104,7 @@ function DataModelTable(props) {
     formulaExpressionValues,
     generateArresterData,
     isLoading,
+    MMT_TASKID
   } = useDataModel(props);
 
   const workSpaceSliceInfo = useSelector(
@@ -1813,6 +1814,7 @@ function DataModelTable(props) {
           setBindingItemData={setBindingItemData}
           setSourceNodeName={setSourceNodeName}
           inputMetaData={props.inputMetaData}
+          isMMT = {props.taskId === MMT_TASKID}
         ></DataBindingView>
       )}
       {openArrester && (

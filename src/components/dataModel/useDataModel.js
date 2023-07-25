@@ -590,7 +590,8 @@ const useDataModel = (props) => {
     onDeleteBindingHandler,
     formulaExpressionValues,
     generateArresterData,
-    isLoading
+    isLoading,
+    MMT_TASKID
   };
 };
 
