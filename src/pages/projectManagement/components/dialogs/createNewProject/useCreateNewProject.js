@@ -300,7 +300,9 @@ const useCreateNewProject = (props) => {
     });
     const newStations = newfilteredStation.map((item) => {
       return {
-        station_name: item.stationName.replace(RemoveDOMElement, "").replace(RemoveMetaChar, ""),
+        station_name: item.stationName
+          .replace(RemoveDOMElement, "")
+          .replace(RemoveMetaChar, ""),
         country_name: item.stationCountry,
       };
     });
@@ -319,7 +321,9 @@ const useCreateNewProject = (props) => {
     });
     const newStations = newfilteredStation.map((item) => {
       return {
-        station_name: item.stationName.replace(RemoveDOMElement, "").replace(RemoveMetaChar, ""),
+        station_name: item.stationName
+          .replace(RemoveDOMElement, "")
+          .replace(RemoveMetaChar, ""),
         country_name: item.stationCountry,
         project_id: props.projectId,
       };
@@ -397,9 +401,7 @@ const useCreateNewProject = (props) => {
         getNewProjectResponse = createNewProject({
           variables: {
             objects: {
-              project_name: data.name
-                .replace(RemoveDOMElement, "")
-                .replace(RemoveMetaChar, ""),
+              project_name: data.name.replace(RemoveDOMElement, ""),
               status: ACTIVE,
               selected_studies: "{" + studiesId.join() + "}",
               project_stations: {
@@ -417,9 +419,7 @@ const useCreateNewProject = (props) => {
             projectid: props.projectId,
             projectname:
               keyDownValue.length > 0
-                ? keyDownValue
-                    .replace(RemoveDOMElement, "")
-                    .replace(RemoveMetaChar, "")
+                ? keyDownValue.replace(RemoveDOMElement, "")
                 : data.name,
             shortname: data.shortName,
             selectstudies: "{" + studiesID.join() + "}",
