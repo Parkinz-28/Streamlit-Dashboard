@@ -78,7 +78,7 @@ export const deleteModelDataJson = (path, key, modelData) => {
 };
 
 // Delete Aliese from metadata
-export const deleteAlieseJsonData = (path, key, metaData, deleteEdgesFunction) => {
+export const deleteAlieseJsonData = (path, key, metaData, deleteEdgesFunction,multipleBinding) => {
   key = key.replace("[[", "").replace("]]", "")
   let targetObj = metaData;
   path = path?.split(".");
@@ -92,9 +92,10 @@ export const deleteAlieseJsonData = (path, key, metaData, deleteEdgesFunction) =
   }
   if (targetObj.hasOwnProperty(key)) {
     const sourceId = targetObj[key].sourceNodeId
-    if (sourceId && deleteEdgesFunction) {
-      deleteEdgesFunction(sourceId)
-    }
+   //if multiple bindings need to be deleted send flag "multipleBinding" to true
+   if (sourceId && deleteEdgesFunction && !multipleBinding) {
+    deleteEdgesFunction(sourceId)
+  }
     delete targetObj[key]
   };
 }

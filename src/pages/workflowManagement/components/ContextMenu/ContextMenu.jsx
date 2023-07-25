@@ -167,8 +167,9 @@ const ContextMenu = (props) => {
               setFontSize(BIG);
               setSaveButton(false);
             }}
-            id="projectName"
+            id="textNodeFontSize1"
             variant="lTitle"
+            className="textNodeFontSize"
           >
             {t("Big")}
           </HvTypography>
@@ -177,8 +178,9 @@ const ContextMenu = (props) => {
               setFontSize(MID);
               setSaveButton(false);
             }}
-            id="projectName"
+            id="textNodeFontSize2"
             variant="xxsTitle"
+            className="textNodeFontSize"
           >
             {t("Medium")}
           </HvTypography>
@@ -187,8 +189,9 @@ const ContextMenu = (props) => {
               setFontSize(SMALL);
               setSaveButton(false);
             }}
-            id="projectName"
+            id="textNodeFontSize3"
             variant="normalText"
+            className="textNodeFontSize"
           >
             {t("Small")}
           </HvTypography>
