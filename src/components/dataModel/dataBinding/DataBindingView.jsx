@@ -113,6 +113,9 @@ const useStyles = makeStyles((theme) => ({
       padding: 5
     }
   },
+  disablingText: {
+    opacity: 0.4
+  },
   loader:{
     width: 760,
     height: 385
@@ -150,9 +153,9 @@ const DataBindingView = (props) => {
     isTaskLoading
   } = useDataBinding(props);
 
-  const TaskControlIcon = ({ Status, label }) => {
+  const TaskControlIcon = ({ Status, label, disabledTask }) => {
     return(<div>
-       <HvTypography className={`${Status === t("Success") ? classes.excutedNode : classes.notExcutedNode}`}>{label}</HvTypography>
+       <HvTypography className={`${Status === t("Success") ? classes.excutedNode : classes.notExcutedNode} ${disabledTask ? classes.disablingText : ""}`}>{label}</HvTypography>
     </div>)
   };
 
@@ -213,6 +216,7 @@ const DataBindingView = (props) => {
                                   <TaskControlIcon
                                     Status={arr?.status}
                                     label={arr?.label}
+                                    disabledTask={isDisabled}
                                   />
                                 ),
                                 taskId: arr?.taskId,
