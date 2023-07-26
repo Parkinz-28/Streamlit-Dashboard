@@ -28,6 +28,7 @@ import {
   AGGREGATOR,
   INTEGRATOR,
   BIND_TASK,
+  TEXT_NODE_FONT_SIZE
 } from "../../../../core/constants";
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -146,7 +147,7 @@ const useWorkspaceCanvas = (props) => {
   const [clicked, setClicked] = useState(initialClickedData);
   const [openIntregtorDrawer, setOpenIntregtorDrawer] = useState(false);
   const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
-  const isLoggingOutInfo = useSelector((appSlice)=>appSlice.appPrivileges.isLoggingOut)
+  const isLoggingOutInfo = useSelector((appSlice) => appSlice.appPrivileges.isLoggingOut)
   const theme = useTheme();
 
   useEffect(() => {
@@ -277,13 +278,13 @@ const useWorkspaceCanvas = (props) => {
         ?.getNodes()
         ?.map((e) =>
           e?.data?.label?.toLowerCase() ===
-          props.searchParams?.get("expand")?.toLowerCase()
+            props.searchParams?.get("expand")?.toLowerCase()
             ? { ...e, selected: true }
             : { ...e, selected: false }
         ) ||
       props.currentWorkspace?.workspace_jsonb?.nodes?.map((e) =>
         e?.data?.label?.toLowerCase()?.trim() ===
-        props.searchParams?.get("expand")?.toLowerCase()
+          props.searchParams?.get("expand")?.toLowerCase()
           ? { ...e, selected: true }
           : { ...e, selected: false }
       );
@@ -303,12 +304,13 @@ const useWorkspaceCanvas = (props) => {
     }
     if (
       selectedNodeData != undefined &&
-      reactFlowInstance?.getNodes()?.length > 0 &&
-      selectedNodeData?.type === BIND_TASK
+      selectedNodeData?.type === BIND_TASK &&
+      (props.currentWorkspace?.workspace_jsonb?.nodes?.length > 0 || reactFlowInstance?.getNodes()?.length > 0)
     ) {
-      reactFlowInstance.setNodes(nodeHighlightArray);
+      setPanel(true);
+      reactFlowInstance?.setNodes(nodeHighlightArray);
       props.nodeSelection(selectedNodeData);
-      reactFlowInstance.setViewport({
+      reactFlowInstance?.setViewport({
         x: -selectedNodeData.position.x + window.innerWidth / 2,
         y: -selectedNodeData.position.y + window.innerHeight / 5,
         zoom: 1,
@@ -377,6 +379,7 @@ const useWorkspaceCanvas = (props) => {
           setTaskNodeId,
           setTaskNodeStatus,
           isProjectArchived: props.isProjectArchived,
+          isPublished:props.isPublished
         },
       }));
 
@@ -803,8 +806,8 @@ const useWorkspaceCanvas = (props) => {
         data?.task_type === INTEGRATOR[1]
           ? taskNodeTypes.integrator
           : data?.task_type === AGGREGATOR[1]
-          ? taskNodeTypes.aggregator
-          : taskNodeTypes.task,
+            ? taskNodeTypes.aggregator
+            : taskNodeTypes.task,
       position,
       data: {
         label: `${data?.task_name} ${counter === 0 ? "" : counter}`,
@@ -1022,15 +1025,13 @@ const useWorkspaceCanvas = (props) => {
       NumberRegex,
       ""
     );
-    let newNodeLabel = `${labelWithNoNumber.trim()}${" "}${
-      maxValOFNode <= 0 ? 1 : maxValOFNode + 1
-    }`;
+    let newNodeLabel = `${labelWithNoNumber.trim()}${" "}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1
+      }`;
 
     nodes.map((nodeData) => {
       if (nodeData.data.label === newNodeLabel) {
-        newNodeLabel = `${labelWithNoNumber}${
-          maxValOFNode <= 0 ? 1 : maxValOfAllNodes + 1
-        }`;
+        newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOfAllNodes + 1
+          }`;
       }
     });
 
@@ -1055,9 +1056,9 @@ const useWorkspaceCanvas = (props) => {
         version: copiedNodeDetails.data.version,
         current_status:
           copiedNodeDetails.data.taskId != MMT_TASKID &&
-          !arresterTaskIdExists(
-            copiedNodeDetails?.data?.study_resource_group_id
-          )
+            !arresterTaskIdExists(
+              copiedNodeDetails?.data?.study_resource_group_id
+            )
             ? taskExecutionStatus.New
             : copiedNodeDetails.data.current_status,
       },
@@ -1453,7 +1454,11 @@ const useWorkspaceCanvas = (props) => {
           setAddText(false);
         }
         if (ref.current && !ref.current.contains(event.target) && !NodeType) {
-          setAnchorEl(false);
+          let className = event?.target?.className.split(" ")
+          let filteredClasses = className.filter((data) => data === TEXT_NODE_FONT_SIZE)
+          if (filteredClasses.length === 0) {
+            setAnchorEl(false);
+          }
         }
       }
       document.addEventListener("mousedown", handleClickOutside);
@@ -1560,44 +1565,45 @@ const useWorkspaceCanvas = (props) => {
 
   const deleteNodeConnections = (sourceNodeId) => {
     const allNodes = reactFlowInstance?.getNodes();
-    let allEdges = reactFlowInstance?.getEdges();
+    const targetNodeId = allNodes?.find((node) => node?.selected)?.id;
+    //if nothing found return 
+    if (!targetNodeId || !sourceNodeId) {
+      return;
+    }
 
-    const targetNodeId = allNodes?.find((e) => e?.selected === true)?.id;
+    const deleteEdge = (edgeId, edgesArray) => {
+      //find the specific edge
+      const edgeIndex = edgesArray.findIndex((edge) => edge.id === edgeId);
 
-    const commonEdgeDeleteFunction = (IDsource) => {
-      const createEdgeID = `t${targetNodeId}-s${IDsource}`;
-      const filteredArray = allEdges.filter((edge) => edge.id !== createEdgeID);
-      //checking if edge is the canvas or not
-      const deletedEdgeDetails = allEdges.filter(
-        (edge) => edge.id === createEdgeID
-      );
-      //if user try to delete the binding, node connection will also be deleted
-      if (deletedEdgeDetails[0]?.count <= 1) {
-        reactFlowInstance?.setEdges(filteredArray);
-      } else {
-        const updatedEdges = allEdges.map((edge) => {
-          if (edge?.id === deletedEdgeDetails[0]?.id) {
-            const newObj = {
-              ...edge,
-              count: edge.count - 1,
-            };
-            return newObj;
-          }
-          return edge;
-        });
-        reactFlowInstance?.setEdges(updatedEdges);
-        allEdges = updatedEdges;
+      if (edgeIndex === -1) {
+        return edgesArray;
       }
-    };
-    //if multiple edges needed to be deleted
-    if (sourceNodeId && Array.isArray(sourceNodeId)) {
-      sourceNodeId.map((edge) => {
-        commonEdgeDeleteFunction(edge);
-      });
-    } else commonEdgeDeleteFunction(sourceNodeId);
+      //if edge found & count is less then 1 delete it else reduce count to -1
+      const deletedEdge = edgesArray[edgeIndex];
+      if (deletedEdge.count === 1) {
+        edgesArray.splice(edgeIndex, 1);
+      } else {
+        edgesArray[edgeIndex] = { ...deletedEdge, count: deletedEdge.count - 1 };
+      }
 
+      return edgesArray;
+    };
+
+    let allEdges = reactFlowInstance?.getEdges();
+    // If multiple edges needed to be deleted
+    if (Array.isArray(sourceNodeId)) {
+      for (const edgeId of sourceNodeId) {
+        allEdges = deleteEdge(`t${targetNodeId}-s${edgeId}`, allEdges);
+      }
+    } else {
+      //if single edge has to be deleted
+      allEdges = deleteEdge(`t${targetNodeId}-s${sourceNodeId}`, allEdges);
+    }
+
+    reactFlowInstance?.setEdges(allEdges);
     props.setSaveButton(false);
   };
+
 
   const discardAllEdges = (id) => {
     //if discard draft find all the target edges and delete them all

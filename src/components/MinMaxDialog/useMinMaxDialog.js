@@ -346,7 +346,8 @@ const useMinMaxDialog = (props) => {
           modifiedGroup[key].checked
         ) {
           const getAllValue = {
-            name: modifiedGroup[key].displayName,
+            name: key,
+            displayName: modifiedGroup[key].displayName,
             bindingPath: modifiedGroup[key].finalPath,
             description: modifiedGroup[key].description,
           };
