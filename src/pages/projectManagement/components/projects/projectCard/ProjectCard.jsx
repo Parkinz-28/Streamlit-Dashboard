@@ -110,7 +110,7 @@ function ProjectCard({
       whiteSpace: "nowrap",
       opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
       pointerEvents: `${data.status === projectStatus.ARCHIVED ? "none" : 1}`,
-      paddingTop: 8
+      paddingTop: 8,
     },
     container: {
       display: "flex",
@@ -129,7 +129,7 @@ function ProjectCard({
     },
     containerZeroPadding: {
       padding: "0% 0%",
-      display: "flex"
+      display: "flex",
     },
     containerLeftPadding: {
       paddingLeft: "2%",
@@ -201,13 +201,14 @@ function ProjectCard({
       marginLeft: 6,
       borderRadius: 2,
       gap: 4,
-      display : "flex",
-      flexDirection : "column",
+      display: "flex",
+      flexDirection: "column",
       alignItems: "center",
       marginTop: 14,
     },
     avatarXS: {
       width: "auto !important",
+      // paddingRight: "5px",
     },
     rightContainer: {
       display: "flex",
@@ -216,6 +217,9 @@ function ProjectCard({
     },
     fadedTags: {
       opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
+    },
+    descriptionListStyle: {
+      maxWidth: "140px",
     },
   }));
 
@@ -308,21 +312,24 @@ function ProjectCard({
       <HvGrid container spacing={0} className={pageStyles.topContainer}>
         <HvGrid item xs={12} className={pageStyles.topContainer}>
           <HvGrid spacing={0} container className={pageStyles.container}>
-            <HvGrid item xs={9} className={pageStyles.containerZeroPadding}>           
+            <HvGrid item xs={9} className={pageStyles.containerZeroPadding}>
               <HvTypography
                 id={"projectName_" + [data.project_name]}
                 variant="sTitle"
                 className={pageStyles.textStyles}
               >
-                <HvOverflowTooltip data={[data.project_name]} />
+                <HvOverflowTooltip
+                  data={[data.project_name]}
+                  className={pageStyles.descriptionListStyle}
+                />
               </HvTypography>{" "}
               <HvAvatar
                 className={pageStyles.avatarIcon}
                 variant="square"
-                size="XS"            
+                size="XS"
                 backgroundColor="acce1"
                 classes={{
-                  XS: pageStyles.avatarXS
+                  XS: pageStyles.avatarXS,
                 }}
               >
                 <HvTypography
