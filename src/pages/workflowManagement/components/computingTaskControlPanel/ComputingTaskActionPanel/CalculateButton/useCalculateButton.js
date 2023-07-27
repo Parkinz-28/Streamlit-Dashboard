@@ -126,7 +126,7 @@ const useCalculateButton = (props) => {
   }
 
   const handleSaveConfirmation = () => {
-    props.handleSaveClick(props.checkIsValid());
+    props.handleSaveClick(props.checkIsValid);
   }
 
   const onDownloadClick = (item) => {
