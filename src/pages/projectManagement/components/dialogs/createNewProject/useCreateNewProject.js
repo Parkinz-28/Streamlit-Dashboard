@@ -23,10 +23,7 @@ import { useEffect } from "react";
 import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/queries";
 import { GET_ALL_PROJECTS } from "../../../../../core/services/dataService/projects/queries";
 import { useMsal } from "@azure/msal-react";
-import {
-  RemoveDOMElement,
-  RemoveMetaChar,
-} from "../../../../../core/utilities/regex";
+import { RemoveDOMElement } from "../../../../../core/utilities/regex";
 
 const useCreateNewProject = (props) => {
   const [open, setOpen] = useState(false);
@@ -300,9 +297,7 @@ const useCreateNewProject = (props) => {
     });
     const newStations = newfilteredStation.map((item) => {
       return {
-        station_name: item.stationName
-          .replace(RemoveDOMElement, "")
-          .replace(RemoveMetaChar, ""),
+        station_name: item.stationName.replace(RemoveDOMElement, ""),
         country_name: item.stationCountry,
       };
     });
@@ -321,9 +316,7 @@ const useCreateNewProject = (props) => {
     });
     const newStations = newfilteredStation.map((item) => {
       return {
-        station_name: item.stationName
-          .replace(RemoveDOMElement, "")
-          .replace(RemoveMetaChar, ""),
+        station_name: item.stationName.replace(RemoveDOMElement, ""),
         country_name: item.stationCountry,
         project_id: props.projectId,
       };
