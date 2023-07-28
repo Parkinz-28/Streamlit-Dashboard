@@ -294,11 +294,7 @@ const WorkspaceDrawer = (props) => {
                                           tooltipVisibility &&
                                           insideData.description.length >
                                             MAX_TASK_DESCRIPTION_LENGTH && (
-                                            <HvTypography
-                                              className={
-                                                classes.descriptionStyle
-                                              }
-                                            >
+                                            <HvTypography>
                                               {insideData.description}
                                             </HvTypography>
                                           )

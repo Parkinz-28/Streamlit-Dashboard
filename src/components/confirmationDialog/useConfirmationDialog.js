@@ -13,7 +13,9 @@ const useConfirmationDialog = (props) => {
     props.onConfirmation(false);
     props.setConfirmationMsg(false);
     //if changes are not saves after opening the formula modal deleted edges will respawn 
+   if(!props.defaultButton){
     getCanvasDetails.getEdgesFromStorage()
+   }
   };
 
   return {

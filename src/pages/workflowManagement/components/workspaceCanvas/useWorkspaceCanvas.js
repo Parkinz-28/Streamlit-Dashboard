@@ -1566,6 +1566,7 @@ const useWorkspaceCanvas = (props) => {
   const deleteNodeConnections = (sourceNodeId) => {
     const allNodes = reactFlowInstance?.getNodes();
     const targetNodeId = allNodes?.find((node) => node?.selected)?.id;
+    let allEdges = reactFlowInstance?.getEdges();
     //if nothing found return 
     if (!targetNodeId || !sourceNodeId) {
       return;
@@ -1585,11 +1586,10 @@ const useWorkspaceCanvas = (props) => {
       } else {
         edgesArray[edgeIndex] = { ...deletedEdge, count: deletedEdge.count - 1 };
       }
-
+      allEdges = edgesArray
       return edgesArray;
     };
 
-    let allEdges = reactFlowInstance?.getEdges();
     // If multiple edges needed to be deleted
     if (Array.isArray(sourceNodeId)) {
       for (const edgeId of sourceNodeId) {
