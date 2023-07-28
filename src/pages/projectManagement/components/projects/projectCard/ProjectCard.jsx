@@ -208,7 +208,6 @@ function ProjectCard({
     },
     avatarXS: {
       width: "auto !important",
-      // paddingRight: "5px",
     },
     rightContainer: {
       display: "flex",
