@@ -170,7 +170,7 @@ const FormulasDialog = (props) => {
       paddingTop: "8px",
       paddingRight: "12px",
       fontWeight: "normal",
-      color: theme.hv.palette.accent.secondary,
+      color: theme.hv.palette.accent.acce1,
     },
     variableInputStyles: {
       display: "flex",
