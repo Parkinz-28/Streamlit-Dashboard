@@ -8,7 +8,7 @@ export const getFilteredParameters = (taskParameters, existingParameters) => {
 
 export const getNewParameters = (taskParam, existingParameters, lastParameter = null) => {
   const Names = Object.keys(existingParameters);
-  let taskParameters =  sortParameterValues(taskParam);
+  let taskParameters = sortParameterValues(taskParam);
   return taskParameters.filter(parameter => (!Names.includes(parameter) || lastParameter === parameter))
     .map((parameter, index) => {
       return { id: parameter, label: parameter, selected: lastParameter === parameter }
@@ -40,7 +40,7 @@ export const getParametsList = (modelData) => {
           });
       }
       if (item.type === GROUP) {
-        const groupParams = getParametsList(item.nodes);
+        const groupParams = getParametsList(item);
         getParametersNames.push(...groupParams)
       }
     })
@@ -210,7 +210,7 @@ export const getAliasesData = (parameterName, inputMetaData) => {
   return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit };
 }
 
-export const addBindingToMetaData = (inputMetaData, setInputMetaData, binding, nodeId, targetValue, sourceParamUnitValue = "", bindingKey,selectedParameter) => {
+export const addBindingToMetaData = (inputMetaData, setInputMetaData, binding, nodeId, targetValue, sourceParamUnitValue = "", bindingKey, selectedParameter) => {
   const aliases = inputMetaData?.aliases || {};
   const newKey = Object.keys(aliases).length === 0 ? 'V1' : `V${+Object?.keys(aliases)?.pop()?.replace("V", "") + 1}`;
   const aliasesData = {
@@ -298,7 +298,7 @@ export const resolveAlias = (input, aliases, displayNull = false) => {
       return inputValue === '' ? '--' : inputValue
     }
   }
-  if(typeof input === "object"){
+  if (typeof input === "object") {
     return "null"
   }
 
@@ -335,7 +335,7 @@ export const deleteAlias = (aliasName, inputMetaData) => {
 export const sortParameterValues = (values) => {
   const parameterValues = values?.sort((a, b) => {
     let fa = a.id ? a.id.toLowerCase() : a.toLowerCase(),
-      fb = b.id ?  b.id.toLowerCase() : b.toLowerCase();
+      fb = b.id ? b.id.toLowerCase() : b.toLowerCase();
 
     if (fa < fb) {
       return -1;
@@ -350,10 +350,10 @@ export const sortParameterValues = (values) => {
 
 export const sortVectorObject = (source) => {
   let duplicateObject = {};
-  if(Object.keys(source).length > 1){
-  let keys = Object.keys(source);
-  keys.sort((a,b)=>source[a]?.order - source[b]?.order)
-  keys.forEach((parameter)=> duplicateObject[parameter] = source[parameter])
-  return duplicateObject
+  if (Object.keys(source).length > 1) {
+    let keys = Object.keys(source);
+    keys.sort((a, b) => source[a]?.order - source[b]?.order)
+    keys.forEach((parameter) => duplicateObject[parameter] = source[parameter])
+    return duplicateObject
   } else return source
 }
