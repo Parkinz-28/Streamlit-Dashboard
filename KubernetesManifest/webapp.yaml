@@ -55,6 +55,8 @@ metadata:
     nginx.ingress.kubernetes.io/use-regex: "true"
     cert-manager.io/cluster-issuer: letsencrypt
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/enable-cors: $(AllowCORS)
+    nginx.ingress.kubernetes.io/cors-allow-origin: $(AllowedCORSOrigins)
 spec:
   ingressClassName: nginx
   tls:
