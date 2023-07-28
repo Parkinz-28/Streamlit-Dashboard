@@ -163,8 +163,14 @@ const FormulasDialog = (props) => {
       padding: "8px 0px 0px 3px",
     },
     expressionNameStyles: {
-      display: "flex",
-      alignItems: "center",
+      height: "34px",
+      textDecoration: "none",
+      fontSize: "12px",
+      textAlign: "left",
+      paddingTop: "8px",
+      paddingRight: "12px",
+      fontWeight: "normal",
+      color: theme.hv.palette.accent.secondary,
     },
     variableInputStyles: {
       display: "flex",
@@ -394,8 +400,8 @@ const FormulasDialog = (props) => {
     return (
       <div>
         <HvGrid container id={key} spacing={0} style={{ paddingTop: 10 }}>
-          <HvGrid item xs={1} md={1} className={classes.expressionNameStyles}>
-            <HvTypography>{key}</HvTypography>
+          <HvGrid item xs={1} md={1}>
+            <HvTypography variant="link" className={classes.expressionNameStyles}>{key}</HvTypography>
           </HvGrid>
           <HvGrid item xs={6} md={6}>
             <HvTooltip
