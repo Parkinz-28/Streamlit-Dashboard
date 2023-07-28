@@ -25,7 +25,6 @@ import { GET_ALL_PROJECTS } from "../../../../../core/services/dataService/proje
 import { useMsal } from "@azure/msal-react";
 import {
   RemoveDOMElement,
-  RemoveMetaChar,
 } from "../../../../../core/utilities/regex";
 
 const useCreateNewProject = (props) => {
@@ -302,7 +301,6 @@ const useCreateNewProject = (props) => {
       return {
         station_name: item.stationName
           .replace(RemoveDOMElement, "")
-          .replace(RemoveMetaChar, ""),
         country_name: item.stationCountry,
       };
     });
@@ -323,7 +321,6 @@ const useCreateNewProject = (props) => {
       return {
         station_name: item.stationName
           .replace(RemoveDOMElement, "")
-          .replace(RemoveMetaChar, ""),
         country_name: item.stationCountry,
         project_id: props.projectId,
       };
