@@ -268,11 +268,7 @@ const useAggregatorPanel = (props) => {
       });
   };
 
-  const onPublishButtonClick = () => {
-    if (!props.saveButton || workSpaceSliceInfo?.saveDraftAggregator) {
-      dispatch(setSaveDraftAggregator(false));
-      props.handleSaveClick();
-    }
+  const publishCall = () =>{
     if (
       deviationFlag ||
       workSpaceSliceInfo.studyStatus === integratorStatus.Outdated
@@ -282,6 +278,16 @@ const useAggregatorPanel = (props) => {
       setLoader(true);
       publishApiCall();
       setPublishDialog(false);
+    }
+  }
+
+  const onPublishButtonClick = () => {
+    if (!props.saveButton || workSpaceSliceInfo?.saveDraftAggregator) {
+      dispatch(setSaveDraftAggregator(false));
+      props.handleSaveClick(publishCall);
+    }
+    if(props.saveButton){
+      publishCall()
     }
   };
 
