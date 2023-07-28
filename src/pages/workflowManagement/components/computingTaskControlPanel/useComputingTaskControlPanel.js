@@ -162,11 +162,6 @@ const useComputingTaskControlPanel = (props) => {
               })
             ))
           })
-          .catch((error) => {
-            setVariant(ERROR);
-            setSnackMessage(t("FailedAPI"));
-            setOpenSnack(true);
-          });
       });
     }
   }, [inputMetaData?.formulas, showFormulaDialog, openSaveConfirmation, modelData]);

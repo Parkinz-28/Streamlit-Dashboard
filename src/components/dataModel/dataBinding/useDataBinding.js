@@ -40,6 +40,7 @@ const useDataBinding = (props) => {
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [invalidParameter, setInvalidParameter] = useState(false);
   const [getIntegratorDetails, { loading: resourceIntLoading }] = useLazyQuery(GET_INTEGRATOR_DATA, { fetchPolicy: 'no-cache' });
+  const [isTaskLoading, setIsTaskLoading] = useState(false);
 
   // Fill all node details in suggestion
   props.nodes?.filter((arr) => {
@@ -161,7 +162,8 @@ const useDataBinding = (props) => {
         createParametersForBinding(res?.data?.get_integrator_instance_data[0].pulled_jsonb, outputData, taskName);
         setOutput(outputData);
         const result = Object.entries(outputData).map((data) => {
-          return ({ "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
+          return ({ 
+          "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${(!props.isMMT && data[1].guiunit) ? data[1].guiunit : ""})`,
           "value": `${data[0]}  (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
           "value_type": data[1].value_type });
         });
@@ -174,7 +176,7 @@ const useDataBinding = (props) => {
           }else {
             sourceVal = aliasesData?.sourceValue;
           }
-          const editParamValue = `${aliasesData?.path?.split(".").pop()} (${sourceVal} ${aliasesData?.sourceUnit})`;
+          const editParamValue = `${aliasesData?.path?.split(".").pop()} (${sourceVal} ${!props.isMMT ? aliasesData?.sourceUnit : ""})`;
           const operatorValue = props?.bindingItemData?.value?.unit_conversion?.operator || "*";
           setSuggestionParamList(result.map((obj) => {
             if (editParamValue === obj?.label) {
@@ -215,6 +217,7 @@ const useDataBinding = (props) => {
         if(arr?.data?.label?.trim() === taskValue?.trim() && arr?.type === taskNodeTypes.integrator){
           getIntegratorNodeData(arr, taskValue);
         }else if(arr?.data?.label?.trim() === taskValue?.trim() && arr?.type ===  TASK.toLowerCase()){
+          setIsTaskLoading(true);
           getTaskDetails({
             variables: {
               "objects": {
@@ -235,7 +238,7 @@ const useDataBinding = (props) => {
               const result = props.isFormulaBinding ? showFilteredObjectList(outputData, props.title)
               : Object.entries(outputData).map((data) => {
                 return {
-                  label: `${data[1].displayName} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
+                  label: `${taskName?.startsWith(t("Min/MaxandTolerances")) ? data[0] : data[1].displayName} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${(!props.isMMT && data[1].guiunit) ? data[1].guiunit : ""})`,
                   value: `${data[0]} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
                   value_type: data[1].value_type,
                   selected: false,
@@ -243,6 +246,7 @@ const useDataBinding = (props) => {
                 };
               });
               setSuggestionParamList(result);
+              setIsTaskLoading(false);
               if (isEditBinding === 1) {
                 const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
                 let sourceVal;
@@ -251,7 +255,7 @@ const useDataBinding = (props) => {
                 }else {
                   sourceVal = aliasesData?.sourceValue;
                 }
-                const editParamValue = `${aliasesData?.path?.split(".").pop()} (${sourceVal} ${aliasesData?.sourceUnit})`;
+                const editParamValue = `${aliasesData?.path?.split(".").pop()} (${sourceVal} ${!props.isMMT  ? aliasesData?.sourceUnit : ""})`;
                 const operatorValue = props?.bindingItemData?.value?.unit_conversion?.operator || "*";
                 setSuggestionParamList(result.map((obj) => {
                   if (editParamValue === obj?.label) {
@@ -276,10 +280,12 @@ const useDataBinding = (props) => {
                 setUnitTargetValue(props?.bindingItemData?.value?.unit_conversion?.operand);
                 setValue("targetUnitValue", props?.bindingItemData?.value?.unit_conversion?.operand);
                 setIsEditBinding(null);
+                setIsTaskLoading(false);
               }
           }).catch(err => {
             setParamValue("");
             setTargetValue(t("BoundDataMsg"));
+            setIsTaskLoading(false);
           });
         }
       })
@@ -418,7 +424,7 @@ const useDataBinding = (props) => {
     handleTaskChange, suggestionList, handleParamChange, suggestionParamList, handleClose, handleSubmit,
     parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, setOperator, onSubmit, control,
     setValue, targetValue, sourceTargetUnit, operatorList, handleSnackClose, openSnack, variant, snackMessage,
-    setTargetUnit, taskValue
+    setTargetUnit, taskValue, isTaskLoading
   };
 
 };

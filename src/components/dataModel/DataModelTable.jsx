@@ -104,6 +104,7 @@ function DataModelTable(props) {
     formulaExpressionValues,
     generateArresterData,
     isLoading,
+    MMT_TASKID
   } = useDataModel(props);
 
   const workSpaceSliceInfo = useSelector(
@@ -649,7 +650,7 @@ function DataModelTable(props) {
                             (parameter?.isArresterTable || parameter?.groupKey === t('GENERAL_INPUTS')) && AC_ARRESTOR_GROUP_ID.includes(props?.groupId) ? styling.tableStyle : ""
                           }`}
                           disableClear={true}
-                          disabled={
+                          disabled={ 
                             currentExecutingStatus || props.isProjectArchived
                               ? true
                               : props.type !== OUTPUT &&
@@ -728,7 +729,7 @@ function DataModelTable(props) {
                         title={
                           boundedPathValue(parameter)?.toString()?.length >
                           MIN_CHAR_INPUT_LIMIT_DMT ? (
-                            <HvTypography>
+                            <HvTypography className={styling.tooltipStyle}>
                               {boundedPathValue(parameter)}
                             </HvTypography>
                           ) : (
@@ -755,6 +756,17 @@ function DataModelTable(props) {
                         </HvTypography>
                       </HvTooltip>
                     )}
+                    <HvTooltip
+                     title={
+                      boundedValue(parameter)?.toString()?.length >
+                      MIN_CHAR_INPUT_LIMIT_DMT ? (
+                            <HvTypography className={styling.tooltipStyle}>
+                              {boundedValue(parameter)}
+                            </HvTypography>
+                            ) : (
+                              ""
+                            )
+                          }>
                     <HvTypography
                       variant="link"
                       className={`${[
@@ -763,9 +775,10 @@ function DataModelTable(props) {
                           ? styling.inputLinkStyle
                           : styling.bindingStyle,
                       ]} ${props.isIntregrator ? styling.bindingStyleInt : ""}`}
-                    >
-                      <HvOverflowTooltip placement="right-end" data={boundedValue(parameter)} />
+                    > 
+                      <HvOverflowTooltip open={false} data={boundedValue(parameter)} /> 
                     </HvTypography>
+                    </HvTooltip>
                   </div>
                 ) : !parameter?.value?.isFormulaGenerated ? (
                   <div className={styling.bindingBtn}>
@@ -1757,14 +1770,18 @@ function DataModelTable(props) {
       paddingRight: 40,
       fontSize: "small",
       textAlign: "right",
-      width: 150,
+      width: 150
     },
+    tooltipStyle: {
+      maxHeight: "450px",
+      overflow:"auto !important"
+     },
     bindingStyleInt: {
       width: 230,
       padding: "8px 5px",
       height: 34,
       border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      borderRadius: 2,
+      borderRadius: 2
     },
     tableStyle: {
       "& .HvBaseInput-root": {
@@ -1813,6 +1830,7 @@ function DataModelTable(props) {
           setBindingItemData={setBindingItemData}
           setSourceNodeName={setSourceNodeName}
           inputMetaData={props.inputMetaData}
+          isMMT = {props.taskId === MMT_TASKID}
         ></DataBindingView>
       )}
       {openArrester && (

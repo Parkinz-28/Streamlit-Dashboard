@@ -8,7 +8,8 @@ import {
   HvLabel,
   HvGrid,
   HvInput,
-  HvDropdown
+  HvDropdown,
+  HvLoading
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import useDataBinding from "./useDataBinding";
@@ -111,6 +112,13 @@ const useStyles = makeStyles((theme) => ({
     "& .HvListItem-root": {
       padding: 5
     }
+  },
+  disablingText: {
+    opacity: 0.4
+  },
+  loader:{
+    width: 760,
+    height: 385
   }
 }));
 
@@ -142,11 +150,12 @@ const DataBindingView = (props) => {
     variant,
     snackMessage,
     setTargetUnit,
+    isTaskLoading
   } = useDataBinding(props);
 
-  const TaskControlIcon = ({ Status, label }) => {
+  const TaskControlIcon = ({ Status, label, disabledTask }) => {
     return(<div>
-       <HvTypography className={`${Status === t("Success") ? classes.excutedNode : classes.notExcutedNode}`}>{label}</HvTypography>
+       <HvTypography className={`${Status === t("Success") ? classes.excutedNode : classes.notExcutedNode} ${disabledTask ? classes.disablingText : ""}`}>{label}</HvTypography>
     </div>)
   };
 
@@ -166,6 +175,7 @@ const DataBindingView = (props) => {
       >
         {`${t("BindingTitle")}${props.title}`}
       </HvDialogTitle>
+      {isTaskLoading ? <HvLoading className={classes.loader} /> :
       <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
         <HvDialogContent className={classes.contentStyle}>
           <div className={classes.unitConversionStyle}>
@@ -206,6 +216,7 @@ const DataBindingView = (props) => {
                                   <TaskControlIcon
                                     Status={arr?.status}
                                     label={arr?.label}
+                                    disabledTask={isDisabled}
                                   />
                                 ),
                                 taskId: arr?.taskId,
@@ -392,7 +403,7 @@ const DataBindingView = (props) => {
             {t("SubmitBtnLabel")}
           </HvButton>
         </HvDialogActions>
-      </form>
+      </form> }
       <SnackBarView
         openSnack={openSnack}
         handleSnackClose={handleSnackClose}
