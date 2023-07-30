@@ -1454,9 +1454,9 @@ const useWorkspaceCanvas = (props) => {
           setAddText(false);
         }
         if (ref.current && !ref.current.contains(event.target) && !NodeType) {
-          let className = event?.target?.className.split(" ")
-          let filteredClasses = className.filter((data) => data === TEXT_NODE_FONT_SIZE)
-          if (filteredClasses.length === 0) {
+          let className = event?.target?.className?.split(" ")
+          let filteredClasses = className?.filter((data) => data === TEXT_NODE_FONT_SIZE)
+          if (filteredClasses?.length === 0) {
             setAnchorEl(false);
           }
         }
