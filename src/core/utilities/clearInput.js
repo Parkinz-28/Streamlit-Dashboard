@@ -29,7 +29,11 @@ export const cleanInput = (obj, isVectorConversionRequired = false) => {
         return value.value = JSON.parse(value?.value?.toString());
       }
       else if (value["value_type"] === FLOAT && !value?.value?.toString().includes('Inf') && !value?.value?.toString().includes(ALIAS_START)) {
-        return value.value = parseFloat(value.value);
+        if(value?.value !== '' || value?.value !== undefined) {
+          return value.value = parseFloat(value?.value);
+        } else {
+          return value?.value
+        }
       }
       else {
         return value.value;
