@@ -1,4 +1,5 @@
 import  { useRef,useState, useEffect } from "react";
+import {ENTER,ESCAPE  } from "../../../../../core/constants";
 
 
 const usePlaneTextNode = (props) => {
@@ -8,7 +9,7 @@ const inputRef = useRef()
 
     const onKeyDownInput = (event) => {
 
-        if (event.key === "Enter" || event.key === "Escape") {
+        if (event.key === ENTER || event.key === ESCAPE) {
           setEditText(true);
         }
       };
