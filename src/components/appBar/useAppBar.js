@@ -79,13 +79,10 @@ const useAppBar = () => {
 
   const onHome = () => {
     setProjectNav(true);
-    if (!workSpaceSliceInfo.isWorkSpaceSavedOrNot && !workSpaceSliceInfo.isControlPanelChangesSaved) {
-      dispatch(setProjectIconClick(true));
-    }
-    else if (workSpaceSliceInfo.isControlPanelChangesSaved) {
-      dispatch(setProjectIconClick(true));
-    }
-    else {
+    dispatch(setProjectIconClick(true));
+    if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot && !workSpaceSliceInfo.isControlPanelChangesSaved) || workSpaceSliceInfo.isControlPanelChangesSaved) {
+      return
+    } else {
       Navigate(`/${ROUTECONTANT.PROJECT}`)
     }
     document.title = t('Gridstar');
