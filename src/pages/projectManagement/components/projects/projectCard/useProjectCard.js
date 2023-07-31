@@ -16,10 +16,11 @@ import {
   SEARCH_PROJECTS
 } from "../../../../../core/services/dataService/projects/queries";
 import { useMsal } from "@azure/msal-react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../../core/routeConstants";
 import { getSelectedGroup } from "../../../../../core/utilities/misc";
+import { setProjectIconClick } from "pages/workflowManagement/useWorkspaceManagementSlice";
 
 
 const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
@@ -45,6 +46,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const [variant, setVariant] = useState("");
   const [snackMessage, setSnackMessage] = useState("");
 
+  const dispatch = useDispatch()
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
       {
@@ -266,7 +268,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
    * Displaying expert group popup
    */
-  const handleGropus = (label, data) => {
+  const handleGroups = (label, data) => {
     const selectedFirstStudy = studiesData?.study?.find((e) => (e.study_id === data?.selected_studies[0]))
     const baseURL = `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}`;
     const selectedGroup = getSelectedGroup(label);
@@ -316,7 +318,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     handleCreateProjectDialog,
     variant,
     snackMessage,
-    handleGropus,
+    handleGroups,
     openDuplicateConfirmationDialog,
     setOpenDuplicateConfirmationDialog,
     setOpenSnack,

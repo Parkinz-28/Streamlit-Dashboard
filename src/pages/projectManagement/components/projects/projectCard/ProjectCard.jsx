@@ -74,7 +74,7 @@ function ProjectCard({
     handleCreateProjectDialog,
     variant,
     snackMessage,
-    handleGropus,
+    handleGroups,
     openDuplicateConfirmationDialog,
     setOpenDuplicateConfirmationDialog,
     setOpenSnack,
@@ -300,7 +300,7 @@ function ProjectCard({
         id={index}
         category="secondary"
         className={pageStyles.buttonStyles}
-        onClick={() => handleGropus(element?.description, data)}
+        onClick={() => handleGroups(element?.description, data)}
       >
         {element?.description}
       </HvButton>

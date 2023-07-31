@@ -152,6 +152,7 @@ function ProjectManagementView(props) {
             <HvInput
               id="search"
               type="search"
+              value={searchValue}
               placeholder="Search"
               onEnter={searchProjects}
               onChange={changeDetector}
