@@ -2,9 +2,6 @@
   "name": "gridstar",
   "version": "0.1.0",
   "private": true,
-  "devDependencies": {
-    "react-scripts": "5.0.1"
-  },
   "dependencies": {
     "@apollo/client": "^3.6.9",
     "@apollo/react-hooks": "^4.0.0",
@@ -71,5 +68,8 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "react-scripts": "^5.0.1"
   }
 }
