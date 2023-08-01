@@ -63,6 +63,7 @@ const useComputingTaskControlPanel = (props) => {
   const controlPanelData = useSelector((appstore) => appstore.arresterTableStore.controlPanelData);
   const [showArresterTable, setShowArresterTable] = useState(false);
   const [requiredVariableDetails, setRequiredVariableDetails] = useState({});
+  const [boundValue, setboundValue] = useState({});
   const dispatch = useDispatch();
   const nodeStatus = useSelector((store) => store.workSpaceSaveInfo.nodeStatus);
   const workSpaceSliceInfo = useSelector(
@@ -512,6 +513,8 @@ const useComputingTaskControlPanel = (props) => {
     setShowFormulaDialog(true)
   }
   return {
+    boundValue,
+    setboundValue,
     setModelData,
     handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, handleSnackClose, openSnack, variant, handleDiscardDraft, snackMessage, openConfirmationDialog, setConfirmationDialog, handleDraftBtnClick, handleVectorResults, modelData, anchorEl, open, panelToggle, calutating, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,

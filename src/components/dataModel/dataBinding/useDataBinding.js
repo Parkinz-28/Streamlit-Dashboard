@@ -4,15 +4,15 @@ import { useLazyQuery } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, CLICK_AWAY, ERROR, CUSTOM_EDGE, AC_DC_ARRESTOR_TASKIDS, COMPLEX } from "../../../core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, CLICK_AWAY, COMPLEX } from "../../../core/constants";
 import { createParametersForBinding } from "../../../core/utilities/dataModelUtilities";
 import { useTranslation } from 'react-i18next';
 import { INFINITY, TARGET_UNIT_DEFAULT_VALUE,SIPL,LIPL } from '../../../core/constants';
 import { useSelector } from "react-redux";
 import { getAliasesData } from "../../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { evaluate } from 'core/utilities/misc';
-import { taskExecutionStatus, taskNodeTypes } from "core/enums";
-import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
+import { taskNodeTypes, parameterFilterRuleType } from "core/enums";
+
 
 const useDataBinding = (props) => {
   const suggestions = [];
@@ -144,6 +144,22 @@ const useDataBinding = (props) => {
     }
   }
 
+ 
+
+  const showFilteredArresterParamList = (outputData) => {
+    const [paramkey, paramValue] = Object.entries(outputData).find(([key]) => key === props?.taskParamValue?.task_value)
+    if (paramkey != undefined && paramValue != undefined) {
+      const finalParam = [{
+        label: `${paramValue.displayName} (${paramValue.VALUE?.toString().length > 0 ? paramValue.VALUE : "--"} ${paramValue.guiunit ? paramValue.guiunit : ""})`,
+        value: `${paramkey} (${paramValue.VALUE?.toString().length > 0 ? paramValue.VALUE : "--"} ${paramValue.guiunit ? paramValue.guiunit : ""})`,
+        value_type: paramValue.value_type,
+        selected: false,
+        disabled: paramValue.value_type === COMPLEX ? true : false,
+      }];
+      return finalParam;
+    }
+  }
+
   const getIntegratorNodeData = (arr, taskValue)=>{
     {arr?.data?.study_id && (workSpaceSliceInfo.workSpaceId || props.workspaceId) &&
       getIntegratorDetails({
@@ -235,16 +251,22 @@ const useDataBinding = (props) => {
               setTaskName(taskName);
               createParametersForBinding(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
               setOutput(outputData);
-              const result = props.isFormulaBinding ? showFilteredObjectList(outputData, props.title)
-              : Object.entries(outputData).map((data) => {
-                return {
-                  label: `${taskName?.startsWith(t("Min/MaxandTolerances")) ? data[0] : data[1].displayName} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${(!props.isMMT && data[1].guiunit) ? data[1].guiunit : ""})`,
-                  value: `${data[0]} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
-                  value_type: data[1].value_type,
-                  selected: false,
-                  disabled: data[1].value_type === COMPLEX ? true : false,
-                };
-              });
+              let result = [];
+              switch (props?.parameterSelectionRule) {
+                case parameterFilterRuleType.FormulaDialogue: result = showFilteredObjectList(outputData, props.title);
+                  break;
+                case  parameterFilterRuleType.ArresterDialogue: result = showFilteredArresterParamList(outputData);
+                  break;
+                default: result = Object.entries(outputData).map((data) => {
+                  return {
+                    label: `${data[1].displayName} (${data[1].VALUE?.toString().length > 0 ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
+                    value: `${data[0]} (${data[1].VALUE?.toString().length > 0 ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
+                    value_type: data[1].value_type,
+                    selected: false,
+                    disabled: data[1].value_type === COMPLEX ? true : false,
+                  };
+                });
+              }
               setSuggestionParamList(result);
               setIsTaskLoading(false);
               if (isEditBinding === 1) {

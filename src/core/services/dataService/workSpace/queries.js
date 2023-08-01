@@ -182,3 +182,14 @@ export const GET_PREDEFINED_VARIABLES = gql`query GetPredefineVariables($task_id
     variable
   }
 }`
+
+export const GET_TASK_VALUE_BASED_ON_TASKID = gql`query GetTaskValueBasedOnTaskId($taskid:Int!)
+{
+  task(where: {task_id: {_eq: $taskid}})
+  {
+    task_id,
+    task_value
+  }
+}`
+
+

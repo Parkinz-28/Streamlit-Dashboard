@@ -11,7 +11,8 @@ const initialState = {
   selectedArresterTableRecord: null,
   toggleTableArresterWindow:false,
   initialGeneralData:{},
-  isLoading: false
+  tempModelData:{},
+  isLoading: false,
 };
 
 export const arresterTableSlice = createSlice({
@@ -107,7 +108,10 @@ export const arresterTableSlice = createSlice({
     },
     setIsLoading: (state,action) => {
       state.isLoading = action.payload;
-    }
+    },
+    setTempModelData:(state, action) => {
+      state.tempModelData = action.payload
+    },
   },
 });
 
@@ -122,6 +126,7 @@ const setModelPathValue = (model, path, newValue) => {
 }
 
 export const {
+  setTempModelData,
   updateArresterInputValue,
   setGenerateArresterData,
   setCurrentSharingParams,

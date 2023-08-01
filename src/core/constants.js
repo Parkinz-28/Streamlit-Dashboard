@@ -405,3 +405,8 @@ export const DOT = ".";
 export const EVENTS = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', "click", "load"];
 export const SESSION_EXPIRY_DURATION = 60;
 export const MILLI_SECONDS = 1000;
+export const MCP_CALC_TASKIDS = [
+  5, 6
+];
+export const DCOV = "DCOV";
+export const GENERAL_INPUTS = "general_inputs";

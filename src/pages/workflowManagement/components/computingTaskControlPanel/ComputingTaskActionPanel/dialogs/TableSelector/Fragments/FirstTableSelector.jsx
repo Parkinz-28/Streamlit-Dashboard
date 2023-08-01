@@ -20,7 +20,8 @@ import {
   SYMMETRICAL_ASYMMETRICAL_ARRESTER,
   UC,
   CCOV,
-  AUX_DC_YP_ARRESTOR_GROUP_IDS
+  AUX_DC_YP_ARRESTOR_GROUP_IDS,
+  DCOV
 } from "core/constants";
 import { ICONS } from "assets/icons/icons";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
@@ -28,10 +29,10 @@ import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
 import { AMPERSAND } from "core/constants";
 import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import {
-  RemoveDOMElement,
-  RemoveMetaChar,
-} from "core/utilities/regex";
+import { useTranslation } from "react-i18next";
+import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import { parameterFilterRuleType } from "core/enums";
+
 const useStyles = makeStyles((theme) => ({
   displayFirstTable: {
     display: "flex",
@@ -165,7 +166,7 @@ const useStyles = makeStyles((theme) => ({
   bindingTextStyles: {
     width: "100%",
     background: theme.hv.palette.semantic.sema7,
-    height: "34px",
+    height: "33px",
     textDecoration: "none",
     fontSize: "small",
     textAlign: "right",
@@ -181,14 +182,15 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 export default function FirstTableSelector(props) {
+  const { t } = useTranslation();
   const appStyles = defaultAppStyles();
   const styling = useStyles();
   const dispatch = useDispatch();
-  const { parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
+  const { taskParamValue, nodeSuggestions, closingBindingPopup, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData,
-    setOpenDataBindingPopup, boundDataCallBack, selectedParameterName, resolveBoundedPath, handleBindingRightClick, anchorEl,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath } = useArresterTable(props);
+    setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog } = useArresterTable(props);
   return (
     <div className={styling.displayFirstTable}>
       {parameters && parameters?.map((item, index) => (
@@ -257,19 +259,22 @@ export default function FirstTableSelector(props) {
                           onContextMenu={(evt) => {
                             handleBindingRightClick(evt, item, index);
                           }}
-                        > 
+                          onClick={() => {
+                            handleBindingNavigation(item?.value?.value);
+                          }}
+                        >
                           {AMPERSAND}
                         </HvTypography>
                       </HvTooltip>
                     )
-                    : (item.groupKey === UC || item.groupKey === CCOV) ?
+                    : (item.groupKey === UC || item.groupKey === CCOV || item.groupKey === DCOV) ?
                       (<HvButton
                         category="ghost"
                         icon
                         onClick={() => bindingIconClickHandler(item)}
-                        disabled={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(props?.taskID) ? true : false}
+                        disabled={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(props?.taskID) || item.groupKey === DCOV ? true : nodeSuggestions.length > 0 ? false : true}
                         focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-                        className={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(props?.taskID) ? styling.opacityClass : null}
+                        className={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(props?.taskID) || item.groupKey === DCOV ? styling.opacityClass : nodeSuggestions.length > 0 ? null : styling.opacityClass}
                       >
                         <img src={ICONS.BIND} />
                       </HvButton>) : null
@@ -285,7 +290,7 @@ export default function FirstTableSelector(props) {
                           className={styling.bindingTextStyles}
                         >
                           <HvOverflowTooltip
-                             data={resolveAlias(item.value.value, props.inputMetaData.aliases) === null ? '--' : resolveAlias(item.value.value, props.inputMetaData.aliases)}
+                            data={resolveAlias(item.value.value, props.inputMetaData.aliases) === null ? '--' : resolveAlias(item.value.value, props.inputMetaData.aliases)}
                           />
                         </HvTypography>
                       </div>
@@ -327,37 +332,6 @@ export default function FirstTableSelector(props) {
               </div>
             </div>
           </div>
-          {openDataBindingPopup && (
-            <DataBindingView
-              workspaceId={props.workspaceId}
-              nodes={props.nodes}
-              setOpenDataBindingDialog={setOpenDataBindingPopup}
-              openDataBindingDialog={openDataBindingPopup}
-              title={selectedParameterName}
-              sourceNodeName={sourceNodeName}
-              setSourceNodeName={setSourceNodeName}
-              unitValue={unitValue}
-              setUnitValue={setUnitValue}
-              bindingItemData={bindingItemData}
-              setBindingItemData={setBindingItemData}
-              boundDataCallBack={boundDataCallBack}
-              inputMetaData={props.inputMetaData}
-              setInputMetaData={props.setInputMetaData}
-            />
-          )}
-            <EditDataBindingPopup
-              anchorEl={anchorEl}
-              setAnchorEl={setAnchorEl}
-              id="popper"
-              bindingItemData={bindingItemData}
-              setOpenDataBindingDialog={setOpenDataBindingPopup}
-              path={boundedPath}
-              modelData={props.modelData}
-              handleIsDirty={() => { }}
-              inputMetaData={props.inputMetaData}
-              onEdit={onEditBindingHandler}
-              onDelete={onDeleteBindingHandler}
-            />
           <>
             {!props.isProjectArchived && item?.isErrorMessages && item?.isErrorMessages.length > 0 && (
               <div
@@ -372,6 +346,51 @@ export default function FirstTableSelector(props) {
           </>
         </>
       ))}
+      {openDataBindingPopup && (
+        <DataBindingView
+          taskID={props?.taskID}
+          parameterSelectionRule= {parameterFilterRuleType.ArresterDialogue}
+          workspaceId={props.workspaceId}
+          nodes={nodeSuggestions}
+          setOpenDataBindingDialog={setOpenDataBindingPopup}
+          openDataBindingDialog={openDataBindingPopup}
+          title={bindingItemData?.groupKey}
+          sourceNodeName={sourceNodeName}
+          setSourceNodeName={setSourceNodeName}
+          unitValue={unitValue}
+          setUnitValue={setUnitValue}
+          bindingItemData={bindingItemData}
+          setBindingItemData={setBindingItemData}
+          boundDataCallBack={boundDataCallBack}
+          inputMetaData={props.inputMetaData}
+          setInputMetaData={props.setInputMetaData}
+          taskParamValue={taskParamValue}
+        />
+      )}
+      <EditDataBindingPopup
+        anchorEl={anchorEl}
+        setAnchorEl={setAnchorEl}
+        id="popper"
+        bindingItemData={bindingItemData}
+        setOpenDataBindingDialog={setOpenDataBindingPopup}
+        path={boundedPath}
+        modelData={props.modelData}
+        handleIsDirty={() => { }}
+        inputMetaData={props.inputMetaData}
+        onEdit={onEditBindingHandler}
+        onDelete={onDeleteBindingHandler}
+      />
+      {
+        openNavigateConfirmationDialog && (
+          <ConfirmationDialogView
+            confirmationMsg={openNavigateConfirmationDialog}
+            setConfirmationMsg={setNavigateOpenConfirmationDialog}
+            onConfirmation={() => {
+              closingBindingPopup('');
+            }}
+            messageId={t("FormulaDialogClosingMessage")}
+          />
+        )}
     </div>
   );
 }

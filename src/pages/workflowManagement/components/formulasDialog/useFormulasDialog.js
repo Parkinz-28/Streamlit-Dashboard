@@ -66,6 +66,7 @@ import { sasApiRequest } from "core/services/authService/authConfig";
 import { getToken } from "core/services/authService/authService";
 import { stringSplitRegex } from "core/utilities/regex";
 import { deleteAlieseJsonData } from 'core/utilities/updateBindingDataUtilities';
+import { parameterFilterRuleType } from "core/enums";
 
 const useFormulasDialog = (props) => {
   const dispatch = useDispatch();
@@ -127,20 +128,14 @@ const useFormulasDialog = (props) => {
   const [boundedPath, setBoundedPath] = useState({});
   const [editOrDeleteIndex, setEditOrDeleteIndex] = useState(-1);
   const [nodesAvailableForBinding, setNodesAvailableForBinding] = useState([]);
-  const [isFormulaBinding, setIsFormulaBinding] = useState(false);
+  const [isFormulaBinding, setIsFormulaBinding] = useState();
   const [tempData, setTempData] = useState(initialTempData);
   const [selectedIndex, setSelectedIndex] = useState(-1);
   let verifySiplExpressionError = formulaExpressions[SIPL]?.errors === "";
   let verifyLiplExpressionError = formulaExpressions[LIPL]?.errors === "";
   let expressionErrorArray = [];
   const [savedAliases,setSavedAliases] = useState({});
-
-  useEffect(()=>{
-    if(!openDataBindingPopup){
-    setIsFormulaBinding(false);
-    }
-  },[openDataBindingPopup]);
-
+  
   useEffect(() => {
     let requiredDetails = [];
     props.nodes.forEach((node) => {
@@ -536,7 +531,7 @@ const useFormulasDialog = (props) => {
   };
 
   const filteringRequiredNodes = (name) => {
-    setIsFormulaBinding(true);
+    setIsFormulaBinding(parameterFilterRuleType.FormulaDialogue);
     if(name.trim().startsWith(LIPL) || name.trim().startsWith(SIPL)){
       let key = name.split(UNDER_SCORE).pop();
       let outputArray = props.nodes.filter((e)=>(e?.data?.taskName?.trim().startsWith(`${key} ${ARRESTER}`)));

@@ -606,6 +606,7 @@ const FormulasDialog = (props) => {
         </HvDialogActions>
         {openDataBindingPopup && (
           <DataBindingView
+            parameterSelectionRule={isFormulaBinding}
             nodes={nodesAvailableForBinding}
             workspaceId={props.workspaceId}
             dataBindingNodes={props.nodes}
@@ -620,7 +621,6 @@ const FormulasDialog = (props) => {
             setBindingItemData={setBindingItemData}
             boundDataCallBack={boundDataCallBack}
             inputMetaData={props.inputMetaData}
-            isFormulaBinding={isFormulaBinding}
           />
         )}
         <EditDataBindingPopup

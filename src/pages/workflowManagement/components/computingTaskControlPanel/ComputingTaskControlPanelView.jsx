@@ -122,7 +122,9 @@ function ComputingTaskControlPanelView(props) {
     requiredVariableDetails,
     nodeStatus,
     onGenerateTableClick,
-    setModelData
+    setModelData,
+    boundValue,
+    setboundValue,
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -890,6 +892,7 @@ function ComputingTaskControlPanelView(props) {
       )}
       {showArresterTable && (
         <ArresterTable
+          setSearchParams={props.setSearchParams}
           workspaceId={props.workspaceId}
           nodes={props.nodes}
           showArresterTable={showArresterTable}
@@ -901,6 +904,8 @@ function ComputingTaskControlPanelView(props) {
           inputMetaData={inputMetaData}
           modelData={modelData}
           setModelData={setModelData}
+          boundValue={boundValue}
+          setboundValue={setboundValue}
         />
       )}
       <SnackBarView
