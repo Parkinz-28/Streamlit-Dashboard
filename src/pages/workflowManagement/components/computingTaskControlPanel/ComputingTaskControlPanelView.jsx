@@ -489,6 +489,7 @@ function ComputingTaskControlPanelView(props) {
                 <CalculateButton
                   outputToggle={outputToggle}
                   disabled={!props.isProjectArchived}
+                  setOutputToggle={setOutputToggle}
                   inputMetaData={inputMetaData}
                   setIsDirty={props.setIsDirty}
                   setShowOutputToggle={setShowOutputToggle}
