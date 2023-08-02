@@ -30,6 +30,7 @@ import {
   UNIT_CONVERSION,
   VALUE,
   OBJECT,
+  AC_DC_ARRESTOR_GROUP_IDS,
 } from "../../core/constants";
 import { ICONS } from "../../assets/icons/icons";
 import { displayArrayToVector } from "core/utilities/misc";
@@ -99,7 +100,8 @@ function DataModelTable(props) {
     formulaExpressionValues,
     generateArresterData,
     isLoading,
-    MMT_TASKID
+    MMT_TASKID,
+    updateControlPanelDataForArresters
   } = useDataModel(props);
 
   const workSpaceSliceInfo = useSelector(
@@ -331,6 +333,9 @@ function DataModelTable(props) {
                     ? parameter[`${parameter.valueKey}cb`]?.rules
                     : parameter[parameter.valueKey]?.rules
                 );
+                if(AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)){
+                  updateControlPanelDataForArresters(parameter?.groupKey,parameter?.valueKey,parameter?.valueKey,value,parameter[parameter.valueKey]?.rules);
+                }
                 handleIsDirty();
               }}
             />
@@ -618,6 +623,9 @@ function DataModelTable(props) {
                               index: index,
                               groupIndex: groupIndex,
                             });
+                            if(AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)){
+                              updateControlPanelDataForArresters(parameter?.groupKey,parameter?.valueKey,VALUE,e.target.value);
+                            }
                             handleIsDirty();
                           }}
                           readOnly={
