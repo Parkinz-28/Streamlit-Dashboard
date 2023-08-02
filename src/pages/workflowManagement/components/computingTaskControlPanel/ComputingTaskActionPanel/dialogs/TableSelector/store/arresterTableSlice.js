@@ -112,6 +112,14 @@ export const arresterTableSlice = createSlice({
     setTempModelData:(state, action) => {
       state.tempModelData = action.payload
     },
+    setDataFormDataModel: (state,action) => {
+      let {groupKey,paramKey,key,value,valueKey} = action.payload;
+      state.controlPanelData.input[groupKey][paramKey][key][valueKey] = value;
+    },
+    clearValueForDisabledParam:(state,action) => {
+      let {groupKey,paramKey,key} = action.payload;
+      state.controlPanelData.input[groupKey][paramKey][key].value = "";
+    }
   },
 });
 
@@ -147,7 +155,9 @@ export const {
   resetGeneralData,
   resetSelectedRecord,
   setSelectedRecord,
-  setIsLoading
+  setIsLoading,
+  setDataFormDataModel,
+  clearValueForDisabledParam
 } = arresterTableSlice.actions;
 
 export default arresterTableSlice.reducer;
