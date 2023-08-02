@@ -400,3 +400,5 @@ export const EVENTS = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchsta
 export const SESSION_EXPIRY_DURATION = 60;
 export const MILLI_SECONDS = 1000;
 export const TEXT_NODE_FONT_SIZE = "textNodeFontSize";
+export const GRIDSTAR_APP_INSIGHTS = 'GRIDSTAR_APP_INSIGHTS';
+export const COMPONENT_NAME = "Component Name";

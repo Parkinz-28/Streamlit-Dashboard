@@ -10,6 +10,11 @@ import { makeStyles, useTheme } from "@mui/styles";
 import { HEADER_FIXED_HEIGHT } from "./../core/constants";
 import useApp from "./useApp";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
+import { AppInsightsContext } from "@microsoft/applicationinsights-react-js";
+import { appInsights, reactPlugin } from "./../core/AppInsights/appInsights.js";
+
+appInsights.loadAppInsights();
+appInsights.trackPageView();
 
 const useStyles = makeStyles((theme) => ({
   header: {
@@ -32,7 +37,7 @@ function AppView() {
   const classes = useStyles();
 
   return (
-    <>
+    <AppInsightsContext.Provider value={reactPlugin}>
       <style>
         {`
         ::-webkit-scrollbar {
@@ -78,7 +83,7 @@ function AppView() {
           </UnauthenticatedTemplate>
         </main>
       </div>
-    </>
+    </AppInsightsContext.Provider>
   );
 }
 
