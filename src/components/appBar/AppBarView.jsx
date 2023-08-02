@@ -37,6 +37,7 @@ const AppBarView = () => {
     onRoleNavigate,
     userInfo,
     projectDetail,
+    snackBarState
   } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
@@ -172,10 +173,10 @@ const AppBarView = () => {
           </HvButton>
         </HvHeaderActions>
         <SnackBarView
-          openSnack={openSnack}
+          openSnack={snackBarState.open}
           handleSnackClose={handleSnackClose}
-          snackMessage={snackMessage}
-          variant={variant}
+          snackMessage={snackBarState.message}
+          variant={snackBarState.variant}
         />
       </HvHeader>
       <ProfilePopup

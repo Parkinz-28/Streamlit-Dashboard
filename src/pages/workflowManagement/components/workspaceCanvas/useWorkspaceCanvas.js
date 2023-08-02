@@ -35,7 +35,6 @@ import {
   checkCopiedNodeStatus,
   setControlPanelStatus,
   setProjectIconClick,
-  setWorkSpaceMsg,
   setCanvasInstance,
   saveButton,
   removeUnsavedEdges,
@@ -66,6 +65,7 @@ import { MarkerType } from "reactflow";
 import { useTheme } from "@mui/styles";
 import { batch } from "react-redux";
 import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
 
 const nodeTypes = {
   text: planeTextNode,
@@ -96,9 +96,6 @@ const useWorkspaceCanvas = (props) => {
   const [textNodeId, setTextNodeId] = useState("");
   const [fontSize, setFontSize] = useState("");
   const { urlProjectId, studyShortName, projectStage } = useParams();
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState("default");
-  const [snackMessage, setSnackMessage] = useState("");
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [openContext, setOpenContext] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
@@ -914,24 +911,23 @@ const useWorkspaceCanvas = (props) => {
           },
         }));
         reactFlowInstance.setNodes(newData);
-
-        setVariant(SUCCESS);
-        setSnackMessage(t("WorkspaceSuccessMsg"));
-        setOpenSnack(true);
+        dispatch(displaySnackBar({
+          open : true,
+          message: t("WorkspaceSuccessMsg"),
+          variant: SUCCESS
+        }));
         props.setSaveButton(true);
         if (!onSuccess) return;
         onSuccess();
       })
       .catch((error) => {
-        setVariant(ERROR);
-        setSnackMessage(t("WorkspaceFailedMsg"));
-        setOpenSnack(true);
+        dispatch(displaySnackBar({
+          open : true,
+          message: t("WorkspaceFailedMsg"),
+          variant: ERROR
+        }));
         props.setSaveButton(false);
       });
-  };
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
   };
   /**
    * Handling the bottom drawer for show zoom in out control in UI
@@ -1217,9 +1213,11 @@ const useWorkspaceCanvas = (props) => {
       return;
     } else {
       deleteNodes(taskNodeId);
-      setVariant(SUCCESS);
-      setSnackMessage(t("taskDeleted"));
-      setOpenSnack(true);
+      dispatch(displaySnackBar({
+        open : true,
+        message: t("taskDeleted"),
+        variant: SUCCESS
+      }));
     }
   };
   //confirmation close popup for deleting node
@@ -1827,13 +1825,6 @@ const useWorkspaceCanvas = (props) => {
     onDrop,
     unSelectAllNodes,
     handleSaveClick,
-    openSnack,
-    setOpenSnack,
-    variant,
-    setVariant,
-    snackMessage,
-    setSnackMessage,
-    handleSnackClose,
     keydownHandler,
     panel,
     setPanel,

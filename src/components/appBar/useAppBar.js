@@ -6,14 +6,15 @@ import { useMsal } from "@azure/msal-react";
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
-import { setProjectIconClick, setWorkSpaceMsg } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
+import { setProjectIconClick } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { useLazyQuery, useQuery } from "@apollo/client";
-import { GET_PROJECT_SELECTED_STUDIES, GET_WORKSPACE_DETAIL, GET_PROJECT_NAME } from "../../core/services/dataService/workSpace/queries";
-import { CLICK_AWAY, SUCCESS, ERROR, EVENTS, SESSION_EXPIRY_DURATION } from "../../core/constants";
+import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "../../core/services/dataService/workSpace/queries";
+import { CLICK_AWAY, EVENTS, SESSION_EXPIRY_DURATION } from "../../core/constants";
 import { useTranslation } from "react-i18next";
 import { workspaceStageType } from "../../core/enums";
 import { minutesDiff } from "core/utilities/dateFormatUtilities";
 import { setLogOutState } from "app/appSlice";
+import { closeSnackBar } from "components/snackBar/store/snackBarSlice";
 
 const useAppBar = () => {
   const { t } = useTranslation();
@@ -33,10 +34,10 @@ const useAppBar = () => {
   const isWorkspacePage = param[1] === ROUTECONTANT.WORKSPACE ? true : false
   const [getProjectNameInWorkspace] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const dispatch = useDispatch();
-  const [openSnack, setOpenSnack] = useState(false);
-  const [snackMessage, setSnackMessage] = useState("");
-  const [variant, setVariant] = useState("default");
   const [projectDetail, setProjectName] = useState();
+
+  const snackBarState = useSelector((store) => store.snackBarStore);
+
   const { data: selectedStudies, loading: studiesLoading } = useQuery(GET_PROJECT_SELECTED_STUDIES, {
     variables: {
       project_id: param[2]
@@ -64,18 +65,6 @@ const useAppBar = () => {
   /**
    * Redirect to home page
    */
-  useEffect(() => {
-    if (workSpaceSliceInfo.showWorkSpaceMsg) {
-      setOpenSnack(true);
-      if (workSpaceSliceInfo.variant === SUCCESS) {
-        setVariant(SUCCESS);
-      }
-      if (workSpaceSliceInfo.variant === ERROR) {
-        setVariant(ERROR);
-      }
-      setSnackMessage(workSpaceSliceInfo.workSpaceMsg);
-    }
-  }, [workSpaceSliceInfo.showWorkSpaceMsg])
 
   const onHome = () => {
     setProjectNav(true);
@@ -90,8 +79,7 @@ const useAppBar = () => {
 
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-    dispatch(setWorkSpaceMsg({ workSpaceMsg: '', showWorkSpaceMsg: false, variant: '' }));
+    dispatch(closeSnackBar());
   };
   useEffect(() => {
     let param = location.pathname.split('/');
@@ -157,7 +145,7 @@ const useAppBar = () => {
     setProjectNav(false);
     Navigate(`/${ROUTECONTANT.ROLE}`)
   };
-  return { variant, snackMessage, openSnack, handleSnackClose, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo, projectDetail }
+  return { snackBarState, handleSnackClose, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo, projectDetail }
 };
 
 export default useAppBar;

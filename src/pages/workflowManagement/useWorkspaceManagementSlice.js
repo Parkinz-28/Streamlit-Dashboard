@@ -3,9 +3,6 @@ import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
   projectIconClick: false,
   isWorkSpaceSavedOrNot: true,
-  workSpaceMsg: "",
-  showWorkSpaceMsg: false,
-  variant: "",
   isControlPanelChangesSaved: false,
   workSpaceId: "",
   reactFlowInstance: {},
@@ -54,11 +51,6 @@ export const workspaceManagementSlice = createSlice({
     },
     setWorkSpaceStatus: (state, action) => {
       state.isWorkSpaceSavedOrNot = action.payload;
-    },
-    setWorkSpaceMsg: (state, action) => {
-      state.workSpaceMsg = action.payload.workSpaceMsg;
-      state.showWorkSpaceMsg = action.payload.showWorkSpaceMsg;
-      state.variant = action.payload.variant;
     },
     setControlPanelStatus: (state, action) => {
       state.isControlPanelChangesSaved = action.payload;
@@ -157,7 +149,6 @@ export const workspaceManagementSlice = createSlice({
 });
 
 export const {
-  setWorkSpaceMsg,
   setProjectIconClick,
   setWorkSpaceStatus,
   setControlPanelStatus,
