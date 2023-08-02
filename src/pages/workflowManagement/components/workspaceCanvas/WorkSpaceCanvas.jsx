@@ -8,7 +8,6 @@ import Fab from "@mui/material/Fab";
 import useWorkspaceCanvas from "./useWorkspaceCanvas";
 import ComputingTaskControlPanelView from "../computingTaskControlPanel/ComputingTaskControlPanelView";
 import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
-import { SnackBarView } from "../../../../components";
 import ConfirmationDialogView from "../../../../components/confirmationDialog/ConfimationDialogView";
 import { useTranslation } from "react-i18next";
 import { useRef } from "react";
@@ -16,11 +15,9 @@ import ContextMenu from "../ContextMenu/ContextMenu";
 import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceIntegratorDrawer";
 import {
   EXPAND,
-  LEFT,
   AGGREGATOR,
   INTEGRATOR,
 } from "../../../../core/constants";
-import IntAggNode from "../../../../components/IntAggNodes/IntAggNode";
 import AggregatorPanelView from "../../../../components/aggregatorPanel/AggregatorPanelView";
 import { useSelector } from "react-redux";
 
@@ -122,10 +119,6 @@ const WorkSpaceCanvas = (props) => {
     anchorEl,
     setAnchorEl,
     setFontSize,
-    openSnack,
-    variant,
-    handleSnackClose,
-    snackMessage,
     keydownHandler,
     onPanMovement,
     openTextNode,
@@ -158,7 +151,6 @@ const WorkSpaceCanvas = (props) => {
     selectedInegratorBtnData,
     isAggregatorPanelOpen,
     openAggregatorPanel,
-    studyShortName,
     creteDynamicAggIntNodes,
     closAggregatorPanel,
   } = useWorkspaceCanvas(props);
@@ -374,12 +366,6 @@ const WorkSpaceCanvas = (props) => {
           confirmationDialogClose={confirmationDialogClose}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
       {/* Node and Canvas context menu */}
       {!props.isProjectArchived && !props.isPublished && (
         <ContextMenu
