@@ -54,7 +54,7 @@ const AppBarView = () => {
       boxShadow: "none",
     },
     gridStarIcon: {
-      padding: "0px 10px 0px 0px",
+      padding: "0px",
     },
     disabledStudy: {
       opacity: "0.4",
@@ -88,6 +88,7 @@ const AppBarView = () => {
     },
     homeWrapperBackground: {
       background: theme.hv.palette.accent.acce5,
+      marginLeft: '4px',
       "&:hover": {
         background: theme.hv.palette.accent.acce5,
       },
