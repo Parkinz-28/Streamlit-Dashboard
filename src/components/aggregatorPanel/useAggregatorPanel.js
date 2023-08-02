@@ -255,12 +255,12 @@ const useAggregatorPanel = (props) => {
         setTimeout(() => {
           setLoader(false);
         }, 500);
+        dispatch(setSelectedDropdownVersion(res?.data?.fn_publish_study[0].version_num));
         setTimeout(() => {
           props.closAggregatorPanel(true);
           props.unSelectNode();
           dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
-        }, 10);
-        dispatch(setSelectedDropdownVersion(res?.data?.fn_publish_study[0].version_num));
+        }, 500);
       })
       .catch((error) => {
         setReleaseNotes("");

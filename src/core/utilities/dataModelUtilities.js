@@ -138,29 +138,49 @@ export const hasCommaOrSemiColon = (input) => {
   return stringValue?.toString().includes(',') || stringValue?.toString().includes(';')
 }
 
-export const isFloatNumber = (input) => {
+/**
+ * if condition for checking MCT to should be removed in future and handled in datamodel
+ * Bug ids #28117 & #28134
+ */
+ export const isFloatNumber = (input, isMctNode = false) => {
   if (input?.toString().includes("\"") && input?.toString().includes("'")) {
     return false;
   }
 
   const value = typeof input === 'string' ? input.replace(/['"]+/g, '') : input;
-  if ([INF, NEGATIVE_INF].includes(value)) {
+  /**
+ * if condition for checking MCT to should be removed in future and handled in datamodel
+ * Bug ids #28117 & #28134
+ */
+   if ([INF, NEGATIVE_INF].includes(value) && isMctNode) {
     return true;
   }
   return floatRegex.test(value)
 }
 
-export const isValidComplexNumber = (inputString) => {
+/**
+ * if condition for checking MCT to should be removed in future and handled in datamodel
+ * Bug ids #28117 & #28134
+ */
+ export const isValidComplexNumber = (inputString, isVectorValidationRequired = false) => {
   if (inputString?.toString().includes("\"") || inputString?.toString().includes("'")) {
     return false;
   }
 
   const trimmedInput = inputString ? inputString.toString().trim().replace(/['"]+/g, '') : '';
   const complexRegex = /^(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i]$/
-  return complexRegex.test(trimmedInput) || isFloatNumber(trimmedInput)
+  /**
+   * if condition for checking MCT to should be removed in future and handled in datamodel
+   * Bug ids #28117 & #28134
+   */
+  return complexRegex.test(trimmedInput) || isFloatNumber(trimmedInput, isVectorValidationRequired)
 }
 
-export const isVectorHasAllValidEntries = (item, isComplexAllowed) => {
+/**
+ * if condition for checking MCT to should be removed in future and handled in datamodel
+ * Bug ids #28117 & #28134
+ */
+ export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValidationRequired = false) => {
   const input = item.value;
   const isVectorGenerated = item.isVectorGenerated;
 
@@ -184,7 +204,11 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed) => {
     return true;
   }
 
-  const isComplexNumberValid = (entry, isComplexAllowed) => { return isComplexAllowed ? isValidComplexNumber(entry) : false }
+/**
+ * if condition for checking MCT to should be removed in future and handled in datamodel
+ * Bug ids #28117 & #28134
+ */
+ const isComplexNumberValid = (entry, isComplexAllowed) => { return isComplexAllowed ? isValidComplexNumber(entry, isVectorValidationRequired) : false }
 
   if (input?.toString().includes("\"") || input?.toString().includes("'") || input === "," || input === ";") {
     return false;
@@ -217,7 +241,11 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed) => {
           break;
         }
         if (isNullInVectorValue(entry, isVectorGenerated)) {
-          if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && !isFloatNumber(entry) && isValidEntry) {
+           /**
+           * if condition for checking MCT to should be removed in future and handled in datamodel
+           * Bug ids #28117 & #28134
+           */
+            if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && !isFloatNumber(entry, isVectorValidationRequired) && isValidEntry) {
             isValidEntry = false;
             break;
           }
@@ -242,15 +270,27 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired) 
   let errorFound = false;
   switch (item.value_type) {
     case STRING: break;
-    case COMPLEX: if (!isVectorHasAllValidEntries(item, true)) {
+    /**
+   * if condition for checking MCT to should be removed in future and handled in datamodel
+   * Bug ids #28117 & #28134
+   */
+    case COMPLEX: if (!isVectorHasAllValidEntries(item, true, isVectorValidationRequired)) {
       errorFound = true;
     }
       break;
     case FLOAT:
       if (!isVectorValidationRequired) {
-        errorFound = !isFloatNumber(item.value);
+        /**
+       * if condition for checking MCT to should be removed in future and handled in datamodel
+       * Bug ids #28117 & #28134
+       */
+         errorFound = !isFloatNumber(item.value, isVectorValidationRequired);
       } else {
-        errorFound = !isVectorHasAllValidEntries(item, false);
+       /**
+       * if condition for checking MCT to should be removed in future and handled in datamodel
+       * Bug ids #28117 & #28134
+       */
+        errorFound = !isVectorHasAllValidEntries(item, false, isVectorValidationRequired);
       }
       break;
   }

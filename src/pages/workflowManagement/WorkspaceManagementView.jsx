@@ -83,7 +83,6 @@ function WorkspaceManagementView(props) {
             setIsPublished={setIsPublished}
             validProjectIDs={validProjectIDs}
             projectId={projectId}
-            stage={stage}
           />
         </div>
       )}

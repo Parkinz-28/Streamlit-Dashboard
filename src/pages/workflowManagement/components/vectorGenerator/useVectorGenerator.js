@@ -243,12 +243,20 @@ const useVectorGenerator = (props) => {
                     parameterValuseErrors[key] = tempArray;
                 }
                 else {
-                    if (parameterType == FLOAT && !isFloatNumber(parameter[i]) && !parameter[i].toString().includes('[[')) {
+                    /**
+                     * if condition for checking MCT to should be removed in future and handled in datamodel
+                     * Bug ids #28117 & #28134
+                     */
+                     if (parameterType == FLOAT && !isFloatNumber(parameter[i], true) && !parameter[i].toString().includes('[[')) {
                         formErrors[key] = INVALID_NUMBER;
                         tempInvalidNumArray.push(i);
                         parameterValuseErrors[key] = tempInvalidNumArray;
                     }
-                    if (parameterType == COMPLEX && !isValidComplexNumber(parameter[i])) {
+                    /**
+                     * if condition for checking MCT to should be removed in future and handled in datamodel
+                     * Bug ids #28117 & #28134
+                     */
+                    if (parameterType == COMPLEX && !isValidComplexNumber(parameter[i], true)) {
                         formErrors[key] = INVALID_NUMBER;
                         tempInvalidNumArray.push(i);
                         parameterValuseErrors[key] = tempInvalidNumArray;
