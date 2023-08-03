@@ -6,13 +6,12 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { AMPERSAND, PATH, FLOAT } from "core/constants";
+import { AMPERSAND, FLOAT } from "core/constants";
 import { ICONS } from "assets/icons/icons";
 import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
 import useBinding from "./useBinding";
 import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
-import SnackBarView from "components/snackBar/SnackBarView";
 
 const useStyles = makeStyles((theme) => ({
   bindingStyle: {
@@ -67,9 +66,7 @@ const Binding = (props) => {
     setOpenConfirmationDialog,
     closingBindingPopup,
     boundedVectorValue,
-    showError,
-    setShowError,
-    handleSnackClose,
+    displayErrorToast
   } = useBinding(props);
 
   return (
@@ -109,7 +106,7 @@ const Binding = (props) => {
             if (paramterType == FLOAT) {
               onDataBindingIconClick(evt, parameterName, index);
             } else {
-              setShowError(true);
+              displayErrorToast(t("NotSupportedDataBinding"))
             }
           }}
           className={classes.bindingIconButtonStyles}
@@ -157,14 +154,6 @@ const Binding = (props) => {
             closingBindingPopup(parameterValue);
           }}
           messageId={t("WorkspaceDirtyWarningMsg")}
-        />
-      )}
-      {showError && (
-        <SnackBarView
-          openSnack={showError}
-          handleSnackClose={handleSnackClose}
-          snackMessage={t("NotSupportedDataBinding")}
-          variant={"error"}
         />
       )}
     </>
