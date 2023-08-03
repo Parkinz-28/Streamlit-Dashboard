@@ -27,7 +27,6 @@ import {
   updateInitialDraftStatus,
   updatedAutoBindingVariables
 } from "./store/formulasSlice";
-import { createEdgesFunction } from 'pages/workflowManagement/useWorkspaceManagementSlice';
 import {
   ALIAS_END,
   EMPTY_VAL,
