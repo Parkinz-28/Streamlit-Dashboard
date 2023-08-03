@@ -27,7 +27,6 @@ import {
   updateInitialDraftStatus,
   updatedAutoBindingVariables
 } from "./store/formulasSlice";
-import { createEdgesFunction } from 'pages/workflowManagement/useWorkspaceManagementSlice';
 import {
   ALIAS_END,
   EMPTY_VAL,
@@ -507,17 +506,53 @@ const useFormulasDialog = (props) => {
   };
 
   const clearAllClickHandler = () => {
-    formulaVariables.forEach((formula)=>{
-      if(formula?.value.toString().includes(ALIAS_START)){
-        const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
-        deleteAlieseJsonData(ALIASES, formula?.value, props.inputMetaData, deleteEdgesFunction);
+    let allNodeIds = []
+    let AllKeys = []
+    let path = ALIASES
+    let multipleBinding = true
+    let deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
+    // code for getting node aliases from metadata
+    let inputMetaDataCopy = { ...props.inputMetaData };
+
+    path = path?.split(".");
+    for (let i = 0; i < path.length; i++) {
+      const key = path[i];
+
+      if (!inputMetaDataCopy.hasOwnProperty(key)) {
+        inputMetaDataCopy[key] = {};
+      }
+      inputMetaDataCopy = inputMetaDataCopy[key];
+    }
+
+    // to get the different nodeID for which we need to delete the edges we are finding alias 
+    formulaVariables.forEach((formula) => {
+      if (formula?.value.toString().includes(ALIAS_START)) {
+        AllKeys.push(formula?.value.replace("[[", "").replace("]]", ""));
       }
     });
+
+     // here with the help of aliases we can get node id
+    for (const key of AllKeys) {
+      if (inputMetaDataCopy.hasOwnProperty(key)) {
+        let sourceId = inputMetaDataCopy[key].sourceNodeId;
+        allNodeIds.push(sourceId);
+      }
+    }
+    deleteEdgesFunction(allNodeIds)
+
+    //deleteAliesJson data from metadata
+    formulaVariables.forEach((formula) => {
+      if (formula?.value.toString().includes(ALIAS_START)) {
+        deleteAlieseJsonData(ALIASES, formula?.value, props.inputMetaData, deleteEdgesFunction, multipleBinding);
+      }
+    });
+
     dispatch(resetFormulas());
     dispatch(makeFormDirty(true));
     setTempData(initialTempData);
     props.setIsDirty(true);
   };
+
 
   const updateVariableName = (Name, index) => {
     dispatch(updateVariable({ Name, index }));

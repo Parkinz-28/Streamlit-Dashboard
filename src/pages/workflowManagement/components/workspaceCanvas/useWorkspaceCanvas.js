@@ -377,6 +377,8 @@ const useWorkspaceCanvas = (props) => {
           setTaskNodeId,
           setTaskNodeStatus,
           isProjectArchived: props.isProjectArchived,
+          isPublished:props.isPublished
+
         },
       }));
 
@@ -1452,13 +1454,12 @@ const useWorkspaceCanvas = (props) => {
         ) {
           setAddText(false);
         }
-        if (
-          ref.current &&
-          !ref.current.contains(event.target) &&
-          !NodeType &&
-          event?.target?.getAttribute("id") !== TEXT_NODE_FONT_SIZE
-        ) {
-          setAnchorEl(false);
+        if (ref.current && !ref.current.contains(event.target) && !NodeType) {
+          let className = event?.target?.className?.split(" ")
+          let filteredClasses = className?.filter((data) => data === TEXT_NODE_FONT_SIZE)
+          if (filteredClasses?.length === 0) {
+            setAnchorEl(false);
+          }
         }
       }
       document.addEventListener("mousedown", handleClickOutside);
@@ -1565,44 +1566,41 @@ const useWorkspaceCanvas = (props) => {
   const deleteNodeConnections = (sourceNodeId) => {
     const allNodes = reactFlowInstance?.getNodes();
     const targetNodeId = allNodes?.find((node) => node?.selected)?.id;
-
+    let allEdges = reactFlowInstance?.getEdges();
+    //if nothing found return 
     if (!targetNodeId || !sourceNodeId) {
       return;
     }
 
-    const deleteEdge = (edgeId) => {
-      const filteredEdges = allEdges.filter((edge) => edge.id !== edgeId);
+    const deleteEdge = (edgeId, edgesArray) => {
+      //find the specific edge
+      const edgeIndex = edgesArray.findIndex((edge) => edge.id === edgeId);
 
-      const deletedEdge = allEdges.find((edge) => edge.id === edgeId);
-      if (!deletedEdge) {
-        return;
+      if (edgeIndex === -1) {
+        return edgesArray;
       }
-      //if user try to delete the binding, node connection will also be deleted
-      if (deletedEdge.count <= 1) {
-        reactFlowInstance?.setEdges(filteredEdges);
+      //if edge found & count is less then 1 delete it else reduce count to -1
+      const deletedEdge = edgesArray[edgeIndex];
+      if (deletedEdge.count === 1) {
+        edgesArray.splice(edgeIndex, 1);
       } else {
-        const updatedEdges = allEdges.map((edge) => {
-          if (edge.id === deletedEdge.id) {
-            return { ...edge, count: edge.count - 1 };
-          }
-          return edge;
-        });
-
-        reactFlowInstance?.setEdges(updatedEdges);
-        allEdges = updatedEdges;
+        edgesArray[edgeIndex] = { ...deletedEdge, count: deletedEdge.count - 1 };
       }
+      allEdges = edgesArray
+      return edgesArray;
     };
 
-    let allEdges = reactFlowInstance?.getEdges();
-    //if multiple edges needed to be deleted
+    // If multiple edges needed to be deleted
     if (Array.isArray(sourceNodeId)) {
       for (const edgeId of sourceNodeId) {
-        deleteEdge(`t${targetNodeId}-s${edgeId}`);
+        allEdges = deleteEdge(`t${targetNodeId}-s${edgeId}`, allEdges);
       }
     } else {
-      deleteEdge(`t${targetNodeId}-s${sourceNodeId}`);
+      //if single edge has to be deleted
+      allEdges = deleteEdge(`t${targetNodeId}-s${sourceNodeId}`, allEdges);
     }
 
+    reactFlowInstance?.setEdges(allEdges);
     props.setSaveButton(false);
   };
 
