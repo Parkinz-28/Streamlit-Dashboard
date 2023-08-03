@@ -1,9 +1,10 @@
-import React, { memo, useState, useEffect } from "react";
+import React, { memo } from "react";
 import { makeStyles } from "@mui/styles";
 import { HvTextArea } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { BIG, MID, SMALL } from "../../../../../core/constants";
+import usePlaneTextNode from "./usePlaneTextNode";
 
 const useStyles = makeStyles((theme) => ({
   nodeWrapper: {
@@ -69,31 +70,22 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const PlaneTextNode = (props) => {
+
+  const {
+    onKeyDownInput,
+    editText,
+    setEditText,
+    inputRef
+  } = usePlaneTextNode(props);
+
   const { t } = useTranslation();
-  const [editText, setEditText] = useState(false);
-
-  const onKeyDownInput = (event) => {
-    if (event.key === "Enter" || event.key === "Escape") {
-      setEditText(true);
-    }
-  };
-
   const classes = useStyles();
-
-  const inputRef = React.useRef();
-
-  useEffect(() => {
-    if (props.data.textValue === "") {
-      setEditText(false);
-    } else {
-      setEditText(true);
-    }
-  }, []);
 
   return (
     <React.Fragment>
       <HvTextArea
         id="textArea"
+        disabled={props?.data?.textValue==="" && props?.data?.isPublished }
         placeholder={t("AddText")}
         readOnly={props.data.isProjectArchived ? true : editText}
         inputRef={inputRef}
