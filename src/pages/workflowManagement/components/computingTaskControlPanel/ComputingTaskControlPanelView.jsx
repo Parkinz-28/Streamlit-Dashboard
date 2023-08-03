@@ -659,8 +659,9 @@ function ComputingTaskControlPanelView(props) {
                     )}
                     {!props.isProjectArchived &&
                       !loadingInOut &&
-                      isOtherEquipmentsOrPhVoltageTask &&
-                      showFormulaIcon && (
+                      // Commenting showFormulaIcon Formula for automation testing
+                      // showFormulaIcon &&
+                      isOtherEquipmentsOrPhVoltageTask && (
                         <HvButton
                           id="formula-btn"
                           onClick={() => displayFormulaDialogWindow()}
