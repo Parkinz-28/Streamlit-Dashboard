@@ -1,4 +1,9 @@
+import { useSelector } from "react-redux";
+
 const useConfirmationDialog = (props) => {
+
+  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+
   const handleClose = () => {
     props.setConfirmationMsg(false);
     props.confirmationDialogClose && props.confirmationDialogClose();
@@ -7,6 +12,10 @@ const useConfirmationDialog = (props) => {
   const handleClickOK = () => {
     props.onConfirmation(false);
     props.setConfirmationMsg(false);
+    //if changes are not saves after opening the formula modal deleted edges will respawn 
+   if(!props.defaultButton){
+    getCanvasDetails.getEdgesFromStorage()
+   }
   };
 
   return {
