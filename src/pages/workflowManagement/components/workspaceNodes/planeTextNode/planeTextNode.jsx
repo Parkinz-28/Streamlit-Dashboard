@@ -70,13 +70,8 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const PlaneTextNode = (props) => {
-
-  const {
-    onKeyDownInput,
-    editText,
-    setEditText,
-    inputRef
-  } = usePlaneTextNode(props);
+  const { onKeyDownInput, editText, setEditText, inputRef } =
+    usePlaneTextNode(props);
 
   const { t } = useTranslation();
   const classes = useStyles();
@@ -85,7 +80,7 @@ const PlaneTextNode = (props) => {
     <React.Fragment>
       <HvTextArea
         id="textArea"
-        disabled={props?.data?.textValue==="" && props?.data?.isPublished }
+        disabled={props?.data?.textValue === "" && props?.data?.isPublished}
         placeholder={t("AddText")}
         readOnly={props.data.isProjectArchived ? true : editText}
         inputRef={inputRef}
@@ -95,14 +90,15 @@ const PlaneTextNode = (props) => {
         hideCounter={true}
         onChange={(e) => props.data.textNodeHandler(e, props.data)}
         defaultValue={props?.data?.textValue ? props.data.textValue : ""}
-        className={`${classes.nodeWrapper} ${props?.data?.fontSize == BIG
+        className={`${classes.nodeWrapper} ${
+          props?.data?.fontSize == BIG
             ? classes.fontSizeBig
             : props?.data?.fontSize == MID
-              ? classes.fontSizeMid
-              : props?.data?.fontSize == SMALL
-                ? classes.fontSizeSmall
-                : ""
-          }`}
+            ? classes.fontSizeMid
+            : props?.data?.fontSize == SMALL
+            ? classes.fontSizeSmall
+            : ""
+        }`}
         onBlur={() => setEditText(true)}
         onContextMenu={(e) => e.preventDefault()}
         onDoubleClick={() => {

@@ -28,13 +28,17 @@ const VectorGeneratorActions = (props) => {
         </HvButton>
       )}
       {!isPreviewMode && (
-        <HvButton id="preview-btn" category="ghost" onClick={() => props.onPreviewClick()}>
+        <HvButton
+          id="preview-btn"
+          category="ghost"
+          onClick={() => props.onPreviewClick()}
+        >
           {t("Preview")}
         </HvButton>
       )}
       <HvButton
         type="submit"
-        id={"data_Binding_submit"}
+        id={"vector_Generator_submit"}
         category="primary"
         onClick={() => props.onOKClick()}
       >

@@ -49,10 +49,7 @@ import { useSelector, useDispatch } from "react-redux";
 import ArresterTable from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
 import { setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
-import {
-  RemoveDOMElement,
-  RemoveMetaChar,
-} from "core/utilities/regex";
+import { RemoveDOMElement, RemoveMetaChar } from "core/utilities/regex";
 
 function DataModelTable(props) {
   const { t } = useTranslation();
@@ -101,7 +98,7 @@ function DataModelTable(props) {
     generateArresterData,
     isLoading,
     MMT_TASKID,
-    updateControlPanelDataForArresters
+    updateControlPanelDataForArresters,
   } = useDataModel(props);
 
   const workSpaceSliceInfo = useSelector(
@@ -333,8 +330,14 @@ function DataModelTable(props) {
                     ? parameter[`${parameter.valueKey}cb`]?.rules
                     : parameter[parameter.valueKey]?.rules
                 );
-                if(AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)){
-                  updateControlPanelDataForArresters(parameter?.groupKey,parameter?.valueKey,parameter?.valueKey,value,parameter[parameter.valueKey]?.rules);
+                if (AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)) {
+                  updateControlPanelDataForArresters(
+                    parameter?.groupKey,
+                    parameter?.valueKey,
+                    parameter?.valueKey,
+                    value,
+                    parameter[parameter.valueKey]?.rules
+                  );
                 }
                 handleIsDirty();
               }}
@@ -433,8 +436,10 @@ function DataModelTable(props) {
           parameter[parameter.valueKey]?.ui_type === "Dropdown" && (
             <div
               className={
-                ((!Object.keys(parameter).includes("guiunit") &&
-                !Object.keys(parameter).includes("value")) || (Object.keys(parameter).includes("guiunit") &&  !Object.keys(parameter).includes("value")))
+                (!Object.keys(parameter).includes("guiunit") &&
+                  !Object.keys(parameter).includes("value")) ||
+                (Object.keys(parameter).includes("guiunit") &&
+                  !Object.keys(parameter).includes("value"))
                   ? styling.singleDropDown
                   : styling.dropdownProperty
               }
@@ -455,11 +460,11 @@ function DataModelTable(props) {
                 values={parameter[parameter.valueKey]?.options?.map(
                   (option) => {
                     return {
-                      label:parameter?.guiunit
-                      ? option + " " + parameter?.guiunit?.value
-                      : option,
+                      label: parameter?.guiunit
+                        ? option + " " + parameter?.guiunit?.value
+                        : option,
                       selected: option === parameter[parameter.valueKey]?.value,
-                      value:option
+                      value: option,
                     };
                   }
                 )}
@@ -567,9 +572,7 @@ function DataModelTable(props) {
                             ""
                           ) : parameter.value.value_type === OBJECT ? (
                             <HvTypography>
-                              {orderSelectedObject(
-                                parameter?.value?.value
-                              )}
+                              {orderSelectedObject(parameter?.value?.value)}
                             </HvTypography>
                           ) : (
                             <HvTypography>
@@ -590,16 +593,12 @@ function DataModelTable(props) {
                             parameter.value.value_type !== OBJECT
                               ? displayArrayToVector(tempText.value)
                               : parameter.value.value_type === OBJECT
-                              ? 
-                                orderSelectedObject(
-                                parameter?.value?.value)
+                              ? orderSelectedObject(parameter?.value?.value)
                               : displayArrayToVector(parameter?.value?.value)
                           }
                           defaultValue={
                             parameter.value.value_type === OBJECT
-                              ? 
-                              orderSelectedObject(
-                                 parameter?.value?.value)
+                              ? orderSelectedObject(parameter?.value?.value)
                               : parameter?.value?.value
                           }
                           className={`${styling.modelInputStyle} ${
@@ -610,7 +609,7 @@ function DataModelTable(props) {
                             parameter?.isArresterTable ? styling.tableStyle : ""
                           }`}
                           disableClear={true}
-                          disabled={ 
+                          disabled={
                             currentExecutingStatus || props.isProjectArchived
                               ? true
                               : props.type !== OUTPUT &&
@@ -623,8 +622,15 @@ function DataModelTable(props) {
                               index: index,
                               groupIndex: groupIndex,
                             });
-                            if(AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)){
-                              updateControlPanelDataForArresters(parameter?.groupKey,parameter?.valueKey,VALUE,e.target.value);
+                            if (
+                              AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)
+                            ) {
+                              updateControlPanelDataForArresters(
+                                parameter?.groupKey,
+                                parameter?.valueKey,
+                                VALUE,
+                                e.target.value
+                              );
                             }
                             handleIsDirty();
                           }}
@@ -720,27 +726,33 @@ function DataModelTable(props) {
                       </HvTooltip>
                     )}
                     <HvTooltip
-                     title={
-                      boundedValue(parameter)?.toString()?.length >
-                      MIN_CHAR_INPUT_LIMIT_DMT ? (
-                            <HvTypography className={styling.tooltipStyle}>
-                              {boundedValue(parameter)}
-                            </HvTypography>
-                            ) : (
-                              ""
-                            )
-                          }>
-                    <HvTypography
-                      variant="link"
-                      className={`${[
-                        (parameter?.isErrorMessages &&
-                          parameter?.isErrorMessages.length) == true
-                          ? styling.inputLinkStyle
-                          : styling.bindingStyle,
-                      ]} ${props.isIntregrator ? styling.bindingStyleInt : ""}`}
-                    > 
-                      <HvOverflowTooltip open={false} data={boundedValue(parameter)} /> 
-                    </HvTypography>
+                      title={
+                        boundedValue(parameter)?.toString()?.length >
+                        MIN_CHAR_INPUT_LIMIT_DMT ? (
+                          <HvTypography className={styling.tooltipStyle}>
+                            {boundedValue(parameter)}
+                          </HvTypography>
+                        ) : (
+                          ""
+                        )
+                      }
+                    >
+                      <HvTypography
+                        variant="link"
+                        className={`${[
+                          (parameter?.isErrorMessages &&
+                            parameter?.isErrorMessages.length) == true
+                            ? styling.inputLinkStyle
+                            : styling.bindingStyle,
+                        ]} ${
+                          props.isIntregrator ? styling.bindingStyleInt : ""
+                        }`}
+                      >
+                        <HvOverflowTooltip
+                          open={false}
+                          data={boundedValue(parameter)}
+                        />
+                      </HvTypography>
                     </HvTooltip>
                   </div>
                 ) : !parameter?.value?.isFormulaGenerated ? (
@@ -871,7 +883,9 @@ function DataModelTable(props) {
                       parameter?.value?.value == "" ? (
                         ""
                       ) : (
-                        <HvTypography>{handleOutputValues(parameter?.value?.value)}</HvTypography>
+                        <HvTypography>
+                          {handleOutputValues(parameter?.value?.value)}
+                        </HvTypography>
                       )
                     ) : (
                       ""
@@ -880,7 +894,7 @@ function DataModelTable(props) {
                 >
                   <div>
                     <HvInput
-                      id={parameter?.path?.split(".")[1] + "-output"}                      
+                      id={parameter?.path?.split(".")[1] + "-output"}
                       value={handleOutputValues(parameter?.value?.value)}
                       className={
                         props.type === OUTPUT
@@ -921,8 +935,8 @@ function DataModelTable(props) {
             )}
           </>
         )}
-        {
-        Object.keys(parameter).includes("guiunit") && Object.keys(parameter).includes("value") ? (
+        {Object.keys(parameter).includes("guiunit") &&
+        Object.keys(parameter).includes("value") ? (
           <div>
             {props.type === OUTPUT || props.isIntregrator ? (
               <div
@@ -1351,7 +1365,8 @@ function DataModelTable(props) {
       },
       "& .HvBaseInput-root": {
         "& .HvBaseInput-inputRoot": {
-          height: 31,
+          height: 30,
+          marginTop: 1,
         },
       },
       "&:hover ": {
@@ -1374,7 +1389,8 @@ function DataModelTable(props) {
       },
       "& .HvBaseInput-root": {
         "& .HvBaseInput-inputRoot": {
-          height: 31,
+          height: 30,
+          marginTop: 1,
         },
       },
       "& .HvBaseInput-readOnly": {
@@ -1565,8 +1581,8 @@ function DataModelTable(props) {
       },
       "& .HvBaseInput-root": {
         "& .HvBaseInput-inputRoot": {
-          height: 30,
-          marginTop: 0,
+          height: 29,
+          marginTop: 1,
         },
       },
       "&:hover ": {
@@ -1702,18 +1718,18 @@ function DataModelTable(props) {
       paddingRight: 40,
       fontSize: "small",
       textAlign: "right",
-      width: 150
+      width: 150,
     },
     tooltipStyle: {
       maxHeight: "450px",
-      overflow:"auto !important"
-     },
+      overflow: "auto !important",
+    },
     bindingStyleInt: {
       width: 230,
       padding: "8px 5px",
       height: 34,
       border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      borderRadius: 2
+      borderRadius: 2,
     },
     tableStyle: {
       "& .HvBaseInput-root": {
@@ -1761,7 +1777,7 @@ function DataModelTable(props) {
           setBindingItemData={setBindingItemData}
           setSourceNodeName={setSourceNodeName}
           inputMetaData={props.inputMetaData}
-          isMMT = {props.taskId === MMT_TASKID}
+          isMMT={props.taskId === MMT_TASKID}
         ></DataBindingView>
       )}
       {openArrester && (
