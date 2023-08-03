@@ -1,10 +1,16 @@
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import { EMPTY_VAL, ERROR } from "core/constants";
 import { getParameterByName } from "core/utilities/dataModelUtilities";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useDispatch } from "react-redux";
 import { resolveParamValues, addBindingToMetaData } from '../vectorGeneratorUtil';
 import { getAliasesData } from "../vectorGeneratorUtil";
 
 const useBinding = (props) => {
 
+    const { t } = useTranslation()
+    const dispatch = useDispatch()
     const [dataBindingPopup, setDataBindingPopup] = useState(false);
     const [selectedParameterName, setSelectedParameterName] = useState('');
     const [selectedIndex, setSelectedIndex] = useState('');
@@ -13,7 +19,6 @@ const useBinding = (props) => {
     const [bindingItemData, setBindingItemData] = useState(null);
     const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null);
-    const [showError, setShowError] = useState(false);
     const [boundedPath, setBoundedPath] = useState({});
     const vectorGeneratorSource = props.vectorGeneratorSource;
     const inputMetaData = props.inputMetaData;
@@ -26,7 +31,19 @@ const useBinding = (props) => {
         setSelectedIndex(index)
     }
 
+    const displayErrorToast = (errorMessage) => {
+        dispatch(displaySnackBar({
+            open : true,
+            message: errorMessage,
+            variant: ERROR
+        }));
+    }
+
     const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
+        if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
+            displayErrorToast(t("BindingDataTypeErrorMsg"))
+            return;
+        }
         props.setIsFormDirty(true);
         let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName]?.values, inputMetaData?.aliases)
         resolvedparamValues[selectedIndex] = sourceParamValue;
@@ -104,9 +121,6 @@ const useBinding = (props) => {
     const onDeleteBindingHandler = () => {
         props.deleteDataBinding(selectedParameterName, selectedIndex, props.parameterValue);
     }
-    const handleSnackClose = () => {
-        setShowError(false);
-    }
 
     const resetBindingData = () => {
         setSelectedIndex('')
@@ -141,8 +155,7 @@ const useBinding = (props) => {
         setOpenConfirmationDialog,
         closingBindingPopup,
         boundedVectorValue,
-        showError, setShowError,
-        handleSnackClose
+        displayErrorToast
     };
 }
 
