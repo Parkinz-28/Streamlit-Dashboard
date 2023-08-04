@@ -594,7 +594,7 @@ function ComputingTaskControlPanelView(props) {
                       </span>
                     }
                   >
-                    {t("GeneralInputs")}
+                    {t("GenerateTable")}
                   </HvButton>
                 </>
               )}
