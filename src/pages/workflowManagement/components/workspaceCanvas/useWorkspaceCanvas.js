@@ -731,7 +731,7 @@ const useWorkspaceCanvas = (props) => {
     };
 
     setnextNodeId(nextNodeId + 1);
-    let nodeId = nextNodeId.toString();
+    let nodeId = nextNodeId?.toString();
 
     const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
     const data = JSON.parse(
@@ -761,27 +761,21 @@ const useWorkspaceCanvas = (props) => {
           }
         }
       }
-      if (
-        nodeData.data?.taskNodeText?.trim() === data.task_name &&
-        nodeData.data?.taskNodeText?.trim() !== data.task_name
-      ) {
-        counter = counter + 1;
-        if (nodeData.type === taskNodeTypes.task) {
-          getNumberFromLabel(nodeData.data.label, nodeLabelNumber);
-        }
-      }
     });
 
     let maxValOFNode = Math.max.apply(Math, nodeLabelNumber); // getting max value for the specifc node type
     let maxValOfAllNodes = Math.max.apply(Math, allNodesLabelNumber); // getting max value for the all node types
 
+
     nodes.map((nodeData) => {
       //here i am comparing if the new label is not already present in the canvas and check if there task name are same
+      if (nodeData.data.label === data?.task_name) {
+        counter = maxValOfAllNodes === -Infinity ? 1 : maxValOfAllNodes + 1;
+      }
       if (
-        nodeData.data.label === `${data?.task_name} ${counter}` &&
-        nodeData.data.taskName === data?.task_name
+        nodeData.data.label === `${data?.task_name} ${counter}`
       ) {
-        counter = maxValOFNode + 1;
+        counter = maxValOFNode === -Infinity ? maxValOfAllNodes+1  : maxValOFNode + 1;
       }
     });
 
@@ -826,6 +820,7 @@ const useWorkspaceCanvas = (props) => {
 
     reactFlowInstance.addNodes(newNode);
   };
+
 
   const onRestore = (flow) => {
     const restoreFlow = async () => {
