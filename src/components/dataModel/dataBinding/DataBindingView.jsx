@@ -150,7 +150,9 @@ const DataBindingView = (props) => {
     variant,
     snackMessage,
     setTargetUnit,
-    isTaskLoading
+    isTaskLoading,
+    loading,
+    resourceIntLoading
   } = useDataBinding(props);
 
   const TaskControlIcon = ({ Status, label, disabledTask }) => {
@@ -175,7 +177,7 @@ const DataBindingView = (props) => {
       >
         {`${t("BindingTitle")}${props.title}`}
       </HvDialogTitle>
-      {isTaskLoading ? <HvLoading className={classes.loader} /> :
+      {(loading || isTaskLoading || resourceIntLoading) ? <HvLoading className={classes.loader} /> :
       <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
         <HvDialogContent className={classes.contentStyle}>
           <div className={classes.unitConversionStyle}>
