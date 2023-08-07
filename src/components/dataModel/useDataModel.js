@@ -40,7 +40,7 @@ const useDataModel = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const { instance } = useMsal();
-  const [isAggNullBindingError, setIsAggNullBindingError]= useState(false);
+  const [isAggNullBindingError, setIsAggNullBindingError] = useState(false);
 
   let isVectorSizeErrorFound = false;
 
@@ -132,39 +132,40 @@ const useDataModel = (props) => {
     Object.entries(param).forEach(([key, items], ind) => {
       if (items.type == PARAMETER) {
         if (typeof items === 'object' && items !== null && !Array.isArray(items)) {
-        let mmtItemVal;
-        if (items?.value?.value && JSON.stringify(items?.value?.value).includes("[[") && JSON.stringify(items?.value?.value).includes("]]")) {
-          const mmtItemValue = getAliasesData(items?.value?.value, props.inputMetaData)
-          mmtItemVal = mmtItemValue?.sourceValue;
-        }
-        else {
-          mmtItemVal = items?.value?.value;
-        }
-        let prop = props.taskId === MMT_TASKID ? (mmtItemVal == EMPTY_VALUE || mmtItemVal == null) ? { ...items.value } : items?.tolPctMin?.value == EMPTY_VALUE ? { ...items.tolPctMin } : { ...items.tolPctMax } : { ...items.value }
-        let isEnableTextbox = isEnabledTextBox(prop);
-        if (isEnableTextbox) {
-          if (prop.isFormulaGenerated) {
-            const [output, keys, exp] = prop.path?.split(".");
-            prop.value = formulaExpressionValues[keys]?.value?.toString();
+          let mmtItemVal;
+          if (items?.value?.value && JSON.stringify(items?.value?.value).includes("[[") && JSON.stringify(items?.value?.value).includes("]]")) {
+            const mmtItemValue = getAliasesData(items?.value?.value, props.inputMetaData)
+            mmtItemVal = mmtItemValue?.sourceValue;
           }
-          if (prop?.isBinding) {
-            prop.value = resolveAlias(prop?.value, props.inputMetaData?.aliases)
+          else {
+            mmtItemVal = items?.value?.value;
           }
-          let ruleErrors = getValidationRuleErrors(prop, props.isVectorValidationRequired, props.checkError);
-          if (props.isVectorValidationRequired) {
-            const stringValue = convertVectorArrayToString(prop?.value);
-            if (isEligibleVectorProperty(prop)) {
-              const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && (props.checkError || props.validateErrors);
-              if (isVectorSizeValidFlag) {
-                isVectorSizeErrorFound = true;
-              }
+          let prop = props.taskId === MMT_TASKID ? (mmtItemVal == EMPTY_VALUE || mmtItemVal == null) ? { ...items.value } : items?.tolPctMin?.value == EMPTY_VALUE ? { ...items.tolPctMin } : { ...items.tolPctMax } : { ...items.value }
+          let isEnableTextbox = isEnabledTextBox(prop);
+          if (isEnableTextbox) {
+            if (prop.isFormulaGenerated) {
+              const [output, keys, exp] = prop.path?.split(".");
+              prop.value = formulaExpressionValues[keys]?.value?.toString();
             }
-            passingErrorsToParameters(prop, ruleErrors);
+            if (prop?.isBinding) {
+              prop.value = resolveAlias(prop?.value, props.inputMetaData?.aliases)
+            }
+            let ruleErrors = getValidationRuleErrors(prop, props.isVectorValidationRequired, props.checkError);
+            if (props.isVectorValidationRequired) {
+              const stringValue = convertVectorArrayToString(prop?.value);
+              if (isEligibleVectorProperty(prop)) {
+                const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && (props.checkError || props.validateErrors);
+                if (isVectorSizeValidFlag) {
+                  isVectorSizeErrorFound = true;
+                }
+              }
+              passingErrorsToParameters(prop, ruleErrors);
+            }
           }
         }
-      }}
+      }
     });
-    return ruleErrors.filter((ruleError)=> ruleError != undefined);
+    return ruleErrors.filter((ruleError) => ruleError != undefined);
   }
 
   const isEligibleVectorProperty = (prop) => {
@@ -179,7 +180,7 @@ const useDataModel = (props) => {
     Object.values(displayJson).forEach((item, index) => {
       if (item.type == GROUP) {
         let param = item;
-        Object.entries(param).forEach(([key,items]) => {
+        Object.entries(param).forEach(([key, items]) => {
           if (items.type == PARAMETER) {
             const prop = { ...items?.value };
             // items.props.forEach((prop, i) => {
@@ -247,7 +248,7 @@ const useDataModel = (props) => {
         });
       })
     }
-    {!props.aggregatorPanel &&  setPropValue(modelData, path, value)};
+    { !props.aggregatorPanel && setPropValue(modelData, path, value) };
     setProcessedJson(processObjectToArray(modelData));
     setdata(modelData);
   };
@@ -299,11 +300,11 @@ const useDataModel = (props) => {
     } else if (errorPathIndex !== -1 && !errors.length) {
       pageErrorNodes.splice(errorPathIndex, 1);
     }
-    if(!props.aggregatorPanel){
+    if (!props.aggregatorPanel) {
       setPropValue(modelData, errorPath, errors)
-    }else if(props.aggregatorPanel && item?.value === ""){
+    } else if (props.aggregatorPanel && item?.value === "") {
       setPropValue(modelData, errorPath, errors)
-    }else if(props.aggregatorPanel && item?.value !== ""){
+    } else if (props.aggregatorPanel && item?.value !== "") {
       setPropValue(modelData, errorPath, [])
     }
     setPageErrorNodes(pageErrorNodes);
@@ -370,7 +371,7 @@ const useDataModel = (props) => {
       if (errorPathIndex !== -1) {
         pageErrorNodes.splice(errorPath, 1);
       }
-      {!props.aggregatorPanel && setPropValue(modelData, errorPath, [])};
+      { !props.aggregatorPanel && setPropValue(modelData, errorPath, []) };
     }
     setPageErrorNodes(pageErrorNodes);
     props.setErrorCounter(pageErrorNodes.length);
@@ -436,9 +437,9 @@ const useDataModel = (props) => {
       if (errorPathIndex !== -1) {
         pageErrorNodes.splice(errorPathIndex, 1);
       }
-      if(!props.aggregatorPanel){
+      if (!props.aggregatorPanel) {
         setPropValue(modelData, errorPath, []);
-      }else if(props.aggregatorPanel && (aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL || aliaseData?.sourceValue === null)){
+      } else if (props.aggregatorPanel && (aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL || aliaseData?.sourceValue === null)) {
         setPropValue(modelData, errorPath, []);
       }
     }
