@@ -107,14 +107,19 @@ const useDataModel = (props) => {
   const checkAllErrors = (pJson) => {
     isVectorSizeErrorFound = false;
     setPageErrorNodes([]);
+    let panelErrors = [];
     Object.values(pJson).forEach((item, index) => {
       if (item.type == GROUP) {
-        checkAllParametersErrors(item.nodes, index, Object.keys(pJson).length - 1);
+        const groupErrors = checkAllParametersErrors(item, index, Object.keys(pJson).length - 1);
+        panelErrors = [...panelErrors, ...groupErrors];
       }
       if (isVectorSizeErrorFound) {
         updateVectorSizeValidationError()
       }
     });
+    if (panelErrors.length === 0 && !isVectorSizeErrorFound) {
+      props.setTriggerCalulate(!props.validateErrors);
+    }
   }
 
   const isEnabledTextBox = (prop) => {
@@ -122,37 +127,36 @@ const useDataModel = (props) => {
   }
 
   const checkAllParametersErrors = (param, index, length) => {
-    param.forEach((items, ind) => {
+    let ruleErrors = [];
+    Object.entries(param).forEach(([key, items], ind) => {
       if (items.type == PARAMETER) {
-        let prop = props.taskId === MMT_TASKID ? { ...items.tolPctMax } : { ...items.value }
-        let isEnableTextbox = isEnabledTextBox(prop);
-        if (isEnableTextbox) {
-          if (prop.isFormulaGenerated) {
-            const [output, keys, exp] = prop.path?.split(".");
-            prop.value = formulaExpressionValues[keys]?.value?.toString();
-          }
-          if (prop?.isBinding) {
-            prop.value = resolveAlias(prop?.value, props.inputMetaData?.aliases)
-          }
-          let ruleErrors = getValidationRuleErrors(prop, props.isVectorValidationRequired, props.checkError);
-          if (props.isVectorValidationRequired) {
-            const stringValue = convertVectorArrayToString(prop?.value);
-            if (isEligibleVectorProperty(prop)) {
-              const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && (props.checkError || props.validateErrors);
-              if (isVectorSizeValidFlag) {
-                isVectorSizeErrorFound = true;
+        if (typeof items === 'object' && items !== null && !Array.isArray(items)) {
+          let prop = props.taskId === MMT_TASKID ? { ...items.tolPctMax } : { ...items.value }
+          let isEnableTextbox = isEnabledTextBox(prop);
+          if (isEnableTextbox) {
+            if (prop.isFormulaGenerated) {
+              const [output, keys, exp] = prop.path?.split(".");
+              prop.value = formulaExpressionValues[keys]?.value?.toString();
+            }
+            if (prop?.isBinding) {
+              prop.value = resolveAlias(prop?.value, props.inputMetaData?.aliases)
+            }
+            ruleErrors = getValidationRuleErrors(prop, props.isVectorValidationRequired, props.checkError);
+            if (props.isVectorValidationRequired) {
+              const stringValue = convertVectorArrayToString(prop?.value);
+              if (isEligibleVectorProperty(prop)) {
+                const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && (props.checkError || props.validateErrors);
+                if (isVectorSizeValidFlag) {
+                  isVectorSizeErrorFound = true;
+                }
               }
             }
+            passingErrorsToParameters(prop, ruleErrors);
           }
-          passingErrorsToParameters(prop, ruleErrors);
-        }
-
-        // });
-        if (length === index && param.length - 1 == ind) {
-          props.setTriggerCalulate(!props.validateErrors);
         }
       }
     });
+    return ruleErrors.filter((ruleError)=> ruleError != undefined);
   }
 
   const isEligibleVectorProperty = (prop) => {
@@ -166,8 +170,8 @@ const useDataModel = (props) => {
   const updateVectorSizeValidationError = () => {
     Object.values(displayJson).forEach((item, index) => {
       if (item.type == GROUP) {
-        let param = item.nodes;
-        param.forEach((items) => {
+        let param = item;
+        Object.entries(param).forEach(([key,items]) => {
           if (items.type == PARAMETER) {
             const prop = { ...items?.value };
             // items.props.forEach((prop, i) => {
