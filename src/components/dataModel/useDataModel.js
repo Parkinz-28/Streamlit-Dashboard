@@ -243,7 +243,7 @@ const useDataModel = (props) => {
         });
       })
     }
-    setPropValue(modelData, path, value);
+    {!props.aggregatorPanel &&  setPropValue(modelData, path, value)};
     setProcessedJson(processObjectToArray(modelData));
     setdata(modelData);
   };
@@ -297,7 +297,13 @@ const useDataModel = (props) => {
     } else if (errorPathIndex !== -1 && !errors.length) {
       pageErrorNodes.splice(errorPathIndex, 1);
     }
-    setPropValue(modelData, errorPath, errors);
+    if(!props.aggregatorPanel){
+      setPropValue(modelData, errorPath, errors)
+    }else if(props.aggregatorPanel && item?.value === ""){
+      setPropValue(modelData, errorPath, errors)
+    }else if(props.aggregatorPanel && item?.value !== ""){
+      setPropValue(modelData, errorPath, [])
+    }
     setPageErrorNodes(pageErrorNodes);
     setVectorSizeErrorNodes(vectorSizeErrorNodes);
     props.setErrorCounter(pageErrorNodes.length);
@@ -353,7 +359,7 @@ const useDataModel = (props) => {
     let errorPath = path.join('.');
     errorPath = errorPath + '.' + IS_ERROR_MESSAGE;
     let errorPathIndex = pageErrorNodes.indexOf(errorPath);
-    if (isEmpty && isRequired && isRequired?.length > 0) {
+    if ((props.aggregatorPanel === true && isEmpty === true) || (isRequired && isRequired?.length > 0)) {
       if (errorPathIndex === -1) {
         pageErrorNodes.push(errorPath);
       }
@@ -362,7 +368,7 @@ const useDataModel = (props) => {
       if (errorPathIndex !== -1) {
         pageErrorNodes.splice(errorPath, 1);
       }
-      setPropValue(modelData, errorPath, []);
+      {!props.aggregatorPanel && setPropValue(modelData, errorPath, [])};
     }
     setPageErrorNodes(pageErrorNodes);
     props.setErrorCounter(pageErrorNodes.length);
@@ -428,7 +434,11 @@ const useDataModel = (props) => {
       if (errorPathIndex !== -1) {
         pageErrorNodes.splice(errorPathIndex, 1);
       }
-      setPropValue(modelData, errorPath, []);
+      if(!props.aggregatorPanel){
+        setPropValue(modelData, errorPath, []);
+      }else if(props.aggregatorPanel && (aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL || aliaseData?.sourceValue === null)){
+        setPropValue(modelData, errorPath, []);
+      }
     }
     props.setErrorCounter(pageErrorNodes.length);
     props.setShowError(pageErrorNodes.length ? true : false);

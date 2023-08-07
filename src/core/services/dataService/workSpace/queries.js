@@ -74,6 +74,23 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
      }
   }`
 
+  export const GET_EDIT_TASK_DETAILS = gql`query GetTaskInstanceData(
+    $objects: get_task_instance_data_args!, $path : String!)
+    {
+      get_task_instance_data(args: $objects)
+      {
+        current_status
+        prev_execution_out_jsonb
+        prev_execution_status
+        in_jsonb
+        out_jsonb
+        in_metadata
+        default_value
+        is_vector_validation
+        paramName: out_jsonb(path: $path)
+      }
+  }` 
+    
 export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
      $objects: get_task_instance_data_args!)
     {

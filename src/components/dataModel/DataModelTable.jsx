@@ -258,7 +258,7 @@ function DataModelTable(props) {
                 : ""
             }`}
         data-error={
-          parameter.isErrorMessages && parameter.isErrorMessages.length
+          (parameter.isErrorMessages && parameter.isErrorMessages.length) || (props.aggregatorPanel && hasBinding(parameter) && parameter.isErrorMessages)
             ? true
             : false
         }
