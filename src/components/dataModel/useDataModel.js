@@ -1,4 +1,4 @@
-import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY, MMT_TASKID, REQUIRED, NULL_STRING, currentSharingParamkeys } from "../../core/constants";
+import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY, MMT_TASKID, REQUIRED, NULL_STRING, currentSharingParamkeys, EMPTY_VALUE } from "../../core/constants";
 import { useState, useEffect } from "react";
 import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
@@ -40,10 +40,11 @@ const useDataModel = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const { instance } = useMsal();
+  const [isAggNullBindingError, setIsAggNullBindingError]= useState(false);
 
   let isVectorSizeErrorFound = false;
 
-  const [isLoading,setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const general_inputs = useSelector((store) => store.arresterTableStore.controlPanelData?.input?.general_inputs);
@@ -131,30 +132,37 @@ const useDataModel = (props) => {
     Object.entries(param).forEach(([key, items], ind) => {
       if (items.type == PARAMETER) {
         if (typeof items === 'object' && items !== null && !Array.isArray(items)) {
-          let prop = props.taskId === MMT_TASKID ? { ...items.tolPctMax } : { ...items.value }
-          let isEnableTextbox = isEnabledTextBox(prop);
-          if (isEnableTextbox) {
-            if (prop.isFormulaGenerated) {
-              const [output, keys, exp] = prop.path?.split(".");
-              prop.value = formulaExpressionValues[keys]?.value?.toString();
-            }
-            if (prop?.isBinding) {
-              prop.value = resolveAlias(prop?.value, props.inputMetaData?.aliases)
-            }
-            ruleErrors = getValidationRuleErrors(prop, props.isVectorValidationRequired, props.checkError);
-            if (props.isVectorValidationRequired) {
-              const stringValue = convertVectorArrayToString(prop?.value);
-              if (isEligibleVectorProperty(prop)) {
-                const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && (props.checkError || props.validateErrors);
-                if (isVectorSizeValidFlag) {
-                  isVectorSizeErrorFound = true;
-                }
+        let mmtItemVal;
+        if (items?.value?.value && JSON.stringify(items?.value?.value).includes("[[") && JSON.stringify(items?.value?.value).includes("]]")) {
+          const mmtItemValue = getAliasesData(items?.value?.value, props.inputMetaData)
+          mmtItemVal = mmtItemValue?.sourceValue;
+        }
+        else {
+          mmtItemVal = items?.value?.value;
+        }
+        let prop = props.taskId === MMT_TASKID ? (mmtItemVal == EMPTY_VALUE || mmtItemVal == null) ? { ...items.value } : items?.tolPctMin?.value == EMPTY_VALUE ? { ...items.tolPctMin } : { ...items.tolPctMax } : { ...items.value }
+        let isEnableTextbox = isEnabledTextBox(prop);
+        if (isEnableTextbox) {
+          if (prop.isFormulaGenerated) {
+            const [output, keys, exp] = prop.path?.split(".");
+            prop.value = formulaExpressionValues[keys]?.value?.toString();
+          }
+          if (prop?.isBinding) {
+            prop.value = resolveAlias(prop?.value, props.inputMetaData?.aliases)
+          }
+          let ruleErrors = getValidationRuleErrors(prop, props.isVectorValidationRequired, props.checkError);
+          if (props.isVectorValidationRequired) {
+            const stringValue = convertVectorArrayToString(prop?.value);
+            if (isEligibleVectorProperty(prop)) {
+              const isVectorSizeValidFlag = isVectorSizeValid(stringValue) && (props.checkError || props.validateErrors);
+              if (isVectorSizeValidFlag) {
+                isVectorSizeErrorFound = true;
               }
             }
             passingErrorsToParameters(prop, ruleErrors);
           }
         }
-      }
+      }}
     });
     return ruleErrors.filter((ruleError)=> ruleError != undefined);
   }
@@ -239,30 +247,30 @@ const useDataModel = (props) => {
         });
       })
     }
-    setPropValue(modelData, path, value);
+    {!props.aggregatorPanel &&  setPropValue(modelData, path, value)};
     setProcessedJson(processObjectToArray(modelData));
     setdata(modelData);
   };
 
   //This function is to update the control panel data changes to the slice for Arrester Nodes
-  const updateControlPanelDataForArresters = (groupKey,paramKey,key,value,rules=null) => {
-    if(rules!==null){
-      rules.forEach((ruleCondition)=>{
+  const updateControlPanelDataForArresters = (groupKey, paramKey, key, value, rules = null) => {
+    if (rules !== null) {
+      rules.forEach((ruleCondition) => {
         let result = jsonLogic.apply(ruleCondition.condition, { "value": value });
         let target = ruleCondition.target;
         target.forEach((item) => {
-            let splitPath = item.split('.');
-            dispatch(setDataFormDataModel({groupKey:splitPath[0],paramKey:splitPath[1],key:splitPath[2],value:result,valueKey:splitPath[3]}));
-            if(!result) {
-              dispatch(clearValueForDisabledParam({groupKey:splitPath[0],paramKey:splitPath[1],key:splitPath[2],valueKey:splitPath[3]}));
-            }
+          let splitPath = item.split('.');
+          dispatch(setDataFormDataModel({ groupKey: splitPath[0], paramKey: splitPath[1], key: splitPath[2], value: result, valueKey: splitPath[3] }));
+          if (!result) {
+            dispatch(clearValueForDisabledParam({ groupKey: splitPath[0], paramKey: splitPath[1], key: splitPath[2], valueKey: splitPath[3] }));
+          }
         });
       });
     }
-    if(currentSharingParamkeys.includes(paramKey)){
-      dispatch(updateCurrentSharingParams({ key:paramKey, itemKey:key, inputvalue:value}))
+    if (currentSharingParamkeys.includes(paramKey)) {
+      dispatch(updateCurrentSharingParams({ key: paramKey, itemKey: key, inputvalue: value }))
     }
-    dispatch(setDataFormDataModel({groupKey,paramKey,key,value,valueKey: VALUE}));
+    dispatch(setDataFormDataModel({ groupKey, paramKey, key, value, valueKey: VALUE }));
   }
   const getProperty = (obj, path) => {
     const getProp = (obj, parts) => {
@@ -291,7 +299,13 @@ const useDataModel = (props) => {
     } else if (errorPathIndex !== -1 && !errors.length) {
       pageErrorNodes.splice(errorPathIndex, 1);
     }
-    setPropValue(modelData, errorPath, errors);
+    if(!props.aggregatorPanel){
+      setPropValue(modelData, errorPath, errors)
+    }else if(props.aggregatorPanel && item?.value === ""){
+      setPropValue(modelData, errorPath, errors)
+    }else if(props.aggregatorPanel && item?.value !== ""){
+      setPropValue(modelData, errorPath, [])
+    }
     setPageErrorNodes(pageErrorNodes);
     setVectorSizeErrorNodes(vectorSizeErrorNodes);
     props.setErrorCounter(pageErrorNodes.length);
@@ -309,12 +323,12 @@ const useDataModel = (props) => {
   };
 
   const handleOutputValues = (input) => {
-    if(Array.isArray(input))
+    if (Array.isArray(input))
       return convertArrayToVector(input);
-    else if(input === null)
+    else if (input === null)
       return NULL_STRING;
     else
-      return input;      
+      return input;
   };
 
   const handleEditTextClick = (obj, groupKey, valueKey) => {
@@ -347,7 +361,7 @@ const useDataModel = (props) => {
     let errorPath = path.join('.');
     errorPath = errorPath + '.' + IS_ERROR_MESSAGE;
     let errorPathIndex = pageErrorNodes.indexOf(errorPath);
-    if (isEmpty && isRequired && isRequired?.length > 0) {
+    if ((props.aggregatorPanel === true && isEmpty === true) || (isRequired && isRequired?.length > 0)) {
       if (errorPathIndex === -1) {
         pageErrorNodes.push(errorPath);
       }
@@ -356,7 +370,7 @@ const useDataModel = (props) => {
       if (errorPathIndex !== -1) {
         pageErrorNodes.splice(errorPath, 1);
       }
-      setPropValue(modelData, errorPath, []);
+      {!props.aggregatorPanel && setPropValue(modelData, errorPath, [])};
     }
     setPageErrorNodes(pageErrorNodes);
     props.setErrorCounter(pageErrorNodes.length);
@@ -422,7 +436,11 @@ const useDataModel = (props) => {
       if (errorPathIndex !== -1) {
         pageErrorNodes.splice(errorPathIndex, 1);
       }
-      setPropValue(modelData, errorPath, []);
+      if(!props.aggregatorPanel){
+        setPropValue(modelData, errorPath, []);
+      }else if(props.aggregatorPanel && (aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL || aliaseData?.sourceValue === null)){
+        setPropValue(modelData, errorPath, []);
+      }
     }
     props.setErrorCounter(pageErrorNodes.length);
     props.setShowError(pageErrorNodes.length ? true : false);
@@ -537,9 +555,9 @@ const useDataModel = (props) => {
     const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
     deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData, deleteEdgesFunction);
     deleteModelDataJson(path, VALUE, modelData);
-    const errorCheck = path?.join(".")+".isErrorMessages";
+    const errorCheck = path?.join(".") + ".isErrorMessages";
     const index = pageErrorNodes?.indexOf(errorCheck);
-    if(index !== -1){
+    if (index !== -1) {
       pageErrorNodes?.splice(index, 1);
     }
     props.setErrorCounter(pageErrorNodes.length);
@@ -548,9 +566,9 @@ const useDataModel = (props) => {
   }
 
   const generateArresterData = () => {
-   let payload = flattenJSON(general_inputs);
-   dispatch(setSelectedRecord());
-   setIsLoading(true);
+    let payload = flattenJSON(general_inputs);
+    dispatch(setSelectedRecord());
+    setIsLoading(true);
     getToken(instance, pythonUtilityApiRequest).then((data) => {
       let token = data?.accessToken;
       getArresterData(token, payload).then((response) => {

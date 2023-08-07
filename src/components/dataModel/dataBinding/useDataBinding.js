@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-import { GET_TASK_DETAILS, GET_INTEGRATOR_DATA } from "../../../core/services/dataService/workSpace/queries";
+import { GET_INTEGRATOR_DATA, GET_EDIT_TASK_DETAILS } from "../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, CLICK_AWAY, ERROR, CUSTOM_EDGE, AC_DC_ARRESTOR_TASKIDS, COMPLEX } from "../../../core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, FLOAT, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, CLICK_AWAY, ERROR, CUSTOM_EDGE, AC_DC_ARRESTOR_TASKIDS, COMPLEX, MMT_TASKID } from "../../../core/constants";
 import { createParametersForBinding } from "../../../core/utilities/dataModelUtilities";
 import { useTranslation } from 'react-i18next';
 import { INFINITY, TARGET_UNIT_DEFAULT_VALUE,SIPL,LIPL } from '../../../core/constants';
@@ -19,7 +19,7 @@ const useDataBinding = (props) => {
   const { t } = useTranslation();
   const [suggestionParamList, setSuggestionParamList] = useState([]);
   const [paramValue, setParamValue] = useState("");
-  const [getTaskDetails, { loading }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
+  const [getEditTaskDetails, {loading }] = useLazyQuery(GET_EDIT_TASK_DETAILS, { fetchPolicy: 'no-cache' });
   const [output, setOutput] = useState({});
   const [targetValue, setTargetValue] = useState(t("BoundDataMsg"));
   const [sourceTargetUnit, setSourceTargetUnit] = useState(false);
@@ -144,7 +144,7 @@ const useDataBinding = (props) => {
     }
   }
 
-  const getIntegratorNodeData = (arr, taskValue)=>{
+  const getIntegratorNodeData = (arr, taskValue, selectedTaskDetails)=>{
     {arr?.data?.study_id && (workSpaceSliceInfo.workSpaceId || props.workspaceId) &&
       getIntegratorDetails({
         variables:
@@ -155,18 +155,29 @@ const useDataBinding = (props) => {
       }, {
         fetchPolicy: 'network-only'
       }).then((res) => {
+        setIsTaskLoading(true);
         let outputData = {};
         let taskName = taskValue;
         setValue(BIND_TASK, taskValue)
         setTaskName(taskName);
         createParametersForBinding(res?.data?.get_integrator_instance_data[0].pulled_jsonb, outputData, taskName);
         setOutput(outputData);
-        const result = Object.entries(outputData).map((data) => {
-          return ({ 
-          "label": `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${(!props.isMMT && data[1].guiunit) ? data[1].guiunit : ""})`,
-          "value": `${data[0]}  (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
-          "value_type": data[1].value_type });
+        let mmtKey;
+        if(selectedTaskDetails?.taskId === MMT_TASKID){
+          mmtKey = Object.keys(res?.data?.get_task_instance_data[0]?.out_jsonb);
+        }
+
+        let result = [];
+        Object.entries(outputData).forEach((data) => {
+          if (data[1]?.value_type) {
+            result.push({ 
+              "label": `${selectedTaskDetails?.taskId === MMT_TASKID ? (data[0]?.startsWith(mmtKey[0]) ? `${mmtKey[0]}-${data[1].displayName}` :  `${mmtKey[1]}-${data[1].displayName}`) : data[1].displayName} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${(!props.isMMT && data[1].guiunit) ? data[1].guiunit : ""})`,  
+              "value": `${data[0]}  (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
+              "value_type": data[1].value_type 
+            });
+          }
         });
+        
         setSuggestionParamList(result);
         if (isEditBinding === 1) {
           const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
@@ -200,7 +211,9 @@ const useDataBinding = (props) => {
           setUnitTargetValue(props?.bindingItemData?.value?.unit_conversion?.operand);
           setValue(t("targetUnitValue"), props?.bindingItemData?.value?.unit_conversion?.operand);
           setIsEditBinding(null);
+          setIsTaskLoading(false);
         }
+        setIsTaskLoading(false);
       });
     }
   }
@@ -210,21 +223,27 @@ const useDataBinding = (props) => {
       setSuggestionParamList([]);
     }
     else {
-      const slectedTaskData = suggestionList.find((data) => {
+      const selectedTaskDetails = suggestionList.find((data) => {
         return data?.label.toString().trim() === taskValue.toString().trim();
       });
       props.nodes?.filter((arr) => {
         if(arr?.data?.label?.trim() === taskValue?.trim() && arr?.type === taskNodeTypes.integrator){
-          getIntegratorNodeData(arr, taskValue);
+          getIntegratorNodeData(arr, taskValue, selectedTaskDetails);
         }else if(arr?.data?.label?.trim() === taskValue?.trim() && arr?.type ===  TASK.toLowerCase()){
           setIsTaskLoading(true);
-          getTaskDetails({
+          let aliasesEditData;
+          if (isEditBinding === 1) {
+            aliasesEditData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
+            aliasesEditData = `${aliasesEditData?.path}.displayName`
+          }
+          getEditTaskDetails({
             variables: {
               "objects": {
                 "workspace_id": workSpaceSliceInfo.workSpaceId || props.workspaceId,
-                "task_instance_id": slectedTaskData?.id,
-                "task_id": slectedTaskData?.taskId,
-              }
+                "task_instance_id": selectedTaskDetails?.id,
+                "task_id": selectedTaskDetails?.taskId,
+              },
+               "path": aliasesEditData ? aliasesEditData : "path"
             }
           }, {
             fetchPolicy: 'network-only'
@@ -232,13 +251,18 @@ const useDataBinding = (props) => {
             let outputData = {};
               let taskName = taskValue;
               setValue(BIND_TASK, taskValue)
+              let param = res?.data?.get_task_instance_data[0]?.paramName;
               setTaskName(taskName);
-              createParametersForBinding(res.data.get_task_instance_data[0].out_jsonb, outputData, taskName);
+              createParametersForBinding(res?.data?.get_task_instance_data[0]?.out_jsonb, outputData, taskName);
               setOutput(outputData);
+              let mmtKey;
+              if(selectedTaskDetails?.taskId === MMT_TASKID){
+                mmtKey = Object.keys(res?.data?.get_task_instance_data[0]?.out_jsonb);
+              } 
               const result = props.isFormulaBinding ? showFilteredObjectList(outputData, props.title)
               : Object.entries(outputData).map((data) => {
                 return {
-                  label: `${taskName?.startsWith(t("Min/MaxandTolerances")) ? data[0] : data[1].displayName} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${(!props.isMMT && data[1].guiunit) ? data[1].guiunit : ""})`,
+                  label: `${selectedTaskDetails?.taskId === MMT_TASKID ? (data[0]?.startsWith(mmtKey[0]) ? `${mmtKey[0]}-${data[1].displayName}` :  `${mmtKey[1]}-${data[1].displayName}`) : data[1].displayName} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${(!props.isMMT && data[1].guiunit) ? data[1].guiunit : ""})`,
                   value: `${data[0]} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
                   value_type: data[1].value_type,
                   selected: false,
@@ -246,7 +270,7 @@ const useDataBinding = (props) => {
                 };
               });
               setSuggestionParamList(result);
-              setIsTaskLoading(false);
+             
               if (isEditBinding === 1) {
                 const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
                 let sourceVal;
@@ -255,10 +279,15 @@ const useDataBinding = (props) => {
                 }else {
                   sourceVal = aliasesData?.sourceValue;
                 }
-                const editParamValue = `${aliasesData?.path?.split(".").pop()} (${sourceVal} ${!props.isMMT  ? aliasesData?.sourceUnit : ""})`;
+                let editParamGroup = "";
+                if(selectedTaskDetails?.taskId === MMT_TASKID){
+                  editParamGroup = `${aliasesData?.path?.split(".")[0]}-`;
+                } 
+                const editParamValue = `${aliasesData?.path?.split(".").pop()} (${sourceVal} ${!props.isMMT ? aliasesData?.sourceUnit : ""})`;
+                const editParamLabel = `${editParamGroup}${param} (${sourceVal} ${!props.isMMT  ? aliasesData?.sourceUnit : ""})`;
                 const operatorValue = props?.bindingItemData?.value?.unit_conversion?.operator || "*";
                 setSuggestionParamList(result.map((obj) => {
-                  if (editParamValue === obj?.label) {
+                  if (editParamLabel === obj?.label) {
                      return { ...obj, selected: true };
                   }
                   return obj;
@@ -282,6 +311,7 @@ const useDataBinding = (props) => {
                 setIsEditBinding(null);
                 setIsTaskLoading(false);
               }
+              setIsTaskLoading(false);
           }).catch(err => {
             setParamValue("");
             setTargetValue(t("BoundDataMsg"));
@@ -424,7 +454,7 @@ const useDataBinding = (props) => {
     handleTaskChange, suggestionList, handleParamChange, suggestionParamList, handleClose, handleSubmit,
     parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, setOperator, onSubmit, control,
     setValue, targetValue, sourceTargetUnit, operatorList, handleSnackClose, openSnack, variant, snackMessage,
-    setTargetUnit, taskValue, isTaskLoading
+    setTargetUnit, taskValue, isTaskLoading, loading, resourceIntLoading
   };
 
 };
