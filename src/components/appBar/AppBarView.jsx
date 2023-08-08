@@ -4,29 +4,24 @@ import {
   HvButton,
   HvBadge,
   HvStack,
-  HvHeaderActions,
-  HvAvatar,
-  HvTypography,
+  HvHeaderActions
 } from "@hitachivantara/uikit-react-core";
 import useAppBar from "./useAppBar";
 import ProfilePopup from "../profilePopup/ProfilePopup";
 import StudyLogo from "./component/StudyLogo";
 import HitachiLogo from "./component/HitachiLogo";
 import ProjectNavigation from "./component/ProjectNavigation";
-import Separator from "./component/Separator";
 import { makeStyles } from "@mui/styles";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
 import { defaultAppStyles } from "./../../core/themes/defaultAppStyles";
+import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
+import { useTranslation } from "react-i18next";
 
 const AppBarView = () => {
   const {
-    variant,
-    snackMessage,
-    openSnack,
     handleSnackClose,
     anchorEl,
-    getProjectName,
     isWorkspacePage,
     projectNavColor,
     onHome,
@@ -37,7 +32,10 @@ const AppBarView = () => {
     onRoleNavigate,
     userInfo,
     projectDetail,
-    snackBarState
+    snackBarState,
+    openCloseConfirmationDialog, 
+    setOpenCloseConfirmationDialog,
+    redirectToLogout
   } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
@@ -45,10 +43,6 @@ const AppBarView = () => {
       "& .HvHeader-header": {
         padding: "0px 10px",
       },
-    },
-    separator: {
-      marginRight: "20px",
-      marginLeft: "20px",
     },
     noBoxShadow: {
       boxShadow: "none",
@@ -101,6 +95,7 @@ const AppBarView = () => {
   }));
   const classes = useStyles();
   const appStyles = defaultAppStyles();
+  const { t } = useTranslation();
 
   return (
     <>
@@ -181,11 +176,21 @@ const AppBarView = () => {
         />
       </HvHeader>
       <ProfilePopup
-        onLogout={onLogout}
+        onLogout={redirectToLogout}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
         userInfo={userInfo}
       />
+       {openCloseConfirmationDialog && (
+          <ConfirmationDialogView
+            confirmationMsg={openCloseConfirmationDialog}
+            setConfirmationMsg={setOpenCloseConfirmationDialog}
+            onConfirmation={() => {
+              onLogout();
+            }}
+            messageId={t("OnCancelConfimationMessage")}
+          />
+        )}
     </>
   );
 };
