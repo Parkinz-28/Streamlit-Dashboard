@@ -121,7 +121,8 @@ function ComputingTaskControlPanelView(props) {
     displayFormulaDialogWindow,
     requiredVariableDetails,
     nodeStatus,
-    onGenerateTableClick
+    onGenerateTableClick,
+    handleArresterTableDialog
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -709,7 +710,9 @@ function ComputingTaskControlPanelView(props) {
                               className={classes.tableIcon}
                             />
                           }
-                          onClick={() => setShowArresterTable(true)}
+                          onClick={() =>{ 
+                            handleArresterTableDialog();
+                          }}
                           className={classes.arresterTableButton}
                           disabled={
                             executionStatus === taskExecutionStatus.Success ||
