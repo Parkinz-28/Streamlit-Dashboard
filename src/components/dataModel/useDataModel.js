@@ -150,7 +150,8 @@ const useDataModel = (props) => {
             if (prop?.isBinding) {
               prop.value = resolveAlias(prop?.value, props.inputMetaData?.aliases)
             }
-            let ruleErrors = getValidationRuleErrors(prop, props.isVectorValidationRequired, props.checkError);
+            let paramruleErrors = getValidationRuleErrors(prop, props.isVectorValidationRequired, props.checkError);
+            ruleErrors = [...ruleErrors,...paramruleErrors];
             if (props.isVectorValidationRequired) {
               const stringValue = convertVectorArrayToString(prop?.value);
               if (isEligibleVectorProperty(prop)) {
@@ -159,8 +160,8 @@ const useDataModel = (props) => {
                   isVectorSizeErrorFound = true;
                 }
               }
-              passingErrorsToParameters(prop, ruleErrors);
             }
+            passingErrorsToParameters(prop, paramruleErrors);
           }
         }
       }
