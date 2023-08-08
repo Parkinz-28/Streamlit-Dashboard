@@ -43,6 +43,12 @@ const useStyles = makeStyles((theme) => ({
     cursor: "pointer",
     color: theme.hv.palette.viz.categorical.cviz1,
   },
+  contactSupportText: {
+    fontSize: "12px",
+    lineHeight: "18px",
+    fontWeight: "600",
+    color: theme.hv.palette.base.base2,
+  }
 }));
 
 function NoAccessView() {
@@ -82,14 +88,9 @@ function NoAccessView() {
               className={style.notFoundContentInner}
               variant="sTitle"
             >
-              {t("ACCESSDENIED")}{" "}
-              <span
-                id="clickHere"
-                className={style.clickHere}
-                onClick={handleLogoutApp}
-              >
-                {t("CLICKHERE")}
-              </span>
+              {t("ACCESSDENIED")}{" "}     
+            </HvTypography>
+            <HvTypography className={style.contactSupportText}>
               <span id="accessDenied"> {t("ACCESSDENIEDERROR")}</span>
             </HvTypography>
           </HvGrid>

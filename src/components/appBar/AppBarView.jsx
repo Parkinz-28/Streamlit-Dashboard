@@ -17,6 +17,7 @@ import SnackBarView from "../snackBar/SnackBarView";
 import { defaultAppStyles } from "./../../core/themes/defaultAppStyles";
 import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
 import { useTranslation } from "react-i18next";
+import { ERROR_CODE_NO_ACCESS } from "./../../core/constants"
 
 const AppBarView = () => {
   const {
@@ -110,31 +111,35 @@ const AppBarView = () => {
           id="gridStarLogoBtn"
           category="ghost"
           className={classes.gridStarIcon}
+          disabled={window.location.pathname === ERROR_CODE_NO_ACCESS}
         >
-          <HvBadge icon={<HitachiLogo />} onClick={onHome} />
+          <HvBadge icon={<HitachiLogo />} onClick={ window.location.pathname !== ERROR_CODE_NO_ACCESS ? onHome : null} />
         </HvButton>
-        <HvButton
-          id="gridStarHomeBtn"
-          className={[
-            classes.homeWrapper,
-            isWorkspacePage
-              ? classes.homeIconsHover
-              : classes.homeWrapperBackground,
-          ]}
-          icon
-          onClick={onHome}
-        >
-          <HvBadge
-            icon={
-              <ProjectNavigation
-                projectNavColor={projectNavColor}
-                isWorkspacePage={isWorkspacePage}
-              />
-            }
-          />
-        </HvButton>
+        {window.location.pathname !== ERROR_CODE_NO_ACCESS ? (
+          <HvButton
+            id="gridStarHomeBtn"
+            className={[
+              classes.homeWrapper,
+              isWorkspacePage
+                ? classes.homeIconsHover
+                : classes.homeWrapperBackground,
+            ]}
+            icon
+            onClick={onHome}
+          >
+            <HvBadge
+              icon={
+                <ProjectNavigation
+                  projectNavColor={projectNavColor}
+                  isWorkspacePage={isWorkspacePage}
+                />
+              }
+            />
+          </HvButton>
+        ) : null}
+
         {isWorkspacePage && projectDetail ? (
-          <HvStack className={classes.projectDetails}>            
+          <HvStack className={classes.projectDetails}>
             <div className={classes.projectNameText}>
               {projectDetail?.project_name}
             </div>
@@ -181,16 +186,16 @@ const AppBarView = () => {
         setAnchorEl={setAnchorEl}
         userInfo={userInfo}
       />
-       {openCloseConfirmationDialog && (
-          <ConfirmationDialogView
-            confirmationMsg={openCloseConfirmationDialog}
-            setConfirmationMsg={setOpenCloseConfirmationDialog}
-            onConfirmation={() => {
-              onLogout();
-            }}
-            messageId={t("OnCancelConfimationMessage")}
-          />
-        )}
+      {openCloseConfirmationDialog && (
+        <ConfirmationDialogView
+          confirmationMsg={openCloseConfirmationDialog}
+          setConfirmationMsg={setOpenCloseConfirmationDialog}
+          onConfirmation={() => {
+            onLogout();
+          }}
+          messageId={t("OnCancelConfimationMessage")}
+        />
+      )}
     </>
   );
 };

@@ -7,11 +7,12 @@ import AppRoutes from "./../routes/routes";
 import AppBarView from "../components/appBar/AppBarView";
 import { Login } from "../pages";
 import { makeStyles, useTheme } from "@mui/styles";
-import { HEADER_FIXED_HEIGHT } from "./../core/constants";
+import { HEADER_FIXED_HEIGHT, ERROR_CODE_NO_ACCESS } from "./../core/constants";
 import useApp from "./useApp";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
 import { AppInsightsContext } from "@microsoft/applicationinsights-react-js";
 import { appInsights, reactPlugin } from "./../core/AppInsights/appInsights.js";
+import NoAccess from "./../pages/noAccess/NoAccessView.jsx";
 
 appInsights.loadAppInsights();
 appInsights.trackPageView();
@@ -56,7 +57,7 @@ function AppView() {
       `}
       </style>
       <div className="App">
-        {loadMainPage && (
+        {(loadMainPage || window.location.pathname === ERROR_CODE_NO_ACCESS) && (
           <AuthenticatedTemplate>
             {!isNotAuthorised && (
               <header className={classes.header}>
@@ -72,7 +73,10 @@ function AppView() {
                 <AppRoutes isNotAuthorised={isNotAuthorised} />
               </AuthenticatedTemplate>
             ) : (
+              window.location.pathname !== ERROR_CODE_NO_ACCESS ?
               <HvLoading className={classes.centerLoading} />
+              :
+              <NoAccess />
             )
           ) : (
             <></>
