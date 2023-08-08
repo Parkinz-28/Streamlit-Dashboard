@@ -134,13 +134,21 @@ const useDataModel = (props) => {
       if (items.type == PARAMETER) {
         if (typeof items === 'object' && items !== null && !Array.isArray(items)) {
           let mmtItemVal;
-          if (items?.value?.value && JSON.stringify(items?.value?.value).includes("[[") && JSON.stringify(items?.value?.value).includes("]]")) {
-            const mmtItemValue = getAliasesData(items?.value?.value, props.inputMetaData)
+          if (
+            items?.value?.value &&
+            items?.value?.isBinding &&
+            JSON.stringify(items?.value?.value).includes("[[") &&
+            JSON.stringify(items?.value?.value).includes("]]")
+          ) {
+            const mmtItemValue = getAliasesData(
+              items?.value?.value,
+              props.inputMetaData
+            );
             mmtItemVal = mmtItemValue?.sourceValue;
-          }
-          else {
+          } else {
             mmtItemVal = items?.value?.value;
           }
+
           let prop = props.taskId === MMT_TASKID ? (mmtItemVal == EMPTY_VALUE || mmtItemVal == null) ? { ...items.value } : items?.tolPctMin?.value == EMPTY_VALUE ? { ...items.tolPctMin } : { ...items.tolPctMax } : { ...items.value }
           let isEnableTextbox = isEnabledTextBox(prop);
           if (isEnableTextbox) {
