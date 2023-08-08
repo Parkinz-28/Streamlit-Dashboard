@@ -138,7 +138,7 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 
-export default function FirstTableSelector(props) {
+const FirstTableSelector = (props) => {
   const styling = useStyles();
   const dispatch = useDispatch();
   const { parameters, updateValuetoJSON } = useArresterTable();
@@ -249,3 +249,4 @@ export default function FirstTableSelector(props) {
     </div>
   );
 }
+export default React.memo(FirstTableSelector);

@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { ICONS } from "../../../../../assets/icons/icons";
 import { Pause, Archives } from "@hitachivantara/uikit-react-icons";
 import { projectStatus } from "../../../../../core/enums";
+import React from "react";
 
 function ProjectStatus(props) {
   const { t } = useTranslation();
@@ -115,4 +116,4 @@ function ProjectStatus(props) {
   );
 }
 
-export default ProjectStatus;
+export default React.memo(ProjectStatus);

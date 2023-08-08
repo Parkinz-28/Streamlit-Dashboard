@@ -261,4 +261,4 @@ ContextMenu.propTypes = {
   contextNode: PropTypes.object,
 };
 
-export default memo(ContextMenu);
+export default React.memo(ContextMenu);

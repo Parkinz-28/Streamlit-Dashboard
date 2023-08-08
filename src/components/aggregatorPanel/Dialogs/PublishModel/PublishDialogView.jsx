@@ -15,6 +15,7 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Controller } from "react-hook-form";
 import ConfirmationDialogView from "../../../../components/confirmationDialog/ConfimationDialogView";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -160,4 +161,4 @@ const PublishDialogView = (props) => {
   );
 };
 
-export default PublishDialogView;
+export default React.memo(PublishDialogView);

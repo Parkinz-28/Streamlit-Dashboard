@@ -7,6 +7,8 @@ import {
   RIGHT_START,
   VIEWPORT,
 } from "./../../core/constants";
+import React from "react";
+
 const useStyles = makeStyles((theme) => ({
   panel: {
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
@@ -49,4 +51,4 @@ function PopperComponent(props) {
   );
 }
 
-export default PopperComponent;
+export default React.memo(PopperComponent);

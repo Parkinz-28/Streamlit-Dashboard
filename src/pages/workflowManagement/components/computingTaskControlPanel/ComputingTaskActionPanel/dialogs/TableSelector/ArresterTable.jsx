@@ -211,4 +211,4 @@ const ArresterTable = (props) => {
   );
 };
 
-export default ArresterTable;
+export default React.memo(ArresterTable);

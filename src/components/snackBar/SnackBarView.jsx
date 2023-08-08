@@ -5,6 +5,7 @@ import {
   SNACKBAR_AUTO_HIDE_DURATION,
   SNACKBAR_TRANSITION_DURATION,
 } from "./../../core/constants";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   snackBarPosition: {
@@ -35,4 +36,4 @@ const SnackBarView = (props) => {
   );
 };
 
-export default SnackBarView;
+export default React.memo(SnackBarView);

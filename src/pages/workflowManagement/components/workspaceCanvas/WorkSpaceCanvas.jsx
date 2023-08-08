@@ -20,6 +20,7 @@ import {
 } from "../../../../core/constants";
 import AggregatorPanelView from "../../../../components/aggregatorPanel/AggregatorPanelView";
 import { useSelector } from "react-redux";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
@@ -413,4 +414,4 @@ WorkSpaceCanvas.defaultProps = {
   ableLock: true,
 };
 
-export default WorkSpaceCanvas;
+export default React.memo(WorkSpaceCanvas);

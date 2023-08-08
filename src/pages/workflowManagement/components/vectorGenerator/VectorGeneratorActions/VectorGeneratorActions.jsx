@@ -47,4 +47,4 @@ const VectorGeneratorActions = (props) => {
     </>
   );
 };
-export default VectorGeneratorActions;
+export default React.memo(VectorGeneratorActions);

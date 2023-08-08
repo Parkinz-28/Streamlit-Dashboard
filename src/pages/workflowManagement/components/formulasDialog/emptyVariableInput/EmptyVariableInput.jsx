@@ -60,4 +60,4 @@ const EmptyVariableInput = (props) => {
   );
 };
 
-export default EmptyVariableInput;
+export default React.memo(EmptyVariableInput);

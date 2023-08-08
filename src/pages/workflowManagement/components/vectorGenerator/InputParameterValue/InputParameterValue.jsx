@@ -179,4 +179,4 @@ const InputParameterValue = (props) => {
     </div>
   );
 };
-export default InputParameterValue;
+export default  React.memo(InputParameterValue);

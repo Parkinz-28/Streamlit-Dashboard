@@ -285,4 +285,4 @@ const CurrentSharingView = (props) => {
     </>
   );
 };
-export default CurrentSharingView;
+export default React.memo(CurrentSharingView);

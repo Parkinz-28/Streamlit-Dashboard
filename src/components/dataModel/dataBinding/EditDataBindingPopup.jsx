@@ -8,6 +8,7 @@ import ClickAwayListener from "@mui/material/ClickAwayListener";
 import MenuList from "@mui/material/MenuList";
 import { Edit, Delete } from "@hitachivantara/uikit-react-icons";
 import { DELETE, EDIT, ESCAPE } from "../../../core/constants";
+import React from 'react';
 
 const EditDataBindingPopup = (props) => {
   const theme = useTheme();
@@ -97,4 +98,4 @@ const EditDataBindingPopup = (props) => {
     </Popper>
   );
 };
-export default EditDataBindingPopup;
+export default React.memo(EditDataBindingPopup);

@@ -133,4 +133,4 @@ const AggIntNodes = (props) => {
   );
 };
 
-export default memo(AggIntNodes);
+export default React.memo(AggIntNodes);

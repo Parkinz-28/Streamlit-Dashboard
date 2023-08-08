@@ -5,6 +5,7 @@ import SnackBarView from "../../../../../../components/snackBar/SnackBarView";
 import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
 import { useTranslation } from "react-i18next";
 import { COPIEDNOTSAVED } from "../../../../../../core/constants";
+import React from 'react';
 
 const SaveDraftView = (props) => {
   const { t } = useTranslation();
@@ -50,4 +51,4 @@ const SaveDraftView = (props) => {
   );
 };
 
-export default SaveDraftView;
+export default React.memo(SaveDraftView);

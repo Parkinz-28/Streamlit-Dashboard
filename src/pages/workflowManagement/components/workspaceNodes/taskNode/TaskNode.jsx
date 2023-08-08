@@ -393,4 +393,4 @@ TaskNode.defaultProps = {
   selected: false,
 };
 
-export default memo(TaskNode);
+export default React.memo(TaskNode);

@@ -240,4 +240,4 @@ function CalculateButton(props) {
     </>
   );
 }
-export default CalculateButton;
+export default React.memo(CalculateButton);

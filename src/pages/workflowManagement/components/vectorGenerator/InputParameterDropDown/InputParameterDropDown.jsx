@@ -62,4 +62,4 @@ const InputParameterDropDown = (props) => {
     />
   );
 };
-export default InputParameterDropDown;
+export default React.memo(InputParameterDropDown);

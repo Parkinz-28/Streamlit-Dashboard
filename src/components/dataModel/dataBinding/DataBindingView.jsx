@@ -28,6 +28,7 @@ import SnackBarView from "../../snackBar/SnackBarView";
 import { INFINITY } from "../../../core/constants";
 import { taskExecutionStatus } from "core/enums";
 import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -416,4 +417,4 @@ const DataBindingView = (props) => {
   );
 };
 
-export default DataBindingView;
+export default React.memo(DataBindingView);

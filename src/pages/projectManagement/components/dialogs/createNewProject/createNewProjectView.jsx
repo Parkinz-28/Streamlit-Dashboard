@@ -565,4 +565,4 @@ function CreateNewProject(props) {
   );
 }
 
-export default CreateNewProject;
+export default React.memo(CreateNewProject);

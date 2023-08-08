@@ -164,4 +164,4 @@ const EditTextModelPopUp = (props) => {
   );
 };
 
-export default EditTextModelPopUp;
+export default React.memo(EditTextModelPopUp);

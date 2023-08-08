@@ -11,6 +11,7 @@ import useExportToCSV from "./useExportToCSV";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { SnackBarView } from "components";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -110,4 +111,4 @@ const ExportToCSV = (props) => {
   );
 };
 
-export default ExportToCSV;
+export default React.memo(ExportToCSV);

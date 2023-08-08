@@ -213,4 +213,4 @@ const InputParametersContainer = (props) => {
     </>
   );
 };
-export default InputParametersContainer;
+export default React.memo(InputParametersContainer);
