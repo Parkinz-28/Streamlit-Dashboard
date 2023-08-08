@@ -51,7 +51,7 @@ import { resolveAlias } from "../../pages/workflowManagement/components/vectorGe
 import PropTypes from "prop-types";
 import { useSelector, useDispatch } from "react-redux";
 import ArresterTable from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
-import { setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { setData, setInitialControlPanelData, setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
 import { RemoveDOMElement, RemoveMetaChar } from "core/utilities/regex";
 
@@ -101,8 +101,7 @@ function DataModelTable(props) {
     formulaExpressionValues,
     generateArresterData,
     isLoading,
-    MMT_TASKID,
-    updateControlPanelDataForArresters,
+    MMT_TASKID
   } = useDataModel(props);
 
   const workSpaceSliceInfo = useSelector(
@@ -137,6 +136,8 @@ function DataModelTable(props) {
       generateArresterData();
       dispatch(setToggleTableArresterWindow(true));
     }
+    dispatch(setData({input:props.modelData}));
+    dispatch(setInitialControlPanelData({input:JSON.parse(JSON.stringify(props?.modelData))}));
     setOpenArrester(true);
   };
 
@@ -338,15 +339,6 @@ function DataModelTable(props) {
                     ? parameter[`${parameter.valueKey}cb`]?.rules
                     : parameter[parameter.valueKey]?.rules
                 );
-                if (AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)) {
-                  updateControlPanelDataForArresters(
-                    parameter?.groupKey,
-                    parameter?.valueKey,
-                    parameter?.valueKey,
-                    value,
-                    parameter[parameter.valueKey]?.rules
-                  );
-                }
                 handleIsDirty();
               }}
             />
@@ -707,16 +699,6 @@ function DataModelTable(props) {
                               index: index,
                               groupIndex: groupIndex,
                             });
-                            if (
-                              AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)
-                            ) {
-                              updateControlPanelDataForArresters(
-                                parameter?.groupKey,
-                                parameter?.valueKey,
-                                VALUE,
-                                e.target.value
-                              );
-                            }
                             handleIsDirty();
                           }}
                           readOnly={

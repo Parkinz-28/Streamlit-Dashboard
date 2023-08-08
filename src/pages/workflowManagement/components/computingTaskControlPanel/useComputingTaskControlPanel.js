@@ -8,7 +8,7 @@ import { SUCCESS, CLICK_AWAY, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
-import { setCurrentSharingParams, setInitialGeneralData, updateControlPanelData, updateCurrentStatus } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { setCurrentSharingParams, setInitialControlPanelData, setInitialGeneralData, updateControlPanelData, updateCurrentStatus } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { updateFormulaValues } from "core/utilities/formulaDialogUtilitis";
 import { getToken } from "core/services/authService/authService";
 import { sasApiRequest } from "core/services/authService/authConfig";
@@ -481,6 +481,11 @@ const useComputingTaskControlPanel = (props) => {
     setCreepageVoltageSLD(false);
   };
 
+  const handleArresterTableDialog = () => {
+    dispatch(setInitialControlPanelData({input:JSON.parse(JSON.stringify(modelData?.input))}));
+    setShowArresterTable(true);
+  }
+
   /**
    * Toggle arrester dialog window
    */
@@ -522,7 +527,7 @@ const useComputingTaskControlPanel = (props) => {
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
-    showOutputToggle, preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick
+    showOutputToggle, preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog
   };
 };
 

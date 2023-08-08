@@ -12,12 +12,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { setControlPanelStatus, setSaveDraftAggregator } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { addBindingToMetaData, getAliasesData, resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { setPropValue } from "../../core/utilities/dataModelUtilities";
-import { clearValueForDisabledParam, setDataFormDataModel, setGenerateArresterData, setSelectedRecord, setToggleTableArresterWindow, updateCurrentSharingParams } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { clearValueForDisabledParam, setCurrentSharingParams, setDataFormDataModel, setGenerateArresterData, setSelectedRecord, setToggleTableArresterWindow, updateCurrentSharingParams } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { useMsal } from "@azure/msal-react";
 import { getToken } from "core/services/authService/authService";
 import { getArresterData } from "core/services/executionService/ArresterUtils";
 import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
-import { flattenJSON } from "core/utilities/arresterTableUtilities";
+import { flattenJSON, getFilterdData } from "core/utilities/arresterTableUtilities";
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
@@ -47,6 +47,7 @@ const useDataModel = (props) => {
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const general_inputs = useSelector((store) => store.arresterTableStore.controlPanelData?.input?.general_inputs);
+  let currentSharingFilterData = [];
 
   useEffect(() => {
     if (!props.hidePopper) {
@@ -247,28 +248,6 @@ const useDataModel = (props) => {
     setProcessedJson(processObjectToArray(modelData));
     setdata(modelData);
   };
-
-  //This function is to update the control panel data changes to the slice for Arrester Nodes
-  const updateControlPanelDataForArresters = (groupKey, paramKey, key, value, rules = null) => {
-    if (rules !== null) {
-      rules.forEach((ruleCondition) => {
-        let result = jsonLogic.apply(ruleCondition.condition, { "value": value });
-        let target = ruleCondition.target;
-        target.forEach((item) => {
-          let splitPath = item.split('.');
-
-          dispatch(setDataFormDataModel({ groupKey: splitPath[0], paramKey: splitPath[1], key: splitPath[2], value: result, valueKey: splitPath[3] }));
-          if (!result) {
-            dispatch(clearValueForDisabledParam({ groupKey: splitPath[0], paramKey: splitPath[1], key: splitPath[2], valueKey: splitPath[3] }));
-          }
-        });
-      });
-    }
-    if (currentSharingParamkeys.includes(paramKey)) {
-      dispatch(updateCurrentSharingParams({ key: paramKey, itemKey: key, inputvalue: value }))
-    }
-    dispatch(setDataFormDataModel({ groupKey, paramKey, key, value, valueKey: VALUE }));
-  }
 
   const getProperty = (obj, path) => {
     const getProp = (obj, parts) => {
@@ -578,6 +557,9 @@ const useDataModel = (props) => {
         } else {
           setIsLoading(false);
           let arresterTable = response?.data;
+          getFilterdData(modelData?.general_inputs, currentSharingFilterData);
+          getFilterdData(modelData?.sipl_and_lipl_inputs, currentSharingFilterData);
+          dispatch(setCurrentSharingParams(currentSharingFilterData));
           dispatch(setGenerateArresterData(arresterTable));
           dispatch(setToggleTableArresterWindow(true));
         }
@@ -632,8 +614,7 @@ const useDataModel = (props) => {
     formulaExpressionValues,
     generateArresterData,
     isLoading,
-    MMT_TASKID,
-    updateControlPanelDataForArresters
+    MMT_TASKID
   };
 };
 

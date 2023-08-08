@@ -13,6 +13,7 @@ const initialState = {
   initialGeneralData:{},
   tempModelData:{},
   isLoading: false,
+  initialControlPanelInputData:{} 
 };
 
 export const arresterTableSlice = createSlice({
@@ -96,11 +97,14 @@ export const arresterTableSlice = createSlice({
       delete state.controlPanelData.input.general_inputs[key].isErrorMessages;
     },
     resetGeneralData: (state,action) => {
-      const {general_inputs,sipl_and_lipl_inputs,currentSharingParam, selectedArresterTableRecord} = state.initialGeneralData
+      const {general_inputs,sipl_and_lipl_inputs,currentSharingParam, selectedArresterTableRecord} = state.initialGeneralData;
+      const {input} = state.initialControlPanelInputData;
       state.controlPanelData.input.general_inputs = general_inputs;
       state.controlPanelData.input.sipl_and_lipl_inputs = sipl_and_lipl_inputs;
       state.currentSharingParam = currentSharingParam;
       state.selectedArresterTableRecord = selectedArresterTableRecord;
+      state.controlPanelData.input = input !== undefined ? input : state.controlPanelData?.input;
+      state.initialControlPanelInputData = {};
     },
     setSelectedRecord: (state,action) => {
       let tableSelectedRecord = state.controlPanelData?.input?.inserted_values?.Arrester_Table?.value?.value.toString();
@@ -112,13 +116,12 @@ export const arresterTableSlice = createSlice({
     setTempModelData:(state, action) => {
       state.tempModelData = action.payload
     },
-    setDataFormDataModel: (state,action) => {
-      let {groupKey,paramKey,key,value,valueKey} = action.payload;
-      state.controlPanelData.input[groupKey][paramKey][key][valueKey] = value;
+    setData: (state,action) => {
+      let {input} = action.payload;
+      state.controlPanelData.input = JSON.parse(JSON.stringify(input));
     },
-    clearValueForDisabledParam:(state,action) => {
-      let {groupKey,paramKey,key} = action.payload;
-      state.controlPanelData.input[groupKey][paramKey][key].value = "";
+    setInitialControlPanelData: (state,action) => {
+      state.initialControlPanelInputData = action.payload;
     }
   },
 });
@@ -156,8 +159,8 @@ export const {
   resetSelectedRecord,
   setSelectedRecord,
   setIsLoading,
-  setDataFormDataModel,
-  clearValueForDisabledParam
+  setData,
+  setInitialControlPanelData
 } = arresterTableSlice.actions;
 
 export default arresterTableSlice.reducer;
