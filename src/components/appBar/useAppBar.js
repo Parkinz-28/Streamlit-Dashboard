@@ -21,8 +21,8 @@ const useAppBar = () => {
   const location = useLocation();
   const Navigate = useNavigate();
   const { instance } = useMsal();
-  const userDetails = instance.getActiveAccount();
-  const userNameInfo = userDetails?.name.split(' ');
+  const userDetails = instance?.getActiveAccount();
+  const userNameInfo = userDetails?.name?.split(' ');
   const given_name = userNameInfo[0] ? userNameInfo[0] : "";
   const family_name = userNameInfo[1] ? userNameInfo[1] : "";
   const value = { user_id: userDetails?.idTokenClaims?.oid, given_name: given_name, family_name: family_name };
@@ -35,6 +35,7 @@ const useAppBar = () => {
   const [getProjectNameInWorkspace] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const dispatch = useDispatch();
   const [projectDetail, setProjectName] = useState();
+  const [openCloseConfirmationDialog, setOpenCloseConfirmationDialog] = useState(false);
 
   const snackBarState = useSelector((store) => store.snackBarStore);
 
@@ -121,6 +122,13 @@ const useAppBar = () => {
       document.title = `${t('Gridstar')} - ${projectDetail?.project_name}`
     }
   }, [projectDetail?.project_name]);
+
+  // useEffect to dispatch setLogOutState as false i.e.,isLoggingOutInfo(state) 
+  useEffect(() => {
+    if(!openCloseConfirmationDialog) {
+    dispatch(setLogOutState(false));
+    }
+  }, [openCloseConfirmationDialog])
   /**
    * Redirect to study managment page
    */
@@ -129,6 +137,16 @@ const useAppBar = () => {
     Navigate(`/${ROUTECONTANT.STUDY}`);
   }
 
+  // function to handle dirty check on click of Logout button
+  const redirectToLogout = () => {
+    if(!workSpaceSliceInfo.isWorkSpaceSavedOrNot || workSpaceSliceInfo.isControlPanelChangesSaved) {
+      setOpenCloseConfirmationDialog(true);
+      dispatch(setLogOutState(true));
+    }
+    else {
+      onLogout()
+    }
+  }
   const onLogout = () => {
     handleLogout(instance);
     Navigate(`/${ROUTECONTANT.LOGIN}`);
@@ -145,7 +163,7 @@ const useAppBar = () => {
     setProjectNav(false);
     Navigate(`/${ROUTECONTANT.ROLE}`)
   };
-  return { snackBarState, handleSnackClose, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo, projectDetail }
+  return { redirectToLogout, openCloseConfirmationDialog, setOpenCloseConfirmationDialog, snackBarState, handleSnackClose, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo, projectDetail }
 };
 
 export default useAppBar;
