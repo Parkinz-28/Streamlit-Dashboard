@@ -402,3 +402,10 @@ export const MILLI_SECONDS = 1000;
 export const TEXT_NODE_FONT_SIZE = "textNodeFontSize";
 export const GRIDSTAR_APP_INSIGHTS = 'GRIDSTAR_APP_INSIGHTS';
 export const COMPONENT_NAME = "Component Name";
+export const MCP_CALC_TASKIDS = [
+  5, 6
+];
+export const DCOV = "DCOV";
+export const GENERAL_INPUTS = "general_inputs";
+export const JWT_TOKEN_MESSAGE = "JWT claim does not contain x-hasura-allowed-roles";
+export const ERROR_CODE_NO_ACCESS = "/401";

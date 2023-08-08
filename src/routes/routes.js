@@ -21,6 +21,7 @@ const AppRoutes = (props) => (
     <Route path={`/${ROUTECONTANT.ROLE}`} element={props.isNotAuthorised ? <NoAccess /> : <NotFound />} />
     <Route exact path="*" element={<NotFound />} />
     <Route exact path={`/${ROUTECONTANT.NOTFOUND}`} element={<NotFound />} />
+    <Route exact path={`/${ROUTECONTANT.NOACCESS}`} element={<NoAccess />} />
   </Routes>
 );
 
