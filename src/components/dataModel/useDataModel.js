@@ -40,7 +40,6 @@ const useDataModel = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const { instance } = useMsal();
-  const [isAggNullBindingError, setIsAggNullBindingError] = useState(false);
 
   let isVectorSizeErrorFound = false;
 
