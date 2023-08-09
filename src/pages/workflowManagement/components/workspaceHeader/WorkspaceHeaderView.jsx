@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "./../../../../assets/icons/icons.js";
 import { CURRENT, OUTDATED } from "./../../../../core/constants.js";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -221,4 +222,4 @@ const WorkspaceHeaderView = (props) => {
     </>
   );
 };
-export default WorkspaceHeaderView;
+export default React.memo(WorkspaceHeaderView);

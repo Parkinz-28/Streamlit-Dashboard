@@ -476,4 +476,4 @@ ProjectCard.propTypes = {};
 
 ProjectCard.defaultProps = {};
 
-export default ProjectCard;
+export default React.memo(ProjectCard);

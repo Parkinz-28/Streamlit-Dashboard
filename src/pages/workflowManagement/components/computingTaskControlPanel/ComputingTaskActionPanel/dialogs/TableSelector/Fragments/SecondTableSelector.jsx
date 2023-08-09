@@ -605,4 +605,4 @@ const SecondTableSelector = (props) => {
   );
 };
 
-export default SecondTableSelector;
+export default React.memo(SecondTableSelector);

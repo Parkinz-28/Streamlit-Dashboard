@@ -121,4 +121,4 @@ PlaneTextNode.propTypes = {
   textNodeHandler: PropTypes.func,
 };
 
-export default memo(PlaneTextNode);
+export default React.memo(PlaneTextNode);

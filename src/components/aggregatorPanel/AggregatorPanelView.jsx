@@ -25,6 +25,7 @@ import { SnackBarView } from "components";
 import DeviationDialogView from "./Dialogs/deviationPopup/DeviationDialogView";
 import LoaderView from "../loader/LoaderView";
 import { integratorStatus } from "../../core/enums";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   wrapper: {
@@ -403,4 +404,4 @@ const AggregatorPanelView = (props) => {
   );
 };
 
-export default AggregatorPanelView;
+export default React.memo(AggregatorPanelView);

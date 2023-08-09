@@ -23,6 +23,7 @@ import { Down } from "@hitachivantara/uikit-react-icons";
 import { Controller } from "react-hook-form";
 import { PARAMETER, COMPLEX, STRING } from "../../core/constants";
 import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   accordionContainer: {
@@ -389,7 +390,6 @@ const MinMaxDialogView = (props) => {
               <div className={styling.buttonsWrapper}>
                 <img src={ICONS.LIST} />
                 <HvTypography
-                  variant={"xxsTitle"}
                   variant={"sectionTitle"}
                   component="p"
                   className={styling.parameterEmpty}
@@ -425,4 +425,4 @@ const MinMaxDialogView = (props) => {
   );
 };
 
-export default MinMaxDialogView;
+export default React.memo(MinMaxDialogView);

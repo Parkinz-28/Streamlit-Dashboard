@@ -12,6 +12,7 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import NewVersionPopup from "../../newVersionPopup/NewVersionPopup";
 import { SnackBarView } from "components";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -127,4 +128,4 @@ const NewDataAvailableDialogView = (props) => {
   );
 };
 
-export default NewDataAvailableDialogView;
+export default React.memo(NewDataAvailableDialogView);

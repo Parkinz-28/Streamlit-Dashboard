@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React,{ useState, useEffect } from "react";
 import {
   HvButton,
   HvTypography,
@@ -1931,4 +1931,4 @@ DataModelTable.defaultProps = {
   aggregatorPanel: false,
 };
 
-export default DataModelTable;
+export default React.memo(DataModelTable);

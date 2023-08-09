@@ -10,6 +10,7 @@ import useDeviationDialog from "./useDeviationDialog";
 import { ICONS } from "../../../../assets/icons/icons";
 import { makeStyles } from "@mui/styles";
 import { SnackBarView } from "components";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   emptyVersionBtnStyle: {
@@ -83,4 +84,4 @@ const DeviationDialogView = (props) => {
   );
 };
 
-export default DeviationDialogView;
+export default React.memo(DeviationDialogView);

@@ -233,4 +233,4 @@ function ProjectMembers(props) {
   );
 }
 
-export default ProjectMembers;
+export default React.memo(ProjectMembers);

@@ -667,4 +667,4 @@ const FormulasDialog = (props) => {
   );
 };
 
-export default FormulasDialog;
+export default React.memo(FormulasDialog);

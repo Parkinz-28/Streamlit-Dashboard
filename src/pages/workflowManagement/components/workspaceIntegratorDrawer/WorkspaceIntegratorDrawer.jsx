@@ -16,6 +16,7 @@ import DataModelTable from "../../../../components/dataModel/DataModelTable";
 import useWorkspaceIntegratorDrawer from "./useWorkspaceIntegratorDrawer";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
 import NewDataAvailableDialogView from "./Dialogs/NewDataAvailableDialogView";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   wrapper: {
@@ -263,4 +264,4 @@ const WorkspaceIntegratorDrawer = (props) => {
   );
 };
 
-export default WorkspaceIntegratorDrawer;
+export default React.memo(WorkspaceIntegratorDrawer);

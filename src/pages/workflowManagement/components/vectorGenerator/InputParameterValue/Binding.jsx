@@ -160,4 +160,4 @@ const Binding = (props) => {
   );
 };
 
-export default Binding;
+export default React.memo(Binding);

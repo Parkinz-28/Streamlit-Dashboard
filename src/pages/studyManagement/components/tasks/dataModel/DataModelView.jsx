@@ -29,6 +29,7 @@ import StateDropDownView from "../../../../../components/stateDropDown/StateDrop
 import CreateParameterDialogView from "./components/dialogs/createParameterDialog/CreateParameterDialogView";
 import CreateGroupDialogView from "./components/dialogs/createGroupDialog/CreateGroupDialogView";
 import DataModelParametersView from "./components/dataModelParameters/DataModelParametersView";
+import React from "react";
 
 const useStyles = makeStyles((theme) => ({
   dialogHeaderBorder: {
@@ -317,4 +318,4 @@ const DataModelView = (props) => {
     </>
   );
 };
-export default DataModelView;
+export default React.memo(DataModelView);

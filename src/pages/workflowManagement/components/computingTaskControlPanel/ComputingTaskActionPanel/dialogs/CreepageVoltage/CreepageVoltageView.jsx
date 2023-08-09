@@ -95,4 +95,4 @@ const CreepageVoltageView = (props) => {
   );
 };
 
-export default CreepageVoltageView;
+export default React.memo(CreepageVoltageView);

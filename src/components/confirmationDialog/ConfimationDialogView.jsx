@@ -10,6 +10,7 @@ import useConfirmationDialog from "./useConfirmationDialog";
 import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
 import { t } from "i18next";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   titleStyle: {
@@ -77,4 +78,4 @@ ConfirmationDialogView.defaultProps = {
   defaultButton: false,
 };
 
-export default ConfirmationDialogView;
+export default React.memo(ConfirmationDialogView);

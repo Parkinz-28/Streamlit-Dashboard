@@ -282,4 +282,4 @@ const VectorGeneratorView = (props) => {
   );
 };
 
-export default VectorGeneratorView;
+export default React.memo(VectorGeneratorView);

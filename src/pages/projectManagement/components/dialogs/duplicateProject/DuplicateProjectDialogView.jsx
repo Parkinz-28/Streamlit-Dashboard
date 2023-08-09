@@ -9,6 +9,7 @@ import { Save } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import useDuplicateProjectDialog from "./useDuplicateProjectDialog";
 import { makeStyles } from "@mui/styles";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   papperStyle: {
@@ -86,4 +87,4 @@ DuplicateProjectDialogView.propTypes = {};
 
 DuplicateProjectDialogView.defaultProps = {};
 
-export default DuplicateProjectDialogView;
+export default React.memo(DuplicateProjectDialogView);

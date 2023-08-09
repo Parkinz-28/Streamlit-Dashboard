@@ -181,7 +181,7 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 
-export default function FirstTableSelector(props) {
+const FirstTableSelector = (props) => {
   const { t } = useTranslation();
   const appStyles = defaultAppStyles();
   const styling = useStyles();
@@ -394,3 +394,4 @@ export default function FirstTableSelector(props) {
     </div>
   );
 }
+export default React.memo(FirstTableSelector);

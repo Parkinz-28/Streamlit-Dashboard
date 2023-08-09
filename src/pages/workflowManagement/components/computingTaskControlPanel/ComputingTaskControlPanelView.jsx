@@ -921,4 +921,4 @@ function ComputingTaskControlPanelView(props) {
   );
 }
 
-export default ComputingTaskControlPanelView;
+export default React.memo(ComputingTaskControlPanelView);

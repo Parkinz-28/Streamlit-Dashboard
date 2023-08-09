@@ -11,6 +11,8 @@ import useDownloadAssetDialog from "./useDownloadAssetDialog";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { SnackBarView } from "../../../../../../../components";
+import React from 'react';
+
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
     overflow: "hidden",
@@ -134,4 +136,4 @@ const DownloadAssetDialog = (props) => {
   );
 };
 
-export default DownloadAssetDialog;
+export default React.memo(DownloadAssetDialog);

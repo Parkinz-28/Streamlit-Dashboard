@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import useNewVersionPopup from "./useNewVersionPopup";
 import { ICONS } from "../../../../assets/icons/icons";
 import { makeStyles } from "@mui/styles";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   emptyVersionBtnStyle: {
@@ -65,4 +66,4 @@ const NewVersionPopup = (props) => {
   );
 };
 
-export default NewVersionPopup;
+export default React.memo(NewVersionPopup);

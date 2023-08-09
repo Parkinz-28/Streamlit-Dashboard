@@ -23,6 +23,7 @@ import {
   AGGREGATOR,
   INTEGRATOR,
 } from "../../../../core/constants";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   headerStyle: {
@@ -345,4 +346,4 @@ const WorkspaceDrawer = (props) => {
   );
 };
 
-export default WorkspaceDrawer;
+export default React.memo(WorkspaceDrawer);

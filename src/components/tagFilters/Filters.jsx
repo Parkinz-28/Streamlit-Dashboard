@@ -302,4 +302,4 @@ function TagFilters(props) {
   );
 }
 
-export default TagFilters;
+export default React.memo(TagFilters);
