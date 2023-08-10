@@ -62,7 +62,7 @@ stages:
               command: 'custom'
               customCommand: 'run build'
           - task: SonarCloudPrepare@1
-            condition: eq(${{ parameters.sonarscan }}, true)
+            condition: eq(${{ parameters.securityScan }}, true)
             inputs:
               SonarCloud: "Gridstar-SC"
               organization: "hesc1"
@@ -72,13 +72,13 @@ stages:
               cliProjectName: "GridStar"
               cliSources: "."
           - task: SonarCloudAnalyze@1
-            condition: eq(${{ parameters.sonarscan }}, true)
+            condition: eq(${{ parameters.securityScan }}, true)
           - task: SonarCloudPublish@1
-            condition: eq(${{ parameters.sonarscan }}, true)
+            condition: eq(${{ parameters.securityScan }}, true)
             inputs:
               pollingTimeoutSec: "300"
           - task: SynopsysDetectTask@8
-            condition: eq(${{ parameters.sonarscan }}, true)
+            condition: eq(${{ parameters.securityScan }}, true)
             inputs:
               BlackDuckService: "Gridstar-Blackduck"
               DetectVersion: "latest"
