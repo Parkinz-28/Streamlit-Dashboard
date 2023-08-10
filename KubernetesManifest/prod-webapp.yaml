@@ -1,0 +1,112 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gridstar-$(rgName)
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: webapp-kv
+  namespace: gridstar-$(rgName)
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: $(keyVaultIdentity)
+    keyvaultName: $(keyVaultName)
+    cloudName: ""
+    objects:  |
+      array:
+        - |
+          objectName: hvdcgridstar
+          objectType: secret                     
+    tenantId: $(tenantId)
+  secretObjects:                                  
+  - secretName: hvdcgridstarcert
+    data:
+    - key: tls.key             
+      objectName: hvdcgridstar
+    - key: tls.crt
+      objectName: hvdcgridstar                                        
+    type: kubernetes.io/tls
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: gridstarapp
+  name: gridstarapp
+  namespace: gridstar-$(rgName)
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gridstarapp
+  template:
+    metadata:
+      labels:
+        app: gridstarapp
+    spec:
+      containers:
+      - image: $(acrsLoginServer)/gridstar.webapp-$(Build.SourceBranchName):$(Build.SourceVersion)
+        imagePullPolicy: IfNotPresent
+        name: gridstarapp
+        stdin: true
+        tty: true
+        ports:
+        - containerPort: 443
+        volumeMounts:
+          - name: tls-certs
+            mountPath: /etc/tls
+            readOnly: true
+      volumes:
+        - name: tls-certs
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: "webapp-kv"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: gridstarapp
+  name: react-svc
+  namespace: gridstar-$(rgName)
+spec:
+  ports:
+  - protocol: TCP
+    port: 443
+    targetPort: 443
+  selector:
+    app: gridstarapp
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: react-ingress
+  namespace: gridstar-$(rgName)
+  annotations:
+    kubernetes.io/ingress.class: azure/application-gateway
+    appgw.ingress.kubernetes.io/ssl-redirect: "true"
+    appgw.ingress.kubernetes.io/ssl-cert: hvdcgridstarcert
+spec:
+  tls:
+  - hosts:
+    - $(rgName).hvdcgridstar.hitachienergy.com
+    secretName: hvdcgridstarcert
+  rules:
+  - host: $(rgName).hvdcgridstar.hitachienergy.com
+    http:
+      paths:
+      - path: /*
+        pathType: Prefix
+        backend:
+          service:
+            name: react-svc
+            port:
+              number: 443
