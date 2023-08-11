@@ -10,12 +10,14 @@ import {
   HvGrid,
   HvInput,
   HvTypography,
+  HvDropdown,
 } from "@hitachivantara/uikit-react-core";
 import TagFilters from "../../components/tagFilters/Filters";
 import { Filters, Add } from "@hitachivantara/uikit-react-icons";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects";
 import { SnackBarView } from "../../components";
+import { ICONS } from "assets/icons/icons";
 
 function ProjectManagementView(props) {
   const {
@@ -48,6 +50,8 @@ function ProjectManagementView(props) {
     allProjectsLoading,
     allProjectsCalled,
     allProjectsRefetch,
+    handleChange,
+    selectOption
   } = useProjectManagement();
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
@@ -89,13 +93,29 @@ function ProjectManagementView(props) {
     },
     filterStyles: { paddingBottom: "10px" },
     filterIcon: {
+      marginRight: "12px",
       backgroundColor: `${
         displayClearAll ? theme.hv.palette.viz.sequential.cviz1_200 : ""
       }`,
     },
+    dropdownList: {
+      width: "120px",
+      marginLeft: "8px",
+      marginRight: "8px"
+     },
+    splitter: {
+      borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      marginRight: "16px", 
+      padding: 0,
+      minWidth: 2,
+    },
   }));
 
   const styling = useStyles();
+  const dropdownValues = [
+    { label: t("Recent"), value: t("Recent") },
+    { label: t("Alphabetical"), value: t("Alphabetical") }
+  ];
 
   return (
     <>
@@ -161,6 +181,20 @@ function ProjectManagementView(props) {
             <HvButton icon className={styling.filterIcon}>
               <Filters id="filterIcon" onClick={openFilterComponent} />
             </HvButton>
+            <HvTypography className={styling.splitter}></HvTypography>
+            <img src={ICONS.SORT} />
+            <HvDropdown
+            className={styling.dropdownList}
+            values={dropdownValues.map(item => 
+              ({
+              label: item.label,
+              value: item.value,
+              selected: item.value === selectOption
+            })
+            )}          
+            onChange={handleChange} 
+            singleSelectionToggle={false}
+            />
           </HvGrid>
         </HvGrid>
         {display ? (

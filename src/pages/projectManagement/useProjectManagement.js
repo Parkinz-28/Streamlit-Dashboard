@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "../../core/enums";
-import { SUCCESS, CLICK_AWAY, PROJECT_USERS, PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED } from "../../core/constants";
+import { SUCCESS, CLICK_AWAY, PROJECT_USERS, PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED, SORTING_PREFERENCE } from "../../core/constants";
 import { GET_ALL_PROJECTS, SEARCH_PROJECTS } from "../../core/services/dataService/projects/queries";
 import { GET_ALL_STATE, GET_ALL_USERS, GET_TAG_LIST } from "../../core/services/dataService/tags/queries";
 import { useQuery, useLazyQuery } from "@apollo/client";
@@ -31,7 +31,7 @@ const useProjectManagement = (props) => {
     ProjectTags: {},
     StudyTags: {}
   }
-  const isHomeButtonClicked = useSelector((state)=>state.workSpaceSaveInfo.projectIconClick)
+  const isHomeButtonClicked = useSelector((state) => state.workSpaceSaveInfo.projectIconClick)
   const [projectDisplayType, setProjectDisplayType] = useState(projectListDisplayType.Grid);
   const [listOfProjects, setListOfProjects] = useState([]);
   const [searchValue, setSearchValue] = useState("")
@@ -62,9 +62,13 @@ const useProjectManagement = (props) => {
   const projectDetails = (applyFilterData.ProjectTags === null) ? null : JSON.parse(`{${projectTags.join(",")}}`);
   const projectTagDetails = Object.keys(projectDetails).length > 0 ? projectDetails : null;
   const displayClearAll = ((verifyingPrivileges ? filterStatusDetails !== null : filterStatusDetails !== PROJECT_STATE_VERIFICATION) || filterUserDetails !== null || filterStartDateDetails !== null || filterEndDateDetails !== null || projectTagDetails !== null) ? true : false;
+  const getSortingOptionFromLocalStorage = () => {
+    return localStorage.getItem(SORTING_PREFERENCE) || t("Recent");
+  };
+  const [selectOption, setSelectOption] = useState(getSortingOptionFromLocalStorage());
 
-  useEffect(()=>{
-    if(isHomeButtonClicked){
+  useEffect(() => {
+    if (isHomeButtonClicked) {
       setSearchValue("");
       setIntialDisplay(true);
       setSearchDisplay(false);
@@ -72,7 +76,7 @@ const useProjectManagement = (props) => {
       setApplyFilterData(initialFilterState);
       dispatch(setProjectIconClick(false));
     }
-  },[isHomeButtonClicked])
+  }, [isHomeButtonClicked])
 
   useEffect(() => {
     if (roles?.application.length > 0) {
@@ -114,6 +118,7 @@ const useProjectManagement = (props) => {
         filter_todate: filterEndDateDetails,
         filter_tags: projectTagDetails,
         filter_user_ids: filterUserDetails,
+        orderby: selectOption == "" ? null : selectOption
       },
       filter_limit: null,
       filter_offset: null,
@@ -176,6 +181,17 @@ const useProjectManagement = (props) => {
     setDisplay(!display)
   }
 
+  const handleChange = (item) => {
+    if (item?.label) {
+      setSelectOption(item?.label);
+      setSortingOptionInLocalStorage(item?.label);
+    }
+  }
+
+  const setSortingOptionInLocalStorage = (option) => {
+    localStorage.setItem(SORTING_PREFERENCE, option);
+  };
+
   return {
     projectDisplayType,
     listOfProjects,
@@ -217,7 +233,9 @@ const useProjectManagement = (props) => {
     setIsPinnedClicked,
     verifyingPrivileges,
     allProjectsCalled,
-    allProjectsRefetch
+    allProjectsRefetch,
+    handleChange,
+    selectOption
   };
 };
 

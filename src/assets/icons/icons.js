@@ -76,6 +76,7 @@ import Preview from "./Preview.svg";
 import WelcomIcon from "./WelcomIcon.svg";
 import HitachiNext from "./HitachiNext.svg";
 import LoginImage from "./LoginImage.svg";
+import Sort from "./Sort.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -123,7 +124,7 @@ export const ICONS = {
   VALVES: Valves,
   VECTORGENERATOR: VectorGenerator,
   VECTORGENERATED: VectorGenerated,
-  VECTORGENERATEDDISABLED:VectorGeneratedDisabled,
+  VECTORGENERATEDDISABLED: VectorGeneratedDisabled,
   VERSION: Version,
   WARNING: Warning,
   COMPLETED: Completed,
@@ -146,8 +147,8 @@ export const ICONS = {
   CORRECTICON: CorrectIcon,
   ERRORICON: ErrorIcon,
   FORMULAICONEXECUTED: FormulaIconExecuted,
-  TABLE:Table,
-  FormulaIconDisabled:FormulaIconDisabled,
+  TABLE: Table,
+  FormulaIconDisabled: FormulaIconDisabled,
   BLUEARRESTERTABLE: BlueArresterTable,
   AGGNODE: AggNode,
   INTNODE: IntNode,
@@ -156,4 +157,5 @@ export const ICONS = {
   WELCOMICON: WelcomIcon,
   HITACHINEXT: HitachiNext,
   LOGINIMAGE: LoginImage,
+  SORT: Sort,
 };
