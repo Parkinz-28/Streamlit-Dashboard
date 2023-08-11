@@ -669,9 +669,7 @@ function ComputingTaskControlPanelView(props) {
                           variant="secondary"
                           startIcon={
                             <img
-                              src={
-                                executionStatus ===
-                                  taskExecutionStatus.Success ||
+                              src={                                
                                 executionStatus ===
                                   taskExecutionStatus.Calculating ||
                                 currentExecutingStatus
@@ -684,8 +682,7 @@ function ComputingTaskControlPanelView(props) {
                             />
                           }
                           disabled={
-                            executionStatus === taskExecutionStatus.Success ||
-                            executionStatus ===
+                           executionStatus ===
                               taskExecutionStatus.Calculating ||
                             currentExecutingStatus
                           }
@@ -885,6 +882,7 @@ function ComputingTaskControlPanelView(props) {
           setIsDirty={props.setIsDirty}
           isDirty={props.isDirty}
           requiredVariableDetails={requiredVariableDetails}
+          currentNodeStatus={executionStatus}
         />
       )}
       {creepageVoltageSLD && (

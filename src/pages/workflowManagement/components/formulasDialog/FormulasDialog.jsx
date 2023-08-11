@@ -21,6 +21,7 @@ import useFormulasDialog from "./useFormulasDialog";
 import EmptyVariableInput from "./emptyVariableInput/EmptyVariableInput";
 import { Close, Add, Fail } from "@hitachivantara/uikit-react-icons";
 import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
+import { taskExecutionStatus } from "../../../../core/enums";
 import {
   ALIAS_START,
   LIPL,
@@ -126,6 +127,9 @@ const FormulasDialog = (props) => {
       display: "flex",
       alignItems: "center",
       padding: "5px 0px",
+    },
+    btnDisplayNone: {
+      display:"none"
     },
     hasErrorStyle: {
       height: "20px",
@@ -294,7 +298,7 @@ const FormulasDialog = (props) => {
                       variableSuggestions(val)
                     }
                     disableClear
-                    readOnly={props.isProjectArchived}
+                      readOnly = {props.isProjectArchived || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed }
                   ></HvInput>
                 </div>
               </HvTooltip>
@@ -326,7 +330,7 @@ const FormulasDialog = (props) => {
                   icon
                  
                   onClick={() => bindingIconClickHandler(e)}
-                  disabled={props.isProjectArchived || e.errors}
+                    disabled={props.isProjectArchived || e.errors || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
                   focusVisibleClassName={appStyles.bindingButtonShadowStyles}
                   id="formula-unbinded"
                 >
@@ -366,7 +370,7 @@ const FormulasDialog = (props) => {
                         updateVariableVal(e.target.value, index);
                       }}
                       disableClear
-                      readOnly={props.isProjectArchived}
+                          readOnly={props.isProjectArchived || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
                     ></HvInput>
                   </div>
                 </HvTooltip>
@@ -378,7 +382,7 @@ const FormulasDialog = (props) => {
                 icon
                 variant="secondaryGhost"
                 onClick={() => removeVariableClickHandler(index)}
-                disabled={props.isProjectArchived}
+                  disabled={props.isProjectArchived || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
               >
                 <Close />
               </HvButton>
@@ -426,7 +430,7 @@ const FormulasDialog = (props) => {
                     expressionSuggestion(val, key)
                   }
                   disableClear
-                  readOnly={props.isProjectArchived}
+                      readOnly={props.isProjectArchived || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
                 ></HvInput>
               </div>
             </HvTooltip>
@@ -519,6 +523,7 @@ const FormulasDialog = (props) => {
                     <HvButton
                       startIcon={<Add />}
                       variant="secondary"
+                        className={props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:""}  
                       disabled={props.isProjectArchived}
                       onClick={addVariableClickHandler}
                       id="add-variable-btn"
@@ -564,6 +569,7 @@ const FormulasDialog = (props) => {
                 id="clear-all-btn"
                 variant="secondary"
                 startIcon={<Close />}
+                  className={props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:""} 
                 disabled={
                   loadingPredefinedLiplSipl ||
                   props.isProjectArchived
@@ -580,7 +586,7 @@ const FormulasDialog = (props) => {
               <HvButton
                 variant="secondary"
                 onClick={evaluateClickHandler}
-                className={classes.buttonStyles}
+                    className={props.currentNodeStatus === taskExecutionStatus.Success ||props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:classes.buttonStyles}
                 disabled={loadingPredefinedLiplSipl}
                 id="evaluate-btn"
               >
@@ -592,6 +598,7 @@ const FormulasDialog = (props) => {
                 </HvTypography>
               </HvButton>
               <HvButton
+                    className={props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus ===  taskExecutionStatus.Failed ?classes.btnDisplayNone:""} 
                 id="insert-values-btn"
                 onClick={submitClickHandler}
                 disabled={
@@ -667,4 +674,4 @@ const FormulasDialog = (props) => {
   );
 };
 
-export default React.memo(FormulasDialog);
+  export default React.memo(FormulasDialog);
