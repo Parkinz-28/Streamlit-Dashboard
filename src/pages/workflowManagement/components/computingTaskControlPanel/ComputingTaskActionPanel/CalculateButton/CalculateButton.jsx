@@ -183,14 +183,14 @@ function CalculateButton(props) {
       )}
       {calculating && (
         <>
-          {executionStatus == taskExecutionStatus.Calculating && <Spinner />}
+          {executionStatus === taskExecutionStatus.Calculating && <Spinner />}
           <HvButton
             id={getExecutionMessage(executionStatus)}
             category="semantic"
           >
             {getExecutionMessage(executionStatus)}
           </HvButton>
-          {executionStatus == taskExecutionStatus.Calculating && (
+          {executionStatus === taskExecutionStatus.Calculating && (
             <HvButton
               id="cancel"
               onClick={() => {
