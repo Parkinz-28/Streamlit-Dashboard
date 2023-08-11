@@ -4,13 +4,5 @@ FROM $ACRREG/nginx:stable-alpine
 COPY ./build /usr/share/nginx/html
 COPY ./nginx.conf /etc/nginx/conf.d/default.conf
 
-RUN adduser -D myuser \
-    && chown -R myuser /usr/share/nginx/html \
-    && chown -R myuser /var
-RUN chmod -R 755 /usr/share/nginx/html && \
-    chmod -R 700 /var
-RUN touch /var/run/nginx.pid && \
-    chown myuser /var/run/nginx.pid
-USER myuser
 EXPOSE 443
 CMD ["nginx", "-g", "daemon off;"]
