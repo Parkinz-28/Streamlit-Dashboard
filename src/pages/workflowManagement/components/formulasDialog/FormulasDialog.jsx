@@ -11,6 +11,7 @@ import {
   HvInput,
   HvTypography,
   HvLoading,
+  HvSuggestions
 } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "../../../../assets/icons/icons";
 import { useTranslation } from "react-i18next";
@@ -87,7 +88,15 @@ const FormulasDialog = (props) => {
     setOpenCloseConfirmationDialog,
     closeFormulaDialog,
     nodesAvailableForBinding,
-    isFormulaBinding
+    isFormulaBinding,
+    getVariableSuggestions,
+    suggestedVariables,
+    inputRef,
+    showExpanded,
+    handleSelectedVariableSelection,
+    previousValueID,
+    setShowExpanded,
+    selectedSuggestion
   } = useFormulasDialog(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -257,10 +266,26 @@ const FormulasDialog = (props) => {
       display: "flex",
       justifyContent: "center",
     },
+    suggestInput: {
+      "& .HvSuggestions-popper": {
+        position: 'absolute !important',
+        left: '1px !important'
+      },
+      "& .HvSuggestions-list": {
+        maxHeight: '200px',
+        overflowY: 'auto',
+        width: '97%',
+        padding: '5px'
+      },
+      "& li": {
+        padding: '0 10px 0 5px'
+      }
+    },
   }));
   const classes = useStyles();
 
   const displayVariableInput = () => {
+    const filteredSuggestions = suggestedVariables.filter(suggestion => !selectedSuggestion.includes(suggestion))
     return formulaVariables && formulaVariables?.map((e, index) => {
       const isBinding = e?.isBinding || false;
       return (
@@ -298,8 +323,17 @@ const FormulasDialog = (props) => {
                       variableSuggestions(val)
                     }
                     disableClear
-                      readOnly = {props.isProjectArchived || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed }
+                    onClick={(e, val) => getVariableSuggestions(val, index)}
+                    readOnly = {props.isProjectArchived || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed }
                   ></HvInput>
+                  <HvSuggestions
+                    className={classes.suggestInput}
+                    expanded={showExpanded && previousValueID === index && e.name.length === 0}
+                    anchorEl={inputRef?.current?.parentElement}
+                    onClose={() => setShowExpanded(false)}
+                    onSuggestionSelected={(e, val) => handleSelectedVariableSelection(val, index)}
+                    suggestionValues={filteredSuggestions?.map((e, index) => ({ id: index + 1, label: e })).sort((a, b) => a.label.localeCompare(b.label))}
+                  />
                 </div>
               </HvTooltip>
             </HvGrid>
@@ -345,7 +379,12 @@ const FormulasDialog = (props) => {
                   className={classes.bindingTextStyles}
                 >
                   <HvOverflowTooltip
-                    data={resolveAlias(e.value, props.inputMetaData.aliases) === null ? '--' : resolveAlias(e.value, props.inputMetaData.aliases)}
+                    data={
+                      resolveAlias(e.value, props.inputMetaData.aliases) ===
+                      null
+                        ? "--"
+                        : resolveAlias(e.value, props.inputMetaData.aliases)
+                    }
                   />
                 </HvTypography>
               ) : (

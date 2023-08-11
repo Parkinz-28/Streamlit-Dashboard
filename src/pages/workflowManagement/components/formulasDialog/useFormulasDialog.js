@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 import { useLazyQuery } from "@apollo/client";
@@ -71,6 +71,7 @@ const useFormulasDialog = (props) => {
   const dispatch = useDispatch();
   const { instance } = useMsal();
   const { t } = useTranslation();
+  const inputRef = useRef(null);
 
   const initialTempData = {
     LIPL: "",
@@ -134,6 +135,9 @@ const useFormulasDialog = (props) => {
   let verifyLiplExpressionError = formulaExpressions[LIPL]?.errors === "";
   let expressionErrorArray = [];
   const [savedAliases,setSavedAliases] = useState({});
+  const [showExpanded, setShowExpanded] = useState(false);
+  const [previousValueID, setPreviousValueID] = useState(-1);
+  const [selectedSuggestion, setSelectedSuggestion] = useState('');
   
   useEffect(() => {
     let requiredDetails = [];
@@ -658,6 +662,27 @@ const useFormulasDialog = (props) => {
     return sorted.map((e, index) => ({ id: index + 1, label: e }));
   }
 
+  // function to get the suggestion list when clicked on variable input
+  const getVariableSuggestions = (val, index) => {
+    setPreviousValueID(index);
+    if(suggestedVariables.length > 0) {
+      setShowExpanded(true);
+    }
+    else {
+      setShowExpanded(false);
+    }
+  }
+
+  // function to handle on click of a suggestion list of variable input
+  const handleSelectedVariableSelection = (val, index) => {
+    setSelectedSuggestion([...selectedSuggestion, val.label])
+    dispatch(updateVariable({ Name:val.label, index }));
+    autobinfingForVariables(val.label, index)
+    let formulaVariablesCopy = JSON.parse(JSON.stringify(formulaVariables))
+    formulaVariablesCopy[index].name = val.label
+    verifyAllInputs(formulaVariablesCopy);
+    setShowExpanded(false);
+  }
   const expressionSuggestion = (value, key) => {
     let searchText = ""
     const tempExpressionData = tempData[key] && tempData[key].split(stringSplitRegex);
@@ -881,7 +906,15 @@ const useFormulasDialog = (props) => {
     setOpenCloseConfirmationDialog,
     closeFormulaDialog,
     nodesAvailableForBinding,
-    isFormulaBinding
+    isFormulaBinding,
+    getVariableSuggestions,
+    suggestedVariables,
+    inputRef,
+    showExpanded,
+    handleSelectedVariableSelection,
+    previousValueID,
+    setShowExpanded,
+    selectedSuggestion
   };
 };
 
