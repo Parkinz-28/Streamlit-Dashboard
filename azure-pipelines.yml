@@ -1,6 +1,11 @@
 trigger:
-  - dev
-  - main
+  branches:
+    include:
+      - main
+      - dev
+  tags:
+    include:
+      - v1.*
   
 parameters:
 - name: deployQA
@@ -397,6 +402,7 @@ stages:
               dockerFile: 'Dockerfile'
               buildArguments: 'ACRREG=$(acrLoginServer)'
               imageName: '$(Build.Repository.Name)-$(Build.SourceBranchName):$(Build.SourceVersion)'
+              includeSourceTags: true
 
           - task: Docker@0
             displayName: 'push an image'
@@ -407,11 +413,18 @@ stages:
               azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginID)"}'
               action: 'Push an image'
               imageName: '$(Build.Repository.Name)-$(Build.SourceBranchName):$(Build.SourceVersion)'
+              includeSourceTags: true
             
       - job: Deploy
         dependsOn: Build
         condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/devops/uat-pipeline'))
         steps:
+          - task: Bash@3
+            inputs:
+              targetType: 'inline'
+              script: |
+                TagName="$(Build.SourceBranchName)-$(Build.SourceVersion)"
+                echo "##vso[task.setvariable variable=TagName]$TagName"
           - task: replacetokens@4
             displayName: 'Replace values in yaml files'
             inputs:
