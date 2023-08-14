@@ -391,6 +391,27 @@ stages:
             inputs:
               command: 'custom'
               customCommand: 'run build'
+          - task: SonarCloudPrepare@1
+            condition: eq(${{ parameters.securityScan }}, true)
+            inputs:
+              SonarCloud: "Gridstar-SC"
+              organization: "hesc1"
+              scannerMode: "CLI"
+              configMode: "manual"
+              cliProjectKey: "GridStar"
+              cliProjectName: "GridStar"
+              cliSources: "."
+          - task: SonarCloudAnalyze@1
+            condition: eq(${{ parameters.securityScan }}, true)
+          - task: SonarCloudPublish@1
+            condition: eq(${{ parameters.securityScan }}, true)
+            inputs:
+              pollingTimeoutSec: "300"
+          - task: SynopsysDetectTask@8
+            condition: eq(${{ parameters.securityScan }}, true)
+            inputs:
+              BlackDuckService: "Gridstar-Blackduck"
+              DetectVersion: "latest"
           
           - task: Docker@0
             displayName: 'Build an image'
@@ -424,7 +445,7 @@ stages:
               targetType: 'inline'
               script: |
                 TagName="$(Build.SourceBranchName)-$(Build.SourceVersion)"
-                echo "##vso[task.setvariable variable=TagName]$TagName"
+                echo "##vso[task.setvariable variable=TagName]$(TagName)"
           - task: replacetokens@4
             displayName: 'Replace values in yaml files'
             inputs:
