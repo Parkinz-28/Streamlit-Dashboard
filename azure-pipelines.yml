@@ -445,7 +445,7 @@ stages:
               targetType: 'inline'
               script: |
                 TagName="$(Build.SourceBranchName)-$(Build.SourceVersion)"
-                echo "##vso[task.setvariable variable=TagName]$(TagName)"
+                echo "##vso[task.setvariable variable=TagName]$TagName"
           - task: replacetokens@4
             displayName: 'Replace values in yaml files'
             inputs:
