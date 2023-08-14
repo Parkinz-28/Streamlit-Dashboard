@@ -423,7 +423,6 @@ stages:
               dockerFile: 'Dockerfile'
               buildArguments: 'ACRREG=$(acrLoginServer)'
               imageName: '$(Build.Repository.Name)-$(Build.SourceBranchName):$(Build.SourceVersion)'
-              includeSourceTags: true
 
           - task: Docker@0
             displayName: 'push an image'
@@ -434,7 +433,6 @@ stages:
               azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginID)"}'
               action: 'Push an image'
               imageName: '$(Build.Repository.Name)-$(Build.SourceBranchName):$(Build.SourceVersion)'
-              includeSourceTags: true
             
       - job: Deploy
         dependsOn: Build
