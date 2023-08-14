@@ -50,7 +50,7 @@ spec:
         app: gridstarapp
     spec:
       containers:
-      - image: $(acrLoginServer)/gridstar.webapp-$(Build.SourceBranchName):$(Build.SourceVersion)
+      - image: $(acrLoginServer)/gridstar.webapp:$(TagName)
         imagePullPolicy: IfNotPresent
         name: gridstarapp
         stdin: true
