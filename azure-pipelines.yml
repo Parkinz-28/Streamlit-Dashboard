@@ -96,7 +96,7 @@ stages:
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               action: 'Build an image'
               dockerFile: 'Dockerfile'
-              imageName: '$(Build.Repository.Name)-$(rgName):$(Build.SourceVersion)'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
           - task: Docker@0
             displayName: 'push an image'
@@ -106,7 +106,7 @@ stages:
               azureSubscription: '$(subscriptionName)'
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               action: 'Push an image'
-              imageName: '$(Build.Repository.Name)-$(rgName):$(Build.SourceVersion)'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
             
       - job: Deploy
         dependsOn: Build
@@ -191,7 +191,7 @@ stages:
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               action: 'Build an image'
               dockerFile: 'Dockerfile'
-              imageName: '$(Build.Repository.Name)-$(rgName):$(Build.SourceVersion)'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
           - task: Docker@0
             displayName: 'push an image'
@@ -201,7 +201,7 @@ stages:
               azureSubscription: '$(subscriptionName)'
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               action: 'Push an image'
-              imageName: '$(Build.Repository.Name)-$(rgName):$(Build.SourceVersion)'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
             
       - job: Deploy
         dependsOn: Build
@@ -306,7 +306,7 @@ stages:
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               action: 'Build an image'
               dockerFile: 'Dockerfile'
-              imageName: '$(Build.Repository.Name)-$(rgName):$(Build.SourceVersion)'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
           - task: Docker@0
             displayName: 'push an image'
@@ -316,7 +316,7 @@ stages:
               azureSubscription: '$(subscriptionName)'
               azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
               action: 'Push an image'
-              imageName: '$(Build.Repository.Name)-$(rgName):$(Build.SourceVersion)'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
             
       - job: Deploy
         dependsOn: Build
@@ -411,8 +411,7 @@ stages:
             condition: eq(${{ parameters.securityScan }}, true)
             inputs:
               BlackDuckService: "Gridstar-Blackduck"
-              DetectVersion: "latest"
-          
+              DetectVersion: "latest"          
           - task: Docker@0
             displayName: 'Build an image'
             inputs:
@@ -422,7 +421,7 @@ stages:
               action: 'Build an image'
               dockerFile: 'Dockerfile'
               buildArguments: 'ACRREG=$(acrLoginServer)'
-              imageName: '$(Build.Repository.Name):$(Build.SourceBranchName)-$(Build.SourceVersion)'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
           - task: Docker@0
             displayName: 'push an image'
@@ -432,7 +431,7 @@ stages:
               azureSubscription: '$(subscriptionName)'
               azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginID)"}'
               action: 'Push an image'
-              imageName: '$(Build.Repository.Name):$(Build.SourceBranchName)-$(Build.SourceVersion)'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
             
       - job: Deploy
         dependsOn: Build
@@ -442,7 +441,7 @@ stages:
             inputs:
               targetType: 'inline'
               script: |
-                TagName='$(Build.SourceBranchName)-$(Build.SourceVersion)'
+                TagName='$(rgName)-$(Build.SourceVersion)'
                 echo "##vso[task.setvariable variable=TagName]$TagName"
           - task: replacetokens@4
             displayName: 'Replace values in yaml files'
@@ -476,3 +475,59 @@ stages:
               azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
               azureContainerRegistry: '$(acrLoginServer)'
               forceUpdate: false
+  - stage: ProdBuild
+    variables: 
+     - group: hvdcgridstar-prod
+    displayName: "Webapp Prod build"
+    condition: startsWith(variables['Build.SourceBranch'], 'refs/tags/v1')
+    jobs:
+      - job: Build
+        displayName: "Build"
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '16.x'
+            displayName: 'Install Node.js'  
+          - task: Npm@1
+            inputs:
+                command: 'install'
+            displayName: "npm install"
+          - task: replacetokens@5
+            inputs:
+              targetFiles: '**/*.env,**/nginx.conf'
+              encoding: 'auto'
+              tokenPattern: 'default'
+              writeBOM: true
+              actionOnMissing: 'warn'
+              keepToken: false
+              actionOnNoFiles: 'continue'
+              enableTransforms: false
+              enableRecursion: false
+              useLegacyPattern: false
+              enableTelemetry: false
+          - task: Npm@1
+            displayName: "npm run build"
+            inputs:
+              command: 'custom'
+              customCommand: 'run build'          
+          - task: Docker@0
+            displayName: 'Build an image'
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: '$(subscriptionName)'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginID)"}'
+              action: 'Build an image'
+              dockerFile: 'Dockerfile'
+              buildArguments: 'ACRREG=$(acrLoginServer)'
+              imageName: '$(Build.Repository.Name)'
+              includeSourceTags: true
+          - task: Docker@0
+            displayName: 'push an image'
+            condition: succeeded()
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: '$(subscriptionName)'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginID)"}'
+              action: 'Push an image'
+              imageName: '$(Build.Repository.Name)'
+              includeSourceTags: true
