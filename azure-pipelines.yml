@@ -360,7 +360,7 @@ stages:
      - group: hvdcgridstar-stage
     displayName: "Webapp UAT build"
     condition: |
-      and(ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.deployQA }}, true),eq(variables['build.SourceBranch'], 'refs/heads/devops/uat-pipeline'))
+      and(ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.deployQA }}, true),eq(variables['build.SourceBranch'], 'refs/heads/main'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -435,7 +435,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/devops/uat-pipeline'))
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/main'))
         steps:
           - task: Bash@3
             inputs:
