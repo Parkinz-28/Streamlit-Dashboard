@@ -5,7 +5,7 @@ trigger:
       - dev
   tags:
     include:
-      - v1.*
+      - v*
   
 parameters:
 - name: deployQA
@@ -93,7 +93,7 @@ stages:
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Build an image'
               dockerFile: 'Dockerfile'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
@@ -104,7 +104,7 @@ stages:
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Push an image'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
             
@@ -143,7 +143,7 @@ stages:
               secretType: 'dockerRegistry'
               containerRegistryType: 'Azure Container Registry'
               azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
-              azureContainerRegistry: '$(acrloginServer)'
+              azureContainerRegistry: '$(acrLoginServer)'
               forceUpdate: false
 
   - stage: QABuild
@@ -188,7 +188,7 @@ stages:
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Build an image'
               dockerFile: 'Dockerfile'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
@@ -199,7 +199,7 @@ stages:
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Push an image'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
             
@@ -238,7 +238,7 @@ stages:
               secretType: 'dockerRegistry'
               containerRegistryType: 'Azure Container Registry'
               azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
-              azureContainerRegistry: '$(acrloginServer)'
+              azureContainerRegistry: '$(acrLoginServer)'
               forceUpdate: false                
 
   - stage: SITBuild
@@ -303,7 +303,7 @@ stages:
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Build an image'
               dockerFile: 'Dockerfile'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
@@ -314,7 +314,7 @@ stages:
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrloginServer)", "id" : "$(acrloginId)"}'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Push an image'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
             
@@ -352,7 +352,7 @@ stages:
               secretType: 'dockerRegistry'
               containerRegistryType: 'Azure Container Registry'
               azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
-              azureContainerRegistry: '$(acrloginServer)'
+              azureContainerRegistry: '$(acrLoginServer)'
               forceUpdate: false
 
   - stage: UATBuild
@@ -417,7 +417,7 @@ stages:
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginID)"}'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Build an image'
               dockerFile: 'Dockerfile'
               buildArguments: 'ACRREG=$(acrLoginServer)'
@@ -429,7 +429,7 @@ stages:
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginID)"}'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Push an image'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
             
@@ -479,7 +479,7 @@ stages:
     variables: 
      - group: hvdcgridstar-prod
     displayName: "Webapp Prod build"
-    condition: startsWith(variables['Build.SourceBranch'], 'refs/tags/v1')
+    condition: startsWith(variables['Build.SourceBranch'], 'refs/tags/v')
     jobs:
       - job: Build
         displayName: "Build"
@@ -515,7 +515,7 @@ stages:
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginID)"}'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Build an image'
               dockerFile: 'Dockerfile'
               buildArguments: 'ACRREG=$(acrLoginServer)'
@@ -527,7 +527,7 @@ stages:
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginID)"}'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Push an image'
               imageName: '$(Build.Repository.Name)'
               includeSourceTags: true
