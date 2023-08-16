@@ -1,4 +1,4 @@
-import { msalConfig,loginRequest } from "./authConfig";
+import { msalConfig, loginRequest } from "./authConfig";
 import { PublicClientApplication, EventType, InteractionRequiredAuthError } from "@azure/msal-browser";
 
 export function getToken(instance, request) {
@@ -27,9 +27,9 @@ export function initMsal() {
     return msalInstance;
 }
 
-export const handleLogin = (instance,onError) => {
+export const handleLogin = (instance, onError) => {
     instance.loginRedirect(loginRequest).catch(e => {
-       if(onError) onError();
+        if (onError) onError();
     });
 }
 
@@ -41,7 +41,7 @@ export const handleLogout = (instance, onError) => {
         postLogoutRedirectUri: "/",
         mainWindowRedirectUri: "/"
     }).catch(e => {
-        if(onError) onError();
+        if (onError) onError();
     });
 }
 

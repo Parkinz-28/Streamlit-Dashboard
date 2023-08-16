@@ -1,17 +1,23 @@
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import { EMPTY_VAL, ERROR } from "core/constants";
 import { getParameterByName } from "core/utilities/dataModelUtilities";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useDispatch } from "react-redux";
 import { resolveParamValues, addBindingToMetaData } from '../vectorGeneratorUtil';
 import { getAliasesData } from "../vectorGeneratorUtil";
 
 const useBinding = (props) => {
 
+    const { t } = useTranslation()
+    const dispatch = useDispatch()
     const [dataBindingPopup, setDataBindingPopup] = useState(false);
     const [selectedParameterName, setSelectedParameterName] = useState('');
     const [selectedIndex, setSelectedIndex] = useState('');
     const [unitValue, setUnitValue] = useState([]);
     const [sourceNodeName, setSourceNodeName] = useState("");
     const [bindingItemData, setBindingItemData] = useState(null);
-    const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false)
+    const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null);
     const [boundedPath, setBoundedPath] = useState({});
     const vectorGeneratorSource = props.vectorGeneratorSource;
@@ -25,8 +31,21 @@ const useBinding = (props) => {
         setSelectedIndex(index)
     }
 
+    const displayErrorToast = (errorMessage) => {
+        dispatch(displaySnackBar({
+            open : true,
+            message: errorMessage,
+            variant: ERROR
+        }));
+    }
+
     const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
-        let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName], inputMetaData?.aliases)
+        if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
+            displayErrorToast(t("BindingDataTypeErrorMsg"))
+            return;
+        }
+        props.setIsFormDirty(true);
+        let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName]?.values, inputMetaData?.aliases)
         resolvedparamValues[selectedIndex] = sourceParamValue;
         let pathWithOutNodeLabel = "";
         if (taskName !== "" && taskName !== undefined) {
@@ -39,15 +58,15 @@ const useBinding = (props) => {
                 pathWithOutNodeLabel = pathWithOutNodeLabel.slice(0, index) + pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
             }
         }
-        const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue)
-        const selectedTaskArray = Object.values(vectorGeneratorSource[selectedParameterName])
-        selectedTaskArray[selectedIndex] = `[[${bindingKey}]]`
+        const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue,selectedParameterName)
+        const selectedTaskArray = vectorGeneratorSource[selectedParameterName];
+        selectedTaskArray.values[selectedIndex] = `[[${bindingKey}]]`
         props.setVectorGeneratorSource((prevState) => {
             return { ...prevState, [selectedParameterName]: selectedTaskArray }
         })
         setUnitValue([]);
         setDataBindingPopup(false)
-        props.validateInput(resolvedparamValues, selectedParameterName)
+        props.updateAllInputsValidations({ ...vectorGeneratorSource, [selectedParameterName]: selectedTaskArray }, inputMetaData.aliases)
     };
 
     const closingBindingPopup = (parameterValue) => {
@@ -57,6 +76,7 @@ const useBinding = (props) => {
         });
         props.setSearchParams({ expand: result?.data?.label.toLowerCase() })
         props.handleShowHideVectorGenerator(false)
+        props.setIsFormDirty(false);
     }
 
     const boundedVectorValue = (parameterValue) => {
@@ -68,7 +88,7 @@ const useBinding = (props) => {
     }
 
     const handleBindNavigation = (e, parameterValue, index) => {
-        if (props.isDirty) {
+        if (props.isFormDirty) {
             setOpenConfirmationDialog(true);
         } else {
             closingBindingPopup(parameterValue);
@@ -79,11 +99,11 @@ const useBinding = (props) => {
         e.preventDefault();
         setAnchorEl(e.target.parentElement);
         let parameterValues = getParameterByName(parameterName, props.modelInput)
-        const aliaseData = getAliasesData(props.vectorGeneratorSource?.[parameterName]?.[index], props.inputMetaData);
+        const aliaseData = getAliasesData(props.vectorGeneratorSource?.[parameterName]?.values?.[index], props.inputMetaData);
         const result = props.nodes.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
-        parameterValues.value.value = props.vectorGeneratorSource?.[parameterName]?.[index];
+        parameterValues.value.value = props.vectorGeneratorSource?.[parameterName]?.values?.[index];
         parameterValues.value.isBinding = true;
         parameterValues.value.isVectorGenerated = true;
         setSelectedIndex(index)
@@ -102,7 +122,7 @@ const useBinding = (props) => {
         props.deleteDataBinding(selectedParameterName, selectedIndex, props.parameterValue);
     }
 
-    const resetBindingData= () => {
+    const resetBindingData = () => {
         setSelectedIndex('')
         setSelectedParameterName('')
         setBindingItemData({})
@@ -134,7 +154,8 @@ const useBinding = (props) => {
         openConfirmationDialog,
         setOpenConfirmationDialog,
         closingBindingPopup,
-        boundedVectorValue
+        boundedVectorValue,
+        displayErrorToast
     };
 }
 

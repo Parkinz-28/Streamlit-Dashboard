@@ -31,16 +31,16 @@ const useCreateGroupDialog = (props) => {
         return errors?.[name]?.message || "";
     };
     const onSubmit = (data) => {
-        let dupData = props.modelData.filter((item)=>{
-           return item.name.toLowerCase() == getValues('name').toLowerCase() && item.type == 'Group'
+        let dupData = props.modelData.filter((item) => {
+            return item.name.toLowerCase() == getValues('name').toLowerCase() && item.type == 'Group'
         })
-        if(!dupData.length) {
-            props.closeDialog(SUCCESS,{groupName:getValues('name')});
+        if (!dupData.length) {
+            props.closeDialog(SUCCESS, { groupName: getValues('name') });
             reset();
         } else {
             setOpenSnack(true);
         }
-        
+
     };
 
     const handleClose = () => {

@@ -1,5 +1,5 @@
 import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
-import MenuItem from '@mui/material/MenuItem';
+import MenuItem from "@mui/material/MenuItem";
 import { makeStyles } from "@mui/styles";
 import Divider from "@mui/material/Divider";
 import { LogOut } from "@hitachivantara/uikit-react-icons";

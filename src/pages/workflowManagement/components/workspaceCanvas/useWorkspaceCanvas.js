@@ -1,35 +1,92 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
+import AggIntNodes from "../workspaceNodes/AggIntNodes/AggIntNodes";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { useEdgesState, useNodesState } from "reactflow";
 import { taskNodeTypes, taskExecutionStatus } from "../../../../core/enums";
 import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
 import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
-import { COPIEDNOTSAVED, SUCCESS, ERROR, CLICK_AWAY, ESCAPE, SIMPLE_POPPER, SMALL, DROP_EFFECT, NODE_TEXT, NODE_TASK, PAN, DRAFT_NODE, MAX_TEXT_LIMIT, MMT_TASKID} from "../../../../core/constants";
-import { useSelector, useDispatch } from 'react-redux';
-import { checkCopiedNodeStatus,setControlPanelStatus, setProjectIconClick, setWorkSpaceMsg,setCanvasInstance , saveButton, removeUnsavedEdges, setTaskNodeFunc,conformationPopUpState} from "../../useWorkspaceManagementSlice";
-import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import {
+  COPIEDNOTSAVED,
+  SUCCESS,
+  ERROR,
+  CLICK_AWAY,
+  ESCAPE,
+  SIMPLE_POPPER,
+  SMALL,
+  DROP_EFFECT,
+  NODE_TEXT,
+  NODE_TASK,
+  PAN,
+  MAX_TEXT_LIMIT,
+  DROPDOWN_VERSION,
+  MMT_TASKID,
+  CUSTOM_EDGE,
+  STUDY_MCP,
+  LEFT,
+  AGGREGATOR,
+  INTEGRATOR,
+  BIND_TASK,
+  TEXT_NODE_FONT_SIZE
+} from "../../../../core/constants";
+import { useSelector, useDispatch } from "react-redux";
+import {
+  checkCopiedNodeStatus,
+  setControlPanelStatus,
+  setProjectIconClick,
+  setCanvasInstance,
+  saveButton,
+  removeUnsavedEdges,
+  setTaskNodeFunc,
+  conformationPopUpState,
+  setShowVersionPopup,
+  setSelectedDropdownVersion,
+  setMajorVersion,
+  getInitialEdges,
+  createEdgesFunction,
+  deleteEdgesFunction,
+  discardDraftFunction,
+  handleEdgesOnEdit,
+  setSaveDraftAggregator,
+  displayFormulaIcon,
+  handleSaveFunc,
+  saveEdgesInStorage,
+  getEdgesFromStorage,
+  setCopiedNodeCurrentStatus,
+} from "../../useWorkspaceManagementSlice";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import ROUTECONTANT from "../../../../core/routeConstants";
 import { STAGE, STUDY } from "../../../../core/constants";
 import CustomEdge from "../workspaceEdges/customEdge";
-import { NumberRegex} from "../../../../core/utilities/regex";
+import { NumberRegex } from "../../../../core/utilities/regex";
+import { MarkerType } from "reactflow";
+import { useTheme } from "@mui/styles";
+import { batch } from "react-redux";
+import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
 
 const nodeTypes = {
   text: planeTextNode,
   task: TaskNode,
+  aggregator: AggIntNodes,
+  integrator: AggIntNodes,
 };
 
 const edgeTypes = {
-  customEdge:CustomEdge
-}
+  customEdge: CustomEdge,
+};
 const useWorkspaceCanvas = (props) => {
   const reactFlowWrapper = useRef(null);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [study, setStudy] = useState();
-  const [nodes, setNodes, onNodesChange] = useNodesState(props.currentWorkspace.nodes);
-  const [edges, setEdges,onEdgesChange] = useEdgesState(props.currentWorkspace.edges);
+  const [nodes, setNodes, onNodesChange] = useNodesState(
+    props.currentWorkspace.nodes
+  );
+  const [edges, setEdges, onEdgesChange] = useEdgesState(
+    props.currentWorkspace.edges
+  );
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
   const [addText, setAddText] = useState(false);
   const [openDrawer, setOpenDrawer] = useState(false);
@@ -38,91 +95,120 @@ const useWorkspaceCanvas = (props) => {
   const [nodeText, setNodeText] = useState("");
   const [textNodeId, setTextNodeId] = useState("");
   const [fontSize, setFontSize] = useState("");
-  const { urlProjectId , studyShortName, projectStage } = useParams();
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState("default");
-  const [snackMessage, setSnackMessage] = useState("");
-  const [position, setPosition] = useState({ x: 0, y: 0 })
+  const { urlProjectId, studyShortName, projectStage } = useParams();
+  const [position, setPosition] = useState({ x: 0, y: 0 });
   const [openContext, setOpenContext] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const [selection, setSelection] = useState(0);
   const [index, setIndex] = useState(0);
-  const [taskNodeText, setTaskNodeText] = useState("")
+  const [taskNodeText, setTaskNodeText] = useState("");
   const [taskNodeId, setTaskNodeId] = useState("");
   const [taskNodeStatus, setTaskNodeStatus] = useState();
-  const [contextNode, setcontextNode] = useState()
-  const [deleteNodeConfirmation, setDeleteNodeConfirmation] = useState(false)
-  const [nextNodeId, setnextNodeId] = useState()
-  const [stageData, setTempStage] = useState()
+  const [contextNode, setcontextNode] = useState();
+  const [deleteNodeConfirmation, setDeleteNodeConfirmation] = useState(false);
+  const [nextNodeId, setnextNodeId] = useState();
+  const [stageData, setTempStage] = useState();
   const [studyOrStageLabel, setStudyOrStageLabel] = useState();
-  const [showPaneContext, setShowPaneContext] = useState(false)
-  const [copiedNodeDetails, setCopiedNodeDetails] = useState({})
+  const [showPaneContext, setShowPaneContext] = useState(false);
+  const [copiedNodeDetails, setCopiedNodeDetails] = useState({});
   const [isDirty, setIsDirty] = useState(false);
-  const [dataBindingNodes, setDataBindingNodes] = useState(props?.currentWorkspace?.workspace_jsonb?.nodes);
+  const [dataBindingNodes, setDataBindingNodes] = useState(
+    props?.currentWorkspace?.workspace_jsonb?.nodes
+  );
   const [selectedStudyIndex, setSelectedStudyIndex] = useState(-1);
   const [navigationNode, setNavigationNode] = useState();
+  const [versionValue, setVersionValue] = useState();
   const Navigate = useNavigate();
   const openPopper = Boolean(anchorEl);
   const popperId = openPopper ? SIMPLE_POPPER : undefined;
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  const [contextEvent,setContextEvent] = useState();
-  const [isSelectedNode,setIsSelectedNode] = useState('');
+  const workSpaceSliceInfo = useSelector(
+    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+  );
+
+  const [contextEvent, setContextEvent] = useState();
+  const [isSelectedNode, setIsSelectedNode] = useState("");
+  const [isAggregatorPanelOpen, setAggregatorPanel] = useState(false);
+
   const initialClickedData = {
     isDrawerClicked: false,
     isTextLabelClicked: false,
     isStageClicked: false,
     isNodeClicked: false,
     isStudyClicked: false,
-    isNodeRightClicked: false
-  }
+    isNodeRightClicked: false,
+    isIntregtorClick: false,
+    isAggregatorPanel: false,
+  };
   const [clicked, setClicked] = useState(initialClickedData);
+  const [openIntregtorDrawer, setOpenIntregtorDrawer] = useState(false);
+  const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
+  const isLoggingOutInfo = useSelector((appSlice) => appSlice.appPrivileges.isLoggingOut)
+  const theme = useTheme();
 
-  
   useEffect(() => {
-    if (isDirty) {
-      window.addEventListener("beforeunload", handleLeavePage);
+    if (!isLoggingOutInfo) {
+      if (isDirty || !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
+        window.addEventListener("beforeunload", handleLeavePage);
+      }
+
+      return () => {
+        window.removeEventListener("beforeunload", handleLeavePage);
+      };
     }
-
-    return () => { window.removeEventListener('beforeunload', handleLeavePage); }
-
-  }, [isDirty])
+  }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot, isLoggingOutInfo]);
 
   // function to check for dirty and display popup when user tries to refresh page
   const handleLeavePage = (e) => {
     var confirmationMessage = t("WorkspaceDirtyWarningMsg");
     e.returnValue = confirmationMessage;
     return confirmationMessage;
-  }
+  };
   useEffect(() => {
-    if (workSpaceSliceInfo.projectIconClick && !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
+    if (
+      workSpaceSliceInfo.projectIconClick &&
+      !workSpaceSliceInfo.isWorkSpaceSavedOrNot
+    ) {
+      setConfirmationDialog(true);
+    }
+    if (workSpaceSliceInfo.projectIconClick) {
       setConfirmationDialog(true);
     }
   }, [workSpaceSliceInfo.projectIconClick]);
 
   useEffect(() => {
-    if (workSpaceSliceInfo.isControlPanelChangesSaved && workSpaceSliceInfo.projectIconClick) {
+    if (
+      workSpaceSliceInfo.isControlPanelChangesSaved &&
+      workSpaceSliceInfo.projectIconClick &&
+      workSpaceSliceInfo.saveDraftAggregator
+    ) {
       setConfirmationDialog(true);
     }
-  },[workSpaceSliceInfo.projectIconClick,workSpaceSliceInfo.isControlPanelChangesSaved])
+  }, [
+    workSpaceSliceInfo.projectIconClick,
+    workSpaceSliceInfo.isControlPanelChangesSaved,
+    workSpaceSliceInfo.saveDraftAggregator,
+  ]);
 
   const keydownHandler = (event) => {
-    if(!props.isProjectArchived) {
-      if(event?.ctrlKey && event?.key?.toLowerCase() === "s"){
+    if (
+      !props.isProjectArchived &&
+      !(props.isPublished && studyShortName === STUDY_MCP)
+    ) {
+      if (event?.ctrlKey && event?.key?.toLowerCase() === "s") {
         event.preventDefault();
         reactFlowWrapper.current.focus();
-        if(openConfirmationDialog){
+        if (openConfirmationDialog) {
           handleSaveConfirmation();
           setConfirmationDialog(false);
         }
-        if(props.saveButton === true && isDirty === true){
+        if (props.saveButton === true && isDirty === true) {
           setTimeout(() => {
-            workSpaceSliceInfo.saveDraftFunction()
-          }, 10)
-        }
-        else{
-          if(!props.saveButton){
+            workSpaceSliceInfo.saveDraftFunction();
+          }, 10);
+        } else {
+          if (!props.saveButton) {
             handleSaveClick();
           }
         }
@@ -130,72 +216,169 @@ const useWorkspaceCanvas = (props) => {
     }
   };
 
+  useEffect(() => {
+    if (props.projectId && !props.validProjectIDs?.includes(urlProjectId)) {
+      Navigate(`/${ROUTECONTANT.NOTFOUND}`);
+    }
+  }, [props.projectId, urlProjectId]);
 
   useEffect(() => {
+    if (props.searchParams?.get("expand")) {
+      const sourceStudyId =
+        props?.currentWorkspace?.workspace_jsonb?.nodes?.find((item) => {
+          return (
+            props.searchParams?.get("expand").toLowerCase().trim() ===
+            item?.data?.label?.toLowerCase().trim()
+          );
+        });
+      if (sourceStudyId) {
+        setSelectedInegratorBtnData(sourceStudyId?.data);
+      }
+    }
     if (props.selectedStudies !== undefined) {
-      const study = props.selectedStudies?.study.find((e) => (studyShortName.toUpperCase() === e.short_name))
-      const isValidStudy = props.selectedStudies?.project[0]?.selected_studies?.includes(study?.study_id)
-      isValidStudy && setSelectedStudyIndex(study?.study_id)
+      const study = props.selectedStudies?.study.find(
+        (e) => studyShortName.toUpperCase() === e.short_name
+      );
+      const isValidStudy =
+        props.selectedStudies?.project[0]?.selected_studies?.includes(
+          study?.study_id
+        );
+      isValidStudy && setSelectedStudyIndex(study?.study_id);
       if (!isValidStudy) {
         Navigate(`/${ROUTECONTANT.NOTFOUND}`);
       }
     }
-  }, [props.selectedStudies, studyShortName, props.searchParams.get('expand'), props.currentWorkspace, selectedStudyIndex]);
+  }, [
+    props.selectedStudies,
+    studyShortName,
+    props.searchParams.get("expand"),
+    props.currentWorkspace,
+    selectedStudyIndex,
+  ]);
 
-  useEffect(()=>{
-     let selectedNodeData = reactFlowInstance?.getNodes()?.find((e)=>(e?.data?.label?.toLowerCase() === props.searchParams?.get('expand')));
-     let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e)=> (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? {...e, selected: true} : {...e, selected: false}));
-     if(selectedNodeData != undefined){
-      reactFlowInstance.setNodes(nodeHighlightArray);
-      props.nodeSelection(selectedNodeData)
-      reactFlowInstance.setViewport({x: -selectedNodeData.position.x + window.innerWidth/2, y: -selectedNodeData.position.y + window.innerHeight/5, zoom: 1})
-     }
-  }, [props.currentWorkspace, props.searchParams.get('expand'), selectedStudyIndex])
-  
+  useEffect(() => {
+    let selectedNodeData =
+      reactFlowInstance
+        ?.getNodes()
+        ?.find(
+          (e) =>
+            e?.data?.label?.toLowerCase() ===
+            props.searchParams?.get("expand")?.toLowerCase()
+        ) ||
+      props.currentWorkspace?.workspace_jsonb?.nodes?.find(
+        (e) =>
+          e?.data?.label?.toLowerCase()?.trim() ===
+          props.searchParams?.get("expand")?.toLowerCase()
+      );
+    let nodeHighlightArray =
+      reactFlowInstance
+        ?.getNodes()
+        ?.map((e) =>
+          e?.data?.label?.toLowerCase() ===
+            props.searchParams?.get("expand")?.toLowerCase()
+            ? { ...e, selected: true }
+            : { ...e, selected: false }
+        ) ||
+      props.currentWorkspace?.workspace_jsonb?.nodes?.map((e) =>
+        e?.data?.label?.toLowerCase()?.trim() ===
+          props.searchParams?.get("expand")?.toLowerCase()
+          ? { ...e, selected: true }
+          : { ...e, selected: false }
+      );
+    if (selectedNodeData?.type === AGGREGATOR[0]) {
+      setAggregatorPanel(true);
+      setOpenIntregtorDrawer(false);
+    }
+    if (
+      selectedNodeData === undefined &&
+      props.currentWorkspace?.workspace_jsonb?.nodes.length > 0
+    ) {
+      props.setSearchParams({});
+    }
+    if (selectedNodeData?.type === INTEGRATOR[0]) {
+      setOpenIntregtorDrawer(true);
+      setAggregatorPanel(false);
+    }
+    if (
+      selectedNodeData != undefined &&
+      selectedNodeData?.type === BIND_TASK &&
+      (props.currentWorkspace?.workspace_jsonb?.nodes?.length > 0 || reactFlowInstance?.getNodes()?.length > 0)
+    ) {
+      setPanel(true);
+      reactFlowInstance?.setNodes(nodeHighlightArray);
+      props.nodeSelection(selectedNodeData);
+      reactFlowInstance?.setViewport({
+        x: -selectedNodeData.position.x + window.innerWidth / 2,
+        y: -selectedNodeData.position.y + window.innerHeight / 5,
+        zoom: 1,
+      });
+    }
+  }, [
+    props.currentWorkspace,
+    props.searchParams.get("expand"),
+    selectedStudyIndex,
+  ]);
+
   /**
    * function to set modal and panel to true when isDirty is true
    */
   const setConfirmationModalTrue = () => {
     setConfirmationDialog(true);
-    setPanel(true)
-  }
+    setPanel(true);
+  };
 
   const escFunction = (event) => {
     if (event.key === ESCAPE) {
-      if(isDirty === true) {
-        setConfirmationModalTrue()
-      }
-      else {
+      if (isDirty === true) {
+        setConfirmationModalTrue();
+      } else {
+        setOpenIntregtorDrawer(false);
         setOpenDrawer(false);
-        setPanel(false)
+        setPanel(false);
         unSelectAllNodes();
       }
     }
   };
 
-  useEffect(()=>{
-    if(!isDirty){
+  useEffect(() => {
+    if (!isDirty) {
       dispatch(setControlPanelStatus(false));
     }
-  },[isDirty])
-  
+  }, [isDirty]);
+
   useEffect(() => {
-
     if (reactFlowInstance && props.currentWorkspace.workspace_jsonb) {
-      dispatch(setCanvasInstance(reactFlowInstance));
-      dispatch(removeUnsavedEdges(undoUnsavedBindingConnections));
-      dispatch(saveButton(props?.setSaveButton));
-      dispatch(setTaskNodeFunc(setTaskNodeStatus))
+      const allTaskNodes = JSON.parse(
+        JSON.stringify({ ...props.currentWorkspace.workspace_jsonb })
+      );
 
-      const allTaskNodes = JSON.parse(JSON.stringify({ ...props.currentWorkspace.workspace_jsonb }))
+      batch(() => {
+        dispatch(setCanvasInstance(reactFlowInstance));
+        dispatch(removeUnsavedEdges(undoUnsavedBindingConnections));
+        dispatch(saveButton(props?.setSaveButton));
+        dispatch(setTaskNodeFunc(setTaskNodeStatus));
+        dispatch(createEdgesFunction(createNodeConnectionForDatabinding));
+        dispatch(deleteEdgesFunction(deleteNodeConnections));
+        dispatch(discardDraftFunction(discardAllEdges));
+        dispatch(handleEdgesOnEdit(handleEdgesOnEditDatabinding));
+        dispatch(handleSaveFunc(handleSaveClick));
+        dispatch(saveEdgesInStorage(saveEdgesToSessionStorage));
+        dispatch(getEdgesFromStorage(getEdgesArrayFromStorage));
+      });
 
-      setnextNodeId(allTaskNodes.nextNodeId)
-
-      const addCustom = allTaskNodes.nodes.map(
-        element =>
-        (
-          { ...element, data: { ...element.data ,textNodeHandler, setTaskNodeText, setTaskNodeId, setTaskNodeStatus,setOpenContext } })
-      )
+      setnextNodeId(allTaskNodes.nextNodeId);
+      const addCustom = allTaskNodes.nodes.map((element) => ({
+        ...element,
+        data: {
+          ...element.data,
+          textNodeHandler,
+          setTaskNodeText,
+          setTaskNodeId,
+          setTaskNodeStatus,
+          isProjectArchived: props.isProjectArchived,
+          isPublished:props.isPublished
+        },
+      }));
 
       const newWorkSpaceObj = {
         edges: allTaskNodes.edges,
@@ -205,16 +388,14 @@ const useWorkspaceCanvas = (props) => {
         study_id: allTaskNodes.study_id,
         viewport: allTaskNodes.viewport,
         workspaceId: allTaskNodes.workspaceId,
-        nextNodeId: allTaskNodes.nextNodeId
-      }
+        nextNodeId: allTaskNodes.nextNodeId,
+      };
 
       setDataBindingNodes(addCustom);
       onRestore(newWorkSpaceObj);
     }
   }, [props.currentWorkspace.workspace_jsonb, reactFlowInstance]);
-
   useEffect(() => {
-
     if (textNodeId) {
       setNodes((nds) =>
         nds.map((node) => {
@@ -240,9 +421,9 @@ const useWorkspaceCanvas = (props) => {
     return () => {
       document.removeEventListener("keydown", escFunction, false);
     };
-  }, [escFunction])
+  }, [escFunction]);
 
-  //useEffect for TASK nodes when task nodes text or id changes 
+  //useEffect for TASK nodes when task nodes text or id changes
   useEffect(() => {
     if (taskNodeId) {
       setNodes((nds) =>
@@ -250,25 +431,19 @@ const useWorkspaceCanvas = (props) => {
           if (node.id !== taskNodeId) {
             return node;
           }
-
           return {
             ...node,
             data: {
-              current_status: node?.data?.current_status,
-              description: node.data.description,
-              taskName: node.data.taskName,
-              version: node.data.version,
-              id: node.id,
-              label: taskNodeText,
-              taskId: node.data.taskId,
+              ...node.data,
+              label: taskNodeText?.trim(),
               workspaceId: props.currentWorkspace.workspaceId,
               setTaskNodeText,
               taskNodeText,
               setSaveButton: props.setSaveButton,
               setTaskNodeStatus,
               taskNodeStatus,
-              copiedFrom:node?.data?.copiedFrom,
-              setOpenContext
+              copiedFrom: node?.data?.copiedFrom,
+              setOpenContext,
             },
           };
         })
@@ -276,142 +451,220 @@ const useWorkspaceCanvas = (props) => {
     }
   }, [taskNodeId, taskNodeText, setNodes]);
 
-  // TO register focus on canvas 
+  // TO register focus on canvas
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.ctrlKey && event.key.toLowerCase() === "s") {
         event.preventDefault();
         reactFlowWrapper.current.focus();
-        if(!props.saveButton){
+        if (!props.saveButton) {
           handleSaveClick();
         }
       }
     };
-    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
-      const resetDefaults = () => {
-       setClicked(prevState => ({
-       ...initialClickedData
-        }))
-       };
+  const resetDefaults = () => {
+    setClicked((prevState) => ({
+      ...initialClickedData,
+    }));
+  };
   useEffect(() => {
-    if(taskNodeStatus){
+    if (taskNodeStatus) {
       let tempBindData = nodes;
-      let dataNodesId = nodes?.findIndex((item) => item.id == taskNodeStatus?.task_instance_execution[0]?.task_instance_id)
-      if(dataNodesId !== -1){
-        tempBindData[dataNodesId].execution_status = taskNodeStatus?.task_instance_execution[0]?.execution_status;
-        tempBindData[dataNodesId].data.current_status = taskNodeStatus?.task_instance_execution[0]?.execution_status;
+      let dataNodesId = nodes?.findIndex(
+        (item) =>
+          item.id ==
+          taskNodeStatus?.task_instance_execution[0]?.task_instance_id
+      );
+      if (dataNodesId !== -1) {
+        tempBindData[dataNodesId].execution_status =
+          taskNodeStatus?.task_instance_execution[0]?.execution_status;
+        tempBindData[dataNodesId].data.current_status =
+          taskNodeStatus?.task_instance_execution[0]?.execution_status;
         setDataBindingNodes(tempBindData);
       }
     }
-  },[taskNodeStatus, panel])
+  }, [taskNodeStatus, panel]);
 
+  const addTextNode = (event) => {
+    event.preventDefault();
+    if (isDirty === true) {
+      setConfirmationModalTrue();
+    } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
+      setConfirmationModalTrue();
+      setPanel(false);
+    } else {
+      setPanel(false);
+      setOpenIntregtorDrawer(false);
+      setAggregatorPanel(false);
+      props.setSearchParams({});
+      let nodeId = nextNodeId?.toString();
 
-  const addTextNode = (
-    (event) => {
-      event.preventDefault();
-      if(isDirty === true) {
-        setConfirmationModalTrue()
+      const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+
+      // check if the dropped element is valid
+      const position = reactFlowInstance.project({
+        x: event.clientX - reactFlowBounds.left,
+        y: event.clientY - 85 - reactFlowBounds.top,
+      });
+
+      if (addText) {
+        const newNode = {
+          id: nodeId,
+          type: taskNodeTypes.text,
+          position,
+          data: {
+            textValue: "",
+            textNodeHandler,
+            fontSize: SMALL,
+            setFontSize,
+          },
+        };
+
+        reactFlowInstance.addNodes(newNode);
+        setNodeText("");
+        setFontSize("");
+        props.setSaveButton(false);
+        setnextNodeId(nextNodeId + 1);
+        setAddText(false);
       }
-      else {
-        setPanel(false);
-        props.setSearchParams({})
-        let nodeId = nextNodeId.toString()
-
-        const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
-
-        // check if the dropped element is valid
-        const position = reactFlowInstance.project({
-          x: event.clientX - reactFlowBounds.left,
-          y: event.clientY - 85 - reactFlowBounds.top,
-        });
-
-        if (addText) {
-          const newNode = {
-            id: nodeId,
-            type: taskNodeTypes.text,
-            position,
-            data: {
-              textValue: "",
-              textNodeHandler,
-              fontSize: SMALL,
-              setFontSize,
-            },
-          };
-
-          reactFlowInstance.addNodes(newNode);
-          setNodeText("")
-          setFontSize("")
-          props.setSaveButton(false);
-          setnextNodeId(nextNodeId + 1)
-          setAddText(false);
-        }
-        setTextNodeId(nodeId);
-      }
-    });
+      setTextNodeId(nodeId);
+    }
+  };
 
   const unSelectAllNodes = () => {
-    props.setSearchParams({})
-    reactFlowInstance.setNodes(reactFlowInstance.getNodes().map((value, index) => {
-      value.selected = false;
-      return value;
-    }));
-  }
+    props.setSearchParams({});
+    reactFlowInstance.setNodes(
+      reactFlowInstance.getNodes().map((value, index) => {
+        value.selected = false;
+        return value;
+      })
+    );
+  };
   const handleOpenDrawer = () => {
-    if(isDirty === true) {
+    if (isDirty === true) {
       setConfirmationModalTrue();
-      setClicked(prevState => ({
+      setClicked((prevState) => ({
         ...initialClickedData,
-        isDrawerClicked: true
-      }))
+        isDrawerClicked: true,
+      }));
+    } else if (workSpaceSliceInfo.saveDraftAggregator === true) {
+      setConfirmationModalTrue();
+      setClicked((prevState) => ({
+        ...initialClickedData,
+        isDrawerClicked: true,
+      }));
     } else {
+      setAggregatorPanel(false);
       setOpenDrawer(true);
       unSelectAllNodes();
       setPanel(false);
+      setOpenIntregtorDrawer(false);
+      props.setSearchParams({});
       props.nodeSelection(null);
     }
+  };
 
+  const handleOpenIntregtorDrawer = (data) => {
+    props.setSearchParams({});
+    if (openIntregtorDrawer === false) {
+      setOpenIntregtorDrawer(true);
+      setSelectedInegratorBtnData(data);
+      unSelectAllNodes();
+      setOpenDrawer(false);
+      setPanel(false);
+      setClicked((prevState) => ({
+        ...initialClickedData,
+        isIntregtorClick: true,
+      }));
+      props.setSearchParams({ expand: data?.label.toLowerCase() });
+    } else {
+      setOpenIntregtorDrawer(false);
+      props.setSearchParams({});
+    }
   };
 
   const openControlPanelClick = (event, node) => {
     event.stopPropagation();
     if (isDirty === true && isSelectedNode != node.id) {
-      let nodeHighlightArray = reactFlowInstance?.getNodes()?.map((e)=> (e?.data?.label?.toLowerCase() === props.searchParams?.get('expand') ? {...e, selected: true} : {...e, selected: false}));
+      let nodeHighlightArray = reactFlowInstance
+        ?.getNodes()
+        ?.map((e) =>
+          e?.data?.label?.toLowerCase() === props.searchParams?.get("expand")
+            ? { ...e, selected: true }
+            : { ...e, selected: false }
+        );
       reactFlowInstance.setNodes(nodeHighlightArray);
       setConfirmationModalTrue();
-      setClicked(prevState => ({
+      setClicked((prevState) => ({
         ...initialClickedData,
-        isNodeClicked: true
+        isNodeClicked: true,
       }));
-      if(node){
-        const selectedNode = nodes.find(i => node.id === i.id);
+      if (node) {
+        const selectedNode = nodes.find((i) => node.id === i.id);
         setNavigationNode(selectedNode);
       }
-    }
-    else {
+    } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
+      let nodeHighlightArray = reactFlowInstance
+        ?.getNodes()
+        ?.map((e) =>
+          e?.data?.label?.toLowerCase() === props.searchParams?.get("expand")
+            ? { ...e, selected: true }
+            : { ...e, selected: false }
+        );
+      reactFlowInstance.setNodes(nodeHighlightArray);
+      setConfirmationModalTrue();
+      setPanel(false);
+      setClicked((prevState) => ({
+        ...initialClickedData,
+        isNodeClicked: true,
+      }));
+      if (node) {
+        const selectedNode = nodes.find((i) => node.id === i.id);
+        setNavigationNode(selectedNode);
+      }
+    } else {
       if (node.type !== taskNodeTypes.text) {
         setIsSelectedNode(node.id);
-        props.setSearchParams({ expand: node?.data?.label.toLowerCase() })
+        props.setSearchParams({ expand: node?.data?.label.toLowerCase() });
         props.nodeSelection(node);
       }
       if (node.type === taskNodeTypes.text) {
         event.preventDefault();
         event.stopPropagation();
-        setPanel(false)
+        setPanel(false);
         return;
-
+      } else if (
+        node.type === taskNodeTypes.Aggregator &&
+        studyShortName === STUDY_MCP
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        setPanel(false);
+        setOpenDrawer(false);
+        setAggregatorPanel(!isAggregatorPanelOpen);
+        setOpenIntregtorDrawer(false);
+        unSelectAllNodes();
+        return;
+      } else if (node.type === taskNodeTypes.integrator) {
+        event.preventDefault();
+        event.stopPropagation();
+        setAggregatorPanel(false);
+        handleOpenIntregtorDrawer(node?.data);
+        return;
       } else {
         event.preventDefault();
         setOpenDrawer(false);
+        setOpenIntregtorDrawer(false);
         handleOpenPanel();
+        setAggregatorPanel(false);
       }
     }
-
   };
-
 
   const proOptions = {
     hideAttribution: true,
@@ -422,196 +675,253 @@ const useWorkspaceCanvas = (props) => {
     event.dataTransfer.dropEffect = DROP_EFFECT;
   }, []);
 
-  const handlePanelMovement =()=>{
-   setPanel(false)
+  const handlePanelMovement = () => {
+    setPanel(false);
     if (workSpaceSliceInfo.isControlPanelChangesSaved === true) {
+      let nodeHighlightArray = reactFlowInstance
+        ?.getNodes()
+        ?.map((e) =>
+          e?.data?.label?.toLowerCase() === props.searchParams?.get("expand")
+            ? { ...e, selected: true }
+            : { ...e, selected: false }
+        );
+      reactFlowInstance.setNodes(nodeHighlightArray);
+      setConfirmationDialog(true);
+    }
+    if (workSpaceSliceInfo.saveDraftAggregator === true) {
+      let nodeHighlightArray = reactFlowInstance
+        ?.getNodes()
+        ?.map((e) =>
+          e?.data?.label?.toLowerCase() === props.searchParams?.get("expand")
+            ? { ...e, selected: true }
+            : { ...e, selected: false }
+        );
+      reactFlowInstance.setNodes(nodeHighlightArray);
       setConfirmationModalTrue();
     }
-    if(workSpaceSliceInfo.isControlPanelChangesSaved === false){
-    props.setSearchParams({});
+    if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
+      props.setSearchParams({});
     }
-  }
-  const onNodeDrag = useCallback((event) => {
-    event.preventDefault();
-    props.setSaveButton(false);
-    setOpenContext(false);
-    setAnchorEl(null);
-    handlePanelMovement();
-  }, [workSpaceSliceInfo.isControlPanelChangesSaved]);
-
-  const onDrop = (
+  };
+  const onNodeDrag = useCallback(
     (event) => {
       event.preventDefault();
+      props.setSaveButton(false);
+      setOpenContext(false);
+      setAnchorEl(null);
+      handlePanelMovement();
+    },
+    [workSpaceSliceInfo.isControlPanelChangesSaved]
+  );
 
-      let counter = 0
-      let newNode = {}
-      let nodeLabelNumber = []
-      let allNodesLabelNumber = []
-      let lastNumber = 0
+  const onDrop = (event) => {
+    event.preventDefault();
+    let counter = 0;
+    let newNode = {};
+    let nodeLabelNumber = [];
+    let allNodesLabelNumber = [];
+    let lastNumber = 0;
 
-      //This function for getting the last number of the label and push it into the array
-      const getNumberFromLabel = (label, array) => {
-        lastNumber = label.match(/[1-9][0-9]*/);
-        if (lastNumber !== null) {
-          array.push(parseInt(lastNumber[0]));
-        }
+    //This function for getting the last number of the label and push it into the array
+    const getNumberFromLabel = (label, array) => {
+      lastNumber = label.match(/[1-9][0-9]*/);
+      if (lastNumber !== null) {
+        array.push(parseInt(lastNumber[0]));
       }
+    };
 
-      setnextNodeId(nextNodeId + 1)
-      let nodeId = nextNodeId.toString()
+    setnextNodeId(nextNodeId + 1);
+    let nodeId = nextNodeId?.toString();
 
-      const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
-      const data = JSON.parse(event.dataTransfer.getData("application/reactflow"));
+    const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+    const data = JSON.parse(
+      event.dataTransfer.getData("application/reactflow")
+    );
 
-      const position = reactFlowInstance.project({
-        x: event.clientX - reactFlowBounds.left,
-        y: event.clientY - 85 - reactFlowBounds.top,
-      });
+    const position = reactFlowInstance.project({
+      x: event.clientX - reactFlowBounds.left,
+      y: event.clientY - 85 - reactFlowBounds.top,
+    });
 
-
-      nodes.map((nodeData) => {
-//here all task nodes last labels number will be pushed into the allNodesLabelNumber array
-        if (nodeData.type === taskNodeTypes.task) {
-          getNumberFromLabel(nodeData.data.label, allNodesLabelNumber)
-        }
-//if dragged node type is already in the canvas this statement assign a counter value of the specifc type node and +1 for the new dragged node
-        if (nodeData.data.taskName === data.task_name) {
-          counter = counter + 1
-//here specific dragged task node last labels number will be pushed into the nodeLabelNumber array, it will create array of numbers for specific type task node
+    nodes.map((nodeData) => {
+      //here all task nodes last labels number will be pushed into the allNodesLabelNumber array
+      if (nodeData.type === taskNodeTypes.task) {
+        getNumberFromLabel(nodeData.data.label, allNodesLabelNumber);
+      }
+      //if dragged node type is already in the canvas this statement assign a counter value of the specifc type node and +1 for the new dragged node
+      if (nodeData.data.taskName === data.task_name) {
+        if (
+          nodeData.data?.taskNodeText?.trim() === undefined ||
+          nodeData.data?.taskNodeText?.trim() !== undefined
+        ) {
+          counter = counter + 1;
+          //here specific dragged task node last labels number will be pushed into the nodeLabelNumber array, it will create array of numbers for specific type task node
           if (nodeData.type === taskNodeTypes.task) {
-            getNumberFromLabel(nodeData.data.label, nodeLabelNumber)
+            getNumberFromLabel(nodeData.data.label, nodeLabelNumber);
           }
         }
-      })
-
-      let maxValOFNode = Math.max.apply(Math, nodeLabelNumber)  // getting max value for the specifc node type
-      let maxValOfAllNodes = Math.max.apply(Math, allNodesLabelNumber) // getting max value for the all node types
-
-      nodes.map((nodeData) => {
-
-        //here i am comparing if the new label is not already present in the canvas and check if there task name are same
-        if (nodeData.data.label === `${data?.task_name} ${counter}` && nodeData.data.taskName === data?.task_name) {
-          counter = maxValOFNode + 1
-        }
-      })
-
-      nodes.map((nodeData) => {
-        //here i am comparing if the new label is not already present in the canvas and check if there task name are not same
-        // this condition is because if someone try to change the label of AC cable tp MCT or any other node label, label can be same but task name will be different so it will take the
-        //max value for all nodes and +1 if already exists
-        if (nodeData.data.label === `${data?.task_name} ${counter}` && nodeData.data.taskName !== data?.task_name) {
-          counter = maxValOfAllNodes + 1
-        }
-      })
-
-      newNode = {
-        id: nodeId,
-        type: taskNodeTypes.task,
-        position,
-        data: {
-          label: `${data?.task_name} ${counter === 0 ? "" : counter}`, id: nodeId, taskId: data?.task_id, description: data?.description, taskName: data?.task_name, version: data?.version,
-          workspaceId: props.currentWorkspace.workspaceId, setTaskNodeStatus
-        },
       }
+    });
 
-      props.setSaveButton(false);
+    let maxValOFNode = Math.max.apply(Math, nodeLabelNumber); // getting max value for the specifc node type
+    let maxValOfAllNodes = Math.max.apply(Math, allNodesLabelNumber); // getting max value for the all node types
 
-      reactFlowInstance.addNodes(newNode);
-    })
 
-  const onRestore = ((flow) => {
+    nodes.map((nodeData) => {
+      //here i am comparing if the new label is not already present in the canvas and check if there task name are same
+      if (nodeData.data.label === data?.task_name) {
+        counter = maxValOfAllNodes === -Infinity ? 1 : maxValOfAllNodes + 1;
+      }
+      if (
+        nodeData.data.label === `${data?.task_name} ${counter}`
+      ) {
+        counter = maxValOFNode === -Infinity ? maxValOfAllNodes+1  : maxValOFNode + 1;
+      }
+    });
 
+    nodes.map((nodeData) => {
+      //here i am comparing if the new label is not already present in the canvas and check if there task name are not same
+      // this condition is because if someone try to change the label of AC cable tp MCT or any other node label, label can be same but task name will be different so it will take the
+      //max value for all nodes and +1 if already exists
+      if (
+        nodeData.data.label === `${data?.task_name} ${counter}` &&
+        nodeData.data.taskName !== data?.task_name
+      ) {
+        counter = maxValOfAllNodes + 1;
+      }
+    });
+
+    newNode = {
+      id: nodeId,
+      type:
+        data?.task_type === INTEGRATOR[1]
+          ? taskNodeTypes.integrator
+          : data?.task_type === AGGREGATOR[1]
+            ? taskNodeTypes.aggregator
+            : taskNodeTypes.task,
+      position,
+      data: {
+        label: `${data?.task_name} ${counter === 0 ? "" : counter}`,
+        id: nodeId,
+        taskId: data?.task_id,
+        description: data?.description,
+        taskName: data?.task_name,
+        study_resource_group_id: data?.study_resource_group_id,
+        study_id: data?.source_study_id,
+        taskType: data?.task_type,
+        useWorkspaceCanvas,
+        version: data?.version,
+        workspaceId: props.currentWorkspace.workspaceId,
+        setTaskNodeStatus,
+      },
+    };
+
+    props.setSaveButton(false);
+
+    reactFlowInstance.addNodes(newNode);
+  };
+
+
+  const onRestore = (flow) => {
     const restoreFlow = async () => {
       if (flow) {
-        const { x = 0, y = 0, zoom = 1 } = flow.viewport ? flow.viewport : { x: 0, y: 0, zoom: 1 };
+        const {
+          x = 0,
+          y = 0,
+          zoom = 1,
+        } = flow.viewport ? flow.viewport : { x: 0, y: 0, zoom: 1 };
         setNodes(flow.nodes || []);
         setEdges(flow.edges || []);
         reactFlowInstance.setViewport({ x, y, zoom });
       }
     };
     restoreFlow();
-  });
+  };
 
+  const onSave = useCallback(
+    (handleSaveCallback) => {
+      if (reactFlowInstance) {
+        const flow = reactFlowInstance.toObject();
 
-  const onSave = useCallback((handleSaveCallback) => {
-    if (reactFlowInstance) {
-      const flow = reactFlowInstance.toObject();
+        dispatch(getInitialEdges(flow.edges));
 
-      const newEdgesArray = []
-      flow.edges.map((data) => {
-        const newEdgeData = {
-          id: data.id,
-          type: data.type,
-          count: data.count,
-          source: data.source,
-          target: data.target,
-          isSaved: true,
-          markerEnd: data.markerEnd
-        }
-        newEdgesArray.push(newEdgeData)
-      })
-
-      reactFlowInstance.setEdges(newEdgesArray)
-
-      if (handleSaveCallback)
-        handleSaveCallback(flow.nodes, newEdgesArray, flow.viewport);
-    }
-  }, [reactFlowInstance])
-
+        if (handleSaveCallback)
+          handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
+      }
+    },
+    [reactFlowInstance]
+  );
 
   const handleSaveClick = (onSuccess) => {
     onSave((nodes, edges, viewport) => {
-      updateWorkspaceData(props?.currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId, nodes, edges, viewport, onSuccess);
-
+      updateWorkspaceData(
+        props?.currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
+        nodes,
+        edges,
+        viewport,
+        onSuccess
+      );
+      dispatch(setSaveDraftAggregator(false));
       props.setSaveButton(false);
     });
   };
 
-  const updateWorkspaceData = (workSpaceId, nodes, edges, viewport, onSuccess) => {
+  const updateWorkspaceData = (
+    workSpaceId,
+    nodes,
+    edges,
+    viewport,
+    onSuccess
+  ) => {
     updateWorkSpace({
       variables: {
-        "workspaceid": workSpaceId,
-        "workspacejson": {
-          "project_id": urlProjectId,
-          "workspaceId": workSpaceId,
-          "stageName": props.stage,
-          "study_id": props.studyId,
-          "nodes": nodes,
-          "edges": edges,
-          "viewport": viewport,
-          nextNodeId: nextNodeId
+        workspaceid: workSpaceId,
+        workspacejson: {
+          project_id: urlProjectId,
+          workspaceId: workSpaceId,
+          stageName: props.stage,
+          study_id: props.studyId,
+          nodes: nodes,
+          edges: edges,
+          viewport: viewport,
+          nextNodeId: nextNodeId,
         },
       },
-    }).then(res => {
-      //setting nodes again to remove copidFrom from the existing nodes on canvas
-  
-      let newNodeData = res?.data?.fun_insert_task_instance[0]?.workspace_jsonb?.nodes
-      const newData = newNodeData.map(
-        element =>
-        (
-          { ...element, data: { ...element.data, textNodeHandler, setTaskNodeText, setTaskNodeId, setTaskNodeStatus } })
-      )
-      reactFlowInstance.setNodes(newData)
+    })
+      .then((res) => {
+        //setting nodes again to remove copidFrom from the existing nodes on canvas
 
-
-      setVariant(SUCCESS);
-      setSnackMessage(t("WorkspaceSuccessMsg"));
-      dispatch(setWorkSpaceMsg({ workSpaceMsg: t("WorkspaceSuccessMsg"), showWorkSpaceMsg: true, variant: SUCCESS }));
-      setOpenSnack(true);
-      props.setSaveButton(true);
-      if (!onSuccess) return
-      onSuccess();
-    }).catch(error => {
-      setVariant(ERROR);
-      dispatch(setWorkSpaceMsg({ workSpaceMsg: t("WorkspaceFailedMsg"), showWorkSpaceMsg: true, variant: ERROR }));
-      setSnackMessage(t("WorkspaceFailedMsg"));
-      setOpenSnack(true);
-      props.setSaveButton(false);
-    });
-  };
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
+        let newNodeData =
+          res?.data?.fun_insert_task_instance[0]?.workspace_jsonb?.nodes;
+        const newData = newNodeData.map((element) => ({
+          ...element,
+          data: {
+            ...element.data,
+            textNodeHandler,
+            setTaskNodeText,
+            setTaskNodeId,
+            setTaskNodeStatus,
+            setSaveButton: props.setSaveButton,
+          },
+        }));
+        reactFlowInstance.setNodes(newData);
+        dispatch(displaySnackBar({
+          open : true,
+          message: t("WorkspaceSuccessMsg"),
+          variant: SUCCESS
+        }));
+        props.setSaveButton(true);
+        if (!onSuccess) return;
+        onSuccess();
+      })
+      .catch((error) => {
+        dispatch(displaySnackBar({
+          open : true,
+          message: t("WorkspaceFailedMsg"),
+          variant: ERROR
+        }));
+        props.setSaveButton(false);
+      });
   };
   /**
    * Handling the bottom drawer for show zoom in out control in UI
@@ -621,59 +931,56 @@ const useWorkspaceCanvas = (props) => {
   };
 
   /*
-  *This function is created to set the position of the context menu and to set the openContext to true.
-  */
-  const setPositionAndOpenContextMenu = (e,node) => {
-    setPosition({ x: e.clientX, y: e.clientY })
-    setOpenContext(true)
-    setTaskNodeId(node.id)
+   *This function is created to set the position of the context menu and to set the openContext to true.
+   */
+  const setPositionAndOpenContextMenu = (e, node) => {
+    setPosition({ x: e.clientX, y: e.clientY });
+    setOpenContext(true);
+    setTaskNodeId(node.id);
     setTaskNodeText(node.data.label);
-  }
-  
+  };
+
   //on opening context menu previous states will be saved to the state
   const contextHandler = (e, node) => {
-
-    setcontextNode(node)
+    setcontextNode(node);
 
     if (node.type === NODE_TEXT) {
-      e.preventDefault()
-      setPosition({ x: e.clientX, y: e.clientY })
-      setOpenContext(true)
-      setAnchorEl(null)
-      setTextNodeId(node.id)
-      setFontSize(node.data.fontSize)
-      setNodeText(node.data.textValue)
-      setPosition({ x: e.clientX, y: e.clientY })
+      e.preventDefault();
+      setPosition({ x: e.clientX, y: e.clientY });
+      setOpenContext(true);
+      setAnchorEl(null);
+      setTextNodeId(node.id);
+      setFontSize(node.data.fontSize);
+      setNodeText(node.data.textValue);
+      setPosition({ x: e.clientX, y: e.clientY });
     }
 
     if (node.type === NODE_TASK) {
-      if(isDirty){
+      if (isDirty) {
         setConfirmationModalTrue();
-        setClicked(prevState => ({
+        setClicked((prevState) => ({
           ...initialClickedData,
-          isNodeRightClicked: true
-        }))
+          isNodeRightClicked: true,
+        }));
+      } else {
+        setPositionAndOpenContextMenu(e, node);
       }
-    else{
-      setPositionAndOpenContextMenu(e,node);
     }
-    }
-  }
+  };
 
-//pan context or canvas context menu
+  //pan context or canvas context menu
   const paneContextHandler = (e) => {
     if (showPaneContext === true) {
-      e.preventDefault()
-      setPosition({ x: e.clientX, y: e.clientY })
-      setcontextNode({ type: PAN})
-      setOpenContext(true)
-      setAnchorEl(null)
+      e.preventDefault();
+      setPosition({ x: e.clientX, y: e.clientY });
+      setcontextNode({ type: PAN });
+      setOpenContext(true);
+      setAnchorEl(null);
     }
-  }
-//Copy a task node from the context menu
+  };
+  //Copy a task node from the context menu
   const copyNode = () => {
-
-    let nodeId = nextNodeId.toString()
+    let nodeId = nextNodeId.toString();
     const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
 
     const nodePosition = reactFlowInstance.project({
@@ -681,16 +988,16 @@ const useWorkspaceCanvas = (props) => {
       y: position.y - 85 - reactFlowBounds.top,
     });
 
-    let allTaskArray = []
-    let allNodesLabel = []
-    let lastNumber = ''
-//for getting the last number from the end of the string of task node label
+    let allTaskArray = [];
+    let allNodesLabel = [];
+    let lastNumber = "";
+    //for getting the last number from the end of the string of task node label
     const getNumberFromLabel = (label, array) => {
       lastNumber = label.match(/[1-9][0-9]*/);
       if (lastNumber !== null) {
         array.push(parseInt(lastNumber[0]));
       }
-    }
+    };
 
     nodes.map((nodeData) => {
       if (nodeData.type === taskNodeTypes.task) {
@@ -700,23 +1007,27 @@ const useWorkspaceCanvas = (props) => {
       if (nodeData.data.taskName === copiedNodeDetails.data.taskName) {
         getNumberFromLabel(nodeData.data.label, allTaskArray);
       }
-    })
+    });
 
     let maxValOFNode = Math.max.apply(Math, allTaskArray);
     let maxValOfAllNodes = Math.max.apply(Math, allNodesLabel);
 
-    let labelWithNoNumber = copiedNodeDetails.data.label.replace(NumberRegex, '');
-    let newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1}`;
-
+    let labelWithNoNumber = copiedNodeDetails.data.label.replace(
+      NumberRegex,
+      ""
+    );
+    let newNodeLabel = `${labelWithNoNumber.trim()}${" "}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1
+      }`;
 
     nodes.map((nodeData) => {
       if (nodeData.data.label === newNodeLabel) {
-        newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOfAllNodes + 1}`;
+        newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOfAllNodes + 1
+          }`;
       }
-    })
+    });
 
-    let checkCopiedId = copiedNodeDetails?.data?.copiedFrom
-
+    let checkCopiedId = copiedNodeDetails?.data?.copiedFrom;
+    dispatch(setCopiedNodeCurrentStatus(copiedNodeDetails.data.current_status));
     const newNode = {
       id: nodeId,
       type: taskNodeTypes.task,
@@ -727,24 +1038,34 @@ const useWorkspaceCanvas = (props) => {
         label: newNodeLabel,
         taskId: copiedNodeDetails.data.taskId,
         taskName: copiedNodeDetails.data.taskName,
+        study_resource_group_id:
+          copiedNodeDetails?.data?.study_resource_group_id,
         description: copiedNodeDetails.data.description,
         workspaceId: copiedNodeDetails.data.workspaceId,
-        copiedFrom: checkCopiedId? checkCopiedId :copiedNodeDetails?.id,
+        copiedFrom: checkCopiedId ? checkCopiedId : copiedNodeDetails?.id,
         setTaskNodeStatus,
-        version:copiedNodeDetails.data.version,
-        current_status: copiedNodeDetails.data.taskId != MMT_TASKID ? taskExecutionStatus.New : copiedNodeDetails.data.current_status 
+        version: copiedNodeDetails.data.version,
+        current_status:
+          copiedNodeDetails.data.taskId != MMT_TASKID &&
+            !arresterTaskIdExists(
+              copiedNodeDetails?.data?.study_resource_group_id
+            )
+            ? taskExecutionStatus.New
+            : copiedNodeDetails.data.current_status,
       },
     };
     reactFlowInstance.addNodes(newNode);
-    setShowPaneContext(false)
-    setnextNodeId(nextNodeId + 1)
-    props.setSaveButton(false)
+    setShowPaneContext(false);
+    setnextNodeId(nextNodeId + 1);
+    props.setSaveButton(false);
 
     //COPY EDGES FOR DATABINDING IF COPIED NODE HAVE BINDINGS AND EDGES
-    const getAllEdges = reactFlowInstance?.getEdges()
-    const edgeDetails = `t${copiedNodeDetails?.id}`
+    const getAllEdges = reactFlowInstance?.getEdges();
+    const edgeDetails = `t${copiedNodeDetails?.id}`;
+    const newEdgesCreated = [];
+    let newEdgesArrayObj = [];
     getAllEdges.map((data) => {
-      if (data?.id) {
+      if (data.id) {
         let edgeId = data.id;
         const foundEdgeId = data?.id?.substring(0, data.id.indexOf("-"));
         if (edgeId.indexOf(edgeDetails) > -1 && edgeDetails === foundEdgeId) {
@@ -754,36 +1075,71 @@ const useWorkspaceCanvas = (props) => {
             count: data.count,
             source: data.source,
             target: nodeId,
-            isSaved: true,
-            markerEnd: data.markerEnd
-          }
-          reactFlowInstance?.addEdges(newEdgeObject)
+            markerEnd: data.markerEnd,
+          };
+          reactFlowInstance?.addEdges(newEdgeObject);
+          newEdgesCreated.push(newEdgeObject);
         }
       }
-    })
+    });
     reactFlowWrapper.current.focus();
-    dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED))
-  }
-//for deleting text and task nodes
-const deleteNodes = (nodeID) => {
-  reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID));
-  const getAlledges = reactFlowInstance?.getEdges();
-  let sourceEdgeID = `t${taskNodeId}`
-  let foundEdges = getAlledges.filter((data) => data?.id !== undefined && `${data?.id?.slice(0, 2)}` === sourceEdgeID);
-//deleting edges of taget node if any are present
-  let someArray = getAlledges?.filter(function (obj) {
-    return !this.has(obj.id);
-  }, new Set(foundEdges?.map(obj => obj.id)));
+    const initialEdges = workSpaceSliceInfo.getInitialEdges;
+    newEdgesArrayObj = [...initialEdges, ...newEdgesCreated];
+    dispatch(getInitialEdges(newEdgesArrayObj));
+    dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED));
+  };
 
-  reactFlowInstance?.setEdges(someArray);
+  //Copy a text node from the context menu
+  const copyTextNode = (event) => {
+    let nodeId = nextNodeId.toString();
+    const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+    const position = reactFlowInstance.project({
+      x: event.clientX - reactFlowBounds.left,
+      y: event.clientY - 85 - reactFlowBounds.top,
+    });
+    setFontSize(copiedNodeDetails.data.fontSize);
+    const newNode = {
+      id: nodeId,
+      type: taskNodeTypes.text,
+      position,
+      data: {
+        textValue: copiedNodeDetails.data.textValue,
+        textNodeHandler,
+        fontSize: copiedNodeDetails.data.fontSize,
+        setFontSize,
+      },
+    };
+    reactFlowInstance.addNodes(newNode);
+    props.setSaveButton(false);
+    setnextNodeId(nextNodeId + 1);
+    setAddText(false);
+    setTextNodeId(nodeId);
+  };
 
-  props.setSaveButton(false);
-  setOpenContext(false);
-  setAnchorEl(false);
-  props.setSearchParams({});
-  setPanel(false);
-  reactFlowWrapper.current.focus();
-}
+  //for deleting text and task nodes
+  const deleteNodes = (nodeID) => {
+    reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID));
+    const getAlledges = reactFlowInstance?.getEdges();
+    let sourceEdgeID = `t${taskNodeId}`;
+    let foundEdges = getAlledges.filter(
+      (data) =>
+        data?.id !== undefined &&
+        `${data.id.substring(0, data.id.indexOf("-"))}` === sourceEdgeID
+    );
+    //deleting edges of taget node if any are present
+    let someArray = getAlledges?.filter(function (obj) {
+      return !this.has(obj.id);
+    }, new Set(foundEdges?.map((obj) => obj.id)));
+
+    reactFlowInstance?.setEdges(someArray);
+
+    props.setSaveButton(false);
+    setOpenContext(false);
+    setAnchorEl(false);
+    props.setSearchParams({});
+    setPanel(false);
+    reactFlowWrapper.current.focus();
+  };
 
   const handleDropdownClick = (event, item) => {
     if (item.id === 2) {
@@ -791,214 +1147,311 @@ const deleteNodes = (nodeID) => {
     }
     //for deleting text nodes
     if (item.id === 3) {
-      deleteNodes(textNodeId)
+      deleteNodes(textNodeId);
     }
     //for deleteing task nodes
     if (item.id === 6) {
-      const getAlledges = reactFlowInstance?.getEdges()
-      let sourceEdgeID = `s${taskNodeId}`
-      let foundEdges = getAlledges.filter((data) => data?.id!== undefined && `s${data?.id?.match(/\d+$/)}` === sourceEdgeID)
+      const getAlledges = reactFlowInstance?.getEdges();
+      let sourceEdgeID = `s${taskNodeId}`;
+      let foundEdges = getAlledges.filter(
+        (data) =>
+          data?.id !== undefined &&
+          `s${data?.id?.match(/\d+$/)}` === sourceEdgeID
+      );
       if (foundEdges.length > 0) {
-        dispatch(conformationPopUpState({
-          popupMessage:"deleteDependencyMessage",
-          popupTitle:"deleteDependencyTitle",
-          defaultButton:true,
-          showCancelButton:true,
-          closePopup:true
-        }))
-        setDeleteNodeConfirmation(true)
-        // 
+        dispatch(
+          conformationPopUpState({
+            popupMessage: "deleteDependencyMessage",
+            popupTitle: "deleteDependencyTitle",
+            defaultButton: true,
+            showCancelButton: true,
+            closePopup: true,
+          })
+        );
+        setDeleteNodeConfirmation(true);
+        //
       } else {
-        dispatch(conformationPopUpState({
-          popupMessage: "DeleteNodeWarning",
-          popupTitle: "Confirmation",
-          defaultButton: false
-        }))
-        setDeleteNodeConfirmation(true)
+        dispatch(
+          conformationPopUpState({
+            popupMessage: "DeleteNodeWarning",
+            popupTitle: "Confirmation",
+            defaultButton: false,
+          })
+        );
+        setDeleteNodeConfirmation(true);
       }
       reactFlowWrapper.current.focus();
     }
-    //copying the taks node
-    if (item.id === 4) {
-      setCopiedNodeDetails(contextNode)
-      setShowPaneContext(true)
-      setOpenContext(false)
-      setAnchorEl(false)
+    //copying the text node and task node
+    if (item.id === 1 || item.id === 4) {
+      setCopiedNodeDetails(contextNode);
+      setShowPaneContext(true);
+      setOpenContext(false);
+      setAnchorEl(false);
     }
     //on clicking paste the node and pan context will disable
     if (item.id === 7) {
-      copyNode()
-      setOpenContext(false)
-      setAnchorEl(false)
+      if (copiedNodeDetails.type === NODE_TEXT) {
+        copyTextNode(event);
+      } else {
+        copyNode();
+      }
+      setOpenContext(false);
+      setAnchorEl(false);
     }
   };
 
   //confirmation ok popup for deleting node
   const deletNodeConfirmation = () => {
     if (workSpaceSliceInfo.conformationPopUpState.closePopup === true) {
-      return
+      return;
     } else {
-      deleteNodes(taskNodeId)
-      setVariant(SUCCESS);
-      setSnackMessage(t("taskDeleted"));
-      setOpenSnack(true);
+      deleteNodes(taskNodeId);
+      dispatch(displaySnackBar({
+        open : true,
+        message: t("taskDeleted"),
+        variant: SUCCESS
+      }));
     }
-  }
+  };
   //confirmation close popup for deleting node
   const deleteNodeConfirmationClose = () => {
-    return
-  }
-//to detect movement in the pan or canvas
+    return;
+  };
+  //to detect movement in the pan or canvas
   const onPanMovement = () => {
-    setOpenContext(false)
-    setAnchorEl(null)
-  }
+    setOpenContext(false);
+    setAnchorEl(null);
+  };
 
-//on double clicking the task and text node will able to edit the lable
+  //on double clicking the task and text node will able to edit the lable
   const openTextNode = (event, node) => {
-    event.preventDefault()
-    event.stopPropagation()
+    event.preventDefault();
+    event.stopPropagation();
     if (node.type === taskNodeTypes.text) {
-      event.preventDefault()
-      event.stopPropagation()
+      event.preventDefault();
+      event.stopPropagation();
       const nodeId = node.id;
       setTextNodeId(nodeId);
       setNodeText(node.data.textValue);
-      setFontSize(node.data.fontSize)
+      setFontSize(node.data.fontSize);
     }
 
     if (node.type === taskNodeTypes.task) {
-      event.preventDefault()
-      event.stopPropagation()
-      setTaskNodeId(node.id)
+      event.preventDefault();
+      event.stopPropagation();
+      setTaskNodeId(node.id);
       setTaskNodeText(node.data.label);
-    }
-    else return
-  }
-//taks node text handler function
+    } else return;
+  };
+  //taks node text handler function
   const textNodeHandler = (e, data) => {
-    if(!props.isProjectArchived){
-    props.setSaveButton(false)
-    var val=e.target.value.length
-    if(val < MAX_TEXT_LIMIT){   
-      setNodeText(e.target.value.trim())  
+    if (
+      !props.isProjectArchived &&
+      !(props.isPublished && studyShortName === STUDY_MCP)
+    ) {
+      props.setSaveButton(false);
+      var val = e.target.value.length;
+      if (val < MAX_TEXT_LIMIT) {
+        setNodeText(e.target.value.trim());
+      }
     }
-    }
-  }
-  const studyOrStageChange = (label) => {
-    setStudyOrStageLabel(label)
+  };
+  const headerChangeHandler = (label, val = "") => {
+    setStudyOrStageLabel(label);
     setConfirmationDialog(true);
-  }
+    if (val !== "") {
+      setVersionValue(val);
+    }
+  };
 
   const undoUnsavedBindingConnections = () => {
-    const getAllEdges = reactFlowInstance?.getEdges()
-    const checkSavedOrNot = getAllEdges.filter(x => x.isSaved === true);
-    reactFlowInstance?.setEdges(checkSavedOrNot)
-  }
+    const initialEdges = workSpaceSliceInfo?.getInitialEdges;
+    reactFlowInstance.setEdges(initialEdges);
+  };
 
   // handle Save confirmation Dialog  and save the workspace details
   const handleSaveConfirmation = () => {
-    if(isDirty === true) {
-      setConfirmationDialog(false)
-      setPanel(false)
+    if (isDirty === true) {
+      setConfirmationDialog(false);
+      setPanel(false);
       unSelectAllNodes();
-      if(openDrawer === false && clicked.isDrawerClicked) {
+      if (openDrawer === false && clicked.isDrawerClicked) {
         setOpenDrawer(true);
-        resetDefaults()
-      } 
-      else if(openContext === false && clicked.isNodeRightClicked){
-        const selectedNode = nodes.find((e) => e.selected === true)
-        setPositionAndOpenContextMenu(contextEvent,selectedNode)
-        resetDefaults()
-      }
-      else if(clicked.isTextLabelClicked) {
-        setAddText(true)
-        resetDefaults()
-      }
-      else if(clicked.isStageClicked) {
+        resetDefaults();
+      } else if (openContext === false && clicked.isNodeRightClicked) {
+        const selectedNode = nodes.find((e) => e.selected === true);
+        setPositionAndOpenContextMenu(contextEvent, selectedNode);
+        resetDefaults();
+      } else if (clicked.isTextLabelClicked) {
+        setAddText(true);
+        resetDefaults();
+      } else if (clicked.isStageClicked) {
         props.setStage(stageData);
-        props.setStudyFlag(!props.studyFlag);
         props.setSaveButton(true);
-        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}`)
-        resetDefaults()
-      }
-      else if (clicked.isNodeClicked) {
-        if(navigationNode?.type === "text"){
-          props.setSearchParams({})
+        props.setStudyFlag(!props.studyFlag);
+        Navigate(
+          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`
+        );
+        resetDefaults();
+      } else if (clicked.isNodeClicked) {
+        if (navigationNode?.type === taskNodeTypes.text) {
+          props.setSearchParams({});
+        } else if (navigationNode?.type === taskNodeTypes.integrator) {
+          setAggregatorPanel(false);
+          handleOpenIntregtorDrawer(navigationNode?.data);
         } else {
           setIsSelectedNode(navigationNode.id);
-          props.setSearchParams({ expand: navigationNode?.data?.label?.toLowerCase() });
+          props.setSearchParams({
+            expand: navigationNode?.data?.label?.toLowerCase(),
+          });
+          handleOpenPanel();
         }
-        resetDefaults()
+        resetDefaults();
+      } else if (isAggregatorPanelOpen === false && clicked.isAggregatorPanel) {
+        setAggregatorPanel(true);
+        props.setSearchParams({
+          expand: navigationNode?.data?.label?.toLowerCase(),
+        });
+        resetDefaults();
+      } else if (clicked.isStudyClicked) {
+        setSelection(index);
+        Navigate(
+          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+        );
+        resetDefaults();
+      } else if (DROPDOWN_VERSION === studyOrStageLabel) {
+        dispatch(setShowVersionPopup(versionValue));
+        setPanel(false);
+        setVersionValue();
+        props.setSaveButton(true);
+      } else if (studyOrStageLabel === t("newVersion")) {
+        dispatch(setSelectedDropdownVersion(versionValue));
+        dispatch(setMajorVersion(versionValue));
+        setPanel(false);
+        setVersionValue();
+        props.setSaveButton(true);
       }
-      else if(clicked.isStudyClicked) {
+    } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
+      setAggregatorPanel(false);
+      unSelectAllNodes();
+      dispatch(setSaveDraftAggregator(false));
+      if (openDrawer === false && clicked.isDrawerClicked) {
+        setOpenDrawer(true);
+        resetDefaults();
+        setPanel(false);
+        unSelectAllNodes();
+      } else if (openContext === false && clicked.isNodeRightClicked) {
+        const selectedNode = nodes.find((e) => e.selected === true);
+        setPositionAndOpenContextMenu(contextEvent, selectedNode);
+        dispatch(setSaveDraftAggregator(false));
+        resetDefaults();
+      } else if (clicked.isTextLabelClicked) {
+        dispatch(setSaveDraftAggregator(false));
+        setAddText(true);
+        resetDefaults();
+      } else if (clicked.isStageClicked) {
+        dispatch(setSaveDraftAggregator(false));
+        props.setStage(stageData);
+        props.setSaveButton(true);
+        Navigate(
+          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`
+        );
+        resetDefaults();
+      } else if (clicked.isNodeClicked) {
+        if (navigationNode?.type === "text") {
+          props.setSearchParams({});
+        } else {
+          setIsSelectedNode(navigationNode.id);
+          props.setSearchParams({
+            expand: navigationNode?.data?.label?.toLowerCase(),
+          });
+          setTimeout(() => {
+            handleOpenPanel();
+          }, 100);
+        }
+        dispatch(setSaveDraftAggregator(false));
+        resetDefaults();
+      } else if (clicked.isStudyClicked) {
+        dispatch(setSaveDraftAggregator(false));
         setSelection(index);
         props.setStudyId(study.study_id);
-        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
-        resetDefaults()
+        Navigate(
+          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+        );
+        resetDefaults();
+      } else if (DROPDOWN_VERSION === studyOrStageLabel) {
+        dispatch(setSaveDraftAggregator(false));
+        dispatch(setShowVersionPopup(versionValue));
+        setPanel(false);
+        setVersionValue();
+      } else if (studyOrStageLabel === t("newVersion")) {
+        dispatch(setSaveDraftAggregator(false));
+        dispatch(setSelectedDropdownVersion(versionValue));
+        dispatch(setMajorVersion(versionValue));
+        setPanel(false);
+        setVersionValue();
       }
-    }
-    else {
+    } else {
       handleSaveClick();
       props.setSearchParams({});
       setPanel(false);
       unSelectAllNodes();
       if (studyOrStageLabel === STAGE) {
         props.setStage(stageData);
-        props.setStudyFlag(!props.studyFlag)
+        resetDefaults();
+        setConfirmationDialog(false);
       }
       if (studyOrStageLabel === STUDY) {
         setSelection(index);
         props.setStudyId(study.study_id);
-        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
-        props.setStudyFlag(!props.studyFlag)
+        Navigate(
+          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+        );
+      }
+      if (DROPDOWN_VERSION === studyOrStageLabel) {
+        dispatch(setShowVersionPopup(versionValue));
+        setPanel(false);
+      }
+      if (studyOrStageLabel === t("newVersion")) {
+        dispatch(setSelectedDropdownVersion(versionValue));
+        dispatch(setMajorVersion(versionValue));
+        setPanel(false);
       }
     }
     if (workSpaceSliceInfo.projectIconClick) {
-      Navigate(`/${ROUTECONTANT.PROJECT}`)
+      Navigate(`/${ROUTECONTANT.PROJECT}`);
     }
     dispatch(setProjectIconClick(false));
     setIsDirty(false);
     dispatch(setControlPanelStatus(false));
-    undoUnsavedBindingConnections()
-  }
+    dispatch(setSaveDraftAggregator(false));
+    undoUnsavedBindingConnections();
+  };
 
   // handle cancel confirmation Dialog Close and refetch the workspace details
   const confirmationDialogClose = () => {
-    if (isDirty === true) {
-      setConfirmationDialog(false);
-    } 
-    else if(workSpaceSliceInfo.copiedNodeStatus === COPIEDNOTSAVED) {
-      setConfirmationDialog(false)
-    }
-    else {
-      props.setSaveButton(true)
-      if (studyOrStageLabel === STAGE) {
-        props.setStage(stageData);
-      }
-      if (studyOrStageLabel === STUDY) {
-        setSelection(index);
-        props.setStudyId(study.study_id);
-        Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}`);
-      }
-      props.setStudyFlag(!props.studyFlag)
-      if (workSpaceSliceInfo.projectIconClick) {
-        Navigate(`/${ROUTECONTANT.PROJECT}`)
-      }
-    }
+    setConfirmationDialog(false);
     dispatch(setProjectIconClick(false));
-  }
+  };
 
   function useCloseIfOutsideWindow(ref) {
-    const NodeType = contextNode?.type !==NODE_TEXT
+    const NodeType = contextNode?.type !== NODE_TEXT;
     useEffect(() => {
-
       function handleClickOutside(event) {
-        if (ref.current && !ref.current.contains(event.target) && addText === true) {
-          setAddText(false)
+        if (
+          ref.current &&
+          !ref.current.contains(event.target) &&
+          addText === true
+        ) {
+          setAddText(false);
         }
-        if(ref.current && !ref.current.contains(event.target) && !NodeType){
-          setAnchorEl(false)
+        if (ref.current && !ref.current.contains(event.target) && !NodeType) {
+          let className = event?.target?.className?.split(" ")
+          let filteredClasses = className?.filter((data) => data === TEXT_NODE_FONT_SIZE)
+          if (filteredClasses?.length === 0) {
+            setAnchorEl(false);
+          }
         }
       }
       document.addEventListener("mousedown", handleClickOutside);
@@ -1013,20 +1466,336 @@ const deleteNodes = (nodeID) => {
    */
   const handleConfirmationModal = () => {
     setConfirmationDialog(true);
-  }
+  };
 
   /**
    * function to set confirmation modal to true when click of drawer
    */
   const displayConfirmationPopup = () => {
-    if(isDirty === true) {
+    if (isDirty === true) {
       setConfirmationDialog(true);
-      setClicked(prevState => ({
+      setClicked((prevState) => ({
         ...initialClickedData,
-        isTextLabelClicked: !clicked.isTextLabelClicked
-      }))
+        isTextLabelClicked: !clicked.isTextLabelClicked,
+      }));
     }
-  }
+  };
+
+  const createNodeConnectionForDatabinding = (sourceNodeId, count) => {
+    //Creating node connections if user try to databind a node, edges will be created
+    const allNodes = reactFlowInstance?.getNodes();
+
+    const targetNodeId = allNodes?.find((e) => e.selected === true)?.id;
+
+    const multipleNodesSelectedEdges = [];
+
+    //if multiple node selected create multiple edges
+    if (sourceNodeId && Array.isArray(sourceNodeId)) {
+      sourceNodeId.map((node) => {
+        const newEdgeObject = {
+          id: `t${targetNodeId}-s${node.id}`,
+          type: CUSTOM_EDGE,
+          count: count ? count : 1,
+          source: node.id,
+          target: targetNodeId,
+          markerEnd: {
+            type: MarkerType.Arrow,
+            width: "20px",
+            color: theme.hv.palette.accent.acce1,
+            strokeWidth: "3px",
+          },
+        };
+        multipleNodesSelectedEdges.push(newEdgeObject);
+      });
+
+      reactFlowInstance?.addEdges(multipleNodesSelectedEdges);
+    }
+    //If only single node create single edge
+    else {
+      if (targetNodeId && sourceNodeId) {
+        //creating initial edge object after data binding
+        const newEdgeObject = {
+          id: `t${targetNodeId}-s${sourceNodeId}`,
+          type: CUSTOM_EDGE,
+          count: count ? count : 1,
+          source: sourceNodeId,
+          target: targetNodeId,
+          markerEnd: {
+            type: MarkerType.Arrow,
+            width: "20px",
+            color: theme.hv.palette.accent.acce1,
+            strokeWidth: "3px",
+          },
+        };
+
+        //find edges are repeating or not
+        const getAllEdges = reactFlowInstance?.getEdges();
+        var foundIds = getAllEdges.filter((x) => x.id === newEdgeObject.id);
+        let repeatedEdge = foundIds[0];
+
+        // if the edge is already there in canvas, in edge data change count to count +1 or else add the newly created edge
+        if (foundIds.length !== 0) {
+          const updatedEdgeObject = {
+            id: repeatedEdge.id,
+            type: repeatedEdge.type,
+            count: +repeatedEdge.count + 1,
+            source: repeatedEdge.source,
+            target: repeatedEdge.target,
+            markerEnd: repeatedEdge.markerEnd,
+          };
+          reactFlowInstance?.setEdges((edges) =>
+            edges.map((edge) =>
+              edge.id === newEdgeObject.id ? updatedEdgeObject : edge
+            )
+          );
+        } else {
+          reactFlowInstance?.addEdges(newEdgeObject);
+        }
+      }
+    }
+    props.setSaveButton(false);
+  };
+
+  const deleteNodeConnections = (sourceNodeId) => {
+    const allNodes = reactFlowInstance?.getNodes();
+    const targetNodeId = allNodes?.find((node) => node?.selected)?.id;
+    let allEdges = reactFlowInstance?.getEdges();
+    //if nothing found return 
+    if (!targetNodeId || !sourceNodeId) {
+      return;
+    }
+
+    const deleteEdge = (edgeId, edgesArray) => {
+      //find the specific edge
+      const edgeIndex = edgesArray.findIndex((edge) => edge.id === edgeId);
+
+      if (edgeIndex === -1) {
+        return edgesArray;
+      }
+      //if edge found & count is less then 1 delete it else reduce count to -1
+      const deletedEdge = edgesArray[edgeIndex];
+      if (deletedEdge.count === 1) {
+        edgesArray.splice(edgeIndex, 1);
+      } else {
+        edgesArray[edgeIndex] = { ...deletedEdge, count: deletedEdge.count - 1 };
+      }
+      allEdges = edgesArray
+      return edgesArray;
+    };
+
+    // If multiple edges needed to be deleted
+    if (Array.isArray(sourceNodeId)) {
+      for (const edgeId of sourceNodeId) {
+        allEdges = deleteEdge(`t${targetNodeId}-s${edgeId}`, allEdges);
+      }
+    } else {
+      //if single edge has to be deleted
+      allEdges = deleteEdge(`t${targetNodeId}-s${sourceNodeId}`, allEdges);
+    }
+
+    reactFlowInstance?.setEdges(allEdges);
+    props.setSaveButton(false);
+  };
+
+
+  const discardAllEdges = (id) => {
+    //if discard draft find all the target edges and delete them all
+    const getAlledges = reactFlowInstance?.getEdges();
+    let sourceEdgeID = `t${id}`;
+    let foundEdges = getAlledges.filter(
+      (data) =>
+        data?.id !== undefined &&
+        `${data.id.substring(0, data.id.indexOf("-"))}` !== sourceEdgeID
+    );
+    dispatch(getInitialEdges(foundEdges));
+    reactFlowInstance?.setEdges(foundEdges);
+    setTimeout(() => {
+      handleSaveClick();
+    }, 100);
+  };
+
+  const handleEdgesOnEditDatabinding = (nodeName) => {
+    const allNodes = reactFlowInstance?.getNodes();
+    // checking if we are getting node name and delting the edge targeted to the given node if user try to edit the data binding
+    if (nodeName) {
+      const getAllEdges = reactFlowInstance?.getEdges();
+      // saving all the edges before edit if user try to close the edit popup , previous edges will be saved
+      if (getAllEdges && getAllEdges.length && getAllEdges.length > 0) {
+        sessionStorage.setItem(
+          "edgesArrayAfterEdit",
+          JSON.stringify(getAllEdges)
+        );
+      }
+
+      const targetNodeId = allNodes?.find((e) => e?.selected === true)?.id;
+      const sourceNode = allNodes?.filter(
+        (node) => node.data.label === nodeName
+      );
+      let sourceNodeId = sourceNode[0]?.id;
+      let edgeID = `t${targetNodeId}-s${sourceNodeId}`;
+      const foundEdges = getAllEdges.filter((data) => data?.id !== edgeID);
+      const deletedEdgeDetails = getAllEdges.filter(
+        (data) => data?.id === edgeID
+      );
+
+      if (deletedEdgeDetails[0] && deletedEdgeDetails[0]?.count <= 1) {
+        reactFlowInstance.setEdges(foundEdges);
+      } else if (deletedEdgeDetails && deletedEdgeDetails[0]) {
+        // finding the edge if count is more than 1 , -1 from it
+        const newObj = {
+          id: deletedEdgeDetails[0]?.id,
+          type: deletedEdgeDetails[0]?.type,
+          count: +deletedEdgeDetails[0]?.count - 1,
+          source: deletedEdgeDetails[0]?.source,
+          target: deletedEdgeDetails[0]?.target,
+          markerEnd: deletedEdgeDetails[0]?.markerEnd,
+          isSaved: true,
+        };
+        reactFlowInstance?.setEdges((edges) =>
+          edges.map((edge) =>
+            edge.id === deletedEdgeDetails[0]?.id ? newObj : edge
+          )
+        );
+      }
+    } else {
+      //if user close the edit data binding popup, previously stored edges will be created
+      const storedArray = sessionStorage.getItem("edgesArrayAfterEdit");
+      if (storedArray) {
+        reactFlowInstance?.setEdges(JSON.parse(storedArray));
+
+        setTimeout(() => {
+          sessionStorage.removeItem("edgesArrayAfterEdit");
+        }, 100);
+      }
+    }
+  };
+
+  const saveEdgesToSessionStorage = () => {
+    const getAllEdges = reactFlowInstance?.getEdges();
+    sessionStorage.setItem("saveEdgesArray", JSON.stringify(getAllEdges));
+  };
+
+  const getEdgesArrayFromStorage = () => {
+    const storedArray = sessionStorage.getItem("saveEdgesArray");
+    if (storedArray) {
+      reactFlowInstance?.setEdges(JSON.parse(storedArray));
+      setTimeout(() => {
+        sessionStorage.removeItem("saveEdgesArray");
+      }, 100);
+    }
+  };
+
+  const closAggregatorPanel = (value = false) => {
+    if (workSpaceSliceInfo?.saveDraftAggregator === true && !value) {
+      setConfirmationModalTrue();
+    } else {
+      setAggregatorPanel(false);
+      props.setSearchParams({});
+    }
+  };
+
+  const openAggregatorPanel = (node) => {
+    setOpenIntregtorDrawer(false);
+    if (isDirty === true) {
+      setConfirmationModalTrue();
+      setClicked((prevState) => ({
+        ...initialClickedData,
+        isAggregatorPanel: true,
+      }));
+      if (node) {
+        const selectedNode = nodes.find((i) => node.id === i.id);
+        setNavigationNode(selectedNode);
+      }
+    } else if (openDrawer) {
+      setOpenDrawer(false);
+      setAggregatorPanel(!isAggregatorPanelOpen);
+      props.setSearchParams({ expand: node?.data?.label?.toLowerCase() });
+    } else if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
+      props.setSearchParams({});
+      setAggregatorPanel(true);
+      props.setSearchParams({ expand: node?.data?.label?.toLowerCase() });
+      setPanel(false);
+    } else if (panel) {
+      setPanel(!panel);
+      unSelectAllNodes();
+      props.nodeSelection(null);
+    } else {
+      setAggregatorPanel(true);
+      props.setSearchParams({ expand: node?.data?.label?.toLowerCase() });
+    }
+  };
+
+  const creteDynamicAggIntNodes = (position, label) => {
+    props.setSaveButton(false);
+    const getAllNodes = reactFlowInstance.getNodes();
+    let nodePosition = {};
+    //setting left most position of node
+    if (position === "left") {
+      let leftmostNode = null;
+      let leftmostX = Infinity;
+
+      getAllNodes.forEach((node) => {
+        if (node.type === taskNodeTypes.text && node.position.x < leftmostX) {
+          leftmostX = node.position.x;
+          leftmostNode = node;
+        }
+      });
+
+      if (leftmostNode) {
+        nodePosition = {
+          x: leftmostNode.position.x - 90,
+          y: leftmostNode.position.y,
+        };
+      }
+    }
+    //setting right most position of node
+    else if (position === "right") {
+      let rightmostNode = null;
+      let rightmostX = Infinity;
+
+      if (getAllNodes.length > 0) {
+        getAllNodes.forEach((node, i) => {
+          if (i === 0) {
+            rightmostX = node.position.x;
+            rightmostNode = node;
+          } else if (
+            node.type === taskNodeTypes.text &&
+            node.position.x > rightmostX
+          ) {
+            rightmostX = node.position.x;
+            rightmostNode = node;
+          }
+        });
+
+        if (rightmostNode) {
+          nodePosition = {
+            x: rightmostNode.position.x + 90,
+            y: rightmostNode.position.y,
+          };
+        }
+      } else {
+        nodePosition = {
+          x: 500,
+          y: 90,
+        };
+      }
+    }
+
+    setnextNodeId(nextNodeId + 1);
+    let nodeId = nextNodeId.toString();
+    let newNode = {
+      id: nodeId,
+      type: taskNodeTypes.intAggNode,
+      position: nodePosition,
+      data: {
+        workspaceId: props.currentWorkspace.workspaceId,
+        label: label,
+        agrInteNode: position === LEFT ? true : false,
+      },
+    };
+    reactFlowInstance.addNodes(newNode);
+    props.setSaveButton(false);
+  };
 
   return {
     reactFlowWrapper,
@@ -1048,13 +1817,6 @@ const deleteNodes = (nodeID) => {
     onDrop,
     unSelectAllNodes,
     handleSaveClick,
-    openSnack,
-    setOpenSnack,
-    variant,
-    setVariant,
-    snackMessage,
-    setSnackMessage,
-    handleSnackClose,
     keydownHandler,
     panel,
     setPanel,
@@ -1074,7 +1836,7 @@ const deleteNodes = (nodeID) => {
     onPanMovement,
     openTextNode,
     textNodeHandler,
-    studyOrStageChange,
+    headerChangeHandler,
     openConfirmationDialog,
     setConfirmationDialog,
     handleSaveConfirmation,
@@ -1102,7 +1864,17 @@ const deleteNodes = (nodeID) => {
     setShowPaneContext,
     setClicked,
     setContextEvent,
-    initialClickedData
+    initialClickedData,
+    openIntregtorDrawer,
+    setOpenIntregtorDrawer,
+    handleOpenIntregtorDrawer,
+    selectedInegratorBtnData,
+    creteDynamicAggIntNodes,
+    isAggregatorPanelOpen,
+    openAggregatorPanel,
+    studyShortName,
+    closAggregatorPanel,
+    openIntregtorDrawer,
   };
 };
 

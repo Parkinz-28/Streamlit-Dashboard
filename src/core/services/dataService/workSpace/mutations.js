@@ -7,6 +7,7 @@ mutation CreateWorkSpace($objects:[workspace_insert_input!]!)
   {
     returning{
       workspace_id
+      version_num
     }
   }
 }`;
@@ -19,7 +20,7 @@ export const UPDATE_WORKSPACE = gql`mutation SaveWorkspaceDetail($workspaceid: I
     workspace_jsonb
   }
 }`;
-  export const REQUEST_CANCELLATION = gql`
+export const REQUEST_CANCELLATION = gql`
 mutation Request_Cancellation($workspaceid: Int!, $taskinstanceid: Int!) {
   fn_request_cancellation(args: {workspaceid: $workspaceid, taskinstanceid: $taskinstanceid}) {
     execution_id
@@ -29,7 +30,7 @@ mutation Request_Cancellation($workspaceid: Int!, $taskinstanceid: Int!) {
 
 export const SAVE_DRAFT_DATA = gql`
 mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $inputjsonbui: jsonb!,$input_metadata:jsonb!) {
-  fn_save_draft(args: {workspaceid: $workspace_id, taskinstanceid: $task_instance_id,
+  get_task_instance_data: fn_save_draft(args: {workspaceid: $workspace_id, taskinstanceid: $task_instance_id,
     inputjsonbui: $inputjsonbui,inputmetadata:$input_metadata}) {
       current_status
       prev_execution_out_jsonb
@@ -61,14 +62,47 @@ export const SAVE_DRAFT_NEW_CALCULATION = gql`
 export const DISCARD_DRAFT_CHANGES = gql`
 mutation DiscardDraft($workspace_id : Int!,$task_instance_id:Int! )
 {
-fn_discard_draft(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id})
+get_task_instance_data: fn_discard_draft(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id})
 {
   current_status
   prev_execution_out_jsonb
   prev_execution_status
+  default_value
   in_jsonb,
   out_jsonb,
   in_metadata
   is_vector_validation
 }
+}`
+
+export const CREATE_NEW_VERSION = gql`
+mutation CreateNewVersion ($option_code:String!, $workspace_id : Int!){
+  fn_create_new_study_version(args: {option_code: $option_code, workspaceid: $workspace_id}) {
+    workspace_id
+    version_num
+  }
+}`
+
+export const COPY_DATA_MASTER_TO_LOCAL = gql`
+mutation CopyDataFromMasterToLocal($workspace_id: Int!, $study_id: Int!) {
+    fn_copy_from_master_local(args: {targetworkspaceid: $workspace_id, sourcestudyid: $study_id}) {
+    workspace_id,
+    source_study_output_id
+    }
+  }
+`
+export const PUBLISH_AGGREGATOR = gql`
+mutation PublishAggregator($outputstatus:String!,$studyoutputdata:jsonb!,
+  $workspace_id:Int!,$studyoutputmetadata:jsonb!, $releasenotes:String!) {
+ fn_publish_study(args: {
+  outputstatus: $outputstatus,
+  studyoutputdata: $studyoutputdata, 
+  releasenotes: $releasenotes, 
+  workspaceid: $workspace_id, 
+  studyoutputmetadata: $studyoutputmetadata
+}) {
+   study_id
+   workspace_id
+   version_num
+   }
 }`

@@ -1,79 +1,102 @@
-import { People, Alert, Settings } from "@hitachivantara/uikit-react-icons"
-import { HvHeader, HvButton, HvBadge, HvStack, HvHeaderActions, HvAvatar, HvTypography } from "@hitachivantara/uikit-react-core";
+import { People, Alert, Settings } from "@hitachivantara/uikit-react-icons";
+import {
+  HvHeader,
+  HvButton,
+  HvBadge,
+  HvStack,
+  HvHeaderActions
+} from "@hitachivantara/uikit-react-core";
 import useAppBar from "./useAppBar";
 import ProfilePopup from "../profilePopup/ProfilePopup";
-import StudyLogo from "./component/StudyLogo"
+import StudyLogo from "./component/StudyLogo";
 import HitachiLogo from "./component/HitachiLogo";
 import ProjectNavigation from "./component/ProjectNavigation";
-import Separator from "./component/Separator";
 import { makeStyles } from "@mui/styles";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
 import { defaultAppStyles } from "./../../core/themes/defaultAppStyles";
+import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
+import { useTranslation } from "react-i18next";
+import { ERROR_CODE_NO_ACCESS } from "./../../core/constants"
 
 const AppBarView = () => {
-  const { variant, snackMessage, openSnack, handleSnackClose, anchorEl, getProjectName, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, onRoleNavigate, userInfo, projectDetail } = useAppBar();
+  const {
+    handleSnackClose,
+    anchorEl,
+    isWorkspacePage,
+    projectNavColor,
+    onHome,
+    onStudy,
+    onProfile,
+    onLogout,
+    setAnchorEl,
+    onRoleNavigate,
+    userInfo,
+    projectDetail,
+    snackBarState,
+    openCloseConfirmationDialog, 
+    setOpenCloseConfirmationDialog,
+    redirectToLogout
+  } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
       borderTop: `4px solid ${theme.hv.palette.accent.acce1}`,
       "& .HvHeader-header": {
-        padding: "0px 10px"
-      }
-    },
-    separator: {
-      marginRight: "20px",
-      marginLeft: "20px",
+        padding: "0px 10px",
+      },
     },
     noBoxShadow: {
       boxShadow: "none",
     },
     gridStarIcon: {
-      padding: "0px 10px 0px 0px",
+      padding: "0px",
     },
     disabledStudy: {
-      opacity: "0.4"
+      opacity: "0.4",
     },
     avatarIcon: {
       opacity: 1,
-      pointerEvents: 1
+      pointerEvents: 1,
     },
     avatarTextStyles: {
       color: theme.hv.palette.base.base1,
-      fontSize: '9px'
+      fontSize: "9px",
     },
     projectNameText: {
-      fontSize: '12px',
-      lineHeight: '18px',
+      fontSize: "12px",
+      lineHeight: "18px",
       fontWeight: "600",
       color: theme.hv.palette.accent.acce2,
-      padding: '10px 0 0 8px',
+      padding: 6,
     },
     projectDetails: {
-      display: 'flex',
-      flexDirection: 'row',
+      display: "flex",
+      flexDirection: "row",
       gap: 0,
       background: theme.hv.palette.accent.acce5,
-      marginLeft: '20px',
-      padding: '0 10px'
+      marginLeft: "20px",
+      padding: "0 10px",
     },
-    homeWrapper:{
-      width: '42px',
-      height: '32px',
+    homeWrapper: {
+      width: "42px",
+      height: "32px",
+    },
+    homeWrapperBackground: {
+      background: theme.hv.palette.accent.acce5,
+      marginLeft: '4px',
+      "&:hover": {
+        background: theme.hv.palette.accent.acce5,
       },
-    homeWrapperBackground:{
-        background:theme.hv.palette.accent.acce5,
-        "&:hover":{
-          background: theme.hv.palette.accent.acce5, 
-        }
+    },
+    homeIconsHover: {
+      "&:hover": {
+        background: theme.hv.palette.atmosphere.atmos,
       },
-    homeIconsHover:{
-        "&:hover":{
-          background:  theme.hv.palette.atmosphere.atmos
-        }
-      }
+    },
   }));
   const classes = useStyles();
   const appStyles = defaultAppStyles();
+  const { t } = useTranslation();
 
   return (
     <>
@@ -84,34 +107,60 @@ const AppBarView = () => {
           header: classes.noBoxShadow,
         }}
       >
-        <HvButton category="ghost" className={classes.gridStarIcon}>
-          <HvBadge icon={<HitachiLogo />} onClick={onHome} />
+        <HvButton
+          id="gridStarLogoBtn"
+          category="ghost"
+          className={classes.gridStarIcon}
+          disabled={window.location.pathname === ERROR_CODE_NO_ACCESS}
+        >
+          <HvBadge icon={<HitachiLogo />} onClick={ window.location.pathname !== ERROR_CODE_NO_ACCESS ? onHome : null} />
         </HvButton>
-        <div className={classes.separator}>
-          <Separator />
-        </div>
-        <HvButton className={[classes.homeWrapper, isWorkspacePage ? classes.homeIconsHover : classes.homeWrapperBackground]}  icon onClick={onHome}>
-          <HvBadge
-            icon={<ProjectNavigation projectNavColor={projectNavColor}  isWorkspacePage = {isWorkspacePage}/>}
-          />
-        </HvButton>
-        {
-          isWorkspacePage && projectDetail ? 
+        {window.location.pathname !== ERROR_CODE_NO_ACCESS ? (
+          <HvButton
+            id="gridStarHomeBtn"
+            className={[
+              classes.homeWrapper,
+              isWorkspacePage
+                ? classes.homeIconsHover
+                : classes.homeWrapperBackground,
+            ]}
+            icon
+            onClick={onHome}
+          >
+            <HvBadge
+              icon={
+                <ProjectNavigation
+                  projectNavColor={projectNavColor}
+                  isWorkspacePage={isWorkspacePage}
+                />
+              }
+            />
+          </HvButton>
+        ) : null}
+
+        {isWorkspacePage && projectDetail ? (
           <HvStack className={classes.projectDetails}>
-          <HvAvatar className={classes.avatarIcon} size='SM' backgroundColor="acce2" >
-            <HvTypography variant="highlightText" className={classes.avatarTextStyles}>
-              {`${projectDetail?.short_name?.toUpperCase()}`}
-            </HvTypography>
-          </HvAvatar>
-          <div className={classes.projectNameText}>{projectDetail?.project_name}</div>
-        </HvStack> : null
-        }
-        
+            <div className={classes.projectNameText}>
+              {projectDetail?.project_name}
+            </div>
+          </HvStack>
+        ) : null}
+
         <HvHeaderActions>
-          <HvButton icon onClick={onRoleNavigate} disabled className={appStyles.hidingDom}>
+          <HvButton
+            icon
+            onClick={onRoleNavigate}
+            disabled
+            className={appStyles.hidingDom}
+          >
             <HvBadge icon={<People />} />
           </HvButton>
-          <HvButton icon onClick={onStudy} disabled className={[classes.disabledStudy, appStyles.hidingDom]}>
+          <HvButton
+            icon
+            onClick={onStudy}
+            disabled
+            className={[classes.disabledStudy, appStyles.hidingDom]}
+          >
             <HvBadge icon={<StudyLogo />} />
           </HvButton>
           <HvButton icon disabled className={appStyles.hidingDom}>
@@ -125,18 +174,28 @@ const AppBarView = () => {
           </HvButton>
         </HvHeaderActions>
         <SnackBarView
-          openSnack={openSnack}
+          openSnack={snackBarState.open}
           handleSnackClose={handleSnackClose}
-          snackMessage={snackMessage}
-          variant={variant}
+          snackMessage={snackBarState.message}
+          variant={snackBarState.variant}
         />
       </HvHeader>
       <ProfilePopup
-        onLogout={onLogout}
+        onLogout={redirectToLogout}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
         userInfo={userInfo}
       />
+      {openCloseConfirmationDialog && (
+        <ConfirmationDialogView
+          confirmationMsg={openCloseConfirmationDialog}
+          setConfirmationMsg={setOpenCloseConfirmationDialog}
+          onConfirmation={() => {
+            onLogout();
+          }}
+          messageId={t("OnCancelConfimationMessage")}
+        />
+      )}
     </>
   );
 };

@@ -2,8 +2,8 @@ import React, { useState, useMemo, useEffect } from "react";
 
 const useDataModelParameters = (props) => {
 
-    const getFilterData = (data,key) => {
-        let output = data.filter(item=>{return item.type===key});
+    const getFilterData = (data, key) => {
+        let output = data.filter(item => { return item.type === key });
         return output;
     }
 

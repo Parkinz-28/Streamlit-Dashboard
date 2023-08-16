@@ -40,7 +40,7 @@ const useCreateEditStudy = (props) => {
    * updated new created study to the server and refetch the all study data from server
    */
   const [createStudyData, { data, loading, error }] = useMutation(CREATE_STUDY, {
-    refetchQueries: [{ query: GET_ALL_STUDY }, {query: GET_ALL_STUDY_ROLE}]
+    refetchQueries: [{ query: GET_ALL_STUDY }, { query: GET_ALL_STUDY_ROLE }]
   });
 
   const [updateStudyData, { updateData, updateStudyloading, updateStudyerror }] = useMutation(UPDATE_STUDY, {

@@ -1,50 +1,44 @@
 import React from "react";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import { Previous } from "@hitachivantara/uikit-react-icons";
 
-const useStyles = makeStyles((theme) => ({
-  editButtonPosition: {
-    position: "absolute",
-    left: "15px",
-    justifyContent: "flex-start",
-  },
-}));
-
 const VectorGeneratorActions = (props) => {
   const { t } = useTranslation();
-  const classes = useStyles();
 
   const isPreviewMode = props.isPreviewMode;
 
   return (
     <>
-      <div className={classes.editButtonPosition}>
-        {isPreviewMode && (
-          <HvButton
-            startIcon={<Previous />}
-            category="ghost"
-            onClick={() => props.onEditClick()}
-          >
-            {t("Edit")}
-          </HvButton>
-        )}
-      </div>
       <HvButton
+        id="cancel-btn"
         category="ghost"
         onClick={() => props.onCloseVectorGenerator(false)}
       >
         {t("Cancel")}
       </HvButton>
+      {isPreviewMode && (
+        <HvButton
+          id="edit-btn"
+          startIcon={<Previous />}
+          category="ghost"
+          onClick={() => props.onEditClick()}
+        >
+          {t("Edit")}
+        </HvButton>
+      )}
       {!isPreviewMode && (
-        <HvButton category="ghost" onClick={() => props.onPreviewClick()}>
+        <HvButton
+          id="preview-btn"
+          category="ghost"
+          onClick={() => props.onPreviewClick()}
+        >
           {t("Preview")}
         </HvButton>
       )}
       <HvButton
         type="submit"
-        id={"data_Binding_submit"}
+        id={"vector_Generator_submit"}
         category="primary"
         onClick={() => props.onOKClick()}
       >
@@ -53,4 +47,4 @@ const VectorGeneratorActions = (props) => {
     </>
   );
 };
-export default VectorGeneratorActions;
+export default React.memo(VectorGeneratorActions);

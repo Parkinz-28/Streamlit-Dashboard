@@ -6,9 +6,11 @@ import { GET_ALL_PROJECTS, SEARCH_PROJECTS } from "../../core/services/dataServi
 import { GET_ALL_STATE, GET_ALL_USERS, GET_TAG_LIST } from "../../core/services/dataService/tags/queries";
 import { useQuery, useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { projectStatus } from "../../core/enums";
 import { dateFormating } from "../../core/utilities/dateFormatUtilities";
+import { RemoveDOMElement, RemoveMetaChar } from "../../core/utilities/regex";
+import { setProjectIconClick } from "pages/workflowManagement/useWorkspaceManagementSlice";
 
 // Every function must have comments
 /**
@@ -20,7 +22,16 @@ import { dateFormating } from "../../core/utilities/dateFormatUtilities";
  */
 
 const useProjectManagement = (props) => {
+  const dispatch = useDispatch();
   const { instance } = useMsal();
+  const initialFilterState = {
+    users: [],
+    states: [],
+    date: {},
+    ProjectTags: {},
+    StudyTags: {}
+  }
+  const isHomeButtonClicked = useSelector((state)=>state.workSpaceSaveInfo.projectIconClick)
   const [projectDisplayType, setProjectDisplayType] = useState(projectListDisplayType.Grid);
   const [listOfProjects, setListOfProjects] = useState([]);
   const [searchValue, setSearchValue] = useState("")
@@ -35,13 +46,7 @@ const useProjectManagement = (props) => {
   const [projectRoles, setProjectRoles] = useState("");
   const [applicationRoles, setApplicationRoles] = useState("")
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
-  const [applyFilterData, setApplyFilterData] = useState({
-    users: [],
-    states: [],
-    date: {},
-    ProjectTags: {},
-    StudyTags: {}
-  })
+  const [applyFilterData, setApplyFilterData] = useState(initialFilterState)
   const [selectedTagName, setSelectedTagName] = useState("");
   const verifyingPrivileges = applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_APP_ROLES)
   const searchProjectsChecking = verifyingPrivileges ? Object.keys(projectStatus) : Object.keys(projectStatus).filter((e) => e !== PROJECT_ARCHIVED);
@@ -57,6 +62,17 @@ const useProjectManagement = (props) => {
   const projectDetails = (applyFilterData.ProjectTags === null) ? null : JSON.parse(`{${projectTags.join(",")}}`);
   const projectTagDetails = Object.keys(projectDetails).length > 0 ? projectDetails : null;
   const displayClearAll = ((verifyingPrivileges ? filterStatusDetails !== null : filterStatusDetails !== PROJECT_STATE_VERIFICATION) || filterUserDetails !== null || filterStartDateDetails !== null || filterEndDateDetails !== null || projectTagDetails !== null) ? true : false;
+
+  useEffect(()=>{
+    if(isHomeButtonClicked){
+      setSearchValue("");
+      setIntialDisplay(true);
+      setSearchDisplay(false);
+      setDisplay(false);
+      setApplyFilterData(initialFilterState);
+      dispatch(setProjectIconClick(false));
+    }
+  },[isHomeButtonClicked])
 
   useEffect(() => {
     if (roles?.application.length > 0) {
@@ -139,8 +155,8 @@ const useProjectManagement = (props) => {
   };
 
   const searchProjects = (event, val) => {
-    if (val.length > 0) {
-      setSearchValue(val);
+    const value = val.replace(RemoveDOMElement, "").replace(RemoveMetaChar, '')
+    if (value.length > 0) {
       searchingProjects();
       setIntialDisplay(false);
       setSearchDisplay(true);
@@ -149,6 +165,7 @@ const useProjectManagement = (props) => {
   };
 
   const changeDetector = (e, value) => {
+    setSearchValue(value)
     if (value === '' || value === null) {
       setIntialDisplay(true);
       setSearchDisplay(false);

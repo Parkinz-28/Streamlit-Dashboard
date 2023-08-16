@@ -1,14 +1,18 @@
-import { useState } from "react";
-import { checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, resolveAllParamValues, dispalyNullIndicator, deleteAlias } from './vectorGeneratorUtil';
-import { UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, CLICK_AWAY, ALIAS_START, ALIAS_END, EMPTY_VALUE } from '../../../../core/constants';
-import { useDispatch } from "react-redux";
+import { useState, useEffect } from "react";
+import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, resolveAllParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
+import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, CLICK_AWAY, ALIAS_START, ALIAS_END, EMPTY_VALUE, FLOAT, COMPLEX } from '../../../../core/constants';
+import { useSelector,useDispatch } from "react-redux";
 import { setControlPanelStatus } from "../../useWorkspaceManagementSlice";
-import { isFloatNumber } from "core/utilities/dataModelUtilities";
+import { isFloatNumber, isValidComplexNumber } from "core/utilities/dataModelUtilities";
+import { useTranslation } from 'react-i18next';
+import { taskExecutionStatus } from "core/enums";
 
 const useVectorGenerator = (props) => {
     const dispatch = useDispatch();
-    const proptsInputParameters = getAllParametersNames(props.modelInput);
-    const [vectorGeneratorSource, setVectorGeneratorSource] = useState(JSON.parse(JSON.stringify({ ...props.inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] })) || {});
+    const proptsInputParameters = getAllParametersNames(props.modelInput, 'Name');
+    const proptsInputParameterWithType = getAllParametersNames(props.modelInput, 'NameWithType');
+    const vectorData = sortVectorObject(JSON.parse(JSON.stringify({ ...props.inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] })) || {})
+    const [vectorGeneratorSource, setVectorGeneratorSource] = useState(vectorData);
     const [isPreviewMode, setIsPreviewMode] = useState(false);
     const [vectorValues, setVectorValues] = useState([]);
     const [formErrors, setFormErrors] = useState({});
@@ -20,20 +24,45 @@ const useVectorGenerator = (props) => {
     const [displayPopper, setDisplayPopper] = useState(false);
     const [isFormDirty, setIsFormDirty] = useState(false)
     const [tempDeletebindings, setTempDeletebindings] = useState([]);
+    const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+    const { t } = useTranslation();
+    const workSpaceSliceInfo = useSelector(
+        (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+      );
 
+    useEffect(() => {
+        if (isFormDirty) {
+            window.addEventListener("beforeunload", handleLeavePage);
+        }
+
+        return () => { window.removeEventListener('beforeunload', handleLeavePage); }
+
+    }, [isFormDirty])
+
+    // function to check for dirty and display popup when user tries to refresh page
+    const handleLeavePage = (e) => {
+        var confirmationMessage = t("WorkspaceDirtyWarningMsg");
+        e.returnValue = confirmationMessage;
+        return confirmationMessage;
+    }
     const validateForm = () => {
-        const displayValues = resolveAllParamValues({ ...vectorGeneratorSource }, props.inputMetaData?.aliases)
-        updateAllInputsValidations(displayValues);
+        updateAllInputsValidations(vectorGeneratorSource, props?.inputMetaData?.aliases);
         setIsFormDirty(true);
     }
-
     const onPreviewClick = () => {
-        const displayValues = resolveAllParamValues({ ...vectorGeneratorSource }, props.inputMetaData?.aliases)
+        let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(vectorGeneratorSource))
+        Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
+            const parameterValues = vectorGeneratorSourceCopy[key]?.values;
+            vectorGeneratorSourceCopy[key].values = resolveParamValues(
+                parameterValues,
+                props.inputMetaData.aliases
+            ).map((value) => (value === "--" ? "null" : value));
+        });
         if (isValidForm(formErrors)) {
             setIsPreviewMode(true);
-            const generatedVectorValues = getParameterVectors(displayValues)
+            const generatedVectorValues = getParameterVectors(vectorGeneratorSourceCopy)
             setVectorValues(generatedVectorValues);
-            const hasAnyNullsError = dispalyNullIndicator(displayValues);
+            const hasAnyNullsError = dispalyNullIndicator(vectorGeneratorSourceCopy);
             setHasAnyNulls(hasAnyNullsError)
         }
     }
@@ -55,9 +84,14 @@ const useVectorGenerator = (props) => {
     }
 
     const onOKClick = () => {
+        let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(vectorGeneratorSource))
+        Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
+            const parameterValues = vectorGeneratorSourceCopy[key]?.values;
+            vectorGeneratorSourceCopy[key].values = resolveParamValues(parameterValues, props.inputMetaData.aliases).map((value) => value === '--' ? 'null' : value)
+        });
         if (isValidForm(formErrors)) {
             const updatedAliases = removeTempDeletedBindings(tempDeletebindings);
-            const generatedVectorValues = getParameterVectors(vectorGeneratorSource)
+            const generatedVectorValues = getParameterVectors(vectorGeneratorSourceCopy)
             const updatedInputMetaData = {
                 ...props?.inputMetaData,
                 aliases: updatedAliases,
@@ -69,7 +103,7 @@ const useVectorGenerator = (props) => {
             props.setInputMetaData(updatedInputMetaData);
             props.setVectorResults(generatedVectorValues);
             props.handleShowHideVectorGenerator(false);
-            if (isFormDirty) {
+            if (isFormDirty && (generatedVectorValues.length || props.executionStatus === taskExecutionStatus.Draft)) {
                 handleIsDirty();
             }
         }
@@ -81,57 +115,127 @@ const useVectorGenerator = (props) => {
     }
 
     const onCloseVectorGenerator = (flag) => {
-        props.handleShowHideVectorGenerator(flag);
+        if (isFormDirty) {
+            setOpenConfirmationModal(true)
+        }
+        else {
+            props.handleShowHideVectorGenerator(flag);
+        }
+    }
+
+    const getGroupAndParameterNames = (label) => {
+        let outputValues = {}
+        Object.entries(props.modelInput).forEach(([groupName,groupValues])=>{
+            Object.entries(groupValues).forEach(([parameterName,parameterValues])=>{
+                if(parameterValues?.displayName === label){
+                    outputValues.group = groupName;
+                    outputValues.parameter = parameterName;
+                }
+            })
+        })
+        return outputValues
     }
 
     const onAddParameter = () => {
         const hasInvalidParam = hasAnyInvalidPrameters(vectorGeneratorSource)
         if (!hasInvalidParam) {
             const firstParameter = getNewParameters(proptsInputParameters, vectorGeneratorSource)[0]
-            setVectorGeneratorSource((prevState) => { return { ...prevState, [firstParameter.label]: [''] } })
+            const groupAndParameterNames = getGroupAndParameterNames(firstParameter?.label);
+            const orderNumbers = Object.values(vectorGeneratorSource).map(e => parseInt(e.order))
+            setVectorGeneratorSource((prevState) => {
+                return {
+                    ...prevState,
+                    [firstParameter.label]: {
+                        values: [""],
+                        order: orderNumbers.length === 0 ? 1 : +Math.max(...orderNumbers) + 1,
+                        ...groupAndParameterNames
+                    },
+                };
+            });
         }
         setIsFormDirty(true);
     }
 
     const onRemoveParameter = (parameterName) => {
+        if (props.inputMetaData.aliases) {
+          const allBindings = Object.values(props.inputMetaData.aliases);
+          let allSourceIdArray = [];
+          allBindings.filter((data) =>
+            data?.bindingKey === parameterName
+              ? allSourceIdArray.push(data?.sourceNodeId)
+              : null
+          );
+          workSpaceSliceInfo.deleteEdgesFunction(allSourceIdArray);
+        }
         setVectorGeneratorSource((prevState) => { delete prevState[parameterName]; return { ...prevState } })
         validateForm();
     }
 
     const onAddParameterInput = (parameterName) => {
         let parameterValues = vectorGeneratorSource[parameterName];
-        parameterValues.push('');
+        parameterValues?.values?.push('');
         setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
         setIsFormDirty(true);
     }
 
-    const onParameterInputValueChange = (evt, parameterName, index) => {
-        if (isNaN(evt.target.value))
-            return;
+    const onRemoveParameterInput = (parameterName, index) => {
         let parameterValues = vectorGeneratorSource[parameterName];
-        if (parameterValues[index].toString() !== evt.target.value.toString() || evt.target.value.toString() === EMPTY_VALUE) {
-            parameterValues[index] = evt.target.value;
-            setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
-            validateForm();
+        parameterValues?.values.splice(index, 1);
+        setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
+        setIsFormDirty(true);
+        validateForm();
+    }
+
+    const onParameterInputValueChange = (evt, parameterName, index, eventType = '') => {
+        let parameterValues = vectorGeneratorSource[parameterName];
+        if (!eventType) {
+            parameterValues.values[index] = evt.target.value;
+        } else {
+            parameterValues.values[index] = isNaN(evt.target.value) ? evt.target.value.toString().trim() : evt.target.value;
         }
+        setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } });
+        validateForm();
     }
 
     const onLastParameterChange = (selectedParameter) => {
         const Names = Object.keys(vectorGeneratorSource);
+        const parameterType = getParameterType(selectedParameter.id);
         const lastParameterName = Names[Names.length - 1];
         const lastParameterValues = vectorGeneratorSource[lastParameterName];
+        const groupAndParameterNames = getGroupAndParameterNames(selectedParameter?.label);
+        for (let i = 0; i < lastParameterValues?.values.length; i++) {
+            if (lastParameterValues?.values[i]?.toString()?.includes('[[') && parameterType !== FLOAT) {
+                lastParameterValues.values[i] = '';
+            }
+        }
+        lastParameterValues.group = groupAndParameterNames?.group;
+        lastParameterValues.parameter = groupAndParameterNames?.parameter;
         delete vectorGeneratorSource[lastParameterName];
-        setVectorGeneratorSource((prevState) => { return { ...prevState, [selectedParameter?.label]: lastParameterValues } })
+        vectorGeneratorSource[selectedParameter?.label] = lastParameterValues;
+        setVectorGeneratorSource((prevState) => { return { ...prevState, [selectedParameter?.label]: lastParameterValues } });
+        updateAllInputsValidations(vectorGeneratorSource, props.inputMetaData.aliases);
         setIsFormDirty(true);
     }
 
-    const updateAllInputsValidations = (vectorgeneratorSource) => {
+    const getParameterType = (parameterName) => {
+        let paramterType = FLOAT;
+        let parameterTypeObj = proptsInputParameterWithType.filter((item) => {
+            return item.name === parameterName
+        });
+        if (parameterTypeObj.length) {
+            paramterType = parameterTypeObj[0].type;
+        }
+        return paramterType;
+    }
+
+    const updateAllInputsValidations = (vectorgeneratorSource, aliases) => {
         let formErrors = {};
         let parameterValuseErrors = {};
         Object.keys(vectorgeneratorSource).forEach((key, index) => {
             let tempArray = [];
             let tempInvalidNumArray = [];
-            const parameter = vectorgeneratorSource[key];
+            const parameter = vectorgeneratorSource[key]?.values;
+            const parameterType = getParameterType(key);
             for (let i = 0; i < parameter?.length; i++) {
                 if (parameter[i] === '') {
                     formErrors[key] = INVALID_INPUT;
@@ -139,7 +243,20 @@ const useVectorGenerator = (props) => {
                     parameterValuseErrors[key] = tempArray;
                 }
                 else {
-                    if (!isFloatNumber(parameter[i])) {
+                    /**
+                     * if condition for checking MCT to should be removed in future and handled in datamodel
+                     * Bug ids #28117 & #28134
+                     */
+                    if (parameterType == FLOAT && !isFloatNumber(parameter[i], true) && !parameter[i].toString().includes('[[')) {
+                        formErrors[key] = INVALID_NUMBER;
+                        tempInvalidNumArray.push(i);
+                        parameterValuseErrors[key] = tempInvalidNumArray;
+                    }
+                    /**
+                     * if condition for checking MCT to should be removed in future and handled in datamodel
+                     * Bug ids #28117 & #28134
+                     */
+                    if (parameterType == COMPLEX && !isValidComplexNumber(parameter[i], true)) {
                         formErrors[key] = INVALID_NUMBER;
                         tempInvalidNumArray.push(i);
                         parameterValuseErrors[key] = tempInvalidNumArray;
@@ -147,9 +264,30 @@ const useVectorGenerator = (props) => {
                 }
             }
             if (formErrors[key] !== INVALID_INPUT && formErrors[key] !== INVALID_NUMBER) {
-                let duplicatesArray = checkDuplicateValidations(parameter);
+                let duplicatesArray = hasAnyDuplicateEntries(parameter, aliases);
                 if (duplicatesArray.length > 0) {
-                    formErrors[key] = VECTOR_VALUE_UNIQUE;
+                    const parameter = vectorgeneratorSource[key];
+                    let isDataBindingValue = false
+                    if (parameter.toString().includes(ALIAS_START)) {
+                        const value = parameter.map((paramValue) => {
+                            if (paramValue.toString().includes(ALIAS_START)) {
+                                return getAliasesData(paramValue.replace(ALIAS_START, "").replace(ALIAS_END, ""), props.inputMetaData)
+                            } else return paramValue
+                        })
+                        for (let i = 0; i < parameter.length; i++) {
+                            for (let j = i + 1; j < parameter.length; j++) {
+                                if (typeof value[j] === "object" && value[i].sourceNodeId === value[j].sourceNodeId && value[i].path === value[j].path) {
+                                    isDataBindingValue = true;
+                                    break
+                                }
+                            }
+                        }
+                    }
+                    if (isDataBindingValue) {
+                        formErrors[key] = BINDING_UNIQUE_VECTOR_VALUE
+                    } else {
+                        formErrors[key] = VECTOR_VALUE_UNIQUE;
+                    }
                     parameterValuseErrors[key] = duplicatesArray;
                 }
             }
@@ -158,6 +296,100 @@ const useVectorGenerator = (props) => {
         setparameterValuseErrors(parameterValuseErrors);
         return formErrors;
     }
+
+    const hasAnyDuplicateEntries = (parameterValues, aliases) => {
+        const duplicateIndexes = [];
+
+        parameterValues.forEach((paramValue, paramindex) => {
+            const isBinding = paramValue.toString().includes('[[');
+            if (isBinding) {
+                const currentaliasKey = extractAliasKey(paramValue);
+                const BindingValue = aliases[currentaliasKey].sourceValue;
+                const CurrentBindingPath = aliases[currentaliasKey].sourceNodeId + '.' + aliases[currentaliasKey].path
+                if (BindingValue === '--' || BindingValue === '') {
+                    const allOtherBindings = parameterValues.filter((param) => param != paramValue && param.toString().includes('[['));
+                    let foundDuplicate = false;
+                    const allParameterPaths = allOtherBindings.map((otherparameterExpression) => {
+                        const aliasKey1 = extractAliasKey(otherparameterExpression);
+                        const otherBindingPath = aliases[aliasKey1].sourceNodeId + '.' + aliases[aliasKey1].path
+                        if (otherBindingPath === CurrentBindingPath) {
+                            duplicateIndexes.push(parameterValues.indexOf(otherparameterExpression))
+                            foundDuplicate = true;
+                        }
+                    })
+                    if (foundDuplicate) {
+                        duplicateIndexes.push(paramindex)
+                    }
+                }
+                // commenting the below code since the validation for binded values should not happen for now
+                // in future we can make use of below code if the validation is required
+
+                else {
+                    parameterValues.forEach((otherparameter, otherparamindex) => {
+                        if (otherparamindex != paramindex) {
+                            let foundDuplicate = false;
+                            const isBinding = otherparameter.toString().includes('[[');
+                            if (isBinding) {
+                                const bindingValues = parameterValues.filter((param) => param != paramValue && param.toString().includes('[['));
+                                const allParameterPaths = bindingValues.map((otherparameterExpression) => {
+                                    const aliasKey3 = extractAliasKey(otherparameterExpression);
+                                    const otherBindingPath = aliases[aliasKey3].sourceNodeId + '.' + aliases[aliasKey3].path
+                                    if (otherBindingPath === CurrentBindingPath) {
+                                        duplicateIndexes.push(parameterValues.indexOf(otherparameterExpression))
+                                        foundDuplicate = true;
+                                    }
+                                })
+                                // const bindingValues = parameterValues.filter((param) => param != paramValue && param.toString().includes('[['));
+                                // const aliasKey3 = extractAliasKey(otherparameter);
+                                // const boundedValuePath = aliases[aliasKey3].sourceNodeId + '.' + aliases[aliasKey3].path
+                                // const aliasValue = aliases[aliasKey3].sourceValue;
+                                // if (aliasValue === BindingValue) {
+                                //     duplicateIndexes.push(otherparamindex);
+                                //     foundDuplicate = true;
+                                // }
+                            }
+                            // if (!isBinding) {
+                            //     if (otherparameter === BindingValue) {
+                            //         duplicateIndexes.push(otherparamindex);
+                            //         foundDuplicate = true;
+                            //     }
+                            // }
+                            if (foundDuplicate) {
+                                duplicateIndexes.push(paramindex);
+                            }
+                        }
+                    })
+                }
+            }
+            else {
+                let foundDuplicate = false;
+                parameterValues.forEach((otherparameter, otherparamindex) => {
+                    let currentvalue = otherparameter;
+                    if (otherparamindex != paramindex) {
+                        // commenting the below code since the validation for binded values should not happen for now
+                        // in future we can make use of below code if the validation is required
+
+                        // const isBinding = otherparameter.toString().includes('[[');
+                        // if (isBinding) {
+                        //     const currentaliasKey = extractAliasKey(otherparameter); // V1
+                        //     currentvalue = aliases[currentaliasKey].sourceValue;
+                        // }
+                        if (parseFloat(currentvalue.toString()) === parseFloat(paramValue.toString())) {
+                            duplicateIndexes.push(otherparamindex);
+                            foundDuplicate = true;
+                        }
+                    }
+                })
+                if (foundDuplicate) {
+                    duplicateIndexes.push(paramindex);
+                }
+            }
+
+        })
+        return duplicateIndexes;
+    }
+
+
 
     const handleSnackClose = (event, reason) => {
         if (reason === CLICK_AWAY) return;
@@ -194,10 +426,31 @@ const useVectorGenerator = (props) => {
 
     const deleteDataBinding = (parameterName, index, parameterValue) => {
         let parameterValues = vectorGeneratorSource[parameterName];
-        parameterValues[index] = '';
+        parameterValues.values[index] = '';
         tempDeletebindings.push(parameterValue);
         setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
         validateForm();
+    }
+
+    const handleDirtyCheckConfirmation = () => {
+        let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(vectorData))
+        Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
+            const parameterValues = vectorGeneratorSourceCopy[key]?.values;
+            vectorGeneratorSourceCopy[key].values = resolveParamValues(parameterValues, props.inputMetaData.aliases).map((value) => value === '--' ? 'null' : value)
+        });
+        const generatedVectorValues = getParameterVectors(vectorGeneratorSourceCopy)
+        const updatedInputMetaData = {
+            ...props?.inputMetaData,
+            vectorGeneratorSource: {
+                ...props?.inputMetaData?.vectorGeneratorSource,
+                [DEFAULTVECTORTABNAME]: vectorData
+            }
+        }
+        props.setInputMetaData(updatedInputMetaData);
+        props.setVectorResults(generatedVectorValues);
+        props.handleShowHideVectorGenerator(false);
+        setIsFormDirty(false);
+        workSpaceSliceInfo.getEdgesFromStorage()
     }
 
     return {
@@ -207,6 +460,7 @@ const useVectorGenerator = (props) => {
         onLastParameterChange,
         onAddParameter,
         onAddParameterInput,
+        onRemoveParameterInput,
         onParameterInputValueChange,
         onRemoveParameter,
         onPreviewClick,
@@ -227,7 +481,12 @@ const useVectorGenerator = (props) => {
         setDisplayPopper,
         deleteDataBinding,
         isFormDirty,
-        setIsFormDirty
+        setIsFormDirty,
+        updateAllInputsValidations,
+        proptsInputParameterWithType,
+        openConfirmationModal,
+        setOpenConfirmationModal,
+        handleDirtyCheckConfirmation
     };
 };
 

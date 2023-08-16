@@ -1,5 +1,5 @@
 import { HvAvatar, HvLoading } from "@hitachivantara/uikit-react-core";
-import useProfilePic from "./useProfilePic"
+import useProfilePic from "./useProfilePic";
 import { makeStyles, useTheme } from "@mui/styles";
 import PropTypes from "prop-types";
 
@@ -7,8 +7,8 @@ const useStyles = makeStyles((theme) => ({
   // Added width and height to match HvAvatar
   loaderWrapper: {
     width: "40px",
-    height: "40px"
-  }
+    height: "40px",
+  },
 }));
 
 const ProfilePic = (props) => {
@@ -17,23 +17,34 @@ const ProfilePic = (props) => {
   const getStatusIcon = (props) => {
     const origin_name_char = props["given_name"]?.charAt(0).toUpperCase();
     const last_name_char = props["family_name"]?.charAt(0).toUpperCase();
-    return (origin_name_char + last_name_char)
+    return origin_name_char + last_name_char;
   };
   return (
     <>
-      {!loading ? image ? <HvAvatar src={image} size={props.size} backgroundColor={props.bgColor}/> :
-        <HvAvatar backgroundColor={props.bgColor} size={props.size}>
-          {getStatusIcon(props.value)}
-        </HvAvatar> : <HvLoading small className={classes.loaderWrapper}/>}
+      {!loading ? (
+        image ? (
+          <HvAvatar
+            src={image}
+            size={props.size}
+            backgroundColor={props.bgColor}
+          />
+        ) : (
+          <HvAvatar backgroundColor={props.bgColor} size={props.size}>
+            {getStatusIcon(props.value)}
+          </HvAvatar>
+        )
+      ) : (
+        <HvLoading small className={classes.loaderWrapper} />
+      )}
     </>
   );
 };
 ProfilePic.propTypes = {
   size: PropTypes.string,
   bgColor: PropTypes.string,
-}
+};
 ProfilePic.defaultProps = {
   size: "SM",
-  bgColor: "acce1"
-}
-export default ProfilePic; 
+  bgColor: "acce1",
+};
+export default ProfilePic;

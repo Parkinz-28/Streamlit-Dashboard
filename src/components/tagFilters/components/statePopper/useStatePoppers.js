@@ -6,18 +6,18 @@ function useStatePoppers({ setShowContextMenu, applyFilterData, setApplyFilterDa
   const [temporaryArray, setTemporaryArray] = useState(applyFilterData.states.length === 0 ? placeHolder : applyFilterData.states)
 
   const stateClearData = () => {
-      setTemporaryArray([...placeHolder])
-  }
-    
-  const stateApplyFilter = () => {
-  setApplyFilterData({ ...applyFilterData, states: temporaryArray });
-  setAnchorEl(null);
-  setShowContextMenu(false);
-  setApplyHandler(false);
-  setFilterGroupOpen(false)
+    setTemporaryArray([...placeHolder])
   }
 
-  return{
+  const stateApplyFilter = () => {
+    setApplyFilterData({ ...applyFilterData, states: temporaryArray });
+    setAnchorEl(null);
+    setShowContextMenu(false);
+    setApplyHandler(false);
+    setFilterGroupOpen(false)
+  }
+
+  return {
     stateClearData,
     stateApplyFilter,
     temporaryArray,

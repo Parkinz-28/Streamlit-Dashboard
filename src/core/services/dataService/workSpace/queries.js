@@ -22,38 +22,43 @@ export const GET_PROJECT_SELECTED_STUDIES = gql`
 `;
 
 export const GET_RESOURCE_BY_STUDYID = gql`
-query GetGroupTasksByStudyId($study_id: Int!){
-  study_resource_group(order_by:{order_by : asc }
-  where: { study_id: { _eq: $study_id } }){
-     name
-     study_resource_group_id
-      tasks{
+query GetAllTaskGroups($study_id: Int!) {
+  view_study_groups(where: {study_id: {_eq: $study_id}}) {
+    study_resource_group_id
+    name
+    tasks (order_by: {task_name: asc}) {
+      task_type
+      description
       task_id
       task_name
-      description
+      study_resource_group_id
+      task_name
+      source_study_id
       version
-      task_status
-      task_type
     }
   }
 }`;
 
 export const GET_WORKSPACE_DETAIL = gql`
-query GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,
-  $stageName:String!) {
-  workspace(where:{_and:[{project_id:{_eq:$projectid}},
-    {study_id:{_eq:$studyid}},{stage_name:{_ilike:$stageName}}]})
-    {
+  mutation GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,$stageName:String!, $version:String!) {
+    get_specific_or_latest_workspace_version: get_specific_or_latest_workspace_version_details(args: {projectid: $projectid, stagename: $stageName, studyid: $studyid, version: $version}) {
       workspace_id,
       workspace_jsonb,
-      project{
+      is_published
+      project {
         project_name
         short_name
       }
+      version_num
     }
-  }`
+    allversions: get_workspace_versions(args: {projectid: $projectid, stagename: $stageName, studyid: $studyid}) {
+      version_num,
+      display_name,
+      current_status
+    }
+}`
 
-  export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
+export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
      $objects: get_task_instance_data_args!)
     {
      get_task_instance_data(args: $objects)
@@ -64,11 +69,29 @@ query GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,
     in_jsonb
      out_jsonb
      in_metadata
+     default_value
      is_vector_validation
      }
   }`
 
-  export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
+export const GET_EDIT_TASK_DETAILS = gql`query GetTaskInstanceData(
+  $objects: get_task_instance_data_args!, $path : String!)
+  {
+    get_task_instance_data(args: $objects)
+    {
+      current_status
+      prev_execution_out_jsonb
+      prev_execution_status
+      in_jsonb
+      out_jsonb
+      in_metadata
+      default_value
+      is_vector_validation
+      paramName: out_jsonb(path: $path)
+    }
+}` 
+
+export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
      $objects: get_task_instance_data_args!)
     {
      get_task_instance_data(args: $objects)
@@ -96,5 +119,83 @@ query GetProjectNames($project_id:Int!) {
     project_name
     short_name
     status
+  }
+}`
+
+export const GET_INTEGRATOR = gql`
+query GetIntegrators($workspaceid: Int!) {
+  fn_list_of_available_study_integrator(args: {workspaceid: $workspaceid}) {
+    study_name
+    study_id
+    version_num
+    is_latest
+    release_notes
+    already_pulled
+    output_status
+  }
+}`
+
+export const GET_SPECIFIC_INTEGRATOR = gql`
+query GetIntegrators($workspaceid: Int!, $sourcestudyid: Int!) {
+  fn_list_of_available_study_integrator(args: {workspaceid: $workspaceid, sourcestudyid: $sourcestudyid}) {
+    study_name
+    study_id
+    version_num
+    is_latest
+    release_notes
+    already_pulled
+    output_status
+  }
+}`
+
+export const GET_INTEGRATOR_DATA = gql`
+query GetIntegratorData($source_study_id:Int!,$targetworkspaceid:Int! ) {
+  get_integrator_instance_data(args: {sourcestudyid: $source_study_id, targetworkspaceid: $targetworkspaceid}) {
+    current_status
+    pulled_jsonb
+    pulled_metadata
+    pulled_output_status
+    pulled_release_notes
+    pulled_version_num
+    source_study_name
+    source_study_id
+  }
+}`;
+
+export const GET_AGGREGATOR_DATA = gql`
+query GetAggregatorData($workspace_id: Int!) {
+  get_task_instance_data: get_aggregator_instance_data(args: { workspaceid: $workspace_id }) {
+    is_vector_validation
+    output_status
+    release_notes
+    study_id
+    publish_output_jsonb
+    publish_output_metadata
+    is_current_published
+  }
+}`
+
+export const PREDEFINED_LIPL_SIPL_LIST = gql`
+query GetPredefineLiplExpression($task_id:Int!) {
+  predefined_expression(where: {task_id: {_eq: $task_id}})
+  {
+    param_name
+    expression_val
+  }
+}`
+
+export const CHECK_DEVIATION = gql`
+query IsLocalDataOutdated($workspace_id: Int!) {
+  fn_check_study_stage_outdated(args: {workspaceid: $workspace_id}) {
+    is_study_outdated
+  }
+}`
+
+export const GET_PREDEFINED_VARIABLES = gql`query GetPredefineVariables($task_id: _int4!) {
+  predefined_variables:fn_get_predefined_variable_list(args: {taskid: $task_id}) {
+    variable
+  }
+  master_list_variables:fn_get_predefined_master_list{
+    variable
   }
 }`

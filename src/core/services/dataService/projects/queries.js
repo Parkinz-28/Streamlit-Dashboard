@@ -9,7 +9,6 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
     created_at
     updated_at
     status
-    previous_status,
     selected_studies,
     project_stations {
       station_id
@@ -41,7 +40,6 @@ query MyQuery($userid: uuid!) {
       project_name
       short_name
       status
-      previous_status
       selected_studies
       created_at
       updated_at
@@ -72,7 +70,6 @@ query GetProjectByShortNameAndProjectName($projectName: String!,
     created_at
     updated_at
     status
-    previous_status
     selected_studies
     project_stations {
       station_id

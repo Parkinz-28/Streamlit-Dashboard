@@ -6,21 +6,25 @@ import { useMsal } from "@azure/msal-react";
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
-import { setProjectIconClick, setWorkSpaceMsg } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
+import { setProjectIconClick } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { useLazyQuery, useQuery } from "@apollo/client";
-import { GET_PROJECT_SELECTED_STUDIES, GET_WORKSPACE_DETAIL, GET_PROJECT_NAME } from "../../core/services/dataService/workSpace/queries";
-import { CLICK_AWAY, SUCCESS, ERROR } from "../../core/constants";
+import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "../../core/services/dataService/workSpace/queries";
+import { CLICK_AWAY, EVENTS, SESSION_EXPIRY_DURATION } from "../../core/constants";
 import { useTranslation } from "react-i18next";
 import { workspaceStageType } from "../../core/enums";
+import { minutesDiff } from "core/utilities/dateFormatUtilities";
+import { setLogOutState } from "app/appSlice";
+import { closeSnackBar } from "components/snackBar/store/snackBarSlice";
+
 const useAppBar = () => {
   const { t } = useTranslation();
   const location = useLocation();
   const Navigate = useNavigate();
   const { instance } = useMsal();
-  const userDetails = instance.getActiveAccount();
-  const userNameInfo = userDetails?.name.split(' ');
-  const given_name = userNameInfo[0];
-  const family_name = userNameInfo[1];
+  const userDetails = instance?.getActiveAccount();
+  const userNameInfo = userDetails?.name?.split(' ');
+  const given_name = userNameInfo[0] ? userNameInfo[0] : "";
+  const family_name = userNameInfo[1] ? userNameInfo[1] : "";
   const value = { user_id: userDetails?.idTokenClaims?.oid, given_name: given_name, family_name: family_name };
   const userInfo = { 'value': value, 'name': userDetails?.name, 'userName': userDetails?.username }
   const [anchorEl, setAnchorEl] = useState(null);
@@ -30,49 +34,53 @@ const useAppBar = () => {
   const isWorkspacePage = param[1] === ROUTECONTANT.WORKSPACE ? true : false
   const [getProjectNameInWorkspace] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const dispatch = useDispatch();
-  const [openSnack, setOpenSnack] = useState(false);
-  const [snackMessage, setSnackMessage] = useState("");
-  const [variant, setVariant] = useState("default");
   const [projectDetail, setProjectName] = useState();
+  const [openCloseConfirmationDialog, setOpenCloseConfirmationDialog] = useState(false);
+
+  const snackBarState = useSelector((store) => store.snackBarStore);
+
   const { data: selectedStudies, loading: studiesLoading } = useQuery(GET_PROJECT_SELECTED_STUDIES, {
     variables: {
       project_id: param[2]
     }
   });
+
+  let currentTime = new Date();
+  let logOutTimer = currentTime;
+  const resetTimer = () => {
+    currentTime = new Date();
+    logOutTimer = new Date();
+  }
+
+  EVENTS.forEach(function(name) {
+  document.addEventListener(name, resetTimer, true);
+  });
+  
+  setInterval(() => {
+    currentTime = new Date();
+    if (minutesDiff(currentTime, logOutTimer) >= SESSION_EXPIRY_DURATION) {
+      dispatch(setLogOutState(true))
+      onLogout();
+    }
+  }, 1000);
   /**
    * Redirect to home page
    */
-  useEffect(() => {
-    if (workSpaceSliceInfo.showWorkSpaceMsg) {
-      setOpenSnack(true);
-      if (workSpaceSliceInfo.variant === SUCCESS) {
-        setVariant(SUCCESS);
-      }
-      if (workSpaceSliceInfo.variant === ERROR) {
-        setVariant(ERROR);
-      }
-      setSnackMessage(workSpaceSliceInfo.workSpaceMsg);
-    }
-  }, [workSpaceSliceInfo.showWorkSpaceMsg])
 
   const onHome = () => {
     setProjectNav(true);
-    if (!workSpaceSliceInfo.isWorkSpaceSavedOrNot && !workSpaceSliceInfo.isControlPanelChangesSaved) {
-      dispatch(setProjectIconClick(true));
-    }
-    else if(workSpaceSliceInfo.isControlPanelChangesSaved) {
-      dispatch(setProjectIconClick(true));
-    } 
-    else {
-        Navigate(`/${ROUTECONTANT.PROJECT}`)      
+    dispatch(setProjectIconClick(true));
+    if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot && !workSpaceSliceInfo.isControlPanelChangesSaved) || workSpaceSliceInfo.isControlPanelChangesSaved) {
+      return
+    } else {
+      Navigate(`/${ROUTECONTANT.PROJECT}`)
     }
     document.title = t('Gridstar');
   };
 
   const handleSnackClose = (event, reason) => {
     if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-    dispatch(setWorkSpaceMsg({ workSpaceMsg: '', showWorkSpaceMsg: false, variant: '' }));
+    dispatch(closeSnackBar());
   };
   useEffect(() => {
     let param = location.pathname.split('/');
@@ -110,10 +118,17 @@ const useAppBar = () => {
 
   }, [studiesLoading, selectedStudies]);
   useEffect(() => {
-    if(projectDetail?.project_name && param[1] === ROUTECONTANT.WORKSPACE && (param[3] === workspaceStageType.EXPERT_GROUP || param[3] === workspaceStageType.TENDER || param[3] === workspaceStageType.EXECUTION)){
-      document.title = `${t('Gridstar')} - ${projectDetail?.project_name}` 
+    if (projectDetail?.project_name && param[1] === ROUTECONTANT.WORKSPACE && (param[3] === workspaceStageType.EXPERT_GROUP || param[3] === workspaceStageType.TENDER || param[3] === workspaceStageType.EXECUTION)) {
+      document.title = `${t('Gridstar')} - ${projectDetail?.project_name}`
     }
-  },[projectDetail?.project_name]);
+  }, [projectDetail?.project_name]);
+
+  // useEffect to dispatch setLogOutState as false i.e.,isLoggingOutInfo(state) 
+  useEffect(() => {
+    if(!openCloseConfirmationDialog) {
+    dispatch(setLogOutState(false));
+    }
+  }, [openCloseConfirmationDialog])
   /**
    * Redirect to study managment page
    */
@@ -122,6 +137,16 @@ const useAppBar = () => {
     Navigate(`/${ROUTECONTANT.STUDY}`);
   }
 
+  // function to handle dirty check on click of Logout button
+  const redirectToLogout = () => {
+    if(!workSpaceSliceInfo.isWorkSpaceSavedOrNot || workSpaceSliceInfo.isControlPanelChangesSaved) {
+      setOpenCloseConfirmationDialog(true);
+      dispatch(setLogOutState(true));
+    }
+    else {
+      onLogout()
+    }
+  }
   const onLogout = () => {
     handleLogout(instance);
     Navigate(`/${ROUTECONTANT.LOGIN}`);
@@ -138,7 +163,7 @@ const useAppBar = () => {
     setProjectNav(false);
     Navigate(`/${ROUTECONTANT.ROLE}`)
   };
-  return {variant, snackMessage, openSnack, handleSnackClose, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo, projectDetail}
+  return { redirectToLogout, openCloseConfirmationDialog, setOpenCloseConfirmationDialog, snackBarState, handleSnackClose, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo, projectDetail }
 };
 
 export default useAppBar;

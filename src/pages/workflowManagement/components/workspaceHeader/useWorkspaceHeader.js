@@ -3,11 +3,16 @@ import { useQuery } from "@apollo/client";
 import { GET_ALL_PROJECTS_STAGES } from "../../../../core/services/dataService/workSpace/queries";
 import { useEffect, useState } from "react";
 import ROUTECONTANT from "../../../../core/routeConstants";
-import { STAGE, STUDY } from "../../../../core/constants";
-import { useSelector } from 'react-redux';
+import { STAGE, STUDY, DROPDOWN_VERSION } from "../../../../core/constants";
+import { useSelector, useDispatch } from 'react-redux';
+import { setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "../../useWorkspaceManagementSlice"
+import { useTranslation } from 'react-i18next';
+
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
   const { urlProjectId, studyShortName, projectStage } = useParams();
+  const dispatch = useDispatch();
+  const { t } = useTranslation();
   let navigate = useNavigate();
   const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
   const stages = [];
@@ -23,8 +28,18 @@ const useWorkspaceHeader = (props) => {
   }, [props.selectedStudies]);
 
   const handleStudyTabsChange = (e, data, index) => {
-    props.setShowPaneContext(false)
-    if(props.isDirty=== true) {
+    props.setShowPaneContext(false);
+    if (props.isDirty === true) {
+      props.handleConfirmationModal();
+      props.setClicked(prevState => ({
+        ...props.initialClickedData,
+        isStudyClicked: true
+      }));
+      if (data?.study_id !== props.studyId) {
+        props.setStudy(data);
+      }
+    }
+    else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
       props.handleConfirmationModal();
       props.setClicked(prevState => ({
         ...props.initialClickedData,
@@ -41,13 +56,13 @@ const useWorkspaceHeader = (props) => {
         props.setStudy(data);
         if (!props.saveButton) {
           if (data?.study_id !== props.studyId) {
-            props.studyOrStageChange(STUDY);
+            props.headerChangeHandler(STUDY);
             props.setIndex(index)
           }
-        }  else {
+        } else {
           props.setSelection(index)
           props.setStudyId(data.study_id);
-          navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${data.short_name}`)
+          navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${data.short_name}/V${workSpaceSliceInfo?.majorVersion}`)
         }
       }
     }
@@ -57,7 +72,7 @@ const useWorkspaceHeader = (props) => {
   const handleStageChange = (selection) => {
     props.setShowPaneContext(false)
     workSpaceSliceInfo.setTaskNodeFunc();
-    if(props.isDirty=== true) {
+    if (props.isDirty === true) {
       props.handleConfirmationModal();
       props.setClicked(prevState => ({
         ...props.initialClickedData,
@@ -65,16 +80,26 @@ const useWorkspaceHeader = (props) => {
       }));
       if (props.stage !== selection.data) {
         props.setTempStage(selection.data);
-        props.studyOrStageChange(STAGE);
+        props.headerChangeHandler(STAGE);
+      }
+    }
+    else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
+      props.handleConfirmationModal();
+      props.setClicked(prevState => ({
+        ...props.initialClickedData,
+        isStageClicked: true
+      }));
+      if (props.stage !== selection.data) {
+        props.setTempStage(selection.data);
+        props.headerChangeHandler(STAGE);
       }
     }
     else {
       stages.map(obj => selection.label === obj.label);
-      props.setStage(selection.data);
       if (!props.saveButton) {
         if (props.stage !== selection.data) {
           props.setTempStage(selection.data);
-          props.studyOrStageChange(STAGE);
+          props.headerChangeHandler(STAGE);
         }
       } else {
         props.setStage(selection.data);
@@ -82,10 +107,9 @@ const useWorkspaceHeader = (props) => {
       }
       props.setOpenDrawer(false);
       props.setPanel(false);
-      navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}/${studyShortName}`)
+      navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
     }
-    }
-    
+  }
 
   stageData?.project_stage.map((data) => {
     stages.push({
@@ -95,6 +119,31 @@ const useWorkspaceHeader = (props) => {
     });
   });
 
-  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName };
+  const handleVersionCreation = () => {
+    props.setShowPaneContext(false);
+    if (!props.saveButton || props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) {
+      props.headerChangeHandler(DROPDOWN_VERSION, true);
+    } else {
+      dispatch(setShowVersionPopup(true));
+    }
+  }
+
+  const handleVersionChange = (selectedVersion) => {
+    if (selectedVersion === undefined || selectedVersion === null || workSpaceSliceInfo?.majorVersion === selectedVersion?.version) {
+      return;
+    } else {
+      props.setShowPaneContext(false);
+      if (!props.saveButton || props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) {
+        props.headerChangeHandler(t("newVersion"), selectedVersion?.version);
+      } else {
+        dispatch(setSelectedDropdownVersion(selectedVersion?.version));
+        dispatch(setMajorVersion(selectedVersion?.version));
+        props.setPanel(false);
+        props.setSearchParams({});
+      }
+    }
+  };
+
+  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName, handleVersionCreation, workSpaceSliceInfo, handleVersionChange };
 }
 export default useWorkspaceHeader;

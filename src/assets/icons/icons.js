@@ -60,6 +60,22 @@ import BindTitle from "./Bind-title.svg";
 import Duplicate from "./Duplicate.svg";
 import AtTheRate from "./AtTheRate.svg";
 import List from "./Shape.svg";
+import Integrator from "./integrator.svg";
+import FormulaIcon from "./FormulaIcon.svg";
+import NoVariable from "./NoVariable.svg";
+import CorrectIcon from "./CorrectIcon.svg";
+import ErrorIcon from "./ErrorIcon.svg";
+import FormulaIconExecuted from "./FormulaIconExecuted.svg";
+import Table from "./Table.svg";
+import FormulaIconDisabled from "./FormulaIconDisabled.svg";
+import BlueArresterTable from "./BlueArresterTable.svg";
+import AggNode from "./AggNode.svg";
+import IntNode from "./IntNode.svg";
+import Published from "./Published.svg";
+import Preview from "./Preview.svg";
+import WelcomIcon from "./WelcomIcon.svg";
+import HitachiNext from "./HitachiNext.svg";
+import LoginImage from "./LoginImage.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -123,5 +139,21 @@ export const ICONS = {
   BINDTITLE: BindTitle,
   DUPLICATE: Duplicate,
   ATTHERATE: AtTheRate,
-  LIST: List
+  LIST: List,
+  INTEGRATOR: Integrator,
+  FORMULAICON: FormulaIcon,
+  NOVARIABLE: NoVariable,
+  CORRECTICON: CorrectIcon,
+  ERRORICON: ErrorIcon,
+  FORMULAICONEXECUTED: FormulaIconExecuted,
+  TABLE:Table,
+  FormulaIconDisabled:FormulaIconDisabled,
+  BLUEARRESTERTABLE: BlueArresterTable,
+  AGGNODE: AggNode,
+  INTNODE: IntNode,
+  PUBLISHED: Published,
+  PREVIEW: Preview,
+  WELCOMICON: WelcomIcon,
+  HITACHINEXT: HitachiNext,
+  LOGINIMAGE: LoginImage,
 };

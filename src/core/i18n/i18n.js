@@ -4,25 +4,25 @@ import translationEN from './locales/en/translation.json';
 
 // the translations
 const resources = {
-    en: {
-      translation: translationEN
-    }
-  };
+  en: {
+    translation: translationEN
+  }
+};
 
 i18n
-.use(initReactI18next)
-.init({
+  .use(initReactI18next)
+  .init({
     resources,
     lng: "en",
     fallbackLng: "en", // use en if detected lng is not available
     debug: true,
     react: {
-        wait: true,
-      },
-      interpolation: {
-        escapeValue: false // react already safes from xss
-      }
+      wait: true,
+    },
+    interpolation: {
+      escapeValue: false // react already safes from xss
+    }
 
-});
+  });
 
 export default i18n;

@@ -1,5 +1,9 @@
 import React from "react";
-import { HvGrid, HvTypography, HvPanel } from "@hitachivantara/uikit-react-core";
+import {
+  HvGrid,
+  HvTypography,
+  HvPanel,
+} from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
@@ -8,7 +12,12 @@ import useDataModel from "./useDataModel";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import DataModelTableView from "./dataModelTable/DataModelTableView";
 import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
-import { PARAMETER, GROUP, PANEL_CONTENT, PANEL_HEADER } from "../../core/constants";
+import {
+  PARAMETER,
+  GROUP,
+  PANEL_CONTENT,
+  PANEL_HEADER,
+} from "../../core/constants";
 import EditTextModelPopUp from "./dataModelTable/EditTextModelPopUp";
 const useStyles = makeStyles((theme) => ({
   accordionContainer: {
@@ -17,22 +26,26 @@ const useStyles = makeStyles((theme) => ({
     minHeight: "32px !important",
     margin: "0",
     backgroundColor: theme.hv.palette.atmosphere.atmo2,
-    flexDirection: 'row-reverse',
+    flexDirection: "row-reverse",
     borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     "&:hover": {
       "& $rightBase": {
         visibility: "visible",
       },
     },
-    '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': {
-      transform: 'rotate(180deg)',
+    "& .MuiAccordionSummary-expandIconWrapper.Mui-expanded": {
+      transform: "rotate(180deg)",
     },
-    '& .MuiAccordionSummary-content': {
+    "& .MuiAccordionSummary-content": {
       marginLeft: theme.spacing(1),
       display: "flow-root",
     },
   },
-  rightBase: { display: "flex", justifyContent: 'flex-end', visibility: "hidden", },
+  rightBase: {
+    display: "flex",
+    justifyContent: "flex-end",
+    visibility: "hidden",
+  },
   tableRowStyles: {
     "& .HvTableCell-variantCheckbox": {
       borderRight: "none",
@@ -42,25 +55,25 @@ const useStyles = makeStyles((theme) => ({
     padding: "0",
   },
   "&  .MuiAccordion-root .MuiAccordion-rounded .Mui-expanded": {
-    marginBottom: "0px"
+    marginBottom: "0px",
   },
   accordionRoot: {
-    borderLeft: 0
+    borderLeft: 0,
   },
   accordionHeader: {
     margin: "0 !important",
   },
   gapContent: {
     "&> div": {
-      borderLeft: `10px solid ${theme.hv.palette.atmosphere.atmo2}`
+      borderLeft: `10px solid ${theme.hv.palette.atmosphere.atmo2}`,
     },
     "& .MuiCollapse-entered": {
       borderLeft: 0,
-      paddingLeft: 0
-    }
+      paddingLeft: 0,
+    },
   },
   imagePadding: {
-    padding: '15px'
+    padding: "15px",
   },
   groupPanelCss: {
     borderRadius: "0px",
@@ -69,34 +82,49 @@ const useStyles = makeStyles((theme) => ({
   content: {
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
     textAlign: "center",
-    overflow: "hidden"
+    overflow: "hidden",
   },
   textPadding: {
-    padding: '10px',
+    padding: "10px",
     textTransform: "uppercase",
   },
   parametersPanelCss: {
     padding: "25% 0% ",
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
     textAlign: "center",
-    overflow: "hidden"
+    overflow: "hidden",
   },
   accordionContainerParent: {
-    overflow: "hidden"
+    overflow: "hidden",
   },
   accordionDetails: {
-    border: 0
-  }
+    border: 0,
+  },
 }));
 
-const getAccordion = (handleEditTextClick, updateModelJson, getFilterData, data, classes, t, appStyles, props, borderIndex, type, updateBindingDataInJson) => {
+const getAccordion = (
+  handleEditTextClick,
+  updateModelJson,
+  getFilterData,
+  data,
+  classes,
+  t,
+  appStyles,
+  props,
+  borderIndex,
+  type,
+  updateBindingDataInJson
+) => {
   return (
     <>
       {getFilterData(data, GROUP).map((groupItem, index) => {
         return (
           <div>
             <Accordion
-              className={[classes.accordionHeader, borderIndex ? classes.gapContent : "no-gape"].join(" ")}
+              className={[
+                classes.accordionHeader,
+                borderIndex ? classes.gapContent : "no-gape",
+              ].join(" ")}
               classes={{ root: classes.accordionRoot }}
               defaultExpanded
             >
@@ -108,17 +136,33 @@ const getAccordion = (handleEditTextClick, updateModelJson, getFilterData, data,
               >
                 <HvGrid container spacing={0}>
                   <HvGrid item xs={2} sm={2} md={6} lg={6} xl={6}>
-                    <HvTypography variant="highlightText"> {groupItem.displayName}</HvTypography>
+                    <HvTypography variant="highlightText">
+                      {" "}
+                      {groupItem.displayName}
+                    </HvTypography>
                   </HvGrid>
                   <HvGrid item xs={2} sm={2} md={6} lg={6} xl={6}></HvGrid>
                 </HvGrid>
               </AccordionSummary>
               <AccordionDetails className={classes.dataAccordionTable}>
-                {groupItem?.nodes?.length ? (getAccordion(handleEditTextClick, updateModelJson, getFilterData, groupItem.nodes, classes, t, appStyles, props, borderIndex + 1, type, updateBindingDataInJson)) : (
+                {groupItem?.nodes?.length ? (
+                  getAccordion(
+                    handleEditTextClick,
+                    updateModelJson,
+                    getFilterData,
+                    groupItem.nodes,
+                    classes,
+                    t,
+                    appStyles,
+                    props,
+                    borderIndex + 1,
+                    type,
+                    updateBindingDataInJson
+                  )
+                ) : (
                   <div>
                     <HvPanel className={classes.groupPanelCss}>
-                      <div className={classes.content}>
-                      </div>
+                      <div className={classes.content}></div>
                     </HvPanel>
                   </div>
                 )}
@@ -127,12 +171,25 @@ const getAccordion = (handleEditTextClick, updateModelJson, getFilterData, data,
           </div>
         );
       })}
-      <DataModelTableView setIsDirty={props.setIsDirty} handleEditTextClick={handleEditTextClick} updateModel={updateModelJson} tableData={getFilterData(data, PARAMETER)} type={props.type} 
-      nodes={props.nodes} workspaceId={props.workspaceId} updateBindingDataInJson = {updateBindingDataInJson} 
-      dataBindingNodes= {props.dataBindingNodes} isProjectArchived={props.isProjectArchived} 
-      openControlPanelClick = {props.openControlPanelClick} modelData = {props.modelData} 
-      hidePopper={props.hidePopper} executionStatus={props.executionStatus} 
-      setHidePopper={props.setHidePopper} setInputMetaData={props.setInputMetaData} inputMetaData={props.inputMetaData}/>
+      <DataModelTableView
+        setIsDirty={props.setIsDirty}
+        handleEditTextClick={handleEditTextClick}
+        updateModel={updateModelJson}
+        tableData={getFilterData(data, PARAMETER)}
+        type={props.type}
+        nodes={props.nodes}
+        workspaceId={props.workspaceId}
+        updateBindingDataInJson={updateBindingDataInJson}
+        dataBindingNodes={props.dataBindingNodes}
+        isProjectArchived={props.isProjectArchived}
+        openControlPanelClick={props.openControlPanelClick}
+        modelData={props.modelData}
+        hidePopper={props.hidePopper}
+        executionStatus={props.executionStatus}
+        setHidePopper={props.setHidePopper}
+        setInputMetaData={props.setInputMetaData}
+        inputMetaData={props.inputMetaData}
+      />
     </>
   );
 };
@@ -142,19 +199,53 @@ function DataModelView(props) {
   const { t } = useTranslation();
   const appStyles = defaultAppStyles();
   const { type } = props;
-  const { getFilterData, updateModelJson, displayJson, showTextModel, handleEditTextClick, handleCancelDialog, editInputInfo, setShowTextModel, updateJson, updateBindingDataInJson } = useDataModel(props);
+  const {
+    getFilterData,
+    updateModelJson,
+    displayJson,
+    showTextModel,
+    handleEditTextClick,
+    handleCancelDialog,
+    editInputInfo,
+    setShowTextModel,
+    updateJson,
+    updateBindingDataInJson,
+  } = useDataModel(props);
   return (
     <div className={classes.accordionContainerParent}>
-      {displayJson?.length ? (getAccordion(handleEditTextClick, updateModelJson, getFilterData, displayJson, classes, t, appStyles, props, 0, type, updateBindingDataInJson)) : (
+      {displayJson?.length ? (
+        getAccordion(
+          handleEditTextClick,
+          updateModelJson,
+          getFilterData,
+          displayJson,
+          classes,
+          t,
+          appStyles,
+          props,
+          0,
+          type,
+          updateBindingDataInJson
+        )
+      ) : (
         <div>
           <HvPanel className={classes.groupPanelCss}>
             <div></div>
           </HvPanel>
         </div>
       )}
-      {
-        showTextModel ? <EditTextModelPopUp setIsDirty={props.setIsDirty} setShowTextModel={setShowTextModel} updateJson={updateJson} editInputInfo={editInputInfo} showTextModel={showTextModel} handleCancelDialog={handleCancelDialog} isProjectArchived={props.isProjectArchived} executionStatus={props.executionStatus}/> : null
-      }
+      {showTextModel ? (
+        <EditTextModelPopUp
+          setIsDirty={props.setIsDirty}
+          setShowTextModel={setShowTextModel}
+          updateJson={updateJson}
+          editInputInfo={editInputInfo}
+          showTextModel={showTextModel}
+          handleCancelDialog={handleCancelDialog}
+          isProjectArchived={props.isProjectArchived}
+          executionStatus={props.executionStatus}
+        />
+      ) : null}
     </div>
   );
 }

@@ -5,9 +5,9 @@ const ROUTECONTANT = {
   CONFIGURATION: "configuration",
   WORKSPACE: "workspace",
   ROLE: "roles",
-  LOGIN : "login",
-  NOTFOUND : "404",
-  NOACCESS : "401"
+  LOGIN: "login",
+  NOTFOUND: "404",
+  NOACCESS: "401"
 }
 
 export default ROUTECONTANT;

@@ -2,13 +2,26 @@ import { useEffect, useState } from "react";
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "../../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
-import { updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
+import { getParameterVectors, resolveParamValues, updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
-import { SUCCESS,CLICK_AWAY,COPIEDNOTSAVED,MMT_TASKID } from "../../../../core/constants";
+import { SUCCESS, CLICK_AWAY, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, ERROR, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
+import { useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
+import { setCurrentSharingParams, setData, setInitialControlPanelData, setInitialGeneralData, updateControlPanelData, updateCurrentStatus } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { updateFormulaValues } from "core/utilities/formulaDialogUtilitis";
+import { getToken } from "core/services/authService/authService";
+import { sasApiRequest } from "core/services/authService/authConfig";
+import { postFormulaExecutionRequest } from "core/services/executionService/queueExecutionRequest";
+import { useMsal } from "@azure/msal-react";
+import { resetSiplLiplValues, updateExpressionValue } from "../formulasDialog/store/formulasSlice";
+import { setPropValue } from "core/utilities/dataModelUtilities";
+import { displayFormulaIcon } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { arresterTaskIdExists, getFilterdData } from "core/utilities/arresterTableUtilities";
 
 const useComputingTaskControlPanel = (props) => {
 
+  const { instance } = useMsal();
   const [displayPanel, setDisplayPanel] = useState(false);
   const [panelToggle, setPanelToggle] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
@@ -31,7 +44,7 @@ const useComputingTaskControlPanel = (props) => {
   const [isVectorValidationRequired, setIsVectorValidationRequired] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [openMinMaxDialog, setOpenMinMaxDialog] = useState(false);
-  const [newCalculateButtonVisible,setNewCalculateButtonVisible] = useState(false);
+  const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
   const [discardDraftChanges] = useMutation(DISCARD_DRAFT_CHANGES);
   const [isLoading, setIsLoading] = useState(false);
   const [openSaveConfirmation, setSaveConfirmation] = useState(false);
@@ -45,6 +58,31 @@ const useComputingTaskControlPanel = (props) => {
   const { t } = useTranslation();
   const [outputToggle, setOutputToggle] = useState(false);
   const [outputUpdate, setOutputUpdate] = useState(false);
+  const [showFormulaDialog, setShowFormulaDialog] = useState(false);
+  const [creepageVoltageSLD, setCreepageVoltageSLD] = useState(false);
+  const controlPanelData = useSelector((appstore) => appstore.arresterTableStore.controlPanelData);
+  const [showArresterTable, setShowArresterTable] = useState(false);
+  const [requiredVariableDetails, setRequiredVariableDetails] = useState({});
+  const dispatch = useDispatch();
+  const nodeStatus = useSelector((store) => store.workSpaceSaveInfo.nodeStatus);
+  const workSpaceSliceInfo = useSelector(
+    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+  );
+  const isOtherEquipmentsOrPhVoltageTask =
+  OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
+    props?.node?.data?.study_resource_group_id
+  );
+  const formulaExpressions = useSelector(
+    (state) => state.formulasStore.expressions
+  );
+  const showFormulaIcon = useSelector(
+    (state) => state.workSpaceSaveInfo.showFormulaIcon
+  )
+
+  const currentStatus = useSelector(
+    (store) => store.arresterTableStore.currentStatus
+  );
+    let currentSharingFilterData = [];
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
   */
@@ -52,6 +90,16 @@ const useComputingTaskControlPanel = (props) => {
     setModelData(initialData);
     getTaskDetailsInOut();
   }
+  
+  useEffect(()=>{
+    dispatch(displayFormulaIcon(false));
+  },[]);
+
+  useEffect(() => {
+    setExecutionStatus(currentStatus);
+    setModelData(JSON.parse(JSON.stringify(controlPanelData)));
+  }, [currentStatus,controlPanelData]);
+  
   useEffect(() => {
     initiateModelData()
   }, [props.workspaceId, props.taskInstanceId, props.taskId]);
@@ -75,6 +123,49 @@ const useComputingTaskControlPanel = (props) => {
     }
   }, [props.getTaskNodeStatus]);
 
+  useEffect(() => {
+    if(inputMetaData !== {} && isOtherEquipmentsOrPhVoltageTask){
+      dispatch(resetSiplLiplValues());
+      let aliasesData = inputMetaData?.aliases
+        ? Object.entries(inputMetaData?.aliases).reduce(
+            (prev, curr) => ({ ...prev, [curr[0]]: curr[1].sourceValue }),
+            {}
+          )
+        : {};
+      let variablesData = inputMetaData?.formulas?.variables ? inputMetaData?.formulas?.variables.reduce(
+        (prev, curr) => ({
+          ...prev,
+          [curr.name]: curr.value,
+        }),
+        {}
+      ) : {};
+      const siplValue = inputMetaData?.formulas?.[SIPL]?.formula !== null ? {[SIPL]: inputMetaData?.formulas?.[SIPL]} : {}
+      const liplValue = inputMetaData?.formulas?.[LIPL]?.formula !== null ? {[LIPL]: inputMetaData?.formulas?.[LIPL]} : {}
+      const payload = {
+        alias: aliasesData,
+        variables: variablesData,
+        expression: {
+          ...siplValue,
+          ...liplValue,
+        },
+      };
+      getToken(instance, sasApiRequest).then((data) => {
+        const token = data?.accessToken;
+        postFormulaExecutionRequest(token, payload)
+          .then((res) => {
+            dispatch(displayFormulaIcon(true))
+            res.data?.success?.map((e,index)=> e?.expression !== null && dispatch(
+              updateExpressionValue({
+                Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
+                key: e?.expression,
+                errorMessage: e?.error === NULL_BINDING ? null : e?.error,
+              })
+            ))
+          })
+      });
+    }
+  }, [inputMetaData?.formulas, showFormulaDialog, openSaveConfirmation, modelData]);
+
   /**
    * Get Task Details for initial and well when status is success
    * 
@@ -88,7 +179,7 @@ const useComputingTaskControlPanel = (props) => {
           "workspace_id": props.workspaceId,
           "task_instance_id": props.taskInstanceId,
           "task_id": props.taskId,
-          "copy_from_task_instance_id":nodeCopiedFromId
+          "copy_from_task_instance_id": nodeCopiedFromId
         }
       }
     }, {
@@ -105,7 +196,7 @@ const useComputingTaskControlPanel = (props) => {
    * 
    */
   const getTaskDetailsOutput = (input) => {
-    setModelData({ input: input, output: {} });
+    setModelData(JSON.parse(JSON.stringify({ input: input, output: {} })));
     getTaskDetailsOut({
       variables: {
         "objects": {
@@ -139,55 +230,81 @@ const useComputingTaskControlPanel = (props) => {
     setOutputUpdate(false);
     setOutputToggle(false);
     props.setIsDirty(false);
+    const isArresterTaskNode = arresterTaskIdExists(props?.node?.data?.study_resource_group_id)
+    let responseData = null;
+    let isInstanceData = false;
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data?.length !== undefined) {
-      let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
-      setIsVectorValidationRequired(isVector);
-      setModelData({ "input": input !== null ? input : res.data.get_task_instance_data[0].in_jsonb, "output": res.data.get_task_instance_data[0].out_jsonb });
-      setInputMetaData(res?.data?.get_task_instance_data[0]?.in_metadata || {});
-      setShowError(false);
-      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
-        setExecutionStatus(res.data.get_task_instance_data[0].current_status);
-      } else {
-        if(props.taskId === MMT_TASKID){
-          setExecutionStatus(res.data.get_task_instance_data[0].current_status);
-        }else {
-        setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
-        }
-      }
-      setPreveseResponceData(res?.data?.get_task_instance_data[0]?.prev_execution_out_jsonb)
-      setShowOutputToggle((res?.data?.get_task_instance_data[0]?.current_status == taskExecutionStatus.New && res?.data?.get_task_instance_data[0]?.prev_execution_status == taskExecutionStatus.Success) || (res?.data?.get_task_instance_data[0]?.current_status == taskExecutionStatus.Draft && res?.data?.get_task_instance_data[0]?.prev_execution_status == taskExecutionStatus.Success));
-     
-    } else if(!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation?.length !== 0 ){
-      let isVector = res?.data?.fn_new_calculation[0].is_vector_validation;
-      setIsVectorValidationRequired(isVector);
-      setModelData({ "input": input !== null ? input : res.data.fn_new_calculation[0].in_jsonb, "output": res.data.fn_new_calculation[0].out_jsonb });
-      setInputMetaData(res.data.fn_new_calculation[0]?.in_metadata);
-      setShowError(false);
-
-      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id != parseInt(props.taskInstanceId)) {
-        setExecutionStatus(res.data.fn_new_calculation[0].current_status);
-      } else {
-        setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
-      }
-      setShowOutputToggle((res?.data?.fn_new_calculation[0]?.current_status === taskExecutionStatus.New && res?.data?.fn_new_calculation[0]?.prev_execution_status == taskExecutionStatus.Success)|| (res?.data?.fn_new_calculation[0]?.current_status === taskExecutionStatus.Draft && res?.data?.fn_new_calculation[0]?.prev_execution_status == taskExecutionStatus.Success));
-      setPreveseResponceData(res?.data?.fn_new_calculation[0]?.prev_execution_out_jsonb);    
-    } else if(res?.data?.fn_discard_draft?.length !== 0 ) {
-      let isVector = res?.data?.fn_discard_draft[0].is_vector_validation;
-      setIsVectorValidationRequired(isVector);
-      setModelData({ "input": input !== null ? input : res.data.fn_discard_draft[0].in_jsonb, "output": res.data.fn_discard_draft[0].out_jsonb });
-      setInputMetaData(res.data.fn_discard_draft[0]?.in_metadata);
-      setShowError(false);
-      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id !== parseInt(props.taskInstanceId)) {
-        setExecutionStatus(res?.data?.fn_discard_draft[0].current_status);
-      } else {
-        setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
-      }
-      setShowOutputToggle((res?.data?.fn_discard_draft[0]?.current_status === taskExecutionStatus.New && res?.data?.fn_discard_draft[0]?.prev_execution_status === taskExecutionStatus.Success)||(res?.data?.fn_discard_draft[0]?.current_status === taskExecutionStatus.Draft && res?.data?.fn_discard_draft[0]?.prev_execution_status === taskExecutionStatus.Success));
-      setPreveseResponceData(res?.data?.fn_discard_draft[0]?.prev_execution_out_jsonb);
-   } else{
+      responseData = res?.data?.get_task_instance_data[0];
+      isInstanceData = true;
+    } else if (!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation?.length !== 0) {
+      responseData = res?.data?.fn_new_calculation[0];
+    } else if (res?.data?.fn_discard_draft?.length !== 0) {
+      responseData = res?.data?.fn_discard_draft[0];
+    }
+    if(input != null){
+      responseData.in_jsonb = input
+    }
+    processResponseData(responseData, isArresterTaskNode, isInstanceData);
+    if (responseData === null) {
       setShowOutputToggle(false);
       setModelData(initialData);
     }
+  }
+
+  const processResponseData = (responseData, isArresterTaskNode, isInstanceData = false) => {
+    const [input, output, current_status] = [responseData.in_jsonb, responseData.out_jsonb, responseData?.current_status]
+    const isUnintialized = current_status === taskExecutionStatus.Uninitialized || current_status === taskExecutionStatus.NotSaved || current_status === taskExecutionStatus.New || current_status === taskExecutionStatus.CopiedNotSaved;
+    const currentTaskId = props.taskId;
+    let defaultValues = null;
+    let isVector = responseData.is_vector_validation;
+    setIsVectorValidationRequired(isVector);
+    
+
+    if (isInstanceData && isUnintialized) {
+      if (responseData.default_value?.[currentTaskId]) {
+        defaultValues = responseData?.default_value[currentTaskId];
+      }
+      if (defaultValues) {
+        Object.entries(defaultValues).forEach(([key, value]) => {
+          setPropValue(input, key, value);
+        });
+      }
+    }
+
+    if (isArresterTaskNode && current_status !== taskExecutionStatus.Queued && current_status !== taskExecutionStatus.Calculating) {
+    dispatch(updateControlPanelData({
+        input: JSON.parse(JSON.stringify(input)),
+        output: JSON.parse(JSON.stringify(output)),
+      }));
+      getFilterdData(input?.general_inputs, currentSharingFilterData);
+      getFilterdData(input?.sipl_and_lipl_inputs, currentSharingFilterData);
+      dispatch(setInitialGeneralData({general_inputs:input?.general_inputs, sipl_and_lipl_inputs:input?.sipl_and_lipl_inputs,currentSharingParam: currentSharingFilterData, selectedArresterTableRecord : input?.inserted_values?.Arrester_Table?.value?.value}));
+      dispatch(updateCurrentStatus(current_status));
+      dispatch(setCurrentSharingParams(currentSharingFilterData));
+    }
+
+    if (
+      responseData?.is_vector_validation === true &&
+      Object.keys(responseData?.in_metadata?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {})?.length > 0 &&
+      responseData?.current_status !== taskExecutionStatus.Success &&
+      responseData?.current_status !== taskExecutionStatus.Failed) {
+      let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(responseData?.in_metadata?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME]));
+      Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
+        const parameterValues = vectorGeneratorSourceCopy[key]?.values;
+        vectorGeneratorSourceCopy[key].values = resolveParamValues(parameterValues,responseData?.in_metadata.aliases).map((value) => ((value === "--" || value === null)? "null" : value));
+      });;
+      const generatedVectorValues = getParameterVectors(vectorGeneratorSourceCopy)
+      generatedVectorValues.forEach((key)=>(
+        input[vectorGeneratorSourceCopy[key.parameterName].group][vectorGeneratorSourceCopy[key.parameterName].parameter].value.value = key.parameterVectorValue
+      ))
+    }
+
+    setModelData(JSON.parse(JSON.stringify({ "input": input, "output": output })));
+    setInputMetaData(responseData?.in_metadata || {});
+    setShowError(false);
+    setExecutionStatus(responseData?.current_status);
+    setPreveseResponceData(responseData?.prev_execution_out_jsonb)
+    setShowOutputToggle((responseData?.current_status === taskExecutionStatus.New && responseData?.prev_execution_status === taskExecutionStatus.Success) || (responseData?.current_status === taskExecutionStatus.Draft && responseData?.prev_execution_status === taskExecutionStatus.Success));
   }
 
   useEffect(() => {
@@ -208,24 +325,48 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handleVectorResults = (vectorGeneratorSource) => {
-    const inputModelDatawithVectors = updateParameterValues(modelData.input,vectorGeneratorSource)
-    setModelData({...modelData,input:inputModelDatawithVectors});
+    const inputModelDatawithVectors = updateParameterValues(modelData.input, vectorGeneratorSource)
+    setModelData(JSON.parse(JSON.stringify({ ...modelData, input: inputModelDatawithVectors })));
   }
   /**
      * To Open the MinMax Dialog on Add Parameters click
   */
   const onAddParameterClick = () => {
-    if(!props.saveButton){
+    if (!props.saveButton) {
       setSaveConfirmation(!props.saveButton);
     }
-    else{
+    else {
       setOpenMinMaxDialog(true);
     }
   }
 
+  const onGenerateTableClick = () => {
+    if (!props.saveButton) {
+      setSaveConfirmation(!props.saveButton);
+    }
+    else {
+      setShowArresterTable(true);
+    }
+  }
+
+  const setModelDataWithDefaultValues = (input,output,defalutValues) => {
+    if(defalutValues) {
+      Object.entries(defalutValues).forEach(item=>{
+       setPropValue(input, item[0]+'.value', item[1]);
+      });
+    }
+    setModelData(JSON.parse(JSON.stringify({ "input": input, "output": output })));
+  }
+
+  
+
   const handleSaveConfirmation = () => {
     props.handleSaveClick();
-    setOpenMinMaxDialog(true);
+    if(arresterTaskIdExists(props?.node?.data?.study_resource_group_id)){
+      setShowArresterTable(true);
+    }else{
+      setOpenMinMaxDialog(true);
+    }
   }
 
 
@@ -298,8 +439,11 @@ const useComputingTaskControlPanel = (props) => {
     }
   }
 
-  const handleShowHideVectorGenerator = (shouldShow) => {
-    setShowVectorGenerator(shouldShow);
+  const handleShowHideVectorGenerator = (showVectorGeneratorBindingPopUp) => {
+    if(showVectorGeneratorBindingPopUp){
+      workSpaceSliceInfo.saveEdgesInStorage()
+    }
+    setShowVectorGenerator(showVectorGeneratorBindingPopUp);
   }
 
   const handleDraftBtnClick = () => {
@@ -307,7 +451,7 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handleDiscardDraft = () => {
-    props.handleSaveClick();
+    //discard all edges of the target node
     setTimeout(() => {
       setIsLoading(true);
       discardDraftChanges({
@@ -316,7 +460,7 @@ const useComputingTaskControlPanel = (props) => {
           "task_instance_id": props.taskInstanceId
         }
       }).then((res) => {
-        handlePanelResponseData(res,null);
+        handlePanelResponseData(res, null);
         setIsLoading(false);
         setVariant(SUCCESS);
         setSnackMessage(t("DiscardDraftMsg"));
@@ -329,14 +473,56 @@ const useComputingTaskControlPanel = (props) => {
     if (reason === CLICK_AWAY) return;
     setOpenSnack(false);
   };
+  const handleCreepageVoltageSLD = () => {
+    setCreepageVoltageSLD(true);
+  };
+  const handleCloseCreepageVoltageSLD = () => {
+    setCreepageVoltageSLD(false);
+  };
 
+  /**
+   * Toggle arrester dialog window
+   */
+  const handleArresterTableDialogPopup = () => {
+    setShowArresterTable(false);
+  }
+
+  const handleArresterTableDialog = () => {
+    dispatch(setInitialControlPanelData({input:JSON.parse(JSON.stringify(modelData?.input))}));
+    setShowArresterTable(true);
+  }
+
+  const handleFormulaDialogResults=(formulaExpressions)=>{
+    const inputModelDatawithFormulas = updateFormulaValues(modelData.input,formulaExpressions)
+    setModelData(JSON.parse(JSON.stringify({...modelData,input:inputModelDatawithFormulas})));
+  }
+
+  const displayFormulaDialogWindow = () => {
+    let requiredDetails = {};
+    setRequiredVariableDetails({})
+    props.nodes.forEach((node) => {
+      if (
+        AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
+          node?.data?.study_resource_group_id
+        )
+      ) {
+        const [value1,value2,...rest]=node?.data?.taskName.split(SINGLE_SPACE)
+        const taskName= AC_DC_ARRESTOR_GROUP_IDS.includes(
+          node?.data?.study_resource_group_id
+        ) ? `${value1}_${value2}` : node?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
+        requiredDetails[taskName] = requiredDetails[taskName] ? [{...node},...requiredDetails[taskName]] : [{...node}]
+      }
+    });{}
+    setRequiredVariableDetails({...requiredDetails})
+    setShowFormulaDialog(true)
+  }
   return {
-    handleSnackClose,openSnack,variant,handleDiscardDraft,snackMessage,openConfirmationDialog,setConfirmationDialog, handleDraftBtnClick,handleVectorResults, modelData, anchorEl, open, panelToggle, calutating, displayPanel,
+    handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, handleSnackClose, openSnack, variant, handleDiscardDraft, snackMessage, openConfirmationDialog, setConfirmationDialog, handleDraftBtnClick, handleVectorResults, modelData, anchorEl, open, panelToggle, calutating, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
-    showOutputToggle,preveseResponceData,validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit,outputToggle, setOutputToggle,outputUpdate, setOutputUpdate, setShowOutputToggle
+    showOutputToggle, preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog
   };
 };
 

@@ -1,6 +1,7 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { HvDropdown } from "@hitachivantara/uikit-react-core";
+import { sortParameterValues } from "../vectorGeneratorUtil";
 
 const useStyles = makeStyles((theme) => ({
   parameterDropDown: {
@@ -28,9 +29,11 @@ const useStyles = makeStyles((theme) => ({
 }));
 const InputParameterDropDown = (props) => {
   const classes = useStyles();
-
+  const parameterValues = sortParameterValues(props.values);
   return (
     <HvDropdown
+      height={148}
+      showSearch={true}
       singleSelectionToggle={false}
       hasTooltips
       name={props.parameterName}
@@ -41,7 +44,7 @@ const InputParameterDropDown = (props) => {
       }}
       values={
         props.isLastParameter
-          ? props.values
+          ? parameterValues
           : [
               {
                 id: props.parameterName,
@@ -59,4 +62,4 @@ const InputParameterDropDown = (props) => {
     />
   );
 };
-export default InputParameterDropDown;
+export default React.memo(InputParameterDropDown);

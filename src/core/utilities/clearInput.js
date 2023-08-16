@@ -1,29 +1,40 @@
 import { convertVectorToArray } from "./misc";
-import { ALIAS_START, FLOAT, COMPLEX  } from "../constants";
+import { ALIAS_START, FLOAT, COMPLEX, OBJECT } from "../constants";
 
 // clean the Input json data before save draft
-export const cleanInput = (obj,isVectorConversionRequired = false) => {
+export const cleanInput = (obj, isVectorConversionRequired = false) => {
   Object.entries(obj).forEach(item => {
     const [key, value] = item;
-    if(value['type'] === "Group"){
+    if (value['type'] === "Group") {
       delete value.nodes;
       delete value.path;
       delete value.isErrorMessages;
-      cleanInput(value,isVectorConversionRequired);
+      cleanInput(value, isVectorConversionRequired);
     }
-    else if(value['type'] === "Parameter"){
+    else if (value['type'] === "Parameter") {
       delete value.props;
       delete value.path;
       delete value.isErrorMessages;
-      cleanInput(value,isVectorConversionRequired);
+      cleanInput(value, isVectorConversionRequired);
     }
-    else if(value['type'] === "Property" && !value['isBinding']){
+    else if (value['type'] === "Property" && !value['isBinding']) {
+      if (value?.isFormulaGenerated === true) {
+        return value.value; 
+      } 
       if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";") || value?.value?.toString().includes(ALIAS_START)) && (value["value_type"] === FLOAT || value["value_type"] === COMPLEX)) {
-        if(typeof value.value === 'string' && isVectorConversionRequired)
+        if (typeof value.value === 'string' && isVectorConversionRequired)
           value.value = convertVectorToArray(value.value);
         return value.value
-      } else if (value["value_type"] === FLOAT && !value?.value?.toString().includes('Inf') && !value?.value?.toString().includes(ALIAS_START)) {
-        return value.value = parseFloat(value.value);
+      } else if (value["value_type"] === OBJECT) {
+        return value.value = JSON.parse(value?.value?.toString());
+      }
+      else if (value["value_type"] === FLOAT && !value?.value?.toString().includes('Inf') && !value?.value?.toString().includes(ALIAS_START)) {
+        if(value?.value !== '' && value?.value !== undefined) {
+          const convertedNumber = parseFloat(value?.value);
+          return value.value =  isNaN(convertedNumber) ? value?.value : convertedNumber;
+        } else {
+          return value?.value;
+        }
       }
       else {
         return value.value;
@@ -32,7 +43,7 @@ export const cleanInput = (obj,isVectorConversionRequired = false) => {
       delete value.path;
       delete value.isErrorMessages;
     }
-    if(value['isBinding']){
+    if (value['isBinding']) {
       delete value?.nodes;
       delete value?.['unit_conversion']?.['nodes'];
       delete value?.path;

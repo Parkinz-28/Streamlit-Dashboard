@@ -59,22 +59,22 @@ const useDuplicateProjectDialog = (props) => {
   */
   const handleDuplicateProjectClick = (isWithData) => {
     duplicateProject({
-      variables:{
-       proj_id: props.projectId,
-       keep_data_flag: isWithData
+      variables: {
+        proj_id: props.projectId,
+        keep_data_flag: isWithData
       }
-      }).then((res) => {
-        props.setVariant(SUCCESS);
-        props.setSnackMessage(`${t("ProjectDuplicated")} as ${res.data.fn_duplicate_project[0].project_name}`)
-        props.setOpenSnack(true);
-        props.allProjectsRefetch();
-        handleClose();
-      },
-        (err) => {
-          props.setVariant(ERROR)
-          props.setSnackMessage(t("FailedToDuplicateProject"))
-          props.setOpenSnack(true)
-        })
+    }).then((res) => {
+      props.setVariant(SUCCESS);
+      props.setSnackMessage(`${t("ProjectDuplicated")} as ${res.data.fn_duplicate_project[0].project_name}`)
+      props.setOpenSnack(true);
+      props.allProjectsRefetch();
+      handleClose();
+    },
+      (err) => {
+        props.setVariant(ERROR)
+        props.setSnackMessage(t("FailedToDuplicateProject"))
+        props.setOpenSnack(true)
+      })
   }
 
   return {

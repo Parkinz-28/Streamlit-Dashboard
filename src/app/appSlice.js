@@ -5,9 +5,10 @@ const initialState = {
     application: [],
     projects: [],
     studies: [],
-  }
+    isLoggingOut: false
+}
 
-  export const appSlice = createSlice({
+export const appSlice = createSlice({
     name: 'appPrivileges',
     initialState,
     reducers: {
@@ -24,10 +25,13 @@ const initialState = {
                     state.studies.push(privilege)
                 }
             });
-      }
+        },
+        setLogOutState: (state, action) => {
+            state.isLoggingOut = action.payload
+        }
     },
-  });
-  
-export const { setPrivileges } = appSlice.actions;
-  
+});
+
+export const { setPrivileges, setLogOutState } = appSlice.actions;
+
 export default appSlice.reducer;

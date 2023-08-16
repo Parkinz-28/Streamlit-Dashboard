@@ -2,11 +2,11 @@ import { workspaceStageType } from "../enums";
 import { EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START } from "../constants";
 
 export function createEnum(values) {
-    const enumObject = {};
-    for (const val of values) {
-        enumObject[val] = val;
-    }
-    return Object.freeze(enumObject);
+  const enumObject = {};
+  for (const val of values) {
+    enumObject[val] = val;
+  }
+  return Object.freeze(enumObject);
 }
 
 export const evaluate = (leftValue, operator, rightValue) => {
@@ -20,59 +20,59 @@ export const evaluate = (leftValue, operator, rightValue) => {
 }
 
 export const getRolesByTitleCase = (string) => {
-    const splitStr = string.toLowerCase().split("_");
-    for(let i = 0; i < splitStr.length; i++){
-        splitStr[i] = splitStr[i].charAt(0).toUpperCase() + splitStr[i].substring(1);
-    }
-    return splitStr.join(' ');
+  const splitStr = string.toLowerCase().split("_");
+  for (let i = 0; i < splitStr.length; i++) {
+    splitStr[i] = splitStr[i].charAt(0).toUpperCase() + splitStr[i].substring(1);
+  }
+  return splitStr.join(' ');
 }
 
 export const getSelectedGroup = (label) => {
-    switch(label){
-        case EXPORT_GROUP:
-          return workspaceStageType.EXPERT_GROUP
-        case TENDER_GROUP:
-          return workspaceStageType.TENDER
-        case EXECUTION_GROUP:
-          return workspaceStageType.EXECUTION
-        default:
-            return ""
-      }
+  switch (label) {
+    case EXPORT_GROUP:
+      return workspaceStageType.EXPERT_GROUP
+    case TENDER_GROUP:
+      return workspaceStageType.TENDER
+    case EXECUTION_GROUP:
+      return workspaceStageType.EXECUTION
+    default:
+      return ""
+  }
 }
 
 export const convertVectorToArray = (value) => {
-  let array = value.split(';').map(item=>{
-    return item && item.split(',').map(i=> {return (i.includes("i") || i.includes("Inf") || i.includes(ALIAS_START)) ? i.toString() : parseFloat(i)})    
-  }).filter(item=>{return item});    
-  return array.length ==1?array[0]:array;
+  let array = value.split(';').map(item => {
+    return item && item.split(',').map(i => { return (i.includes("i") || i.includes("Inf") || i.includes(ALIAS_START)) ? i.toString() : parseFloat(i) })
+  }).filter(item => { return item });
+  return array.length == 1 ? array[0] : array;
 }
 
 export const convertArrayToVector = (value) => {
   var str;
   if (Array.isArray(value[0])) {
-    str = value.map(innerArr => innerArr.join(',')).join(';');
+    str = value.map(innerArr => innerArr.map(item => item === null ? "null" : item).join(',')).join(';');
   } else {
-    str = value.join(",");
+    str = value.map(item => item === null ? "null" : item).join(",");
   }
   return str;
 }
 
 export const displayArrayToVector = (value) => {
   var str = '';
-  if(typeof value === 'string' || typeof value === 'number'){
+  if (typeof value === 'string' || typeof value === 'number') {
     str = value
   }
   if (Array.isArray(value)) {
-    switch(typeof value[0]){
-    case "string":
-      str = value.join(",");
-      break
-    case "object":
-      str = value.map(innerArr => innerArr.join(',')).join(';');
-      break
-    case "number":
-      str = value.join(",");
-      break
+    switch (typeof value[0]) {
+      case "string":
+        str = value.join(",");
+        break
+      case "object":
+        str = value.map(innerArr => innerArr.join(',')).join(';');
+        break
+      case "number":
+        str = value.join(",");
+        break
     }
   }
   return str;
@@ -80,30 +80,30 @@ export const displayArrayToVector = (value) => {
 
 export const checkVector = (item) => {
   if (item?.value && typeof item.value == 'object' && item?.value.length > 0) {
-      return convertArrayToVector(item.value);
+    return convertArrayToVector(item.value);
   } else {
-      return item.value;
+    return item.value;
   }
 }
 
-export const convertVectorArrayToString =(value)=>{
-  if(Array.isArray(value)){
+export const convertVectorArrayToString = (value) => {
+  if (Array.isArray(value)) {
     return convertArrayToVector(value);
   }
   return value;
 }
 
 export const hasAnEntry = (input) => {
-  if(!input) return false;
+  if (!input?.toString()) return false;
   return input?.toString()?.length > 0;
 }
 
-export const splitByChar=(input,splitChar)=>{
+export const splitByChar = (input, splitChar) => {
   if (input?.length > 0) {
     let inputRowStrings = input?.toString().split(splitChar);
     const lastValue = inputRowStrings[inputRowStrings.length - 1];
-    if(!hasAnEntry(lastValue)){
-      inputRowStrings = inputRowStrings.slice(0,-1)
+    if (!hasAnEntry(lastValue)) {
+      inputRowStrings = inputRowStrings.slice(0, -1)
     }
     return inputRowStrings;
   }

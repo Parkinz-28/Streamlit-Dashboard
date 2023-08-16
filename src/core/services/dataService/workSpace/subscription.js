@@ -7,3 +7,10 @@ export const GET_NODE_STATUS_ID = gql`
           task_instance_id
      }
 }`;
+
+export const GET_INTEGRATOR_SUBSCRIPTION_DATA = gql`
+subscription GetIntegratorData($sourcestudyid:Int!,$targetworkspaceid:Int! ) {
+     get_integrator_instance_data(args: {sourcestudyid: $sourcestudyid, targetworkspaceid: $targetworkspaceid}) {
+       current_status
+     }
+   }`;

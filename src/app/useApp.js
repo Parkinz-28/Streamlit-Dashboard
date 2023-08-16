@@ -6,6 +6,9 @@ import { setPrivileges } from "./appSlice";
 import { useMsal } from "@azure/msal-react";
 import { EventType } from "@azure/msal-browser";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import ROUTECONTANT from "../core/routeConstants.js";
+import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS } from "../core/constants";
 
 /**
  * <Function description>
@@ -38,6 +41,7 @@ const useApp = () => {
 			}
 		}
 	};
+	const Navigate = useNavigate();
 
 	if (called && !loading) {
 		if (data && data.get_my_privileges && data.get_my_privileges.length > 0) {
@@ -45,18 +49,24 @@ const useApp = () => {
 		}
 	}
 
-	if (!called) {
+	if (!called && window.location.pathname !== ERROR_CODE_NO_ACCESS) {
 		instance?.addEventCallback((message) => {
 			if (message.eventType === EventType.LOGIN_SUCCESS || message.eventType === EventType.HANDLE_REDIRECT_END) {
-				updateRole({
-					variables: {
-						"Objects": userInfo
-					}
-				}).then((res) => {
-					getLazyPrivilege();
-					setLoadMainPage(true);
-				});
-			}
+        updateRole({
+          variables: {
+            Objects: userInfo,
+          },
+        })
+          .then((res) => {
+            getLazyPrivilege();
+            setLoadMainPage(true);
+          })
+          .catch((error) => {
+            if (error.message === JWT_TOKEN_MESSAGE) {
+			  Navigate(`/${ROUTECONTANT.NOACCESS}`);
+            }
+          });
+      }
 		});
 	}
 	return { isNotAuthorised: data?.get_my_privileges?.length === 0, loadMainPage, userDetails };

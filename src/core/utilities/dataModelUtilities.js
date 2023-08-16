@@ -1,6 +1,7 @@
-import { PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL } from '../constants';
+import { PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars } from './vectorValidation';
+import { floatRegex } from 'core/utilities/regex';
 
 export function createParameters(dataModel, output, taskName) {
 
@@ -44,6 +45,50 @@ export function createParameters(dataModel, output, taskName) {
   }
 }
 
+//This function to get the output data along with parameter path for Export to CSV 
+export function createExportToCSV(dataModel,output,taskName){
+  for (const key in dataModel) {
+    let path = '';
+    if(taskName !== undefined){
+      path = taskName;
+    }
+    const element = dataModel[key];
+    if (typeof element === OBJECT) {
+      if (element.type === GROUP) {
+        path += key;
+        createExportToCSV(element, output, path);
+      }
+      else if (element.type === PARAMETER) {
+        path += "." + key;
+        for (const propKey in element) {
+          let name = element['displayName'];
+          if (typeof element[propKey] === OBJECT) {
+            if (propKey === GUIUNIT) {
+              if (output[name] === undefined) {
+                output[name] = { GUIUNIT: element[propKey]?.guiunit }
+              }
+              else {
+                output[name].guiunit = element[propKey]?.value;
+              }
+            }
+            else if (propKey === VALUE
+              || element[propKey].ui_type == DROPDOWN
+              || element[propKey].ui_type == CHECKBOX) {
+              if (output[name] === undefined) {
+                output[name] = { VALUE: element[propKey]?.value, path, "value_type": element[propKey]?.value_type }
+              }
+              else {
+                output[name].value = element[propKey]?.value;
+              }
+            }
+
+          }
+        }
+      }
+    }
+
+  }
+}
 // Get parameter for binding
 export function createParametersForBinding(dataModel, output, taskName) {
   for (const key in dataModel) {
@@ -58,7 +103,7 @@ export function createParametersForBinding(dataModel, output, taskName) {
         path += "." + key;
         for (const propKey in element) {
           let dName = path.split(".");
-          let name = dName[dName.length -1];
+          let name = dName[dName.length - 1];
           if (typeof element[propKey] === OBJECT) {
             if (propKey === GUIUNIT) {
               if (output[name] === undefined) {
@@ -72,7 +117,7 @@ export function createParametersForBinding(dataModel, output, taskName) {
               || element[propKey].ui_type == DROPDOWN
               || element[propKey].ui_type == CHECKBOX) {
               if (output[name] === undefined) {
-                output[name] = { VALUE: element[propKey].value, path, "value_type": element[propKey].value_type }
+                output[name] = { VALUE: element[propKey].value, path, "value_type": element[propKey].value_type, "displayName": element.displayName }
               }
               else {
                 output[name].value = element[propKey].value;
@@ -88,40 +133,70 @@ export function createParametersForBinding(dataModel, output, taskName) {
 }
 
 export const hasCommaOrSemiColon = (input) => {
-  let stringValue=convertVectorArrayToString(input);
-  stringValue=trimSpecialchars(stringValue);
+  let stringValue = convertVectorArrayToString(input);
+  stringValue = trimSpecialchars(stringValue);
   return stringValue?.toString().includes(',') || stringValue?.toString().includes(';')
 }
 
-export const isFloatNumber = (input) => {
+/**
+ * if condition for checking MCT to should be removed in future and handled in datamodel
+ * Bug ids #28117 & #28134
+ */
+export const isFloatNumber = (input, isMctNode = false) => {
   if (input?.toString().includes("\"") && input?.toString().includes("'")) {
     return false;
   }
-  const numberRegex = /^(?!(-)?Infinity$)[+-]?\d+(\.\d+)?$/;
 
   const value = typeof input === 'string' ? input.replace(/['"]+/g, '') : input;
-  if (['Inf', '-Inf'].includes(value)) {
+  /**
+ * if condition for checking MCT to should be removed in future and handled in datamodel
+ * Bug ids #28117 & #28134
+ */
+  if ([INF, NEGATIVE_INF].includes(value) && isMctNode) {
     return true;
   }
-  return numberRegex.test(value)
+  return floatRegex.test(value)
 }
 
-export const isValidComplexNumber = (inputString) => {
+/**
+ * if condition for checking MCT to should be removed in future and handled in datamodel
+ * Bug ids #28117 & #28134
+ */
+export const isValidComplexNumber = (inputString, isVectorValidationRequired = false) => {
   if (inputString?.toString().includes("\"") || inputString?.toString().includes("'")) {
     return false;
   }
-  const trimmedInput = inputString.replace(/['"]+/g, '');
-  const complexRegex = /^(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i]$/
-  return complexRegex.test(trimmedInput) || isFloatNumber(trimmedInput)
+
+  const trimmedInput = inputString ? inputString.toString().trim().replace(/['"]+/g, '') : '';
+  const complexRegex = /^(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i]$/;
+  /**
+ * if condition for checking MCT to should be removed in future and handled in datamodel
+ * Bug ids #28117 & #28134
+ */
+  return complexRegex.test(trimmedInput) || isFloatNumber(trimmedInput, isVectorValidationRequired)
 }
 
-export const isVectorHasAllValidEntries = (input, isComplexAllowed) => {
+/**
+ * if condition for checking MCT to should be removed in future and handled in datamodel
+ * Bug ids #28117 & #28134
+ */
+export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValidationRequired = false) => {
+  const input = item.value;
+  const isVectorGenerated = item.isVectorGenerated;
+
+  const isNullInVectorValue = (input, isVectorGenerated) => {
+    if ((input === 'null' || input === '--') && isVectorGenerated) {
+      return false;
+    }
+    return true;
+  }
+
   const isValidVectorByIgnoreLastComma = (input) => {
-    if(input?.toString().includes(",")){
+    if (input?.toString().includes(",")) {
       const inputStrings = input?.toString().split(',');
-      if(inputStrings.length > 2){
+      if (inputStrings.length > 2) {
         const lastValue = inputStrings[inputStrings.length - 1];
-        if(!hasAnEntry(lastValue)){
+        if (!hasAnEntry(lastValue)) {
           return false;
         }
       }
@@ -129,12 +204,16 @@ export const isVectorHasAllValidEntries = (input, isComplexAllowed) => {
     return true;
   }
 
-  const isComplexNumberValid = (entry, isComplexAllowed) => { return isComplexAllowed ? isValidComplexNumber(entry) : false }
+  /**
+ * if condition for checking MCT to should be removed in future and handled in datamodel
+ * Bug ids #28117 & #28134
+ */
+  const isComplexNumberValid = (entry, isComplexAllowed) => { return isComplexAllowed ? isValidComplexNumber(entry, isVectorValidationRequired) : false }
 
   if (input?.toString().includes("\"") || input?.toString().includes("'") || input === "," || input === ";") {
     return false;
   }
-  if(!isValidVectorByIgnoreLastComma(input)){
+  if (!isValidVectorByIgnoreLastComma(input)) {
     return false;
   }
   if (input?.toString().includes(",") && input?.toString().includes(";")) {
@@ -144,7 +223,7 @@ export const isVectorHasAllValidEntries = (input, isComplexAllowed) => {
     }
   }
 
-  const inputRowStrings = splitByChar(input,';'); 
+  const inputRowStrings = splitByChar(input, ';');
   let isValidEntry = true;
   if (hasAnEntry(inputRowStrings)) {
     const lastValue = inputRowStrings[inputRowStrings.length - 1];
@@ -152,25 +231,31 @@ export const isVectorHasAllValidEntries = (input, isComplexAllowed) => {
       isValidEntry = false;
     }
   }
-  if(inputRowStrings && inputRowStrings?.length > 0){
-  for (let i = 0; i < inputRowStrings.length; i++) {
-    const inputColumnStrings = inputRowStrings.length === 1 ? splitByChar(inputRowStrings[i],','):inputRowStrings[i].split(','); 
-    for (let j = 0; j < inputColumnStrings.length; j++) {
-      const entry = inputColumnStrings[j];
-      if (entry.trim().length === 0) {
-        isValidEntry = false;
+  if (inputRowStrings && inputRowStrings?.length > 0) {
+    for (let i = 0; i < inputRowStrings.length; i++) {
+      const inputColumnStrings = inputRowStrings.length === 1 ? splitByChar(inputRowStrings[i], ',') : inputRowStrings[i].split(',');
+      for (let j = 0; j < inputColumnStrings.length; j++) {
+        const entry = inputColumnStrings[j];
+        if (entry.trim().length === 0) {
+          isValidEntry = false;
+          break;
+        }
+        if (isNullInVectorValue(entry, isVectorGenerated)) {
+          /**
+         * if condition for checking MCT to should be removed in future and handled in datamodel
+         * Bug ids #28117 & #28134
+         */
+          if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && !isFloatNumber(entry, isVectorValidationRequired) && isValidEntry) {
+            isValidEntry = false;
+            break;
+          }
+        }
+      }
+      if (!isValidEntry) {
         break;
       }
-      if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && !isFloatNumber(entry) && isValidEntry) {
-        isValidEntry = false;
-        break;
-      }
-    }
-    if (!isValidEntry) {
-      break;
     }
   }
-}
   return isValidEntry;
 }
 
@@ -185,15 +270,27 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired) 
   let errorFound = false;
   switch (item.value_type) {
     case STRING: break;
-    case COMPLEX: if (!isVectorHasAllValidEntries(item.value, true)) {
+    /**
+   * if condition for checking MCT to should be removed in future and handled in datamodel
+   * Bug ids #28117 & #28134
+   */
+    case COMPLEX: if (!isVectorHasAllValidEntries(item, true, isVectorValidationRequired)) {
       errorFound = true;
     }
       break;
     case FLOAT:
       if (!isVectorValidationRequired) {
-        errorFound = !isFloatNumber(item.value);
+        /**
+       * if condition for checking MCT to should be removed in future and handled in datamodel
+       * Bug ids #28117 & #28134
+       */
+        errorFound = !isFloatNumber(item.value, isVectorValidationRequired);
       } else {
-        errorFound = !isVectorHasAllValidEntries(item.value, false);
+        /**
+       * if condition for checking MCT to should be removed in future and handled in datamodel
+       * Bug ids #28117 & #28134
+       */
+        errorFound = !isVectorHasAllValidEntries(item, false, isVectorValidationRequired);
       }
       break;
   }
@@ -204,13 +301,29 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired) 
 }
 
 export const getRangeCheckError = (value, errorRule) => {
-  if (parseFloat(value) < errorRule?.condition?.minValue || (value === "" && errorRule?.condition?.minValue !== undefined)) {
+  let parsedValue = parseFloat(value);
+  if (value === INF || value === NEGATIVE_INF) {
+    if (
+      value === NEGATIVE_INF &&
+      (errorRule?.condition?.minValue !== undefined ||
+        errorRule?.condition?.minValue >= 0)
+    ) {
+      return [
+        ERRORS_MESSAGES[errorRule.messageKey][0].replace(
+          "[MIN]",
+          errorRule?.condition?.minValue
+        ),
+      ];
+    }
+    parsedValue = value;
+  }
+  if (parsedValue < errorRule?.condition?.minValue || (value === "" && errorRule?.condition?.minValue !== undefined)) {
     return [ERRORS_MESSAGES[errorRule.messageKey][0].replace('[MIN]', errorRule?.condition?.minValue)];
   }
-  if (parseFloat(value) > errorRule?.condition?.maxValue || (value === "" && errorRule?.condition?.maxValue !== undefined)) {
+  if (parsedValue > errorRule?.condition?.maxValue || (value === "" && errorRule?.condition?.maxValue !== undefined)) {
     return [ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxValue)];
   }
-  if ((errorRule?.condition?.excluded !== undefined && errorRule?.condition?.excluded?.includes(parseFloat(value))) || (value === "" && errorRule?.condition?.excluded !== undefined)) {
+  if ((errorRule?.condition?.excluded !== undefined && errorRule?.condition?.excluded?.includes(parsedValue)) || (value === "" && errorRule?.condition?.excluded !== undefined)) {
     return [ERRORS_MESSAGES[errorRule.messageKey][2].replace('[VALUE]', errorRule?.condition?.excluded)];
   }
   return [];
@@ -235,7 +348,7 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
           }
           break;
         case 'InputCheck':
-          if(hasAnEntry(item.value) && item.value !== EMPTY_VAL){
+          if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, InputCheckerrors]
@@ -243,9 +356,11 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
           }
           break;
         case 'RangeCheck':
-          const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
-          if (RangeCheckerrors.length > 0) {
-            errors = [...errors, RangeCheckerrors]
+          if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+            const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
+            if (RangeCheckerrors.length > 0) {
+              errors = [...errors, RangeCheckerrors]
+            }
           }
           break;
       }
@@ -294,4 +409,21 @@ export const getParameterByName = (parameterName, inputModel) => {
     }
   });
   return outputParamObject
+}
+
+export const setPropValue = (obj, path, value) => {
+  const getProperty = (obj, parts, value) => {
+    if (parts == undefined || parts.length == 0)
+      return null;
+    if (parts.length == 1) {
+      obj[parts[0]] = value;
+      return obj[parts[0]];
+    }
+    else {
+      if (obj[parts[0]])
+        return getProperty(obj[parts[0]], parts.slice(1), value);
+    }
+  }
+  const parts = path.split('.');
+  return getProperty(obj, parts, value);
 }

@@ -27,7 +27,7 @@ mutation RevokeAssignMember($userid: uuid!,
     }
   }`
 
-  export const REVOKE_MEMBER_BY_STUDY_ID = gql`
+export const REVOKE_MEMBER_BY_STUDY_ID = gql`
   mutation RevokeAssignMember($userid: uuid!,
     $userrole: role_enum!,
     $study_id:Int!
@@ -39,7 +39,7 @@ mutation RevokeAssignMember($userid: uuid!,
     }
   }`
 
-  export const REVOKE_MEMBER_BY_PROJECT_ID = gql`
+export const REVOKE_MEMBER_BY_PROJECT_ID = gql`
   mutation RevokeAssignMember($userid: uuid!,
     $userrole: role_enum!,
     $project_id:Int!

@@ -1,0 +1,136 @@
+import React, { memo } from "react";
+import { Handle } from "reactflow";
+import { makeStyles } from "@mui/styles";
+import AggNodeSvg from "./AggNodeSvg";
+import IntNodeSvg from "./IntNodeSvg";
+import useAggIntNodes from "./useAggIntNodes";
+import { integratorStatus } from "../../../../../core/enums";
+import { AGGREGATOR, INTEGRATOR, PRELIMINARY, APPROVED } from "../../../../../core/constants";
+
+const useStyles = makeStyles((theme) => ({
+  notExecutedStyle: {
+    width: "60px",
+    lineHeight: 0,
+    fontSize: "6px",
+    textAlign: "center",
+    backgroundColor: `${theme.hv.palette.accent.acce1}`,
+    borderRadius: "10%",
+    "&:hover": {
+      backgroundColor: `${theme.hv.palette.accent.acce1}`,
+    },
+    "& $labelWrapper": {
+      marginTop: "4px",
+    },
+  },
+  iconWrapper: {
+    width: "35px",
+    verticalAlign: "middle",
+  },
+  rightHandleWrapper: {
+    width: "10px",
+    height: "10px",
+    right: "-7px",
+  },
+  leftHandleWrapper: {
+    width: "7px",
+    height: "14px",
+    borderRadius: "inherit",
+  },
+  labelWrapper: {
+    position: "absolute",
+    width: "200%",
+    top: "62px",
+    left: "-28px",
+    textAlign: "center",
+    backgroundColor: "transparent",
+    resize: "none",
+    border: "none",
+    outline: "none",
+    fontSize: "12px",
+    fontWeight: "600",
+    lineHeight: "16px",
+    fontFamily: "unset",
+    overflow: "hidden",
+  },
+  selectedNotExecutedNode: {
+    boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
+    "& $labelWrapper": {
+      marginTop: "4px",
+    },
+  },
+  inputBorder: {
+    border: `1px solid${theme.hv.palette.atmosphere.atmo5}`,
+  },
+  borderNone: {
+    border: "none",
+  },
+
+  nodeWrapper: {
+    position: "relative",
+  },
+  activeStatus: {
+    backgroundColor: theme.hv.palette.semantic.sema1,
+    "&:hover": {
+      backgroundColor: theme.hv.palette.semantic.hover.sema1,
+    },
+  },
+  outdatedStyle: {
+    backgroundColor: theme.hv.palette.semantic.sema3,
+    "&:hover": {
+      backgroundColor: theme.hv.palette.semantic.hover.sema3,
+    },
+  },
+  notActiveStatus: {
+    backgroundColor: theme.hv.palette.semantic.sema3,
+    "&:hover": {
+      backgroundColor: theme.hv.palette.semantic.hover.sema3,
+    },
+  },
+}));
+const AggIntNodes = (props) => {
+  const classes = useStyles();
+  const { statusData, statusLoading } = useAggIntNodes(props);
+  return (
+    <>
+      <>
+        {props?.type === AGGREGATOR[0] &&
+          <>
+            <div
+              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${props?.data?.current_status && (props?.data?.current_status === PRELIMINARY || props?.data?.current_status === APPROVED) ? classes.activeStatus : ''}`}
+            >
+              <AggNodeSvg nodeType={props?.type} className={classes.iconWrapper} />
+              <Handle
+                className={classes.leftHandleWrapper}
+                type="target"
+                position="left"
+                onClick={(e) => e.stopPropagation()}
+              />
+            </div>
+          </>
+        }
+        {props?.type === INTEGRATOR[0] &&
+          <>
+            <div
+              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${statusData?.get_integrator_instance_data[0]?.current_status === integratorStatus.Latest || (props?.data?.current_status && props?.data?.current_status === integratorStatus.Latest) ? classes.activeStatus : statusData?.get_integrator_instance_data[0]?.current_status === integratorStatus.Outdated || (props?.data?.current_status && props?.data?.current_status === integratorStatus.Outdated) ? classes.outdatedStyle : classes.notExecutedStyle}`}
+            >
+              <IntNodeSvg nodeType={props?.type} className={classes.iconWrapper} />
+              <Handle
+                className={classes.rightHandleWrapper}
+                type="source"
+                position="right"
+                onClick={(e) => e.stopPropagation()}
+              />
+            </div>
+          </>
+        }
+        <textarea
+          className={`${classes.labelWrapper} ${classes.borderNone}`}
+          value={props.data.label}
+          disable={true}
+        />
+      </>
+    </>
+  );
+};
+
+export default React.memo(AggIntNodes);

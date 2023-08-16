@@ -5,26 +5,26 @@
  */
 
 export const checkCircularConnection = (newEdge, edges) => {
-    const visitedNodes = new Set();
-    const checkCircularConnectionHelper = (nodeId) => {
-      visitedNodes.add(nodeId);
-      const connectedEdges = edges.filter((edge) => edge.source === nodeId);
-      for (const edge of connectedEdges) {
-        const targetId = edge.target;
-        if (targetId === newEdge.source) {
-          return true;
-        }
-        if (visitedNodes.has(targetId)) {
-          continue;
-        }
-        if (checkCircularConnectionHelper(targetId)) {
-          return true;
-        }
+  const visitedNodes = new Set();
+  const checkCircularConnectionHelper = (nodeId) => {
+    visitedNodes.add(nodeId);
+    const connectedEdges = edges.filter((edge) => edge.source === nodeId);
+    for (const edge of connectedEdges) {
+      const targetId = edge.target;
+      if (targetId === newEdge.source) {
+        return true;
       }
-      return false;
-    };
-    if (checkCircularConnectionHelper(newEdge.target)) {
-      return false;
+      if (visitedNodes.has(targetId)) {
+        continue;
+      }
+      if (checkCircularConnectionHelper(targetId)) {
+        return true;
+      }
     }
-    return true;
+    return false;
   };
+  if (checkCircularConnectionHelper(newEdge.target)) {
+    return false;
+  }
+  return true;
+};

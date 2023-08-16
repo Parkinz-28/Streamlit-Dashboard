@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
 import InputParameterDropDown from "../InputParameterDropDown/InputParameterDropDown";
 import InputParameterValue from "../InputParameterValue/InputParameterValue";
-import { resolveAliases } from "../vectorGeneratorUtil";
-import { SOURCEVALUE } from "core/constants";
+import { resolveAlias } from "../vectorGeneratorUtil";
+import { SOURCEVALUE, FLOAT } from "core/constants";
 import { SnackBarView } from "components";
 import {
   HvButton,
@@ -44,7 +44,7 @@ const useStyles = makeStyles((theme) => ({
     height: "13px",
   },
   hasErrorStyle: {
-    marginTop: '3px',
+    marginTop: "3px",
     "& .HvEmptyState-messageContainer": {
       color: theme.hv.palette.accent.acce3,
       marginLeft: "5px",
@@ -56,8 +56,8 @@ const useStyles = makeStyles((theme) => ({
   parameterSettings: {
     marginBottom: "10px",
   },
-  addBtnCss:{
-    marginLeft: "8px"
+  addBtnCss: {
+    marginLeft: "8px",
   },
 }));
 
@@ -74,9 +74,10 @@ const InputParametersContainer = (props) => {
   const setVectorGeneratorSource = props.setVectorGeneratorSource;
   const setInputMetaData = props.setInputMetaData;
   const validateInput = props.validateInput;
-
-  const sourceParameterNames = Object.keys(vectorGeneratorSource);
-  const Parameters = sourceParameterNames.map((parameterName, index) => {
+  const onRemoveParameterInput = props.onRemoveParameterInput;
+  const sourceParameterNames = Object.entries(vectorGeneratorSource).sort(([key1,value1],[key2,value2])=>value1?.order - value2?.order);
+  const proptsInputParameterWithType = props.proptsInputParameterWithType;
+  const Parameters = sourceParameterNames.map(([parameterName,value], index) => {
     const isLastParameterIndex = sourceParameterNames.length - 1;
     const hasError = formErrors?.[parameterName]?.length > 0;
 
@@ -87,14 +88,21 @@ const InputParametersContainer = (props) => {
         : [{ id: parameterName, label: parameterName, selected: true }];
 
     const getParameterValues = (parameterName) => {
-      let parameterValues = vectorGeneratorSource[parameterName]
-        ? vectorGeneratorSource[parameterName]
+      let parameterValues = vectorGeneratorSource[parameterName]?.["values"]
+        ? vectorGeneratorSource[parameterName]?.["values"]
         : [];
       const displayInputValues = parameterValues?.map(
         (parameterValue, index) => {
           const isBinding = parameterValue.toString().includes("[[");
+          let paramterType = FLOAT;
+          let parameterTypeObj = proptsInputParameterWithType.filter((item) => {
+            return item.name === parameterName;
+          });
+          if (parameterTypeObj.length) {
+            paramterType = parameterTypeObj[0].type;
+          }
           const displayValue = isBinding
-            ? resolveAliases(parameterValue, inputMetaData, SOURCEVALUE)
+            ? resolveAlias(parameterValue, inputMetaData.aliases)
             : parameterValue;
           return (
             <>
@@ -118,8 +126,14 @@ const InputParametersContainer = (props) => {
                 modelInput={props.modelInput}
                 modelData={props.modelData}
                 setSearchParams={props.setSearchParams}
-                handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
-                isDirty={props.isDirty}
+                handleShowHideVectorGenerator={
+                  props.handleShowHideVectorGenerator
+                }
+                onRemoveParameterInput={onRemoveParameterInput}
+                isFormDirty={props.isFormDirty}
+                updateAllInputsValidations={props.updateAllInputsValidations}
+                paramterType={paramterType}
+                setIsFormDirty={props.setIsFormDirty}
               />
             </>
           );
@@ -155,7 +169,7 @@ const InputParametersContainer = (props) => {
             <HvButton
               id={"addbtn" + parameterName}
               category="ghost"
-              startIcon={<Add className={classes.addBtnCss}/>}
+              startIcon={<Add className={classes.addBtnCss} />}
               className={classes.addParameterBtn}
               onClick={(evt) => props.onAddParameterInput(parameterName)}
             ></HvButton>
@@ -199,4 +213,4 @@ const InputParametersContainer = (props) => {
     </>
   );
 };
-export default InputParametersContainer;
+export default React.memo(InputParametersContainer);

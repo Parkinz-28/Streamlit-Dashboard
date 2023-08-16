@@ -1,11 +1,12 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
+import { useTranslation } from "react-i18next";
 import {
   HvButton,
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { AMPERSAND, PATH } from "core/constants";
+import { AMPERSAND, FLOAT } from "core/constants";
 import { ICONS } from "assets/icons/icons";
 import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
 import useBinding from "./useBinding";
@@ -22,7 +23,7 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     display: "flex",
     justifyContent: "center",
-    backgroundColor: theme.hv.palette.atmosphere.atmo8,
+    backgroundColor: theme.hv.palette.semantic.sema7,
     textDecoration: "none",
     height: "34px",
   },
@@ -33,11 +34,13 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const Binding = (props) => {
+  const { t } = useTranslation();
   const classes = useStyles();
   const hasBinding = props.hasBinding;
   const parameterValue = props.parameterValue;
   const inputMetaData = props.inputMetaData;
   const parameterName = props.parameterName;
+  const paramterType = props.paramterType;
   const index = props.index;
   const {
     dataBindingPopup,
@@ -63,6 +66,7 @@ const Binding = (props) => {
     setOpenConfirmationDialog,
     closingBindingPopup,
     boundedVectorValue,
+    displayErrorToast
   } = useBinding(props);
 
   return (
@@ -75,6 +79,7 @@ const Binding = (props) => {
           }
         >
           <HvTypography
+            id="binded-ampersand"
             variant="link"
             className={classes.bindingIconStyles}
             onClick={(e) => {
@@ -94,10 +99,15 @@ const Binding = (props) => {
         </HvTooltip>
       ) : (
         <HvButton
+          id="ampersand-btn"
           category="ghost"
           startIcon={<img src={ICONS.BIND} />}
           onClick={(evt) => {
-            onDataBindingIconClick(evt, parameterName, index);
+            if (paramterType == FLOAT) {
+              onDataBindingIconClick(evt, parameterName, index);
+            } else {
+              displayErrorToast(t("NotSupportedDataBinding"))
+            }
           }}
           className={classes.bindingIconButtonStyles}
         ></HvButton>
@@ -131,7 +141,7 @@ const Binding = (props) => {
         setOpenDataBindingDialog={setDataBindingPopup}
         path={boundedPath}
         modelData={props.modelData}
-        handleIsDirty={()=>{}}
+        handleIsDirty={() => {}}
         inputMetaData={props.inputMetaData}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
@@ -143,10 +153,11 @@ const Binding = (props) => {
           onConfirmation={() => {
             closingBindingPopup(parameterValue);
           }}
+          messageId={t("WorkspaceDirtyWarningMsg")}
         />
       )}
     </>
   );
 };
 
-export default Binding;
+export default React.memo(Binding);

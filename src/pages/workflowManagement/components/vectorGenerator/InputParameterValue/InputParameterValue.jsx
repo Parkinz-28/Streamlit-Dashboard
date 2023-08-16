@@ -6,12 +6,20 @@ import {
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
-import { MAX_CHAR_CTRL_PANAL_INPUT } from "core/constants";
+import { Close } from "@hitachivantara/uikit-react-icons";
+import { MAX_CHAR_CTRL_PANAL_INPUT, BLUR } from "core/constants";
 import Binding from "./Binding";
 
 const useStyles = makeStyles((theme) => ({
+  inputRemoveIconStyle: {
+    cursor: "pointer",
+    visibility: "hidden",
+    "&:hover": {
+      visibility: "visible",
+    },
+  },
   parameterInputStyle: {
-    width: 100,
+    width: 120,
     marginRight: "5px",
     marginBottom: "5px",
     display: "flex",
@@ -25,13 +33,23 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     display: "flex",
     justifyContent: "center",
-    backgroundColor: theme.hv.palette.atmosphere.atmo8,
+    backgroundColor: theme.hv.palette.semantic.sema7,
     textDecoration: "none",
     height: "34px",
   },
   bindingIconButtonStyles: {
     paddingLeft: 15,
     minWidth: 30,
+  },
+  modelInputStyle: {
+    "& .HvBaseInput-input": {
+      marginRight: "0px",
+    },
+    "&:hover ": {
+      "& $inputRemoveIconStyle": {
+        visibility: "visible",
+      },
+    },
   },
 }));
 
@@ -52,9 +70,14 @@ const InputParameterValue = (props) => {
   const setVectorGeneratorSource = props.setVectorGeneratorSource;
   const setInputMetaData = props.setInputMetaData;
   const validateInput = props.validateInput;
-  let isLastInput = props.vectorGeneratorSource[props.parameterName]?.length-1 === index;
+  const paramterType = props.paramterType;
+  const onRemoveParameterInput = props.onRemoveParameterInput;
+  let isLastInput =
+    props.vectorGeneratorSource[props.parameterName]?.values?.length - 1 ===
+    index;
+  let hasOnlyOneInput =
+    props.vectorGeneratorSource[props.parameterName]?.values?.length === 1;
   const hasValue = displayValue?.toString()?.length > 0;
-
   return (
     <div className={classes.parameterInputStyle}>
       <Binding
@@ -74,7 +97,10 @@ const InputParameterValue = (props) => {
         deleteDataBinding={props.deleteDataBinding}
         setSearchParams={props.setSearchParams}
         handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
-        isDirty={props.isDirty}
+        setIsFormDirty={props.setIsFormDirty}
+        isFormDirty={props.isFormDirty}
+        updateAllInputsValidations={props.updateAllInputsValidations}
+        paramterType={paramterType}
       />
       <HvTooltip
         title={
@@ -85,30 +111,72 @@ const InputParameterValue = (props) => {
           )
         }
       >
-        <HvInput
-          autoFocus={isLastInput && !hasValue}
-          style={{
-            borderColor: parameterValuseErrors?.[parameterName]?.includes(index)
-              ? theme.hv.palette.accent.acce3
-              : "",
-            width: 70,
-            background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""}`,
-          }}
-          value={displayValue}
-          className={`${appStyles.inputDefaultStyle}`}
-          disableClear
-          readOnly={isBinding}
-          onChange={(evt) =>
-            props.onParameterInputValueChange(evt, parameterName, index)
-          }
-          onBlur={(evt) => {
-            if (!isBinding) {
-              props.onParameterInputValueChange(evt, parameterName, index);
-            }
-          }}
-        ></HvInput>
+        <div>
+          {isBinding ? (
+            <HvInput
+              id="binded-input"
+              autoFocus={isLastInput && !hasValue}
+              style={{
+                borderColor: parameterValuseErrors?.[parameterName]?.includes(
+                  index
+                )
+                  ? theme.hv.palette.accent.acce3
+                  : "",
+                width: 90,
+                background: `${
+                  isBinding ? theme.hv.palette.semantic.sema7 : ""
+                }`,
+              }}
+              value={displayValue}
+              className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle}`}
+              disableClear={true}
+              readOnly={isBinding}
+            ></HvInput>
+          ) : (
+            <HvInput
+              id="vector-input"
+              autoFocus={isLastInput && !hasValue}
+              style={{
+                borderColor: parameterValuseErrors?.[parameterName]?.includes(
+                  index
+                )
+                  ? theme.hv.palette.accent.acce3
+                  : "",
+                width: 90,
+                background: `${
+                  isBinding ? theme.hv.palette.semantic.sema7 : ""
+                }`,
+              }}
+              value={displayValue}
+              className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle}`}
+              disableClear={true}
+              readOnly={isBinding}
+              onChange={(evt) =>
+                props.onParameterInputValueChange(evt, parameterName, index)
+              }
+              onBlur={(evt) =>
+                props.onParameterInputValueChange(
+                  evt,
+                  parameterName,
+                  index,
+                  BLUR
+                )
+              }
+              endAdornment={
+                !hasOnlyOneInput && (
+                  <Close
+                    className={`${classes.inputRemoveIconStyle}`}
+                    onClick={() => {
+                      props.onRemoveParameterInput(parameterName, index);
+                    }}
+                  />
+                )
+              }
+            ></HvInput>
+          )}
+        </div>
       </HvTooltip>
     </div>
   );
 };
-export default InputParameterValue;
+export default  React.memo(InputParameterValue);

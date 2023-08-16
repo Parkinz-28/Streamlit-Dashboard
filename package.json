@@ -13,6 +13,8 @@
     "@hitachivantara/uikit-react-lab": "^4.1.1",
     "@hookform/resolvers": "^2.9.9",
     "@material-ui/styles": "^4.11.5",
+    "@microsoft/applicationinsights-react-js": "^17.0.0",
+    "@microsoft/applicationinsights-web": "^3.0.2",
     "@mui/material": "^5.10.5",
     "@mui/styles": "^5.10.3",
     "@reduxjs/toolkit": "^1.8.5",
@@ -22,6 +24,7 @@
     "axios": "^0.27.2",
     "graphql": "^16.6.0",
     "graphql-ws": "^5.11.3",
+    "history": "^5.3.0",
     "html-react-parser": "^3.0.9",
     "i18next": "^21.9.1",
     "papaparse": "^5.4.1",
@@ -34,9 +37,8 @@
     "react-infinite-scroll-component": "^6.1.0",
     "react-json-logic": "^2.1.0",
     "react-redux": "^8.0.4",
-    "react-router-dom": "^6.4.0",
-    "react-scripts": "5.0.1",
-    "reactflow": "^11.3.3",
+    "react-router-dom": "6.11.2",
+    "reactflow": "11.3.3",
     "styled-components": "^5.3.5",
     "uuid": "^9.0.0",
     "web-vitals": "^2.1.4",
@@ -65,5 +67,8 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "react-scripts": "^5.1.0-next.14"
   }
 }

@@ -1,8 +1,18 @@
-import { HvButton, HvDropdown, HvMultiButton, HvContainer } from "@hitachivantara/uikit-react-core";
-import { CompletedStep } from "@hitachivantara/uikit-react-icons";
+import {
+  HvButton,
+  HvDropdown,
+  HvMultiButton,
+  HvContainer,
+  HvTypography
+} from "@hitachivantara/uikit-react-core";
+import { CompletedStep, Add } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import useWorkspaceHeader from "./useWorkspaceHeader";
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from "react-i18next";
+import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
+import { ICONS } from "./../../../../assets/icons/icons.js";
+import { CURRENT, OUTDATED } from "./../../../../core/constants.js";
+import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -12,18 +22,18 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     alignItems: "center",
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
-    maxWidth: "100%"
+    maxWidth: "100%",
   },
   noBoxShadow: {
     boxShadow: "none",
   },
   studyTabStyle: {
     "& button.HvMultiButton-button": {
-      maxWidth: "100px"
+      maxWidth: "100px",
     },
     "& button.HvMultiButton-button.HvMultiButton-selected": {
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo2}`
-    }
+      border: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    },
   },
   loaderContainer: {
     display: "flex",
@@ -36,65 +46,180 @@ const useStyles = makeStyles((theme) => ({
     border: "0 !important",
     minWidth: 160,
     "& :hover": {
-      border: 0
+      border: 0,
     },
     "& .HvBaseDropdown-selection": {
       "& .HvTypography-normalText": {
         fontSize: 18,
-        lineHeight: 21
+        lineHeight: 2,
       },
-    }
+    },
+  },
+  dropdownListContainer: {
+    maxHeight: 300,
+    overflow: "auto",
   },
   dropRootList: {
-    minWidth: 140
+    minWidth: 140,
   },
   labelSelected: {
-    fontSize: 18
+    fontSize: 18,
   },
   workspaceDetailsLeft: {
     display: "flex",
-    alignItems: "center"
+    alignItems: "center",
   },
   multiButtonRoot: {
-    marginLeft: 15
+    marginLeft: 15,
   },
   multiButtonClass: {
-    padding: "0 15px !important"
+    padding: "0 15px !important",
   },
   workspaceSave: {
-    marginLeft: "auto"
-  }
+    marginLeft: "auto",
+    marginRight: 5,
+  },
+  versionDropRootList: {
+    maxWidth: 300,
+    "& .HvDropdown-dropdown": {
+      marginTop: 5
+    },
+    "& .HvBaseDropdown-selection": {
+      "& .HvTypography-normalText": {
+        fontWeight: "bold",
+      },
+    },
+  },
+  versionDropDownRoot: {
+    height: "32px",
+    width: 245
+  },
+  versionDropDownLabel: {
+    float: "left",
+    margin: "8px 5px 5px 0"
+  },
+  versionIcons: {
+    float: "right",
+    marginRight: 5
+  }, 
+  versionApproved: {
+    color: theme.hv.palette.semantic.sema1
+  },
 }));
 
 const WorkspaceHeaderView = (props) => {
   const classes = useStyles();
-  const { stages, handleStudyTabsChange, handleStageChange, saveButton, setSaveButton, selectedStudyData, studyShortName } = useWorkspaceHeader(props);
+  const {
+    stages,
+    handleStudyTabsChange,
+    handleStageChange,
+    selectedStudyData,
+    studyShortName,
+    handleVersionCreation,
+    workSpaceSliceInfo,
+    handleVersionChange,
+  } = useWorkspaceHeader(props);
   const { t } = useTranslation();
+
+  const VersionControlIcon = ({ Status, Label }) => {
+    return (<div className={classes.versionDropDownRoot}>
+      <HvTypography variant="highlightText" className={`${classes.versionDropDownLabel} ${Status === CURRENT ? classes.versionApproved : Status === OUTDATED ? classes.versionOutdated : ''}`}>{Label}</HvTypography>
+      {Status === CURRENT ? <img src={ICONS.PUBLISHED} className={classes.versionIcons} /> : Status === OUTDATED ? <img src={ICONS.PREVIEW} className={classes.versionIcons} /> : ''}
+    </div>
+    )
+  };
+
   return (
     <>
-      <HvContainer
-        className={classes.appBorder}>
+      <HvContainer className={classes.appBorder}>
         <div className={classes.workspaceDetailsLeft}>
-          <HvDropdown values={stages} classes={{
-            dropdownHeader: classes.dropHeader,
-            rootList: classes.dropRootList,
-            label: classes.labelSelected,
-          }} onChange={handleStageChange} />
+          <HvDropdown
+            singleSelectionToggle={false}
+            id="stagesId"
+            values={stages}
+            classes={{
+              dropdownHeader: classes.dropHeader,
+              rootList: classes.dropRootList,
+              label: classes.labelSelected,
+            }}
+            onChange={handleStageChange}
+          />
 
-          <HvMultiButton id="tabs-main" className={classes.studyTabStyle} classes={{
-            button: classes.multiButtonClass,
-            root: classes.multiButtonRoot
-          }}>
+          <HvMultiButton
+            id="tabs-main"
+            className={classes.studyTabStyle}
+            classes={{
+              button: classes.multiButtonClass,
+              root: classes.multiButtonRoot,
+            }}
+          >
             {selectedStudyData?.map((data, index) => (
-              <HvButton key={index} id={index} className={classes.studyTabStyle} selected={studyShortName.toUpperCase() === data.short_name} onClick={(e) => handleStudyTabsChange(e, data, index)}>{data?.short_name}</HvButton>
+              <HvButton
+                key={index}
+                id={index}
+                className={classes.studyTabStyle}
+                selected={studyShortName.toUpperCase() === data.short_name}
+                onClick={(e) => handleStudyTabsChange(e, data, index)}
+              >
+                {data?.short_name}
+              </HvButton>
             ))}
           </HvMultiButton>
         </div>
-        {!props.isProjectArchived && <div className={classes.workspaceSave}>
-          <HvButton startIcon={<CompletedStep color={'atmo1'} />} disabled={props.saveButton} onClick={props.handleSaveClick}>{t('Save')}</HvButton>
-        </div>}
+        {!props.isProjectArchived && (
+          <div className={classes.workspaceSave}>
+            <HvButton
+              id={"save-Button"}
+              startIcon={<CompletedStep color={"atmo1"} />}
+              disabled={
+                props.saveButton && !workSpaceSliceInfo?.saveDraftAggregator
+              }
+              onClick={props.handleSaveClick}
+            >
+              {t("Save")}
+            </HvButton>
+          </div>
+        )}
+        <HvDropdown
+          id="version"
+          className={
+            props.isProjectArchived
+              ? [classes.workspaceSave, classes.versionDropRootList]
+              : classes.versionDropRootList
+          }
+          classes={{
+            dropdownListContainer: classes.dropdownListContainer,
+          }}
+          singleSelectionToggle={false}
+          onChange={handleVersionChange}
+          values={workSpaceSliceInfo?.allVersions?.map((data) => {
+            return {
+              label: <VersionControlIcon Status={data?.current_status} Label={`Version ${data.display_name}`} />,
+              version: data.version_num,
+              selected: workSpaceSliceInfo?.majorVersion === data.version_num,
+            };
+          })}
+          hasTooltips={true}
+        ></HvDropdown>
+        {!props.isProjectArchived && (
+          <HvButton
+            id="new-version-btn"
+            startIcon={<Add />}
+            variant="secondaryGhost"
+            onClick={handleVersionCreation}
+          >
+            {t("newVersion")}
+          </HvButton>
+        )}
       </HvContainer>
+      {
+        <NewVersionPopup
+          closAggregatorPanel={props.closAggregatorPanel}
+          unSelectNode={props.unSelectNode}
+          isAggregatorPanelOpen={props.isAggregatorPanelOpen}
+        />
+      }
     </>
-  )
+  );
 };
-export default WorkspaceHeaderView; 
+export default React.memo(WorkspaceHeaderView);

@@ -13,43 +13,43 @@ import {
   HvDialogActions,
   HvPanel,
   HvTableContainer,
-  HvDialogContent
+  HvDialogContent,
 } from "@hitachivantara/uikit-react-core";
-import { People } from "@hitachivantara/uikit-react-icons"
+import { People } from "@hitachivantara/uikit-react-icons";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 import UserListView from "../../../../../components/userDetailsListView/UserListView";
 
 const useStyles = makeStyles((theme) => ({
   studyGroupLeftPanel: {
-    padding: '0 12px',
+    padding: "0 12px",
     borderRight: `3px solid ${theme.hv.palette.atmosphere.atmo3}`,
   },
   dialogBorder: {
     borderTop: `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
     borderRight: `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
-    width: 'auto'
+    width: "auto",
   },
   groups: {
-    display: 'flex',
-    flexDirection: 'column'
+    display: "flex",
+    flexDirection: "column",
   },
   dialogPopUp: {
     "& .HvDialog-paper": {
-      minWidth: '800px',
-      overflow: 'hidden'
+      minWidth: "800px",
+      overflow: "hidden",
     },
     "& .HvDialog-paper:not(.fullscreen)": {
-      minWidth: '800px',
-      overflow: 'hidden'
+      minWidth: "800px",
+      overflow: "hidden",
     },
     "& .HvDialog-closeButton": {
-      display: 'flex',
+      display: "flex",
       justifyContent: "flex-end",
-      minWidth: '0px',
+      minWidth: "0px",
     },
     "& .HvDialogTitle-root": {
-      padding: "18px"
-    }
+      padding: "18px",
+    },
   },
   listSelectedColor: {
     background: theme.hv.palette.accent.acce5,
@@ -59,13 +59,13 @@ const useStyles = makeStyles((theme) => ({
     justifyContent: "flex-start",
   },
   addMemberBtn: {
-    padding: '20px 0px 20px 23px',
+    padding: "20px 0px 20px 23px",
   },
   searchBox: {
-    padding: '20px 12px 0px 0px'
+    padding: "20px 12px 0px 0px",
   },
   memberTable: {
-    display: 'flex',
+    display: "flex",
     height: "43vh",
     overflowX: "hidden",
     overflowY: "scroll",
@@ -74,20 +74,20 @@ const useStyles = makeStyles((theme) => ({
     paddingBottom: "0px",
   },
   dialogActions: {
-    margin: '0 20px',
-    padding: '20px 0'
+    margin: "0 20px",
+    padding: "20px 0",
   },
   dialogContent: {
     overflowY: "scroll",
     overflowX: "hidden",
-    padding: "0px"
+    padding: "0px",
   },
   buttonStyle: {
     width: "133px",
     marginLeft: "15px",
     marginTop: "9px",
-    justifyContent: "flex-start"
-  }
+    justifyContent: "flex-start",
+  },
 }));
 
 function StudyMembersView(props) {
@@ -97,7 +97,7 @@ function StudyMembersView(props) {
     setRoleSelected,
     selectedAccess,
     onSearch,
-    search
+    search,
   } = useStudyMembers(props);
 
   const { t } = useTranslation();
@@ -132,14 +132,45 @@ function StudyMembersView(props) {
 
           <HvPanel className={styling.memberTable}>
             <HvGrid container spacing={0} className={styling.dialogBorder}>
-              <HvGrid item style={{ width: '160px' }}>
-                <HvButton onClick={() => { setRoleSelected("STUDY_ADMINISTRATOR") }} className={roleSelected === t('STUDY_ADMINISTRATOR') ? styling.listSelectedColor : styling.buttonStyle} category="ghost">{t("Administrators")}</HvButton>
-                <HvButton onClick={() => { setRoleSelected("STUDY_ENGINEER") }} className={roleSelected === t('STUDY_ENGINEER') ? styling.listSelectedColor : styling.buttonStyle} category="ghost">{t("Engineers")}</HvButton>
+              <HvGrid item style={{ width: "160px" }}>
+                <HvButton
+                  onClick={() => {
+                    setRoleSelected("STUDY_ADMINISTRATOR");
+                  }}
+                  className={
+                    roleSelected === t("STUDY_ADMINISTRATOR")
+                      ? styling.listSelectedColor
+                      : styling.buttonStyle
+                  }
+                  category="ghost"
+                >
+                  {t("Administrators")}
+                </HvButton>
+                <HvButton
+                  onClick={() => {
+                    setRoleSelected("STUDY_ENGINEER");
+                  }}
+                  className={
+                    roleSelected === t("STUDY_ENGINEER")
+                      ? styling.listSelectedColor
+                      : styling.buttonStyle
+                  }
+                  category="ghost"
+                >
+                  {t("Engineers")}
+                </HvButton>
               </HvGrid>
             </HvGrid>
 
             <HvTableContainer className={styling.projectGroupPanel}>
-              <UserListView canRemoveUser={false} searchString={search} pagination={false} selectedAccess={selectedAccess} studyId={props.studyId} role={roleSelected} />
+              <UserListView
+                canRemoveUser={false}
+                searchString={search}
+                pagination={false}
+                selectedAccess={selectedAccess}
+                studyId={props.studyId}
+                role={roleSelected}
+              />
             </HvTableContainer>
           </HvPanel>
         </HvDialogContent>
