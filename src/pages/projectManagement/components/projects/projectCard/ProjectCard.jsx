@@ -32,7 +32,6 @@ import {
   EDIT_PROJECT,
   DUPLICATE_PROJECT,
 } from "./../../../../../core/constants";
-import { SnackBarView } from "../../../../../components";
 import ProjectMembers from "../../dialogs/projectMembers/projectMembersView";
 import ProjectStatus from "./ProjectStatus";
 import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
@@ -59,8 +58,6 @@ function ProjectCard({
     openPanel,
     anchorEl,
     setAnchorEl,
-    handleSnackClose,
-    openSnack,
     open,
     closeMemberDialog,
     openDialog,
@@ -72,14 +69,9 @@ function ProjectCard({
     openEditProject,
     selectedProjectData,
     handleCreateProjectDialog,
-    variant,
-    snackMessage,
     handleGroups,
     openDuplicateConfirmationDialog,
     setOpenDuplicateConfirmationDialog,
-    setOpenSnack,
-    setVariant,
-    setSnackMessage,
   } = useProjectCard({ allProjectsRefetch, studiesData });
   let stateViewer =
     (applicationRoles &&
@@ -457,18 +449,9 @@ function ProjectCard({
           projectId={data.project_id}
           confirmationMsg={openDuplicateConfirmationDialog}
           setConfirmationMsg={setOpenDuplicateConfirmationDialog}
-          setOpenSnack={setOpenSnack}
-          setVariant={setVariant}
-          setSnackMessage={setSnackMessage}
           allProjectsRefetch={allProjectsRefetch}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </HvCard>
   );
 }

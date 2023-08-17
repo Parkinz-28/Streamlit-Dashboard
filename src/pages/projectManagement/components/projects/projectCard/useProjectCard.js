@@ -7,7 +7,7 @@ import {
   UPDATE_PROJECT_STATUS,
 } from "../../../../../core/services/dataService/projects/mutations";
 import { useMutation, useLazyQuery } from "@apollo/client";
-import { CLICK_AWAY, ARCHIVED, ARCHIVE, UNARCHIVE } from "../../../../../core/constants";
+import { ARCHIVED, ARCHIVE, UNARCHIVE } from "../../../../../core/constants";
 import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "../../../../../core/config";
 import {
   GET_ALL_PROJECTS,
@@ -32,7 +32,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const { instance } = useMsal();
   const [open, setOpen] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
-  const [openSnack, setOpenSnack] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
   const [isIconDisabled, setIsIconDisabled] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
@@ -43,8 +42,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const [openEditProject, setOpenEditProject] = useState(false);
   const [getProjectDetails, { refetch }] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
   const [selectedProjectData, setSelectedProjectData] = useState({});
-  const [variant, setVariant] = useState("");
-  const [snackMessage, setSnackMessage] = useState("");
 
   const dispatch = useDispatch()
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
@@ -136,9 +133,11 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const handleCreateProjectDialog = (openEditProject, successEditProject = false) => {
     setOpenEditProject(openEditProject);
     if (successEditProject) {
-      setVariant(SUCCESS);
-      setSnackMessage(t("CreateProjectSuccesMessage"));
-      setOpenSnack(true);
+      dispatch(displaySnackBar({
+        message: t("CreateProjectSuccesMessage"),
+        variant: SUCCESS
+      }));
+
     }
   };
 
@@ -246,15 +245,19 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
         },
         (err) => {
           if (err.message !== t("UNIQUENESS_VIOLATION")) {
-            setSnackMessage(t("FailedToPinProject"));
-            setVariant(ERROR);
-            setOpenSnack(true);
+            dispatch(displaySnackBar({
+              message: t("FailedToPinProject"),
+              variant: ERROR
+            }));
+      
           }
         })
     } else {
-      setSnackMessage(t("MaxLimitReached"));
-      setVariant(ERROR);
-      setOpenSnack(true);
+      dispatch(displaySnackBar({
+        message: t("MaxLimitReached"),
+        variant: ERROR
+      }));
+
     }
   };
 
@@ -275,13 +278,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     Navigate({ pathname: `${baseURL}/${selectedGroup}/${selectedFirstStudy?.short_name}` })
   };
 
-  /**
-   * Handling Snackbar Popup
-   */
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-  };
 
   const tagEllipsis = (tagData) => {
     return tagData.length < CARD_TAG_MAX_LENGTH ? tagData : tagData.substr(0, CARD_TAG_MAX_LENGTH) + "..."
@@ -300,8 +296,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     openPanel,
     anchorEl,
     setAnchorEl,
-    handleSnackClose,
-    openSnack,
     openDialog,
     setOpenDialog,
     closeMemberDialog,
@@ -316,14 +310,9 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     closeEditProject,
     selectedProjectData,
     handleCreateProjectDialog,
-    variant,
-    snackMessage,
     handleGroups,
     openDuplicateConfirmationDialog,
     setOpenDuplicateConfirmationDialog,
-    setOpenSnack,
-    setVariant,
-    setSnackMessage
   };
 };
 
