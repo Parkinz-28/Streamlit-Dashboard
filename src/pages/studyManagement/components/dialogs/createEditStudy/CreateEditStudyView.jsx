@@ -9,7 +9,7 @@ import {
   HvInput,
 } from "@hitachivantara/uikit-react-core";
 import { HvGrid } from "@hitachivantara/uikit-react-core";
-import { SnackBarView, TagsView } from "../../../../../components";
+import { TagsView } from "../../../../../components";
 import { Controller } from "react-hook-form";
 import useCreateEditStudy from "./useCreateEditStudy";
 import { useTranslation } from "react-i18next";
@@ -64,10 +64,6 @@ const CreateEditStudyView = (props) => {
     handleSubmit,
     control,
     setValue,
-    handleSnackClose,
-    openSnack,
-    variant,
-    snackMessage,
     handleCloseStudyDialog,
     setConfirmationDialog,
     openConfirmationDialog,
@@ -193,12 +189,6 @@ const CreateEditStudyView = (props) => {
           setConfirmationMsg={setConfirmationDialog}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 };

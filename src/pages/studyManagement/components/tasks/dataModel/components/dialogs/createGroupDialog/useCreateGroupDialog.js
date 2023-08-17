@@ -2,15 +2,15 @@ import { useState } from "react";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { INVALID, VALID, CLOSE, SUCCESS, CLICK_AWAY } from "../../../../../../../../core/constants";
+import { INVALID, VALID, CLOSE, SUCCESS, ERROR } from "../../../../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
-
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import { useDispatch } from "react-redux";
 
 const useCreateGroupDialog = (props) => {
     const [openConfirmationDialog, setConfirmationDialog] = useState(false);
-    const [openSnack, setOpenSnack] = useState(false);
     const { t } = useTranslation();
-
+    const dispatch = useDispatch(); 
     const schema = yup.object().shape({
         name: yup.string().required(t('EnterName')).max(60, t('NameLimitErrMessage')).trim(),
     });
@@ -38,7 +38,10 @@ const useCreateGroupDialog = (props) => {
             props.closeDialog(SUCCESS, { groupName: getValues('name') });
             reset();
         } else {
-            setOpenSnack(true);
+            dispatch(displaySnackBar({
+                message: t("DataModelParametersDuplicateGroup"),
+                variant: ERROR
+              }));
         }
 
     };
@@ -52,11 +55,6 @@ const useCreateGroupDialog = (props) => {
         }
     }
 
-    const handleSnackClose = (event, reason) => {
-        if (reason === CLICK_AWAY) return;
-        setOpenSnack(false);
-    };
-
     return {
         onSubmit,
         setValue,
@@ -68,9 +66,6 @@ const useCreateGroupDialog = (props) => {
         handleClose,
         openConfirmationDialog,
         setConfirmationDialog,
-        handleSnackClose,
-        setOpenSnack,
-        openSnack
     };
 };
 

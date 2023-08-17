@@ -3,6 +3,8 @@ import { useState } from "react";
 import { PROJECT_MANAGER, PROJECT, SUCCESS, ERROR } from "../../../../../core/constants";
 import { GET_ALL_PROJECTS } from "../../../../../core/services/dataService/projects/queries";
 import { useTranslation } from "react-i18next";
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import { useDispatch } from "react-redux";
 
 const useProjectMembers = (props) => {
 
@@ -12,12 +14,10 @@ const useProjectMembers = (props) => {
   const [search, setOnSearch] = useState("");
   const [showNewMemberDialog, setShowNewMemberDailog] = useState(false);
   const [refreshData, setRefreshData] = useState(false);
-  const [variant, setVariant] = useState('default');
-  const [snackMessage, setSnackMessage] = useState("");
-  const [openSnack, setOpenSnack] = useState(false);
   const [isSearched, setIsSearched] = useState(false)
 
   const { t } = useTranslation();
+  const dispatch = useDispatch(); 
 
   const {
     data: allProjectsData,
@@ -66,21 +66,17 @@ const useProjectMembers = (props) => {
     if (message === SUCCESS) {
       setRefreshData(status);
       setShowNewMemberDailog(false);
-      setVariant(SUCCESS);
-      setSnackMessage(t("AddUserSuccess"));
-      setOpenSnack(true);
-    } else {
-      setVariant(ERROR);
-      setSnackMessage(t("AddUserFailed"));
-      setOpenSnack(true);
-    }
-  }
+      dispatch(displaySnackBar({
+        message: t("AddUserSuccess"),
+        variant: SUCCESS
+      }));
 
-  /**
-   * Function to handle the close snack bar
-   */
-  const handleSnackClose = () => {
-    setOpenSnack(false);
+    } else {
+      dispatch(displaySnackBar({
+        message: t("AddUserFailed"),
+        variant: ERROR
+      }));
+    }
   }
 
   /**
@@ -106,10 +102,6 @@ const useProjectMembers = (props) => {
     closeNewMemberDialog,
     updateExitingList,
     refreshData,
-    variant,
-    snackMessage,
-    openSnack,
-    handleSnackClose,
     handleRefreshState,
     isSearched,
     onSearchChange

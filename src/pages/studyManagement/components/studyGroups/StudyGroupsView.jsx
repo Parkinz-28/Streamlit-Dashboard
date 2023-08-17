@@ -25,7 +25,6 @@ import DataModelView from "../tasks/dataModel/DataModelView";
 import StudyResourceListView from "../studyResourceList/StudyResourceListView";
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
 import PropTypes from "prop-types";
-import { SnackBarView } from "../../../../components";
 import { ICONS } from "../../../../assets/icons/icons";
 import { PRIVILEGES } from "../../../../core/constants";
 
@@ -155,13 +154,6 @@ function StudyGroupsView(props) {
     selectedStudyData,
     handleCloseComputingDialog,
     handleCloseDataDialog,
-    openSnack,
-    setOpenSnack,
-    variant,
-    setVariant,
-    snackMessage,
-    setSnackMessage,
-    handleSnackClose,
     resourceList,
     handleResourceRowSelection,
     computingSelectedRowData,
@@ -421,12 +413,6 @@ function StudyGroupsView(props) {
           handleCloseDataDialog={handleCloseDataDialog}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 }

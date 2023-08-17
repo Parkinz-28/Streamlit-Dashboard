@@ -21,7 +21,6 @@ import UserList from "./UserList";
 import ProfilePic from "../profilePic/ProfilePic";
 import { MAX_ITEMS_IN_PAGE } from "../../core/config";
 import RevokeMemberDialogView from "./revokeMember/RevokeMemberDialogView";
-import SnackBarView from "../snackBar/SnackBarView";
 import { PROJECT_MANAGER } from "../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
@@ -137,10 +136,6 @@ const UserListView = (props) => {
     hideNewMemberDialog,
     rowValue,
     handleListRefresh,
-    openSnack,
-    variant,
-    snackMessage,
-    handleSnackClose,
   } = useUserList(props, tableData);
 
   const instance = useHvData(
@@ -209,12 +204,6 @@ const UserListView = (props) => {
           rowValue={rowValue}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 };

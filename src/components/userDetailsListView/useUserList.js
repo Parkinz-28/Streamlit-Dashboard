@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useLazyQuery } from "@apollo/client";
 import { useEffect } from "react";
 import { GET_PROJECT_MEMBER_ID } from "../../core/services/dataService/role/queries";
-import { ROLE_ACCESS_STUDIES, CLICK_AWAY, SUCCESS } from "../../core/constants.js"
+import { ROLE_ACCESS_STUDIES, SUCCESS } from "../../core/constants.js"
 import { useTranslation } from "react-i18next";
 import { getRolesByTitleCase } from "../../core/utilities/misc";
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import { useDispatch } from "react-redux";
 
 const useUserList = (props, tableData) => {
   const { selectedAccess, studyId, role, projectId, canRemoveUser } = props;
@@ -15,10 +17,8 @@ const useUserList = (props, tableData) => {
   const [rowValue, setRowData] = useState([]);
   const [refreshData, setRefreshData] = useState(false);
   const [columns, setColData] = useState(tableData);
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState('default');
-  const [snackMessage, setSnackMessage] = useState('');
   const { t } = useTranslation();
+  const dispatch = useDispatch(); 
   /**
    * Get all list of user from database depends on object value
    */
@@ -82,9 +82,10 @@ const useUserList = (props, tableData) => {
   const handleListRefresh = (status, message) => {
     if (message === SUCCESS) {
       setRefreshData(status);
-      setSnackMessage(`${rowValue.name} ${t("HasBeenRemovedFrom")} ${(getRolesByTitleCase(rowValue.role))}`);
-      setOpenSnack(true);
-      setVariant(SUCCESS)
+      dispatch(displaySnackBar({
+        message: `${rowValue.name} ${t("HasBeenRemovedFrom")} ${(getRolesByTitleCase(rowValue.role))}`,
+        variant: SUCCESS
+      }));
     }
     setRefreshData(status);
   }
@@ -94,12 +95,7 @@ const useUserList = (props, tableData) => {
     setShowRevokrMemberDialog(true);
   }
 
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-  };
-
-  return { data, isLoading, columns, setCurrentRow, openRevoke, hideNewMemberDialog, rowValue, handleListRefresh, openSnack, variant, snackMessage, handleSnackClose };
+  return { data, isLoading, columns, setCurrentRow, openRevoke, hideNewMemberDialog, rowValue, handleListRefresh };
 };
 
 export default useUserList;

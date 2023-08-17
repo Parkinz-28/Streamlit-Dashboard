@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { useLazyQuery } from "@apollo/client";
 import { GET_ALL_STUDY_ROLE, GET_ROLES } from "../../core/services/dataService/role/queries";
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY, SUCCESS, ERROR } from "./../../core/constants";
 import { useTranslation } from "react-i18next";
-
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
 // Every function must have comments
 /**
  * <Function description>
@@ -31,16 +31,13 @@ const useRoleManagement = () => {
 	const [showNewMemberDialog, setShowNewMemberDialog] = useState(false);
 	const [search, setOnSearch] = useState("");
 	const [refreshData, setRefreshData] = useState(false);
-	const [openSnack, setOpenSnack] = useState(false);
-	const [variant, setVariant] = useState("default");
-	const [snackMessage, setSnackMessage] = useState("");
 	const [applicationRoles, setApplicationRoles] = useState("");
 	const [studiesRoles, setStudiesRoles] = useState([]);
 	const [studiesPrivileges, setStudiesPrivileges] = useState("");
 	const [isSearched, setIsSearched] = useState(false);
 
 	const { t } = useTranslation();
-
+	const dispatch = useDispatch(); 
 	const roles = useSelector((appSlice) => appSlice.appPrivileges);
 	useEffect(() => {
 		handleRole(ROLE_ACCESS_APPLICATION);
@@ -126,13 +123,15 @@ const useRoleManagement = () => {
 		if (message === SUCCESS) {
 			setRefreshData(status);
 			setShowNewMemberDialog(false);
-			setVariant(SUCCESS);
-			setSnackMessage(t("AddUserSuccess"));
-			setOpenSnack(true);
+			dispatch(displaySnackBar({
+				message: t("AddUserSuccess"),
+				variant: SUCCESS
+			  }));
 		} else {
-			setVariant(ERROR);
-			setSnackMessage(t("AddUserFailed"));
-			setOpenSnack(true);
+			dispatch(displaySnackBar({
+				message: t("AddUserFailed"),
+				variant: ERROR
+			  }));
 		}
 	}
 
@@ -144,14 +143,7 @@ const useRoleManagement = () => {
 		setRefreshData(status);
 	}
 
-	/**
-	 * Function to handle the close snack bar
-	 */
-	const handleSnackClose = () => {
-		setOpenSnack(false);
-	}
-
-	return { selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, openSnack, variant, snackMessage, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, studiesRoles, studiesPrivileges, isSearched, onSearchChange }
+	return { selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, studiesRoles, studiesPrivileges, isSearched, onSearchChange }
 };
 
 export default useRoleManagement;
