@@ -25,7 +25,7 @@ import { useMsal } from "@azure/msal-react";
 import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
 import { useState } from "react";
 import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
-import { GENERAL_INPUTS, ALIASES, MCP_CALC_TASKIDS, TASK, EMPTY_VAL, CLICK_AWAY, ERROR, IS_ERROR_MESSAGE, OBJECT, VALUE} from "core/constants.js";
+import { GENERAL_INPUTS, ALIASES, MCP_CALC_TASKIDS, TASK, EMPTY_VAL, ERROR, IS_ERROR_MESSAGE, OBJECT, VALUE} from "core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -38,13 +38,11 @@ import {taskNodeTypes, taskExecutionStatus } from "core/enums";
 import { deleteAlieseJsonData} from "core/utilities/updateBindingDataUtilities";
 import { GET_TASK_VALUE_BASED_ON_TASKID } from "core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
 
 const useArresterTable = (props) => {
   const { instance } = useMsal();
   const [showArresterTable, setShowArresterTable] = useState(false);
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState("default");
-  const [snackMessage, setSnackMessage] = useState("");
   const [openDataBindingPopup, setOpenDataBindingPopup] = useState(false);
   const [unitValue, setUnitValue] = useState([]);
   const [sourceNodeName, setSourceNodeName] = useState("");
@@ -183,9 +181,11 @@ const useArresterTable = (props) => {
         getArresterData(token, payload).then((response) => {
           dispatch(setIsLoading(false));
           if (response?.data?.error) {
-            setVariant(ERROR);
-            setSnackMessage(response?.data?.error);
-            setOpenSnack(true);
+            dispatch(displaySnackBar({
+              message: response?.data?.error,
+              variant: ERROR
+            }));
+      
           } else {
             let arresterTable = response?.data;
             dispatch(setGenerateArresterData(arresterTable));
@@ -194,14 +194,6 @@ const useArresterTable = (props) => {
         });
       });
     }
-  };
-
-  /**
-   * Handle snackbar close
-   */
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
   };
 
   /**
@@ -444,10 +436,6 @@ const useArresterTable = (props) => {
     onGenerateClick,
     showArresterTable,
     setShowArresterTable,
-    openSnack,
-    variant,
-    snackMessage,
-    handleSnackClose,
     validationCheckCurrentParams,
     updateValueForCurrentSharingParam,
     onCloseClick,

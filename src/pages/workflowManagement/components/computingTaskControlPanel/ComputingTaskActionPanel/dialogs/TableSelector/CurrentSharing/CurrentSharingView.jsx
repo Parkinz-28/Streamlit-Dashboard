@@ -13,7 +13,6 @@ import {
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
 import useCurrentSharing from "./useCurrentSharing";
-import { SnackBarView } from "components";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -107,10 +106,6 @@ const useStyles = makeStyles((theme) => ({
 
 const CurrentSharingView = (props) => {
   const {
-    handleSnackClose,
-    openSnack,
-    variant,
-    snackMessage,
     energyFactor,
     onYesClick,
   } = useCurrentSharing(props);
@@ -247,12 +242,6 @@ const CurrentSharingView = (props) => {
               )}
             </HvGrid>
           </HvGrid>
-          <SnackBarView
-            openSnack={openSnack}
-            handleSnackClose={handleSnackClose}
-            snackMessage={snackMessage}
-            variant={variant}
-          />
         </HvDialogContent>
         <HvDialogActions className={classes.actionStyle}>
           {props.defualtEnergyFactor != energyFactor && (
