@@ -4,7 +4,7 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { getParameterVectors, resolveParamValues, updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
-import { SUCCESS, CLICK_AWAY, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, ERROR, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME } from "../../../../core/constants";
+import { SUCCESS, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, ERROR, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
@@ -18,6 +18,7 @@ import { resetSiplLiplValues, updateExpressionValue } from "../formulasDialog/st
 import { setPropValue } from "core/utilities/dataModelUtilities";
 import { displayFormulaIcon } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { arresterTaskIdExists, getFilterdData } from "core/utilities/arresterTableUtilities";
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
 
 const useComputingTaskControlPanel = (props) => {
 
@@ -49,9 +50,6 @@ const useComputingTaskControlPanel = (props) => {
   const [isLoading, setIsLoading] = useState(false);
   const [openSaveConfirmation, setSaveConfirmation] = useState(false);
   const [inputMetaData, setInputMetaData] = useState({});
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState("default");
-  const [snackMessage, setSnackMessage] = useState("");
   const [showOutputToggle, setShowOutputToggle] = useState(false);
   const [preveseResponceData, setPreveseResponceData] = useState({});
   const [isMMTSubmit, setIsMMTSubmit] = useState(false);
@@ -463,17 +461,14 @@ const useComputingTaskControlPanel = (props) => {
       }).then((res) => {
         handlePanelResponseData(res, null);
         setIsLoading(false);
-        setVariant(SUCCESS);
-        setSnackMessage(t("DiscardDraftMsg"));
-        setOpenSnack(true);
+        dispatch(displaySnackBar({
+          message: t("DiscardDraftMsg"),
+          variant: SUCCESS
+        }));
       })
       props.setIsDirty(false);
     }, 1000)
   }
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-  };
   const handleCreepageVoltageSLD = () => {
     setCreepageVoltageSLD(true);
   };
@@ -522,7 +517,7 @@ const useComputingTaskControlPanel = (props) => {
     boundValue,
     setboundValue,
     setModelData,
-    handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, handleSnackClose, openSnack, variant, handleDiscardDraft, snackMessage, openConfirmationDialog, setConfirmationDialog, handleDraftBtnClick, handleVectorResults, modelData, anchorEl, open, panelToggle, calutating, displayPanel,
+    handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, handleDiscardDraft, openConfirmationDialog, setConfirmationDialog, handleDraftBtnClick, handleVectorResults, modelData, anchorEl, open, panelToggle, calutating, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
