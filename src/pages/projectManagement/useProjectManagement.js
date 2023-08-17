@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "../../core/enums";
-import { SUCCESS, CLICK_AWAY, PROJECT_USERS, PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED, SORTING_PREFERENCE } from "../../core/constants";
+import { SUCCESS, PROJECT_USERS, PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED, SORTING_PREFERENCE } from "../../core/constants";
 import { GET_ALL_PROJECTS, SEARCH_PROJECTS } from "../../core/services/dataService/projects/queries";
 import { GET_ALL_STATE, GET_ALL_USERS, GET_TAG_LIST } from "../../core/services/dataService/tags/queries";
 import { useQuery, useLazyQuery } from "@apollo/client";
@@ -11,6 +11,7 @@ import { projectStatus } from "../../core/enums";
 import { dateFormating } from "../../core/utilities/dateFormatUtilities";
 import { RemoveDOMElement, RemoveMetaChar } from "../../core/utilities/regex";
 import { setProjectIconClick } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
 
 // Every function must have comments
 /**
@@ -37,9 +38,6 @@ const useProjectManagement = (props) => {
   const [searchValue, setSearchValue] = useState("")
   const [open, setOpen] = useState(false);
   const [display, setDisplay] = useState(false)
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState("default");
-  const [snackMessage, setSnackMessage] = useState("");
   const { t } = useTranslation();
   const [initialDisplay, setIntialDisplay] = useState(true);
   const [searchDisplay, setSearchDisplay] = useState(false);
@@ -148,15 +146,11 @@ const useProjectManagement = (props) => {
   const handleCreateProjectDialog = (open, successEditProject = false) => {
     setOpen(open);
     if (successEditProject) {
-      setVariant(SUCCESS);
-      setSnackMessage(t("CreateProjectSuccesMessage"));
-      setOpenSnack(true);
+      dispatch(displaySnackBar({
+        message: t("CreateProjectSuccesMessage"),
+        variant: SUCCESS
+      }));
     }
-  };
-
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
   };
 
   const searchProjects = (event, val) => {
@@ -200,13 +194,6 @@ const useProjectManagement = (props) => {
     setOpen,
     onProjectDisplayTypeChange,
     handleCreateProjectDialog,
-    setVariant,
-    setSnackMessage,
-    setOpenSnack,
-    openSnack,
-    variant,
-    snackMessage,
-    handleSnackClose,
     openFilterComponent,
     display,
     allProjectsData,

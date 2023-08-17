@@ -24,10 +24,6 @@ function ProjectManagementView(props) {
     projectDisplayType,
     open,
     handleCreateProjectDialog,
-    openSnack,
-    variant,
-    snackMessage,
-    handleSnackClose,
     searchProjects,
     allProjectsData,
     initialDisplay,
@@ -238,13 +234,6 @@ function ProjectManagementView(props) {
           ""
         )}
       </HvGrid>
-      <SnackBarView
-        id="snackBar"
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 }

@@ -6,7 +6,6 @@ import InputParameterDropDown from "../InputParameterDropDown/InputParameterDrop
 import InputParameterValue from "../InputParameterValue/InputParameterValue";
 import { resolveAlias } from "../vectorGeneratorUtil";
 import { SOURCEVALUE, FLOAT } from "core/constants";
-import { SnackBarView } from "components";
 import {
   HvButton,
   HvEmptyState,
@@ -142,13 +141,6 @@ const InputParametersContainer = (props) => {
       return (
         <>
           {displayInputValues}
-
-          <SnackBarView
-            openSnack={props.openSnack}
-            handleSnackClose={props.handleSnackClose}
-            snackMessage={props.snackMessage}
-            variant={props.variant}
-          />
         </>
       );
     };
