@@ -38,10 +38,10 @@ const SnackBarView = (props) => {
           autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
           offset={0}
           showIcon
-          open={snackBarState.open}
-          onClose={handleSnackClose}
-          label={snackBarState.message}
-          variant={snackBarState.variant}
+          open={props.customized ? props.openSnack : snackBarState.open}
+          onClose={props.customized ? props.handleSnackClose : handleSnackClose}
+          label={props.customized ? props.snackMessage : snackBarState.message}
+          variant={props.customized ? props.variant : snackBarState.variant}
         />
       </Portal>
     </>

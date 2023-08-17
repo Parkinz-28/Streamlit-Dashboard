@@ -15,6 +15,7 @@ function ErrorNotifier({ children }) {
     <>
       {doShowError ? (
         <SnackBarView
+          customized={true}
           variant={ERROR}
           snackMessage={t("UNAUTHORISED_ACCESS")}
           openSnack={openSnack}
