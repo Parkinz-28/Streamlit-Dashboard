@@ -33,7 +33,6 @@ const useBinding = (props) => {
 
     const displayErrorToast = (errorMessage) => {
         dispatch(displaySnackBar({
-            open : true,
             message: errorMessage,
             variant: ERROR
         }));

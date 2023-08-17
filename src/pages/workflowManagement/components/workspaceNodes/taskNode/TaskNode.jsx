@@ -165,13 +165,11 @@ const TaskNode = (props) => {
     handleClickInfoLeave,
     handleClickInfoEnter,
     disabled,
-    openSnack,
     border,
     onDoubleClick,
     onClickEvnt,
     onBlurhandler,
     handleSnackClose,
-    snackMessage,
     setText,
     text,
     handleKeyDown,
@@ -375,12 +373,6 @@ const TaskNode = (props) => {
           spellCheck="false"
         />
       </div>
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={t(`${snackMessage}`)}
-        variant={ERROR}
-      />
     </>
   );
 };

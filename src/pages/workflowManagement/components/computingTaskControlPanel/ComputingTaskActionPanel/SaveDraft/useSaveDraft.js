@@ -7,12 +7,10 @@ import { cleanInput } from "../../../../../../core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import { useSelector, useDispatch } from 'react-redux';
 import { saveDraftFunction, getInitialEdges } from "../../../../useWorkspaceManagementSlice";
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
 
 const useSaveDraft = (props) => {
   const [updateDraftData] = useMutation(SAVE_DRAFT_DATA);
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState('default');
-  const [snackMessage, setSnackMessage] = useState('');
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -53,13 +51,15 @@ const useSaveDraft = (props) => {
     }).then(async res => {
       dispatch(getInitialEdges(workSpaceSliceInfo?.reactFlowInstance?.getEdges()));
       props.handleSaveDraftResponse(res);
-      setVariant(SUCCESS);
-      setSnackMessage(t("SaveDraftMessage"));
-      setOpenSnack(true)
+      dispatch(displaySnackBar({
+        message: t("SaveDraftMessage"),
+        variant: SUCCESS
+      }));
     }).catch(error => {
-      setVariant(ERROR);
-      setSnackMessage(t("failedSaveDraftMessage"));
-      setOpenSnack(true);
+      dispatch(displaySnackBar({
+        message: t("failedSaveDraftMessage"),
+        variant: ERROR
+      }));
     });
   }
 
@@ -77,12 +77,6 @@ const useSaveDraft = (props) => {
     }
   };
 
-  //close the snackbar
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-  };
-
   // confirmation popup ok click 
   const handleSaveConfirmation = async () => {
     await props.handleSaveClick();
@@ -90,7 +84,7 @@ const useSaveDraft = (props) => {
   }
 
   return {
-    handleSaveDraftClick, openSnack, variant, handleSnackClose, snackMessage, handleSaveConfirmation, openConfirmationDialog, setConfirmationDialog
+    handleSaveDraftClick, handleSaveConfirmation, openConfirmationDialog, setConfirmationDialog
   }
 
 };

@@ -34,7 +34,6 @@ import { AMPERSAND } from "core/constants";
 import { resolveAlias } from "../vectorGenerator/vectorGeneratorUtil";
 import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
-import { SnackBarView } from "components";
 
 const FormulasDialog = (props) => {
   const theme = useTheme();
@@ -79,10 +78,6 @@ const FormulasDialog = (props) => {
     closingBindingPopup,
     evaluateClickHandler,
     loadingPredefinedLiplSipl,
-    handleSnackClose,
-    snackBarMessage,
-    snackBarStatus,
-    snackBarVariant,
     validationIconDisplay,
     openCloseConfirmationDialog,
     setOpenCloseConfirmationDialog,
@@ -703,12 +698,6 @@ const FormulasDialog = (props) => {
           />
         )}
       </HvDialog>
-      <SnackBarView
-        openSnack={snackBarStatus}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackBarMessage}
-        variant={snackBarVariant}
-      />
     </>
   );
 };

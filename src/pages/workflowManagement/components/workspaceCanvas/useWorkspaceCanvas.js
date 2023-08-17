@@ -909,7 +909,6 @@ const useWorkspaceCanvas = (props) => {
         }));
         reactFlowInstance.setNodes(newData);
         dispatch(displaySnackBar({
-          open : true,
           message: t("WorkspaceSuccessMsg"),
           variant: SUCCESS
         }));
@@ -919,7 +918,6 @@ const useWorkspaceCanvas = (props) => {
       })
       .catch((error) => {
         dispatch(displaySnackBar({
-          open : true,
           message: t("WorkspaceFailedMsg"),
           variant: ERROR
         }));
@@ -1211,7 +1209,6 @@ const useWorkspaceCanvas = (props) => {
     } else {
       deleteNodes(taskNodeId);
       dispatch(displaySnackBar({
-        open : true,
         message: t("taskDeleted"),
         variant: SUCCESS
       }));

@@ -1,22 +1,21 @@
 import { useEffect, useState } from "react";
 import { GET_NODE_STATUS_ID } from "../../../../../core/services/dataService/workSpace/subscription.js";
 import { useSubscription } from "@apollo/client";
-import { CLICK_AWAY, NODE_TEXT, DOT } from "../../../../../core/constants";
-import { useSelector } from "react-redux";
+import { SUCCESS, NODE_TEXT, DOT } from "../../../../../core/constants";
+import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
 
 const useTaskNode = (props) => {
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const [disabled, setDisabled] = useState(true);
   const [initialText, setInitialText] = useState("");
-  const [openSnack, setOpenSnack] = useState(false);
   const [border, showBorder] = useState(false);
   const [text, setText] = useState(props?.data?.label);
-  const [snackMessage, setSnackMessage] = useState("");
   const [checkRightClick, setCheckRightClick] = useState(false);
   const { t } = useTranslation();
-
+  const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
@@ -49,11 +48,6 @@ const useTaskNode = (props) => {
     }
   };
 
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-  };
-
   const onBlurhandler = (e) => {
     setText(text.trim());
     //Get all edges data and compare labels of all node to text
@@ -69,8 +63,10 @@ const useTaskNode = (props) => {
     //if duplicate text found revert value to initial value
     if (isDuplicate.length > 0) {
       if (initialText.trim() !== text.trim()) {
-        setSnackMessage(t("NameAlreadyTaken"));
-        setOpenSnack(true);
+        dispatch(displaySnackBar({
+          message: t("NameAlreadyTaken"),
+          variant: SUCCESS
+        }));
         setText(initialText);
       }
     } else if (
@@ -80,15 +76,19 @@ const useTaskNode = (props) => {
     ) {
       if (initialText.trim() !== text.trim()) {
         isIntegratorDuplicateNode = true;
-        setSnackMessage(t("DISALLOWEDNAME"));
-        setOpenSnack(true);
+        dispatch(displaySnackBar({
+          message: t("DISALLOWEDNAME"),
+          variant: SUCCESS
+        }));
         setText(initialText);
       }
     }
     //if text is empty revert it to previous value
     if (text.trim() === "") {
-      setSnackMessage(t("NodeEmpty"));
-      setOpenSnack(true);
+      dispatch(displaySnackBar({
+        message: t("NodeEmpty"),
+        variant: SUCCESS
+      }));
       setText(initialText);
     }
     //if name is unique and not empty then set node name
@@ -153,15 +153,11 @@ const useTaskNode = (props) => {
     setDisabled,
     initialText,
     setInitialText,
-    openSnack,
-    setOpenSnack,
     border,
     showBorder,
-    handleSnackClose,
     onBlurhandler,
     onDoubleClick,
     onClickEvnt,
-    snackMessage,
     setText,
     text,
     handleKeyDown,

@@ -33,7 +33,6 @@ const AppBarView = () => {
     onRoleNavigate,
     userInfo,
     projectDetail,
-    snackBarState,
     openCloseConfirmationDialog, 
     setOpenCloseConfirmationDialog,
     redirectToLogout
@@ -173,12 +172,7 @@ const AppBarView = () => {
             <ProfilePic value={userInfo?.value}></ProfilePic>
           </HvButton>
         </HvHeaderActions>
-        <SnackBarView
-          openSnack={snackBarState.open}
-          handleSnackClose={handleSnackClose}
-          snackMessage={snackBarState.message}
-          variant={snackBarState.variant}
-        />
+        <SnackBarView />
       </HvHeader>
       <ProfilePopup
         onLogout={redirectToLogout}

@@ -4,8 +4,11 @@ import { Portal } from "@mui/base";
 import {
   SNACKBAR_AUTO_HIDE_DURATION,
   SNACKBAR_TRANSITION_DURATION,
-} from "./../../core/constants";
+  CLICK_AWAY
+} from "core/constants";
 import React from 'react';
+import { useSelector, useDispatch } from "react-redux";
+import { closeSnackBar } from "components/snackBar/store/snackBarSlice";
 
 const useStyles = makeStyles((theme) => ({
   snackBarPosition: {
@@ -15,6 +18,15 @@ const useStyles = makeStyles((theme) => ({
 
 const SnackBarView = (props) => {
   const classes = useStyles();
+  const dispatch = useDispatch();
+
+  const snackBarState = useSelector((store) => store.snackBarStore);
+
+  const handleSnackClose = (event, reason) => {
+    if (reason === CLICK_AWAY) return;
+    dispatch(closeSnackBar());
+  };
+
   return (
     <>
       <Portal>
@@ -26,10 +38,10 @@ const SnackBarView = (props) => {
           autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
           offset={0}
           showIcon
-          open={props.openSnack}
-          onClose={props.handleSnackClose}
-          label={props.snackMessage}
-          variant={props.variant}
+          open={snackBarState.open}
+          onClose={handleSnackClose}
+          label={snackBarState.message}
+          variant={snackBarState.variant}
         />
       </Portal>
     </>

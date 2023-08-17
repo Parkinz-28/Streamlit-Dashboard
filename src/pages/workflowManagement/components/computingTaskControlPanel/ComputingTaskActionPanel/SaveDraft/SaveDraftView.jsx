@@ -1,7 +1,6 @@
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import { Save } from "@hitachivantara/uikit-react-icons";
 import useSaveDraft from "./useSaveDraft";
-import SnackBarView from "../../../../../../components/snackBar/SnackBarView";
 import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
 import { useTranslation } from "react-i18next";
 import { COPIEDNOTSAVED } from "../../../../../../core/constants";
@@ -11,10 +10,6 @@ const SaveDraftView = (props) => {
   const { t } = useTranslation();
   const {
     handleSaveDraftClick,
-    openSnack,
-    variant,
-    handleSnackClose,
-    snackMessage,
     handleSaveConfirmation,
     openConfirmationDialog,
     setConfirmationDialog,
@@ -41,12 +36,6 @@ const SaveDraftView = (props) => {
           messageId={t("UnSavedCanvas")}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 };
