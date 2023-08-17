@@ -3,16 +3,14 @@ import { useSelector, useDispatch } from 'react-redux';
 import { setShowVersionPopup, setMajorVersion, setOverideFlag, setSelectedDropdownVersion } from "../../../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { CREATE_NEW_VERSION } from "../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
-import { OVERRIDE, ERROR, CLICK_AWAY } from "../../../../core/constants";
+import { OVERRIDE, ERROR } from "../../../../core/constants";
 import { useTranslation } from "react-i18next";
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
 
 const useDeviationDialog = (props) => {
   const dispatch = useDispatch();
   const [CreateVersion] = useMutation(CREATE_NEW_VERSION);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState("default");
-  const [snackMessage, setSnackMessage] = useState("");
   const { t } = useTranslation();
 
   const handleClose = () => {
@@ -44,25 +42,18 @@ const useDeviationDialog = (props) => {
       dispatch(setMajorVersion(res?.data?.fn_create_new_study_version[0]?.version_num));
       handleClose();
     }).catch(error => {
-      setVariant(ERROR);
-      setSnackMessage(t("FailedToOverride"));
-      setOpenSnack(true);
+      dispatch(displaySnackBar({
+        message: t("FailedToOverride"),
+        variant: ERROR
+      }));
+
     });
   }
-
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-  };
 
   return {
     handleClose,
     handleVersionCreation,
     handleOverrideVersion,
-    openSnack,
-    handleSnackClose,
-    snackMessage,
-    variant
   };
 };
 

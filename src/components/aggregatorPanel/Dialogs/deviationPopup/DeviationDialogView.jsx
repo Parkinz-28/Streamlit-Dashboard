@@ -9,7 +9,6 @@ import { useTranslation } from "react-i18next";
 import useDeviationDialog from "./useDeviationDialog";
 import { ICONS } from "../../../../assets/icons/icons";
 import { makeStyles } from "@mui/styles";
-import { SnackBarView } from "components";
 import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
@@ -31,11 +30,7 @@ const DeviationDialogView = (props) => {
   const { t } = useTranslation();
   const { handleClose, 
     handleOverrideVersion, 
-    handleVersionCreation, 
-    openSnack,
-    handleSnackClose,
-    snackMessage,
-    variant } =
+    handleVersionCreation } =
   useDeviationDialog(props);
 
   return (
@@ -74,12 +69,6 @@ const DeviationDialogView = (props) => {
           {t("CreateNewVersion")}
         </HvButton>
       </HvDialogActions>
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </HvDialog>
   );
 };
