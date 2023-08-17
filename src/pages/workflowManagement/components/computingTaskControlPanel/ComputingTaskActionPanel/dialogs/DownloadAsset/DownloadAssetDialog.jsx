@@ -10,7 +10,6 @@ import {
 import useDownloadAssetDialog from "./useDownloadAssetDialog";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import { SnackBarView } from "../../../../../../../components";
 import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
@@ -60,12 +59,6 @@ const DownloadAssetDialog = (props) => {
     selectedAssets,
     isLoading,
     setIsLoading,
-    snackMessage,
-    setSnackMessage,
-    variant,
-    openSnack,
-    setOpenSnack,
-    handleSnackClose,
   } = useDownloadAssetDialog(props);
   const styling = useStyles();
   const { t } = useTranslation();
@@ -126,12 +119,6 @@ const DownloadAssetDialog = (props) => {
         </HvDialogActions>
       </HvDialog>
 
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 };

@@ -1,22 +1,21 @@
 import { useEffect, useState } from "react";
 import { createExportToCSV } from "../../../../../../../core/utilities/dataModelUtilities";
 import { getExportToCSV } from "core/services/executionService/exportToCsvRequest";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { getToken } from "core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
 import { sasApiRequest } from "core/services/authService/authConfig";
 import { getTimeandDate } from "core/utilities/dateFormatUtilities";
-import { CLICK_AWAY, ERROR } from "core/constants";
+import { ERROR } from "core/constants";
 import { t } from "i18next";
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
 
 const useExportToCSV = (props) => {
+    const dispatch = useDispatch(); 
     const { instance } = useMsal();
     const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
     const [data, setData] = useState({});
     const [isLoading, setIsLoading] = useState(false);
-    const [snackMessage, setSnackMessage] = useState("");
-    const [variant, setVariant] = useState("default");
-    const [openSnack, setOpenSnack] = useState(false);
     const workspaceId = useSelector((store) => store.workSpaceSaveInfo.workSpaceId);
     const dataExport = (e, item) => {
         if (e.target.checked) {
@@ -57,9 +56,10 @@ const useExportToCSV = (props) => {
     const onExportClick = () => {
         let paramValues = getAllCheckedParams(data);
         if(paramValues.length === 0){
-            setVariant(ERROR);
-            setSnackMessage(t("SELECTATLEASTONEPARAMETER"));
-            setOpenSnack(true);
+            dispatch(displaySnackBar({
+                message: t("SELECTATLEASTONEPARAMETER"),
+                variant: ERROR
+            }));
             setIsLoading(false);
         }else{
             let payload = {
@@ -86,21 +86,18 @@ const useExportToCSV = (props) => {
                         setIsLoading(false);
                     }
                 }).catch((error) => {
-                    setVariant(ERROR);
-                    setSnackMessage(error?.response?.data?.detail);
-                    setOpenSnack(true);
+                    dispatch(displaySnackBar({
+                        message: error?.response?.data?.detail,
+                        variant: ERROR
+                      }));
                     setIsLoading(false);
                 });
             });
         }
     }
 
-    const handleSnackClose = (event, reason) => {
-        if (reason === CLICK_AWAY) return;
-        setOpenSnack(false);
-    };
     return {
-        data, isDownloadDialogOpened, setIsDownloadDialogOpened, onDownloadCloseClick, dataExport, onExportClick, openSnack, handleSnackClose, snackMessage, variant, isLoading
+        data, isDownloadDialogOpened, setIsDownloadDialogOpened, onDownloadCloseClick, dataExport, onExportClick, isLoading
     };
 }
 

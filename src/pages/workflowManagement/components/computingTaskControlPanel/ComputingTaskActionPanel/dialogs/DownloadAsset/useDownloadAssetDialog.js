@@ -3,10 +3,12 @@ import postAssetListRequest from "../../../../../../../core/services/executionSe
 import postDownloadAssetRequest from "../../../../../../../core/services/executionService/downloadAssetRequest";
 import { sasApiRequest } from "../../../../../../../core/services/authService/authConfig";
 import { getToken } from "../../../../../../../core/services/authService/authService";
-import { ERROR, CLICK_AWAY } from "../../../../../../../core/constants";
+import { ERROR } from "../../../../../../../core/constants";
 import { useMsal } from "@azure/msal-react";
 import { useTranslation } from 'react-i18next';
 import FileDownload from 'react-file-download';
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import { useDispatch } from "react-redux";
 
 const useDownloadAssetDialog = (props) => {
     const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
@@ -14,11 +16,9 @@ const useDownloadAssetDialog = (props) => {
     const [asset, setAsset] = useState(null);
     const [selectedAssets, setSelectedAssets] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
-    const [snackMessage, setSnackMessage] = useState("");
-    const [variant, setVariant] = useState("default");
-    const [openSnack, setOpenSnack] = useState(false);
     const { instance } = useMsal();
     const { t } = useTranslation();
+    const dispatch = useDispatch();
 
     const payload = {
         workspaceId: props.workspaceId,
@@ -63,17 +63,13 @@ const useDownloadAssetDialog = (props) => {
                     }
                 })
                 .catch((error) => {
-                    setVariant(ERROR);
-                    setSnackMessage(t("DownloadingFailed"));
-                    setOpenSnack(true);
+                    dispatch(displaySnackBar({
+                        message: t("DownloadingFailed"),
+                        variant: ERROR
+                    }));
                     setIsLoading(false);
                 });
         });
-    };
-
-    const handleSnackClose = (event, reason) => {
-        if (reason === CLICK_AWAY) return;
-        setOpenSnack(false);
     };
 
     const onDownloadCloseClick = () => {
@@ -82,7 +78,7 @@ const useDownloadAssetDialog = (props) => {
 
 
     return {
-        onDownloadCloseClick, isAssetDialogOpened, setIsAssetDialogOpened, onDownloadClick, assetList, setAssetList, asset, setAsset, selectedAssets, setSelectedAssets, fileExport, isLoading, setIsLoading, snackMessage, setSnackMessage, openSnack, setOpenSnack, handleSnackClose, variant
+        onDownloadCloseClick, isAssetDialogOpened, setIsAssetDialogOpened, onDownloadClick, assetList, setAssetList, asset, setAsset, selectedAssets, setSelectedAssets, fileExport, isLoading, setIsLoading
     };
 }
 

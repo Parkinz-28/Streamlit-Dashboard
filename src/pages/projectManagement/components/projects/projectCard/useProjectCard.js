@@ -21,7 +21,7 @@ import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../../core/routeConstants";
 import { getSelectedGroup } from "../../../../../core/utilities/misc";
 import { setProjectIconClick } from "pages/workflowManagement/useWorkspaceManagementSlice";
-
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
 
 const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
