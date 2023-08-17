@@ -1,4 +1,4 @@
-import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, CLICK_AWAY, MMT_TASKID, REQUIRED, NULL_STRING, currentSharingParamkeys, EMPTY_VALUE } from "../../core/constants";
+import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, ERROR, EMPTY_VAL, MMT_TASKID, REQUIRED, NULL_STRING, currentSharingParamkeys, EMPTY_VALUE } from "../../core/constants";
 import { useState, useEffect } from "react";
 import { dataModelInputTypeEnum } from "../../core/enums";
 import jsonLogic from 'json-logic-js-enhanced';
@@ -18,6 +18,7 @@ import { getToken } from "core/services/authService/authService";
 import { getArresterData } from "core/services/executionService/ArresterUtils";
 import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
 import { flattenJSON, getFilterdData } from "core/utilities/arresterTableUtilities";
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
 
 const useDataModel = (props) => {
   const { modelData, setdata } = props;
@@ -25,9 +26,6 @@ const useDataModel = (props) => {
   const [editInputInfo, setEditInputInfo] = useState();
   const [pageErrorNodes, setPageErrorNodes] = useState([]);
   const [vectorSizeErrorNodes, setVectorSizeErrorNodes] = useState([]);
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState('default');
-  const [snackMessage, setSnackMessage] = useState('');
   const [bindingItemData, setBindingItemData] = useState({});
   const [sourceNodeName, setSourceNodeName] = useState("");
   const [boundedPath, setBoundedPath] = useState({});
@@ -367,12 +365,6 @@ const useDataModel = (props) => {
     props.setShowError(pageErrorNodes.length ? true : false);
   };
 
-
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-  };
-
   const hasBinding = (item) => {
     return item?.binding?.path || item?.value?.isFormulaGenerated || item?.value?.isBinding || item?.value?.isVectorGenerated;
   }
@@ -440,9 +432,11 @@ const useDataModel = (props) => {
   // Get data from binding component and update the json
   const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
     if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
-      setVariant(ERROR);
-      setSnackMessage(t("BindingDataTypeErrorMsg"));
-      setOpenSnack(true);
+      dispatch(displaySnackBar({
+        message: t("BindingDataTypeErrorMsg"),
+        variant: ERROR
+      }));
+
       return;
     }
     setOpenDataBindingDialog(false);
@@ -505,9 +499,11 @@ const useDataModel = (props) => {
 
   const handleBinidngBtnClick = (parameter) => {
     if (parameter?.value !== null && parameter?.value !== undefined && parameter?.value?.value_type !== FLOAT) {
-      setVariant(ERROR);
-      setSnackMessage(t("BindingDataTypeErrorMsg"));
-      setOpenSnack(true);
+      dispatch(displaySnackBar({
+        message: t("BindingDataTypeErrorMsg"),
+        variant: ERROR
+      }));
+
     } else {
       setBindingItemData({});
       setSourceNodeName("");
@@ -564,9 +560,11 @@ const useDataModel = (props) => {
       getArresterData(token, payload).then((response) => {
         if (response?.data?.error) {
           setIsLoading(false);
-          setVariant(ERROR);
-          setSnackMessage(response?.data?.error);
-          setOpenSnack(true);
+          dispatch(displaySnackBar({
+            message: response?.data?.error,
+            variant: ERROR
+          }));
+    
         } else {
           setIsLoading(false);
           let arresterTable = response?.data;
@@ -604,10 +602,6 @@ const useDataModel = (props) => {
     sourceNodeName,
     setSourceNodeName,
     boundDataCallBack,
-    openSnack,
-    handleSnackClose,
-    snackMessage,
-    variant,
     hasBinding,
     boundedPathValue,
     boundedValue,

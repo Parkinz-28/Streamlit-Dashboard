@@ -46,7 +46,6 @@ import EditTextModelPopUp from "./dataModelTable/EditTextModelPopUp";
 import useDataModel from "./useDataModel";
 import DataBindingView from "./dataBinding/DataBindingView";
 import EditDataBindingPopup from "./dataBinding/EditDataBindingPopup";
-import SnackBarView from "../snackBar/SnackBarView";
 import { resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import PropTypes from "prop-types";
 import { useSelector, useDispatch } from "react-redux";
@@ -78,10 +77,6 @@ function DataModelTable(props) {
     setSourceNodeName,
     title,
     boundDataCallBack,
-    openSnack,
-    handleSnackClose,
-    snackMessage,
-    variant,
     hasBinding,
     boundedPathValue,
     boundedValue,
@@ -1900,12 +1895,6 @@ function DataModelTable(props) {
           isLoading={isLoading}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
       <EditDataBindingPopup
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
