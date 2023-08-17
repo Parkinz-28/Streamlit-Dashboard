@@ -13,6 +13,8 @@ import { cleanInput } from "../../../../../../core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import { useDispatch } from 'react-redux';
 import { setNodeExecutionStatus } from "../../../../useWorkspaceManagementSlice";
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+
 const useCalculateButton = (props) => {
   const [calculating, setCalculating] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);

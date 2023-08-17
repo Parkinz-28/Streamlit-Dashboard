@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  CLICK_AWAY,
   SUCCESS,
   PRELIMINARY,
   APPROVED,
@@ -23,6 +22,7 @@ import {
 } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import { integratorStatus } from "../../core/enums";
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
 
 const useAggregatorPanel = (props) => {
   const [openPublishDialog, setPublishDialog] = useState(false);
@@ -57,9 +57,6 @@ const useAggregatorPanel = (props) => {
   const dispatch = useDispatch();
   const [status, setStatus] = useState();
   const [releaseNotesApi, setReleaseNotesApi] = useState();
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState("default");
-  const [snackMessage, setSnackMessage] = useState("");
   const { t } = useTranslation();
   const [isMDSstatus, setIsMDSstatus] = useState(false);
   const [deviationFlag, setDeviationFlag] = useState(false);
@@ -210,15 +207,11 @@ const useAggregatorPanel = (props) => {
     ).then((res) => {
       dispatch(setSaveDraftAggregator(false));
       setIsDirty(false);
-      setVariant(SUCCESS);
-      setSnackMessage(t("publishDraft"));
-      setOpenSnack(true);
+      dispatch(displaySnackBar({
+        message: t("publishDraft"),
+        variant: SUCCESS
+      }));
     });
-  };
-
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
   };
 
   const closeAggregatorPanel = () => {
@@ -249,9 +242,10 @@ const useAggregatorPanel = (props) => {
     )
       .then((res) => {
         setReleaseNotes("");
-        setVariant(SUCCESS);
-        setSnackMessage(t("dataPublished"));
-        setOpenSnack(true);
+        dispatch(displaySnackBar({
+          message: t("dataPublished"),
+          variant: SUCCESS
+        }));
         setTimeout(() => {
           setLoader(false);
         }, 500);
@@ -302,10 +296,6 @@ const useAggregatorPanel = (props) => {
     setInputMetaData,
     outputToggle,
     setOutputToggle,
-    openSnack,
-    handleSnackClose,
-    snackMessage,
-    variant,
     handlePublishClick,
     setPublishDialog,
     openPublishDialog,

@@ -21,7 +21,6 @@ import { useTranslation } from "react-i18next";
 import PublishDialogView from "./Dialogs/PublishModel/PublishDialogView";
 import DataModelTable from "components/dataModel/DataModelTable";
 import { publishType } from "../../core/enums";
-import { SnackBarView } from "components";
 import DeviationDialogView from "./Dialogs/deviationPopup/DeviationDialogView";
 import LoaderView from "../loader/LoaderView";
 import { integratorStatus } from "../../core/enums";
@@ -229,10 +228,6 @@ const AggregatorPanelView = (props) => {
     releaseNotes,
     setIsDirty,
     isDirty,
-    openSnack,
-    handleSnackClose,
-    snackMessage,
-    variant,
     loadingInOut,
     setErrorCounter,
     errorCounter,
@@ -391,12 +386,6 @@ const AggregatorPanelView = (props) => {
       ) : (
         <HvLoading className={classes.loader} />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
       {openDeviationview && <DeviationDialogView openDeviationview={openDeviationview} setOpenDeviationview={setOpenDeviationview} workspaceId={props.workspaceId} closePublish={closePublish} closAggregatorPanel={props.closAggregatorPanel} unSelectNode={props.unSelectNode}/>}
     </div>
     <LoaderView loader={loader}/>
