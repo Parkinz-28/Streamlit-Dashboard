@@ -13,7 +13,6 @@ import {
   AC_DC_ARRESTOR_GROUP_IDS,
 } from "core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
-import { SnackBarView } from "../../../../../../components";
 import styled, { keyframes } from "styled-components";
 import { useTheme } from "@mui/styles";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
@@ -39,10 +38,6 @@ function CalculateButton(props) {
     isAssetDialogOpened,
     setIsAssetDialogOpened,
     closeAsset,
-    openSnack,
-    variant,
-    snackMessage,
-    handleSnackClose,
     handleCancelRunningExecution,
     enableInputControlPanel,
   } = useCalculateButton(props);
@@ -231,12 +226,6 @@ function CalculateButton(props) {
           taskName={props.taskName}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 }
