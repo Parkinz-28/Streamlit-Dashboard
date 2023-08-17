@@ -9,12 +9,11 @@ import { useDispatch } from 'react-redux';
 import { setProjectIconClick } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "../../core/services/dataService/workSpace/queries";
-import { CLICK_AWAY, EVENTS, SESSION_EXPIRY_DURATION } from "../../core/constants";
+import { EVENTS, SESSION_EXPIRY_DURATION } from "../../core/constants";
 import { useTranslation } from "react-i18next";
 import { workspaceStageType } from "../../core/enums";
 import { minutesDiff } from "core/utilities/dateFormatUtilities";
 import { setLogOutState } from "app/appSlice";
-import { closeSnackBar } from "components/snackBar/store/snackBarSlice";
 
 const useAppBar = () => {
   const { t } = useTranslation();
@@ -77,10 +76,6 @@ const useAppBar = () => {
     document.title = t('Gridstar');
   };
 
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    dispatch(closeSnackBar());
-  };
   useEffect(() => {
     let param = location.pathname.split('/');
     if (param[1] === ROUTECONTANT.PROJECT || param[1] === '') {
@@ -162,7 +157,7 @@ const useAppBar = () => {
     setProjectNav(false);
     Navigate(`/${ROUTECONTANT.ROLE}`)
   };
-  return { redirectToLogout, openCloseConfirmationDialog, setOpenCloseConfirmationDialog, handleSnackClose, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo, projectDetail }
+  return { redirectToLogout, openCloseConfirmationDialog, setOpenCloseConfirmationDialog, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo, projectDetail }
 };
 
 export default useAppBar;

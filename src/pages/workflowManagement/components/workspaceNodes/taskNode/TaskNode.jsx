@@ -169,7 +169,6 @@ const TaskNode = (props) => {
     onDoubleClick,
     onClickEvnt,
     onBlurhandler,
-    handleSnackClose,
     setText,
     text,
     handleKeyDown,

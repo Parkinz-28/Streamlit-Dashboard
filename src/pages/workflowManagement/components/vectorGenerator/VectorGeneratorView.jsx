@@ -121,10 +121,6 @@ const VectorGeneratorView = (props) => {
     vectorValues,
     formErrors,
     parameterValuseErrors,
-    handleSnackClose,
-    openSnack,
-    variant,
-    snackMessage,
     setVectorGeneratorSource,
     validateInput,
     hasAnyNulls,
@@ -202,10 +198,6 @@ const VectorGeneratorView = (props) => {
               onRemoveParameter={onRemoveParameter}
               nodes={props.nodes}
               workspaceId={props.workspaceId}
-              openSnack={openSnack}
-              handleSnackClose={handleSnackClose}
-              snackMessage={snackMessage}
-              variant={variant}
               validateInput={validateInput}
               setVectorGeneratorSource={setVectorGeneratorSource}
               setInputMetaData={props.setInputMetaData}

@@ -1,7 +1,7 @@
 import { SAVE_DRAFT_DATA } from "../../../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
 import { useState, useEffect } from "react";
-import { SUCCESS, ERROR, CLICK_AWAY } from "../../../../../../core/constants";
+import { SUCCESS, ERROR } from "../../../../../../core/constants";
 import { useTranslation } from "react-i18next";
 import { cleanInput } from "../../../../../../core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";

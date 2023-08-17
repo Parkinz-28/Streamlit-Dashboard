@@ -8,11 +8,14 @@ import {
 import { useMsal } from "@azure/msal-react";
 import { SUCCESS, ERROR } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
+import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import { useDispatch } from "react-redux";
 
 const useDuplicateProjectDialog = (props) => {
 
   const { instance } = useMsal();
   const { t } = useTranslation();
+  const dispatch = useDispatch();
   const [duplicateProject] = useMutation(DUPLICATE_PROJECT, {
     refetchQueries: [
       {
@@ -64,16 +67,18 @@ const useDuplicateProjectDialog = (props) => {
         keep_data_flag: isWithData
       }
     }).then((res) => {
-      props.setVariant(SUCCESS);
-      props.setSnackMessage(`${t("ProjectDuplicated")} as ${res.data.fn_duplicate_project[0].project_name}`)
-      props.setOpenSnack(true);
+      dispatch(displaySnackBar({
+        message: `${t("ProjectDuplicated")} as ${res.data.fn_duplicate_project[0].project_name}`,
+        variant: SUCCESS
+      }));
       props.allProjectsRefetch();
       handleClose();
     },
       (err) => {
-        props.setVariant(ERROR)
-        props.setSnackMessage(t("FailedToDuplicateProject"))
-        props.setOpenSnack(true)
+        dispatch(displaySnackBar({
+          message: t("FailedToDuplicateProject"),
+          variant: ERROR
+        }));
       })
   }
 

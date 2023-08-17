@@ -21,7 +21,6 @@ import { ERROR_CODE_NO_ACCESS } from "./../../core/constants"
 
 const AppBarView = () => {
   const {
-    handleSnackClose,
     anchorEl,
     isWorkspacePage,
     projectNavColor,

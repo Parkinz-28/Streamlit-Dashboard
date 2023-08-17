@@ -32,7 +32,6 @@ import {
   LIPL,
   SIPL,
   ALIAS_START,
-  CLICK_AWAY,
   STRING,
   CUSTOM,
   PIPE,
