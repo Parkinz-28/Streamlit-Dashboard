@@ -4,7 +4,7 @@ import { useLazyQuery } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, CLICK_AWAY, COMPLEX, MMT_TASKID } from "../../../core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, COMPLEX, MMT_TASKID } from "../../../core/constants";
 import { createParametersForBinding } from "../../../core/utilities/dataModelUtilities";
 import { useTranslation } from 'react-i18next';
 import { INFINITY, TARGET_UNIT_DEFAULT_VALUE,SIPL,LIPL } from '../../../core/constants';
@@ -32,9 +32,6 @@ const useDataBinding = (props) => {
   const [operatorList, setOperatorList] = useState(INITIAL_OPERATOR_VALUE);
   const [isEditBinding, setIsEditBinding] = useState(props?.bindingItemData?.value?.isBinding ? 1 : null);
 
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState('default');
-  const [snackMessage, setSnackMessage] = useState('');
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [targetUnit, setTargetUnit] = useState('');
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
@@ -428,11 +425,6 @@ const useDataBinding = (props) => {
     setParamValue(val?.value);
   };
 
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-  };
-
   //Dialog close handle
   const handleClose = () => {
     if (workSpaceSliceInfo?.handleEdgesOnEdit) {
@@ -474,7 +466,7 @@ const useDataBinding = (props) => {
   return {
     handleTaskChange, suggestionList, handleParamChange, suggestionParamList, handleClose, handleSubmit,
     parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, setOperator, onSubmit, control,
-    setValue, targetValue, sourceTargetUnit, operatorList, handleSnackClose, openSnack, variant, snackMessage,
+    setValue, targetValue, sourceTargetUnit, operatorList,
     setTargetUnit, taskValue, isTaskLoading, loading, resourceIntLoading
   };
 
