@@ -14,9 +14,6 @@ const initialState = {
   variableFormErrors: {},
   expressionFormErrors: {},
   deletedVariable: "",
-  snackStatus: false,
-  snackMessage: "",
-  snackVariant: "",
   dataLoader: false,
   initialDraftStatus: false,
   displayIcon: false,
@@ -104,12 +101,6 @@ export const formulasSlice = createSlice({
     makeFormDirty: (state, action) => {
       state.isFromulaFormDirty = action.payload;
     },
-    updateSnackDetails: (state, action) => {
-      const { status, message, variant } = action.payload;
-      state.snackStatus = status;
-      state.snackMessage = message;
-      state.snackVariant = variant;
-    },
     updateExpressionNameError: (state, action) => {
       const { key, errorMessage } = action.payload;
       state.expressions[key].errors = errorMessage;
@@ -150,7 +141,6 @@ export const {
   updateDeletedVariableName,
   makeFormDirty,
   displayConfirmationPopup,
-  updateSnackDetails,
   updateExpressionNameError,
   updateInitialDraftStatus,
   resetSiplLiplValues,

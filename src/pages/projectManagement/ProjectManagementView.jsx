@@ -16,7 +16,6 @@ import TagFilters from "../../components/tagFilters/Filters";
 import { Filters, Add } from "@hitachivantara/uikit-react-icons";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects";
-import { SnackBarView } from "../../components";
 import { ICONS } from "assets/icons/icons";
 
 function ProjectManagementView(props) {
@@ -24,10 +23,6 @@ function ProjectManagementView(props) {
     projectDisplayType,
     open,
     handleCreateProjectDialog,
-    openSnack,
-    variant,
-    snackMessage,
-    handleSnackClose,
     searchProjects,
     allProjectsData,
     initialDisplay,
@@ -238,13 +233,6 @@ function ProjectManagementView(props) {
           ""
         )}
       </HvGrid>
-      <SnackBarView
-        id="snackBar"
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 }

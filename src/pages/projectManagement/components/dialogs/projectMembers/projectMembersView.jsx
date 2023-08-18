@@ -17,7 +17,6 @@ import { People, Add } from "@hitachivantara/uikit-react-icons";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 import UserListView from "../../../../../components/userDetailsListView/UserListView";
 import { NewMemberDialog } from "../../../../roleManagement/components";
-import { SnackBarView } from "../../../../../components";
 import { PRIVILEGES } from "../../../../../core/constants";
 
 const useStyles = makeStyles((theme) => ({
@@ -86,10 +85,6 @@ function ProjectMembers(props) {
     showNewMemberDialog,
     closeNewMemberDialog,
     updateExitingList,
-    openSnack,
-    snackMessage,
-    variant,
-    handleSnackClose,
     refreshData,
     handleRefreshState,
     isSearched,
@@ -223,12 +218,6 @@ function ProjectMembers(props) {
           refresh={updateExitingList}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 }

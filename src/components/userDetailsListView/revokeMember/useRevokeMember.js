@@ -2,18 +2,16 @@ import React, { useState } from "react";
 import { useMutation } from "@apollo/client";
 import { REVOKE_MEMBER, REVOKE_MEMBER_BY_PROJECT_ID, REVOKE_MEMBER_BY_STUDY_ID } from "../../../core/services/dataService/role/mutations";
 import { useTranslation } from "react-i18next";
-import { CLICK_AWAY, ERROR, SUCCESS } from "../../../core/constants";
+import { SUCCESS } from "../../../core/constants";
 import { getRolesByTitleCase } from "../../../core/utilities/misc";
-
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useRevokeMember = (props) => {
+    const { displayErrorSnackBar } = useSnackBarService();
     const { t } = useTranslation();
     const [revokeUser] = useMutation(REVOKE_MEMBER);
     const [revokeUserByStudyId] = useMutation(REVOKE_MEMBER_BY_STUDY_ID);
     const [revokeUserByProjectId] = useMutation(REVOKE_MEMBER_BY_PROJECT_ID)
-    const [openSnack, setOpenSnack] = useState(false);
-    const [variant, setVariant] = useState('default');
-    const [snackMessage, setSnackMessage] = useState('');
 
     /**
      * Click event to Revoke user from User List
@@ -52,26 +50,17 @@ const useRevokeMember = (props) => {
                 props.refreshList(true, SUCCESS);
                 props.close(false);
             }
-            setOpenSnack(true);
-            setSnackMessage(`${t("FailedToRemove")} ${details.name} ${t("From")} ${getRolesByTitleCase(details.role)}`)
-            setVariant(ERROR);
+            displayErrorSnackBar(`${t("FailedToRemove")} ${details.name} ${t("From")} ${getRolesByTitleCase(details.role)}`)
         }).catch(err => {
-            setOpenSnack(true);
-            setSnackMessage(`${t("FailedToRemove")} ${details.name} ${t("From")} ${getRolesByTitleCase(details.role)}`)
-            setVariant(ERROR);
+            displayErrorSnackBar(`${t("FailedToRemove")} ${details.name} ${t("From")} ${getRolesByTitleCase(details.role)}`)
         })
     }
-
-    const handleSnackClose = (event, reason) => {
-        if (reason === CLICK_AWAY) return;
-        setOpenSnack(false);
-    };
 
     const handleCancelDialog = () => {
         props.close(false);
     }
 
-    return { handleCancelDialog, getRolesByTitleCase, handleRevoke, handleSnackClose, openSnack, variant, snackMessage }
+    return { handleCancelDialog, getRolesByTitleCase, handleRevoke }
 };
 
 export default useRevokeMember;

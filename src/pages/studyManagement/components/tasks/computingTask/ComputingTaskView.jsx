@@ -20,7 +20,7 @@ import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 import useComputingTask from "./useComputingTask";
-import { SnackBarView, TagsView } from "../../../../../components";
+import { TagsView } from "../../../../../components";
 import {
   DESCRIPTION,
   NAME_SCHEMA,
@@ -135,11 +135,7 @@ const ComputingTaskView = (props) => {
     outputModel,
     control,
     setValue,
-    handleSnackClose,
-    openSnack,
-    variant,
     setIsDirty,
-    snackMessage,
     osListData,
     appTypeData,
     openConfirmationDialog,
@@ -475,12 +471,6 @@ const ComputingTaskView = (props) => {
           setConfirmationMsg={setConfirmationDialog}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 };

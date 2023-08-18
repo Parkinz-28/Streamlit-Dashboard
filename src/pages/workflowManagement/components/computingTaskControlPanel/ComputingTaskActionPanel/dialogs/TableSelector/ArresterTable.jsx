@@ -14,7 +14,6 @@ import SecondTableSelector from "./Fragments/SecondTableSelector";
 import { useSelector, useDispatch } from "react-redux";
 import useArresterTable from "./useArresterTable";
 import { t } from "i18next";
-import { SnackBarView } from "../../../../../../../components";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 import CurrentSharingView from "./CurrentSharing/CurrentSharingView";
 import { setToggleTableArresterWindow } from "./store/arresterTableSlice";
@@ -96,10 +95,6 @@ const ArresterTable = (props) => {
     showCurrentSharing,
     handleCurrentSharing,
     onGenerateClick,
-    openSnack,
-    variant,
-    snackMessage,
-    handleSnackClose,
     onCloseClick,
     setConfirmationDialog,
     openConfirmationDialog,
@@ -202,12 +197,6 @@ const ArresterTable = (props) => {
           setConfirmationMsg={setConfirmationDialog}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </div>
   );
 };

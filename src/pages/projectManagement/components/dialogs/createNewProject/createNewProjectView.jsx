@@ -19,7 +19,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Fail, Add, CloseXS } from "@hitachivantara/uikit-react-icons";
-import { TagsView, SnackBarView } from "../../../../../components";
+import { TagsView } from "../../../../../components";
 import useCreateNewProject from "./useCreateNewProject";
 import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
 import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
@@ -168,10 +168,6 @@ function CreateNewProject(props) {
     parseStatusMessage,
     parseStatus,
     handleSubmit,
-    variant,
-    snackMessage,
-    openSnack,
-    handleSnackClose,
     listOfTags,
     onAddTag,
     onDeleteTag,
@@ -555,12 +551,6 @@ function CreateNewProject(props) {
           setConfirmationMsg={setConfirmationDialog}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 }

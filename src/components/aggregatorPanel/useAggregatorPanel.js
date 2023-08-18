@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  CLICK_AWAY,
   SUCCESS,
   PRELIMINARY,
   APPROVED,
@@ -23,8 +22,10 @@ import {
 } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import { integratorStatus } from "../../core/enums";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useAggregatorPanel = (props) => {
+  const { displaySuccessSnackBar } = useSnackBarService();
   const [openPublishDialog, setPublishDialog] = useState(false);
   const [validateErrors, setValidateErrors] = useState(false);
   const [checkError, setCheckError] = useState(false);
@@ -57,9 +58,6 @@ const useAggregatorPanel = (props) => {
   const dispatch = useDispatch();
   const [status, setStatus] = useState();
   const [releaseNotesApi, setReleaseNotesApi] = useState();
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState("default");
-  const [snackMessage, setSnackMessage] = useState("");
   const { t } = useTranslation();
   const [isMDSstatus, setIsMDSstatus] = useState(false);
   const [deviationFlag, setDeviationFlag] = useState(false);
@@ -210,15 +208,8 @@ const useAggregatorPanel = (props) => {
     ).then((res) => {
       dispatch(setSaveDraftAggregator(false));
       setIsDirty(false);
-      setVariant(SUCCESS);
-      setSnackMessage(t("publishDraft"));
-      setOpenSnack(true);
+      displaySuccessSnackBar(t("publishDraft"));
     });
-  };
-
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
   };
 
   const closeAggregatorPanel = () => {
@@ -249,9 +240,7 @@ const useAggregatorPanel = (props) => {
     )
       .then((res) => {
         setReleaseNotes("");
-        setVariant(SUCCESS);
-        setSnackMessage(t("dataPublished"));
-        setOpenSnack(true);
+        displaySuccessSnackBar(t("dataPublished"))
         setTimeout(() => {
           setLoader(false);
         }, 500);
@@ -302,10 +291,6 @@ const useAggregatorPanel = (props) => {
     setInputMetaData,
     outputToggle,
     setOutputToggle,
-    openSnack,
-    handleSnackClose,
-    snackMessage,
-    variant,
     handlePublishClick,
     setPublishDialog,
     openPublishDialog,

@@ -1,16 +1,15 @@
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
-import { EMPTY_VAL, ERROR } from "core/constants";
+import useSnackBarService from "core/utilities/useSnackBarService";
+import { EMPTY_VAL } from "core/constants";
 import { getParameterByName } from "core/utilities/dataModelUtilities";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useDispatch } from "react-redux";
 import { resolveParamValues, addBindingToMetaData } from '../vectorGeneratorUtil';
 import { getAliasesData } from "../vectorGeneratorUtil";
 
 const useBinding = (props) => {
-
+    
+    const { displayErrorSnackBar } = useSnackBarService();
     const { t } = useTranslation()
-    const dispatch = useDispatch()
     const [dataBindingPopup, setDataBindingPopup] = useState(false);
     const [selectedParameterName, setSelectedParameterName] = useState('');
     const [selectedIndex, setSelectedIndex] = useState('');
@@ -32,11 +31,7 @@ const useBinding = (props) => {
     }
 
     const displayErrorToast = (errorMessage) => {
-        dispatch(displaySnackBar({
-            open : true,
-            message: errorMessage,
-            variant: ERROR
-        }));
+        displayErrorSnackBar(errorMessage)
     }
 
     const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {

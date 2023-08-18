@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, resolveAllParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
-import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, CLICK_AWAY, ALIAS_START, ALIAS_END, EMPTY_VALUE, FLOAT, COMPLEX } from '../../../../core/constants';
+import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VALUE, FLOAT, COMPLEX } from '../../../../core/constants';
 import { useSelector,useDispatch } from "react-redux";
 import { setControlPanelStatus } from "../../useWorkspaceManagementSlice";
 import { isFloatNumber, isValidComplexNumber } from "core/utilities/dataModelUtilities";
@@ -17,9 +17,6 @@ const useVectorGenerator = (props) => {
     const [vectorValues, setVectorValues] = useState([]);
     const [formErrors, setFormErrors] = useState({});
     const [parameterValuseErrors, setparameterValuseErrors] = useState({});
-    const [openSnack, setOpenSnack] = useState(false);
-    const [variant, setVariant] = useState('default');
-    const [snackMessage, setSnackMessage] = useState('');
     const [hasAnyNulls, setHasAnyNulls] = useState(false);
     const [displayPopper, setDisplayPopper] = useState(false);
     const [isFormDirty, setIsFormDirty] = useState(false)
@@ -389,13 +386,6 @@ const useVectorGenerator = (props) => {
         return duplicateIndexes;
     }
 
-
-
-    const handleSnackClose = (event, reason) => {
-        if (reason === CLICK_AWAY) return;
-        setOpenSnack(false);
-    };
-
     const validateInput = (parameterValues, parameterName) => {
         setIsFormDirty(true);
         setparameterValuseErrors({ ...parameterValuseErrors, [parameterName]: [] })
@@ -470,10 +460,6 @@ const useVectorGenerator = (props) => {
         isPreviewMode,
         vectorValues,
         formErrors,
-        handleSnackClose,
-        openSnack,
-        variant,
-        snackMessage,
         setVectorGeneratorSource,
         validateInput,
         hasAnyNulls,

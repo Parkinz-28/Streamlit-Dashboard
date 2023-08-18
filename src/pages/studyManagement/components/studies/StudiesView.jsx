@@ -20,7 +20,6 @@ import useStudies from "./useStudies";
 import CreateEditStudyGroupView from "../dialogs/createEditStudyGroup/CreateEditStudyGroupView";
 import StudyGroupsView from "../studyGroups/StudyGroupsView";
 import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
-import { SnackBarView } from "../../../../components";
 import StudyMembersView from "../dialogs/studyMembers/StudyMembersView";
 import { PRIVILEGES } from "../../../../core/constants";
 
@@ -113,11 +112,7 @@ function StudiesView(props) {
     selectedStudyData,
     openDialog,
     setOpenDialog,
-    openSnack,
-    variant,
-    snackMessage,
     handleClose,
-    handleSnackClose,
     studyGroups,
     editStudyGroup,
     editGroup,
@@ -359,12 +354,6 @@ function StudiesView(props) {
           cancelStudyMembersDialog={cancelStudyMembersDialog}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 }

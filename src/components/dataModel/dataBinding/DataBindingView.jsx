@@ -24,7 +24,6 @@ import {
   EMPTY_VAL,
   MMT_TASKID
 } from "../../../core/constants";
-import SnackBarView from "../../snackBar/SnackBarView";
 import { INFINITY } from "../../../core/constants";
 import { taskExecutionStatus } from "core/enums";
 import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
@@ -146,10 +145,6 @@ const DataBindingView = (props) => {
     targetValue,
     sourceTargetUnit,
     operatorList,
-    handleSnackClose,
-    openSnack,
-    variant,
-    snackMessage,
     setTargetUnit,
     isTaskLoading,
     loading,
@@ -407,12 +402,6 @@ const DataBindingView = (props) => {
           </HvButton>
         </HvDialogActions>
       </form> }
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </HvDialog>
   );
 };

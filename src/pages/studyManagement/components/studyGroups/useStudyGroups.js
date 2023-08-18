@@ -1,12 +1,13 @@
 import { useLazyQuery } from "@apollo/client";
 import { useState, useEffect } from "react";
 import { useTranslation } from 'react-i18next';
-import { SUCCESS, CLICK_AWAY, COMPUTING } from "../../../../core/constants";
+import { COMPUTING } from "../../../../core/constants";
 import { taskStatusEnum } from "../../../../core/enums";
 import { GET_STUDY_GROUPS_RESOURCES, GET_COMPUTING_TASK } from "../../../../core/services/dataService/studyManagement/queries";
 import { useSelector } from 'react-redux';
 import { PRIVILEGES } from "../../../../core/constants";
 import { checkStudyPrivileges } from "../../../../core/utilities/privileges";
+import useSnackBarService from "core/utilities/useSnackBarService";
 // Every function must have comments
 /**
  * <Function description>
@@ -17,11 +18,9 @@ import { checkStudyPrivileges } from "../../../../core/utilities/privileges";
  */
 
 const useStudyGroups = (props) => {
+    const { displaySuccessSnackBar } = useSnackBarService();
     const [getStudyGroupsResources, { data, loading, error }] = useLazyQuery(GET_STUDY_GROUPS_RESOURCES, { fetchPolicy: 'cache-and-network' });
     const [getComputingTaskData] = useLazyQuery(GET_COMPUTING_TASK, { fetchPolicy: 'cache-and-network' });
-    const [openSnack, setOpenSnack] = useState(false);
-    const [variant, setVariant] = useState('default');
-    const [snackMessage, setSnackMessage] = useState('');
     const [selectedStudyGroup, setSelectedStudyGroup] = useState();
     const [computingTask, setComputingTask] = useState(false);
     const [dataModel, setDataModel] = useState(false);
@@ -141,17 +140,10 @@ const useStudyGroups = (props) => {
         setComputingTask(isOpen);
         setComputingSelectedRowData({});
         if (createEditComputingResponce) {
-            setVariant(SUCCESS);
-            setSnackMessage(t("ComputingSuccesMessage"));
-            setOpenSnack(true);
+            displaySuccessSnackBar(t("ComputingSuccesMessage"))
             getResourceList(selectedStudyGroup);
         }
     }
-
-    const handleSnackClose = (event, reason) => {
-        if (reason === CLICK_AWAY) return;
-        setOpenSnack(false);
-    };
 
     return {
         selectedStudyGroup,
@@ -163,8 +155,7 @@ const useStudyGroups = (props) => {
         setComputingTask,
         computingTask,
         handleCloseComputingDialog,
-        openSnack, setOpenSnack,
-        variant, setVariant, snackMessage, setSnackMessage, handleSnackClose, dataModel, setDataModel, handleCloseDataDialog, resourceList, handleResourceRowSelection, computingSelectedRowData, setComputingSelectedRowData
+        dataModel, setDataModel, handleCloseDataDialog, resourceList, handleResourceRowSelection, computingSelectedRowData, setComputingSelectedRowData
         , data, loading,
         applicationRoles,
         newGroupsRoles,

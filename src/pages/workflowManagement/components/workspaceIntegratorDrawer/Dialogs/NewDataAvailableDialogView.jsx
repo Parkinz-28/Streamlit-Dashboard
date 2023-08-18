@@ -11,7 +11,6 @@ import { Info } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import NewVersionPopup from "../../newVersionPopup/NewVersionPopup";
-import { SnackBarView } from "components";
 import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
@@ -66,10 +65,6 @@ const NewDataAvailableDialogView = (props) => {
     onCloseClick,
     handleOverrideClick,
     handleVersionClick,
-    openSnack,
-    handleSnackClose,
-    snackMessage,
-    variant,
   } = useNewDataAvailableDialog(props);
   const styling = useStyles();
   const { t } = useTranslation();
@@ -116,12 +111,6 @@ const NewDataAvailableDialogView = (props) => {
             </HvButton>
           )}
         </HvDialogActions>
-        <SnackBarView
-          openSnack={openSnack}
-          handleSnackClose={handleSnackClose}
-          snackMessage={snackMessage}
-          variant={variant}
-        />
       </HvDialog>
       <NewVersionPopup />
     </>

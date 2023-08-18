@@ -1,18 +1,16 @@
 import { SAVE_DRAFT_DATA } from "../../../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
 import { useState, useEffect } from "react";
-import { SUCCESS, ERROR, CLICK_AWAY } from "../../../../../../core/constants";
 import { useTranslation } from "react-i18next";
 import { cleanInput } from "../../../../../../core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import { useSelector, useDispatch } from 'react-redux';
 import { saveDraftFunction, getInitialEdges } from "../../../../useWorkspaceManagementSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useSaveDraft = (props) => {
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [updateDraftData] = useMutation(SAVE_DRAFT_DATA);
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState('default');
-  const [snackMessage, setSnackMessage] = useState('');
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -53,13 +51,9 @@ const useSaveDraft = (props) => {
     }).then(async res => {
       dispatch(getInitialEdges(workSpaceSliceInfo?.reactFlowInstance?.getEdges()));
       props.handleSaveDraftResponse(res);
-      setVariant(SUCCESS);
-      setSnackMessage(t("SaveDraftMessage"));
-      setOpenSnack(true)
+      displaySuccessSnackBar(t("SaveDraftMessage"))
     }).catch(error => {
-      setVariant(ERROR);
-      setSnackMessage(t("failedSaveDraftMessage"));
-      setOpenSnack(true);
+      displayErrorSnackBar(t("failedSaveDraftMessage"))
     });
   }
 
@@ -77,12 +71,6 @@ const useSaveDraft = (props) => {
     }
   };
 
-  //close the snackbar
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-  };
-
   // confirmation popup ok click 
   const handleSaveConfirmation = async () => {
     await props.handleSaveClick();
@@ -90,7 +78,7 @@ const useSaveDraft = (props) => {
   }
 
   return {
-    handleSaveDraftClick, openSnack, variant, handleSnackClose, snackMessage, handleSaveConfirmation, openConfirmationDialog, setConfirmationDialog
+    handleSaveDraftClick, handleSaveConfirmation, openConfirmationDialog, setConfirmationDialog
   }
 
 };

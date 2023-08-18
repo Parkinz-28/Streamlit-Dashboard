@@ -20,7 +20,6 @@ import {
   loadInitialVariables,
   updateVariableValue,
   updateVariableNameError,
-  updateSnackDetails,
   updateExpressionNameError,
   resetSiplLiplValues,
   loadSuggestedVariables,
@@ -33,7 +32,6 @@ import {
   LIPL,
   SIPL,
   ALIAS_START,
-  CLICK_AWAY,
   STRING,
   CUSTOM,
   PIPE,
@@ -89,7 +87,6 @@ const useFormulasDialog = (props) => {
 
 
   const { formulaVariables, formulaExpressions, formulaDirtyPopup,
-    snackBarStatus, snackBarMessage, snackBarVariant,
     expressionDataLoader, validationIconDisplay, 
     masterVariables, suggestedVariables } = useSelector(
       (state) => {
@@ -98,9 +95,6 @@ const useFormulasDialog = (props) => {
           formulaVariables: store.variables,
           formulaExpressions: store.expressions,
           formulaDirtyPopup: store.isFromulaFormDirty,
-          snackBarStatus: store.snackStatus,
-          snackBarMessage: store.snackMessage,
-          snackBarVariant: store.snackVariant,
           expressionDataLoader: store.dataLoader,
           validationIconDisplay: store.displayIcon,
           masterVariables: store.masterVariables,
@@ -851,11 +845,6 @@ const useFormulasDialog = (props) => {
     expressionValueChanger();
   };
 
-  const handleSnackClose = (e, reason) => {
-    if (reason === CLICK_AWAY) return;
-    dispatch(updateSnackDetails({ status: false, message: "", variant: "" }));
-  };
-
   return {
     formulaVariables,
     addVariableClickHandler,
@@ -895,10 +884,6 @@ const useFormulasDialog = (props) => {
     closingBindingPopup,
     evaluateClickHandler,
     loadingPredefinedLiplSipl,
-    handleSnackClose,
-    snackBarMessage,
-    snackBarStatus,
-    snackBarVariant,
     verifySiplExpressionError,
     verifyLiplExpressionError,
     validationIconDisplay,

@@ -12,9 +12,9 @@ export const snackBarSlice = createSlice({
   initialState,
   reducers: {
     displaySnackBar: (state, action) => {
-      state.open = action.payload.open;
+      state.open = true;
       state.message = action.payload.message;
-      state.variant = action.payload.variant;
+      state.variant = action?.payload?.variant || SUCCESS;
     },
     closeSnackBar: (state) => {
         state.open = false;

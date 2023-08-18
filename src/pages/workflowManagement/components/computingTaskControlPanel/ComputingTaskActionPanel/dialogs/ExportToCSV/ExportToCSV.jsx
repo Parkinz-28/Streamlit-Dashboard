@@ -10,7 +10,6 @@ import {
 import useExportToCSV from "./useExportToCSV";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import { SnackBarView } from "components";
 import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
@@ -53,7 +52,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const ExportToCSV = (props) => {
-  const { onDownloadCloseClick, data, dataExport, onExportClick, handleSnackClose, variant, openSnack, snackMessage, isLoading} = useExportToCSV(props);
+  const { onDownloadCloseClick, data, dataExport, onExportClick, isLoading} = useExportToCSV(props);
   const styling = useStyles();
   const { t } = useTranslation();
 
@@ -100,13 +99,6 @@ const ExportToCSV = (props) => {
           </HvButton>
         </HvDialogActions>
       </HvDialog>
-
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 };

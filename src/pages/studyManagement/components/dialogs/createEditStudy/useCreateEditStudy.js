@@ -5,17 +5,15 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
-import { INVALID, VALID, ERROR, CLICK_AWAY, NAME_SCHEMA, SHORT_NAME_SCHEMA, DESCRIPTION } from "../../../../../core/constants";
+import { INVALID, VALID, NAME_SCHEMA, SHORT_NAME_SCHEMA, DESCRIPTION } from "../../../../../core/constants";
 import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries";
 import { GET_ALL_STUDY_ROLE } from "../../../../../core/services/dataService/role/queries";
 import { entityType } from "../../../../../core/enums";
-
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useCreateEditStudy = (props) => {
+  const { displayErrorSnackBar } = useSnackBarService();
   const [listOfTags, setListOfTags] = useState([]);
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState('default');
-  const [snackMessage, setSnackMessage] = useState('');
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { t } = useTranslation();
   const [defaultValues, setDefaultValue] = useState({});
@@ -138,17 +136,9 @@ const useCreateEditStudy = (props) => {
       }
       props.handleCreateStudyDialog(false, true, saveObj);
     }, err => {
-      setVariant(ERROR);
-      setSnackMessage(t("CreateStudyFailedMessage"));
-      setOpenSnack(true);
+      displayErrorSnackBar(t("CreateStudyFailedMessage"))
     });
 
-  };
-
-
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
   };
 
   /**
@@ -170,8 +160,7 @@ const useCreateEditStudy = (props) => {
     parseStatus,
     parseStatusMessage, onAddTag,
     onDeleteTag, handleSubmit,
-    control, setValue, handleSnackClose, openSnack, variant,
-    snackMessage,
+    control, setValue,
     handleCloseStudyDialog,
     openConfirmationDialog,
     setConfirmationDialog

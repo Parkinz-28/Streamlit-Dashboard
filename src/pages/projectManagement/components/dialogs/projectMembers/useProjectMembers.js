@@ -1,20 +1,19 @@
 import { useQuery } from "@apollo/client";
 import { useState } from "react";
-import { PROJECT_MANAGER, PROJECT, SUCCESS, ERROR } from "../../../../../core/constants";
+import { PROJECT_MANAGER, PROJECT, SUCCESS } from "../../../../../core/constants";
 import { GET_ALL_PROJECTS } from "../../../../../core/services/dataService/projects/queries";
 import { useTranslation } from "react-i18next";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useProjectMembers = (props) => {
 
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [roleSelected, setRoleSelected] = useState(PROJECT_MANAGER)
   const selectedAccess = PROJECT;
   const [searched, setSearched] = useState('')
   const [search, setOnSearch] = useState("");
   const [showNewMemberDialog, setShowNewMemberDailog] = useState(false);
   const [refreshData, setRefreshData] = useState(false);
-  const [variant, setVariant] = useState('default');
-  const [snackMessage, setSnackMessage] = useState("");
-  const [openSnack, setOpenSnack] = useState(false);
   const [isSearched, setIsSearched] = useState(false)
 
   const { t } = useTranslation();
@@ -66,21 +65,10 @@ const useProjectMembers = (props) => {
     if (message === SUCCESS) {
       setRefreshData(status);
       setShowNewMemberDailog(false);
-      setVariant(SUCCESS);
-      setSnackMessage(t("AddUserSuccess"));
-      setOpenSnack(true);
+      displaySuccessSnackBar(t("AddUserSuccess"))
     } else {
-      setVariant(ERROR);
-      setSnackMessage(t("AddUserFailed"));
-      setOpenSnack(true);
+      displayErrorSnackBar(t("AddUserFailed"))
     }
-  }
-
-  /**
-   * Function to handle the close snack bar
-   */
-  const handleSnackClose = () => {
-    setOpenSnack(false);
   }
 
   /**
@@ -106,10 +94,6 @@ const useProjectMembers = (props) => {
     closeNewMemberDialog,
     updateExitingList,
     refreshData,
-    variant,
-    snackMessage,
-    openSnack,
-    handleSnackClose,
     handleRefreshState,
     isSearched,
     onSearchChange

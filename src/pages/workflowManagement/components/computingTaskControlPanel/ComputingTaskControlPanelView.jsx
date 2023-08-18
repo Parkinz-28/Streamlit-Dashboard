@@ -40,7 +40,6 @@ import SaveDraftView from "./ComputingTaskActionPanel/SaveDraft/SaveDraftView";
 import ConfirmationDialogView from "../../../../components/confirmationDialog/ConfimationDialogView";
 import ArresterTable from "./ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
 import VectorGeneratorView from "../vectorGenerator/VectorGeneratorView";
-import { SnackBarView } from "../../../../components";
 import DataModelTable from "../../../../components/dataModel/DataModelTable";
 import FormulasDialog from "../formulasDialog/FormulasDialog";
 import CreepageVoltageView from "./ComputingTaskActionPanel/dialogs/CreepageVoltage/CreepageVoltageView";
@@ -52,10 +51,6 @@ function ComputingTaskControlPanelView(props) {
     handleCloseCreepageVoltageSLD,
     creepageVoltageSLD,
     handleCreepageVoltageSLD,
-    handleSnackClose,
-    openSnack,
-    variant,
-    snackMessage,
     handleDiscardDraft,
     setConfirmationDialog,
     handleDraftBtnClick,
@@ -909,12 +904,6 @@ function ComputingTaskControlPanelView(props) {
           setboundValue={setboundValue}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 }

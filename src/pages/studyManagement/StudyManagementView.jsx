@@ -12,7 +12,6 @@ import { CreateEditStudyView } from "./components";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import StudiesView from "./components/studies/StudiesView";
 import { defaultAppStyles } from "./../../core/themes/defaultAppStyles";
-import { SnackBarView } from "../../components";
 const useStyles = makeStyles((theme) => ({
   sampleComponentStyle: {
     fontWeight: "bold",
@@ -42,13 +41,6 @@ function StudyManagementView() {
     data,
     handleCreateStudyDialog,
     openDialog,
-    openSnack,
-    setOpenSnack,
-    variant,
-    setVariant,
-    snackMessage,
-    setSnackMessage,
-    handleSnackClose,
     selectedStudyData,
     setSelectedStudyData,
     editStudy,
@@ -106,12 +98,6 @@ function StudyManagementView() {
           selectedStudyData={editStudy ? selectedStudyData : {}}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 }

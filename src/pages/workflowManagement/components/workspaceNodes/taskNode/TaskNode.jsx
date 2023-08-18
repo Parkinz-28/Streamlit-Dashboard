@@ -4,8 +4,7 @@ import { makeStyles } from "@mui/styles";
 import TaskNodeSvg from "../TaskNodeSvg";
 import PropTypes from "prop-types";
 import { taskNodeStates } from "../../../../../core/enums";
-import { SnackBarView } from "../../../../../components";
-import { ERROR, ROWS } from "../../../../../core/constants";
+import { ROWS } from "../../../../../core/constants";
 import { useTranslation } from "react-i18next";
 import useTaskNode from "./useTaskNode";
 import {
@@ -165,13 +164,10 @@ const TaskNode = (props) => {
     handleClickInfoLeave,
     handleClickInfoEnter,
     disabled,
-    openSnack,
     border,
     onDoubleClick,
     onClickEvnt,
     onBlurhandler,
-    handleSnackClose,
-    snackMessage,
     setText,
     text,
     handleKeyDown,
@@ -375,12 +371,6 @@ const TaskNode = (props) => {
           spellCheck="false"
         />
       </div>
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={t(`${snackMessage}`)}
-        variant={ERROR}
-      />
     </>
   );
 };

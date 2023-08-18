@@ -13,7 +13,6 @@ import {
   INVALID,
   VALID,
   ERROR,
-  CLICK_AWAY,
   NAME_SCHEMA,
   SHORT_NAME_SCHEMA,
   ENTER,
@@ -24,13 +23,12 @@ import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/q
 import { GET_ALL_PROJECTS } from "../../../../../core/services/dataService/projects/queries";
 import { useMsal } from "@azure/msal-react";
 import { RemoveDOMElement } from "../../../../../core/utilities/regex";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useCreateNewProject = (props) => {
   const [open, setOpen] = useState(false);
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState("default");
-  const [snackMessage, setSnackMessage] = useState("");
-
+  
+  const { displayErrorSnackBar } = useSnackBarService();
   const [listOfTags, setListOfTags] = useState([]);
   const [name, setName] = useState("");
   const [shortName, setShortName] = useState("");
@@ -428,12 +426,10 @@ const useCreateNewProject = (props) => {
         props.allProjectsRefetch();
       },
       (err) => {
-        setVariant(ERROR);
         const displayErrorMessage = isNewProject
           ? t("CreateProjectFailedMessage")
           : t("EditProjectFailedMessage");
-        setSnackMessage(displayErrorMessage);
-        setOpenSnack(true);
+        displayErrorSnackBar(displayErrorMessage)
       }
     );
   };
@@ -453,14 +449,6 @@ const useCreateNewProject = (props) => {
     }
   };
 
-  /**
-   * <Function to close snackbar>
-   * @param   {<type>} reason <description>
-   */ const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-  };
-
   return {
     open,
     setOpen,
@@ -471,14 +459,10 @@ const useCreateNewProject = (props) => {
     parseStatus,
     handleSubmit,
     onSubmit,
-    openSnack,
-    variant,
-    snackMessage,
     onAddTag,
     onDeleteTag,
     listOfTags,
     handleCancelDialog,
-    handleSnackClose,
     stations,
     addStation,
     countryData,

@@ -18,7 +18,6 @@ import { People, Add } from "@hitachivantara/uikit-react-icons";
 import UserListView from "../../components/userDetailsListView/UserListView";
 import { ROLE_ACCESS_STUDIES, PRIVILEGES } from "./../../core/constants";
 import NewMemberDialog from "../../components/newMemberDialog/dialog/NewMemberDialog";
-import { SnackBarView } from "./../../components";
 
 function RoleManagementView(props) {
   const {
@@ -34,15 +33,11 @@ function RoleManagementView(props) {
     onSearch,
     search,
     refreshData,
-    openSnack,
-    variant,
-    snackMessage,
     showNewMemberDialog,
     showNewMember,
     hideNewMemberDialog,
     updateExitingList,
     handleRefreshState,
-    handleSnackClose,
     applicationRoles,
     studiesRoles,
     studiesPrivileges,
@@ -429,12 +424,6 @@ function RoleManagementView(props) {
           )}
         </HvGrid>
       </HvGrid>
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
       <>
         {showNewMemberDialog && (
           <NewMemberDialog

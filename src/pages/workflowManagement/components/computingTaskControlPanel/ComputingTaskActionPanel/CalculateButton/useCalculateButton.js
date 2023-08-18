@@ -6,14 +6,17 @@ import { useTranslation } from 'react-i18next';
 import { getToken } from "../../../../../../core/services/authService/authService";
 import { sasApiRequest } from "../../../../../../core/services/authService/authConfig";
 import { taskExecutionStatus } from "../../../../../../core/enums";
-import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, ERROR, CLICK_AWAY } from "../../../../../../core/constants";
+import { EXPORT_TO_CSV, DOWNLOAD_ASSETS } from "../../../../../../core/constants";
 import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "../../../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
 import { cleanInput } from "../../../../../../core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import { useDispatch } from 'react-redux';
 import { setNodeExecutionStatus } from "../../../../useWorkspaceManagementSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
+
 const useCalculateButton = (props) => {
+  const { displayErrorSnackBar } = useSnackBarService();
   const [calculating, setCalculating] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(props?.executionStatus);
@@ -23,9 +26,6 @@ const useCalculateButton = (props) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { instance } = useMsal();
   const { t } = useTranslation();
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState("default");
-  const [snackMessage, setSnackMessage] = useState("");
   const [updateWorkSpace] = useMutation(REQUEST_CANCELLATION);
   const [NewCalculation] = useMutation(SAVE_DRAFT_NEW_CALCULATION);
   const dispatch = useDispatch();
@@ -69,9 +69,7 @@ const useCalculateButton = (props) => {
   }
 
   const setCalculateFailedState = () => {
-    setVariant(ERROR);
-    setSnackMessage(t("FailedToCalculate"));
-    setOpenSnack(true);
+    displayErrorSnackBar(t("FailedToCalculate"))
     setCalculating(false);
     setExecutionStatus(taskExecutionStatus.FailedToInitiate);
   }
@@ -148,10 +146,6 @@ const useCalculateButton = (props) => {
     setIsAssetDialogOpened(false);
   }
 
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-  };
   const handleCancelRunningExecution = () => {
     updateWorkSpace({
       variables: {
@@ -165,7 +159,7 @@ const useCalculateButton = (props) => {
   };
 
   return {
-    handleCancelRunningExecution, handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, openSnack, variant, snackMessage, handleSnackClose, enableInputControlPanel
+    handleCancelRunningExecution, handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel
   };
 };
 

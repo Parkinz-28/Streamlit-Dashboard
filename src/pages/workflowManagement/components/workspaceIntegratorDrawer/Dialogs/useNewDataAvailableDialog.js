@@ -9,16 +9,15 @@ import {
   setMajorVersion,
   setSelectedDropdownVersion
 } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { OVERRIDE, ERROR, CLICK_AWAY } from "../../../../../core/constants";
+import { OVERRIDE } from "../../../../../core/constants";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useNewDataAvaialbleDialog = (props) => {
+  const { displayErrorSnackBar } = useSnackBarService();
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
   const [CreateVersion] = useMutation(CREATE_NEW_VERSION);
-  const [variant, setVariant] = useState("default");
-  const [snackMessage, setSnackMessage] = useState("");
-  const [openSnack, setOpenSnack] = useState(false);
   const dispatch = useDispatch();
   const { t } = useTranslation();
 
@@ -51,15 +50,8 @@ const useNewDataAvaialbleDialog = (props) => {
         props.handleCloseIntegrator();
       })
       .catch((error) => {
-        setVariant(ERROR);
-        setSnackMessage(t("FailedToOverride"));
-        setOpenSnack(true);
+        displayErrorSnackBar(t("FailedToOverride"))
       });
-  };
-
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
   };
 
   const handleVersionClick = () => {
@@ -71,10 +63,6 @@ const useNewDataAvaialbleDialog = (props) => {
     onCloseClick,
     handleOverrideClick,
     handleVersionClick,
-    openSnack,
-    handleSnackClose,
-    snackMessage,
-    variant
   };
 };
 

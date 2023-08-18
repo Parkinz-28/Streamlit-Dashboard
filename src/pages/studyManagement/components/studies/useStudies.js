@@ -3,9 +3,10 @@ import { useLazyQuery } from "@apollo/client";
 import { useSelector } from 'react-redux';
 import { GET_STUDY_GROUPS } from "../../../../core/services/dataService/studyManagement/queries";
 import { useTranslation } from "react-i18next";
-import { CLOSE, CLICK_AWAY, SUCCESS, ERROR } from "../../../../core/constants";
+import { CLOSE, SUCCESS, ERROR } from "../../../../core/constants";
 import { PRIVILEGES } from "../../../../core/constants";
 import { checkStudyPrivileges } from "../../../../core/utilities/privileges";
+import useSnackBarService from "core/utilities/useSnackBarService";
 // Every function must have comments
 /**
  * <Function description>
@@ -16,11 +17,9 @@ import { checkStudyPrivileges } from "../../../../core/utilities/privileges";
  */
 
 const useStudies = (props) => {
+    const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
     const { selectedStudyData, study } = props;
     const [openDialog, setOpenDialog] = useState(false);
-    const [openSnack, setOpenSnack] = useState(false);
-    const [variant, setVariant] = useState('default');
-    const [snackMessage, setSnackMessage] = useState('');
     const { t } = useTranslation();
     const [studyGroups, setStudyGroups] = useState([]);
     const [editGroup, setEditGroup] = useState({});
@@ -76,28 +75,24 @@ const useStudies = (props) => {
     }
 
     const handleClose = (type, saveObj = {}) => {
+        let message = '';
         if (type === CLOSE) {
             setOpenDialog(false);
             setEditGroup({});
             return;
         } else if (type === SUCCESS) {
             setStudyGroupsData(selectedStudyData, saveObj);
-            setSnackMessage(t('StudyGroupDialogSnackSuccesMessage'));
+            message = t('StudyGroupDialogSnackSuccesMessage');
             setOpenDialog(false);
             setEditGroup({});
+            displaySuccessSnackBar(message);
         } else if (type === ERROR) {
-            setSnackMessage(t('StudyGroupDialogSnackFailedMessage'));
+            message = t('StudyGroupDialogSnackFailedMessage');
+            displayErrorSnackBar(message);
         }
-        setVariant(type);
-        setOpenSnack(true);
     }
 
-    const handleSnackClose = (event, reason) => {
-        if (reason === CLICK_AWAY) return;
-        setOpenSnack(false);
-    };
-
-    const editStudyGroup = (group) => {
+     const editStudyGroup = (group) => {
         setEditGroup(group);
         setOpenDialog(true);
     }
@@ -110,11 +105,7 @@ const useStudies = (props) => {
         selectedStudyData,
         openDialog,
         setOpenDialog,
-        openSnack,
-        variant,
-        snackMessage,
         handleClose,
-        handleSnackClose,
         studyGroups,
         editStudyGroup,
         editGroup,
