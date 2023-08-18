@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { setShowVersionPopup, setMajorVersion, setOverideFlag, setSelectedDropdownVersion } from "../../../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { CREATE_NEW_VERSION } from "../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
-import { OVERRIDE, ERROR } from "../../../../core/constants";
+import { OVERRIDE } from "../../../../core/constants";
 import { useTranslation } from "react-i18next";
 import useSnackBarService from "core/utilities/useSnackBarService";
 

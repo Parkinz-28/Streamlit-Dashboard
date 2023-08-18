@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLazyQuery } from "@apollo/client";
 import { GET_ALL_STUDY_ROLE, GET_ROLES } from "../../core/services/dataService/role/queries";
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY, SUCCESS, ERROR } from "./../../core/constants";
 import { useTranslation } from "react-i18next";
 import useSnackBarService from "core/utilities/useSnackBarService";
@@ -38,7 +38,6 @@ const useRoleManagement = () => {
 	const [isSearched, setIsSearched] = useState(false);
 
 	const { t } = useTranslation();
-	const dispatch = useDispatch(); 
 	const roles = useSelector((appSlice) => appSlice.appPrivileges);
 	useEffect(() => {
 		handleRole(ROLE_ACCESS_APPLICATION);

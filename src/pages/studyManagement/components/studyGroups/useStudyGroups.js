@@ -1,10 +1,10 @@
 import { useLazyQuery } from "@apollo/client";
 import { useState, useEffect } from "react";
 import { useTranslation } from 'react-i18next';
-import { SUCCESS, COMPUTING } from "../../../../core/constants";
+import { COMPUTING } from "../../../../core/constants";
 import { taskStatusEnum } from "../../../../core/enums";
 import { GET_STUDY_GROUPS_RESOURCES, GET_COMPUTING_TASK } from "../../../../core/services/dataService/studyManagement/queries";
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { PRIVILEGES } from "../../../../core/constants";
 import { checkStudyPrivileges } from "../../../../core/utilities/privileges";
 import useSnackBarService from "core/utilities/useSnackBarService";
@@ -28,7 +28,6 @@ const useStudyGroups = (props) => {
     const [searchValue, setSearchValue] = useState("");
     const [computingSelectedRowData, setComputingSelectedRowData] = useState({});
     const { t } = useTranslation();
-    const dispatch = useDispatch(); 
     const { selectedStudyData, setOpenDialog, editStudyGroup, selectedGroup } = props;
     const [applicationRoles, setApplicationRoles] = useState("");
     const [newGroupsRoles, setNewGroupsRoles] = useState("");

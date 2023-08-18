@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLazyQuery } from "@apollo/client";
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { GET_STUDY_GROUPS } from "../../../../core/services/dataService/studyManagement/queries";
 import { useTranslation } from "react-i18next";
 import { CLOSE, SUCCESS, ERROR } from "../../../../core/constants";
@@ -21,7 +21,6 @@ const useStudies = (props) => {
     const { selectedStudyData, study } = props;
     const [openDialog, setOpenDialog] = useState(false);
     const { t } = useTranslation();
-    const dispatch = useDispatch(); 
     const [studyGroups, setStudyGroups] = useState([]);
     const [editGroup, setEditGroup] = useState({});
     const [selectedStudyGroup, setSelectedStudyGroup] = useState({});

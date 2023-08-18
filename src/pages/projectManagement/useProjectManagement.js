@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "../../core/enums";
-import { SUCCESS, PROJECT_USERS, PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED, SORTING_PREFERENCE } from "../../core/constants";
+import { PROJECT_USERS, PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED, SORTING_PREFERENCE } from "../../core/constants";
 import { GET_ALL_PROJECTS, SEARCH_PROJECTS } from "../../core/services/dataService/projects/queries";
 import { GET_ALL_STATE, GET_ALL_USERS, GET_TAG_LIST } from "../../core/services/dataService/tags/queries";
 import { useQuery, useLazyQuery } from "@apollo/client";

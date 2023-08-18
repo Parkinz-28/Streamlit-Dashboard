@@ -23,7 +23,6 @@ import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/q
 import { GET_ALL_PROJECTS } from "../../../../../core/services/dataService/projects/queries";
 import { useMsal } from "@azure/msal-react";
 import { RemoveDOMElement } from "../../../../../core/utilities/regex";
-import { useDispatch } from "react-redux";
 import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useCreateNewProject = (props) => {
@@ -42,7 +41,6 @@ const useCreateNewProject = (props) => {
   const [createProjectFlag, setCreateProjectFlag] = useState();
   const [studyCount, setStudyCount] = useState();
   const { t } = useTranslation();
-  const dispatch = useDispatch(); 
   const countryData = useQuery(GET_COUNTRIES);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { instance } = useMsal();

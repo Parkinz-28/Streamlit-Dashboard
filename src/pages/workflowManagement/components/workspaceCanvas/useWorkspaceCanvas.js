@@ -9,8 +9,6 @@ import { useParams } from "react-router-dom";
 import { useMutation } from "@apollo/client";
 import {
   COPIEDNOTSAVED,
-  SUCCESS,
-  ERROR,
   ESCAPE,
   SIMPLE_POPPER,
   SMALL,
