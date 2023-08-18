@@ -22,9 +22,10 @@ import {
 } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import { integratorStatus } from "../../core/enums";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useAggregatorPanel = (props) => {
+  const { displaySuccessSnackBar } = useSnackBarService();
   const [openPublishDialog, setPublishDialog] = useState(false);
   const [validateErrors, setValidateErrors] = useState(false);
   const [checkError, setCheckError] = useState(false);
@@ -207,10 +208,7 @@ const useAggregatorPanel = (props) => {
     ).then((res) => {
       dispatch(setSaveDraftAggregator(false));
       setIsDirty(false);
-      dispatch(displaySnackBar({
-        message: t("publishDraft"),
-        variant: SUCCESS
-      }));
+      displaySuccessSnackBar(t("publishDraft"));
     });
   };
 
@@ -242,10 +240,7 @@ const useAggregatorPanel = (props) => {
     )
       .then((res) => {
         setReleaseNotes("");
-        dispatch(displaySnackBar({
-          message: t("dataPublished"),
-          variant: SUCCESS
-        }));
+        displaySuccessSnackBar(t("dataPublished"))
         setTimeout(() => {
           setLoader(false);
         }, 500);

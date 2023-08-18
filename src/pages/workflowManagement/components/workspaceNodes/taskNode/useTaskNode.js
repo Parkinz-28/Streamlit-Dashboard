@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { GET_NODE_STATUS_ID } from "../../../../../core/services/dataService/workSpace/subscription.js";
 import { useSubscription } from "@apollo/client";
-import { SUCCESS, NODE_TEXT, DOT } from "../../../../../core/constants";
-import { useSelector, useDispatch } from "react-redux";
+import { NODE_TEXT, DOT } from "../../../../../core/constants";
+import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useTaskNode = (props) => {
+  const { displaySuccessSnackBar } = useSnackBarService();
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const [disabled, setDisabled] = useState(true);
@@ -15,7 +16,6 @@ const useTaskNode = (props) => {
   const [text, setText] = useState(props?.data?.label);
   const [checkRightClick, setCheckRightClick] = useState(false);
   const { t } = useTranslation();
-  const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
@@ -63,10 +63,7 @@ const useTaskNode = (props) => {
     //if duplicate text found revert value to initial value
     if (isDuplicate.length > 0) {
       if (initialText.trim() !== text.trim()) {
-        dispatch(displaySnackBar({
-          message: t("NameAlreadyTaken"),
-          variant: SUCCESS
-        }));
+        displaySuccessSnackBar(t("NameAlreadyTaken"))
         setText(initialText);
       }
     } else if (
@@ -76,19 +73,13 @@ const useTaskNode = (props) => {
     ) {
       if (initialText.trim() !== text.trim()) {
         isIntegratorDuplicateNode = true;
-        dispatch(displaySnackBar({
-          message: t("DISALLOWEDNAME"),
-          variant: SUCCESS
-        }));
+        displaySuccessSnackBar(t("DISALLOWEDNAME"))
         setText(initialText);
       }
     }
     //if text is empty revert it to previous value
     if (text.trim() === "") {
-      dispatch(displaySnackBar({
-        message: t("NodeEmpty"),
-        variant: SUCCESS
-      }));
+      displaySuccessSnackBar(t("NodeEmpty"))
       setText(initialText);
     }
     //if name is unique and not empty then set node name

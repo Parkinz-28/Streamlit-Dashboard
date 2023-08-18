@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getCurrentShare } from "./CurrentSharingUtils";
-import { ERROR, ENERGYFACTOR } from "core/constants";
+import { ENERGYFACTOR } from "core/constants";
 import {
   setInsertValueButtonDisable,
   updateArresterInputValue,
@@ -10,9 +10,10 @@ import {
 import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
 import { getToken } from "core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useCurrentSharing = (props) => {
+  const { displayErrorSnackBar } = useSnackBarService();
   const dispatch = useDispatch();
   const { instance } = useMsal();
   const [energyFactor, setEnergyFactor] = useState();
@@ -24,11 +25,7 @@ const useCurrentSharing = (props) => {
       let token = data?.accessToken;
       getCurrentShare(currentSharingParam, token).then((response) => {
         if (response?.data?.error) {
-          dispatch(displaySnackBar({
-            message: response?.data?.error,
-            variant: ERROR
-          }));
-    
+          displayErrorSnackBar(response?.data?.error)
         } else {
           setEnergyFactor(response?.data?.energyFactor?.value);
         }

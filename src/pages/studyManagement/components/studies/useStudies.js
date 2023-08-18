@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { CLOSE, SUCCESS, ERROR } from "../../../../core/constants";
 import { PRIVILEGES } from "../../../../core/constants";
 import { checkStudyPrivileges } from "../../../../core/utilities/privileges";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
 // Every function must have comments
 /**
  * <Function description>
@@ -17,6 +17,7 @@ import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
  */
 
 const useStudies = (props) => {
+    const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
     const { selectedStudyData, study } = props;
     const [openDialog, setOpenDialog] = useState(false);
     const { t } = useTranslation();
@@ -85,13 +86,11 @@ const useStudies = (props) => {
             message = t('StudyGroupDialogSnackSuccesMessage');
             setOpenDialog(false);
             setEditGroup({});
+            displaySuccessSnackBar(message);
         } else if (type === ERROR) {
             message = t('StudyGroupDialogSnackFailedMessage');
+            displayErrorSnackBar(message);
         }
-        dispatch(displaySnackBar({
-            message: message,
-            variant: type
-          }));
     }
 
      const editStudyGroup = (group) => {

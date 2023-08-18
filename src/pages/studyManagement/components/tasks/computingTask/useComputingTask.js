@@ -4,8 +4,8 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
 import {
-  INVALID, VALID, NAME_SCHEMA, DESCRIPTION, STATE_SCHEMA, OS_SCHEMA, ERROR, MAX_TIMEOUT_LIMIT,
-  TIMEOUT_SCHEMA, MEASURE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA, SUCCESS,
+  INVALID, VALID, NAME_SCHEMA, DESCRIPTION, STATE_SCHEMA, OS_SCHEMA, MAX_TIMEOUT_LIMIT,
+  TIMEOUT_SCHEMA, MEASURE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA,
   MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, COMPUTING, MIN_TIMEOUT_LIMIT, DEFAULT_TIMEOUT_VALUE, INPUT_MODEL_SCHEMA,
   OUTPUT_MODEL_SCHEMA, TASK, RESTYPE
 } from "../../../../../core/constants";
@@ -18,11 +18,10 @@ import { useMsal } from "@azure/msal-react";
 import { getToken } from "../../../../../core/services/authService/authService";
 import useFileService from "../../../../../core/services/fileService/useFileService";
 import { sasApiRequest } from "../../../../../core/services/authService/authConfig";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
-import { useDispatch } from "react-redux";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useComputingTask = (props) => {
-  const dispatch = useDispatch();
+  const { displayErrorSnackBar } = useSnackBarService();
   const [listOfTags, setListOfTags] = useState([]);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [computingState, setComputingState] = useState([]);
@@ -227,20 +226,14 @@ const useComputingTask = (props) => {
       await getToken(instance, sasApiRequest).then((data) => {
         token = data?.accessToken;
       }).catch(err => {
-        dispatch(displaySnackBar({
-          message: t("ComputingFailedMessage"),
-          variant: ERROR
-        }));
+        displayErrorSnackBar(t("ComputingFailedMessage"));
         setIsLoading(false);
       });
       await getSasUrl(token).then((data) => {
         folderUrl = `${data?.data?.fileShareUri}/${uid}${data?.data?.sasToken}&${RESTYPE}`;
         fileUrl = `${data?.data?.fileShareUri}/${uid}/${fileData.name}${data?.data?.sasToken}`;
       }).catch(err => {
-        dispatch(displaySnackBar({
-          message: t("ComputingFailedMessage"),
-          variant: ERROR
-        }));
+        displayErrorSnackBar(t("ComputingFailedMessage"))
         setIsLoading(false);
       });
 
@@ -280,10 +273,7 @@ const useComputingTask = (props) => {
                   taskId: taskId
                 }
               });
-              dispatch(displaySnackBar({
-                message: t("ComputingFailedMessage"),
-                variant: ERROR
-              }));
+              displayErrorSnackBar(t("ComputingFailedMessage"))
               setIsLoading(false);
             });
           }
@@ -293,17 +283,11 @@ const useComputingTask = (props) => {
               taskId: taskId
             }
           });
-          dispatch(displaySnackBar({
-            message: t("ComputingFailedMessage"),
-            variant: ERROR
-          }));
+          displayErrorSnackBar(t("ComputingFailedMessage"))
           setIsLoading(false);
         });
       }, err => {
-        dispatch(displaySnackBar({
-          message: t("ComputingFailedMessage"),
-          variant: ERROR
-        }));
+        displayErrorSnackBar(t("ComputingFailedMessage"))
         setIsLoading(false);
       });
     }
@@ -343,10 +327,7 @@ const useComputingTask = (props) => {
       createUpdateComputingResponce.then(res => {
         props.handleCloseComputingDialog(false, true);
       }, err => {
-        dispatch(displaySnackBar({
-          message: t("ComputingFailedMessage"),
-          variant: ERROR
-        }));
+        displayErrorSnackBar(t("ComputingFailedMessage"))
         setIsLoading(false);
       });
     }

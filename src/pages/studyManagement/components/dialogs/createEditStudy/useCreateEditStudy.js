@@ -5,18 +5,17 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
-import { INVALID, VALID, ERROR, NAME_SCHEMA, SHORT_NAME_SCHEMA, DESCRIPTION } from "../../../../../core/constants";
+import { INVALID, VALID, NAME_SCHEMA, SHORT_NAME_SCHEMA, DESCRIPTION } from "../../../../../core/constants";
 import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries";
 import { GET_ALL_STUDY_ROLE } from "../../../../../core/services/dataService/role/queries";
 import { entityType } from "../../../../../core/enums";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
-import { useDispatch } from "react-redux";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useCreateEditStudy = (props) => {
+  const { displayErrorSnackBar } = useSnackBarService();
   const [listOfTags, setListOfTags] = useState([]);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { t } = useTranslation();
-  const dispatch = useDispatch();
   const [defaultValues, setDefaultValue] = useState({});
   const [isDirty, setIsDirty] = useState(false);
   useEffect(() => {
@@ -137,10 +136,7 @@ const useCreateEditStudy = (props) => {
       }
       props.handleCreateStudyDialog(false, true, saveObj);
     }, err => {
-      dispatch(displaySnackBar({
-        message: t("CreateStudyFailedMessage"),
-        variant: ERROR
-      }));
+      displayErrorSnackBar(t("CreateStudyFailedMessage"))
     });
 
   };

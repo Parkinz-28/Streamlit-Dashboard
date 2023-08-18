@@ -11,7 +11,7 @@ import { projectStatus } from "../../core/enums";
 import { dateFormating } from "../../core/utilities/dateFormatUtilities";
 import { RemoveDOMElement, RemoveMetaChar } from "../../core/utilities/regex";
 import { setProjectIconClick } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 // Every function must have comments
 /**
@@ -32,6 +32,7 @@ const useProjectManagement = (props) => {
     ProjectTags: {},
     StudyTags: {}
   }
+  const { displaySuccessSnackBar } = useSnackBarService();
   const isHomeButtonClicked = useSelector((state) => state.workSpaceSaveInfo.projectIconClick)
   const [projectDisplayType, setProjectDisplayType] = useState(projectListDisplayType.Grid);
   const [listOfProjects, setListOfProjects] = useState([]);
@@ -146,10 +147,7 @@ const useProjectManagement = (props) => {
   const handleCreateProjectDialog = (open, successEditProject = false) => {
     setOpen(open);
     if (successEditProject) {
-      dispatch(displaySnackBar({
-        message: t("CreateProjectSuccesMessage"),
-        variant: SUCCESS
-      }));
+      displaySuccessSnackBar(t("CreateProjectSuccesMessage"))
     }
   };
 

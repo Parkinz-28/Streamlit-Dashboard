@@ -9,10 +9,11 @@ import {
   setMajorVersion,
   setSelectedDropdownVersion
 } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { OVERRIDE, ERROR } from "../../../../../core/constants";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import { OVERRIDE } from "../../../../../core/constants";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useNewDataAvaialbleDialog = (props) => {
+  const { displayErrorSnackBar } = useSnackBarService();
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
@@ -49,10 +50,7 @@ const useNewDataAvaialbleDialog = (props) => {
         props.handleCloseIntegrator();
       })
       .catch((error) => {
-        dispatch(displaySnackBar({
-          message: t("FailedToOverride"),
-          variant: ERROR
-        }));
+        displayErrorSnackBar(t("FailedToOverride"))
       });
   };
 

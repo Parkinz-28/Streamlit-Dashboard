@@ -2,15 +2,14 @@ import { useState } from "react";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { INVALID, VALID, CLOSE, SUCCESS, ERROR } from "../../../../../../../../core/constants";
+import { INVALID, VALID, CLOSE, SUCCESS } from "../../../../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
-import { useDispatch } from "react-redux";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useCreateGroupDialog = (props) => {
+    const { displayErrorSnackBar } = useSnackBarService();
     const [openConfirmationDialog, setConfirmationDialog] = useState(false);
     const { t } = useTranslation();
-    const dispatch = useDispatch(); 
     const schema = yup.object().shape({
         name: yup.string().required(t('EnterName')).max(60, t('NameLimitErrMessage')).trim(),
     });
@@ -38,10 +37,7 @@ const useCreateGroupDialog = (props) => {
             props.closeDialog(SUCCESS, { groupName: getValues('name') });
             reset();
         } else {
-            dispatch(displaySnackBar({
-                message: t("DataModelParametersDuplicateGroup"),
-                variant: ERROR
-              }));
+            displayErrorSnackBar(t("DataModelParametersDuplicateGroup"))
         }
 
     };

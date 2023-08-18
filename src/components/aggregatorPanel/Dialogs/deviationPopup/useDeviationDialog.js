@@ -5,9 +5,11 @@ import { CREATE_NEW_VERSION } from "../../../../core/services/dataService/workSp
 import { useMutation } from "@apollo/client";
 import { OVERRIDE, ERROR } from "../../../../core/constants";
 import { useTranslation } from "react-i18next";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
+
 
 const useDeviationDialog = (props) => {
+  const { displayErrorSnackBar } = useSnackBarService();
   const dispatch = useDispatch();
   const [CreateVersion] = useMutation(CREATE_NEW_VERSION);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
@@ -42,11 +44,7 @@ const useDeviationDialog = (props) => {
       dispatch(setMajorVersion(res?.data?.fn_create_new_study_version[0]?.version_num));
       handleClose();
     }).catch(error => {
-      dispatch(displaySnackBar({
-        message: t("FailedToOverride"),
-        variant: ERROR
-      }));
-
+      displayErrorSnackBar(t("FailedToOverride"));
     });
   }
 

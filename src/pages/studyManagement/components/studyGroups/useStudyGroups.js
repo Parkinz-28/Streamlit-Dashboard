@@ -7,7 +7,7 @@ import { GET_STUDY_GROUPS_RESOURCES, GET_COMPUTING_TASK } from "../../../../core
 import { useSelector, useDispatch } from 'react-redux';
 import { PRIVILEGES } from "../../../../core/constants";
 import { checkStudyPrivileges } from "../../../../core/utilities/privileges";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
 // Every function must have comments
 /**
  * <Function description>
@@ -18,6 +18,7 @@ import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
  */
 
 const useStudyGroups = (props) => {
+    const { displaySuccessSnackBar } = useSnackBarService();
     const [getStudyGroupsResources, { data, loading, error }] = useLazyQuery(GET_STUDY_GROUPS_RESOURCES, { fetchPolicy: 'cache-and-network' });
     const [getComputingTaskData] = useLazyQuery(GET_COMPUTING_TASK, { fetchPolicy: 'cache-and-network' });
     const [selectedStudyGroup, setSelectedStudyGroup] = useState();
@@ -140,11 +141,7 @@ const useStudyGroups = (props) => {
         setComputingTask(isOpen);
         setComputingSelectedRowData({});
         if (createEditComputingResponce) {
-            dispatch(displaySnackBar({
-                message: t("ComputingSuccesMessage"),
-                variant: SUCCESS
-              }));
-        
+            displaySuccessSnackBar(t("ComputingSuccesMessage"))
             getResourceList(selectedStudyGroup);
         }
     }

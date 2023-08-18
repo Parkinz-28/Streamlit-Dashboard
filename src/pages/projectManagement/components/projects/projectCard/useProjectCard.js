@@ -21,12 +21,13 @@ import { useNavigate } from 'react-router-dom';
 import ROUTECONTANT from "../../../../../core/routeConstants";
 import { getSelectedGroup } from "../../../../../core/utilities/misc";
 import { setProjectIconClick } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
    * State displaying popper Menu,
-   */
+  */
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const Navigate = useNavigate();
   const { t } = useTranslation();
   const { instance } = useMsal();
@@ -133,11 +134,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const handleCreateProjectDialog = (openEditProject, successEditProject = false) => {
     setOpenEditProject(openEditProject);
     if (successEditProject) {
-      dispatch(displaySnackBar({
-        message: t("CreateProjectSuccesMessage"),
-        variant: SUCCESS
-      }));
-
+      displaySuccessSnackBar(t("CreateProjectSuccesMessage"))
     }
   };
 
@@ -245,19 +242,11 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
         },
         (err) => {
           if (err.message !== t("UNIQUENESS_VIOLATION")) {
-            dispatch(displaySnackBar({
-              message: t("FailedToPinProject"),
-              variant: ERROR
-            }));
-      
+            displayErrorSnackBar(t("FailedToPinProject"))
           }
         })
     } else {
-      dispatch(displaySnackBar({
-        message: t("MaxLimitReached"),
-        variant: ERROR
-      }));
-
+      displayErrorSnackBar(t("MaxLimitReached"))
     }
   };
 

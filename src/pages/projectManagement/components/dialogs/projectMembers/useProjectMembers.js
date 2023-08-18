@@ -1,13 +1,13 @@
 import { useQuery } from "@apollo/client";
 import { useState } from "react";
-import { PROJECT_MANAGER, PROJECT, SUCCESS, ERROR } from "../../../../../core/constants";
+import { PROJECT_MANAGER, PROJECT, SUCCESS } from "../../../../../core/constants";
 import { GET_ALL_PROJECTS } from "../../../../../core/services/dataService/projects/queries";
 import { useTranslation } from "react-i18next";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
-import { useDispatch } from "react-redux";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useProjectMembers = (props) => {
 
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [roleSelected, setRoleSelected] = useState(PROJECT_MANAGER)
   const selectedAccess = PROJECT;
   const [searched, setSearched] = useState('')
@@ -17,7 +17,6 @@ const useProjectMembers = (props) => {
   const [isSearched, setIsSearched] = useState(false)
 
   const { t } = useTranslation();
-  const dispatch = useDispatch(); 
 
   const {
     data: allProjectsData,
@@ -66,16 +65,9 @@ const useProjectMembers = (props) => {
     if (message === SUCCESS) {
       setRefreshData(status);
       setShowNewMemberDailog(false);
-      dispatch(displaySnackBar({
-        message: t("AddUserSuccess"),
-        variant: SUCCESS
-      }));
-
+      displaySuccessSnackBar(t("AddUserSuccess"))
     } else {
-      dispatch(displaySnackBar({
-        message: t("AddUserFailed"),
-        variant: ERROR
-      }));
+      displayErrorSnackBar(t("AddUserFailed"))
     }
   }
 

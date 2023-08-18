@@ -4,7 +4,7 @@ import { GET_ALL_STUDY_ROLE, GET_ROLES } from "../../core/services/dataService/r
 import { useSelector, useDispatch } from 'react-redux';
 import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY, SUCCESS, ERROR } from "./../../core/constants";
 import { useTranslation } from "react-i18next";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
 // Every function must have comments
 /**
  * <Function description>
@@ -12,13 +12,14 @@ import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
  * @param   {<type>} param2 <description>
  * @param   {<type>} param3 <description>
  * @return  {<type>}        <description>
- */
+*/
 
 const useRoleManagement = () => {
-
+	
 	/**
 	 * Get all study data from database
-	 */
+	*/
+	const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
 	const [getStudyRoleList] = useLazyQuery(GET_ALL_STUDY_ROLE);
 	const [getRoleList] = useLazyQuery(GET_ROLES);
 
@@ -123,15 +124,9 @@ const useRoleManagement = () => {
 		if (message === SUCCESS) {
 			setRefreshData(status);
 			setShowNewMemberDialog(false);
-			dispatch(displaySnackBar({
-				message: t("AddUserSuccess"),
-				variant: SUCCESS
-			  }));
+			displaySuccessSnackBar(t("AddUserSuccess"))
 		} else {
-			dispatch(displaySnackBar({
-				message: t("AddUserFailed"),
-				variant: ERROR
-			  }));
+			displayErrorSnackBar(t("AddUserFailed"))  
 		}
 	}
 

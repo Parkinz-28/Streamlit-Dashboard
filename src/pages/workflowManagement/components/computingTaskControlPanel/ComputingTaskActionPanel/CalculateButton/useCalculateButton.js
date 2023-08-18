@@ -13,9 +13,10 @@ import { cleanInput } from "../../../../../../core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import { useDispatch } from 'react-redux';
 import { setNodeExecutionStatus } from "../../../../useWorkspaceManagementSlice";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useCalculateButton = (props) => {
+  const { displayErrorSnackBar } = useSnackBarService();
   const [calculating, setCalculating] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(props?.executionStatus);
@@ -68,10 +69,7 @@ const useCalculateButton = (props) => {
   }
 
   const setCalculateFailedState = () => {
-    dispatch(displaySnackBar({
-      message: t("FailedToCalculate"),
-      variant: ERROR
-    }));
+    displayErrorSnackBar(t("FailedToCalculate"))
     setCalculating(false);
     setExecutionStatus(taskExecutionStatus.FailedToInitiate);
   }

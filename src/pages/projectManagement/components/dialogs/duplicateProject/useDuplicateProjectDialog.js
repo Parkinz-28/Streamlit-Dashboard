@@ -6,16 +6,14 @@ import {
   SEARCH_PROJECTS
 } from "../../../../../core/services/dataService/projects/queries";
 import { useMsal } from "@azure/msal-react";
-import { SUCCESS, ERROR } from "../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
-import { useDispatch } from "react-redux";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useDuplicateProjectDialog = (props) => {
-
+  
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();
   const { t } = useTranslation();
-  const dispatch = useDispatch();
   const [duplicateProject] = useMutation(DUPLICATE_PROJECT, {
     refetchQueries: [
       {
@@ -67,18 +65,12 @@ const useDuplicateProjectDialog = (props) => {
         keep_data_flag: isWithData
       }
     }).then((res) => {
-      dispatch(displaySnackBar({
-        message: `${t("ProjectDuplicated")} as ${res.data.fn_duplicate_project[0].project_name}`,
-        variant: SUCCESS
-      }));
+      displaySuccessSnackBar(`${t("ProjectDuplicated")} as ${res.data.fn_duplicate_project[0].project_name}`)
       props.allProjectsRefetch();
       handleClose();
     },
       (err) => {
-        dispatch(displaySnackBar({
-          message: t("FailedToDuplicateProject"),
-          variant: ERROR
-        }));
+        displayErrorSnackBar(t("FailedToDuplicateProject"))
       })
   }
 

@@ -4,7 +4,7 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { taskExecutionStatus } from "../../../../core/enums";
 import { getParameterVectors, resolveParamValues, updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
-import { SUCCESS, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, ERROR, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME } from "../../../../core/constants";
+import { SUCCESS, SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
@@ -18,10 +18,11 @@ import { resetSiplLiplValues, updateExpressionValue } from "../formulasDialog/st
 import { setPropValue } from "core/utilities/dataModelUtilities";
 import { displayFormulaIcon } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { arresterTaskIdExists, getFilterdData } from "core/utilities/arresterTableUtilities";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useComputingTaskControlPanel = (props) => {
-
+  
+  const { displaySuccessSnackBar } = useSnackBarService();
   const { instance } = useMsal();
   const [displayPanel, setDisplayPanel] = useState(false);
   const [panelToggle, setPanelToggle] = useState(false);
@@ -461,10 +462,7 @@ const useComputingTaskControlPanel = (props) => {
       }).then((res) => {
         handlePanelResponseData(res, null);
         setIsLoading(false);
-        dispatch(displaySnackBar({
-          message: t("DiscardDraftMsg"),
-          variant: SUCCESS
-        }));
+        displaySuccessSnackBar(t("DiscardDraftMsg"))
       })
       props.setIsDirty(false);
     }, 1000)

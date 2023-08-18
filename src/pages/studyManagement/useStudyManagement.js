@@ -3,15 +3,14 @@ import { useQuery } from "@apollo/client";
 import { GET_ALL_STUDY } from "../../core/services/dataService/studyManagement/queries";
 import { useTranslation } from 'react-i18next';
 import { SUCCESS } from "../../core/constants";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
-import { useDispatch } from "react-redux";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useStudyManagement = () => {
+	const { displaySuccessSnackBar } = useSnackBarService();
 	const [openDialog, setOpenDialog] = useState(false);
 	const [selectedStudyData, setSelectedStudyData] = useState({});
 	const [editStudy, setEditStudy] = useState(false);
 	const { t } = useTranslation();
-	const dispatch = useDispatch(); 
 	/**
 	 * Get all study data from database
 	 */
@@ -40,10 +39,7 @@ const useStudyManagement = () => {
 		setOpenDialog(isOpen);
 		if (successEditStudy) {
 			setSelectedStudyData(selectedStudy);
-			dispatch(displaySnackBar({
-				message: t("CreateStudySuccesMessage"),
-				variant: SUCCESS
-			  }));
+			displaySuccessSnackBar(t("CreateStudySuccesMessage"))
 		}
 	}
 

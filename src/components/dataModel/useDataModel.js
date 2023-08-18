@@ -18,9 +18,10 @@ import { getToken } from "core/services/authService/authService";
 import { getArresterData } from "core/services/executionService/ArresterUtils";
 import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
 import { flattenJSON, getFilterdData } from "core/utilities/arresterTableUtilities";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useDataModel = (props) => {
+  const { displayErrorSnackBar } = useSnackBarService();
   const { modelData, setdata } = props;
   const [showTextModel, setShowTextModel] = useState(false);
   const [editInputInfo, setEditInputInfo] = useState();
@@ -432,11 +433,7 @@ const useDataModel = (props) => {
   // Get data from binding component and update the json
   const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
     if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
-      dispatch(displaySnackBar({
-        message: t("BindingDataTypeErrorMsg"),
-        variant: ERROR
-      }));
-
+      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
       return;
     }
     setOpenDataBindingDialog(false);
@@ -499,11 +496,7 @@ const useDataModel = (props) => {
 
   const handleBinidngBtnClick = (parameter) => {
     if (parameter?.value !== null && parameter?.value !== undefined && parameter?.value?.value_type !== FLOAT) {
-      dispatch(displaySnackBar({
-        message: t("BindingDataTypeErrorMsg"),
-        variant: ERROR
-      }));
-
+      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
     } else {
       setBindingItemData({});
       setSourceNodeName("");
@@ -560,11 +553,7 @@ const useDataModel = (props) => {
       getArresterData(token, payload).then((response) => {
         if (response?.data?.error) {
           setIsLoading(false);
-          dispatch(displaySnackBar({
-            message: response?.data?.error,
-            variant: ERROR
-          }));
-    
+          displayErrorSnackBar(response?.data?.error);
         } else {
           setIsLoading(false);
           let arresterTable = response?.data;

@@ -3,14 +3,13 @@ import postAssetListRequest from "../../../../../../../core/services/executionSe
 import postDownloadAssetRequest from "../../../../../../../core/services/executionService/downloadAssetRequest";
 import { sasApiRequest } from "../../../../../../../core/services/authService/authConfig";
 import { getToken } from "../../../../../../../core/services/authService/authService";
-import { ERROR } from "../../../../../../../core/constants";
 import { useMsal } from "@azure/msal-react";
 import { useTranslation } from 'react-i18next';
 import FileDownload from 'react-file-download';
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
-import { useDispatch } from "react-redux";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useDownloadAssetDialog = (props) => {
+    const { displayErrorSnackBar } = useSnackBarService();
     const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
     const [assetList, setAssetList] = useState([]);
     const [asset, setAsset] = useState(null);
@@ -18,7 +17,6 @@ const useDownloadAssetDialog = (props) => {
     const [isLoading, setIsLoading] = useState(false);
     const { instance } = useMsal();
     const { t } = useTranslation();
-    const dispatch = useDispatch();
 
     const payload = {
         workspaceId: props.workspaceId,
@@ -63,10 +61,7 @@ const useDownloadAssetDialog = (props) => {
                     }
                 })
                 .catch((error) => {
-                    dispatch(displaySnackBar({
-                        message: t("DownloadingFailed"),
-                        variant: ERROR
-                    }));
+                    displayErrorSnackBar(t("DownloadingFailed"))
                     setIsLoading(false);
                 });
         });

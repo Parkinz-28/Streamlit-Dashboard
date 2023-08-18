@@ -1,17 +1,16 @@
 import { useEffect, useState } from "react";
 import { createExportToCSV } from "../../../../../../../core/utilities/dataModelUtilities";
 import { getExportToCSV } from "core/services/executionService/exportToCsvRequest";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { getToken } from "core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
 import { sasApiRequest } from "core/services/authService/authConfig";
 import { getTimeandDate } from "core/utilities/dateFormatUtilities";
-import { ERROR } from "core/constants";
 import { t } from "i18next";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useExportToCSV = (props) => {
-    const dispatch = useDispatch(); 
+    const { displayErrorSnackBar } = useSnackBarService();
     const { instance } = useMsal();
     const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
     const [data, setData] = useState({});
@@ -56,10 +55,7 @@ const useExportToCSV = (props) => {
     const onExportClick = () => {
         let paramValues = getAllCheckedParams(data);
         if(paramValues.length === 0){
-            dispatch(displaySnackBar({
-                message: t("SELECTATLEASTONEPARAMETER"),
-                variant: ERROR
-            }));
+            displayErrorSnackBar(t("SELECTATLEASTONEPARAMETER"))
             setIsLoading(false);
         }else{
             let payload = {
@@ -86,10 +82,7 @@ const useExportToCSV = (props) => {
                         setIsLoading(false);
                     }
                 }).catch((error) => {
-                    dispatch(displaySnackBar({
-                        message: error?.response?.data?.detail,
-                        variant: ERROR
-                      }));
+                    displayErrorSnackBar(error?.response?.data?.detail);
                     setIsLoading(false);
                 });
             });

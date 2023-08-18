@@ -38,9 +38,10 @@ import {taskNodeTypes, taskExecutionStatus } from "core/enums";
 import { deleteAlieseJsonData} from "core/utilities/updateBindingDataUtilities";
 import { GET_TASK_VALUE_BASED_ON_TASKID } from "core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useArresterTable = (props) => {
+  const { displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();
   const [showArresterTable, setShowArresterTable] = useState(false);
   const [openDataBindingPopup, setOpenDataBindingPopup] = useState(false);
@@ -181,11 +182,7 @@ const useArresterTable = (props) => {
         getArresterData(token, payload).then((response) => {
           dispatch(setIsLoading(false));
           if (response?.data?.error) {
-            dispatch(displaySnackBar({
-              message: response?.data?.error,
-              variant: ERROR
-            }));
-      
+            displayErrorSnackBar(response?.data?.error)
           } else {
             let arresterTable = response?.data;
             dispatch(setGenerateArresterData(arresterTable));

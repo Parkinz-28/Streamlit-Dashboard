@@ -5,10 +5,10 @@ import { GET_PROJECT_MEMBER_ID } from "../../core/services/dataService/role/quer
 import { ROLE_ACCESS_STUDIES, SUCCESS } from "../../core/constants.js"
 import { useTranslation } from "react-i18next";
 import { getRolesByTitleCase } from "../../core/utilities/misc";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
-import { useDispatch } from "react-redux";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useUserList = (props, tableData) => {
+  const { displaySuccessSnackBar } = useSnackBarService();
   const { selectedAccess, studyId, role, projectId, canRemoveUser } = props;
   const [getRoles, { refetch }] = useLazyQuery(GET_PROJECT_MEMBER_ID, { fetchPolicy: 'network-only' });
   const [data, setTableData] = useState([]);
@@ -18,7 +18,6 @@ const useUserList = (props, tableData) => {
   const [refreshData, setRefreshData] = useState(false);
   const [columns, setColData] = useState(tableData);
   const { t } = useTranslation();
-  const dispatch = useDispatch(); 
   /**
    * Get all list of user from database depends on object value
    */
@@ -82,10 +81,7 @@ const useUserList = (props, tableData) => {
   const handleListRefresh = (status, message) => {
     if (message === SUCCESS) {
       setRefreshData(status);
-      dispatch(displaySnackBar({
-        message: `${rowValue.name} ${t("HasBeenRemovedFrom")} ${(getRolesByTitleCase(rowValue.role))}`,
-        variant: SUCCESS
-      }));
+      displaySuccessSnackBar(`${rowValue.name} ${t("HasBeenRemovedFrom")} ${(getRolesByTitleCase(rowValue.role))}`)
     }
     setRefreshData(status);
   }
