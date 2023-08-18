@@ -64,7 +64,7 @@ import { MarkerType } from "reactflow";
 import { useTheme } from "@mui/styles";
 import { batch } from "react-redux";
 import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const nodeTypes = {
   text: planeTextNode,
@@ -77,6 +77,7 @@ const edgeTypes = {
   customEdge: CustomEdge,
 };
 const useWorkspaceCanvas = (props) => {
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const reactFlowWrapper = useRef(null);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [study, setStudy] = useState();
@@ -907,19 +908,13 @@ const useWorkspaceCanvas = (props) => {
           },
         }));
         reactFlowInstance.setNodes(newData);
-        dispatch(displaySnackBar({
-          message: t("WorkspaceSuccessMsg"),
-          variant: SUCCESS
-        }));
+        displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
         props.setSaveButton(true);
         if (!onSuccess) return;
         onSuccess();
       })
       .catch((error) => {
-        dispatch(displaySnackBar({
-          message: t("WorkspaceFailedMsg"),
-          variant: ERROR
-        }));
+        displayErrorSnackBar(t("WorkspaceFailedMsg"));
         props.setSaveButton(false);
       });
   };
@@ -1207,10 +1202,7 @@ const useWorkspaceCanvas = (props) => {
       return;
     } else {
       deleteNodes(taskNodeId);
-      dispatch(displaySnackBar({
-        message: t("taskDeleted"),
-        variant: SUCCESS
-      }));
+      displaySuccessSnackBar(t("taskDeleted"));
     }
   };
   //confirmation close popup for deleting node
