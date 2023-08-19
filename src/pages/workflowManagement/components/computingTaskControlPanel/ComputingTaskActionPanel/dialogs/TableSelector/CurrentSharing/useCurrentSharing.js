@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useMsal } from "@azure/msal-react";
+
 import { getCurrentShare } from "./CurrentSharingUtils";
 import { ENERGYFACTOR } from "core/constants";
 import {
@@ -9,7 +11,6 @@ import {
 } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
 import { getToken } from "core/services/authService/authService";
-import { useMsal } from "@azure/msal-react";
 import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useCurrentSharing = (props) => {

@@ -10,9 +10,11 @@ import {
   HvTextArea,
   HvDialogActions,
 } from "@hitachivantara/uikit-react-core";
-import { taskExecutionStatus } from "../../../core/enums";
-import { ARRAY, OBJECT, OUTPUT } from "../../../core/constants";
+
+import { taskExecutionStatus } from "core/enums";
+import { ARRAY, OBJECT, OUTPUT } from "core/constants";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
+
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
     "& .HvDialog-paper": {

@@ -1,19 +1,20 @@
 import { useEffect, useState } from "react";
-import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "../../../../core/services/dataService/workSpace/queries";
 import { useLazyQuery, useMutation } from "@apollo/client";
-import { taskExecutionStatus } from "../../../../core/enums";
-import { getParameterVectors, resolveParamValues, updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
-import { DISCARD_DRAFT_CHANGES } from "../../../../core/services/dataService/workSpace/mutations";
-import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
+import { useMsal } from "@azure/msal-react";
+
+import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "core/services/dataService/workSpace/queries";
+import { taskExecutionStatus } from "core/enums";
+import { getParameterVectors, resolveParamValues, updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
+import { DISCARD_DRAFT_CHANGES } from "core/services/dataService/workSpace/mutations";
+import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME } from "core/constants";
 import { setCurrentSharingParams, setInitialControlPanelData, setInitialGeneralData, updateControlPanelData, updateCurrentStatus } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { updateFormulaValues } from "core/utilities/formulaDialogUtilitis";
 import { getToken } from "core/services/authService/authService";
 import { sasApiRequest } from "core/services/authService/authConfig";
 import { postFormulaExecutionRequest } from "core/services/executionService/queueExecutionRequest";
-import { useMsal } from "@azure/msal-react";
 import { resetSiplLiplValues, updateExpressionValue } from "../formulasDialog/store/formulasSlice";
 import { setPropValue } from "core/utilities/dataModelUtilities";
 import { displayFormulaIcon } from "pages/workflowManagement/useWorkspaceManagementSlice";

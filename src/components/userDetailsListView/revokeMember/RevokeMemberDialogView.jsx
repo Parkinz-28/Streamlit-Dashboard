@@ -1,7 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-
 import {
   HvButton,
   HvDialog,
@@ -11,6 +10,7 @@ import {
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import { User } from "@hitachivantara/uikit-react-icons";
+
 import useRevokeMember from "./useRevokeMember";
 
 const useStyles = makeStyles((theme) => ({

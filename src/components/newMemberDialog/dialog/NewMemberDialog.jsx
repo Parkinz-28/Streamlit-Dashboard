@@ -1,8 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import useNewMemberDialog from "./useNewMemberDialog";
-import { useTheme } from "styled-components";
 import {
   HvDialog,
   HvDialogTitle,
@@ -15,9 +13,11 @@ import {
   HvSelectionList,
   HvListItem,
 } from "@hitachivantara/uikit-react-core";
-import { defaultAppStyles } from "../../../core/themes/defaultAppStyles";
 import Divider from "@mui/material/Divider";
 import { Controller } from "react-hook-form";
+
+import useNewMemberDialog from "./useNewMemberDialog";
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
 
 function NewMemberDialog(props) {
   const {

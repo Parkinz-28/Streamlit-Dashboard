@@ -1,6 +1,7 @@
 import { useState } from "react"
-import { VALID, INVALID } from '../../../../core/constants';
-import { DEFAULT_DAY } from '../../../../core/config';
+
+import { VALID, INVALID } from 'core/constants';
+import { DEFAULT_DAY } from 'core/config';
 
 function useFilterDisplay(props) {
 

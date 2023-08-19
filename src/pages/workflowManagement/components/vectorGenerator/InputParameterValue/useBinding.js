@@ -1,8 +1,9 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+
 import useSnackBarService from "core/utilities/useSnackBarService";
 import { EMPTY_VAL } from "core/constants";
 import { getParameterByName } from "core/utilities/dataModelUtilities";
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
 import { resolveParamValues, addBindingToMetaData } from '../vectorGeneratorUtil';
 import { getAliasesData } from "../vectorGeneratorUtil";
 

@@ -1,13 +1,14 @@
+import React from 'react';
+import { useSelector, useDispatch } from "react-redux";
 import { HvSnackbar } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import { Portal } from "@mui/base";
+
 import {
   SNACKBAR_AUTO_HIDE_DURATION,
   SNACKBAR_TRANSITION_DURATION,
   CLICK_AWAY
 } from "core/constants";
-import React from 'react';
-import { useSelector, useDispatch } from "react-redux";
 import { closeSnackBar } from "components/snackBar/store/snackBarSlice";
 
 const useStyles = makeStyles((theme) => ({

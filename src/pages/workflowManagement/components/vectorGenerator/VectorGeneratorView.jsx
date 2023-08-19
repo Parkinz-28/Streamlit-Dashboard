@@ -1,11 +1,7 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
-import useVectorGenerator from "./useVectorGenerator";
 import { Add } from "@hitachivantara/uikit-react-icons";
-import { getFilteredParameters } from "./vectorGeneratorUtil";
-
 import {
   HvDialog,
   HvDialogTitle,
@@ -16,7 +12,11 @@ import {
   HvTypography,
   HvWarningText,
 } from "@hitachivantara/uikit-react-core";
-import { ICONS } from "../../../../assets/icons/icons";
+
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import useVectorGenerator from "./useVectorGenerator";
+import { getFilteredParameters } from "./vectorGeneratorUtil";
+import { ICONS } from "assets/icons/icons";
 import InputParametersContainer from "./InputParametersContainer/InputParametersContainer";
 import VectorGeneratorActions from "./VectorGeneratorActions/VectorGeneratorActions";
 import { EMPTY_VECTOR_VALUES } from "core/constants";

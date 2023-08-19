@@ -1,8 +1,10 @@
-import { CREATE_NEW_VERSION } from "../../../../core/services/dataService/workSpace/mutations";
-import { useMutation } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
+import { useMutation } from "@apollo/client";
+
+import { CREATE_NEW_VERSION } from "core/services/dataService/workSpace/mutations";
 import { setMajorVersion, setShowVersionPopup, setVersionClose } from "../../useWorkspaceManagementSlice"
-import { EMPTY, BASED } from "../../../../core/constants";
+import { EMPTY, BASED } from "core/constants";
+
 const useNewVersionPopup = (props) => {
 
   const [CreateVersion] = useMutation(CREATE_NEW_VERSION);

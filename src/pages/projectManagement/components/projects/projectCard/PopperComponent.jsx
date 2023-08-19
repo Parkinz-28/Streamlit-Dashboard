@@ -1,3 +1,4 @@
+import React from 'react';
 import { makeStyles } from "@mui/styles";
 import {
   HvContainer,
@@ -8,8 +9,8 @@ import {
 import { OtherStep } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import Popper from "@mui/material/Popper";
-import { INFO } from "../../../../../core/constants";
-import React from 'react';
+
+import { INFO } from "core/constants";
 
 function PopperComponent(props) {
   const anchorE1 = Boolean(props.anchorEl);

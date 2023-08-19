@@ -1,10 +1,6 @@
 import React, { Fragment } from "react";
 import { makeStyles } from "@mui/styles";
-import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
-import { HvTypography } from "@hitachivantara/uikit-react-core";
-import { HvButton } from "@hitachivantara/uikit-react-core";
-import { useTranslation } from "react-i18next";
-import PropTypes from "prop-types";
+
 import useProjectExecution from "./useProjectExecution";
 //Rendering code goes here
 

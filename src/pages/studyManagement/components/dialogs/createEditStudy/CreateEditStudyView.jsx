@@ -9,19 +9,20 @@ import {
   HvInput,
 } from "@hitachivantara/uikit-react-core";
 import { HvGrid } from "@hitachivantara/uikit-react-core";
-import { TagsView } from "../../../../../components";
 import { Controller } from "react-hook-form";
-import useCreateEditStudy from "./useCreateEditStudy";
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
+
 import {
   NAME_SCHEMA,
   SHORT_NAME_SCHEMA,
   DESCRIPTION,
-} from "../../../../../core/constants";
-import ShortNameIconView from "../../../../../components/shortNameIcon/ShortNameIconView";
-import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
-import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
+} from "core/constants";
+import { TagsView } from "components";
+import useCreateEditStudy from "./useCreateEditStudy";
+import ShortNameIconView from "components/shortNameIcon/ShortNameIconView";
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   dialogHeaderBorder: {

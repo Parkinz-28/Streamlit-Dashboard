@@ -1,7 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import useRoleManagement from "./useRoleManagement";
 import {
   HvTypography,
   HvBadge,
@@ -15,9 +14,11 @@ import {
   HvOverflowTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { People, Add } from "@hitachivantara/uikit-react-icons";
-import UserListView from "../../components/userDetailsListView/UserListView";
-import { ROLE_ACCESS_STUDIES, PRIVILEGES } from "./../../core/constants";
-import NewMemberDialog from "../../components/newMemberDialog/dialog/NewMemberDialog";
+
+import UserListView from "components/userDetailsListView/UserListView";
+import useRoleManagement from "./useRoleManagement";
+import { PRIVILEGES } from "core/constants";
+import NewMemberDialog from "components/newMemberDialog/dialog/NewMemberDialog";
 
 function RoleManagementView(props) {
   const {

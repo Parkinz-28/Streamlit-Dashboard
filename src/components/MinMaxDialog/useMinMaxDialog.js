@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import { useLazyQuery } from "@apollo/client";
-import { GET_TASK_DETAILS_OUTPUT } from "../../core/services/dataService/workSpace/queries";
+import { useMsal } from "@azure/msal-react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
-import * as yup from "yup";
 import { useForm } from "react-hook-form";
-import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, INTAGGNODE, AGGREGATOR } from "../../core/constants";
-import postUpdateMinMaxToleranceRequest from "../../core/services/executionService/updateMinMaxToleranceRequest";
-import { getToken } from "../../core/services/authService/authService";
-import { sasApiRequest } from "../../core/services/authService/authConfig";
-import { useMsal } from "@azure/msal-react";
-import { useSelector } from "react-redux";
+import * as yup from "yup";
+
+import { GET_TASK_DETAILS_OUTPUT } from "core/services/dataService/workSpace/queries";
+import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, AGGREGATOR } from "core/constants";
+import postUpdateMinMaxToleranceRequest from "core/services/executionService/updateMinMaxToleranceRequest";
+import { getToken } from "core/services/authService/authService";
+import { sasApiRequest } from "core/services/authService/authConfig";
 
 const useMinMaxDialog = (props) => {
   const { nodes } = props;

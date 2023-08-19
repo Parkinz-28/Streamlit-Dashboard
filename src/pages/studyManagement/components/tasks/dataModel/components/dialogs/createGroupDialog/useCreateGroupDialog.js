@@ -2,8 +2,9 @@ import { useState } from "react";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { INVALID, VALID, CLOSE, SUCCESS } from "../../../../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
+
+import { INVALID, VALID, CLOSE, SUCCESS } from "core/constants";
 import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useCreateGroupDialog = (props) => {

@@ -1,8 +1,9 @@
-import { useLazyQuery, useMutation } from "@apollo/client";
-import { GET_INTEGRATOR_DATA, GET_SPECIFIC_INTEGRATOR } from "../../../../core/services/dataService/workSpace/queries";
-import { COPY_DATA_MASTER_TO_LOCAL } from "../../../../core/services/dataService/workSpace/mutations";
 import { useEffect, useState } from "react";
 import { useSelector } from 'react-redux';
+import { useLazyQuery, useMutation } from "@apollo/client";
+
+import { GET_INTEGRATOR_DATA, GET_SPECIFIC_INTEGRATOR } from "core/services/dataService/workSpace/queries";
+import { COPY_DATA_MASTER_TO_LOCAL } from "core/services/dataService/workSpace/mutations";
 
 const useWorkspaceIntegratorDrawer = (props) => {
   const [getSpecificIntData, { loading: specificIntDataLoading }] = useLazyQuery(GET_SPECIFIC_INTEGRATOR, { fetchPolicy: 'no-cache' });

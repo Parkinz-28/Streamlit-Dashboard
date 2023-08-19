@@ -1,28 +1,27 @@
+import { useEffect, useState } from "react";
+import { useMsal } from "@azure/msal-react";
 import { useMutation, useQuery } from "@apollo/client";
-import { useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
+
 import {
   CREATE_PROJECT,
   EDIT_PROJECT,
-} from "../../../../../core/services/dataService/projects/mutations";
-import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries";
+} from "core/services/dataService/projects/mutations";
+import { GET_ALL_STUDY } from "core/services/dataService/studyManagement/queries";
 import {
   INVALID,
   VALID,
-  ERROR,
   NAME_SCHEMA,
   SHORT_NAME_SCHEMA,
   ENTER,
   ACTIVE,
-} from "../../../../../core/constants";
-import { useEffect } from "react";
-import { GET_COUNTRIES } from "../../../../../core/services/dataService/shared/queries";
-import { GET_ALL_PROJECTS } from "../../../../../core/services/dataService/projects/queries";
-import { useMsal } from "@azure/msal-react";
-import { RemoveDOMElement } from "../../../../../core/utilities/regex";
+} from "core/constants";
+import { GET_COUNTRIES } from "core/services/dataService/shared/queries";
+import { GET_ALL_PROJECTS } from "core/services/dataService/projects/queries";
+import { RemoveDOMElement } from "core/utilities/regex";
 import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useCreateNewProject = (props) => {

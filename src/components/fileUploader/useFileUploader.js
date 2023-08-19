@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { UPLOAD_SPEED, SUCCESS, PROGRESS, FAIL } from "../../core/constants";
+
+import { PROGRESS, FAIL } from "core/constants";
 
 const useFileUploader = (props) => {
   const [fileValidationErr, setFileValidationErr] = useState(false);

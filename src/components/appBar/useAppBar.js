@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from 'react-router-dom';
-import ROUTECONTANT from "../../core/routeConstants";
-import { handleLogout } from "../../core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
-import { setProjectIconClick } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
 import { useLazyQuery, useQuery } from "@apollo/client";
-import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "../../core/services/dataService/workSpace/queries";
-import { EVENTS, SESSION_EXPIRY_DURATION } from "../../core/constants";
 import { useTranslation } from "react-i18next";
-import { workspaceStageType } from "../../core/enums";
+
+import ROUTECONTANT from "core/routeConstants";
+import { handleLogout } from "core/services/authService/authService";
+import { setProjectIconClick } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "core/services/dataService/workSpace/queries";
+import { EVENTS, SESSION_EXPIRY_DURATION } from "core/constants";
+import { workspaceStageType } from "core/enums";
 import { minutesDiff } from "core/utilities/dateFormatUtilities";
 import { setLogOutState } from "app/appSlice";
 

@@ -18,15 +18,16 @@ import {
   Filters,
   Archive,
 } from "@hitachivantara/uikit-react-icons";
+import PropTypes from "prop-types";
+
 import useStudyGroups from "./useStudyGroups";
 import NewStudyItemView from "../newStudyItem/NewStudyItemView";
 import ComputingTaskView from "../tasks/computingTask/ComputingTaskView";
 import DataModelView from "../tasks/dataModel/DataModelView";
 import StudyResourceListView from "../studyResourceList/StudyResourceListView";
-import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
-import PropTypes from "prop-types";
-import { ICONS } from "../../../../assets/icons/icons";
-import { PRIVILEGES } from "../../../../core/constants";
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { ICONS } from "assets/icons/icons";
+import { PRIVILEGES } from "core/constants";
 
 const useStyles = makeStyles((theme) => ({
   studyGroupPanelCss: {

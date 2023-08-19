@@ -1,16 +1,16 @@
+import React from 'react';
 import {
   HvBadge,
   HvGrid,
-  HvStack,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import StateIconView from "../../../../../components/StateIcon/StateIconView";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import { ICONS } from "../../../../../assets/icons/icons";
 import { Pause, Archives } from "@hitachivantara/uikit-react-icons";
-import { projectStatus } from "../../../../../core/enums";
-import React from 'react';
+
+import StateIconView from "components/StateIcon/StateIconView";
+import { ICONS } from "assets/icons/icons";
+import { projectStatus } from "core/enums";
 
 function ProjectStatus(props) {
   const { t } = useTranslation();

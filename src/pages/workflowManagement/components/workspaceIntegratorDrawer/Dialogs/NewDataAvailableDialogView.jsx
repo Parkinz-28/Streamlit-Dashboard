@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   HvDialog,
   HvDialogActions,
@@ -5,13 +6,13 @@ import {
   HvDialogTitle,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import useNewDataAvailableDialog from "./useNewDataAvailableDialog";
 import Divider from "@mui/material/Divider";
 import { Info } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
+
+import useNewDataAvailableDialog from "./useNewDataAvailableDialog";
 import NewVersionPopup from "../../newVersionPopup/NewVersionPopup";
-import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {

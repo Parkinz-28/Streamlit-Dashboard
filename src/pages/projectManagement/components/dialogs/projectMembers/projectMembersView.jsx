@@ -1,7 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import useProjectMembers from "./useProjectMembers";
 import {
   HvButton,
   HvGrid,
@@ -14,10 +13,12 @@ import {
   HvStack,
 } from "@hitachivantara/uikit-react-core";
 import { People, Add } from "@hitachivantara/uikit-react-icons";
-import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
-import UserListView from "../../../../../components/userDetailsListView/UserListView";
-import { NewMemberDialog } from "../../../../roleManagement/components";
-import { PRIVILEGES } from "../../../../../core/constants";
+
+import useProjectMembers from "./useProjectMembers";
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import UserListView from "components/userDetailsListView/UserListView";
+import { NewMemberDialog } from "pages/roleManagement/components";
+import { PRIVILEGES } from "core/constants";
 
 const useStyles = makeStyles((theme) => ({
   studyGroupLeftPanel: {

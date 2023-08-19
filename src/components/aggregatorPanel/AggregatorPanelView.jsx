@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   HvLoading,
   HvDialogTitle,
@@ -7,7 +8,6 @@ import {
   HvTextArea,
 } from "@hitachivantara/uikit-react-core";
 import { useTheme } from "@mui/styles";
-import useAggregatorPanel from "./useAggregatorPanel";
 import {
   Close,
   Deploy,
@@ -15,16 +15,17 @@ import {
 } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import Divider from "@mui/material/Divider";
-import { ICONS } from "../../assets/icons/icons";
-import { INPUT, SUCCESS } from "../../core/constants";
 import { useTranslation } from "react-i18next";
+
+import useAggregatorPanel from "./useAggregatorPanel";
+import { ICONS } from "assets/icons/icons";
+import { INPUT, SUCCESS } from "core/constants";
 import PublishDialogView from "./Dialogs/PublishModel/PublishDialogView";
 import DataModelTable from "components/dataModel/DataModelTable";
-import { publishType } from "../../core/enums";
+import { publishType } from "core/enums";
 import DeviationDialogView from "./Dialogs/deviationPopup/DeviationDialogView";
 import LoaderView from "../loader/LoaderView";
-import { integratorStatus } from "../../core/enums";
-import React from 'react';
+import { integratorStatus } from "core/enums";
 
 const useStyles = makeStyles((theme) => ({
   wrapper: {

@@ -6,6 +6,7 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
+
 import { AMPERSAND, FLOAT } from "core/constants";
 import { ICONS } from "assets/icons/icons";
 import DataBindingView from "components/dataModel/dataBinding/DataBindingView";

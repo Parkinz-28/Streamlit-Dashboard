@@ -1,3 +1,6 @@
+import React from 'react';
+import { makeStyles } from "@mui/styles";
+import { useTranslation } from "react-i18next";
 import {
   HvDialog,
   HvDialogTitle,
@@ -5,11 +8,9 @@ import {
   HvDialogActions,
   HvButton,
 } from "@hitachivantara/uikit-react-core";
-import { useTranslation } from "react-i18next";
+
 import useDeviationDialog from "./useDeviationDialog";
-import { ICONS } from "../../../../assets/icons/icons";
-import { makeStyles } from "@mui/styles";
-import React from 'react';
+import { ICONS } from "assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
   emptyVersionBtnStyle: {

@@ -1,11 +1,12 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { hvExpandColumn, hvTextColumn } from "@hitachivantara/uikit-react-core";
-import { ICONS } from "../../../../assets/icons/icons";
-import { DATAMODEL } from "../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-import { PRIVILEGES } from "../../../../core/constants";
-import { checkStudyPrivileges } from "../../../../core/utilities/privileges";
+
+import { ICONS } from "assets/icons/icons";
+import { DATAMODEL } from "core/constants";
+import { PRIVILEGES } from "core/constants";
+import { checkStudyPrivileges } from "core/utilities/privileges";
 // Every function must have comments
 /**
  * <Function description>

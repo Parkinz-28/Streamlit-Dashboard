@@ -1,6 +1,7 @@
+import { useDispatch } from "react-redux";
+
 import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
 import { ERROR, SUCCESS } from "core/constants";
-import { useDispatch } from "react-redux";
 
 const useSnackBarService = () => {
     const dispatch = useDispatch();

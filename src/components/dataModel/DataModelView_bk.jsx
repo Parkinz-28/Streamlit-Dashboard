@@ -8,17 +8,19 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { Down } from "@hitachivantara/uikit-react-icons";
-import useDataModel from "./useDataModel";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
+
+import useDataModel from "./useDataModel";
 import DataModelTableView from "./dataModelTable/DataModelTableView";
-import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import {
   PARAMETER,
   GROUP,
   PANEL_CONTENT,
   PANEL_HEADER,
-} from "../../core/constants";
+} from "core/constants";
 import EditTextModelPopUp from "./dataModelTable/EditTextModelPopUp";
+
 const useStyles = makeStyles((theme) => ({
   accordionContainer: {
     width: "100%",

@@ -1,6 +1,5 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
-import { useState } from "react";
 
 const IntAggNode = (props) => {
   const useStyles = makeStyles((theme) => ({

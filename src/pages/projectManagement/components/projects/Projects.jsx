@@ -6,11 +6,12 @@ import {
   HvSimpleGrid,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import useProjectGridView from "./useProjects";
-import InfiniteScroll from "react-infinite-scroll-component";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Info } from "@hitachivantara/uikit-react-icons";
+
+import useProjectGridView from "./useProjects";
+import InfiniteScroll from "react-infinite-scroll-component";
 
 function Projects({
   initialDisplay,

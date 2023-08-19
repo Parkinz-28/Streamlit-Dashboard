@@ -5,8 +5,9 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { Close } from "@hitachivantara/uikit-react-icons";
+
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { MAX_CHAR_CTRL_PANAL_INPUT, BLUR } from "core/constants";
 import Binding from "./Binding";
 

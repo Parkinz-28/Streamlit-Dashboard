@@ -16,12 +16,13 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { Info, Close } from "@hitachivantara/uikit-react-icons";
+
 import useUserList from "./useUserList";
 import UserList from "./UserList";
 import ProfilePic from "../profilePic/ProfilePic";
-import { MAX_ITEMS_IN_PAGE } from "../../core/config";
+import { MAX_ITEMS_IN_PAGE } from "core/config";
 import RevokeMemberDialogView from "./revokeMember/RevokeMemberDialogView";
-import { PROJECT_MANAGER } from "../../core/constants";
+import { PROJECT_MANAGER } from "core/constants";
 
 const useStyles = makeStyles((theme) => ({
   containerClass: {

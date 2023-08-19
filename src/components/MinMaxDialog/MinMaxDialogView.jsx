@@ -1,3 +1,7 @@
+import React from 'react';
+import { Controller } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import { Down } from "@hitachivantara/uikit-react-icons";
 import {
   HvDialog,
   HvDialogActions,
@@ -15,15 +19,12 @@ import {
   HvOverflowTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
-import { ICONS } from "../../assets/icons/icons";
-import useMinMaxDialog from "./useMinMaxDialog";
 import { makeStyles } from "@mui/styles";
-import { useTranslation } from "react-i18next";
-import { Down } from "@hitachivantara/uikit-react-icons";
-import { Controller } from "react-hook-form";
-import { PARAMETER, COMPLEX, STRING } from "../../core/constants";
-import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
-import React from 'react';
+
+import { ICONS } from "assets/icons/icons";
+import useMinMaxDialog from "./useMinMaxDialog";
+import { PARAMETER, COMPLEX, STRING } from "core/constants";
+import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   accordionContainer: {

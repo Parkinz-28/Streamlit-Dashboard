@@ -1,8 +1,5 @@
 import React, { Fragment } from "react";
 import { makeStyles } from "@mui/styles";
-import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
-import { useTranslation } from "react-i18next";
-import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({}));
 

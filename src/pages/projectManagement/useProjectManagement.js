@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { projectListDisplayType } from "../../core/enums";
-import { PROJECT_USERS, PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED, SORTING_PREFERENCE } from "../../core/constants";
-import { GET_ALL_PROJECTS, SEARCH_PROJECTS } from "../../core/services/dataService/projects/queries";
-import { GET_ALL_STATE, GET_ALL_USERS, GET_TAG_LIST } from "../../core/services/dataService/tags/queries";
+import { projectListDisplayType } from "core/enums";
+import { PROJECT_USERS, PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED, SORTING_PREFERENCE } from "core/constants";
+import { GET_ALL_PROJECTS, SEARCH_PROJECTS } from "core/services/dataService/projects/queries";
+import { GET_ALL_STATE, GET_ALL_USERS, GET_TAG_LIST } from "core/services/dataService/tags/queries";
 import { useQuery, useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
 import { useDispatch, useSelector } from "react-redux";
-import { projectStatus } from "../../core/enums";
-import { dateFormating } from "../../core/utilities/dateFormatUtilities";
-import { RemoveDOMElement, RemoveMetaChar } from "../../core/utilities/regex";
+import { projectStatus } from "core/enums";
+import { dateFormating } from "core/utilities/dateFormatUtilities";
+import { RemoveDOMElement, RemoveMetaChar } from "core/utilities/regex";
 import { setProjectIconClick } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import useSnackBarService from "core/utilities/useSnackBarService";
 

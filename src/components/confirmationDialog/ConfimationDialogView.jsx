@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   HvDialog,
   HvDialogTitle,
@@ -6,11 +7,10 @@ import {
   HvButton,
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
-import useConfirmationDialog from "./useConfirmationDialog";
 import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
-import { t } from "i18next";
-import React from 'react';
+
+import useConfirmationDialog from "./useConfirmationDialog";
 
 const useStyles = makeStyles((theme) => ({
   titleStyle: {

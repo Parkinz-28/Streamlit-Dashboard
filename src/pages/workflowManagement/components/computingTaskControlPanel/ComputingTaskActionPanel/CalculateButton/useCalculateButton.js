@@ -1,18 +1,19 @@
 
 import { useEffect, useState, useCallback } from "react";
-import { postQueueExecutionRequest } from "../../../../../../core/services/executionService/queueExecutionRequest";
 import { useMsal } from "@azure/msal-react";
 import { useTranslation } from 'react-i18next';
-import { getToken } from "../../../../../../core/services/authService/authService";
-import { sasApiRequest } from "../../../../../../core/services/authService/authConfig";
-import { taskExecutionStatus } from "../../../../../../core/enums";
-import { EXPORT_TO_CSV, DOWNLOAD_ASSETS } from "../../../../../../core/constants";
-import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "../../../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
-import { cleanInput } from "../../../../../../core/utilities/clearInput";
-import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import { useDispatch } from 'react-redux';
-import { setNodeExecutionStatus } from "../../../../useWorkspaceManagementSlice";
+
+import { postQueueExecutionRequest } from "core/services/executionService/queueExecutionRequest";
+import { getToken } from "core/services/authService/authService";
+import { sasApiRequest } from "core/services/authService/authConfig";
+import { taskExecutionStatus } from "core/enums";
+import { EXPORT_TO_CSV, DOWNLOAD_ASSETS } from "core/constants";
+import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "core/services/dataService/workSpace/mutations";
+import { cleanInput } from "core/utilities/clearInput";
+import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
+import { setNodeExecutionStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useCalculateButton = (props) => {

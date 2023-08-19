@@ -1,7 +1,7 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import { ICONS } from "../../assets/icons/icons";
+import { ICONS } from "assets/icons/icons";
 import { useIsAuthenticated } from "@azure/msal-react";
 import useNoAccess from "./useNoAccess";
 
