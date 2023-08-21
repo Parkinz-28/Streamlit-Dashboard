@@ -1,3 +1,4 @@
+import React from 'react';
 import { HvListItem } from "@hitachivantara/uikit-react-core";
 import MenuItem from "@mui/material/MenuItem";
 import { makeStyles } from "@mui/styles";
@@ -7,8 +8,8 @@ import Paper from "@mui/material/Paper";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
 import MenuList from "@mui/material/MenuList";
 import { Edit, Delete } from "@hitachivantara/uikit-react-icons";
-import { DELETE, EDIT, ESCAPE } from "../../../core/constants";
-import React from 'react';
+
+import { DELETE, EDIT, ESCAPE } from "core/constants";
 
 const EditDataBindingPopup = (props) => {
   const theme = useTheme();

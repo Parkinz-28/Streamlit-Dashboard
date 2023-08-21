@@ -1,4 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useMsal } from "@azure/msal-react";
+import { useLazyQuery } from "@apollo/client";
+
 import {
   addArresterTableRecord,
   setArresterErrorMessage,
@@ -18,14 +22,11 @@ import {
   setIsLoading,
   setTempModelData,
 } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import { useDispatch, useSelector } from "react-redux";
-import { getArresterData } from "../../../../../../../core/services/executionService/ArresterUtils";
+import { getArresterData } from "core/services/executionService/ArresterUtils";
 import { getToken } from "core/services/authService/authService";
-import { useMsal } from "@azure/msal-react";
 import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
-import { useState } from "react";
 import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
-import { GENERAL_INPUTS, ALIASES, MCP_CALC_TASKIDS, TASK, EMPTY_VAL, ERROR, IS_ERROR_MESSAGE, OBJECT, VALUE} from "core/constants.js";
+import { GENERAL_INPUTS, ALIASES, MCP_CALC_TASKIDS, TASK, EMPTY_VAL, IS_ERROR_MESSAGE, OBJECT, VALUE} from "core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -37,7 +38,6 @@ import { resolveAlias } from "pages/workflowManagement/components/vectorGenerato
 import {taskNodeTypes, taskExecutionStatus } from "core/enums";
 import { deleteAlieseJsonData} from "core/utilities/updateBindingDataUtilities";
 import { GET_TASK_VALUE_BASED_ON_TASKID } from "core/services/dataService/workSpace/queries";
-import { useLazyQuery } from "@apollo/client";
 import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useArresterTable = (props) => {

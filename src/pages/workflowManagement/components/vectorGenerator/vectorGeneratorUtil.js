@@ -1,4 +1,4 @@
-import { TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, FLOAT, COMPLEX, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL, STRING } from "../../../../core/constants";
+import { TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END } from "core/constants";
 
 export const getFilteredParameters = (taskParameters, existingParameters) => {
   const Names = Object.keys(existingParameters);

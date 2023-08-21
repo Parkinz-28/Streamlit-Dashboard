@@ -1,12 +1,13 @@
-import { DUPLICATE_PROJECT } from "../../../../../core/services/dataService/projects/mutations";
+import { useMsal } from "@azure/msal-react";
+import { useTranslation } from 'react-i18next';
 import { useMutation } from "@apollo/client";
+
 import {
   GET_ALL_PROJECTS,
   GET_PINNED_PROJECTS,
   SEARCH_PROJECTS
-} from "../../../../../core/services/dataService/projects/queries";
-import { useMsal } from "@azure/msal-react";
-import { useTranslation } from 'react-i18next';
+} from "core/services/dataService/projects/queries";
+import { DUPLICATE_PROJECT } from "core/services/dataService/projects/mutations";
 import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useDuplicateProjectDialog = (props) => {

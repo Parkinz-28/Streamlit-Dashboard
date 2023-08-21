@@ -1,5 +1,6 @@
 import { useMsal } from "@azure/msal-react";
-import { handleLogout } from "../../core/services/authService/authService";
+
+import { handleLogout } from "core/services/authService/authService";
 // Every function must have comments
 /**
  * <Function description>

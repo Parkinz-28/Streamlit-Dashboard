@@ -2,17 +2,18 @@ import {
   AuthenticatedTemplate,
   UnauthenticatedTemplate,
 } from "@azure/msal-react";
-import { Routes, Route, Navigate } from "react-router-dom";
-import AppRoutes from "./../routes/routes";
-import AppBarView from "../components/appBar/AppBarView";
-import { Login } from "../pages";
 import { makeStyles, useTheme } from "@mui/styles";
-import { HEADER_FIXED_HEIGHT, ERROR_CODE_NO_ACCESS } from "./../core/constants";
-import useApp from "./useApp";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
 import { AppInsightsContext } from "@microsoft/applicationinsights-react-js";
-import { appInsights, reactPlugin } from "./../core/AppInsights/appInsights.js";
-import NoAccess from "./../pages/noAccess/NoAccessView.jsx";
+import { Routes, Route, Navigate } from "react-router-dom";
+
+import AppRoutes from "routes/routes";
+import AppBarView from "components/appBar/AppBarView";
+import { Login } from "pages";
+import { HEADER_FIXED_HEIGHT, ERROR_CODE_NO_ACCESS } from "core/constants";
+import useApp from "./useApp";
+import { appInsights, reactPlugin } from "core/AppInsights/appInsights.js";
+import NoAccess from "pages/noAccess/NoAccessView.jsx";
 
 appInsights.loadAppInsights();
 appInsights.trackPageView();

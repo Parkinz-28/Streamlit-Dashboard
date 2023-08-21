@@ -1,9 +1,10 @@
 import React from "react";
-import { ICONS } from "assets/icons/icons";
 import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import { makeStyles, useTheme } from "@mui/styles";
+
+import { ICONS } from "assets/icons/icons";
 
 const EmptyVariableInput = (props) => {
   const theme = useTheme();

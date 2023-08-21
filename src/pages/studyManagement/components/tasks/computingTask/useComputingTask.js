@@ -3,21 +3,22 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
+import { useMutation, useQuery } from "@apollo/client";
+import { useMsal } from "@azure/msal-react";
+import { v4 as uuidv4 } from 'uuid';
+
 import {
   INVALID, VALID, NAME_SCHEMA, DESCRIPTION, STATE_SCHEMA, OS_SCHEMA, MAX_TIMEOUT_LIMIT,
   TIMEOUT_SCHEMA, MEASURE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA,
   MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, COMPUTING, MIN_TIMEOUT_LIMIT, DEFAULT_TIMEOUT_VALUE, INPUT_MODEL_SCHEMA,
   OUTPUT_MODEL_SCHEMA, TASK, RESTYPE
-} from "../../../../../core/constants";
-import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DATA_MODEL } from "../../../../../core/services/dataService/studyManagement/tasks/queries";
-import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK, DELETE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
-import { useMutation, useQuery } from "@apollo/client";
-import { taskStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "../../../../../core/enums";
-import { v4 as uuidv4 } from 'uuid';
-import { useMsal } from "@azure/msal-react";
-import { getToken } from "../../../../../core/services/authService/authService";
-import useFileService from "../../../../../core/services/fileService/useFileService";
-import { sasApiRequest } from "../../../../../core/services/authService/authConfig";
+} from "core/constants";
+import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DATA_MODEL } from "core/services/dataService/studyManagement/tasks/queries";
+import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK, DELETE_COMPUTING_TASK } from "core/services/dataService/studyManagement/tasks/mutations";
+import { taskStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "core/enums";
+import { getToken } from "core/services/authService/authService";
+import useFileService from "core/services/fileService/useFileService";
+import { sasApiRequest } from "core/services/authService/authConfig";
 import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useComputingTask = (props) => {

@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import React, { useRef } from "react";
 import { makeStyles } from "@mui/styles";
 import {
   HvDropDownMenu,
@@ -15,6 +15,8 @@ import {
 import Popper from "@mui/material/Popper";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
+import { useSelector } from "react-redux";
+
 import {
   SMALL,
   BIG,
@@ -22,10 +24,8 @@ import {
   NODE_TEXT,
   NODE_TASK,
   PAN,
-} from "../../../../core/constants";
-import ConfirmationDialogView from "../../../../components/confirmationDialog/ConfimationDialogView";
-import { useSelector } from "react-redux";
-import { useRef } from "react";
+} from "core/constants";
+import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   dropdown: {

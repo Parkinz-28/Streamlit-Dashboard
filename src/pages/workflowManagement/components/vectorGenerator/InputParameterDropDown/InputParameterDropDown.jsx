@@ -1,6 +1,7 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { HvDropdown } from "@hitachivantara/uikit-react-core";
+
 import { sortParameterValues } from "../vectorGeneratorUtil";
 
 const useStyles = makeStyles((theme) => ({

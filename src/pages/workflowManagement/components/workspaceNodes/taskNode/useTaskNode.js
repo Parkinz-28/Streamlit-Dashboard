@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { GET_NODE_STATUS_ID } from "../../../../../core/services/dataService/workSpace/subscription.js";
 import { useSubscription } from "@apollo/client";
-import { NODE_TEXT, DOT } from "../../../../../core/constants";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+
+import { GET_NODE_STATUS_ID } from "core/services/dataService/workSpace/subscription.js";
+import { NODE_TEXT, DOT } from "core/constants";
 import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useTaskNode = (props) => {

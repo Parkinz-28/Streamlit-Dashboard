@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, resolveAllParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
-import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VALUE, FLOAT, COMPLEX } from '../../../../core/constants';
 import { useSelector,useDispatch } from "react-redux";
-import { setControlPanelStatus } from "../../useWorkspaceManagementSlice";
-import { isFloatNumber, isValidComplexNumber } from "core/utilities/dataModelUtilities";
 import { useTranslation } from 'react-i18next';
+
+import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
+import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX } from 'core/constants';
+import { setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { isFloatNumber, isValidComplexNumber } from "core/utilities/dataModelUtilities";
 import { taskExecutionStatus } from "core/enums";
 
 const useVectorGenerator = (props) => {

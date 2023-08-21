@@ -13,8 +13,9 @@ import {
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import { Add } from "@hitachivantara/uikit-react-icons";
+
 import useTags from "./useTags";
-import { defaultAppStyles } from "./../../core/themes/defaultAppStyles";
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
 
 const useStyles = makeStyles((theme) => ({
   chip: {

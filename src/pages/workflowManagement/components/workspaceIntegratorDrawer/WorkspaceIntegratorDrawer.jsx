@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   HvDialogTitle,
   HvTooltip,
@@ -8,15 +9,15 @@ import {
 import { Close } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import Divider from "@mui/material/Divider";
-import { ICONS } from "../../../../assets/icons/icons";
 import { useTranslation } from "react-i18next";
-import { INPUT } from "../../../../core/constants";
-import { integratorStatus } from "../../../../core/enums";
-import DataModelTable from "../../../../components/dataModel/DataModelTable";
-import useWorkspaceIntegratorDrawer from "./useWorkspaceIntegratorDrawer";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
+
+import { ICONS } from "assets/icons/icons";
+import { INPUT } from "core/constants";
+import { integratorStatus } from "core/enums";
+import DataModelTable from "components/dataModel/DataModelTable";
+import useWorkspaceIntegratorDrawer from "./useWorkspaceIntegratorDrawer";
 import NewDataAvailableDialogView from "./Dialogs/NewDataAvailableDialogView";
-import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   wrapper: {

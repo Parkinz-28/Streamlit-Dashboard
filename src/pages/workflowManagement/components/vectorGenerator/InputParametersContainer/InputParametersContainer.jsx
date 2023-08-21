@@ -2,15 +2,16 @@ import React from "react";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
-import InputParameterDropDown from "../InputParameterDropDown/InputParameterDropDown";
-import InputParameterValue from "../InputParameterValue/InputParameterValue";
-import { resolveAlias } from "../vectorGeneratorUtil";
-import { SOURCEVALUE, FLOAT } from "core/constants";
 import {
   HvButton,
   HvEmptyState,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
+
+import InputParameterDropDown from "../InputParameterDropDown/InputParameterDropDown";
+import InputParameterValue from "../InputParameterValue/InputParameterValue";
+import { resolveAlias } from "../vectorGeneratorUtil";
+import { SOURCEVALUE, FLOAT } from "core/constants";
 
 const useStyles = makeStyles((theme) => ({
   parameterMainContainer: {

@@ -1,12 +1,13 @@
-import { useLazyQuery } from "@apollo/client";
 import { useState, useEffect } from "react";
+import { useLazyQuery } from "@apollo/client";
 import { useTranslation } from 'react-i18next';
-import { COMPUTING } from "../../../../core/constants";
-import { taskStatusEnum } from "../../../../core/enums";
-import { GET_STUDY_GROUPS_RESOURCES, GET_COMPUTING_TASK } from "../../../../core/services/dataService/studyManagement/queries";
 import { useSelector } from 'react-redux';
-import { PRIVILEGES } from "../../../../core/constants";
-import { checkStudyPrivileges } from "../../../../core/utilities/privileges";
+
+import { COMPUTING } from "core/constants";
+import { taskStatusEnum } from "core/enums";
+import { GET_STUDY_GROUPS_RESOURCES, GET_COMPUTING_TASK } from "core/services/dataService/studyManagement/queries";
+import { PRIVILEGES } from "core/constants";
+import { checkStudyPrivileges } from "core/utilities/privileges";
 import useSnackBarService from "core/utilities/useSnackBarService";
 // Every function must have comments
 /**

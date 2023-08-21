@@ -1,13 +1,14 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import reportWebVitals from './reportWebVitals';
 import { HvProvider } from "@hitachivantara/uikit-react-core";
-import { defaultAppTheme } from "./core/themes/defaultTheme";
 import { createTheme } from '@mui/system';
-import { initMsal } from './core/services/authService/authService.js';
 import { MsalProvider } from "@azure/msal-react";
-import ErrorNotifier from './components/unAuthorisedError/ErrorNotifier';
-import GridstarApolloProvider from './core/services/dataService/GridstarApolloProvider';
+
+import { defaultAppTheme } from "core/themes/defaultTheme";
+import reportWebVitals from './reportWebVitals';
+import { initMsal } from 'core/services/authService/authService.js';
+import ErrorNotifier from 'components/unAuthorisedError/ErrorNotifier';
+import GridstarApolloProvider from 'core/services/dataService/GridstarApolloProvider';
 
 const msalInstance = initMsal();
 const defaultTheme = createTheme(defaultAppTheme);

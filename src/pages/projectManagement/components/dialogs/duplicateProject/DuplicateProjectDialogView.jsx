@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   HvDialog,
   HvDialogTitle,
@@ -7,9 +8,9 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Save } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
-import useDuplicateProjectDialog from "./useDuplicateProjectDialog";
 import { makeStyles } from "@mui/styles";
-import React from 'react';
+
+import useDuplicateProjectDialog from "./useDuplicateProjectDialog";
 
 const useStyles = makeStyles((theme) => ({
   papperStyle: {

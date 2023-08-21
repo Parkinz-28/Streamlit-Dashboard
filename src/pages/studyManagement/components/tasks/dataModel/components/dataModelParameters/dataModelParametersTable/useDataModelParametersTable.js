@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from "react";
-import { HvButton, HvCheckBox, HvDropdown, HvDropDownMenu, HvInput, HvStack, hvTextColumn } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
+import { HvButton, HvCheckBox, HvDropdown, HvDropDownMenu, HvInput, HvStack, hvTextColumn } from "@hitachivantara/uikit-react-core";
 import { Delete, Edit, Duplicate, Drag } from "@hitachivantara/uikit-react-icons"
-import { EDIT, DUPLICATE, DELETE } from "../../../../../../../../core/constants";
-import { dataModelInputTypeEnum } from "../../../../../../../../core/enums";
+
+import { EDIT, DUPLICATE, DELETE } from "core/constants";
+import { dataModelInputTypeEnum } from "core/enums";
 
 
 const useDataModelParametersTable = (props, classes) => {

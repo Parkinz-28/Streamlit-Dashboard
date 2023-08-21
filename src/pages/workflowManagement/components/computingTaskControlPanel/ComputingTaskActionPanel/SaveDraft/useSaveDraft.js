@@ -1,11 +1,11 @@
-import { SAVE_DRAFT_DATA } from "../../../../../../core/services/dataService/workSpace/mutations";
-import { useMutation } from "@apollo/client";
 import { useState, useEffect } from "react";
+import { useMutation } from "@apollo/client";
 import { useTranslation } from "react-i18next";
-import { cleanInput } from "../../../../../../core/utilities/clearInput";
-import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import { useSelector, useDispatch } from 'react-redux';
-import { saveDraftFunction, getInitialEdges } from "../../../../useWorkspaceManagementSlice";
+
+import { saveDraftFunction, getInitialEdges } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { cleanInput } from "core/utilities/clearInput";
+import { SAVE_DRAFT_DATA } from "core/services/dataService/workSpace/mutations";
 import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useSaveDraft = (props) => {

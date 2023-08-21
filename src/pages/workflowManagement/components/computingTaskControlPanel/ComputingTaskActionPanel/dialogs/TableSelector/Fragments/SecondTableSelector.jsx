@@ -1,11 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { makeStyles } from "@mui/styles";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  setIsDirtyArresterTable,
-  updateSelectedArresterTableRecord,
-} from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import useArresterTable from "../useArresterTable";
 import { t } from "i18next";
 import {
   HvButton,
@@ -29,6 +24,12 @@ import {
   useHvRowSelection,
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
+
+import {
+  setIsDirtyArresterTable,
+  updateSelectedArresterTableRecord,
+} from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import useArresterTable from "../useArresterTable";
 import { ICONS } from "assets/icons/icons";
 import { checkEmptyval } from "../CurrentSharing/CurrentSharingUtils";
 import { ENERGYFACTOR } from "core/constants";

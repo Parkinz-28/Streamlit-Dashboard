@@ -1,12 +1,13 @@
+import { useEffect, useState } from "react";
+import { useSelector, useDispatch } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@apollo/client";
-import { GET_ALL_PROJECTS_STAGES } from "../../../../core/services/dataService/workSpace/queries";
-import { useEffect, useState } from "react";
-import ROUTECONTANT from "../../../../core/routeConstants";
-import { STAGE, STUDY, DROPDOWN_VERSION } from "../../../../core/constants";
-import { useSelector, useDispatch } from 'react-redux';
-import { setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "../../useWorkspaceManagementSlice"
-import { useTranslation } from 'react-i18next';
+
+import { GET_ALL_PROJECTS_STAGES } from "core/services/dataService/workSpace/queries";
+import ROUTECONTANT from "core/routeConstants";
+import { STAGE, STUDY, DROPDOWN_VERSION } from "core/constants";
+import { setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "pages/workflowManagement/useWorkspaceManagementSlice"
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);

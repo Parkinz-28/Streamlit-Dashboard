@@ -1,9 +1,10 @@
-import React, { memo } from "react";
+import React from "react";
 import { makeStyles } from "@mui/styles";
 import { HvTextArea } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { BIG, MID, SMALL } from "../../../../../core/constants";
+
+import { BIG, MID, SMALL } from "core/constants";
 import usePlaneTextNode from "./usePlaneTextNode";
 
 const useStyles = makeStyles((theme) => ({

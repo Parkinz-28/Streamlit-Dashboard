@@ -1,22 +1,23 @@
-import React, { memo } from "react";
+import React from "react";
 import { Handle } from "reactflow";
 import { makeStyles } from "@mui/styles";
-import TaskNodeSvg from "../TaskNodeSvg";
 import PropTypes from "prop-types";
-import { taskNodeStates } from "../../../../../core/enums";
-import { ROWS } from "../../../../../core/constants";
 import { useTranslation } from "react-i18next";
+import { CurrentStep } from "@hitachivantara/uikit-react-icons";
+import Popper from "@mui/material/Popper";
+import { HvTypography } from "@hitachivantara/uikit-react-core";
+import styled, { keyframes } from "styled-components";
+import { useTheme } from "@mui/styles";
+
+import TaskNodeSvg from "../TaskNodeSvg";
+import { taskNodeStates } from "core/enums";
+import { ROWS } from "core/constants";
 import useTaskNode from "./useTaskNode";
 import {
   TASK_STATUS_FAILED,
   MMT_TASKID,
-} from "./../../../../../core/constants";
-import { CurrentStep } from "@hitachivantara/uikit-react-icons";
-import Popper from "@mui/material/Popper";
-import { HvTypography } from "@hitachivantara/uikit-react-core";
-import { taskExecutionStatus } from "../../../../../core/enums";
-import styled, { keyframes } from "styled-components";
-import { useTheme } from "@mui/styles";
+} from "core/constants";
+import { taskExecutionStatus } from "core/enums";
 import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
 
 const useStyles = makeStyles((theme) => ({

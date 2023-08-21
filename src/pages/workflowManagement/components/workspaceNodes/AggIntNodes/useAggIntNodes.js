@@ -1,8 +1,9 @@
-import { GET_INTEGRATOR_SUBSCRIPTION_DATA } from "../../../../../core/services/dataService/workSpace/subscription.js";
-import { useSubscription } from "@apollo/client";
-import { useSelector, useDispatch } from "react-redux";
 import { useEffect } from "react";
-import { setStudyStatus } from "../../../useWorkspaceManagementSlice";
+import { useSelector, useDispatch } from "react-redux";
+import { useSubscription } from "@apollo/client";
+
+import { GET_INTEGRATOR_SUBSCRIPTION_DATA } from "core/services/dataService/workSpace/subscription.js";
+import { setStudyStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
 
 const useAggIntNodes = (props) => {
   const dispatch = useDispatch();

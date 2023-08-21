@@ -3,9 +3,13 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { HvButton, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
 import { Download, Play, Report, Add } from "@hitachivantara/uikit-react-icons";
+import styled, { keyframes } from "styled-components";
+import { useTheme } from "@mui/styles";
+import { useSelector } from "react-redux";
+
 import useCalculateButton from "./useCalculateButton";
-import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
-import { taskExecutionStatus } from "../../../../../../core/enums";
+import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import { taskExecutionStatus } from "core/enums";
 import {
   EXPORT_TO_CSV,
   DOWNLOAD_ASSETS,
@@ -13,10 +17,7 @@ import {
   AC_DC_ARRESTOR_GROUP_IDS,
 } from "core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
-import styled, { keyframes } from "styled-components";
-import { useTheme } from "@mui/styles";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
-import { useSelector } from "react-redux";
 
 function CalculateButton(props) {
   const { t } = useTranslation();

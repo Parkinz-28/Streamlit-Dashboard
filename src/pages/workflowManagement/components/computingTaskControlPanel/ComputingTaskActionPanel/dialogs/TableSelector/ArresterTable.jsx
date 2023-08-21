@@ -1,3 +1,4 @@
+import React from "react";
 import {
   HvButton,
   HvDialog,
@@ -7,13 +8,13 @@ import {
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
-import React from "react";
-import FirstTableSelector from "./Fragments/FirstTableSelector";
 import { Table, Previous } from "@hitachivantara/uikit-react-icons";
-import SecondTableSelector from "./Fragments/SecondTableSelector";
 import { useSelector, useDispatch } from "react-redux";
-import useArresterTable from "./useArresterTable";
 import { t } from "i18next";
+
+import FirstTableSelector from "./Fragments/FirstTableSelector";
+import SecondTableSelector from "./Fragments/SecondTableSelector";
+import useArresterTable from "./useArresterTable";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 import CurrentSharingView from "./CurrentSharing/CurrentSharingView";
 import { setToggleTableArresterWindow } from "./store/arresterTableSlice";

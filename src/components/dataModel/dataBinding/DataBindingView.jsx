@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   HvDialog,
   HvDialogTitle,
@@ -12,22 +13,22 @@ import {
   HvLoading
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
-import useDataBinding from "./useDataBinding";
 import { makeStyles } from "@mui/styles";
-import { ICONS } from "../../../assets/icons/icons";
-import { defaultAppStyles } from "../../../core/themes/defaultAppStyles";
 import { Controller } from "react-hook-form";
+
+import useDataBinding from "./useDataBinding";
+import { ICONS } from "assets/icons/icons";
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import {
   BIND_TASK,
   BIND_PARAM,
   BIND_VALUE,
   EMPTY_VAL,
   MMT_TASKID
-} from "../../../core/constants";
-import { INFINITY } from "../../../core/constants";
+} from "core/constants";
+import { INFINITY } from "core/constants";
 import { taskExecutionStatus } from "core/enums";
 import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
-import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {

@@ -1,8 +1,10 @@
+import React from 'react';
+import { makeStyles } from "@mui/styles";
+import { useTranslation } from "react-i18next";
 import { Close, Info } from "@hitachivantara/uikit-react-icons";
 import {
   HvLabel,
   HvPanel,
-  HvInput,
   HvAccordion,
   HvListContainer,
   HvListItem,
@@ -12,18 +14,16 @@ import {
   HvContainer,
   HvTooltip,
 } from "@hitachivantara/uikit-react-core";
-import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
-import { makeStyles } from "@mui/styles";
-import { ICONS } from "../../../../assets/icons/icons";
+
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { ICONS } from "assets/icons/icons";
 import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
-import { useTranslation } from "react-i18next";
 import {
   MAX_TASK_DESCRIPTION_LENGTH,
   MAX_TASK_NAME,
   AGGREGATOR,
   INTEGRATOR,
-} from "../../../../core/constants";
-import React from 'react';
+} from "core/constants";
 
 const useStyles = makeStyles((theme) => ({
   headerStyle: {

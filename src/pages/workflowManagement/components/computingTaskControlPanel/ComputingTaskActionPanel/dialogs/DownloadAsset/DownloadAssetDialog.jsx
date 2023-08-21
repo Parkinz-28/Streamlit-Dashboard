@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   HvDialog,
   HvDialogActions,
@@ -7,10 +8,10 @@ import {
   HvLoading,
   HvDialogContent,
 } from "@hitachivantara/uikit-react-core";
-import useDownloadAssetDialog from "./useDownloadAssetDialog";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import React from 'react';
+
+import useDownloadAssetDialog from "./useDownloadAssetDialog";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {

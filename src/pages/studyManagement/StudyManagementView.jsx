@@ -6,12 +6,14 @@ import {
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
-import useStudyManagement from "./useStudyManagement";
-import { ICONS } from "../../assets/icons/icons";
-import { CreateEditStudyView } from "./components";
 import { Add } from "@hitachivantara/uikit-react-icons";
+
+import useStudyManagement from "./useStudyManagement";
+import { ICONS } from "assets/icons/icons";
+import { CreateEditStudyView } from "./components";
 import StudiesView from "./components/studies/StudiesView";
-import { defaultAppStyles } from "./../../core/themes/defaultAppStyles";
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
+
 const useStyles = makeStyles((theme) => ({
   sampleComponentStyle: {
     fontWeight: "bold",

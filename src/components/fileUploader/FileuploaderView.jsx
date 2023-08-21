@@ -1,14 +1,15 @@
+import { useState } from "react";
 import {
   HvFileUploader,
   HvPanel,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { useState } from "react";
 import { makeStyles } from "@mui/styles";
-import useFileUploader from "./useFileUploader";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { Fail } from "@hitachivantara/uikit-react-icons";
+
+import useFileUploader from "./useFileUploader";
 
 const useStyles = makeStyles((theme) => ({
   fileUploaderStyle: {

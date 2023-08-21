@@ -2,10 +2,11 @@ import { useState } from "react";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { INVALID, VALID, CLOSE, MAX_DESCRIPTION_LIMIT } from "../../../../../../../../core/constants";
 import { useTranslation } from 'react-i18next';
 import { useQuery } from "@apollo/client";
-import { GET_ALL_PROPERTIES } from "../../../../../../../../core/services/dataService/studyManagement/queries";
+
+import { INVALID, VALID, CLOSE, MAX_DESCRIPTION_LIMIT } from "core/constants";
+import { GET_ALL_PROPERTIES } from "core/services/dataService/studyManagement/queries";
 
 const useDataModelParameters = (props) => {
     const [openConfirmationDialog, setConfirmationDialog] = useState(false);

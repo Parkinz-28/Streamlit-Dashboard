@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { STUDY_ADMINISTRATOR, STUDY } from "../../../../../core/constants";
+
+import { STUDY_ADMINISTRATOR, STUDY } from "core/constants";
 
 const useStudyMembers = (props) => {
     const [roleSelected, setRoleSelected] = useState(STUDY_ADMINISTRATOR)

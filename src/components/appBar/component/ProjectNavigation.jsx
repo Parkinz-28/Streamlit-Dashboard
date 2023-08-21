@@ -1,4 +1,3 @@
-import { makeStyles } from "@mui/styles";
 import { useTheme } from "@mui/styles";
 
 const ProjectNavigation = (props) => {

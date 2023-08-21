@@ -1,15 +1,16 @@
 import { useState, useEffect } from "react";
-import { GET_INTEGRATOR_DATA, GET_EDIT_TASK_DETAILS } from "../../../core/services/dataService/workSpace/queries";
+import { useSelector } from "react-redux";
+import { useTranslation } from 'react-i18next';
 import { useLazyQuery } from "@apollo/client";
-import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, COMPLEX, MMT_TASKID } from "../../../core/constants";
-import { createParametersForBinding } from "../../../core/utilities/dataModelUtilities";
-import { useTranslation } from 'react-i18next';
-import { INFINITY, TARGET_UNIT_DEFAULT_VALUE,SIPL,LIPL } from '../../../core/constants';
-import { useSelector } from "react-redux";
-import { getAliasesData } from "../../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import * as yup from "yup";
+
+import { GET_INTEGRATOR_DATA, GET_EDIT_TASK_DETAILS } from "core/services/dataService/workSpace/queries";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, COMPLEX, MMT_TASKID } from "core/constants";
+import { createParametersForBinding } from "core/utilities/dataModelUtilities";
+import { INFINITY, TARGET_UNIT_DEFAULT_VALUE,SIPL,LIPL } from 'core/constants';
+import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { evaluate } from 'core/utilities/misc';
 import { taskNodeTypes, parameterFilterRuleType } from "core/enums";
 

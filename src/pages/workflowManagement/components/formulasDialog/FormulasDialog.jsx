@@ -1,3 +1,4 @@
+import React from "react";
 import {
   HvButton,
   HvDialog,
@@ -13,18 +14,17 @@ import {
   HvLoading,
   HvSuggestions
 } from "@hitachivantara/uikit-react-core";
-import { ICONS } from "../../../../assets/icons/icons";
 import { useTranslation } from "react-i18next";
-import React from "react";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { makeStyles, useTheme } from "@mui/styles";
+import { Close, Add, Fail } from "@hitachivantara/uikit-react-icons";
+
+import { ICONS } from "assets/icons/icons";
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import useFormulasDialog from "./useFormulasDialog";
 import EmptyVariableInput from "./emptyVariableInput/EmptyVariableInput";
-import { Close, Add, Fail } from "@hitachivantara/uikit-react-icons";
 import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
-import { taskExecutionStatus } from "../../../../core/enums";
+import { taskExecutionStatus } from "core/enums";
 import {
-  ALIAS_START,
   LIPL,
   SIPL,
   MAX_CHAR_BINDING_INPUT,

@@ -10,7 +10,11 @@ import {
   HvTooltip,
   HvBadge,
 } from "@hitachivantara/uikit-react-core";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { makeStyles } from "@mui/styles";
+import { useTranslation } from "react-i18next";
+import { Down } from "@hitachivantara/uikit-react-icons";
+import PropTypes from "prop-types";
+import { useSelector, useDispatch } from "react-redux";
 import {
   Accordion,
   AccordionDetails,
@@ -18,12 +22,12 @@ import {
   InputAdornment,
 } from "@mui/material";
 import { DropRightXS, Caution } from "@hitachivantara/uikit-react-icons";
+
 import {
   OUTPUT,
   FLOAT,
   PARAMETER,
   AMPERSAND,
-  MMT_TASKID,
   MIN_CHAR_INPUT_LIMIT_DMT,
   MIN_CHAR_OUTPUT_LIMIT_DMT,
   STRING,
@@ -35,24 +39,19 @@ import {
   AC_DC_ARRESTOR_GROUP_IDS,
   UC,
   CCOV,
-} from "../../core/constants";
-import { ICONS } from "../../assets/icons/icons";
+} from "core/constants";
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { ICONS } from "assets/icons/icons";
 import { displayArrayToVector } from "core/utilities/misc";
-import { makeStyles } from "@mui/styles";
-import { useTranslation } from "react-i18next";
-import { Down } from "@hitachivantara/uikit-react-icons";
-import { taskExecutionStatus } from "../../core/enums";
+import { taskExecutionStatus } from "core/enums";
 import EditTextModelPopUp from "./dataModelTable/EditTextModelPopUp";
 import useDataModel from "./useDataModel";
 import DataBindingView from "./dataBinding/DataBindingView";
 import EditDataBindingPopup from "./dataBinding/EditDataBindingPopup";
-import { resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import PropTypes from "prop-types";
-import { useSelector, useDispatch } from "react-redux";
+import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import ArresterTable from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
 import { setData, setInitialControlPanelData, setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
-import { RemoveDOMElement, RemoveMetaChar } from "core/utilities/regex";
 
 function DataModelTable(props) {
   const { t } = useTranslation();

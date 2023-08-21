@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   HvButton,
   HvDropdown,
@@ -7,12 +8,12 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { CompletedStep, Add } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
-import useWorkspaceHeader from "./useWorkspaceHeader";
 import { useTranslation } from "react-i18next";
+
+import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
-import { ICONS } from "./../../../../assets/icons/icons.js";
-import { CURRENT, OUTDATED } from "./../../../../core/constants.js";
-import React from 'react';
+import { ICONS } from "assets/icons/icons.js";
+import { CURRENT, OUTDATED } from "core/constants.js";
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {

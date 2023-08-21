@@ -1,7 +1,8 @@
 import { HvAvatar, HvLoading } from "@hitachivantara/uikit-react-core";
-import useProfilePic from "./useProfilePic";
-import { makeStyles, useTheme } from "@mui/styles";
+import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
+
+import useProfilePic from "./useProfilePic";
 
 const useStyles = makeStyles((theme) => ({
   // Added width and height to match HvAvatar

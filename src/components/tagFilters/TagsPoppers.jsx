@@ -1,13 +1,14 @@
+import React from 'react';
 import { makeStyles } from "@mui/styles";
 import { HvContainer } from "@hitachivantara/uikit-react-core";
 import Popper from "@mui/material/Popper";
+
 import {
   SIMPLE_POPPER,
   FLIP,
   RIGHT_START,
   VIEWPORT,
-} from "./../../core/constants";
-import React from 'react';
+} from "core/constants";
 
 const useStyles = makeStyles((theme) => ({
   panel: {

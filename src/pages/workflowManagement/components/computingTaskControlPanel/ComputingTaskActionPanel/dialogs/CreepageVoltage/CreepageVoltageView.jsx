@@ -1,8 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
-import useCreepageVoltage from "./useCreepageVoltage";
 import {
   HvDialog,
   HvDialogTitle,
@@ -11,6 +9,9 @@ import {
   HvButton,
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
+
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import useCreepageVoltage from "./useCreepageVoltage";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {

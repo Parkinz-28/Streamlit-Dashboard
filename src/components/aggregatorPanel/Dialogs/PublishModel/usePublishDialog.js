@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
-import { useMsal } from "@azure/msal-react";
+import { useState } from "react";
 import { useTranslation } from 'react-i18next';
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
-import { INVALID, VALID } from "../../../../core/constants";
+
+import { INVALID, VALID } from "core/constants";
 
 const usePublishDialog = (props) => {
     const { t } = useTranslation();

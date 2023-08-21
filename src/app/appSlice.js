@@ -1,5 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { ROLE_ACCESS_APPLICATION, PROJECT, ROLE_ACCESS_STUDY } from "../core/constants";
+import { ROLE_ACCESS_APPLICATION, PROJECT, ROLE_ACCESS_STUDY } from "core/constants";
 
 const initialState = {
     application: [],

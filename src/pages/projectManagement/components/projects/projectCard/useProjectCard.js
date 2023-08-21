@@ -1,26 +1,26 @@
-import { EDIT_PROJECT, MEMBER, SUCCESS, DUPLICATE_PROJECT, ERROR, ACTIVE } from "../../../../../core/constants";
-import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from "react";
+import { useTranslation } from 'react-i18next';
+import { useMutation, useLazyQuery } from "@apollo/client";
+import { useNavigate } from 'react-router-dom';
+import { useMsal } from "@azure/msal-react";
+import { useDispatch, useSelector } from "react-redux";
+
 import {
   PIN_PROJECTS,
   UNPIN_PROJECT,
   UPDATE_PROJECT_STATUS,
-} from "../../../../../core/services/dataService/projects/mutations";
-import { useMutation, useLazyQuery } from "@apollo/client";
-import { ARCHIVED, ARCHIVE, UNARCHIVE } from "../../../../../core/constants";
-import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "../../../../../core/config";
+} from "core/services/dataService/projects/mutations";
+import { EDIT_PROJECT, MEMBER, DUPLICATE_PROJECT, ACTIVE } from "core/constants";
+import { ARCHIVED, ARCHIVE, UNARCHIVE } from "core/constants";
+import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "core/config";
 import {
   GET_ALL_PROJECTS,
   GET_PINNED_PROJECTS,
   GET_PROJECT_DETAILS,
   SEARCH_PROJECTS
-} from "../../../../../core/services/dataService/projects/queries";
-import { useMsal } from "@azure/msal-react";
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from 'react-router-dom';
-import ROUTECONTANT from "../../../../../core/routeConstants";
-import { getSelectedGroup } from "../../../../../core/utilities/misc";
-import { setProjectIconClick } from "pages/workflowManagement/useWorkspaceManagementSlice";
+} from "core/services/dataService/projects/queries";
+import ROUTECONTANT from "core/routeConstants";
+import { getSelectedGroup } from "core/utilities/misc";
 import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useProjectCard = ({ allProjectsRefetch, studiesData }) => {

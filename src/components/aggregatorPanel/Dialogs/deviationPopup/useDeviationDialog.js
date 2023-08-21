@@ -1,10 +1,10 @@
-import { useState } from "react";
-import { useSelector, useDispatch } from 'react-redux';
-import { setShowVersionPopup, setMajorVersion, setOverideFlag, setSelectedDropdownVersion } from "../../../../pages/workflowManagement/useWorkspaceManagementSlice";
-import { CREATE_NEW_VERSION } from "../../../../core/services/dataService/workSpace/mutations";
-import { useMutation } from "@apollo/client";
-import { OVERRIDE } from "../../../../core/constants";
 import { useTranslation } from "react-i18next";
+import { useSelector, useDispatch } from 'react-redux';
+import { useMutation } from "@apollo/client";
+
+import { setShowVersionPopup, setMajorVersion, setOverideFlag, setSelectedDropdownVersion } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { CREATE_NEW_VERSION } from "core/services/dataService/workSpace/mutations";
+import { OVERRIDE } from "core/constants";
 import useSnackBarService from "core/utilities/useSnackBarService";
 
 

@@ -1,4 +1,5 @@
 import React from "react";
+import { useDispatch } from "react-redux";
 import { makeStyles } from "@mui/styles";
 import {
   HvDropdown,
@@ -10,10 +11,10 @@ import {
   HvOverflowTooltip
 } from "@hitachivantara/uikit-react-core";
 import { Favorite, Info } from "@hitachivantara/uikit-react-icons";
-import useArresterTable from "../useArresterTable";
-import { useDispatch } from "react-redux";
-import { setIsDirtyArresterTable } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { useTranslation } from "react-i18next";
 
+import useArresterTable from "../useArresterTable";
+import { setIsDirtyArresterTable } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import {
   CONFIG_TYPE,
   NAME,
@@ -29,7 +30,6 @@ import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
 import { AMPERSAND } from "core/constants";
 import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { useTranslation } from "react-i18next";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 import { parameterFilterRuleType } from "core/enums";
 

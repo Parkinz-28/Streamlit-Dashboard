@@ -6,18 +6,19 @@ import {
   HvStack,
   HvHeaderActions
 } from "@hitachivantara/uikit-react-core";
+import { makeStyles } from "@mui/styles";
+import { useTranslation } from "react-i18next";
+
 import useAppBar from "./useAppBar";
 import ProfilePopup from "../profilePopup/ProfilePopup";
 import StudyLogo from "./component/StudyLogo";
 import HitachiLogo from "./component/HitachiLogo";
 import ProjectNavigation from "./component/ProjectNavigation";
-import { makeStyles } from "@mui/styles";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
-import { defaultAppStyles } from "./../../core/themes/defaultAppStyles";
-import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
-import { useTranslation } from "react-i18next";
-import { ERROR_CODE_NO_ACCESS } from "./../../core/constants"
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import { ERROR_CODE_NO_ACCESS } from "core/constants"
 
 const AppBarView = () => {
   const {

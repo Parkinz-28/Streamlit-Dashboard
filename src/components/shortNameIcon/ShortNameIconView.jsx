@@ -1,7 +1,8 @@
 import { makeStyles } from "@mui/styles";
 import { HvTypography } from "@hitachivantara/uikit-react-core";
 import PropTypes from "prop-types";
-import { shortNameIconType } from "../../core/enums";
+
+import { shortNameIconType } from "core/enums";
 
 const useStyles = makeStyles((theme) => ({
   lightCircle: {

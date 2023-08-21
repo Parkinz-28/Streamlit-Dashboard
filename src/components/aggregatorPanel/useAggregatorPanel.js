@@ -1,27 +1,27 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useSelector, useDispatch } from "react-redux";
+import { useLazyQuery, useMutation } from "@apollo/client";
+
 import {
-  SUCCESS,
   PRELIMINARY,
   APPROVED,
   DRAFT_PUBLISH,
-} from "../../core/constants";
-import { useLazyQuery, useMutation } from "@apollo/client";
+} from "core/constants";
 import {
   GET_AGGREGATOR_DATA,
   CHECK_DEVIATION,
-} from "../../core/services/dataService/workSpace/queries";
-import { PUBLISH_AGGREGATOR } from "../../core/services/dataService/workSpace/mutations";
-import { useSelector, useDispatch } from "react-redux";
-import { formatInputMetaData } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { cleanInput } from "../../core/utilities/clearInput";
+} from "core/services/dataService/workSpace/queries";
+import { PUBLISH_AGGREGATOR } from "core/services/dataService/workSpace/mutations";
+import { formatInputMetaData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { cleanInput } from "core/utilities/clearInput";
 import {
   saveDraftFunction,
   setSaveDraftAggregator,
   setIsPublished,
   setSelectedDropdownVersion
-} from "../../pages/workflowManagement/useWorkspaceManagementSlice";
-import { useTranslation } from "react-i18next";
-import { integratorStatus } from "../../core/enums";
+} from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { integratorStatus } from "core/enums";
 import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useAggregatorPanel = (props) => {

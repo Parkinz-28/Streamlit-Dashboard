@@ -1,7 +1,6 @@
 import React from "react";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import {
   HvDialog,
   HvDialogTitle,
@@ -12,6 +11,8 @@ import {
   HvButton,
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
+
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import useCurrentSharing from "./useCurrentSharing";
 
 const useStyles = makeStyles((theme) => ({

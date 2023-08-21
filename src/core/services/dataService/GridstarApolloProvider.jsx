@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import {
   ApolloClient,
   InMemoryCache,
@@ -6,21 +7,21 @@ import {
   split,
 } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
-import { hasuraApiRequest } from "../authService/authConfig";
 import { onError } from "@apollo/client/link/error";
-import { useMemo } from "react";
 import { ApolloProvider } from "@apollo/client";
-import { store } from "../../../redux/store";
-import i18n from "../../i18n/i18n";
 import { Provider } from "react-redux";
 import { I18nextProvider } from "react-i18next";
 import { BrowserRouter as Router } from "react-router-dom";
-import AppView from "../../../app/AppView";
-import { PERMISSION_ERROR } from "../../constants";
 import { getMainDefinition } from "@apollo/client/utilities";
 import { GraphQLWsLink } from "@apollo/client/link/subscriptions";
 import { createClient } from "graphql-ws";
-import { getToken } from "../authService/authService";
+
+import { hasuraApiRequest } from "../authService/authConfig";
+import { store } from "redux/store";
+import i18n from "core/i18n/i18n";
+import AppView from "app/AppView";
+import { PERMISSION_ERROR } from "core/constants";
+import { getToken } from "core/services/authService/authService";
 
 const GridstarApolloProvider = ({ instance, showError }) => {
   const authLink = setContext(async (_, { headers }) => {

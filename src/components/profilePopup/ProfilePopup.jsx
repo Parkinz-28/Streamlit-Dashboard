@@ -5,13 +5,14 @@ import Divider from "@mui/material/Divider";
 import { LogOut } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import { flexbox } from "@mui/system";
-import ProfilePic from "../profilePic/ProfilePic";
 import { useTheme } from "@mui/styles";
 import Popper from "@mui/material/Popper";
 import Paper from "@mui/material/Paper";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
 import MenuList from "@mui/material/MenuList";
-import { ESCAPE } from "../../core/constants";
+
+import ProfilePic from "../profilePic/ProfilePic";
+import { ESCAPE } from "core/constants";
 
 const ProfilePopup = (props) => {
   const theme = useTheme();

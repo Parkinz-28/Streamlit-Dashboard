@@ -1,8 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import useProjectManagement from "./useProjectManagement";
-import { PRIVILEGES } from "./../../core/constants";
 import PropTypes from "prop-types";
 import {
   HvButton,
@@ -12,8 +10,11 @@ import {
   HvTypography,
   HvDropdown,
 } from "@hitachivantara/uikit-react-core";
-import TagFilters from "../../components/tagFilters/Filters";
 import { Filters, Add } from "@hitachivantara/uikit-react-icons";
+
+import useProjectManagement from "./useProjectManagement";
+import { PRIVILEGES } from "core/constants";
+import TagFilters from "components/tagFilters/Filters";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects";
 import { ICONS } from "assets/icons/icons";

@@ -18,9 +18,11 @@ import {
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
-import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
+import { Info, Doc } from "@hitachivantara/uikit-react-icons";
+
+import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import useComputingTask from "./useComputingTask";
-import { TagsView } from "../../../../../components";
+import { TagsView } from "components";
 import {
   DESCRIPTION,
   NAME_SCHEMA,
@@ -35,13 +37,11 @@ import {
   MEASURE_SCHEMA,
   DEFAULT_TIMEOUT_VALUE,
   EXECUTION,
-  SUCCESS,
-} from "../../../../../core/constants";
-import { ICONS } from "../../../../../assets/icons/icons";
-import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
-import { Info, Doc } from "@hitachivantara/uikit-react-icons";
-import StateDropDownView from "../../../../../components/stateDropDown/StateDropDownView";
-import FileUploaderView from "../../../../../components/fileUploader/FileuploaderView";
+} from "core/constants";
+import { ICONS } from "assets/icons/icons";
+import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import StateDropDownView from "components/stateDropDown/StateDropDownView";
+import FileUploaderView from "components/fileUploader/FileuploaderView";
 
 const useStyles = makeStyles((theme) => ({
   dialogHeaderBorder: {

@@ -9,12 +9,13 @@ import {
 import { Close } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
+
 import {
   PROJECT_DISPLAY_USERS,
   PROJECT_STATES,
   PROJECT_DATE,
   PROJECT_TAGS,
-} from "../../../../core/constants";
+} from "core/constants";
 
 import useFilterDisplay from "./useFilterDisplay";
 

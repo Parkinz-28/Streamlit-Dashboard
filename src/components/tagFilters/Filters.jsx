@@ -1,3 +1,5 @@
+import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   HvGrid,
   HvButton,
@@ -7,8 +9,8 @@ import {
   HvBaseDropdown,
 } from "@hitachivantara/uikit-react-core";
 import { Add, Close } from "@hitachivantara/uikit-react-icons";
-import React from "react";
 import { makeStyles } from "@mui/styles";
+
 import PopperComponent from "./TagsPoppers";
 import useFilter from "./useFilter";
 import { UsersPopperView } from "./components/userPopper/UsersPopperView";
@@ -24,9 +26,8 @@ import {
   STATE,
   DATE,
   DROPDOWN_MENU,
-} from "../../core/constants";
-import { useTranslation } from "react-i18next";
-import { SHOW_TAGS } from "../../core/config";
+} from "core/constants";
+import { SHOW_TAGS } from "core/config";
 
 function TagFilters(props) {
   const {
