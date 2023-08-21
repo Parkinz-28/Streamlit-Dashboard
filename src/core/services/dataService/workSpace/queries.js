@@ -209,4 +209,12 @@ export const GET_TASK_VALUE_BASED_ON_TASKID = gql`query GetTaskValueBasedOnTaskI
   }
 }`
 
+export const GETTEMPLATE = gql`query Get_Predefined_Templates($studyid: Int!) {
+  fn_get_predefined_templates(args: {studyid: $studyid}) {
+    template_id
+    template_name
+    template_desc
+    study_id
+  }
+}`
 

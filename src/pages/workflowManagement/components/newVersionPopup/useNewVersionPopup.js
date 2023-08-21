@@ -2,8 +2,8 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useMutation } from "@apollo/client";
 
 import { CREATE_NEW_VERSION } from "core/services/dataService/workSpace/mutations";
-import { setMajorVersion, setShowVersionPopup, setVersionClose } from "../../useWorkspaceManagementSlice"
-import { EMPTY, BASED } from "core/constants";
+import { setShowVersionPopup, setVersionClose } from "../../useWorkspaceManagementSlice"
+import { createBasedWorkspace, displayTemplates } from 'components/predefinedTemplates/store/predefinedTemplatesSlice';
 
 const useNewVersionPopup = (props) => {
 
@@ -26,23 +26,17 @@ const useNewVersionPopup = (props) => {
 
   // Create version based on parameter
   const handleCreateVersion = (isEmptyVersion) => {
-    CreateVersion({
-      variables: {
-        "option_code": isEmptyVersion ? EMPTY : BASED,
-        "workspace_id": workSpaceSliceInfo?.workSpaceId,
-      }
-    }, {
-      fetchPolicy: 'network-only'
-    }).then(res => {
-      if (props.isAggregatorPanelOpen) {
-        closeAggregatorPanel(isEmptyVersion)
-      }
-      dispatch(setVersionClose(true))
-      dispatch(setMajorVersion(res?.data?.fn_create_new_study_version[0]?.version_num));
-      handleClose();
-    }).catch(error => {
-      console.log(error);
-    });
+    if(isEmptyVersion){
+      dispatch(displayTemplates());
+    }
+    else{
+      dispatch(createBasedWorkspace())
+    }
+    if (props.isAggregatorPanelOpen) {
+      closeAggregatorPanel(isEmptyVersion)
+    }
+    dispatch(setVersionClose(true))
+    handleClose();
   };
 
   return { handleClose, handleCreateVersion, workSpaceSliceInfo };

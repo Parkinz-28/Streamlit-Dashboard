@@ -77,6 +77,8 @@ import WelcomIcon from "./WelcomIcon.svg";
 import HitachiNext from "./HitachiNext.svg";
 import LoginImage from "./LoginImage.svg";
 import Sort from "./Sort.svg";
+import NodeType from "./NodeType.svg";
+import Template from "./Template.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -158,4 +160,6 @@ export const ICONS = {
   HITACHINEXT: HitachiNext,
   LOGINIMAGE: LoginImage,
   SORT: Sort,
+  TEMPLATEICON: NodeType,
+  TEMPLATE : Template
 };

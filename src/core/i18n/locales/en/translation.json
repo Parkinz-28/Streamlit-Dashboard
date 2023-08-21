@@ -378,5 +378,8 @@
   "Arrester_Table_First_Step": "first",
   "Arrester_Table_Second_Step": "second",
   "Recent": "Recent",
-  "Alphabetical": "Alphabetical"
+  "Alphabetical": "Alphabetical",
+  "Create": "Create",
+  "CreateBlank": "Create Blank",
+  "Templates": "Templates"
 }

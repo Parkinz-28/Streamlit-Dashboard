@@ -1,0 +1,276 @@
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useLazyQuery } from "@apollo/client";
+import {
+  HvButton,
+  HvCard,
+  HvCardContent,
+  HvCardHeader,
+  HvCardMedia,
+  HvDialog,
+  HvDialogActions,
+  HvDialogContent,
+  HvDialogTitle,
+  HvDropDownMenu,
+  HvGrid,
+  HvRadio,
+  HvSimpleGrid,
+  HvTypography,
+} from "@hitachivantara/uikit-react-core";
+import { makeStyles, useTheme } from "@mui/styles";
+import { t } from "i18next";
+
+import { ICONS } from "assets/icons/icons";
+import { GETTEMPLATE } from "core/services/dataService/workSpace/queries";
+import {
+  createBlankWorkspace,
+  loadPredefinedTemplates,
+  createTemplateWorkspace,
+} from "./store/predefinedTemplatesSlice";
+import { useParams } from "react-router";
+
+const useStyles = makeStyles((theme) => ({
+  dialogPopUp: {
+    overflow: "hidden",
+    "& .HvDialog-paper": {
+      width: "auto",
+      maxHeight: "90%",
+      minWidth: "calc(100% - 20%)",
+      borderRadius: 3,
+    },
+    "& .HvDialog-closeButton": {
+      display: "none",
+    },
+  },
+  dialogTitle: {
+    padding: "10px 20px",
+    borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+  },
+  cardBackgroundColor: {
+    background: theme.hv.palette.atmosphere.atmo4,
+  },
+  cardStyle: {
+    height: "auto",
+    width: "100%",
+    borderRadius: 4,
+    "& .HvCard-semanticContainer": {
+      display: "none",
+    },
+    "&:hover": {
+      cursor: "pointer",
+    },
+  },
+  dialogContent: {
+    display: "grid",
+    overflowY: "auto",
+    justifyContent: "center",
+    height: 90,
+    "&.HvDialogContent-root": {
+      padding: "1px 7px 2px 15px",
+      marginTop: 10,
+      marginBottom: 10,
+      marginRight: 5,
+    },
+  },
+  createBlankStyle: {
+    border: `1px solid ${theme.hv.palette.accent.acce2}`,
+    borderRadius: 2,
+    color: `${theme.hv.palette.accent.acce2}`,
+    "&:hover": {
+      border: `1px solid ${theme.hv.palette.accent.acce2}`,
+      borderRadius: 2,
+    },
+  },
+  templateIconStyle: {
+    width: 80,
+    transform: "translate(-50%, 10px)",
+    top: "50%",
+    left: "50%",
+    position: "relative",
+  },
+  cardHeaderStyle: {
+    display: "flex",
+  },
+  cardContentStyle: {
+    width: "100%",
+    position: "relative",
+    display: "flex",
+    alignItems: "center",
+  },
+  dropDownMenu: {
+    left: 15,
+  },
+  contentStyle: {
+    position: "relative",
+    display: "flex",
+    flexDirection: "column",
+    paddingLeft: 3,
+  },
+  radioButtonStyle: {
+    position: "absolute",
+  },
+}));
+
+const PredefinedTemplatesPopup = (props) => {
+  const classes = useStyles();
+  const theme = useTheme();
+  const dispatch = useDispatch();
+  const { urlProjectId, projectStage, studyShortName } = useParams();
+  const [fetchTemplate] = useLazyQuery(GETTEMPLATE, {
+    fetchPolicy: "no-cache",
+  });
+  const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const [displayTemplateError, setDisplayTemplateError] = useState(false);
+  const workSpaceId = useSelector(
+    (workspaceManagementSlice) =>
+      workspaceManagementSlice.workSpaceSaveInfo.workSpaceId
+  );
+  const showTemplatePopup = useSelector(
+    (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
+  );
+  const selectedStudyId = useSelector(
+    (appStore) => appStore.predefinedTemplatesStore.selectedStudyId
+  );
+  const predefinedTemplates = useSelector(
+    (appStore) => appStore.predefinedTemplatesStore.predefinedTemplates
+  );
+  const [loadingTemplates, setLoadingTemplates] = useState(false);
+
+  useEffect(() => {
+    if (showTemplatePopup && predefinedTemplates.length === 0) {
+      setLoadingTemplates(true);
+      setTimeout(() => {
+        fetchTemplate(
+          {
+            variables: {
+              studyid: selectedStudyId,
+            },
+          },
+          {
+            fetchPolicy: "network-only",
+          }
+        )
+          .then((res) => {
+            if (res) {
+              setLoadingTemplates(false);
+              dispatch(
+                loadPredefinedTemplates(res?.data?.fn_get_predefined_templates)
+              );
+            }
+          })
+          .catch((error) => {
+            setLoadingTemplates(false);
+          });
+      }, 5000);
+    }
+  }, [showTemplatePopup]);
+
+  const onCreateBlankClick = (event) => {
+    dispatch(createBlankWorkspace());
+  };
+
+  const onCreateClick = (event) => {
+    if (selectedTemplate) {
+      dispatch(createTemplateWorkspace(selectedTemplate));
+      return;
+    }
+    setDisplayTemplateError(true);
+  };
+
+  const breakPointsArray = [
+    { minWidth: 1090, cols: 3, spacing: "md" },
+    { minWidth: 980, cols: 3, spacing: "md" },
+    { minWidth: 755, cols: 2, spacing: "sm" },
+    { minWidth: 600, cols: 1, spacing: "sm" },
+  ];
+
+  return (
+    <HvDialog className={classes.dialogPopUp} open={showTemplatePopup}>
+      <HvDialogTitle
+        className={classes.dialogTitle}
+        customIcon={<img src={ICONS.TEMPLATE}></img>}
+      >
+        {t("Templates")}
+      </HvDialogTitle>
+      <HvDialogContent className={classes.dialogContent} xs={3} sm={3} lg={3}>
+        <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
+          {loadingTemplates && <div>Loading templates, please wait...</div>}
+          {!loadingTemplates &&
+            predefinedTemplates &&
+            predefinedTemplates?.length > 0 &&
+            predefinedTemplates?.map((value) => (
+              <>
+                <HvCard
+                  className={classes.cardStyle}
+                  bgcolor={theme.hv.palette.atmosphere.atmo2}
+                  id={value.template_id}
+                  selected={selectedTemplate === value.template_id}
+                  key={value.template_id}
+                  onClick={() => {
+                    setSelectedTemplate(value.template_id);
+                    setDisplayTemplateError(false);
+                  }}
+                >
+                  <HvCardHeader
+                    classes={{ title: classes.cardHeaderStyle }}
+                    title={
+                      <>
+                        <HvRadio
+                          className={classes.radioButtonStyle}
+                          checked={selectedTemplate === value.template_id}
+                          onChange={(event, selectedTemplate) => {
+                            setSelectedTemplate(value.template_id);
+                            setDisplayTemplateError(false);
+                          }}
+                        ></HvRadio>
+                        <HvCardMedia
+                          className={classes.templateIconStyle}
+                          component="img"
+                          image={ICONS.TEMPLATEICON}
+                        />
+                      </>
+                    }
+                  ></HvCardHeader>
+                  <HvCardContent className={classes.cardContentStyle}>
+                    <div className={classes.contentStyle}>
+                      <HvTypography variant="highlightText">
+                        {value.template_name}
+                      </HvTypography>
+                      <HvTypography style={{ marginTop: 10 }}>
+                        {value.template_desc}
+                      </HvTypography>
+                    </div>
+                    <HvDropDownMenu
+                      dataList={[]}
+                      classes={{ root: classes.dropDownMenu }}
+                    ></HvDropDownMenu>
+                  </HvCardContent>
+                </HvCard>
+              </>
+            ))}
+          {displayTemplateError && <div>Select Template</div>}
+          {!loadingTemplates &&
+            predefinedTemplates &&
+            predefinedTemplates?.length === 0 && (
+              <div>No templates found. please go ahead with create Blank.</div>
+            )}
+        </HvSimpleGrid>
+      </HvDialogContent>
+      <HvDialogActions>
+        <HvButton
+          id="createBlank-btn-template"
+          category="secondary"
+          classes={{ secondary: classes.createBlankStyle }}
+          onClick={onCreateBlankClick}
+        >
+          {t("CreateBlank")}
+        </HvButton>
+        <HvButton id="create-btn-template" onClick={onCreateClick}>
+          {t("Create")}
+        </HvButton>
+      </HvDialogActions>
+    </HvDialog>
+  );
+};
+
+export default React.memo(PredefinedTemplatesPopup);
