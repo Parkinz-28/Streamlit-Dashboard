@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID } from "core/services/dataService/workSpace/queries.js";
 import ROUTECONTANT from "core/routeConstants.js";
-import { workspaceStageType } from "core/enums.js";
+import { OPTIONCODES, workspaceStageType } from "core/enums.js";
 import { CREATE_NEW_STUDY_VERSION, CREATE_WORKSPACE } from "core/services/dataService/workSpace/mutations";
 import { setWorkSpaceStatus, setWorkspaceId, setMajorVersion, setAllVersions, setSelectedDropdownVersion, getInitialEdges, } from "./useWorkspaceManagementSlice.js";
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
@@ -205,7 +205,7 @@ const useWorkspaceManagement = (props) => {
               stagename: stage.toUpperCase(),
               studyid: studyId,
               option_code: optionCode,
-              workspaceid: currentWorkspaceId,
+              workspaceid: optionCode === OPTIONCODES.empty ? null : currentWorkspaceId,
               templateid: selectedTemplateId
           }
         }).then(res => {

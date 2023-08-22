@@ -51,7 +51,7 @@ const useStyles = makeStyles((theme) => ({
   },
   cardStyle: {
     height: "auto",
-    width: "100%",
+    width: 340,
     borderRadius: 4,
     "& .HvCard-semanticContainer": {
       display: "none",
@@ -95,10 +95,8 @@ const useStyles = makeStyles((theme) => ({
     width: "100%",
     position: "relative",
     display: "flex",
-    alignItems: "center",
-  },
-  dropDownMenu: {
-    left: 15,
+    alignItems: 'flex-start',
+    justifyContent:'space-between'
   },
   contentStyle: {
     position: "relative",
@@ -153,9 +151,11 @@ const PredefinedTemplatesPopup = (props) => {
           .then((res) => {
             if (res) {
               setLoadingTemplates(false);
-              dispatch(
-                loadPredefinedTemplates(res?.data?.fn_get_predefined_templates)
-              );
+              if(res?.data){
+                dispatch(
+                  loadPredefinedTemplates(res?.data?.fn_get_predefined_templates)
+                );
+              }
             }
           })
           .catch((error) => {
@@ -178,7 +178,7 @@ const PredefinedTemplatesPopup = (props) => {
   };
 
   const breakPointsArray = [
-    { minWidth: 1090, cols: 3, spacing: "md" },
+    { minWidth: 1090, cols: 3, spacing: "sm" },
     { minWidth: 980, cols: 3, spacing: "md" },
     { minWidth: 755, cols: 2, spacing: "sm" },
     { minWidth: 600, cols: 1, spacing: "sm" },
@@ -242,7 +242,6 @@ const PredefinedTemplatesPopup = (props) => {
                     </div>
                     <HvDropDownMenu
                       dataList={[]}
-                      classes={{ root: classes.dropDownMenu }}
                     ></HvDropDownMenu>
                   </HvCardContent>
                 </HvCard>
