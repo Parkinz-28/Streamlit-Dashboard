@@ -380,6 +380,9 @@
   "Arrester_Table_Second_Step": "second",
   "Recent": "Recent",
   "Alphabetical": "Alphabetical",
+  "InputParameterText": "Include Input Parameters",
+  "InputParameterLabel": "Input Parameters",
+  "OutputParameterLabel": "Output Parameters",
   "Select_Parameter": "Select parameter",
   "Select_Task": "Select task"
 }
