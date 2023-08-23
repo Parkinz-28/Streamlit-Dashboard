@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID } from "core/services/dataService/workSpace/queries.js";
 import ROUTECONTANT from "core/routeConstants.js";
 import { OPTIONCODES, workspaceStageType } from "core/enums.js";
-import { CREATE_NEW_STUDY_VERSION, CREATE_WORKSPACE } from "core/services/dataService/workSpace/mutations";
+import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
 import { setWorkSpaceStatus, setWorkspaceId, setMajorVersion, setAllVersions, setSelectedDropdownVersion, getInitialEdges, } from "./useWorkspaceManagementSlice.js";
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
@@ -28,7 +28,6 @@ const useWorkspaceManagement = (props) => {
   const dispatch = useDispatch();
   const selectedTemplateId = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedTemplateId);
   const optionCode = useSelector((appStore) => appStore.predefinedTemplatesStore.optionCode);
-  const showTemplatePopup = useSelector((appStore) => appStore.predefinedTemplatesStore.showTemplatePopup);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const currentWorkspaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const isWorkSpaceSavedOrNot = workSpaceSliceInfo.isWorkSpaceSavedOrNot;

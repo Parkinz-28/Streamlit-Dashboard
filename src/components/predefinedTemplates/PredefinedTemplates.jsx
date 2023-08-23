@@ -12,7 +12,6 @@ import {
   HvDialogContent,
   HvDialogTitle,
   HvDropDownMenu,
-  HvGrid,
   HvLoading,
   HvRadio,
   HvSimpleGrid,
@@ -96,8 +95,8 @@ const useStyles = makeStyles((theme) => ({
     width: "100%",
     position: "relative",
     display: "flex",
-    alignItems: 'flex-start',
-    justifyContent:'space-between'
+    alignItems: "flex-start",
+    justifyContent: "space-between",
   },
   contentStyle: {
     position: "relative",
@@ -114,16 +113,11 @@ const PredefinedTemplatesPopup = (props) => {
   const classes = useStyles();
   const theme = useTheme();
   const dispatch = useDispatch();
-  const { urlProjectId, projectStage, studyShortName } = useParams();
   const [fetchTemplate] = useLazyQuery(GETTEMPLATE, {
     fetchPolicy: "no-cache",
   });
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [displayTemplateError, setDisplayTemplateError] = useState(false);
-  const workSpaceId = useSelector(
-    (workspaceManagementSlice) =>
-      workspaceManagementSlice.workSpaceSaveInfo.workSpaceId
-  );
   const showTemplatePopup = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
   );
@@ -138,31 +132,29 @@ const PredefinedTemplatesPopup = (props) => {
   useEffect(() => {
     if (showTemplatePopup && predefinedTemplates.length === 0) {
       setLoadingTemplates(true);
-      setTimeout(() => {
-        fetchTemplate(
-          {
-            variables: {
-              studyid: selectedStudyId,
-            },
+      fetchTemplate(
+        {
+          variables: {
+            studyid: selectedStudyId,
           },
-          {
-            fetchPolicy: "network-only",
-          }
-        )
-          .then((res) => {
-            if (res) {
-              setLoadingTemplates(false);
-              if(res?.data){
-                dispatch(
-                  loadPredefinedTemplates(res?.data?.fn_get_predefined_templates)
-                );
-              }
-            }
-          })
-          .catch((error) => {
+        },
+        {
+          fetchPolicy: "network-only",
+        }
+      )
+        .then((res) => {
+          if (res) {
             setLoadingTemplates(false);
-          });
-      }, 5000);
+            if (res?.data) {
+              dispatch(
+                loadPredefinedTemplates(res?.data?.fn_get_predefined_templates)
+              );
+            }
+          }
+        })
+        .catch((error) => {
+          setLoadingTemplates(false);
+        });
     }
   }, [showTemplatePopup]);
 
@@ -194,68 +186,74 @@ const PredefinedTemplatesPopup = (props) => {
         {t("Templates")}
       </HvDialogTitle>
       <HvDialogContent className={classes.dialogContent}>
-      {loadingTemplates ? <HvLoading style={{height:180,position:"relative"}}></HvLoading> :
-        <HvSimpleGrid breakpoints={breakPointsArray}>
-          {!loadingTemplates &&
-            predefinedTemplates &&
-            predefinedTemplates?.length > 0 &&
-            predefinedTemplates?.map((value) => (
-              <>
-                <HvCard
-                  className={classes.cardStyle}
-                  bgcolor={theme.hv.palette.atmosphere.atmo2}
-                  id={value.template_id}
-                  selected={selectedTemplate === value.template_id}
-                  key={value.template_id}
-                  onClick={() => {
-                    setSelectedTemplate(value.template_id);
-                    setDisplayTemplateError(false);
-                  }}
-                >
-                  <HvCardHeader
-                    classes={{ title: classes.cardHeaderStyle }}
-                    title={
-                      <>
-                        <HvRadio
-                          className={classes.radioButtonStyle}
-                          checked={selectedTemplate === value.template_id}
-                          onChange={(event, selectedTemplate) => {
-                            setSelectedTemplate(value.template_id);
-                            setDisplayTemplateError(false);
-                          }}
-                        ></HvRadio>
-                        <HvCardMedia
-                          className={classes.templateIconStyle}
-                          component="img"
-                          image={ICONS.TEMPLATEICON}
-                        />
-                      </>
-                    }
-                  ></HvCardHeader>
-                  <HvCardContent className={classes.cardContentStyle}>
-                    <div className={classes.contentStyle}>
-                      <HvTypography variant="highlightText">
-                        {value.template_name}
-                      </HvTypography>
-                      <HvTypography style={{ marginTop: 10 }}>
-                        {value.template_desc}
-                      </HvTypography>
-                    </div>
-                    <HvDropDownMenu
-                      dataList={[]}
-                    ></HvDropDownMenu>
-                  </HvCardContent>
-                </HvCard>
-              </>
-            ))}
-          {!loadingTemplates &&
-            predefinedTemplates &&
-            predefinedTemplates?.length === 0 && (
-              <div>No templates found. please go ahead with create Blank.</div>
-            )}
-        </HvSimpleGrid>
-      }
-      {displayTemplateError && <HvWarningText isVisible={true} disableBorder={true}>Select Template</HvWarningText>}
+        {loadingTemplates ? (
+          <HvLoading style={{ height: 180, position: "relative" }}></HvLoading>
+        ) : (
+          <HvSimpleGrid breakpoints={breakPointsArray}>
+            {!loadingTemplates &&
+              predefinedTemplates &&
+              predefinedTemplates?.length > 0 &&
+              predefinedTemplates?.map((value) => (
+                <>
+                  <HvCard
+                    className={classes.cardStyle}
+                    bgcolor={theme.hv.palette.atmosphere.atmo2}
+                    id={value.template_id}
+                    selected={selectedTemplate === value.template_id}
+                    key={value.template_id}
+                    onClick={() => {
+                      setSelectedTemplate(value.template_id);
+                      setDisplayTemplateError(false);
+                    }}
+                  >
+                    <HvCardHeader
+                      classes={{ title: classes.cardHeaderStyle }}
+                      title={
+                        <>
+                          <HvRadio
+                            className={classes.radioButtonStyle}
+                            checked={selectedTemplate === value.template_id}
+                            onChange={(event, selectedTemplate) => {
+                              setSelectedTemplate(value.template_id);
+                              setDisplayTemplateError(false);
+                            }}
+                          ></HvRadio>
+                          <HvCardMedia
+                            className={classes.templateIconStyle}
+                            component="img"
+                            image={ICONS.TEMPLATEICON}
+                          />
+                        </>
+                      }
+                    ></HvCardHeader>
+                    <HvCardContent className={classes.cardContentStyle}>
+                      <div className={classes.contentStyle}>
+                        <HvTypography variant="highlightText">
+                          {value.template_name}
+                        </HvTypography>
+                        <HvTypography style={{ marginTop: 10 }}>
+                          {value.template_desc}
+                        </HvTypography>
+                      </div>
+                      <HvDropDownMenu dataList={[]}></HvDropDownMenu>
+                    </HvCardContent>
+                  </HvCard>
+                </>
+              ))}
+            {!loadingTemplates &&
+              predefinedTemplates &&
+              predefinedTemplates?.length === 0 && (
+                <div>
+                  t("NoTemplatesFound")
+                </div>
+              )}
+          </HvSimpleGrid>
+        )}
+        {displayTemplateError && (
+          <HvWarningText isVisible={true} disableBorder={true}>
+            {t("SelectTemplate")}
+          </HvWarningText>
+        )}
       </HvDialogContent>
       <HvDialogActions>
         <HvButton
