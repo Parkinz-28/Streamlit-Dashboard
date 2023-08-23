@@ -13,9 +13,11 @@ import {
   HvDialogTitle,
   HvDropDownMenu,
   HvGrid,
+  HvLoading,
   HvRadio,
   HvSimpleGrid,
   HvTypography,
+  HvWarningText,
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
@@ -51,7 +53,7 @@ const useStyles = makeStyles((theme) => ({
   },
   cardStyle: {
     height: "auto",
-    width: 340,
+    width: "100%",
     borderRadius: 4,
     "& .HvCard-semanticContainer": {
       display: "none",
@@ -63,7 +65,6 @@ const useStyles = makeStyles((theme) => ({
   dialogContent: {
     display: "grid",
     overflowY: "auto",
-    justifyContent: "center",
     height: 90,
     "&.HvDialogContent-root": {
       padding: "1px 7px 2px 15px",
@@ -178,7 +179,7 @@ const PredefinedTemplatesPopup = (props) => {
   };
 
   const breakPointsArray = [
-    { minWidth: 1090, cols: 3, spacing: "sm" },
+    { minWidth: 1090, cols: 3, spacing: "md" },
     { minWidth: 980, cols: 3, spacing: "md" },
     { minWidth: 755, cols: 2, spacing: "sm" },
     { minWidth: 600, cols: 1, spacing: "sm" },
@@ -192,9 +193,9 @@ const PredefinedTemplatesPopup = (props) => {
       >
         {t("Templates")}
       </HvDialogTitle>
-      <HvDialogContent className={classes.dialogContent} xs={3} sm={3} lg={3}>
-        <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
-          {loadingTemplates && <div>Loading templates, please wait...</div>}
+      <HvDialogContent className={classes.dialogContent}>
+      {loadingTemplates ? <HvLoading style={{height:180,position:"relative"}}></HvLoading> :
+        <HvSimpleGrid breakpoints={breakPointsArray}>
           {!loadingTemplates &&
             predefinedTemplates &&
             predefinedTemplates?.length > 0 &&
@@ -247,13 +248,14 @@ const PredefinedTemplatesPopup = (props) => {
                 </HvCard>
               </>
             ))}
-          {displayTemplateError && <div>Select Template</div>}
           {!loadingTemplates &&
             predefinedTemplates &&
             predefinedTemplates?.length === 0 && (
               <div>No templates found. please go ahead with create Blank.</div>
             )}
         </HvSimpleGrid>
+      }
+      {displayTemplateError && <HvWarningText isVisible={true} disableBorder={true}>Select Template</HvWarningText>}
       </HvDialogContent>
       <HvDialogActions>
         <HvButton
