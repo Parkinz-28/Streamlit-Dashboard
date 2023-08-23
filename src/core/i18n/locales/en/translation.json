@@ -47,6 +47,7 @@
   "ProjectTitleReqMessage": "Enter Title",
   "ProjectShortTitleReqMessage": "Enter Short Title",
   "SubmitBtnLabel": "Submit",
+  "CreateBinding": "Create Binding",
   "CancelBtnLabel": "Cancel",
   "TagsLabel": "Tags",
   "DescriptionAreaLabel": "Description",
@@ -244,7 +245,7 @@
   "InvalidTaskMessage": "Task is not valid",
   "InvalidParameterMessage": "Parameter is not valid",
   "TargetValueErrorMessage": "Invalid value",
-  "BoundDataMsg": "No data bound",
+  "From_MCP": "From MCP",
   "TaskMsg": "Enter Task",
   "ParamMsg": "Enter Parameter",
   "NoValue": "No value on the Source Parameter",
@@ -383,5 +384,10 @@
   "CreateBlank": "Create Blank",
   "Templates": "Templates",
   "NoTemplatesFound": "No templates found. please go ahead with create Blank.",
-  "SelectTemplate": "Select Template"
+  "SelectTemplate": "Select Template",
+  "InputParameterText": "Include Input Parameters",
+  "InputParameterLabel": "Input Parameters",
+  "OutputParameterLabel": "Output Parameters",
+  "Select_Parameter": "Select parameter",
+  "Select_Task": "Select task"
 }

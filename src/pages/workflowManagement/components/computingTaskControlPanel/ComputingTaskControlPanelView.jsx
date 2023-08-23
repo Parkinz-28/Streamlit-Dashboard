@@ -752,6 +752,7 @@ function ComputingTaskControlPanelView(props) {
                       setInputMetaData={setInputMetaData}
                       inputMetaData={inputMetaData}
                       validateErrors={validateErrors}
+                      taskLabel={props?.node?.data?.label}
                       groupId={props?.node?.data?.study_resource_group_id}
                       handleArresterTableDialogPopup={
                         handleArresterTableDialogPopup

@@ -3,12 +3,12 @@ import { useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 import { t } from "i18next";
 
-import { createExportToCSV } from "core/utilities/dataModelUtilities";
 import { getExportToCSV } from "core/services/executionService/exportToCsvRequest";
 import { getToken } from "core/services/authService/authService";
 import { sasApiRequest } from "core/services/authService/authConfig";
 import { getTimeandDate } from "core/utilities/dateFormatUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { GROUP, PARAMETER } from "core/constants";
 
 const useExportToCSV = (props) => {
     const { displayErrorSnackBar } = useSnackBarService();
@@ -17,44 +17,105 @@ const useExportToCSV = (props) => {
     const [data, setData] = useState({});
     const [isLoading, setIsLoading] = useState(false);
     const workspaceId = useSelector((store) => store.workSpaceSaveInfo.workSpaceId);
-    const dataExport = (e, item) => {
-        if (e.target.checked) {
-            const newUpdatedList = { ...data };
-            const filteredData = Object.values(newUpdatedList).map((v) => v[0] === item[0] ? ({ ...v, checked: true }) : v);
-            setData(filteredData);
-        }
-        else {
-            const newUpdatedList = { ...data };
-            const filteredData = Object.values(newUpdatedList).map((v) => v[0] === item[0] ? ({ ...v, checked: false }) : v);
-            setData(filteredData);
-        }
+    const [inputData, setInputData] = useState([]);
+    const [isSwitchClicked, setIsSwitchClicked] = useState(true);
+    const [parameter, setParameter] = useState([]);
+    const dataExport = (e) => {
+        const modifiedObject = parameter?.map((group) => {
+            const modifiedGroup = { ...group };
+            Object.keys(modifiedGroup).forEach((key) => {
+              if (
+                modifiedGroup[key].type === PARAMETER &&
+                modifiedGroup[key].displayName === e.target.value
+              ) {
+                modifiedGroup[key].checked = !modifiedGroup[key].checked;
+              }
+            });
+            return modifiedGroup;
+          });
+          setParameter(modifiedObject);
+          const modifiedInputObject = inputData?.map((group) => {
+            const modifiedGroup = { ...group };
+            Object.keys(modifiedGroup).forEach((key) => {
+              if (
+                modifiedGroup[key].type === PARAMETER &&
+                modifiedGroup[key].displayName === e.target.value
+              ) {
+                modifiedGroup[key].checked = !modifiedGroup[key].checked;
+              }
+            });
+            return modifiedGroup;
+          });
+          setInputData(modifiedInputObject);
     }
 
-    let output = {};
+    const displayInputOutputData = (data) => {
+        const getProcessedData = processObjectToArray(data);
+        const filteredData = getFilteredData(getProcessedData);
+        return filteredData;
+    }
 
     useEffect(() => {
-        createExportToCSV(props.modelData.output, output);
-        const data = Object.entries(output).map((item) => ({ ...item, checked: true }));
-        setData(data);
-    }, [props.modelData.output]);
+        let inputDataJson = displayInputOutputData(props.modelData.input)
+        let outputData = displayInputOutputData(props.modelData.output)
+        setParameter(outputData);
+        setInputData(inputDataJson);
+    }, [props.modelData.input, props.modelData.output]);
 
     const onDownloadCloseClick = () => {
         props.closeDialog();
     }
 
-    const getAllCheckedParams = (output) => {
-        let paramValue = [];
-        Object.values(output).map((item) => {
-            if(item && item.checked === true){
-                let itemObj = {paramName:item[0],path:item[1]?.path}
-                paramValue.push(itemObj);
+    const getAllCheckedParams = (object) => {
+        const checkedData = [];
+        object.forEach((group) => {
+          Object.values(group).forEach((parameter) => {
+            if (parameter && parameter.checked) {
+                let itemObj = {paramName:parameter?.displayName,path:parameter?.path}
+                checkedData.push(itemObj);
             }
-        })
-        return paramValue;
+          });
+        });
+        return checkedData;
     }
 
+    const processObjectToArray = (modelData) => {
+        if (modelData !== undefined && modelData !== null) {
+          let output = [];
+          Object.entries(modelData).forEach((item) => {
+            const [key, value] = item;
+            if (Object.keys(value).length) {
+              value.pathName = key;
+              output.push(value);
+            }
+          });
+          return output;
+        }
+      };
+
+      const getFilteredData = (data) => {
+        let output = data.filter((item) => {
+          return item.type === GROUP;
+        });
+        const modifiedObject = output.map((group) => {
+          const modifiedGroup = { ...group }; // create a copy of the group object
+          Object.keys(modifiedGroup).forEach((key) => {
+            if (modifiedGroup[key].type === PARAMETER) {
+              modifiedGroup[key].checked = true;
+              modifiedGroup[key].finalPath = modifiedGroup.pathName + "." + key;
+            }
+          });
+          return modifiedGroup;
+        });
+        output = modifiedObject.sort((a, b) => {
+          return a["order"] - b["order"];
+        });
+        return output;
+      };
+
     const onExportClick = () => {
-        let paramValues = getAllCheckedParams(data);
+        let paramValues = getAllCheckedParams(parameter);
+        let inputParams = getAllCheckedParams(inputData);
         if(paramValues.length === 0){
             displayErrorSnackBar(t("SELECTATLEASTONEPARAMETER"))
             setIsLoading(false);
@@ -63,6 +124,7 @@ const useExportToCSV = (props) => {
                 "workspaceId": workspaceId,
                 "taskInstanceId": parseInt(props.taskInstanceId),
                 "fileName": props.taskName,
+                "inputParamInfo": isSwitchClicked ? inputParams : [],
                 "paramInfo": paramValues
             }
             setIsLoading(true);
@@ -90,8 +152,11 @@ const useExportToCSV = (props) => {
         }
     }
 
+    const handleSwitchClick = () => {
+        setIsSwitchClicked(!isSwitchClicked);
+    }
     return {
-        data, isDownloadDialogOpened, setIsDownloadDialogOpened, onDownloadCloseClick, dataExport, onExportClick, isLoading
+        parameter, isSwitchClicked, handleSwitchClick, inputData, data, isDownloadDialogOpened, setIsDownloadDialogOpened, onDownloadCloseClick, dataExport, onExportClick, isLoading
     };
 }
 

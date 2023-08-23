@@ -342,9 +342,12 @@ const FormulasDialog = (props) => {
                 >
                   <HvTypography
                     id="formula-binded"
-                    variant="link"
+                    variant="link"                   
                     onContextMenu={(evt) => {
-                      handleBindingRightClick(evt, e, index);
+                      if((props.currentNodeStatus !== taskExecutionStatus.Success) && (props.currentNodeStatus !== taskExecutionStatus.Failed))
+                      {
+                         handleBindingRightClick(evt, e, index);
+                      }
                     }}
                     onClick={() => {
                       handleBindingNavigation(index);
@@ -575,6 +578,7 @@ const FormulasDialog = (props) => {
                   <EmptyVariableInput
                     addVariableClickHandler={addVariableClickHandler}
                     isProjectArchived={props.isProjectArchived}
+                    currentNodeStatus={props.currentNodeStatus}
                   />
                 )}
               </HvGrid>
