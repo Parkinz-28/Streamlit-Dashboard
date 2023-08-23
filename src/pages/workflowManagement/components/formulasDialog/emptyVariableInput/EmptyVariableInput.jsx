@@ -3,6 +3,7 @@ import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import { makeStyles, useTheme } from "@mui/styles";
+import { taskExecutionStatus } from "core/enums";
 
 import { ICONS } from "assets/icons/icons";
 
@@ -37,7 +38,7 @@ const EmptyVariableInput = (props) => {
   }));
   const classes = useStyles();
 
-  return (
+  return (    
     <div className={classes.emptyContentStyles}>
       <div className={classes.imageStyles}>
         <img src={ICONS.NOVARIABLE} />
@@ -50,7 +51,7 @@ const EmptyVariableInput = (props) => {
         startIcon={<Add color={theme.hv.palette.accent.acce8} />}
         variant="secondary"
         className={classes.buttonStyles}
-        disabled={props.isProjectArchived}
+        disabled={props.isProjectArchived || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed }
         onClick={props.addVariableClickHandler}
       >
         <HvTypography variant="body" className={classes.buttonTextStyles}>
