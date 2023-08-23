@@ -47,6 +47,7 @@
   "ProjectTitleReqMessage": "Enter Title",
   "ProjectShortTitleReqMessage": "Enter Short Title",
   "SubmitBtnLabel": "Submit",
+  "CreateBinding": "Create Binding",
   "CancelBtnLabel": "Cancel",
   "TagsLabel": "Tags",
   "DescriptionAreaLabel": "Description",
@@ -244,7 +245,7 @@
   "InvalidTaskMessage": "Task is not valid",
   "InvalidParameterMessage": "Parameter is not valid",
   "TargetValueErrorMessage": "Invalid value",
-  "BoundDataMsg": "No data bound",
+  "From_MCP": "From MCP",
   "TaskMsg": "Enter Task",
   "ParamMsg": "Enter Parameter",
   "NoValue": "No value on the Source Parameter",
@@ -378,5 +379,7 @@
   "Arrester_Table_First_Step": "first",
   "Arrester_Table_Second_Step": "second",
   "Recent": "Recent",
-  "Alphabetical": "Alphabetical"
+  "Alphabetical": "Alphabetical",
+  "Select_Parameter": "Select parameter",
+  "Select_Task": "Select task"
 }

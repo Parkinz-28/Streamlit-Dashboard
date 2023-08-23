@@ -402,14 +402,23 @@ export const CCOV = "CCOV";
 export const TEXT_NODE_FONT_SIZE = "textNodeFontSize";
 export const AUX_DC_YP_ARRESTOR_GROUP_IDS = [8, 15, 14, 11];
 export const DOT = ".";
-export const EVENTS = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', "click", "load"];
+export const EVENTS = [
+  "mousedown",
+  "mousemove",
+  "keypress",
+  "scroll",
+  "touchstart",
+  "click",
+  "load",
+];
 export const SESSION_EXPIRY_DURATION = 60;
 export const MILLI_SECONDS = 1000;
-export const MCP_CALC_TASKIDS = [
-  5, 6
-];
+export const BOUNDDATAMSG = "-- --";
+
+export const MCP_CALC_TASKIDS = [5, 6];
 export const DCOV = "DCOV";
 export const GENERAL_INPUTS = "general_inputs";
 export const JWT_TOKEN_MESSAGE = "JWT claim does not contain x-hasura-allowed-roles";
 export const ERROR_CODE_NO_ACCESS = "/401";
 export const SORTING_PREFERENCE = "Sorting Preference";
+export const MAX_TASK_LENGTH = "45";

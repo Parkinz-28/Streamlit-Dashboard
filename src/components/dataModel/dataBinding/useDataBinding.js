@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 
 import { GET_INTEGRATOR_DATA, GET_EDIT_TASK_DETAILS } from "core/services/dataService/workSpace/queries";
-import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, COMPLEX, MMT_TASKID } from "core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, COMPLEX, MMT_TASKID,  BOUNDDATAMSG, AGGREGATOR } from "core/constants";
 import { createParametersForBinding } from "core/utilities/dataModelUtilities";
 import { INFINITY, TARGET_UNIT_DEFAULT_VALUE,SIPL,LIPL } from 'core/constants';
 import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
@@ -22,7 +22,7 @@ const useDataBinding = (props) => {
   const [paramValue, setParamValue] = useState("");
   const [getEditTaskDetails, {loading }] = useLazyQuery(GET_EDIT_TASK_DETAILS, { fetchPolicy: 'no-cache' });
   const [output, setOutput] = useState({});
-  const [targetValue, setTargetValue] = useState(t("BoundDataMsg"));
+  const [targetValue, setTargetValue] = useState(BOUNDDATAMSG);
   const [sourceTargetUnit, setSourceTargetUnit] = useState(false);
   const [unitTargetValue, setUnitTargetValue] = useState(1);
   const [operator, setOperator] = useState('*');
@@ -39,15 +39,32 @@ const useDataBinding = (props) => {
   const [invalidParameter, setInvalidParameter] = useState(false);
   const [getIntegratorDetails, { loading: resourceIntLoading }] = useLazyQuery(GET_INTEGRATOR_DATA, { fetchPolicy: 'no-cache' });
   const [isTaskLoading, setIsTaskLoading] = useState(false);
+  const [isParamDropDownOpen, setIsParamDropDownOpen] = useState(false);
 
+  const getNodeStatus = (nodesStatus) => {
+    if(nodesStatus.type === "integrator"){
+      return getCanvasDetails.studyStatus;
+    }else{ return nodesStatus?.data?.current_status;}
+  }
+
+  const nodeDetails = props?.nodes?.map((item) => item.data);
+  function filterData(taskType, studyId) {
+    return nodeDetails
+      .filter((item) => item.taskType === taskType && item.study_id === studyId)
+      .map((item) => item.label);
+  }
+  const filterData1 = filterData(AGGREGATOR[1], 1);
+  const filterData2 = filterData(AGGREGATOR[1], 2);
+  
   // Fill all node details in suggestion
   props.nodes?.filter((arr) => {
     if ((arr.type === TASK.toLowerCase() || arr.type === taskNodeTypes.integrator) && !arr.selected) {
       suggestions.push({
+        type: arr.type.toString().trim(),
         id: arr.id,
         label: arr.data.label.toString().trim(),
         taskId: arr.data.taskId,
-        status: arr?.data?.current_status,
+        status: getNodeStatus(arr),
         groupID: arr?.data?.study_resource_group_id,
         selected: props?.sourceNodeName?.toString()?.trim() === arr.data.label.toString().trim()
       });
@@ -88,7 +105,6 @@ const useDataBinding = (props) => {
     formState: { errors },
     control,
     setValue,
-    getValues
   } = useForm({
     resolver: yupResolver(schema),
     defaultValues: {
@@ -333,7 +349,7 @@ const useDataBinding = (props) => {
               setIsTaskLoading(false);
           }).catch(err => {
             setParamValue("");
-            setTargetValue(t("BoundDataMsg"));
+            setTargetValue(BOUNDDATAMSG);
             setIsTaskLoading(false);
           });
         }
@@ -341,7 +357,7 @@ const useDataBinding = (props) => {
     }
     if (paramValue !== "" && isEditBinding !== 1) {
       setParamValue("");
-      setTargetValue(t("BoundDataMsg"));
+      setTargetValue(BOUNDDATAMSG);
       setSuggestionParamList([]);
     }
   }, [taskValue]);
@@ -351,30 +367,32 @@ const useDataBinding = (props) => {
     if (paramValue) {
       const pVal = paramValue?.split("(")[0]?.trim();
       if (pVal === "") {
-        // Unit Conversion may require in future so ot removeing this code. 
-        //setSourceTargetUnit(false);
-        setTargetValue(t("BoundDataMsg"));
+        setTargetValue(BOUNDDATAMSG);
         setUnitTargetValue(1);
       };
       if (output.hasOwnProperty(pVal)) {
         setPath(output[pVal].path);
         setValue(BIND_VALUE, output[pVal].VALUE);
-        setTargetValue(output[pVal].VALUE?.toString().length > 0 ? output[pVal].VALUE : EMPTY_VAL);
-        setSourceParamValue(output[pVal].VALUE?.toString().length > 0 ? output[pVal].VALUE : EMPTY_VAL);
-        setSourceParamUnitValue(output[pVal].guiunit ? output[pVal].guiunit : "");
-        // Unit Conversion may require in future so ot removeing this code. 
-        // if (!invalidParameter && targetUnit && output[pVal].guiunit && targetUnit !== output[pVal].guiunit) {
-        //   setSourceTargetUnit(true);
-        //   setValue(t("TargetUnitOperatorValue"), "*", { shouldValidate: true });
-        //   setOperatorList(INITIAL_OPERATOR_VALUE);
-        //   setValue(t("targetUnitValue"), unitTargetValue && targetValue != t("BoundDataMsg") ? unitTargetValue : 1, { shouldValidate: true });
-        //   setUnitTargetValue(unitTargetValue && targetValue != t("BoundDataMsg") ? unitTargetValue : 1);
-        // } else {
+        setTargetValue(
+          output[pVal].VALUE?.toString().length > 0
+            ? `${output[pVal].VALUE} ${
+                output[pVal].guiunit === undefined ? "" : output[pVal].guiunit
+              }`
+            : EMPTY_VAL
+        );
+        setSourceParamValue(
+          output[pVal].VALUE?.toString().length > 0
+            ? output[pVal].VALUE
+            : EMPTY_VAL
+        );
+        setSourceParamUnitValue(
+          output[pVal].guiunit ? output[pVal].guiunit : ""
+        );
         setValue(t("targetUnitValue"), 1, { shouldValidate: true });
         setUnitTargetValue(1);
       };
     } else {
-      setTargetValue(t("BoundDataMsg"));
+      setTargetValue(BOUNDDATAMSG)
       setUnitTargetValue(1);
     };
   }, [paramValue, targetUnit, invalidParameter]);
@@ -382,7 +400,7 @@ const useDataBinding = (props) => {
   useEffect(() => {
     const pVal = paramValue?.split("(")[0]?.trim();
     const val = output[pVal]?.VALUE;
-    if (sourceTargetUnit && targetValue != t("BoundDataMsg") && unitTargetValue && targetUnit) {
+    if (sourceTargetUnit && targetValue != BOUNDDATAMSG && unitTargetValue && targetUnit) {
       let result;
       if (val && !isNaN(val) && !isNaN(unitTargetValue)) {
         try {
@@ -422,7 +440,7 @@ const useDataBinding = (props) => {
 
   //Handle Parameter change
   const handleParamChange = (val) => {
-    setValue(BIND_PARAM, val?.label, { shouldValidate: true });
+    setValue(BIND_PARAM, val?.label?.props?.label, { shouldValidate: true });
     setParamValue(val?.value);
   };
 
@@ -437,19 +455,6 @@ const useDataBinding = (props) => {
     props.setSourceNodeName("");
   };
 
-  //This function is created to check weather parameter entered in textbox is correct parameter or not
-  const parameterValidation = (e, paramValues, value) => {
-    let param = paramValues.find((item) => {
-      return item.label === value
-    })
-    if (param && param.label === value) {
-      setInvalidParameter(false);
-    } else {
-      setInvalidParameter(true);
-    }
-    handleParamChange(e, value);
-  }
-
   const onSubmit = (data) => {
     const matches = suggestionParamList?.filter((v) => v?.value?.toUpperCase() === paramValue.toUpperCase());
     const selectedSourceNode = props?.nodes?.filter(obj =>
@@ -462,13 +467,24 @@ const useDataBinding = (props) => {
       getCanvasDetails.createEdgesFunction(sourceNodeId)
       props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
     }
+  };
+
+  const clearAllClickHandler = () => {
+    setTaskValue("");
+    setSuggestionParamList([]);
+    setTargetValue(BOUNDDATAMSG);
+  };
+
+  const toggleCheck = (e, open) => {
+    setIsParamDropDownOpen(open);
   }
 
   return {
     handleTaskChange, suggestionList, handleParamChange, suggestionParamList, handleClose, handleSubmit,
     parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, setOperator, onSubmit, control,
     setValue, targetValue, sourceTargetUnit, operatorList,
-    setTargetUnit, taskValue, isTaskLoading, loading, resourceIntLoading
+    setTargetUnit, taskValue, isTaskLoading,clearAllClickHandler,paramValue,toggleCheck,isParamDropDownOpen,
+    loading, resourceIntLoading, filterData1, filterData2,
   };
 
 };

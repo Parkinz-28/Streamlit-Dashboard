@@ -1872,6 +1872,8 @@ function DataModelTable(props) {
           unitValue={unitValue}
           setUnitValue={setUnitValue}
           title={title}
+          isAggrigator={props.aggregatorPanel}
+          searchParams={props.searchParams}
           boundDataCallBack={boundDataCallBack}
           bindingItemData={bindingItemData}
           sourceNodeName={sourceNodeName}
@@ -1879,6 +1881,7 @@ function DataModelTable(props) {
           setSourceNodeName={setSourceNodeName}
           inputMetaData={props.inputMetaData}
           isMMT={props.taskId === MMT_TASKID}
+          taskLabel={props?.taskLabel}
         ></DataBindingView>
       )}
       {openArrester && (

@@ -809,7 +809,6 @@ const useWorkspaceCanvas = (props) => {
         study_resource_group_id: data?.study_resource_group_id,
         study_id: data?.source_study_id,
         taskType: data?.task_type,
-        useWorkspaceCanvas,
         version: data?.version,
         workspaceId: props.currentWorkspace.workspaceId,
         setTaskNodeStatus,

@@ -94,12 +94,21 @@ const AggIntNodes = (props) => {
   return (
     <>
       <>
-        {props?.type === AGGREGATOR[0] &&
+        {props?.type === AGGREGATOR[0] && (
           <>
             <div
-              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${props?.data?.current_status && (props?.data?.current_status === PRELIMINARY || props?.data?.current_status === APPROVED) ? classes.activeStatus : ''}`}
+              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${
+                props?.data?.current_status &&
+                (props?.data?.current_status === PRELIMINARY ||
+                  props?.data?.current_status === APPROVED)
+                  ? classes.activeStatus
+                  : ""
+              }`}
             >
-              <AggNodeSvg nodeType={props?.type} className={classes.iconWrapper} />
+              <AggNodeSvg
+                nodeType={props?.type}
+                className={classes.iconWrapper}
+              />
               <Handle
                 className={classes.leftHandleWrapper}
                 type="target"
@@ -108,13 +117,28 @@ const AggIntNodes = (props) => {
               />
             </div>
           </>
-        }
-        {props?.type === INTEGRATOR[0] &&
+        )}
+        {props?.type === INTEGRATOR[0] && (
           <>
             <div
-              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${statusData?.get_integrator_instance_data[0]?.current_status === integratorStatus.Latest || (props?.data?.current_status && props?.data?.current_status === integratorStatus.Latest) ? classes.activeStatus : statusData?.get_integrator_instance_data[0]?.current_status === integratorStatus.Outdated || (props?.data?.current_status && props?.data?.current_status === integratorStatus.Outdated) ? classes.outdatedStyle : classes.notExecutedStyle}`}
+              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${
+                statusData?.get_integrator_instance_data[0]?.current_status ===
+                  integratorStatus.Latest ||
+                (props?.data?.current_status &&
+                  props?.data?.current_status === integratorStatus.Latest)
+                  ? classes.activeStatus
+                  : statusData?.get_integrator_instance_data[0]
+                      ?.current_status === integratorStatus.Outdated ||
+                    (props?.data?.current_status &&
+                      props?.data?.current_status === integratorStatus.Outdated)
+                  ? classes.outdatedStyle
+                  : classes.notExecutedStyle
+              }`}
             >
-              <IntNodeSvg nodeType={props?.type} className={classes.iconWrapper} />
+              <IntNodeSvg
+                nodeType={props?.type}
+                className={classes.iconWrapper}
+              />
               <Handle
                 className={classes.rightHandleWrapper}
                 type="source"
@@ -123,7 +147,7 @@ const AggIntNodes = (props) => {
               />
             </div>
           </>
-        }
+        )}
         <textarea
           className={`${classes.labelWrapper} ${classes.borderNone}`}
           value={props.data.label}
