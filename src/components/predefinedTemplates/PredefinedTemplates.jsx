@@ -27,8 +27,8 @@ import {
   createBlankWorkspace,
   loadPredefinedTemplates,
   createTemplateWorkspace,
+  resetTemplates,
 } from "./store/predefinedTemplatesSlice";
-import { useParams } from "react-router";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -127,6 +127,9 @@ const PredefinedTemplatesPopup = (props) => {
   const predefinedTemplates = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.predefinedTemplates
   );
+  const canCancel = useSelector(
+    (appStore) => appStore.predefinedTemplatesStore.canCancel
+  );
   const [loadingTemplates, setLoadingTemplates] = useState(false);
 
   useEffect(() => {
@@ -168,6 +171,10 @@ const PredefinedTemplatesPopup = (props) => {
       return;
     }
     setDisplayTemplateError(true);
+  };
+
+  const onCancelClick = () => {
+    dispatch(resetTemplates());
   };
 
   const breakPointsArray = [
@@ -243,9 +250,7 @@ const PredefinedTemplatesPopup = (props) => {
             {!loadingTemplates &&
               predefinedTemplates &&
               predefinedTemplates?.length === 0 && (
-                <div>
-                  t("NoTemplatesFound")
-                </div>
+                <div>t("NoTemplatesFound")</div>
               )}
           </HvSimpleGrid>
         )}
@@ -256,6 +261,15 @@ const PredefinedTemplatesPopup = (props) => {
         )}
       </HvDialogContent>
       <HvDialogActions>
+        {canCancel && (
+          <HvButton
+            id="cancel-version-btn"
+            category="ghost"
+            onClick={onCancelClick}
+          >
+            {t("Cancel")}
+          </HvButton>
+        )}
         <HvButton
           id="createBlank-btn-template"
           category="secondary"

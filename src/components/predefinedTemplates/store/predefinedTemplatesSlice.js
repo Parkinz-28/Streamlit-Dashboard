@@ -4,11 +4,12 @@ import { OPTIONCODES } from "core/enums";
 
 const initialState = {
   showTemplatePopup: false,
-  selectedStudies:null,
+  selectedStudies: null,
   predefinedTemplates: [],
   selectedTemplateId: null,
   selectedStudyId: null,
-  optionCode: null
+  optionCode: null,
+  canCancel: false
 };
 
 export const predefinedTemplatesSlice = createSlice({
@@ -18,11 +19,12 @@ export const predefinedTemplatesSlice = createSlice({
     loadSelectedStudies: (state, action) => {
       state.selectedStudies = action.payload;
     },
-    updateSelectedStudyId:(state,action) => {
+    updateSelectedStudyId: (state, action) => {
       state.selectedStudyId = action.payload;
     },
     displayTemplates: (state, action) => {
       state.showTemplatePopup = true;
+      state.canCancel = action.payload;
     },
     loadPredefinedTemplates: (state, action) => {
       state.predefinedTemplates = action.payload
@@ -38,10 +40,10 @@ export const predefinedTemplatesSlice = createSlice({
       state.showTemplatePopup = false;
     },
     createBasedWorkspace: (state, action) => {
-      state.optionCode =  OPTIONCODES.based;
+      state.optionCode = OPTIONCODES.based;
     },
     resetTemplates: (state) => {
-      return initialState;
+      return { ...initialState, selectedStudyId: state.selectedStudyId };
     }
   },
 });

@@ -27,7 +27,7 @@ const useNewVersionPopup = (props) => {
   // Create version based on parameter
   const handleCreateVersion = (isEmptyVersion) => {
     if(isEmptyVersion){
-      dispatch(displayTemplates());
+      dispatch(displayTemplates(true));
     }
     else{
       dispatch(createBasedWorkspace())

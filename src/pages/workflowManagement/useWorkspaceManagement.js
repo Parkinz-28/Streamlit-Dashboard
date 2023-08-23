@@ -159,7 +159,7 @@ const useWorkspaceManagement = (props) => {
               });
             } else {
               dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
-              dispatch(displayTemplates());
+              dispatch(displayTemplates(false));
             }
             if (res?.data?.allversions?.length === 0) {
               dispatch(setMajorVersion(1));
