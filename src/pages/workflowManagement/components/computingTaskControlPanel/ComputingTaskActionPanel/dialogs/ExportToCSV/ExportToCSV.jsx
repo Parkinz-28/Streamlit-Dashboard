@@ -72,11 +72,19 @@ const ExportToCSV = (props) => {
       bottom: '3px'
     },
     inputParamLabel: {
-      padding: '5px 0 0 20px',
+      fontSize: "14px",
+      fontWeight: 400,
+      lineHeight: "20px",
+      letterSpacing: "0.02em",
+      margin: '10px 0 15px 0px',
       display: 'block'
     },
     outputParamLabel: {
-      padding: '5px 0 0 20px'
+      fontSize: "14px",
+      fontWeight: 400,
+      lineHeight: "20px",
+      letterSpacing: "0.02em",
+      margin: '10px 0 15px 0px'
     },
     accordionContainer: {
       width: "100%",
@@ -119,7 +127,11 @@ const ExportToCSV = (props) => {
     },
     hideInputLabel: {
       display: 'none'
-    }
+    },
+    checkBoxContainer: {
+      borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      padding: "5px 16px 5px 16px",
+    },
   }));
 
   const { parameter, isSwitchClicked, handleSwitchClick, inputData, onDownloadCloseClick, dataExport, onExportClick, isLoading} = useExportToCSV(props);
@@ -157,7 +169,7 @@ const ExportToCSV = (props) => {
               </HvGrid>
             </AccordionSummary>
             <AccordionDetails
-              className={`${styling.dataAccordionTable}}`}
+              className={styling.dataAccordionTable}
             >
               {getValesFromObject(group)}
             </AccordionDetails>
@@ -207,7 +219,7 @@ const ExportToCSV = (props) => {
               </HvGrid>
             </AccordionSummary>
             <AccordionDetails
-              className={`${styling.dataAccordionTable}}`}
+              className={styling.dataAccordionTable}
             >
               {getValesFromObject(group)}
             </AccordionDetails>
