@@ -946,9 +946,11 @@ function DataModelTable(props) {
                       parameter?.value?.value == "" ? (
                         ""
                       ) : (
-                        <HvTypography>
-                          {handleOutputValues(parameter?.value?.value)}
-                        </HvTypography>
+                        <div className={styling.tooltipStyling}>
+                          <HvTypography>
+                            {handleOutputValues(parameter?.value?.value)}
+                          </HvTypography>
+                        </div>
                       )
                     ) : (
                       ""
@@ -1840,6 +1842,10 @@ function DataModelTable(props) {
         },
       },
     },
+    tooltipStyling:{
+      maxHeight: 250,
+      overflow: "auto"
+    }
   }));
 
   const styling = useStyles();
@@ -1895,6 +1901,7 @@ function DataModelTable(props) {
           setInputMetaData={props.setInputMetaData}
           setIsDirty={props.setIsDirty}
           isLoading={isLoading}
+          taskID={props.taskId}
         />
       )}
       <EditDataBindingPopup
