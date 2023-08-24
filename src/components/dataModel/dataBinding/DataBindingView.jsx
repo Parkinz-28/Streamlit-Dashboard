@@ -93,7 +93,6 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvBaseInput-input": {
       textAlign: "right",
-      marginRight: 0,
       color: `${theme.hv.palette.atmosphere.atmo5}`,
     },
     "& .HvBaseInput-inputRootFocused": {
@@ -308,8 +307,13 @@ tooltipValue:{
 targetunit:{
   textAlign: "center",
   width: "60px",
-  paddingTop: "8px",
-  paddingRight: "10px"
+  padding: "8px 10px 0px 2px",
+  color: `${theme.hv.palette.atmosphere.atmo5}`,
+},
+targetAfterBindUnit:{
+  "& .HvBaseInput-input": {
+  marginRight: 0,
+  }
 }
 }));
 
@@ -448,6 +452,7 @@ const suggestionParamListData = ()=>{
 }
 let taskData =props.taskLabel || filterData1[0] || filterData2[0]
 let unitTargetValue = props?.unitValue.find((item)=> item.selected === true)
+let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split(" ")[0]}` : BOUNDDATAMSG 
 
   return (
     <HvDialog
@@ -575,7 +580,7 @@ let unitTargetValue = props?.unitValue.find((item)=> item.selected === true)
                   src={
                     taskValue !== "" &&
                     targetValue !== BOUNDDATAMSG &&
-                    targetValue !== EMPTY_VAL &&
+                    !targetValue.includes(EMPTY_VAL) &&
                     suggestionParamList !== []
                       ? ICONS.ATSIGNBLUECOLOR
                       : ICONS.ATSIGN
@@ -589,7 +594,7 @@ let unitTargetValue = props?.unitValue.find((item)=> item.selected === true)
                 className={[
                   taskValue !== "" &&
                   targetValue !== BOUNDDATAMSG &&
-                  targetValue !== EMPTY_VAL &&
+                  !targetValue.includes(EMPTY_VAL) &&
                   suggestionParamList !== []
                     ? classes.targetContenerGrid
                     : classes.backgrounColorGrid,
@@ -620,7 +625,7 @@ let unitTargetValue = props?.unitValue.find((item)=> item.selected === true)
                       className={[
                         taskValue !== "" &&
                         targetValue !== BOUNDDATAMSG &&
-                        targetValue !== EMPTY_VAL &&
+                        !targetValue.includes(EMPTY_VAL) &&
                         suggestionParamList !== []
                           ? classes.inputBoxAfterBind
                           : classes.inputBox,
@@ -645,7 +650,7 @@ let unitTargetValue = props?.unitValue.find((item)=> item.selected === true)
                       className={[
                         taskValue !== "" &&
                         targetValue !== BOUNDDATAMSG &&
-                        targetValue !== EMPTY_VAL &&
+                        !targetValue.includes(EMPTY_VAL) &&
                         suggestionParamList !== []
                           ? classes.inputBoxAfterBind
                           : classes.inputBox,
@@ -669,19 +674,19 @@ let unitTargetValue = props?.unitValue.find((item)=> item.selected === true)
                           <HvInput
                             id="bindValue"
                             name={name}
-                            value={`${targetValue.split(" ")[0]}`}
+                            value={targetValueDefault}
                             style={{ cursor: "notAllowed" }}
-                            className={[
+                            className={[targetValueDefault === EMPTY_VAL ? classes.targetAfterBindUnit : '',
                               taskValue !== "" &&
                               targetValue !== BOUNDDATAMSG &&
-                              targetValue !== EMPTY_VAL &&
+                              !targetValue.includes(EMPTY_VAL) &&
                               suggestionParamList !== []
                                 ? classes.newTargetValueAfterBind
                                 : classes.newTargetValueBeforeBind,
                             ]}
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}
-                            endAdornment={<HvTypography className={classes.targetunit} >{unitTargetValue.label}</HvTypography>}
+                            endAdornment={targetValueDefault !== BOUNDDATAMSG && <HvTypography className={classes.targetunit} >{unitTargetValue.label}</HvTypography>}
                             readOnly
                           />
                         )}

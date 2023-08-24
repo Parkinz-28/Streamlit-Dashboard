@@ -36,7 +36,6 @@ const useDataBinding = (props) => {
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [targetUnit, setTargetUnit] = useState('');
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  const [invalidParameter, setInvalidParameter] = useState(false);
   const [getIntegratorDetails, { loading: resourceIntLoading }] = useLazyQuery(GET_INTEGRATOR_DATA, { fetchPolicy: 'no-cache' });
   const [isTaskLoading, setIsTaskLoading] = useState(false);
   const [isParamDropDownOpen, setIsParamDropDownOpen] = useState(false);
@@ -378,7 +377,7 @@ const useDataBinding = (props) => {
             ? `${output[pVal].VALUE} ${
                 output[pVal].guiunit === undefined ? "" : output[pVal].guiunit
               }`
-            : EMPTY_VAL
+            : `${EMPTY_VAL} ${output[pVal].guiunit}`
         );
         setSourceParamValue(
           output[pVal].VALUE?.toString().length > 0
@@ -395,7 +394,7 @@ const useDataBinding = (props) => {
       setTargetValue(BOUNDDATAMSG)
       setUnitTargetValue(1);
     };
-  }, [paramValue, targetUnit, invalidParameter]);
+  }, [paramValue, targetUnit]);
 
   useEffect(() => {
     const pVal = paramValue?.split("(")[0]?.trim();
