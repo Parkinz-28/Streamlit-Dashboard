@@ -83,6 +83,30 @@ mutation CreateNewVersion ($option_code:String!, $workspace_id : Int!){
   }
 }`
 
+export const CREATE_NEW_STUDY_VERSION = gql`
+mutation Create_New_Study_Version ($projectid: Int!, $stagename: String!, $studyid: Int!, $option_code: String!, $workspaceid: Int, $templateid: Int) 
+{
+  fn_create_new_study_version(args: {projectid: $projectid, stagename: $stagename, studyid: $studyid, option_code: $option_code, workspaceid: $workspaceid, templateid: $templateid}) 
+  {
+    workspace_id
+    project_id
+    stage_name
+    study_id
+    template_id
+    version_num
+    major_version
+    minor_version
+    source_major_version
+    source_minor_version
+    version_description
+    workspace_jsonb
+    created_by
+    created_at
+    updated_by
+    updated_at
+  }
+}`
+
 export const COPY_DATA_MASTER_TO_LOCAL = gql`
 mutation CopyDataFromMasterToLocal($workspace_id: Int!, $study_id: Int!) {
     fn_copy_from_master_local(args: {targetworkspaceid: $workspace_id, sourcestudyid: $study_id}) {

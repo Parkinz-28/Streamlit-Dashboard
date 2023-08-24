@@ -5,10 +5,11 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID } from "core/services/dataService/workSpace/queries.js";
 import ROUTECONTANT from "core/routeConstants.js";
-import { workspaceStageType } from "core/enums.js";
-import { CREATE_WORKSPACE } from "core/services/dataService/workSpace/mutations";
+import { OPTIONCODES, workspaceStageType } from "core/enums.js";
+import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
 import { setWorkSpaceStatus, setWorkspaceId, setMajorVersion, setAllVersions, setSelectedDropdownVersion, getInitialEdges, } from "./useWorkspaceManagementSlice.js";
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
+import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
 
 const useWorkspaceManagement = (props) => {
   const { urlProjectId, projectStage, studyShortName } = useParams();
@@ -22,10 +23,13 @@ const useWorkspaceManagement = (props) => {
   const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const Navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [createWorkSpace] = useMutation(CREATE_WORKSPACE);
+  const [createStudyVersionWorkSpace] = useMutation(CREATE_NEW_STUDY_VERSION);
   const urlParam = projectStage.toUpperCase();
   const dispatch = useDispatch();
+  const selectedTemplateId = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedTemplateId);
+  const optionCode = useSelector((appStore) => appStore.predefinedTemplatesStore.optionCode);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const currentWorkspaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const isWorkSpaceSavedOrNot = workSpaceSliceInfo.isWorkSpaceSavedOrNot;
   const [isPublished, setIsPublished] = useState(false);
   const isPublishClicked = workSpaceSliceInfo.isPublished;
@@ -34,6 +38,13 @@ const useWorkspaceManagement = (props) => {
     dispatch(setWorkSpaceStatus(state));
   }
   const [getSelectedStudiesLazy, { refetch }] = useLazyQuery(GET_PROJECT_SELECTED_STUDIES, { fetchPolicy: 'network-only' });
+  
+  useEffect(()=>{
+    if(optionCode !== null){
+     createWorkSpace();
+    }
+  },[optionCode]);
+
   useEffect(() => {
     getSelectedStudiesLazy({
       variables: {
@@ -42,6 +53,7 @@ const useWorkspaceManagement = (props) => {
     }).then((res) => {
       if (res?.data) {
         setSelectedStudies(res?.data);
+        dispatch(loadSelectedStudies(res?.data));
       }
     })
     getAllProjectId().then((res) => {
@@ -80,6 +92,8 @@ const useWorkspaceManagement = (props) => {
       })
     });
     id.length ? setStudyId(id[0]) : setStudyId(selectedStudies?.project[0]?.selected_studies[0]);
+    const studyId = id.length ? id[0] : selectedStudies?.project[0]?.selected_studies[0];
+    dispatch(updateSelectedStudyId(studyId));
   }, [selectedStudies, currentWorkspace, projectStage]);
 
 
@@ -145,11 +159,11 @@ const useWorkspaceManagement = (props) => {
               });
             } else {
               dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
-              getCreatedWorkSpace(res?.data?.get_specific_or_latest_workspace_version);
+              dispatch(displayTemplates(false));
             }
             if (res?.data?.allversions?.length === 0) {
               dispatch(setMajorVersion(1));
-              dispatch(setAllVersions([...{ version_num: '1', display_name: '1' }]));
+              dispatch(setAllVersions([{ version_num: '1', display_name: '1' }]));
             }
             else if (res?.data?.allversions?.length > 0) {
               dispatch(setAllVersions(res?.data?.allversions));
@@ -181,31 +195,34 @@ const useWorkspaceManagement = (props) => {
   }, [urlProjectId])
 
 
-  const getCreatedWorkSpace = (data) => {
+  const createWorkSpace = () => {
     {
       urlProjectId && stage && studyId &&
-        createWorkSpace({
+        createStudyVersionWorkSpace({
           variables: {
-            objects: {
-              project_id: urlProjectId,
-              stage_name: stage.toUpperCase(),
-              study_id: studyId
-            }
+              projectid: urlProjectId,
+              stagename: stage.toUpperCase(),
+              studyid: studyId,
+              option_code: optionCode,
+              workspaceid: optionCode === OPTIONCODES.empty ? null : currentWorkspaceId,
+              templateid: selectedTemplateId
           }
         }).then(res => {
           let workspace = {};
-          workspace.workspaceId = res.data.insert_workspace.returning[0].workspace_id;
-          dispatch(setMajorVersion(res.data.insert_workspace.returning[0]?.version_num));
-          dispatch(setWorkspaceId(res.data.insert_workspace.returning[0].workspace_id));
+          workspace.workspaceId = res.data.fn_create_new_study_version[0].workspace_id;
+          dispatch(setMajorVersion(res.data.fn_create_new_study_version[0]?.version_num));
+          dispatch(setWorkspaceId(res.data.fn_create_new_study_version[0].workspace_id));
           setCurrentWorkspace(workspace);
+          dispatch(resetTemplates());
         }).catch(error => {
-
+          dispatch(resetTemplates());
         });
     }
   }
 
   const handleStudyChange = (id) => {
     setStudyId(id);
+    dispatch(updateSelectedStudyId(id));
     refetch({
       project_id: urlProjectId
     });

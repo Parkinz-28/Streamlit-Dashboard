@@ -79,6 +79,8 @@ import LoginImage from "./LoginImage.svg";
 import AtSign from "./AtSign.svg";
 import AtSignBlueColor from "./AtSignBlueColor.svg";
 import Sort from "./Sort.svg";
+import NodeType from "./NodeType.svg";
+import Template from "./Template.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -162,4 +164,6 @@ export const ICONS = {
   ATSIGNBLUECOLOR: AtSignBlueColor,
   ATSIGN: AtSign,
   SORT: Sort,
+  TEMPLATEICON: NodeType,
+  TEMPLATE : Template
 };

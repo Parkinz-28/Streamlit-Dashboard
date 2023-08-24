@@ -14,6 +14,7 @@ import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "assets/icons/icons.js";
 import { CURRENT, OUTDATED } from "core/constants.js";
+import PredefinedTemplatesPopup from "components/predefinedTemplates/PredefinedTemplates";
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -220,6 +221,7 @@ const WorkspaceHeaderView = (props) => {
           isAggregatorPanelOpen={props.isAggregatorPanelOpen}
         />
       }
+      <PredefinedTemplatesPopup></PredefinedTemplatesPopup>
     </>
   );
 };
