@@ -93,6 +93,7 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvBaseInput-input": {
       textAlign: "right",
+      marginRight: 0,
       color: `${theme.hv.palette.atmosphere.atmo5}`,
     },
     "& .HvBaseInput-inputRootFocused": {
@@ -109,6 +110,7 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvBaseInput-input": {
       textAlign: "right",
+      marginRight: 0,
       color: `${theme.hv.palette.atmosphere.atmo5}`,
     },
     "& .HvBaseInput-inputRootFocused": {
@@ -302,6 +304,12 @@ const useStyles = makeStyles((theme) => ({
 },
 tooltipValue:{
   maxHeight:"250px",overflow:"auto"
+},
+targetunit:{
+  textAlign: "center",
+  width: "60px",
+  paddingTop: "8px",
+  paddingRight: "10px"
 }
 }));
 
@@ -439,6 +447,7 @@ const suggestionParamListData = ()=>{
   })
 }
 let taskData =props.taskLabel || filterData1[0] || filterData2[0]
+let unitTargetValue = props?.unitValue.find((item)=> item.selected === true)
 
   return (
     <HvDialog
@@ -651,7 +660,7 @@ let taskData =props.taskLabel || filterData1[0] || filterData2[0]
                       label={t("Value")}
                       className={classes.newLabelValue}
                     >
-                      <HvTooltip classes={{popper:classes.valueTooltip}} title={targetValue.length > MAX_TASK_DESCRIPTION_LENGTH && <div className={classes.tooltipValue}><HvTypography>{targetValue}</HvTypography></div>} >
+                      <HvTooltip classes={{popper:classes.valueTooltip}} title={targetValue.length > MAX_TASK_DESCRIPTION_LENGTH && <div className={classes.tooltipValue}><HvTypography>{`${targetValue.split(" ")[0]}`}</HvTypography></div>} >
                     <div>
                       <Controller
                         name={BIND_VALUE}
@@ -660,7 +669,7 @@ let taskData =props.taskLabel || filterData1[0] || filterData2[0]
                           <HvInput
                             id="bindValue"
                             name={name}
-                            value={targetValue}
+                            value={`${targetValue.split(" ")[0]}`}
                             style={{ cursor: "notAllowed" }}
                             className={[
                               taskValue !== "" &&
@@ -672,6 +681,7 @@ let taskData =props.taskLabel || filterData1[0] || filterData2[0]
                             ]}
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}
+                            endAdornment={<HvTypography className={classes.targetunit} >{unitTargetValue.label}</HvTypography>}
                             readOnly
                           />
                         )}
