@@ -30,87 +30,7 @@ import {
   resetTemplates,
 } from "./store/predefinedTemplatesSlice";
 
-const useStyles = makeStyles((theme) => ({
-  dialogPopUp: {
-    overflow: "hidden",
-    "& .HvDialog-paper": {
-      width: "auto",
-      maxHeight: "90%",
-      minWidth: "calc(100% - 20%)",
-      borderRadius: 3,
-    },
-    "& .HvDialog-closeButton": {
-      display: "none",
-    },
-  },
-  dialogTitle: {
-    padding: "10px 20px",
-    borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-  },
-  cardBackgroundColor: {
-    background: theme.hv.palette.atmosphere.atmo4,
-  },
-  cardStyle: {
-    height: "auto",
-    width: "100%",
-    borderRadius: 4,
-    "& .HvCard-semanticContainer": {
-      display: "none",
-    },
-    "&:hover": {
-      cursor: "pointer",
-    },
-  },
-  dialogContent: {
-    display: "grid",
-    overflowY: "auto",
-    height: 90,
-    "&.HvDialogContent-root": {
-      padding: "1px 7px 2px 15px",
-      marginTop: 10,
-      marginBottom: 10,
-      marginRight: 5,
-    },
-  },
-  createBlankStyle: {
-    border: `1px solid ${theme.hv.palette.accent.acce2}`,
-    borderRadius: 2,
-    color: `${theme.hv.palette.accent.acce2}`,
-    "&:hover": {
-      border: `1px solid ${theme.hv.palette.accent.acce2}`,
-      borderRadius: 2,
-    },
-  },
-  templateIconStyle: {
-    width: 80,
-    transform: "translate(-50%, 10px)",
-    top: "50%",
-    left: "50%",
-    position: "relative",
-  },
-  cardHeaderStyle: {
-    display: "flex",
-  },
-  cardContentStyle: {
-    width: "100%",
-    position: "relative",
-    display: "flex",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-  },
-  contentStyle: {
-    position: "relative",
-    display: "flex",
-    flexDirection: "column",
-    paddingLeft: 3,
-  },
-  radioButtonStyle: {
-    position: "absolute",
-  },
-}));
-
 const PredefinedTemplatesPopup = (props) => {
-  const classes = useStyles();
   const theme = useTheme();
   const dispatch = useDispatch();
   const [fetchTemplate] = useLazyQuery(GETTEMPLATE, {
@@ -131,6 +51,105 @@ const PredefinedTemplatesPopup = (props) => {
     (appStore) => appStore.predefinedTemplatesStore.canCancel
   );
   const [loadingTemplates, setLoadingTemplates] = useState(false);
+
+  const useStyles = makeStyles((theme) => ({
+    dialogPopUp: {
+      overflow: "hidden",
+      "& .HvDialog-paper": {
+        width: "auto",
+        maxHeight: "90%",
+        minWidth: "80%",
+        borderRadius: 3,
+      },
+      "& .HvDialog-closeButton": {
+        display: "none",
+      },
+    },
+    dialogTitle: {
+      padding: "10px 20px",
+      borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    },
+    cardBackgroundColor: {
+      background: theme.hv.palette.atmosphere.atmo4,
+    },
+    cardStyle: {
+      height: "auto",
+      width: "100%",
+      borderRadius: 4,
+      "& .HvCard-semanticContainer": {
+        display: "none",
+      },
+      "&:hover": {
+        cursor: "pointer",
+      },
+    },
+    dialogContent: {
+      display: "grid",
+      overflowY: "auto",
+      height: 90,
+      "&.HvDialogContent-root": {
+        padding: "1px 7px 2px 15px",
+        marginTop: 10,
+        marginBottom: 10,
+        marginRight: 5,
+      },
+    },
+    createBlankStyle: {
+      marginRight: "10px",
+      border: `1px solid ${theme.hv.palette.accent.acce2}`,
+      borderRadius: 2,
+      color: `${theme.hv.palette.accent.acce2}`,
+      "&:hover": {
+        border: `1px solid ${theme.hv.palette.accent.acce2}`,
+        borderRadius: 2,
+      },
+    },
+    templateIconStyle: {
+      width: 80,
+      transform: "translate(-50%, 10px)",
+      top: "50%",
+      left: "50%",
+      position: "relative",
+    },
+    cardHeaderStyle: {
+      display: "flex",
+    },
+    cardContentStyle: {
+      width: "100%",
+      position: "relative",
+      display: "flex",
+      alignItems: "flex-start",
+      justifyContent: "space-between",
+    },
+    contentStyle: {
+      position: "relative",
+      display: "flex",
+      flexDirection: "column",
+      paddingLeft: 3,
+    },
+    radioButtonStyle: {
+      position: "absolute",
+    },
+    actionBarContainer: {
+      padding:   `${displayTemplateError ? "0px" : "20px"} 20px 20px 20px`,
+    },
+    footerContainer: {
+      width: "100%",
+      display: "flex",
+      flexDirection: "column",
+    },
+    actionsContainer: {
+      display: "flex",
+      justifyContent: "flex-end",
+    },
+    errorContainer: {
+      width: "500px",
+    },
+    marginRight:{
+      marginRight: "10px"
+    }
+  }));
+  const classes = useStyles();
 
   useEffect(() => {
     if (showTemplatePopup && predefinedTemplates.length === 0) {
@@ -175,6 +194,12 @@ const PredefinedTemplatesPopup = (props) => {
 
   const onCancelClick = () => {
     dispatch(resetTemplates());
+    resetStates();
+  };
+
+  const resetStates = () => {
+    setSelectedTemplate(null);
+    setDisplayTemplateError(false);
   };
 
   const breakPointsArray = [
@@ -254,33 +279,40 @@ const PredefinedTemplatesPopup = (props) => {
               )}
           </HvSimpleGrid>
         )}
-        {displayTemplateError && (
-          <HvWarningText isVisible={true} disableBorder={true}>
-            {t("SelectTemplate")}
-          </HvWarningText>
-        )}
       </HvDialogContent>
-      <HvDialogActions>
-        {canCancel && (
-          <HvButton
-            id="cancel-version-btn"
-            category="ghost"
-            onClick={onCancelClick}
-          >
-            {t("Cancel")}
-          </HvButton>
-        )}
-        <HvButton
-          id="createBlank-btn-template"
-          category="secondary"
-          classes={{ secondary: classes.createBlankStyle }}
-          onClick={onCreateBlankClick}
-        >
-          {t("CreateBlank")}
-        </HvButton>
-        <HvButton id="create-btn-template" onClick={onCreateClick}>
-          {t("Create")}
-        </HvButton>
+      <HvDialogActions className={classes.actionBarContainer}>
+        <div className={classes.footerContainer}>
+          <div className={classes.errorContainer}>
+            {displayTemplateError && (
+              <HvWarningText isVisible={true} disableBorder={true}>
+                {t("SelectTemplate")}
+              </HvWarningText>
+            )}
+          </div>
+          <div className={classes.actionsContainer}>
+            {canCancel && (
+              <HvButton
+                className={classes.marginRight}
+                id="cancel-version-btn"
+                category="ghost"
+                onClick={onCancelClick}
+              >
+                {t("Cancel")}
+              </HvButton>
+            )}
+            <HvButton
+              id="createBlank-btn-template"
+              category="secondary"
+              classes={{ secondary: classes.createBlankStyle }}
+              onClick={onCreateBlankClick}
+            >
+              {t("CreateBlank")}
+            </HvButton>
+            <HvButton id="create-btn-template" onClick={onCreateClick}>
+              {t("Create")}
+            </HvButton>
+          </div>
+        </div>
       </HvDialogActions>
     </HvDialog>
   );
