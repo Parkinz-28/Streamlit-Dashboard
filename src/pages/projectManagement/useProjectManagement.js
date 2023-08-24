@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "core/enums";
-import { PROJECT_USERS, PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED, SORTING_PREFERENCE } from "core/constants";
+import { PROJECT_USERS, PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED, SORTING_PREFERENCE, EMPTY_VALUE } from "core/constants";
 import { GET_ALL_PROJECTS, SEARCH_PROJECTS } from "core/services/dataService/projects/queries";
 import { GET_ALL_STATE, GET_ALL_USERS, GET_TAG_LIST } from "core/services/dataService/tags/queries";
 import { useQuery, useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
 import { useDispatch, useSelector } from "react-redux";
-import { projectStatus } from "core/enums";
 import { dateFormating } from "core/utilities/dateFormatUtilities";
 import { RemoveDOMElement, RemoveMetaChar } from "core/utilities/regex";
 import { setProjectIconClick } from "pages/workflowManagement/useWorkspaceManagementSlice";
@@ -47,11 +46,10 @@ const useProjectManagement = (props) => {
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
   const [applyFilterData, setApplyFilterData] = useState(initialFilterState)
   const [selectedTagName, setSelectedTagName] = useState("");
-  const verifyingPrivileges = applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_APP_ROLES)
-  const searchProjectsChecking = verifyingPrivileges ? Object.keys(projectStatus) : Object.keys(projectStatus).filter((e) => e !== PROJECT_ARCHIVED);
+  const verifyingPrivileges = applicationRoles !== EMPTY_VALUE ? applicationRoles[0]?.privileges.includes(PRIVILEGES.APPLICATION.ASSIGN_APP_ROLES) : null
   const [isPinnedClicked, setIsPinnedClicked] = useState(false);
   const statusDetails = applyFilterData?.states?.filter((val) => (val.selected === true));
-  const filterStatusDetails = verifyingPrivileges ? (applyFilterData.states.length === 0 || statusDetails.length === 0) ? null : `{${statusDetails.map((e) => (e.project_status)).join(",")}}` : (applyFilterData.states.length === 0 || statusDetails.length === 0) ? PROJECT_STATE_VERIFICATION : `{${statusDetails.map((e) => (e.project_status)).join(",")}}`
+  const filterStatusDetails = verifyingPrivileges || verifyingPrivileges == null ? (applyFilterData.states.length === 0 || statusDetails.length === 0) ? null : `{${statusDetails.map((e) => (e.project_status)).join(",")}}` : (applyFilterData.states.length === 0 || statusDetails.length === 0) ? PROJECT_STATE_VERIFICATION : `{${statusDetails.map((e) => (e.project_status)).join(",")}}`
   const userDetails = applyFilterData?.users?.filter((val) => (val.selected === true));
   const filterUserDetails = (applyFilterData.users.length === 0 || userDetails.length === 0) ? null : `{${userDetails.map((e) => (e.user_id)).join(",")}}`;
   const filterStartDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.startDate === null) ? null : dateFormating(applyFilterData.date.startDate)
@@ -65,6 +63,9 @@ const useProjectManagement = (props) => {
     return localStorage.getItem(SORTING_PREFERENCE) || t("Recent");
   };
   const [selectOption, setSelectOption] = useState(getSortingOptionFromLocalStorage());
+  const [getAllProjects, { data: allProjectsData, loading: allProjectsLoading, refetch: allProjectsRefetch, called: allProjectsCalled }] = useLazyQuery(GET_ALL_PROJECTS,
+    { fetchPolicy: "no-cache" }
+  );
 
   useEffect(() => {
     if (isHomeButtonClicked) {
@@ -84,11 +85,16 @@ const useProjectManagement = (props) => {
     if (roles?.projects.length > 0) {
       setProjectRoles(roles?.projects)
     }
-    allProjectsRefetch();
-    refetchSearchProjects();
-    usersRefetch();
-    projectsTagRefetch();
   })
+
+
+  useEffect(() => {
+    getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: selectOption });
+  }, [applyFilterData])
+
+  useEffect(() => {
+    allProjectsRefetch();
+  }, [isPinnedClicked, open])
 
   const { data: usersData, refetch: usersRefetch } = useQuery(GET_ALL_USERS, {
     variables:
@@ -104,38 +110,36 @@ const useProjectManagement = (props) => {
 
   const stateData = verifyingPrivileges ? initialStateData?.project_status : initialStateData?.project_status.filter((e) => (e.project_status !== PROJECT_ARCHIVED))
 
-  const {
-    data: allProjectsData,
-    loading: allProjectsLoading,
-    refetch: allProjectsRefetch,
-    called: allProjectsCalled
-  } = useQuery(GET_ALL_PROJECTS, {
-    variables: {
-      objects: {
-        filter_status: filterStatusDetails,
-        filter_fromdate: filterStartDateDetails,
-        filter_todate: filterEndDateDetails,
-        filter_tags: projectTagDetails,
-        filter_user_ids: filterUserDetails,
-        orderby: selectOption == "" ? null : selectOption
+  const getProjects = (options = {}) => {
+    const {
+      shortname = searchValue,
+      projectname = searchValue,
+      itemLabel
+    } = options;
+    getAllProjects(
+      {
+        variables: {
+          objects: {
+            filter_status: filterStatusDetails,
+            filter_fromdate: filterStartDateDetails,
+            filter_todate: filterEndDateDetails,
+            filter_tags: projectTagDetails,
+            filter_user_ids: filterUserDetails,
+            orderby: itemLabel == "" ? null : itemLabel,
+            shortname: `${shortname}`,
+            projectname: `${projectname}`
+          },
+          filter_limit: null,
+          filter_offset: null,
+          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
+        },
       },
-      filter_limit: null,
-      filter_offset: null,
-      user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-    },
-    fetchPolicy: 'network-only',
-  });
-
-  const [searchingProjects, { loading: loadingSearchProjects, data: dataSearchProjects, refetch: refetchSearchProjects }] = useLazyQuery(
-    SEARCH_PROJECTS,
-    {
-      variables: {
-        shortName: `%${searchValue}%`,
-        projectName: `%${searchValue}%`,
-        user_id: instance.getActiveAccount()?.idTokenClaims?.oid,
-        status: searchProjectsChecking
+      {
+        fetchPolicy: 'network-only',
       }
-    }, { fetchPolicy: 'network-only' });
+    )
+  }
+
 
   const onProjectDisplayTypeChange = (displayType) => {
     setProjectDisplayType(displayType);
@@ -154,7 +158,7 @@ const useProjectManagement = (props) => {
   const searchProjects = (event, val) => {
     const value = val.replace(RemoveDOMElement, "").replace(RemoveMetaChar, '')
     if (value.length > 0) {
-      searchingProjects();
+      getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: selectOption });
       setIntialDisplay(false);
       setSearchDisplay(true);
       setIsPinnedClicked(!isPinnedClicked)
@@ -164,6 +168,7 @@ const useProjectManagement = (props) => {
   const changeDetector = (e, value) => {
     setSearchValue(value)
     if (value === '' || value === null) {
+      getProjects({ shortname: "", projectname: "", itemLabel: selectOption });
       setIntialDisplay(true);
       setSearchDisplay(false);
     }
@@ -178,6 +183,7 @@ const useProjectManagement = (props) => {
       setSelectOption(item?.label);
       setSortingOptionInLocalStorage(item?.label);
     }
+    getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: item.label })
   }
 
   const setSortingOptionInLocalStorage = (option) => {
@@ -198,15 +204,12 @@ const useProjectManagement = (props) => {
     searchProjects,
     initialDisplay,
     searchDisplay,
-    dataSearchProjects,
-    loadingSearchProjects,
     changeDetector,
     applyFilterData,
     setApplyFilterData,
     selectedTagName,
     setSelectedTagName,
     searchValue,
-    refetchSearchProjects,
     projectRoles,
     applicationRoles,
     usersData,

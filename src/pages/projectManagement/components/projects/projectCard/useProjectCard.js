@@ -104,7 +104,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     }
     if (item.id === ARCHIVE) {
       setConfirmationDialog(true);
-      handleArchiveUpdate();
+      handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked);
     }
     else {
       if (item.id === UNARCHIVE) {

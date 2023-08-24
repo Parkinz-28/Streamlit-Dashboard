@@ -28,8 +28,6 @@ function ProjectManagementView(props) {
     allProjectsData,
     initialDisplay,
     searchDisplay,
-    dataSearchProjects,
-    loadingSearchProjects,
     changeDetector,
     openFilterComponent,
     display,
@@ -129,13 +127,13 @@ function ProjectManagementView(props) {
                     ({allProjectsData?.search_projects.length})
                   </HvTypography>
                 )
-              ) : loadingSearchProjects ? (
+              ) : allProjectsLoading ? (
                 ""
-              ) : dataSearchProjects?.project.length === 0 ? (
+              ) : allProjectsData?.search_projects.length === 0 ? (
                 ""
               ) : (
                 <HvTypography variant="xTitle" id="projectLength">
-                  ({dataSearchProjects?.project.length})
+                  ({allProjectsData?.search_projects.length})
                 </HvTypography>
               )}
             </HvTypography>
@@ -163,6 +161,7 @@ function ProjectManagementView(props) {
               <CreateNewProject
                 open={open}
                 handleCreateProjectDialog={handleCreateProjectDialog}
+                allProjectsRefetch={allProjectsRefetch}
               />
             )}
             <HvInput
@@ -181,6 +180,7 @@ function ProjectManagementView(props) {
             <img src={ICONS.SORT} />
             <HvDropdown
             className={styling.dropdownList}
+            hasTooltips={true}
             values={dropdownValues.map(item => 
               ({
               label: item.label,
@@ -218,8 +218,6 @@ function ProjectManagementView(props) {
           <Projects
             initialDisplay={initialDisplay}
             searchDisplay={searchDisplay}
-            dataSearchProjects={dataSearchProjects}
-            loadingSearchProjects={loadingSearchProjects}
             searchValue={searchValue}
             display={display}
             isPinnedClicked={isPinnedClicked}

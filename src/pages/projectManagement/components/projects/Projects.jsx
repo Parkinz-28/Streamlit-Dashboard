@@ -16,8 +16,6 @@ import InfiniteScroll from "react-infinite-scroll-component";
 function Projects({
   initialDisplay,
   searchDisplay,
-  dataSearchProjects,
-  loadingSearchProjects,
   searchValue,
   display,
   isPinnedClicked,
@@ -134,16 +132,16 @@ function Projects({
         </InfiniteScroll>
       )}
       {searchDisplay ? (
-        loadingSearchProjects ? (
+        allProjectsLoading ? (
           <HvLoading className={pageStyles.centerLoader}></HvLoading>
-        ) : dataSearchProjects?.project.length == 0 ? (
+        ) : allProjectsData?.search_projects.length == 0 ? (
           <HvEmptyState
             title={`${t("YourSearch")} - "${searchValue}" - ${t("NotMatch")} `}
             icon={<Info />}
           />
         ) : (
           <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
-            {dataSearchProjects?.project.map((e) => {
+            {allProjectsData?.search_projects.map((e) => {
               return projectCardDisplay(e);
             })}
           </HvSimpleGrid>
