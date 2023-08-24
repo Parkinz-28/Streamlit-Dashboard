@@ -1,4 +1,4 @@
-import { AC_DC_ARRESTOR_GROUP_IDS, currentSharingParamkeys } from "core/constants";
+import { AC_DC_ARRESTOR_GROUP_IDS, NODES, PROPS, currentSharingParamkeys } from "core/constants";
 import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 //This function is to flatten the object
@@ -50,7 +50,7 @@ export const processObjectToArray = (modelData) => {
     let output = [];
     Object.entries(modelData).forEach(item => {
       const [key, value] = item;
-      if (value !== undefined) {
+      if (value !== undefined && key !== NODES && key !== PROPS) {
         if (Object.keys(value).length && typeof value === 'object') {
           output.push({ ...value, groupKey: key });
         }
