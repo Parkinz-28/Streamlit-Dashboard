@@ -109,6 +109,7 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvBaseInput-input": {
       textAlign: "right",
+      marginRight: 0,
       color: `${theme.hv.palette.atmosphere.atmo5}`,
     },
     "& .HvBaseInput-inputRootFocused": {
@@ -302,6 +303,17 @@ const useStyles = makeStyles((theme) => ({
 },
 tooltipValue:{
   maxHeight:"250px",overflow:"auto"
+},
+targetunit:{
+  textAlign: "center",
+  width: "60px",
+  padding: "8px 10px 0px 2px",
+  color: `${theme.hv.palette.atmosphere.atmo5}`,
+},
+targetAfterBindUnit:{
+  "& .HvBaseInput-input": {
+  marginRight: 0,
+  }
 }
 }));
 
@@ -439,6 +451,8 @@ const suggestionParamListData = ()=>{
   })
 }
 let taskData =props.taskLabel || filterData1[0] || filterData2[0]
+let unitTargetValue = props?.unitValue.find((item)=> item.selected === true)
+let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split(" ")[0]}` : BOUNDDATAMSG 
 
   return (
     <HvDialog
@@ -566,7 +580,7 @@ let taskData =props.taskLabel || filterData1[0] || filterData2[0]
                   src={
                     taskValue !== "" &&
                     targetValue !== BOUNDDATAMSG &&
-                    targetValue !== EMPTY_VAL &&
+                    !targetValue.includes(EMPTY_VAL) &&
                     suggestionParamList !== []
                       ? ICONS.ATSIGNBLUECOLOR
                       : ICONS.ATSIGN
@@ -580,7 +594,7 @@ let taskData =props.taskLabel || filterData1[0] || filterData2[0]
                 className={[
                   taskValue !== "" &&
                   targetValue !== BOUNDDATAMSG &&
-                  targetValue !== EMPTY_VAL &&
+                  !targetValue.includes(EMPTY_VAL) &&
                   suggestionParamList !== []
                     ? classes.targetContenerGrid
                     : classes.backgrounColorGrid,
@@ -611,7 +625,7 @@ let taskData =props.taskLabel || filterData1[0] || filterData2[0]
                       className={[
                         taskValue !== "" &&
                         targetValue !== BOUNDDATAMSG &&
-                        targetValue !== EMPTY_VAL &&
+                        !targetValue.includes(EMPTY_VAL) &&
                         suggestionParamList !== []
                           ? classes.inputBoxAfterBind
                           : classes.inputBox,
@@ -636,7 +650,7 @@ let taskData =props.taskLabel || filterData1[0] || filterData2[0]
                       className={[
                         taskValue !== "" &&
                         targetValue !== BOUNDDATAMSG &&
-                        targetValue !== EMPTY_VAL &&
+                        !targetValue.includes(EMPTY_VAL) &&
                         suggestionParamList !== []
                           ? classes.inputBoxAfterBind
                           : classes.inputBox,
@@ -651,7 +665,7 @@ let taskData =props.taskLabel || filterData1[0] || filterData2[0]
                       label={t("Value")}
                       className={classes.newLabelValue}
                     >
-                      <HvTooltip classes={{popper:classes.valueTooltip}} title={targetValue.length > MAX_TASK_DESCRIPTION_LENGTH && <div className={classes.tooltipValue}><HvTypography>{targetValue}</HvTypography></div>} >
+                      <HvTooltip classes={{popper:classes.valueTooltip}} title={targetValue.length > MAX_TASK_DESCRIPTION_LENGTH && <div className={classes.tooltipValue}><HvTypography>{`${targetValue.split(" ")[0]}`}</HvTypography></div>} >
                     <div>
                       <Controller
                         name={BIND_VALUE}
@@ -660,18 +674,19 @@ let taskData =props.taskLabel || filterData1[0] || filterData2[0]
                           <HvInput
                             id="bindValue"
                             name={name}
-                            value={targetValue}
+                            value={targetValueDefault}
                             style={{ cursor: "notAllowed" }}
-                            className={[
+                            className={[targetValueDefault === EMPTY_VAL && props.unitValue.length !== 0 ? classes.targetAfterBindUnit : '',
                               taskValue !== "" &&
                               targetValue !== BOUNDDATAMSG &&
-                              targetValue !== EMPTY_VAL &&
+                              !targetValue.includes(EMPTY_VAL) &&
                               suggestionParamList !== []
                                 ? classes.newTargetValueAfterBind
                                 : classes.newTargetValueBeforeBind,
                             ]}
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}
+                            endAdornment={targetValueDefault  !== BOUNDDATAMSG && props.unitValue.length !== 0 && <HvTypography className={classes.targetunit} >{unitTargetValue.label}</HvTypography>}
                             readOnly
                           />
                         )}

@@ -204,6 +204,7 @@ const VectorGeneratorView = (props) => {
               deleteDataBinding={deleteDataBinding}
               modelInput={props.modelInput}
               modelData={props.modelData}
+              taskLabel={props?.taskLabel}
               setSearchParams={props.setSearchParams}
               handleShowHideVectorGenerator={
                 props.handleShowHideVectorGenerator

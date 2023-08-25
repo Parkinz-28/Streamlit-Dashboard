@@ -666,6 +666,7 @@ const FormulasDialog = (props) => {
             setBindingItemData={setBindingItemData}
             boundDataCallBack={boundDataCallBack}
             inputMetaData={props.inputMetaData}
+            taskLabel={props?.taskLabel}
           />
         )}
         <EditDataBindingPopup
