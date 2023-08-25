@@ -377,7 +377,7 @@ const useDataBinding = (props) => {
             ? `${output[pVal].VALUE} ${
                 output[pVal].guiunit === undefined ? "" : output[pVal].guiunit
               }`
-            : `${EMPTY_VAL} ${output[pVal].guiunit}`
+            : `${EMPTY_VAL}  ${output[pVal].guiunit === undefined ? "" :output[pVal].guiunit}`
         );
         setSourceParamValue(
           output[pVal].VALUE?.toString().length > 0
