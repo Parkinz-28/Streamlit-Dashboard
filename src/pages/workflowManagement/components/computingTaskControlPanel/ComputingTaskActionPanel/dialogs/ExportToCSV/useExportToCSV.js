@@ -69,10 +69,10 @@ const useExportToCSV = (props) => {
     const getAllCheckedParams = (object) => {
         const checkedData = [];
         object.forEach((group) => {
-          Object.values(group).forEach((parameter) => {
+          Object.values(group).sort((a, b) => a.order - b.order).forEach((parameter) => {
             if (parameter && parameter.checked) {
-                let itemObj = {paramName:parameter?.displayName,path:parameter?.path}
-                checkedData.push(itemObj);
+              let itemObj = { paramName: parameter?.displayName, path: parameter?.path }
+              checkedData.push(itemObj);
             }
           });
         });
