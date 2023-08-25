@@ -1902,6 +1902,7 @@ function DataModelTable(props) {
           setIsDirty={props.setIsDirty}
           isLoading={isLoading}
           taskID={props.taskId}
+          taskLabel={props?.taskLabel}
         />
       )}
       <EditDataBindingPopup
@@ -1917,6 +1918,7 @@ function DataModelTable(props) {
         setUnitValue={setUnitValue}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
+        taskLabel={props?.taskLabel}
       />
     </>
   );

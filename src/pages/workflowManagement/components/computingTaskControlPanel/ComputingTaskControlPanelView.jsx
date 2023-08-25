@@ -814,7 +814,8 @@ function ComputingTaskControlPanelView(props) {
                       outputToggle={outputToggle}
                       setInputMetaData={setInputMetaData}
                       inputMetaData={inputMetaData}
-					  selectedNode = {props.node}	
+					            selectedNode = {props.node}	
+                      taskLabel={props?.node?.data?.label}
                     />
                   )}
                 </div>
@@ -844,6 +845,7 @@ function ComputingTaskControlPanelView(props) {
           setIsMMTSubmit={setIsMMTSubmit}
           setIsLoading={setIsLoading}
           handleSaveClick={props.handleSaveClick}
+          taskLabel={props?.node?.data?.label}
         />
       )}
 
@@ -860,6 +862,7 @@ function ComputingTaskControlPanelView(props) {
           workspaceId={props.workspaceId}
           setSearchParams={props.setSearchParams}
           executionStatus={executionStatus}
+          taskLabel={props?.node?.data?.label}
         ></VectorGeneratorView>
       )}
       {showFormulaDialog && (
@@ -877,6 +880,7 @@ function ComputingTaskControlPanelView(props) {
           taskId={props?.node?.data?.taskId}
           setIsDirty={props.setIsDirty}
           isDirty={props.isDirty}
+          taskLabel={props?.node?.data?.label}
           requiredVariableDetails={requiredVariableDetails}
           currentNodeStatus={executionStatus}
         />
@@ -902,6 +906,7 @@ function ComputingTaskControlPanelView(props) {
           modelData={modelData}
           setModelData={setModelData}
           boundValue={boundValue}
+          taskLabel={props?.node?.data?.label}
           setboundValue={setboundValue}
         />
       )}

@@ -125,6 +125,7 @@ const InputParametersContainer = (props) => {
                 deleteDataBinding={props.deleteDataBinding}
                 modelInput={props.modelInput}
                 modelData={props.modelData}
+                taskLabel={props?.taskLabel}
                 setSearchParams={props.setSearchParams}
                 handleShowHideVectorGenerator={
                   props.handleShowHideVectorGenerator

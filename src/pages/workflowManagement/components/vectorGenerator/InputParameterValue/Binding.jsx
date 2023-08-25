@@ -132,6 +132,7 @@ const Binding = (props) => {
           inputMetaData={inputMetaData}
           index={selectedIndex}
           parameterName={parameterName}
+          taskLabel={props?.taskLabel}
         />
       )}
       <EditDataBindingPopup
@@ -146,6 +147,7 @@ const Binding = (props) => {
         inputMetaData={props.inputMetaData}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
+        taskLabel={props?.taskLabel}
       />
       {openConfirmationDialog && (
         <ConfirmationDialogView

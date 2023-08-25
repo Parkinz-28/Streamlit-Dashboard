@@ -676,7 +676,7 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
                             name={name}
                             value={targetValueDefault}
                             style={{ cursor: "notAllowed" }}
-                            className={[targetValueDefault === EMPTY_VAL ? classes.targetAfterBindUnit : '',
+                            className={[targetValueDefault === EMPTY_VAL && props.unitValue.length !== 0 ? classes.targetAfterBindUnit : '',
                               taskValue !== "" &&
                               targetValue !== BOUNDDATAMSG &&
                               !targetValue.includes(EMPTY_VAL) &&
@@ -686,7 +686,7 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
                             ]}
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}
-                            endAdornment={targetValueDefault !== BOUNDDATAMSG && <HvTypography className={classes.targetunit} >{unitTargetValue.label}</HvTypography>}
+                            endAdornment={targetValueDefault  !== BOUNDDATAMSG && props.unitValue.length !== 0 && <HvTypography className={classes.targetunit} >{unitTargetValue.label}</HvTypography>}
                             readOnly
                           />
                         )}

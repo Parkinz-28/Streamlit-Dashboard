@@ -102,6 +102,7 @@ const InputParameterValue = (props) => {
         isFormDirty={props.isFormDirty}
         updateAllInputsValidations={props.updateAllInputsValidations}
         paramterType={paramterType}
+        taskLabel={props?.taskLabel}
       />
       <HvTooltip
         title={

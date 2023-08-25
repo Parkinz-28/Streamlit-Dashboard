@@ -365,6 +365,7 @@ const FirstTableSelector = (props) => {
           inputMetaData={props.inputMetaData}
           setInputMetaData={props.setInputMetaData}
           taskParamValue={taskParamValue}
+          taskLabel={props?.taskLabel}
         />
       )}
       <EditDataBindingPopup
