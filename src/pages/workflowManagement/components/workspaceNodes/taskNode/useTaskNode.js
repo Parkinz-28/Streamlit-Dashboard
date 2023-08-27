@@ -8,7 +8,7 @@ import { NODE_TEXT, DOT } from "core/constants";
 import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useTaskNode = (props) => {
-  const { displaySuccessSnackBar } = useSnackBarService();
+  const { displayErrorSnackBar } = useSnackBarService();
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const [disabled, setDisabled] = useState(true);
@@ -64,7 +64,7 @@ const useTaskNode = (props) => {
     //if duplicate text found revert value to initial value
     if (isDuplicate.length > 0) {
       if (initialText.trim() !== text.trim()) {
-        displaySuccessSnackBar(t("NameAlreadyTaken"))
+        displayErrorSnackBar(t("NameAlreadyTaken"))
         setText(initialText);
       }
     } else if (
@@ -74,13 +74,13 @@ const useTaskNode = (props) => {
     ) {
       if (initialText.trim() !== text.trim()) {
         isIntegratorDuplicateNode = true;
-        displaySuccessSnackBar(t("DISALLOWEDNAME"))
+        displayErrorSnackBar(t("DISALLOWEDNAME"))
         setText(initialText);
       }
     }
     //if text is empty revert it to previous value
     if (text.trim() === "") {
-      displaySuccessSnackBar(t("NodeEmpty"))
+      displayErrorSnackBar(t("NodeEmpty"))
       setText(initialText);
     }
     //if name is unique and not empty then set node name
