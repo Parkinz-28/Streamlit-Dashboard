@@ -35,9 +35,16 @@ query GetAllTaskGroups($study_id: Int!) {
       task_name
       source_study_id
       version
+      filter_type
     }
   }
 }`;
+export const GET_UNIQUE_FILTERED_LIST = gql`
+query Get_List_of_Filters($studyid: Int!) {
+  fn_get_list_of_filters(args: {studyid: $studyid}) {
+    filter_type
+  }
+}`
 
 export const GET_WORKSPACE_DETAIL = gql`
   mutation GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,$stageName:String!, $version:String!) {
