@@ -452,7 +452,7 @@ const suggestionParamListData = ()=>{
 }
 let taskData =props.taskLabel || filterData1[0] || filterData2[0]
 let unitTargetValue = props?.unitValue.find((item)=> item.selected === true)
-let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split(" ")[0]}` : BOUNDDATAMSG 
+let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.toString().split(" ")[0]}` : BOUNDDATAMSG 
 
   return (
     <HvDialog
@@ -580,7 +580,7 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
                   src={
                     taskValue !== "" &&
                     targetValue !== BOUNDDATAMSG &&
-                    !targetValue.includes(EMPTY_VAL) &&
+                    !targetValue.toString().includes(EMPTY_VAL) &&
                     suggestionParamList !== []
                       ? ICONS.ATSIGNBLUECOLOR
                       : ICONS.ATSIGN
@@ -594,7 +594,7 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
                 className={[
                   taskValue !== "" &&
                   targetValue !== BOUNDDATAMSG &&
-                  !targetValue.includes(EMPTY_VAL) &&
+                  !targetValue.toString().includes(EMPTY_VAL) &&
                   suggestionParamList !== []
                     ? classes.targetContenerGrid
                     : classes.backgrounColorGrid,
@@ -625,7 +625,7 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
                       className={[
                         taskValue !== "" &&
                         targetValue !== BOUNDDATAMSG &&
-                        !targetValue.includes(EMPTY_VAL) &&
+                        !targetValue.toString().includes(EMPTY_VAL) &&
                         suggestionParamList !== []
                           ? classes.inputBoxAfterBind
                           : classes.inputBox,
@@ -650,7 +650,7 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
                       className={[
                         taskValue !== "" &&
                         targetValue !== BOUNDDATAMSG &&
-                        !targetValue.includes(EMPTY_VAL) &&
+                        !targetValue.toString().includes(EMPTY_VAL) &&
                         suggestionParamList !== []
                           ? classes.inputBoxAfterBind
                           : classes.inputBox,
@@ -679,7 +679,7 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
                             className={[targetValueDefault === EMPTY_VAL && props.unitValue.length !== 0 ? classes.targetAfterBindUnit : '',
                               taskValue !== "" &&
                               targetValue !== BOUNDDATAMSG &&
-                              !targetValue.includes(EMPTY_VAL) &&
+                              !targetValue.toString().includes(EMPTY_VAL) &&
                               suggestionParamList !== []
                                 ? classes.newTargetValueAfterBind
                                 : classes.newTargetValueBeforeBind,
