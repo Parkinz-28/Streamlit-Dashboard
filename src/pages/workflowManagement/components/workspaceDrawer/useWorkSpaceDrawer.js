@@ -6,7 +6,7 @@ import { GET_RESOURCE_BY_STUDYID,GET_UNIQUE_FILTERED_LIST } from "core/services/
 
 const useWorkSpaceDrawer = (props) => {
   const [tooltipVisibility, setTooltipVisibility] = useState(true);
-
+  const [isExpand,setIsExpand] = useState({})
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
@@ -20,13 +20,7 @@ const useWorkSpaceDrawer = (props) => {
       study_id: props.studyId,
     },
   });
-  const {   
-    data: uniqueFilterData = {}}= useQuery(GET_UNIQUE_FILTERED_LIST,{
-      variables:{
-        studyid: props.studyId    
-      }
-    })
-    const [isExpand,setIsExpand] = useState()
+   
   useEffect(()=>{
     const dataExpand = JSON.parse(localStorage.getItem(`isExpand${workSpaceSliceInfo.workSpaceId}`));
     if(dataExpand){
@@ -62,7 +56,7 @@ const useWorkSpaceDrawer = (props) => {
     setTooltipVisibility(false);
   };
   const symDataAsym =()=>{
-    const allData = uniqueFilterData.fn_get_list_of_filters
+    const allData = resourceData.fn_get_list_of_filters
     let filtData = allData?.map((data) => {
       if (data!==null && JSON.parse(localStorage?.getItem(`${data.filter_type}${workSpaceSliceInfo.workSpaceId}`))?.state === "true" ) {
         return (JSON.parse(localStorage.getItem(`${data.filter_type}${workSpaceSliceInfo.workSpaceId}`)).btnName)
@@ -88,7 +82,7 @@ const useWorkSpaceDrawer = (props) => {
   let data = symDataAsym()
   setSymAsym(data)
   
-},[ uniqueFilterData.fn_get_list_of_filters])
+},[resourceData.fn_get_list_of_filters])
 
   return {
     handleCloseDrawer,
@@ -101,7 +95,6 @@ const useWorkSpaceDrawer = (props) => {
     isExpand,
     accordionChange,
     symAsymButton,
-    uniqueFilterData,
     symAsym
   };
 };

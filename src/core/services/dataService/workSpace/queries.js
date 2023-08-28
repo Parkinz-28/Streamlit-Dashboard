@@ -26,7 +26,7 @@ query GetAllTaskGroups($study_id: Int!) {
   view_study_groups(where: {study_id: {_eq: $study_id}}) {
     study_resource_group_id
     name
-    tasks (order_by: {task_name: asc}) {
+    tasks(order_by: {task_name: asc}) {
       task_type
       description
       task_id
@@ -36,15 +36,14 @@ query GetAllTaskGroups($study_id: Int!) {
       source_study_id
       version
       filter_type
+      __typename
     }
+    __typename
   }
-}`;
-export const GET_UNIQUE_FILTERED_LIST = gql`
-query Get_List_of_Filters($studyid: Int!) {
-  fn_get_list_of_filters(args: {studyid: $studyid}) {
+  fn_get_list_of_filters(args: {studyid: $study_id}) {
     filter_type
   }
-}`
+}`;
 
 export const GET_WORKSPACE_DETAIL = gql`
   mutation GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,$stageName:String!, $version:String!) {

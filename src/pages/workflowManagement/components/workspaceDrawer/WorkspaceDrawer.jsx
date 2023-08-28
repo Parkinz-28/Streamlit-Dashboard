@@ -192,7 +192,6 @@ const WorkspaceDrawer = (props) => {
     setTooltipVisibility,
     isExpand,
     accordionChange,
-    uniqueFilterData,
     symAsymButton,
     symAsym,
   } = useWorkSpaceDrawer(props);
@@ -202,7 +201,6 @@ const WorkspaceDrawer = (props) => {
   const integratorNode = props?.nodes?.filter((item) => {
     return item?.data?.taskType === INTEGRATOR[1];
   });
-
   return (
     <aside className={classes.panelStyle}>
       <HvPanel className={classes.panelStyle}>
@@ -243,8 +241,8 @@ const WorkspaceDrawer = (props) => {
               }}
             /> */}
             <div style={{ display: "flex" }}>
-            {Object.keys(uniqueFilterData).length !== 0 &&              
-                Object.values(uniqueFilterData.fn_get_list_of_filters).map((data)=>
+            {Object.keys(resourceData).length !== 0 &&              
+              Object.values(resourceData.fn_get_list_of_filters).map((data)=>
             (  
               <div style={{paddingRight: "4px"}}>
               <HvCheckBox
@@ -261,7 +259,7 @@ const WorkspaceDrawer = (props) => {
             <HvContainer className={classes.drawerContent}>
               {Object.keys(resourceData).length !== 0 &&              
                 Object.values(resourceData.view_study_groups).map(
-                  (data, index) => (                
+                  (data, index) => (
                     <HvAccordion
                       id={"item1" + [index]}
                       label={data?.name}
