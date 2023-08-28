@@ -39,6 +39,7 @@ import {taskNodeTypes, taskExecutionStatus } from "core/enums";
 import { deleteAlieseJsonData} from "core/utilities/updateBindingDataUtilities";
 import { GET_TASK_VALUE_BASED_ON_TASKID } from "core/services/dataService/workSpace/queries";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { AC_DC_ARRESTOR_GROUP_IDS, AC_ARRESTER_PARAMS, DC_ARRESTER_PARAMS } from "core/constants.js"; 
 
 const useArresterTable = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -167,7 +168,23 @@ const useArresterTable = (props) => {
     let errors = getValidationRuleErrors({ ...object?.value, value: invalue });
     dispatch(setCurrentParamErrors({ index, isError: errors }));
   };
+  
+  const customParams = AC_DC_ARRESTOR_GROUP_IDS[0] === props?.groupId ? AC_ARRESTER_PARAMS :
+    AC_DC_ARRESTOR_GROUP_IDS[1] === props?.groupId ? DC_ARRESTER_PARAMS : [];
 
+  const formatData = (arresterTable) => {
+    arresterTable?.forEach((record) => {
+      if (record['EnergyCol']) {
+        record['EnergyCol'] = parseFloat(record['EnergyCol']).toExponential(4);
+      }
+      customParams.forEach((param) => {
+        if (record[param]) {
+          record[param] = parseFloat(record[param]).toFixed(4);
+        }
+      })
+    })
+    return arresterTable;
+  };
   //This function is to send the flattenJson to payload and get the response from api
   const onGenerateClick = () => {
     let payload = flattenJSON(arrestInputJSON, props.inputMetaData.aliases);
@@ -184,8 +201,9 @@ const useArresterTable = (props) => {
           if (response?.data?.error) {
             displayErrorSnackBar(response?.data?.error)
           } else {
-            let arresterTable = response?.data;
-            dispatch(setGenerateArresterData(arresterTable));
+            const formattedData = formatData(response?.data?.Arrester_Table);
+            const arresterTableData = {...response?.data, Arrester_Table:formattedData}
+            dispatch(setGenerateArresterData(arresterTableData));
             dispatch(setToggleTableArresterWindow(true));
           }
         });

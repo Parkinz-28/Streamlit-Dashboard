@@ -21,7 +21,6 @@ import {
   useHvTableSticky,
   HvWarningText,
   HvTooltip,
-  useHvRowSelection,
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
 
@@ -147,11 +146,15 @@ const useStyles = makeStyles((theme) => ({
     "&:first-child": {
       width: 10,
     },
+    "& .HvTableHeader-headerContent":{
+      justifyContent: 'right',
+    }
   },
   bodyTableCell: {
     border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     lineHeight: 0,
     padding: "0px 5px",
+    textAlign: "right",
     "& .HvRadio-root": {
       display: "flex",
       justifyContent: "center",
