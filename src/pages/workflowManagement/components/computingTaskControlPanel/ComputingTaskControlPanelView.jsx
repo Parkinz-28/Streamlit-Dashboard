@@ -908,6 +908,7 @@ function ComputingTaskControlPanelView(props) {
           boundValue={boundValue}
           taskLabel={props?.node?.data?.label}
           setboundValue={setboundValue}
+          groupId={props?.node?.data?.study_resource_group_id}
         />
       )}
     </>
