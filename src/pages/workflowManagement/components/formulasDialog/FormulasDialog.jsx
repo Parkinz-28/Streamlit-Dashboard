@@ -29,11 +29,14 @@ import {
   SIPL,
   MAX_CHAR_BINDING_INPUT,
   FORMULA_VALUE_TOOLTIP,
+  EMPTY_VAL
 } from "core/constants";
 import { AMPERSAND } from "core/constants";
 import { resolveAlias } from "../vectorGenerator/vectorGeneratorUtil";
 import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import {replaceNulltoItalic} from "core/utilities/dataModelUtilities";
+import { sanitize } from 'dompurify';
 
 const FormulasDialog = (props) => {
   const theme = useTheme();
@@ -196,8 +199,14 @@ const FormulasDialog = (props) => {
       fontSize: "small",
       textAlign: "right",
       paddingTop: "8px",
-      paddingRight: "12px",
+      paddingRight: "12px"
     },
+    bindingFontStyle:{
+      fontStyle: "italic",
+      paddingLeft: 20,
+      textAlign: "center"
+    },
+
     expressionTextBoxStyles: {
       height: "34px",
       textDecoration: "none",
@@ -337,7 +346,7 @@ const FormulasDialog = (props) => {
                 <HvTooltip
                   className={`${classes.bindingBtnStyle}`}
                   title={
-                    <HvTypography>{resolveBoundedPath(e.value)}</HvTypography>
+                    <HvTypography dangerouslySetInnerHTML={{__html: sanitize(replaceNulltoItalic(resolveBoundedPath(e.value)))}}/>
                   }
                 >
                   <HvTypography
@@ -374,13 +383,13 @@ const FormulasDialog = (props) => {
               {isBinding ? (
                 <HvTypography
                   variant="link"
-                  className={classes.bindingTextStyles}
+                  className={`${classes.bindingTextStyles} ${resolveAlias(e.value, props.inputMetaData.aliases) === EMPTY_VAL ? classes.bindingFontStyle : "" }`}
                 >
                   <HvOverflowTooltip
                     data={
                       resolveAlias(e.value, props.inputMetaData.aliases) ===
                       null
-                        ? "--"
+                        ? EMPTY_VAL
                         : resolveAlias(e.value, props.inputMetaData.aliases)
                     }
                   />

@@ -1,5 +1,5 @@
 import { workspaceStageType } from "../enums";
-import { EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START } from "../constants";
+import { EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START, EMPTY_VAL } from "../constants";
 
 export function createEnum(values) {
   const enumObject = {};
@@ -50,9 +50,9 @@ export const convertVectorToArray = (value) => {
 export const convertArrayToVector = (value) => {
   var str;
   if (Array.isArray(value[0])) {
-    str = value.map(innerArr => innerArr.map(item => item === null ? "null" : item).join(',')).join(';');
+    str = value.map(innerArr => innerArr.map(item => item === null ? EMPTY_VAL : item).join(',')).join(';');
   } else {
-    str = value.map(item => item === null ? "null" : item).join(",");
+    str = value.map(item => item === null ? EMPTY_VAL : item).join(",");
   }
   return str;
 }
