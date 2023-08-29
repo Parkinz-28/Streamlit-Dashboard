@@ -64,7 +64,7 @@ const ExportToCSV = (props) => {
       color: "white",
     },
     switchBtn: {
-      padding: '20px 0 0 20px'
+      padding: '20px 0 0 10px'
     },
     switchText: {
       position: 'relative',

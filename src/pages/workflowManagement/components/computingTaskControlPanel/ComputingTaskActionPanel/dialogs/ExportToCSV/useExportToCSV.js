@@ -20,13 +20,14 @@ const useExportToCSV = (props) => {
     const [inputData, setInputData] = useState([]);
     const [isSwitchClicked, setIsSwitchClicked] = useState(true);
     const [parameter, setParameter] = useState([]);
-    const dataExport = (e) => {
+    const dataExport = (e, val) => {
         const modifiedObject = parameter?.map((group) => {
             const modifiedGroup = { ...group };
-            Object.keys(modifiedGroup).forEach((key) => {
+            Object.keys(modifiedGroup).forEach((key) => {            
               if (
                 modifiedGroup[key].type === PARAMETER &&
-                modifiedGroup[key].displayName === e.target.value
+                modifiedGroup[key].displayName === e.target.value &&
+                modifiedGroup[key].path === val.path
               ) {
                 modifiedGroup[key].checked = !modifiedGroup[key].checked;
               }
@@ -39,7 +40,8 @@ const useExportToCSV = (props) => {
             Object.keys(modifiedGroup).forEach((key) => {
               if (
                 modifiedGroup[key].type === PARAMETER &&
-                modifiedGroup[key].displayName === e.target.value
+                modifiedGroup[key].displayName === e.target.value && 
+                modifiedGroup[key].path === val.path 
               ) {
                 modifiedGroup[key].checked = !modifiedGroup[key].checked;
               }

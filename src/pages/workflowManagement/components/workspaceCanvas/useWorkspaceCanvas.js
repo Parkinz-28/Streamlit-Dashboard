@@ -1420,6 +1420,7 @@ const useWorkspaceCanvas = (props) => {
   const confirmationDialogClose = () => {
     setConfirmationDialog(false);
     dispatch(setProjectIconClick(false));
+    resetDefaults();
   };
 
   function useCloseIfOutsideWindow(ref) {

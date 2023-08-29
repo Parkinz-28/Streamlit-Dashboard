@@ -372,13 +372,12 @@ const useDataBinding = (props) => {
       if (output.hasOwnProperty(pVal)) {
         setPath(output[pVal].path);
         setValue(BIND_VALUE, output[pVal].VALUE);
-        setTargetValue(
-          output[pVal].VALUE?.toString().length > 0
-            ? `${output[pVal].VALUE} ${
-                output[pVal].guiunit === undefined ? "" : output[pVal].guiunit
-              }`
-            : `${EMPTY_VAL}  ${output[pVal].guiunit === undefined ? "" :output[pVal].guiunit}`
-        );
+        const targetValue = output[pVal].VALUE?.toString().length > 0
+          ? `${output[pVal].VALUE} ${
+              output[pVal].guiunit === undefined ? "" : output[pVal].guiunit
+            }`
+          : `${EMPTY_VAL}  ${output[pVal].guiunit === undefined ? "" :output[pVal].guiunit}`
+        setTargetValue(targetValue.toString());
         setSourceParamValue(
           output[pVal].VALUE?.toString().length > 0
             ? output[pVal].VALUE
@@ -400,7 +399,7 @@ const useDataBinding = (props) => {
     const pVal = paramValue?.split("(")[0]?.trim();
     const val = output[pVal]?.VALUE;
     if (sourceTargetUnit && targetValue != EMPTY_VAL && unitTargetValue && targetUnit) {
-      let result;
+      let result="";
       if (val && !isNaN(val) && !isNaN(unitTargetValue)) {
         try {
           if (operator === "-" && unitTargetValue < 0) {
@@ -413,11 +412,11 @@ const useDataBinding = (props) => {
         } catch (error) {
 
         };
-        setTargetValue(result);
+        setTargetValue(result.toString());
         setValue(BIND_VALUE, result, { shouldValidate: true });
       }
     } else if ((unitTargetValue === '' || unitTargetValue === undefined) && targetValue !== EMPTY_VAL) {
-      setTargetValue(val);
+      setTargetValue(val.toString());
     }
   }, [unitTargetValue, operator, targetUnit]);
 
