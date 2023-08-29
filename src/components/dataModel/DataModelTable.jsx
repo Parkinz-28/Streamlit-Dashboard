@@ -708,15 +708,17 @@ function DataModelTable(props) {
                               : false
                           }
                           onBlur={(e) => {
-                            const value = e.target.value.trim();
-                            setTempText({});
-                            updateValue(
-                              value,
-                              parameter.groupKey,
-                              parameter.valueKey,
-                              "value"
-                            );
-                            updateModelJson(parameter.value, value, true);
+                            if(!isexcutionSuccessorFailed) {
+                              const value = e.target.value.trim();
+                              setTempText({});
+                              updateValue(
+                                value,
+                                parameter.groupKey,
+                                parameter.valueKey,
+                                "value"
+                              );
+                              updateModelJson(parameter.value, value, true);
+                            }                       
                           }}
                           endAdornment={
                             !currentExecutingStatus &&
