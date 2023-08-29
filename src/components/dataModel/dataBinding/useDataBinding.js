@@ -40,11 +40,11 @@ const useDataBinding = (props) => {
   const [isTaskLoading, setIsTaskLoading] = useState(false);
   const [isParamDropDownOpen, setIsParamDropDownOpen] = useState(false);
 
-  const getNodeStatus = (nodesStatus) => {
-    if(nodesStatus.type === "integrator"){
-      return getCanvasDetails.studyStatus;
-    }else{ return nodesStatus?.data?.current_status;}
-  }
+const getNodeStatus = (nodesStatus) => {
+  if(nodesStatus.type === "integrator"){
+    return getCanvasDetails.studyStatus;
+  }else{ return nodesStatus?.data?.current_status;}
+}
 
   const nodeDetails = props?.nodes?.map((item) => item.data);
   function filterData(taskType, studyId) {
@@ -303,7 +303,7 @@ const useDataBinding = (props) => {
                 const editParamLabel = `${editParamGroup}${param} (${sourceVal} ${!props.isMMT  ? aliasesData?.sourceUnit : ""})`;
                 const operatorValue = props?.bindingItemData?.value?.unit_conversion?.operator || "*";
                 setSuggestionParamList(result.map((obj) => {
-                  if (editParamLabel === obj?.label) {
+                  if (editParamLabel?.split(" ")[0] === obj?.label?.split(" ")[0]) {
                      return { ...obj, selected: true };
                   }
                   return obj;
@@ -377,31 +377,6 @@ const useDataBinding = (props) => {
     };
   }, [paramValue, targetUnit]);
 
-  useEffect(() => {
-    const pVal = paramValue?.split("(")[0]?.trim();
-    const val = output[pVal]?.VALUE;
-    if (sourceTargetUnit && targetValue != EMPTY_VAL && unitTargetValue && targetUnit) {
-      let result="";
-      if (val && !isNaN(val) && !isNaN(unitTargetValue)) {
-        try {
-          if (operator === "-" && unitTargetValue < 0) {
-            result = evaluate(val + "+" + parseFloat(unitTargetValue))
-          } else if (operator === undefined) {
-            result = val;
-          } else {
-            result = evaluate(val + operator + parseFloat(unitTargetValue))
-          }
-        } catch (error) {
-
-        };
-        setTargetValue(result.toString());
-        setValue(BIND_VALUE, result, { shouldValidate: true });
-      }
-    } else if ((unitTargetValue === '' || unitTargetValue === undefined) && targetValue !== EMPTY_VAL) {
-      setTargetValue(val.toString());
-    }
-  }, [unitTargetValue, operator, targetUnit]);
-
   const parseStatus = (name) => {
     return errors?.[name] ? INVALID : VALID;
   };
@@ -453,6 +428,8 @@ const useDataBinding = (props) => {
     setTaskValue("");
     setSuggestionParamList([]);
     setTargetValue(EMPTY_VAL);
+    setValue(BIND_PARAM, "");
+    setValue(BIND_TASK, "");
   };
 
   const toggleCheck = (e, open) => {
@@ -464,7 +441,7 @@ const useDataBinding = (props) => {
     parseStatusMessage, parseStatus, setUnitTargetValue, unitTargetValue, setOperator, onSubmit, control,
     setValue, targetValue, sourceTargetUnit, operatorList,
     setTargetUnit, taskValue, isTaskLoading,clearAllClickHandler,paramValue,toggleCheck,isParamDropDownOpen,
-    loading, resourceIntLoading, filterData1, filterData2
+    loading, resourceIntLoading, filterData1, filterData2,
   };
 
 };

@@ -225,6 +225,9 @@ const useStyles = makeStyles((theme) => ({
   },
   taskInputLabel: {
     padding: "4px 0px 5px 4px",
+    overflow: 'hidden',
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap"
   },
   parameaterInputLabel: {
     width: "200px",
@@ -337,7 +340,7 @@ const DataBindingView = (props) => {
               ? classes.excutedNode
               : Status === integratorStatus.Outdated
               ? classes.outdatedStyle
-              : Status === integratorStatus.Latest
+              : Status === integratorStatus.Latest  
               ? classes.activeStatus
               : Status === integratorStatus.NotAvailable ||
                 Status === integratorStatus.Available ||
@@ -358,14 +361,17 @@ const DataBindingView = (props) => {
               />
             }
           </span>
+          <HvTooltip 
+              title={label.length >= MAX_TASK_NAME &&   <div className={classes.tooltipValue}><HvTypography>{label}</HvTypography></div>}
+          >
           <HvTypography className={classes.taskInputLabel}>
             {label}
           </HvTypography>
+          </HvTooltip>
         </div>
       </div>
     );
   };
-  
   const ParameaterControlIcon = ({ label,disabled }) => {
     return (     
         <div style={{ display: "flex"}} className={disabled === "complex" ? classes.disable : ""} >
@@ -409,7 +415,7 @@ const suggestionParamListData = () => {
     return {
       label: (
         <ParameaterControlIcon
-          label={
+           label={
             !isParamDropDownOpen
               ? arr?.label.replace(RemoveParenthesesAndInside, "")
               : arr?.label
@@ -419,7 +425,7 @@ const suggestionParamListData = () => {
       ),
       value: arr?.value,
       value_type: arr?.value_type,
-      selected: paramValue === arr?.value,
+      selected: paramValue?.split(" ")[0] === arr?.value?.split(" ")[0],
       disabled: arr?.value_type === COMPLEX ? true : false,
     };
   });
@@ -491,7 +497,6 @@ const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
                           onChange={handleTaskChange}
                           status={parseStatus(name)}
                           showSearch
-                          hasTooltips
                           statusMessage={parseStatusMessage(name)}
                         />
                       )}
@@ -547,9 +552,7 @@ const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
                   alt = ""
                   src={
                     taskValue !== "" &&
-                    targetValue !== EMPTY_VAL &&
-                    !targetValue.includes(EMPTY_VAL) &&
-                    suggestionParamList !== []
+                    targetValue !== EMPTY_VAL 
                       ? ICONS.ATSIGNBLUECOLOR
                       : ICONS.ATSIGN
                   }
@@ -561,9 +564,7 @@ const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
                 spacing={0}
                 className={[
                   taskValue !== "" &&
-                  targetValue !== EMPTY_VAL &&
-                  !targetValue.includes(EMPTY_VAL) &&
-                  suggestionParamList !== []
+                  targetValue !== EMPTY_VAL 
                     ? classes.targetContenerGrid
                     : classes.backgrounColorGrid,
                 ]}
@@ -592,9 +593,7 @@ const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
                       readOnly={true}
                       className={[
                         taskValue !== "" &&
-                        targetValue !== EMPTY_VAL &&
-                        !targetValue.includes(EMPTY_VAL) &&
-                        suggestionParamList !== []
+                        targetValue !== EMPTY_VAL 
                           ? classes.inputBoxAfterBind
                           : classes.inputBox,
                       ]}
@@ -617,9 +616,7 @@ const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
                       readOnly={true}
                       className={[
                         taskValue !== "" &&
-                        targetValue !== EMPTY_VAL &&
-                        !targetValue.includes(EMPTY_VAL) &&
-                        suggestionParamList !== []
+                        targetValue !== EMPTY_VAL 
                           ? classes.inputBoxAfterBind
                           : classes.inputBox,
                       ]}
@@ -638,9 +635,7 @@ const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
                             dangerouslySetInnerHTML={{__html: sanitize(`${formattedTargetValue} ${props.unitValue.length !== 0 ? unitTargetValue?.label : ""}`)}}  
                             className={`${targetValue === EMPTY_VAL && props.unitValue.length !== 0 ? classes.targetAfterBindUnit : ''}
                             ${taskValue !== "" &&
-                            targetValue !== EMPTY_VAL &&
-                            !targetValue.includes(EMPTY_VAL) &&
-                            suggestionParamList !== []
+                            targetValue !== EMPTY_VAL 
                               ? classes.newTargetValueAfterBind
                               : classes.newTargetValueBeforeBind}`}> 
                         </div>
@@ -658,7 +653,8 @@ const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
                 </div>
               )}
 
-              {targetValue === EMPTY_VAL && (
+              { taskValue !== "" &&
+                targetValue !== EMPTY_VAL && targetValue?.includes(null) && (
                 <div className={classes.targetValueStyle}>
                   <img src={ICONS.INFORMATION}></img>
                   <HvTypography>{t("NoValue")}</HvTypography>
