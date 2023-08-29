@@ -411,33 +411,27 @@ const DataBindingView = (props) => {
                   disabled: isDisabled,
                };
               })}
-const suggestionParamListData = ()=>{
+const suggestionParamListData = () => {
   return suggestionParamList.map((arr) => {
-    const changedValue = !isParamDropDownOpen
-      ? arr?.label.replace(
-          RemoveParenthesesAndInside,
-          ""
-        )
-      : arr?.label;
     return {
       label: (
         <ParameaterControlIcon
           label={
             isParamDropDownOpen &&
-            paramValue !== arr?.label
-              ? arr?.label
+            paramValue !== arr?.value
+              ? arr?.value 
               : changedValue
           }
-          disabled={arr.value_type}
+          disabled={arr?.value_type}
         />
       ),
       value: arr?.value,
       value_type: arr?.value_type,
-      selected: paramValue?.split(" ")[0] === arr?.value?.split(" ")[0],
-      disabled: arr.value_type === COMPLEX ? true : false,
+      selected: paramValue === arr?.value,
+      disabled: arr?.value_type === COMPLEX ? true : false,
     };
-  })
-}
+  });
+};
 let taskData =props.taskLabel || filterData1[0] || filterData2[0]
 let unitTargetValue = props?.unitValue.find((item)=> item.selected === true)
 
@@ -584,7 +578,7 @@ console.log( targetValue?.includes(null),' unitTargetValue?.label')
                     label={t("TaskMandatory")}
                     className={classes.labelTask}
                   >
-                  <HvTooltip title={taskData.length > MAX_TASK_LENGTH && <HvTypography>{taskData}</HvTypography> }>
+                  <HvTooltip title={taskData?.length > MAX_TASK_LENGTH && <HvTypography>{taskData}</HvTypography> }>
                         <div>
                     <HvInput
                       startAdornment={

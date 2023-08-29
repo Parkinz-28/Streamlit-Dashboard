@@ -372,13 +372,12 @@ const getNodeStatus = (nodesStatus) => {
       if (output.hasOwnProperty(pVal)) {
         setPath(output[pVal].path);
         setValue(BIND_VALUE, output[pVal].VALUE);
-        setTargetValue(
-          output[pVal].VALUE?.toString().length > 0
-            ? `${output[pVal].VALUE} ${
-                output[pVal].guiunit === undefined ? "" : output[pVal].guiunit
-              }`
-            : `${EMPTY_VAL}  ${output[pVal].guiunit === undefined ? "" :output[pVal].guiunit}`
-        );
+        const targetValue = output[pVal].VALUE?.toString().length > 0
+          ? `${output[pVal].VALUE} ${
+              output[pVal].guiunit === undefined ? "" : output[pVal].guiunit
+            }`
+          : `${EMPTY_VAL}  ${output[pVal].guiunit === undefined ? "" :output[pVal].guiunit}`
+        setTargetValue(targetValue.toString());
         setSourceParamValue(
           output[pVal].VALUE?.toString().length > 0
             ? output[pVal].VALUE

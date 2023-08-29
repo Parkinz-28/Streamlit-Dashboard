@@ -267,7 +267,7 @@ const PredefinedTemplatesPopup = (props) => {
                           {value.template_desc}
                         </HvTypography>
                       </div>
-                      <HvDropDownMenu dataList={[]}></HvDropDownMenu>
+                      <HvDropDownMenu dataList={[]} disabled={true}></HvDropDownMenu>
                     </HvCardContent>
                   </HvCard>
                 </>
