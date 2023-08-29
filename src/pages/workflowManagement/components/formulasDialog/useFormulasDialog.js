@@ -642,7 +642,7 @@ const useFormulasDialog = (props) => {
     const result = props.nodes.filter(
       (e) => e.data.id == aliaseData.sourceNodeId
     );
-    return `${result[0]?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL
+    return `${result[0]?.data?.label}.${aliaseData?.path}(${(aliaseData?.sourceValue || aliaseData?.sourceValue === 0) ? aliaseData?.sourceValue : EMPTY_VAL
       } ${aliaseData?.sourceUnit})`;
   };
 

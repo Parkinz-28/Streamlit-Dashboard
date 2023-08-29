@@ -1913,10 +1913,12 @@ function DataModelTable(props) {
           nodes={props.nodes}
           showArresterTable={openArrester}
           handleArresterTableDialogPopup={handleArresterTableDialogPopup}
+          taskID={props.taskId}
           isProjectArchived={props.isProjectArchived}
           inputMetaData={props.inputMetaData}
           setInputMetaData={props.setInputMetaData}
           setIsDirty={props.setIsDirty}
+          isDirty={props.isDirty}
           isLoading={isLoading}
           taskID={props.taskId}
           taskLabel={props?.taskLabel}

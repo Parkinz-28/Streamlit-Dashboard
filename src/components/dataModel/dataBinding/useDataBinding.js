@@ -156,23 +156,7 @@ const getNodeStatus = (nodesStatus) => {
         }));
     }
   }
-
- 
-
-  const showFilteredArresterParamList = (outputData) => {
-    const [paramkey, paramValue] = Object.entries(outputData).find(([key]) => key === props?.taskParamValue?.task_value)
-    if (paramkey != undefined && paramValue != undefined) {
-      const finalParam = [{
-        label: `${paramValue.displayName} (${paramValue.VALUE?.toString().length > 0 ? paramValue.VALUE : EMPTY_VAL} ${paramValue.guiunit ? paramValue.guiunit : ""})`,
-        value: `${paramkey} (${paramValue.VALUE?.toString().length > 0 ? paramValue.VALUE : EMPTY_VAL} ${paramValue.guiunit ? paramValue.guiunit : ""})`,
-        value_type: paramValue.value_type,
-        selected: false,
-        disabled: paramValue.value_type === COMPLEX ? true : false,
-      }];
-      return finalParam;
-    }
-  }
-
+  
   const getIntegratorNodeData = (arr, taskValue, selectedTaskDetails)=>{
     {arr?.data?.study_id && (workSpaceSliceInfo.workSpaceId || props.workspaceId) &&
       getIntegratorDetails({
@@ -290,8 +274,6 @@ const getNodeStatus = (nodesStatus) => {
               let result = [];
               switch (props?.parameterSelectionRule) {
                 case parameterFilterRuleType.FormulaDialogue: result = showFilteredObjectList(outputData, props.title);
-                  break;
-                case  parameterFilterRuleType.ArresterDialogue: result = showFilteredArresterParamList(outputData);
                   break;
                 default: result = Object.entries(outputData).map((data) => {
                   return {

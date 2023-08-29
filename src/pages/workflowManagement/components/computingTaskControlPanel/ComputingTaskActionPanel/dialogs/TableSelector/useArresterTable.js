@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
-import { useLazyQuery } from "@apollo/client";
-
 import {
   addArresterTableRecord,
   setArresterErrorMessage,
@@ -35,9 +33,8 @@ import {
 import { setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { addBindingToMetaData, getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import {taskNodeTypes, taskExecutionStatus } from "core/enums";
+import { taskExecutionStatus } from "core/enums";
 import { deleteAlieseJsonData} from "core/utilities/updateBindingDataUtilities";
-import { GET_TASK_VALUE_BASED_ON_TASKID } from "core/services/dataService/workSpace/queries";
 import useSnackBarService from "core/utilities/useSnackBarService";
 import { AC_DC_ARRESTOR_GROUP_IDS, AC_ARRESTER_PARAMS, DC_ARRESTER_PARAMS } from "core/constants.js"; 
 
@@ -53,8 +50,6 @@ const useArresterTable = (props) => {
   const [boundedPath, setBoundedPath] = useState({});
   const [openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog] = useState(false);
   const [bindingItem, setBindingItem] = useState(null);
-  const [taskParamValue, setTaskParamValue] = useState();
-  const [getTaskValueBasedOnTaskId] = useLazyQuery(GET_TASK_VALUE_BASED_ON_TASKID, { fetchPolicy: 'no-cache' });
   let filter = [];
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
 
@@ -83,24 +78,10 @@ const useArresterTable = (props) => {
   const tempModelData = useSelector(
     (store) => store.arresterTableStore.tempModelData
   );
-  
-  useEffect(() => {
-    getTaskValueBasedOnTaskId({ variables: { taskid: props?.taskID } }).then((res) => {
-      setTaskParamValue(res?.data?.task[0]);
-    });
-  }, [])
-
   const dispatch = useDispatch();
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [showCurrentSharing, setShowCurrentSharing] = useState(false);
   const [energyFactor, setEnergyFactor] = useState("");
-  const nodeSuggestions = [];
-  
-  props?.nodes?.forEach((arr) => {
-    if ((arr.type === TASK.toLowerCase() || arr.type === taskNodeTypes.integrator) && !arr.selected && MCP_CALC_TASKIDS.includes(arr?.data?.taskId)) {
-      nodeSuggestions.push(arr);
-    }
-  });
   let errorParamKey = [];
   var parameters = processObjectToArray(arrestInputJSON);
   //This function is to check validation of each parameter in the First Table Arrester
@@ -117,6 +98,14 @@ const useArresterTable = (props) => {
       dispatch(setRemoveErrorMessage({ object: parameters[index] }));
     }
   };
+  
+  useEffect(() => {
+    if (props?.modelData != undefined) {
+      dispatch(setTempModelData(
+        JSON.parse(JSON.stringify(props?.modelData))
+      ));
+    }
+  }, []);
 
   const checkAllErrors = () => {
     Object.entries(arrestInputJSON).map((paramObj) => {
@@ -187,7 +176,7 @@ const useArresterTable = (props) => {
   };
   //This function is to send the flattenJson to payload and get the response from api
   const onGenerateClick = () => {
-    let payload = flattenJSON(arrestInputJSON, props.inputMetaData.aliases);
+    let payload = flattenJSON(arrestInputJSON, props?.inputMetaData?.aliases);
     if (errorParamKey.length === 0) {
       dispatch(setIsLoading(true));
       dispatch(setInsertValueButtonDisable(false));
@@ -243,7 +232,7 @@ const useArresterTable = (props) => {
         deleteAlieseJsonData(ALIASES, props?.boundValue, props.inputMetaData, deleteEdgesFunction);
       }
     }
-    if( taskExecutionStatus.Draft === currentStatus || currentStatus === taskExecutionStatus.New){
+    if(taskExecutionStatus.Draft === currentStatus || currentStatus === taskExecutionStatus.New){
       const modelData =  JSON.parse(JSON.stringify(tempModelData));
       props.setModelData(modelData);
       dispatch(updateControlPanelData({
@@ -353,9 +342,6 @@ const useArresterTable = (props) => {
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
     setUnitValue([]);
-    dispatch(setTempModelData(
-      JSON.parse(JSON.stringify(props.modelData))
-    ));
   };
 
   const onEditBindingHandler = () => {
@@ -399,7 +385,7 @@ const useArresterTable = (props) => {
 
   const handleBindingNavigation = (item) => {
     setBindingItem(item);
-    if (isDirtyArresterTable) {
+    if (props.isDirty || isDirtyArresterTable || currentStatus === taskExecutionStatus.New) {
       setNavigateOpenConfirmationDialog(true);
     } else {
       closingBindingPopup(item);
@@ -422,8 +408,6 @@ const useArresterTable = (props) => {
   };
 
   return {
-    taskParamValue,
-    nodeSuggestions,
     setNavigateOpenConfirmationDialog,
     closingBindingPopup,
     openNavigateConfirmationDialog,

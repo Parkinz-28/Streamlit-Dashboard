@@ -333,12 +333,12 @@ const SecondTableSelector = (props) => {
           );
         },
       };
-    } else if (e === t("True/False")) {
+    } else if (e === t("TrueFalse")) {
       return {
         Header: t("True/False"),
-        accessor: t("True/False"),
+        accessor: t("TrueFalse"),
         Cell: (cellData) => {
-          return <>{cellData.cell.row.original?.[t("True/False")] ? 1 : 0}</>;
+          return <>{cellData.cell.row.original?.[t("TrueFalse")] ? 1 : 0}</>;
         },
       };
     } else if (e === "EnergyCol") {

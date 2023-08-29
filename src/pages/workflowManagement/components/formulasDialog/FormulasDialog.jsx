@@ -332,7 +332,7 @@ const FormulasDialog = (props) => {
                   ></HvInput>
                   <HvSuggestions
                     className={classes.suggestInput}
-                    expanded={showExpanded && previousValueID === index && e.name.length === 0}
+                    expanded={showExpanded && previousValueID === index && e.name.length === 0 && filteredSuggestions.length !== 0}
                     anchorEl={inputRef?.current?.parentElement}
                     onClose={() => setShowExpanded(false)}
                     onSuggestionSelected={(e, val) => handleSelectedVariableSelection(val, index)}
