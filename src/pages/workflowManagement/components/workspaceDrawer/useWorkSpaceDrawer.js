@@ -63,12 +63,12 @@ const useWorkSpaceDrawer = (props) => {
   // form the data of this API shown differen kind of filters button
   const symmetricalAsymmtricalData =()=>{
     const allData = resourceData.fn_get_list_of_filters
-    let filtData = allData?.map((data) => {
+    let filterData = allData?.map((data) => {
       if (data!==null && JSON.parse(localStorage?.getItem(`${data.filter_type}${workSpaceSliceInfo.workSpaceId}`))?.state === "true" ) {
         return (JSON.parse(localStorage.getItem(`${data.filter_type}${workSpaceSliceInfo.workSpaceId}`)).name)
       }
     })
-    return filtData;
+    return filterData;
   }
 
 //set and get data from localStorage for filter
