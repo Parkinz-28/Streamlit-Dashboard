@@ -1,7 +1,7 @@
 import { useState,useEffect } from "react";
 import { useSelector } from 'react-redux';
 import { useQuery } from "@apollo/client";
-
+import { ISEXPAND } from "core/constants";
 import { GET_RESOURCE_BY_STUDYID } from "core/services/dataService/workSpace/queries";
 
 const useWorkSpaceDrawer = (props) => {
@@ -21,7 +21,7 @@ const useWorkSpaceDrawer = (props) => {
   });
    
   useEffect(()=>{
-    const dataExpand = JSON.parse(localStorage.getItem(`isExpand${workSpaceSliceInfo.workSpaceId}`));
+    const dataExpand = JSON.parse(localStorage.getItem(`${ISEXPAND}${workSpaceSliceInfo.workSpaceId}`));
     let data = symmetricalAsymmtricalData()
     setSymmetricalAsymmtrical(data) 
     if(dataExpand){
@@ -30,7 +30,7 @@ const useWorkSpaceDrawer = (props) => {
   },[resourceData.fn_get_list_of_filters])
 
   useEffect(()=>{
-    localStorage.setItem(`isExpand${workSpaceSliceInfo.workSpaceId}`,JSON.stringify(isExpand)); 
+    localStorage.setItem(`${ISEXPAND}${workSpaceSliceInfo.workSpaceId}`,JSON.stringify(isExpand)); 
   },[isExpand])
 
   const accordionChange = (dataName) => {
@@ -64,7 +64,7 @@ const useWorkSpaceDrawer = (props) => {
   const symmetricalAsymmtricalData =()=>{
     const allData = resourceData.fn_get_list_of_filters
     let filterData = allData?.map((data) => {
-      if (data!==null && JSON.parse(localStorage?.getItem(`${data.filter_type}${workSpaceSliceInfo.workSpaceId}`))?.state === "true" ) {
+      if (data!==null && JSON.parse(localStorage?.getItem(`${data.filter_type}${workSpaceSliceInfo.workSpaceId}`))?.state === true ) {
         return (JSON.parse(localStorage.getItem(`${data.filter_type}${workSpaceSliceInfo.workSpaceId}`)).name)
       }
     })
@@ -77,11 +77,11 @@ const useWorkSpaceDrawer = (props) => {
   let allSelectedParameter = []
   const identifyState = JSON.parse(localStorage.getItem(`${name}${workSpaceSliceInfo.workSpaceId}`))
   //if user cliks on any filter button and it is not set in local storage this will set in the state in local storage
-  if(identifyState && identifyState.name === name && identifyState.state === "true"){
-    localStorage.setItem(`${name}${workSpaceSliceInfo.workSpaceId}`,JSON.stringify({name,state:"false"}))
+  if(identifyState && identifyState.name === name && identifyState.state === true){
+    localStorage.setItem(`${name}${workSpaceSliceInfo.workSpaceId}`,JSON.stringify({name,state:false}))
   }
   // if state is already present then change the value of the state true
-  else localStorage.setItem(`${name}${workSpaceSliceInfo.workSpaceId}`,JSON.stringify({name,state:"true"}))
+  else localStorage.setItem(`${name}${workSpaceSliceInfo.workSpaceId}`,JSON.stringify({name,state:true}))
   
   allSelectedParameter = symmetricalAsymmtricalData()
   setSymmetricalAsymmtrical(allSelectedParameter)

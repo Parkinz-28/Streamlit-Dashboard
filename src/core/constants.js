@@ -422,3 +422,4 @@ export const SORTING_PREFERENCE = "Sorting Preference";
 export const MAX_TASK_LENGTH = "45";
 export const AC_ARRESTER_PARAMS = ['V500A','V10kA','UrefN','Ucmax'];
 export const DC_ARRESTER_PARAMS = ['V500A','V10kA','UrefdcN','CCOVmax'];
+export const ISEXPAND = "isExpand"
