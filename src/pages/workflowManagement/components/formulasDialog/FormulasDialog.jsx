@@ -289,7 +289,7 @@ const FormulasDialog = (props) => {
   const classes = useStyles();
 
   const displayVariableInput = () => {
-    const filteredSuggestions = suggestedVariables.filter(suggestion => !selectedSuggestion.includes(suggestion))
+    const filteredSuggestions = suggestedVariables?.filter(suggestion => !selectedSuggestion.includes(suggestion))
     return formulaVariables && formulaVariables?.map((e, index) => {
       const isBinding = e?.isBinding || false;
       return (

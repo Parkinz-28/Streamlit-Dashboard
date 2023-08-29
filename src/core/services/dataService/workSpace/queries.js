@@ -26,7 +26,7 @@ query GetAllTaskGroups($study_id: Int!) {
   view_study_groups(where: {study_id: {_eq: $study_id}}) {
     study_resource_group_id
     name
-    tasks (order_by: {task_name: asc}) {
+    tasks(order_by: {task_name: asc}) {
       task_type
       description
       task_id
@@ -35,7 +35,13 @@ query GetAllTaskGroups($study_id: Int!) {
       task_name
       source_study_id
       version
+      filter_type
+      __typename
     }
+    __typename
+  }
+  fn_get_list_of_filters(args: {studyid: $study_id}) {
+    filter_type
   }
 }`;
 
