@@ -676,7 +676,9 @@ const useWorkspaceCanvas = (props) => {
   }, []);
 
   const handlePanelMovement = () => {
-    setPanel(false);
+    if(panel && !isDirty){
+      setPanel(false);
+    }
     if (workSpaceSliceInfo.isControlPanelChangesSaved === true) {
       let nodeHighlightArray = reactFlowInstance
         ?.getNodes()
