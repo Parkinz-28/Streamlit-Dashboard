@@ -6,9 +6,8 @@ import {
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import { Close } from "@hitachivantara/uikit-react-icons";
-
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
-import { MAX_CHAR_CTRL_PANAL_INPUT, BLUR } from "core/constants";
+import { MAX_CHAR_CTRL_PANAL_INPUT, BLUR, EMPTY_VAL } from "core/constants";
 import Binding from "./Binding";
 
 const useStyles = makeStyles((theme) => ({
@@ -50,8 +49,11 @@ const useStyles = makeStyles((theme) => ({
       "& $inputRemoveIconStyle": {
         visibility: "visible",
       },
-    },
+    }
   },
+  modelInputFontStyle:{
+    fontStyle : "italic"
+  }
 }));
 
 const InputParameterValue = (props) => {
@@ -130,7 +132,7 @@ const InputParameterValue = (props) => {
                 }`,
               }}
               value={displayValue}
-              className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle}`}
+              className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
               readOnly={isBinding}
             ></HvInput>
@@ -150,7 +152,7 @@ const InputParameterValue = (props) => {
                 }`,
               }}
               value={displayValue}
-              className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle}`}
+              className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
               readOnly={isBinding}
               onChange={(evt) =>

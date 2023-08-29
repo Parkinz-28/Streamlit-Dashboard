@@ -13,6 +13,8 @@ import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
 import useBinding from "./useBinding";
 import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import {replaceNulltoItalic} from "core/utilities/dataModelUtilities";
+import { sanitize } from 'dompurify';
 
 const useStyles = makeStyles((theme) => ({
   bindingStyle: {
@@ -31,7 +33,7 @@ const useStyles = makeStyles((theme) => ({
   bindingIconButtonStyles: {
     paddingLeft: 15,
     minWidth: 30,
-  },
+  }
 }));
 
 const Binding = (props) => {
@@ -74,9 +76,9 @@ const Binding = (props) => {
     <>
       {hasBinding ? (
         <HvTooltip
-          className={classes.bindingStyle}
+          className={`${classes.bindingStyle} `}
           title={
-            <HvTypography>{boundedVectorValue(parameterValue)}</HvTypography>
+            <HvTypography dangerouslySetInnerHTML={{__html: sanitize(replaceNulltoItalic(boundedVectorValue(parameterValue)))}}/>
           }
         >
           <HvTypography

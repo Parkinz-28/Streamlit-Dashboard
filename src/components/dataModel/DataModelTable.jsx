@@ -39,6 +39,7 @@ import {
   AC_DC_ARRESTOR_GROUP_IDS,
   UC,
   CCOV,
+  EMPTY_VAL
 } from "core/constants";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { ICONS } from "assets/icons/icons";
@@ -52,6 +53,8 @@ import { resolveAlias } from "pages/workflowManagement/components/vectorGenerato
 import ArresterTable from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
 import { setData, setInitialControlPanelData, setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
+import {replaceNulltoItalic} from "core/utilities/dataModelUtilities";
+import { sanitize } from 'dompurify';
 
 function DataModelTable(props) {
   const { t } = useTranslation();
@@ -674,7 +677,7 @@ function DataModelTable(props) {
                             AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)
                               ? styling.tableStyle
                               : ""
-                          }`}
+                          } ${parameter?.value?.value === EMPTY_VAL ? styling.fontAggItalicStyle : ""}`}
                           disableClear={true}
                           disabled={
                             currentExecutingStatus || props.isProjectArchived
@@ -761,9 +764,7 @@ function DataModelTable(props) {
                         title={
                           boundedPathValue(parameter)?.toString()?.length >
                           MIN_CHAR_INPUT_LIMIT_DMT ? (
-                            <HvTypography className={styling.tooltipStyle}>
-                              {boundedPathValue(parameter)}
-                            </HvTypography>
+                            <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{__html: sanitize(replaceNulltoItalic(boundedPathValue(parameter)))}}/>
                           ) : (
                             ""
                           )
@@ -809,7 +810,7 @@ function DataModelTable(props) {
                             : styling.bindingStyle,
                         ]} ${
                           props.isIntregrator ? styling.bindingStyleInt : ""
-                        }`}
+                        } ${boundedValue(parameter) === EMPTY_VAL && !props.aggregatorPanel ? styling.fontItalicStyle : boundedValue(parameter) === EMPTY_VAL && props.aggregatorPanel ? styling.fontAggItalicStyle : ""}`}
                       >
                         <HvOverflowTooltip
                           open={false}
@@ -926,7 +927,7 @@ function DataModelTable(props) {
                     ></HvBadge>
                     <HvTypography
                       variant="link"
-                      className={styling.bindingStyle}
+                      className= {`${styling.bindingStyle} ${formulaExpressionValues[parameter?.displayName]?.value === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
                     >
                       <HvOverflowTooltip
                         data={
@@ -1763,6 +1764,10 @@ function DataModelTable(props) {
       textAlign: "right",
       width: 150,
       color: theme.hv.palette.accent.acce1,
+      fontStyle: 'italic',
+      "& .HvOverflowTooltip-tooltipAnchor":{
+        overflow : "visible !important"
+      }
     },
     inputInlineEdit: {
       display: "flex",
@@ -1822,6 +1827,16 @@ function DataModelTable(props) {
       textAlign: "right",
       width: 150,
     },
+    fontItalicStyle:{
+      fontStyle: "italic",
+    },
+    fontAggItalicStyle:{
+      fontStyle: "italic",
+      textAlign: "center",
+      paddingRight: 0,
+      paddingLeft: 56
+    }
+    ,
     tooltipStyle: {
       maxHeight: "450px",
       overflow: "auto !important",

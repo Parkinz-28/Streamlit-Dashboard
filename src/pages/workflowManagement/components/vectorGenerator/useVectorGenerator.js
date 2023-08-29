@@ -3,7 +3,7 @@ import { useSelector,useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 
 import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
-import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX } from 'core/constants';
+import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX, EMPTY_VAL } from 'core/constants';
 import { setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { isFloatNumber, isValidComplexNumber } from "core/utilities/dataModelUtilities";
 import { taskExecutionStatus } from "core/enums";
@@ -54,7 +54,7 @@ const useVectorGenerator = (props) => {
             vectorGeneratorSourceCopy[key].values = resolveParamValues(
                 parameterValues,
                 props.inputMetaData.aliases
-            ).map((value) => (value === "--" ? "null" : value));
+            ).map((value) => (value === EMPTY_VAL ? EMPTY_VAL : value));
         });
         if (isValidForm(formErrors)) {
             setIsPreviewMode(true);
@@ -85,7 +85,7 @@ const useVectorGenerator = (props) => {
         let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(vectorGeneratorSource))
         Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
             const parameterValues = vectorGeneratorSourceCopy[key]?.values;
-            vectorGeneratorSourceCopy[key].values = resolveParamValues(parameterValues, props.inputMetaData.aliases).map((value) => value === '--' ? 'null' : value)
+            vectorGeneratorSourceCopy[key].values = resolveParamValues(parameterValues, props.inputMetaData.aliases).map((value) => value === EMPTY_VAL ? EMPTY_VAL : value)
         });
         if (isValidForm(formErrors)) {
             const updatedAliases = removeTempDeletedBindings(tempDeletebindings);
@@ -304,7 +304,7 @@ const useVectorGenerator = (props) => {
                 const currentaliasKey = extractAliasKey(paramValue);
                 const BindingValue = aliases[currentaliasKey].sourceValue;
                 const CurrentBindingPath = aliases[currentaliasKey].sourceNodeId + '.' + aliases[currentaliasKey].path
-                if (BindingValue === '--' || BindingValue === '') {
+                if (BindingValue === '' || BindingValue === EMPTY_VAL) {
                     const allOtherBindings = parameterValues.filter((param) => param != paramValue && param.toString().includes('[['));
                     let foundDuplicate = false;
                     const allParameterPaths = allOtherBindings.map((otherparameterExpression) => {
@@ -427,7 +427,7 @@ const useVectorGenerator = (props) => {
         let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(vectorData))
         Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
             const parameterValues = vectorGeneratorSourceCopy[key]?.values;
-            vectorGeneratorSourceCopy[key].values = resolveParamValues(parameterValues, props.inputMetaData.aliases).map((value) => value === '--' ? 'null' : value)
+            vectorGeneratorSourceCopy[key].values = resolveParamValues(parameterValues, props.inputMetaData.aliases).map((value) => value === EMPTY_VAL ? EMPTY_VAL : value)
         });
         const generatedVectorValues = getParameterVectors(vectorGeneratorSourceCopy)
         const updatedInputMetaData = {

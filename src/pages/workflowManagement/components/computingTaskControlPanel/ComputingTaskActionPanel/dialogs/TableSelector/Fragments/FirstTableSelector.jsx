@@ -22,7 +22,8 @@ import {
   UC,
   CCOV,
   AUX_DC_YP_ARRESTOR_GROUP_IDS,
-  DCOV
+  DCOV,
+  EMPTY_VAL
 } from "core/constants";
 import { ICONS } from "assets/icons/icons";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
@@ -290,7 +291,7 @@ const FirstTableSelector = (props) => {
                           className={styling.bindingTextStyles}
                         >
                           <HvOverflowTooltip
-                            data={resolveAlias(item.value.value, props.inputMetaData.aliases) === null ? '--' : resolveAlias(item.value.value, props.inputMetaData.aliases)}
+                            data={resolveAlias(item.value.value, props.inputMetaData.aliases) === null ? EMPTY_VAL : resolveAlias(item.value.value, props.inputMetaData.aliases)}
                           />
                         </HvTypography>
                       </div>

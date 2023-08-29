@@ -179,7 +179,7 @@ const ContextMenu = (props) => {
               setSaveButton(false);
             }}
             id="textNodeFontSize2"
-            variant="lTitle"
+            variant="xxsTitle"
             className="textNodeFontSize"
           >
             {t("Medium")}
@@ -190,7 +190,7 @@ const ContextMenu = (props) => {
               setSaveButton(false);
             }}
             id="textNodeFontSize3"
-            variant="lTitle"
+            variant="normalText"
             className="textNodeFontSize"
           >
             {t("Small")}
