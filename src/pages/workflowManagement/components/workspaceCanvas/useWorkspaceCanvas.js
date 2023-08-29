@@ -1467,7 +1467,7 @@ const useWorkspaceCanvas = (props) => {
       }));
     }
   };
-
+ 
   const createNodeConnectionForDatabinding = (sourceNodeId, count) => {
     //Creating node connections if user try to databind a node, edges will be created
     const allNodes = reactFlowInstance?.getNodes();

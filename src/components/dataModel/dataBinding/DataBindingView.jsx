@@ -355,10 +355,10 @@ const DataBindingView = (props) => {
               ? classes.excutedNode
               : Status === integratorStatus.Outdated
               ? classes.outdatedStyle
-              : Status === integratorStatus.Latest
+              : Status === integratorStatus.Latest  ||
+                Status === integratorStatus.Available 
               ? classes.activeStatus
-              : Status === integratorStatus.NotAvailable ||
-                Status === integratorStatus.Available ||
+              : Status === integratorStatus.NotAvailable||
                 (label === t("From_MCP") && Status === undefined)
               ? classes.notExecutedStyle
               : classes.notExcutedNode
@@ -435,8 +435,8 @@ const suggestionParamListData = ()=>{
         <ParameaterControlIcon
           label={
             isParamDropDownOpen &&
-            paramValue !== arr?.value
-              ? arr?.value
+            paramValue !== arr?.label
+              ? arr?.label
               : changedValue
           }
           disabled={arr.value_type}
@@ -444,9 +444,8 @@ const suggestionParamListData = ()=>{
       ),
       value: arr?.value,
       value_type: arr?.value_type,
-      selected: paramValue === arr?.value,
-      disabled:
-        arr.value_type === COMPLEX ? true : false,
+      selected: paramValue?.split(" ")[0] === arr?.value?.split(" ")[0],
+      disabled: arr.value_type === COMPLEX ? true : false,
     };
   })
 }

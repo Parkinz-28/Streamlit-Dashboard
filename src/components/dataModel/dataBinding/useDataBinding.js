@@ -39,11 +39,20 @@ const useDataBinding = (props) => {
   const [getIntegratorDetails, { loading: resourceIntLoading }] = useLazyQuery(GET_INTEGRATOR_DATA, { fetchPolicy: 'no-cache' });
   const [isTaskLoading, setIsTaskLoading] = useState(false);
   const [isParamDropDownOpen, setIsParamDropDownOpen] = useState(false);
+  let getInitalNodes = workSpaceSliceInfo?.reactFlowInstance?.getNodes();
 
-  const getNodeStatus = (nodesStatus) => {
-    if(nodesStatus.type === "integrator"){
-      return getCanvasDetails.studyStatus;
-    }else{ return nodesStatus?.data?.current_status;}
+  const integratorType =getInitalNodes?.find((item)=> { if(item?.type === "integrator"){
+    return item?.data?.current_status;
+  }})
+ // const feature = props
+//  console.log(props?.dataBindingNodes?.find((item)=> item?.))
+//   console.log(integratorType?.data?.current_status,'......')
+ const getNodeStatus = (nodesStatus) => { 
+  console.log(nodesStatus?.type,',,,') 
+    if(nodesStatus?.type === "integrator"){
+      return integratorType?.data?.current_status;
+    }
+    else{ return nodesStatus?.data?.current_status;}
   }
 
   const nodeDetails = props?.nodes?.map((item) => item.data);
@@ -321,7 +330,7 @@ const useDataBinding = (props) => {
                 const editParamLabel = `${editParamGroup}${param} (${sourceVal} ${!props.isMMT  ? aliasesData?.sourceUnit : ""})`;
                 const operatorValue = props?.bindingItemData?.value?.unit_conversion?.operator || "*";
                 setSuggestionParamList(result.map((obj) => {
-                  if (editParamLabel === obj?.label) {
+                  if (editParamLabel?.split(" ")[0] === obj?.label?.split(" ")[0]) {
                      return { ...obj, selected: true };
                   }
                   return obj;
@@ -396,31 +405,6 @@ const useDataBinding = (props) => {
     };
   }, [paramValue, targetUnit]);
 
-  useEffect(() => {
-    const pVal = paramValue?.split("(")[0]?.trim();
-    const val = output[pVal]?.VALUE;
-    if (sourceTargetUnit && targetValue != BOUNDDATAMSG && unitTargetValue && targetUnit) {
-      let result;
-      if (val && !isNaN(val) && !isNaN(unitTargetValue)) {
-        try {
-          if (operator === "-" && unitTargetValue < 0) {
-            result = evaluate(val + "+" + parseFloat(unitTargetValue))
-          } else if (operator === undefined) {
-            result = val;
-          } else {
-            result = evaluate(val + operator + parseFloat(unitTargetValue))
-          }
-        } catch (error) {
-
-        };
-        setTargetValue(result);
-        setValue(BIND_VALUE, result, { shouldValidate: true });
-      }
-    } else if ((unitTargetValue === '' || unitTargetValue === undefined) && targetValue !== EMPTY_VAL) {
-      setTargetValue(val);
-    }
-  }, [unitTargetValue, operator, targetUnit]);
-
   const parseStatus = (name) => {
     return errors?.[name] ? INVALID : VALID;
   };
@@ -466,6 +450,8 @@ const useDataBinding = (props) => {
       getCanvasDetails.createEdgesFunction(sourceNodeId)
       props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
     }
+    console.log(matches,'matches')
+    console.log(selectedSourceNode,sourceNodeId,'selectedSourceNode')
   };
 
   const clearAllClickHandler = () => {
