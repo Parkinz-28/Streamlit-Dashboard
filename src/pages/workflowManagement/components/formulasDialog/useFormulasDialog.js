@@ -154,6 +154,7 @@ const useFormulasDialog = (props) => {
       dispatch(loadSuggestedVariables({masterVariables:res.data.master_list_variables[0].variable,suggestedVariables:res.data.predefined_variables[0].variable}))
     });
 
+    setSelectedSuggestion(props.inputMetaData?.formulas?.variables.map(item => item.name) || [])
     dispatch(
       loadInitialVariables(props.inputMetaData?.formulas?.variables || [])
     );
@@ -180,7 +181,8 @@ const useFormulasDialog = (props) => {
     expressionValueChanger();
   }, [expressionDataLoader]);
 
-  const autobinfingForVariables = (variable,index)=>{
+  // After selecting the variable from the variable list the value for selected variable is updated automatically
+  const autoBindingForVariables = (variable,index)=>{
     if(variable.startsWith(SIPL) || variable.startsWith(LIPL)){
       const [variableName,nodeType] = variable.split(UNDER_SCORE); // A
       if(props.requiredVariableDetails?.[nodeType+UNDER_SCORE+ARRESTER]?.length === 1){
@@ -267,7 +269,8 @@ const useFormulasDialog = (props) => {
         return;
       }
     }
-    if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE))){
+    if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE))
+    && MCP_SYMMETRICAL_PARAMETERS.includes(variable)){
       if(props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE)].length === 1){
         let value = props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE)];
         getTaskDetails({
@@ -293,7 +296,8 @@ const useFormulasDialog = (props) => {
         return;
       }
     }
-    if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE))){
+    if(Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE))
+    && MCP_ASYMMETRICAL_PARAMETERS.includes(variable)){
       if(props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE)].length === 1){
         let value = props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE,UNDER_SCORE)];
         getTaskDetails({
@@ -493,13 +497,17 @@ const useFormulasDialog = (props) => {
   const removeVariableClickHandler = (index) => {
     let formulaVariablesDuplicate = [...formulaVariables];
     formulaVariablesDuplicate.splice(index, 1);
+    let deletedValues = [...selectedSuggestion];
+    deletedValues.splice(index,1);
     const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
     deleteAlieseJsonData(ALIASES, formulaVariables[index]?.value, props.inputMetaData, deleteEdgesFunction);
     dispatch(removeVariable({ value: formulaVariablesDuplicate }));
     dispatch(
       updateDeletedVariableName([...formulaVariables].splice(index, 1).pop())
     );
-    verifyAllInputs(formulaVariablesDuplicate)
+    setSelectedSuggestion(deletedValues)
+    verifyAllInputs(formulaVariablesDuplicate);
+    setShowExpanded(false);
     props.setIsDirty(true);
   };
 
@@ -554,6 +562,7 @@ const useFormulasDialog = (props) => {
 
   const updateVariableName = (Name, index) => {
     dispatch(updateVariable({ Name, index }));
+    autoBindingForVariables(Name, index)
     props.setIsDirty(true);
   };
 
@@ -671,7 +680,7 @@ const useFormulasDialog = (props) => {
   const handleSelectedVariableSelection = (val, index) => {
     setSelectedSuggestion([...selectedSuggestion, val.label])
     dispatch(updateVariable({ Name:val.label, index }));
-    autobinfingForVariables(val.label, index)
+    autoBindingForVariables(val.label, index)
     let formulaVariablesCopy = JSON.parse(JSON.stringify(formulaVariables))
     formulaVariablesCopy[index].name = val.label
     verifyAllInputs(formulaVariablesCopy);
@@ -759,7 +768,7 @@ const useFormulasDialog = (props) => {
     verifyAllInputs(formulaVariables);
     let errorMessage = validateVariableName(value, index, formulaVariables,suggestedVariables,masterVariables);
     if(formulaVariables[index]?.value === "" && !errorMessage){
-      autobinfingForVariables(value,index)
+      autoBindingForVariables(value,index)
     }
   };
 

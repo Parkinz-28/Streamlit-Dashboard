@@ -583,7 +583,7 @@ const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
                     label={t("TaskMandatory")}
                     className={classes.labelTask}
                   >
-                  <HvTooltip title={taskData.length > MAX_TASK_LENGTH && <HvTypography>{taskData}</HvTypography> }>
+                  <HvTooltip title={taskData?.length > MAX_TASK_LENGTH && <HvTypography>{taskData}</HvTypography> }>
                         <div>
                     <HvInput
                       startAdornment={
