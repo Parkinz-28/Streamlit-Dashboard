@@ -58,7 +58,9 @@ const useWorkSpaceDrawer = (props) => {
     setTooltipVisibility(false);
   };
 
-  //Getting all data of filter type data
+  //Getting all data of filter type 
+  // Example we are getting symmetrical and Asymmetrical filter type from the API
+  // form the data of this API shown differen kind of filters button
   const symmetricalAsymmtricalData =()=>{
     const allData = resourceData.fn_get_list_of_filters
     let filtData = allData?.map((data) => {
@@ -69,13 +71,17 @@ const useWorkSpaceDrawer = (props) => {
     return filtData;
   }
 
-// set and get data from localStorage for filter
+//set and get data from localStorage for filter
+//onClicking symmetrical and Asymmetrical button state will be store in localStorage as same as Button Name 
  const symmetricalAsymmtricalButton = (e,name) =>{
   let allSelectedParameter = []
   const identifyState = JSON.parse(localStorage.getItem(`${name}${workSpaceSliceInfo.workSpaceId}`))
+  //if user cliks on any filter button and it is not set in local storage this will set in the state in local storage
   if(identifyState && identifyState.name === name && identifyState.state === "true"){
     localStorage.setItem(`${name}${workSpaceSliceInfo.workSpaceId}`,JSON.stringify({name,state:"false"}))
-  }else localStorage.setItem(`${name}${workSpaceSliceInfo.workSpaceId}`,JSON.stringify({name,state:"true"}))
+  }
+  // if state is already present then change the value of the state true
+  else localStorage.setItem(`${name}${workSpaceSliceInfo.workSpaceId}`,JSON.stringify({name,state:"true"}))
   
   allSelectedParameter = symmetricalAsymmtricalData()
   setSymmetricalAsymmtrical(allSelectedParameter)
