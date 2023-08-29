@@ -363,10 +363,9 @@ const DataBindingView = (props) => {
           </span>
           <HvTooltip 
               title={label.length >= MAX_TASK_NAME &&   <div className={classes.tooltipValue}><HvTypography>{label}</HvTypography></div>}
-              classes={{popper:classes.valueTooltip}}
           >
-          <HvTypography className={[classes.taskInputLabel]} dangerouslySetInnerHTML={{__html: sanitize(replaceNulltoItalic(label))}}>
-         
+          <HvTypography className={classes.taskInputLabel}>
+            {label}
           </HvTypography>
           </HvTooltip>
         </div>
