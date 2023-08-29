@@ -504,7 +504,7 @@ const FormulasDialog = (props) => {
             {data[key]?.value !== null ? (
               <HvTypography
                 variant="link"
-                className={classes.bindingTextStyles}
+                className={`${classes.bindingTextStyles} ${data[key]?.value === EMPTY_VAL ? classes.bindingFontStyle : "" }`}
               >
                 <HvOverflowTooltip data={data[key]?.value} />
               </HvTypography>
