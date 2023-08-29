@@ -340,10 +340,10 @@ const DataBindingView = (props) => {
               ? classes.excutedNode
               : Status === integratorStatus.Outdated
               ? classes.outdatedStyle
-              : Status === integratorStatus.Latest  ||
-                Status === integratorStatus.Available 
+              : Status === integratorStatus.Latest  
               ? classes.activeStatus
-              : Status === integratorStatus.NotAvailable||
+              : Status === integratorStatus.NotAvailable ||
+                Status === integratorStatus.Available ||
                 (label === t("From_MCP") && Status === undefined)
               ? classes.notExecutedStyle
               : classes.notExcutedNode
