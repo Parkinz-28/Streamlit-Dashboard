@@ -19,8 +19,10 @@ import { getFilteredParameters } from "./vectorGeneratorUtil";
 import { ICONS } from "assets/icons/icons";
 import InputParametersContainer from "./InputParametersContainer/InputParametersContainer";
 import VectorGeneratorActions from "./VectorGeneratorActions/VectorGeneratorActions";
-import { EMPTY_VECTOR_VALUES } from "core/constants";
+import {EMPTY_VECTOR_VALUES } from "core/constants";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import {replaceNulltoItalic} from "core/utilities/dataModelUtilities";
+import { sanitize } from 'dompurify';
 
 const useStyles = makeStyles((theme) => ({
   parameterMainContainer: {
@@ -83,7 +85,7 @@ const useStyles = makeStyles((theme) => ({
   },
   pTextStyle: {
     width: "100%",
-    margin: "0px",
+    margin: "0px"
   },
   warningStyle: {
     "& .HvWarningText-topBorder": {
@@ -155,9 +157,7 @@ const VectorGeneratorView = (props) => {
           >
             <div className={classes.parameterHolder}>{item.parameterName}</div>
             <div className={classes.parameterPreviewValuesContainer}>
-              <p className={classes.pTextStyle}>
-                {"[" + item.parameterVectorValue + "]"}
-              </p>
+              <p className = {classes.pTextStyle} dangerouslySetInnerHTML={{__html: sanitize(replaceNulltoItalic(`[ ${item.parameterVectorValue} ]`))}}/>
             </div>
           </div>
         </>

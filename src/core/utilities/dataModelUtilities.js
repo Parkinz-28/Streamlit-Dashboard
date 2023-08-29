@@ -185,7 +185,7 @@ export const hasCommaOrSemiColon = (input) => {
   const isVectorGenerated = item.isVectorGenerated;
 
   const isNullInVectorValue = (input, isVectorGenerated) => {
-    if ((input === 'null' || input === '--') && isVectorGenerated) {
+    if ((input === EMPTY_VAL) && isVectorGenerated) {
       return false;
     }
     return true;
@@ -426,4 +426,17 @@ export const setPropValue = (obj, path, value) => {
   }
   const parts = path.split('.');
   return getProperty(obj, parts, value);
+}
+
+/**
+ * 
+ * @param {* } label 
+ * @returns convert label in italic form and return
+ */
+export const replaceNulltoItalic = (label)=>{
+  if(label.includes(EMPTY_VAL)){
+    return label.replace(/null/g, '<i>null</i>');
+  }else{
+    return label
+  }
 }

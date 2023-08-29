@@ -292,7 +292,7 @@ const useComputingTaskControlPanel = (props) => {
       let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(responseData?.in_metadata?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME]));
       Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
         const parameterValues = vectorGeneratorSourceCopy[key]?.values;
-        vectorGeneratorSourceCopy[key].values = resolveParamValues(parameterValues,responseData?.in_metadata.aliases).map((value) => ((value === "--" || value === null)? "null" : value));
+        vectorGeneratorSourceCopy[key].values = resolveParamValues(parameterValues,responseData?.in_metadata.aliases).map((value) => ((value === EMPTY_VAL || value === null)? EMPTY_VAL : value));
       });;
       const generatedVectorValues = getParameterVectors(vectorGeneratorSourceCopy)
       generatedVectorValues.forEach((key)=>(

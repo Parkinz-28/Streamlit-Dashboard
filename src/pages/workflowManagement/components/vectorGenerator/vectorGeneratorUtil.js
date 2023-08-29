@@ -1,4 +1,4 @@
-import { TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END } from "core/constants";
+import { TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL } from "core/constants";
 
 export const getFilteredParameters = (taskParameters, existingParameters) => {
   const Names = Object.keys(existingParameters);
@@ -88,7 +88,7 @@ export const getParameterVectors = (source) => {
   })
 
   const vectorGenerator = Object.values(removeDuplicateNulls).filter((param) => param.length > 0).map((val) => {
-    return val.toString() === '--' ? 'null' : val
+    return val;
   })
 
   let prameterVectors = getParameterVectorValues(vectorGenerator);
@@ -148,7 +148,7 @@ export const isValidForm = (formErrors) => {
 
 export const getParameterErrorIfAny = (parameterValues) => {
   const anyBlanks = parameterValues?.find((param) => param === '');
-  const isNotNumber = parameterValues?.filter((param) => !param.includes('--'))
+  const isNotNumber = parameterValues?.filter((param) => !param.includes(EMPTY_VAL))
     .filter((param) => isNaN(param))
     .filter((param) => !param.includes(ALIAS_START))
 
@@ -294,12 +294,12 @@ export const resolveAlias = (input, aliases, displayNull = false) => {
     if (input?.includes(ALIAS_START)) {
       const bindingKey = extractAliasKey(input);
       const inputValue = aliases?.[bindingKey]?.sourceValue;
-      if ((inputValue === '' || inputValue === '--') && displayNull) return 'null';
-      return inputValue === '' ? '--' : inputValue
+      if ((inputValue === '' || inputValue === EMPTY_VAL) && displayNull) return EMPTY_VAL;
+      return inputValue === '' ? EMPTY_VAL : inputValue
     }
   }
   if (typeof input === "object") {
-    return "null"
+    return EMPTY_VAL
   }
 
   return input;
