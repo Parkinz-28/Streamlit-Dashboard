@@ -134,7 +134,7 @@ const useStyles = makeStyles((theme) => ({
     pointerEvents: "none",
     opacity: 0.5,
   },
-  btn: {
+  defaultFilterColor: {
     "& .HvCheckBox-container:hover": {
       borderRadius: "15px",
       paddingLeft: "0px",
@@ -153,7 +153,7 @@ const useStyles = makeStyles((theme) => ({
       transition: "none"
     }
   },
-  btnColor: {
+  FilterColor: {
     backgroundColor: `${theme.hv.palette.accent.acce1}`,
     borderRadius: "15px",
     "& .HvCheckBox-container:hover": {
@@ -176,6 +176,12 @@ const useStyles = makeStyles((theme) => ({
       transition: "none",
     },
   },
+  filterContainer:{
+    display: "flex"
+  },
+  filterButton:{
+    paddingRight: "4px"
+  }
 }));
 
 const WorkspaceDrawer = (props) => {
@@ -192,8 +198,8 @@ const WorkspaceDrawer = (props) => {
     setTooltipVisibility,
     isExpand,
     accordionChange,
-    symAsymButton,
-    symAsym,
+    symmetricalAsymmtricalButton,
+    symmetricalAsymmtrical,
   } = useWorkSpaceDrawer(props);
   const aggregatorNode = props?.nodes?.filter((item) => {
     return item?.data?.taskType === AGGREGATOR[1];
@@ -240,15 +246,15 @@ const WorkspaceDrawer = (props) => {
                 setSearchFilter(e.target.value);
               }}
             /> */}
-            <div style={{ display: "flex" }}>
+            <div className={classes.filterContainer}>
             {Object.keys(resourceData).length !== 0 &&              
               Object.values(resourceData.fn_get_list_of_filters).map((data)=>
             (  
-              <div style={{paddingRight: "4px"}}>
+              <div className={classes.filterButton}>
               <HvCheckBox
                   label={data?.filter_type}
-                  className={`${Array.isArray(symAsym) && symAsym.find(sym => data?.filter_type.includes(sym)) === data?.filter_type ? classes.btnColor : classes.btn}`}
-                  onClick={(e) => { symAsymButton(e,data?.filter_type)
+                  className={`${Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical.find(sym => data?.filter_type.includes(sym)) === data?.filter_type ? classes.FilterColor : classes.defaultFilterColor}`}
+                  onClick={(e) => { symmetricalAsymmtricalButton(e,data?.filter_type)
                   }}
                 />
               </div>
@@ -278,15 +284,15 @@ const WorkspaceDrawer = (props) => {
                         {data?.tasks?.length !== 0 ? (
                           data?.tasks
                             ?.filter((insideData) => {
-                              if(Array.isArray(symAsym) && symAsym.every(item => item === undefined)){
+                              if(Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical.every(item => item === undefined)){
                                 return insideData
                               }
                              else if(Array.isArray(insideData.filter_type)){
                                if (
-                                  (Array.isArray(symAsym)) ||
+                                  (Array.isArray(symmetricalAsymmtrical)) ||
                                   insideData?.filter_type === null
                                 ) {
-                                if(symAsym.some(value => insideData.filter_type.includes(value))){
+                                if(symmetricalAsymmtrical.some(value => insideData.filter_type.includes(value))){
                                   return insideData;
                                 }
                               }} else

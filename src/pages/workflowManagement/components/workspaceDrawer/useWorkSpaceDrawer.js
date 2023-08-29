@@ -2,18 +2,17 @@ import { useState,useEffect } from "react";
 import { useSelector } from 'react-redux';
 import { useQuery } from "@apollo/client";
 
-import { GET_RESOURCE_BY_STUDYID,GET_UNIQUE_FILTERED_LIST } from "core/services/dataService/workSpace/queries";
+import { GET_RESOURCE_BY_STUDYID } from "core/services/dataService/workSpace/queries";
 
 const useWorkSpaceDrawer = (props) => {
   const [tooltipVisibility, setTooltipVisibility] = useState(true);
   const [isExpand,setIsExpand] = useState({})
+  const [symmetricalAsymmtrical,setSymmetricalAsymmtrical] = useState()
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
-  const [symAsym,setSymAsym] = useState()
   const {
     loading: resourceLoading,
-    error: resourceError,
     data: resourceData = {},
   } = useQuery(GET_RESOURCE_BY_STUDYID, {
     variables: {
@@ -37,6 +36,10 @@ const useWorkSpaceDrawer = (props) => {
       [dataName]: !prevState[dataName],
     }));
   };
+  useEffect(()=>{
+    let data = symmetricalAsymmtricalData()
+    setSymmetricalAsymmtrical(data)  
+  },[resourceData.fn_get_list_of_filters])
 
   const handleCloseDrawer = () => {
     props.setOpenDrawer(false);
@@ -55,7 +58,7 @@ const useWorkSpaceDrawer = (props) => {
   const handleDragEnd = () => {
     setTooltipVisibility(false);
   };
-  const symDataAsym =()=>{
+  const symmetricalAsymmtricalData =()=>{
     const allData = resourceData.fn_get_list_of_filters
     let filtData = allData?.map((data) => {
       if (data!==null && JSON.parse(localStorage?.getItem(`${data.filter_type}${workSpaceSliceInfo.workSpaceId}`))?.state === "true" ) {
@@ -64,25 +67,17 @@ const useWorkSpaceDrawer = (props) => {
     })
     return filtData;
   }
- const symAsymButton = (e,btnName) =>{
-
+ const symmetricalAsymmtricalButton = (e,btnName) =>{
   let allSelectedParameter = []
-
   const identifyState = JSON.parse(localStorage.getItem(`${btnName}${workSpaceSliceInfo.workSpaceId}`))
-
   if(identifyState && identifyState.btnName === btnName && identifyState.state === "true"){
     localStorage.setItem(`${btnName}${workSpaceSliceInfo.workSpaceId}`,JSON.stringify({btnName,state:"false"}))
   }else localStorage.setItem(`${btnName}${workSpaceSliceInfo.workSpaceId}`,JSON.stringify({btnName,state:"true"}))
-
-  allSelectedParameter = symDataAsym()
-
-   setSymAsym(allSelectedParameter)
- }
- useEffect(()=>{
-  let data = symDataAsym()
-  setSymAsym(data)
   
-},[resourceData.fn_get_list_of_filters])
+  allSelectedParameter = symmetricalAsymmtricalData()
+  setSymmetricalAsymmtrical(allSelectedParameter)
+ }
+
 
   return {
     handleCloseDrawer,
@@ -94,8 +89,8 @@ const useWorkSpaceDrawer = (props) => {
     setTooltipVisibility,
     isExpand,
     accordionChange,
-    symAsymButton,
-    symAsym
+    symmetricalAsymmtricalButton,
+    symmetricalAsymmtrical
   };
 };
 export default useWorkSpaceDrawer;
