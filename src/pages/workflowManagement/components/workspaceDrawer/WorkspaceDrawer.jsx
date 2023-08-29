@@ -13,6 +13,7 @@ import {
   HvTypography,
   HvContainer,
   HvTooltip,
+  HvCheckBox,
 } from "@hitachivantara/uikit-react-core";
 
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
@@ -105,8 +106,8 @@ const useStyles = makeStyles((theme) => ({
     "& .HvPanel-root": {
       padding: "12px",
     },
-    userSelect:"none",
-    WebkitUserSelect: 'none',
+    userSelect: "none",
+    WebkitUserSelect: "none",
   },
   drawerContent: {
     padding: 0,
@@ -133,6 +134,54 @@ const useStyles = makeStyles((theme) => ({
     pointerEvents: "none",
     opacity: 0.5,
   },
+  defaultFilterColor: {
+    "& .HvCheckBox-container:hover": {
+      borderRadius: "15px",
+      paddingLeft: "0px",
+    },
+    "& .HvIconBase-s": {
+      width: "0px",
+    },
+    "& .HvCheckBox-label": {
+      padding: "0px 6px 0px 6px",
+      lineHeight: "27px",
+      fontSize: "15px",
+      border: ` 2px solid ${theme.hv.palette.accent.acce9}`,
+      borderRadius: "15px",
+    },
+    "& .HvCheckBox-container":{
+      transition: "none"
+    }
+  },
+  FilterColor: {
+    backgroundColor: `${theme.hv.palette.accent.acce1}`,
+    borderRadius: "15px",
+    "& .HvCheckBox-container:hover": {
+      backgroundColor: `${theme.hv.palette.accent.acce1}`,
+      borderRadius: "15px",
+      paddingLeft: "0px",
+    },
+    "& .HvIconBase-s": {
+      width: "0px",
+    },
+    "& .HvCheckBox-label": {
+      padding: "0px 6px 0px 6px",
+      lineHeight: "28px",
+      fontSize: "15px",
+      color: "white",
+      border: `2px solid ${theme.hv.palette.accent.acce1}`,
+      borderRadius: "15px",
+    },
+    "& .HvCheckBox-container": {
+      transition: "none",
+    },
+  },
+  filterContainer:{
+    display: "flex"
+  },
+  filterButton:{
+    paddingRight: "4px"
+  }
 }));
 
 const WorkspaceDrawer = (props) => {
@@ -147,8 +196,10 @@ const WorkspaceDrawer = (props) => {
     handleDragEnd,
     tooltipVisibility,
     setTooltipVisibility,
-    setSearchFilter,
-    searchFilter,
+    isExpand,
+    accordionChange,
+    symmetricalAsymmtricalButton,
+    symmetricalAsymmtrical,
   } = useWorkSpaceDrawer(props);
   const aggregatorNode = props?.nodes?.filter((item) => {
     return item?.data?.taskType === AGGREGATOR[1];
@@ -156,7 +207,6 @@ const WorkspaceDrawer = (props) => {
   const integratorNode = props?.nodes?.filter((item) => {
     return item?.data?.taskType === INTEGRATOR[1];
   });
-
   return (
     <aside className={classes.panelStyle}>
       <HvPanel className={classes.panelStyle}>
@@ -186,8 +236,8 @@ const WorkspaceDrawer = (props) => {
               </HvTooltip>
             </div>
             {/* Hiding the search box and it
-            it will used in feature.
-            <HvInput
+            it will used in feature. 
+             <HvInput
               className={appStyles.inputDefaultStyle}
               type="search"
               aria-label="Select country"
@@ -196,8 +246,24 @@ const WorkspaceDrawer = (props) => {
                 setSearchFilter(e.target.value);
               }}
             /> */}
+            <div className={classes.filterContainer}>
+            {Object.keys(resourceData).length !== 0 &&              
+              Object.values(resourceData.fn_get_list_of_filters).map((data)=>
+            (  
+              <div className={classes.filterButton}>
+              <HvCheckBox
+                  label={data?.filter_type}
+                  className={`${Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical.find(sym => data?.filter_type.includes(sym)) === data?.filter_type ? classes.FilterColor : classes.defaultFilterColor}`}
+                  onClick={(e) => { symmetricalAsymmtricalButton(e,data?.filter_type)
+                  }}
+                />
+              </div>
+           )
+            )}
+            </div>
+         
             <HvContainer className={classes.drawerContent}>
-              {Object.keys(resourceData).length !== 0 &&
+              {Object.keys(resourceData).length !== 0 &&              
                 Object.values(resourceData.view_study_groups).map(
                   (data, index) => (
                     <HvAccordion
@@ -205,7 +271,10 @@ const WorkspaceDrawer = (props) => {
                       label={data?.name}
                       headingLevel={3}
                       className={classes.accodionStyle}
-                      defaultExpanded={true}
+                      onChange={() => {
+                      accordionChange(data?.name)
+                      }}
+                      expanded={ isExpand !== undefined && isExpand[data?.name] === true ? false :true}                     
                     >
                       <HvListContainer
                         interactive
@@ -215,21 +284,19 @@ const WorkspaceDrawer = (props) => {
                         {data?.tasks?.length !== 0 ? (
                           data?.tasks
                             ?.filter((insideData) => {
-                              if (
-                                searchFilter !== "" &&
-                                searchFilter !== null &&
-                                searchFilter !== undefined
-                              ) {
-                                if (
-                                  insideData?.task_name
-                                    ?.toLowerCase()
-                                    .includes(searchFilter.toLowerCase())
+                              if(Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical.every(item => item === undefined)){
+                                return insideData
+                              }
+                             else if(Array.isArray(insideData.filter_type)){
+                               if (
+                                  (Array.isArray(symmetricalAsymmtrical)) ||
+                                  insideData?.filter_type === null
                                 ) {
+                                if(symmetricalAsymmtrical.some(value => insideData.filter_type.includes(value))){
                                   return insideData;
                                 }
-                              } else {
-                                return insideData;
-                              }
+                              }} else
+                              return insideData;
                             })
                             .map((insideData) => (
                               <>
