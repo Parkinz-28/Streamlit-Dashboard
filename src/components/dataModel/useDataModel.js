@@ -344,6 +344,7 @@ const useDataModel = (props) => {
 
   const updateBindingDataInJson = (path, key, value, isEmpty = false, isUpdateDropdown = false) => {
     updateModelDataJson(path, key, value, modelData, isUpdateDropdown);
+    if(!isUpdateDropdown){
     let key1 = path[0];
     let key2 = path[1];
     let rules = modelData[key1][key2]?.value?.validation_rules;
@@ -365,6 +366,7 @@ const useDataModel = (props) => {
     setPageErrorNodes(pageErrorNodes);
     props.setErrorCounter(pageErrorNodes.length);
     props.setShowError(pageErrorNodes.length ? true : false);
+  }
   };
 
   const hasBinding = (item) => {
