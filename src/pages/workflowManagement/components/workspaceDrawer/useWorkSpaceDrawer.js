@@ -25,7 +25,10 @@ const useWorkSpaceDrawer = (props) => {
     if(dataExpand){
       setIsExpand(dataExpand);
     }else setIsExpand({})
-  },[])
+    let data = symmetricalAsymmtricalData()
+    setSymmetricalAsymmtrical(data) 
+  },[resourceData.fn_get_list_of_filters])
+
   useEffect(()=>{
     localStorage.setItem(`isExpand${workSpaceSliceInfo.workSpaceId}`,JSON.stringify(isExpand)); 
   },[isExpand])
@@ -36,10 +39,6 @@ const useWorkSpaceDrawer = (props) => {
       [dataName]: !prevState[dataName],
     }));
   };
-  useEffect(()=>{
-    let data = symmetricalAsymmtricalData()
-    setSymmetricalAsymmtrical(data)  
-  },[resourceData.fn_get_list_of_filters])
 
   const handleCloseDrawer = () => {
     props.setOpenDrawer(false);
@@ -58,21 +57,25 @@ const useWorkSpaceDrawer = (props) => {
   const handleDragEnd = () => {
     setTooltipVisibility(false);
   };
+
+  //Getting all data of filter type data
   const symmetricalAsymmtricalData =()=>{
     const allData = resourceData.fn_get_list_of_filters
     let filtData = allData?.map((data) => {
       if (data!==null && JSON.parse(localStorage?.getItem(`${data.filter_type}${workSpaceSliceInfo.workSpaceId}`))?.state === "true" ) {
-        return (JSON.parse(localStorage.getItem(`${data.filter_type}${workSpaceSliceInfo.workSpaceId}`)).btnName)
+        return (JSON.parse(localStorage.getItem(`${data.filter_type}${workSpaceSliceInfo.workSpaceId}`)).name)
       }
     })
     return filtData;
   }
- const symmetricalAsymmtricalButton = (e,btnName) =>{
+
+// set and get data from localStorage for filter
+ const symmetricalAsymmtricalButton = (e,name) =>{
   let allSelectedParameter = []
-  const identifyState = JSON.parse(localStorage.getItem(`${btnName}${workSpaceSliceInfo.workSpaceId}`))
-  if(identifyState && identifyState.btnName === btnName && identifyState.state === "true"){
-    localStorage.setItem(`${btnName}${workSpaceSliceInfo.workSpaceId}`,JSON.stringify({btnName,state:"false"}))
-  }else localStorage.setItem(`${btnName}${workSpaceSliceInfo.workSpaceId}`,JSON.stringify({btnName,state:"true"}))
+  const identifyState = JSON.parse(localStorage.getItem(`${name}${workSpaceSliceInfo.workSpaceId}`))
+  if(identifyState && identifyState.name === name && identifyState.state === "true"){
+    localStorage.setItem(`${name}${workSpaceSliceInfo.workSpaceId}`,JSON.stringify({name,state:"false"}))
+  }else localStorage.setItem(`${name}${workSpaceSliceInfo.workSpaceId}`,JSON.stringify({name,state:"true"}))
   
   allSelectedParameter = symmetricalAsymmtricalData()
   setSymmetricalAsymmtrical(allSelectedParameter)

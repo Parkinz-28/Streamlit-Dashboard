@@ -271,7 +271,7 @@ const WorkspaceDrawer = (props) => {
                       label={data?.name}
                       headingLevel={3}
                       className={classes.accodionStyle}
-                      onChange={(event) => {
+                      onChange={() => {
                       accordionChange(data?.name)
                       }}
                       expanded={ isExpand !== undefined && isExpand[data?.name] === true ? false :true}                     
