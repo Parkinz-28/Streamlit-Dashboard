@@ -22,11 +22,11 @@ const useWorkSpaceDrawer = (props) => {
    
   useEffect(()=>{
     const dataExpand = JSON.parse(localStorage.getItem(`isExpand${workSpaceSliceInfo.workSpaceId}`));
+    let data = symmetricalAsymmtricalData()
+    setSymmetricalAsymmtrical(data) 
     if(dataExpand){
       setIsExpand(dataExpand);
     }else setIsExpand({})
-    let data = symmetricalAsymmtricalData()
-    setSymmetricalAsymmtrical(data) 
   },[resourceData.fn_get_list_of_filters])
 
   useEffect(()=>{
