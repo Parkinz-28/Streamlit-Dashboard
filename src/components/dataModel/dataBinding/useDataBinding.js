@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 
 import { GET_INTEGRATOR_DATA, GET_EDIT_TASK_DETAILS } from "core/services/dataService/workSpace/queries";
-import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, COMPLEX, MMT_TASKID,  BOUNDDATAMSG, AGGREGATOR } from "core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, COMPLEX, MMT_TASKID, AGGREGATOR } from "core/constants";
 import { createParametersForBinding } from "core/utilities/dataModelUtilities";
 import { INFINITY, TARGET_UNIT_DEFAULT_VALUE,SIPL,LIPL } from 'core/constants';
 import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
@@ -22,7 +22,7 @@ const useDataBinding = (props) => {
   const [paramValue, setParamValue] = useState("");
   const [getEditTaskDetails, {loading }] = useLazyQuery(GET_EDIT_TASK_DETAILS, { fetchPolicy: 'no-cache' });
   const [output, setOutput] = useState({});
-  const [targetValue, setTargetValue] = useState(BOUNDDATAMSG);
+  const [targetValue, setTargetValue] = useState(EMPTY_VAL);
   const [sourceTargetUnit, setSourceTargetUnit] = useState(false);
   const [unitTargetValue, setUnitTargetValue] = useState(1);
   const [operator, setOperator] = useState('*');
@@ -39,21 +39,12 @@ const useDataBinding = (props) => {
   const [getIntegratorDetails, { loading: resourceIntLoading }] = useLazyQuery(GET_INTEGRATOR_DATA, { fetchPolicy: 'no-cache' });
   const [isTaskLoading, setIsTaskLoading] = useState(false);
   const [isParamDropDownOpen, setIsParamDropDownOpen] = useState(false);
-  let getInitalNodes = workSpaceSliceInfo?.reactFlowInstance?.getNodes();
 
-  const integratorType =getInitalNodes?.find((item)=> { if(item?.type === "integrator"){
-    return item?.data?.current_status;
-  }})
- // const feature = props
-//  console.log(props?.dataBindingNodes?.find((item)=> item?.))
-//   console.log(integratorType?.data?.current_status,'......')
- const getNodeStatus = (nodesStatus) => { 
-  console.log(nodesStatus?.type,',,,') 
-    if(nodesStatus?.type === "integrator"){
-      return integratorType?.data?.current_status;
-    }
-    else{ return nodesStatus?.data?.current_status;}
-  }
+const getNodeStatus = (nodesStatus) => {
+  if(nodesStatus.type === "integrator"){
+    return getCanvasDetails.studyStatus;
+  }else{ return nodesStatus?.data?.current_status;}
+}
 
   const nodeDetails = props?.nodes?.map((item) => item.data);
   function filterData(taskType, studyId) {
@@ -143,10 +134,10 @@ const useDataBinding = (props) => {
       return Object.entries(outputData)
         .filter((data) => data[0] === searchingKey)
         .map((data) => ({
-          label: `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${
+          label: `${data[0]} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${
             data[1].guiunit ? data[1].guiunit : ""
           })`,
-          value: `${data[1].displayName} (${data[1].VALUE ? data[1].VALUE : "--"} ${
+          value: `${data[1].displayName} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${
             data[1].guiunit ? data[1].guiunit : ""
           })`,
           value_type: data[1].value_type,
@@ -155,10 +146,10 @@ const useDataBinding = (props) => {
       return Object.entries(outputData)
         .filter((data) => data[0] === title)
         .map((data) => ({
-          label: `${data[0]} (${data[1].VALUE ? data[1].VALUE : "--"} ${
+          label: `${data[0]} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${
             data[1].guiunit ? data[1].guiunit : ""
           })`,
-          value: `${data[1].displayName} (${data[1].VALUE ? data[1].VALUE : "--"} ${
+          value: `${data[1].displayName} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${
             data[1].guiunit ? data[1].guiunit : ""
           })`,
           value_type: data[1].value_type,
@@ -172,8 +163,8 @@ const useDataBinding = (props) => {
     const [paramkey, paramValue] = Object.entries(outputData).find(([key]) => key === props?.taskParamValue?.task_value)
     if (paramkey != undefined && paramValue != undefined) {
       const finalParam = [{
-        label: `${paramValue.displayName} (${paramValue.VALUE?.toString().length > 0 ? paramValue.VALUE : "--"} ${paramValue.guiunit ? paramValue.guiunit : ""})`,
-        value: `${paramkey} (${paramValue.VALUE?.toString().length > 0 ? paramValue.VALUE : "--"} ${paramValue.guiunit ? paramValue.guiunit : ""})`,
+        label: `${paramValue.displayName} (${paramValue.VALUE?.toString().length > 0 ? paramValue.VALUE : EMPTY_VAL} ${paramValue.guiunit ? paramValue.guiunit : ""})`,
+        value: `${paramkey} (${paramValue.VALUE?.toString().length > 0 ? paramValue.VALUE : EMPTY_VAL} ${paramValue.guiunit ? paramValue.guiunit : ""})`,
         value_type: paramValue.value_type,
         selected: false,
         disabled: paramValue.value_type === COMPLEX ? true : false,
@@ -209,8 +200,8 @@ const useDataBinding = (props) => {
         Object.entries(outputData).forEach((data) => {
           if (data[1]?.value_type) {
             result.push({ 
-              "label": `${selectedTaskDetails?.taskId === MMT_TASKID ? (data[0]?.startsWith(mmtKey[0]) ? `${mmtKey[0]}-${data[1].displayName}` :  `${mmtKey[1]}-${data[1].displayName}`) : data[1].displayName} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${(!props.isMMT && data[1].guiunit) ? data[1].guiunit : ""})`,  
-              "value": `${data[0]}  (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
+              "label": `${selectedTaskDetails?.taskId === MMT_TASKID ? (data[0]?.startsWith(mmtKey[0]) ? `${mmtKey[0]}-${data[1].displayName}` :  `${mmtKey[1]}-${data[1].displayName}`) : data[1].displayName} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : EMPTY_VAL} ${(!props.isMMT && data[1].guiunit) ? data[1].guiunit : ""})`,  
+              "value": `${data[0]}  (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""})`,
               "value_type": data[1].value_type 
             });
           }
@@ -220,7 +211,7 @@ const useDataBinding = (props) => {
           const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
           let sourceVal;
           if(aliasesData?.sourceValue === "" || aliasesData?.sourceValue === null){
-            sourceVal = "--";
+            sourceVal = EMPTY_VAL;
           }else {
             sourceVal = aliasesData?.sourceValue;
           }
@@ -304,8 +295,8 @@ const useDataBinding = (props) => {
                   break;
                 default: result = Object.entries(outputData).map((data) => {
                   return {
-                    label: `${selectedTaskDetails?.taskId === MMT_TASKID ? (data[0]?.startsWith(mmtKey[0]) ? `${mmtKey[0]}-${data[1].displayName}` :  `${mmtKey[1]}-${data[1].displayName}`) : data[1].displayName} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : "--"} ${(!props.isMMT && data[1].guiunit) ? data[1].guiunit : ""})`,
-                    value: `${data[0]} (${data[1].VALUE?.toString().length > 0 ? data[1].VALUE : "--"} ${data[1].guiunit ? data[1].guiunit : ""})`,
+                    label: `${selectedTaskDetails?.taskId === MMT_TASKID ? (data[0]?.startsWith(mmtKey[0]) ? `${mmtKey[0]}-${data[1].displayName}` :  `${mmtKey[1]}-${data[1].displayName}`) : data[1].displayName} (${data[1].VALUE?.toString().length > 0  ? data[1].VALUE : EMPTY_VAL} ${(!props.isMMT && data[1].guiunit) ? data[1].guiunit : ""})`,
+                    value: `${data[0]} (${data[1].VALUE?.toString().length > 0 ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""})`,
                     value_type: data[1].value_type,
                     selected: false,
                     disabled: data[1].value_type === COMPLEX ? true : false,
@@ -318,7 +309,7 @@ const useDataBinding = (props) => {
                 const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
                 let sourceVal;
                 if(aliasesData?.sourceValue === "" || aliasesData?.sourceValue === null){
-                  sourceVal = "--";
+                  sourceVal = EMPTY_VAL.italics();
                 }else {
                   sourceVal = aliasesData?.sourceValue;
                 }
@@ -357,7 +348,7 @@ const useDataBinding = (props) => {
               setIsTaskLoading(false);
           }).catch(err => {
             setParamValue("");
-            setTargetValue(BOUNDDATAMSG);
+            setTargetValue(EMPTY_VAL.italics());
             setIsTaskLoading(false);
           });
         }
@@ -365,7 +356,7 @@ const useDataBinding = (props) => {
     }
     if (paramValue !== "" && isEditBinding !== 1) {
       setParamValue("");
-      setTargetValue(BOUNDDATAMSG);
+      setTargetValue(EMPTY_VAL);
       setSuggestionParamList([]);
     }
   }, [taskValue]);
@@ -375,7 +366,7 @@ const useDataBinding = (props) => {
     if (paramValue) {
       const pVal = paramValue?.split("(")[0]?.trim();
       if (pVal === "") {
-        setTargetValue(BOUNDDATAMSG);
+        setTargetValue(EMPTY_VAL);
         setUnitTargetValue(1);
       };
       if (output.hasOwnProperty(pVal)) {
@@ -400,7 +391,7 @@ const useDataBinding = (props) => {
         setUnitTargetValue(1);
       };
     } else {
-      setTargetValue(BOUNDDATAMSG)
+      setTargetValue(EMPTY_VAL)
       setUnitTargetValue(1);
     };
   }, [paramValue, targetUnit]);
@@ -450,14 +441,14 @@ const useDataBinding = (props) => {
       getCanvasDetails.createEdgesFunction(sourceNodeId)
       props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
     }
-    console.log(matches,'matches')
-    console.log(selectedSourceNode,sourceNodeId,'selectedSourceNode')
   };
 
   const clearAllClickHandler = () => {
     setTaskValue("");
     setSuggestionParamList([]);
-    setTargetValue(BOUNDDATAMSG);
+    setTargetValue(EMPTY_VAL);
+    setValue(BIND_PARAM, "");
+    setValue(BIND_TASK, "");
   };
 
   const toggleCheck = (e, open) => {

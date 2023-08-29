@@ -20,23 +20,23 @@ import { Controller } from "react-hook-form";
 import useDataBinding from "./useDataBinding";
 import { ICONS } from "assets/icons/icons";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
-import {
+import { 
   BIND_TASK,
   BIND_PARAM,
   BIND_VALUE,
   EMPTY_VAL,
   MMT_TASKID,
-  BOUNDDATAMSG,
   COMPLEX,
   MAX_TASK_DESCRIPTION_LENGTH,
   MAX_TASK_NAME,
   MAX_TASK_LENGTH
 } from "core/constants";
 import { Close } from "@hitachivantara/uikit-react-icons";
-import { integratorStatus, taskNodeTypes } from "core/enums";
-import { taskExecutionStatus } from "core/enums";
+import { integratorStatus, taskNodeTypes, taskExecutionStatus } from "core/enums";
 import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
 import { RemoveParenthesesAndInside } from "core/utilities/regex";
+import {replaceNulltoItalic} from "core/utilities/dataModelUtilities";
+import { sanitize } from 'dompurify';
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -83,38 +83,25 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   newTargetValueBeforeBind: {
-    paddingLeft: "10px",
     userSelect: "none",
-    "& .HvBaseInput-inputRoot": {
-      paddingLeft: "8px",
-      width: "277px",
-      border:`1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      background: `${theme.hv.palette.accent.acce7}`,
-    },
-    "& .HvBaseInput-input": {
-      textAlign: "right",
-      color: `${theme.hv.palette.atmosphere.atmo5}`,
-    },
-    "& .HvBaseInput-inputRootFocused": {
-      boxShadow: "none",
-    },
+    margin: 8,
+    padding: 8,
+    width: 277,
+    border:`1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    background: `${theme.hv.palette.accent.acce7}`,
+    color: `${theme.hv.palette.atmosphere.atmo5}`,
+    textAlign: "right",
+    fontWeight: 600,
   },
   newTargetValueAfterBind: {
-    paddingLeft: "10px",
     userSelect: "none",
-    "& .HvBaseInput-inputRoot": {
-      paddingLeft: "8px",
-      width: "277px",
-      backgroundColor: `${theme.hv.palette.semantic.sema7}`,
-    },
-    "& .HvBaseInput-input": {
-      textAlign: "right",
-      marginRight: 0,
-      color: `${theme.hv.palette.atmosphere.atmo5}`,
-    },
-    "& .HvBaseInput-inputRootFocused": {
-      boxShadow: "none",
-    },
+    paddingLeft: 8,
+    width: 277,
+    backgroundColor: `${theme.hv.palette.semantic.sema7}`,
+    color: `${theme.hv.palette.atmosphere.atmo5}`,
+    textAlign: "right",
+    marginRight: 0,
+    fontWeight: "600"
   },
   warningMsgPosition: {
     display: "flex",
@@ -163,20 +150,11 @@ const useStyles = makeStyles((theme) => ({
     width: "277px",
   },
   valueBox: {
-    width: "200px",
-    paddingLeft: "12px",
-    "& .HvBaseInput-inputRoot": {
-      paddingLeft: "8px",
-      width: "260px",
-      fontWeight: "600"
-    },
-    "& .HvBaseInput-input": {
-      textAlign: "right",
-      color: `${theme.hv.palette.atmosphere.atmo5}`,
-    },
-    "& .HvBaseInput-inputRootFocused": {
-      boxShadow: "none",
-    },
+    textAlign: "right",
+    color: `${theme.hv.palette.atmosphere.atmo5}`,
+    paddingLeft: "8px",
+    width: "260px",
+    fontWeight: "600"
   },
   labelParameter: {
     padding: "12px 0px 6px 2px",
@@ -247,6 +225,9 @@ const useStyles = makeStyles((theme) => ({
   },
   taskInputLabel: {
     padding: "4px 0px 5px 4px",
+    overflow: 'hidden',
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap"
   },
   parameaterInputLabel: {
     width: "200px",
@@ -260,6 +241,9 @@ const useStyles = makeStyles((theme) => ({
      maxHeight: '200px',
      overflowY: 'auto',
     }
+  },
+  disablingText: {
+    opacity: 0.4
   },
   targetContener: {
     border: ` 2px solid ${theme.hv.palette.accent.acce9}`,
@@ -311,6 +295,7 @@ targetunit:{
   color: `${theme.hv.palette.atmosphere.atmo5}`,
 },
 targetAfterBindUnit:{
+  marginRight: 0,
   "& .HvBaseInput-input": {
   marginRight: 0,
   }
@@ -343,7 +328,7 @@ const DataBindingView = (props) => {
     loading,
     resourceIntLoading,
     filterData1,
-    filterData2,
+    filterData2
   } = useDataBinding(props);
 
   const TaskControlIcon = ({ Status, label, type, disabledTask }) => {
@@ -376,9 +361,14 @@ const DataBindingView = (props) => {
               />
             }
           </span>
-          <HvTypography className={classes.taskInputLabel}>
-            {label}
+          <HvTooltip 
+              title={label.length >= MAX_TASK_NAME &&   <div className={classes.tooltipValue}><HvTypography>{label}</HvTypography></div>}
+              classes={{popper:classes.valueTooltip}}
+          >
+          <HvTypography className={[classes.taskInputLabel]} dangerouslySetInnerHTML={{__html: sanitize(replaceNulltoItalic(label))}}>
+         
           </HvTypography>
+          </HvTooltip>
         </div>
       </div>
     );
@@ -393,8 +383,7 @@ const DataBindingView = (props) => {
               title={label.length >= MAX_TASK_NAME &&   <div className={classes.tooltipValue}><HvTypography>{label}</HvTypography></div>}
               classes={{popper:classes.valueTooltip}}
           >
-          <HvTypography className={[classes.parameaterInputLabel]}>
-          {label}
+          <HvTypography className={[classes.parameaterInputLabel]} dangerouslySetInnerHTML={{__html: sanitize(replaceNulltoItalic(label))}}>
           </HvTypography>
           </HvTooltip>
         </div>   
@@ -451,7 +440,13 @@ const suggestionParamListData = ()=>{
 }
 let taskData =props.taskLabel || filterData1[0] || filterData2[0]
 let unitTargetValue = props?.unitValue.find((item)=> item.selected === true)
-let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split(" ")[0]}` : BOUNDDATAMSG 
+
+const formateInputData = (value)=>{
+  return value.replace(/(null)/g, '<i>$1</i>');
+}
+
+const formattedValue = formateInputData(targetValue);
+const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
 
   return (
     <HvDialog
@@ -510,7 +505,6 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
                           onChange={handleTaskChange}
                           status={parseStatus(name)}
                           showSearch
-                          hasTooltips
                           statusMessage={parseStatusMessage(name)}
                         />
                       )}
@@ -530,14 +524,14 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
                           name={name}
                           placeholder={t("Select_Parameter")}
                           id={"taskParameter"}
-                          className={classes.drodownBox}
                           values={suggestionParamListData(suggestionParamList)}
                           onToggle={(e, open) => toggleCheck(e, open)}
                           onChange={handleParamChange}
                           status={parseStatus(name)}
                           showSearch
                           statusMessage={parseStatusMessage(name)}
-                          classes={{ rootList: classes.rootDropdown }}
+                          className= {`${classes.drodownBox}`}
+                          classes={{ rootList: classes.rootDropdown}}
                         />
                       )}
                     />
@@ -551,24 +545,11 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
                       className={classes.labelValue}
                     >
                     <HvTooltip classes={{popper:classes.valueTooltip}} title={targetValue.length > MAX_TASK_DESCRIPTION_LENGTH && <div className={classes.tooltipValue}><HvTypography>{targetValue}</HvTypography></div>} >
-                    <div >
-                      <Controller
-                        name={BIND_VALUE}
-                        control={control}
-                        render={({ field: { name } }) => (
-                          <HvInput
-                            id="bindValue"
-                            name={name}
-                            value={targetValue}
-                            className={classes.valueBox}
-                            status={parseStatus(name)}
-                            statusMessage={parseStatusMessage(name)}
-                            readOnly
-                          />
-                        )}
-                      />
-                        </div>
-                       </HvTooltip>                     
+                      <div 
+                          dangerouslySetInnerHTML={{__html: sanitize(formattedValue)}}  
+                          className={`${classes.valueBox}`}>
+                      </div>
+                    </HvTooltip>                     
                     </HvLabel>
                   </HvGrid>
                 </HvGrid>
@@ -576,11 +557,10 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
               <HvGrid container xs={2} spacing={0}>
                 <img
                   style={{ paddingLeft: "20px" }}
+                  alt = ""
                   src={
                     taskValue !== "" &&
-                    targetValue !== BOUNDDATAMSG &&
-                    !targetValue.includes(EMPTY_VAL) &&
-                    suggestionParamList !== []
+                    targetValue !== EMPTY_VAL 
                       ? ICONS.ATSIGNBLUECOLOR
                       : ICONS.ATSIGN
                   }
@@ -592,9 +572,7 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
                 spacing={0}
                 className={[
                   taskValue !== "" &&
-                  targetValue !== BOUNDDATAMSG &&
-                  !targetValue.includes(EMPTY_VAL) &&
-                  suggestionParamList !== []
+                  targetValue !== EMPTY_VAL 
                     ? classes.targetContenerGrid
                     : classes.backgrounColorGrid,
                 ]}
@@ -623,9 +601,7 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
                       readOnly={true}
                       className={[
                         taskValue !== "" &&
-                        targetValue !== BOUNDDATAMSG &&
-                        !targetValue.includes(EMPTY_VAL) &&
-                        suggestionParamList !== []
+                        targetValue !== EMPTY_VAL 
                           ? classes.inputBoxAfterBind
                           : classes.inputBox,
                       ]}
@@ -648,9 +624,7 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
                       readOnly={true}
                       className={[
                         taskValue !== "" &&
-                        targetValue !== BOUNDDATAMSG &&
-                        !targetValue.includes(EMPTY_VAL) &&
-                        suggestionParamList !== []
+                        targetValue !== EMPTY_VAL 
                           ? classes.inputBoxAfterBind
                           : classes.inputBox,
                       ]}
@@ -665,32 +639,14 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
                       className={classes.newLabelValue}
                     >
                       <HvTooltip classes={{popper:classes.valueTooltip}} title={targetValue.length > MAX_TASK_DESCRIPTION_LENGTH && <div className={classes.tooltipValue}><HvTypography>{`${targetValue.split(" ")[0]}`}</HvTypography></div>} >
-                    <div>
-                      <Controller
-                        name={BIND_VALUE}
-                        control={control}
-                        render={({ field: { name } }) => (
-                          <HvInput
-                            id="bindValue"
-                            name={name}
-                            value={targetValueDefault}
-                            style={{ cursor: "notAllowed" }}
-                            className={[targetValueDefault === EMPTY_VAL && props.unitValue.length !== 0 ? classes.targetAfterBindUnit : '',
-                              taskValue !== "" &&
-                              targetValue !== BOUNDDATAMSG &&
-                              !targetValue.includes(EMPTY_VAL) &&
-                              suggestionParamList !== []
-                                ? classes.newTargetValueAfterBind
-                                : classes.newTargetValueBeforeBind,
-                            ]}
-                            status={parseStatus(name)}
-                            statusMessage={parseStatusMessage(name)}
-                            endAdornment={targetValueDefault  !== BOUNDDATAMSG && props.unitValue.length !== 0 && <HvTypography className={classes.targetunit} >{unitTargetValue.label}</HvTypography>}
-                            readOnly
-                          />
-                        )}
-                      />
-                      </div>
+                        <div 
+                            dangerouslySetInnerHTML={{__html: sanitize(`${formattedTargetValue} ${props.unitValue.length !== 0 ? unitTargetValue?.label : ""}`)}}  
+                            className={`${targetValue === EMPTY_VAL && props.unitValue.length !== 0 ? classes.targetAfterBindUnit : ''}
+                            ${taskValue !== "" &&
+                            targetValue !== EMPTY_VAL 
+                              ? classes.newTargetValueAfterBind
+                              : classes.newTargetValueBeforeBind}`}> 
+                        </div>
                       </HvTooltip>
                     </HvLabel>
                   </HvGrid>
@@ -705,7 +661,7 @@ let targetValueDefault =  targetValue !== BOUNDDATAMSG ?  `${targetValue.split("
                 </div>
               )}
 
-              {targetValue === EMPTY_VAL && (
+              { targetValue === EMPTY_VAL && (
                 <div className={classes.targetValueStyle}>
                   <img src={ICONS.INFORMATION}></img>
                   <HvTypography>{t("NoValue")}</HvTypography>
