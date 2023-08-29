@@ -447,7 +447,7 @@ const formateInputData = (value)=>{
 
 const formattedValue = formateInputData(targetValue);
 const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
-
+console.log( targetValue?.includes(null),' unitTargetValue?.label')
   return (
     <HvDialog
       open={props.openDataBindingDialog}
@@ -661,7 +661,8 @@ const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
                 </div>
               )}
 
-              { targetValue === EMPTY_VAL && (
+              { taskValue !== "" &&
+                targetValue !== EMPTY_VAL && targetValue?.includes(null) && (
                 <div className={classes.targetValueStyle}>
                   <img src={ICONS.INFORMATION}></img>
                   <HvTypography>{t("NoValue")}</HvTypography>
