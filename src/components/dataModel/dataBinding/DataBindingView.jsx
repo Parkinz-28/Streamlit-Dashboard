@@ -416,18 +416,17 @@ const suggestionParamListData = () => {
     return {
       label: (
         <ParameaterControlIcon
-          label={
-            isParamDropDownOpen &&
-            paramValue !== arr?.value
-              ? arr?.value 
-              : changedValue
+           label={
+            !isParamDropDownOpen
+              ? arr?.label.replace(RemoveParenthesesAndInside, "")
+              : arr?.label
           }
           disabled={arr?.value_type}
         />
       ),
       value: arr?.value,
       value_type: arr?.value_type,
-      selected: paramValue === arr?.value,
+      selected: paramValue?.split(" ")[0] === arr?.value?.split(" ")[0],
       disabled: arr?.value_type === COMPLEX ? true : false,
     };
   });
@@ -441,7 +440,7 @@ const formateInputData = (value)=>{
 
 const formattedValue = formateInputData(targetValue);
 const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
-console.log( targetValue?.includes(null),' unitTargetValue?.label')
+
   return (
     <HvDialog
       open={props.openDataBindingDialog}
