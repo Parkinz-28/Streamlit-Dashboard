@@ -901,6 +901,7 @@ function ComputingTaskControlPanelView(props) {
           taskID={props.taskId}
           isProjectArchived={props.isProjectArchived}
           setIsDirty={props.setIsDirty}
+          isDirty={props.isDirty}
           setInputMetaData={setInputMetaData}
           inputMetaData={inputMetaData}
           modelData={modelData}

@@ -374,7 +374,7 @@
   "DISALLOWEDNAME": "Name contains forbidden pattern - start with 'From' or ending with 'Out' or contain a period '.' is disallowed.",
   "OUT": "out",
   "Success": "Success",
-  "True/False": "True/False",
+  "TrueFalse": "TrueFalse",
   "GENERAL_INPUTS": "general_inputs",
   "Arrester_Table_First_Step": "first",
   "Arrester_Table_Second_Step": "second",

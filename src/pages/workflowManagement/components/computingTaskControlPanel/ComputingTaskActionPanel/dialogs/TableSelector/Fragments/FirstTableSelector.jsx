@@ -187,7 +187,7 @@ const FirstTableSelector = (props) => {
   const appStyles = defaultAppStyles();
   const styling = useStyles();
   const dispatch = useDispatch();
-  const { taskParamValue, nodeSuggestions, closingBindingPopup, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
+  const { closingBindingPopup, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
@@ -273,9 +273,9 @@ const FirstTableSelector = (props) => {
                         category="ghost"
                         icon
                         onClick={() => bindingIconClickHandler(item)}
-                        disabled={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(props?.taskID) || item.groupKey === DCOV ? true : nodeSuggestions.length > 0 ? false : true}
+                        disabled={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(props?.taskID) || item.groupKey === DCOV ? true : props?.nodes.length > 1 ? false : true}
                         focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-                        className={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(props?.taskID) || item.groupKey === DCOV ? styling.opacityClass : nodeSuggestions.length > 0 ? null : styling.opacityClass}
+                        className={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(props?.taskID) || item.groupKey === DCOV ? styling.opacityClass : props?.nodes.length > 1 ? null : styling.opacityClass}
                       >
                         <img src={ICONS.BIND} />
                       </HvButton>) : null
@@ -352,7 +352,7 @@ const FirstTableSelector = (props) => {
           taskID={props?.taskID}
           parameterSelectionRule= {parameterFilterRuleType.ArresterDialogue}
           workspaceId={props.workspaceId}
-          nodes={nodeSuggestions}
+          nodes={props.nodes}
           setOpenDataBindingDialog={setOpenDataBindingPopup}
           openDataBindingDialog={openDataBindingPopup}
           title={bindingItemData?.groupKey}
@@ -365,7 +365,6 @@ const FirstTableSelector = (props) => {
           boundDataCallBack={boundDataCallBack}
           inputMetaData={props.inputMetaData}
           setInputMetaData={props.setInputMetaData}
-          taskParamValue={taskParamValue}
           taskLabel={props?.taskLabel}
         />
       )}
