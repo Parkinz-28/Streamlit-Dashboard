@@ -26,6 +26,9 @@ const EmptyVariableInput = (props) => {
       border: `1px solid ${theme.hv.palette.accent.acce6}`,
       borderRadius: "2px",
     },
+    btnDisplayNone: {
+      display:"none"
+    },
     textStyles: {
       fontWeight: "bold",
       fontSize: "10px",
@@ -50,8 +53,7 @@ const EmptyVariableInput = (props) => {
         id="new-variable-btn"
         startIcon={<Add color={theme.hv.palette.accent.acce8} />}
         variant="secondary"
-        className={classes.buttonStyles}
-        disabled={props.isProjectArchived || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed }
+        className={props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:classes.buttonStyles} 
         onClick={props.addVariableClickHandler}
       >
         <HvTypography variant="body" className={classes.buttonTextStyles}>
