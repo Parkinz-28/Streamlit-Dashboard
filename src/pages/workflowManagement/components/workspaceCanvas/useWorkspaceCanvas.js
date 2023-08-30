@@ -145,6 +145,10 @@ const useWorkspaceCanvas = (props) => {
   const theme = useTheme();
 
   useEffect(() => {
+    if(!panel){
+      sessionStorage.removeItem("edgesArrayAfterEdit")
+      sessionStorage.removeItem("saveEdgesArray")
+    }
     if (!isLoggingOutInfo) {
       if (isDirty || !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
         window.addEventListener("beforeunload", handleLeavePage);
@@ -154,7 +158,7 @@ const useWorkspaceCanvas = (props) => {
         window.removeEventListener("beforeunload", handleLeavePage);
       };
     }
-  }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot, isLoggingOutInfo]);
+  }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot, isLoggingOutInfo,panel]);
 
   // function to check for dirty and display popup when user tries to refresh page
   const handleLeavePage = (e) => {

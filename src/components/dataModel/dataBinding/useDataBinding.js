@@ -419,8 +419,11 @@ const getNodeStatus = (nodesStatus) => {
     const sourceNodeId = selectedSourceNode[0]?.data?.id;
 
     if (sourceNodeId !== undefined && matches?.length !== 0) {
-      getCanvasDetails.createEdgesFunction(sourceNodeId)
       props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
+      //here checking the values are valid or not for data bindning for iso ,convertor reactor, if not stop making edges 
+      if(isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL){
+        return
+      } else getCanvasDetails.createEdgesFunction(sourceNodeId)
     }
   };
 
