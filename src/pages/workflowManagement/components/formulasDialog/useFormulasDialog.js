@@ -131,7 +131,6 @@ const useFormulasDialog = (props) => {
   const [savedAliases,setSavedAliases] = useState({});
   const [showExpanded, setShowExpanded] = useState(false);
   const [previousValueID, setPreviousValueID] = useState(-1);
-  const [selectedSuggestion, setSelectedSuggestion] = useState('');
   
   useEffect(() => {
     let requiredDetails = [];
@@ -154,7 +153,6 @@ const useFormulasDialog = (props) => {
       dispatch(loadSuggestedVariables({masterVariables:res.data.master_list_variables[0].variable,suggestedVariables:res.data.predefined_variables[0].variable}))
     });
 
-    setSelectedSuggestion(props.inputMetaData?.formulas?.variables.map(item => item.name) || [])
     dispatch(
       loadInitialVariables(props.inputMetaData?.formulas?.variables || [])
     );
@@ -497,15 +495,12 @@ const useFormulasDialog = (props) => {
   const removeVariableClickHandler = (index) => {
     let formulaVariablesDuplicate = [...formulaVariables];
     formulaVariablesDuplicate.splice(index, 1);
-    let deletedValues = [...selectedSuggestion];
-    deletedValues.splice(index,1);
     const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
     deleteAlieseJsonData(ALIASES, formulaVariables[index]?.value, props.inputMetaData, deleteEdgesFunction);
     dispatch(removeVariable({ value: formulaVariablesDuplicate }));
     dispatch(
       updateDeletedVariableName([...formulaVariables].splice(index, 1).pop())
     );
-    setSelectedSuggestion(deletedValues)
     verifyAllInputs(formulaVariablesDuplicate);
     setShowExpanded(false);
     props.setIsDirty(true);
@@ -678,7 +673,6 @@ const useFormulasDialog = (props) => {
 
   // function to handle on click of a suggestion list of variable input
   const handleSelectedVariableSelection = (val, index) => {
-    setSelectedSuggestion([...selectedSuggestion, val.label])
     dispatch(updateVariable({ Name:val.label, index }));
     autoBindingForVariables(val.label, index)
     let formulaVariablesCopy = JSON.parse(JSON.stringify(formulaVariables))
@@ -847,7 +841,6 @@ const useFormulasDialog = (props) => {
     setSourceNodeName("");
     setBoundedPath("");
     setUnitValue([]);
-    // setIsFormulaBinding(false);
   };
 
   const evaluateClickHandler = () => {
@@ -908,7 +901,6 @@ const useFormulasDialog = (props) => {
     handleSelectedVariableSelection,
     previousValueID,
     setShowExpanded,
-    selectedSuggestion
   };
 };
 

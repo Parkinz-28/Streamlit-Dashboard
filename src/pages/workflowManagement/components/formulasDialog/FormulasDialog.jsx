@@ -94,7 +94,6 @@ const FormulasDialog = (props) => {
     handleSelectedVariableSelection,
     previousValueID,
     setShowExpanded,
-    selectedSuggestion
   } = useFormulasDialog(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -289,7 +288,8 @@ const FormulasDialog = (props) => {
   const classes = useStyles();
 
   const displayVariableInput = () => {
-    const filteredSuggestions = suggestedVariables?.filter(suggestion => !selectedSuggestion.includes(suggestion))
+    const formulaVariablesNames= formulaVariables.map(v => v.name);
+    const filteredSuggestions = suggestedVariables.filter(variable => !formulaVariablesNames.includes(variable));
     return formulaVariables && formulaVariables?.map((e, index) => {
       const isBinding = e?.isBinding || false;
       return (
