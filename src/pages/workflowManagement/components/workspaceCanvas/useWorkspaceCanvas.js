@@ -145,7 +145,7 @@ const useWorkspaceCanvas = (props) => {
   const theme = useTheme();
 
   useEffect(() => {
-    if(!panel){
+    if (!panel) {
       sessionStorage.removeItem("edgesArrayAfterEdit")
       sessionStorage.removeItem("saveEdgesArray")
     }
@@ -379,7 +379,6 @@ const useWorkspaceCanvas = (props) => {
           setTaskNodeStatus,
           isProjectArchived: props.isProjectArchived,
           isPublished:props.isPublished
-
         },
       }));
 
@@ -1419,7 +1418,9 @@ const useWorkspaceCanvas = (props) => {
     setIsDirty(false);
     dispatch(setControlPanelStatus(false));
     dispatch(setSaveDraftAggregator(false));
-    undoUnsavedBindingConnections();
+    setTimeout(()=> {
+      undoUnsavedBindingConnections();
+    },100)
   };
 
   // handle cancel confirmation Dialog Close and refetch the workspace details
