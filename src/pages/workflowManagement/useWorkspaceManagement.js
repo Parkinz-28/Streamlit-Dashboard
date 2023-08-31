@@ -15,7 +15,7 @@ const useWorkspaceManagement = (props) => {
   const { urlProjectId, projectStage, studyShortName } = useParams();
   const [node, setNode] = useState(null);
   const [studyFlag, setStudyFlag] = useState(false);
-  const [currentProjectStatus, setCurrentProjectStatus] = useState('');
+  const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
   const [studyId, setStudyId] = useState(null);
   const [stage, setStage] = useState(projectStage);
   const [getWorkspaceData, { data: workspaceDetail, loading: workspaceloading, error: workspaceError }] = useMutation(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
@@ -159,7 +159,7 @@ const useWorkspaceManagement = (props) => {
               });
             } else {
               dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
-              if(currentProjectStatus !== projectStatus.ARCHIVED) {
+              if(currentProjectStatus && currentProjectStatus !== projectStatus.ARCHIVED) {
                 dispatch(displayTemplates(false))
               };
             }
