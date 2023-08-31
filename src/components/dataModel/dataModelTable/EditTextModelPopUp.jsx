@@ -14,6 +14,7 @@ import {
 import { taskExecutionStatus } from "core/enums";
 import { ARRAY, OBJECT, OUTPUT } from "core/constants";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
+import { CommaSeparated, EscapedCharachter, SemicolonSeparated } from "core/utilities/regex";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -34,6 +35,7 @@ const useStyles = makeStyles((theme) => ({
       "& .HvBaseInput-inputRootMultiline": {
         "& .HvBaseInput-input": {
           border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+          padding: '5px 6px'
         },
       },
     },
@@ -60,8 +62,9 @@ const EditTextModelPopUp = (props) => {
         typeof props?.editInputInfo?.value != ARRAY
         ? props?.editInputInfo?.value
             .toString()
-            .replace(/\r?\n?/g, "")
-            .replace(/;/g, ";\n")
+            .replace(EscapedCharachter, "")
+            .replace(SemicolonSeparated, ";\n")
+            .replace(CommaSeparated,", ")
         : joinedValues
       :  props?.editInputInfo?.value_type === OBJECT ? 
       orderSelectedObject(JSON.parse(props?.editInputInfo?.value.toString())) 
