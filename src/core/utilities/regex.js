@@ -11,3 +11,6 @@ export const RemoveMetaChar = new RegExp(/[^\w\s]/gi);
 export const floatRegex = /^-?\d*\.?\d+$/;
 export const stringSplitRegex = new RegExp(/([^\w\s])/);
 export const RemoveParenthesesAndInside = new RegExp(/ *\([^)]*\) */g);
+export const CommaSeparated = new RegExp(/,/g);
+export const SemicolonSeparated = new RegExp(/;/g);
+export const EscapedCharachter = new RegExp(/\r?\n?/g);

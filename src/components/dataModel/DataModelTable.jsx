@@ -636,9 +636,11 @@ function DataModelTable(props) {
                               {orderSelectedObject(parameter?.value?.value)}
                             </HvTypography>
                           ) : (
-                            <HvTypography>
-                              {handleOutputValues(parameter?.value?.value)}
-                            </HvTypography>
+                            <div className={styling.tooltipStyling}>
+                              <HvTypography>
+                                {handleOutputValues(parameter?.value?.value)}
+                              </HvTypography>
+                            </div>
                           )
                         ) : (
                           ""
