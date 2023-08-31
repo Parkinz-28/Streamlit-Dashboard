@@ -141,6 +141,7 @@ const ArresterTable = (props) => {
               energyFact={energyFactor}
               isProjectArchived = {props.isProjectArchived}
               isLoading={props?.isLoading}
+              groupId={props?.groupId}
             />
           )}
           {showCurrentSharing && (
