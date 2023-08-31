@@ -26,7 +26,7 @@ export const checkEmptyval = (currentSharingParam) => {
   let flag;
   for (let element of currentSharingParam) {
     if (element?.displayName != ARRESTER_TYPE) {
-      if (element?.value?.value === "" || element?.value?.value === null) {
+      if (element?.value?.value === "" || element?.value?.value === null || element?.isErrorMessages?.length > 0) {
         flag = true;
         break;
       } else {

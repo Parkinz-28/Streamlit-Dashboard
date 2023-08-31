@@ -754,10 +754,12 @@ function ComputingTaskControlPanelView(props) {
                       validateErrors={validateErrors}
                       taskLabel={props?.node?.data?.label}
                       groupId={props?.node?.data?.study_resource_group_id}
+                      boundValue={boundValue}
                       handleArresterTableDialogPopup={
                         handleArresterTableDialogPopup
                       }
                       selectedNode = {props.node}
+                      setModelData={setModelData}
                     />
                   ) : (
                     <HvLoading className={classes.loader} />

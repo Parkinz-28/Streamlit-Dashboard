@@ -682,13 +682,14 @@ function DataModelTable(props) {
                           disabled={
                             currentExecutingStatus || props.isProjectArchived
                               ? true
-                              : props.type !== OUTPUT &&
+                              : (parameter?.groupKey === t("GENERAL_INPUTS") &&
+                              AC_DC_ARRESTOR_GROUP_IDS.includes(
+                                props?.groupId
+                              )) ? 
+                              false :
+                               props.type !== OUTPUT &&
                                 parameter?.value !== null &&
-                                !parameter?.value?.isEnabled &&
-                                parameter?.groupKey !== t("GENERAL_INPUTS") &&
-                                AC_DC_ARRESTOR_GROUP_IDS.includes(
-                                  props?.groupId
-                                )
+                                !parameter?.value?.isEnabled 
                           }
                           onChange={(e) => {
                             setTempText({
@@ -1920,8 +1921,9 @@ function DataModelTable(props) {
           setIsDirty={props.setIsDirty}
           isDirty={props.isDirty}
           isLoading={isLoading}
-          taskID={props.taskId}
           taskLabel={props?.taskLabel}
+          boundValue={props.boundValue}
+          setModelData={props.setModelData}
         />
       )}
       <EditDataBindingPopup
