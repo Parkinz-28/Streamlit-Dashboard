@@ -427,6 +427,7 @@ const suggestionParamListData = () => {
       value_type: arr?.value_type,
       selected: paramValue?.split(" ")[0] === arr?.value?.split(" ")[0],
       disabled: arr?.value_type === COMPLEX ? true : false,
+      searchValue: arr?.label?.trim(),
     };
   });
 };

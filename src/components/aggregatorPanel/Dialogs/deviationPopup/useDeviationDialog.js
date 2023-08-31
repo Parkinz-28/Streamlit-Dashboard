@@ -3,18 +3,20 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useMutation } from "@apollo/client";
 
 import { setShowVersionPopup, setMajorVersion, setOverideFlag, setSelectedDropdownVersion } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { CREATE_NEW_VERSION } from "core/services/dataService/workSpace/mutations";
+import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
 import { OVERRIDE } from "core/constants";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { useParams } from "react-router-dom";
 
 
 const useDeviationDialog = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
   const dispatch = useDispatch();
-  const [CreateVersion] = useMutation(CREATE_NEW_VERSION);
+  const [CreateVersion] = useMutation(CREATE_NEW_STUDY_VERSION);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const selectedStudyId = useSelector((predefinedTemplatesSlice) => predefinedTemplatesSlice.predefinedTemplatesStore.selectedStudyId);
   const { t } = useTranslation();
-
+  const { urlProjectId, projectStage } = useParams();
   const handleClose = () => {
     props.setOpenDeviationview(false);
     props.closePublish();
@@ -29,8 +31,12 @@ const useDeviationDialog = (props) => {
   const handleOverrideVersion = () => {
     CreateVersion({
       variables: {
-        "option_code": OVERRIDE,
-        "workspace_id": props.workspaceId,
+        projectid: parseInt(urlProjectId),
+        stagename: projectStage,
+        studyid: selectedStudyId,
+        option_code: OVERRIDE,
+        workspaceid: workSpaceSliceInfo?.workSpaceId,
+        templateid: null
       }
     }, {
       fetchPolicy: 'network-only'
