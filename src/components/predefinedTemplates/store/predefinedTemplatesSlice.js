@@ -32,12 +32,10 @@ export const predefinedTemplatesSlice = createSlice({
     createTemplateWorkspace: (state, action) => {
       state.optionCode = OPTIONCODES.template;
       state.selectedTemplateId = action.payload
-      state.showTemplatePopup = false;
     },
     createBlankWorkspace: (state, action) => {
       state.optionCode = OPTIONCODES.empty;
       state.selectedTemplateId = null;
-      state.showTemplatePopup = false;
     },
     createBasedWorkspace: (state, action) => {
       state.optionCode = OPTIONCODES.based;

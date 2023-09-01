@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID } from "core/services/dataService/workSpace/queries.js";
 import ROUTECONTANT from "core/routeConstants.js";
-import { OPTIONCODES, workspaceStageType } from "core/enums.js";
+import { OPTIONCODES, workspaceStageType, projectStatus } from "core/enums.js";
 import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
 import { setWorkSpaceStatus, setWorkspaceId, setMajorVersion, setAllVersions, setSelectedDropdownVersion, getInitialEdges, } from "./useWorkspaceManagementSlice.js";
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
@@ -15,7 +15,7 @@ const useWorkspaceManagement = (props) => {
   const { urlProjectId, projectStage, studyShortName } = useParams();
   const [node, setNode] = useState(null);
   const [studyFlag, setStudyFlag] = useState(false);
-  const [currentProjectStatus, setCurrentProjectStatus] = useState('');
+  const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
   const [studyId, setStudyId] = useState(null);
   const [stage, setStage] = useState(projectStage);
   const [getWorkspaceData, { data: workspaceDetail, loading: workspaceloading, error: workspaceError }] = useMutation(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
@@ -159,7 +159,9 @@ const useWorkspaceManagement = (props) => {
               });
             } else {
               dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
-              dispatch(displayTemplates(false));
+              if(currentProjectStatus && currentProjectStatus !== projectStatus.ARCHIVED) {
+                dispatch(displayTemplates(false))
+              };
             }
             if (res?.data?.allversions?.length === 0) {
               dispatch(setMajorVersion(1));
