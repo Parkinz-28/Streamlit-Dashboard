@@ -22,7 +22,6 @@ import {
   UC,
   CCOV,
   AUX_DC_YP_ARRESTOR_GROUP_IDS,
-  DCOV,
   EMPTY_VAL
 } from "core/constants";
 import { ICONS } from "assets/icons/icons";
@@ -179,7 +178,7 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: "row",
     width: "180px",
     height: 32,
-  },
+  }
 }));
 
 const FirstTableSelector = (props) => {
@@ -268,14 +267,14 @@ const FirstTableSelector = (props) => {
                         </HvTypography>
                       </HvTooltip>
                     )
-                    : (item.groupKey === UC || item.groupKey === CCOV || item.groupKey === DCOV) ?
+                    : (item.groupKey === UC || item.groupKey === CCOV) ?
                       (<HvButton
                         category="ghost"
                         icon
                         onClick={() => bindingIconClickHandler(item)}
-                        disabled={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(props?.taskID) || item.groupKey === DCOV ? true : props?.nodes.length > 1 ? false : true}
+                        disabled={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(props?.taskID) ? true : props?.nodes.length > 1 ? false : true}
                         focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-                        className={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(props?.taskID) || item.groupKey === DCOV ? styling.opacityClass : props?.nodes.length > 1 ? null : styling.opacityClass}
+                        className={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(props?.taskID)  ? styling.opacityClass : props?.nodes.length > 1 ? null : styling.opacityClass}
                       >
                         <img src={ICONS.BIND} />
                       </HvButton>) : null
@@ -291,7 +290,7 @@ const FirstTableSelector = (props) => {
                           className={styling.bindingTextStyles}
                         >
                           <HvOverflowTooltip
-                            data={resolveAlias(item.value.value, props.inputMetaData.aliases) === null ? EMPTY_VAL : resolveAlias(item.value.value, props.inputMetaData.aliases)}
+                            data={resolveAlias(item.value.value, props.inputMetaData.aliases) === 'null' ? EMPTY_VAL : resolveAlias(item.value.value, props.inputMetaData.aliases)}
                           />
                         </HvTypography>
                       </div>

@@ -413,7 +413,6 @@ export const EVENTS = [
 export const SESSION_EXPIRY_DURATION = 60;
 export const MILLI_SECONDS = 1000;
 export const MCP_CALC_TASKIDS = [5, 6];
-export const DCOV = "DCOV";
 export const GENERAL_INPUTS = "general_inputs";
 export const STATUS = "status";
 export const JWT_TOKEN_MESSAGE = "JWT claim does not contain x-hasura-allowed-roles";
@@ -422,4 +421,9 @@ export const SORTING_PREFERENCE = "Sorting Preference";
 export const MAX_TASK_LENGTH = "45";
 export const AC_ARRESTER_PARAMS = ['V500A','V10kA','UrefN','Ucmax'];
 export const DC_ARRESTER_PARAMS = ['V500A','V10kA','UrefdcN','CCOVmax'];
-export const ISEXPAND = "isExpand"
+export const ISEXPAND = "isExpand";
+export const CELL = "Cell";
+export const ENERGYCOL = "EnergyCol";
+export const ORIGINAL = "original";
+
+
