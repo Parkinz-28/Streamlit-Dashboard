@@ -48,6 +48,7 @@ const useStyles = makeStyles((theme) => ({
   },
   editTextAreaStyle: {
     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    wordBreak:'break-all'
   },
 }));
 const EditTextModelPopUp = (props) => {
