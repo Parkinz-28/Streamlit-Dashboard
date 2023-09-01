@@ -548,7 +548,7 @@ const useDataModel = (props) => {
   }
 
   const generateArresterData = () => {
-    let payload = flattenJSON(general_inputs);
+    let payload = flattenJSON(general_inputs, props?.inputMetaData?.aliases);
     dispatch(setSelectedRecord());
     setIsLoading(true);
     getToken(instance, pythonUtilityApiRequest).then((data) => {

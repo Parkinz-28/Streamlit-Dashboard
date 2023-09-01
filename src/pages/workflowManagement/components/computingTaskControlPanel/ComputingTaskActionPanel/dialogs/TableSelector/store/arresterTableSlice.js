@@ -13,7 +13,8 @@ const initialState = {
   initialGeneralData:{},
   tempModelData:{},
   isLoading: false,
-  initialControlPanelInputData:{} 
+  initialControlPanelInputData:{},
+  tempInputMetaData: {},
 };
 
 export const arresterTableSlice = createSlice({
@@ -122,7 +123,10 @@ export const arresterTableSlice = createSlice({
     },
     setInitialControlPanelData: (state,action) => {
       state.initialControlPanelInputData = action.payload;
-    }
+    },
+    setTempInputMetaData:(state, action) => {
+      state.tempInputMetaData = action.payload
+    },
   },
 });
 
@@ -137,6 +141,7 @@ const setModelPathValue = (model, path, newValue) => {
 }
 
 export const {
+  setTempInputMetaData,
   setTempModelData,
   updateArresterInputValue,
   setGenerateArresterData,
