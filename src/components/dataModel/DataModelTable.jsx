@@ -432,9 +432,9 @@ function DataModelTable(props) {
           parameter[parameter.valueKey] &&
           parameter[parameter.valueKey]?.ui_type === "Dropdown" &&
           (parameter?.groupKey !== t("GENERAL_INPUTS") &&
-          AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId) &&
+          !AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId) &&
           parameter?.valueKey !== CONFIG_TYPE &&
-          MCP_CREEPAGE_GROUP_ID?.includes(props?.groupId) ? (
+          !MCP_CREEPAGE_GROUP_ID?.includes(props?.groupId) ? (
             <div
               className={
                 (!Object.keys(parameter).includes("guiunit") &&

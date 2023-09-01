@@ -14,3 +14,4 @@ export const RemoveParenthesesAndInside = new RegExp(/ *\([^)]*\) */g);
 export const CommaSeparated = new RegExp(/,/g);
 export const SemicolonSeparated = new RegExp(/;/g);
 export const EscapedCharachter = new RegExp(/\r?\n?/g);
+export const RemoveParenthesesNullOrCombinationNumAlpha = new RegExp(/\([^)]*(\w*\d+\w*|null|\d+(\.\d+)?)[^)]*\)*/g);
