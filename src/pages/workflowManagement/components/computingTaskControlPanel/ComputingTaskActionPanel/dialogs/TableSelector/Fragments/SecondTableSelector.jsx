@@ -32,6 +32,7 @@ import useArresterTable from "../useArresterTable";
 import { ICONS } from "assets/icons/icons";
 import { checkEmptyval } from "../CurrentSharing/CurrentSharingUtils";
 import { ENERGYFACTOR } from "core/constants";
+import { ORIGINAL, CELL, ENERGYCOL, AC_DC_ARRESTOR_GROUP_IDS, AC_ARRESTER_PARAMS, DC_ARRESTER_PARAMS } from "core/constants.js"; 
 
 const useStyles = makeStyles((theme) => ({
   firstLayout: {
@@ -317,9 +318,9 @@ const SecondTableSelector = (props) => {
                 onChange={(e) => {
                   setCheckedIndex(cellData.cell.row.original.index);
                   dispatch(
-                    updateSelectedArresterTableRecord({
-                      ...cellData.cell.row.original,
-                    })
+                    updateSelectedArresterTableRecord(
+                      unFormatData(cellData.cell?.row?.original?.index)
+                    )
                   );
                 }}
                 checked={
@@ -425,6 +426,30 @@ const SecondTableSelector = (props) => {
     </HvTableRow>;
   };
 
+  const customParams = AC_DC_ARRESTOR_GROUP_IDS[0] === props?.groupId ? AC_ARRESTER_PARAMS :
+    AC_DC_ARRESTOR_GROUP_IDS[1] === props?.groupId ? DC_ARRESTER_PARAMS : [];
+    
+  const formatData = (cellRecord) => {
+    let record =JSON.parse(JSON.stringify(cellRecord?.row?.values));
+    if (record[ENERGYCOL]) {
+      record[ENERGYCOL] = parseFloat(record[ENERGYCOL]).toExponential(4);
+    }
+    customParams.forEach((param) => {
+      if (record[param]) {
+        record[param] = parseFloat(record[param]).toFixed(4);
+      }
+    })
+    cellRecord.row[ORIGINAL] = record;
+    return cellRecord.render(CELL);
+  };
+
+  const unFormatData = (cellIndex) => {
+    const resultRecord = getArresterTableData.find((data) => {
+      return data?.index == cellIndex;
+    });
+    return resultRecord;
+  };
+  
   return (
     <div style={{ alignItems: "center" }}>
       <div className={classes.firstLayout}>
@@ -572,7 +597,7 @@ const SecondTableSelector = (props) => {
                           }}
                           {...cell.getCellProps()}
                         >
-                          {cell.render("Cell")}
+                          {formatData(cell)}
                         </HvTableCell>
                       ))}
                     </HvTableRow>

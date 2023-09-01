@@ -1924,8 +1924,12 @@ function DataModelTable(props) {
           isDirty={props.isDirty}
           isLoading={isLoading}
           taskLabel={props?.taskLabel}
-          boundValue={props.boundValue}
+          setSearchParams={props.setSearchParams}
+          setboundValue={props.setboundValue}
+          modelData={props.modelDataInputOutput}
           setModelData={props.setModelData}
+          groupId={props?.groupId}
+          boundValue={props.boundValue}
         />
       )}
       <EditDataBindingPopup

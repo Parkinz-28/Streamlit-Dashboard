@@ -19,6 +19,7 @@ import {
   setInitialGeneralData,
   setIsLoading,
   setTempModelData,
+  setTempInputMetaData,
 } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getArresterData } from "core/services/executionService/ArresterUtils";
 import { getToken } from "core/services/authService/authService";
@@ -36,7 +37,6 @@ import { resolveAlias } from "pages/workflowManagement/components/vectorGenerato
 import { taskExecutionStatus } from "core/enums";
 import { deleteAlieseJsonData} from "core/utilities/updateBindingDataUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { AC_DC_ARRESTOR_GROUP_IDS, AC_ARRESTER_PARAMS, DC_ARRESTER_PARAMS } from "core/constants.js"; 
 
 const useArresterTable = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -78,6 +78,10 @@ const useArresterTable = (props) => {
   const tempModelData = useSelector(
     (store) => store.arresterTableStore.tempModelData
   );
+  const tempInputMetaData = useSelector(
+    (store) => store.arresterTableStore.tempInputMetaData
+  );
+  
   const dispatch = useDispatch();
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [showCurrentSharing, setShowCurrentSharing] = useState(false);
@@ -105,7 +109,12 @@ const useArresterTable = (props) => {
         JSON.parse(JSON.stringify(props?.modelData))
       ));
     }
-  }, []);
+    if(props?.inputMetaData?.aliases != undefined){
+      dispatch(setTempInputMetaData(
+        JSON.parse(JSON.stringify(props?.inputMetaData))
+      ));
+    }
+  }, [props?.inputMetaData]);
 
   const checkAllErrors = () => {
     Object.entries(arrestInputJSON).map((paramObj) => {
@@ -157,26 +166,9 @@ const useArresterTable = (props) => {
     let errors = getValidationRuleErrors({ ...object?.value, value: invalue });
     dispatch(setCurrentParamErrors({ index, isError: errors }));
   };
-  
-  const customParams = AC_DC_ARRESTOR_GROUP_IDS[0] === props?.groupId ? AC_ARRESTER_PARAMS :
-    AC_DC_ARRESTOR_GROUP_IDS[1] === props?.groupId ? DC_ARRESTER_PARAMS : [];
-
-  const formatData = (arresterTable) => {
-    arresterTable?.forEach((record) => {
-      if (record['EnergyCol']) {
-        record['EnergyCol'] = parseFloat(record['EnergyCol']).toExponential(4);
-      }
-      customParams.forEach((param) => {
-        if (record[param]) {
-          record[param] = parseFloat(record[param]).toFixed(4);
-        }
-      })
-    })
-    return arresterTable;
-  };
   //This function is to send the flattenJson to payload and get the response from api
   const onGenerateClick = () => {
-    let payload = flattenJSON(arrestInputJSON, props?.inputMetaData?.aliases);
+    let payload = flattenJSON(arrestInputJSON, tempInputMetaData?.aliases);
     if (errorParamKey.length === 0) {
       dispatch(setIsLoading(true));
       dispatch(setInsertValueButtonDisable(false));
@@ -190,9 +182,8 @@ const useArresterTable = (props) => {
           if (response?.data?.error) {
             displayErrorSnackBar(response?.data?.error)
           } else {
-            const formattedData = formatData(response?.data?.Arrester_Table);
-            const arresterTableData = {...response?.data, Arrester_Table:formattedData}
-            dispatch(setGenerateArresterData(arresterTableData));
+            const Arrester_Table = response?.data;
+            dispatch(setGenerateArresterData(Arrester_Table));
             dispatch(setToggleTableArresterWindow(true));
           }
         });
@@ -397,7 +388,7 @@ const useArresterTable = (props) => {
     const result = props.nodes.find(
       (e) => e.data.id == aliaseData.sourceNodeId
     );
-    props.setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    props?.setSearchParams({ expand: result?.data?.label.toLowerCase() });
     if (isDirtyArresterTable) {
       const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
       deleteAlieseJsonData(ALIASES, bItem, props.inputMetaData, deleteEdgesFunction);

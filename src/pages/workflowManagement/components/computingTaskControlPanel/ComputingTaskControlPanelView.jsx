@@ -759,6 +759,9 @@ function ComputingTaskControlPanelView(props) {
                         handleArresterTableDialogPopup
                       }
                       selectedNode = {props.node}
+                      setSearchParams={props.setSearchParams}
+                      setboundValue={setboundValue}
+                      modelDataInputOutput={modelData}
                       setModelData={setModelData}
                     />
                   ) : (
@@ -818,6 +821,10 @@ function ComputingTaskControlPanelView(props) {
                       inputMetaData={inputMetaData}
 					            selectedNode = {props.node}	
                       taskLabel={props?.node?.data?.label}
+                      setSearchParams={props.setSearchParams}
+                      setboundValue={setboundValue}
+                      modelDataInputOutput={modelData}
+                      setModelData={setModelData}
                     />
                   )}
                 </div>
