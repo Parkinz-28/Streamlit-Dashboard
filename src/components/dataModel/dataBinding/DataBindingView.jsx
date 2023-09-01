@@ -30,7 +30,6 @@ import {
   MAX_TASK_DESCRIPTION_LENGTH,
   MAX_TASK_NAME,
   MAX_TASK_LENGTH,
-  EMPTY_VALUE
 } from "core/constants";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import { integratorStatus, taskNodeTypes, taskExecutionStatus } from "core/enums";

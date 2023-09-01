@@ -11,7 +11,6 @@ import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, BIND_PARAM, BIND_TASK, INI
 import { createParametersForBinding } from "core/utilities/dataModelUtilities";
 import { INFINITY, TARGET_UNIT_DEFAULT_VALUE, SIPL, LIPL } from 'core/constants';
 import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { evaluate } from 'core/utilities/misc';
 import { taskNodeTypes, parameterFilterRuleType, integratorStatus } from "core/enums";
 
 
@@ -42,11 +41,11 @@ const useDataBinding = (props) => {
   const [guiUnit, setGuiUnit] = useState("")
 
   const dataStatus = props?.dataBindingNodes?.find((item) => {
-    if (item?.type === "integrator") { return item?.data?.current_status }
+    if (item?.type === taskNodeTypes.integrator) { return item?.data?.current_status }
   })
 
   const getNodeStatus = (nodesStatus) => {
-    if (nodesStatus.type === "integrator") {
+    if (nodesStatus.type === taskNodeTypes.integrator) {
       if (getCanvasDetails.studyStatus === integratorStatus.Latest || (dataStatus?.data?.current_status && dataStatus?.data?.current_status === integratorStatus.Latest)) {
         return integratorStatus.Latest;
       }
@@ -149,7 +148,7 @@ const useDataBinding = (props) => {
       let searchingKey = `output_${title.split("_").shift()}`
       return Object.entries(outputData)
         .filter((data) => data[0] === searchingKey)
-        .map((data) => ({
+        .forEach((data) => ({
           label: `${data[0]} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""
             })`,
           value: `${data[1].displayName} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""
@@ -159,7 +158,7 @@ const useDataBinding = (props) => {
     } else {
       return Object.entries(outputData)
         .filter((data) => data[0] === title)
-        .map((data) => ({
+        .forEach((data) => ({
           label: `${data[0]} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""
             })`,
           value: `${data[1].displayName} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""
@@ -434,7 +433,7 @@ const useDataBinding = (props) => {
     if (sourceNodeId !== undefined && matches?.length !== 0) {
       props.boundDataCallBack(data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName);
       //here checking the values are valid or not for data bindning for iso ,convertor reactor, if not stop making edges 
-      if(isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL){
+      if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
         return
       } else getCanvasDetails.createEdgesFunction(sourceNodeId)
     }
