@@ -292,18 +292,6 @@ const useStyles = makeStyles((theme) => ({
   tooltipValue: {
     maxHeight: "250px", overflow: "auto"
   },
-  targetunit: {
-    textAlign: "center",
-    width: "60px",
-    padding: "8px 10px 0px 2px",
-    color: `${theme.hv.palette.atmosphere.atmo5}`,
-  },
-  targetAfterBindUnit: {
-    marginRight: 0,
-    "& .HvBaseInput-input": {
-      marginRight: 0,
-    }
-  },
   valueInput: {
     display: "flex",
     width: 277,
