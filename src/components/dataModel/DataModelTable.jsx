@@ -67,7 +67,6 @@ function DataModelTable(props) {
     handleCancelDialog,
     editInputInfo,
     setShowTextModel,
-    updateBindingDataInJson,
     handleBinidngBtnClick,
     setOpenDataBindingDialog,
     openDataBindingDialog,
@@ -1070,13 +1069,11 @@ function DataModelTable(props) {
                     );
                     handleIsDirty();
                     if (hasBinding(parameter)) {
-                      const path = parameter?.path + "." + VALUE;
-                      updateBindingDataInJson(
-                        path.split("."),
-                        UNIT_CONVERSION,
-                        e?.label,
+                      updateModelJson(
+                        parameter[parameter.valueKey] + ".value",
+                        value,
                         false,
-                        true
+                        parameter[parameter.valueKey]?.rules
                       );
                     }
                   }}
