@@ -30,6 +30,8 @@ import {
   INTEGRATOR,
   BIND_TASK,
   TEXT_NODE_FONT_SIZE,
+  EDGES_ARRAY_AFTER_EDIT,
+  SAVE_EDGES_ARRAY,
 } from "core/constants";
 import {
   checkCopiedNodeStatus,
@@ -145,6 +147,10 @@ const useWorkspaceCanvas = (props) => {
   const theme = useTheme();
 
   useEffect(() => {
+    if (!panel) {
+      sessionStorage.removeItem(EDGES_ARRAY_AFTER_EDIT)
+      sessionStorage.removeItem(SAVE_EDGES_ARRAY)
+    }
     if (!isLoggingOutInfo) {
       if (isDirty || !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
         window.addEventListener("beforeunload", handleLeavePage);
@@ -154,7 +160,7 @@ const useWorkspaceCanvas = (props) => {
         window.removeEventListener("beforeunload", handleLeavePage);
       };
     }
-  }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot, isLoggingOutInfo]);
+  }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot, isLoggingOutInfo,panel]);
 
   // function to check for dirty and display popup when user tries to refresh page
   const handleLeavePage = (e) => {
@@ -375,7 +381,6 @@ const useWorkspaceCanvas = (props) => {
           setTaskNodeStatus,
           isProjectArchived: props.isProjectArchived,
           isPublished:props.isPublished
-
         },
       }));
 
@@ -1415,7 +1420,9 @@ const useWorkspaceCanvas = (props) => {
     setIsDirty(false);
     dispatch(setControlPanelStatus(false));
     dispatch(setSaveDraftAggregator(false));
-    undoUnsavedBindingConnections();
+    setTimeout(()=> {
+      undoUnsavedBindingConnections();
+    },100)
   };
 
   // handle cancel confirmation Dialog Close and refetch the workspace details
@@ -1610,7 +1617,7 @@ const useWorkspaceCanvas = (props) => {
       // saving all the edges before edit if user try to close the edit popup , previous edges will be saved
       if (getAllEdges && getAllEdges.length && getAllEdges.length > 0) {
         sessionStorage.setItem(
-          "edgesArrayAfterEdit",
+          EDGES_ARRAY_AFTER_EDIT,
           JSON.stringify(getAllEdges)
         );
       }
@@ -1647,12 +1654,12 @@ const useWorkspaceCanvas = (props) => {
       }
     } else {
       //if user close the edit data binding popup, previously stored edges will be created
-      const storedArray = sessionStorage.getItem("edgesArrayAfterEdit");
+      const storedArray = sessionStorage.getItem(EDGES_ARRAY_AFTER_EDIT);
       if (storedArray) {
         reactFlowInstance?.setEdges(JSON.parse(storedArray));
 
         setTimeout(() => {
-          sessionStorage.removeItem("edgesArrayAfterEdit");
+          sessionStorage.removeItem(EDGES_ARRAY_AFTER_EDIT);
         }, 100);
       }
     }
@@ -1660,15 +1667,15 @@ const useWorkspaceCanvas = (props) => {
 
   const saveEdgesToSessionStorage = () => {
     const getAllEdges = reactFlowInstance?.getEdges();
-    sessionStorage.setItem("saveEdgesArray", JSON.stringify(getAllEdges));
+    sessionStorage.setItem(SAVE_EDGES_ARRAY, JSON.stringify(getAllEdges));
   };
 
   const getEdgesArrayFromStorage = () => {
-    const storedArray = sessionStorage.getItem("saveEdgesArray");
+    const storedArray = sessionStorage.getItem(SAVE_EDGES_ARRAY);
     if (storedArray) {
       reactFlowInstance?.setEdges(JSON.parse(storedArray));
       setTimeout(() => {
-        sessionStorage.removeItem("saveEdgesArray");
+        sessionStorage.removeItem(SAVE_EDGES_ARRAY);
       }, 100);
     }
   };
