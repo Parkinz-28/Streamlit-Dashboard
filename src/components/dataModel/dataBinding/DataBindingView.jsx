@@ -29,12 +29,13 @@ import {
   COMPLEX,
   MAX_TASK_DESCRIPTION_LENGTH,
   MAX_TASK_NAME,
-  MAX_TASK_LENGTH
+  MAX_TASK_LENGTH,
+  EMPTY_VALUE
 } from "core/constants";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import { integratorStatus, taskNodeTypes, taskExecutionStatus } from "core/enums";
 import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
-import { RemoveParenthesesNullOrCombinationNumAlpha } from "core/utilities/regex";
+import { RemoveValueUnitFromParameter } from "core/utilities/regex";
 import { replaceNulltoItalic } from "core/utilities/dataModelUtilities";
 import { sanitize } from 'dompurify';
 
@@ -303,8 +304,7 @@ const useStyles = makeStyles((theme) => ({
   targetValueUnit: {
     width: 65,
     fontWeight: 600,
-    paddingTop: 5,
-    paddingLeft: 3,
+    padding: "5px 3px 0px 3px",
     color: `${theme.hv.palette.atmosphere.atmo5}`,
   },
   valueInputAfterBind: {
@@ -435,7 +435,7 @@ const DataBindingView = (props) => {
           <ParameaterControlIcon
             label={
               !isParamDropDownOpen
-                ? arr?.label.replace(RemoveParenthesesNullOrCombinationNumAlpha, "")?.replace(/\s+/g, ' ')?.trim()
+                ? arr?.label.replace(RemoveValueUnitFromParameter, "")?.replace(/\s+/g, ' ')?.trim()
                 : arr?.label
             }
             disabled={arr?.value_type}
@@ -458,7 +458,6 @@ const DataBindingView = (props) => {
 
   const formattedValue = formateInputData(targetValue);
   const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
-
   return (
     <HvDialog
       open={props.openDataBindingDialog}
@@ -674,8 +673,8 @@ const DataBindingView = (props) => {
                 </div>
               )}
 
-              {taskValue !== "" &&
-                targetValue !== EMPTY_VAL && targetValue?.includes(null) && (
+              {taskValue !== ""
+                && paramValue?.includes(null) && (
                   <div className={classes.targetValueStyle}>
                     <img src={ICONS.INFORMATION}></img>
                     <HvTypography>{t("NoValue")}</HvTypography>
