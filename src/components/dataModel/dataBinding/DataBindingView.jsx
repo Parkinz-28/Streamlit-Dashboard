@@ -363,7 +363,6 @@ const DataBindingView = (props) => {
   } = useDataBinding(props);
 
   const TaskControlIcon = ({ Status, label, type, disabledTask }) => {
-    console.log(Status, 'status')
     return (
       <div>
         <div
@@ -448,7 +447,7 @@ const DataBindingView = (props) => {
           <ParameaterControlIcon
             label={
               !isParamDropDownOpen
-                ? arr?.label.replace(RemoveParenthesesNullOrCombinationNumAlpha, "").replace(/\s+/g, ' ').trim()
+                ? arr?.label.replace(RemoveParenthesesNullOrCombinationNumAlpha, "")?.replace(/\s+/g, ' ')?.trim()
                 : arr?.label
             }
             disabled={arr?.value_type}

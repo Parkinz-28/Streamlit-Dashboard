@@ -53,8 +53,11 @@ const useDataBinding = (props) => {
       else if (getCanvasDetails.studyStatus === integratorStatus.Outdated || (dataStatus?.data?.current_status && dataStatus?.data?.current_status === integratorStatus.Outdated)) {
         return integratorStatus.Outdated;
       }
-      else if (getCanvasDetails.studyStatus === "NotAvailable" || (dataStatus?.data?.current_status && dataStatus?.data?.current_status === "NotAvailable")) {
-        return "NotAvailable";
+      else if (getCanvasDetails.studyStatus === integratorStatus.NotAvailable || (dataStatus?.data?.current_status && dataStatus?.data?.current_status === integratorStatus.NotAvailable)) {
+        return integratorStatus.NotAvailable;
+      }
+      else if (getCanvasDetails.studyStatus === integratorStatus.Available || (dataStatus?.data?.current_status && dataStatus?.data?.current_status === integratorStatus.Available)) {
+        return integratorStatus.Available;
       }
     } else { return nodesStatus?.data?.current_status; }
   }
@@ -70,7 +73,6 @@ const useDataBinding = (props) => {
 
   // Fill all node details in suggestion
   props.nodes?.filter((arr) => {
-    console.log(getNodeStatus(arr), 'arr')
     if ((arr.type === TASK.toLowerCase() || arr.type === taskNodeTypes.integrator) && !arr.selected) {
       suggestions.push({
         type: arr.type.toString().trim(),
@@ -369,7 +371,7 @@ const useDataBinding = (props) => {
           ? `${output[pVal].VALUE}`
           : `${EMPTY_VAL}`
         const GuiUnit = `${output[pVal].guiunit === undefined ? "" : output[pVal].guiunit}`
-        setGuiUnit(GuiUnit)
+        setGuiUnit(GuiUnit);
         setTargetValue(targetValue.toString());
         setSourceParamValue(
           output[pVal].VALUE?.toString().length > 0
