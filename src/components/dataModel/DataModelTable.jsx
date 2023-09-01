@@ -948,17 +948,12 @@ function DataModelTable(props) {
                 <HvTooltip
                   title={
                     parameter?.value?.value?.toString()?.length >
-                    MIN_CHAR_OUTPUT_LIMIT_DMT ? (
-                      parameter?.value?.value == "" ? (
-                        ""
-                      ) : (
+                    MIN_CHAR_OUTPUT_LIMIT_DMT ? 
                         <div className={styling.tooltipStyling}>
                           <HvTypography>
                             {handleOutputValues(parameter?.value?.value)}
                           </HvTypography>
-                        </div>
-                      )
-                    ) : (
+                        </div> : (
                       ""
                     )
                   }
@@ -967,15 +962,7 @@ function DataModelTable(props) {
                     <HvInput
                       id={parameter?.path?.split(".")[1] + "-output"}
                       value={handleOutputValues(parameter?.value?.value)}
-                      className={
-                        props.type === OUTPUT
-                          ? !Object.keys(parameter).includes("guiunit")
-                            ? styling.singleOutTextbox
-                            : styling.outputProperty
-                          : !Object.keys(parameter).includes("guiunit")
-                          ? styling.singleTextbox
-                          : styling.inputProperty
-                      }
+                      className={styling.outputProperty}
                       disableClear={true}
                       readOnly={true}
                       classes={
