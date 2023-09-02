@@ -425,11 +425,12 @@ function ProjectCard({
         <HvGrid className={pageStyles.bottomContainerLeft}>
           <img src={ICONS.TIMEMINI} />
           <HvTypography id={"timeAgoText_" + [data.project_name]}>
-            <HvTimeAgo
-              timestamp={
-                new Date(data.updated_at).getTime() ||
-                new Date(data.created_at).getTime()
-              }
+          <HvTimeAgo
+            locale="en"
+            timestamp={
+              new Date(data?.updated_at).getTime() ||
+              new Date(data?.created_at).getTime()
+            }
             />
           </HvTypography>
         </HvGrid>

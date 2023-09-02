@@ -14,8 +14,8 @@ export const flattenJSON = (modelData,inputMetaDataAliases, isError) => {
         }
         if (value?.value?.value_type === 'float') {
           if(value?.value.isBinding){
-            res[key] = { "value": resolveAlias(value?.value?.value, inputMetaDataAliases)};
-          } else{
+            res[key] = { "value": Number(resolveAlias(value?.value?.value, inputMetaDataAliases))};
+          } else {
             res[key] = { "value": Number.parseFloat(value?.value?.value) };
           }
         } else {
