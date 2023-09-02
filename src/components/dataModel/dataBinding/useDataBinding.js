@@ -148,7 +148,7 @@ const useDataBinding = (props) => {
       let searchingKey = `output_${title.split("_").shift()}`
       return Object.entries(outputData)
         .filter((data) => data[0] === searchingKey)
-        .forEach((data) => ({
+        .map((data) => ({
           label: `${data[0]} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""
             })`,
           value: `${data[1].displayName} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""
@@ -158,7 +158,7 @@ const useDataBinding = (props) => {
     } else {
       return Object.entries(outputData)
         .filter((data) => data[0] === title)
-        .forEach((data) => ({
+        .map((data) => ({
           label: `${data[0]} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""
             })`,
           value: `${data[1].displayName} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""

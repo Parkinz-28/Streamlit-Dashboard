@@ -427,7 +427,7 @@ const DataBindingView = (props) => {
         };
       })
   }
-  const suggestionParamListData = () => {
+  const suggestionParamListData = (suggestionParamList) => {
     return suggestionParamList.map((arr) => {
       return {
         label: (
