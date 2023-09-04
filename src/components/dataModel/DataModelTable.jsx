@@ -1,4 +1,4 @@
-import React,{ useState, useEffect } from "react";
+import React,{ useState, useEffect, useRef } from "react";
 import {
   HvButton,
   HvTypography,
@@ -58,7 +58,7 @@ import { sanitize } from 'dompurify';
 
 function DataModelTable(props) {
   const { t } = useTranslation();
-
+  const inputRef = useRef(EMPTY_VAL);
   const {
     updateModelJson,
     showTextModel,
@@ -649,6 +649,19 @@ function DataModelTable(props) {
                       <div>
                         <HvInput
                           id={parameter?.path?.split(".")[1] + "-input1"}
+                          ref={inputRef}
+                          disabled={
+                            currentExecutingStatus || props.isProjectArchived
+                              ? true
+                              : (parameter?.groupKey === t("GENERAL_INPUTS") &&
+                              AC_DC_ARRESTOR_GROUP_IDS.includes(
+                                props?.groupId
+                              )) ? 
+                              false :
+                               props.type !== OUTPUT &&
+                                parameter?.value !== null &&
+                                !parameter?.value?.isEnabled 
+                          }
                           value={
                             tempText.groupIndex === groupIndex &&
                             tempText.index === index &&
@@ -678,20 +691,12 @@ function DataModelTable(props) {
                             AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)
                               ? styling.tableStyle
                               : ""
-                          } ${parameter?.value?.value === EMPTY_VAL ? styling.fontAggItalicStyle : ""}`}
+                          } ${parameter?.value?.value === EMPTY_VAL && (inputRef?.current?.disabled ||  props.isIntregrator ||
+                            isexcutionSuccessorFailed ||
+                            ((parameter?.isArresterTable ||
+                              parameter?.groupKey === t("GENERAL_INPUTS")) &&
+                              AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId))) ? styling.fontAggItalicStyle : ""}`}
                           disableClear={true}
-                          disabled={
-                            currentExecutingStatus || props.isProjectArchived
-                              ? true
-                              : (parameter?.groupKey === t("GENERAL_INPUTS") &&
-                              AC_DC_ARRESTOR_GROUP_IDS.includes(
-                                props?.groupId
-                              )) ? 
-                              false :
-                               props.type !== OUTPUT &&
-                                parameter?.value !== null &&
-                                !parameter?.value?.isEnabled 
-                          }
                           onChange={(e) => {
                             setTempText({
                               value: e.target.value,
@@ -961,7 +966,7 @@ function DataModelTable(props) {
                     <HvInput
                       id={parameter?.path?.split(".")[1] + "-output"}
                       value={handleOutputValues(parameter?.value?.value)}
-                      className={styling.outputProperty}
+                      className={`${styling.outputProperty} ${handleOutputValues(parameter?.value?.value).includes(EMPTY_VAL) ? styling.fontItalicStyle : ""}`}
                       disableClear={true}
                       readOnly={true}
                       classes={
@@ -1696,7 +1701,6 @@ function DataModelTable(props) {
       display: "flex",
       justifyContent: "flex-end",
       paddingRight: "12px",
-      paddingLeft: "10px",
       height: "32px",
       alignItems: "center",
       borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -1716,6 +1720,7 @@ function DataModelTable(props) {
     rightBaseAggInt: {
       border: 0,
       margin: "5px 0",
+      paddingLeft: "10px",
       "&[data-error='true']": {
         "& .HvBaseDropdown-header": {
           backgroundColor: "none",
@@ -1818,6 +1823,7 @@ function DataModelTable(props) {
     },
     fontItalicStyle:{
       fontStyle: "italic",
+      paddingRight: 26
     },
     fontAggItalicStyle:{
       fontStyle: "italic",
