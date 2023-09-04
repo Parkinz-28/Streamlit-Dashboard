@@ -12,6 +12,7 @@ import {
   HvDropdown,
   HvLoading,
   HvTooltip,
+  HvOverflowTooltip
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
@@ -300,7 +301,7 @@ const useStyles = makeStyles((theme) => ({
     height: 30,
     marginBottom: 5
   },
-  targetValueUnit: {
+  valueUnit: {
     width: 65,
     fontWeight: 600,
     padding: "5px 3px 0px 3px",
@@ -559,7 +560,10 @@ const DataBindingView = (props) => {
                             dangerouslySetInnerHTML={{ __html: sanitize(formattedValue) }}
                             className={`${classes.valueBox}`}>
                           </div>
-                          <HvTypography className={classes.targetValueUnit}>{suggestionParamList === [] ? "" : guiUnit}</HvTypography>
+                          <HvTypography className={classes.valueUnit}>
+                            <HvOverflowTooltip
+                              data={suggestionParamList === [] ? "" : guiUnit} />
+                          </HvTypography>
                         </div>
                       </HvTooltip>
                     </HvLabel>
@@ -656,7 +660,10 @@ const DataBindingView = (props) => {
                             dangerouslySetInnerHTML={{ __html: sanitize(`${formattedTargetValue}`) }}
                             className={` ${taskValue !== "" && paramValue !== "" ? classes.newTargetValueAfterBind : classes.newTargetValueBeforeBind}`}>
                           </div>
-                          <HvTypography className={classes.targetValueUnit}>{`${props.unitValue.length !== 0 ? unitTargetValue?.label : ""}`}</HvTypography>
+                          <HvTypography className={classes.valueUnit}>
+                            <HvOverflowTooltip
+                              data={`${props.unitValue.length !== 0 ? unitTargetValue?.label : ""}`} />
+                          </HvTypography>
                         </div>
                       </HvTooltip>
                     </HvLabel>
