@@ -70,5 +70,8 @@
   },
   "devDependencies": {
     "react-scripts": "^5.1.0-next.14"
+  },
+  "overrides": {
+    "semver": "7.5.4"
   }
 }
