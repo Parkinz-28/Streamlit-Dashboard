@@ -427,5 +427,6 @@ export const SAVE_EDGES_ARRAY="saveEdgesArray";
 export const CELL = "Cell";
 export const ENERGYCOL = "EnergyCol";
 export const ORIGINAL = "original";
+export const MCT_TASKID = 3;
 
 
