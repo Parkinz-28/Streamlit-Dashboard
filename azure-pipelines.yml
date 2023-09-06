@@ -304,9 +304,9 @@ stages:
                 --detect.target.type=SOURCE,IMAGE 
                 --detect.blackduck.signature.scanner.upload.source.mode=true
                 --detect.blackduck.signature.scanner.individual.file.matching=BINARY
-                --detect.bdio.file.name="GridStar_ GridStar.WebApp-Main-bdio"
+                --detect.bdio.file.name=GridStar_ GridStar.WebApp-Main-bdio
                 --detect.npm.dependency.types.excluded=DEV
-                --detect.project.name="GridStar_ GridStar.WebApp"
+                --detect.project.name=GridStar_ GridStar.WebApp
                 --detect.project.version.name="latest"
                 --detect.tools=ALL, DETECTOR, SIGNATURE_SCAN, BINARY_SCAN, IMPACT_ANALYSIS, DOCKER, BAZEL, IAC_SCAN, CONTAINER_SCAN
                 --detect.docker.image=hvdcgridstarnonprod.azurecr.io/nginx:stable
