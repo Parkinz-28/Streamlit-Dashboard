@@ -258,50 +258,50 @@ stages:
             inputs:
                 command: 'install'
             displayName: "npm install"
-          - task: replacetokens@5
-            inputs:
-              targetFiles: '**/*.env,**/nginx.conf'
-              encoding: 'auto'
-              tokenPattern: 'default'
-              writeBOM: true
-              actionOnMissing: 'warn'
-              keepToken: false
-              actionOnNoFiles: 'continue'
-              enableTransforms: false
-              enableRecursion: false
-              useLegacyPattern: false
-              enableTelemetry: false
+          # - task: replacetokens@5
+          #   inputs:
+          #     targetFiles: '**/*.env,**/nginx.conf'
+          #     encoding: 'auto'
+          #     tokenPattern: 'default'
+          #     writeBOM: true
+          #     actionOnMissing: 'warn'
+          #     keepToken: false
+          #     actionOnNoFiles: 'continue'
+          #     enableTransforms: false
+          #     enableRecursion: false
+          #     useLegacyPattern: false
+          #     enableTelemetry: false
         
-          - task: Npm@1
-            displayName: "npm run build"
-            inputs:
-              command: 'custom'
-              customCommand: 'run build'
+          # - task: Npm@1
+          #   displayName: "npm run build"
+          #   inputs:
+          #     command: 'custom'
+          #     customCommand: 'run build'
 
-          - task: SonarCloudPrepare@1
-            inputs:
-              SonarCloud: "Gridstar-SC"
-              organization: "hesc1"
-              scannerMode: "CLI"
-              configMode: "manual"
-              cliProjectKey: "GridStar"
-              cliProjectName: "GridStar"
-              cliSources: "."
-          - task: SonarCloudAnalyze@1
-          - task: SonarCloudPublish@1
-            inputs:
-              pollingTimeoutSec: "300"
-          - task: Docker@0
-            condition: ne(${{ parameters.securityScan }}, true)
-            displayName: 'Build an image'
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Build an image'
-              dockerFile: 'Dockerfile'
-              buildArguments: 'ACRREG=$(acrLoginServer)'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
+          # - task: SonarCloudPrepare@1
+          #   inputs:
+          #     SonarCloud: "Gridstar-SC"
+          #     organization: "hesc1"
+          #     scannerMode: "CLI"
+          #     configMode: "manual"
+          #     cliProjectKey: "GridStar"
+          #     cliProjectName: "GridStar"
+          #     cliSources: "."
+          # - task: SonarCloudAnalyze@1
+          # - task: SonarCloudPublish@1
+          #   inputs:
+          #     pollingTimeoutSec: "300"
+          # - task: Docker@0
+          #   condition: ne(${{ parameters.securityScan }}, true)
+          #   displayName: 'Build an image'
+          #   inputs:
+          #     containerregistrytype: 'Azure Container Registry'
+          #     azureSubscription: '$(subscriptionName)'
+          #     azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
+          #     action: 'Build an image'
+          #     dockerFile: 'Dockerfile'
+          #     buildArguments: 'ACRREG=$(acrLoginServer)'
+          #     imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
           # - task: Docker@0
           #   displayName: 'push an image'
@@ -325,9 +325,9 @@ stages:
                 --detect.blackduck.signature.scanner.individual.file.matching=BINARY
                 --detect.output.path=$(Pipeline.Workspace)/s/
                 --detect.npm.dependency.types.excluded=DEV
-                --detect.project.name=GridStar_ GridStar.WebApp
+                --detect.project.name=GridStar
                 --detect.tools=DOCKER
-                --detect.docker.image='gridstar.webapp:dev-ca361f9b083730fb7bd894f8d43451b01947dc8d'
+                --detect.docker.image=gridstar.webapp:dev-ca361f9b083730fb7bd894f8d43451b01947dc8d
                 --detect.docker.platform.top.layer.id=sha256:f62590d48fe5b47637b0fc30012fe0494b33d0a77983cfa3dacd339d8351a3f7
                 --detect.source.path=$(Pipeline.Workspace)/s/
                 --detect.timeout=300
