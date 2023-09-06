@@ -291,17 +291,17 @@ stages:
           # - task: SonarCloudPublish@1
           #   inputs:
           #     pollingTimeoutSec: "300"
-          # - task: Docker@0
-          #   condition: ne(${{ parameters.securityScan }}, true)
-          #   displayName: 'Build an image'
-          #   inputs:
-          #     containerregistrytype: 'Azure Container Registry'
-          #     azureSubscription: '$(subscriptionName)'
-          #     azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-          #     action: 'Build an image'
-          #     dockerFile: 'Dockerfile'
-          #     buildArguments: 'ACRREG=$(acrLoginServer)'
-          #     imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
+          - task: Docker@0
+            condition: ne(${{ parameters.securityScan }}, true)
+            displayName: 'Build an image'
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: '$(subscriptionName)'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
+              action: 'Build an image'
+              dockerFile: 'Dockerfile'
+              buildArguments: 'ACRREG=$(acrLoginServer)'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
           # - task: Docker@0
           #   displayName: 'push an image'
