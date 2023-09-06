@@ -329,7 +329,7 @@ stages:
                 --detect.project.name=GridStar_ GridStar.WebApp
                 --detect.project.version.name=Main
                 --detect.tools= DOCKER
-                --detect.docker.image='$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
+                --detect.docker.image='gridstar.webapp:$(rgName)-$(Build.SourceVersion)'
                 --detect.docker.platform.top.layer.id=sha256:f62590d48fe5b47637b0fc30012fe0494b33d0a77983cfa3dacd339d8351a3f7
                 --detect.source.path=$(Pipeline.Workspace)/s/
                 --detect.timeout=300
