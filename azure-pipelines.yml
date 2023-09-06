@@ -304,6 +304,7 @@ stages:
                 --detect.blackduck.signature.scanner.upload.source.mode=true
                 --detect.blackduck.signature.scanner.individual.file.matching=BINARY
                 --detect.bdio.file.name=GridStar_ GridStar.WebApp-Main-bdio
+                --detect.output.path=$(Pipeline.Workspace)/s/
                 --detect.npm.dependency.types.excluded=DEV
                 --detect.project.name=GridStar_ GridStar.WebApp
                 --detect.project.version.name=Main
