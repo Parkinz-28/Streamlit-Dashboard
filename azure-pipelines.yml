@@ -258,39 +258,59 @@ stages:
             inputs:
                 command: 'install'
             displayName: "npm install"
-          # - task: replacetokens@5
-          #   inputs:
-          #     targetFiles: '**/*.env,**/nginx.conf'
-          #     encoding: 'auto'
-          #     tokenPattern: 'default'
-          #     writeBOM: true
-          #     actionOnMissing: 'warn'
-          #     keepToken: false
-          #     actionOnNoFiles: 'continue'
-          #     enableTransforms: false
-          #     enableRecursion: false
-          #     useLegacyPattern: false
-          #     enableTelemetry: false
+          - task: replacetokens@5
+            inputs:
+              targetFiles: '**/*.env,**/nginx.conf'
+              encoding: 'auto'
+              tokenPattern: 'default'
+              writeBOM: true
+              actionOnMissing: 'warn'
+              keepToken: false
+              actionOnNoFiles: 'continue'
+              enableTransforms: false
+              enableRecursion: false
+              useLegacyPattern: false
+              enableTelemetry: false
         
-          # - task: Npm@1
-          #   displayName: "npm run build"
-          #   inputs:
-          #     command: 'custom'
-          #     customCommand: 'run build'
+          - task: Npm@1
+            displayName: "npm run build"
+            inputs:
+              command: 'custom'
+              customCommand: 'run build'
 
-          # - task: SonarCloudPrepare@1
+          - task: SonarCloudPrepare@1
+            inputs:
+              SonarCloud: "Gridstar-SC"
+              organization: "hesc1"
+              scannerMode: "CLI"
+              configMode: "manual"
+              cliProjectKey: "GridStar"
+              cliProjectName: "GridStar"
+              cliSources: "."
+          - task: SonarCloudAnalyze@1
+          - task: SonarCloudPublish@1
+            inputs:
+              pollingTimeoutSec: "300"
+          - task: Docker@0
+            condition: ne(${{ parameters.securityScan }}, true)
+            displayName: 'Build an image'
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: '$(subscriptionName)'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
+              action: 'Build an image'
+              dockerFile: 'Dockerfile'
+              buildArguments: 'ACRREG=$(acrLoginServer)'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
+
+          # - task: Docker@0
+          #   displayName: 'push an image'
+          #   condition: and(succeeded(), ne(${{ parameters.securityScan }}, true))
           #   inputs:
-          #     SonarCloud: "Gridstar-SC"
-          #     organization: "hesc1"
-          #     scannerMode: "CLI"
-          #     configMode: "manual"
-          #     cliProjectKey: "GridStar"
-          #     cliProjectName: "GridStar"
-          #     cliSources: "."
-          # - task: SonarCloudAnalyze@1
-          # - task: SonarCloudPublish@1
-          #   inputs:
-          #     pollingTimeoutSec: "300"
+          #     containerregistrytype: 'Azure Container Registry'
+          #     azureSubscription: '$(subscriptionName)'
+          #     azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
+          #     action: 'Push an image'
           - task: SynopsysDetectTask@8
             condition: eq(${{ parameters.securityScan }}, true)
             inputs:
@@ -309,7 +329,7 @@ stages:
                 --detect.project.name=GridStar_ GridStar.WebApp
                 --detect.project.version.name=Main
                 --detect.tools= DOCKER
-                --detect.docker.image=nginx:stable
+                --detect.docker.image='$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
                 --detect.docker.platform.top.layer.id=sha256:f62590d48fe5b47637b0fc30012fe0494b33d0a77983cfa3dacd339d8351a3f7
                 --detect.source.path=$(Pipeline.Workspace)/s/
                 --detect.timeout=300
@@ -335,7 +355,6 @@ stages:
           #     azureSubscription: '$(subscriptionName)'
           #     azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
           #     action: 'Push an image'
-          #     imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
             
   #     - job: Deploy
   #       dependsOn: Build
