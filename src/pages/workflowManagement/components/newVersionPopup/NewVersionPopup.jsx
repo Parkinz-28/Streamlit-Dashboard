@@ -6,6 +6,7 @@ import {
   HvDialogContent,
   HvDialogActions,
   HvButton,
+  workSpaceSliceInfo
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 
@@ -24,6 +25,11 @@ const NewVersionPopup = (props) => {
   const { handleClose, handleCreateVersion, workSpaceSliceInfo } =
     useNewVersionPopup(props);
 
+  const versionBased = workSpaceSliceInfo?.allVersions?.find((data) => {
+    if (workSpaceSliceInfo?.majorVersion === data.version_num) {
+      return data.display_name;
+    }
+  })
   return (
     <HvDialog
       open={workSpaceSliceInfo?.showVersionPopup}
@@ -38,7 +44,7 @@ const NewVersionPopup = (props) => {
       >
         {t("newVersion")}
       </HvDialogTitle>
-      <HvDialogContent>{t("newVersionMsg")}</HvDialogContent>
+      <HvDialogContent>{`${t("newVersionMsgFirstName")} Version${versionBased?.display_name} ${t("newVersionMsgLastName")}`}</HvDialogContent>
       <HvDialogActions>
         <HvButton id="cancel-version-btn" category="ghost" onClick={handleClose}>
           {t("Cancel")}
@@ -60,7 +66,7 @@ const NewVersionPopup = (props) => {
           id="based-version-btn"
         >
           {" "}
-          {t("basedVersion")}{" "}
+          {`${t("copyVersion")} ${versionBased?.display_name}`}{" "}
         </HvButton>
       </HvDialogActions>
     </HvDialog>
