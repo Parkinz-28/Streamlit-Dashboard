@@ -6,7 +6,6 @@ import {
   HvDialogContent,
   HvDialogActions,
   HvButton,
-  workSpaceSliceInfo
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 
