@@ -294,7 +294,7 @@ const FirstTableSelector = (props) => {
                       >
                         <HvTypography
                           variant="link"
-                          className={`${styling.bindingTextStyles} ${resolveAlias(item.value.value, props.inputMetaData.aliases).includes(EMPTY_VAL) ? styling.bindingFontStyle : ""}`}
+                          className={`${styling.bindingTextStyles} ${resolveAlias(item.value.value, props.inputMetaData.aliases) === EMPTY_VAL ? styling.bindingFontStyle : ""}`}
                         >
                           <HvOverflowTooltip
                             data={resolveAlias(item.value.value, props.inputMetaData.aliases) === 'null' ? EMPTY_VAL : resolveAlias(item.value.value, props.inputMetaData.aliases)}
