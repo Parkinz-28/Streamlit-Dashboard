@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 
 import useNewVersionPopup from "./useNewVersionPopup";
 import { ICONS } from "assets/icons/icons";
+import { VERSION } from "core/constants";
 
 const useStyles = makeStyles((theme) => ({
   emptyVersionBtnStyle: {
@@ -25,7 +26,10 @@ const NewVersionPopup = (props) => {
   const { handleClose, handleCreateVersion, workSpaceSliceInfo } =
     useNewVersionPopup(props);
 
-  const versionBased = workSpaceSliceInfo?.allVersions?.find((data) => {
+  /** 
+   * getting current version from list all version from  wrorkSpaceSlice 
+   * */
+  const currentVersionSelected = workSpaceSliceInfo?.allVersions?.find((data) => {
     if (workSpaceSliceInfo?.majorVersion === data.version_num) {
       return data.display_name;
     }
@@ -44,7 +48,7 @@ const NewVersionPopup = (props) => {
       >
         {t("newVersion")}
       </HvDialogTitle>
-      <HvDialogContent>{`${t("newVersionMsgStartText")} Version${versionBased?.display_name} ${t("newVersionMsgEndText")}`}</HvDialogContent>
+      <HvDialogContent>{`${t("newVersionMsgStartText")} ${VERSION}${currentVersionSelected?.display_name} ${t("newVersionMsgEndText")}`}</HvDialogContent>
       <HvDialogActions>
         <HvButton id="cancel-version-btn" category="ghost" onClick={handleClose}>
           {t("Cancel")}
@@ -66,7 +70,7 @@ const NewVersionPopup = (props) => {
           id="based-version-btn"
         >
           {" "}
-          {`${t("copyVersion")} ${versionBased?.display_name}`}{" "}
+          {`${t("copyVersion")} ${currentVersionSelected?.display_name}`}{" "}
         </HvButton>
       </HvDialogActions>
     </HvDialog>
