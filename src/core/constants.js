@@ -428,6 +428,6 @@ export const CELL = "Cell";
 export const ENERGYCOL = "EnergyCol";
 export const ORIGINAL = "original";
 export const MCT_TASKID = 3;
-export const VERSION = "Version";
+
 
 
