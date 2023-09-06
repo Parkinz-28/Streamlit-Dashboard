@@ -302,16 +302,16 @@ stages:
                 --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING
                 --detect.blackduck.signature.scanner.upload.source.mode=true
                 --detect.blackduck.signature.scanner.individual.file.matching=BINARY
-                --detect.bdio.file.name="Gridstar-Main-bdio"
+                --detect.bdio.file.name="Gridstar-latest-bdio"
                 --detect.npm.dependency.types.excluded=DEV
                 --detect.project.name="Gridstar"
-                --detect.project.version.name="Main"
+                --detect.project.version.name="latest"
                 --detect.tools='SIGNATURE_SCAN,DOCKER, DETECTOR'
                 --detect.docker.image=hvdcgridstarnonprod.azurecr.io/nginx:stable
                 --detect.docker.platform.top.layer.id=sha256:4b3ba104e9a8f6550a1a83280c60e513e4a16747ae5d7c7cb6c318ac1fd81afb
                 --detect.source.path=$(Pipeline.Workspace)/s/
                 --detect.timeout=300
-              DetectVersion: 'Main'
+              DetectVersion: 'latest'
         
           # - task: Docker@0
           #   condition: ne(${{ parameters.securityScan }}, true)
