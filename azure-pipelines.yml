@@ -308,7 +308,7 @@ stages:
                 --detect.project.name=GridStar_ GridStar.WebApp
                 --detect.project.version.name=Main
                 --detect.tools= DOCKER
-                --detect.docker.image=hvdcgridstarnonprod.azurecr.io/nginx:stable
+                --detect.docker.image=nginx:stable
                 --detect.docker.platform.top.layer.id=sha256:4b3ba104e9a8f6550a1a83280c60e513e4a16747ae5d7c7cb6c318ac1fd81afb
                 --detect.source.path=$(Pipeline.Workspace)/s/
                 --detect.timeout=300
