@@ -297,14 +297,16 @@ stages:
               BlackDuckService: 'Gridstar-Blackduck'
               DetectArguments: |
                 --detect.code.location.name: $(Build.Repository.Name)
-                --detect.detector.search.depth=10
-                --detect.target.type=SOURCE,IMAGE 
+                --detect.detector.search.depth=20
+                --logging.level.com.synopsys.integration=DEBUG
+                --detect.blackduck.signature.scanner.copyright.search=true
+                --detect.blackduck.signature.scanner.license.search=true
                 --detect.blackduck.signature.scanner.upload.source.mode=true
                 --detect.blackduck.signature.scanner.individual.file.matching=BINARY
                 --detect.bdio.file.name=GridStar_ GridStar.WebApp-Main-bdio
                 --detect.npm.dependency.types.excluded=DEV
                 --detect.project.name=GridStar_ GridStar.WebApp
-                --detect.project.version.name="latest"
+                --detect.project.version.name=Main
                 --detect.tools= DOCKER
                 --detect.docker.image=hvdcgridstarnonprod.azurecr.io/nginx:stable
                 --detect.docker.platform.top.layer.id=sha256:4b3ba104e9a8f6550a1a83280c60e513e4a16747ae5d7c7cb6c318ac1fd81afb
