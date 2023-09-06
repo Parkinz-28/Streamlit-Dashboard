@@ -323,12 +323,10 @@ stages:
                 --detect.blackduck.signature.scanner.license.search=true
                 --detect.blackduck.signature.scanner.upload.source.mode=true
                 --detect.blackduck.signature.scanner.individual.file.matching=BINARY
-                --detect.bdio.file.name=GridStar_ GridStar.WebApp-Main-bdio
                 --detect.output.path=$(Pipeline.Workspace)/s/
                 --detect.npm.dependency.types.excluded=DEV
                 --detect.project.name=GridStar_ GridStar.WebApp
-                --detect.project.version.name=Main
-                --detect.tools= DOCKER
+                --detect.tools=DOCKER
                 --detect.docker.image='gridstar.webapp:$(rgName)-$(Build.SourceVersion)'
                 --detect.docker.platform.top.layer.id=sha256:f62590d48fe5b47637b0fc30012fe0494b33d0a77983cfa3dacd339d8351a3f7
                 --detect.source.path=$(Pipeline.Workspace)/s/
