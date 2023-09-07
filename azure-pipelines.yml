@@ -258,25 +258,25 @@ stages:
             inputs:
                 command: 'install'
             displayName: "npm install"
-          # - task: replacetokens@5
-          #   inputs:
-          #     targetFiles: '**/*.env,**/nginx.conf'
-          #     encoding: 'auto'
-          #     tokenPattern: 'default'
-          #     writeBOM: true
-          #     actionOnMissing: 'warn'
-          #     keepToken: false
-          #     actionOnNoFiles: 'continue'
-          #     enableTransforms: false
-          #     enableRecursion: false
-          #     useLegacyPattern: false
-          #     enableTelemetry: false
+          - task: replacetokens@5
+            inputs:
+              targetFiles: '**/*.env,**/nginx.conf'
+              encoding: 'auto'
+              tokenPattern: 'default'
+              writeBOM: true
+              actionOnMissing: 'warn'
+              keepToken: false
+              actionOnNoFiles: 'continue'
+              enableTransforms: false
+              enableRecursion: false
+              useLegacyPattern: false
+              enableTelemetry: false
         
-          # - task: Npm@1
-          #   displayName: "npm run build"
-          #   inputs:
-          #     command: 'custom'
-          #     customCommand: 'run build'
+          - task: Npm@1
+            displayName: "npm run build"
+            inputs:
+              command: 'custom'
+              customCommand: 'run build'
 
           # - task: SonarCloudPrepare@1
           #   inputs:
