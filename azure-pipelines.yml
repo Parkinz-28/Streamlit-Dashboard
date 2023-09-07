@@ -310,7 +310,7 @@ stages:
 
           - task: Docker@0
             displayName: 'push an image'
-            condition: and(succeeded(), ne(${{ parameters.securityScan }}, true))
+            condition: succeeded()
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
@@ -337,9 +337,11 @@ stages:
                 --detect.output.path=$(Pipeline.Workspace)/s/
                 --detect.npm.dependency.types.excluded=DEV
                 --detect.project.name=GridStar
-                --detect.tools=DOCKER
+                --detect.binary.scan.file.path=**/*.tar
+                --detect.tools=SIGNATURE_SCAN,DOCKER,BINARY_SCAN
                 --detect.docker.image=hvdcgridstarnonprod.azurecr.io/gridstar.webapp:$(rgName)-$(Build.SourceVersion)
-                --detect.docker.platform.top.layer.id=sha256:f0b5eb2fa6e06679ac14253812088d3381f460fac21b60035d35306cb2406fe1
+                --detect.cleanup.inspector.container=false
+                --detect.upload.bdio=false
                 --detect.source.path=$(Pipeline.Workspace)/s/
                 --detect.timeout=300
               DetectVersion: 'latest'
