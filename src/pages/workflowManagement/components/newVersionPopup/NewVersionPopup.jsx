@@ -46,7 +46,7 @@ const NewVersionPopup = (props) => {
       >
         {t("newVersion")}
       </HvDialogTitle>
-      <HvDialogContent>{`${t("newVersionMsgStartText")} ${t("Version")}${currentVersionSelected?.display_name} ${t("newVersionMsgEndText")}`}</HvDialogContent>
+      <HvDialogContent>{`${t("newVersionMsgStartText")} ${t("Version")} ${currentVersionSelected?.display_name} ${t("newVersionMsgEndText")}`}</HvDialogContent>
       <HvDialogActions>
         <HvButton id="cancel-version-btn" category="ghost" onClick={handleClose}>
           {t("Cancel")}
@@ -59,7 +59,7 @@ const NewVersionPopup = (props) => {
           variant="primarySubtle"
           id="empty-version-btn"
         >
-          {t("emptyVersion")}
+          {t("StartFromBlank")}
         </HvButton>
         <HvButton
           onClick={() => {
