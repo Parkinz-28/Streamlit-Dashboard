@@ -300,7 +300,7 @@ stages:
               action: 'Build an image'
               dockerFile: 'Dockerfile'
               buildArguments: 'ACRREG=$(acrLoginServer)'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
+              imageName: '$(Build.Repository.Name):$(Build.SourceVersion)'
 
           - task: Docker@1
             inputs:
