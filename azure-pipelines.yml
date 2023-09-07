@@ -317,7 +317,7 @@ stages:
               azureSubscription: '$(subscriptionName)'
               azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Push an image'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
+              imageName: '$(Build.Repository.Name):$(Build.SourceVersion)'
           - task: Docker@1
             inputs:
               containerregistrytype: 'Azure Container Registry'
@@ -341,7 +341,7 @@ stages:
                 --detect.npm.dependency.types.excluded=DEV
                 --detect.project.name=GridStar
                 --detect.tools=DOCKER
-                --detect.docker.image=hvdcgridstarnonprod.azurecr.io/nginx:stable-alpine
+                --detect.docker.image=hvdcgridstarnonprod.azurecr.io/gridstar-webapp:$(Build.SourceVersion)
                 --detect.binary.scan.file.path=**/*.tar
                 --detect.cleanup.inspector.container=false
                 --detect.upload.bdio=false
