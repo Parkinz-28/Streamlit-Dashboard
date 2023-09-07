@@ -342,7 +342,7 @@ stages:
                 --detect.project.name=GridStar
                 --detect.tools=DOCKER
                 --detect.docker.image=hvdcgridstarnonprod.azurecr.io/gridstar-webapp:$(Build.SourceVersion)
-                --detect.project.name=$(Build.SourceVersion)
+                --detect.project.version=$(Build.SourceVersion)
                 --detect.binary.scan.file.path=**/*.tar
                 --detect.cleanup.inspector.container=false
                 --detect.upload.bdio=false
