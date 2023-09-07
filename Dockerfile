@@ -12,11 +12,10 @@ RUN chmod -R 755 /usr/share/nginx/html && \
     chmod -R 700 /var
 
 RUN touch /var/run/nginx.pid && \
-    chown myuser /var/run/nginx.pid 
+    chown myuser /var/run/nginx.pid
 
 USER myuser
 
 EXPOSE 8443
-EXPOSE 3000
 
 CMD ["nginx", "-g", "daemon off;"]
