@@ -324,6 +324,7 @@ stages:
               azureSubscriptionEndpoint: 'HVDCGridstarNonProdSC'
               azureContainerRegistry: 'hvdcgridstarnonprod.azurecr.io'
               command: 'login'
+
           - task: SynopsysDetectTask@8
             condition: eq(${{ parameters.securityScan }}, true)
             inputs:
@@ -339,11 +340,10 @@ stages:
                 --detect.output.path=$(Pipeline.Workspace)/s/
                 --detect.npm.dependency.types.excluded=DEV
                 --detect.project.name=GridStar
-                --detect.binary.scan.file.path=**/*.tar
                 --detect.tools=DOCKER
                 --detect.docker.image=hvdcgridstarnonprod.azurecr.io/gridstar.webapp:$(rgName)-$(Build.SourceVersion)
                 --detect.cleanup.inspector.container=false
-                --detect.upload.bdio=false
+                --detect.upload.bdio=true
                 --detect.source.path=$(Pipeline.Workspace)/s/
                 --detect.timeout=300
               DetectVersion: 'latest'
