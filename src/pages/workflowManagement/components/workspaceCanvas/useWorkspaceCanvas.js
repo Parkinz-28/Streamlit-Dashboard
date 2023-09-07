@@ -675,11 +675,6 @@ const useWorkspaceCanvas = (props) => {
     hideAttribution: true,
   };
 
-  const onDragOver = useCallback((event) => {
-    event.preventDefault();
-    event.dataTransfer.dropEffect = DROP_EFFECT;
-  }, []);
-
   const handlePanelMovement = () => {
     if(panel && !isDirty){
       setPanel(false);
@@ -710,16 +705,62 @@ const useWorkspaceCanvas = (props) => {
       props.setSearchParams({});
     }
   };
+
+  const [nodesBeforeDrag,setNodesBeforeDrag] = useState()
+
+
+  const onDragOver = useCallback((event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = DROP_EFFECT;
+  }, [reactFlowInstance]);
+
+
   const onNodeDrag = useCallback(
-    (event) => {
+    (event,node) => {
       event.preventDefault();
       props.setSaveButton(false);
       setOpenContext(false);
       setAnchorEl(null);
       handlePanelMovement();
+      checkOverlapping(node)
     },
-    [workSpaceSliceInfo.isControlPanelChangesSaved]
+    [workSpaceSliceInfo.isControlPanelChangesSaved,reactFlowInstance,nodesBeforeDrag]
   );
+  
+  const onNodeDragStart = (evt, node) => {
+    setNodesBeforeDrag(reactFlowInstance?.getNodes())
+  };
+
+  //PREVENT OVERLAPPING OF NODES LOGIC
+  const checkOverlapping = (draggedNode,dragDrop) => {
+
+    const allNodes = reactFlowInstance?.getNodes();
+    console.log(reactFlowWrapper.current.querySelectorAll('labelWrapper'),"LLL")
+    // Check for overlap with other nodes
+    const overlappingNode = allNodes.find((n) => {
+      if (n.id === draggedNode.id) {
+        // Skip checking against itself
+        return false;
+      }
+      // Check for overlap on any side
+      const overlapsHorizontally =
+        draggedNode.position.x < n.position.x + n.width &&
+        draggedNode.position.x + draggedNode.width > n.position.x;
+      const overlapsVertically =
+        draggedNode.position.y < n.position.y + n.height &&
+        draggedNode.position.y + draggedNode.height > n.position.y;
+
+      return overlapsHorizontally && overlapsVertically;
+    });
+
+    if(dragDrop =="dragDrop" && overlappingNode){
+      return true
+    }
+     if (overlappingNode && !dragDrop) {
+      // If overlap is detected, reset the position to the initial position
+      reactFlowInstance.setNodes(nodesBeforeDrag)
+    }
+  }
 
   const onDrop = (event) => {
     event.preventDefault();
@@ -741,6 +782,7 @@ const useWorkspaceCanvas = (props) => {
     let nodeId = nextNodeId?.toString();
 
     const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+
     const data = JSON.parse(
       event.dataTransfer.getData("application/reactflow")
     );
@@ -807,6 +849,8 @@ const useWorkspaceCanvas = (props) => {
             ? taskNodeTypes.aggregator
             : taskNodeTypes.task,
       position,
+      width:60,
+      height:60,
       data: {
         label: `${data?.task_name} ${counter === 0 ? "" : counter}`,
         id: nodeId,
@@ -822,9 +866,12 @@ const useWorkspaceCanvas = (props) => {
       },
     };
 
-    props.setSaveButton(false);
-
-    reactFlowInstance.addNodes(newNode);
+    const isOverlapping = reactFlowWrapper.current.querySelectorAll('.react-flow__node')
+    const overlappingDetected = checkOverlapping(newNode,"dragDrop")
+    if(!overlappingDetected){
+      reactFlowInstance.addNodes(newNode);
+      props.setSaveButton(false);
+    }
   };
 
 
@@ -1870,6 +1917,7 @@ const useWorkspaceCanvas = (props) => {
     studyShortName,
     closAggregatorPanel,
     openIntregtorDrawer,
+    onNodeDragStart
   };
 };
 
