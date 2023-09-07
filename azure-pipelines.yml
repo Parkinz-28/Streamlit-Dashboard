@@ -35,7 +35,7 @@ stages:
      - group: hvdcgridstar-dev
     displayName: "Webapp dev build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/bugs/Security-26824'))
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -245,7 +245,7 @@ stages:
     variables: 
      - group: hvdcgridstar-test
     displayName: "Webapp SIT build"
-    condition: eq(variables['build.sourceBranch'], 'refs/heads/sit-sanity')  
+    condition: eq(variables['build.sourceBranch'], 'refs/heads/release')  
     jobs:
       - job: Build
         displayName: "Build"
@@ -278,19 +278,19 @@ stages:
               command: 'custom'
               customCommand: 'run build'
 
-          # - task: SonarCloudPrepare@1
-          #   inputs:
-          #     SonarCloud: "Gridstar-SC"
-          #     organization: "hesc1"
-          #     scannerMode: "CLI"
-          #     configMode: "manual"
-          #     cliProjectKey: "GridStar"
-          #     cliProjectName: "GridStar"
-          #     cliSources: "."
-          # - task: SonarCloudAnalyze@1
-          # - task: SonarCloudPublish@1
-          #   inputs:
-          #     pollingTimeoutSec: "300"
+          - task: SonarCloudPrepare@1
+            inputs:
+              SonarCloud: "Gridstar-SC"
+              organization: "hesc1"
+              scannerMode: "CLI"
+              configMode: "manual"
+              cliProjectKey: "GridStar"
+              cliProjectName: "GridStar"
+              cliSources: "."
+          - task: SonarCloudAnalyze@1
+          - task: SonarCloudPublish@1
+            inputs:
+              pollingTimeoutSec: "300"
           - task: Docker@0
             displayName: 'Build an image'
             inputs:
@@ -302,13 +302,6 @@ stages:
               buildArguments: 'ACRREG=$(acrLoginServer)'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
-          - task: Docker@1
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscriptionEndpoint: 'HVDCGridstarNonProdSC'
-              azureContainerRegistry: 'hvdcgridstarnonprod.azurecr.io'
-              command: 'login'
-
           - task: Docker@0
             displayName: 'push an image'
             condition: succeeded()
@@ -318,35 +311,12 @@ stages:
               azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Push an image'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-          - task: Docker@1
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscriptionEndpoint: 'HVDCGridstarNonProdSC'
-              azureContainerRegistry: 'hvdcgridstarnonprod.azurecr.io'
-              command: 'login'
 
           - task: SynopsysDetectTask@8
             condition: eq(${{ parameters.securityScan }}, true)
             inputs:
-              BlackDuckService: 'Gridstar-Blackduck'
-              DetectArguments: |
-                --detect.code.location.name: $(Build.Repository.Name)
-                --detect.detector.search.depth=20
-                --logging.level.com.synopsys.integration=DEBUG
-                --detect.blackduck.signature.scanner.copyright.search=true
-                --detect.blackduck.signature.scanner.license.search=true
-                --detect.blackduck.signature.scanner.upload.source.mode=true
-                --detect.blackduck.signature.scanner.individual.file.matching=BINARY
-                --detect.output.path=$(Pipeline.Workspace)/s/
-                --detect.npm.dependency.types.excluded=DEV
-                --detect.project.name=GridStar
-                --detect.tools=DOCKER
-                --detect.docker.image=hvdcgridstarnonprod.azurecr.io/gridstar.webapp:$(rgName)-$(Build.SourceVersion)
-                --detect.cleanup.inspector.container=false
-                --detect.upload.bdio=true
-                --detect.source.path=$(Pipeline.Workspace)/s/
-                --detect.timeout=300
-              DetectVersion: 'latest'
+              BlackDuckService: "Gridstar-Blackduck"
+              DetectVersion: "latest" 
         
           - task: Docker@0
             condition: ne(${{ parameters.securityScan }}, true)
@@ -371,7 +341,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(), eq(${{ parameters.deploySIT }}, true), eq(variables['build.sourceBranch'], 'refs/heads/sit-sanity'))
+        condition: and(succeeded(), eq(${{ parameters.deploySIT }}, true), eq(variables['build.sourceBranch'], 'refs/heads/release'))
         steps:
           - task: replacetokens@4
             displayName: 'Replace values in yaml files'
@@ -411,7 +381,7 @@ stages:
      - group: hvdcgridstar-stage
     displayName: "Webapp UAT build"
     condition: |
-      and(ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.deployQA }}, true),eq(variables['build.SourceBranch'], 'refs/heads/main'))
+      and(ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.securityScan }}, true),eq(variables['build.SourceBranch'], 'refs/heads/main'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -545,8 +515,8 @@ stages:
               verbose: true
               customRegistry: 'useFeed'
               customFeed: '2e989276-4994-4454-ac6c-5e6492490350/eed8bc59-8974-4df5-8550-c24265b92832'
+              displayName: "npm install"
               
-            displayName: "npm install"
           - task: replacetokens@5
             inputs:
               targetFiles: '**/*.env,**/nginx.conf'
