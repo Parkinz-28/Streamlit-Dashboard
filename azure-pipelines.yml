@@ -341,7 +341,7 @@ stages:
                 --detect.npm.dependency.types.excluded=DEV
                 --detect.project.name=GridStar
                 --detect.tools=DOCKER
-                --detect.docker.image=hvdcgridstarnonprod.azurecr.io/nginx:stable
+                --detect.docker.image=hvdcgridstarnonprod.azurecr.io/nginx:stable-alpine
                 --detect.binary.scan.file.path=**/*.tar
                 --detect.cleanup.inspector.container=false
                 --detect.upload.bdio=false
