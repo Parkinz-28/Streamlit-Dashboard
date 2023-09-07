@@ -327,8 +327,8 @@ stages:
                 --detect.npm.dependency.types.excluded=DEV
                 --detect.project.name=GridStar
                 --detect.tools=DOCKER
-                --detect.docker.image=hvdcgridstaracrstage.azurecr.io/nginx:stable
-                --detect.docker.platform.top.layer.id=sha256:223ad801e10f870bb46c00cedbf12257782ba879df85f8fc4e51a33b008197d9
+                --detect.docker.image=gridstar.webapp:$(rgName)-$(Build.SourceVersion)
+                --detect.docker.platform.top.layer.id=sha256:f0b5eb2fa6e06679ac14253812088d3381f460fac21b60035d35306cb2406fe1
                 --detect.source.path=$(Pipeline.Workspace)/s/
                 --detect.timeout=300
               DetectVersion: 'latest'
