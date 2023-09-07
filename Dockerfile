@@ -4,7 +4,7 @@ FROM nginx:stable
 COPY ./build /usr/share/nginx/html
 COPY ./nginx.conf /etc/nginx/conf.d/default.conf
 
-RUN apt-get update
+RUN apt-get update && apt-get upgrade -y
 RUN adduser --system myuser \
     && chown -R myuser /usr/share/nginx/html \
     && chown -R myuser /var
