@@ -301,15 +301,27 @@ stages:
               dockerFile: 'Dockerfile'
               buildArguments: 'ACRREG=$(acrLoginServer)'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
+          - task: Docker@1
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscriptionEndpoint: 'HVDCGridstarNonProdSC'
+              azureContainerRegistry: 'hvdcgridstarnonprod.azurecr.io'
+              command: 'login'
 
-          # - task: Docker@0
-          #   displayName: 'push an image'
-          #   condition: and(succeeded(), ne(${{ parameters.securityScan }}, true))
-          #   inputs:
-          #     containerregistrytype: 'Azure Container Registry'
-          #     azureSubscription: '$(subscriptionName)'
-          #     azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-          #     action: 'Push an image'
+          - task: Docker@0
+            displayName: 'push an image'
+            condition: and(succeeded(), ne(${{ parameters.securityScan }}, true))
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: '$(subscriptionName)'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
+              action: 'Push an image'
+          - task: Docker@1
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscriptionEndpoint: 'HVDCGridstarNonProdSC'
+              azureContainerRegistry: 'hvdcgridstarnonprod.azurecr.io'
+              command: 'login'
           - task: SynopsysDetectTask@8
             condition: eq(${{ parameters.securityScan }}, true)
             inputs:
@@ -326,7 +338,7 @@ stages:
                 --detect.npm.dependency.types.excluded=DEV
                 --detect.project.name=GridStar
                 --detect.tools=DOCKER
-                --detect.docker.image=gridstar.webapp:$(rgName)-$(Build.SourceVersion)
+                --detect.docker.image=hvdcgridstarnonprod.azurecr.io/gridstar.webapp:$(rgName)-$(Build.SourceVersion)
                 --detect.docker.platform.top.layer.id=sha256:f0b5eb2fa6e06679ac14253812088d3381f460fac21b60035d35306cb2406fe1
                 --detect.source.path=$(Pipeline.Workspace)/s/
                 --detect.timeout=300
