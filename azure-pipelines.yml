@@ -344,7 +344,7 @@ stages:
                 --detect.docker.image=hvdcgridstarnonprod.azurecr.io/gridstar.webapp:$(rgName)-$(Build.SourceVersion)
                 --detect.docker.platform.top.layer.id=sha256:b6c621311b44ae45292790dd4a8004a830c3c251177e5f87f278e294ea05f9ca
                 --detect.cleanup.inspector.container=false
-                --detect.upload.bdio=true
+                --detect.upload.bdio=false
                 --detect.source.path=$(Pipeline.Workspace)/s/
                 --detect.timeout=300
               DetectVersion: 'latest'
