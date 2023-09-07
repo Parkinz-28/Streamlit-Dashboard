@@ -291,27 +291,7 @@ stages:
           - task: SonarCloudPublish@1
             inputs:
               pollingTimeoutSec: "300"
-          - task: Docker@0
-            displayName: 'Build an image'
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Build an image'
-              dockerFile: 'Dockerfile'
-              buildArguments: 'ACRREG=$(acrLoginServer)'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-
-          - task: Docker@0
-            displayName: 'push an image'
-            condition: succeeded()
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Push an image'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-
+              
           - task: SynopsysDetectTask@8
             condition: eq(${{ parameters.securityScan }}, true)
             inputs:
@@ -332,12 +312,13 @@ stages:
 
           - task: Docker@0
             displayName: 'push an image'
-            condition: and(succeeded(), ne(${{ parameters.securityScan }}, true))
+            condition: succeeded()
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
               azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Push an image'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
             
       - job: Deploy
         dependsOn: Build
@@ -516,7 +497,7 @@ stages:
               customRegistry: 'useFeed'
               customFeed: '2e989276-4994-4454-ac6c-5e6492490350/eed8bc59-8974-4df5-8550-c24265b92832'
               displayName: "npm install"
-              
+
           - task: replacetokens@5
             inputs:
               targetFiles: '**/*.env,**/nginx.conf'
