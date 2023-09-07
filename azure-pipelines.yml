@@ -292,7 +292,6 @@ stages:
           #   inputs:
           #     pollingTimeoutSec: "300"
           - task: Docker@0
-            condition: eq(${{ parameters.securityScan }}, true)
             displayName: 'Build an image'
             inputs:
               containerregistrytype: 'Azure Container Registry'
