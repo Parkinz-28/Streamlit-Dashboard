@@ -24,14 +24,6 @@ const NewVersionPopup = (props) => {
   const { handleClose, handleCreateVersion, workSpaceSliceInfo } =
     useNewVersionPopup(props);
 
-  /** 
-   * getting current version from list all version from  wrorkSpaceSlice 
-   * */
-  const currentVersionSelected = workSpaceSliceInfo?.allVersions?.find((data) => {
-    if (workSpaceSliceInfo?.majorVersion === data.version_num) {
-      return data.display_name;
-    }
-  })
   return (
     <HvDialog
       open={workSpaceSliceInfo?.showVersionPopup}
@@ -46,7 +38,7 @@ const NewVersionPopup = (props) => {
       >
         {t("newVersion")}
       </HvDialogTitle>
-      <HvDialogContent>{`${t("newVersionMsgStartText")} ${t("Version")}${currentVersionSelected?.display_name} ${t("newVersionMsgEndText")}`}</HvDialogContent>
+      <HvDialogContent>{`${t("newVersionMsgStartText")} ${t("Version")} ${workSpaceSliceInfo?.majorVersion} ${t("newVersionMsgEndText")}`}</HvDialogContent>
       <HvDialogActions>
         <HvButton id="cancel-version-btn" category="ghost" onClick={handleClose}>
           {t("Cancel")}
@@ -59,7 +51,7 @@ const NewVersionPopup = (props) => {
           variant="primarySubtle"
           id="empty-version-btn"
         >
-          {t("emptyVersion")}
+          {t("StartFromBlank")}
         </HvButton>
         <HvButton
           onClick={() => {
@@ -67,8 +59,7 @@ const NewVersionPopup = (props) => {
           }}
           id="based-version-btn"
         >
-          {" "}
-          {`${t("copyVersion")} ${currentVersionSelected?.display_name}`}{" "}
+          {`${t("copyVersion")} ${workSpaceSliceInfo?.majorVersion}`}
         </HvButton>
       </HvDialogActions>
     </HvDialog>
