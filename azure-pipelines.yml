@@ -34,8 +34,7 @@ stages:
      variables: 
      - group: hvdcgridstar-dev
     displayName: "Webapp dev build"
-    condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
+    condition: and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
     jobs:
       - job: Build
         displayName: "Build"
