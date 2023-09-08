@@ -59,8 +59,7 @@ const NewVersionPopup = (props) => {
           }}
           id="based-version-btn"
         >
-          {" "}
-          {`${t("copyVersion")} ${workSpaceSliceInfo?.majorVersion}`}{" "}
+          {`${t("copyVersion")} ${workSpaceSliceInfo?.majorVersion}`}
         </HvButton>
       </HvDialogActions>
     </HvDialog>
