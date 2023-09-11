@@ -32,6 +32,8 @@ import { AMPERSAND } from "core/constants";
 import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 import { parameterFilterRuleType } from "core/enums";
+import { sanitize } from 'dompurify';
+import {replaceNulltoItalic} from "core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({
   displayFirstTable: {
@@ -171,7 +173,12 @@ const useStyles = makeStyles((theme) => ({
     fontSize: "small",
     textAlign: "right",
     paddingTop: "8px",
-    paddingRight: "12px",
+    paddingRight: "12px"
+  },
+  bindingFontStyle:{
+    fontStyle: "italic",
+    paddingLeft: 75,
+    textAlign: "center"
   },
   bindingInput: {
     display: "flex",
@@ -251,7 +258,7 @@ const FirstTableSelector = (props) => {
                       <HvTooltip
                         className={`${styling.bindingBtnStyle}`}
                         title={
-                          <HvTypography>{resolveBoundedPath(item?.value?.value)}</HvTypography>
+                           <HvTypography dangerouslySetInnerHTML={{__html: sanitize(replaceNulltoItalic(resolveBoundedPath(item?.value?.value)))}}/>
                         }
                       >
                         <HvTypography
@@ -287,7 +294,7 @@ const FirstTableSelector = (props) => {
                       >
                         <HvTypography
                           variant="link"
-                          className={styling.bindingTextStyles}
+                          className={`${styling.bindingTextStyles} ${resolveAlias(item.value.value, props.inputMetaData.aliases) === EMPTY_VAL ? styling.bindingFontStyle : ""}`}
                         >
                           <HvOverflowTooltip
                             data={resolveAlias(item.value.value, props.inputMetaData.aliases) === 'null' ? EMPTY_VAL : resolveAlias(item.value.value, props.inputMetaData.aliases)}

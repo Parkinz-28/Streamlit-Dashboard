@@ -132,7 +132,7 @@ const InputParameterValue = (props) => {
                 }`,
               }}
               value={displayValue}
-              className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL ? classes.modelInputFontStyle : ""}`}
+              className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
               readOnly={isBinding}
             ></HvInput>
@@ -152,7 +152,7 @@ const InputParameterValue = (props) => {
                 }`,
               }}
               value={displayValue}
-              className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL ? classes.modelInputFontStyle : ""}`}
+              className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
               readOnly={isBinding}
               onChange={(evt) =>

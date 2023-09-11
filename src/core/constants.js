@@ -419,13 +419,15 @@ export const JWT_TOKEN_MESSAGE = "JWT claim does not contain x-hasura-allowed-ro
 export const ERROR_CODE_NO_ACCESS = "/401";
 export const SORTING_PREFERENCE = "Sorting Preference";
 export const MAX_TASK_LENGTH = "45";
-export const AC_ARRESTER_PARAMS = ['V500A','V10kA','UrefN','Ucmax'];
-export const DC_ARRESTER_PARAMS = ['V500A','V10kA','UrefdcN','CCOVmax'];
+export const AC_ARRESTER_PARAMS = ['V500A', 'V10kA', 'UrefN', 'Ucmax'];
+export const DC_ARRESTER_PARAMS = ['V500A', 'V10kA', 'UrefdcN', 'CCOVmax'];
 export const ISEXPAND = "isExpand";
 export const EDGES_ARRAY_AFTER_EDIT = "edgesArrayAfterEdit";
-export const SAVE_EDGES_ARRAY="saveEdgesArray";
+export const SAVE_EDGES_ARRAY = "saveEdgesArray";
 export const CELL = "Cell";
 export const ENERGYCOL = "EnergyCol";
 export const ORIGINAL = "original";
+export const MCT_TASKID = 3;
+
 
 

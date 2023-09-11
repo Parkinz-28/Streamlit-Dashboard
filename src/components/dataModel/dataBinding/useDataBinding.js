@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 
 import { GET_INTEGRATOR_DATA, GET_EDIT_TASK_DETAILS } from "core/services/dataService/workSpace/queries";
-import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, COMPLEX, MMT_TASKID, AGGREGATOR } from "core/constants";
+import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, COMPLEX, MMT_TASKID, AGGREGATOR, MCT_TASKID } from "core/constants";
 import { createParametersForBinding } from "core/utilities/dataModelUtilities";
 import { INFINITY, TARGET_UNIT_DEFAULT_VALUE, SIPL, LIPL } from 'core/constants';
 import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
@@ -289,7 +289,7 @@ const useDataBinding = (props) => {
                 break;
               default: result = Object.entries(outputData).map((data) => {
                 return {
-                  label: `${selectedTaskDetails?.taskId === MMT_TASKID ? (data[0]?.startsWith(mmtKey[0]) ? `${mmtKey[0]}-${data[1].displayName}` : `${mmtKey[1]}-${data[1].displayName}`) : data[1].displayName} (${data[1].VALUE?.toString().length > 0 ? data[1].VALUE : EMPTY_VAL} ${(!props.isMMT && data[1].guiunit) ? data[1].guiunit : ""})`,
+                  label: selectedTaskDetails?.taskId === MCT_TASKID ? `${data[1].displayName} (${data[1].VALUE?.toString().length > 0 ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""})`: `${data[0]} (${data[1].VALUE?.toString().length > 0 ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""})`,
                   value: `${data[0]} (${data[1].VALUE?.toString().length > 0 ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""})`,
                   value_type: data[1].value_type,
                   selected: false,

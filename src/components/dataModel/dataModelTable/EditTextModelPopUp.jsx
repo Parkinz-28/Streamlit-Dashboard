@@ -12,7 +12,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 
 import { taskExecutionStatus } from "core/enums";
-import { ARRAY, OBJECT, OUTPUT } from "core/constants";
+import { ARRAY, EMPTY_VAL, OBJECT, OUTPUT } from "core/constants";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
 import { CommaSeparated, EscapedCharachter, SemicolonSeparated } from "core/utilities/regex";
 
@@ -50,6 +50,9 @@ const useStyles = makeStyles((theme) => ({
     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     wordBreak:'break-all'
   },
+  bindingFontStyle:{
+    fontStyle: "italic"
+  }
 }));
 const EditTextModelPopUp = (props) => {
   const styling = useStyles();
@@ -139,7 +142,7 @@ const EditTextModelPopUp = (props) => {
           >
             <HvTextArea
               className={
-                !props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ""
+                `${!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ""} ${value.toString().includes(EMPTY_VAL) && (disableTextArea || props.type === OUTPUT) ? styling.bindingFontStyle : ""}`
               }
               name="body"
               readOnly={disableTextArea || props.type === OUTPUT}

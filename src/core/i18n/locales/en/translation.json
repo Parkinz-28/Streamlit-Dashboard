@@ -320,9 +320,10 @@
   "NoVariable": "NO VARIABLES",
   "ClearAll": "Clear All",
   "newVersion": "New Version",
-  "newVersionMsg": "Do you want to copy the tasks and data in this flow as a template to the new version?",
-  "emptyVersion": "Create Empty Version",
-  "basedVersion": "Create Based on this Version",
+  "newVersionMsgStartText": "Do you want to copy the tasks and data from",
+  "newVersionMsgEndText": " as a template to the new version?",
+  "StartFromBlank": "Start From Blank",
+  "copyVersion": "Copy Version",
   "FormulaDialogClosingMessage": "Navigating to another task will close this dialog and Task. Are you sure you would like to discard your changes?",
   "InsertValues": "Insert Values",
   "RegenerateTable": "Regenerate Table",
@@ -389,5 +390,6 @@
   "InputParameterLabel": "Input Parameters",
   "OutputParameterLabel": "Output Parameters",
   "Select_Parameter": "Select parameter",
-  "Select_Task": "Select task"
+  "Select_Task": "Select task",
+  "Version": "version"
 }
