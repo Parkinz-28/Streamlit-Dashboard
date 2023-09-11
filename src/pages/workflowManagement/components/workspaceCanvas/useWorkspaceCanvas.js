@@ -32,6 +32,7 @@ import {
   TEXT_NODE_FONT_SIZE,
   EDGES_ARRAY_AFTER_EDIT,
   SAVE_EDGES_ARRAY,
+  DRAG_DROP,
 } from "core/constants";
 import {
   checkCopiedNodeStatus,
@@ -143,7 +144,7 @@ const useWorkspaceCanvas = (props) => {
   const [clicked, setClicked] = useState(initialClickedData);
   const [openIntregtorDrawer, setOpenIntregtorDrawer] = useState(false);
   const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
-   const [nodesBeforeDrag,setNodesBeforeDrag] = useState()
+  const [nodesBeforeDrag,setNodesBeforeDrag] = useState()
   const isLoggingOutInfo = useSelector((appSlice) => appSlice.appPrivileges.isLoggingOut)
   const theme = useTheme();
 
@@ -533,7 +534,7 @@ const useWorkspaceCanvas = (props) => {
           },
         };
 
-       const checkOverLapping =  checkOverlapping(newNode,"dragDrop")
+       const checkOverLapping =  checkOverlapping(newNode,DRAG_DROP)
 
        if(!checkOverLapping){
         reactFlowInstance.addNodes(newNode);
@@ -755,12 +756,12 @@ const useWorkspaceCanvas = (props) => {
       return overlapsHorizontally && overlapsVertically;
     });
 
-    if(dragDrop ==="dragDrop" && overlappingNode){
-      return true
+    if(dragDrop ===DRAG_DROP && overlappingNode){
+      return true;
     }
      if (overlappingNode && !dragDrop) {
       // If overlap is detected, reset the position to the initial position
-      reactFlowInstance.setNodes(nodesBeforeDrag)
+      reactFlowInstance.setNodes(nodesBeforeDrag);
     }
   }
 
@@ -868,7 +869,7 @@ const useWorkspaceCanvas = (props) => {
       },
     };
 
-    const overlappingDetected = checkOverlapping(newNode,"dragDrop")
+    const overlappingDetected = checkOverlapping(newNode,DRAG_DROP)
     if(!overlappingDetected){
       reactFlowInstance.addNodes(newNode);
       props.setSaveButton(false);
@@ -1103,7 +1104,7 @@ const useWorkspaceCanvas = (props) => {
       },
     };
 
-    const checkOverLapping =  checkOverlapping(newNode,"dragDrop")
+    const checkOverLapping =  checkOverlapping(newNode,DRAG_DROP)
     if (!checkOverLapping) {
       reactFlowInstance.addNodes(newNode);
       setShowPaneContext(false);
@@ -1164,7 +1165,7 @@ const useWorkspaceCanvas = (props) => {
       },
     };
 
-    const checkOverLapping =  checkOverlapping(newNode,"dragDrop")
+    const checkOverLapping =  checkOverlapping(newNode,DRAG_DROP)
 
     if(!checkOverLapping){
       reactFlowInstance.addNodes(newNode);
