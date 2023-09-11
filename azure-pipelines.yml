@@ -522,7 +522,7 @@ stages:
             displayName: 'Build an image'
             inputs:
               containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
+              azureSubscription: 'HVDCGridstarProdSC'
               azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Build an image'
               dockerFile: 'Dockerfile'
@@ -534,7 +534,7 @@ stages:
             condition: succeeded()
             inputs:
               containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
+              azureSubscription: 'HVDCGridstarProdSC'
               azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Push an image'
               imageName: '$(Build.Repository.Name):$(Build.SourceBranchName)'
