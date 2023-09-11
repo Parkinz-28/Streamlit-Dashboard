@@ -154,6 +154,7 @@ const WorkSpaceCanvas = (props) => {
     openAggregatorPanel,
     creteDynamicAggIntNodes,
     closAggregatorPanel,
+    onNodeDragStart
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
@@ -261,12 +262,15 @@ const WorkSpaceCanvas = (props) => {
                   contextHandler(event, node);
                 }
               }}
-              onNodeDrag={onNodeDrag}
+              onNodeDragStart={onNodeDragStart}
+              onNodeDrag={(e,node)=>onNodeDrag(e,node)}
               onMove={onPanMovement}
               onNodeDoubleClick={(event, node) => openTextNode(event, node)}
               onPaneContextMenu={paneContextHandler}
               deleteKeyCode={null}
               nodesDraggable={!props.isProjectArchived && !props.isPublished}
+              snapToGrid={true}
+              snapGrid={[20,20]}
             >
               <Background />
               {!props.isProjectArchived && !props.isPublished && (
