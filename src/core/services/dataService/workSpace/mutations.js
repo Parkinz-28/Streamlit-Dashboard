@@ -130,3 +130,12 @@ mutation PublishAggregator($outputstatus:String!,$studyoutputdata:jsonb!,
    version_num
    }
 }`
+
+export const DELETE_VERSION = gql `
+mutation DeleteUnpublishedVersion($workspace_id : Int!)
+{
+fn_delete_unpublished_version(args:{workspaceid:$workspace_id})
+{
+  is_version_deleted   
+}
+}`

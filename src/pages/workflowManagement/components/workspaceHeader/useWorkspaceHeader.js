@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
+import { removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
-import { useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 
 import { GET_ALL_PROJECTS_STAGES } from "core/services/dataService/workSpace/queries";
 import ROUTECONTANT from "core/routeConstants";
 import { STAGE, STUDY, DROPDOWN_VERSION } from "core/constants";
-import { setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "pages/workflowManagement/useWorkspaceManagementSlice"
+import { DELETE_VERSION } from "core/services/dataService/workSpace/mutations";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -17,7 +19,12 @@ const useWorkspaceHeader = (props) => {
   let navigate = useNavigate();
   const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
   const stages = [];
+  const [openDeleteVersionConfirmationPopup,setOpenDeleteVersionConfirmationPopup] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const [deleteVersion] = useMutation(DELETE_VERSION,{
+    fetchPolicy: 'no-cache'
+  });
+  const {displayErrorSnackBar,displaySuccessSnackBar} = useSnackBarService();
   useEffect(() => {
     props.selectedStudies?.project[0]?.selected_studies?.map((data) => {
       props.selectedStudies?.study?.map((studyData, index) => {
@@ -69,6 +76,36 @@ const useWorkspaceHeader = (props) => {
     }
 
   };
+
+  //Below function is called on clicking Delete Version button 
+  const onClickDeleteVersion = () => {
+    setOpenDeleteVersionConfirmationPopup(true);
+  }
+
+  //Below function is calling delete version api and displaying snackbar message
+  const handleDeleteVersion = () => {
+    deleteVersion({
+      variables:{
+        "workspace_id": workSpaceSliceInfo.workSpaceId
+      },
+    },
+    {
+      fetchPolicy:''
+    }).then((res) => {
+      if(res?.data){
+        if(res?.data?.fn_delete_unpublished_version[0]?.is_version_deleted){
+          displaySuccessSnackBar(t("DeleteVersion_Successful"));
+          props?.setSearchParams({});
+          props.setPanel(false);
+          dispatch(removeDeletedVersion());
+        }else{
+          displayErrorSnackBar(t("DeleteVersion_Failed"));
+        }
+      }
+    }).catch((error)=>{
+      displayErrorSnackBar(t("DeleteVersion_Failed"));
+    });
+  }
 
   const handleStageChange = (selection) => {
     props.setShowPaneContext(false)
@@ -145,6 +182,6 @@ const useWorkspaceHeader = (props) => {
     }
   };
 
-  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName, handleVersionCreation, workSpaceSliceInfo, handleVersionChange };
+  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName, handleVersionCreation, workSpaceSliceInfo, handleVersionChange, onClickDeleteVersion, openDeleteVersionConfirmationPopup, setOpenDeleteVersionConfirmationPopup, handleDeleteVersion };
 }
 export default useWorkspaceHeader;

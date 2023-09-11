@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { OUTDATED, CURRENT } from "core/constants";
 
 const initialState = {
   projectIconClick: false,
@@ -39,7 +40,8 @@ const initialState = {
   studyStatus: "",
   saveEdgesInStorage:null,
   getEdgesFromStorage:null,
-  copiedNodeCurrentStatus:""
+  copiedNodeCurrentStatus:"",
+  isCurrentVersionPublished:false
 };
 
 export const workspaceManagementSlice = createSlice({
@@ -84,6 +86,9 @@ export const workspaceManagementSlice = createSlice({
     },
     setAllVersions: (state, action) => {
       state.allVersions = action.payload;
+      const versionRecord = action.payload.find((version) => 
+        (version?.version_num === state.majorVersion));
+      state.isCurrentVersionPublished = versionRecord?.current_status === CURRENT || versionRecord?.current_status === OUTDATED;
     },
     setMajorVersion: (state, action) => {
       state.majorVersion = action.payload;
@@ -144,6 +149,11 @@ export const workspaceManagementSlice = createSlice({
     },
     setCopiedNodeCurrentStatus: (state, action) => {
       state.copiedNodeCurrentStatus = action.payload;
+    },
+    removeDeletedVersion: (state,action) => {
+      const filteredList = state.allVersions.filter((versionItem) => versionItem.version_num !== state.majorVersion);
+      state.majorVersion = filteredList[0]?.version_num;
+      state.isWorkSpaceSavedOrNot = true;
     }
   },
 });
@@ -182,7 +192,8 @@ export const {
   setStudyStatus,
   saveEdgesInStorage,
   getEdgesFromStorage,
-  setCopiedNodeCurrentStatus
+  setCopiedNodeCurrentStatus,
+  removeDeletedVersion
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

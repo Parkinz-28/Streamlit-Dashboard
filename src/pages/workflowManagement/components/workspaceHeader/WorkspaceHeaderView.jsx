@@ -4,9 +4,10 @@ import {
   HvDropdown,
   HvMultiButton,
   HvContainer,
-  HvTypography
+  HvTypography,
+  HvDropDownMenu
 } from "@hitachivantara/uikit-react-core";
-import { CompletedStep, Add } from "@hitachivantara/uikit-react-icons";
+import { CompletedStep, Add, Delete } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 
@@ -15,6 +16,7 @@ import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "assets/icons/icons.js";
 import { CURRENT, OUTDATED } from "core/constants.js";
 import PredefinedTemplatesPopup from "components/predefinedTemplates/PredefinedTemplates";
+import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -107,6 +109,18 @@ const useStyles = makeStyles((theme) => ({
   versionApproved: {
     color: theme.hv.palette.semantic.sema1
   },
+  deleteIcon:{
+    width: "7.5rem",
+    "& .HvListItem-root":{
+      color: theme.hv.palette.semantic.sema4
+    },
+    "& .HvListItem-disabled":{
+      color: theme.hv.palette.atmosphere.atmo5
+    },
+    "& .HvListItem-gutters":{
+      padding: 0
+    }
+  }
 }));
 
 const WorkspaceHeaderView = (props) => {
@@ -120,7 +134,12 @@ const WorkspaceHeaderView = (props) => {
     handleVersionCreation,
     workSpaceSliceInfo,
     handleVersionChange,
+    onClickDeleteVersion,
+    openDeleteVersionConfirmationPopup,
+    setOpenDeleteVersionConfirmationPopup,
+    handleDeleteVersion
   } = useWorkspaceHeader(props);
+
   const { t } = useTranslation();
 
   const VersionControlIcon = ({ Status, Label }) => {
@@ -204,7 +223,8 @@ const WorkspaceHeaderView = (props) => {
           hasTooltips={true}
         ></HvDropdown>
         {!props.isProjectArchived && (
-          <HvButton
+          <>
+            <HvButton
             id="new-version-btn"
             startIcon={<Add />}
             variant="secondaryGhost"
@@ -212,6 +232,16 @@ const WorkspaceHeaderView = (props) => {
           >
             {t("newVersion")}
           </HvButton>
+          <HvDropDownMenu 
+            dataList={[{label: t("DeleteVersion"), icon:<Delete semantic="sema4" />, disabled:workSpaceSliceInfo?.allVersions.length === 1 || workSpaceSliceInfo?.isCurrentVersionPublished }]}
+            classes={{menuList:classes.deleteIcon}}
+            onClick={(e,item) => onClickDeleteVersion()}
+            disablePortal={true}
+            keepOpened={false}
+
+          >
+          </HvDropDownMenu>
+          </>
         )}
       </HvContainer>
       {
@@ -219,6 +249,15 @@ const WorkspaceHeaderView = (props) => {
           closAggregatorPanel={props.closAggregatorPanel}
           unSelectNode={props.unSelectNode}
           isAggregatorPanelOpen={props.isAggregatorPanelOpen}
+        />
+      }
+      {openDeleteVersionConfirmationPopup &&
+       <ConfirmationDialogView
+          defaultButton={true}
+          onConfirmation={handleDeleteVersion}
+          confirmationMsg={openDeleteVersionConfirmationPopup}
+          setConfirmationMsg={setOpenDeleteVersionConfirmationPopup}
+          messageId={t("DeleteVersionConfirmationMessage")}
         />
       }
       <PredefinedTemplatesPopup></PredefinedTemplatesPopup>

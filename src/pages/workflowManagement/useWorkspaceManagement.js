@@ -7,7 +7,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
 import ROUTECONTANT from "core/routeConstants.js";
 import { OPTIONCODES, workspaceStageType, projectStatus } from "core/enums.js";
 import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
-import { setWorkSpaceStatus, setWorkspaceId, setMajorVersion, setAllVersions, setSelectedDropdownVersion, getInitialEdges, } from "./useWorkspaceManagementSlice.js";
+import { setWorkSpaceStatus, setWorkspaceId, setMajorVersion, setAllVersions, setSelectedDropdownVersion, getInitialEdges } from "./useWorkspaceManagementSlice.js";
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
 
