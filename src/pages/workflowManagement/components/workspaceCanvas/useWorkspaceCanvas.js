@@ -143,6 +143,7 @@ const useWorkspaceCanvas = (props) => {
   const [clicked, setClicked] = useState(initialClickedData);
   const [openIntregtorDrawer, setOpenIntregtorDrawer] = useState(false);
   const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
+   const [nodesBeforeDrag,setNodesBeforeDrag] = useState()
   const isLoggingOutInfo = useSelector((appSlice) => appSlice.appPrivileges.isLoggingOut)
   const theme = useTheme();
 
@@ -522,6 +523,8 @@ const useWorkspaceCanvas = (props) => {
           id: nodeId,
           type: taskNodeTypes.text,
           position,
+          width:300,
+          height:28,
           data: {
             textValue: "",
             textNodeHandler,
@@ -530,12 +533,16 @@ const useWorkspaceCanvas = (props) => {
           },
         };
 
+       const checkOverLapping =  checkOverlapping(newNode,"dragDrop")
+
+       if(!checkOverLapping){
         reactFlowInstance.addNodes(newNode);
         setNodeText("");
         setFontSize("");
         props.setSaveButton(false);
         setnextNodeId(nextNodeId + 1);
-        setAddText(false);
+       }
+       setAddText(false);
       }
       setTextNodeId(nodeId);
     }
@@ -706,13 +713,10 @@ const useWorkspaceCanvas = (props) => {
     }
   };
 
-  const [nodesBeforeDrag,setNodesBeforeDrag] = useState()
-
-
   const onDragOver = useCallback((event) => {
     event.preventDefault();
     event.dataTransfer.dropEffect = DROP_EFFECT;
-  }, [reactFlowInstance]);
+  }, []);
 
 
   const onNodeDrag = useCallback(
@@ -733,9 +737,7 @@ const useWorkspaceCanvas = (props) => {
 
   //PREVENT OVERLAPPING OF NODES LOGIC
   const checkOverlapping = (draggedNode,dragDrop) => {
-
     const allNodes = reactFlowInstance?.getNodes();
-    console.log(reactFlowWrapper.current.querySelectorAll('labelWrapper'),"LLL")
     // Check for overlap with other nodes
     const overlappingNode = allNodes.find((n) => {
       if (n.id === draggedNode.id) {
@@ -753,7 +755,7 @@ const useWorkspaceCanvas = (props) => {
       return overlapsHorizontally && overlapsVertically;
     });
 
-    if(dragDrop =="dragDrop" && overlappingNode){
+    if(dragDrop ==="dragDrop" && overlappingNode){
       return true
     }
      if (overlappingNode && !dragDrop) {
@@ -788,8 +790,8 @@ const useWorkspaceCanvas = (props) => {
     );
 
     const position = reactFlowInstance.project({
-      x: event.clientX - reactFlowBounds.left,
-      y: event.clientY - 85 - reactFlowBounds.top,
+      x: event.clientX - 30 - reactFlowBounds.left,
+      y: event.clientY - 80 - reactFlowBounds.top,
     });
 
     nodes.map((nodeData) => {
@@ -866,7 +868,6 @@ const useWorkspaceCanvas = (props) => {
       },
     };
 
-    const isOverlapping = reactFlowWrapper.current.querySelectorAll('.react-flow__node')
     const overlappingDetected = checkOverlapping(newNode,"dragDrop")
     if(!overlappingDetected){
       reactFlowInstance.addNodes(newNode);
@@ -1077,6 +1078,8 @@ const useWorkspaceCanvas = (props) => {
       id: nodeId,
       type: taskNodeTypes.task,
       position: nodePosition,
+      width:60,
+      height:60,
       selected: false,
       data: {
         id: nodeId,
@@ -1099,39 +1102,43 @@ const useWorkspaceCanvas = (props) => {
             : copiedNodeDetails.data.current_status,
       },
     };
-    reactFlowInstance.addNodes(newNode);
-    setShowPaneContext(false);
-    setnextNodeId(nextNodeId + 1);
-    props.setSaveButton(false);
 
-    //COPY EDGES FOR DATABINDING IF COPIED NODE HAVE BINDINGS AND EDGES
-    const getAllEdges = reactFlowInstance?.getEdges();
-    const edgeDetails = `t${copiedNodeDetails?.id}`;
-    const newEdgesCreated = [];
-    let newEdgesArrayObj = [];
-    getAllEdges.map((data) => {
-      if (data.id) {
-        let edgeId = data.id;
-        const foundEdgeId = data?.id?.substring(0, data.id.indexOf("-"));
-        if (edgeId.indexOf(edgeDetails) > -1 && edgeDetails === foundEdgeId) {
-          let newEdgeObject = {
-            id: `t${nodeId}-s${data.source}`,
-            type: data.type,
-            count: data.count,
-            source: data.source,
-            target: nodeId,
-            markerEnd: data.markerEnd,
-          };
-          reactFlowInstance?.addEdges(newEdgeObject);
-          newEdgesCreated.push(newEdgeObject);
+    const checkOverLapping =  checkOverlapping(newNode,"dragDrop")
+    if (!checkOverLapping) {
+      reactFlowInstance.addNodes(newNode);
+      setShowPaneContext(false);
+      setnextNodeId(nextNodeId + 1);
+      props.setSaveButton(false);
+
+      //COPY EDGES FOR DATABINDING IF COPIED NODE HAVE BINDINGS AND EDGES
+      const getAllEdges = reactFlowInstance?.getEdges();
+      const edgeDetails = `t${copiedNodeDetails?.id}`;
+      const newEdgesCreated = [];
+      let newEdgesArrayObj = [];
+      getAllEdges.map((data) => {
+        if (data.id) {
+          let edgeId = data.id;
+          const foundEdgeId = data?.id?.substring(0, data.id.indexOf("-"));
+          if (edgeId.indexOf(edgeDetails) > -1 && edgeDetails === foundEdgeId) {
+            let newEdgeObject = {
+              id: `t${nodeId}-s${data.source}`,
+              type: data.type,
+              count: data.count,
+              source: data.source,
+              target: nodeId,
+              markerEnd: data.markerEnd,
+            };
+            reactFlowInstance?.addEdges(newEdgeObject);
+            newEdgesCreated.push(newEdgeObject);
+          }
         }
-      }
-    });
-    reactFlowWrapper.current.focus();
-    const initialEdges = workSpaceSliceInfo.getInitialEdges;
-    newEdgesArrayObj = [...initialEdges, ...newEdgesCreated];
-    dispatch(getInitialEdges(newEdgesArrayObj));
-    dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED));
+      });
+      reactFlowWrapper.current.focus();
+      const initialEdges = workSpaceSliceInfo.getInitialEdges;
+      newEdgesArrayObj = [...initialEdges, ...newEdgesCreated];
+      dispatch(getInitialEdges(newEdgesArrayObj));
+      dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED));
+    }
   };
 
   //Copy a text node from the context menu
@@ -1139,14 +1146,16 @@ const useWorkspaceCanvas = (props) => {
     let nodeId = nextNodeId.toString();
     const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
     const position = reactFlowInstance.project({
-      x: event.clientX - reactFlowBounds.left,
-      y: event.clientY - 85 - reactFlowBounds.top,
+      x: event.clientX - 60- reactFlowBounds.left,
+      y: event.clientY - 130 - reactFlowBounds.top,
     });
     setFontSize(copiedNodeDetails.data.fontSize);
     const newNode = {
       id: nodeId,
       type: taskNodeTypes.text,
       position,
+      width:300,
+      height:28,
       data: {
         textValue: copiedNodeDetails.data.textValue,
         textNodeHandler,
@@ -1154,11 +1163,16 @@ const useWorkspaceCanvas = (props) => {
         setFontSize,
       },
     };
-    reactFlowInstance.addNodes(newNode);
-    props.setSaveButton(false);
-    setnextNodeId(nextNodeId + 1);
-    setAddText(false);
-    setTextNodeId(nodeId);
+
+    const checkOverLapping =  checkOverlapping(newNode,"dragDrop")
+
+    if(!checkOverLapping){
+      reactFlowInstance.addNodes(newNode);
+      props.setSaveButton(false);
+      setnextNodeId(nextNodeId + 1);
+      setAddText(false);
+      setTextNodeId(nodeId);
+    }
   };
 
   //for deleting text and task nodes
