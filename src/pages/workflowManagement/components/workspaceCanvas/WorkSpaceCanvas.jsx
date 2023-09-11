@@ -269,6 +269,8 @@ const WorkSpaceCanvas = (props) => {
               onPaneContextMenu={paneContextHandler}
               deleteKeyCode={null}
               nodesDraggable={!props.isProjectArchived && !props.isPublished}
+              snapToGrid={true}
+              snapGrid={[20,20]}
             >
               <Background />
               {!props.isProjectArchived && !props.isPublished && (
