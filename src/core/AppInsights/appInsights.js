@@ -4,10 +4,10 @@ import { createBrowserHistory } from "history";
 const browserHistory = createBrowserHistory({ basename: '' });
 export const reactPlugin = new ReactPlugin();
 
-
+console.log("connectionString", process.env.REACT_APP_INSIGHTS_STRING)
 export const appInsights = new ApplicationInsights({ config: {
   enableAutoRouteTracking: true,
-  connectionString: 'InstrumentationKey=6f41b553-3493-4d39-9721-e468d8fc47f1;IngestionEndpoint=https://swedencentral-0.in.applicationinsights.azure.com/',
+  connectionString: process.env.REACT_APP_INSIGHTS_STRING,
   extensions: [reactPlugin],
   extensionConfig: {
     [reactPlugin.identifier]: { history: browserHistory }

@@ -35,7 +35,7 @@ stages:
      - group: hvdcgridstar-dev
     displayName: "Webapp dev build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
+       and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -291,11 +291,12 @@ stages:
           - task: SonarCloudPublish@1
             inputs:
               pollingTimeoutSec: "300"
+              
           - task: SynopsysDetectTask@8
             condition: eq(${{ parameters.securityScan }}, true)
             inputs:
               BlackDuckService: "Gridstar-Blackduck"
-              DetectVersion: "latest"
+              DetectVersion: "latest" 
         
           - task: Docker@0
             condition: ne(${{ parameters.securityScan }}, true)
@@ -306,11 +307,12 @@ stages:
               azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Build an image'
               dockerFile: 'Dockerfile'
+              buildArguments: 'ACRREG=$(acrLoginServer)'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
           - task: Docker@0
             displayName: 'push an image'
-            condition: and(succeeded(), ne(${{ parameters.securityScan }}, true))
+            condition: succeeded()
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
@@ -360,7 +362,7 @@ stages:
      - group: hvdcgridstar-stage
     displayName: "Webapp UAT build"
     condition: |
-      and(ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.deployQA }}, true),eq(variables['build.SourceBranch'], 'refs/heads/main'))
+      and(ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.securityScan }}, true),eq(variables['build.SourceBranch'], 'refs/heads/main'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -476,6 +478,10 @@ stages:
               azureContainerRegistry: '$(acrLoginServer)'
               forceUpdate: false
   - stage: ProdBuild
+    pool:
+      name: "Gridstar Agent Pool"
+      demands: 
+       - Agent.ComputerName -equals HVDC-Agent
     variables: 
      - group: hvdcgridstar-prod
     displayName: "Webapp Prod build"
@@ -484,14 +490,14 @@ stages:
       - job: Build
         displayName: "Build"
         steps:
-          - task: NodeTool@0
-            inputs:
-              versionSpec: '16.x'
-            displayName: 'Install Node.js'  
           - task: Npm@1
             inputs:
-                command: 'install'
-            displayName: "npm install"
+              command: 'install'
+              verbose: true
+              customRegistry: 'useFeed'
+              customFeed: '2e989276-4994-4454-ac6c-5e6492490350/eed8bc59-8974-4df5-8550-c24265b92832'
+              displayName: "npm install"
+
           - task: replacetokens@5
             inputs:
               targetFiles: '**/*.env,**/nginx.conf'
@@ -505,29 +511,30 @@ stages:
               enableRecursion: false
               useLegacyPattern: false
               enableTelemetry: false
+
           - task: Npm@1
             displayName: "npm run build"
             inputs:
               command: 'custom'
-              customCommand: 'run build'          
+              customCommand: 'run build'
+
           - task: Docker@0
             displayName: 'Build an image'
             inputs:
               containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
+              azureSubscription: 'HVDCGridstarProdSC'
               azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Build an image'
               dockerFile: 'Dockerfile'
               buildArguments: 'ACRREG=$(acrLoginServer)'
-              imageName: '$(Build.Repository.Name)'
-              includeSourceTags: true
+              imageName: '$(Build.Repository.Name):$(Build.SourceBranchName)'
+
           - task: Docker@0
             displayName: 'push an image'
             condition: succeeded()
             inputs:
               containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
+              azureSubscription: 'HVDCGridstarProdSC'
               azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
               action: 'Push an image'
-              imageName: '$(Build.Repository.Name)'
-              includeSourceTags: true
+              imageName: '$(Build.Repository.Name):$(Build.SourceBranchName)'

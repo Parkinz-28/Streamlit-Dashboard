@@ -97,10 +97,10 @@ metadata:
 spec:
   tls:
   - hosts:
-    - $(rgName).hvdcgridstar.hitachienergy.com
+    - $(hostName)
     secretName: hvdcgridstarcert
   rules:
-  - host: $(rgName).hvdcgridstar.hitachienergy.com
+  - host: $(hostName)
     http:
       paths:
       - path: /*
