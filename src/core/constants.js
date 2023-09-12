@@ -429,6 +429,7 @@ export const ENERGYCOL = "EnergyCol";
 export const ORIGINAL = "original";
 export const MCT_TASKID = 3;
 export const DRAG_DROP="dragDrop"
-
-
-
+export const ARROWDOWN = 'ArrowDown';
+export const ARROWUP = 'ArrowUp';
+export const ASCENDING = 'ascending';
+export const DESCENDING = 'descending';
