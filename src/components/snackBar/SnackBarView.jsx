@@ -1,52 +1,24 @@
-import React from 'react';
+import React,{useEffect} from 'react';
 import { useSelector, useDispatch } from "react-redux";
-import { HvSnackbar } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
-import { Portal } from "@mui/base";
-
-import {
-  SNACKBAR_AUTO_HIDE_DURATION,
-  SNACKBAR_TRANSITION_DURATION,
-  CLICK_AWAY
-} from "core/constants";
-import { closeSnackBar } from "components/snackBar/store/snackBarSlice";
-
-const useStyles = makeStyles((theme) => ({
-  snackBarPosition: {
-    position: "fixed",
-  },
-}));
+import { useHvSnackbar } from "@hitachivantara/uikit-react-core";
+import { resetMessage } from "components/snackBar/store/snackBarSlice";
 
 const SnackBarView = (props) => {
-  const classes = useStyles();
   const dispatch = useDispatch();
-
+  const { enqueueSnackbar } = useHvSnackbar();
   const snackBarState = useSelector((store) => store.snackBarStore);
+ 
+  const snackMessage = props.customized ? props.snackMessage : snackBarState.message;
+  const snackVariant = props.customized ? props.variant : snackBarState.variant;
 
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    dispatch(closeSnackBar());
-  };
+  useEffect(()=>{
+    if(snackMessage != ''){
+      enqueueSnackbar(snackMessage,{variant: snackVariant})
+      dispatch(resetMessage())
+    }
+  },[snackMessage])
 
-  return (
-    <>
-      <Portal>
-        <HvSnackbar
-          classes={{
-            anchorOriginTopRight: classes.snackBarPosition,
-          }}
-          transitionDuration={SNACKBAR_TRANSITION_DURATION}
-          autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
-          offset={0}
-          showIcon
-          open={props.customized ? props.openSnack : snackBarState.open}
-          onClose={props.customized ? props.handleSnackClose : handleSnackClose}
-          label={props.customized ? props.snackMessage : snackBarState.message}
-          variant={props.customized ? props.variant : snackBarState.variant}
-        />
-      </Portal>
-    </>
-  );
+  return (<></>);
 };
 
 export default React.memo(SnackBarView);
