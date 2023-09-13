@@ -1411,7 +1411,7 @@ function DataModelTable(props) {
     bindingBtnStyle: {
       borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       textDecoration: "none",
-      height: 31,
+      height: 30,
       display: "flex",
       alignContent: "center",
       flexWrap: "wrap",
@@ -1420,6 +1420,7 @@ function DataModelTable(props) {
       flex: "auto",
       paddingRight: 23,
       background: theme.hv.palette.semantic.sema7,
+      marginRight: 11
     },
     singleOutTextbox: {
       borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -1684,7 +1685,7 @@ function DataModelTable(props) {
     rightBase: {
       display: "flex",
       justifyContent: "flex-end",
-      paddingRight: "12px",
+      paddingRight: "1px",
       height: "32px",
       alignItems: "center",
       borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -1721,7 +1722,7 @@ function DataModelTable(props) {
       border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       paddingLeft: 0,
       margin: "5px 0",
-      width: 228,
+      width: 224,
       borderRadius: 2,
       "&[data-error='true']": {
         "& .HvBaseDropdown-header": {
@@ -1744,7 +1745,7 @@ function DataModelTable(props) {
       color: theme.hv.palette.accent.acce1,
       fontStyle: 'italic',
       "& .HvOverflowTooltip-tooltipAnchor": {
-        overflow: "visible !important"
+        color: theme.hv.palette.accent.acce2,
       }
     },
     inputInlineEdit: {
