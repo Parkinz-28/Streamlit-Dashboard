@@ -362,7 +362,7 @@ stages:
      - group: hvdcgridstar-stage
     displayName: "Webapp UAT build"
     condition: |
-      and(ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.securityScan }}, true),eq(variables['build.SourceBranch'], 'refs/heads/main'))
+      and(ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.deployQA }}, true),eq(variables['build.SourceBranch'], 'refs/heads/main'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -427,7 +427,7 @@ stages:
 
           - task: Docker@0
             displayName: 'push an image'
-            condition: succeeded()
+            condition: and(succeeded(),ne(${{ parameters.securityScan }}, true))
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
@@ -437,7 +437,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/main'))
+        condition: and(succeeded(),ne(${{ parameters.securityScan }}, true),eq(variables['build.sourceBranch'], 'refs/heads/main'))
         steps:
           - task: Bash@3
             inputs:
