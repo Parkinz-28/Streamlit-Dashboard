@@ -511,7 +511,7 @@ export const getNextUpAndDownGroupParam = (path, sortingOrder, parameter) => {
   const groupParameters = getParameterBasedOnOrder(groupOrder, parameter);
   let resultParam = groupParameters && downAndUpParameterDetails(groupParameters, sortingOrder);
   if (groupParameters && Object.keys(resultParam).length === 0) {
-    resultParam = getNextUpAndDownGroupParam(groupParameters?.path, sortingOrder);
+    resultParam = getNextUpAndDownGroupParam(groupParameters?.path, sortingOrder, parameter);
   }
   return resultParam;
 };
