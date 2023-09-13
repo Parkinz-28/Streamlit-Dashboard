@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 
-import { ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, EMPTY_VAL, MMT_TASKID, REQUIRED, EMPTY_VALUE } from "core/constants";
+import {TEXTBOX, DESCENDING, ASCENDING, ARROWDOWN, ARROWUP, ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, EMPTY_VAL, MMT_TASKID, REQUIRED, EMPTY_VALUE } from "core/constants";
 import { dataModelInputTypeEnum } from "core/enums";
 import { updateModelDataJson, getEvaluatedValue, deleteModelDataJson, deleteAlieseJsonData } from "core/utilities/updateBindingDataUtilities";
 import { isVectorSizeValid, resetRowsandColumns } from "core/utilities/vectorValidation";
@@ -13,7 +13,7 @@ import { checkVector, convertArrayToVector } from "core/utilities/misc";
 import { convertVectorArrayToString, hasAnEntry } from "core/utilities/misc";
 import { setControlPanelStatus, setSaveDraftAggregator } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { addBindingToMetaData, getAliasesData, resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { setPropValue } from "core/utilities/dataModelUtilities";
+import { setPropValue, currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "core/utilities/dataModelUtilities";
 import { setCurrentSharingParams, setGenerateArresterData, setSelectedRecord, setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getToken } from "core/services/authService/authService";
 import { getArresterData } from "core/services/executionService/ArresterUtils";
@@ -64,6 +64,31 @@ const useDataModel = (props) => {
       checkAllErrors(displayJson);
     }
   }, [props.checkError, props.validateErrors]);
+
+  //  this keyDownHandler function will catch the ARROWDOWN and ARROWUP event and based on that it will get the current parameter and move the focus on that
+  const keyDownHandler = (event, selectedParam) => {
+    let resultParam;
+    const pathSplit = selectedParam?.path?.split('.');
+    if (event.key === ARROWDOWN) {
+      resultParam = currentParameterDownAndUpOrder(pathSplit[0], selectedParam?.order, ASCENDING, parameter);
+      if (Object.keys(resultParam).length === 0) {
+        resultParam = getNextUpAndDownGroupParam(pathSplit[0], ASCENDING, parameter);
+      }
+    }
+    if (event.key === ARROWUP) {
+      resultParam = currentParameterDownAndUpOrder(pathSplit[0], selectedParam?.order, DESCENDING, parameter);
+      if (Object.keys(resultParam).length === 0) {
+        resultParam = getNextUpAndDownGroupParam(pathSplit[0], DESCENDING, parameter);
+      }
+    }
+    const path = resultParam?.path?.split('.');
+    let elementId = path ? path[1] + '-input1-input' : '';
+    let element = document.getElementById(elementId);
+    if (element !== null) {
+      element.focus();
+      setTimeout(function () { element.select(); }, 100);
+    }
+  };
 
   const processObjectToArray = (modelData) => {
     if (modelData !== undefined && modelData !== null) {
@@ -572,6 +597,7 @@ const useDataModel = (props) => {
   }
 
   return {
+    keyDownHandler,
     getFilterData,
     updateModelJson,
     processedJson,

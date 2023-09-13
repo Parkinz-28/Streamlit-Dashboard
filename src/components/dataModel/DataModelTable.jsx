@@ -39,7 +39,9 @@ import {
   AC_DC_ARRESTOR_GROUP_IDS,
   UC,
   CCOV,
-  EMPTY_VAL
+  EMPTY_VAL,
+  ARROWDOWN,
+  ARROWUP
 } from "core/constants";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { ICONS } from "assets/icons/icons";
@@ -97,7 +99,8 @@ function DataModelTable(props) {
     formulaExpressionValues,
     generateArresterData,
     isLoading,
-    MMT_TASKID
+    MMT_TASKID,
+    keyDownHandler
   } = useDataModel(props);
 
   const workSpaceSliceInfo = useSelector(
@@ -735,6 +738,10 @@ function DataModelTable(props) {
                               />
                             )
                           }
+                          onKeyDown={(event) => {
+                            if(event.key === ARROWDOWN || event.key === ARROWUP)
+                              keyDownHandler(event, parameter);
+                          }}
                         />
                       </div>
                     </HvTooltip>
@@ -1368,6 +1375,9 @@ function DataModelTable(props) {
     },
     singleDropDown: {
       width: 221,
+      "& .HvDropdown-root":{
+        marginLeft: '1px'
+      },
       "& .HvBaseDropdown-header": {
         border: "none",
         height: "32px",
@@ -1626,6 +1636,7 @@ function DataModelTable(props) {
       marginLeft: "0px",
       width: 100,
       "& .HvBaseDropdown-header": {
+        marginLeft: "1px",
         border: "none",
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       },
@@ -1648,9 +1659,6 @@ function DataModelTable(props) {
       marginLeft: 0,
       paddingBottom: 3,
       height: 30,
-      "& .HvBaseInput-inputRootFocused": {
-        boxShadow: "none",
-      },
       "& .HvBaseInput-inputBorderContainer": {
         display: "none",
         backgroundColor: "none",

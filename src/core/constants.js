@@ -11,7 +11,7 @@ export const VALID = "valid";
 export const ERROR = "error";
 export const SUCCESS = "success";
 export const SNACKBAR_TRANSITION_DURATION = 300;
-export const SNACKBAR_AUTO_HIDE_DURATION = 3000;
+export const SNACKBAR_AUTO_HIDE_DURATION = 6000;
 export const MAX_CHAR_CTRL_PANAL_INPUT = 6;
 export const CLICK_AWAY = "clickaway";
 export const DESCRIPTION = "description";
@@ -429,6 +429,7 @@ export const ENERGYCOL = "EnergyCol";
 export const ORIGINAL = "original";
 export const MCT_TASKID = 3;
 export const DRAG_DROP="dragDrop"
-
-
-
+export const ARROWDOWN = 'ArrowDown';
+export const ARROWUP = 'ArrowUp';
+export const ASCENDING = 'ascending';
+export const DESCENDING = 'descending';

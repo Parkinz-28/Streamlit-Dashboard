@@ -1,4 +1,4 @@
-import { PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF } from '../constants';
+import { TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars } from './vectorValidation';
 import { floatRegex } from 'core/utilities/regex';
@@ -440,3 +440,78 @@ export const replaceNulltoItalic = (label)=>{
     return label
   }
 }
+
+// parameter Soritng DESCENDING and ASCENDING order
+export const sortingParams = (groupParams, order) => {
+  let sortedParam = Object.values(groupParams).filter((parameter) => parameter?.type === PARAMETER)
+    .sort((a, b) => ASCENDING === order ? a?.order - b?.order : DESCENDING === order ? b?.order - a?.order : a?.order - b?.order);
+  return sortedParam;
+}
+
+// this function will return the perticular group from parameters based on path
+export const getGroupParameters = (path, parameter) => {
+  const groupParams = parameter.find((data) => {
+    return data?.path === path;
+  })
+  return groupParams;
+}
+
+// this function will return the perticular group from parameters based on order
+export const getParameterBasedOnOrder = (order, parameter) => {
+  const result = Object.values(parameter).find((data) => {
+    if (data?.order === order) {
+      return data;
+    }
+  });
+  return result;
+};
+
+// this function will filter the  parameters.
+export const filterSortedParams = (sortedParam, order, sortingOrder) => {
+  let filterParam = {};
+  for (const key in sortedParam) {
+    if (!sortedParam[key]?.value?.isBinding && sortedParam[key]?.value?.isEnabled && sortedParam[key]?.value?.ui_type === TEXTBOX) {
+      if (sortingOrder === ASCENDING && sortedParam[key]?.order > order) {
+        filterParam = sortedParam[key];
+        break;
+      }
+      if (sortingOrder === DESCENDING && sortedParam[key]?.order < order) {
+        filterParam = sortedParam[key];
+        break;
+      }
+      if (sortingOrder === undefined) {
+        filterParam = sortedParam[key];
+        break;
+      }
+    }
+  }
+  return filterParam;
+}
+
+// this fuction  will retturn up and down parameter details.
+export const downAndUpParameterDetails = (groupParams, sortingOrder) => {
+  let sortedParam = sortingParams(groupParams, sortingOrder);
+  let filterParam = filterSortedParams(sortedParam);
+  return filterParam;
+};
+
+// this fuction traverse the curser with in the selected group parameter up and down order.
+export const currentParameterDownAndUpOrder = (path, order, sortingOrder, parameter) => {
+  const groupParams = getGroupParameters(path, parameter);
+  let sortedParam = sortingParams(groupParams, sortingOrder);
+  let filterParam = filterSortedParams(sortedParam, order, sortingOrder);
+  return filterParam;
+};
+
+
+// this fuction  will retturn the next grop Paramtters based on up and down order.
+export const getNextUpAndDownGroupParam = (path, sortingOrder, parameter) => {
+  const groupParams = getGroupParameters(path, parameter);
+  let groupOrder = sortingOrder === ASCENDING ? groupParams?.order + 1 : sortingOrder === DESCENDING ? groupParams?.order - 1 : null;
+  const groupParameters = getParameterBasedOnOrder(groupOrder, parameter);
+  let resultParam = groupParameters && downAndUpParameterDetails(groupParameters, sortingOrder);
+  if (groupParameters && Object.keys(resultParam).length === 0) {
+    resultParam = getNextUpAndDownGroupParam(groupParameters?.path, sortingOrder, parameter);
+  }
+  return resultParam;
+};
