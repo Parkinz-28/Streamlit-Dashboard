@@ -739,7 +739,7 @@ function DataModelTable(props) {
                             )
                           }
                           onKeyDown={(event) => {
-                            if(event.key === ARROWDOWN || event.key === ARROWUP)
+                            if (event.key === ARROWDOWN || event.key === ARROWUP)
                               keyDownHandler(event, parameter);
                           }}
                         />
@@ -1359,6 +1359,7 @@ function DataModelTable(props) {
       display: "flex",
       border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       height: "32px",
+      marginLeft: 10
     },
     checkBox: {
       marginRight: 220,
@@ -1375,7 +1376,7 @@ function DataModelTable(props) {
     },
     singleDropDown: {
       width: 221,
-      "& .HvDropdown-root":{
+      "& .HvDropdown-root": {
         marginLeft: '1px'
       },
       "& .HvBaseDropdown-header": {
@@ -1421,7 +1422,7 @@ function DataModelTable(props) {
     bindingBtnStyle: {
       borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       textDecoration: "none",
-      height: 31,
+      height: 30,
       display: "flex",
       alignContent: "center",
       flexWrap: "wrap",
@@ -1430,6 +1431,7 @@ function DataModelTable(props) {
       flex: "auto",
       paddingRight: 23,
       background: theme.hv.palette.semantic.sema7,
+      marginRight: 11
     },
     singleOutTextbox: {
       borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -1692,7 +1694,7 @@ function DataModelTable(props) {
     rightBase: {
       display: "flex",
       justifyContent: "flex-end",
-      paddingRight: "12px",
+      paddingRight: "1px",
       height: "32px",
       alignItems: "center",
       borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -1729,7 +1731,7 @@ function DataModelTable(props) {
       border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       paddingLeft: 0,
       margin: "5px 0",
-      width: 228,
+      width: 224,
       borderRadius: 2,
       "&[data-error='true']": {
         "& .HvBaseDropdown-header": {
@@ -1752,7 +1754,7 @@ function DataModelTable(props) {
       color: theme.hv.palette.accent.acce1,
       fontStyle: 'italic',
       "& .HvOverflowTooltip-tooltipAnchor": {
-        overflow: "visible !important"
+        color: theme.hv.palette.accent.acce2,
       }
     },
     inputInlineEdit: {
@@ -1824,8 +1826,9 @@ function DataModelTable(props) {
     }
     ,
     tooltipStyle: {
-      maxHeight: "450px",
+      maxHeight: 220,
       overflow: "auto !important",
+      maxWidth: 450
     },
     bindingStyleInt: {
       width: 230,

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 
-import {TEXTBOX, DESCENDING, ASCENDING, ARROWDOWN, ARROWUP, ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, EMPTY_VAL, MMT_TASKID, REQUIRED, EMPTY_VALUE } from "core/constants";
+import { DESCENDING, ASCENDING, ARROWDOWN, ARROWUP, ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, EMPTY_VAL, MMT_TASKID, REQUIRED, EMPTY_VALUE } from "core/constants";
 import { dataModelInputTypeEnum } from "core/enums";
 import { updateModelDataJson, getEvaluatedValue, deleteModelDataJson, deleteAlieseJsonData } from "core/utilities/updateBindingDataUtilities";
 import { isVectorSizeValid, resetRowsandColumns } from "core/utilities/vectorValidation";
@@ -317,9 +317,9 @@ const useDataModel = (props) => {
     if (!props.aggregatorPanel) {
       setPropValue(modelData, errorPath, errors)
     } else if (props.aggregatorPanel && item?.value === "") {
-      setPropValue(modelData, errorPath, errors)
-    } else if (props.aggregatorPanel && item?.value !== "") {
       setPropValue(modelData, errorPath, [])
+    } else if (props.aggregatorPanel && item?.value !== "") {
+      setPropValue(modelData, errorPath, errors)
     }
     setPageErrorNodes(pageErrorNodes);
     setVectorSizeErrorNodes(vectorSizeErrorNodes);
@@ -369,29 +369,29 @@ const useDataModel = (props) => {
 
   const updateBindingDataInJson = (path, key, value, isEmpty = false, isUpdateDropdown = false) => {
     updateModelDataJson(path, key, value, modelData, isUpdateDropdown);
-    if(!isUpdateDropdown){
-    let key1 = path[0];
-    let key2 = path[1];
-    let rules = modelData[key1][key2]?.value?.validation_rules;
-    let isRequired = rules && rules?.filter(e => e.type === REQUIRED);
-    let errorPath = path.join('.');
-    errorPath = errorPath + '.' + IS_ERROR_MESSAGE;
-    let errorPathIndex = pageErrorNodes.indexOf(errorPath);
-    if ((props.aggregatorPanel === true && isEmpty === true) || (isRequired && isRequired?.length > 0)) {
-      if (errorPathIndex === -1) {
-        pageErrorNodes.push(errorPath);
+    if (!isUpdateDropdown) {
+      let key1 = path[0];
+      let key2 = path[1];
+      let rules = modelData[key1][key2]?.value?.validation_rules;
+      let isRequired = rules && rules?.filter(e => e.type === REQUIRED);
+      let errorPath = path.join('.');
+      errorPath = errorPath + '.' + IS_ERROR_MESSAGE;
+      let errorPathIndex = pageErrorNodes.indexOf(errorPath);
+      if ((props.aggregatorPanel === true && isEmpty === true) || (isRequired && isRequired?.length > 0)) {
+        if (errorPathIndex === -1) {
+          pageErrorNodes.push(errorPath);
+        }
+        setPropValue(modelData, errorPath, [ERRORS_MESSAGES['Required']]);
+      } else {
+        if (errorPathIndex !== -1) {
+          pageErrorNodes.splice(errorPath, 1);
+        }
+        { !props.aggregatorPanel && setPropValue(modelData, errorPath, []) };
       }
-      setPropValue(modelData, errorPath, [ERRORS_MESSAGES['Required']]);
-    } else {
-      if (errorPathIndex !== -1) {
-        pageErrorNodes.splice(errorPath, 1);
-      }
-      { !props.aggregatorPanel && setPropValue(modelData, errorPath, []) };
+      setPageErrorNodes(pageErrorNodes);
+      props.setErrorCounter(pageErrorNodes.length);
+      props.setShowError(pageErrorNodes.length ? true : false);
     }
-    setPageErrorNodes(pageErrorNodes);
-    props.setErrorCounter(pageErrorNodes.length);
-    props.setShowError(pageErrorNodes.length ? true : false);
-  }
   };
 
   const hasBinding = (item) => {
@@ -442,15 +442,23 @@ const useDataModel = (props) => {
       if (errorPathIndex === -1) {
         pageErrorNodes.push(errorPath);
       }
-      setPropValue(modelData, errorPath, [ERRORS_MESSAGES['Required']]);
+      setPropValue(modelData, errorPath, [ERRORS_MESSAGES[t('Required')]]);
+    } else if (!props.aggregatorPanel && isNaN(aliaseData?.sourceValue)) {
+      setPropValue(modelData, errorPath, [ERRORS_MESSAGES[t('InvalidInput')]]);
     } else if (aliaseData !== "") {
       if (errorPathIndex !== -1) {
         pageErrorNodes.splice(errorPathIndex, 1);
       }
       if (!props.aggregatorPanel) {
         setPropValue(modelData, errorPath, []);
-      } else if (props.aggregatorPanel && (aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL || aliaseData?.sourceValue === null)) {
-        setPropValue(modelData, errorPath, []);
+      } else if (props.aggregatorPanel) {
+        if (aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL || aliaseData?.sourceValue === null) {
+          setPropValue(modelData, errorPath, [ERRORS_MESSAGES[t('Required')]]);
+          pageErrorNodes.push(errorPath);
+        } else if (aliaseData?.sourceValue !== "" && aliaseData?.sourceValue !== undefined && isNaN(aliaseData?.sourceValue)) {
+          setPropValue(modelData, errorPath, [ERRORS_MESSAGES[t('InvalidInput')]]);
+          pageErrorNodes.push(errorPath);
+        }
       }
     }
     props.setErrorCounter(pageErrorNodes.length);
