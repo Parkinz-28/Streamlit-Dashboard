@@ -1761,15 +1761,11 @@ function DataModelTable(props) {
     },
     inputLinkStyle: {
       textDecoration: "none",
-      paddingRight: 25,
+      paddingRight: 35,
       fontSize: "small",
       textAlign: "right",
       width: 150,
-      color: theme.hv.palette.accent.acce1,
-      fontStyle: 'italic',
-      "& .HvOverflowTooltip-tooltipAnchor": {
-        color: theme.hv.palette.accent.acce2,
-      }
+      color: theme.hv.palette.accent.acce1
     },
     inputInlineEdit: {
       display: "flex",
@@ -1827,10 +1823,7 @@ function DataModelTable(props) {
       paddingRight: 35,
       fontSize: "small",
       textAlign: "right",
-      width: 150,
-      "& .HvOverflowTooltip-tooltipAnchor": {
-        overflow: "visible !important"
-      }
+      width: 150
     },
     fontItalicStyle: {
       fontStyle: "italic"
