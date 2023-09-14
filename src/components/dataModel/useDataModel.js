@@ -13,13 +13,14 @@ import { checkVector, convertArrayToVector } from "core/utilities/misc";
 import { convertVectorArrayToString, hasAnEntry } from "core/utilities/misc";
 import { setControlPanelStatus, setSaveDraftAggregator } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { addBindingToMetaData, getAliasesData, resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { setPropValue, currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "core/utilities/dataModelUtilities";
+import { setPropValue, currentParameterDownAndUpOrder, getNextUpAndDownGroupParam, getParsedValues } from "core/utilities/dataModelUtilities";
 import { setCurrentSharingParams, setGenerateArresterData, setSelectedRecord, setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getToken } from "core/services/authService/authService";
 import { getArresterData } from "core/services/executionService/ArresterUtils";
 import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
 import { flattenJSON, getFilterdData } from "core/utilities/arresterTableUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { ComplexNumber } from "core/utilities/regex";
 
 const useDataModel = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -172,7 +173,13 @@ const useDataModel = (props) => {
           } else {
             mmtItemVal = items?.value?.value;
           }
-          let prop = props.taskId === MMT_TASKID ? (mmtItemVal == EMPTY_VALUE || mmtItemVal == null) ? { ...items.value } : items?.tolPctMin?.value == EMPTY_VALUE ? { ...items.tolPctMin } : { ...items.tolPctMax } : { ...items.value }
+          let prop;
+          if (mmtItemVal === undefined) {
+            prop = props.taskId === MMT_TASKID ? (items?.tolPctMin?.value === EMPTY_VALUE || isNaN(items?.tolPctMin?.value)) ? { ...items.tolPctMin } : { ...items.tolPctMax } : { ...items.value }
+          }
+          else {
+            prop = props.taskId === MMT_TASKID ? (mmtItemVal === EMPTY_VALUE || mmtItemVal === null || !ComplexNumber.test(mmtItemVal)) ? { ...items.value } : (items?.tolPctMin?.value === EMPTY_VALUE || isNaN(items?.tolPctMin?.value)) ? { ...items.tolPctMin } : { ...items.tolPctMax } : { ...items.value }
+          }
           let isEnableTextbox = isEnabledTextBox(prop);
           if (isEnableTextbox) {
             if (prop.isFormulaGenerated) {
@@ -243,8 +250,9 @@ const useDataModel = (props) => {
   }
 
   const updateModelJson = (path, value, isValidate = false, rules = null) => {
+    const parseValue = getParsedValues(value);
     if (isValidate) {
-      if (hasAnEntry(value)) path.value = value;
+      if (hasAnEntry(value)) path.value = parseValue;
       let ruleErrors = isDimensionErrorExist(displayJson, path);
       const validationruleErrors = getValidationRuleErrors(path, props.isVectorValidationRequired);
       ruleErrors = [...ruleErrors, ...validationruleErrors];
@@ -253,7 +261,7 @@ const useDataModel = (props) => {
     }
     if (rules && rules.length) {
       rules.forEach((ruleCondation) => {
-        let result = jsonLogic.apply(ruleCondation.condition, { "value": value });
+        let result = jsonLogic.apply(ruleCondation.condition, { "value": parseValue });
         const target = ruleCondation.target;
         target.forEach((item) => {
           setPropValue(modelData, item, result);
@@ -282,7 +290,7 @@ const useDataModel = (props) => {
         });
       })
     }
-    { !props.aggregatorPanel && setPropValue(modelData, path, value) };
+    { !props.aggregatorPanel && setPropValue(modelData, path, parseValue) };
     setProcessedJson(processObjectToArray(modelData));
     setdata(modelData);
   };

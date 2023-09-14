@@ -707,7 +707,7 @@ function DataModelTable(props) {
                               ? true
                               : false
                           }
-                          onBlur={(e) => {
+                           onBlur={(e) => {
                             if (!isexcutionSuccessorFailed) {
                               const value = e.target.value.trim();
                               setTempText({});
@@ -1114,6 +1114,7 @@ function DataModelTable(props) {
               <HvInput
                 id={parameter?.path?.split(".")[1] + "-min"}
                 className={styling.inputMinBoxContainer}
+                value={parameter?.tolPctMin?.value}
                 defaultValue={parameter?.tolPctMin?.value}
                 disableClear={true}
                 placeholder={parameter.tolPctMin.placeholder_text}
@@ -1125,6 +1126,12 @@ function DataModelTable(props) {
                     !parameter?.tolPctMin?.isEnabled
                 }
                 onChange={(e) => {
+                  updateValue(
+                    e.target.value,
+                    parameter.groupKey,
+                    parameter.valueKey,
+                    "tolPctMin"
+                  );
                   handleIsDirty();
                 }}
                 readOnly={
@@ -1151,6 +1158,7 @@ function DataModelTable(props) {
               <HvInput
                 id={parameter?.path?.split(".")[1] + "-max"}
                 className={styling.inputMaxBoxContainer}
+                value={parameter?.tolPctMax?.value}
                 defaultValue={parameter?.tolPctMax?.value}
                 disableClear={true}
                 placeholder={parameter.tolPctMax.placeholder_text}
@@ -1162,6 +1170,12 @@ function DataModelTable(props) {
                     !parameter?.tolPctMax?.isEnabled
                 }
                 onChange={(e) => {
+                  updateValue(
+                    e.target.value,
+                    parameter.groupKey,
+                    parameter.valueKey,
+                    "tolPctMax"
+                  );
                   handleIsDirty();
                 }}
                 readOnly={

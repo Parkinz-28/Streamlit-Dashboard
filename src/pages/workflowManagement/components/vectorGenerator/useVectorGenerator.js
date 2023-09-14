@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import { useSelector,useDispatch } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 
 import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
 import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX, EMPTY_VAL } from 'core/constants';
 import { setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { isFloatNumber, isValidComplexNumber } from "core/utilities/dataModelUtilities";
+import { isFloatNumber, isValidComplexNumber, getParsedValues } from "core/utilities/dataModelUtilities";
 import { taskExecutionStatus } from "core/enums";
 
 const useVectorGenerator = (props) => {
@@ -26,7 +26,7 @@ const useVectorGenerator = (props) => {
     const { t } = useTranslation();
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
-      );
+    );
 
     useEffect(() => {
         if (isFormDirty) {
@@ -123,9 +123,9 @@ const useVectorGenerator = (props) => {
 
     const getGroupAndParameterNames = (label) => {
         let outputValues = {}
-        Object.entries(props.modelInput).forEach(([groupName,groupValues])=>{
-            Object.entries(groupValues).forEach(([parameterName,parameterValues])=>{
-                if(parameterValues?.displayName === label){
+        Object.entries(props.modelInput).forEach(([groupName, groupValues]) => {
+            Object.entries(groupValues).forEach(([parameterName, parameterValues]) => {
+                if (parameterValues?.displayName === label) {
                     outputValues.group = groupName;
                     outputValues.parameter = parameterName;
                 }
@@ -156,14 +156,14 @@ const useVectorGenerator = (props) => {
 
     const onRemoveParameter = (parameterName) => {
         if (props.inputMetaData.aliases) {
-          const allBindings = Object.values(props.inputMetaData.aliases);
-          let allSourceIdArray = [];
-          allBindings.filter((data) =>
-            data?.bindingKey === parameterName
-              ? allSourceIdArray.push(data?.sourceNodeId)
-              : null
-          );
-          workSpaceSliceInfo.deleteEdgesFunction(allSourceIdArray);
+            const allBindings = Object.values(props.inputMetaData.aliases);
+            let allSourceIdArray = [];
+            allBindings.filter((data) =>
+                data?.bindingKey === parameterName
+                    ? allSourceIdArray.push(data?.sourceNodeId)
+                    : null
+            );
+            workSpaceSliceInfo.deleteEdgesFunction(allSourceIdArray);
         }
         setVectorGeneratorSource((prevState) => { delete prevState[parameterName]; return { ...prevState } })
         validateForm();
@@ -189,7 +189,8 @@ const useVectorGenerator = (props) => {
         if (!eventType) {
             parameterValues.values[index] = evt.target.value;
         } else {
-            parameterValues.values[index] = isNaN(evt.target.value) ? evt.target.value.toString().trim() : evt.target.value;
+            const value = getParsedValues(evt.target.value)
+            parameterValues.values[index] = isNaN(evt.target.value) ? evt.target.value.toString().trim() : value;
         }
         setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } });
         validateForm();
@@ -245,7 +246,7 @@ const useVectorGenerator = (props) => {
                      * if condition for checking MCT to should be removed in future and handled in datamodel
                      * Bug ids #28117 & #28134
                      */
-                     if (parameterType == FLOAT && !isFloatNumber(parameter[i], true) && !parameter[i].toString().includes('[[')) {
+                    if (parameterType == FLOAT && !isFloatNumber(parameter[i], true) && !parameter[i].toString().includes('[[')) {
                         formErrors[key] = INVALID_NUMBER;
                         tempInvalidNumArray.push(i);
                         parameterValuseErrors[key] = tempInvalidNumArray;

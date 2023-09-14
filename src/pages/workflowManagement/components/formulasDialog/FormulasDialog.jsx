@@ -35,7 +35,7 @@ import { AMPERSAND } from "core/constants";
 import { resolveAlias } from "../vectorGenerator/vectorGeneratorUtil";
 import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
-import {replaceNulltoItalic} from "core/utilities/dataModelUtilities";
+import {replaceNulltoItalic, getParsedValues} from "core/utilities/dataModelUtilities";
 import { sanitize } from 'dompurify';
 
 const FormulasDialog = (props) => {
@@ -415,6 +415,10 @@ const FormulasDialog = (props) => {
                       onChange={(e) => {
                         updateVariableVal(e.target.value, index);
                       }}
+                      onBlur={(e) => {
+                        const parseValue = parseFloat(e.target.value)
+                        updateVariableVal(parseValue, index);
+                      }}
                       disableClear
                           readOnly={props.isProjectArchived || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
                     ></HvInput>
@@ -472,6 +476,10 @@ const FormulasDialog = (props) => {
                   onChange={(e, name) =>
                     expressionNameOnChangeHandler(name, key)
                   }
+                  onBlur={(e) => {
+                    const parseValue = getParsedValues(e.target.value)
+                    expressionNameOnChangeHandler(parseValue, key)
+                  }}
                   suggestionListCallback={(val) =>
                     expressionSuggestion(val, key)
                   }

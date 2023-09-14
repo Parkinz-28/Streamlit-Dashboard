@@ -14,3 +14,5 @@ export const CommaSeparated = new RegExp(/,/g);
 export const SemicolonSeparated = new RegExp(/;/g);
 export const EscapedCharachter = new RegExp(/\r?\n?/g);
 export const RemoveValueUnitFromParameter = new RegExp(/\([^)]*(\w*\d+\w*|null|\d+(\.\d+)?)[^)]*\)*/g);
+export const AlphaSpecialChar = new RegExp(/^[A-Za-z!@#$%^&*()_+=[\]{};:'"\\|,<>/?`~-]+$/);
+export const ComplexNumber = new RegExp(/^(?:-?\d+(?:\.\d+)?[+\-*/()]?i?[ ]?(?:[+\-*/()]?[-]?\d+(?:\.\d+)?i?)?(?:, ?-?\d+(?:\.\d+)?[+\-*/()]?i?[ ]?(?:[+\-*/()]?[-]?\d+(?:\.\d+)?i?)?)*)$/);

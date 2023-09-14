@@ -33,7 +33,7 @@ import { resolveAlias } from "pages/workflowManagement/components/vectorGenerato
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 import { parameterFilterRuleType } from "core/enums";
 import { sanitize } from 'dompurify';
-import {replaceNulltoItalic} from "core/utilities/dataModelUtilities";
+import {replaceNulltoItalic, getParsedValues} from "core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({
   displayFirstTable: {
@@ -318,13 +318,22 @@ const FirstTableSelector = (props) => {
                         <HvInput
                           type="text"
                           className={styling.inputStyle}
+                           value={item?.value?.value}
                           defaultValue={item?.value?.value}
                           disableClear={true}
+                          onChange={(e) => {
+                            updateValuetoJSON(
+                              item?.groupKey,
+                              e.target.value,
+                              "value",
+                              index
+                            );
+                          }}
                           // endAdornment={<DropRightXS className={styling.displayOnHover} onClick={()=>handleEditTextClick(item,index)}/>}
                           onBlur={(e) => {
                             updateValuetoJSON(
                               item?.groupKey,
-                              e.target.value,
+                              getParsedValues(e.target.value),
                               "value",
                               index
                             );

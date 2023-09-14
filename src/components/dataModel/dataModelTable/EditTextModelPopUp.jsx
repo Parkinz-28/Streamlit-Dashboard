@@ -15,6 +15,7 @@ import { taskExecutionStatus } from "core/enums";
 import { ARRAY, EMPTY_VAL, OBJECT, OUTPUT } from "core/constants";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
 import { CommaSeparated, EscapedCharachter, SemicolonSeparated } from "core/utilities/regex";
+import { getParsedValues } from "core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -115,6 +116,7 @@ const EditTextModelPopUp = (props) => {
                   .replace(/\n/g, "")
                   .trim()
                   .replace(/ /g, "");
+                  formValue= getParsedValues(formValue)
                 props?.setTempText({
                   value: value,
                   index: props.index,

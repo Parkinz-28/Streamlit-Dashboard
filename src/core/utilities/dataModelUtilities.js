@@ -46,10 +46,10 @@ export function createParameters(dataModel, output, taskName) {
 }
 
 //This function to get the output data along with parameter path for Export to CSV 
-export function createExportToCSV(dataModel,output,taskName){
+export function createExportToCSV(dataModel, output, taskName) {
   for (const key in dataModel) {
     let path = '';
-    if(taskName !== undefined){
+    if (taskName !== undefined) {
       path = taskName;
     }
     const element = dataModel[key];
@@ -142,7 +142,7 @@ export const hasCommaOrSemiColon = (input) => {
  * if condition for checking MCT to should be removed in future and handled in datamodel
  * Bug ids #28117 & #28134
  */
- export const isFloatNumber = (input, isMctNode = false) => {
+export const isFloatNumber = (input, isMctNode = false) => {
   if (input?.toString().includes("\"") && input?.toString().includes("'")) {
     return false;
   }
@@ -152,7 +152,7 @@ export const hasCommaOrSemiColon = (input) => {
  * if condition for checking MCT to should be removed in future and handled in datamodel
  * Bug ids #28117 & #28134
  */
-   if ([INF, NEGATIVE_INF].includes(value) && isMctNode) {
+  if ([INF, NEGATIVE_INF].includes(value) && isMctNode) {
     return true;
   }
   return floatRegex.test(value)
@@ -162,7 +162,7 @@ export const hasCommaOrSemiColon = (input) => {
  * if condition for checking MCT to should be removed in future and handled in datamodel
  * Bug ids #28117 & #28134
  */
- export const isValidComplexNumber = (inputString, isVectorValidationRequired = false) => {
+export const isValidComplexNumber = (inputString, isVectorValidationRequired = false) => {
   if (inputString?.toString().includes("\"") || inputString?.toString().includes("'")) {
     return false;
   }
@@ -180,7 +180,7 @@ export const hasCommaOrSemiColon = (input) => {
  * if condition for checking MCT to should be removed in future and handled in datamodel
  * Bug ids #28117 & #28134
  */
- export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValidationRequired = false) => {
+export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValidationRequired = false) => {
   const input = item.value;
   const isVectorGenerated = item.isVectorGenerated;
 
@@ -204,11 +204,11 @@ export const hasCommaOrSemiColon = (input) => {
     return true;
   }
 
-/**
- * if condition for checking MCT to should be removed in future and handled in datamodel
- * Bug ids #28117 & #28134
- */
- const isComplexNumberValid = (entry, isComplexAllowed) => { return isComplexAllowed ? isValidComplexNumber(entry, isVectorValidationRequired) : false }
+  /**
+   * if condition for checking MCT to should be removed in future and handled in datamodel
+   * Bug ids #28117 & #28134
+   */
+  const isComplexNumberValid = (entry, isComplexAllowed) => { return isComplexAllowed ? isValidComplexNumber(entry, isVectorValidationRequired) : false }
 
   if (input?.toString().includes("\"") || input?.toString().includes("'") || input === "," || input === ";") {
     return false;
@@ -241,11 +241,11 @@ export const hasCommaOrSemiColon = (input) => {
           break;
         }
         if (isNullInVectorValue(entry, isVectorGenerated)) {
-           /**
-           * if condition for checking MCT to should be removed in future and handled in datamodel
-           * Bug ids #28117 & #28134
-           */
-            if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && !isFloatNumber(entry, isVectorValidationRequired) && isValidEntry) {
+          /**
+          * if condition for checking MCT to should be removed in future and handled in datamodel
+          * Bug ids #28117 & #28134
+          */
+          if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && !isFloatNumber(entry, isVectorValidationRequired) && isValidEntry) {
             isValidEntry = false;
             break;
           }
@@ -284,12 +284,12 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired) 
        * if condition for checking MCT to should be removed in future and handled in datamodel
        * Bug ids #28117 & #28134
        */
-         errorFound = !isFloatNumber(item.value, isVectorValidationRequired);
+        errorFound = !isFloatNumber(item.value, isVectorValidationRequired);
       } else {
-       /**
-       * if condition for checking MCT to should be removed in future and handled in datamodel
-       * Bug ids #28117 & #28134
-       */
+        /**
+        * if condition for checking MCT to should be removed in future and handled in datamodel
+        * Bug ids #28117 & #28134
+        */
         errorFound = !isVectorHasAllValidEntries(item, false, isVectorValidationRequired);
       }
       break;
@@ -433,10 +433,10 @@ export const setPropValue = (obj, path, value) => {
  * @param {* } label 
  * @returns convert label in italic form and return
  */
-export const replaceNulltoItalic = (label)=>{
-  if(label.includes(EMPTY_VAL)){
+export const replaceNulltoItalic = (label) => {
+  if (label.includes(EMPTY_VAL)) {
     return label.replace(/null/g, '<i>null</i>');
-  }else{
+  } else {
     return label
   }
 }
@@ -515,3 +515,31 @@ export const getNextUpAndDownGroupParam = (path, sortingOrder, parameter) => {
   }
   return resultParam;
 };
+
+
+export const getParsedValues = (value) => {
+  if (value !== '' && value !== undefined && !isNaN(value)) {
+    const convertedNumber = parseFloat(value);
+    value = convertedNumber.toString();
+  }
+  else if (value.includes(",") && value.includes(";") && !isNaN(value)) {
+    const parts = value.split(';');
+    const parsedValues = parts.map(part => {
+      const subParts = part.split(',');
+      const parsedSubValues = subParts.map(subPart => parseFloat(subPart))
+      return parsedSubValues.join(',')
+    })
+    value = parsedValues.join(';')
+  }
+  else if (value.includes(",") && !isNaN(value)) {
+    const parts = value.split(",")
+    const parsedValues = parts.map(part => parseFloat(part))
+    value = parsedValues.join(',')
+  }
+  else if (value.includes(";") && !isNaN(value)) {
+    const parts = value.split(";")
+    const parsedValues = parts.map(part => parseFloat(part))
+    value = parsedValues.join(';')
+  }
+  return value;
+}
