@@ -177,8 +177,11 @@ const useStyles = makeStyles((theme) => ({
   },
   bindingFontStyle:{
     fontStyle: "italic",
-    paddingLeft: 75,
-    textAlign: "center"
+    textAlign: "right",
+    paddingRight: 15,
+    "& .HvOverflowTooltip-tooltipAnchor": {
+      overflow: "visible !important"
+    }
   },
   bindingInput: {
     display: "flex",

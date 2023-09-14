@@ -381,7 +381,7 @@
   "Arrester_Table_Second_Step": "second",
   "Recent": "Recent",
   "Alphabetical": "Alphabetical",
-  "DeleteVersionConfirmationMessage": "You are about to delete this Version, which will permanently erase the canvas, the Nodes, and the Task calculations history. This action cannot be reversed. Are you are sure you want to proceed?",
+  "DeleteVersionConfirmationMessage": "You are about to delete this Version, which will permanently erase the canvas, the Nodes, and the Task calculations history. This action cannot be reversed. Are you sure you want to proceed?",
   "Create": "Create",
   "CreateBlank": "Create Blank",
   "Templates": "Templates",

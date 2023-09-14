@@ -1747,7 +1747,7 @@ function DataModelTable(props) {
     },
     inputLinkStyle: {
       textDecoration: "none",
-      paddingRight: 40,
+      paddingRight: 25,
       fontSize: "small",
       textAlign: "right",
       width: 150,
@@ -1810,10 +1810,13 @@ function DataModelTable(props) {
     },
     bindingStyle: {
       textDecoration: "none",
-      paddingRight: 40,
+      paddingRight: 35,
       fontSize: "small",
       textAlign: "right",
       width: 150,
+      "& .HvOverflowTooltip-tooltipAnchor": {
+        overflow: "visible !important"
+      }
     },
     fontItalicStyle: {
       fontStyle: "italic"

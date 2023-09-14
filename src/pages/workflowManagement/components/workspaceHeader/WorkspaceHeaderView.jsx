@@ -110,7 +110,7 @@ const useStyles = makeStyles((theme) => ({
     color: theme.hv.palette.semantic.sema1
   },
   deleteIcon:{
-    width: "7.5rem",
+    width: "7.9rem",
     "& .HvListItem-root":{
       color: theme.hv.palette.semantic.sema4
     },
@@ -233,11 +233,18 @@ const WorkspaceHeaderView = (props) => {
             {t("newVersion")}
           </HvButton>
           <HvDropDownMenu 
-            dataList={[{label: t("DeleteVersion"), icon:<Delete semantic="sema4" />, disabled:workSpaceSliceInfo?.allVersions.length === 1 || workSpaceSliceInfo?.isCurrentVersionPublished }]}
+            dataList={[
+              {
+                label: t("DeleteVersion"), 
+                icon:<Delete semantic="sema4" />, 
+                disabled:workSpaceSliceInfo?.allVersions.length === 1 || workSpaceSliceInfo?.isCurrentVersionPublished 
+              }
+            ]}
             classes={{menuList:classes.deleteIcon}}
             onClick={(e,item) => onClickDeleteVersion()}
             disablePortal={true}
             keepOpened={false}
+            onContainerCreation={""}
 
           >
           </HvDropDownMenu>
