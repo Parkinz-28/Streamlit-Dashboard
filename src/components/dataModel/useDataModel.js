@@ -442,9 +442,9 @@ const useDataModel = (props) => {
       if (errorPathIndex === -1) {
         pageErrorNodes.push(errorPath);
       }
-      setPropValue(modelData, errorPath, [ERRORS_MESSAGES['Required']]);
+      setPropValue(modelData, errorPath, [ERRORS_MESSAGES[t('Required')]]);
     } else if (!props.aggregatorPanel && isNaN(aliaseData?.sourceValue)) {
-      setPropValue(modelData, errorPath, [ERRORS_MESSAGES['InvalidInput']]);
+      setPropValue(modelData, errorPath, [ERRORS_MESSAGES[t('InvalidInput')]]);
     } else if (aliaseData !== "") {
       if (errorPathIndex !== -1) {
         pageErrorNodes.splice(errorPathIndex, 1);
@@ -453,10 +453,10 @@ const useDataModel = (props) => {
         setPropValue(modelData, errorPath, []);
       } else if (props.aggregatorPanel) {
         if (aliaseData?.sourceValue === "" || aliaseData?.sourceValue === EMPTY_VAL || aliaseData?.sourceValue === null) {
-          setPropValue(modelData, errorPath, [ERRORS_MESSAGES['Required']]);
+          setPropValue(modelData, errorPath, [ERRORS_MESSAGES[t('Required')]]);
           pageErrorNodes.push(errorPath);
         } else if (aliaseData?.sourceValue !== "" && aliaseData?.sourceValue !== undefined && isNaN(aliaseData?.sourceValue)) {
-          setPropValue(modelData, errorPath, [ERRORS_MESSAGES['InvalidInput']]);
+          setPropValue(modelData, errorPath, [ERRORS_MESSAGES[t('InvalidInput')]]);
           pageErrorNodes.push(errorPath);
         }
       }

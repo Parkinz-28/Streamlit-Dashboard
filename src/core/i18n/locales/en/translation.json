@@ -395,5 +395,7 @@
   "Version": "version",
   "DeleteVersion_Successful": "Study version successfully deleted",
   "DeleteVersion_Failed": "Study version deletion failed",
-  "DeleteVersion": "Delete Version"
+  "DeleteVersion": "Delete Version",
+  "InvalidInput": "InvalidInput",
+  "Required": "Required"
 }
