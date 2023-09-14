@@ -739,7 +739,7 @@ function DataModelTable(props) {
                             )
                           }
                           onKeyDown={(event) => {
-                            if(event.key === ARROWDOWN || event.key === ARROWUP)
+                            if (event.key === ARROWDOWN || event.key === ARROWUP)
                               keyDownHandler(event, parameter);
                           }}
                         />
@@ -1359,6 +1359,7 @@ function DataModelTable(props) {
       display: "flex",
       border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       height: "32px",
+      marginLeft: 10
     },
     checkBox: {
       marginRight: 220,
@@ -1375,7 +1376,7 @@ function DataModelTable(props) {
     },
     singleDropDown: {
       width: 221,
-      "& .HvDropdown-root":{
+      "& .HvDropdown-root": {
         marginLeft: '1px'
       },
       "& .HvBaseDropdown-header": {
@@ -1825,8 +1826,9 @@ function DataModelTable(props) {
     }
     ,
     tooltipStyle: {
-      maxHeight: "450px",
+      maxHeight: 220,
       overflow: "auto !important",
+      maxWidth: 450
     },
     bindingStyleInt: {
       width: 230,
