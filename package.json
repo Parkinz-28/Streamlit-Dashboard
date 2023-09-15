@@ -15,6 +15,7 @@
     "@material-ui/styles": "^4.11.5",
     "@microsoft/applicationinsights-react-js": "^3.4.3",
     "@microsoft/applicationinsights-web": "^3.0.2",
+    "@mui/icons-material": "^5.14.8",
     "@mui/material": "^5.10.5",
     "@mui/styles": "^5.10.3",
     "@reduxjs/toolkit": "^1.8.5",
