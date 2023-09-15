@@ -12,6 +12,7 @@
     "@hitachivantara/uikit-react-core": "^4.0.2",
     "@hitachivantara/uikit-react-lab": "^4.1.1",
     "@hookform/resolvers": "^2.9.9",
+    "@material-ui/core": "^4.12.4",
     "@material-ui/styles": "^4.11.5",
     "@microsoft/applicationinsights-react-js": "^3.4.3",
     "@microsoft/applicationinsights-web": "^3.0.2",
