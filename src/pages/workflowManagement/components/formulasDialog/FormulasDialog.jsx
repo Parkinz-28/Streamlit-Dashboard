@@ -416,7 +416,7 @@ const FormulasDialog = (props) => {
                         updateVariableVal(e.target.value, index);
                       }}
                       onBlur={(e) => {
-                        const parseValue = parseFloat(e.target.value)
+                        const parseValue = getParsedValues(e.target.value)
                         updateVariableVal(parseValue, index);
                       }}
                       disableClear
