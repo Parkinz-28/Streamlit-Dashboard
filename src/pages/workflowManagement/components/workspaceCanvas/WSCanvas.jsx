@@ -162,7 +162,7 @@ const WSCanvas = (props) => {
             />
             );
           case expandDescription?.trim()?.startsWith("from"):
-            return (
+        return (
                 <WorkspaceIntegratorDrawer
                 openIntregtorDrawer={openIntregtorDrawer}
                 setOpenIntregtorDrawer={setOpenIntregtorDrawer}
@@ -325,23 +325,6 @@ const WSCanvas = (props) => {
                                         )}
                                     </ReactFlow>
                                 </div>
-                                {isAggregatorPanelOpen && (
-                                    <AggregatorPanelView
-                                        handleSaveClick={handleSaveClick}
-                                        isDirty={isDirty}
-                                        setAggregatorPanel={openAggregatorPanel}
-                                        nodes={nodes}
-                                        workspaceId={currentWorkspace?.workspaceId}
-                                        setIsDirty={setIsDirty}
-                                        dataBindingNodes={dataBindingNodes}
-                                        isProjectArchived={propsisProjectArchived}
-                                        creteDynamicAggIntNodes={creteDynamicAggIntNodes}
-                                        saveButton={propssaveButton}
-                                        openControlPanelClick={openControlPanelClick}
-                                        closAggregatorPanel={closAggregatorPanel}
-                                        unSelectNode={unSelectAllNodes}
-                                    />
-                                )}
                                 {displayControlPanel()}
                                 {openDrawer && (
                                     <WorkspaceDrawer
@@ -352,31 +335,6 @@ const WSCanvas = (props) => {
                                         nodes={nodes}
                                     />
                                 )}
-                                {searchParams.get(EXPAND) &&
-                                    panel &&
-                                    !isAggregatorPanelOpen &&
-                                    !openIntregtorDrawer && (
-                                        <ComputingTaskControlPanelView
-                                            isDirty={isDirty}
-                                            setIsDirty={setIsDirty}
-                                            handleConfirmationModal={handleConfirmationModal}
-                                            node={selectedNode}
-                                            setPanel={setPanel}
-                                            unSelectNode={() => unSelectAllNodes()}
-                                            workspaceId={currentWorkspace?.workspaceId}
-                                            taskInstanceId={selectedNode?.data?.id}
-                                            taskId={selectedNode?.data?.taskId}
-                                            handleSaveClick={handleSaveClick}
-                                            saveButton={propssaveButton}
-                                            getTaskNodeStatus={taskNodeStatus}
-                                            searchParams={searchParams}
-                                            setSearchParams={setSearchParams}
-                                            nodes={nodes}
-                                            dataBindingNodes={dataBindingNodes}
-                                            isProjectArchived={propsisProjectArchived || isPublished}
-                                            openControlPanelClick={openControlPanelClick}
-                                        />
-                                    )}
                             </div>
                         </ReactFlowProvider>
                         {openConfirmationDialog && (
