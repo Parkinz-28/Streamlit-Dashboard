@@ -1,6 +1,25 @@
-import { HvBadge, HvButton, HvInput, HvOverflowTooltip, HvTooltip, HvTypography } from "@hitachivantara/uikit-react-core";
+import {
+  HvBadge,
+  HvButton,
+  HvInput,
+  HvOverflowTooltip,
+  HvTooltip,
+  HvTypography,
+} from "@hitachivantara/uikit-react-core";
 import { ICONS } from "assets/icons/icons";
-import { AC_DC_ARRESTOR_GROUP_IDS, AMPERSAND, CCOV, MIN_CHAR_INPUT_LIMIT_DMT, MIN_CHAR_OUTPUT_LIMIT_DMT, OBJECT, OUTPUT, UC } from "core/constants";
+import {
+  AC_DC_ARRESTOR_GROUP_IDS,
+  AGGREGATOR,
+  AMPERSAND,
+  CCOV,
+  EMPTY_VAL,
+  MIN_CHAR_INPUT_LIMIT_DMT,
+  MIN_CHAR_OUTPUT_LIMIT_DMT,
+  MMT_TASKID,
+  OBJECT,
+  OUTPUT,
+  UC,
+} from "core/constants";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
 import React from "react";
@@ -11,31 +30,29 @@ import { useDispatch, useSelector } from "react-redux";
 import useStyles from "./styles";
 import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { updateControlPanelValues } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateControlPanelValues, updatedBindingValueInControlPanel } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import DataBindingView from "../dataBinding/DataBindingView";
+import useParameterInputDisplay from "./useParameterInputDisplay";
 
 function ParameterInputDisplay(props) {
-  const parameterDetails = useSelector(
-    (state) =>
-      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb[
-        props.groupKey
-      ][props.parameterKey]
-  );
   const styling = useStyles();
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const appStyles = defaultAppStyles();
-  const [tempText, setTempText] = useState("");
-  useEffect(() => {
-    setTempText(
-      parameterDetails?.value?.value_type === OBJECT
-        ? orderSelectedObject(parameterDetails?.value?.value)
-        : parameterDetails?.value?.value
-    );
-  }, [parameterDetails]);
-
-  const hasBinding = (item) => {
-    return item?.value?.isFormulaGenerated || item?.value?.isBinding || item?.value?.isVectorGenerated;
-  }
+  const {
+    tempText,
+    setTempText,
+    openDataBindingDialog,
+    setOpenDataBindingDialog,
+    unitValue,
+    setUnitValue,
+    hasBinding,
+    boundDataCallBack,
+    handleBinidngBtnClick,
+    selectedTaskNodeDetails,
+    workSpaceDetails,
+    parameterDetails
+  } = useParameterInputDisplay(props);
 
   return (
     <>
@@ -118,9 +135,9 @@ function ParameterInputDisplay(props) {
                         //       !parameter?.value?.isEnabled)) ||
                         //   isexcutionSuccessorFailed
                         // }
-                        // onClick={() => {
-                        //   handleBinidngBtnClick(parameterDetails);
-                        // }}
+                        onClick={() => {
+                          handleBinidngBtnClick(parameterDetails);
+                        }}
                         focusVisibleClassName={
                           appStyles.bindingButtonShadowStyles
                         }
@@ -475,6 +492,26 @@ function ParameterInputDisplay(props) {
             </div>
           )}
         </>
+      )}
+      {openDataBindingDialog && (
+        <DataBindingView
+          openDataBindingDialog={openDataBindingDialog}
+          setOpenDataBindingDialog={setOpenDataBindingDialog}
+          unitValue={unitValue}
+          setUnitValue={setUnitValue}
+          // bindingItemData={bindingItemData}
+          // setBindingItemData={setBindingItemData}
+          // sourceNodeName={sourceNodeName}
+          // setSourceNodeName={setSourceNodeName}
+          nodes={workSpaceDetails?.Nodes}
+          workspaceId={workSpaceDetails?.workspaceId}
+          dataBindingNodes={workSpaceDetails?.Nodes}
+          title={parameterDetails?.displayName}
+          isAggrigator={selectedTaskNodeDetails?.nodeDetails?.data?.taskType === AGGREGATOR[0]}
+          isMMT={selectedTaskNodeDetails?.nodeDetails?.data?.taskId === MMT_TASKID}
+          taskLabel={selectedTaskNodeDetails?.nodeDetails?.data?.label}
+          boundDataCallBack={boundDataCallBack}
+        ></DataBindingView>
       )}
     </>
   );

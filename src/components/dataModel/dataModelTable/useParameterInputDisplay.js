@@ -1,0 +1,138 @@
+import { EMPTY_VAL, FLOAT, OBJECT } from "core/constants";
+import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
+import { updatedBindingValueInControlPanel } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { useDispatch, useSelector } from "react-redux";
+
+const useParameterInputDisplay = (props) => {
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
+  const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
+  const parameterDetails = useSelector((state) => selectedTaskNodeDetails.Input.Input_jsonb[props.groupKey][props.parameterKey]);
+  const dispatch = useDispatch();
+  const { t } = useTranslation();
+
+  const [tempText, setTempText] = useState("");
+  const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
+  const [unitValue, setUnitValue] = useState([]);
+
+  useEffect(() => {
+    setTempText(
+      parameterDetails?.value?.value_type === OBJECT
+        ? orderSelectedObject(parameterDetails?.value?.value)
+        : parameterDetails?.value?.value
+    );
+  }, [parameterDetails]);
+
+  const hasBinding = (item) => {
+    return (
+      item?.value?.isFormulaGenerated ||
+      item?.value?.isBinding ||
+      item?.value?.isVectorGenerated
+    );
+  };
+
+  const boundDataCallBack = (
+    data,
+    boundpath,
+    sourceParamValue,
+    sourceParamUnitValue,
+    sourceNodeId,
+    taskName
+  ) => {
+    if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
+      // displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      return;
+    }
+    setOpenDataBindingDialog(false);
+    let pathWithOutNodeLabel;
+    if (taskName !== "" && taskName !== undefined) {
+      let taskIndex = boundpath.indexOf(taskName);
+      if (taskIndex !== -1) {
+        pathWithOutNodeLabel = boundpath.slice(taskIndex + taskName.length);
+      }
+      let index = pathWithOutNodeLabel.indexOf(".");
+      if (index !== -1) {
+        pathWithOutNodeLabel =
+          pathWithOutNodeLabel.slice(0, index) +
+          pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
+      }
+    }
+    // const keyValue = addBindingToMetaData(props.inputMetaData, props.setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue);
+    const newValue = {
+      value: `[[V1]]`,
+      unit_conversion: {
+        operator: data?.targetUnitOperatorValue
+          ? data?.targetUnitOperatorValue
+          : "",
+        operand: data?.targetUnitValue
+          ? data?.targetUnitValue
+          : data?.targetUnitValue === 0
+          ? 0
+          : "",
+        targetUnitValue: data?.Unit ? data?.Unit : "",
+      },
+    };
+    dispatch(
+      updatedBindingValueInControlPanel({
+        groupKey: props.groupKey,
+        parameterKey: props.parameterKey,
+        valueKey: "value",
+        updateKey: "value",
+        value: newValue,
+      })
+    );
+    // const newPath = boundedPath?.split(".");
+    // if (sourceParamValue !== EMPTY_VAL) {
+    //   updateBindingDataInJson(newPath, "value", newValue);
+    // } else {
+    //   updateBindingDataInJson(newPath, "value", newValue, true);
+    // }
+    setUnitValue([]);
+    // handleIsDirty();
+  };
+
+  const handleDataBinding = () => {
+    setOpenDataBindingDialog(true);
+  };
+
+  const handleBinidngBtnClick = (parameter) => {
+    if (
+      parameter?.value !== null &&
+      parameter?.value !== undefined &&
+      parameter?.value?.value_type !== FLOAT
+    ) {
+    //   displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+    } else {
+    //   setBindingItemData({});
+    //   setSourceNodeName("");
+    //   setBoundedPath(parameter?.path);
+      handleDataBinding();
+    //   setTitle(parameter?.displayName);
+      const selectedUnitVal = parameter?.guiunit?.value;
+      parameter?.guiunit?.options.map((val, index) => {
+        setUnitValue((prevValue) => [
+          ...prevValue,
+          { id: index, label: val, selected: selectedUnitVal === val && true },
+        ]);
+      });
+    }
+  };
+
+  return {
+    tempText,
+    setTempText,
+    openDataBindingDialog,
+    setOpenDataBindingDialog,
+    unitValue,
+    setUnitValue,
+    hasBinding,
+    boundDataCallBack,
+    handleBinidngBtnClick,
+    selectedTaskNodeDetails,
+    workSpaceDetails,
+    parameterDetails
+  };
+};
+
+export default useParameterInputDisplay;

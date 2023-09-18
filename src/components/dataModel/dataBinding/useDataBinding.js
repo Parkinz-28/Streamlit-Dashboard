@@ -32,6 +32,8 @@ const useDataBinding = (props) => {
   const [operatorList, setOperatorList] = useState(INITIAL_OPERATOR_VALUE);
   const [isEditBinding, setIsEditBinding] = useState(props?.bindingItemData?.value?.isBinding ? 1 : null);
 
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
+  const selectedTaskNodeMetaData  = selectedTaskNodeDetails?.InputMetadata || {}
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [targetUnit, setTargetUnit] = useState('');
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
@@ -204,7 +206,7 @@ const useDataBinding = (props) => {
           });
           setSuggestionParamList(result);
           if (isEditBinding === 1) {
-            const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
+            const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, selectedTaskNodeMetaData);
             let sourceVal;
             if (aliasesData?.sourceValue === "" || aliasesData?.sourceValue === null) {
               sourceVal = EMPTY_VAL;
@@ -257,7 +259,7 @@ const useDataBinding = (props) => {
           setIsTaskLoading(true);
           let aliasesEditData;
           if (isEditBinding === 1) {
-            aliasesEditData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
+            aliasesEditData = getAliasesData(props?.bindingItemData?.value?.value, selectedTaskNodeMetaData);
             aliasesEditData = `${aliasesEditData?.path}.displayName`
           }
           getEditTaskDetails({
@@ -300,7 +302,7 @@ const useDataBinding = (props) => {
             setSuggestionParamList(result);
             setIsTaskLoading(false);
             if (isEditBinding === 1) {
-              const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
+              const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, selectedTaskNodeMetaData);
               let sourceVal;
               if (aliasesData?.sourceValue === "" || aliasesData?.sourceValue === null) {
                 sourceVal = EMPTY_VAL.italics();

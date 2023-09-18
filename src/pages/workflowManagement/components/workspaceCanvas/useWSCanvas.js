@@ -74,7 +74,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
 import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails } from "./store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData } from "./store/workspaceSlice";
 
 
 const nodeTypes = {
@@ -285,6 +285,17 @@ const useWSCanvas = (props) => {
                                 res?.data?.get_specific_or_latest_workspace_version[0]
                                     ?.is_published
                             );
+                            dispatch(
+                                setWorkSpaceData({
+                                  Nodes: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes,
+                                  Edges: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.edges,
+                                  stageName: "",
+                                  study_id: studyId,
+                                  viewport: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.viewport,
+                                  workspaceId: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.workspaceId,
+                                  nextNodeId: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nextNodeId,
+                                })
+                              );
                             setCurrentWorkspace((prevItems) => {
                                 let newItems = { ...prevItems };
                                 res?.data?.get_specific_or_latest_workspace_version &&

@@ -144,6 +144,10 @@ export const workspaceSlice = createSlice({
                 taskNodeStatus: ""
             }
         },
+        setWorkSpaceData: (state, action) => {
+            const { Nodes, Edges, stageName, study_id, viewport, workspaceId, nextNodeId } = action.payload;
+            state.canvas.workSpace = { Nodes, Edges, stageName, study_id, viewport, workspaceId, nextNodeId };
+        },
     },
 });
 
@@ -154,7 +158,8 @@ export const {
     updateControlPanelValues,
     updatedBindingValueInControlPanel,
     updateFormulaVariablesInControlPanel,
-    resetSelectedNode
+    resetSelectedNode,
+    setWorkSpaceData
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
