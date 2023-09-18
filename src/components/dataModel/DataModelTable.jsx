@@ -57,6 +57,7 @@ import { setData, setInitialControlPanelData, setToggleTableArresterWindow } fro
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
 import { replaceNulltoItalic } from "core/utilities/dataModelUtilities";
 import { sanitize } from 'dompurify';
+import Group from "./dataModelTable/Group";
 
 function DataModelTable(props) {
   const { t } = useTranslation();
@@ -100,7 +101,9 @@ function DataModelTable(props) {
     generateArresterData,
     isLoading,
     MMT_TASKID,
-    keyDownHandler
+    keyDownHandler,
+    InputGroups,
+    selectedTaskNodeDetails
   } = useDataModel(props);
 
   const workSpaceSliceInfo = useSelector(
@@ -185,59 +188,10 @@ function DataModelTable(props) {
   };
 
   const getAccordion = () => {
-    return parameter
-      .sort((a, b) => a.order - b.order)
-      .map((group, groupIndex) => {
+    return Object.keys(InputGroups)
+      .map((groupKey, groupIndex) => {
         return (
-          <Accordion
-            className={styling.accordionHeader}
-            classes={{ root: styling.accordionRoot }}
-            defaultExpanded
-          >
-            <AccordionSummary
-              expandIcon={<Down />}
-              className={`${styling.accordionContainer} ${props.isIntregrator || props.aggregatorPanel
-                ? styling.accordionContainerAggInt
-                : ""
-                }`}
-            >
-              <HvGrid container spacing={0}>
-                <HvGrid item md={12} lg={12} xl={12}>
-                  <HvTypography
-                    variant={
-                      props.type === OUTPUT && props.outputToggle
-                        ? "disabledText"
-                        : ""
-                    }
-                  >
-                    {" "}
-                    {group.displayName}
-                  </HvTypography>
-                </HvGrid>
-              </HvGrid>
-            </AccordionSummary>
-            <AccordionDetails
-              className={`${styling.dataAccordionTable} ${props.isIntregrator || props.aggregatorPanel
-                ? styling.dataAccordionTableAggInt
-                : ""
-                }`}
-            >
-              {Object.entries(group)
-                .filter((parameter) => parameter[1]?.type === PARAMETER)
-                .sort((a, b) => a[1]?.order - b[1]?.order)
-                .map((parameter, index) => {
-                  return getCheckBoxAndParameter(
-                    {
-                      ...parameter[1],
-                      valueKey: parameter[0],
-                      groupKey: group.groupKey,
-                    },
-                    index,
-                    groupIndex
-                  );
-                })}
-            </AccordionDetails>
-          </Accordion>
+          <Group groupKey={groupKey}/>
         );
       });
   };

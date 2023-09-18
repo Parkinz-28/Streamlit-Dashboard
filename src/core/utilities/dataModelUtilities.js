@@ -554,3 +554,20 @@ export const getParsedValues = (value) => {
   }
   return value;
 }
+
+export const objectFilteringAndSorting = (obj) => {
+  const result = {};
+  for (const key in obj) {
+    if (typeof obj[key] === "object" && !Array.isArray(obj[key])) {
+      result[key] = obj[key];
+    }
+  }
+  const sortedKeys = Object.keys(result).sort(
+    (a, b) => result[a].order - result[b].order
+  );
+  const orderedResult = {};
+  sortedKeys.forEach((key) => {
+    orderedResult[key] = result[key];
+  });
+  return orderedResult;
+};

@@ -65,6 +65,7 @@ import CustomEdge from "../workspaceEdges/customEdge";
 import { NumberRegex } from "core/utilities/regex";
 import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { setSelectedNodeDetails } from "./store/workspaceSlice";
 
 const nodeTypes = {
   text: planeTextNode,
