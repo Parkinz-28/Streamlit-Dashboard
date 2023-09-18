@@ -828,12 +828,11 @@ function Parameter(props) {
           ""
         )}
         {parameterDetails?.tolPctMax !== null &&
-          Object.keys(parameterDetails).includes("tolPctMax") && (
+          ("tolPctMax" in parameterDetails) && (
             <div className={styling.inputPropertyMinMax}>
               <HvInput
                 id={props.parameterKey + "-min"}
                 className={styling.inputMinBoxContainer}
-                value={parameterDetails?.tolPctMin?.value}
                 defaultValue={parameterDetails?.tolPctMin?.value}
                 disableClear={true}
                 placeholder={parameterDetails.tolPctMin.placeholder_text}
@@ -877,7 +876,6 @@ function Parameter(props) {
               <HvInput
                 id={props.parameterKey + "-max"}
                 className={styling.inputMaxBoxContainer}
-                value={parameterDetails?.tolPctMax?.value}
                 defaultValue={parameterDetails?.tolPctMax?.value}
                 disableClear={true}
                 placeholder={parameterDetails.tolPctMax.placeholder_text}

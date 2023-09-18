@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { processObjectToArray } from "../../core/utilities/dataModelUtilities";
+import { objectFilteringAndSorting,  } from "../../core/utilities/dataModelUtilities";
 import { checkVector } from "../../core/utilities/misc";
 import { useSelector } from "react-redux";
 import { resolveAlias } from "../../pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
@@ -18,21 +18,13 @@ const useOutputDataModel = (props) => {
   const [parameter, setParameter] = useState([]);
   const [tempText, setTempText] = useState({});
 
-  useEffect(()=>{
-    if(selectedTaskNodeDetails?.Output){
-      const outputArray = processObjectToArray(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Output)))
-      setParameter(outputArray)
-      setOutputData(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Output)))
-    }
-  },[selectedTaskNodeDetails?.Output])
+  const OutputGroups = objectFilteringAndSorting(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Output || {})));
 
   useEffect(() => {
     if (!props.hidePopper) {
       setAnchorEl(null);
     }
   }, [props.hidePopper]);
-
-  const displayJson = processObjectToArray(outputData);
 
   const handleEditTextClick = (obj, groupKey, valueKey) => {
     const value = checkVector(obj?.value);
@@ -52,7 +44,6 @@ const useOutputDataModel = (props) => {
   };
 
   return {
-    displayJson,
     handleEditTextClick,
     showTextModel,
     handleCancelDialog,
@@ -72,7 +63,9 @@ const useOutputDataModel = (props) => {
     setParameter,
     tempText,
     setTempText,
-    outputData
+    outputData,
+    OutputGroups,
+    selectedTaskNodeDetails
   };
 };
 

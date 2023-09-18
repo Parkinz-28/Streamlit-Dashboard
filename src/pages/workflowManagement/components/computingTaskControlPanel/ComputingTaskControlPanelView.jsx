@@ -45,6 +45,7 @@ import DataModelTable from "components/dataModel/DataModelTable";
 import FormulasDialog from "../formulasDialog/FormulasDialog";
 import CreepageVoltageView from "./ComputingTaskActionPanel/dialogs/CreepageVoltage/CreepageVoltageView";
 import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
+import OutputDataModelTable from "components/dataModel/OutputDataModelTable";
 
 function ComputingTaskControlPanelView(props) {
   const {
@@ -804,7 +805,7 @@ function ComputingTaskControlPanelView(props) {
                   outputUpdate ? (
                     <HvLoading className={classes.loader} />
                   ) : (
-                    <DataModelTable
+                    <OutputDataModelTable
                       setdata={setOutputData}
                       modelData={
                         outputToggle ? preveseResponceData : modelData?.output
