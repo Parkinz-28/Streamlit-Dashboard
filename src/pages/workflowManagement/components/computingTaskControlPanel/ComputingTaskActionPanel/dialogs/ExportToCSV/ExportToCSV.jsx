@@ -16,11 +16,13 @@ import {
   AccordionDetails,
   AccordionSummary,
 } from "@mui/material";
+import Checkbox from "@mui/material/Checkbox";
 import Divider from "@mui/material/Divider";
 import { DocCSV, Down } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import FormControlLabel from '@material-ui/core/FormControlLabel';
 import useExportToCSV from "./useExportToCSV";
 import { PARAMETER } from 'core/constants';
 
@@ -77,7 +79,8 @@ const ExportToCSV = (props) => {
       lineHeight: "20px",
       letterSpacing: "0.02em",
       margin: '10px 0 15px 0px',
-      display: 'block'
+      display: 'flex',
+      justifyContent: 'space-between'
     },
     outputParamLabel: {
       fontSize: "14px",
@@ -132,9 +135,12 @@ const ExportToCSV = (props) => {
       borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       padding: "5px 16px 5px 16px",
     },
+    checkBoxStyle: {
+        color: `${theme.hv.palette.accent.acce1} !important`
+    }
   }));
 
-  const { parameter, isSwitchClicked, handleSwitchClick, inputData, onDownloadCloseClick, dataExport, onExportClick, isLoading} = useExportToCSV(props);
+  const { parameter, isSwitchClicked, handleSwitchClick, inputData, onDownloadCloseClick, dataExport, onExportClick, isLoading, groupLevelOutputCheckbox, groupLevelInputCheckbox, handleSelectAll, isCheckAll} = useExportToCSV(props);
   const styling = useStyles();
   const { t } = useTranslation();
 
@@ -147,34 +153,50 @@ const ExportToCSV = (props) => {
       })
       return values;
   }
+
   const getInputAccordion = () => {
     return inputData?.map((group) => {
       return (
         <Accordion
-            className={isSwitchClicked ? styling.accordionInputHeader : styling.hideInputAccordion}
-            classes={{ root: styling.accordionRoot }}
-            defaultExpanded
+          className={
+            isSwitchClicked
+              ? styling.accordionInputHeader
+              : styling.hideInputAccordion
+          }
+          classes={{ root: styling.accordionRoot }}
+          defaultExpanded
         >
-           <AccordionSummary
-              expandIcon={<Down />}
-              className={`${styling.accordionContainer}`}
-            >
-               <HvGrid container spacing={0}>
-                <HvGrid item md={12} lg={12} xl={12}>
-                  <HvTypography variant="highlightText">
-                    {" "}
-                    {group?.displayName}
-                  </HvTypography>
-                </HvGrid>
+          <AccordionSummary
+            expandIcon={<ExpandMoreIcon />}
+            className={`${styling.accordionContainer}`}
+          >
+            <HvGrid container spacing={0}>
+              <HvGrid item md={12} lg={12} xl={12}>
+                <HvTypography variant="highlightText">
+                  <FormControlLabel
+                    aria-label="accordion"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                    }}
+                    onFocus={(event) => event.stopPropagation()}
+                    control={
+                      <Checkbox
+                        checked={isCheckAll === false ? false : group?.checked}
+                        onChange={(e) => groupLevelInputCheckbox(e, group)}
+                        classes={{root: styling.checkBoxStyle}}
+                      />
+                    }
+                  />{" "}
+                  {group?.displayName}
+                </HvTypography>
               </HvGrid>
-            </AccordionSummary>
-            <AccordionDetails
-              className={styling.dataAccordionTable}
-            >
-              {getValesFromObject(group)}
-            </AccordionDetails>
+            </HvGrid>
+          </AccordionSummary>
+          <AccordionDetails className={styling.dataAccordionTable}>
+            {getValesFromObject(group)}
+          </AccordionDetails>
         </Accordion>
-      )
+      );
     })
   }
 
@@ -201,32 +223,61 @@ const ExportToCSV = (props) => {
     return parameter?.map((group) => {
       return (
         <Accordion
-            className={styling.accordionHeader}
-            classes={{ root: styling.accordionRoot }}
-            defaultExpanded
+          className={styling.accordionHeader}
+          classes={{ root: styling.accordionRoot }}
+          defaultExpanded
         >
-           <AccordionSummary
-              expandIcon={<Down />}
-              className={`${styling.accordionContainer}`}
-            >
-               <HvGrid container spacing={0}>
-                <HvGrid item md={12} lg={12} xl={12}>
-                  <HvTypography variant="highlightText">
-                    {" "}
-                    {group?.displayName}
-                  </HvTypography>
-                </HvGrid>
+          <AccordionSummary
+            expandIcon={<Down />}
+            className={`${styling.accordionContainer}`}
+          >
+            <HvGrid container spacing={0}>
+              <HvGrid item md={12} lg={12} xl={12}>
+                <HvTypography variant="highlightText">
+                  <FormControlLabel
+                    aria-label="accordion"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                    }}
+                    onFocus={(event) => event.stopPropagation()}
+                    control={
+                      <Checkbox
+                        checked={isCheckAll === false ? false : group?.checked}
+                        onChange={(e) => groupLevelOutputCheckbox(e, group)}
+                        classes={{root: styling.checkBoxStyle}}
+                      />
+                    }
+                  />{" "}
+                  {group?.displayName}
+                </HvTypography>
               </HvGrid>
-            </AccordionSummary>
-            <AccordionDetails
-              className={styling.dataAccordionTable}
-            >
-              {getValesFromObject(group)}
-            </AccordionDetails>
+            </HvGrid>
+          </AccordionSummary>
+          <AccordionDetails className={styling.dataAccordionTable}>
+            {getValesFromObject(group)}
+          </AccordionDetails>
         </Accordion>
-      )
+      );
     })
   }
+
+  const displaySelectAllCheckbox = () => {
+    return (
+      <HvGrid
+        item
+        md={12}
+        lg={12}
+        xl={12}
+        className={styling.selectAllCheckbox}
+      >
+        <HvCheckBox
+          label={t("SelectAllLabel")}
+          checked={isCheckAll}
+          onChange={(e) => handleSelectAll(e)}
+        />
+      </HvGrid>
+    );
+  };
 
   return (
     <>
@@ -244,11 +295,16 @@ const ExportToCSV = (props) => {
 
         <div className={styling.switchBtn}>
         <HvSwitch onClick={handleSwitchClick} defaultChecked isSwitchClicked={isSwitchClicked}/>
-        <span className={styling.switchText}>{t('InputParameterText')}</span>
+        <span className={styling.switchText}>{t('InputParameterText')}</span>       
         </div>
 
         <HvDialogContent className={styling.dialogBorder}>
-        <HvTypography variant="xxsTitle" className={isSwitchClicked ? styling.inputParamLabel : styling.hideInputLabel}>{t('InputParameterLabel')}</HvTypography>
+        <HvTypography variant="xxsTitle" className={isSwitchClicked ? styling.inputParamLabel : styling.hideInputLabel}>
+          <div>
+          {t('InputParameterLabel')}
+          </div>
+          <div>{displaySelectAllCheckbox()}</div>
+        </HvTypography>
           {getInputAccordion()}
 
         <HvTypography variant="xxsTitle" className={styling.outputParamLabel}>{t('OutputParameterLabel')}</HvTypography>

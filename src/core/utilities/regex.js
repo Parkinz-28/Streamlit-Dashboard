@@ -16,3 +16,4 @@ export const EscapedCharachter = new RegExp(/\r?\n?/g);
 export const RemoveValueUnitFromParameter = new RegExp(/\([^)]*(\w*\d+\w*|null|\d+(\.\d+)?)[^)]*\)*/g);
 export const AlphaSpecialChar = new RegExp(/^[A-Za-z!@#$%^&*()_+=[\]{};:'"\\|,<>/?`~-]+$/);
 export const ComplexNumber = new RegExp(/^(?:-?\d+(?:\.\d+)?[+\-*/()]?i?[ ]?(?:[+\-*/()]?[-]?\d+(?:\.\d+)?i?)?(?:, ?-?\d+(?:\.\d+)?[+\-*/()]?i?[ ]?(?:[+\-*/()]?[-]?\d+(?:\.\d+)?i?)?)*)$/);
+export const NumberwithSeparator = new RegExp(/^-?0*\d{0,3}(,\d{3})*(?:\.\d+)?(?:[,;]-?0*\d{0,3}(,\d{3})*(?:\.\d+)?)*[;,]?$/);

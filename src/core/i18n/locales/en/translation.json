@@ -396,6 +396,7 @@
   "DeleteVersion_Successful": "Study version successfully deleted",
   "DeleteVersion_Failed": "Study version deletion failed",
   "DeleteVersion": "Delete Version",
+  "SelectAllLabel": "Select All",
   "InvalidInput": "InvalidInput",
   "Required": "Required"
 }

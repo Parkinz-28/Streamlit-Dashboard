@@ -1,7 +1,7 @@
-import { TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF } from '../constants';
+import { TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars } from './vectorValidation';
-import { floatRegex } from 'core/utilities/regex';
+import { floatRegex, NumberwithSeparator } from 'core/utilities/regex';
 
 export function createParameters(dataModel, output, taskName) {
 
@@ -518,28 +518,39 @@ export const getNextUpAndDownGroupParam = (path, sortingOrder, parameter) => {
 
 
 export const getParsedValues = (value) => {
-  if (value !== '' && value !== undefined && !isNaN(value)) {
+  if (value !== EMPTY_VALUE && value !== undefined && !isNaN(value)) {
     const convertedNumber = parseFloat(value);
     value = convertedNumber.toString();
   }
-  else if (value.includes(",") && value.includes(";") && !isNaN(value)) {
-    const parts = value.split(';');
-    const parsedValues = parts.map(part => {
-      const subParts = part.split(',');
-      const parsedSubValues = subParts.map(subPart => parseFloat(subPart))
-      return parsedSubValues.join(',')
-    })
-    value = parsedValues.join(';')
-  }
-  else if (value.includes(",") && !isNaN(value)) {
-    const parts = value.split(",")
-    const parsedValues = parts.map(part => parseFloat(part))
-    value = parsedValues.join(',')
-  }
-  else if (value.includes(";") && !isNaN(value)) {
-    const parts = value.split(";")
-    const parsedValues = parts.map(part => parseFloat(part))
-    value = parsedValues.join(';')
+  else if (NumberwithSeparator.test(value)) {
+    if (value.includes(",") && value.includes(";")) {
+      const parts = value.split(";");
+      const parsedValues = parts.map(part => {
+        const subParts = part.split(",");
+        const parsedSubValues = subParts.map(subPart => {
+          const parsedNumValue = parseFloat(subPart)
+          return isNaN(parsedNumValue) ? "" : parsedNumValue;
+        })
+        return parsedSubValues.join(",")
+      })
+      value = parsedValues.join(';')
+    }
+    else if (value.includes(",")) {
+      const parts = value.split(",")
+      const parsedValues = parts.map(part => {
+        const parsedNumValue = parseFloat(part)
+        return isNaN(parsedNumValue) ? "" : parsedNumValue;
+      })
+      value = parsedValues.join(',')
+    }
+    else if (value.includes(";")) {
+      const parts = value.split(";")
+      const parsedValues = parts.map(part => {
+        const parsedNumValue = parseFloat(part)
+        return isNaN(parsedNumValue) ? "" : parsedNumValue;
+      })
+      value = parsedValues.join(";")
+    }
   }
   return value;
 }
