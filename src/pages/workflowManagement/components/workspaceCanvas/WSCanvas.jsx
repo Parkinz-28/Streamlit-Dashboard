@@ -140,7 +140,71 @@ const WSCanvas = (props) => {
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
-
+    const displayControlPanel = () => {
+        const expandDescription = searchParams.get("expand");
+        switch (true) {
+          case expandDescription?.trim()?.endsWith("out"):
+            return (
+                <AggregatorPanelView
+                handleSaveClick={handleSaveClick}
+                isDirty={isDirty}
+                setAggregatorPanel={openAggregatorPanel}
+                nodes={nodes}
+                workspaceId={currentWorkspace?.workspaceId}
+                setIsDirty={setIsDirty}
+                dataBindingNodes={dataBindingNodes}
+                isProjectArchived={propsisProjectArchived}
+                creteDynamicAggIntNodes={creteDynamicAggIntNodes}
+                saveButton={propssaveButton}
+                openControlPanelClick={openControlPanelClick}
+                closAggregatorPanel={closAggregatorPanel}
+                unSelectNode={unSelectAllNodes}
+            />
+            );
+          case expandDescription?.trim()?.startsWith("from"):
+            return (
+                <WorkspaceIntegratorDrawer
+                openIntregtorDrawer={openIntregtorDrawer}
+                setOpenIntregtorDrawer={setOpenIntregtorDrawer}
+                selectedInegratorBtnData={selectedInegratorBtnData}
+                workspaceId={currentWorkspace?.workspaceId}
+                creteDynamicAggIntNodes={creteDynamicAggIntNodes}
+                nodes={nodes}
+                dataBindingNodes={dataBindingNodes}
+                handleSaveClick={handleSaveClick}
+                isProjectArchived={propsisProjectArchived}
+                setSearchParams={setSearchParams}
+                searchParams={searchParams}
+                isPublished={isPublished}
+            />
+            );
+          case expandDescription !== null:
+            return (
+                <ComputingTaskControlPanelView
+                isDirty={isDirty}
+                setIsDirty={setIsDirty}
+                handleConfirmationModal={handleConfirmationModal}
+                node={selectedNode}
+                setPanel={setPanel}
+                unSelectNode={() => unSelectAllNodes()}
+                workspaceId={currentWorkspace?.workspaceId}
+                taskInstanceId={selectedNode?.data?.id}
+                taskId={selectedNode?.data?.taskId}
+                handleSaveClick={handleSaveClick}
+                saveButton={propssaveButton}
+                getTaskNodeStatus={taskNodeStatus}
+                searchParams={searchParams}
+                setSearchParams={setSearchParams}
+                nodes={nodes}
+                dataBindingNodes={dataBindingNodes}
+                isProjectArchived={propsisProjectArchived || isPublished}
+                openControlPanelClick={openControlPanelClick}
+            />
+            );
+          default:
+            return <></>;
+        }
+      };
     return (
         <>
             {false ? (
@@ -188,35 +252,14 @@ const WSCanvas = (props) => {
                         />
                         <ReactFlowProvider>
                             <div className={classes.wrapperStyle}>
-                                {openIntregtorDrawer && (
-                                    <WorkspaceIntegratorDrawer
-                                        openIntregtorDrawer={openIntregtorDrawer}
-                                        setOpenIntregtorDrawer={setOpenIntregtorDrawer}
-                                        selectedInegratorBtnData={selectedInegratorBtnData}
-                                        workspaceId={currentWorkspace?.workspaceId}
-                                        creteDynamicAggIntNodes={creteDynamicAggIntNodes}
-                                        nodes={nodes}
-                                        dataBindingNodes={dataBindingNodes}
-                                        handleSaveClick={handleSaveClick}
-                                        isProjectArchived={propsisProjectArchived}
-                                        setSearchParams={setSearchParams}
-                                        searchParams={searchParams}
-                                        isPublished={isPublished}
-                                    />
-                                )}
+                                 
                                 <div
                                     className={`${classes.flowStyle} ${isAggregatorPanelOpen ? classes.aggregatorOpened : ""
                                         }`}
                                 >
                                     <ReactFlow
-                                        onNodeClick={(event, node) => {
-                                            if (node?.data?.taskType === INTEGRATOR[1]) {
-                                                handleOpenIntregtorDrawer(node?.data);
-                                            } else if (node?.data?.taskType === AGGREGATOR[1]) {
-                                                openAggregatorPanel(node);
-                                            } else {
-                                                openControlPanelClick(event, node);
-                                            }
+                                       onNodeClick={(event, node) => {
+                                        openControlPanelClick(event, node);
                                         }}
                                         onPaneClick={addTextNode}
                                         nodes={nodes}
@@ -299,6 +342,7 @@ const WSCanvas = (props) => {
                                         unSelectNode={unSelectAllNodes}
                                     />
                                 )}
+                                {displayControlPanel()}
                                 {openDrawer && (
                                     <WorkspaceDrawer
                                         reactFlowWrapper={reactFlowWrapper}
