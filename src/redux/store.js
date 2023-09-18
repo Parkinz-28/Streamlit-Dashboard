@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import appReducer from "app/appSlice";
 import workSpaceSaveInfoReducer from "pages/workflowManagement/useWorkspaceManagementSlice";
 import formulasReducer from "pages/workflowManagement/components/formulasDialog/store/formulasSlice";
+import workspaceReducer from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import arresterTableReducer from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import snackBarReducer from "components/snackBar/store/snackBarSlice";
 import predefinedTemplatesReducer from "components/predefinedTemplates/store/predefinedTemplatesSlice";
@@ -12,6 +13,7 @@ export const store = configureStore({
     workSpaceSaveInfo: workSpaceSaveInfoReducer,
     formulasStore: formulasReducer,
     arresterTableStore: arresterTableReducer,
+    workspaceStore: workspaceReducer,
     snackBarStore: snackBarReducer,
     predefinedTemplatesStore: predefinedTemplatesReducer
   },

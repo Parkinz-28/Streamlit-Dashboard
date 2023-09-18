@@ -21,8 +21,8 @@ import Divider from "@mui/material/Divider";
 import { DocCSV, Down } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import FormControlLabel from '@material-ui/core/FormControlLabel';
+// import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+// import FormControlLabel from '@material-ui/core/FormControlLabel';
 import useExportToCSV from "./useExportToCSV";
 import { PARAMETER } from 'core/constants';
 
@@ -166,7 +166,7 @@ const ExportToCSV = (props) => {
           classes={{ root: styling.accordionRoot }}
           defaultExpanded
         >
-          <AccordionSummary
+          {/* <AccordionSummary
             expandIcon={<ExpandMoreIcon />}
             className={`${styling.accordionContainer}`}
           >
@@ -191,7 +191,7 @@ const ExportToCSV = (props) => {
                 </HvTypography>
               </HvGrid>
             </HvGrid>
-          </AccordionSummary>
+          </AccordionSummary> */}
           <AccordionDetails className={styling.dataAccordionTable}>
             {getValesFromObject(group)}
           </AccordionDetails>
@@ -234,7 +234,7 @@ const ExportToCSV = (props) => {
             <HvGrid container spacing={0}>
               <HvGrid item md={12} lg={12} xl={12}>
                 <HvTypography variant="highlightText">
-                  <FormControlLabel
+                  {/* <FormControlLabel
                     aria-label="accordion"
                     onClick={(event) => {
                       event.stopPropagation();
@@ -247,7 +247,7 @@ const ExportToCSV = (props) => {
                         classes={{root: styling.checkBoxStyle}}
                       />
                     }
-                  />{" "}
+                  />{" "} */}
                   {group?.displayName}
                 </HvTypography>
               </HvGrid>
