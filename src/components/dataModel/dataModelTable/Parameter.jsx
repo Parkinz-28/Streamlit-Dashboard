@@ -472,8 +472,8 @@ function Parameter(props) {
                 : styling.warningIcon
             }
           >
-            {parameterDetails?.errors?.length ? (
-              <HvTooltip title={getToolTip(parameterDetails.errors)}>
+            {parameterDetails?.value?.errors?.length ? (
+              <HvTooltip title={getToolTip(parameterDetails?.value?.errors)}>
                 <img src={ICONS.WARNINGTRIANGLE} />
               </HvTooltip>
             ) : (

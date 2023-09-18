@@ -344,14 +344,14 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
         case 'Required':
           const Requirederror = getRequiredError(item.value, errorRule);
           if (Requirederror.length > 0) {
-            errors = [...errors, Requirederror]
+            errors = [...errors, ...Requirederror]
           }
           break;
         case 'InputCheck':
           if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired);
             if (InputCheckerrors.length > 0) {
-              errors = [...errors, InputCheckerrors]
+              errors = [...errors, ...InputCheckerrors]
             }
           }
           break;
@@ -359,7 +359,7 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
           if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
             const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
             if (RangeCheckerrors.length > 0) {
-              errors = [...errors, RangeCheckerrors]
+              errors = [...errors, ...RangeCheckerrors]
             }
           }
           break;
