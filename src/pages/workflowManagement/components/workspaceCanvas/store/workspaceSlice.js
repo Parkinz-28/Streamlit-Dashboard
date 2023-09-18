@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import PropTypes from "prop-types";
 import { initialStatePropTypes } from './initialState.proptypes';
 import jsonLogic from "json-logic-js-enhanced";
+import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
 const initialState = {
     reactFlowInstance: null,
     selectedProject: null,
@@ -28,6 +29,7 @@ const initialState = {
         selectedTextNode: null,
         selectedNode: null || {
             nodeDetails: null,
+            isVectorValidationRequired: false,
             Input: {
                 IsInputDirty: false,
                 Input_jsonb: null,
@@ -76,6 +78,7 @@ export const workspaceSlice = createSlice({
             state.canvas.selectedNode.Input.Input_jsonb = action.payload.in_jsonb;
             state.canvas.selectedNode.Output = action.payload.out_jsonb;
             state.canvas.selectedNode.InputMetadata = action.payload.in_metadata || {};
+            state.canvas.selectedNode.isVectorValidationRequired = action.payload.is_vector_validation;
         },
         setControlPanelDirty: (state, action) => {
             state.canvas.selectedNode.Input.IsInputDirty = action.payload;
@@ -84,6 +87,13 @@ export const workspaceSlice = createSlice({
             const { groupKey, parameterKey, valueKey, updateKey, value } = action.payload
             state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey][updateKey] = value;
             state.canvas.selectedNode.Input.IsInputDirty = true
+            const errors = getValidationRuleErrors(state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey],state.canvas.selectedNode.isVectorValidationRequired);
+            if(errors){
+                state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey]['errors'] = [...errors];
+            }
+            else{
+                delete state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey]['errors']
+            }
             if (state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey]?.rules?.length > 0) {
                 state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey]?.rules?.forEach(
                     (rule) => {

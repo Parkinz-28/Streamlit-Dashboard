@@ -60,11 +60,11 @@ function Parameter(props) {
   const getToolTip = (errorMessages) => {
     return (
       <div>
-        {/* <div className={styling.headerStyles}> */}
+        <div className={styling.headerStyles}>
         <Caution />
         <HvTypography variant="xsTitle">Data Validation</HvTypography>
-        {/* </div> */}
-        {/* {errorMessages.map((e) => (
+        </div>
+        {errorMessages.map((e) => (
           <div className={styling.bodyStyles}>
             <HvTypography
               style={{ color: "#CC0000" }}
@@ -73,7 +73,7 @@ function Parameter(props) {
               {e}
             </HvTypography>
           </div>
-        ))} */}
+        ))}
       </div>
     );
   };
@@ -466,14 +466,14 @@ function Parameter(props) {
             </div>
           )}
         {<div
-            // className={
-            //   props.aggregatorPanel
-            //     ? styling.warningIconAggr
-            //     : styling.warningIcon
-            // }
+            className={
+              props.aggregatorPanel
+                ? styling.warningIconAggr
+                : styling.warningIcon
+            }
           >
-            {parameterDetails.isErrorMessages && parameterDetails.isErrorMessages.length ? (
-              <HvTooltip title={getToolTip(parameterDetails.isErrorMessages)}>
+            {parameterDetails?.errors?.length ? (
+              <HvTooltip title={getToolTip(parameterDetails.errors)}>
                 <img src={ICONS.WARNINGTRIANGLE} />
               </HvTooltip>
             ) : (
