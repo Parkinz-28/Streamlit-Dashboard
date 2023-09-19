@@ -31,6 +31,7 @@ const initialState = {
             nodeDetails: null,
             isVectorValidationRequired: false,
             Input: {
+
                 IsInputDirty: false,
                 Input_jsonb: null,
             },
@@ -67,15 +68,50 @@ PropTypes.checkPropTypes(
     "initialState"
 );
 
+const DisableAllParameters = (obj) => {
+    for (const key in obj) {
+        if(obj[key]?.type === 'Group'){
+            DisableAllParameters(obj[key]);
+        }
+        if(obj[key]?.type === 'Parameter'){
+            for (const pkey in obj[key]) {
+                if (typeof obj[key][pkey] === "object" && !Array.isArray(obj[key][pkey])) {
+                    if(obj[key][pkey].hasOwnProperty('isEnabled')){
+                        obj[key][pkey]['isEnabled'] = false;
+                    }
+                }
+            }
+        }
+    }
+    return obj;
+};
+
 export const workspaceSlice = createSlice({
     name: "workspaceStore",
     initialState,
     reducers: {
+        loadProjectDetails: (state, action) => {
+            const { projectId, groupName, studyName, projectName, studies, projectStatus } =
+              action.payload;
+            state.selectedProject = {
+              projectId,
+              groupName,
+              studyName,
+              projectName,
+              studies,
+              projectStatus
+            };
+          },
         setSelectedNodeDetails: (state, action) => {
             state.canvas.selectedNode.nodeDetails = action.payload;
         },
         updateTaskDetails: (state, action) => {
-            state.canvas.selectedNode.Input.Input_jsonb = action.payload.in_jsonb;
+            let newInputPayload=action.payload.in_jsonb;
+            const shouldDisable = state.selectedProject?.projectStatus === 'ARCHIVED'; // TODO: check isProjectArchieved || Executing || Queued ....
+            if(shouldDisable) {
+                newInputPayload = DisableAllParameters(action.payload.in_jsonb);
+            }
+            state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
             state.canvas.selectedNode.Output = action.payload.out_jsonb;
             state.canvas.selectedNode.InputMetadata = action.payload.in_metadata || {};
             state.canvas.selectedNode.isVectorValidationRequired = action.payload.is_vector_validation;
@@ -85,17 +121,18 @@ export const workspaceSlice = createSlice({
         },
         updateControlPanelValues: (state, action) => {
             const { groupKey, parameterKey, valueKey, updateKey, value } = action.payload
-            state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey][updateKey] = value;
+            const keyObject = state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey];
+            keyObject[updateKey] = value;
             state.canvas.selectedNode.Input.IsInputDirty = true
-            const errors = getValidationRuleErrors(state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey],state.canvas.selectedNode.isVectorValidationRequired);
+            const errors = getValidationRuleErrors(keyObject,state.canvas.selectedNode.isVectorValidationRequired);
             if(errors){
-                state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey]['errors'] = [...errors];
+                keyObject['errors'] = [...errors];
             }
             else{
-                delete state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey]['errors']
+                delete keyObject['errors']
             }
-            if (state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey]?.rules?.length > 0) {
-                state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey]?.rules?.forEach(
+            if (keyObject?.rules?.length > 0) {
+                keyObject?.rules?.forEach(
                     (rule) => {
                         let result = jsonLogic.apply(rule?.condition, { value: value });
                         rule.target.map((item) => {
@@ -113,19 +150,20 @@ export const workspaceSlice = createSlice({
                     }
                 );
             }
-            if (state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey]?.validation_rules?.length > 0) {
-                state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey]?.validation_rules?.forEach((validationRule) => {
+            if (keyObject?.validation_rules?.length > 0) {
+                keyObject?.validation_rules?.forEach((validationRule) => {
                     // if()
                 })
             }
         },
         updatedBindingValueInControlPanel: (state, action) => {
             const { groupKey, parameterKey, valueKey, updateKey, value } = action.payload
-            state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey][updateKey] = value.value;
-            state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey]["unit_conversion"] = value.unit_conversion;
-            state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey]["isBinding"] = true;
-            state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey]["isVectorGenerated"] = false;
-            state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey]["isFormulaGenerated"] = false;
+            const keyObject = state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][valueKey];
+            keyObject[updateKey] = value.value;
+            keyObject["unit_conversion"] = value.unit_conversion;
+            keyObject["isBinding"] = true;
+            keyObject["isVectorGenerated"] = false;
+            keyObject["isFormulaGenerated"] = false;
         },
         updateFormulaVariablesInControlPanel: (state, action) => {
             for (const key in action.payload) {
@@ -162,6 +200,7 @@ export const workspaceSlice = createSlice({
 });
 
 export const {
+    loadProjectDetails,
     setSelectedNodeDetails,
     updateTaskDetails,
     setControlPanelDirty,

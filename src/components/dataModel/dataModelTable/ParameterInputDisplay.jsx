@@ -172,6 +172,7 @@ function ParameterInputDisplay(props) {
                       <HvInput
                         id={props.parameterKey + "-input1"}
                         // ref={inputRef}
+                        disabled={!parameterDetails?.value?.isEnabled}
                         // disabled={
                         //   currentExecutingStatus || props.isProjectArchived
                         //     ? true
