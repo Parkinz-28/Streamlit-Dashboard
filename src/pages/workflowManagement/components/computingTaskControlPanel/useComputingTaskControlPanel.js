@@ -70,6 +70,8 @@ const useComputingTaskControlPanel = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
+  const workSpaceDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const isOtherEquipmentsOrPhVoltageTask =
   OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
     props?.node?.data?.study_resource_group_id
@@ -498,16 +500,16 @@ const useComputingTaskControlPanel = (props) => {
   const displayFormulaDialogWindow = () => {
     let requiredDetails = {};
     setRequiredVariableDetails({})
-    props.nodes.forEach((node) => {
+    workSpaceDetails?.Nodes?.forEach((node) => {
       if (
         AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
-          node?.data?.study_resource_group_id
+          selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id
         )
       ) {
-        const [value1,value2,...rest]=node?.data?.taskName.split(SINGLE_SPACE)
-        const taskName= AC_DC_ARRESTOR_GROUP_IDS.includes(
-          node?.data?.study_resource_group_id
-        ) ? `${value1}_${value2}` : node?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
+        const [value1,value2,...rest] = selectedTaskNodeDetails?.nodeDetails?.data?.taskName.split(SINGLE_SPACE)
+        const taskName = AC_DC_ARRESTOR_GROUP_IDS.includes(
+          selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id
+        ) ? `${value1}_${value2}` : selectedTaskNodeDetails?.nodeDetails?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
         requiredDetails[taskName] = requiredDetails[taskName] ? [{...node},...requiredDetails[taskName]] : [{...node}]
       }
     });{}
@@ -524,7 +526,8 @@ const useComputingTaskControlPanel = (props) => {
     handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
-    showOutputToggle, preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog
+    showOutputToggle, preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
+    workSpaceDetails, selectedTaskNodeDetails
   };
 };
 

@@ -33,6 +33,7 @@ const useCalculateButton = (props) => {
 
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
+  const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   useEffect(() => {
     if (props?.executionStatus == taskExecutionStatus.Success
       || props?.executionStatus == taskExecutionStatus.Failed || props?.executionStatus == taskExecutionStatus.NotExecuted) {
@@ -52,15 +53,21 @@ const useCalculateButton = (props) => {
     }
   }, [props?.executionStatus]);
 
-  useEffect(() => {
-    if (props.triggerCalulate) {
-      props.setTriggerCalulate(false);
-      if (props.errorCounter === 0) {
-        onCalculate();
-      }
-    }
-  }, [props?.triggerCalulate])
+  // useEffect(() => {
+  //   if (props.triggerCalulate) {
+  //     props.setTriggerCalulate(false);
+  //     if (props.errorCounter === 0) {
+  //       onCalculate();
+  //     }
+  //   }
+  // }, [props?.triggerCalulate])
 
+  useEffect(() => {
+    if (shouldTriggerCalculation) {
+      onCalculate();
+    }
+  }, [shouldTriggerCalculation])
+  
   const handleCalculate = () => {
     props.setOutputToggle(false);
     if (!props.saveButtonStatus) {

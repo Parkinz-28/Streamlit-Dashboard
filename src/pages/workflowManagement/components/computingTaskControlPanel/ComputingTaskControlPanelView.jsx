@@ -121,7 +121,9 @@ function ComputingTaskControlPanelView(props) {
     setModelData,
     boundValue,
     setboundValue,
-    handleArresterTableDialog
+    handleArresterTableDialog,
+    workSpaceDetails,
+    selectedTaskNodeDetails
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -879,18 +881,17 @@ function ComputingTaskControlPanelView(props) {
         <FormulasDialog
           setShowFormulaDialog={setShowFormulaDialog}
           showFormulaDialog={showFormulaDialog}
-          nodes={props.nodes}
-          workspaceId={props.workspaceId}
+          nodes={workSpaceDetails?.Nodes}
+          workspaceId={workSpaceDetails?.workspaceId}
           inputMetaData={inputMetaData}
           modelData={modelData}
           setInputMetaData={setInputMetaData}
           isProjectArchived={props.isProjectArchived}
           setSearchParams={props.setSearchParams}
           setFormulaDialogResults={handleFormulaDialogResults}
-          taskId={props?.node?.data?.taskId}
+          taskId={selectedTaskNodeDetails?.nodeDetails?.data?.taskId}
           setIsDirty={props.setIsDirty}
           isDirty={props.isDirty}
-          taskLabel={props?.node?.data?.label}
           requiredVariableDetails={requiredVariableDetails}
           currentNodeStatus={executionStatus}
         />
