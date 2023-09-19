@@ -33,6 +33,7 @@ import { resolveAlias } from "pages/workflowManagement/components/vectorGenerato
 import { updateControlPanelValues, updatedBindingValueInControlPanel } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import DataBindingView from "../dataBinding/DataBindingView";
 import useParameterInputDisplay from "./useParameterInputDisplay";
+import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";
 
 function ParameterInputDisplay(props) {
   const styling = useStyles();
@@ -51,7 +52,11 @@ function ParameterInputDisplay(props) {
     handleBinidngBtnClick,
     selectedTaskNodeDetails,
     workSpaceDetails,
-    parameterDetails
+    parameterDetails,
+    handleBindingRightClick,
+    anchorEl,
+    setAnchorEl,
+    onEditBindingHandler
   } = useParameterInputDisplay(props);
 
   return (
@@ -284,15 +289,15 @@ function ParameterInputDisplay(props) {
                         // onClick={(e) => {
                         //   handleBindNavigation(e, parameterDetails);
                         // }}
-                        // onContextMenu={(event) => {
-                        //   if (
-                        //     !isexcutionSuccessorFailed &&
-                        //     !currentExecutingStatus &&
-                        //     !props.isProjectArchived
-                        //   ) {
-                        //     handleBindingRightClick(event, parameterDetails);
-                        //   }
-                        // }}
+                        onContextMenu={(event) => {
+                          // if (
+                          //   !isexcutionSuccessorFailed &&
+                          //   !currentExecutingStatus &&
+                          //   !props.isProjectArchived
+                          // ) {
+                            handleBindingRightClick(event, parameterDetails);
+                          // }
+                        }}
                       >
                         {AMPERSAND}
                       </HvTypography>
@@ -514,6 +519,21 @@ function ParameterInputDisplay(props) {
           boundDataCallBack={boundDataCallBack}
         ></DataBindingView>
       )}
+      <EditDataBindingPopup
+        anchorEl={anchorEl}
+        setAnchorEl={setAnchorEl}
+        id="popper"
+        // bindingItemData={bindingItemData}
+        setOpenDataBindingDialog={setOpenDataBindingDialog}
+        // path={boundedPath}
+        modelData={props.modelData}
+        // handleIsDirty={handleIsDirty}
+        inputMetaData={props.inputMetaData}
+        setUnitValue={setUnitValue}
+        onEdit={onEditBindingHandler}
+        // onDelete={onDeleteBindingHandler}
+        taskLabel={selectedTaskNodeDetails?.nodeDetails?.data?.label}
+      />
     </>
   );
 }

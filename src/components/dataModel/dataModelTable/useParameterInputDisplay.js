@@ -15,6 +15,7 @@ const useParameterInputDisplay = (props) => {
   const [tempText, setTempText] = useState("");
   const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
   const [unitValue, setUnitValue] = useState([]);
+  const [anchorEl, setAnchorEl] = useState(null)
 
   useEffect(() => {
     setTempText(
@@ -119,6 +120,24 @@ const useParameterInputDisplay = (props) => {
     }
   };
 
+  const handleBindingRightClick = (event, item) => {
+    event.preventDefault();
+    // setBoundedPath(item?.path)
+    // props.setHidePopper(true);
+    // setTitle(item?.displayName);
+    const selectedUnitVal = item?.value?.unit_conversion?.targetUnitValue;
+    item?.guiunit?.options.map((val, index) => {
+      setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: selectedUnitVal === val && true }]);
+    });
+    setAnchorEl(event.target.parentElement);
+    // setSourceNodeName(sourceNodePathName(item)?.data?.label);
+    // setBindingItemData(item)
+  }
+
+  const onEditBindingHandler = () => {
+    setOpenDataBindingDialog(true);
+  }
+
   return {
     tempText,
     setTempText,
@@ -131,7 +150,11 @@ const useParameterInputDisplay = (props) => {
     handleBinidngBtnClick,
     selectedTaskNodeDetails,
     workSpaceDetails,
-    parameterDetails
+    parameterDetails,
+    handleBindingRightClick,
+    anchorEl,
+    setAnchorEl,
+    onEditBindingHandler
   };
 };
 
