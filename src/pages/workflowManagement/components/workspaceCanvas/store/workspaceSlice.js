@@ -277,39 +277,37 @@ export const workspaceSlice = createSlice({
 
 const updateAllParameterErrors = (obj, isVectorValidationRequired) => {
   let hasAnyError = false;
-
-  Object.keys(obj).map((key) => {
+  for (const key in obj) {
     if (obj[key]?.type === "Group") {
-      const error = updateAllParameterErrors(obj[key], isVectorValidationRequired);
-      if(!error && !hasAnyError) hasAnyError = true;
-    }
-    if (obj[key]?.type === "Parameter") {
-      for (const vkey in obj[key]) {
-        if (
-          typeof obj[key][vkey] === "object" &&
-          !Array.isArray(obj[key][vkey])
-        ) {
-          if (
-            obj[key][vkey].hasOwnProperty("isEnabled") &&
-            obj[key][vkey].hasOwnProperty("validation_rules")
-          ) {
-            const errors = getValidationRuleErrors(
-              obj[key][vkey],
-              isVectorValidationRequired
-            );
-            if (errors?.length) {
-              obj[key]["errors"] = [...errors];
-              if (!hasAnyError) {
-                hasAnyError = true;
+      const groupObj = obj[key];
+      for (const pkey in groupObj) {
+        if (groupObj?.type === "Parameter") {
+          const pObj = groupObj[pkey];
+          for (const vkey in pObj) {
+            if (typeof pObj[vkey] === "object" && !Array.isArray(pObj[vkey])) {
+              if (
+                pObj[vkey].hasOwnProperty("isEnabled") &&
+                pObj[vkey].hasOwnProperty("validation_rules")
+              ) {
+                const errors = getValidationRuleErrors(
+                  pObj[vkey],
+                  isVectorValidationRequired
+                );
+                if (errors?.length) {
+                  pObj["errors"] = [...errors];
+                  if (!hasAnyError) {
+                    hasAnyError = true;
+                  }
+                } else {
+                  delete pObj["errors"];
+                }
               }
-            } else {
-              delete obj[key]["errors"];
             }
           }
         }
       }
     }
-  });
+  }
   return hasAnyError;
 };
 
