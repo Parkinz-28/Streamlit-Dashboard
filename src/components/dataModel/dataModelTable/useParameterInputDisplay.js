@@ -1,5 +1,6 @@
-import { EMPTY_VAL, FLOAT, OBJECT } from "core/constants";
+import { AGGREGATOR, EMPTY_VAL, FLOAT, MMT_TASKID, OBJECT } from "core/constants";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
+import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { updatedBindingValueInControlPanel } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,8 +16,12 @@ const useParameterInputDisplay = (props) => {
   const [tempText, setTempText] = useState("");
   const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
   const [unitValue, setUnitValue] = useState([]);
-  const [anchorEl, setAnchorEl] = useState(null)
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [bindingItemData, setBindingItemData] = useState({});
 
+  const isAggregatorPanel = selectedTaskNodeDetails?.nodeDetails?.data?.taskType === AGGREGATOR[0]
+  const isMMTNode = selectedTaskNodeDetails?.nodeDetails?.data?.taskId === MMT_TASKID
+ 
   useEffect(() => {
     setTempText(
       parameterDetails?.value?.value_type === OBJECT
@@ -105,7 +110,7 @@ const useParameterInputDisplay = (props) => {
     ) {
     //   displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
     } else {
-    //   setBindingItemData({});
+      setBindingItemData({});
     //   setSourceNodeName("");
     //   setBoundedPath(parameter?.path);
       handleDataBinding();
@@ -131,12 +136,30 @@ const useParameterInputDisplay = (props) => {
     });
     setAnchorEl(event.target.parentElement);
     // setSourceNodeName(sourceNodePathName(item)?.data?.label);
-    // setBindingItemData(item)
+    setBindingItemData(item)
   }
 
   const onEditBindingHandler = () => {
     setOpenDataBindingDialog(true);
   }
+
+  const boundedValue = (item) => {
+    if (item?.value?.isVectorGenerated) {
+      return item?.value?.value;
+    }
+    let outPut;
+    const aliaseData = getAliasesData(item?.value?.value, selectedTaskNodeDetails?.InputMetadata);
+    // Unit Conversion may require in future so ot removeing this code. 
+    // if(aliaseData?.sourceValue && aliaseData?.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
+    //     try{
+    //         outPut = evaluate(aliaseData.sourceValue + item?.value?.unit_conversion?.operator + parseFloat(item?.value?.unit_conversion?.operand));
+    //     }catch(error){
+    //     };
+    // }else{
+    outPut = aliaseData?.sourceValue?.toString().length > 0 ? aliaseData?.sourceValue : EMPTY_VAL;
+    //}
+    return outPut;
+  };
 
   return {
     tempText,
@@ -154,7 +177,12 @@ const useParameterInputDisplay = (props) => {
     handleBindingRightClick,
     anchorEl,
     setAnchorEl,
-    onEditBindingHandler
+    onEditBindingHandler,
+    bindingItemData,
+    setBindingItemData,
+    isAggregatorPanel,
+    isMMTNode,
+    boundedValue
   };
 };
 

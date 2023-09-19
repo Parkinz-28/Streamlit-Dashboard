@@ -42,7 +42,7 @@ const useDataBinding = (props) => {
   const [isParamDropDownOpen, setIsParamDropDownOpen] = useState(false);
   const [guiUnit, setGuiUnit] = useState("")
 
-  const dataStatus = props?.dataBindingNodes?.find((item) => {
+  const dataStatus = props?.nodes?.find((item) => {
     if (item?.type === taskNodeTypes.integrator) { return item?.data?.current_status }
   })
 
