@@ -38,6 +38,7 @@ import {
 import DataBindingView from "../dataBinding/DataBindingView";
 import useParameterInputDisplay from "./useParameterInputDisplay";
 import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";
+import EditTextModelPopUp from "./EditTextModelPopUp";
 
 function ParameterInputDisplay(props) {
   const styling = useStyles();
@@ -66,7 +67,9 @@ function ParameterInputDisplay(props) {
     isAggregatorPanel,
     isMMTNode,
     boundedValue,
-    onDeleteBindingHandler
+    onDeleteBindingHandler,
+    showTextModel,
+    setShowTextModel
   } = useParameterInputDisplay(props);
 
   return (
@@ -224,8 +227,8 @@ function ParameterInputDisplay(props) {
                       // !currentExecutingStatus &&
                       // !props.isIntregrator && (
                       <DropRightXS
-                        disabled={props.isIntregrator}
-                        className={styling.inputEditIconStyle}
+                        // className={styling.inputEditIconStyle}
+                        onClick={()=>{setShowTextModel(true)}}
                         // onClick={() => {
                         //   handleEditTextClick(
                         //     parameter,
@@ -457,6 +460,25 @@ function ParameterInputDisplay(props) {
           taskLabel={selectedTaskNodeDetails?.nodeDetails?.data?.label}
           boundDataCallBack={boundDataCallBack}
         ></DataBindingView>
+      )}
+      {showTextModel && (
+        <EditTextModelPopUp
+          showTextModel={showTextModel}
+          setShowTextModel={setShowTextModel}
+          setIsDirty={props.setIsDirty}
+          // editInputInfo={editInputInfo}
+          isProjectArchived={props.isProjectArchived}
+          executionStatus={props.executionStatus}
+          // handleCancelDialog={handleCancelDialog}
+          // updateJson={updateModelJson}
+          type={props.type}
+          // updateValue={updateValue}
+          setTempText={setTempText}
+          groupKey={props.groupKey}
+          parameterKey={props.parameterKey}
+          value={tempText}
+          displayName={parameterDetails?.displayName}
+        />
       )}
       <EditDataBindingPopup
         anchorEl={anchorEl}

@@ -14,11 +14,15 @@ const useParameterInputDisplay = (props) => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
 
+  // States for dataBinding
   const [tempText, setTempText] = useState("");
   const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
   const [unitValue, setUnitValue] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
   const [bindingItemData, setBindingItemData] = useState({});
+
+  // State for editModel
+  const [showTextModel, setShowTextModel] = useState(false);
 
   const isAggregatorPanel = selectedTaskNodeDetails?.nodeDetails?.data?.taskType === AGGREGATOR[0]
   const isMMTNode = selectedTaskNodeDetails?.nodeDetails?.data?.taskId === MMT_TASKID
@@ -204,7 +208,9 @@ const useParameterInputDisplay = (props) => {
     isAggregatorPanel,
     isMMTNode,
     boundedValue,
-    onDeleteBindingHandler
+    onDeleteBindingHandler,
+    showTextModel,
+    setShowTextModel
   };
 };
 

@@ -1824,43 +1824,6 @@ function DataModelTable(props) {
   return (
     <>
       {getAccordion()}
-      {showTextModel && (
-        <EditTextModelPopUp
-          setIsDirty={props.setIsDirty}
-          setShowTextModel={setShowTextModel}
-          editInputInfo={editInputInfo}
-          showTextModel={showTextModel}
-          isProjectArchived={props.isProjectArchived}
-          executionStatus={props.executionStatus}
-          handleCancelDialog={handleCancelDialog}
-          updateJson={updateModelJson}
-          type={props.type}
-          updateValue={updateValue}
-          setTempText={setTempText}
-        />
-      )}
-      {openDataBindingDialog && (
-        <DataBindingView
-          nodes={props.nodes}
-          setOpenDataBindingDialog={setOpenDataBindingDialog}
-          workspaceId={props.workspaceId}
-          dataBindingNodes={props.dataBindingNodes}
-          openDataBindingDialog={openDataBindingDialog}
-          unitValue={unitValue}
-          setUnitValue={setUnitValue}
-          title={title}
-          isAggrigator={props.aggregatorPanel}
-          searchParams={props.searchParams}
-          boundDataCallBack={boundDataCallBack}
-          bindingItemData={bindingItemData}
-          sourceNodeName={sourceNodeName}
-          setBindingItemData={setBindingItemData}
-          setSourceNodeName={setSourceNodeName}
-          inputMetaData={props.inputMetaData}
-          isMMT={props.taskId === MMT_TASKID}
-          taskLabel={props?.taskLabel}
-        ></DataBindingView>
-      )}
       {openArrester && (
         <ArresterTable
           workspaceId={props.workspaceId}
@@ -1883,21 +1846,6 @@ function DataModelTable(props) {
           boundValue={props.boundValue}
         />
       )}
-      <EditDataBindingPopup
-        anchorEl={anchorEl}
-        setAnchorEl={setAnchorEl}
-        id="popper"
-        bindingItemData={bindingItemData}
-        setOpenDataBindingDialog={setOpenDataBindingDialog}
-        path={boundedPath}
-        modelData={props.modelData}
-        handleIsDirty={handleIsDirty}
-        inputMetaData={props.inputMetaData}
-        setUnitValue={setUnitValue}
-        onEdit={onEditBindingHandler}
-        onDelete={onDeleteBindingHandler}
-        taskLabel={props?.taskLabel}
-      />
     </>
   );
 }

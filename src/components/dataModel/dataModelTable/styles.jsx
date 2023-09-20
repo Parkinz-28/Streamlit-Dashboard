@@ -108,10 +108,6 @@ const useStyles = makeStyles((theme) => ({
     outputStyle: {
       textAlign: "right",
     },
-    inputEditIconStyle: {
-      cursor: "pointer",
-      visibility: "hidden",
-    },
     accordionContainer: {
       width: "100%",
       maxHeight: "32px",
