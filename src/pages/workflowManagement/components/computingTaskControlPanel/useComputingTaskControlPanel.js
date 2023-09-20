@@ -20,7 +20,7 @@ import { setPropValue } from "core/utilities/dataModelUtilities";
 import { displayFormulaIcon } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { arresterTaskIdExists, getFilterdData } from "core/utilities/arresterTableUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { updateTaskDetails, updateSelectedNodeInputDetails } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateTaskDetails, updateSelectedNodeInputDetails, updateFormulaVariablesInControlPanel } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 
 const useComputingTaskControlPanel = (props) => {
@@ -495,8 +495,9 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handleFormulaDialogResults=(formulaExpressions)=>{
-    const inputModelDatawithFormulas = updateFormulaValues(modelData.input,formulaExpressions)
-    setModelData(JSON.parse(JSON.stringify({...modelData,input:inputModelDatawithFormulas})));
+    // const inputModelDatawithFormulas = updateFormulaValues(modelData.input,formulaExpressions)
+    // setModelData(JSON.parse(JSON.stringify({...modelData,input:inputModelDatawithFormulas})));
+    dispatch(updateFormulaVariablesInControlPanel(formulaExpressions))
   }
 
   const displayFormulaDialogWindow = () => {
