@@ -86,7 +86,6 @@ const useDataModel = (props) => {
     let elementId = path ? path[1] + '-input1-input' : '';
     let element = document.getElementById(elementId);
     if (element !== null) {
-      element.focus();
       setTimeout(function () { element.select(); }, 100);
     }
   };
