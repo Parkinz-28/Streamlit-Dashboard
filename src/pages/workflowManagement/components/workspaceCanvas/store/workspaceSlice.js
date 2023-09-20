@@ -312,7 +312,7 @@ const updateAllParameterErrors = (obj, isVectorValidationRequired) => {
           for (const vkey in pObj) {
             if (typeof pObj[vkey] === "object" && !Array.isArray(pObj[vkey])) {
               if (
-                pObj[vkey].hasOwnProperty("isEnabled") &&
+                pObj[vkey]?.isEnabled &&
                 pObj[vkey].hasOwnProperty("validation_rules")
               ) {
                 const errors = getValidationRuleErrors(
