@@ -72,6 +72,7 @@ const useComputingTaskControlPanel = (props) => {
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
   const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
+  const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.isInputsHasAnyValidationErrors);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const isOtherEquipmentsOrPhVoltageTask =
   OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
@@ -531,7 +532,8 @@ const useComputingTaskControlPanel = (props) => {
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
     showOutputToggle, preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
-    workSpaceDetails, selectedTaskNodeDetails
+    workSpaceDetails, selectedTaskNodeDetails,
+    isInputsHasAnyValidationErrors
   };
 };
 

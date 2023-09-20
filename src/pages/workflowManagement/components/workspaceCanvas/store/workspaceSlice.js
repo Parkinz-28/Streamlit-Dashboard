@@ -3,6 +3,8 @@ import PropTypes from "prop-types";
 import { initialStatePropTypes } from "./initialState.proptypes";
 import jsonLogic from "json-logic-js-enhanced";
 import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
+import { updateAllParameterErrors, anyParameterHasErrors, setModelPathValue, DisableAllParameters } from './store.utils';
+
 const initialState = {
   shouldTriggerCalculation: false,
   reactFlowInstance: null,
@@ -33,6 +35,7 @@ const initialState = {
       isVectorValidationRequired: false,
       Input: {
         IsInputDirty: false,
+        isInputsHasAnyValidationErrors: false,
         Input_jsonb: null,
       },
       Output: null,
@@ -67,27 +70,6 @@ PropTypes.checkPropTypes(
   "prop",
   "initialState"
 );
-
-const DisableAllParameters = (obj) => {
-  for (const key in obj) {
-    if (obj[key]?.type === "Group") {
-      DisableAllParameters(obj[key]);
-    }
-    if (obj[key]?.type === "Parameter") {
-      for (const pkey in obj[key]) {
-        if (
-          typeof obj[key][pkey] === "object" &&
-          !Array.isArray(obj[key][pkey])
-        ) {
-          if (obj[key][pkey].hasOwnProperty("isEnabled")) {
-            obj[key][pkey]["isEnabled"] = false;
-          }
-        }
-      }
-    }
-  }
-  return obj;
-};
 
 export const workspaceSlice = createSlice({
   name: "workspaceStore",
@@ -141,10 +123,14 @@ export const workspaceSlice = createSlice({
         paramObject[valueKey],
         state.canvas.selectedNode.isVectorValidationRequired
       );
-      if (errors) {
+      if (errors?.length) {
         paramObject["errors"] = [...errors];
+        state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = true;
       } else {
         delete paramObject["errors"];
+        if(!anyParameterHasErrors(state.canvas.selectedNode.Input.Input_jsonb)){
+          state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
+        }
       }
       if (paramObject[valueKey]?.rules?.length > 0) {
         paramObject[valueKey]?.rules?.forEach((rule) => {
@@ -186,8 +172,8 @@ export const workspaceSlice = createSlice({
         });
       }
     },
-    updateArresterTableData:(state,action) => {
-      const {selectedRecord,general_inputs}=action.payload;
+    updateArresterTableData: (state, action) => {
+      const { selectedRecord, general_inputs } = action.payload;
       state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(state.canvas.selectedNode.Input.Input_jsonb, 'general_inputs', general_inputs)
       state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(state.canvas.selectedNode.Input.Input_jsonb, 'inserted_values.Arrester_Table.value.value', JSON.stringify(selectedRecord))
       state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(state.canvas.selectedNode.Input.Input_jsonb, 'inserted_values.Arrester_Table.value.isEnabled', true)
@@ -198,7 +184,7 @@ export const workspaceSlice = createSlice({
         action.payload;
       const keyObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
-          valueKey
+        valueKey
         ];
       keyObject[updateKey] = value.value;
       keyObject["unit_conversion"] = value.unit_conversion;
@@ -224,7 +210,7 @@ export const workspaceSlice = createSlice({
         } else {
           if (
             state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][
-              "isFormulaGenerated"
+            "isFormulaGenerated"
             ]
           ) {
             state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][
@@ -274,7 +260,7 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb,
         state.canvas.selectedNode.isVectorValidationRequired
       );
-      state.canvas.selectedNode.Input.IsInputDirty = hasAnyError;
+      state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = hasAnyError;
       if (!hasAnyError) {
         state.shouldTriggerCalculation = true;
       }
@@ -284,7 +270,7 @@ export const workspaceSlice = createSlice({
         action.payload;
       const keyObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
-          valueKey
+        valueKey
         ];
       keyObject[updateKey] = "";
       keyObject["isBinding"] = false;
@@ -301,52 +287,6 @@ export const workspaceSlice = createSlice({
   },
 });
 
-const updateAllParameterErrors = (obj, isVectorValidationRequired) => {
-  let hasAnyError = false;
-  for (const key in obj) {
-    if (obj[key]?.type === "Group") {
-      const groupObj = obj[key];
-      for (const pkey in groupObj) {
-        const pObj = groupObj[pkey];
-        if (pObj?.type === "Parameter") {
-          for (const vkey in pObj) {
-            if (typeof pObj[vkey] === "object" && !Array.isArray(pObj[vkey])) {
-              if (
-                pObj[vkey]?.isEnabled &&
-                pObj[vkey].hasOwnProperty("validation_rules")
-              ) {
-                const errors = getValidationRuleErrors(
-                  pObj[vkey],
-                  isVectorValidationRequired
-                );
-                if (errors?.length) {
-                  pObj["errors"] = [...errors];
-                  if (!hasAnyError) {
-                    hasAnyError = true;
-                  }
-                } else {
-                  delete pObj["errors"];
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  return hasAnyError;
-};
-
-const setModelPathValue = (model, path, newValue) => {
-  const [firstKey, ...remainingKeys] = path.split('.')
-  return {
-    ...model,
-    [firstKey]: remainingKeys.length
-      ? setModelPathValue(model[firstKey], remainingKeys.join('.'), newValue)
-      : newValue
-  }
-}
 
 export const {
   loadProjectDetails,

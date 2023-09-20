@@ -433,3 +433,10 @@ export const ARROWDOWN = 'ArrowDown';
 export const ARROWUP = 'ArrowUp';
 export const ASCENDING = 'ascending';
 export const DESCENDING = 'descending';
+export const modelKeys = {
+  Group: "Group",
+  Parameter: "Parameter",
+  ValidationRules: "validation_rules",
+  isEnabled: "isEnabled",
+  Errors: "errors"
+}

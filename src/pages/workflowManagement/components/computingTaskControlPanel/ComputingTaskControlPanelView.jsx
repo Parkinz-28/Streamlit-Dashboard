@@ -123,7 +123,8 @@ function ComputingTaskControlPanelView(props) {
     setboundValue,
     handleArresterTableDialog,
     workSpaceDetails,
-    selectedTaskNodeDetails
+    selectedTaskNodeDetails,
+    isInputsHasAnyValidationErrors
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -473,7 +474,7 @@ function ComputingTaskControlPanelView(props) {
                   handleSaveDraftResponse={handleApiResponse}
                 ></SaveDraftView>
               )}
-              {showError && errorCounter > 0 && (
+              {isInputsHasAnyValidationErrors && (
                 <HvButton category="semantic">
                   <img
                     className={classes.linkImg}
