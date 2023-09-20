@@ -100,7 +100,7 @@ const EditTextModelPopUp = (props) => {
       <HvDialog
         open={props.showTextModel}
         className={styling.dialogPopUp}
-        onClose={props.handleCancelDialog}
+        onClose={()=>{props.setShowTextModel(false)}}
       >
         <HvDialogTitle>
           <HvTypography variant="highlightText" component="h6">
