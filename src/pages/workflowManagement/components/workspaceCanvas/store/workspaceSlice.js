@@ -285,6 +285,9 @@ export const workspaceSlice = createSlice({
       keyObject["isFormulaGenerated"] = false;
       delete keyObject["unit_conversion"];
     },
+    resetCalculationTrigger: (state, action) => {
+      state.shouldTriggerCalculation = false
+    }
   },
 });
 
@@ -294,8 +297,8 @@ const updateAllParameterErrors = (obj, isVectorValidationRequired) => {
     if (obj[key]?.type === "Group") {
       const groupObj = obj[key];
       for (const pkey in groupObj) {
-        if (groupObj?.type === "Parameter") {
-          const pObj = groupObj[pkey];
+        const pObj = groupObj[pkey];
+        if (pObj?.type === "Parameter") {
           for (const vkey in pObj) {
             if (typeof pObj[vkey] === "object" && !Array.isArray(pObj[vkey])) {
               if (
@@ -321,6 +324,7 @@ const updateAllParameterErrors = (obj, isVectorValidationRequired) => {
       }
     }
   }
+
   return hasAnyError;
 };
 
@@ -335,7 +339,8 @@ export const {
   resetSelectedNode,
   setWorkSpaceData,
   initiateCalculation,
-  removeBindingValueInControlPanel
+  removeBindingValueInControlPanel,
+  resetCalculationTrigger
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

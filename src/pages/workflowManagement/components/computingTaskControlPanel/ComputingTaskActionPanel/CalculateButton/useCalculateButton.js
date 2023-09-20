@@ -15,6 +15,7 @@ import { cleanInput } from "core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import { setNodeExecutionStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { resetCalculationTrigger } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useCalculateButton = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -65,6 +66,7 @@ const useCalculateButton = (props) => {
   useEffect(() => {
     if (shouldTriggerCalculation) {
       onCalculate();
+      dispatch(resetCalculationTrigger());
     }
   }, [shouldTriggerCalculation])
   
@@ -103,7 +105,7 @@ const useCalculateButton = (props) => {
 
   const onCalculate = useCallback(() => {
     let inputMetaData = formatInputMetaData(selectedTaskNodeDetails?.InputMetadata);
-    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(props.modelData?.input)), true);
+    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true);
     const payload = {
       "workspaceId": workSpaceSliceInfo?.workSpaceId,
       "taskInstanceId": selectedTaskNodeDetails?.nodeDetails?.data?.id,
