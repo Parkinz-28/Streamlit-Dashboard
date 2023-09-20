@@ -186,6 +186,13 @@ export const workspaceSlice = createSlice({
         });
       }
     },
+    updateArresterTableData:(state,action) => {
+      const {selectedRecord,general_inputs}=action.payload;
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(state.canvas.selectedNode.Input.Input_jsonb, 'general_inputs', general_inputs)
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(state.canvas.selectedNode.Input.Input_jsonb, 'inserted_values.Arrester_Table.value.value', JSON.stringify(selectedRecord))
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(state.canvas.selectedNode.Input.Input_jsonb, 'inserted_values.Arrester_Table.value.isEnabled', true)
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(state.canvas.selectedNode.Input.Input_jsonb, 'inserted_values.Arrester_Table.isArresterTable', true)
+    },
     updatedBindingValueInControlPanel: (state, action) => {
       const { groupKey, parameterKey, valueKey, updateKey, value } =
         action.payload;
@@ -331,6 +338,16 @@ const updateAllParameterErrors = (obj, isVectorValidationRequired) => {
   return hasAnyError;
 };
 
+const setModelPathValue = (model, path, newValue) => {
+  const [firstKey, ...remainingKeys] = path.split('.')
+  return {
+    ...model,
+    [firstKey]: remainingKeys.length
+      ? setModelPathValue(model[firstKey], remainingKeys.join('.'), newValue)
+      : newValue
+  }
+}
+
 export const {
   loadProjectDetails,
   setSelectedNodeDetails,
@@ -344,7 +361,8 @@ export const {
   initiateCalculation,
   removeBindingValueInControlPanel,
   resetCalculationTrigger,
-  updateSelectedNodeInputDetails
+  updateSelectedNodeInputDetails,
+  updateArresterTableData
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
