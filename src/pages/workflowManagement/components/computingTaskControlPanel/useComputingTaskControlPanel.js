@@ -464,11 +464,12 @@ const useComputingTaskControlPanel = (props) => {
       setIsLoading(true);
       discardDraftChanges({
         variables: {
-          "workspace_id": props.workspaceId,
+          "workspace_id": workSpaceSliceInfo?.workSpaceId,
           "task_instance_id": props.taskInstanceId
         }
       }).then((res) => {
         handlePanelResponseData(res, null);
+        dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
         setIsLoading(false);
         displaySuccessSnackBar(t("DiscardDraftMsg"))
       })
