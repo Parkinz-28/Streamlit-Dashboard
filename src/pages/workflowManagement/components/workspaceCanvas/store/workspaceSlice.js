@@ -272,6 +272,19 @@ export const workspaceSlice = createSlice({
         state.shouldTriggerCalculation = true;
       }
     },
+    removeBindingValueInControlPanel: (state, action) => {
+      const { groupKey, parameterKey, valueKey, updateKey, value } =
+        action.payload;
+      const keyObject =
+        state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
+          valueKey
+        ];
+      keyObject[updateKey] = "";
+      keyObject["isBinding"] = false;
+      keyObject["isVectorGenerated"] = false;
+      keyObject["isFormulaGenerated"] = false;
+      delete keyObject["unit_conversion"];
+    },
   },
 });
 
@@ -322,6 +335,7 @@ export const {
   resetSelectedNode,
   setWorkSpaceData,
   initiateCalculation,
+  removeBindingValueInControlPanel
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

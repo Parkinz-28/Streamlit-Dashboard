@@ -1,7 +1,8 @@
-import { AGGREGATOR, EMPTY_VAL, FLOAT, MMT_TASKID, OBJECT } from "core/constants";
+import { AGGREGATOR, ALIASES, EMPTY_VAL, FLOAT, MMT_TASKID, OBJECT } from "core/constants";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
+import { deleteAlieseJsonData } from "core/utilities/updateBindingDataUtilities";
 import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { updatedBindingValueInControlPanel } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { removeBindingValueInControlPanel, updatedBindingValueInControlPanel } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -161,6 +162,26 @@ const useParameterInputDisplay = (props) => {
     return outPut;
   };
 
+  const onDeleteBindingHandler = () => {
+    // const path = boundedPath?.split(".");
+    // const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
+    // deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData, deleteEdgesFunction);
+    // deleteModelDataJson(path, VALUE, modelData);
+    dispatch(removeBindingValueInControlPanel({groupKey: props.groupKey,
+      parameterKey: props.parameterKey,
+      valueKey: "value",
+      updateKey: "value",
+      value: ""}));
+    // const errorCheck = path?.join(".") + ".isErrorMessages";
+    // const index = pageErrorNodes?.indexOf(errorCheck);
+    // if (index !== -1) {
+    //   pageErrorNodes?.splice(index, 1);
+    // }
+    // // props.setErrorCounter(pageErrorNodes.length);
+    setUnitValue([]);
+    // handleIsDirty();
+  }
+
   return {
     tempText,
     setTempText,
@@ -182,7 +203,8 @@ const useParameterInputDisplay = (props) => {
     setBindingItemData,
     isAggregatorPanel,
     isMMTNode,
-    boundedValue
+    boundedValue,
+    onDeleteBindingHandler
   };
 };
 

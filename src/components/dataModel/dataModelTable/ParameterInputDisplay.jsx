@@ -65,6 +65,7 @@ function ParameterInputDisplay(props) {
     isAggregatorPanel,
     isMMTNode,
     boundedValue,
+    onDeleteBindingHandler
   } = useParameterInputDisplay(props);
 
   return (
@@ -470,7 +471,7 @@ function ParameterInputDisplay(props) {
         inputMetaData={props.inputMetaData}
         setUnitValue={setUnitValue}
         onEdit={onEditBindingHandler}
-        // onDelete={onDeleteBindingHandler}
+        onDelete={onDeleteBindingHandler}
         taskLabel={selectedTaskNodeDetails?.nodeDetails?.data?.label}
       />
     </>
