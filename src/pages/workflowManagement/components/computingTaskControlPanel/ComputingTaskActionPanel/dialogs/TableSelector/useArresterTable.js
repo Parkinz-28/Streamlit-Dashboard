@@ -37,6 +37,7 @@ import { resolveAlias } from "pages/workflowManagement/components/vectorGenerato
 import { taskExecutionStatus } from "core/enums";
 import { deleteAlieseJsonData} from "core/utilities/updateBindingDataUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { updateControlPanelValues, updateSelectedNodeInputDetails } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useArresterTable = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -66,6 +67,9 @@ const useArresterTable = (props) => {
   const arrestInputJSON = controlPanelData?.input?.general_inputs
 
   const siplandliplinputs = controlPanelData?.input?.sipl_and_lipl_inputs
+  const arrestorTableValue = useSelector(
+    (store) => store.arresterTableStore.controlPanelData.input.inserted_values.Arrester_Table.value.value
+  );
 
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
@@ -198,6 +202,7 @@ const useArresterTable = (props) => {
     if (Object.keys(selectedArresterTableRecord).length > 0) {
       dispatch(setInitialGeneralData({ general_inputs: arrestInputJSON, sipl_and_lipl_inputs: siplandliplinputs, currentSharingParam, selectedArresterTableRecord }));
       dispatch(addArresterTableRecord());
+      dispatch(updateControlPanelValues({ groupKey: "inserted_values", parameterKey: "Arrester_Table", valueKey: "value", updateKey: "value", value: selectedArresterTableRecord }))
       dispatch(setToggleTableArresterWindow(false));
       dispatch(setIsDirtyArresterTable(false));
       props.setIsDirty(true);

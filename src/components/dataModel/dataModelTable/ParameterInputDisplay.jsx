@@ -18,6 +18,7 @@ import {
   MMT_TASKID,
   OBJECT,
   OUTPUT,
+  STRING,
   UC,
 } from "core/constants";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
@@ -82,14 +83,14 @@ function ParameterInputDisplay(props) {
                 isAggregatorPanel
                   ? styling.bindingBtnBorder
                   : parameterDetails?.groupKey === t("GENERAL_INPUTS") &&
-                    AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)
+                    AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id)
                   ? styling.textboxDropdownArrester
                   : styling.bindingBtn
               }
             >
               {(parameterDetails?.isArresterTable ||
                 parameterDetails?.groupKey === t("GENERAL_INPUTS")) &&
-              AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId) ? (
+              AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id) ? (
                 <HvButton
                   id={props.parameterKey + "-button1"}
                   category="ghost"
@@ -121,18 +122,16 @@ function ParameterInputDisplay(props) {
                 <HvButton
                   id={props.parameterKey + "-button1"}
                   category="ghost"
-                  // className={`${currentExecutingStatus ||
-                  //   props.isProjectArchived ||
-                  //   (parameter?.value !== null &&
-                  //     (parameter?.value?.value_type === STRING ||
-                  //       !parameter?.value?.isEnabled))
-                  //   ? styling.opacityClass
-                  //   : ""
-                  //   }`}
+                  className={`${
+                    // currentExecutingStatus ||
+                    // props.isProjectArchived ||
+                    (parameterDetails?.value !== null &&
+                      (parameterDetails?.value?.value_type === STRING ||
+                        !parameterDetails?.value?.isEnabled))
+                    ? styling.opacityClass
+                    : ""
+                    }`}
                   startIcon={<img src={ICONS.BIND} />}
-                  // readOnly={
-                  //   props.type === OUTPUT || props.isIntregrator
-                  // }
                   // disabled={
                   //   currentExecutingStatus ||
                   //   props.isProjectArchived ||
@@ -181,7 +180,7 @@ function ParameterInputDisplay(props) {
                     //     ? true
                     //     : (parameter?.groupKey === t("GENERAL_INPUTS") &&
                     //       AC_DC_ARRESTOR_GROUP_IDS.includes(
-                    //         props?.groupId
+                    //         selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id
                     //       )) ?
                     //       false :
                     //       props.type !== OUTPUT &&
@@ -192,21 +191,21 @@ function ParameterInputDisplay(props) {
                     // className={`${styling.modelInputStyle}
                     //  ${(parameter?.isArresterTable ||
                     //     parameter?.groupKey === t("GENERAL_INPUTS")) &&
-                    //     AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)
+                    //     AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id)
                     //     ? styling.tableStyle
                     //     : ""
                     //   } ${parameter?.value?.value === EMPTY_VAL && (inputRef?.current?.disabled || props.isIntregrator ||
                     //     isexcutionSuccessorFailed ||
                     //     ((parameter?.isArresterTable ||
                     //       parameter?.groupKey === t("GENERAL_INPUTS")) &&
-                    //       AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId))) ? styling.fontAggItalicStyle : ""}`}
+                    //       AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id))) ? styling.fontAggItalicStyle : ""}`}
                     disableClear={true}
                     onChange={(e) => setTempText(e.target.value)}
                     // readOnly={
                     //     isexcutionSuccessorFailed ||
                     //     ((parameter?.isArresterTable ||
                     //       parameter?.groupKey === t("GENERAL_INPUTS")) &&
-                    //       AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId))
+                    //       AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id))
                     //     ? true
                     //     : false
                     // }

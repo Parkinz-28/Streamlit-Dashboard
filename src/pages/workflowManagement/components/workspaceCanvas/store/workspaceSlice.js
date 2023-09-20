@@ -287,7 +287,10 @@ export const workspaceSlice = createSlice({
     },
     resetCalculationTrigger: (state, action) => {
       state.shouldTriggerCalculation = false
-    }
+    },
+    updateSelectedNodeInputDetails: (state, action) => {
+      state.canvas.selectedNode.Input.Input_jsonb = action.payload;
+    },
   },
 });
 
@@ -340,7 +343,8 @@ export const {
   setWorkSpaceData,
   initiateCalculation,
   removeBindingValueInControlPanel,
-  resetCalculationTrigger
+  resetCalculationTrigger,
+  updateSelectedNodeInputDetails
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
