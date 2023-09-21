@@ -13,7 +13,7 @@ import {
 //   removeDisabledValues,
 //   setControlPanelDirty,
 //   updateControlPanelConditionalRendering,
-//   updateControlPanelValues,
+//   updateControlPanelValues
 // } from "pages/workspace/store/workspaceSlice";
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -34,22 +34,22 @@ import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
 import { sanitize } from "dompurify";
 import { replaceNulltoItalic } from "core/utilities/dataModelUtilities";
 import ParameterInputDisplay from "./ParameterInputDisplay";
+import CheckBoxControl from "./CheckBoxControl";
 
 function Parameter(props) {
   const styling = useStyles();
   const appStyles = defaultAppStyles();
-  const parameterDetails = useSelector(
-    (state) =>
-      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb[
-        props.groupKey
-      ][props.parameterKey]
-  );
-  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
+  const { groupKey, parameterKey, isIntregrator, isProjectArchived, outputToggle, aggregatorPanel, type, taskId } = props;
+  const studyResourceGroupId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.study_resource_group_id);
+  const parameterDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey]);
+  const InputValue = parameterDetails?.value?.value_type === OBJECT
+  ? orderSelectedObject(parameterDetails?.value?.value)
+  : parameterDetails?.value?.value
 
   const checkBoxDisplay =
-    parameterDetails[props.parameterKey] !== undefined
-      ? props.parameterKey
-      : `${props.parameterKey}cb`;
+    parameterDetails[parameterKey] !== undefined
+      ? parameterKey
+      : `${parameterKey}cb`;
   const datDisplay = Object.keys(parameterDetails)
     .filter((e) => e.endsWith("dat"))
     .pop();
@@ -78,6 +78,7 @@ function Parameter(props) {
     );
   };
 
+  console.count('Parameter (' + parameterKey + ')');
   return (
     <HvGrid container spacing={0}>
       <HvGrid
@@ -117,25 +118,7 @@ function Parameter(props) {
                 : styling.checkBoxProperty
             }`}
           >
-            <HvCheckBox
-              id={
-                parameterDetails[checkBoxDisplay]?.path?.split(".")[1] +
-                "-checkbox"
-              }
-              checked={parameterDetails[checkBoxDisplay]?.value}
-              disabled={false}
-              onChange={(e) => {
-                dispatch(
-                  updateControlPanelValues({
-                    groupKey: props.groupKey,
-                    parameterKey: props.parameterKey,
-                    valueKey: checkBoxDisplay,
-                    updateKey: "value",
-                    value: e.target.checked,
-                  })
-                );
-              }}
-            />
+            <CheckBoxControl groupKey={groupKey} parameterKey={parameterKey} checkBoxDisplay={checkBoxDisplay} defaultValue={parameterDetails[checkBoxDisplay]?.value}></CheckBoxControl>
           </div>
         )}
         {datDisplay ? (
@@ -147,10 +130,10 @@ function Parameter(props) {
             }
           >
             <HvDropdown
-              id={props.parameterKey + "-dropdown1"}
+              id={parameterKey + "-dropdown1"}
               singleSelectionToggle={false}
               disabled={!parameterDetails[datDisplay]?.isEnabled}
-              // readOnly={isexcutionSuccessorFailed || props.isIntregrator}
+              // readOnly={isexcutionSuccessorFailed || isIntregrator}
               classes={{ rootList: styling.dropdownListContainerInner }}
               value={parameterDetails[datDisplay]?.value}
               values={parameterDetails[datDisplay]?.options?.map((option) => {
@@ -162,8 +145,8 @@ function Parameter(props) {
               onChange={(e) => {
                 dispatch(
                   updateControlPanelValues({
-                    groupKey: props.groupKey,
-                    parameterKey: props.parameterKey,
+                    groupKey: groupKey,
+                    parameterKey: parameterKey,
                     valueKey: datDisplay,
                     updateKey: "value",
                     value: e?.label,
@@ -174,12 +157,12 @@ function Parameter(props) {
               title={parameterDetails[datDisplay]?.value}
             />
           </div>
-        ) : parameterDetails[props.parameterKey] &&
-          parameterDetails[props.parameterKey]?.ui_type === "Dropdown" &&
+        ) : parameterDetails[parameterKey] &&
+          parameterDetails[parameterKey]?.ui_type === "Dropdown" &&
           (parameterDetails?.groupKey !== t("GENERAL_INPUTS") &&
-            !AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id) &&
+            !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) &&
             parameterDetails?.valueKey !== CONFIG_TYPE &&
-            !MCP_CREEPAGE_GROUP_ID?.includes(selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id) ?             <div
+            !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId) ?             <div
             className={
               (!("guiunit" in parameterDetails) &&
                 !("value" in parameterDetails)) ||
@@ -190,25 +173,25 @@ function Parameter(props) {
             }
           >
             <HvDropdown
-              id={props.parameterKey + "-dropdown2"}
+              id={parameterKey + "-dropdown2"}
               singleSelectionToggle={false}
               // disabled={
               //   currentExecutingStatus ||
-              //     props.isProjectArchived ||
-              //     props.isIntregrator ||
+              //     isProjectArchived ||
+              //     isIntregrator ||
               //     isexcutionSuccessorFailed
               //     ? true
               //     : !parameter[parameter.valueKey]?.isEnabled
               // }
               classes={{ rootList: styling.dropdownListContainerInner }}
-              value={parameterDetails[props.parameterKey].value}
-              values={parameterDetails[props.parameterKey]?.options?.map(
+              value={parameterDetails[parameterKey].value}
+              values={parameterDetails[parameterKey]?.options?.map(
                 (option) => {
                   return {
                     label: parameterDetails?.guiunit
                       ? option + " " + parameterDetails?.guiunit?.value
                       : option,
-                    selected: option === parameterDetails[props.parameterKey]?.value,
+                    selected: option === parameterDetails[parameterKey]?.value,
                     value: option,
                   };
                 }
@@ -217,8 +200,8 @@ function Parameter(props) {
                 const value = e?.value;
                 dispatch(
                   updateControlPanelValues({
-                    groupKey: props.groupKey,
-                    parameterKey: props.parameterKey,
+                    groupKey: groupKey,
+                    parameterKey: parameterKey,
                     valueKey: datDisplay,
                     updateKey: "value",
                     value: e?.value,
@@ -226,7 +209,7 @@ function Parameter(props) {
                 );
               }}
               hasTooltips={true}
-              title={parameterDetails[props.parameterKey]?.value}
+              title={parameterDetails[parameterKey]?.value}
             />
           </div>  : (
           <div
@@ -237,7 +220,7 @@ function Parameter(props) {
           // }
           >
             <HvButton
-              id={props.parameterKey + "-blueHighlightButton1"}
+              id={parameterKey + "-blueHighlightButton1"}
               category="ghost"
               // className={`${(parameter?.isArresterTable ||
               //   parameter?.groupKey === t("GENERAL_INPUTS")) &&
@@ -261,34 +244,34 @@ function Parameter(props) {
               focusVisibleClassName={appStyles.bindingButtonShadowStyles}
             ></HvButton>
             <HvTypography
-              id={props.parameterKey + "-dropdownArrester"}
+              id={parameterKey + "-dropdownArrester"}
               nowrap={true}
               className={styling.dropdownArresterStyle}
             >
               {parameterDetails?.guiunit
-                ? parameterDetails[props.parameterKey]?.value +
+                ? parameterDetails[parameterKey]?.value +
                   " " +
                   parameterDetails?.guiunit?.value
-                : parameterDetails[props.parameterKey]?.value}
+                : parameterDetails[parameterKey]?.value}
             </HvTypography>
           </div>))}
-         <ParameterInputDisplay groupKey={props.groupKey} parameterKey={props.parameterKey}/>
+         <ParameterInputDisplay groupKey={groupKey} parameterKey={parameterKey} defaultValue={InputValue}/>
          {("guiunit" in parameterDetails) &&
           ("value" in parameterDetails) ? (
           <div>
             {false ? (
               <div
-                className={`${styling.textboxUnit} ${props.isIntregrator ? styling.textboxUnitAgg : ""
+                className={`${styling.textboxUnit} ${isIntregrator ? styling.textboxUnitAgg : ""
                   }`}
               >
-                {!props.outputToggle ? (
+                {!outputToggle ? (
                   <HvTooltip
                     title={
                       <HvTypography>{parameterDetails?.guiunit?.value}</HvTypography>
                     }
                   >
                     <HvTypography
-                      id={props.parameterKey + "-guiunit"}
+                      id={parameterKey + "-guiunit"}
                       className={styling.outputArea}
                       nowrap={true}
                     >
@@ -308,7 +291,7 @@ function Parameter(props) {
             ) : (
               <div
                 // className={
-                //   props.aggregatorPanel
+                //   aggregatorPanel
                 //     ? styling.dropdownPropertyAggre
                 //     : parameterDetails?.groupKey === t("GENERAL_INPUTS") &&
                 //       AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)
@@ -317,7 +300,7 @@ function Parameter(props) {
                 // }
               >
                 <HvDropdown
-                  id={props.parameterKey + "-dropdown3"}
+                  id={parameterKey + "-dropdown3"}
                   singleSelectionToggle={false}
                   classes={{ rootList: styling.dropdownListContainerInner }}
                   value={
@@ -341,8 +324,8 @@ function Parameter(props) {
                   title={parameterDetails?.guiunit?.value}
                   onChange={(e) => {
                     dispatch(updateControlPanelValues({
-                      groupKey: props.groupKey,
-                      parameterKey: props.parameterKey,
+                      groupKey: groupKey,
+                      parameterKey: parameterKey,
                       valueKey: "guiunit",
                       updateKey: "value",
                       value: e?.label,
@@ -351,7 +334,7 @@ function Parameter(props) {
                   hasTooltips={true}
                   disablePortal={false}
                   // readOnly={
-                  //   props.isIntregrator ||
+                  //   isIntregrator ||
                   //     isexcutionSuccessorFailed ||
                   //     (parameterDetails?.groupKey === t("GENERAL_INPUTS") &&
                   //       AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId))
@@ -359,9 +342,9 @@ function Parameter(props) {
                   //     : false
                   // }
                   // disabled={
-                  //   currentExecutingStatus || props.isProjectArchived
+                  //   currentExecutingStatus || isProjectArchived
                   //     ? true
-                  //     : props.type !== OUTPUT &&
+                  //     : type !== OUTPUT &&
                   //     !parameterDetails?.guiunit?.isEnabled &&
                   //     parameterDetails?.groupKey !== t("GENERAL_INPUTS")
                   // }
@@ -369,12 +352,12 @@ function Parameter(props) {
               </div>
             )}
           </div>
-        ) : props.taskId !== MMT_TASKID ? (
+        ) : taskId !== MMT_TASKID ? (
           <div
             className={
-              props.aggregatorPanel
+              aggregatorPanel
                 ? styling.emptyDropdownAggre
-                : props.isIntregrator
+                : isIntregrator
                   ? styling.emptyDropdownInt
                   : styling.emptyDropdown
             }
@@ -386,15 +369,15 @@ function Parameter(props) {
           ("tolPctMax" in parameterDetails) && (
             <div className={styling.inputPropertyMinMax}>
               <HvInput
-                id={props.parameterKey + "-min"}
+                id={parameterKey + "-min"}
                 className={styling.inputMinBoxContainer}
                 defaultValue={parameterDetails?.tolPctMin?.value}
                 disableClear={true}
                 placeholder={parameterDetails.tolPctMin.placeholder_text}
                 // disabled={
-                //   currentExecutingStatus || props.isProjectArchived
+                //   currentExecutingStatus || isProjectArchived
                 //     ? true
-                //     : props.type !== OUTPUT &&
+                //     : type !== OUTPUT &&
                 //     parameterDetails?.tolPctMin !== null &&
                 //     !parameterDetails?.tolPctMin?.isEnabled
                 // }
@@ -408,14 +391,14 @@ function Parameter(props) {
                 //   handleIsDirty();
                 // }}
                 // readOnly={
-                //   props.isIntregrator || isexcutionSuccessorFailed
+                //   isIntregrator || isexcutionSuccessorFailed
                 //     ? true
                 //     : false
                 // }
                 onBlur={(e) => {
                   dispatch(updateControlPanelValues({
-                    groupKey: props.groupKey,
-                    parameterKey: props.parameterKey,
+                    groupKey: groupKey,
+                    parameterKey: parameterKey,
                     valueKey: checkBoxDisplay,
                     updateKey: "tolPctMin",
                     value: e?.target?.value.trim(),
@@ -428,15 +411,15 @@ function Parameter(props) {
                 }
               />
               <HvInput
-                id={props.parameterKey + "-max"}
+                id={parameterKey + "-max"}
                 className={styling.inputMaxBoxContainer}
                 defaultValue={parameterDetails?.tolPctMax?.value}
                 disableClear={true}
                 placeholder={parameterDetails.tolPctMax.placeholder_text}
                 // disabled={
-                //   currentExecutingStatus || props.isProjectArchived
+                //   currentExecutingStatus || isProjectArchived
                 //     ? true
-                //     : props.type !== OUTPUT &&
+                //     : type !== OUTPUT &&
                 //     parameter?.tolPctMax !== null &&
                 //     !parameter?.tolPctMax?.isEnabled
                 // }
@@ -444,14 +427,14 @@ function Parameter(props) {
                   
                 // }}
                 // readOnly={
-                //   props.isIntregrator || isexcutionSuccessorFailed
+                //   isIntregrator || isexcutionSuccessorFailed
                 //     ? true
                 //     : false
                 // }
                 onBlur={(e) => {
                   dispatch(updateControlPanelValues({
-                    groupKey: props.groupKey,
-                    parameterKey: props.parameterKey,
+                    groupKey: groupKey,
+                    parameterKey: parameterKey,
                     valueKey: checkBoxDisplay,
                     updateKey: "tolPctMax",
                     value: e?.target?.value.trim(),
@@ -467,12 +450,12 @@ function Parameter(props) {
           )}
         {<div
             className={
-              props.aggregatorPanel
+              aggregatorPanel
                 ? styling.warningIconAggr
                 : styling.warningIcon
             }
           >
-            {parameterDetails?.errors?.length ? (
+            {parameterDetails?.errors && parameterDetails?.errors?.length ? (
               <HvTooltip title={getToolTip(parameterDetails?.errors)}>
                 <img src={ICONS.WARNINGTRIANGLE} />
               </HvTooltip>

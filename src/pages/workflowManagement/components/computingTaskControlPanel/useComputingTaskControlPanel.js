@@ -88,7 +88,9 @@ const useComputingTaskControlPanel = (props) => {
   const currentStatus = useSelector(
     (store) => store.arresterTableStore.currentStatus
   );
-    let currentSharingFilterData = [];
+  const [selectedNodeResponse,setSelectedNodeResponse]=useState(null);
+
+  let currentSharingFilterData = [];
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
   */
@@ -192,10 +194,9 @@ const useComputingTaskControlPanel = (props) => {
       fetchPolicy: 'network-only'
     }).then((res) => {
       handlePanelResponseData(res, null);
-      dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
     }).catch((err) => {
       setModelData(initialData);
-      dispatch(updateTaskDetails({input : {}, output: {}, inputMetaData: {} }));
+      // dispatch(updateTaskDetails({input : {}, output: {}, inputMetaData: {} }));
     });
   }
 
@@ -234,6 +235,8 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handlePanelResponseData = (res, input) => {
+    dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
+    setSelectedNodeResponse(res.data.get_task_instance_data[0])
     setModelData(initialData);
     setOutputUpdate(false);
     setOutputToggle(false);
@@ -533,7 +536,7 @@ const useComputingTaskControlPanel = (props) => {
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
     showOutputToggle, preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     workSpaceDetails, selectedTaskNodeDetails,
-    isInputsHasAnyValidationErrors
+    isInputsHasAnyValidationErrors, selectedNodeResponse
   };
 };
 

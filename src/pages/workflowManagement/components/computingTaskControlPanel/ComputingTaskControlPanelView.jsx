@@ -124,7 +124,8 @@ function ComputingTaskControlPanelView(props) {
     handleArresterTableDialog,
     workSpaceDetails,
     selectedTaskNodeDetails,
-    isInputsHasAnyValidationErrors
+    isInputsHasAnyValidationErrors,
+    selectedNodeResponse
   } = useComputingTaskControlPanel(props);
 
   const isVectorGenerated =
@@ -731,6 +732,7 @@ function ComputingTaskControlPanelView(props) {
                 >
                   {!loadingInOut && !isLoading ? (
                     <DataModelTable
+                      input={selectedNodeResponse?.in_jsonb}
                       setIsDirty={props.setIsDirty}
                       isDirty={props.isDirty}
                       checkError={checkError}

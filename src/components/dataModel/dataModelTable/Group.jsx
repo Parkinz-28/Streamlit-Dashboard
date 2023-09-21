@@ -10,34 +10,20 @@ import { objectFilteringAndSorting } from "core/utilities/dataModelUtilities";
 import useStyles from "./styles";
 
 function Group(props) {
-  const groupDetails = useSelector(
-    (state) =>
-      state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb[
-        props.groupKey
-      ]
-  );
-  const selectedTaskNodeDetails = useSelector(
-    (state) =>
-      state.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.taskType
-  );
+  const { groupKey, groupDetails } = props;
+  const parameters = Object.entries(groupDetails)
+  .filter(([itemKey,item])=>item.type==="Parameter")
+  .sort((a,b) => a.order - b.order);
 
   const styling = useStyles();
 
-  const parameterDisplay = (groupDetails) => {
-    const InputParameters = objectFilteringAndSorting(
-      JSON.parse(JSON.stringify(groupDetails))
-    );
-    return Object.keys(InputParameters)?.map((parameterKey) => {
+  const displayParametersByGroup = (parameters) => {
+    return parameters?.map(([parameterKey,parameter]) => {
       return (
-        <div
-          key={props?.groupKey + parameterKey}
-          id={props?.groupKey + parameterKey}
-        >
-          <Parameter groupKey={props?.groupKey} parameterKey={parameterKey} />
-        </div>
+          <Parameter key={parameterKey} groupKey={groupKey} parameterKey={parameterKey} parameterDetails={parameter} />
       );
     });
-  };
+  }
 
   return (
     <Accordion
@@ -58,7 +44,7 @@ function Group(props) {
       <AccordionDetails
         className={styling.dataAccordionTable}
       >
-        {parameterDisplay(groupDetails)}
+        {displayParametersByGroup(parameters)}
       </AccordionDetails>
     </Accordion>
   );

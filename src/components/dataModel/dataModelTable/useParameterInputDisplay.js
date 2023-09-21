@@ -8,14 +8,19 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 
 const useParameterInputDisplay = (props) => {
-  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
-  const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
-  const parameterDetails = useSelector((state) => selectedTaskNodeDetails.Input.Input_jsonb[props.groupKey][props.parameterKey]);
+  const {groupKey, parameterKey, defaultValue } = props
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
+  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
+  const workSpaceId = useSelector((state) => state.workspaceStore.canvas.workSpace.workspaceId);
+  const parameterDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb[props.groupKey][props.parameterKey]);
+  const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
   const dispatch = useDispatch();
   const { t } = useTranslation();
 
+  // States for Input
+  const [tempText, setTempText] = useState(defaultValue);
+
   // States for dataBinding
-  const [tempText, setTempText] = useState("");
   const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
   const [unitValue, setUnitValue] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
@@ -24,16 +29,9 @@ const useParameterInputDisplay = (props) => {
   // State for editModel
   const [showTextModel, setShowTextModel] = useState(false);
 
-  const isAggregatorPanel = selectedTaskNodeDetails?.nodeDetails?.data?.taskType === AGGREGATOR[0]
-  const isMMTNode = selectedTaskNodeDetails?.nodeDetails?.data?.taskId === MMT_TASKID
- 
-  useEffect(() => {
-    setTempText(
-      parameterDetails?.value?.value_type === OBJECT
-        ? orderSelectedObject(parameterDetails?.value?.value)
-        : parameterDetails?.value?.value
-    );
-  }, [parameterDetails]);
+  const isAggregatorPanel = selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[0]
+  const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID
+
 
   const hasBinding = (item) => {
     return (
@@ -153,7 +151,7 @@ const useParameterInputDisplay = (props) => {
       return item?.value?.value;
     }
     let outPut;
-    const aliaseData = getAliasesData(item?.value?.value, selectedTaskNodeDetails?.InputMetadata);
+    const aliaseData = getAliasesData(item?.value?.value, inputMetaDataDetails);
     // Unit Conversion may require in future so ot removeing this code. 
     // if(aliaseData?.sourceValue && aliaseData?.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
     //     try{
@@ -197,7 +195,6 @@ const useParameterInputDisplay = (props) => {
     boundDataCallBack,
     handleBinidngBtnClick,
     selectedTaskNodeDetails,
-    workSpaceDetails,
     parameterDetails,
     handleBindingRightClick,
     anchorEl,
@@ -210,7 +207,9 @@ const useParameterInputDisplay = (props) => {
     boundedValue,
     onDeleteBindingHandler,
     showTextModel,
-    setShowTextModel
+    setShowTextModel,
+    workSpaceNodes,
+    workSpaceId
   };
 };
 

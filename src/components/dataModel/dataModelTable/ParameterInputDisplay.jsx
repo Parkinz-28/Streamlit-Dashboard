@@ -56,7 +56,6 @@ function ParameterInputDisplay(props) {
     boundDataCallBack,
     handleBinidngBtnClick,
     selectedTaskNodeDetails,
-    workSpaceDetails,
     parameterDetails,
     handleBindingRightClick,
     anchorEl,
@@ -69,7 +68,9 @@ function ParameterInputDisplay(props) {
     boundedValue,
     onDeleteBindingHandler,
     showTextModel,
-    setShowTextModel
+    setShowTextModel,
+    workSpaceNodes,
+    workSpaceId
   } = useParameterInputDisplay(props);
 
   return (
@@ -86,14 +87,14 @@ function ParameterInputDisplay(props) {
                 isAggregatorPanel
                   ? styling.bindingBtnBorder
                   : parameterDetails?.groupKey === t("GENERAL_INPUTS") &&
-                    AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id)
+                    AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)
                   ? styling.textboxDropdownArrester
                   : styling.bindingBtn
               }
             >
               {(parameterDetails?.isArresterTable ||
                 parameterDetails?.groupKey === t("GENERAL_INPUTS")) &&
-              AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id) ? (
+              AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? (
                 <HvButton
                   id={props.parameterKey + "-button1"}
                   category="ghost"
@@ -183,7 +184,7 @@ function ParameterInputDisplay(props) {
                     //     ? true
                     //     : (parameter?.groupKey === t("GENERAL_INPUTS") &&
                     //       AC_DC_ARRESTOR_GROUP_IDS.includes(
-                    //         selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id
+                    //         selectedTaskNodeDetails?.data?.study_resource_group_id
                     //       )) ?
                     //       false :
                     //       props.type !== OUTPUT &&
@@ -194,21 +195,21 @@ function ParameterInputDisplay(props) {
                     // className={`${styling.modelInputStyle}
                     //  ${(parameter?.isArresterTable ||
                     //     parameter?.groupKey === t("GENERAL_INPUTS")) &&
-                    //     AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id)
+                    //     AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)
                     //     ? styling.tableStyle
                     //     : ""
                     //   } ${parameter?.value?.value === EMPTY_VAL && (inputRef?.current?.disabled || props.isIntregrator ||
                     //     isexcutionSuccessorFailed ||
                     //     ((parameter?.isArresterTable ||
                     //       parameter?.groupKey === t("GENERAL_INPUTS")) &&
-                    //       AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id))) ? styling.fontAggItalicStyle : ""}`}
+                    //       AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id))) ? styling.fontAggItalicStyle : ""}`}
                     disableClear={true}
                     onChange={(e) => setTempText(e.target.value)}
                     // readOnly={
                     //     isexcutionSuccessorFailed ||
                     //     ((parameter?.isArresterTable ||
                     //       parameter?.groupKey === t("GENERAL_INPUTS")) &&
-                    //       AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id))
+                    //       AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id))
                     //     ? true
                     //     : false
                     // }
@@ -451,13 +452,13 @@ function ParameterInputDisplay(props) {
           setBindingItemData={setBindingItemData}
           // sourceNodeName={sourceNodeName}
           // setSourceNodeName={setSourceNodeName}
-          nodes={workSpaceDetails?.Nodes}
-          workspaceId={workSpaceDetails?.workspaceId}
-          dataBindingNodes={workSpaceDetails?.Nodes}
+          nodes={workSpaceNodes}
+          workspaceId={workSpaceId}
+          dataBindingNodes={workSpaceNodes}
           title={parameterDetails?.displayName}
           isAggrigator={isAggregatorPanel}
           isMMT={isMMTNode}
-          taskLabel={selectedTaskNodeDetails?.nodeDetails?.data?.label}
+          taskLabel={selectedTaskNodeDetails?.data?.label}
           boundDataCallBack={boundDataCallBack}
         ></DataBindingView>
       )}
@@ -493,7 +494,7 @@ function ParameterInputDisplay(props) {
         setUnitValue={setUnitValue}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
-        taskLabel={selectedTaskNodeDetails?.nodeDetails?.data?.label}
+        taskLabel={selectedTaskNodeDetails?.data?.label}
       />
     </>
   );
