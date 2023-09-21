@@ -20,7 +20,7 @@ import { setPropValue } from "core/utilities/dataModelUtilities";
 import { displayFormulaIcon } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { arresterTaskIdExists, getFilterdData } from "core/utilities/arresterTableUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { updateTaskDetails, updateSelectedNodeInputDetails, updateFormulaVariablesInControlPanel } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateTaskDetails, updateSelectedNodeInputDetails, updateFormulaVariablesInControlPanel, resetSelectedNode } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 
 const useComputingTaskControlPanel = (props) => {
@@ -90,6 +90,16 @@ const useComputingTaskControlPanel = (props) => {
   );
   const [selectedNodeResponse,setSelectedNodeResponse]=useState(null);
 
+  const initialSelectedNodeObject = {
+    nodeDetails: {},
+    Input: {
+      IsInputDirty: false,
+      Input_jsonb: {},
+    },
+    Output: {},
+    InputMetadata: {},
+    taskNodeStatus: "",
+  }
   let currentSharingFilterData = [];
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
@@ -180,6 +190,8 @@ const useComputingTaskControlPanel = (props) => {
    */
   const getTaskDetailsInOut = () => {
     setModelData(initialData);
+    dispatch(resetSelectedNode());
+    setSelectedNodeResponse(initialSelectedNodeObject)
     const nodeCopiedFromId = props?.node?.data?.copiedFrom
     getTaskDetails({
       variables: {
@@ -506,22 +518,22 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const displayFormulaDialogWindow = () => {
-    let requiredDetails = {};
-    setRequiredVariableDetails({})
-    workSpaceDetails?.Nodes?.forEach((node) => {
-      if (
-        AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
-          selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id
-        )
-      ) {
-        const [value1,value2,...rest] = selectedTaskNodeDetails?.nodeDetails?.data?.taskName.split(SINGLE_SPACE)
-        const taskName = AC_DC_ARRESTOR_GROUP_IDS.includes(
-          selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id
-        ) ? `${value1}_${value2}` : selectedTaskNodeDetails?.nodeDetails?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
-        requiredDetails[taskName] = requiredDetails[taskName] ? [{...node},...requiredDetails[taskName]] : [{...node}]
-      }
-    });{}
-    setRequiredVariableDetails({...requiredDetails})
+    // let requiredDetails = {};
+    // setRequiredVariableDetails({})
+    // workSpaceDetails?.Nodes?.forEach((node) => {
+    //   if (
+    //     AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
+    //       selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id
+    //     )
+    //   ) {
+    //     const [value1,value2,...rest] = selectedTaskNodeDetails?.nodeDetails?.data?.taskName.split(SINGLE_SPACE)
+    //     const taskName = AC_DC_ARRESTOR_GROUP_IDS.includes(
+    //       selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id
+    //     ) ? `${value1}_${value2}` : selectedTaskNodeDetails?.nodeDetails?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
+    //     requiredDetails[taskName] = requiredDetails[taskName] ? [{...node},...requiredDetails[taskName]] : [{...node}]
+    //   }
+    // });{}
+    // setRequiredVariableDetails({...requiredDetails})
     setShowFormulaDialog(true)
     workSpaceSliceInfo?.saveEdgesInStorage()
   }
