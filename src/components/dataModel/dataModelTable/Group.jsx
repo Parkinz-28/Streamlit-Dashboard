@@ -13,7 +13,7 @@ function Group(props) {
   const { groupKey, groupDetails } = props;
   const parameters = Object.entries(groupDetails)
   .filter(([itemKey,item])=>item.type==="Parameter")
-  .sort((a,b) => a.order - b.order);
+  .sort(([a,aitem], [b,bitem]) => aitem.order - bitem.order)
 
   const styling = useStyles();
 

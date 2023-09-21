@@ -193,7 +193,7 @@ function DataModelTable(props) {
     if (InputGroups) {
       return Object.entries(InputGroups)
         .filter(([itemKey, item]) => item.type === "Group")
-        .sort((a, b) => a.order - b.order)
+        .sort(([a,aitem], [b,bitem]) => aitem.order - bitem.order)
         .map(([groupKey, group]) => {
           return (
             <Group key={groupKey} groupKey={groupKey} groupDetails={group} />
