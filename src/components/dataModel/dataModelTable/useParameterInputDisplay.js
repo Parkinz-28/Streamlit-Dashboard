@@ -18,7 +18,7 @@ const useParameterInputDisplay = (props) => {
   const { t } = useTranslation();
 
   // States for Input
-  const [tempText, setTempText] = useState(defaultValue);
+  const [tempText, setTempText] = useState("");
 
   // States for dataBinding
   const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
@@ -32,6 +32,9 @@ const useParameterInputDisplay = (props) => {
   const isAggregatorPanel = selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[0]
   const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID
 
+  useEffect(() => {
+    setTempText(defaultValue)
+  },[defaultValue])
 
   const hasBinding = (item) => {
     return (
