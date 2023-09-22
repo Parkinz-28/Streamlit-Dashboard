@@ -1854,7 +1854,7 @@ function DataModelTable(props) {
     tableStyle: {
       "& .HvBaseInput-root": {
         "& .HvBaseInput-inputRoot": {
-          height: 32,
+          height: 31,
           backgroundColor: theme.hv.palette.semantic.sema7,
           borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         },
