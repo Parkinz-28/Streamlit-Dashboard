@@ -70,7 +70,9 @@ function ParameterInputDisplay(props) {
     showTextModel,
     setShowTextModel,
     workSpaceNodes,
-    workSpaceId
+    workSpaceId,
+    sourceNodeName,
+    setSourceNodeName
   } = useParameterInputDisplay(props);
 
   return (
@@ -450,8 +452,8 @@ function ParameterInputDisplay(props) {
           setUnitValue={setUnitValue}
           bindingItemData={bindingItemData}
           setBindingItemData={setBindingItemData}
-          // sourceNodeName={sourceNodeName}
-          // setSourceNodeName={setSourceNodeName}
+          sourceNodeName={sourceNodeName}
+          setSourceNodeName={setSourceNodeName}
           nodes={workSpaceNodes}
           workspaceId={workSpaceId}
           dataBindingNodes={workSpaceNodes}

@@ -192,6 +192,23 @@ export const workspaceSlice = createSlice({
       keyObject["isVectorGenerated"] = false;
       keyObject["isFormulaGenerated"] = false;
       state.canvas.selectedNode.InputMetadata.aliases[metaDataKey] = aliasesData
+      state.canvas.selectedNode.Input.IsInputDirty = true;
+    },
+    removeBindingValueInControlPanel: (state, action) => {
+      const { groupKey, parameterKey, valueKey, updateKey, valueToBeDeleted } =
+        action.payload;
+      const keyObject =
+        state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
+        valueKey
+        ];
+      keyObject[updateKey] = "";
+      keyObject["isBinding"] = false;
+      keyObject["isVectorGenerated"] = false;
+      keyObject["isFormulaGenerated"] = false;
+      state.canvas.selectedNode.Input.IsInputDirty = true;
+      delete keyObject["unit_conversion"];
+      delete state.canvas.selectedNode.InputMetadata.aliases[valueToBeDeleted];
+      delete state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey]["errors"];
     },
     updateFormulaVariablesInControlPanel: (state, action) => {
       for (const key in action.payload) {
@@ -265,20 +282,6 @@ export const workspaceSlice = createSlice({
       if (!hasAnyError) {
         state.shouldTriggerCalculation = true;
       }
-    },
-    removeBindingValueInControlPanel: (state, action) => {
-      const { groupKey, parameterKey, valueKey, updateKey, valueToBeDeleted } =
-        action.payload;
-      const keyObject =
-        state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
-        valueKey
-        ];
-      keyObject[updateKey] = "";
-      keyObject["isBinding"] = false;
-      keyObject["isVectorGenerated"] = false;
-      keyObject["isFormulaGenerated"] = false;
-      delete keyObject["unit_conversion"];
-      delete state.canvas.selectedNode.InputMetadata.aliases[valueToBeDeleted];
     },
     resetCalculationTrigger: (state, action) => {
       state.shouldTriggerCalculation = false

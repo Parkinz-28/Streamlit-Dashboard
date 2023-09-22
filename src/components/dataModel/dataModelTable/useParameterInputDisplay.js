@@ -25,6 +25,7 @@ const useParameterInputDisplay = (props) => {
   const [unitValue, setUnitValue] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
   const [bindingItemData, setBindingItemData] = useState({});
+  const [sourceNodeName, setSourceNodeName] = useState("")
 
   // State for editModel
   const [showTextModel, setShowTextModel] = useState(false);
@@ -127,7 +128,7 @@ const useParameterInputDisplay = (props) => {
     //   displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
     } else {
       setBindingItemData({});
-    //   setSourceNodeName("");
+      setSourceNodeName("");
     //   setBoundedPath(parameter?.path);
       handleDataBinding();
     //   setTitle(parameter?.displayName);
@@ -141,6 +142,14 @@ const useParameterInputDisplay = (props) => {
     }
   };
 
+  const sourceNodePathName = (item) => {
+    const aliaseData = getAliasesData(item?.value?.value, inputMetaDataDetails);
+    const result = workSpaceNodes?.find((data) => {
+      return data?.id == aliaseData?.sourceNodeId;
+    });
+    return result;
+  };
+
   const handleBindingRightClick = (event, item) => {
     event.preventDefault();
     // setBoundedPath(item?.path)
@@ -151,7 +160,7 @@ const useParameterInputDisplay = (props) => {
       setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: selectedUnitVal === val && true }]);
     });
     setAnchorEl(event.target.parentElement);
-    // setSourceNodeName(sourceNodePathName(item)?.data?.label);
+    setSourceNodeName(sourceNodePathName(item)?.data?.label);
     setBindingItemData(item)
   }
 
@@ -186,7 +195,7 @@ const useParameterInputDisplay = (props) => {
       parameterKey: props.parameterKey,
       valueKey: "value",
       updateKey: "value",
-      valueToBeDeleted: bindingItemData?.value?.value.replace(ALIAS_START,"").replace(ALIAS_END,"")}));
+      valueToBeDeleted: bindingItemData?.value?.value?.replace(ALIAS_START,"").replace(ALIAS_END,"")}));
     // const errorCheck = path?.join(".") + ".isErrorMessages";
     // const index = pageErrorNodes?.indexOf(errorCheck);
     // if (index !== -1) {
@@ -222,7 +231,9 @@ const useParameterInputDisplay = (props) => {
     showTextModel,
     setShowTextModel,
     workSpaceNodes,
-    workSpaceId
+    workSpaceId,
+    sourceNodeName,
+    setSourceNodeName
   };
 };
 
