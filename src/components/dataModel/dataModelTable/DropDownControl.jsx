@@ -1,0 +1,47 @@
+import { HvDropdown } from "@hitachivantara/uikit-react-core";
+import { updateControlPanelValues } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import React from "react";
+import { useDispatch } from "react-redux";
+
+function DropDownControl(props) {
+  const {
+    groupKey,
+    parameterKey,
+    valueKey,
+    selectedDropDownValue,
+    dropDownOptions,
+  } = props;
+  const dispatch = useDispatch();
+
+  return (
+    <HvDropdown
+      id={parameterKey + "-dropdown1"}
+      singleSelectionToggle={false}
+      // disabled={!parameterDetails[datDisplay]?.isEnabled}
+      // readOnly={isexcutionSuccessorFailed || isIntregrator}
+      // classes={{ rootList: styling.dropdownListContainerInner }}
+      value={selectedDropDownValue}
+      values={dropDownOptions?.map((option) => {
+        return {
+          label: option,
+          selected: option === selectedDropDownValue,
+        };
+      })}
+      onChange={(e) => {
+        dispatch(
+          updateControlPanelValues({
+            groupKey: groupKey,
+            parameterKey: parameterKey,
+            valueKey: valueKey,
+            updateKey: "value",
+            value: e?.label,
+          })
+        );
+      }}
+      hasTooltips={true}
+      title={selectedDropDownValue}
+    />
+  );
+}
+
+export default DropDownControl;

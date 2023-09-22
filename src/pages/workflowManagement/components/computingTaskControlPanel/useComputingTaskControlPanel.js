@@ -90,16 +90,6 @@ const useComputingTaskControlPanel = (props) => {
   );
   const [selectedNodeResponse,setSelectedNodeResponse]=useState(null);
 
-  const initialSelectedNodeObject = {
-    nodeDetails: {},
-    Input: {
-      IsInputDirty: false,
-      Input_jsonb: {},
-    },
-    Output: {},
-    InputMetadata: {},
-    taskNodeStatus: "",
-  }
   let currentSharingFilterData = [];
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
@@ -191,7 +181,7 @@ const useComputingTaskControlPanel = (props) => {
   const getTaskDetailsInOut = () => {
     setModelData(initialData);
     dispatch(resetSelectedNode());
-    setSelectedNodeResponse(initialSelectedNodeObject)
+    setSelectedNodeResponse({in_jsonb: {}});
     const nodeCopiedFromId = props?.node?.data?.copiedFrom
     getTaskDetails({
       variables: {

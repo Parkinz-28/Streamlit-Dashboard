@@ -35,6 +35,7 @@ import { sanitize } from "dompurify";
 import { replaceNulltoItalic } from "core/utilities/dataModelUtilities";
 import ParameterInputDisplay from "./ParameterInputDisplay";
 import CheckBoxControl from "./CheckBoxControl";
+import DropDownControl from "./DropDownControl";
 
 function Parameter(props) {
   const styling = useStyles();
@@ -129,7 +130,7 @@ function Parameter(props) {
                 : styling.dropdownProperty
             }
           >
-            <HvDropdown
+            {/* <HvDropdown
               id={parameterKey + "-dropdown1"}
               singleSelectionToggle={false}
               disabled={!parameterDetails[datDisplay]?.isEnabled}
@@ -155,7 +156,8 @@ function Parameter(props) {
               }}
               hasTooltips={true}
               title={parameterDetails[datDisplay]?.value}
-            />
+            /> */}
+            <DropDownControl groupKey={groupKey} parameterKey={parameterKey} valueKey={datDisplay} selectedDropDownValue={parameterDetails[datDisplay]?.value} dropDownOptions={parameterDetails[datDisplay]?.options} />
           </div>
         ) : parameterDetails[parameterKey] &&
           parameterDetails[parameterKey]?.ui_type === "Dropdown" &&
@@ -172,7 +174,7 @@ function Parameter(props) {
                 : styling.dropdownProperty
             }
           >
-            <HvDropdown
+            {/* <HvDropdown
               id={parameterKey + "-dropdown2"}
               singleSelectionToggle={false}
               // disabled={
@@ -210,7 +212,8 @@ function Parameter(props) {
               }}
               hasTooltips={true}
               title={parameterDetails[parameterKey]?.value}
-            />
+            /> */}
+            <DropDownControl groupKey={groupKey} parameterKey={parameterKey} valueKey={"guiunit"} selectedDropDownValue={parameterDetails["guiunit"]?.value} dropDownOptions={parameterDetails["guiunit"]?.options} />
           </div>  : (
           <div
           // className={
@@ -299,7 +302,7 @@ function Parameter(props) {
                 //       : styling.dropdownProperty
                 // }
               >
-                <HvDropdown
+                {/* <HvDropdown
                   id={parameterKey + "-dropdown3"}
                   singleSelectionToggle={false}
                   classes={{ rootList: styling.dropdownListContainerInner }}
@@ -348,7 +351,8 @@ function Parameter(props) {
                   //     !parameterDetails?.guiunit?.isEnabled &&
                   //     parameterDetails?.groupKey !== t("GENERAL_INPUTS")
                   // }
-                />
+                /> */}
+                <DropDownControl groupKey={groupKey} parameterKey={parameterKey} valueKey={"guiunit"} selectedDropDownValue={parameterDetails["guiunit"]?.value} dropDownOptions={parameterDetails["guiunit"]?.options} />
               </div>
             )}
           </div>
