@@ -105,7 +105,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
       state.canvas.selectedNode.Output = action.payload.out_jsonb;
       state.canvas.selectedNode.InputMetadata =
-        action.payload.in_metadata || {};
+        action.payload.in_metadata || { aliases : {}};
       state.canvas.selectedNode.isVectorValidationRequired =
         action.payload.is_vector_validation;
     },
@@ -180,7 +180,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(state.canvas.selectedNode.Input.Input_jsonb, 'inserted_values.Arrester_Table.isArresterTable', true)
     },
     updatedBindingValueInControlPanel: (state, action) => {
-      const { groupKey, parameterKey, valueKey, updateKey, value } =
+      const { groupKey, parameterKey, valueKey, updateKey, value, metaDataKey, aliasesData } =
         action.payload;
       const keyObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
@@ -191,6 +191,7 @@ export const workspaceSlice = createSlice({
       keyObject["isBinding"] = true;
       keyObject["isVectorGenerated"] = false;
       keyObject["isFormulaGenerated"] = false;
+      state.canvas.selectedNode.InputMetadata.aliases[`[[${metaDataKey}]]`] = aliasesData
     },
     updateFormulaVariablesInControlPanel: (state, action) => {
       for (const key in action.payload) {
