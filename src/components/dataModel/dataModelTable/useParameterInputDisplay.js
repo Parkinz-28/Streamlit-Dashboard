@@ -6,8 +6,10 @@ import { removeBindingValueInControlPanel, updatedBindingValueInControlPanel } f
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 
 const useParameterInputDisplay = (props) => {
+  const [searchParams, setSearchParams] = useSearchParams()
   const {groupKey, parameterKey, defaultValue } = props
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
@@ -206,6 +208,13 @@ const useParameterInputDisplay = (props) => {
     // handleIsDirty();
   }
 
+  const handleBindNavigation = (e, item) => {
+    setSearchParams({});
+    const selectedNodeData = sourceNodePathName(item);
+    // props.openControlPanelClick(e, selectedNodeData);
+    setSearchParams({ expand: selectedNodeData?.data?.label?.toLowerCase() });
+  };
+
   return {
     tempText,
     setTempText,
@@ -233,7 +242,8 @@ const useParameterInputDisplay = (props) => {
     workSpaceNodes,
     workSpaceId,
     sourceNodeName,
-    setSourceNodeName
+    setSourceNodeName,
+    handleBindNavigation
   };
 };
 

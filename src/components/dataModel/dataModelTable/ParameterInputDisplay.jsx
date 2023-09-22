@@ -72,7 +72,8 @@ function ParameterInputDisplay(props) {
     workSpaceNodes,
     workSpaceId,
     sourceNodeName,
-    setSourceNodeName
+    setSourceNodeName,
+    handleBindNavigation
   } = useParameterInputDisplay(props);
 
   return (
@@ -274,9 +275,9 @@ function ParameterInputDisplay(props) {
                 >
                   <HvTypography
                     variant="link"
-                    // onClick={(e) => {
-                    //   handleBindNavigation(e, parameterDetails);
-                    // }}
+                    onClick={(e) => {
+                      handleBindNavigation(e, parameterDetails);
+                    }}
                     onContextMenu={(event) => {
                       // if (
                       //   !isexcutionSuccessorFailed &&
