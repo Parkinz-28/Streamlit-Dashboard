@@ -225,7 +225,7 @@ export const workspaceSlice = createSlice({
     },
     resetSelectedNode: (state, action) => {
       state.canvas.selectedNode = {
-        nodeDetails: {},
+        ...state.canvas.selectedNode,
         Input: {
           IsInputDirty: false,
           Input_jsonb: {},
