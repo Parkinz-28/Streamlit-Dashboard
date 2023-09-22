@@ -476,7 +476,7 @@ const useDataModel = (props) => {
   };
 
   // Get data from binding component and update the json
-  const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
+  const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName, origin) => {
     if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
       return;
@@ -493,14 +493,9 @@ const useDataModel = (props) => {
         pathWithOutNodeLabel = pathWithOutNodeLabel.slice(0, index) + pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
       }
     }
-    const keyValue = addBindingToMetaData(props.inputMetaData, props.setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue);
+    const keyValue = addBindingToMetaData(props.inputMetaData, props.setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue, "", "", origin);
     const newValue = {
       "value": `[[${keyValue}]]`,
-      "unit_conversion": {
-        "operator": data?.targetUnitOperatorValue ? data?.targetUnitOperatorValue : "",
-        "operand": data?.targetUnitValue ? data?.targetUnitValue : data?.targetUnitValue === 0 ? 0 : "",
-        "targetUnitValue": data?.Unit ? data?.Unit : "",
-      },
       "isVectorGenerated": false,
       "isBinding": true
     }

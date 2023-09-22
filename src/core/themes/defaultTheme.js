@@ -10,9 +10,11 @@ export const defaultAppTheme = {
         acce9: "#F0F0F0",
       },
       atmosphere: {
+        atom4: "#CCCED0",
         atom6: "#ffffff",
         atmo7: "#f7f7f7",
         atmo8: "#999999",
+
       },
       semantic: {
         sema21: "#2D825D",
