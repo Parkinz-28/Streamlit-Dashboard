@@ -191,7 +191,7 @@ export const workspaceSlice = createSlice({
       keyObject["isBinding"] = true;
       keyObject["isVectorGenerated"] = false;
       keyObject["isFormulaGenerated"] = false;
-      state.canvas.selectedNode.InputMetadata.aliases[`[[${metaDataKey}]]`] = aliasesData
+      state.canvas.selectedNode.InputMetadata.aliases[metaDataKey] = aliasesData
     },
     updateFormulaVariablesInControlPanel: (state, action) => {
       for (const key in action.payload) {

@@ -71,7 +71,7 @@ const useParameterInputDisplay = (props) => {
       }
     }
     // const keyValue = addBindingToMetaData(props.inputMetaData, props.setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue);
-    const metaDataKey = Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0 ? "V1" : `V${+Object.keys(inputMetaDataDetails?.aliases)?.pop()?.replace("V", "") + 1}`
+    const metaDataKey = Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0 ? "V1" : `V${parseInt(Object.keys(inputMetaDataDetails?.aliases)?.pop()?.replace("V", "")) + 1}`
     const aliasesData = {
       sourceNodeId: parseInt(sourceNodeId),
       path: pathWithOutNodeLabel,
@@ -80,7 +80,7 @@ const useParameterInputDisplay = (props) => {
       sourceUnit: sourceParamUnitValue,
     }
     const newValue = {
-      value: `[[V1]]`,
+      value: `[[${metaDataKey}]]`,
       unit_conversion: {
         operator: data?.targetUnitOperatorValue
           ? data?.targetUnitOperatorValue

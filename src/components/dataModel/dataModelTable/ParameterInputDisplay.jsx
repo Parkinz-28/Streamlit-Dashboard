@@ -290,16 +290,16 @@ function ParameterInputDisplay(props) {
                 </HvTooltip>
               }
               <HvTooltip
-              // title={
-              //   boundedValue(parameterDetails)?.toString()?.length >
-              //     MIN_CHAR_INPUT_LIMIT_DMT ? (
-              //     <HvTypography className={styling.tooltipStyle}>
-              //       {boundedValue(parameterDetails)}
-              //     </HvTypography>
-              //   ) : (
-              //     ""
-              //   )
-              // }
+              title={
+                boundedValue(parameterDetails)?.toString()?.length >
+                  MIN_CHAR_INPUT_LIMIT_DMT ? (
+                  <HvTypography className={styling.tooltipStyle}>
+                    {boundedValue(parameterDetails)}
+                  </HvTypography>
+                ) : (
+                  ""
+                )
+              }
               >
                 <HvTypography
                   variant="link"
@@ -319,7 +319,7 @@ function ParameterInputDisplay(props) {
                 >
                   <HvOverflowTooltip
                     open={false}
-                    // data={boundedValue(parameterDetails)}
+                    data={boundedValue(parameterDetails)}
                   />
                 </HvTypography>
               </HvTooltip>
