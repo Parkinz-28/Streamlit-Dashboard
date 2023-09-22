@@ -267,7 +267,7 @@ export const workspaceSlice = createSlice({
       }
     },
     removeBindingValueInControlPanel: (state, action) => {
-      const { groupKey, parameterKey, valueKey, updateKey, value } =
+      const { groupKey, parameterKey, valueKey, updateKey, valueToBeDeleted } =
         action.payload;
       const keyObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
@@ -278,6 +278,7 @@ export const workspaceSlice = createSlice({
       keyObject["isVectorGenerated"] = false;
       keyObject["isFormulaGenerated"] = false;
       delete keyObject["unit_conversion"];
+      delete state.canvas.selectedNode.InputMetadata.aliases[valueToBeDeleted];
     },
     resetCalculationTrigger: (state, action) => {
       state.shouldTriggerCalculation = false

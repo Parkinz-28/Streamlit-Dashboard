@@ -1,4 +1,4 @@
-import { AGGREGATOR, ALIASES, EMPTY_VAL, FLOAT, MMT_TASKID, OBJECT } from "core/constants";
+import { AGGREGATOR, ALIASES, ALIAS_END, ALIAS_START, EMPTY_VAL, FLOAT, MMT_TASKID, OBJECT } from "core/constants";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
 import { deleteAlieseJsonData } from "core/utilities/updateBindingDataUtilities";
 import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
@@ -186,7 +186,7 @@ const useParameterInputDisplay = (props) => {
       parameterKey: props.parameterKey,
       valueKey: "value",
       updateKey: "value",
-      value: ""}));
+      valueToBeDeleted: bindingItemData?.value?.value.replace(ALIAS_START,"").replace(ALIAS_END,"")}));
     // const errorCheck = path?.join(".") + ".isErrorMessages";
     // const index = pageErrorNodes?.indexOf(errorCheck);
     // if (index !== -1) {
