@@ -1,23 +1,44 @@
-import { AGGREGATOR, ALIASES, ALIAS_END, ALIAS_START, EMPTY_VAL, FLOAT, MMT_TASKID, OBJECT } from "core/constants";
-import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
-import { deleteAlieseJsonData } from "core/utilities/updateBindingDataUtilities";
+import {
+  AGGREGATOR,
+  ALIAS_END,
+  ALIAS_START,
+  EMPTY_VAL,
+  FLOAT,
+  MMT_TASKID,
+} from "core/constants";
+import useSnackBarService from "core/utilities/useSnackBarService";
 import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { removeBindingValueInControlPanel, updatedBindingValueInControlPanel } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import {
+  removeBindingValueInControlPanel,
+  updatedBindingValueInControlPanel,
+} from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useState, useEffect } from "react";
-import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 
 const useParameterInputDisplay = (props) => {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const {groupKey, parameterKey, defaultValue } = props
-  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
-  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
-  const workSpaceId = useSelector((state) => state.workspaceStore.canvas.workSpace.workspaceId);
-  const parameterDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb[props.groupKey][props.parameterKey]);
-  const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { displayErrorSnackBar } = useSnackBarService();
+  const { groupKey, parameterKey, defaultValue } = props;
+  const selectedTaskNodeDetails = useSelector(
+    (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
+  );
+  const workSpaceNodes = useSelector(
+    (state) => state.workspaceStore.canvas.workSpace.Nodes
+  );
+  const workSpaceId = useSelector(
+    (state) => state.workspaceStore.canvas.workSpace.workspaceId
+  );
+  const parameterDetails = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb[
+        groupKey
+      ][parameterKey]
+  );
+  const inputMetaDataDetails = useSelector(
+    (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
+  );
   const dispatch = useDispatch();
-  const { t } = useTranslation();
 
   // States for Input
   const [tempText, setTempText] = useState("");
@@ -27,17 +48,18 @@ const useParameterInputDisplay = (props) => {
   const [unitValue, setUnitValue] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
   const [bindingItemData, setBindingItemData] = useState({});
-  const [sourceNodeName, setSourceNodeName] = useState("")
+  const [sourceNodeName, setSourceNodeName] = useState("");
 
   // State for editModel
   const [showTextModel, setShowTextModel] = useState(false);
 
-  const isAggregatorPanel = selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[0]
-  const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID
+  const isAggregatorPanel =
+    selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[0];
+  const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID;
 
   useEffect(() => {
-    setTempText(defaultValue)
-  },[defaultValue])
+    setTempText(defaultValue);
+  }, [defaultValue]);
 
   const hasBinding = (item) => {
     return (
@@ -56,7 +78,7 @@ const useParameterInputDisplay = (props) => {
     taskName
   ) => {
     if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
-      // displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
       return;
     }
     setOpenDataBindingDialog(false);
@@ -73,15 +95,23 @@ const useParameterInputDisplay = (props) => {
           pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
       }
     }
-    // const keyValue = addBindingToMetaData(props.inputMetaData, props.setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue);
-    const metaDataKey = Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0 ? "V1" : `V${parseInt(Object.keys(inputMetaDataDetails?.aliases)?.pop()?.replace("V", "")) + 1}`
+    const metaDataKey =
+      Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0
+        ? "V1"
+        : `V${
+            parseInt(
+              Object.keys(inputMetaDataDetails?.aliases)
+                ?.pop()
+                ?.replace("V", "")
+            ) + 1
+          }`;
     const aliasesData = {
       sourceNodeId: parseInt(sourceNodeId),
       path: pathWithOutNodeLabel,
       sourceValue: sourceParamValue,
       origin: "output",
       sourceUnit: sourceParamUnitValue,
-    }
+    };
     const newValue = {
       value: `[[${metaDataKey}]]`,
       unit_conversion: {
@@ -98,23 +128,16 @@ const useParameterInputDisplay = (props) => {
     };
     dispatch(
       updatedBindingValueInControlPanel({
-        groupKey: props.groupKey,
-        parameterKey: props.parameterKey,
+        groupKey: groupKey,
+        parameterKey: parameterKey,
         valueKey: "value",
         updateKey: "value",
         value: newValue,
         metaDataKey: metaDataKey,
-        aliasesData: aliasesData
+        aliasesData: aliasesData,
       })
     );
-    // const newPath = boundedPath?.split(".");
-    // if (sourceParamValue !== EMPTY_VAL) {
-    //   updateBindingDataInJson(newPath, "value", newValue);
-    // } else {
-    //   updateBindingDataInJson(newPath, "value", newValue, true);
-    // }
     setUnitValue([]);
-    // handleIsDirty();
   };
 
   const handleDataBinding = () => {
@@ -127,13 +150,13 @@ const useParameterInputDisplay = (props) => {
       parameter?.value !== undefined &&
       parameter?.value?.value_type !== FLOAT
     ) {
-    //   displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+        displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
     } else {
       setBindingItemData({});
       setSourceNodeName("");
-    //   setBoundedPath(parameter?.path);
+      //   setBoundedPath(parameter?.path);
       handleDataBinding();
-    //   setTitle(parameter?.displayName);
+      //   setTitle(parameter?.displayName);
       const selectedUnitVal = parameter?.guiunit?.value;
       parameter?.guiunit?.options.map((val, index) => {
         setUnitValue((prevValue) => [
@@ -159,16 +182,19 @@ const useParameterInputDisplay = (props) => {
     // setTitle(item?.displayName);
     const selectedUnitVal = item?.value?.unit_conversion?.targetUnitValue;
     item?.guiunit?.options.map((val, index) => {
-      setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: selectedUnitVal === val && true }]);
+      setUnitValue((prevValue) => [
+        ...prevValue,
+        { id: index, label: val, selected: selectedUnitVal === val && true },
+      ]);
     });
     setAnchorEl(event.target.parentElement);
     setSourceNodeName(sourceNodePathName(item)?.data?.label);
-    setBindingItemData(item)
-  }
+    setBindingItemData(item);
+  };
 
   const onEditBindingHandler = () => {
     setOpenDataBindingDialog(true);
-  }
+  };
 
   const boundedValue = (item) => {
     if (item?.value?.isVectorGenerated) {
@@ -176,14 +202,17 @@ const useParameterInputDisplay = (props) => {
     }
     let outPut;
     const aliaseData = getAliasesData(item?.value?.value, inputMetaDataDetails);
-    // Unit Conversion may require in future so ot removeing this code. 
+    // Unit Conversion may require in future so ot removeing this code.
     // if(aliaseData?.sourceValue && aliaseData?.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
     //     try{
     //         outPut = evaluate(aliaseData.sourceValue + item?.value?.unit_conversion?.operator + parseFloat(item?.value?.unit_conversion?.operand));
     //     }catch(error){
     //     };
     // }else{
-    outPut = aliaseData?.sourceValue?.toString().length > 0 ? aliaseData?.sourceValue : EMPTY_VAL;
+    outPut =
+      aliaseData?.sourceValue?.toString().length > 0
+        ? aliaseData?.sourceValue
+        : EMPTY_VAL;
     //}
     return outPut;
   };
@@ -193,25 +222,23 @@ const useParameterInputDisplay = (props) => {
     // const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
     // deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData, deleteEdgesFunction);
     // deleteModelDataJson(path, VALUE, modelData);
-    dispatch(removeBindingValueInControlPanel({groupKey: props.groupKey,
-      parameterKey: props.parameterKey,
-      valueKey: "value",
-      updateKey: "value",
-      valueToBeDeleted: bindingItemData?.value?.value?.replace(ALIAS_START,"").replace(ALIAS_END,"")}));
-    // const errorCheck = path?.join(".") + ".isErrorMessages";
-    // const index = pageErrorNodes?.indexOf(errorCheck);
-    // if (index !== -1) {
-    //   pageErrorNodes?.splice(index, 1);
-    // }
-    // // props.setErrorCounter(pageErrorNodes.length);
+    dispatch(
+      removeBindingValueInControlPanel({
+        groupKey: groupKey,
+        parameterKey: parameterKey,
+        valueKey: "value",
+        updateKey: "value",
+        valueToBeDeleted: bindingItemData?.value?.value
+          ?.replace(ALIAS_START, "")
+          .replace(ALIAS_END, ""),
+      })
+    );
     setUnitValue([]);
-    // handleIsDirty();
-  }
+  };
 
   const handleBindNavigation = (e, item) => {
     setSearchParams({});
     const selectedNodeData = sourceNodePathName(item);
-    // props.openControlPanelClick(e, selectedNodeData);
     setSearchParams({ expand: selectedNodeData?.data?.label?.toLowerCase() });
   };
 
@@ -243,7 +270,7 @@ const useParameterInputDisplay = (props) => {
     workSpaceId,
     sourceNodeName,
     setSourceNodeName,
-    handleBindNavigation
+    handleBindNavigation,
   };
 };
 
