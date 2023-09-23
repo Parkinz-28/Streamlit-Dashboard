@@ -110,7 +110,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Output = action.payload.out_jsonb;
       state.canvas.selectedNode.OutputCopy = action.payload.out_jsonb;
       state.canvas.selectedNode.PreviousOutput = action.payload.prev_execution_out_jsonb;
-      state.canvas.selectedNode.OutputToggle = false,
+      state.canvas.selectedNode.OutputToggle = false;
       state.canvas.selectedNode.InputMetadata =
         action.payload.in_metadata || { aliases : {}};
       state.canvas.selectedNode.isVectorValidationRequired =
