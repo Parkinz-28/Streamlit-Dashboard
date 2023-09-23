@@ -2,10 +2,15 @@ import {
   AGGREGATOR,
   ALIAS_END,
   ALIAS_START,
+  ARROWDOWN,
+  ARROWUP,
+  ASCENDING,
+  DESCENDING,
   EMPTY_VAL,
   FLOAT,
   MMT_TASKID,
 } from "core/constants";
+import { currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "core/utilities/dataModelUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
 import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
@@ -244,6 +249,30 @@ const useParameterInputDisplay = (props) => {
     setSearchParams({ expand: selectedNodeData?.data?.label?.toLowerCase() });
   };
 
+  const keyDownHandler = (event, selectedParam) => {
+    let resultParam;
+    const pathSplit = selectedParam?.path?.split('.');
+    if (event.key === ARROWDOWN) {
+      // resultParam = currentParameterDownAndUpOrder(pathSplit[0], selectedParam?.order, ASCENDING, parameter);
+      if (Object.keys(resultParam).length === 0) {
+        // resultParam = getNextUpAndDownGroupParam(pathSplit[0], ASCENDING, parameter);
+      }
+    }
+    if (event.key === ARROWUP) {
+      // resultParam = currentParameterDownAndUpOrder(pathSplit[0], selectedParam?.order, DESCENDING, parameter);
+      if (Object.keys(resultParam).length === 0) {
+        // resultParam = getNextUpAndDownGroupParam(pathSplit[0], DESCENDING, parameter);
+      }
+    }
+    const path = resultParam?.path?.split('.');
+    let elementId = path ? path[1] + '-input1-input' : '';
+    let element = document.getElementById(elementId);
+    if (element !== null) {
+      element.focus();
+      setTimeout(function () { element.select(); }, 100);
+    }
+  };
+
   return {
     tempText,
     setTempText,
@@ -273,6 +302,7 @@ const useParameterInputDisplay = (props) => {
     sourceNodeName,
     setSourceNodeName,
     handleBindNavigation,
+    keyDownHandler
   };
 };
 

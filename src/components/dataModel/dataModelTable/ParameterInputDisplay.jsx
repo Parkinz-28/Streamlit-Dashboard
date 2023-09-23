@@ -11,6 +11,8 @@ import {
   AC_DC_ARRESTOR_GROUP_IDS,
   AGGREGATOR,
   AMPERSAND,
+  ARROWDOWN,
+  ARROWUP,
   CCOV,
   EMPTY_VAL,
   MIN_CHAR_INPUT_LIMIT_DMT,
@@ -73,7 +75,8 @@ function ParameterInputDisplay(props) {
     workSpaceId,
     sourceNodeName,
     setSourceNodeName,
-    handleBindNavigation
+    handleBindNavigation,
+    keyDownHandler
   } = useParameterInputDisplay(props);
 
   return (
@@ -223,21 +226,12 @@ function ParameterInputDisplay(props) {
                       <DropRightXS
                         className={styling.inputEditIconStyle}
                         onClick={()=>{setShowTextModel(true)}}
-                        // onClick={() => {
-                        //   handleEditTextClick(
-                        //     parameter,
-                        //     parameter.groupKey,
-                        //     parameter.valueKey,
-                        //     index,
-                        //     groupIndex
-                        //   );
-                        // }}
                       />
                     }
-                    // onKeyDown={(event) => {
-                    //   if (event.key === ARROWDOWN || event.key === ARROWUP)
-                    //     keyDownHandler(event, parameterDetails);
-                    // }}
+                    onKeyDown={(event) => {
+                      if (event.key === ARROWDOWN || event.key === ARROWUP)
+                        keyDownHandler(event, parameterDetails);
+                    }}
                   />
                 </div>
               </HvTooltip>
