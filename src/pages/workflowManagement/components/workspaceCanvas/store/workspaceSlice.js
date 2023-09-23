@@ -42,6 +42,9 @@ const initialState = {
       Output: null,
       InputMetadata: null,
       taskNodeStatus: "",
+      OutputToggle: false,
+      PreviousOutput: null,
+      OutputCopy: null
     },
     textNode: {
       fontSize: "",
@@ -105,6 +108,9 @@ export const workspaceSlice = createSlice({
       }
       state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
       state.canvas.selectedNode.Output = action.payload.out_jsonb;
+      state.canvas.selectedNode.OutputCopy = action.payload.out_jsonb;
+      state.canvas.selectedNode.PreviousOutput = action.payload.prev_execution_out_jsonb;
+      state.canvas.selectedNode.OutputToggle = false,
       state.canvas.selectedNode.InputMetadata =
         action.payload.in_metadata || { aliases : {}};
       state.canvas.selectedNode.isVectorValidationRequired =
@@ -257,6 +263,9 @@ export const workspaceSlice = createSlice({
         Output: {},
         InputMetadata: {},
         taskNodeStatus: "",
+        OutputToggle: false,
+        PreviousOutput: {},
+        OutputCopy: {}
       };
     },
     setWorkSpaceData: (state, action) => {
@@ -280,6 +289,7 @@ export const workspaceSlice = createSlice({
       };
     },
     initiateCalculation: (state, action) => {
+      state.canvas.selectedNode.OutputToggle = false;
       const hasAnyError = updateAllParameterErrors(
         state.canvas.selectedNode.Input.Input_jsonb,
         state.canvas.selectedNode.isVectorValidationRequired
@@ -295,6 +305,14 @@ export const workspaceSlice = createSlice({
     updateSelectedNodeInputDetails: (state, action) => {
       state.canvas.selectedNode.Input.Input_jsonb = action.payload;
     },
+    updateToggleView: (state, action) => {
+      state.canvas.selectedNode.OutputToggle = action.payload
+      if(action.payload){
+        state.canvas.selectedNode.Output = state.canvas.selectedNode.PreviousOutput
+      } else {
+        state.canvas.selectedNode.Output = state.canvas.selectedNode.OutputCopy
+      }
+    }
   },
 });
 
@@ -313,7 +331,8 @@ export const {
   removeBindingValueInControlPanel,
   resetCalculationTrigger,
   updateSelectedNodeInputDetails,
-  updateArresterTableData
+  updateArresterTableData,
+  updateToggleView
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
