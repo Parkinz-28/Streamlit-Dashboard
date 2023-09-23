@@ -4,6 +4,7 @@ import { initialStatePropTypes } from "./initialState.proptypes";
 import jsonLogic from "json-logic-js-enhanced";
 import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
 import { updateAllParameterErrors, anyParameterHasErrors, setModelPathValue, DisableAllParameters } from './store.utils';
+import { ERRORS_MESSAGES, modelKeys } from 'core/constants';
 
 const initialState = {
   shouldTriggerCalculation: false,
@@ -119,15 +120,20 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
       paramObject[valueKey][updateKey] = value;
       state.canvas.selectedNode.Input.IsInputDirty = true;
-      const errors = getValidationRuleErrors(
+      const hasAnyDimensionErrors = paramObject?.hasOwnProperty(modelKeys.Errors) 
+       && paramObject[modelKeys.Errors].includes(ERRORS_MESSAGES['DimensionMismatch']); 
+      let errors = getValidationRuleErrors(
         paramObject[valueKey],
         state.canvas.selectedNode.isVectorValidationRequired
       );
+      if(hasAnyDimensionErrors){
+        errors = [...errors,ERRORS_MESSAGES['DimensionMismatch']]
+      }
       if (errors?.length) {
         paramObject["errors"] = [...errors];
         state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = true;
       } else {
-        delete paramObject["errors"];
+          delete paramObject[modelKeys.Errors];
         if(!anyParameterHasErrors(state.canvas.selectedNode.Input.Input_jsonb)){
           state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
         }

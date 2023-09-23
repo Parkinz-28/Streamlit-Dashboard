@@ -436,6 +436,8 @@ export const DESCENDING = 'descending';
 export const modelKeys = {
   Group: "Group",
   Parameter: "Parameter",
+  Property:'Property',
+  TextBox:'Textbox',
   ValidationRules: "validation_rules",
   isEnabled: "isEnabled",
   Errors: "errors"
