@@ -18,7 +18,7 @@ import {
   Add,
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
 import {
@@ -46,6 +46,7 @@ import FormulasDialog from "../formulasDialog/FormulasDialog";
 import CreepageVoltageView from "./ComputingTaskActionPanel/dialogs/CreepageVoltage/CreepageVoltageView";
 import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
 import OutputDataModelTable from "components/dataModel/OutputDataModelTable";
+import { updateToggleView } from "../workspaceCanvas/store/workspaceSlice";
 
 function ComputingTaskControlPanelView(props) {
   const {
@@ -125,9 +126,11 @@ function ComputingTaskControlPanelView(props) {
     workSpaceDetails,
     selectedTaskNodeDetails,
     isInputsHasAnyValidationErrors,
-    selectedNodeResponse
+    selectedNodeResponse,
+    outputToggleValue
   } = useComputingTaskControlPanel(props);
 
+  const dispatch= useDispatch()
   const isVectorGenerated =
     Object.keys(
       inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {}
@@ -785,12 +788,12 @@ function ComputingTaskControlPanelView(props) {
                         <HvSwitch
                           onChange={(e) => {
                             setOutputUpdate(true);
-                            setOutputToggle(!outputToggle);
+                            dispatch(updateToggleView(!outputToggleValue))
                             setTimeout(() => {
                               setOutputUpdate(false);
                             }, 10);
                           }}
-                          checked={outputToggle}
+                          checked={outputToggleValue}
                         />
                         <HvTypography className={classes.switchStyle}>
                           {t("PreviousOutput")}
