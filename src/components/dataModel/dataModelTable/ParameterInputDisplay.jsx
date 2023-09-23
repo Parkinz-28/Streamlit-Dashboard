@@ -195,17 +195,7 @@ function ParameterInputDisplay(props) {
                     //       !parameter?.value?.isEnabled
                     // }
                     value={tempText}
-                    // className={`${styling.modelInputStyle}
-                    //  ${(parameter?.isArresterTable ||
-                    //     parameter?.groupKey === t("GENERAL_INPUTS")) &&
-                    //     AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)
-                    //     ? styling.tableStyle
-                    //     : ""
-                    //   } ${parameter?.value?.value === EMPTY_VAL && (inputRef?.current?.disabled || props.isIntregrator ||
-                    //     isexcutionSuccessorFailed ||
-                    //     ((parameter?.isArresterTable ||
-                    //       parameter?.groupKey === t("GENERAL_INPUTS")) &&
-                    //       AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id))) ? styling.fontAggItalicStyle : ""}`}
+                    className={styling.modelInputStyle}
                     disableClear={true}
                     onChange={(e) => setTempText(e.target.value)}
                     // readOnly={
@@ -231,7 +221,7 @@ function ParameterInputDisplay(props) {
                       // !currentExecutingStatus &&
                       // !props.isIntregrator && (
                       <DropRightXS
-                        // className={styling.inputEditIconStyle}
+                        className={styling.inputEditIconStyle}
                         onClick={()=>{setShowTextModel(true)}}
                         // onClick={() => {
                         //   handleEditTextClick(
