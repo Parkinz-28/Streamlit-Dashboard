@@ -4,6 +4,7 @@ import { initialStatePropTypes } from "./initialState.proptypes";
 import jsonLogic from "json-logic-js-enhanced";
 import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
 import { updateAllParameterErrors, anyParameterHasErrors, setModelPathValue, DisableAllParameters } from './store.utils';
+import { ERRORS_MESSAGES, modelKeys } from 'core/constants';
 
 const initialState = {
   shouldTriggerCalculation: false,
@@ -41,6 +42,9 @@ const initialState = {
       Output: null,
       InputMetadata: null,
       taskNodeStatus: "",
+      OutputToggle: false,
+      PreviousOutput: null,
+      OutputCopy: null
     },
     textNode: {
       fontSize: "",
@@ -104,6 +108,9 @@ export const workspaceSlice = createSlice({
       }
       state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
       state.canvas.selectedNode.Output = action.payload.out_jsonb;
+      state.canvas.selectedNode.OutputCopy = action.payload.out_jsonb;
+      state.canvas.selectedNode.PreviousOutput = action.payload.prev_execution_out_jsonb;
+      state.canvas.selectedNode.OutputToggle = false;
       state.canvas.selectedNode.InputMetadata =
         action.payload.in_metadata || { aliases : {}};
       state.canvas.selectedNode.isVectorValidationRequired =
@@ -119,15 +126,20 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
       paramObject[valueKey][updateKey] = value;
       state.canvas.selectedNode.Input.IsInputDirty = true;
-      const errors = getValidationRuleErrors(
+      const hasAnyDimensionErrors = paramObject?.hasOwnProperty(modelKeys.Errors) 
+       && paramObject[modelKeys.Errors].includes(ERRORS_MESSAGES['DimensionMismatch']); 
+      let errors = getValidationRuleErrors(
         paramObject[valueKey],
         state.canvas.selectedNode.isVectorValidationRequired
       );
+      if(hasAnyDimensionErrors){
+        errors = [...errors,ERRORS_MESSAGES['DimensionMismatch']]
+      }
       if (errors?.length) {
         paramObject["errors"] = [...errors];
         state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = true;
       } else {
-        delete paramObject["errors"];
+          delete paramObject[modelKeys.Errors];
         if(!anyParameterHasErrors(state.canvas.selectedNode.Input.Input_jsonb)){
           state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
         }
@@ -251,6 +263,9 @@ export const workspaceSlice = createSlice({
         Output: {},
         InputMetadata: {},
         taskNodeStatus: "",
+        OutputToggle: false,
+        PreviousOutput: {},
+        OutputCopy: {}
       };
     },
     setWorkSpaceData: (state, action) => {
@@ -274,6 +289,7 @@ export const workspaceSlice = createSlice({
       };
     },
     initiateCalculation: (state, action) => {
+      state.canvas.selectedNode.OutputToggle = false;
       const hasAnyError = updateAllParameterErrors(
         state.canvas.selectedNode.Input.Input_jsonb,
         state.canvas.selectedNode.isVectorValidationRequired
@@ -289,6 +305,14 @@ export const workspaceSlice = createSlice({
     updateSelectedNodeInputDetails: (state, action) => {
       state.canvas.selectedNode.Input.Input_jsonb = action.payload;
     },
+    updateToggleView: (state, action) => {
+      state.canvas.selectedNode.OutputToggle = action.payload
+      if(action.payload){
+        state.canvas.selectedNode.Output = state.canvas.selectedNode.PreviousOutput
+      } else {
+        state.canvas.selectedNode.Output = state.canvas.selectedNode.OutputCopy
+      }
+    }
   },
 });
 
@@ -307,7 +331,8 @@ export const {
   removeBindingValueInControlPanel,
   resetCalculationTrigger,
   updateSelectedNodeInputDetails,
-  updateArresterTableData
+  updateArresterTableData,
+  updateToggleView
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

@@ -1,8 +1,12 @@
-import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
-import { OBJECT, modelKeys } from 'core/constants';
+import { hasCommaOrSemiColon, getValidationRuleErrors } from "core/utilities/dataModelUtilities";
+import { OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES } from 'core/constants';
+import { isVectorSizeValid, resetRowsandColumns } from "core/utilities/vectorValidation";
+import { convertVectorArrayToString, hasAnEntry } from 'core/utilities/misc';
 
 export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired) => {
     let hasAnyError = false;
+    let isVectorSizeErrorFound = false;
+    resetRowsandColumns();
     for (const key in NodeObj) {
         if (NodeObj[key]?.type === modelKeys.Group) {
             const groupObj = NodeObj[key];
@@ -15,10 +19,14 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired) =>
                                 paramObj[paramkey]?.isEnabled &&
                                 paramObj[paramkey].hasOwnProperty(modelKeys.ValidationRules)
                             ) {
-                                const errors = getValidationRuleErrors(
+                                let errors = getValidationRuleErrors(
                                     paramObj[paramkey],
                                     isVectorValidationRequired
                                 );
+                                // handling vector size validation.
+                                if (isVectorValidationRequired && !isVectorSizeErrorFound) {
+                                    isVectorSizeErrorFound = validateVectorSizeValidaion(paramObj[paramkey])
+                                }
                                 if (errors?.length) {
                                     paramObj[modelKeys.Errors] = [...errors];
                                     if (!hasAnyError) {
@@ -34,8 +42,25 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired) =>
             }
         }
     }
+
+    if(isVectorSizeErrorFound){
+        updateVectorSizeValidationError(NodeObj);
+        return true;
+    }
     return hasAnyError;
 };
+
+const validateVectorSizeValidaion = (prop) => {
+    let isVectorSizeErrorFound = false;
+    const stringValue = convertVectorArrayToString(prop?.value);
+    if (isEligibleVectorProperty(prop)) {
+        const isVectorSizeNOTValid = isVectorSizeValid(stringValue);
+        if (isVectorSizeNOTValid) {
+            isVectorSizeErrorFound = true;
+        }
+    }
+    return isVectorSizeErrorFound;
+}
 
 export const anyParameterHasErrors = (NodeObj) => {
     for (const key in NodeObj) {
@@ -85,4 +110,40 @@ export const DisableAllParameters = (obj) => {
         }
     }
     return obj;
-}; 
+};
+
+const isEnabledTextBox = (prop) => {
+    return prop?.ui_type === modelKeys.TextBox && prop.isEnabled
+}
+
+const isEligibleVectorProperty = (prop) => {
+    let enable = isEnabledTextBox(prop)
+    let type = (prop.value_type === FLOAT || prop.value_type === COMPLEX)
+    let entry = hasAnEntry(prop.value)
+    let coma = hasCommaOrSemiColon(prop.value)
+    return (enable && type && entry && coma)
+}
+
+export const updateVectorSizeValidationError = (InputGroups) => {
+    Object.entries(InputGroups)
+        .filter(([_, groupItem]) => groupItem.type === modelKeys.Group)
+        .map(([_, groupItem]) => {
+            return Object.entries(groupItem)
+                .filter(([_, paramItem]) =>
+                    paramItem.type === modelKeys.Parameter)
+                .map(([_, paramItem]) => {
+                    return Object.entries(paramItem)
+                        .filter(([_, propItem]) =>
+                            propItem.type === modelKeys.Property
+                            && propItem.ui_type === modelKeys.TextBox
+                            && propItem.isEnabled
+                            && isEligibleVectorProperty(propItem))
+                        .map((prop) => {
+                            if (paramItem.hasOwnProperty(modelKeys.Errors))
+                                paramItem[modelKeys.Errors] = [...paramItem[modelKeys.Errors], ERRORS_MESSAGES['DimensionMismatch']]
+                            else
+                                paramItem[modelKeys.Errors] = [ERRORS_MESSAGES['DimensionMismatch']]
+                        })
+                })
+        })
+}

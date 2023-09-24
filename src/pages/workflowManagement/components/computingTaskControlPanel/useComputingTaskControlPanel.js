@@ -74,6 +74,7 @@ const useComputingTaskControlPanel = (props) => {
   const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.isInputsHasAnyValidationErrors);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
+  const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode.OutputToggle)
   const isOtherEquipmentsOrPhVoltageTask =
   OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
     props?.node?.data?.study_resource_group_id
@@ -241,7 +242,6 @@ const useComputingTaskControlPanel = (props) => {
     setSelectedNodeResponse(res.data.get_task_instance_data[0])
     setModelData(initialData);
     setOutputUpdate(false);
-    setOutputToggle(false);
     props.setIsDirty(false);
     const isArresterTaskNode = arresterTaskIdExists(props?.node?.data?.study_resource_group_id)
     let responseData = null;
@@ -538,7 +538,7 @@ const useComputingTaskControlPanel = (props) => {
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
     showOutputToggle, preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     workSpaceDetails, selectedTaskNodeDetails,
-    isInputsHasAnyValidationErrors, selectedNodeResponse
+    isInputsHasAnyValidationErrors, selectedNodeResponse, outputToggleValue
   };
 };
 

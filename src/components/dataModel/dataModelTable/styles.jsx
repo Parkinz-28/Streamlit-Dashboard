@@ -1,6 +1,24 @@
 import { makeStyles } from "@mui/styles";
 
 const useStyles = makeStyles((theme) => ({
+  accordionSummaryStyle :{
+    display: "flex",
+    height: "32px",
+    alignItems: "center",
+    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    "&[data-error='true']": {
+      background: theme.hv.palette.semantic.sema9,
+      "& .HvBaseDropdown-header": {
+        backgroundColor: theme.hv.palette.semantic.sema9,
+      },
+    },
+    "&[data-error='false']": {
+      "&:hover": {
+        cursor: "pointer",
+        background: theme.hv.palette.atmosphere.atmo3,
+      },
+    },
+  },
     disableOutput: {
       width: 200,
       marginLeft: 0,
@@ -163,9 +181,6 @@ const useStyles = makeStyles((theme) => ({
     },
     singleDropDown: {
       width: 221,
-      "& .HvDropdown-root": {
-        marginLeft: '1px'
-      },
       "& .HvBaseDropdown-header": {
         border: "none",
         height: "32px",
@@ -424,7 +439,6 @@ const useStyles = makeStyles((theme) => ({
       marginLeft: "0px",
       width: 100,
       "& .HvBaseDropdown-header": {
-        marginLeft: "1px",
         border: "none",
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       },
@@ -447,6 +461,7 @@ const useStyles = makeStyles((theme) => ({
       marginLeft: 0,
       paddingBottom: 3,
       height: 30,
+      paddingRight: 3,
       "& .HvBaseInput-inputBorderContainer": {
         display: "none",
         backgroundColor: "none",

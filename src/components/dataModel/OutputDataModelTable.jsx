@@ -96,105 +96,114 @@ function OutputDataModelTable(props) {
       const parameterDetails =
         selectedTaskNodeDetails?.Output[groupKey][parameterKey];
       return (
-        <HvGrid
-          item
-          md={12}
-          lg={12}
-          xl={12}
-          // className={`${styling.rightBase}
-          //     ${props.isIntregrator ? styling.rightBaseAggInt : ""}`}
-        >
-          <div
-          // className={
-          //   props.isIntregrator
-          //     ? styling.parameterDisplaNameInt
-          //     : styling.parameterDisplayName
-          // }
+        <HvGrid container spacing={0}>
+          <HvGrid
+            item
+            md={12}
+            lg={12}
+            xl={12}
+            spacing={0}
+            className={styling.accordionSummaryStyle}
           >
-            <HvTooltip
-              title={
-                <HvTypography>{parameterDetails?.description}</HvTypography>
-              }
-              placement="top-start"
+            <div
+            // className={
+            //   props.isIntregrator
+            //     ? styling.parameterDisplaNameInt
+            //     : styling.parameterDisplayName
+            // }
+            style={{
+              flex: "auto",
+              paddingLeft:23,
+              "& .HvTypography-normalText": {
+                width: 170,
+              },
+            }}
             >
-              <HvTypography
-                id={parameterKey}
-                variant={props.outputToggle ? "disabledText" : ""}
+              <HvTooltip
+                title={
+                  <HvTypography>{parameterDetails?.description}</HvTypography>
+                }
+                placement="top-start"
               >
-                {parameterDetails?.displayName}
-              </HvTypography>
-            </HvTooltip>
-          </div>
+                <HvTypography
+                  id={parameterKey}
+                  variant={props.outputToggle ? "disabledText" : ""}
+                >
+                  {parameterDetails?.displayName}
+                </HvTypography>
+              </HvTooltip>
+            </div>
 
-          <div>
-            <HvTooltip
-              title={
-                parameterDetails?.value?.value?.toString()?.length >
-                MIN_CHAR_OUTPUT_LIMIT_DMT ? (
-                  <HvTypography>
-                    {/* {handleOutputValues(parameter?.value?.value)} */}
-                  </HvTypography>
-                ) : (
-                  ""
-                )
-              }
-            >
-              <div>
-                <HvInput
-                  id={parameterKey + "-output"}
-                  value={parameterDetails?.value?.value}
-                  className={
-                    !("guiunit" in parameter)
-                      ? styling.singleOutTextbox
-                      : styling.outputProperty
-                  }
-                  disableClear={true}
-                  readOnly={true}
-                  classes={
-                    props.outputToggle
-                      ? { input: styling.calculatedoutputStyle }
-                      : { input: styling.outputStyle }
-                  }
-                  output-toggle={props.outputToggle}
-                  // endAdornment={
-                  //   !currentExecutingStatus && (
-                  //     <DropRightXS
-                  //       className={styling.inputEditIconStyle}
-                  //       onClick={() => {
-                  //         handleEditTextClick(
-                  //           parameter,
-                  //           parameter.groupKey,
-                  //           parameter.valueKey
-                  //         );
-                  //       }}
-                  //     />
-                  //   )
-                  // }
-                ></HvInput>
-              </div>
-            </HvTooltip>
-          </div>
-
-          <div
-            className={`${styling.textboxUnit} ${
-              props.isIntregrator ? styling.textboxUnitAgg : ""
-            }`}
-          >
-            <HvTooltip
-              title={
-                <HvTypography>{parameterDetails?.guiunit?.value}</HvTypography>
-              }
-            >
-              <HvTypography
-                id={parameterKey + "-guiunit"}
-                className={styling.outputArea}
-                nowrap={true}
-                variant={`${!props.outputToggle ? "disabledText" : ""}`}
+            <div>
+              <HvTooltip
+                title={
+                  parameterDetails?.value?.value?.toString()?.length >
+                  MIN_CHAR_OUTPUT_LIMIT_DMT ? (
+                    <HvTypography>
+                      {/* {handleOutputValues(parameter?.value?.value)} */}
+                    </HvTypography>
+                  ) : (
+                    ""
+                  )
+                }
               >
-                {parameterDetails?.guiunit?.value}
-              </HvTypography>
-            </HvTooltip>
-          </div>
+                <div>
+                  <HvInput
+                    id={parameterKey + "-output"}
+                    value={parameterDetails?.value?.value}
+                    className={
+                      !("guiunit" in parameter)
+                        ? styling.singleOutTextbox
+                        : styling.outputProperty
+                    }
+                    disableClear={true}
+                    readOnly={true}
+                    classes={
+                      props.outputToggle
+                        ? { input: styling.calculatedoutputStyle }
+                        : { input: styling.outputStyle }
+                    }
+                    output-toggle={props.outputToggle}
+                    // endAdornment={
+                    //   !currentExecutingStatus && (
+                    //     <DropRightXS
+                    //       className={styling.inputEditIconStyle}
+                    //       onClick={() => {
+                    //         handleEditTextClick(
+                    //           parameter,
+                    //           parameter.groupKey,
+                    //           parameter.valueKey
+                    //         );
+                    //       }}
+                    //     />
+                    //   )
+                    // }
+                  ></HvInput>
+                </div>
+              </HvTooltip>
+            </div>
+
+            <div
+              className={`${styling.textboxUnit} ${
+                props.isIntregrator ? styling.textboxUnitAgg : ""
+              }`}
+            >
+              <HvTooltip
+                title={
+                  <HvTypography>{parameterDetails?.guiunit?.value}</HvTypography>
+                }
+              >
+                <HvTypography
+                  id={parameterKey + "-guiunit"}
+                  className={styling.outputArea}
+                  nowrap={true}
+                  variant={`${!props.outputToggle ? "disabledText" : ""}`}
+                >
+                  {parameterDetails?.guiunit?.value}
+                </HvTypography>
+              </HvTooltip>
+            </div>
+          </HvGrid>
         </HvGrid>
       );
     });
