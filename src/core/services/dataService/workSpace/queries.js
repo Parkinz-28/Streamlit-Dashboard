@@ -175,7 +175,7 @@ query GetAggregatorData($workspace_id: Int!) {
     output_status
     release_notes
     study_id
-    publish_output_jsonb
+    in_jsonb:publish_output_jsonb
     publish_output_metadata
     is_current_published
   }
