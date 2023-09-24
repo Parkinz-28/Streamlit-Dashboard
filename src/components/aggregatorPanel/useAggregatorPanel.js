@@ -221,7 +221,7 @@ const useAggregatorPanel = (props) => {
   const publishApiCall = () => {
     let metaData = formatInputMetaData(inputMetaData);
     var cleanedInputData = cleanInput(
-      JSON.parse(JSON.stringify(modelData.input))
+      JSON.parse(JSON.stringify(modelData))
     );
     saveDraft(
       {
