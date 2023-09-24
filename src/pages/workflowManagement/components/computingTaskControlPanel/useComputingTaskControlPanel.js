@@ -508,22 +508,22 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const displayFormulaDialogWindow = () => {
-    // let requiredDetails = {};
-    // setRequiredVariableDetails({})
-    // workSpaceDetails?.Nodes?.forEach((node) => {
-    //   if (
-    //     AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
-    //       selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id
-    //     )
-    //   ) {
-    //     const [value1,value2,...rest] = selectedTaskNodeDetails?.nodeDetails?.data?.taskName.split(SINGLE_SPACE)
-    //     const taskName = AC_DC_ARRESTOR_GROUP_IDS.includes(
-    //       selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id
-    //     ) ? `${value1}_${value2}` : selectedTaskNodeDetails?.nodeDetails?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
-    //     requiredDetails[taskName] = requiredDetails[taskName] ? [{...node},...requiredDetails[taskName]] : [{...node}]
-    //   }
-    // });{}
-    // setRequiredVariableDetails({...requiredDetails})
+    let requiredDetails = {};
+    setRequiredVariableDetails({})
+    workSpaceDetails?.Nodes?.forEach((node) => {
+      if (
+        AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
+          selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id
+        )
+      ) {
+        const [value1,value2,...rest] = selectedTaskNodeDetails?.nodeDetails?.data?.taskName.split(SINGLE_SPACE)
+        const taskName = AC_DC_ARRESTOR_GROUP_IDS.includes(
+          selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id
+        ) ? `${value1}_${value2}` : selectedTaskNodeDetails?.nodeDetails?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
+        requiredDetails[taskName] = requiredDetails[taskName] ? [{...node},...requiredDetails[taskName]] : [{...node}]
+      }
+    });{}
+    setRequiredVariableDetails({...requiredDetails})
     setShowFormulaDialog(true)
     workSpaceSliceInfo?.saveEdgesInStorage()
   }

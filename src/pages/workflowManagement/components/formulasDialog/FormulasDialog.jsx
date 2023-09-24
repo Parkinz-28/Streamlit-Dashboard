@@ -12,7 +12,7 @@ import {
   HvInput,
   HvTypography,
   HvLoading,
-  HvSuggestions
+  HvSuggestions,
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { makeStyles, useTheme } from "@mui/styles";
@@ -29,14 +29,17 @@ import {
   SIPL,
   MAX_CHAR_BINDING_INPUT,
   FORMULA_VALUE_TOOLTIP,
-  EMPTY_VAL
+  EMPTY_VAL,
 } from "core/constants";
 import { AMPERSAND } from "core/constants";
 import { resolveAlias } from "../vectorGenerator/vectorGeneratorUtil";
 import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
-import {replaceNulltoItalic, getParsedValues} from "core/utilities/dataModelUtilities";
-import { sanitize } from 'dompurify';
+import {
+  replaceNulltoItalic,
+  getParsedValues,
+} from "core/utilities/dataModelUtilities";
+import { sanitize } from "dompurify";
 
 const FormulasDialog = (props) => {
   const theme = useTheme();
@@ -135,7 +138,7 @@ const FormulasDialog = (props) => {
       padding: "5px 0px",
     },
     btnDisplayNone: {
-      display:"none"
+      display: "none",
     },
     hasErrorStyle: {
       height: "20px",
@@ -145,7 +148,7 @@ const FormulasDialog = (props) => {
       },
       "& .HvEmptyState-containerMessageOnly": {
         paddingTop: 5,
-      }
+      },
     },
     hasExpressionErrorStyle: {
       height: "calc(100-10)",
@@ -155,7 +158,7 @@ const FormulasDialog = (props) => {
       },
       "& .HvEmptyState-containerMessageOnly": {
         paddingTop: 5,
-      }
+      },
     },
     bindingBtnStyle: {
       textDecoration: "none",
@@ -198,12 +201,12 @@ const FormulasDialog = (props) => {
       fontSize: "small",
       textAlign: "right",
       paddingTop: "8px",
-      paddingRight: "12px"
+      paddingRight: "12px",
     },
-    bindingFontStyle:{
+    bindingFontStyle: {
       fontStyle: "italic",
       paddingLeft: 20,
-      textAlign: "center"
+      textAlign: "center",
     },
 
     expressionTextBoxStyles: {
@@ -271,183 +274,228 @@ const FormulasDialog = (props) => {
     },
     suggestInput: {
       "& .HvSuggestions-popper": {
-        position: 'absolute !important',
-        left: '1px !important'
+        position: "absolute !important",
+        left: "1px !important",
       },
       "& .HvSuggestions-list": {
-        maxHeight: '200px',
-        overflowY: 'auto',
-        width: '97%',
-        padding: '5px'
+        maxHeight: "200px",
+        overflowY: "auto",
+        width: "97%",
+        padding: "5px",
       },
       "& li": {
-        padding: '0 10px 0 5px'
-      }
+        padding: "0 10px 0 5px",
+      },
     },
   }));
   const classes = useStyles();
 
   const displayVariableInput = () => {
-    const formulaVariablesNames= formulaVariables.map(v => v.name);
-    const filteredSuggestions = suggestedVariables.filter(variable => !formulaVariablesNames.includes(variable));
-    return formulaVariables && formulaVariables?.map((e, index) => {
-      const isBinding = e?.isBinding || false;
-      return (
-        <>
-          <HvGrid
-            container
-            spacing={0}
-            key={e.order}
-            className={classes.variableInputStyles}
-          >
-            <HvGrid item xs={7} md={7}>
-              <HvTooltip
-                title={
-                  (e?.name !== null || e?.name !== "") &&
-                    e?.name?.toString().trim().length < MAX_CHAR_BINDING_INPUT ? (
-                    ""
-                  ) : (
-                    <HvTypography>{e?.name}</HvTypography>
-                  )
-                }
-              >
-                <div>
-                  <HvInput
-                    id="formula-variable"
-                    value={e.name}
-                    onChange={(e, val) => updateVariableName(val, index)}
-                    className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
-                    onBlur={(e, val) => variableNameOnBlurHandler(val, index)}
-                    style={{
-                      borderColor: e.errors
-                        ? theme.hv.palette.accent.acce3
-                        : "",
-                    }}
-                    suggestionListCallback={(val) =>
-                      variableSuggestions(val)
-                    }
-                    disableClear
-                    onClick={(e, val) => getVariableSuggestions(val, index)}
-                    readOnly = {props.isProjectArchived || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed }
-                  ></HvInput>
-                  <HvSuggestions
-                    className={classes.suggestInput}
-                    expanded={showExpanded && previousValueID === index && e.name.length === 0 && filteredSuggestions.length !== 0}
-                    anchorEl={inputRef?.current?.parentElement}
-                    onClose={() => setShowExpanded(false)}
-                    onSuggestionSelected={(e, val) => handleSelectedVariableSelection(val, index)}
-                    suggestionValues={filteredSuggestions?.map((e, index) => ({ id: index + 1, label: e })).sort((a, b) => a.label.localeCompare(b.label))}
-                  />
-                </div>
-              </HvTooltip>
-            </HvGrid>
-            <HvGrid item xs={1} md={1} className={classes.bindingIconStyles}>
-              {isBinding ? (
-                <HvTooltip
-                  className={`${classes.bindingBtnStyle}`}
-                  title={
-                    <HvTypography dangerouslySetInnerHTML={{__html: sanitize(replaceNulltoItalic(resolveBoundedPath(e.value)))}}/>
-                  }
-                >
-                  <HvTypography
-                    id="formula-binded"
-                    variant="link"                   
-                    onContextMenu={(evt) => {
-                      if((props.currentNodeStatus !== taskExecutionStatus.Success) && (props.currentNodeStatus !== taskExecutionStatus.Failed))
-                      {
-                         handleBindingRightClick(evt, e, index);
-                      }
-                    }}
-                    onClick={() => {
-                      handleBindingNavigation(index);
-                    }}
-                  >
-                    {AMPERSAND}
-                  </HvTypography>
-                </HvTooltip>
-              ) : (
-                <HvButton
-                  category="ghost"
-                  icon
-                 
-                  onClick={() => bindingIconClickHandler(e)}
-                    disabled={props.isProjectArchived || e.errors || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
-                  focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-                  id="formula-unbinded"
-                >
-                  <img src={ICONS.BIND} />
-                </HvButton>
-              )}
-            </HvGrid>
-            <HvGrid item xs={3} md={3}>
-              {isBinding ? (
-                <HvTypography
-                  variant="link"
-                  className={`${classes.bindingTextStyles} ${resolveAlias(e.value, props.inputMetaData.aliases) === EMPTY_VAL ? classes.bindingFontStyle : "" }`}
-                >
-                  <HvOverflowTooltip
-                    data={
-                      resolveAlias(e.value, props.inputMetaData.aliases) ===
-                      null
-                        ? EMPTY_VAL
-                        : resolveAlias(e.value, props.inputMetaData.aliases)
-                    }
-                  />
-                </HvTypography>
-              ) : (
+    const formulaVariablesNames = formulaVariables.map((v) => v.name);
+    const filteredSuggestions = suggestedVariables.filter(
+      (variable) => !formulaVariablesNames.includes(variable)
+    );
+    return (
+      formulaVariables &&
+      formulaVariables?.map((e, index) => {
+        const isBinding = e?.isBinding || false;
+        return (
+          <>
+            <HvGrid
+              container
+              spacing={0}
+              key={e.order}
+              className={classes.variableInputStyles}
+            >
+              <HvGrid item xs={7} md={7}>
                 <HvTooltip
                   title={
-                    (e?.value !== null || e?.value !== "") &&
-                      e?.value?.toString().trim().length <
-                      FORMULA_VALUE_TOOLTIP ? (
+                    (e?.name !== null || e?.name !== "") &&
+                    e?.name?.toString().trim().length <
+                      MAX_CHAR_BINDING_INPUT ? (
                       ""
                     ) : (
-                      <HvTypography>{e?.value}</HvTypography>
+                      <HvTypography>{e?.name}</HvTypography>
                     )
                   }
                 >
                   <div>
                     <HvInput
-                      id="formula-binded-value"
-                      className={`${appStyles.inputDefaultStyle} ${classes.variableValueBoxStyles}`}
-                      value={e.value}
-                      disabled={e.errors}
-                      onChange={(e) => {
-                        updateVariableVal(e.target.value, index);
+                      id="formula-variable"
+                      value={e.name}
+                      onChange={(e, val) => updateVariableName(val, index)}
+                      className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
+                      onBlur={(e, val) => variableNameOnBlurHandler(val, index)}
+                      style={{
+                        borderColor: e.errors
+                          ? theme.hv.palette.accent.acce3
+                          : "",
                       }}
-                      onBlur={(e) => {
-                        const parseValue = getParsedValues(e.target.value)
-                        updateVariableVal(parseValue, index);
-                      }}
+                      suggestionListCallback={(val) => variableSuggestions(val)}
                       disableClear
-                          readOnly={props.isProjectArchived || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
+                      onClick={(e, val) => getVariableSuggestions(val, index)}
+                      readOnly={
+                        props.isProjectArchived ||
+                        props.currentNodeStatus ===
+                          taskExecutionStatus.Success ||
+                        props.currentNodeStatus === taskExecutionStatus.Failed
+                      }
                     ></HvInput>
+                    <HvSuggestions
+                      className={classes.suggestInput}
+                      expanded={
+                        showExpanded &&
+                        previousValueID === index &&
+                        e.name.length === 0 &&
+                        filteredSuggestions.length !== 0
+                      }
+                      anchorEl={inputRef?.current?.parentElement}
+                      onClose={() => setShowExpanded(false)}
+                      onSuggestionSelected={(e, val) =>
+                        handleSelectedVariableSelection(val, index)
+                      }
+                      suggestionValues={filteredSuggestions
+                        ?.map((e, index) => ({ id: index + 1, label: e }))
+                        .sort((a, b) => a.label.localeCompare(b.label))}
+                    />
                   </div>
                 </HvTooltip>
-              )}
+              </HvGrid>
+              <HvGrid item xs={1} md={1} className={classes.bindingIconStyles}>
+                {isBinding ? (
+                  <HvTooltip
+                    className={`${classes.bindingBtnStyle}`}
+                    title={
+                      <HvTypography
+                        dangerouslySetInnerHTML={{
+                          __html: sanitize(
+                            replaceNulltoItalic(resolveBoundedPath(e.value))
+                          ),
+                        }}
+                      />
+                    }
+                  >
+                    <HvTypography
+                      id="formula-binded"
+                      variant="link"
+                      onContextMenu={(evt) => {
+                        if (
+                          props.currentNodeStatus !==
+                            taskExecutionStatus.Success &&
+                          props.currentNodeStatus !== taskExecutionStatus.Failed
+                        ) {
+                          handleBindingRightClick(evt, e, index);
+                        }
+                      }}
+                      onClick={() => {
+                        handleBindingNavigation(index);
+                      }}
+                    >
+                      {AMPERSAND}
+                    </HvTypography>
+                  </HvTooltip>
+                ) : (
+                  <HvButton
+                    category="ghost"
+                    icon
+                    onClick={() => bindingIconClickHandler(e)}
+                    disabled={
+                      props.isProjectArchived ||
+                      e.errors ||
+                      props.currentNodeStatus === taskExecutionStatus.Success ||
+                      props.currentNodeStatus === taskExecutionStatus.Failed
+                    }
+                    focusVisibleClassName={appStyles.bindingButtonShadowStyles}
+                    id="formula-unbinded"
+                  >
+                    <img src={ICONS.BIND} />
+                  </HvButton>
+                )}
+              </HvGrid>
+              <HvGrid item xs={3} md={3}>
+                {isBinding ? (
+                  <HvTypography
+                    variant="link"
+                    className={`${classes.bindingTextStyles} ${
+                      resolveAlias(e.value, props.inputMetaData.aliases) ===
+                      EMPTY_VAL
+                        ? classes.bindingFontStyle
+                        : ""
+                    }`}
+                  >
+                    <HvOverflowTooltip
+                      data={
+                        resolveAlias(e.value, props.inputMetaData.aliases) ===
+                        null
+                          ? EMPTY_VAL
+                          : resolveAlias(e.value, props.inputMetaData.aliases)
+                      }
+                    />
+                  </HvTypography>
+                ) : (
+                  <HvTooltip
+                    title={
+                      (e?.value !== null || e?.value !== "") &&
+                      e?.value?.toString().trim().length <
+                        FORMULA_VALUE_TOOLTIP ? (
+                        ""
+                      ) : (
+                        <HvTypography>{e?.value}</HvTypography>
+                      )
+                    }
+                  >
+                    <div>
+                      <HvInput
+                        id="formula-binded-value"
+                        className={`${appStyles.inputDefaultStyle} ${classes.variableValueBoxStyles}`}
+                        value={e.value}
+                        disabled={e.errors}
+                        onChange={(e) => {
+                          updateVariableVal(e.target.value, index);
+                        }}
+                        onBlur={(e) => {
+                          const parseValue = getParsedValues(e.target.value);
+                          updateVariableVal(parseValue, index);
+                        }}
+                        disableClear
+                        readOnly={
+                          props.isProjectArchived ||
+                          props.currentNodeStatus ===
+                            taskExecutionStatus.Success ||
+                          props.currentNodeStatus === taskExecutionStatus.Failed
+                        }
+                      ></HvInput>
+                    </div>
+                  </HvTooltip>
+                )}
+              </HvGrid>
+              <HvGrid item xs={1} md={1} className={classes.bindingIconStyles}>
+                <HvButton
+                  id="remove-variable-btn"
+                  icon
+                  variant="secondaryGhost"
+                  onClick={() => removeVariableClickHandler(index)}
+                  disabled={
+                    props.isProjectArchived ||
+                    props.currentNodeStatus === taskExecutionStatus.Success ||
+                    props.currentNodeStatus === taskExecutionStatus.Failed
+                  }
+                >
+                  <Close />
+                </HvButton>
+              </HvGrid>
             </HvGrid>
-            <HvGrid item xs={1} md={1} className={classes.bindingIconStyles}>
-              <HvButton
-                id="remove-variable-btn"
-                icon
-                variant="secondaryGhost"
-                onClick={() => removeVariableClickHandler(index)}
-                  disabled={props.isProjectArchived || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
-              >
-                <Close />
-              </HvButton>
-            </HvGrid>
-          </HvGrid>
-          {e.errors && (
-            <HvEmptyState
-              className={classes.hasErrorStyle}
-              message={e.errors}
-              icon={<Fail color={theme.hv.palette.accent.acce3} />}
-            />
-          )}
-        </>
-      );
-    });
+            {e.errors && (
+              <HvEmptyState
+                className={classes.hasErrorStyle}
+                message={e.errors}
+                icon={<Fail color={theme.hv.palette.accent.acce3} />}
+              />
+            )}
+          </>
+        );
+      })
+    );
   };
 
   const siplAndLiplDisplay = (data, key) => {
@@ -455,13 +503,19 @@ const FormulasDialog = (props) => {
       <div>
         <HvGrid container id={key} spacing={0} style={{ paddingTop: 10 }}>
           <HvGrid item xs={1} md={1}>
-            <HvTypography variant="link" className={classes.expressionNameStyles}>{key}</HvTypography>
+            <HvTypography
+              variant="link"
+              className={classes.expressionNameStyles}
+            >
+              {key}
+            </HvTypography>
           </HvGrid>
           <HvGrid item xs={6} md={6}>
             <HvTooltip
               title={
-                data[key]?.formula === null ? "" :
-                  data[key]?.formula?.toString().trim().length <
+                data[key]?.formula === null ? (
+                  ""
+                ) : data[key]?.formula?.toString().trim().length <
                   MAX_CHAR_BINDING_INPUT ? (
                   ""
                 ) : (
@@ -477,14 +531,18 @@ const FormulasDialog = (props) => {
                     expressionNameOnChangeHandler(name, key)
                   }
                   onBlur={(e) => {
-                    const parseValue = getParsedValues(e.target.value)
-                    expressionNameOnChangeHandler(parseValue, key)
+                    const parseValue = getParsedValues(e.target.value);
+                    expressionNameOnChangeHandler(parseValue, key);
                   }}
                   suggestionListCallback={(val) =>
                     expressionSuggestion(val, key)
                   }
                   disableClear
-                      readOnly={props.isProjectArchived || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
+                  readOnly={
+                    props.isProjectArchived ||
+                    props.currentNodeStatus === taskExecutionStatus.Success ||
+                    props.currentNodeStatus === taskExecutionStatus.Failed
+                  }
                 ></HvInput>
               </div>
             </HvTooltip>
@@ -494,10 +552,11 @@ const FormulasDialog = (props) => {
             xs={1}
             className={classes.bindingIconStyles}
             style={{
-              backgroundColor: `${data[key]?.value !== null
-                ? theme.hv.palette.semantic.sema7
-                : theme.hv.palette.accent.acce7
-                }`,
+              backgroundColor: `${
+                data[key]?.value !== null
+                  ? theme.hv.palette.semantic.sema7
+                  : theme.hv.palette.accent.acce7
+              }`,
             }}
           >
             <HvButton icon disabled>
@@ -512,7 +571,9 @@ const FormulasDialog = (props) => {
             {data[key]?.value !== null ? (
               <HvTypography
                 variant="link"
-                className={`${classes.bindingTextStyles} ${data[key]?.value === EMPTY_VAL ? classes.bindingFontStyle : "" }`}
+                className={`${classes.bindingTextStyles} ${
+                  data[key]?.value === EMPTY_VAL ? classes.bindingFontStyle : ""
+                }`}
               >
                 <HvOverflowTooltip data={data[key]?.value} />
               </HvTypography>
@@ -524,7 +585,14 @@ const FormulasDialog = (props) => {
             )}
           </HvGrid>
           <HvGrid xs={1} className={classes.iconStyles}>
-            {validationIconDisplay && (data[key]?.formula === null ? <></> : data[key]?.errors ? <img src={ICONS.ERRORICON} /> : <img src={ICONS.CORRECTICON} />)}
+            {validationIconDisplay &&
+              (data[key]?.formula === null ? (
+                <></>
+              ) : data[key]?.errors ? (
+                <img src={ICONS.ERRORICON} />
+              ) : (
+                <img src={ICONS.CORRECTICON} />
+              ))}
           </HvGrid>
         </HvGrid>
         <HvGrid>
@@ -571,24 +639,30 @@ const FormulasDialog = (props) => {
                 {formulaVariables.length > 0 ? (
                   <div>
                     <div className={classes.variableSectionStyles}>
-                    {displayVariableInput()}
+                      {displayVariableInput()}
                     </div>
                     <div>
-                    <HvButton
-                      startIcon={<Add />}
-                      variant="secondary"
-                        className={props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:""}  
-                      disabled={props.isProjectArchived}
-                      onClick={addVariableClickHandler}
-                      id="add-variable-btn"
-                    >
-                      <HvTypography
-                        variant="body"
-                        className={classes.buttonTextStyles}
+                      <HvButton
+                        startIcon={<Add />}
+                        variant="secondary"
+                        className={
+                          props.currentNodeStatus ===
+                            taskExecutionStatus.Success ||
+                          props.currentNodeStatus === taskExecutionStatus.Failed
+                            ? classes.btnDisplayNone
+                            : ""
+                        }
+                        disabled={props.isProjectArchived}
+                        onClick={addVariableClickHandler}
+                        id="add-variable-btn"
                       >
-                        {`${t("AddVariable")}`}
-                      </HvTypography>
-                    </HvButton>
+                        <HvTypography
+                          variant="body"
+                          className={classes.buttonTextStyles}
+                        >
+                          {`${t("AddVariable")}`}
+                        </HvTypography>
+                      </HvButton>
                     </div>
                   </div>
                 ) : (
@@ -624,24 +698,35 @@ const FormulasDialog = (props) => {
                 id="clear-all-btn"
                 variant="secondary"
                 startIcon={<Close />}
-                  className={props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:""} 
-                disabled={
-                  loadingPredefinedLiplSipl ||
-                  props.isProjectArchived
+                className={
+                  props.currentNodeStatus === taskExecutionStatus.Success ||
+                  props.currentNodeStatus === taskExecutionStatus.Failed
+                    ? classes.btnDisplayNone
+                    : ""
                 }
+                disabled={loadingPredefinedLiplSipl || props.isProjectArchived}
                 onClick={clearAllClickHandler}
               >
                 {t("ClearAll")}
               </HvButton>
             </HvGrid>
             <HvGrid item xs={6} className={classes.actionBarStyles} gap="10px">
-              <HvButton id="cancel-formula-btn" variant="secondary" onClick={cancelClickHandler}>
+              <HvButton
+                id="cancel-formula-btn"
+                variant="secondary"
+                onClick={cancelClickHandler}
+              >
                 {t("CancelBtnLabel")}
               </HvButton>
               <HvButton
                 variant="secondary"
                 onClick={evaluateClickHandler}
-                    className={props.currentNodeStatus === taskExecutionStatus.Success ||props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:classes.buttonStyles}
+                className={
+                  props.currentNodeStatus === taskExecutionStatus.Success ||
+                  props.currentNodeStatus === taskExecutionStatus.Failed
+                    ? classes.btnDisplayNone
+                    : classes.buttonStyles
+                }
                 disabled={loadingPredefinedLiplSipl}
                 id="evaluate-btn"
               >
@@ -653,75 +738,77 @@ const FormulasDialog = (props) => {
                 </HvTypography>
               </HvButton>
               <HvButton
-                    className={props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus ===  taskExecutionStatus.Failed ?classes.btnDisplayNone:""} 
+                className={
+                  props.currentNodeStatus === taskExecutionStatus.Success ||
+                  props.currentNodeStatus === taskExecutionStatus.Failed
+                    ? classes.btnDisplayNone
+                    : ""
+                }
                 id="insert-values-btn"
                 onClick={submitClickHandler}
-                disabled={
-                  loadingPredefinedLiplSipl ||
-                  props.isProjectArchived
-                }
+                disabled={loadingPredefinedLiplSipl || props.isProjectArchived}
               >
                 {t("InsertValuesBtnLabel")}
               </HvButton>
             </HvGrid>
           </HvGrid>
         </HvDialogActions>
-        {openDataBindingPopup && (
-          <DataBindingView
-            parameterSelectionRule={isFormulaBinding}
-            nodes={nodesAvailableForBinding}
-            workspaceId={props.workspaceId}
-            dataBindingNodes={props.nodes}
-            setOpenDataBindingDialog={setOpenDataBindingPopup}
-            openDataBindingDialog={openDataBindingPopup}
-            title={selectedParameterName}
-            sourceNodeName={sourceNodeName}
-            setSourceNodeName={setSourceNodeName}
-            unitValue={unitValue}
-            setUnitValue={setUnitValue}
-            bindingItemData={bindingItemData}
-            setBindingItemData={setBindingItemData}
-            boundDataCallBack={boundDataCallBack}
-            inputMetaData={props.inputMetaData}
-            taskLabel={props?.taskLabel}
-          />
-        )}
-        <EditDataBindingPopup
-          anchorEl={anchorEl}
-          setAnchorEl={setAnchorEl}
-          id="popper"
-          bindingItemData={bindingItemData}
-          setOpenDataBindingDialog={setOpenDataBindingPopup}
-          path={boundedPath}
-          modelData={props.modelData}
-          handleIsDirty={() => { }}
-          inputMetaData={props.inputMetaData}
-          onEdit={onEditBindingHandler}
-          onDelete={onDeleteBindingHandler}
-        />
-        {openConfirmationDialog && (
-          <ConfirmationDialogView
-            confirmationMsg={openConfirmationDialog}
-            setConfirmationMsg={setOpenConfirmationDialog}
-            onConfirmation={() => {
-              closingBindingPopup();
-            }}
-            messageId={t("FormulaDialogClosingMessage")}
-          />
-        )}
-        {openCloseConfirmationDialog && (
-          <ConfirmationDialogView
-            confirmationMsg={openCloseConfirmationDialog}
-            setConfirmationMsg={setOpenCloseConfirmationDialog}
-            onConfirmation={() => {
-              closeFormulaDialog();
-            }}
-            messageId={t("VectorGeneratoreDirtyWarningMsg")}
-          />
-        )}
       </HvDialog>
+      {openDataBindingPopup && (
+        <DataBindingView
+          parameterSelectionRule={isFormulaBinding}
+          nodes={nodesAvailableForBinding}
+          workspaceId={props.workspaceId}
+          dataBindingNodes={props.nodes}
+          setOpenDataBindingDialog={setOpenDataBindingPopup}
+          openDataBindingDialog={openDataBindingPopup}
+          title={selectedParameterName}
+          sourceNodeName={sourceNodeName}
+          setSourceNodeName={setSourceNodeName}
+          unitValue={unitValue}
+          setUnitValue={setUnitValue}
+          bindingItemData={bindingItemData}
+          setBindingItemData={setBindingItemData}
+          boundDataCallBack={boundDataCallBack}
+          inputMetaData={props.inputMetaData}
+          taskLabel={props?.taskLabel}
+        />
+      )}
+      <EditDataBindingPopup
+        anchorEl={anchorEl}
+        setAnchorEl={setAnchorEl}
+        id="popper"
+        bindingItemData={bindingItemData}
+        setOpenDataBindingDialog={setOpenDataBindingPopup}
+        path={boundedPath}
+        modelData={props.modelData}
+        handleIsDirty={() => {}}
+        inputMetaData={props.inputMetaData}
+        onEdit={onEditBindingHandler}
+        onDelete={onDeleteBindingHandler}
+      />
+      {openConfirmationDialog && (
+        <ConfirmationDialogView
+          confirmationMsg={openConfirmationDialog}
+          setConfirmationMsg={setOpenConfirmationDialog}
+          onConfirmation={() => {
+            closingBindingPopup();
+          }}
+          messageId={t("FormulaDialogClosingMessage")}
+        />
+      )}
+      {openCloseConfirmationDialog && (
+        <ConfirmationDialogView
+          confirmationMsg={openCloseConfirmationDialog}
+          setConfirmationMsg={setOpenCloseConfirmationDialog}
+          onConfirmation={() => {
+            closeFormulaDialog();
+          }}
+          messageId={t("VectorGeneratoreDirtyWarningMsg")}
+        />
+      )}
     </>
   );
 };
 
-  export default React.memo(FormulasDialog);
+export default React.memo(FormulasDialog);

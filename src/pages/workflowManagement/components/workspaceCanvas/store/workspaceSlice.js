@@ -3,8 +3,13 @@ import PropTypes from "prop-types";
 import { initialStatePropTypes } from "./initialState.proptypes";
 import jsonLogic from "json-logic-js-enhanced";
 import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
-import { updateAllParameterErrors, anyParameterHasErrors, setModelPathValue, DisableAllParameters } from './store.utils';
-import { ERRORS_MESSAGES, modelKeys } from 'core/constants';
+import {
+  updateAllParameterErrors,
+  anyParameterHasErrors,
+  setModelPathValue,
+  DisableAllParameters,
+} from "./store.utils";
+import { ERRORS_MESSAGES, modelKeys } from "core/constants";
 
 const initialState = {
   shouldTriggerCalculation: false,
@@ -44,7 +49,7 @@ const initialState = {
       taskNodeStatus: "",
       OutputToggle: false,
       PreviousOutput: null,
-      OutputCopy: null
+      OutputCopy: null,
     },
     textNode: {
       fontSize: "",
@@ -109,10 +114,17 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
       state.canvas.selectedNode.Output = action.payload.out_jsonb;
       state.canvas.selectedNode.OutputCopy = action.payload.out_jsonb;
-      state.canvas.selectedNode.PreviousOutput = action.payload.prev_execution_out_jsonb;
+      state.canvas.selectedNode.PreviousOutput =
+        action.payload.prev_execution_out_jsonb;
       state.canvas.selectedNode.OutputToggle = false;
-      state.canvas.selectedNode.InputMetadata =
-        action.payload.in_metadata || { aliases : {}};
+      state.canvas.selectedNode.InputMetadata = action.payload.in_metadata || {
+        aliases: {},
+        formulas: {
+          variables: [],
+          SIPL: {},
+          LIPL: {},
+        },
+      };
       state.canvas.selectedNode.isVectorValidationRequired =
         action.payload.is_vector_validation;
     },
@@ -126,21 +138,26 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
       paramObject[valueKey][updateKey] = value;
       state.canvas.selectedNode.Input.IsInputDirty = true;
-      const hasAnyDimensionErrors = paramObject?.hasOwnProperty(modelKeys.Errors) 
-       && paramObject[modelKeys.Errors].includes(ERRORS_MESSAGES['DimensionMismatch']); 
+      const hasAnyDimensionErrors =
+        paramObject?.hasOwnProperty(modelKeys.Errors) &&
+        paramObject[modelKeys.Errors].includes(
+          ERRORS_MESSAGES["DimensionMismatch"]
+        );
       let errors = getValidationRuleErrors(
         paramObject[valueKey],
         state.canvas.selectedNode.isVectorValidationRequired
       );
-      if(hasAnyDimensionErrors){
-        errors = [...errors,ERRORS_MESSAGES['DimensionMismatch']]
+      if (hasAnyDimensionErrors) {
+        errors = [...errors, ERRORS_MESSAGES["DimensionMismatch"]];
       }
       if (errors?.length) {
         paramObject["errors"] = [...errors];
         state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = true;
       } else {
-          delete paramObject[modelKeys.Errors];
-        if(!anyParameterHasErrors(state.canvas.selectedNode.Input.Input_jsonb)){
+        delete paramObject[modelKeys.Errors];
+        if (
+          !anyParameterHasErrors(state.canvas.selectedNode.Input.Input_jsonb)
+        ) {
           state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
         }
       }
@@ -186,24 +203,48 @@ export const workspaceSlice = createSlice({
     },
     updateArresterTableData: (state, action) => {
       const { selectedRecord, general_inputs } = action.payload;
-      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(state.canvas.selectedNode.Input.Input_jsonb, 'general_inputs', general_inputs)
-      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(state.canvas.selectedNode.Input.Input_jsonb, 'inserted_values.Arrester_Table.value.value', JSON.stringify(selectedRecord))
-      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(state.canvas.selectedNode.Input.Input_jsonb, 'inserted_values.Arrester_Table.value.isEnabled', true)
-      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(state.canvas.selectedNode.Input.Input_jsonb, 'inserted_values.Arrester_Table.isArresterTable', true)
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
+        state.canvas.selectedNode.Input.Input_jsonb,
+        "general_inputs",
+        general_inputs
+      );
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
+        state.canvas.selectedNode.Input.Input_jsonb,
+        "inserted_values.Arrester_Table.value.value",
+        JSON.stringify(selectedRecord)
+      );
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
+        state.canvas.selectedNode.Input.Input_jsonb,
+        "inserted_values.Arrester_Table.value.isEnabled",
+        true
+      );
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
+        state.canvas.selectedNode.Input.Input_jsonb,
+        "inserted_values.Arrester_Table.isArresterTable",
+        true
+      );
     },
     updatedBindingValueInControlPanel: (state, action) => {
-      const { groupKey, parameterKey, valueKey, updateKey, value, metaDataKey, aliasesData } =
-        action.payload;
+      const {
+        groupKey,
+        parameterKey,
+        valueKey,
+        updateKey,
+        value,
+        metaDataKey,
+        aliasesData,
+      } = action.payload;
       const keyObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
-        valueKey
+          valueKey
         ];
       keyObject[updateKey] = value.value;
       keyObject["unit_conversion"] = value.unit_conversion;
       keyObject["isBinding"] = true;
       keyObject["isVectorGenerated"] = false;
       keyObject["isFormulaGenerated"] = false;
-      state.canvas.selectedNode.InputMetadata.aliases[metaDataKey] = aliasesData
+      state.canvas.selectedNode.InputMetadata.aliases[metaDataKey] =
+        aliasesData;
       state.canvas.selectedNode.Input.IsInputDirty = true;
     },
     removeBindingValueInControlPanel: (state, action) => {
@@ -211,7 +252,7 @@ export const workspaceSlice = createSlice({
         action.payload;
       const keyObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
-        valueKey
+          valueKey
         ];
       keyObject[updateKey] = "";
       keyObject["isBinding"] = false;
@@ -220,7 +261,9 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.IsInputDirty = true;
       delete keyObject["unit_conversion"];
       delete state.canvas.selectedNode.InputMetadata.aliases[valueToBeDeleted];
-      delete state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey]["errors"];
+      delete state.canvas.selectedNode.Input.Input_jsonb[groupKey][
+        parameterKey
+      ]["errors"];
     },
     updateFormulaVariablesInControlPanel: (state, action) => {
       for (const key in action.payload) {
@@ -240,7 +283,7 @@ export const workspaceSlice = createSlice({
         } else {
           if (
             state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][
-            "isFormulaGenerated"
+              "isFormulaGenerated"
             ]
           ) {
             state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][
@@ -261,11 +304,18 @@ export const workspaceSlice = createSlice({
           Input_jsonb: {},
         },
         Output: {},
-        InputMetadata: {},
+        InputMetadata: {
+          aliases: {},
+          formulas: {
+            variables: [],
+            SIPL: {},
+            LIPL: {},
+          },
+        },
         taskNodeStatus: "",
         OutputToggle: false,
         PreviousOutput: {},
-        OutputCopy: {}
+        OutputCopy: {},
       };
     },
     setWorkSpaceData: (state, action) => {
@@ -294,28 +344,29 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb,
         state.canvas.selectedNode.isVectorValidationRequired
       );
-      state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = hasAnyError;
+      state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
+        hasAnyError;
       if (!hasAnyError) {
         state.shouldTriggerCalculation = true;
       }
     },
     resetCalculationTrigger: (state, action) => {
-      state.shouldTriggerCalculation = false
+      state.shouldTriggerCalculation = false;
     },
     updateSelectedNodeInputDetails: (state, action) => {
       state.canvas.selectedNode.Input.Input_jsonb = action.payload;
     },
     updateToggleView: (state, action) => {
-      state.canvas.selectedNode.OutputToggle = action.payload
-      if(action.payload){
-        state.canvas.selectedNode.Output = state.canvas.selectedNode.PreviousOutput
+      state.canvas.selectedNode.OutputToggle = action.payload;
+      if (action.payload) {
+        state.canvas.selectedNode.Output =
+          state.canvas.selectedNode.PreviousOutput;
       } else {
-        state.canvas.selectedNode.Output = state.canvas.selectedNode.OutputCopy
+        state.canvas.selectedNode.Output = state.canvas.selectedNode.OutputCopy;
       }
-    }
+    },
   },
 });
-
 
 export const {
   loadProjectDetails,
@@ -332,7 +383,7 @@ export const {
   resetCalculationTrigger,
   updateSelectedNodeInputDetails,
   updateArresterTableData,
-  updateToggleView
+  updateToggleView,
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
