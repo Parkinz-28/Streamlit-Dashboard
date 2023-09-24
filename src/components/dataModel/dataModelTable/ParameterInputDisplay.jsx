@@ -22,6 +22,7 @@ import {
   OUTPUT,
   STRING,
   UC,
+  FLOAT,
 } from "core/constants";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
@@ -41,6 +42,8 @@ import DataBindingView from "../dataBinding/DataBindingView";
 import useParameterInputDisplay from "./useParameterInputDisplay";
 import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";
 import EditTextModelPopUp from "./EditTextModelPopUp";
+import { replaceNulltoItalic } from "core/utilities/dataModelUtilities";
+import { sanitize } from 'dompurify';
 
 function ParameterInputDisplay(props) {
   const styling = useStyles();
@@ -76,7 +79,9 @@ function ParameterInputDisplay(props) {
     sourceNodeName,
     setSourceNodeName,
     handleBindNavigation,
-    keyDownHandler
+    keyDownHandler,
+    boundedPathValue,
+    formulaExpressionValues
   } = useParameterInputDisplay(props);
 
   return (
@@ -84,22 +89,22 @@ function ParameterInputDisplay(props) {
       {parameterDetails?.value?.ui_type === "Textbox" && (
         <>
           {!hasBinding(parameterDetails) ||
-          parameterDetails?.valueKey === UC ||
-          (parameterDetails?.valueKey === CCOV &&
-            parameterDetails?.value?.isBinding) ? (
+            parameterDetails?.valueKey === UC ||
+            (parameterDetails?.valueKey === CCOV &&
+              parameterDetails?.value?.isBinding) ? (
             <div
               id="bindingInDataModel"
               className={
                 isAggregatorPanel
                   ? styling.bindingBtnBorder
-                  : parameterDetails?.groupKey === t("GENERAL_INPUTS") &&
+                  : (props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) &&
                     AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)
-                  ? styling.textboxDropdownArrester
-                  : styling.bindingBtn
+                    ? styling.textboxDropdownArrester
+                    : styling.bindingBtn
               }
             >
               {(parameterDetails?.isArresterTable ||
-                parameterDetails?.groupKey === t("GENERAL_INPUTS")) &&
+                props?.groupKey === t("GENERAL_INPUTS")) &&
               AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? (
                 <HvButton
                   id={props.parameterKey + "-button1"}
@@ -107,10 +112,9 @@ function ParameterInputDisplay(props) {
                   groupKey
                   className={`${
                     parameterDetails?.isArresterTable ||
-                    parameterDetails?.groupKey === t("GENERAL_INPUTS")
-                      ? // && (!isexcutionSuccessorFailed ||
-                        //   !currentExecutingStatus)
-                        styling.tableIconStyle
+                    props?.groupKey === t("GENERAL_INPUTS")
+                      ?
+                      styling.tableIconStyle
                       : styling.tableIconDisabledStyle
                   }`}
                   startIcon={<img src={ICONS.BLUEARRESTERTABLE} />}
@@ -138,8 +142,8 @@ function ParameterInputDisplay(props) {
                     (parameterDetails?.value !== null &&
                       (parameterDetails?.value?.value_type === STRING ||
                         !parameterDetails?.value?.isEnabled))
-                    ? styling.opacityClass
-                    : ""
+                      ? styling.opacityClass
+                      : ""
                     }`}
                   startIcon={<img src={ICONS.BIND} />}
                   // disabled={
@@ -160,9 +164,9 @@ function ParameterInputDisplay(props) {
               <HvTooltip
                 title={
                   parameterDetails?.value?.value?.toString()?.length >
-                  MIN_CHAR_INPUT_LIMIT_DMT ? (
+                    MIN_CHAR_INPUT_LIMIT_DMT ? (
                     parameterDetails?.value?.value == null ||
-                    parameterDetails?.value?.value == "" ? (
+                      parameterDetails?.value?.value == "" ? (
                       ""
                     ) : parameterDetails.value.value_type === OBJECT ? (
                       <HvTypography>
@@ -171,7 +175,7 @@ function ParameterInputDisplay(props) {
                     ) : (
                       <div className={styling.tooltipStyling}>
                         <HvTypography>
-                          {/* {handleOutputValues(parameterDetails?.value?.value)} */}
+                          {tempText}
                         </HvTypography>
                       </div>
                     )
@@ -184,7 +188,7 @@ function ParameterInputDisplay(props) {
                   <HvInput
                     id={props.parameterKey + "-input1"}
                     // ref={inputRef}
-                    disabled={!parameterDetails?.value?.isEnabled}
+                    disabled={props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
                     // disabled={
                     //   currentExecutingStatus || props.isProjectArchived
                     //     ? true
@@ -198,9 +202,10 @@ function ParameterInputDisplay(props) {
                     //       !parameter?.value?.isEnabled
                     // }
                     value={tempText}
-                    className={styling.modelInputStyle}
+                    className={`${styling.modelInputStyle} ${(props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)? styling.tableStyle : ""}`}
                     disableClear={true}
                     onChange={(e) => setTempText(e.target.value)}
+                    readOnly={(props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)}
                     // readOnly={
                     //     isexcutionSuccessorFailed ||
                     //     ((parameter?.isArresterTable ||
@@ -225,12 +230,12 @@ function ParameterInputDisplay(props) {
                       // !props.isIntregrator && (
                       <DropRightXS
                         className={styling.inputEditIconStyle}
-                        onClick={()=>{setShowTextModel(true)}}
+                        onClick={() => { setShowTextModel(true) }}
                       />
                     }
                     onKeyDown={(event) => {
                       if (event.key === ARROWDOWN || event.key === ARROWUP)
-                        keyDownHandler(event, parameterDetails);
+                        keyDownHandler(event, props?.parameterKey, props?.groupKey);
                     }}
                   />
                 </div>
@@ -248,14 +253,14 @@ function ParameterInputDisplay(props) {
               {
                 <HvTooltip
                   className={`${styling.bindingBtnStyle}`}
-                  // title={
-                  //   boundedPathValue(parameterDetails)?.toString()?.length >
-                  //     MIN_CHAR_INPUT_LIMIT_DMT ? (
-                  //     <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{ __html: sanitize(replaceNulltoItalic(boundedPathValue(parameterDetails))) }} />
-                  //   ) : (
-                  //     ""
-                  //   )
-                  // }
+                  title={
+                    boundedPathValue(parameterDetails)?.toString()?.length >
+                      MIN_CHAR_INPUT_LIMIT_DMT ? (
+                      <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{ __html: sanitize(replaceNulltoItalic(boundedPathValue(parameterDetails))) }} />
+                    ) : (
+                      ""
+                    )
+                  }
                 >
                   <HvTypography
                     variant="link"
@@ -277,16 +282,16 @@ function ParameterInputDisplay(props) {
                 </HvTooltip>
               }
               <HvTooltip
-              title={
-                boundedValue(parameterDetails)?.toString()?.length >
-                  MIN_CHAR_INPUT_LIMIT_DMT ? (
-                  <HvTypography className={styling.tooltipStyle}>
-                    {boundedValue(parameterDetails)}
-                  </HvTypography>
-                ) : (
-                  ""
-                )
-              }
+                title={
+                  boundedValue(parameterDetails)?.toString()?.length >
+                    MIN_CHAR_INPUT_LIMIT_DMT ? (
+                    <HvTypography className={styling.tooltipStyle}>
+                      {boundedValue(parameterDetails)}
+                    </HvTypography>
+                  ) : (
+                    ""
+                  )
+                }
               >
                 <HvTypography
                   variant="link"
@@ -294,15 +299,14 @@ function ParameterInputDisplay(props) {
                     parameterDetails?.errors?.length
                       ? styling.inputLinkStyle
                       : styling.bindingStyle,
-                  ]} ${
-                    boundedValue(parameterDetails) === EMPTY_VAL &&
+                  ]} ${boundedValue(parameterDetails) === EMPTY_VAL &&
                     !isAggregatorPanel
-                      ? styling.fontItalicStyle
-                      : boundedValue(parameterDetails) === EMPTY_VAL &&
-                        isAggregatorPanel
+                    ? styling.fontItalicStyle
+                    : boundedValue(parameterDetails) === EMPTY_VAL &&
+                      isAggregatorPanel
                       ? styling.fontAggItalicStyle
                       : ""
-                  }`}
+                    }`}
                 >
                   <HvOverflowTooltip
                     open={false}
@@ -316,12 +320,12 @@ function ParameterInputDisplay(props) {
               <HvBadge
                 id="bindingAmpersandBtn"
                 category="ghost"
-                // className={
-                //   props.isProjectArchived
-                //     ? styling.vectoriconArchiveStyle
-                //     : `${parameter?.value_type !== FLOAT ? "" : ""} ${styling.vectoriconStyle
-                //     }`
-                // }
+                className={
+                  props.isProjectArchived
+                    ? styling.vectoriconArchiveStyle
+                    : `${parameterDetails?.value_type !== FLOAT ? "" : ""}  ${styling.vectoriconStyle
+                    }`
+                }
                 icon={
                   <img
                     src={
@@ -331,11 +335,11 @@ function ParameterInputDisplay(props) {
                     }
                   />
                 }
-                // disabled={
-                //   parameterDetails?.value_type !== FLOAT ||
-                //   isexcutionSuccessorFailed ||
-                //   props.isIntregrator
-                // }
+              // disabled={
+              //   parameterDetails?.value_type !== FLOAT ||
+              //   isexcutionSuccessorFailed ||
+              //   props.isIntregrator
+              // }
               ></HvBadge>
               <HvTooltip
                 title={
@@ -359,11 +363,11 @@ function ParameterInputDisplay(props) {
                 <div>
                   <HvInput
                     disableClear={true}
-                    // className={
-                    //   props.isProjectArchived
-                    //     ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}`
-                    //     : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`
-                    // }
+                    className={
+                      props.isProjectArchived
+                        ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}`
+                        : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`
+                    }
                     // classes={{ input: styling.outputStyle }}
                     // readOnly={
                     //   props.isIntregrator || isexcutionSuccessorFailed
@@ -394,12 +398,12 @@ function ParameterInputDisplay(props) {
             <div className={styling.bindingBackground}>
               <HvBadge
                 category="ghost"
-                // className={
-                //   props.isProjectArchived
-                //     ? styling.formulaiconArchiveStyle
-                //     : `${parameterDetails?.value_type !== FLOAT ? "" : ""} ${styling.formulaiconStyle
-                //     }`
-                // }
+                className={
+                  props.isProjectArchived
+                    ? styling.formulaiconArchiveStyle
+                    : `${parameterDetails?.value_type !== FLOAT ? "" : ""} ${styling.formulaiconStyle
+                    }`
+                }
                 icon={
                   <img
                     src={
@@ -409,21 +413,21 @@ function ParameterInputDisplay(props) {
                     }
                   />
                 }
-                // disabled={
-                //   parameterDetails?.value_type !== FLOAT ||
-                //   isexcutionSuccessorFailed ||
-                //   props.isIntregrator
-                // }
+              // disabled={
+              //   parameterDetails?.value_type !== FLOAT ||
+              //   isexcutionSuccessorFailed ||
+              //   props.isIntregrator
+              // }
               ></HvBadge>
               <HvTypography
                 variant="link"
-                // className={`${styling.bindingStyle} ${formulaExpressionValues[parameter?.displayName]?.value === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
+                className={`${styling.bindingStyle} ${formulaExpressionValues[parameterDetails?.displayName]?.value === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
               >
-                {/* <HvOverflowTooltip
-                      data={
-                        formulaExpressionValues[parameterDetails?.displayName]?.value
-                      }
-                    /> */}
+                <HvOverflowTooltip
+                  data={
+                    formulaExpressionValues[parameterDetails?.displayName]?.value
+                  }
+                />
               </HvTypography>
             </div>
           )}

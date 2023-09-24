@@ -2,7 +2,7 @@ import { HvDropdown } from "@hitachivantara/uikit-react-core";
 import { updateControlPanelValues } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import React from "react";
 import { useDispatch } from "react-redux";
-
+import useStyles from './styles';
 function DropDownControl(props) {
   const {
     groupKey,
@@ -12,14 +12,15 @@ function DropDownControl(props) {
     dropDownOptions,
   } = props;
   const dispatch = useDispatch();
-
+  const styling = useStyles();
   return (
     <HvDropdown
       id={parameterKey + "-dropdown1"}
       singleSelectionToggle={false}
       // disabled={!parameterDetails[datDisplay]?.isEnabled}
       // readOnly={isexcutionSuccessorFailed || isIntregrator}
-      // classes={{ rootList: styling.dropdownListContainerInner }}
+
+      classes={{ rootList: styling.dropdownListContainerInner}}
       value={selectedDropDownValue}
       values={dropDownOptions?.map((option) => {
         return {

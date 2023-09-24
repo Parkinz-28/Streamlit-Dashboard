@@ -77,9 +77,8 @@ function OutputDataModelTable(props) {
             </HvGrid>
           </AccordionSummary>
           <AccordionDetails
-            className={`${styling.dataAccordionTable} ${
-              props.isIntregrator ? styling.dataAccordionTableAggInt : ""
-            }`}
+            className={`${styling.dataAccordionTable} ${props.isIntregrator ? styling.dataAccordionTableAggInt : ""
+              }`}
           >
             {parameterDisplay(groupKey)}
           </AccordionDetails>
@@ -106,18 +105,18 @@ function OutputDataModelTable(props) {
             className={styling.accordionSummaryStyle}
           >
             <div
-            // className={
-            //   props.isIntregrator
-            //     ? styling.parameterDisplaNameInt
-            //     : styling.parameterDisplayName
-            // }
-            style={{
-              flex: "auto",
-              paddingLeft:23,
-              "& .HvTypography-normalText": {
-                width: 170,
-              },
-            }}
+              // className={
+              //   props.isIntregrator
+              //     ? styling.parameterDisplaNameInt
+              //     : styling.parameterDisplayName
+              // }
+              style={{
+                flex: "auto",
+                paddingLeft: 23,
+                "& .HvTypography-normalText": {
+                  width: 170,
+                },
+              }}
             >
               <HvTooltip
                 title={
@@ -138,9 +137,9 @@ function OutputDataModelTable(props) {
               <HvTooltip
                 title={
                   parameterDetails?.value?.value?.toString()?.length >
-                  MIN_CHAR_OUTPUT_LIMIT_DMT ? (
+                    MIN_CHAR_OUTPUT_LIMIT_DMT ? (
                     <HvTypography>
-                      {/* {handleOutputValues(parameter?.value?.value)} */}
+                      {parameterDetails?.value?.value}
                     </HvTypography>
                   ) : (
                     ""
@@ -164,29 +163,28 @@ function OutputDataModelTable(props) {
                         : { input: styling.outputStyle }
                     }
                     output-toggle={props.outputToggle}
-                    // endAdornment={
-                    //   !currentExecutingStatus && (
-                    //     <DropRightXS
-                    //       className={styling.inputEditIconStyle}
-                    //       onClick={() => {
-                    //         handleEditTextClick(
-                    //           parameter,
-                    //           parameter.groupKey,
-                    //           parameter.valueKey
-                    //         );
-                    //       }}
-                    //     />
-                    //   )
-                    // }
+                  // endAdornment={
+                  //   !currentExecutingStatus && (
+                  //     <DropRightXS
+                  //       className={styling.inputEditIconStyle}
+                  //       onClick={() => {
+                  //         handleEditTextClick(
+                  //           parameter,
+                  //           parameter.groupKey,
+                  //           parameter.valueKey
+                  //         );
+                  //       }}
+                  //     />
+                  //   )
+                  // }
                   ></HvInput>
                 </div>
               </HvTooltip>
             </div>
 
             <div
-              className={`${styling.textboxUnit} ${
-                props.isIntregrator ? styling.textboxUnitAgg : ""
-              }`}
+              className={`${styling.textboxUnit} ${props.isIntregrator ? styling.textboxUnitAgg : ""
+                }`}
             >
               <HvTooltip
                 title={

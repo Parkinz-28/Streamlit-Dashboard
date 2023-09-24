@@ -62,7 +62,7 @@ function Parameter(props) {
     );
   };
 
-  console.count('Parameter (' + parameterKey + ')');
+  console.count('Parameter (' + parameterKey + groupKey+')');
   return (
     <HvGrid container spacing={0}>
       <HvGrid
@@ -114,10 +114,10 @@ function Parameter(props) {
           </div>
         ) : parameterDetails[parameterKey] &&
         parameterDetails[parameterKey]?.ui_type === "Dropdown" &&
-        (parameterDetails?.groupKey !== t("GENERAL_INPUTS") &&
-          !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) &&
-          parameterDetails?.valueKey !== CONFIG_TYPE &&
-          !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId) ? <div
+        ((groupKey !== "general_inputs" &&
+          !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)) &&
+          (parameterDetails?.valueKey !== CONFIG_TYPE &&
+          !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId)) ? <div
             className={
               (!("guiunit" in parameterDetails) &&
                 !("value" in parameterDetails)) ||
@@ -129,14 +129,27 @@ function Parameter(props) {
           >
             <DropDownControl groupKey={groupKey} parameterKey={parameterKey} valueKey={"guiunit"} selectedDropDownValue={parameterDetails["guiunit"]?.value} dropDownOptions={parameterDetails["guiunit"]?.options} />
           </div>  : (
-          <div>
+          <div
+          className={
+            !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
+              ? styling.configTypeDropdownMCPCreep
+              : styling.textboxDropdownArrester
+          }
+          >
             <HvButton
               id={parameterKey + "-blueHighlightButton1"}
               category="ghost"
               readOnly={false}
               disabled={false}
               focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-            ></HvButton>
+              className={groupKey === t("GENERAL_INPUTS") &&
+                AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
+                ? styling.tableIconStyle
+                : ""
+                }
+                startIcon={groupKey === t("GENERAL_INPUTS") &&
+                AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && <img src={ICONS.BLUEARRESTERTABLE}></img>}>
+                </HvButton>
             <HvTypography
               id={parameterKey + "-dropdownArrester"}
               nowrap={true}
@@ -184,7 +197,7 @@ function Parameter(props) {
               </div>
             ) : (
               <div
-                className = {styling.dropdownProperty}
+                className = {groupKey === t("GENERAL_INPUTS") &&  AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)? styling.dropdownArresterProperty : styling.dropdownProperty}
               >
                 <DropDownControl groupKey={groupKey} parameterKey={parameterKey} valueKey={"guiunit"} selectedDropDownValue={parameterDetails["guiunit"]?.value} dropDownOptions={parameterDetails["guiunit"]?.options} />
               </div>

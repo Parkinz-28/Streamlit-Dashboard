@@ -638,9 +638,7 @@ const useStyles = makeStyles((theme) => ({
     tableStyle: {
       "& .HvBaseInput-root": {
         "& .HvBaseInput-inputRoot": {
-          height: 32,
           backgroundColor: theme.hv.palette.semantic.sema7,
-          borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         },
       },
     },

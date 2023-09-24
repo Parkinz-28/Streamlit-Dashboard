@@ -39,12 +39,17 @@ const useParameterInputDisplay = (props) => {
   const parameterDetails = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode.Input.Input_jsonb[
-        groupKey
+      groupKey
       ][parameterKey]
+  );
+  const inputParamDetails = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb
   );
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
   );
+  const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const dispatch = useDispatch();
 
   // States for Input
@@ -105,13 +110,12 @@ const useParameterInputDisplay = (props) => {
     const metaDataKey =
       Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0
         ? "V1"
-        : `V${
-            parseInt(
-              Object.keys(inputMetaDataDetails?.aliases)
-                ?.pop()
-                ?.replace("V", "")
-            ) + 1
-          }`;
+        : `V${parseInt(
+          Object.keys(inputMetaDataDetails?.aliases)
+            ?.pop()
+            ?.replace("V", "")
+        ) + 1
+        }`;
     const aliasesData = {
       sourceNodeId: parseInt(sourceNodeId),
       path: pathWithOutNodeLabel,
@@ -128,8 +132,8 @@ const useParameterInputDisplay = (props) => {
         operand: data?.targetUnitValue
           ? data?.targetUnitValue
           : data?.targetUnitValue === 0
-          ? 0
-          : "",
+            ? 0
+            : "",
         targetUnitValue: data?.Unit ? data?.Unit : "",
       },
     };
@@ -157,7 +161,7 @@ const useParameterInputDisplay = (props) => {
       parameter?.value !== undefined &&
       parameter?.value?.value_type !== FLOAT
     ) {
-        displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
     } else {
       setBindingItemData({});
       setSourceNodeName("");
@@ -204,6 +208,7 @@ const useParameterInputDisplay = (props) => {
   };
 
   const boundedValue = (item) => {
+
     if (item?.value?.isVectorGenerated) {
       return item?.value?.value;
     }
@@ -249,22 +254,22 @@ const useParameterInputDisplay = (props) => {
     setSearchParams({ expand: selectedNodeData?.data?.label?.toLowerCase() });
   };
 
-  const keyDownHandler = (event, selectedParam) => {
+  const keyDownHandler = (event, paramKey,groupKey) => {
     let resultParam;
-    const pathSplit = selectedParam?.path?.split('.');
+    console.log(groupKey,paramKey);
     if (event.key === ARROWDOWN) {
-      // resultParam = currentParameterDownAndUpOrder(pathSplit[0], selectedParam?.order, ASCENDING, parameter);
+      resultParam = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, ASCENDING, inputParamDetails);
       if (Object.keys(resultParam).length === 0) {
-        // resultParam = getNextUpAndDownGroupParam(pathSplit[0], ASCENDING, parameter);
+        resultParam = getNextUpAndDownGroupParam(groupKey, ASCENDING, inputParamDetails);
       }
     }
     if (event.key === ARROWUP) {
-      // resultParam = currentParameterDownAndUpOrder(pathSplit[0], selectedParam?.order, DESCENDING, parameter);
+      resultParam = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, DESCENDING, inputParamDetails);
       if (Object.keys(resultParam).length === 0) {
-        // resultParam = getNextUpAndDownGroupParam(pathSplit[0], DESCENDING, parameter);
+        resultParam = getNextUpAndDownGroupParam(groupKey, DESCENDING, inputParamDetails);
       }
     }
-    const path = resultParam?.path?.split('.');
+    const path = resultParam?.value?.path?.split('.');
     let elementId = path ? path[1] + '-input1-input' : '';
     let element = document.getElementById(elementId);
     if (element !== null) {
@@ -273,6 +278,12 @@ const useParameterInputDisplay = (props) => {
     }
   };
 
+  //get the completed bounded path
+  const boundedPathValue = (item) => {
+    const result = sourceNodePathName(item);
+    const aliaseData = getAliasesData(item?.value?.value, inputMetaDataDetails);
+    return `${result?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL} ${aliaseData?.sourceUnit})`
+  };
   return {
     tempText,
     setTempText,
@@ -302,8 +313,10 @@ const useParameterInputDisplay = (props) => {
     sourceNodeName,
     setSourceNodeName,
     handleBindNavigation,
-    keyDownHandler
+    keyDownHandler,
+    boundedPathValue,
+    formulaExpressionValues,
   };
-};
 
+};
 export default useParameterInputDisplay;

@@ -450,9 +450,7 @@ export const sortingParams = (groupParams, order) => {
 
 // this function will return the perticular group from parameters based on path
 export const getGroupParameters = (path, parameter) => {
-  const groupParams = parameter.find((data) => {
-    return data?.path === path;
-  })
+  const groupParams = parameter[path];
   return groupParams;
 }
 
@@ -485,6 +483,7 @@ export const filterSortedParams = (sortedParam, order, sortingOrder) => {
       }
     }
   }
+  console.log(filterParam);
   return filterParam;
 }
 
