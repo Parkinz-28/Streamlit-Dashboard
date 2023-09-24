@@ -15,7 +15,7 @@ const EmptyVariableInput = (props) => {
       alignItems: "center",
       display: "flex",
       flexDirection: "column",
-      height: "300px",
+      height: "260px",
     },
     imageStyles: {
       display: "flex",

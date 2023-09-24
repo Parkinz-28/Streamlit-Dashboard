@@ -219,7 +219,7 @@ const FormulasDialog = (props) => {
       backgroundColor: theme.hv.palette.accent.acce7,
     },
     variableSectionStyles: {
-      height: "268px",
+      height: "230px",
       overflowX: "hidden",
     },
     actionBarStyles: {
