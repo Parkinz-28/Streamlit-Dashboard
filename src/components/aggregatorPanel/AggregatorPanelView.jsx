@@ -340,36 +340,38 @@ const AggregatorPanelView = (props) => {
                 : classes.listContainerHeight
             }
           >
-            <DataModelTable
-              modelData={modelData.input}
-              nodes={props.nodes}
-              type={INPUT}
-              workspaceId={props.workspaceId}
-              checkError={checkError}
-              setShowError={setShowError}
-              showError={showError}
-              isProjectArchived={
-                props.isProjectArchived ||
-                status === publishType.Preliminary ||
-                status === publishType.Approved
-              }
-              executionStatus={SUCCESS}
-              publish={true}
-              setdata={setInputData}
-              setIsDirty={setIsDirty}
-              isDirty={isDirty}
-              errorCounter={errorCounter}
-              setErrorCounter={setErrorCounter}
-              dataBindingNodes={props.dataBindingNodes}
-              isVectorValidationRequired={isVectorValidationRequired}
-              setInputMetaData={setInputMetaData}
-              inputMetaData={inputMetaData}
-              validateErrors={validateErrors}
-              aggregatorPanel={true}
-              openControlPanelClick={props.openControlPanelClick}
-              setHidePopper={setHidePopper}
-              hidePopper={hidePopper}
-            />
+              <DataModelTable
+                modelData={modelData?.input}
+                input={modelData}
+                nodes={props.nodes}
+                type={INPUT}
+                workspaceId={props.workspaceId}
+                checkError={checkError}
+                setShowError={setShowError}
+                showError={showError}
+                isProjectArchived={
+                  props.isProjectArchived ||
+                  status === publishType.Preliminary ||
+                  status === publishType.Approved
+                }
+                executionStatus={SUCCESS}
+                publish={true}
+                setdata={setInputData}
+                setIsDirty={setIsDirty}
+                isDirty={isDirty}
+                errorCounter={errorCounter}
+                setErrorCounter={setErrorCounter}
+                dataBindingNodes={props.dataBindingNodes}
+                isVectorValidationRequired={isVectorValidationRequired}
+                setInputMetaData={setInputMetaData}
+                inputMetaData={inputMetaData}
+                validateErrors={validateErrors}
+                aggregatorPanel={true}
+                openControlPanelClick={props.openControlPanelClick}
+                setHidePopper={setHidePopper}
+                hidePopper={hidePopper}
+              />
+          
           </HvPanel>
           {openPublishDialog && (
             <PublishDialogView

@@ -23,6 +23,7 @@ import {
 } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { integratorStatus } from "core/enums";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { updateTaskDetails } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useAggregatorPanel = (props) => {
   const { displaySuccessSnackBar } = useSnackBarService();
@@ -79,11 +80,9 @@ const useAggregatorPanel = (props) => {
         res?.data?.get_task_instance_data?.length !== 0 &&
         res?.data?.get_task_instance_data?.length !== undefined
       ) {
-        let isVector =
-          res?.data?.get_task_instance_data[0].is_vector_validation;
-        setModelData({
-          input: res.data.get_task_instance_data[0].publish_output_jsonb,
-        });
+        let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
+        dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
+        setModelData(res.data.get_task_instance_data[0].in_jsonb);
         setShowError(false);
         setIsVectorValidationRequired(isVector);
         setInputMetaData(
@@ -222,7 +221,7 @@ const useAggregatorPanel = (props) => {
   const publishApiCall = () => {
     let metaData = formatInputMetaData(inputMetaData);
     var cleanedInputData = cleanInput(
-      JSON.parse(JSON.stringify(modelData.input))
+      JSON.parse(JSON.stringify(modelData))
     );
     saveDraft(
       {
