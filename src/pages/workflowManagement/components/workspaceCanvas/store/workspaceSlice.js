@@ -107,6 +107,14 @@ export const workspaceSlice = createSlice({
     },
     updateTaskDetails: (state, action) => {
       let newInputPayload = action.payload.in_jsonb;
+      let metaDataDetails = (action?.payload?.in_metadata && Object.keys(action?.payload?.in_metadata).length) ? action.payload.in_metadata : {
+        aliases: {},
+        formulas: {
+          variables: [],
+          SIPL: {},
+          LIPL: {},
+        },
+      }
       const shouldDisable = state.selectedProject?.projectStatus === "ARCHIVED"; // TODO: check isProjectArchieved || Executing || Queued ....
       if (shouldDisable) {
         newInputPayload = DisableAllParameters(action.payload.in_jsonb);
@@ -117,14 +125,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.PreviousOutput =
         action.payload.prev_execution_out_jsonb;
       state.canvas.selectedNode.OutputToggle = false;
-      state.canvas.selectedNode.InputMetadata = action.payload.in_metadata || {
-        aliases: {},
-        formulas: {
-          variables: [],
-          SIPL: {},
-          LIPL: {},
-        },
-      };
+      state.canvas.selectedNode.InputMetadata = metaDataDetails;
       state.canvas.selectedNode.isVectorValidationRequired =
         action.payload.is_vector_validation;
     },
@@ -266,8 +267,10 @@ export const workspaceSlice = createSlice({
       ]["errors"];
     },
     updateFormulaVariablesInControlPanel: (state, action) => {
-      for (const key in action.payload) {
-        if (action.payload[key].formula !== null) {
+      const { formulaExpressions, formulaVariables, aliasesData } = action.payload;
+      console.log(formulaExpressions, formulaVariables, aliasesData)
+      for (const key in formulaExpressions) {
+        if ("formula" in formulaExpressions[key] && formulaExpressions[key].formula !== null) {
           state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][
             "isBinding"
           ] = false;
@@ -279,7 +282,7 @@ export const workspaceSlice = createSlice({
           ] = true;
           state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][
             "value"
-          ] = action.payload[key].formula;
+          ] = formulaExpressions[key].formula;
         } else {
           if (
             state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][
@@ -295,6 +298,13 @@ export const workspaceSlice = createSlice({
           }
         }
       }
+      state.canvas.selectedNode.InputMetadata.formulas = {
+        variables : formulaVariables,
+        SIPL: formulaExpressions.SIPL,
+        LIPL: formulaExpressions.LIPL
+      }
+      state.canvas.selectedNode.InputMetadata.aliases = aliasesData;
+      state.canvas.selectedNode.Input.IsInputDirty = true;
     },
     resetSelectedNode: (state, action) => {
       state.canvas.selectedNode = {

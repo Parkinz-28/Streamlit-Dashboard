@@ -97,6 +97,9 @@ const FormulasDialog = (props) => {
     handleSelectedVariableSelection,
     previousValueID,
     setShowExpanded,
+    aliasesData,
+    workSpaceId,
+    selectedTaskNodeDetails
   } = useFormulasDialog(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -417,7 +420,7 @@ const FormulasDialog = (props) => {
                   <HvTypography
                     variant="link"
                     className={`${classes.bindingTextStyles} ${
-                      resolveAlias(e.value, props.inputMetaData.aliases) ===
+                      resolveAlias(e.value, aliasesData) ===
                       EMPTY_VAL
                         ? classes.bindingFontStyle
                         : ""
@@ -425,10 +428,10 @@ const FormulasDialog = (props) => {
                   >
                     <HvOverflowTooltip
                       data={
-                        resolveAlias(e.value, props.inputMetaData.aliases) ===
+                        resolveAlias(e.value, aliasesData) ===
                         null
                           ? EMPTY_VAL
-                          : resolveAlias(e.value, props.inputMetaData.aliases)
+                          : resolveAlias(e.value, aliasesData)
                       }
                     />
                   </HvTypography>
@@ -756,22 +759,20 @@ const FormulasDialog = (props) => {
       </HvDialog>
       {openDataBindingPopup && (
         <DataBindingView
-          parameterSelectionRule={isFormulaBinding}
-          nodes={nodesAvailableForBinding}
-          workspaceId={props.workspaceId}
-          dataBindingNodes={props.nodes}
-          setOpenDataBindingDialog={setOpenDataBindingPopup}
           openDataBindingDialog={openDataBindingPopup}
-          title={selectedParameterName}
-          sourceNodeName={sourceNodeName}
-          setSourceNodeName={setSourceNodeName}
+          setOpenDataBindingDialog={setOpenDataBindingPopup}
           unitValue={unitValue}
           setUnitValue={setUnitValue}
           bindingItemData={bindingItemData}
           setBindingItemData={setBindingItemData}
+          sourceNodeName={sourceNodeName}
+          setSourceNodeName={setSourceNodeName}
+          nodes={nodesAvailableForBinding}
+          workspaceId={workSpaceId}
+          title={selectedParameterName}
+          taskLabel={selectedTaskNodeDetails?.data?.label}
           boundDataCallBack={boundDataCallBack}
-          inputMetaData={props.inputMetaData}
-          taskLabel={props?.taskLabel}
+          parameterSelectionRule={isFormulaBinding}
         />
       )}
       <EditDataBindingPopup

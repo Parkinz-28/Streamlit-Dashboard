@@ -501,10 +501,10 @@ const useComputingTaskControlPanel = (props) => {
     setShowArresterTable(false);
   }
 
-  const handleFormulaDialogResults=(formulaExpressions)=>{
+  const handleFormulaDialogResults=(formulaExpressions, formulaVariables, aliasesData)=>{
     // const inputModelDatawithFormulas = updateFormulaValues(modelData.input,formulaExpressions)
     // setModelData(JSON.parse(JSON.stringify({...modelData,input:inputModelDatawithFormulas})));
-    dispatch(updateFormulaVariablesInControlPanel(formulaExpressions))
+    dispatch(updateFormulaVariablesInControlPanel({formulaExpressions, formulaVariables, aliasesData}))
   }
 
   const displayFormulaDialogWindow = () => {
@@ -513,13 +513,13 @@ const useComputingTaskControlPanel = (props) => {
     workSpaceDetails?.Nodes?.forEach((node) => {
       if (
         AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
-          selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id
+          node?.data?.study_resource_group_id
         )
       ) {
-        const [value1,value2,...rest] = selectedTaskNodeDetails?.nodeDetails?.data?.taskName.split(SINGLE_SPACE)
+        const [value1,value2,...rest] = node?.data?.taskName.split(SINGLE_SPACE)
         const taskName = AC_DC_ARRESTOR_GROUP_IDS.includes(
-          selectedTaskNodeDetails?.nodeDetails?.data?.study_resource_group_id
-        ) ? `${value1}_${value2}` : selectedTaskNodeDetails?.nodeDetails?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
+          node?.data?.study_resource_group_id
+        ) ? `${value1}_${value2}` : node?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
         requiredDetails[taskName] = requiredDetails[taskName] ? [{...node},...requiredDetails[taskName]] : [{...node}]
       }
     });{}
