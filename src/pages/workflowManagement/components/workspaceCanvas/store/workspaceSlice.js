@@ -206,11 +206,16 @@ export const workspaceSlice = createSlice({
       }
     },
     updateArresterTableData: (state, action) => {
-      const { selectedRecord, general_inputs } = action.payload;
+      const { selectedRecord, general_inputs,sipl_and_lipl_inputs } = action.payload;
       state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
         state.canvas.selectedNode.Input.Input_jsonb,
         "general_inputs",
         general_inputs
+      );
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
+        state.canvas.selectedNode.Input.Input_jsonb,
+        "sipl_and_lipl_inputs",
+        sipl_and_lipl_inputs
       );
       state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
         state.canvas.selectedNode.Input.Input_jsonb,
@@ -227,6 +232,7 @@ export const workspaceSlice = createSlice({
         "inserted_values.Arrester_Table.isArresterTable",
         true
       );
+      //state.canvas.selectedNode.InputMetadata.aliasesData = inputMetaData?.aliasesData
     },
     updatedBindingValueInControlPanel: (state, action) => {
       const {

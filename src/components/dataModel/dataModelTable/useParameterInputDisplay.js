@@ -10,8 +10,12 @@ import {
   FLOAT,
   MMT_TASKID,
 } from "core/constants";
+import { getToken } from "core/services/authService/authService";
+import { getArresterData } from "core/services/executionService/ArresterUtils";
+import { flattenJSON, getFilterdData } from "core/utilities/arresterTableUtilities";
 import { currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "core/utilities/dataModelUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { setCurrentSharingParams, setData, setGenerateArresterData, setSelectedRecord, setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   removeBindingValueInControlPanel,
@@ -21,11 +25,14 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
+import { useMsal } from "@azure/msal-react";
+import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
 
 const useParameterInputDisplay = (props) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { displayErrorSnackBar } = useSnackBarService();
   const { t } = useTranslation();
+  const { instance } = useMsal();
   const { groupKey, parameterKey, defaultValue } = props;
   const selectedTaskNodeDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
@@ -41,6 +48,14 @@ const useParameterInputDisplay = (props) => {
       state.workspaceStore.canvas.selectedNode.Input.Input_jsonb[
       groupKey
       ][parameterKey]
+  );
+  const general_inputs = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb['general_inputs']
+  );
+  const sipl_and_lipl_inputs = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb['sipl_and_lipl_inputs']
   );
   const inputParamDetails = useSelector(
     (state) =>
@@ -61,10 +76,10 @@ const useParameterInputDisplay = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [bindingItemData, setBindingItemData] = useState({});
   const [sourceNodeName, setSourceNodeName] = useState("");
-
+  const [openArrester,setOpenArrester] = useState(false);
   // State for editModel
   const [showTextModel, setShowTextModel] = useState(false);
-
+  const [loading,setLoading] = useState(false);
   const isAggregatorPanel =
     selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[0];
   const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID;
@@ -254,6 +269,7 @@ const useParameterInputDisplay = (props) => {
     setSearchParams({ expand: selectedNodeData?.data?.label?.toLowerCase() });
   };
 
+  //control panel navigation
   const keyDownHandler = (event, paramKey,groupKey) => {
     let resultParam;
     console.log(groupKey,paramKey);
@@ -283,6 +299,45 @@ const useParameterInputDisplay = (props) => {
     const result = sourceNodePathName(item);
     const aliaseData = getAliasesData(item?.value?.value, inputMetaDataDetails);
     return `${result?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL} ${aliaseData?.sourceUnit})`
+  };
+
+  const handleArresterTableDialogPopup = () => {
+    setOpenArrester(false);
+  };
+  const generateArresterData = () => {
+    let payload = flattenJSON(general_inputs, inputMetaDataDetails?.aliases);
+    let currentSharingFilterData = [];
+    dispatch(setSelectedRecord());
+    setLoading(true);
+    getToken(instance, pythonUtilityApiRequest).then((data) => {
+      let token = data?.accessToken;
+      getArresterData(token, payload).then((response) => {
+        if (response?.data?.error) {
+          setLoading(false);
+          displayErrorSnackBar(response?.data?.error);
+        } else {
+          setLoading(false);
+          let arresterTable = response?.data;
+          getFilterdData(general_inputs, currentSharingFilterData);
+          getFilterdData(sipl_and_lipl_inputs, currentSharingFilterData);
+          dispatch(setCurrentSharingParams(currentSharingFilterData));
+          dispatch(setGenerateArresterData(arresterTable));
+          dispatch(setToggleTableArresterWindow(true));
+        }
+      });
+    });
+  }
+
+  const handleArresterBtnClick = (page) => {
+    if (page === t("Arrester_Table_First_Step")) {
+      dispatch(setToggleTableArresterWindow(false));
+    } else if (page === t("Arrester_Table_Second_Step")) {
+      generateArresterData();
+      dispatch(setToggleTableArresterWindow(true));
+    }
+    dispatch(setData({ input: inputParamDetails }));
+    // dispatch(setInitialControlPanelData({ input: JSON.parse(JSON.stringify(props?.modelData)) }));
+    setOpenArrester(true);
   };
   return {
     tempText,
@@ -316,6 +371,11 @@ const useParameterInputDisplay = (props) => {
     keyDownHandler,
     boundedPathValue,
     formulaExpressionValues,
+    handleArresterBtnClick,
+    openArrester,
+    handleArresterTableDialogPopup,
+    setSearchParams,
+    loading
   };
 
 };

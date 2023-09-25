@@ -20,7 +20,15 @@ function Group(props) {
   const displayParametersByGroup = (parameters) => {
     return parameters?.map(([parameterKey,parameter]) => {
       return (
-          <Parameter key={parameterKey} groupKey={groupKey} parameterKey={parameterKey} parameterDetails={parameter} />
+          <Parameter 
+          key={parameterKey} 
+          groupKey={groupKey} 
+          parameterKey={parameterKey} 
+          parameterDetails={parameter} 
+          taskLabel={props?.taskLabel}
+          setboundValue={props.setboundValue}
+          groupId={props?.groupId}
+          boundValue={props.boundValue} />
       );
     });
   }
@@ -33,6 +41,7 @@ function Group(props) {
     >
       <AccordionSummary
         expandIcon={<Down />}
+        tabIndex={-1}
         className={styling.accordionContainer}
       >
         <HvGrid container spacing={0}>

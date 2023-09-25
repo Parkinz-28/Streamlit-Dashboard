@@ -35,6 +35,7 @@ import useStyles from "./styles";
 import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
+  setControlPanelDirty,
   updateControlPanelValues,
   updatedBindingValueInControlPanel,
 } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
@@ -45,6 +46,7 @@ import EditTextModelPopUp from "./EditTextModelPopUp";
 import { replaceNulltoItalic } from "core/utilities/dataModelUtilities";
 import { sanitize } from 'dompurify';
 import { taskExecutionStatus } from "core/enums";
+import ArresterTable from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
 
 function ParameterInputDisplay(props) {
   const styling = useStyles();
@@ -82,7 +84,12 @@ function ParameterInputDisplay(props) {
     handleBindNavigation,
     keyDownHandler,
     boundedPathValue,
-    formulaExpressionValues
+    formulaExpressionValues,
+    handleArresterBtnClick,
+    openArrester,
+    handleArresterTableDialogPopup,
+    setSearchParams,
+    loading
   } = useParameterInputDisplay(props);
 
 const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
@@ -124,15 +131,15 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                   // disabled={
                   //   isexcutionSuccessorFailed || currentExecutingStatus
                   // }
-                  // onClick={() => {
-                  //   parameterDetails?.groupKey === t("GENERAL_INPUTS")
-                  //     ? handleArresterBtnClick(
-                  //       t("Arrester_Table_First_Step")
-                  //     )
-                  //     : handleArresterBtnClick(
-                  //       t("Arrester_Table_Second_Step")
-                  //     );
-                  // }}
+                  onClick={() => {
+                    props?.groupKey === t("GENERAL_INPUTS")
+                      ? handleArresterBtnClick(
+                        t("Arrester_Table_First_Step")
+                      )
+                      : handleArresterBtnClick(
+                        t("Arrester_Table_Second_Step")
+                      );
+                  }}
                   focusVisibleClassName={appStyles.bindingButtonShadowStyles}
                 ></HvButton>
               ) : (
@@ -206,18 +213,9 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                     value={tempText}
                     className={`${styling.modelInputStyle} ${(props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)? styling.tableStyle : ""}`}
                     disableClear={true}
-                    onChange={(e) => {setTempText(e.target.value); dispatch(
-                      updateControlPanelValues({
-                        groupKey: props.groupKey,
-                        parameterKey: props.parameterKey,
-                        valueKey: "value",
-                        updateKey: "value",
-                        value: e.target.value,
-                      })
-                    );}}
-                    readOnly={isexcutionSuccessorFailed || ((props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) 
-                      &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)) 
-                    ? true : false}
+                    onChange={(e) => {setTempText(e.target.value); 
+                      dispatch(setControlPanelDirty(true));}}
+                    readOnly={(props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)}
                     // readOnly={
                     //     isexcutionSuccessorFailed ||
                     //     ((parameter?.isArresterTable ||
@@ -499,6 +497,18 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
         onDelete={onDeleteBindingHandler}
         taskLabel={selectedTaskNodeDetails?.data?.label}
       />
+      {openArrester && (
+        <ArresterTable
+          showArresterTable={openArrester}
+          handleArresterTableDialogPopup={handleArresterTableDialogPopup}
+          isLoading={loading}
+          taskLabel={props?.taskLabel}
+          setSearchParams={setSearchParams}
+          setboundValue={() => props.setboundValue()}
+          groupId={props?.groupId}
+          boundValue={props.boundValue}
+        />
+      )}
     </>
   );
 }

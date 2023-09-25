@@ -26,6 +26,8 @@ import ParameterInputDisplay from "./ParameterInputDisplay";
 import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
 import { taskExecutionStatus } from "core/enums";
+import useParameterInputDisplay from "./useParameterInputDisplay";
+import ArresterTable from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
 
 function Parameter(props) {
   const styling = useStyles();
@@ -65,6 +67,13 @@ function Parameter(props) {
     .pop();
   const dispatch = useDispatch();
   const { t } = useTranslation();
+  const {
+    handleArresterBtnClick,
+    openArrester,
+    handleArresterTableDialogPopup,
+    setSearchParams,
+    loading
+  } = useParameterInputDisplay(props);
 
   const getToolTip = (errorMessages) => {
     return (
@@ -226,6 +235,11 @@ function Parameter(props) {
                     <img src={ICONS.BLUEARRESTERTABLE}></img>
                   )
                 }
+                onClick={() => {
+                  handleArresterBtnClick(
+                    t("Arrester_Table_First_Step")
+                  )
+                }}
               ></HvButton>
               <HvTypography
                 id={parameterKey + "-dropdownArrester"}
@@ -383,6 +397,19 @@ function Parameter(props) {
           </div>
         }
       </HvGrid>
+
+      {openArrester && (
+        <ArresterTable
+          showArresterTable={openArrester}
+          handleArresterTableDialogPopup={handleArresterTableDialogPopup}
+          isLoading={loading}
+          taskLabel={props?.taskLabel}
+          setSearchParams={setSearchParams}
+          setboundValue={() => props.setboundValue()}
+          groupId={props?.groupId}
+          boundValue={props.boundValue}
+        />
+      )}
     </HvGrid>
   );
 }
