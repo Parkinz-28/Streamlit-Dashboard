@@ -4,7 +4,7 @@ import { useDispatch } from "react-redux";
 import { updateControlPanelValues } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 function CheckBoxControl(props) {
-  const { groupKey, parameterKey, checkBoxDisplay, defaultValue } = props;
+  const { groupKey, parameterKey, checkBoxDisplay, defaultValue, currentExecutingStatus, readOnly } = props;
   const [tempCheckBox, setTempCheckBox] = useState(defaultValue);
   const dispatch = useDispatch();
   const checkBoxChange = (value) => {
@@ -24,7 +24,7 @@ function CheckBoxControl(props) {
     <HvCheckBox
       id={groupKey + parameterKey + checkBoxDisplay + "-checkbox"}
       checked={tempCheckBox}
-      disabled={false}
+      disabled={currentExecutingStatus || readOnly ? true : false}
       onChange={(e) => {
         checkBoxChange(e.target.checked);
       }}

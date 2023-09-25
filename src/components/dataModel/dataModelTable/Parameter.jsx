@@ -19,6 +19,7 @@ import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
 import ParameterInputDisplay from "./ParameterInputDisplay";
 import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
+import { taskExecutionStatus } from "core/enums";
 
 function Parameter(props) {
   const styling = useStyles();
@@ -62,7 +63,13 @@ function Parameter(props) {
     );
   };
 
-  console.count('Parameter (' + parameterKey + groupKey + ')');
+  const nodeStatus = useSelector(
+    (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
+  );
+
+  const readOnly = nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed;
+  const currentExecutingStatus = nodeStatus === taskExecutionStatus.Initiated || nodeStatus === taskExecutionStatus.Queued || nodeStatus === taskExecutionStatus.Calculating;
+  
   return (
     <HvGrid container spacing={0}>
       <HvGrid
@@ -99,7 +106,10 @@ function Parameter(props) {
               : styling.checkBoxProperty
               }`}
           >
-            <CheckBoxControl groupKey={groupKey} parameterKey={parameterKey} checkBoxDisplay={checkBoxDisplay} defaultValue={parameterDetails[checkBoxDisplay]?.value}></CheckBoxControl>
+            <CheckBoxControl groupKey={groupKey} parameterKey={parameterKey} checkBoxDisplay={checkBoxDisplay}
+             defaultValue={parameterDetails[checkBoxDisplay]?.value} currentExecutingStatus={currentExecutingStatus}
+             readOnly={readOnly}>
+             </CheckBoxControl>
           </div>
         )}
         {datDisplay ? (
@@ -110,25 +120,30 @@ function Parameter(props) {
                 : styling.dropdownProperty
             }
           >
-            <DropDownControl groupKey={groupKey} parameterKey={parameterKey} valueKey={datDisplay} selectedDropDownValue={parameterDetails[datDisplay]?.value} dropDownOptions={parameterDetails[datDisplay]?.options} />
+            <DropDownControl groupKey={groupKey} parameterKey={parameterKey} valueKey={datDisplay}
+              selectedDropDownValue={parameterDetails[datDisplay]?.value}
+              dropDownOptions={parameterDetails[datDisplay]?.options}  readOnly={readOnly}
+              currentExecutingStatus={currentExecutingStatus} isEnabled={parameterDetails[datDisplay]?.isEnabled} />
           </div>
         ) : parameterDetails[parameterKey] &&
         parameterDetails[parameterKey]?.ui_type === "Dropdown" &&
         ((groupKey !== "general_inputs" &&
           !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)) &&
           (parameterDetails?.valueKey !== CONFIG_TYPE &&
-            !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId)) ? <div
-              className={
-                (!("guiunit" in parameterDetails) &&
-                  !("value" in parameterDetails)) ||
-                  (("guiunit" in parameterDetails) &&
-                    !("value" in parameterDetails))
-                  ? styling.singleDropDown
-                  : styling.dropdownProperty
-              }
-            >
-          <DropDownControl groupKey={groupKey} parameterKey={parameterKey} valueKey={parameterKey} selectedDropDownValue={parameterDetails[parameterKey]?.value} dropDownOptions={parameterDetails[parameterKey]?.options} />
-        </div> : (
+          !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId)) ? <div
+            className={
+              (!("guiunit" in parameterDetails) &&
+                !("value" in parameterDetails)) ||
+                (("guiunit" in parameterDetails) &&
+                  !("value" in parameterDetails))
+                ? styling.singleDropDown
+                : styling.dropdownProperty
+            }
+          >
+            <DropDownControl groupKey={groupKey} parameterKey={parameterKey} valueKey={"guiunit"} selectedDropDownValue={parameterDetails["guiunit"]?.value}
+             dropDownOptions={parameterDetails["guiunit"]?.options} readOnly={readOnly}
+             currentExecutingStatus={currentExecutingStatus} />
+          </div>  : (
           <div
             className={
               !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
@@ -162,7 +177,7 @@ function Parameter(props) {
                 : parameterDetails[parameterKey]?.value}
             </HvTypography>
           </div>))}
-        <ParameterInputDisplay groupKey={groupKey} parameterKey={parameterKey} defaultValue={InputValue} />
+        <ParameterInputDisplay groupKey={groupKey} parameterKey={parameterKey} defaultValue={InputValue} nodeStatus={nodeStatus} />
         {("guiunit" in parameterDetails) &&
           ("value" in parameterDetails) ? (
           <div>
@@ -199,7 +214,12 @@ function Parameter(props) {
               <div
                 className={groupKey === t("GENERAL_INPUTS") && AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) ? styling.dropdownArresterProperty : styling.dropdownProperty}
               >
-                <DropDownControl groupKey={groupKey} parameterKey={parameterKey} valueKey={"guiunit"} selectedDropDownValue={parameterDetails["guiunit"]?.value} dropDownOptions={parameterDetails["guiunit"]?.options} />
+                <DropDownControl groupKey={groupKey} parameterKey={parameterKey} valueKey={"guiunit"}
+                 selectedDropDownValue={parameterDetails["guiunit"]?.value}
+                  dropDownOptions={parameterDetails["guiunit"]?.options}
+                  readOnly={readOnly}
+                  currentExecutingStatus={currentExecutingStatus}
+                 />
               </div>
             )}
           </div>

@@ -10,6 +10,9 @@ function DropDownControl(props) {
     valueKey,
     selectedDropDownValue,
     dropDownOptions,
+    readOnly,
+    isEnabled,
+    currentExecutingStatus
   } = props;
   const dispatch = useDispatch();
   const styling = useStyles();
@@ -17,8 +20,8 @@ function DropDownControl(props) {
     <HvDropdown
       id={parameterKey + "-dropdown1"}
       singleSelectionToggle={false}
-      // disabled={!parameterDetails[datDisplay]?.isEnabled}
-      // readOnly={isexcutionSuccessorFailed || isIntregrator}
+      disabled={currentExecutingStatus ? true : isEnabled}
+      readOnly={readOnly}
 
       classes={{ rootList: styling.dropdownListContainerInner}}
       value={selectedDropDownValue}

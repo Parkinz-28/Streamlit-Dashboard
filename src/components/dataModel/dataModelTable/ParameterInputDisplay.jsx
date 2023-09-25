@@ -44,6 +44,7 @@ import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";
 import EditTextModelPopUp from "./EditTextModelPopUp";
 import { replaceNulltoItalic } from "core/utilities/dataModelUtilities";
 import { sanitize } from 'dompurify';
+import { taskExecutionStatus } from "core/enums";
 
 function ParameterInputDisplay(props) {
   const styling = useStyles();
@@ -84,6 +85,8 @@ function ParameterInputDisplay(props) {
     formulaExpressionValues
   } = useParameterInputDisplay(props);
 
+const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
+const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
   return (
     <>
       {parameterDetails?.value?.ui_type === "Textbox" && (
@@ -137,8 +140,8 @@ function ParameterInputDisplay(props) {
                   id={props.parameterKey + "-button1"}
                   category="ghost"
                   className={`${
-                    // currentExecutingStatus ||
-                    // props.isProjectArchived ||
+                    currentExecutingStatus ||
+                    props.isProjectArchived ||
                     (parameterDetails?.value !== null &&
                       (parameterDetails?.value?.value_type === STRING ||
                         !parameterDetails?.value?.isEnabled))
@@ -146,15 +149,14 @@ function ParameterInputDisplay(props) {
                       : ""
                     }`}
                   startIcon={<img src={ICONS.BIND} />}
-                  // disabled={
-                  //   currentExecutingStatus ||
-                  //   props.isProjectArchived ||
-                  //   props.isIntregrator ||
-                  //   (parameter?.value !== null &&
-                  //     (parameter?.value?.value_type === STRING ||
-                  //       !parameter?.value?.isEnabled)) ||
-                  //   isexcutionSuccessorFailed
-                  // }
+                  disabled={
+                    currentExecutingStatus ||
+                    props.isProjectArchived ||
+                    (parameterDetails?.value !== null &&
+                      (parameterDetails?.value?.value_type === STRING ||
+                        !parameterDetails?.value?.isEnabled)) ||
+                    isexcutionSuccessorFailed
+                  }
                   onClick={() => {
                     handleBinidngBtnClick(parameterDetails);
                   }}
@@ -188,7 +190,7 @@ function ParameterInputDisplay(props) {
                   <HvInput
                     id={props.parameterKey + "-input1"}
                     // ref={inputRef}
-                    disabled={props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
+                    disabled={currentExecutingStatus ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
                     // disabled={
                     //   currentExecutingStatus || props.isProjectArchived
                     //     ? true
@@ -213,7 +215,9 @@ function ParameterInputDisplay(props) {
                         value: e.target.value,
                       })
                     );}}
-                    readOnly={(props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)}
+                    readOnly={isexcutionSuccessorFailed || ((props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) 
+                      &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)) 
+                    ? true : false}
                     // readOnly={
                     //     isexcutionSuccessorFailed ||
                     //     ((parameter?.isArresterTable ||
