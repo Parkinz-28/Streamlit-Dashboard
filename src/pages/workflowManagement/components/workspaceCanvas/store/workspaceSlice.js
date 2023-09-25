@@ -9,7 +9,7 @@ import {
   setModelPathValue,
   DisableAllParameters,
 } from "./store.utils";
-import { ERRORS_MESSAGES, modelKeys } from "core/constants";
+import { DEFAULTVECTORTABNAME, ERRORS_MESSAGES, modelKeys } from "core/constants";
 
 const initialState = {
   shouldTriggerCalculation: false,
@@ -109,6 +109,9 @@ export const workspaceSlice = createSlice({
       let newInputPayload = action.payload.in_jsonb;
       let metaDataDetails = (action?.payload?.in_metadata && Object.keys(action?.payload?.in_metadata).length) ? action.payload.in_metadata : {
         aliases: {},
+        vectorGeneratorSource : {
+          [DEFAULTVECTORTABNAME] : { }
+        },
         formulas: {
           variables: [],
           SIPL: {},
@@ -316,6 +319,9 @@ export const workspaceSlice = createSlice({
         Output: {},
         InputMetadata: {
           aliases: {},
+          vectorGeneratorSource : {
+            [DEFAULTVECTORTABNAME] : { }
+          },
           formulas: {
             variables: [],
             SIPL: {},
@@ -375,6 +381,12 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Output = state.canvas.selectedNode.OutputCopy;
       }
     },
+    updateVectorDetailsInInput: (state, action) => {
+      const { input , inputMetaData } = action.payload
+      state.canvas.selectedNode.Input.Input_jsonb = input;
+      state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases;
+      state.canvas.selectedNode.InputMetadata.vectorGeneratorSource = inputMetaData.vectorGeneratorSource
+    },
   },
 });
 
@@ -394,6 +406,7 @@ export const {
   updateSelectedNodeInputDetails,
   updateArresterTableData,
   updateToggleView,
+  updateVectorDetailsInInput
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

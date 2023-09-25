@@ -20,7 +20,7 @@ import { setPropValue } from "core/utilities/dataModelUtilities";
 import { displayFormulaIcon } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { arresterTaskIdExists, getFilterdData } from "core/utilities/arresterTableUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { updateTaskDetails, updateSelectedNodeInputDetails, updateFormulaVariablesInControlPanel, resetSelectedNode } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateTaskDetails, updateSelectedNodeInputDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 
 const useComputingTaskControlPanel = (props) => {
@@ -337,10 +337,10 @@ const useComputingTaskControlPanel = (props) => {
     setPanelToggle(event);
   }
 
-  const handleVectorResults = (vectorGeneratorSource) => {
+  const handleVectorResults = (vectorGeneratorSource, metaData) => {
     const inputModelDatawithVectors = updateParameterValues(modelData.input, vectorGeneratorSource)
     setModelData(JSON.parse(JSON.stringify({ ...modelData, input: inputModelDatawithVectors })));
-    dispatch(updateSelectedNodeInputDetails(inputModelDatawithVectors))
+    dispatch(updateVectorDetailsInInput({input: inputModelDatawithVectors, inputMetaData: metaData}))
   }
   /**
      * To Open the MinMax Dialog on Add Parameters click
