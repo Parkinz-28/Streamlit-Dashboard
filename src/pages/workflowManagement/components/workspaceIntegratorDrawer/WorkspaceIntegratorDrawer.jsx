@@ -235,6 +235,7 @@ const WorkspaceIntegratorDrawer = (props) => {
               ) : (
                 <DataModelTable
                   modelData={modelData.input}
+                  input={modelData}
                   type={INPUT}
                   isIntregrator={true}
                   setInputMetaData={setInputMetaData}

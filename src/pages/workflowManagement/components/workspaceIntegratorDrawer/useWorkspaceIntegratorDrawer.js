@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useSelector } from 'react-redux';
+import { useSelector,useDispatch } from 'react-redux';
 import { useLazyQuery, useMutation } from "@apollo/client";
 
 import { GET_INTEGRATOR_DATA, GET_SPECIFIC_INTEGRATOR } from "core/services/dataService/workSpace/queries";
 import { COPY_DATA_MASTER_TO_LOCAL } from "core/services/dataService/workSpace/mutations";
+import { updateTaskDetails } from "../workspaceCanvas/store/workspaceSlice";
 
 const useWorkspaceIntegratorDrawer = (props) => {
   const [getSpecificIntData, { loading: specificIntDataLoading }] = useLazyQuery(GET_SPECIFIC_INTEGRATOR, { fetchPolicy: 'no-cache' });
@@ -19,6 +20,9 @@ const useWorkspaceIntegratorDrawer = (props) => {
   const [specificIntDetails, setSpecificIntDetails] = useState({});
   const [openNewDataDialog, setNewDataDialog] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+
+
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if(props.openIntregtorDrawer){
@@ -42,7 +46,8 @@ const useWorkspaceIntegratorDrawer = (props) => {
           fetchPolicy: 'network-only'
         }).then((res) => {
           if (res?.data?.get_integrator_instance_data?.length !== 0 && res?.data?.get_integrator_instance_data?.length !== undefined) {
-            setModelData({ "input": res?.data?.get_integrator_instance_data[0]?.pulled_jsonb });
+            dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res?.data?.get_integrator_instance_data[0]))))
+            setModelData(res?.data?.get_integrator_instance_data[0]?.in_jsonb);
             setInputMetaData(res?.data?.get_integrator_instance_data[0]?.pulled_metadata || {});
             setSpecificIntDetails({
               study_name: res?.data?.get_integrator_instance_data[0]?.source_study_name,
