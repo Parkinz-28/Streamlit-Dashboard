@@ -20,7 +20,7 @@ import { setPropValue } from "core/utilities/dataModelUtilities";
 import { displayFormulaIcon } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { arresterTaskIdExists, getFilterdData } from "core/utilities/arresterTableUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { updateTaskDetails, updateSelectedNodeInputDetails, updateFormulaVariablesInControlPanel, resetSelectedNode } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateTaskDetails, updateSelectedNodeInputDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 
 const useComputingTaskControlPanel = (props) => {
@@ -67,7 +67,7 @@ const useComputingTaskControlPanel = (props) => {
   const [requiredVariableDetails, setRequiredVariableDetails] = useState({});
   const [boundValue, setboundValue] = useState({});
   const dispatch = useDispatch();
-  const nodeStatus = useSelector((store) => store.workSpaceSaveInfo.nodeStatus);
+  const nodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
@@ -89,6 +89,7 @@ const useComputingTaskControlPanel = (props) => {
   const currentStatus = useSelector(
     (store) => store.arresterTableStore.currentStatus
   );
+  const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode.InputMetadata);
   const [selectedNodeResponse,setSelectedNodeResponse]=useState(null);
 
   let currentSharingFilterData = [];
@@ -133,23 +134,23 @@ const useComputingTaskControlPanel = (props) => {
   }, [props.getTaskNodeStatus]);
 
   useEffect(() => {
-    if(inputMetaData !== {} && isOtherEquipmentsOrPhVoltageTask){
+    if(inputMetaDataDetails !== {} && isOtherEquipmentsOrPhVoltageTask){
       dispatch(resetSiplLiplValues());
-      let aliasesData = inputMetaData?.aliases
-        ? Object.entries(inputMetaData?.aliases).reduce(
+      let aliasesData = inputMetaDataDetails?.aliases
+        ? Object.entries(inputMetaDataDetails?.aliases).reduce(
             (prev, curr) => ({ ...prev, [curr[0]]: curr[1].sourceValue }),
             {}
           )
         : {};
-      let variablesData = inputMetaData?.formulas?.variables ? inputMetaData?.formulas?.variables.reduce(
+      let variablesData = inputMetaDataDetails?.formulas?.variables ? inputMetaDataDetails?.formulas?.variables.reduce(
         (prev, curr) => ({
           ...prev,
           [curr.name]: curr.value,
         }),
         {}
       ) : {};
-      const siplValue = inputMetaData?.formulas?.[SIPL]?.formula !== null ? {[SIPL]: inputMetaData?.formulas?.[SIPL]} : {}
-      const liplValue = inputMetaData?.formulas?.[LIPL]?.formula !== null ? {[LIPL]: inputMetaData?.formulas?.[LIPL]} : {}
+      const siplValue = inputMetaDataDetails?.formulas?.[SIPL]?.formula !== null ? {[SIPL]: inputMetaDataDetails?.formulas?.[SIPL]} : {}
+      const liplValue = inputMetaDataDetails?.formulas?.[LIPL]?.formula !== null ? {[LIPL]: inputMetaDataDetails?.formulas?.[LIPL]} : {}
       const payload = {
         alias: aliasesData,
         variables: variablesData,
@@ -173,7 +174,7 @@ const useComputingTaskControlPanel = (props) => {
           })
       });
     }
-  }, [inputMetaData?.formulas, showFormulaDialog, openSaveConfirmation, modelData]);
+  }, [inputMetaDataDetails?.formulas, showFormulaDialog, openSaveConfirmation, modelData]);
 
   /**
    * Get Task Details for initial and well when status is success
@@ -313,7 +314,19 @@ const useComputingTaskControlPanel = (props) => {
     }
 
     setModelData(JSON.parse(JSON.stringify({ "input": input, "output": output })));
-    setInputMetaData(responseData?.in_metadata || {});
+    setInputMetaData(
+      responseData?.in_metadata || {
+        aliases: {},
+        vectorGeneratorSource: {
+          [DEFAULTVECTORTABNAME]: {},
+        },
+        formulas: {
+          variables: [],
+          SIPL: {},
+          LIPL: {},
+        },
+      }
+    );
     setShowError(false);
     setExecutionStatus(responseData?.current_status);
     setPreveseResponceData(responseData?.prev_execution_out_jsonb)
@@ -337,10 +350,10 @@ const useComputingTaskControlPanel = (props) => {
     setPanelToggle(event);
   }
 
-  const handleVectorResults = (vectorGeneratorSource) => {
+  const handleVectorResults = (vectorGeneratorSource, metaData) => {
     const inputModelDatawithVectors = updateParameterValues(modelData.input, vectorGeneratorSource)
     setModelData(JSON.parse(JSON.stringify({ ...modelData, input: inputModelDatawithVectors })));
-    dispatch(updateSelectedNodeInputDetails(inputModelDatawithVectors))
+    dispatch(updateVectorDetailsInInput({input: inputModelDatawithVectors, inputMetaData: metaData}))
   }
   /**
      * To Open the MinMax Dialog on Add Parameters click

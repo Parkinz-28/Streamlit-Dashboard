@@ -13,9 +13,8 @@ import { EXPORT_TO_CSV, DOWNLOAD_ASSETS } from "core/constants";
 import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "core/services/dataService/workSpace/mutations";
 import { cleanInput } from "core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
-import { setNodeExecutionStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { resetCalculationTrigger } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { resetCalculationTrigger, setNodeExecutionStatus} from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useCalculateButton = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
