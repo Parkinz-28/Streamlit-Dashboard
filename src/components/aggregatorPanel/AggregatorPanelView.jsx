@@ -243,7 +243,8 @@ const AggregatorPanelView = (props) => {
     loader,
     deviationFlag,
     workSpaceSliceInfo,
-    updateBtnClick
+    updateBtnClick,
+    setModelData
   } = useAggregatorPanel(props);
 
   const { t } = useTranslation();
@@ -356,7 +357,7 @@ const AggregatorPanelView = (props) => {
                 }
                 executionStatus={SUCCESS}
                 publish={true}
-                setdata={setInputData}
+                setdata={setModelData}
                 setIsDirty={setIsDirty}
                 isDirty={isDirty}
                 errorCounter={errorCounter}

@@ -158,7 +158,7 @@ export const GET_INTEGRATOR_DATA = gql`
 query GetIntegratorData($source_study_id:Int!,$targetworkspaceid:Int! ) {
   get_integrator_instance_data(args: {sourcestudyid: $source_study_id, targetworkspaceid: $targetworkspaceid}) {
     current_status
-    pulled_jsonb
+    in_jsonb:pulled_jsonb
     pulled_metadata
     pulled_output_status
     pulled_release_notes

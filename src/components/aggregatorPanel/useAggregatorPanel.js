@@ -50,6 +50,7 @@ const useAggregatorPanel = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const [saveDraft] = useMutation(PUBLISH_AGGREGATOR, {
     fetchPolicy: "no-cache",
   });
@@ -219,10 +220,8 @@ const useAggregatorPanel = (props) => {
   };
 
   const publishApiCall = () => {
-    let metaData = formatInputMetaData(inputMetaData);
-    var cleanedInputData = cleanInput(
-      JSON.parse(JSON.stringify(modelData))
-    );
+    let inputMetaData = formatInputMetaData(selectedTaskNodeDetails?.InputMetadata);
+    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true);
     saveDraft(
       {
         variables: {
@@ -230,7 +229,7 @@ const useAggregatorPanel = (props) => {
           studyoutputdata: cleanedInputData,
           releasenotes: releaseNotes,
           workspace_id: props.workspaceId,
-          studyoutputmetadata: metaData,
+          studyoutputmetadata: inputMetaData,
         },
       },
       {
@@ -315,6 +314,7 @@ const useAggregatorPanel = (props) => {
     loader,
     updateBtnClick,
     deviationFlag,
+    setModelData
   };
 };
 
