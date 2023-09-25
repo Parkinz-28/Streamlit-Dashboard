@@ -22,6 +22,7 @@ import {
 import ROUTECONTANT from "core/routeConstants";
 import { getSelectedGroup } from "core/utilities/misc";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { loadProjectDetails } from 'pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice';
 
 const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
@@ -264,6 +265,16 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     const selectedFirstStudy = studiesData?.study?.find((e) => (e.study_id === data?.selected_studies[0]))
     const baseURL = `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}`;
     const selectedGroup = getSelectedGroup(label);
+    dispatch(
+      loadProjectDetails({
+        projectId: data?.project_id,
+        groupName: selectedGroup,
+        studyName: selectedFirstStudy?.short_name,
+        projectName: data.project_name,
+        studies: studiesData?.study,
+        projectStatus: data?.status
+      })
+    );
     Navigate({ pathname: `${baseURL}/${selectedGroup}/${selectedFirstStudy?.short_name}` })
   };
 

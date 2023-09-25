@@ -23,6 +23,7 @@ import {
 } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { integratorStatus } from "core/enums";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { updateTaskDetails } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useAggregatorPanel = (props) => {
   const { displaySuccessSnackBar } = useSnackBarService();
@@ -49,6 +50,7 @@ const useAggregatorPanel = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const [saveDraft] = useMutation(PUBLISH_AGGREGATOR, {
     fetchPolicy: "no-cache",
   });
@@ -79,11 +81,9 @@ const useAggregatorPanel = (props) => {
         res?.data?.get_task_instance_data?.length !== 0 &&
         res?.data?.get_task_instance_data?.length !== undefined
       ) {
-        let isVector =
-          res?.data?.get_task_instance_data[0].is_vector_validation;
-        setModelData({
-          input: res.data.get_task_instance_data[0].publish_output_jsonb,
-        });
+        let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
+        dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
+        setModelData(res.data.get_task_instance_data[0].in_jsonb);
         setShowError(false);
         setIsVectorValidationRequired(isVector);
         setInputMetaData(
@@ -220,10 +220,8 @@ const useAggregatorPanel = (props) => {
   };
 
   const publishApiCall = () => {
-    let metaData = formatInputMetaData(inputMetaData);
-    var cleanedInputData = cleanInput(
-      JSON.parse(JSON.stringify(modelData.input))
-    );
+    let inputMetaData = formatInputMetaData(selectedTaskNodeDetails?.InputMetadata);
+    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true);
     saveDraft(
       {
         variables: {
@@ -231,7 +229,7 @@ const useAggregatorPanel = (props) => {
           studyoutputdata: cleanedInputData,
           releasenotes: releaseNotes,
           workspace_id: props.workspaceId,
-          studyoutputmetadata: metaData,
+          studyoutputmetadata: inputMetaData,
         },
       },
       {
@@ -316,6 +314,7 @@ const useAggregatorPanel = (props) => {
     loader,
     updateBtnClick,
     deviationFlag,
+    setModelData
   };
 };
 

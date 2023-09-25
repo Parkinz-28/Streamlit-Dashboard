@@ -1,0 +1,422 @@
+import { createSlice } from "@reduxjs/toolkit";
+import PropTypes from "prop-types";
+import { initialStatePropTypes } from "./initialState.proptypes";
+import jsonLogic from "json-logic-js-enhanced";
+import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
+import {
+  updateAllParameterErrors,
+  anyParameterHasErrors,
+  setModelPathValue,
+  DisableAllParameters,
+} from "./store.utils";
+import { DEFAULTVECTORTABNAME, ERRORS_MESSAGES, modelKeys } from "core/constants";
+
+const initialState = {
+  shouldTriggerCalculation: false,
+  reactFlowInstance: null,
+  selectedProject: null,
+  selectedStudy: null,
+  selectedDropDownVersion: "",
+  showVersionPopup: false,
+  majorVersion: null,
+  stages: [],
+  selectedVersion: null,
+  versionClose: false,
+  workspaceId: null,
+  getNextNodeId: "",
+  isCanvasDirty: true,
+  canvas: {
+    workSpace: {
+      Nodes: [],
+      Edges: [],
+      stageName: null,
+      study_id: null,
+      workspaceId: null,
+      viewport: {},
+      nextNodeId: 1,
+    },
+    selectedTextNode: null,
+    selectedNode: null || {
+      nodeDetails: null,
+      isVectorValidationRequired: false,
+      Input: {
+        IsInputDirty: false,
+        isInputsHasAnyValidationErrors: false,
+        Input_jsonb: null,
+      },
+      Output: null,
+      InputMetadata: null,
+      nodeStatus: "",
+      OutputToggle: false,
+      PreviousOutput: null,
+      OutputCopy: null,
+    },
+    textNode: {
+      fontSize: "",
+      textValue: "",
+    },
+  },
+  copiedNodeId: null,
+  copiedTextId: null,
+  initialClickedData: {
+    isDrawerClicked: false,
+    isTextLabelClicked: false,
+    isStageClicked: false,
+    isNodeClicked: false,
+    isStudyClicked: false,
+    isNodeRightClicked: false,
+    isIntregtorClick: false,
+    isAggregatorPanel: false,
+  },
+  contextPosition: {},
+  nodeContextStatus: false,
+  paneContextStatus: false,
+};
+
+PropTypes.checkPropTypes(
+  initialStatePropTypes,
+  initialState,
+  "prop",
+  "initialState"
+);
+
+export const workspaceSlice = createSlice({
+  name: "workspaceStore",
+  initialState,
+  reducers: {
+    loadProjectDetails: (state, action) => {
+      const {
+        projectId,
+        groupName,
+        studyName,
+        projectName,
+        studies,
+        projectStatus,
+      } = action.payload;
+      state.selectedProject = {
+        projectId,
+        groupName,
+        studyName,
+        projectName,
+        studies,
+        projectStatus,
+      };
+    },
+    setSelectedNodeDetails: (state, action) => {
+      state.canvas.selectedNode.nodeDetails = action.payload;
+    },
+    updateTaskDetails: (state, action) => {
+      let newInputPayload = action.payload.in_jsonb;
+      let metaDataDetails = (action?.payload?.in_metadata && Object.keys(action?.payload?.in_metadata).length) ? action.payload.in_metadata : {
+        aliases: {},
+        vectorGeneratorSource : {
+          [DEFAULTVECTORTABNAME] : { }
+        },
+        formulas: {
+          variables: [],
+          SIPL: {},
+          LIPL: {},
+        },
+      }
+      const shouldDisable = state.selectedProject?.projectStatus === "ARCHIVED"; // TODO: check isProjectArchieved || Executing || Queued ....
+      if (shouldDisable) {
+        newInputPayload = DisableAllParameters(action.payload.in_jsonb);
+      }
+      state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
+      state.canvas.selectedNode.Output = action.payload.out_jsonb;
+      state.canvas.selectedNode.OutputCopy = action.payload.out_jsonb;
+      state.canvas.selectedNode.PreviousOutput =
+        action.payload.prev_execution_out_jsonb;
+      state.canvas.selectedNode.OutputToggle = false;
+      state.canvas.selectedNode.InputMetadata = metaDataDetails;
+      state.canvas.selectedNode.isVectorValidationRequired =
+        action.payload.is_vector_validation;
+    },
+    setControlPanelDirty: (state, action) => {
+      state.canvas.selectedNode.Input.IsInputDirty = action.payload;
+    },
+    updateControlPanelValues: (state, action) => {
+      const { groupKey, parameterKey, valueKey, updateKey, value } =
+        action.payload;
+      const paramObject =
+        state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
+      paramObject[valueKey][updateKey] = value;
+      state.canvas.selectedNode.Input.IsInputDirty = true;
+      const hasAnyDimensionErrors =
+        paramObject?.hasOwnProperty(modelKeys.Errors) &&
+        paramObject[modelKeys.Errors].includes(
+          ERRORS_MESSAGES["DimensionMismatch"]
+        );
+      let errors = getValidationRuleErrors(
+        paramObject[valueKey],
+        state.canvas.selectedNode.isVectorValidationRequired
+      );
+      if (hasAnyDimensionErrors) {
+        errors = [...errors, ERRORS_MESSAGES["DimensionMismatch"]];
+      }
+      if (errors?.length) {
+        paramObject["errors"] = [...errors];
+        state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = true;
+      } else {
+        delete paramObject[modelKeys.Errors];
+        if (
+          !anyParameterHasErrors(state.canvas.selectedNode.Input.Input_jsonb)
+        ) {
+          state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
+        }
+      }
+      if (paramObject[valueKey]?.rules?.length > 0) {
+        paramObject[valueKey]?.rules?.forEach((rule) => {
+          let result = jsonLogic.apply(rule?.condition, { value: value });
+          rule.target.map((item) => {
+            if (item.match(/\./g).length === 3) {
+              const [
+                updatingGroupKey,
+                updatingParameterKey,
+                updatingValueKey,
+                updatedKey,
+              ] = item.split(".");
+              state.canvas.selectedNode.Input.Input_jsonb[updatingGroupKey][
+                updatingParameterKey
+              ][updatingValueKey][updatedKey] = result;
+              if (
+                !result &&
+                state.canvas.selectedNode.Input.Input_jsonb[updatingGroupKey][
+                  updatingParameterKey
+                ][updatingValueKey].ui_type === "Textbox"
+              ) {
+                state.canvas.selectedNode.Input.Input_jsonb[updatingGroupKey][
+                  updatingParameterKey
+                ][updatingValueKey].value = "";
+              }
+            } else {
+              const [
+                updatingGroupKey,
+                updatingParameterKey,
+                updatingValueKey,
+                ...restValues
+              ] = item.split(".");
+              state.canvas.selectedNode.Input.Input_jsonb[updatingGroupKey][
+                updatingParameterKey
+              ][updatingValueKey].validation_rules[0].condition.IsRequired =
+                result;
+            }
+          });
+        });
+      }
+    },
+    updateArresterTableData: (state, action) => {
+      const { selectedRecord, general_inputs,sipl_and_lipl_inputs } = action.payload;
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
+        state.canvas.selectedNode.Input.Input_jsonb,
+        "general_inputs",
+        general_inputs
+      );
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
+        state.canvas.selectedNode.Input.Input_jsonb,
+        "sipl_and_lipl_inputs",
+        sipl_and_lipl_inputs
+      );
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
+        state.canvas.selectedNode.Input.Input_jsonb,
+        "inserted_values.Arrester_Table.value.value",
+        JSON.stringify(selectedRecord)
+      );
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
+        state.canvas.selectedNode.Input.Input_jsonb,
+        "inserted_values.Arrester_Table.value.isEnabled",
+        true
+      );
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
+        state.canvas.selectedNode.Input.Input_jsonb,
+        "inserted_values.Arrester_Table.isArresterTable",
+        true
+      );
+      //state.canvas.selectedNode.InputMetadata.aliasesData = inputMetaData?.aliasesData
+    },
+    updatedBindingValueInControlPanel: (state, action) => {
+      const {
+        groupKey,
+        parameterKey,
+        valueKey,
+        updateKey,
+        value,
+        metaDataKey,
+        aliasesData,
+      } = action.payload;
+      const keyObject =
+        state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
+          valueKey
+        ];
+      keyObject[updateKey] = value.value;
+      keyObject["unit_conversion"] = value.unit_conversion;
+      keyObject["isBinding"] = true;
+      keyObject["isVectorGenerated"] = false;
+      keyObject["isFormulaGenerated"] = false;
+      state.canvas.selectedNode.InputMetadata.aliases[metaDataKey] =
+        aliasesData;
+      state.canvas.selectedNode.Input.IsInputDirty = true;
+    },
+    removeBindingValueInControlPanel: (state, action) => {
+      const { groupKey, parameterKey, valueKey, updateKey, valueToBeDeleted } =
+        action.payload;
+      const keyObject =
+        state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
+          valueKey
+        ];
+      keyObject[updateKey] = "";
+      keyObject["isBinding"] = false;
+      keyObject["isVectorGenerated"] = false;
+      keyObject["isFormulaGenerated"] = false;
+      state.canvas.selectedNode.Input.IsInputDirty = true;
+      delete keyObject["unit_conversion"];
+      delete state.canvas.selectedNode.InputMetadata.aliases[valueToBeDeleted];
+      delete state.canvas.selectedNode.Input.Input_jsonb[groupKey][
+        parameterKey
+      ]["errors"];
+    },
+    updateFormulaVariablesInControlPanel: (state, action) => {
+      const { formulaExpressions, formulaVariables, aliasesData } = action.payload;
+      console.log(formulaExpressions, formulaVariables, aliasesData)
+      for (const key in formulaExpressions) {
+        if ("formula" in formulaExpressions[key] && formulaExpressions[key].formula !== null) {
+          state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][
+            "isBinding"
+          ] = false;
+          state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][
+            "isVectorGenerated"
+          ] = false;
+          state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][
+            "isFormulaGenerated"
+          ] = true;
+          state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][
+            "value"
+          ] = formulaExpressions[key].formula;
+        } else {
+          if (
+            state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][
+              "isFormulaGenerated"
+            ]
+          ) {
+            state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][
+              "isFormulaGenerated"
+            ] = false;
+            state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][
+              "value"
+            ] = "";
+          }
+        }
+      }
+      state.canvas.selectedNode.InputMetadata.formulas = {
+        variables : formulaVariables,
+        SIPL: formulaExpressions.SIPL,
+        LIPL: formulaExpressions.LIPL
+      }
+      state.canvas.selectedNode.InputMetadata.aliases = aliasesData;
+      state.canvas.selectedNode.Input.IsInputDirty = true;
+    },
+    resetSelectedNode: (state, action) => {
+      state.canvas.selectedNode = {
+        ...state.canvas.selectedNode,
+        Input: {
+          IsInputDirty: false,
+          Input_jsonb: {},
+        },
+        Output: {},
+        InputMetadata: {
+          aliases: {},
+          vectorGeneratorSource : {
+            [DEFAULTVECTORTABNAME] : { }
+          },
+          formulas: {
+            variables: [],
+            SIPL: {},
+            LIPL: {},
+          },
+        },
+        nodeStatus: "",
+        OutputToggle: false,
+        PreviousOutput: {},
+        OutputCopy: {},
+      };
+    },
+    setWorkSpaceData: (state, action) => {
+      const {
+        Nodes,
+        Edges,
+        stageName,
+        study_id,
+        viewport,
+        workspaceId,
+        nextNodeId,
+      } = action.payload;
+      state.canvas.workSpace = {
+        Nodes,
+        Edges,
+        stageName,
+        study_id,
+        viewport,
+        workspaceId,
+        nextNodeId,
+      };
+    },
+    initiateCalculation: (state, action) => {
+      state.canvas.selectedNode.OutputToggle = false;
+      const hasAnyError = updateAllParameterErrors(
+        state.canvas.selectedNode.Input.Input_jsonb,
+        state.canvas.selectedNode.isVectorValidationRequired
+      );
+      state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
+        hasAnyError;
+      if (!hasAnyError) {
+        state.shouldTriggerCalculation = true;
+      }
+    },
+    resetCalculationTrigger: (state, action) => {
+      state.shouldTriggerCalculation = false;
+    },
+    updateSelectedNodeInputDetails: (state, action) => {
+      state.canvas.selectedNode.Input.Input_jsonb = action.payload;
+    },
+    updateToggleView: (state, action) => {
+      state.canvas.selectedNode.OutputToggle = action.payload;
+      if (action.payload) {
+        state.canvas.selectedNode.Output =
+          state.canvas.selectedNode.PreviousOutput;
+      } else {
+        state.canvas.selectedNode.Output = state.canvas.selectedNode.OutputCopy;
+      }
+    },
+    setNodeExecutionStatus: (state, action) => {
+      state.canvas.selectedNode.nodeStatus = action.payload;
+    },
+    updateVectorDetailsInInput: (state, action) => {
+      const { input , inputMetaData } = action.payload
+      state.canvas.selectedNode.Input.Input_jsonb = input;
+      state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases;
+      state.canvas.selectedNode.InputMetadata.vectorGeneratorSource = inputMetaData.vectorGeneratorSource
+    },
+  },
+});
+
+export const {
+  loadProjectDetails,
+  setSelectedNodeDetails,
+  updateTaskDetails,
+  setControlPanelDirty,
+  updateControlPanelValues,
+  updatedBindingValueInControlPanel,
+  updateFormulaVariablesInControlPanel,
+  resetSelectedNode,
+  setWorkSpaceData,
+  initiateCalculation,
+  removeBindingValueInControlPanel,
+  resetCalculationTrigger,
+  updateSelectedNodeInputDetails,
+  updateArresterTableData,
+  updateToggleView,
+  setNodeExecutionStatus,
+  updateVectorDetailsInInput
+} = workspaceSlice.actions;
+
+export default workspaceSlice.reducer;

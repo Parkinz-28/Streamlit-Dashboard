@@ -466,6 +466,7 @@ const DataBindingView = (props) => {
     return value.replace(/(null)/g, '<i>$1</i>');
   }
 
+  console.log(props);
   const formattedValue = formateInputData(targetValue);
   const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
   return (

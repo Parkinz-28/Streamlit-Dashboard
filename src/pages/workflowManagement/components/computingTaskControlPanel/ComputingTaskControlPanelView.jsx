@@ -18,7 +18,7 @@ import {
   Add,
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
 import {
@@ -45,6 +45,8 @@ import DataModelTable from "components/dataModel/DataModelTable";
 import FormulasDialog from "../formulasDialog/FormulasDialog";
 import CreepageVoltageView from "./ComputingTaskActionPanel/dialogs/CreepageVoltage/CreepageVoltageView";
 import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
+import OutputDataModelTable from "components/dataModel/OutputDataModelTable";
+import { updateToggleView } from "../workspaceCanvas/store/workspaceSlice";
 
 function ComputingTaskControlPanelView(props) {
   const {
@@ -120,9 +122,16 @@ function ComputingTaskControlPanelView(props) {
     setModelData,
     boundValue,
     setboundValue,
-    handleArresterTableDialog
+    handleArresterTableDialog,
+    workSpaceDetails,
+    selectedTaskNodeDetails,
+    isInputsHasAnyValidationErrors,
+    selectedNodeResponse,
+    outputToggleValue,
+    loadingOut
   } = useComputingTaskControlPanel(props);
 
+  const dispatch= useDispatch()
   const isVectorGenerated =
     Object.keys(
       inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {}
@@ -318,12 +327,10 @@ function ComputingTaskControlPanelView(props) {
   const classes = useStyles();
   const { t } = useTranslation();
   const [hidePopper, setHidePopper] = useState(true);
-  const workSpaceSliceInfo = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
-  );
+  const selectedNodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
   const currentExecutingStatus =
-    workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Initiated ||
-    workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Queued ||
+    selectedNodeStatus === taskExecutionStatus.Initiated ||
+    selectedNodeStatus === taskExecutionStatus.Queued ||
     executionStatus === taskExecutionStatus.Calculating;
 
   const onScroll = (e) => {
@@ -470,7 +477,7 @@ function ComputingTaskControlPanelView(props) {
                   handleSaveDraftResponse={handleApiResponse}
                 ></SaveDraftView>
               )}
-              {showError && errorCounter > 0 && (
+              {isInputsHasAnyValidationErrors && (
                 <HvButton category="semantic">
                   <img
                     className={classes.linkImg}
@@ -727,6 +734,7 @@ function ComputingTaskControlPanelView(props) {
                 >
                   {!loadingInOut && !isLoading ? (
                     <DataModelTable
+                      input={selectedNodeResponse?.in_jsonb}
                       setIsDirty={props.setIsDirty}
                       isDirty={props.isDirty}
                       checkError={checkError}
@@ -779,12 +787,12 @@ function ComputingTaskControlPanelView(props) {
                         <HvSwitch
                           onChange={(e) => {
                             setOutputUpdate(true);
-                            setOutputToggle(!outputToggle);
+                            dispatch(updateToggleView(!outputToggleValue))
                             setTimeout(() => {
                               setOutputUpdate(false);
                             }, 10);
                           }}
-                          checked={outputToggle}
+                          checked={outputToggleValue}
                         />
                         <HvTypography className={classes.switchStyle}>
                           {t("PreviousOutput")}
@@ -800,11 +808,12 @@ function ComputingTaskControlPanelView(props) {
                   {executionStatus === taskExecutionStatus.Queued ||
                   executionStatus === taskExecutionStatus.Calculating ||
                   loadingInOut ||
+                  loadingOut ||
                   isLoading ||
                   outputUpdate ? (
                     <HvLoading className={classes.loader} />
                   ) : (
-                    <DataModelTable
+                    <OutputDataModelTable
                       setdata={setOutputData}
                       modelData={
                         outputToggle ? preveseResponceData : modelData?.output
@@ -878,18 +887,17 @@ function ComputingTaskControlPanelView(props) {
         <FormulasDialog
           setShowFormulaDialog={setShowFormulaDialog}
           showFormulaDialog={showFormulaDialog}
-          nodes={props.nodes}
-          workspaceId={props.workspaceId}
+          nodes={workSpaceDetails?.Nodes}
+          workspaceId={workSpaceDetails?.workspaceId}
           inputMetaData={inputMetaData}
           modelData={modelData}
           setInputMetaData={setInputMetaData}
           isProjectArchived={props.isProjectArchived}
           setSearchParams={props.setSearchParams}
           setFormulaDialogResults={handleFormulaDialogResults}
-          taskId={props?.node?.data?.taskId}
+          taskId={selectedTaskNodeDetails?.nodeDetails?.data?.taskId}
           setIsDirty={props.setIsDirty}
           isDirty={props.isDirty}
-          taskLabel={props?.node?.data?.label}
           requiredVariableDetails={requiredVariableDetails}
           currentNodeStatus={executionStatus}
         />

@@ -28,6 +28,7 @@ const useVectorGenerator = (props) => {
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
 
+    console.log(props.inputMetaData?.vectorGeneratorSource, vectorGeneratorSource);
     useEffect(() => {
         if (isFormDirty) {
             window.addEventListener("beforeunload", handleLeavePage);
@@ -99,7 +100,7 @@ const useVectorGenerator = (props) => {
                 }
             }
             props.setInputMetaData(updatedInputMetaData);
-            props.setVectorResults(generatedVectorValues);
+            props.setVectorResults(generatedVectorValues, updatedInputMetaData);
             props.handleShowHideVectorGenerator(false);
             if (isFormDirty && (generatedVectorValues.length || props.executionStatus === taskExecutionStatus.Draft)) {
                 handleIsDirty();
@@ -440,7 +441,7 @@ const useVectorGenerator = (props) => {
             }
         }
         props.setInputMetaData(updatedInputMetaData);
-        props.setVectorResults(generatedVectorValues);
+        props.setVectorResults(generatedVectorValues, updatedInputMetaData);
         props.handleShowHideVectorGenerator(false);
         setIsFormDirty(false);
         workSpaceSliceInfo.getEdgesFromStorage()

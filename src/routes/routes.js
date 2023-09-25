@@ -6,6 +6,7 @@ import {
   ProjectManagement,
   ProjectExecution,
   ProjectConfiguration,
+  WSCanvas,
   WorkspaceManagement,
   NotFound,
   NoAccess
@@ -17,7 +18,7 @@ const AppRoutes = (props) => (
     <Route path={`/${ROUTECONTANT.STUDY}`} element={props.isNotAuthorised ? <NoAccess /> : <NotFound />} />
     <Route path={`/${ROUTECONTANT.EXECUTION}`} element={props.isNotAuthorised ? <NoAccess /> : <ProjectExecution />} />
     <Route path={`/${ROUTECONTANT.CONFIGURATION}`} element={props.isNotAuthorised ? <NoAccess /> : <ProjectConfiguration />} />
-    <Route path={`/${ROUTECONTANT.WORKSPACE}/:urlProjectId/:projectStage/:studyShortName/:versionNumber?`} element={props.isNotAuthorised ? <NoAccess /> : <WorkspaceManagement />} />
+    <Route path={`/${ROUTECONTANT.WORKSPACE}/:urlProjectId/:projectStage/:studyShortName/:versionNumber?`} element={props.isNotAuthorised ? <NoAccess /> : <WSCanvas />} />
     <Route path={`/${ROUTECONTANT.ROLE}`} element={props.isNotAuthorised ? <NoAccess /> : <NotFound />} />
     <Route exact path="*" element={<NotFound />} />
     <Route exact path={`/${ROUTECONTANT.NOTFOUND}`} element={<NotFound />} />

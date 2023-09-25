@@ -1,0 +1,149 @@
+import { hasCommaOrSemiColon, getValidationRuleErrors } from "core/utilities/dataModelUtilities";
+import { OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES } from 'core/constants';
+import { isVectorSizeValid, resetRowsandColumns } from "core/utilities/vectorValidation";
+import { convertVectorArrayToString, hasAnEntry } from 'core/utilities/misc';
+
+export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired) => {
+    let hasAnyError = false;
+    let isVectorSizeErrorFound = false;
+    resetRowsandColumns();
+    for (const key in NodeObj) {
+        if (NodeObj[key]?.type === modelKeys.Group) {
+            const groupObj = NodeObj[key];
+            for (const pkey in groupObj) {
+                const paramObj = groupObj[pkey];
+                if (paramObj?.type === modelKeys.Parameter) {
+                    for (const paramkey in paramObj) {
+                        if (typeof paramObj[paramkey] === OBJECT && !Array.isArray(paramObj[paramkey])) {
+                            if (
+                                paramObj[paramkey]?.isEnabled &&
+                                paramObj[paramkey].hasOwnProperty(modelKeys.ValidationRules)
+                            ) {
+                                let errors = getValidationRuleErrors(
+                                    paramObj[paramkey],
+                                    isVectorValidationRequired
+                                );
+                                // handling vector size validation.
+                                if (isVectorValidationRequired && !isVectorSizeErrorFound) {
+                                    isVectorSizeErrorFound = validateVectorSizeValidaion(paramObj[paramkey])
+                                }
+                                if (errors?.length) {
+                                    paramObj[modelKeys.Errors] = [...errors];
+                                    if (!hasAnyError) {
+                                        hasAnyError = true;
+                                    }
+                                } else {
+                                    delete paramObj[modelKeys.Errors];
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if(isVectorSizeErrorFound){
+        updateVectorSizeValidationError(NodeObj);
+        return true;
+    }
+    return hasAnyError;
+};
+
+const validateVectorSizeValidaion = (prop) => {
+    let isVectorSizeErrorFound = false;
+    const stringValue = convertVectorArrayToString(prop?.value);
+    if (isEligibleVectorProperty(prop)) {
+        const isVectorSizeNOTValid = isVectorSizeValid(stringValue);
+        if (isVectorSizeNOTValid) {
+            isVectorSizeErrorFound = true;
+        }
+    }
+    return isVectorSizeErrorFound;
+}
+
+export const anyParameterHasErrors = (NodeObj) => {
+    for (const key in NodeObj) {
+        if (NodeObj[key]?.type === modelKeys.Group) {
+            const groupObj = NodeObj[key];
+            for (const pkey in groupObj) {
+                const paramObj = groupObj[pkey];
+                if (paramObj?.type === modelKeys.Parameter) {
+                    for (const vkey in paramObj) {
+                        if (paramObj.hasOwnProperty(modelKeys.Errors)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return false;
+};
+
+export const setModelPathValue = (model, path, newValue) => {
+    const [firstKey, ...remainingKeys] = path.split('.')
+    return {
+        ...model,
+        [firstKey]: remainingKeys.length
+            ? setModelPathValue(model[firstKey], remainingKeys.join('.'), newValue)
+            : newValue
+    }
+}
+
+export const DisableAllParameters = (obj) => {
+    for (const key in obj) {
+        if (obj[key]?.type === modelKeys.Group) {
+            DisableAllParameters(obj[key]);
+        }
+        if (obj[key]?.type === modelKeys.Parameter) {
+            for (const pkey in obj[key]) {
+                if (
+                    typeof obj[key][pkey] === OBJECT &&
+                    !Array.isArray(obj[key][pkey])
+                ) {
+                    if (obj[key][pkey].hasOwnProperty(modelKeys.isEnabled)) {
+                        obj[key][pkey][modelKeys.isEnabled] = false;
+                    }
+                }
+            }
+        }
+    }
+    return obj;
+};
+
+const isEnabledTextBox = (prop) => {
+    return prop?.ui_type === modelKeys.TextBox && prop.isEnabled
+}
+
+const isEligibleVectorProperty = (prop) => {
+    let enable = isEnabledTextBox(prop)
+    let type = (prop.value_type === FLOAT || prop.value_type === COMPLEX)
+    let entry = hasAnEntry(prop.value)
+    let coma = hasCommaOrSemiColon(prop.value)
+    return (enable && type && entry && coma)
+}
+
+export const updateVectorSizeValidationError = (InputGroups) => {
+    Object.entries(InputGroups)
+        .filter(([_, groupItem]) => groupItem.type === modelKeys.Group)
+        .map(([_, groupItem]) => {
+            return Object.entries(groupItem)
+                .filter(([_, paramItem]) =>
+                    paramItem.type === modelKeys.Parameter)
+                .map(([_, paramItem]) => {
+                    return Object.entries(paramItem)
+                        .filter(([_, propItem]) =>
+                            propItem.type === modelKeys.Property
+                            && propItem.ui_type === modelKeys.TextBox
+                            && propItem.isEnabled
+                            && isEligibleVectorProperty(propItem))
+                        .map((prop) => {
+                            if (paramItem.hasOwnProperty(modelKeys.Errors))
+                                paramItem[modelKeys.Errors] = [...paramItem[modelKeys.Errors], ERRORS_MESSAGES['DimensionMismatch']]
+                            else
+                                paramItem[modelKeys.Errors] = [ERRORS_MESSAGES['DimensionMismatch']]
+                        })
+                })
+        })
+}

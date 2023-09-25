@@ -161,7 +161,7 @@ export const GET_INTEGRATOR_DATA = gql`
 query GetIntegratorData($source_study_id:Int!,$targetworkspaceid:Int! ) {
   get_integrator_instance_data(args: {sourcestudyid: $source_study_id, targetworkspaceid: $targetworkspaceid}) {
     current_status
-    pulled_jsonb
+    in_jsonb:pulled_jsonb
     pulled_metadata
     pulled_output_status
     pulled_release_notes
@@ -178,7 +178,7 @@ query GetAggregatorData($workspace_id: Int!) {
     output_status
     release_notes
     study_id
-    publish_output_jsonb
+    in_jsonb:publish_output_jsonb
     publish_output_metadata
     is_current_published
   }

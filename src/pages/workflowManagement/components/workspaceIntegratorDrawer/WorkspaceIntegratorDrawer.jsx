@@ -25,6 +25,7 @@ const useStyles = makeStyles((theme) => ({
     borderTop: `1px solid ${theme.hv.palette.accent.acce7}`,
     left: 0,
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    position: "absolute"
   },
   latestBorder: {
     borderRight: `3px solid ${theme.hv.palette.semantic.sema1}`,
@@ -234,6 +235,7 @@ const WorkspaceIntegratorDrawer = (props) => {
               ) : (
                 <DataModelTable
                   modelData={modelData.input}
+                  input={modelData}
                   type={INPUT}
                   isIntregrator={true}
                   setInputMetaData={setInputMetaData}

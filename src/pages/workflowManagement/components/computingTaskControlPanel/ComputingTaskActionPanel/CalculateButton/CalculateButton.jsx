@@ -5,7 +5,7 @@ import { HvButton, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
 import { Download, Play, Report, Add } from "@hitachivantara/uikit-react-icons";
 import styled, { keyframes } from "styled-components";
 import { useTheme } from "@mui/styles";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
@@ -18,6 +18,7 @@ import {
 } from "core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
+import { initiateCalculation } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 function CalculateButton(props) {
   const { t } = useTranslation();
@@ -43,6 +44,7 @@ function CalculateButton(props) {
     enableInputControlPanel,
   } = useCalculateButton(props);
   const theme = useTheme();
+  const dispatch = useDispatch();
 
   const SpinnerAnimation = keyframes`
             to {
@@ -137,7 +139,7 @@ function CalculateButton(props) {
               category="ghost"
               startIcon={<Play />}
               aria-label={t("Play")}
-              onClick={handleCalculate}
+              onClick={() => dispatch(initiateCalculation())}
               disabled={
                 (((props.taskId === MMT_TASKID) ||
                   AC_DC_ARRESTOR_GROUP_IDS.includes(

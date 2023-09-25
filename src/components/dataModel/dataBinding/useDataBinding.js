@@ -32,6 +32,7 @@ const useDataBinding = (props) => {
   const [paramId, setParamId] = useState();
   const [isEditBinding, setIsEditBinding] = useState(props?.bindingItemData?.value?.isBinding ? 1 : null);
 
+  const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [targetUnit, setTargetUnit] = useState('');
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
@@ -41,7 +42,7 @@ const useDataBinding = (props) => {
   const [guiUnit, setGuiUnit] = useState("");
   const [origin, setOrigin] = useState();
 
-  const dataStatus = props?.dataBindingNodes?.find((item) => {
+  const dataStatus = props?.nodes?.find((item) => {
     if (item?.type === taskNodeTypes.integrator) { return item?.data?.current_status }
   })
 
@@ -208,7 +209,7 @@ const useDataBinding = (props) => {
           });
           setSuggestionParamList(result);
           if (isEditBinding === 1) {
-            const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
+            const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, inputMetaDataDetails);
             let sourceVal;
             if (aliasesData?.sourceValue === "" || aliasesData?.sourceValue === null) {
               sourceVal = EMPTY_VAL;
@@ -261,7 +262,7 @@ const useDataBinding = (props) => {
           setIsTaskLoading(true);
           let aliasesEditData;
           if (isEditBinding === 1) {
-            aliasesEditData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
+            aliasesEditData = getAliasesData(props?.bindingItemData?.value?.value, inputMetaDataDetails);
             aliasesEditData = `${aliasesEditData?.path}.displayName`
           }
           getParameterList({
@@ -305,7 +306,7 @@ const useDataBinding = (props) => {
               setIsTaskLoading(false);
             }
             if (isEditBinding === 1) {
-              const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props.inputMetaData);
+              const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, inputMetaDataDetails);
               let sourceVal;
               if (aliasesData?.sourceValue === "" || aliasesData?.sourceValue === null) {
                 sourceVal = EMPTY_VAL.italics();

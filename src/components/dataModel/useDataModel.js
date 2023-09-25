@@ -8,7 +8,7 @@ import { DESCENDING, ASCENDING, ARROWDOWN, ARROWUP, ALIASES, PARAMETER, NODES, P
 import { dataModelInputTypeEnum } from "core/enums";
 import { updateModelDataJson, getEvaluatedValue, deleteModelDataJson, deleteAlieseJsonData } from "core/utilities/updateBindingDataUtilities";
 import { isVectorSizeValid, resetRowsandColumns } from "core/utilities/vectorValidation";
-import { hasCommaOrSemiColon, getValidationRuleErrors, isDimensionErrorExist } from "core/utilities/dataModelUtilities";
+import { hasCommaOrSemiColon, getValidationRuleErrors, isDimensionErrorExist, objectFilteringAndSorting } from "core/utilities/dataModelUtilities";
 import { checkVector, convertArrayToVector } from "core/utilities/misc";
 import { convertVectorArrayToString, hasAnEntry } from "core/utilities/misc";
 import { setControlPanelStatus, setSaveDraftAggregator } from "pages/workflowManagement/useWorkspaceManagementSlice";
@@ -49,6 +49,8 @@ const useDataModel = (props) => {
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const general_inputs = useSelector((store) => store.arresterTableStore.controlPanelData?.input?.general_inputs);
   let currentSharingFilterData = [];
+  const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
+  // const InputGroups = objectFilteringAndSorting(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb || {})));
 
   useEffect(() => {
     if (!props.hidePopper) {
@@ -651,7 +653,8 @@ const useDataModel = (props) => {
     formulaExpressionValues,
     generateArresterData,
     isLoading,
-    MMT_TASKID
+    MMT_TASKID,
+    InputGroups,
   };
 };
 

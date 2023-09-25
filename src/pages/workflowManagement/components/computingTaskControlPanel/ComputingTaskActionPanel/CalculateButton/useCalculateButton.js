@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useMsal } from "@azure/msal-react";
 import { useTranslation } from 'react-i18next';
 import { useMutation } from "@apollo/client";
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
 import { postQueueExecutionRequest } from "core/services/executionService/queueExecutionRequest";
 import { getToken } from "core/services/authService/authService";
@@ -13,8 +13,8 @@ import { EXPORT_TO_CSV, DOWNLOAD_ASSETS } from "core/constants";
 import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "core/services/dataService/workSpace/mutations";
 import { cleanInput } from "core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
-import { setNodeExecutionStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { resetCalculationTrigger, setNodeExecutionStatus} from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useCalculateButton = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -31,6 +31,9 @@ const useCalculateButton = (props) => {
   const [NewCalculation] = useMutation(SAVE_DRAFT_NEW_CALCULATION);
   const dispatch = useDispatch();
 
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
+  const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   useEffect(() => {
     if (props?.executionStatus == taskExecutionStatus.Success
       || props?.executionStatus == taskExecutionStatus.Failed || props?.executionStatus == taskExecutionStatus.NotExecuted) {
@@ -50,15 +53,22 @@ const useCalculateButton = (props) => {
     }
   }, [props?.executionStatus]);
 
-  useEffect(() => {
-    if (props.triggerCalulate) {
-      props.setTriggerCalulate(false);
-      if (props.errorCounter === 0) {
-        onCalculate();
-      }
-    }
-  }, [props?.triggerCalulate])
+  // useEffect(() => {
+  //   if (props.triggerCalulate) {
+  //     props.setTriggerCalulate(false);
+  //     if (props.errorCounter === 0) {
+  //       onCalculate();
+  //     }
+  //   }
+  // }, [props?.triggerCalulate])
 
+  useEffect(() => {
+    if (shouldTriggerCalculation) {
+      onCalculate();
+      dispatch(resetCalculationTrigger());
+    }
+  }, [shouldTriggerCalculation])
+  
   const handleCalculate = () => {
     props.setOutputToggle(false);
     if (!props.saveButtonStatus) {
@@ -80,8 +90,8 @@ const useCalculateButton = (props) => {
     props.setIsLoading(true);
     NewCalculation({
       variables: {
-        "workspace_id": props.workspaceId,
-        "task_instance_id": props.taskInstanceId
+        "workspace_id": workSpaceSliceInfo?.workSpaceId,
+        "task_instance_id": selectedTaskNodeDetails?.nodeDetails?.data?.id
       }
     }, {
       fetchPolicy: 'network-only'
@@ -93,19 +103,18 @@ const useCalculateButton = (props) => {
   }
 
   const onCalculate = useCallback(() => {
-    let inputMetaData = formatInputMetaData(props.inputMetaData);
+    let inputMetaData = formatInputMetaData(selectedTaskNodeDetails?.InputMetadata);
+    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true);
     const payload = {
-      "workspaceId": props.workspaceId,
-      "taskInstanceId": props.taskInstanceId,
-      "executionInputJson": props.modelData?.input,
+      "workspaceId": workSpaceSliceInfo?.workSpaceId,
+      "taskInstanceId": selectedTaskNodeDetails?.nodeDetails?.data?.id,
+      "executionInputJson": cleanedInputData,
       "InputMetadata": inputMetaData,
     }
     setCalculating(true);
     props.setShowOutputToggle(false);
     setExecutionStatus(taskExecutionStatus.Initiated);
     dispatch(setNodeExecutionStatus('Initiated'));
-    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify(props.modelData?.input)), true);
-    payload["executionInputJson"] = cleanedInputData;
     getToken(instance, sasApiRequest).then((data) => {
       const token = data?.accessToken;
       postQueueExecutionRequest(token, payload)
@@ -150,8 +159,8 @@ const useCalculateButton = (props) => {
   const handleCancelRunningExecution = () => {
     updateWorkSpace({
       variables: {
-        "workspaceid": props.workspaceId,
-        "taskinstanceid": props.taskInstanceId
+        "workspaceid": workSpaceSliceInfo?.workSpaceId,
+        "taskinstanceid": selectedTaskNodeDetails?.nodeDetails?.data?.id
       },
     }).then(res => {
       setCalculating(false);

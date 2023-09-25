@@ -344,14 +344,14 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
         case 'Required':
           const Requirederror = getRequiredError(item.value, errorRule);
           if (Requirederror.length > 0) {
-            errors = [...errors, Requirederror]
+            errors = [...errors, ...Requirederror]
           }
           break;
         case 'InputCheck':
           if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired);
             if (InputCheckerrors.length > 0) {
-              errors = [...errors, InputCheckerrors]
+              errors = [...errors, ...InputCheckerrors]
             }
           }
           break;
@@ -359,7 +359,7 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
           if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
             const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
             if (RangeCheckerrors.length > 0) {
-              errors = [...errors, RangeCheckerrors]
+              errors = [...errors, ...RangeCheckerrors]
             }
           }
           break;
@@ -450,9 +450,7 @@ export const sortingParams = (groupParams, order) => {
 
 // this function will return the perticular group from parameters based on path
 export const getGroupParameters = (path, parameter) => {
-  const groupParams = parameter.find((data) => {
-    return data?.path === path;
-  })
+  const groupParams = parameter[path];
   return groupParams;
 }
 
@@ -485,6 +483,7 @@ export const filterSortedParams = (sortedParam, order, sortingOrder) => {
       }
     }
   }
+  console.log(filterParam);
   return filterParam;
 }
 
@@ -554,3 +553,20 @@ export const getParsedValues = (value) => {
   }
   return value;
 }
+
+export const objectFilteringAndSorting = (obj) => {
+  const result = {};
+  for (const key in obj) {
+    if (typeof obj[key] === "object" && !Array.isArray(obj[key])) {
+      result[key] = obj[key];
+    }
+  }
+  const sortedKeys = Object.keys(result).sort(
+    (a, b) => result[a].order - result[b].order
+  );
+  const orderedResult = {};
+  sortedKeys.forEach((key) => {
+    orderedResult[key] = result[key];
+  });
+  return orderedResult;
+};
