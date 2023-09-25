@@ -9,9 +9,9 @@ export const getFilteredParameters = (taskParameters, existingParameters) => {
 export const getNewParameters = (taskParam, existingParameters, lastParameter = null) => {
   const Names = Object.keys(existingParameters);
   let taskParameters = sortParameterValues(taskParam);
-  return taskParameters.filter(parameter => (!Names.includes(parameter) || lastParameter === parameter))
-    .map((parameter, index) => {
-      return { id: parameter, label: parameter, selected: lastParameter === parameter }
+  return taskParameters.filter(parameter => (!Names.includes(parameter.name) || lastParameter === parameter.name))
+    .map((parameter) => {
+      return { id: parameter.name, label: parameter.name, selected: lastParameter === parameter.name, disabled: !parameter.isEnabled }
     })
 }
 
@@ -20,7 +20,7 @@ export const getAllParametersNames = (modelData, type) => {
   parametersNames = getParametsList(modelData);
   if (type == 'Name') {
     return parametersNames.map(item => {
-      return item.name;
+      return item;
     })
   } else {
     return parametersNames;
@@ -33,10 +33,11 @@ export const getParametsList = (modelData) => {
   if (modelData) {
     Object.values(modelData).forEach((item) => {
       if (item.type === PARAMETER) {
-        if ((item.value?.ui_type === TEXTBOX) && item.value?.isEnabled)
+        if ((item.value?.ui_type === TEXTBOX))
           getParametersNames.push({
             name: item.displayName,
-            type: item.value?.value_type
+            type: item.value?.value_type,
+            isEnabled: item.value?.isEnabled
           });
       }
       if (item.type === GROUP) {
@@ -219,14 +220,14 @@ export const getAliasesDataWithAlias = (parameterName, aliases) => {
   return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit };
 }
 
-export const addBindingToMetaData = (inputMetaData, setInputMetaData, binding, nodeId, targetValue, sourceParamUnitValue = "", bindingKey, selectedParameter) => {
+export const addBindingToMetaData = (inputMetaData, setInputMetaData, path, nodeId, targetValue, sourceParamUnitValue = "", bindingKey, selectedParameter, origin) => {
   const aliases = inputMetaData?.aliases || {};
   const newKey = Object.keys(aliases).length === 0 ? 'V1' : `V${+Object?.keys(aliases)?.pop()?.replace("V", "") + 1}`;
   const aliasesData = {
     sourceNodeId: parseInt(nodeId),
-    path: binding,
+    path: path,
     sourceValue: targetValue,
-    origin: "output",
+    origin: origin,
     sourceUnit: sourceParamUnitValue,
     bindingKey,
     selectedParameter
@@ -357,8 +358,8 @@ export const deleteAlias = (aliasName, inputMetaData) => {
 
 export const sortParameterValues = (values) => {
   const parameterValues = values?.sort((a, b) => {
-    let fa = a.id ? a.id.toLowerCase() : a.toLowerCase(),
-      fb = b.id ? b.id.toLowerCase() : b.toLowerCase();
+    let fa = a.id ? a.id.toLowerCase() : a.name.toLowerCase(),
+    fb = b.id ? b.id.toLowerCase() : b.name.toLowerCase();
 
     if (fa < fb) {
       return -1;

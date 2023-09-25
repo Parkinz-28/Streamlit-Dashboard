@@ -499,6 +499,7 @@ function DataModelTable(props) {
                   (parameter?.valueKey === CCOV &&
                     parameter?.value?.isBinding) ? (
                   <div
+                    tabIndex={-1}
                     id="bindingInDataModel"
                     className={
                       props.aggregatorPanel || props.isIntregrator
@@ -514,6 +515,7 @@ function DataModelTable(props) {
                         parameter?.groupKey === t("GENERAL_INPUTS")) &&
                         AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId) ? (
                         <HvButton
+                          tabIndex={-1}
                           id={parameter?.path?.split(".")[1] + "-button1"}
                           category="ghost"
                           className={`${(parameter?.isArresterTable ||
@@ -545,6 +547,7 @@ function DataModelTable(props) {
                         ></HvButton>
                       ) : (
                         <HvButton
+                          tabIndex={-1}
                           id={parameter?.path?.split(".")[1] + "-button1"}
                           category="ghost"
                           className={`${currentExecutingStatus ||

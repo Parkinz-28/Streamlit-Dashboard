@@ -87,7 +87,7 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     flexDirection: "row",
     width: "100%",
-    height: 32,
+    height: 33,
   },
   inputStyle: {
     width: "100%",
@@ -156,9 +156,11 @@ const useStyles = makeStyles((theme) => ({
   bindingBtnStyle: {
     textDecoration: "none",
     height: 33,
-    padding: '5px',
+    width:33,
+    padding: '0px 5px',
     display: "flex",
     alignContent: "center",
+    justifyContent:"center",
     flexWrap: "wrap",
     fontSize: "small",
     flex: "auto",

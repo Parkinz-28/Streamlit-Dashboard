@@ -276,6 +276,7 @@ const SecondTableSelector = (props) => {
   const [checkedIndex, setCheckedIndex] = useState(null);
   const [urefmin, setUrefMin] = useState();
   const [urefdcmin, setUrefdcmin] = useState();
+  const [tableHeaderDisplayName,setTableHeaderDisplayName] = useState({});
   let currentIndex = useSelector(
     (store) => store.arresterTableStore.selectedArresterTableRecord?.index
   );
@@ -294,6 +295,7 @@ const SecondTableSelector = (props) => {
       } else {
         setUrefdcmin(generateArresterData?.Urefdcmin);
       }
+      setTableHeaderDisplayName(generateArresterData?.meta_data)
     }
   }, [getArresterTableData]);
 
@@ -334,18 +336,10 @@ const SecondTableSelector = (props) => {
           );
         },
       };
-    } else if (e === t("TrueFalse")) {
+    } else if (e === ENERGYCOL) {
       return {
-        Header: t("True/False"),
-        accessor: t("TrueFalse"),
-        Cell: (cellData) => {
-          return <>{cellData.cell.row.original?.[t("TrueFalse")] ? 1 : 0}</>;
-        },
-      };
-    } else if (e === "EnergyCol") {
-      return {
-        Header: "Energy/column Corr",
-        accessor: "EnergyCol",
+        Header: tableHeaderDisplayName?.table_headers[e],
+        accessor: ENERGYCOL,
         width: 150,
         Cell: (cellData) => {
           return (
@@ -369,7 +363,7 @@ const SecondTableSelector = (props) => {
       };
     } else {
       return {
-        Header: e,
+        Header: tableHeaderDisplayName?.table_headers[e],
         accessor: e,
         Cell: (cellData) => {
           return (

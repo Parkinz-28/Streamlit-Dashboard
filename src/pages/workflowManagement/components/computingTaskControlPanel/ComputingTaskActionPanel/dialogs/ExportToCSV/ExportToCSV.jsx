@@ -133,10 +133,22 @@ const ExportToCSV = (props) => {
     },
     checkBoxContainer: {
       borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      padding: "5px 16px 5px 16px",
+      padding: "5px 16px 5px 75px",
     },
     checkBoxStyle: {
         color: `${theme.hv.palette.accent.acce1} !important`
+    },
+    typographyContainer: {
+      display: 'flex',
+      justifyContent: 'flex-end',
+      alignItems: 'center'
+    },
+    showCheckbox: {
+      flex: 1,
+      textAlign: 'right'
+    },
+    controlLabel: {
+      marginRight: 0
     }
   }));
 
@@ -154,8 +166,19 @@ const ExportToCSV = (props) => {
       return values;
   }
 
+  const getAllCheckboxValues = (group) => {
+    let checkTrueOrFalse = [];
+    checkTrueOrFalse?.push(
+      Object.values(group)
+        .filter((item) => item?.type === PARAMETER)
+        .every((item) => item?.checked === true)
+    );
+    return checkTrueOrFalse;
+  }
+
   const getInputAccordion = () => {
     return inputData?.map((group) => {
+     let isChecked = getAllCheckboxValues(group)
       return (
         <Accordion
           className={
@@ -179,9 +202,10 @@ const ExportToCSV = (props) => {
                       event.stopPropagation();
                     }}
                     onFocus={(event) => event.stopPropagation()}
+                    classes={{root: styling.controlLabel}}
                     control={
                       <Checkbox
-                        checked={isCheckAll === false ? false : group?.checked}
+                        checked={isChecked.every(item => item === true)}
                         onChange={(e) => groupLevelInputCheckbox(e, group)}
                         classes={{root: styling.checkBoxStyle}}
                       />
@@ -221,6 +245,7 @@ const ExportToCSV = (props) => {
 
   const getOutputAccordion = () => {
     return parameter?.map((group) => {
+      let isChecked = getAllCheckboxValues(group)
       return (
         <Accordion
           className={styling.accordionHeader}
@@ -239,10 +264,11 @@ const ExportToCSV = (props) => {
                     onClick={(event) => {
                       event.stopPropagation();
                     }}
+                    classes={{root: styling.controlLabel}}
                     onFocus={(event) => event.stopPropagation()}
                     control={
                       <Checkbox
-                        checked={isCheckAll === false ? false : group?.checked}
+                        checked={isChecked.every(item => item === true)}
                         onChange={(e) => groupLevelOutputCheckbox(e, group)}
                         classes={{root: styling.checkBoxStyle}}
                       />
@@ -299,11 +325,11 @@ const ExportToCSV = (props) => {
         </div>
 
         <HvDialogContent className={styling.dialogBorder}>
-        <HvTypography variant="xxsTitle" className={isSwitchClicked ? styling.inputParamLabel : styling.hideInputLabel}>
-          <div>
+        <HvTypography variant="xxsTitle" className={styling.typographyContainer}>
+          <div className={isSwitchClicked ? styling.inputParamLabel : styling.hideInputLabel}>
           {t('InputParameterLabel')}
           </div>
-          <div>{displaySelectAllCheckbox()}</div>
+          <div className={styling.showCheckbox}>{displaySelectAllCheckbox()}</div>
         </HvTypography>
           {getInputAccordion()}
 

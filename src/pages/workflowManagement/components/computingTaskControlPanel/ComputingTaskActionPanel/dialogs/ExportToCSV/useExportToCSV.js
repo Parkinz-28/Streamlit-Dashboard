@@ -36,7 +36,6 @@ const useExportToCSV = (props) => {
             return modifiedGroup;
           });
           setParameter(modifiedObject);
-          checkAllCheckboxChecked(modifiedObject)
 
           const modifiedInputObject = inputData?.map((group) => {
             const modifiedGroup = { ...group };
@@ -52,14 +51,14 @@ const useExportToCSV = (props) => {
             return modifiedGroup;
           });
           setInputData(modifiedInputObject);
-
-          checkAllCheckboxChecked(modifiedInputObject);
+          checkAllCheckboxChecked(modifiedInputObject, modifiedObject);
     }
 
     //Below function is to change the checked value of Select All checkbox if any of the child checkbox value is changed
-    const checkAllCheckboxChecked = (obj) => {
+    const checkAllCheckboxChecked = (obj, obj2) => {
+      let mergedArray = [...obj, ...obj2]
       let checkTrueOrFalse = [];
-          obj?.forEach((values) => {
+      mergedArray?.forEach((values) => {
             const updateValues = {...values};
             checkTrueOrFalse?.push(Object.values(updateValues)
               .filter(
@@ -108,6 +107,7 @@ const useExportToCSV = (props) => {
         }
         return modifiedGroup;
       });
+      checkAllCheckboxChecked(inputData, parameter);
       return modifiedInputObject
     }
 

@@ -138,7 +138,8 @@ const useVectorGenerator = (props) => {
     const onAddParameter = () => {
         const hasInvalidParam = hasAnyInvalidPrameters(vectorGeneratorSource)
         if (!hasInvalidParam) {
-            const firstParameter = getNewParameters(proptsInputParameters, vectorGeneratorSource)[0]
+            let taskParams = proptsInputParameters.filter(parameter => (parameter.isEnabled != false));
+            const firstParameter = getNewParameters(taskParams, vectorGeneratorSource)[0]
             const groupAndParameterNames = getGroupAndParameterNames(firstParameter?.label);
             const orderNumbers = Object.values(vectorGeneratorSource).map(e => parseInt(e.order))
             setVectorGeneratorSource((prevState) => {

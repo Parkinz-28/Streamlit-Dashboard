@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 
-import { DESCENDING, ASCENDING, ARROWDOWN, ARROWUP, ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, EMPTY_VAL, MMT_TASKID, REQUIRED, EMPTY_VALUE } from "core/constants";
+import { DESCENDING, ASCENDING, ARROWDOWN, ARROWUP, ALIASES, PARAMETER, NODES, PROPS, ERRORS_MESSAGES, GROUP, BINDING, FLOAT, COMPLEX, UI_TYPE, VALUE, IS_ERROR_MESSAGE, EMPTY_VAL, MMT_TASKID, REQUIRED, EMPTY_VALUE, TEXTBOX } from "core/constants";
 import { dataModelInputTypeEnum } from "core/enums";
 import { updateModelDataJson, getEvaluatedValue, deleteModelDataJson, deleteAlieseJsonData } from "core/utilities/updateBindingDataUtilities";
 import { isVectorSizeValid, resetRowsandColumns } from "core/utilities/vectorValidation";
@@ -88,8 +88,7 @@ const useDataModel = (props) => {
     let elementId = path ? path[1] + '-input1-input' : '';
     let element = document.getElementById(elementId);
     if (element !== null) {
-      element.focus();
-      setTimeout(function () { element.select(); }, 100);
+      setTimeout(function () {element.focus(); element.select(); }, 100);
     }
   };
 
@@ -252,9 +251,11 @@ const useDataModel = (props) => {
   }
 
   const updateModelJson = (path, value, isValidate = false, rules = null) => {
-    const parseValue = getParsedValues(value);
+    if (path["ui_type"] === TEXTBOX) {
+      value = getParsedValues(value);
+    }
     if (isValidate) {
-      if (hasAnEntry(value)) path.value = parseValue;
+      if (hasAnEntry(value)) path.value = value;
       let ruleErrors = isDimensionErrorExist(displayJson, path);
       const validationruleErrors = getValidationRuleErrors(path, props.isVectorValidationRequired);
       ruleErrors = [...ruleErrors, ...validationruleErrors];
@@ -263,7 +264,7 @@ const useDataModel = (props) => {
     }
     if (rules && rules.length) {
       rules.forEach((ruleCondation) => {
-        let result = jsonLogic.apply(ruleCondation.condition, { "value": parseValue });
+        let result = jsonLogic.apply(ruleCondation.condition, { "value": value });
         const target = ruleCondation.target;
         target.forEach((item) => {
           setPropValue(modelData, item, result);
@@ -292,7 +293,7 @@ const useDataModel = (props) => {
         });
       })
     }
-    { !props.aggregatorPanel && setPropValue(modelData, path, parseValue) };
+    { !props.aggregatorPanel && setPropValue(modelData, path, value) };
     setProcessedJson(processObjectToArray(modelData));
     setdata(modelData);
   };
@@ -477,7 +478,7 @@ const useDataModel = (props) => {
   };
 
   // Get data from binding component and update the json
-  const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
+  const boundDataCallBack = (data, boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName, origin) => {
     if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
       return;
@@ -494,14 +495,9 @@ const useDataModel = (props) => {
         pathWithOutNodeLabel = pathWithOutNodeLabel.slice(0, index) + pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
       }
     }
-    const keyValue = addBindingToMetaData(props.inputMetaData, props.setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue);
+    const keyValue = addBindingToMetaData(props.inputMetaData, props.setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue, "", "", origin);
     const newValue = {
       "value": `[[${keyValue}]]`,
-      "unit_conversion": {
-        "operator": data?.targetUnitOperatorValue ? data?.targetUnitOperatorValue : "",
-        "operand": data?.targetUnitValue ? data?.targetUnitValue : data?.targetUnitValue === 0 ? 0 : "",
-        "targetUnitValue": data?.Unit ? data?.Unit : "",
-      },
       "isVectorGenerated": false,
       "isBinding": true
     }

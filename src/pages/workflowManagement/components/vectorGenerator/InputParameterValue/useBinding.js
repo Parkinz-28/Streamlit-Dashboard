@@ -35,7 +35,7 @@ const useBinding = (props) => {
         displayErrorSnackBar(errorMessage)
     }
 
-    const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
+    const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName, origin) => {
         if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
             displayErrorToast(t("BindingDataTypeErrorMsg"))
             return;
@@ -54,7 +54,7 @@ const useBinding = (props) => {
                 pathWithOutNodeLabel = pathWithOutNodeLabel.slice(0, index) + pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
             }
         }
-        const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue,selectedParameterName)
+        const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue, selectedParameterName, "", origin)
         const selectedTaskArray = vectorGeneratorSource[selectedParameterName];
         selectedTaskArray.values[selectedIndex] = `[[${bindingKey}]]`
         props.setVectorGeneratorSource((prevState) => {

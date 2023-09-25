@@ -31,6 +31,8 @@ import {
   MAX_TASK_DESCRIPTION_LENGTH,
   MAX_TASK_NAME,
   MAX_TASK_LENGTH,
+  INPUT,
+  FLOAT
 } from "core/constants";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import { integratorStatus, taskNodeTypes, taskExecutionStatus } from "core/enums";
@@ -317,6 +319,9 @@ const useStyles = makeStyles((theme) => ({
   sourceValue: {
     display: "flex",
     width: 277
+  },
+  iconDisplay: {
+    display: "flex",
   }
 }));
 
@@ -347,7 +352,8 @@ const DataBindingView = (props) => {
     resourceIntLoading,
     filterData1,
     filterData2,
-    guiUnit
+    guiUnit,
+    paramId
   } = useDataBinding(props);
 
   const TaskControlIcon = ({ Status, label, type, disabledTask }) => {
@@ -389,11 +395,11 @@ const DataBindingView = (props) => {
       </div>
     );
   };
-  const ParameaterControlIcon = ({ label, disabled }) => {
+  const ParameaterControlIcon = ({ label, type, disabled }) => {
     return (
-      <div style={{ display: "flex" }} className={disabled === "complex" ? classes.disable : ""} >
+      <div style={{ display: "flex" }} className={disabled !== FLOAT ? classes.disable : ""} >
         <span>
-          {<img src={ICONS.INTNODE} className={classes.paraInputIcon} />}
+          {type === INPUT ? <img src={ICONS.AGGNODE} className={classes.paraInputIcon} /> : <img src={ICONS.INTNODE} className={classes.paraInputIcon} />}
         </span>
         <HvTooltip
           title={label.length >= MAX_TASK_NAME && <div className={classes.tooltipValue}><HvTypography>{label}</HvTypography></div>}
@@ -429,6 +435,7 @@ const DataBindingView = (props) => {
       })
   }
   const suggestionParamListData = (suggestionParamList) => {
+
     return suggestionParamList.map((arr) => {
       return {
         label: (
@@ -438,14 +445,17 @@ const DataBindingView = (props) => {
                 ? arr?.label.replace(RemoveValueUnitFromParameter, "")?.replace(/\s+/g, ' ')?.trim()
                 : arr?.label
             }
+            type={arr?.type}
             disabled={arr?.value_type}
           />
         ),
         value: arr?.value,
         value_type: arr?.value_type,
-        selected: paramValue?.split(" ")[0] === arr?.value?.split(" ")[0],
-        disabled: arr?.value_type === COMPLEX ? true : false,
+        selected: paramId === arr?.index,
+        disabled: arr?.value_type !== FLOAT ? true : false,
         searchValue: arr?.label?.trim(),
+        id: arr?.index,
+        origin: arr?.type
       };
     });
   };
@@ -537,6 +547,7 @@ const DataBindingView = (props) => {
                           id={"taskParameter"}
                           values={suggestionParamListData(suggestionParamList)}
                           onToggle={(e, open) => toggleCheck(e, open)}
+
                           onChange={handleParamChange}
                           status={parseStatus(name)}
                           showSearch
@@ -557,7 +568,7 @@ const DataBindingView = (props) => {
                     >
                       <HvTooltip classes={{ popper: classes.valueTooltip }} title={targetValue.length > MAX_TASK_DESCRIPTION_LENGTH && <div className={classes.tooltipValue}><HvTypography>{targetValue}</HvTypography></div>} >
                         <div className={classes.sourceValue}>
-                          <div
+                            <div
                             dangerouslySetInnerHTML={{ __html: sanitize(formattedValue) }}
                             className={`${classes.valueBox}`}>
                           </div>
@@ -681,7 +692,7 @@ const DataBindingView = (props) => {
               )}
 
               {taskValue !== ""
-                && paramValue?.includes(null) && (
+                  && paramValue?.includes(null) && (
                   <div className={classes.targetValueStyle}>
                     <img src={ICONS.INFORMATION}></img>
                     <HvTypography>{t("NoValue")}</HvTypography>
