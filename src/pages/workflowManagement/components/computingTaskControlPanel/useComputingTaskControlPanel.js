@@ -67,7 +67,7 @@ const useComputingTaskControlPanel = (props) => {
   const [requiredVariableDetails, setRequiredVariableDetails] = useState({});
   const [boundValue, setboundValue] = useState({});
   const dispatch = useDispatch();
-  const nodeStatus = useSelector((store) => store.workSpaceSaveInfo.nodeStatus);
+  const nodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );

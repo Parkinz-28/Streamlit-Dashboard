@@ -46,7 +46,7 @@ const initialState = {
       },
       Output: null,
       InputMetadata: null,
-      taskNodeStatus: "",
+      nodeStatus: "",
       OutputToggle: false,
       PreviousOutput: null,
       OutputCopy: null,
@@ -328,7 +328,7 @@ export const workspaceSlice = createSlice({
             LIPL: {},
           },
         },
-        taskNodeStatus: "",
+        nodeStatus: "",
         OutputToggle: false,
         PreviousOutput: {},
         OutputCopy: {},
@@ -381,6 +381,9 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Output = state.canvas.selectedNode.OutputCopy;
       }
     },
+    setNodeExecutionStatus: (state, action) => {
+      state.canvas.selectedNode.nodeStatus = action.payload;
+    },
     updateVectorDetailsInInput: (state, action) => {
       const { input , inputMetaData } = action.payload
       state.canvas.selectedNode.Input.Input_jsonb = input;
@@ -406,6 +409,7 @@ export const {
   updateSelectedNodeInputDetails,
   updateArresterTableData,
   updateToggleView,
+  setNodeExecutionStatus,
   updateVectorDetailsInInput
 } = workspaceSlice.actions;
 

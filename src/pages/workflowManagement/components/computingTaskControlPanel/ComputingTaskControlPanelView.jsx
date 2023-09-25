@@ -326,12 +326,10 @@ function ComputingTaskControlPanelView(props) {
   const classes = useStyles();
   const { t } = useTranslation();
   const [hidePopper, setHidePopper] = useState(true);
-  const workSpaceSliceInfo = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
-  );
+  const selectedNodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
   const currentExecutingStatus =
-    workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Initiated ||
-    workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Queued ||
+    selectedNodeStatus === taskExecutionStatus.Initiated ||
+    selectedNodeStatus === taskExecutionStatus.Queued ||
     executionStatus === taskExecutionStatus.Calculating;
 
   const onScroll = (e) => {

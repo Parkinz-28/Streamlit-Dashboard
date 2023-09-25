@@ -108,12 +108,10 @@ function DataModelTable(props) {
     // selectedTaskNodeDetails
   } = useDataModel(props);
 
-  const workSpaceSliceInfo = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
-  );
+  const nodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
   const currentExecutingStatus =
-    (workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Initiated ||
-      workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Queued ||
+    (nodeStatus === taskExecutionStatus.Initiated ||
+      nodeStatus === taskExecutionStatus.Queued ||
       props.executionStatus === taskExecutionStatus.Calculating) &&
     !props.aggregatorPanel;
   const isexcutionSuccessorFailed =
