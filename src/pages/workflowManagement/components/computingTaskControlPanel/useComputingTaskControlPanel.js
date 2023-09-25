@@ -89,6 +89,7 @@ const useComputingTaskControlPanel = (props) => {
   const currentStatus = useSelector(
     (store) => store.arresterTableStore.currentStatus
   );
+  const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode.InputMetadata);
   const [selectedNodeResponse,setSelectedNodeResponse]=useState(null);
 
   let currentSharingFilterData = [];
@@ -133,23 +134,23 @@ const useComputingTaskControlPanel = (props) => {
   }, [props.getTaskNodeStatus]);
 
   useEffect(() => {
-    if(inputMetaData !== {} && isOtherEquipmentsOrPhVoltageTask){
+    if(inputMetaDataDetails !== {} && isOtherEquipmentsOrPhVoltageTask){
       dispatch(resetSiplLiplValues());
-      let aliasesData = inputMetaData?.aliases
-        ? Object.entries(inputMetaData?.aliases).reduce(
+      let aliasesData = inputMetaDataDetails?.aliases
+        ? Object.entries(inputMetaDataDetails?.aliases).reduce(
             (prev, curr) => ({ ...prev, [curr[0]]: curr[1].sourceValue }),
             {}
           )
         : {};
-      let variablesData = inputMetaData?.formulas?.variables ? inputMetaData?.formulas?.variables.reduce(
+      let variablesData = inputMetaDataDetails?.formulas?.variables ? inputMetaDataDetails?.formulas?.variables.reduce(
         (prev, curr) => ({
           ...prev,
           [curr.name]: curr.value,
         }),
         {}
       ) : {};
-      const siplValue = inputMetaData?.formulas?.[SIPL]?.formula !== null ? {[SIPL]: inputMetaData?.formulas?.[SIPL]} : {}
-      const liplValue = inputMetaData?.formulas?.[LIPL]?.formula !== null ? {[LIPL]: inputMetaData?.formulas?.[LIPL]} : {}
+      const siplValue = inputMetaDataDetails?.formulas?.[SIPL]?.formula !== null ? {[SIPL]: inputMetaDataDetails?.formulas?.[SIPL]} : {}
+      const liplValue = inputMetaDataDetails?.formulas?.[LIPL]?.formula !== null ? {[LIPL]: inputMetaDataDetails?.formulas?.[LIPL]} : {}
       const payload = {
         alias: aliasesData,
         variables: variablesData,
@@ -173,7 +174,7 @@ const useComputingTaskControlPanel = (props) => {
           })
       });
     }
-  }, [inputMetaData?.formulas, showFormulaDialog, openSaveConfirmation, modelData]);
+  }, [inputMetaDataDetails?.formulas, showFormulaDialog, openSaveConfirmation, modelData]);
 
   /**
    * Get Task Details for initial and well when status is success
