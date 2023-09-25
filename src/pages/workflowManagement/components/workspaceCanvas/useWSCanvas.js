@@ -36,7 +36,6 @@ import {
 } from "core/constants";
 import {
     checkCopiedNodeStatus,
-    setControlPanelStatus,
     setProjectIconClick,
     setCanvasInstance,
     saveButton,
@@ -74,7 +73,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
 import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData } from "./store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty } from "./store/workspaceSlice";
 
 
 const nodeTypes = {
@@ -166,7 +165,7 @@ const useWSCanvas = (props) => {
     const [studyOrStageLabel, setStudyOrStageLabel] = useState();
     const [showPaneContext, setShowPaneContext] = useState(false);
     const [copiedNodeDetails, setCopiedNodeDetails] = useState({});
-    const [isDirty, setIsDirty] = useState(false);
+    const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
     const [dataBindingNodes, setDataBindingNodes] = useState(
         currentWorkspace?.workspace_jsonb?.nodes
     );
@@ -597,7 +596,7 @@ const useWSCanvas = (props) => {
 
     useEffect(() => {
         if (!isDirty) {
-            dispatch(setControlPanelStatus(false));
+            dispatch(setControlPanelDirty(false));
         }
     }, [isDirty]);
 
@@ -1731,8 +1730,7 @@ const useWSCanvas = (props) => {
             Navigate(`/${ROUTECONTANT.PROJECT}`);
         }
         dispatch(setProjectIconClick(false));
-        setIsDirty(false);
-        dispatch(setControlPanelStatus(false));
+        dispatch(setControlPanelDirty(false));
         dispatch(setSaveDraftAggregator(false));
         setTimeout(() => {
             undoUnsavedBindingConnections();
@@ -2166,7 +2164,6 @@ const useWSCanvas = (props) => {
         copyNode,
         handleConfirmationModal,
         isDirty,
-        setIsDirty,
         displayConfirmationPopup,
         dataBindingNodes,
         setDataBindingNodes,

@@ -99,7 +99,6 @@ const WSCanvas = (props) => {
         setTempStage,
         handleConfirmationModal,
         isDirty,
-        setIsDirty,
         displayConfirmationPopup,
         dataBindingNodes,
         setShowPaneContext,
@@ -151,7 +150,7 @@ const WSCanvas = (props) => {
                 setAggregatorPanel={openAggregatorPanel}
                 nodes={nodes}
                 workspaceId={currentWorkspace?.workspaceId}
-                setIsDirty={setIsDirty}
+                setIsDirty={() => {}}
                 dataBindingNodes={dataBindingNodes}
                 isProjectArchived={propsisProjectArchived}
                 creteDynamicAggIntNodes={creteDynamicAggIntNodes}
@@ -182,7 +181,7 @@ const WSCanvas = (props) => {
             return (
                 <ComputingTaskControlPanelView
                 isDirty={isDirty}
-                setIsDirty={setIsDirty}
+                setIsDirty={() => {}}
                 handleConfirmationModal={handleConfirmationModal}
                 node={selectedNode}
                 setPanel={setPanel}
@@ -223,7 +222,7 @@ const WSCanvas = (props) => {
                             setClicked={setClicked}
                             setShowPaneContext={setShowPaneContext}
                             isDirty={isDirty}
-                            setIsDirty={setIsDirty}
+                            setIsDirty={() => {}}
                             handleConfirmationModal={handleConfirmationModal}
                             setTempStage={setTempStage}
                             studyFlag={studyFlag}

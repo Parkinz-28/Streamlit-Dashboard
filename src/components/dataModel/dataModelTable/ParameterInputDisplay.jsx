@@ -204,7 +204,15 @@ function ParameterInputDisplay(props) {
                     value={tempText}
                     className={`${styling.modelInputStyle} ${(props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)? styling.tableStyle : ""}`}
                     disableClear={true}
-                    onChange={(e) => setTempText(e.target.value)}
+                    onChange={(e) => {setTempText(e.target.value); dispatch(
+                      updateControlPanelValues({
+                        groupKey: props.groupKey,
+                        parameterKey: props.parameterKey,
+                        valueKey: "value",
+                        updateKey: "value",
+                        value: e.target.value,
+                      })
+                    );}}
                     readOnly={(props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)}
                     // readOnly={
                     //     isexcutionSuccessorFailed ||
