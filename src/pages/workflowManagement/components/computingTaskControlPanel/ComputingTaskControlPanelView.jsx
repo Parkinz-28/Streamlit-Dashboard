@@ -127,7 +127,8 @@ function ComputingTaskControlPanelView(props) {
     selectedTaskNodeDetails,
     isInputsHasAnyValidationErrors,
     selectedNodeResponse,
-    outputToggleValue
+    outputToggleValue,
+    loadingOut
   } = useComputingTaskControlPanel(props);
 
   const dispatch= useDispatch()
@@ -807,6 +808,7 @@ function ComputingTaskControlPanelView(props) {
                   {executionStatus === taskExecutionStatus.Queued ||
                   executionStatus === taskExecutionStatus.Calculating ||
                   loadingInOut ||
+                  loadingOut ||
                   isLoading ||
                   outputUpdate ? (
                     <HvLoading className={classes.loader} />
