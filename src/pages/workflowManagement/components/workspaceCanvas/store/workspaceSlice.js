@@ -396,6 +396,12 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases;
       state.canvas.selectedNode.InputMetadata.vectorGeneratorSource = inputMetaData.vectorGeneratorSource
     },
+    addingNodeToWorkspace: (state, action) => {
+      state.canvas.workSpace.Nodes.push(action.payload);
+    },
+    setInitialNodesData: (state, action) => {
+      state.canvas.workSpace.Nodes = action.payload
+    }
   },
 });
 
@@ -416,7 +422,9 @@ export const {
   updateArresterTableData,
   updateToggleView,
   setNodeExecutionStatus,
-  updateVectorDetailsInInput
+  updateVectorDetailsInInput,
+  addingNodeToWorkspace,
+  setInitialNodesData
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

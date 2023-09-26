@@ -73,7 +73,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
 import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty } from "./store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData } from "./store/workspaceSlice";
 
 
 const nodeTypes = {
@@ -274,12 +274,6 @@ const useWSCanvas = (props) => {
                                         ?.version_num
                                 )
                             );
-                            dispatch(
-                                setWorkspaceId(
-                                    res?.data?.get_specific_or_latest_workspace_version[0]
-                                        ?.workspace_id
-                                )
-                            );
                             setIsPublished(
                                 res?.data?.get_specific_or_latest_workspace_version[0]
                                     ?.is_published
@@ -288,7 +282,7 @@ const useWSCanvas = (props) => {
                                 setWorkSpaceData({
                                   Nodes: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes,
                                   Edges: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.edges,
-                                  stageName: "",
+                                  stageName: stage.toUpperCase(),
                                   study_id: studyId,
                                   viewport: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.viewport,
                                   workspaceId: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.workspaceId,
@@ -618,6 +612,7 @@ const useWSCanvas = (props) => {
                 dispatch(handleSaveFunc(handleSaveClick));
                 dispatch(saveEdgesInStorage(saveEdgesToSessionStorage));
                 dispatch(getEdgesFromStorage(getEdgesArrayFromStorage));
+                dispatch(setInitialNodesData(currentWorkspace?.workspace_jsonb?.nodes))
             });
 
             setnextNodeId(allTaskNodes.nextNodeId);
@@ -788,6 +783,7 @@ const useWSCanvas = (props) => {
 
                 if (!checkOverLapping) {
                     reactFlowInstance.addNodes(newNode);
+                    dispatch(addingNodeToWorkspace(newNode));
                     setNodeText("");
                     setFontSize("");
                     setWorkSpaceState(false);
@@ -808,6 +804,7 @@ const useWSCanvas = (props) => {
             })
         );
     };
+    
     const handleOpenDrawer = () => {
         if (isDirty === true) {
             setConfirmationModalTrue();
@@ -1123,6 +1120,7 @@ const useWSCanvas = (props) => {
         const overlappingDetected = checkOverlapping(newNode, DRAG_DROP)
         if (!overlappingDetected) {
             reactFlowInstance.addNodes(newNode);
+            dispatch(addingNodeToWorkspace(newNode));
             setWorkSpaceState(false);
         }
     };
@@ -1358,6 +1356,7 @@ const useWSCanvas = (props) => {
         const checkOverLapping = checkOverlapping(newNode, DRAG_DROP)
         if (!checkOverLapping) {
             reactFlowInstance.addNodes(newNode);
+            dispatch(addingNodeToWorkspace(newNode));
             setShowPaneContext(false);
             setnextNodeId(nextNodeId + 1);
             setWorkSpaceState(false);
@@ -1420,6 +1419,7 @@ const useWSCanvas = (props) => {
 
         if (!checkOverLapping) {
             reactFlowInstance.addNodes(newNode);
+            dispatch(addingNodeToWorkspace(newNode));
             setWorkSpaceState(false);
             setnextNodeId(nextNodeId + 1);
             setAddText(false);
@@ -2101,6 +2101,7 @@ const useWSCanvas = (props) => {
             },
         };
         reactFlowInstance.addNodes(newNode);
+        dispatch(addingNodeToWorkspace(newNode));
         setWorkSpaceState(false);
     };
 
