@@ -80,8 +80,8 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
      }
   }`
 
-export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($taskId: Int!, $taskInstanceId: Int!, $workSpaceId: Int!,) {
-  fn_get_param_list_for_data_binding(args: {taskid: $taskId, taskinstanceid: $taskInstanceId, workspaceid: $workSpaceId}, where: {type: {_eq: "Parameter"}, is_enabled: {_in: "false"}}) {
+export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($taskInstanceId: Int!, $workSpaceId: Int!,) {
+  fn_get_param_list_for_data_binding(args: {taskinstanceid: $taskInstanceId, workspaceid: $workSpaceId}, where: {type: {_eq: "Parameter"}, is_enabled: {_in: "false"}}) {
     origin
     type
     group_order
@@ -91,7 +91,7 @@ export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($taskId: Int!, $
     key_name
     path
     value_before
-    value
+    value:value_ui
     value_type
     guiunit
     param_order

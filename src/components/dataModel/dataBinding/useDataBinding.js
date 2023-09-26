@@ -148,24 +148,29 @@ const useDataBinding = (props) => {
   const showFilteredObjectList = (outputData, title) => {
     if (title.startsWith(LIPL) || title.startsWith(SIPL)) {
       let searchingKey = `output_${title.split("_").shift()}`
-      return Object.entries(outputData)
-        .filter((data) => data[0] === searchingKey)
-        .map((data) => ({
-          label: `${data[0]} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""
+      return outputData
+        .filter((data) => data.disp_name === searchingKey)
+        .map((data, index) => ({
+          label: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${data.guiunit ? data.guiunit : ""
             })`,
-          value: `${data[1].displayName} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""
+          value: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${data.guiunit ? data.guiunit : ""
             })`,
-          value_type: data[1].value_type,
+          value_type: data.value_type,
+          type: data.origin,
+          index: index,
+          path: data.path
         }));
     } else {
-      return Object.entries(outputData)
-        .filter((data) => data[0] === title)
-        .map((data) => ({
-          label: `${data[0]} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""
+      return outputData.filter((data) => data.disp_name === title)
+        .map((data, index) => ({
+          label: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${data.guiunit ? data.guiunit : ""
             })`,
-          value: `${data[1].displayName} (${data[1].VALUE ? data[1].VALUE : EMPTY_VAL} ${data[1].guiunit ? data[1].guiunit : ""
+          value: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${data.guiunit ? data.guiunit : ""
             })`,
-          value_type: data[1].value_type,
+          value_type: data.value_type,
+          type: data.origin,
+          index: index,
+          path: data.path
         }));
     }
   }
@@ -268,13 +273,11 @@ const useDataBinding = (props) => {
           getParameterList({
             variables: {
               "workSpaceId": workSpaceSliceInfo.workSpaceId || props.workspaceId,
-              "taskInstanceId": selectedTaskDetails?.id,
-              "taskId": selectedTaskDetails?.taskId,
+              "taskInstanceId": selectedTaskDetails?.id
             }
           }, {
             fetchPolicy: 'network-only'
           }).then((res) => {
-            let outputData = {};
             let taskName = taskValue;
             setValue(BIND_TASK, taskValue);
             const data = res?.data?.fn_get_param_list_for_data_binding;
@@ -286,7 +289,7 @@ const useDataBinding = (props) => {
             }
             let result = [];
             switch (props?.parameterSelectionRule) {
-              case parameterFilterRuleType.FormulaDialogue: result = showFilteredObjectList(outputData, props.title);
+              case parameterFilterRuleType.FormulaDialogue: result = showFilteredObjectList(data, props.title);
                 break;
               default: result = data.map((d, index) => {
                 return {
