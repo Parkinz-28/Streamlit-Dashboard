@@ -96,8 +96,8 @@ const useCalculateButton = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then(res => {
-      props.handlePanelResponseData(res, null);
       props.setIsLoading(false);
+      props.handlePanelResponseData(res, null);
     }).catch(error => {
     });
   }
