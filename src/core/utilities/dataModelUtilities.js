@@ -483,7 +483,6 @@ export const filterSortedParams = (sortedParam, order, sortingOrder) => {
       }
     }
   }
-  console.log(filterParam);
   return filterParam;
 }
 
