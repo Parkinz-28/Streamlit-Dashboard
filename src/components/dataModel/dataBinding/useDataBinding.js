@@ -273,7 +273,8 @@ const useDataBinding = (props) => {
           getParameterList({
             variables: {
               "workSpaceId": workSpaceSliceInfo.workSpaceId || props.workspaceId,
-              "taskInstanceId": selectedTaskDetails?.id
+              "taskInstanceId": selectedTaskDetails?.id,
+              "taskId": selectedTaskDetails?.taskId,
             }
           }, {
             fetchPolicy: 'network-only'
