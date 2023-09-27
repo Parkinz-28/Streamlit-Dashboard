@@ -2,8 +2,9 @@ import { hasCommaOrSemiColon, getValidationRuleErrors } from "core/utilities/dat
 import { OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES } from 'core/constants';
 import { isVectorSizeValid, resetRowsandColumns } from "core/utilities/vectorValidation";
 import { convertVectorArrayToString, hasAnEntry } from 'core/utilities/misc';
+import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 
-export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired) => {
+export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,selectedNode) => {
     let hasAnyError = false;
     let isVectorSizeErrorFound = false;
     resetRowsandColumns();
@@ -19,8 +20,12 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired) =>
                                 paramObj[paramkey]?.isEnabled &&
                                 paramObj[paramkey].hasOwnProperty(modelKeys.ValidationRules)
                             ) {
+                                const validatableObj = { ...paramObj[paramkey] };
+                                if (validatableObj?.isBinding) {
+                                    validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, 'sourceValue')
+                                }
                                 let errors = getValidationRuleErrors(
-                                    paramObj[paramkey],
+                                    validatableObj,
                                     isVectorValidationRequired
                                 );
                                 // handling vector size validation.
@@ -43,7 +48,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired) =>
         }
     }
 
-    if(isVectorSizeErrorFound){
+    if (isVectorSizeErrorFound) {
         updateVectorSizeValidationError(NodeObj);
         return true;
     }
@@ -146,4 +151,35 @@ export const updateVectorSizeValidationError = (InputGroups) => {
                         })
                 })
         })
+}
+
+export const handleErrors = (paramObject, valueKey, selectedNode) => {
+    const hasAnyDimensionErrors =
+        paramObject?.hasOwnProperty(modelKeys.Errors) &&
+        paramObject[modelKeys.Errors].includes(
+            ERRORS_MESSAGES["DimensionMismatch"]
+        );
+
+    const validatableObj = { ...paramObject[valueKey] };
+    if (validatableObj?.isBinding) {
+        validatableObj.value = resolveAliases(paramObject[valueKey].value, selectedNode.InputMetadata, 'sourceValue')
+    }
+    let errors = getValidationRuleErrors(
+        validatableObj,
+        selectedNode.isVectorValidationRequired
+    );
+    if (hasAnyDimensionErrors) {
+        errors = [...errors, ERRORS_MESSAGES["DimensionMismatch"]];
+    }
+    if (errors?.length) {
+        paramObject["errors"] = [...errors];
+        selectedNode.Input.isInputsHasAnyValidationErrors = true;
+    } else {
+        delete paramObject[modelKeys.Errors];
+        if (
+            !anyParameterHasErrors(selectedNode.Input.Input_jsonb)
+        ) {
+            selectedNode.Input.isInputsHasAnyValidationErrors = false;
+        }
+    }
 }

@@ -2,12 +2,11 @@ import { createSlice } from "@reduxjs/toolkit";
 import PropTypes from "prop-types";
 import { initialStatePropTypes } from "./initialState.proptypes";
 import jsonLogic from "json-logic-js-enhanced";
-import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
 import {
   updateAllParameterErrors,
-  anyParameterHasErrors,
   setModelPathValue,
   DisableAllParameters,
+  handleErrors,
 } from "./store.utils";
 import { DEFAULTVECTORTABNAME, ERRORS_MESSAGES, modelKeys } from "core/constants";
 
@@ -123,6 +122,7 @@ export const workspaceSlice = createSlice({
         newInputPayload = DisableAllParameters(action.payload.in_jsonb);
       }
       state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
+      state.canvas.selectedNode.Input.IsInputDirty = false;
       state.canvas.selectedNode.Output = action.payload.out_jsonb;
       state.canvas.selectedNode.OutputCopy = action.payload.out_jsonb;
       state.canvas.selectedNode.PreviousOutput =
@@ -142,29 +142,7 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
       paramObject[valueKey][updateKey] = value;
       state.canvas.selectedNode.Input.IsInputDirty = true;
-      const hasAnyDimensionErrors =
-        paramObject?.hasOwnProperty(modelKeys.Errors) &&
-        paramObject[modelKeys.Errors].includes(
-          ERRORS_MESSAGES["DimensionMismatch"]
-        );
-      let errors = getValidationRuleErrors(
-        paramObject[valueKey],
-        state.canvas.selectedNode.isVectorValidationRequired
-      );
-      if (hasAnyDimensionErrors) {
-        errors = [...errors, ERRORS_MESSAGES["DimensionMismatch"]];
-      }
-      if (errors?.length) {
-        paramObject["errors"] = [...errors];
-        state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = true;
-      } else {
-        delete paramObject[modelKeys.Errors];
-        if (
-          !anyParameterHasErrors(state.canvas.selectedNode.Input.Input_jsonb)
-        ) {
-          state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
-        }
-      }
+      handleErrors(paramObject,valueKey,state.canvas.selectedNode)
       if (paramObject[valueKey]?.rules?.length > 0) {
         paramObject[valueKey]?.rules?.forEach((rule) => {
           let result = jsonLogic.apply(rule?.condition, { value: value });
@@ -256,6 +234,9 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.InputMetadata.aliases[metaDataKey] =
         aliasesData;
       state.canvas.selectedNode.Input.IsInputDirty = true;
+      const paramObject =
+        state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
+      handleErrors(paramObject,valueKey,state.canvas.selectedNode)
     },
     removeBindingValueInControlPanel: (state, action) => {
       const { groupKey, parameterKey, valueKey, updateKey, valueToBeDeleted } =
@@ -364,7 +345,8 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.OutputToggle = false;
       const hasAnyError = updateAllParameterErrors(
         state.canvas.selectedNode.Input.Input_jsonb,
-        state.canvas.selectedNode.isVectorValidationRequired
+        state.canvas.selectedNode.isVectorValidationRequired,
+        state.canvas.selectedNode
       );
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
