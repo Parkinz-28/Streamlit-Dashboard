@@ -20,19 +20,11 @@ function Group(props) {
   const displayParametersByGroup = (parameters) => {
     return parameters?.map(([parameterKey,parameter]) => {
       return (
-          <Parameter 
-          key={parameterKey} 
-          groupKey={groupKey} 
-          parameterKey={parameterKey} 
-          parameterDetails={parameter} 
-          taskLabel={props?.taskLabel}
-          setboundValue={props.setboundValue}
-          groupId={props?.groupId}
-          boundValue={props.boundValue} />
+          <Parameter key={parameterKey} groupKey={groupKey} parameterKey={parameterKey} parameterDetails={parameter} />
       );
     });
   }
-
+  console.count('Group '+groupKey);
   return (
     <Accordion
       className={styling.accordionHeader}
