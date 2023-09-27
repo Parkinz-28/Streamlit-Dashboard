@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Close, Info } from "@hitachivantara/uikit-react-icons";
@@ -15,6 +15,8 @@ import {
   HvTooltip,
   HvOverflowTooltip,
   HvCheckBox,
+  HvGrid,
+  HvCard,
 } from "@hitachivantara/uikit-react-core";
 
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
@@ -116,23 +118,33 @@ const useStyles = makeStyles((theme) => ({
     overflow: "auto",
   },
   descriptionListStyle: {
+    display: "flex",
     lineHeight: 16,
     height: 16,
-    width: "100%",
-    whiteSpace: "initial"
+    // width: "100%",
+    whiteSpace: "initial",
+    //textOverflow: "ellipsis",
   },
   iconStyle: {
     marginRight: "5px",
-    width: "45px",
-    paddingTop: "10px",
+    width: "34px",
+    paddingTop: "8px",
   },
   descriptionStyle: {
-    textOverflow: "ellipsis",
-    overflow: "hidden",
+    //maxLines: 3,
+    //lineClamp: 2,
+    position: "relative",
+    WebkitBoxOrient: "vertical",
+    // maxHeight: "2.5em",
+    // lineHeight: "1.5em",
     display: "-webkit-box",
     WebkitLineClamp: 2,
-    WebkitBoxOrient: "vertical",
-    paddingRight: 5
+    // whiteSpace: "break-spaces",
+    // wordBreak: "break-all",
+    // whiteSpace: "nowrap",
+    // overflow: "hidden",
+    // textOverflow: "ellipsis",
+    width: "100%"
   },
   disableNode: {
     cursor: "none",
@@ -193,6 +205,13 @@ const WorkspaceDrawer = (props) => {
   const classes = useStyles();
   const appStyles = defaultAppStyles();
   const { t } = useTranslation();
+  const [isOverflowed, setIsOverflow] = useState(false);
+  const textElementRef = useRef();
+  useEffect(() => {
+    console.log(textElementRef?.current?.scrollWidth)
+    //setIsOverflow(textElementRef.current.scrollWidth > textElementRef.current.clientWidth);
+  }, [textElementRef]);
+
   const {
     handleCloseDrawer,
     resourceData,
@@ -338,7 +357,7 @@ const WorkspaceDrawer = (props) => {
                                     }`}
                                 >
                                   <div style={{ display: "flex" }}>
-                                    <HvTypography
+                                    <HvTypography component="span"
                                       className={`${classes.taskName}`}
                                     >
                                       <HvOverflowTooltip data={insideData.task_name
@@ -360,24 +379,46 @@ const WorkspaceDrawer = (props) => {
                                   </div>
 
                                   {insideData.description !== "" && (
+
                                     <div
-                                      className={classes.descriptionListStyle}
+                                      //  className={classes.descriptionListStyle}
+                                      style={{ position: "relative", display: "flex" }}
                                       onMouseMove={() =>
                                         setTooltipVisibility(true)
                                       }
                                     >
+                                      {/* <HvTooltip
+                                        // disableHoverListener={!isOverflowed}
+                                        placement="bottom-start"
+                                        title={
+                                          tooltipVisibility &&
+                                          (
+                                            <HvTypography>
+                                              {insideData.description}
+                                            </HvTypography>
+                                          )
+                                        }
+                                      > */}
+
                                       <HvTypography
                                         variant="vizText"
+                                        component="span"
+                                        // ref={textElementRef}
                                         className={classes.descriptionStyle}
-
+                                      // style={{
+                                      //   display: "contents"
+                                      // }}
                                       >
-                                        <HvOverflowTooltip
-                                          data={insideData.description}
-                                        />
-                                      </HvTypography>
-                                    </div>
-                                  )}
 
+                                        <HvOverflowTooltip placement="top"
+                                          data={insideData?.description}
+                                        />
+
+                                      </HvTypography>
+                                      {/* </HvTooltip> */}
+                                    </div>
+
+                                  )}
                                 </HvListItem>
                               </>
                             ))
