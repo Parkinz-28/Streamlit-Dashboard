@@ -102,7 +102,8 @@ const useParameterInputDisplay = (props) => {
     sourceParamValue,
     sourceParamUnitValue,
     sourceNodeId,
-    taskName
+    taskName,
+    origin
   ) => {
     if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
@@ -135,7 +136,7 @@ const useParameterInputDisplay = (props) => {
       sourceNodeId: parseInt(sourceNodeId),
       path: pathWithOutNodeLabel,
       sourceValue: sourceParamValue,
-      origin: "output",
+      origin: origin,
       sourceUnit: sourceParamUnitValue,
     };
     const newValue = {
@@ -272,7 +273,6 @@ const useParameterInputDisplay = (props) => {
   //control panel navigation
   const keyDownHandler = (event, paramKey,groupKey) => {
     let resultParam;
-    console.log(groupKey,paramKey);
     if (event.key === ARROWDOWN) {
       resultParam = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, ASCENDING, inputParamDetails);
       if (Object.keys(resultParam).length === 0) {

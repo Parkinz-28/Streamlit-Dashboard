@@ -258,7 +258,6 @@ export const workspaceSlice = createSlice({
     },
     updateFormulaVariablesInControlPanel: (state, action) => {
       const { formulaExpressions, formulaVariables, aliasesData } = action.payload;
-      console.log(formulaExpressions, formulaVariables, aliasesData)
       for (const key in formulaExpressions) {
         if ("formula" in formulaExpressions[key] && formulaExpressions[key].formula !== null) {
           state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][

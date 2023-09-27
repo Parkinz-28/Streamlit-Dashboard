@@ -28,7 +28,6 @@ const useVectorGenerator = (props) => {
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
 
-    console.log(props.inputMetaData?.vectorGeneratorSource, vectorGeneratorSource);
     useEffect(() => {
         if (isFormDirty) {
             window.addEventListener("beforeunload", handleLeavePage);

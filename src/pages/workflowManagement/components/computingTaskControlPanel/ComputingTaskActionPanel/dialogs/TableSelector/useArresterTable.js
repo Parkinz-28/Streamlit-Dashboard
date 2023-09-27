@@ -263,7 +263,6 @@ const useArresterTable = (props) => {
     setShowCurrentSharing(false);
   };
   const bindingIconClickHandler = (item) => {
-    console.log(item);
     setOpenDataBindingPopup(true);
     setBindingItemData(item);
   };

@@ -200,7 +200,6 @@ const FirstTableSelector = (props) => {
     setBindingItemData,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
     setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog,nodes,taskId,workSpaceId,selectedTaskNodeDetails,isMMTNode,inputMetaDataDetails } = useArresterTable(props);
-    console.log(selectedTaskNodeDetails?.data);
   return (
     <div className={styling.displayFirstTable}>
       {parameters && parameters?.map((item, index) => (
