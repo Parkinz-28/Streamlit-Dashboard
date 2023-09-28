@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import React from "react";
 import { Handle } from "reactflow";
 import { makeStyles } from "@mui/styles";
 
@@ -90,7 +90,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 const AggIntNodes = (props) => {
   const classes = useStyles();
-  const { statusData, statusLoading } = useAggIntNodes(props);
+  const { statusData } = useAggIntNodes(props);
   return (
     <>
       <>
@@ -151,7 +151,7 @@ const AggIntNodes = (props) => {
         <textarea
           className={`${classes.labelWrapper} ${classes.borderNone}`}
           value={props.data.label}
-          disable={true}
+          disabled={true}
         />
       </>
     </>

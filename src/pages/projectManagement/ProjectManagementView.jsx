@@ -77,10 +77,6 @@ function ProjectManagementView(props) {
       zIndex: "9",
       background: `${theme.hv.palette.atmosphere.atmo2}`,
     },
-    panelStyling: {
-      zIndex: "9",
-      background: `${theme.hv.palette.atmosphere.atmo2}`,
-    },
     filterContainerStyling: {
       zIndex: "9",
       background: `${theme.hv.palette.atmosphere.atmo2}`,
@@ -91,6 +87,9 @@ function ProjectManagementView(props) {
       backgroundColor: `${
         displayClearAll ? theme.hv.palette.viz.sequential.cviz1_200 : ""
       }`,
+    },
+    projectCount:{
+      display: "flex"
     },
     dropdownList: {
       width: "120px",
@@ -116,14 +115,16 @@ function ProjectManagementView(props) {
       <HvContainer className={styling.container}>
         <HvGrid container className={styling.filterStyles}>
           <HvGrid xs={6} item>
-            <HvTypography id="projectTitle" variant="sTitle">
-              {t("Projects")}{" "}
+            <div className = {styling.projectCount}>
+              <HvTypography id="projectTitle" variant="sTitle">
+                {t("Projects")}{" "}
+              </HvTypography>
               {initialDisplay ? (
                 allProjectsData?.search_projects.length === 0 ||
                 allProjectsData === undefined ? (
                   ""
                 ) : (
-                  <HvTypography id="projectLength" variant="xTitle">
+                  <HvTypography id="projectLength" variant="sTitle">
                     ({allProjectsData?.search_projects.length})
                   </HvTypography>
                 )
@@ -132,11 +133,11 @@ function ProjectManagementView(props) {
               ) : allProjectsData?.search_projects.length === 0 ? (
                 ""
               ) : (
-                <HvTypography variant="xTitle" id="projectLength">
+                <HvTypography  id="projectLength">
                   ({allProjectsData?.search_projects.length})
                 </HvTypography>
               )}
-            </HvTypography>
+            </div>
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
             {applicationRoles &&
@@ -177,7 +178,7 @@ function ProjectManagementView(props) {
               <Filters id="filterIcon" onClick={openFilterComponent} />
             </HvButton>
             <HvTypography className={styling.splitter}></HvTypography>
-            <img src={ICONS.SORT} />
+            <img alt = {""} src={ICONS.SORT} />
             <HvDropdown
             className={styling.dropdownList}
             hasTooltips={true}
@@ -244,4 +245,4 @@ ProjectManagementView.defaultProps = {
   studyTags: [],
 };
 
-export default ProjectManagementView;
+export default React.memo(ProjectManagementView);

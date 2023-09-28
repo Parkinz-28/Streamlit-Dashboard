@@ -196,10 +196,11 @@ function CreateNewProject(props) {
   const { t } = useTranslation();
   const styling = useStyles();
   const appStyles = defaultAppStyles();
-  let studiesData = studyData?.map((study) => {
+  let studiesData = studyData?.map((study, index) => {
     return (
       <Controller
         name={""}
+        key = {index}
         control={control}
         render={({ field: { name } }) => (
           <HvCheckBox
@@ -329,7 +330,7 @@ function CreateNewProject(props) {
               setIsDirty(true);
             }}
           >
-            <CloseXS iconSize="s"></CloseXS>
+            <CloseXS iconSize="S"></CloseXS>
           </HvButton>
         </HvGrid>
       </HvGrid>

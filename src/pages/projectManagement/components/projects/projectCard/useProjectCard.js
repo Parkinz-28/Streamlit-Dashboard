@@ -44,8 +44,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const [openEditProject, setOpenEditProject] = useState(false);
   const [getProjectDetails, { refetch }] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
   const [selectedProjectData, setSelectedProjectData] = useState({});
+  const dispatch = useDispatch();
 
-  const dispatch = useDispatch()
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
       {
@@ -87,7 +87,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     if (roles?.projects.length > 0) {
       setProjectRoles(roles?.projects)
     }
-  }, [])
+  }, []);
   const openPanel = (item, data, isPinnedClicked, setIsPinnedClicked) => {
     /**
      *  to get the context menu unique id for popper placement

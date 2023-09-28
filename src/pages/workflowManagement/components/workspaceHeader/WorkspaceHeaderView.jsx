@@ -145,7 +145,7 @@ const WorkspaceHeaderView = (props) => {
   const VersionControlIcon = ({ Status, Label }) => {
     return (<div className={classes.versionDropDownRoot}>
       <HvTypography variant="highlightText" className={`${classes.versionDropDownLabel} ${Status === CURRENT ? classes.versionApproved : Status === OUTDATED ? classes.versionOutdated : ''}`}>{Label}</HvTypography>
-      {Status === CURRENT ? <img src={ICONS.PUBLISHED} className={classes.versionIcons} /> : Status === OUTDATED ? <img src={ICONS.PREVIEW} className={classes.versionIcons} /> : ''}
+      {Status === CURRENT ? <img alt='' src={ICONS.PUBLISHED} className={classes.versionIcons} /> : Status === OUTDATED ? <img alt='' src={ICONS.PREVIEW} className={classes.versionIcons} /> : ''}
     </div>
     )
   };
@@ -177,7 +177,7 @@ const WorkspaceHeaderView = (props) => {
             {selectedStudyData?.map((data, index) => (
               <HvButton
                 key={index}
-                id={index}
+                id={"tabs-main" + index}
                 className={classes.studyTabStyle}
                 selected={studyShortName.toUpperCase() === data.short_name}
                 onClick={(e) => handleStudyTabsChange(e, data, index)}
@@ -205,8 +205,8 @@ const WorkspaceHeaderView = (props) => {
           id="version"
           className={
             props.isProjectArchived
-              ? [classes.workspaceSave, classes.versionDropRootList]
-              : classes.versionDropRootList
+            ? `${classes.workspaceSave} ${classes.versionDropRootList}`
+            : classes.versionDropRootList
           }
           classes={{
             dropdownListContainer: classes.dropdownListContainer,
@@ -244,7 +244,7 @@ const WorkspaceHeaderView = (props) => {
             onClick={(e,item) => onClickDeleteVersion()}
             disablePortal={true}
             keepOpened={false}
-            onContainerCreation={""}
+            onContainerCreation={()=>{}}
 
           >
           </HvDropDownMenu>

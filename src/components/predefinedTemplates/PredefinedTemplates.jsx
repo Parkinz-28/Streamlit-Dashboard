@@ -30,6 +30,8 @@ import {
   resetTemplates,
 } from "./store/predefinedTemplatesSlice";
 
+import { v4 as uuidv4 } from 'uuid';
+
 const PredefinedTemplatesPopup = (props) => {
   const theme = useTheme();
   const dispatch = useDispatch();
@@ -150,6 +152,7 @@ const PredefinedTemplatesPopup = (props) => {
     }
   }));
   const classes = useStyles();
+  const uid = uuidv4();
 
   useEffect(() => {
     if (showTemplatePopup && predefinedTemplates.length === 0) {
@@ -213,7 +216,7 @@ const PredefinedTemplatesPopup = (props) => {
     <HvDialog className={classes.dialogPopUp} open={showTemplatePopup}>
       <HvDialogTitle
         className={classes.dialogTitle}
-        customIcon={<img src={ICONS.TEMPLATE}></img>}
+        customIcon={<img alt="" src={ICONS.TEMPLATE}></img>}
       >
         {t("Templates")}
       </HvDialogTitle>
@@ -221,7 +224,7 @@ const PredefinedTemplatesPopup = (props) => {
         {loadingTemplates ? (
           <HvLoading style={{ height: 180, position: "relative" }}></HvLoading>
         ) : (
-          <HvSimpleGrid breakpoints={breakPointsArray}>
+          <HvSimpleGrid breakpoints={breakPointsArray} key = {uid}>
             {!loadingTemplates &&
               predefinedTemplates &&
               predefinedTemplates?.length > 0 &&

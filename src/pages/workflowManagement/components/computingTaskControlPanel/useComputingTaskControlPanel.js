@@ -32,15 +32,15 @@ const useComputingTaskControlPanel = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [open, setOpen] = useState(false);
   const [calutating, setCalutating] = useState(false);
-  const [inputData, setInputData] = useState({});
-  const [outputData, setOutputData] = useState({});
+  // const [inputData, setInputData] = useState({});
+  // const [outputData, setOutputData] = useState({});
   const [getTaskDetails, { loading: loadingInOut }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
   const [getTaskDetailsOut, { loading: loadingOut }] = useLazyQuery(GET_TASK_DETAILS_OUTPUT, { fetchPolicy: 'no-cache' });
   const initialData = { "input": {}, "output": {} };
   const [modelData, setModelData] = useState(initialData);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
 
-  const [validateErrors, setValidateErrors] = useState(false);
+  //const [validateErrors, setValidateErrors] = useState(false);
   const [checkError, setCheckError] = useState(false);
   const [showError, setShowError] = useState(false);
   const [errorCounter, setErrorCounter] = useState(0);
@@ -380,16 +380,14 @@ const useComputingTaskControlPanel = (props) => {
     }
   }
 
-  const setModelDataWithDefaultValues = (input,output,defalutValues) => {
-    if(defalutValues) {
-      Object.entries(defalutValues).forEach(item=>{
-       setPropValue(input, item[0]+'.value', item[1]);
-      });
-    }
-    setModelData(JSON.parse(JSON.stringify({ "input": input, "output": output })));
-  }
-
-  
+  // const setModelDataWithDefaultValues = (input,output,defalutValues) => {
+  //   if(defalutValues) {
+  //     Object.entries(defalutValues).forEach(item=>{
+  //      setPropValue(input, item[0]+'.value', item[1]);
+  //     });
+  //   }
+  //   setModelData(JSON.parse(JSON.stringify({ "input": input, "output": output })));
+  // }
 
   const handleSaveConfirmation = () => {
     props.handleSaveClick();
@@ -450,11 +448,11 @@ const useComputingTaskControlPanel = (props) => {
     return false;
   }
 
-  const ValidateVectorErrors = () => {
-    setValidateErrors(true);
-    setTimeout(() => { setValidateErrors(false) }, 1000);
-    return false;
-  }
+  // const ValidateVectorErrors = () => {
+  //   setValidateErrors(true);
+  //   setTimeout(() => { setValidateErrors(false) }, 1000);
+  //   return false;
+  // }
 
   const handlePanelClose = () => {
     if (props.isDirty === true) {
@@ -539,7 +537,7 @@ const useComputingTaskControlPanel = (props) => {
         ) ? `${value1}_${value2}` : node?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
         requiredDetails[taskName] = requiredDetails[taskName] ? [{...node},...requiredDetails[taskName]] : [{...node}]
       }
-    });{}
+    });
     setRequiredVariableDetails({...requiredDetails})
     setShowFormulaDialog(true)
     workSpaceSliceInfo?.saveEdgesInStorage()
@@ -550,10 +548,10 @@ const useComputingTaskControlPanel = (props) => {
     setModelData,
     handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, handleDiscardDraft, openConfirmationDialog, setConfirmationDialog, handleDraftBtnClick, handleVectorResults, modelData, anchorEl, open, panelToggle, calutating, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
-    handleCancelCalculate, setInputData, setOutputData, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
+    handleCancelCalculate, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
-    showOutputToggle, preveseResponceData, validateErrors, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
+    showOutputToggle, preveseResponceData, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     workSpaceDetails, selectedTaskNodeDetails,
     isInputsHasAnyValidationErrors, selectedNodeResponse, outputToggleValue
   };

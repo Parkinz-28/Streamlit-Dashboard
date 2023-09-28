@@ -28,8 +28,6 @@ import { updateTaskDetails } from "pages/workflowManagement/components/workspace
 const useAggregatorPanel = (props) => {
   const { displaySuccessSnackBar } = useSnackBarService();
   const [openPublishDialog, setPublishDialog] = useState(false);
-  const [validateErrors, setValidateErrors] = useState(false);
-  const [checkError, setCheckError] = useState(false);
   const [showError, setShowError] = useState(false);
   const [errorCounter, setErrorCounter] = useState(0);
   const [getAggregatorData, { loading: loadingInOut }] = useLazyQuery(
@@ -42,7 +40,6 @@ const useAggregatorPanel = (props) => {
   const initialData = { input: {}, output: {} };
   const [modelData, setModelData] = useState(initialData);
   const [inputData, setInputData] = useState({});
-  const [isLoading, setIsLoading] = useState(false);
   const [isVectorValidationRequired, setIsVectorValidationRequired] =
     useState(false);
   const [inputMetaData, setInputMetaData] = useState({});
@@ -145,14 +142,6 @@ const useAggregatorPanel = (props) => {
     setPublishDialog(false);
   };
 
-  const ValidateVectorErrors = () => {
-    setValidateErrors(true);
-    setTimeout(() => {
-      setValidateErrors(false);
-    }, 1000);
-    return false;
-  };
-
   //Simulating onClick on the save draft button if user press control+s
   const simulateDraftButtonClickEvent = () => {
     const draftButton = document.querySelector("#save-Button");
@@ -179,14 +168,6 @@ const useAggregatorPanel = (props) => {
     }
   }, [props.saveButton, workSpaceSliceInfo?.saveDraftAggregator, isDirty]);
 
-  const checkIsValid = () => {
-    setCheckError(true);
-    setTimeout(() => {
-      setCheckError(false);
-    }, 1000);
-    return false;
-  };
-
   const aggregatorPanelSaveDraft = () => {
     let metaData = formatInputMetaData(inputMetaData);
     var cleanedInputData = cleanInput(
@@ -210,13 +191,6 @@ const useAggregatorPanel = (props) => {
       setIsDirty(false);
       displaySuccessSnackBar(t("publishDraft"));
     });
-  };
-
-  const closeAggregatorPanel = () => {
-    props.closAggregatorPanel();
-    setTimeout(() => {
-      props.unSelectNode();
-    }, 10);
   };
 
   const publishApiCall = () => {
@@ -279,12 +253,10 @@ const useAggregatorPanel = (props) => {
   };
 
   return {
-    checkError,
     showError,
     setShowError,
     inputData,
     setInputData,
-    isLoading,
     inputMetaData,
     setInputMetaData,
     outputToggle,

@@ -35,8 +35,6 @@ function TagFilters(props) {
     selectedTagIndex,
     anchorEl,
     setAnchorEl,
-    addButtonClick,
-    showContextMenu,
     usersClick,
     stateClick,
     dateClick,
@@ -224,12 +222,13 @@ function TagFilters(props) {
   };
 
   return (
-    <HvGrid container spacing={0} className={styling.container}>
+    <HvGrid container className={styling.container}>
       <HvGrid item xs={11}>
-        <HvStack spacing={0} direction="row">
+        <HvStack direction="row">
           <HvGrid className={styling.filterDisplay}>
-            {filterDataArray.map((data) => (
+            {filterDataArray.map((data, index ) => (
               <FilterDisplayView
+                key  = {index}
                 data={data}
                 applyFilterData={props.applyFilterData}
                 setApplyFilterData={props.setApplyFilterData}

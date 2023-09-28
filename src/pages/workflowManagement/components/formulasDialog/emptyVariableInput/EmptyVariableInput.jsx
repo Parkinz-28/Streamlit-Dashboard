@@ -44,7 +44,7 @@ const EmptyVariableInput = (props) => {
   return (    
     <div className={classes.emptyContentStyles}>
       <div className={classes.imageStyles}>
-        <img src={ICONS.NOVARIABLE} />
+        <img alt="" src={ICONS.NOVARIABLE} />
       </div>
       <HvTypography className={classes.textStyles}>
         {t("NoVariable")}

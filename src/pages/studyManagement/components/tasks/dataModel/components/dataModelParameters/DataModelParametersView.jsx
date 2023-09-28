@@ -213,7 +213,7 @@ function DataModelParametersView(props) {
         <div>
           <HvPanel className={classes.groupPanelCss}>
             <div className={classes.parametersPanelCss}>
-              <img className={classes.imagePadding} src={ICONS.DOC} />
+              <img alt="" className={classes.imagePadding} src={ICONS.DOC} />
               <HvTypography
                 className={classes.textPadding}
                 variant="disabledText"

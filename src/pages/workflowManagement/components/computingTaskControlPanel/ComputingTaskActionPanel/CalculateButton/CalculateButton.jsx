@@ -25,20 +25,15 @@ function CalculateButton(props) {
   const {
     handleCalculate,
     calculating,
-    handleCancelCalculate,
     openConfirmationDialog,
     setConfirmationDialog,
     handleSaveConfirmation,
     executionStatus,
     isDownloadDialogOpened,
-    setIsDownloadDialogOpened,
     onDownloadClick,
-    onDownloadCloseClick,
     closeDownload,
     selectOption,
-    setSelectOption,
     isAssetDialogOpened,
-    setIsAssetDialogOpened,
     closeAsset,
     handleCancelRunningExecution,
     enableInputControlPanel,
@@ -171,7 +166,7 @@ function CalculateButton(props) {
                 },
               ]}
               value={selectOption}
-              onContainerCreation={""}
+              onContainerCreation={()=>{}}
               onClick={(e, item) => {
                 onDownloadClick(item);
               }} 

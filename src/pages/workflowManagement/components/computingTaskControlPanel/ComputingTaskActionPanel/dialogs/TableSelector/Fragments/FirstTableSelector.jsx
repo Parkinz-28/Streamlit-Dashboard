@@ -164,7 +164,6 @@ const useStyles = makeStyles((theme) => ({
     flexWrap: "wrap",
     fontSize: "small",
     flex: "auto",
-    background: theme.hv.palette.accent.acce8,
     background: theme.hv.palette.semantic.sema7,
   },
   bindingTextStyles: {
@@ -285,7 +284,7 @@ const FirstTableSelector = (props) => {
                         focusVisibleClassName={appStyles.bindingButtonShadowStyles}
                         className={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(taskId)  ? styling.opacityClass : nodes.length > 1 ? null : styling.opacityClass}
                       >
-                        <img src={ICONS.BIND} />
+                        <img alt="" src={ICONS.BIND} />
                       </HvButton>) : null
                 }
                 {

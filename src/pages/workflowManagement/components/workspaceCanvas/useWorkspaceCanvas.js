@@ -306,7 +306,7 @@ const useWorkspaceCanvas = (props) => {
       setAggregatorPanel(false);
     }
     if (
-      selectedNodeData != undefined &&
+      selectedNodeData !== undefined &&
       selectedNodeData?.type === BIND_TASK &&
       (props.currentWorkspace?.workspace_jsonb?.nodes?.length > 0 || reactFlowInstance?.getNodes()?.length > 0)
     ) {
@@ -796,7 +796,7 @@ const useWorkspaceCanvas = (props) => {
       y: event.clientY - 80 - reactFlowBounds.top,
     });
 
-    nodes.map((nodeData) => {
+    nodes.forEach((nodeData) => {
       //here all task nodes last labels number will be pushed into the allNodesLabelNumber array
       if (nodeData.type === taskNodeTypes.task) {
         getNumberFromLabel(nodeData.data.label, allNodesLabelNumber);
@@ -820,7 +820,7 @@ const useWorkspaceCanvas = (props) => {
     let maxValOfAllNodes = Math.max.apply(Math, allNodesLabelNumber); // getting max value for the all node types
 
 
-    nodes.map((nodeData) => {
+    nodes.forEach((nodeData) => {
       //here i am comparing if the new label is not already present in the canvas and check if there task name are same
       if (nodeData.data.label === data?.task_name) {
         counter = maxValOfAllNodes === -Infinity ? 1 : maxValOfAllNodes + 1;
@@ -832,7 +832,7 @@ const useWorkspaceCanvas = (props) => {
       }
     });
 
-    nodes.map((nodeData) => {
+    nodes.forEach((nodeData) => {
       //here i am comparing if the new label is not already present in the canvas and check if there task name are not same
       // this condition is because if someone try to change the label of AC cable tp MCT or any other node label, label can be same but task name will be different so it will take the
       //max value for all nodes and +1 if already exists
@@ -1052,7 +1052,7 @@ const useWorkspaceCanvas = (props) => {
       }
     };
 
-    nodes.map((nodeData) => {
+    nodes.forEach((nodeData) => {
       if (nodeData.type === taskNodeTypes.task) {
         getNumberFromLabel(nodeData.data.label, allNodesLabel);
       }
@@ -1073,7 +1073,7 @@ const useWorkspaceCanvas = (props) => {
     let newNodeLabel = `${labelWithNoNumber.trim()}${" "}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1
       }`;
 
-    nodes.map((nodeData) => {
+    nodes.forEach((nodeData) => {
       if (nodeData.data.label === newNodeLabel) {
         newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOfAllNodes + 1
           }`;
@@ -1123,7 +1123,7 @@ const useWorkspaceCanvas = (props) => {
       const edgeDetails = `t${copiedNodeDetails?.id}`;
       const newEdgesCreated = [];
       let newEdgesArrayObj = [];
-      getAllEdges.map((data) => {
+      getAllEdges.forEach((data) => {
         if (data.id) {
           let edgeId = data.id;
           const foundEdgeId = data?.id?.substring(0, data.id.indexOf("-"));
@@ -1938,7 +1938,6 @@ const useWorkspaceCanvas = (props) => {
     openAggregatorPanel,
     studyShortName,
     closAggregatorPanel,
-    openIntregtorDrawer,
     onNodeDragStart
   };
 };

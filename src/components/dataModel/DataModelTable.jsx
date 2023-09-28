@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import {
   HvButton,
@@ -31,8 +32,6 @@ import {
   MIN_CHAR_INPUT_LIMIT_DMT,
   MIN_CHAR_OUTPUT_LIMIT_DMT,
   STRING,
-  UNIT_CONVERSION,
-  VALUE,
   OBJECT,
   MCP_CREEPAGE_GROUP_ID,
   CONFIG_TYPE,
@@ -203,6 +202,7 @@ function DataModelTable(props) {
   const getCheckBoxAndParameter = (parameter, index, groupIndex) => {
     return (
       <HvGrid
+        key = {index}
         item
         md={12}
         lg={12}
@@ -236,7 +236,7 @@ function DataModelTable(props) {
               variant={
                 props.type === OUTPUT && props.outputToggle
                   ? "disabledText"
-                  : ""
+                  : "normalText"
               }
             >
               {parameter.displayName}
@@ -464,7 +464,7 @@ function DataModelTable(props) {
                   }`}
                 startIcon={
                   AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId) && (
-                    <img src={ICONS.BLUEARRESTERTABLE} />
+                    <img alt="" src={ICONS.BLUEARRESTERTABLE} />
                   )
                 }
                 readOnly={props.type === OUTPUT || props.isIntregrator}
@@ -478,7 +478,7 @@ function DataModelTable(props) {
               ></HvButton>
               <HvTypography
                 id={parameter?.path?.split(".")[1] + "-dropdownArrester"}
-                nowrap={true}
+                nowrap={"true"}
                 className={styling.dropdownArresterStyle}
               >
                 {parameter?.guiunit
@@ -522,10 +522,10 @@ function DataModelTable(props) {
                             parameter?.groupKey === t("GENERAL_INPUTS")) &&
                             (!isexcutionSuccessorFailed ||
                               !currentExecutingStatus)
-                            ? styling.tableIconStyle
-                            : styling.tableIconDisabledStyle
-                            }`}
-                          startIcon={<img src={ICONS.BLUEARRESTERTABLE} />}
+                              ? styling.tableIconStyle
+                              : styling.tableIconDisabledStyle
+                          }`}
+                          startIcon={<img alt="" src={ICONS.BLUEARRESTERTABLE} />}
                           readOnly={
                             props.type === OUTPUT || props.isIntregrator
                           }
@@ -555,10 +555,10 @@ function DataModelTable(props) {
                             (parameter?.value !== null &&
                               (parameter?.value?.value_type === STRING ||
                                 !parameter?.value?.isEnabled))
-                            ? styling.opacityClass
-                            : ""
-                            }`}
-                          startIcon={<img src={ICONS.BIND} />}
+                              ? styling.opacityClass
+                              : ""
+                          }`}
+                          startIcon={<img alt="" src={ICONS.BIND} />}
                           readOnly={
                             props.type === OUTPUT || props.isIntregrator
                           }
@@ -584,7 +584,7 @@ function DataModelTable(props) {
                         parameter?.value?.value?.toString()?.length >
                           MIN_CHAR_INPUT_LIMIT_DMT ? (
                           parameter?.value?.value == null ||
-                            parameter?.value?.value == "" ? (
+                            parameter?.value?.value === "" ? (
                             ""
                           ) : parameter.value.value_type === OBJECT ? (
                             <HvTypography>
@@ -712,13 +712,13 @@ function DataModelTable(props) {
                   <div
                     className={`${[
                       (parameter.isErrorMessages &&
-                        parameter.isErrorMessages.length) == true
+                        parameter.isErrorMessages.length) === true
                         ? styling.rightBase
                         : styling.bindingBackground,
                     ]} ${props.aggregatorPanel
                       ? styling.rightBaseBindingAggInt
                       : ""
-                      } ${props.isIntregrator == true
+                      } ${props.isIntregrator === true
                         ? styling.modelInputStyleInt
                         : ""
                       }`}
@@ -770,7 +770,7 @@ function DataModelTable(props) {
                         variant="link"
                         className={`${[
                           (parameter?.isErrorMessages &&
-                            parameter?.isErrorMessages.length) == true
+                            parameter?.isErrorMessages.length) === true
                             ? styling.inputLinkStyle
                             : styling.bindingStyle,
                         ]} ${props.isIntregrator ? styling.bindingStyleInt : ""
@@ -796,6 +796,7 @@ function DataModelTable(props) {
                       }
                       icon={
                         <img
+                          alt=""
                           src={
                             props.isProjectArchived
                               ? ICONS.VECTORGENERATEDDISABLED
@@ -874,6 +875,7 @@ function DataModelTable(props) {
                       }
                       icon={
                         <img
+                          alt=""
                           src={
                             props.isProjectArchived
                               ? ICONS.FormulaIconDisabled
@@ -927,7 +929,7 @@ function DataModelTable(props) {
                           ? { input: styling.calculatedoutputStyle }
                           : { input: styling.outputStyle }
                       }
-                      output-toggle={props.outputToggle}
+                      output-toggle={props?.outputToggle?.toString()}
                       endAdornment={
                         !currentExecutingStatus &&
                         !props.isIntregrator && (
@@ -967,7 +969,7 @@ function DataModelTable(props) {
                     <HvTypography
                       id={parameter?.path?.split(".")[1] + "-guiunit"}
                       className={styling.outputArea}
-                      nowrap={true}
+                      nowrap={"true"}
                     >
                       {parameter?.guiunit?.value}
                     </HvTypography>
@@ -976,7 +978,7 @@ function DataModelTable(props) {
                   <HvTypography
                     className={styling.outputArea}
                     variant="disabledText"
-                    nowrap={true}
+                    nowrap={"true"}
                   >
                     {parameter?.guiunit?.value}
                   </HvTypography>
@@ -1173,7 +1175,7 @@ function DataModelTable(props) {
           >
             {parameter.isErrorMessages && parameter.isErrorMessages.length ? (
               <HvTooltip title={getToolTip(parameter.isErrorMessages)}>
-                <img src={ICONS.WARNINGTRIANGLE} />
+                <img alt="" src={ICONS.WARNINGTRIANGLE} />
               </HvTooltip>
             ) : (
               <div style={{ minWidth: 32 }}></div>

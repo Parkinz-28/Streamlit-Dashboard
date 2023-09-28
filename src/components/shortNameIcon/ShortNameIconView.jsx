@@ -90,10 +90,7 @@ function ShortNameIconView(props) {
         >
           <HvTypography
             component="h6"
-            className={[
-              props.selected ? classes.colorText : classes.lightText,
-              classes.h3Typo,
-            ]}
+            className = {`${props.selected ? classes.colorText : classes.lightText} ${classes.h3Typo}`}
           >
             {props.shortTitle}
           </HvTypography>

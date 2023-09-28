@@ -172,7 +172,6 @@ function StudyGroupsView(props) {
   const theme = useTheme();
   const classes = useStyles();
   const { t } = useTranslation();
-  const styling = useStyles();
   let studyGroupData = props.studyGroups
     ? props.studyGroups?.map((studyGroup, index) => {
         return (

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { makeStyles, useTheme } from "@mui/styles";
+import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import useComputingTaskControlPanel from "./useComputingTaskControlPanel";
 import { ICONS } from "assets/icons/icons";
@@ -66,8 +66,6 @@ function ComputingTaskControlPanelView(props) {
     handleExpandPanel,
     handleClickInfoEnter,
     handleClickInfoLeave,
-    setInputData,
-    setOutputData,
     loadingInOut,
     executionStatus,
     checkIsValid,
@@ -97,10 +95,8 @@ function ComputingTaskControlPanelView(props) {
     setSaveConfirmation,
     showOutputToggle,
     preveseResponceData,
-    validateErrors,
     handleApiResponse,
     setIsMMTSubmit,
-    isMMTSubmit,
     outputToggle,
     setOutputToggle,
     outputUpdate,
@@ -109,12 +105,9 @@ function ComputingTaskControlPanelView(props) {
     showFormulaDialog,
     setShowFormulaDialog,
     showArresterTable,
-    setShowArresterTable,
     handleArresterTableDialogPopup,
     handleFormulaDialogResults,
     isOtherEquipmentsOrPhVoltageTask,
-    formulaExpressions,
-    showFormulaIcon,
     displayFormulaDialogWindow,
     requiredVariableDetails,
     nodeStatus,
@@ -340,7 +333,6 @@ function ComputingTaskControlPanelView(props) {
       setHidePopper(true);
     }
   };
-  const theme = useTheme();
 
   return (
     <>
@@ -480,6 +472,7 @@ function ComputingTaskControlPanelView(props) {
               {isInputsHasAnyValidationErrors && (
                 <HvButton category="semantic">
                   <img
+                    alt=""
                     className={classes.linkImg}
                     src={ICONS.WARNINGTRIANGLE}
                   />
@@ -562,7 +555,7 @@ function ComputingTaskControlPanelView(props) {
             >
               {(props.taskId === MMT_TASKID || modelData?.input === null) && (
                 <>
-                  <img src={ICONS.ATTHERATE} className={classes.iconStyle} />
+                  <img alt="" src={ICONS.ATTHERATE} className={classes.iconStyle} />
                   <HvButton
                     category="ghost"
                     disabled={
@@ -581,7 +574,7 @@ function ComputingTaskControlPanelView(props) {
                 props?.node?.data?.study_resource_group_id
               ) && (
                 <>
-                  <img src={ICONS.TABLE} className={classes.iconStyle} />
+                  <img alt="" src={ICONS.TABLE} className={classes.iconStyle} />
                   <HvButton
                     id="generate-table-btn"
                     category="secondary"
@@ -591,6 +584,7 @@ function ComputingTaskControlPanelView(props) {
                     startIcon={
                       <span className={classes.tableIcon}>
                         <img
+                          alt=""
                           src={
                             props.isProjectArchived
                               ? ICONS.TABLE
@@ -634,9 +628,10 @@ function ComputingTaskControlPanelView(props) {
                         className={classes.vectorgeneratedStyle}
                         startIcon={
                           isVectorGenerated ? (
-                            <img src={ICONS.VECTORGENERATED} />
+                            <img alt="" src={ICONS.VECTORGENERATED} />
                           ) : (
                             <img
+                              alt=""
                               src={ICONS.VECTORGENERATOR}
                               style={{
                                 opacity:
@@ -671,6 +666,7 @@ function ComputingTaskControlPanelView(props) {
                           variant="secondary"
                           startIcon={
                             <img
+                              alt=""
                               src={                                
                                 executionStatus ===
                                   taskExecutionStatus.Calculating ||
@@ -703,6 +699,7 @@ function ComputingTaskControlPanelView(props) {
                           variant="secondary"
                           startIcon={
                             <img
+                              alt=""
                               src={
                                 executionStatus ===
                                   taskExecutionStatus.Success ||
@@ -741,7 +738,6 @@ function ComputingTaskControlPanelView(props) {
                       setShowError={setShowError}
                       showError={showError}
                       modelData={modelData?.input}
-                      setdata={setInputData}
                       errorCounter={errorCounter}
                       setErrorCounter={setErrorCounter}
                       setTriggerCalulate={setTriggerCalulate}
@@ -759,7 +755,6 @@ function ComputingTaskControlPanelView(props) {
                       setHidePopper={setHidePopper}
                       setInputMetaData={setInputMetaData}
                       inputMetaData={inputMetaData}
-                      validateErrors={validateErrors}
                       taskLabel={props?.node?.data?.label}
                       groupId={props?.node?.data?.study_resource_group_id}
                       boundValue={boundValue}
@@ -814,7 +809,7 @@ function ComputingTaskControlPanelView(props) {
                     <HvLoading className={classes.loader} />
                   ) : (
                     <OutputDataModelTable
-                      setdata={setOutputData}
+                      //setdata={setOutputData}
                       modelData={
                         outputToggle ? preveseResponceData : modelData?.output
                       }

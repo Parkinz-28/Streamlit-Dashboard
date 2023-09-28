@@ -62,7 +62,7 @@ const useWorkSpaceDrawer = (props) => {
   // Example we are getting symmetrical and Asymmetrical filter type from the API
   // form the data of this API shown differen kind of filters button
   const symmetricalAsymmtricalData =()=>{
-    const allData = resourceData.fn_get_list_of_filters
+    const allData = resourceData.fn_get_list_of_filters;
     let filterData = allData?.map((data) => {
       if (data!==null && JSON.parse(localStorage?.getItem(`${data.filter_type}${workSpaceSliceInfo.workSpaceId}`))?.state === true ) {
         return (JSON.parse(localStorage.getItem(`${data.filter_type}${workSpaceSliceInfo.workSpaceId}`)).name)

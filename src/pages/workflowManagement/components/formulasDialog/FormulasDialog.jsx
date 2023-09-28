@@ -172,7 +172,6 @@ const FormulasDialog = (props) => {
       flexWrap: "wrap",
       fontSize: "small",
       flex: "auto",
-      background: theme.hv.palette.accent.acce8,
       background: theme.hv.palette.semantic.sema7,
     },
     iconStyles: {
@@ -415,7 +414,7 @@ const FormulasDialog = (props) => {
                     focusVisibleClassName={appStyles.bindingButtonShadowStyles}
                     id="formula-unbinded"
                   >
-                    <img src={ICONS.BIND} />
+                    <img alt="" src={ICONS.BIND} />
                   </HvButton>
                 )}
               </HvGrid>
@@ -568,9 +567,9 @@ const FormulasDialog = (props) => {
           >
             <HvButton icon disabled>
               {data[key]?.value !== null ? (
-                <img src={ICONS.FORMULAICONEXECUTED} />
+                <img alt="" src={ICONS.FORMULAICONEXECUTED} />
               ) : (
-                <img src={ICONS.FORMULAICON} />
+                <img alt="" src={ICONS.FORMULAICON} />
               )}
             </HvButton>
           </HvGrid>
@@ -596,9 +595,9 @@ const FormulasDialog = (props) => {
               (data[key]?.formula === null ? (
                 <></>
               ) : data[key]?.errors ? (
-                <img src={ICONS.ERRORICON} />
+                <img alt="" src={ICONS.ERRORICON} />
               ) : (
-                <img src={ICONS.CORRECTICON} />
+                <img alt="" src={ICONS.CORRECTICON} />
               ))}
           </HvGrid>
         </HvGrid>
@@ -625,7 +624,7 @@ const FormulasDialog = (props) => {
         id="cross-btn-formula"
       >
         <HvDialogTitle
-          customIcon={<img src={ICONS.FORMULAICON} />}
+          customIcon={<img alt="" src={ICONS.FORMULAICON} />}
           className={classes.titleStyle}
         >
           {`${t("Formulas")}`}

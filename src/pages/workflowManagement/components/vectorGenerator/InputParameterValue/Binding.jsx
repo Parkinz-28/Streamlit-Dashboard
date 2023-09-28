@@ -104,7 +104,7 @@ const Binding = (props) => {
         <HvButton
           id="ampersand-btn"
           category="ghost"
-          startIcon={<img src={ICONS.BIND} />}
+          startIcon={<img alt="" src={ICONS.BIND} />}
           onClick={(evt) => {
             if (paramterType == FLOAT) {
               onDataBindingIconClick(evt, parameterName, index);

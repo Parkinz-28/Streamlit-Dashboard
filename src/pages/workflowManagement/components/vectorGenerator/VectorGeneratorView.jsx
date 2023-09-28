@@ -185,7 +185,7 @@ const VectorGeneratorView = (props) => {
       >
         <HvDialogTitle
           id="data-binding-title"
-          customIcon={<img src={ICONS.VECTORGENERATOR} />}
+          customIcon={<img alt="" src={ICONS.VECTORGENERATOR} />}
           className={classes.titleStyle}
         >
           {`${t("VectorGenerator")}`}

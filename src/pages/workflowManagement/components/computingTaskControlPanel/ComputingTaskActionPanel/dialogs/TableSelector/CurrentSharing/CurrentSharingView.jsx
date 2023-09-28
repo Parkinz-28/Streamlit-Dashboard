@@ -207,14 +207,12 @@ const CurrentSharingView = (props) => {
             <HvGrid item>
               <HvTypography
                 className={classes.textStylesCurrentS}
-                variant="title4"
               >
                 {t("CurrentSubTitle")}
               </HvTypography>
               <br></br>
               <HvTypography
                 className={classes.textStylesCurrentS}
-                variant="title4"
               >
                 {t("CurrentSubTitleTwo")}
               </HvTypography>

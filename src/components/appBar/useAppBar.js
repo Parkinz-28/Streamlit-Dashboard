@@ -89,8 +89,8 @@ const useAppBar = () => {
     setProjectName();
     if (selectedStudies && !studiesLoading) {
       const id = []
-      selectedStudies?.project[0]?.selected_studies?.map((data) => {
-        selectedStudies?.study?.map((studyData, index) => {
+      selectedStudies?.project[0]?.selected_studies?.forEach((data) => {
+        selectedStudies?.study?.forEach((studyData, index) => {
           if (data === studyData.study_id) {
             id.push(studyData.study_id);
           }

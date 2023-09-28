@@ -26,7 +26,6 @@ function RoleManagementView(props) {
     studiesData,
     selectedAccess,
     handleRole,
-    handleStudy,
     setRoleContent,
     setSelectedAccess,
     roleContent,

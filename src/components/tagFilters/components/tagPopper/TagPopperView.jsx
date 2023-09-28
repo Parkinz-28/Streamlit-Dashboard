@@ -7,6 +7,7 @@ import {
   HvList,
   HvGrid,
 } from "@hitachivantara/uikit-react-core";
+import { v4 as uuidv4 } from 'uuid';
 
 const useStyles = makeStyles((theme) => ({
   buttonsGroup: {
@@ -39,6 +40,7 @@ const TagPopperView = ({
 }) => {
   const { t } = useTranslation();
   const pageStyles = useStyles();
+  const uid = uuidv4();
   const { tagFilterData, setTagFilterData, tagsClearFilter, tagsApplyFilter } =
     useTagPoppers({
       setShowContextMenu,
@@ -62,7 +64,7 @@ const TagPopperView = ({
             useSelector
             selectable
             values={tagFilterData}
-            key={tagIndex}
+            key={uid}
             onChange={(event) => setTagFilterData([...event])}
           ></HvList>
         </HvGrid>
