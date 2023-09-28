@@ -133,18 +133,23 @@ const useStyles = makeStyles((theme) => ({
   descriptionStyle: {
     //maxLines: 3,
     //lineClamp: 2,
-    position: "relative",
-    WebkitBoxOrient: "vertical",
+    //position: "relative",
+    display: "-webkit-box !important",
+    WebkitLineClamp: "2 !important",
+    // whiteSpace: "normal",
+    WebkitBoxOrient: "vertical !important",
+    textWrap: "wrap"
     // maxHeight: "2.5em",
     // lineHeight: "1.5em",
-    display: "-webkit-box",
-    WebkitLineClamp: 2,
-    // whiteSpace: "break-spaces",
+
+    //flex: "1 1 auto"
     // wordBreak: "break-all",
     // whiteSpace: "nowrap",
     // overflow: "hidden",
     // textOverflow: "ellipsis",
-    width: "100%"
+    // width: "100%",
+    //lineClamp: 2,
+    // position: "contents"
   },
   disableNode: {
     cursor: "none",
@@ -402,15 +407,17 @@ const WorkspaceDrawer = (props) => {
 
                                       <HvTypography
                                         variant="vizText"
-                                        component="span"
+                                        component="div"
                                         // ref={textElementRef}
-                                        className={classes.descriptionStyle}
-                                      // style={{
-                                      //   display: "contents"
-                                      // }}
+                                        // className={classes.descriptionStyle}
+                                        style={{
+                                          display: "grid",
+
+
+                                        }}
                                       >
 
-                                        <HvOverflowTooltip placement="top"
+                                        <HvOverflowTooltip placement="top" className={classes.descriptionStyle}
                                           data={insideData?.description}
                                         />
 
