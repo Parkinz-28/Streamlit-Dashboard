@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 
-import { getCurrentShare } from "./CurrentSharingUtils";
+import { checkEmptyval, getCurrentShare } from "./CurrentSharingUtils";
 import { ENERGYFACTOR } from "core/constants";
 import {
   setInsertValueButtonDisable,
@@ -21,17 +21,25 @@ const useCurrentSharing = (props) => {
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
   );
+  const [displayEnergyFactor,setDisplayEnergyFactor] = useState(false);
+  const [displayEnergyFactorErrorMessage,setDisplayEnergyFactorErrorMessage] = useState("");
   useEffect(() => {
-    getToken(instance, pythonUtilityApiRequest).then((data) => {
-      let token = data?.accessToken;
-      getCurrentShare(currentSharingParam, token).then((response) => {
-        if (response?.data?.error) {
-          displayErrorSnackBar(response?.data?.error)
-        } else {
-          setEnergyFactor(response?.data?.energyFactor?.value);
-        }
+    if(!checkEmptyval(currentSharingParam)){
+      getToken(instance, pythonUtilityApiRequest).then((data) => {
+        let token = data?.accessToken;
+        getCurrentShare(currentSharingParam, token).then((response) => {
+          if (response?.data?.error) {
+            displayErrorSnackBar(response?.data?.error);
+            setDisplayEnergyFactor(false);
+          } else {
+              setDisplayEnergyFactor(true);
+              let errorMessage = response?.data?.energyFactor?.energyFactorError;
+              setDisplayEnergyFactorErrorMessage(errorMessage ? errorMessage : "");
+              setEnergyFactor(response?.data?.energyFactor?.value);
+          }
+        });
       });
-    });
+  }
   }, []);
   
   const onYesClick = () => {
@@ -59,6 +67,8 @@ const useCurrentSharing = (props) => {
   return {
     energyFactor,
     onYesClick,
+    displayEnergyFactorErrorMessage,
+    displayEnergyFactor
   };
 };
 

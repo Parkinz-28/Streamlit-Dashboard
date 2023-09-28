@@ -73,13 +73,16 @@ const useStyles = makeStyles((theme) => ({
     marginLeft: "2px",
     textAlign: "center"
   },
+  errorTextStyles: {
+    fontSize: "15px"
+  },
   textStylesCurrentS: {
     fontSize: "13px",
     fontStyle: "italic  !important",
   },
   dialogBorder: {
     borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-    padding: 15,
+    padding: 10,
     marginTop: 10,
   },
   cellFirstStyle: {
@@ -109,6 +112,8 @@ const CurrentSharingView = (props) => {
   const {
     energyFactor,
     onYesClick,
+    displayEnergyFactorErrorMessage,
+    displayEnergyFactor
   } = useCurrentSharing(props);
   const { t } = useTranslation();
   const classes = useStyles();
@@ -217,58 +222,75 @@ const CurrentSharingView = (props) => {
                 {t("CurrentSubTitleTwo")}
               </HvTypography>
             </HvGrid>
-            <HvGrid item style={{ width: "100%" }}>
-              {props.defualtEnergyFactor != energyFactor && (
+            {
+              displayEnergyFactor &&
+              <HvGrid item style={{ width: "100%" }}>
+                {props.defualtEnergyFactor != energyFactor && displayEnergyFactorErrorMessage === "" ? (
+                  <>
+                    <HvDialogTitle
+                      className={classes.dialogBorder}
+                    ></HvDialogTitle>
+                    <HvTypography
+                      className={classes.textStyles}
+                      variant="highlightText"
+                    >
+                      {energyFactor ? (
+                        t("SuggestedEnergyText") +
+                        " " +
+                        `${energyFactor}` +
+                        ", " +
+                        t("SuggestedEnergyTextTwo")
+                      ) : (
+                        <HvLoading />
+                      )}
+                    </HvTypography>
+                  </>
+                ):
                 <>
-                  <HvDialogTitle
-                    className={classes.dialogBorder}
-                  ></HvDialogTitle>
-                  <HvTypography
-                    className={classes.textStyles}
-                    variant="highlightText"
-                  >
-                    {energyFactor ? (
-                      t("SuggestedEnergyText") +
-                      " " +
-                      `${energyFactor}` +
-                      ", " +
-                      t("SuggestedEnergyTextTwo")
-                    ) : (
-                      <HvLoading />
-                    )}
-                  </HvTypography>
-                </>
-              )}
-            </HvGrid>
+                    <div
+                      className={classes.dialogBorder}
+                    />
+                    <HvTypography
+                      className={classes.errorTextStyles}
+                      variant="selectedNavText"
+                    >
+                      {displayEnergyFactorErrorMessage}
+                    </HvTypography>
+                  </>
+                }
+              </HvGrid>
+            }
           </HvGrid>
         </HvDialogContent>
-        <HvDialogActions className={classes.actionStyle}>
-          {props.defualtEnergyFactor != energyFactor && (
-            <>
-              <HvButton
-                disabled={energyFactor ? false : true}
-                id="cancel"
-                category="ghost"
-                onClick={(e) => {
-                  props.handleCloseCurrentSharing();
-                }}
-              >
-                {t("NoKeepCurrentValue")}
-              </HvButton>
-              <HvButton
-                disabled={energyFactor ? false : true}
-                id="apply"
-                onClick={(e) => {
-                  onYesClick();
-                }}
-                category="primary"
-                type="submit"
-              >
-                {t("YesChangeValue")}
-              </HvButton>
-            </>
-          )}
-        </HvDialogActions>
+        {!displayEnergyFactorErrorMessage && displayEnergyFactor  &&
+          <HvDialogActions className={classes.actionStyle}>
+            {props.defualtEnergyFactor != energyFactor && (
+              <>
+                <HvButton
+                  disabled={energyFactor ? false : true}
+                  id="cancel"
+                  category="ghost"
+                  onClick={(e) => {
+                    props.handleCloseCurrentSharing();
+                  }}
+                >
+                  {t("NoKeepCurrentValue")}
+                </HvButton>
+                <HvButton
+                  disabled={energyFactor ? false : true}
+                  id="apply"
+                  onClick={(e) => {
+                    onYesClick();
+                  }}
+                  category="primary"
+                  type="submit"
+                >
+                  {t("YesChangeValue")}
+                </HvButton>
+              </>
+            )}
+          </HvDialogActions>
+        }
       </HvDialog>
     </>
   );

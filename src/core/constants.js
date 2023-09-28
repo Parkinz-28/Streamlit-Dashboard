@@ -442,3 +442,5 @@ export const modelKeys = {
   isEnabled: "isEnabled",
   Errors: "errors"
 }
+export const CORDCURRENTSIPL = "CordCurrentSIPL";
+export const COLUMNSIPL = "columnsSIPL"

@@ -19,7 +19,6 @@ import {
   HvTableHead,
   HvTableHeader,
   useHvTableSticky,
-  HvWarningText,
   HvTooltip,
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
@@ -30,7 +29,6 @@ import {
 } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useArresterTable from "../useArresterTable";
 import { ICONS } from "assets/icons/icons";
-import { checkEmptyval } from "../CurrentSharing/CurrentSharingUtils";
 import { ENERGYFACTOR } from "core/constants";
 import { ORIGINAL, CELL, ENERGYCOL, AC_DC_ARRESTOR_GROUP_IDS, AC_ARRESTER_PARAMS, DC_ARRESTER_PARAMS } from "core/constants.js"; 
 
@@ -269,7 +267,6 @@ const SecondTableSelector = (props) => {
   const [headerValues, setHeaderValues] = useState();
   const {
     updateValueForCurrentSharingParam,
-    validationCheckCurrentParams,
     onGenerateClick,
     isLoading
   } = useArresterTable();
@@ -481,18 +478,10 @@ const SecondTableSelector = (props) => {
                           event.target.value,
                           "value"
                         );
-                        validationCheckCurrentParams(index, event.target.value);
                         dispatch(setIsDirtyArresterTable(true));
                       }
                     }}
                   ></HvInput>
-                  {e?.isErrorMessages && e?.isErrorMessages.length > 0 && (
-                    <div className={classes.warningStyle}>
-                      <HvWarningText isVisible={true}>
-                        {e?.isErrorMessages[0]}
-                      </HvWarningText>
-                    </div>
-                  )}
                 </>
               ) : (
                 <HvDropdown
@@ -528,8 +517,6 @@ const SecondTableSelector = (props) => {
             props.handleCurrentSharing();
           }}
           disabled={
-            checkEmptyval(currentSharingParam) ||
-            insertValueToggle ||
             props.isProjectArchived
           }
         >
