@@ -71,7 +71,6 @@ const useDataBinding = (props) => {
   }
   const filterData1 = filterData(AGGREGATOR[1], 1);
   const filterData2 = filterData(AGGREGATOR[1], 2);
-
   // Fill all node details in suggestion
   props.nodes?.forEach((arr) => {
     if ((arr.type === TASK.toLowerCase() || arr.type === taskNodeTypes.integrator) && !arr.selected) {
@@ -191,7 +190,7 @@ const useDataBinding = (props) => {
         let taskName = taskValue;
         setValue(BIND_TASK, taskValue)
         setTaskName(taskName);
-        createParametersForBinding(res?.data?.get_integrator_instance_data[0].pulled_jsonb, outputData, taskName);
+        createParametersForBinding(res?.data?.get_integrator_instance_data[0].in_jsonb, outputData, taskName);
         setOutput(outputData);
         let mmtKey;
         if (selectedTaskDetails?.taskId === MMT_TASKID) {

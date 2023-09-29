@@ -387,6 +387,7 @@ const useWSCanvas = (props) => {
     }
     //props.nodeSelection
     const handleNodeSelection = (newNode) => {
+        dispatch(setWorkSpaceData({ Nodes: reactFlowInstance?.getNodes() }))
         setNode(newNode);
     }
     //management functions end
@@ -2202,6 +2203,7 @@ const useWSCanvas = (props) => {
         searchParams,
         selectedNode,
         setWorkSpaceState,
+        reactFlowInstance
     };
 };
 

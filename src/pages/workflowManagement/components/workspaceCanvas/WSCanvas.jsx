@@ -110,7 +110,7 @@ const WSCanvas = (props) => {
         creteDynamicAggIntNodes,
         closAggregatorPanel,
         onNodeDragStart,
-
+        reactFlowInstance,
       //management exports
       propsisProjectArchived,
       isPublished,
@@ -194,7 +194,7 @@ const WSCanvas = (props) => {
                 getTaskNodeStatus={taskNodeStatus}
                 searchParams={searchParams}
                 setSearchParams={setSearchParams}
-                nodes={nodes}
+                    nodes={reactFlowInstance?.getNodes()}
                 dataBindingNodes={dataBindingNodes}
                 isProjectArchived={propsisProjectArchived || isPublished}
                 openControlPanelClick={openControlPanelClick}

@@ -290,7 +290,7 @@ const FormulasDialog = (props) => {
       },
     },
     bindingButtonStyle: {
-      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`
+      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
     }
   }));
   const classes = useStyles();

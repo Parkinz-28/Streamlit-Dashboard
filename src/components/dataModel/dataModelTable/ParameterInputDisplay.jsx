@@ -198,8 +198,9 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
               >
                 <div>
                   <HvInput
-                    id={props.parameterKey + "-input1"}
+                      id={props.parameterKey + "-input1"}
                     // ref={inputRef}
+                      autocomplete="new-password"
                     disabled={currentExecutingStatus ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
                     // disabled={
                     //   currentExecutingStatus || props.isProjectArchived

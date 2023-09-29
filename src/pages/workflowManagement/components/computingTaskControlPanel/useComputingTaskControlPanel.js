@@ -20,7 +20,7 @@ import { setPropValue } from "core/utilities/dataModelUtilities";
 import { displayFormulaIcon } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { arresterTaskIdExists, getFilterdData } from "core/utilities/arresterTableUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { updateTaskDetails, updateSelectedNodeInputDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateTaskDetails, updateSelectedNodeInputDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 
 const useComputingTaskControlPanel = (props) => {
@@ -188,7 +188,7 @@ const useComputingTaskControlPanel = (props) => {
     getTaskDetails({
       variables: {
         "objects": {
-          "workspace_id": workSpaceSliceInfo?.workSpaceId, //|| props.workspaceId,
+          "workspace_id": workSpaceSliceInfo?.workSpaceId || props.workspaceId,
           "task_instance_id": props.taskInstanceId,
           "task_id": props.taskId,
           "copy_from_task_instance_id": nodeCopiedFromId
@@ -443,8 +443,7 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const checkIsValid = () => {
-    setCheckError(true);
-    setTimeout(() => { setCheckError(false) }, 1000);
+    dispatch(initiateCalculation());
     return false;
   }
 
@@ -521,7 +520,7 @@ const useComputingTaskControlPanel = (props) => {
     // setModelData(JSON.parse(JSON.stringify({...modelData,input:inputModelDatawithFormulas})));
     dispatch(updateFormulaVariablesInControlPanel({formulaExpressions, formulaVariables, aliasesData}))
   }
-
+  
   const displayFormulaDialogWindow = () => {
     let requiredDetails = {};
     setRequiredVariableDetails({})
