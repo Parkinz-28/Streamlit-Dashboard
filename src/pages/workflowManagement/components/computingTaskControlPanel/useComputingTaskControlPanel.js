@@ -73,7 +73,7 @@ const useComputingTaskControlPanel = (props) => {
   );
   const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.isInputsHasAnyValidationErrors);
-  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode.OutputToggle)
   const isOtherEquipmentsOrPhVoltageTask =
   OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(

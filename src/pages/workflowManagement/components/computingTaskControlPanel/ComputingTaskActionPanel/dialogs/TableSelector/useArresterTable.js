@@ -97,6 +97,7 @@ const useArresterTable = (props) => {
     (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
   );
   const nodes = useSelector((store)=> store.workspaceStore.canvas.workSpace.Nodes);
+  const availableNodesForBinding = nodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
   
   const taskId = useSelector((store)=> store.workspaceStore.canvas.selectedNode.nodeDetails.data?.taskId);
   const dispatch = useDispatch();
@@ -503,7 +504,8 @@ const useArresterTable = (props) => {
     selectedTaskNodeDetails,
     isMMTNode,
     inputMetaDataDetails,
-    validationCheckCurrentParams
+    validationCheckCurrentParams,
+    availableNodesForBinding
   };
 };
 export default useArresterTable;

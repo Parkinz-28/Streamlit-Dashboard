@@ -519,14 +519,10 @@ const FormulasDialog = (props) => {
           <HvGrid item xs={6} md={6}>
             <HvTooltip
               title={
-                data[key]?.formula === null ? (
-                  ""
-                ) : data[key]?.formula?.toString().trim().length <
+                data[key]?.formula?.toString().trim().length >
                   MAX_CHAR_BINDING_INPUT ? (
-                  ""
-                ) : (
                   <HvTypography>{data[key]?.formula}</HvTypography>
-                )
+                ) : ""
               }
             >
               <div>

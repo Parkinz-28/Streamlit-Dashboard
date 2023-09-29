@@ -138,6 +138,8 @@ const useFormulasDialog = (props) => {
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
   );
   const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
+  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
+  const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
 
   useEffect(() => {
     let requiredDetails = [];
@@ -573,17 +575,17 @@ const useFormulasDialog = (props) => {
     setIsFormulaBinding(parameterFilterRuleType.FormulaDialogue);
     if (name.trim().startsWith(LIPL) || name.trim().startsWith(SIPL)) {
       let key = name.split(UNDER_SCORE).pop();
-      let outputArray = props.nodes.filter((e) => (e?.data?.taskName?.trim().startsWith(`${key} ${ARRESTER}`)));
+      let outputArray = availableNodesForBinding.filter((e) => (e?.data?.taskName?.trim().startsWith(`${key} ${ARRESTER}`)));
       return outputArray
     } else {
       if (COMMON_CREEPAGE_PARAMETERS.includes(name.trim())) {
-        let outputArray = props.nodes.filter((e) => (e?.data?.taskName === MCP_CREEPAGE_SYMMETRICAL || e?.data?.taskName === MCP_CREEPAGE_ASYMMETRICAL));
+        let outputArray = availableNodesForBinding.filter((e) => (e?.data?.taskName === MCP_CREEPAGE_SYMMETRICAL || e?.data?.taskName === MCP_CREEPAGE_ASYMMETRICAL));
         return outputArray
       } else if (MCP_SYMMETRICAL_PARAMETERS.includes(name.trim())) {
-        let outputArray = props.nodes.filter((e) => (e?.data?.taskName === MCP_CREEPAGE_SYMMETRICAL));
+        let outputArray = availableNodesForBinding.filter((e) => (e?.data?.taskName === MCP_CREEPAGE_SYMMETRICAL));
         return outputArray
       } else if (MCP_ASYMMETRICAL_PARAMETERS.includes(name.trim())) {
-        let outputArray = props.nodes.filter((e) => (e?.data?.taskName === MCP_CREEPAGE_ASYMMETRICAL));
+        let outputArray = availableNodesForBinding.filter((e) => (e?.data?.taskName === MCP_CREEPAGE_ASYMMETRICAL));
         return outputArray
       }
     }
@@ -592,7 +594,7 @@ const useFormulasDialog = (props) => {
   const bindingIconClickHandler = (e) => {
     setSelectedParameterName(e?.name);
     setSelectedOrder(e?.order);
-    let requiredVariableList = suggestedVariables?.includes(e?.name) ? filteringRequiredNodes(e?.name) : props.nodes;
+    let requiredVariableList = suggestedVariables?.includes(e?.name) ? filteringRequiredNodes(e?.name) : availableNodesForBinding;
     setNodesAvailableForBinding([...requiredVariableList])
     setOpenDataBindingPopup(true);
   };
@@ -636,7 +638,7 @@ const useFormulasDialog = (props) => {
 
   const resolveBoundedPath = (item) => {
     const aliaseData = getAliasesData(item, props.inputMetaData);
-    const result = props.nodes.filter(
+    const result = workSpaceNodes.filter(
       (e) => e.data.id == aliaseData.sourceNodeId
     );
     return `${result[0]?.data?.label}.${aliaseData?.path}(${(aliaseData?.sourceValue || aliaseData?.sourceValue === 0) ? aliaseData?.sourceValue : EMPTY_VAL
@@ -793,7 +795,7 @@ const useFormulasDialog = (props) => {
     evt.preventDefault();
     setAnchorEl(evt.target.parentElement);
     const aliaseData = getAliasesData(obj.value, props.inputMetaData);
-    const result = props.nodes.find((data) => {
+    const result = workSpaceNodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
     const parameterValues = {
@@ -811,7 +813,7 @@ const useFormulasDialog = (props) => {
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
     setUnitValue([]);
-    let requiredVariableList = suggestedVariables?.includes(obj?.name) ? filteringRequiredNodes(obj?.name) : props.nodes;
+    let requiredVariableList = suggestedVariables?.includes(obj?.name) ? filteringRequiredNodes(obj?.name) : availableNodesForBinding;
     setNodesAvailableForBinding([...requiredVariableList])
   };
 
@@ -829,7 +831,7 @@ const useFormulasDialog = (props) => {
       formulaVariables[editOrDeleteIndex]?.value ||
       formulaVariables[index]?.value;
     const aliaseData = getAliasesDataWithAlias(parameterValue, aliasesData);
-    const result = props.nodes.find((data) => {
+    const result = workSpaceNodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
     props.setSearchParams({ expand: result?.data?.label.toLowerCase() });

@@ -890,7 +890,7 @@ function ComputingTaskControlPanelView(props) {
           isProjectArchived={props.isProjectArchived}
           setSearchParams={props.setSearchParams}
           setFormulaDialogResults={handleFormulaDialogResults}
-          taskId={selectedTaskNodeDetails?.nodeDetails?.data?.taskId}
+          taskId={selectedTaskNodeDetails?.data?.taskId}
           setIsDirty={props.setIsDirty}
           isDirty={props.isDirty}
           requiredVariableDetails={requiredVariableDetails}

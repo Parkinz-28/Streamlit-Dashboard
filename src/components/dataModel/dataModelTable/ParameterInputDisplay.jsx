@@ -9,7 +9,6 @@ import {
 import { ICONS } from "assets/icons/icons";
 import {
   AC_DC_ARRESTOR_GROUP_IDS,
-  AGGREGATOR,
   AMPERSAND,
   ARROWDOWN,
   ARROWUP,
@@ -19,7 +18,6 @@ import {
   MIN_CHAR_OUTPUT_LIMIT_DMT,
   MMT_TASKID,
   OBJECT,
-  OUTPUT,
   STRING,
   UC,
   FLOAT,
@@ -27,17 +25,14 @@ import {
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
 import React from "react";
-import { useEffect } from "react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import useStyles from "./styles";
 import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   setControlPanelDirty,
   updateControlPanelValues,
-  updatedBindingValueInControlPanel,
 } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import DataBindingView from "../dataBinding/DataBindingView";
 import useParameterInputDisplay from "./useParameterInputDisplay";
@@ -89,7 +84,8 @@ function ParameterInputDisplay(props) {
     openArrester,
     handleArresterTableDialogPopup,
     setSearchParams,
-    loading
+    loading,
+    availableNodesForBinding
   } = useParameterInputDisplay(props);
 
 const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
@@ -130,9 +126,6 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                       : styling.tableIconDisabledStyle
                   }`}
                   startIcon={<img src={ICONS.BLUEARRESTERTABLE} />}
-                  // disabled={
-                  //   isexcutionSuccessorFailed || currentExecutingStatus
-                  // }
                   onClick={() => {
                     props?.groupKey === t("GENERAL_INPUTS")
                       ? handleArresterBtnClick(
@@ -198,36 +191,24 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
               >
                 <div>
                   <HvInput
-                      id={props.parameterKey + "-input1"}
-                    // ref={inputRef}
-                      autocomplete="new-password"
+                    id={props.parameterKey + "-input1"}
+                    autocomplete="new-password"
                     disabled={currentExecutingStatus ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
-                    // disabled={
-                    //   currentExecutingStatus || props.isProjectArchived
-                    //     ? true
-                    //     : (parameter?.groupKey === t("GENERAL_INPUTS") &&
-                    //       AC_DC_ARRESTOR_GROUP_IDS.includes(
-                    //         selectedTaskNodeDetails?.data?.study_resource_group_id
-                    //       )) ?
-                    //       false :
-                    //       props.type !== OUTPUT &&
-                    //       parameter?.value !== null &&
-                    //       !parameter?.value?.isEnabled
-                    // }
                     value={tempText}
                     className={`${styling.modelInputStyle} ${(props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)? styling.tableStyle : ""}`}
                     disableClear={true}
-                    onChange={(e) => {setTempText(e.target.value); 
-                      dispatch(setControlPanelDirty(true));}}
-                    readOnly={(props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)}
-                    // readOnly={
-                    //     isexcutionSuccessorFailed ||
-                    //     ((parameter?.isArresterTable ||
-                    //       parameter?.groupKey === t("GENERAL_INPUTS")) &&
-                    //       AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id))
-                    //     ? true
-                    //     : false
-                    // }
+                    onChange={(e) => {
+                      setTempText(e.target.value);
+                      dispatch(setControlPanelDirty(true));
+                    }}
+                    readOnly={
+                      ((props?.groupKey === t("GENERAL_INPUTS") ||
+                        parameterDetails?.isArresterTable) &&
+                        AC_DC_ARRESTOR_GROUP_IDS.includes(
+                          selectedTaskNodeDetails?.data?.study_resource_group_id
+                        )) ||
+                      isexcutionSuccessorFailed
+                    }
                     onBlur={(e) => {
                       dispatch(
                         updateControlPanelValues({
@@ -240,8 +221,6 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                       );
                     }}
                     endAdornment={
-                      // !currentExecutingStatus &&
-                      // !props.isIntregrator && (
                       <DropRightXS
                         className={styling.inputEditIconStyle}
                         onClick={() => { setShowTextModel(true) }}
@@ -282,13 +261,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                       handleBindNavigation(e, parameterDetails);
                     }}
                     onContextMenu={(event) => {
-                      // if (
-                      //   !isexcutionSuccessorFailed &&
-                      //   !currentExecutingStatus &&
-                      //   !props.isProjectArchived
-                      // ) {
                       handleBindingRightClick(event, parameterDetails);
-                      // }
                     }}
                   >
                     {AMPERSAND}
@@ -349,11 +322,6 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                     }
                   />
                 }
-              // disabled={
-              //   parameterDetails?.value_type !== FLOAT ||
-              //   isexcutionSuccessorFailed ||
-              //   props.isIntregrator
-              // }
               ></HvBadge>
               <HvTooltip
                 title={
@@ -382,12 +350,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                         ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}`
                         : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`
                     }
-                    // classes={{ input: styling.outputStyle }}
-                    // readOnly={
-                    //   props.isIntregrator || isexcutionSuccessorFailed
-                    //     ? true
-                    //     : false
-                    // }
+                    readOnly={isexcutionSuccessorFailed}
                     value={resolveAlias(
                       parameterDetails?.value?.value,
                       props.inputMetaData?.aliases,
@@ -395,13 +358,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                     )}
                     endAdornment={
                       <DropRightXS
-                      // className={styling.inputEditIconStyle}
-                      // onClick={() => {
-                      //   handleEditTextClick({
-                      //     ...parameterDetails,
-                      //     isEnabled: false,
-                      //   });
-                      // }}
+                      className={styling.inputEditIconStyle}
                       />
                     }
                   />
@@ -427,11 +384,6 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                     }
                   />
                 }
-              // disabled={
-              //   parameterDetails?.value_type !== FLOAT ||
-              //   isexcutionSuccessorFailed ||
-              //   props.isIntregrator
-              // }
               ></HvBadge>
               <HvTypography
                 variant="link"
@@ -457,9 +409,9 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
           setBindingItemData={setBindingItemData}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
-          nodes={workSpaceNodes}
+          nodes={availableNodesForBinding}
           workspaceId={workSpaceId}
-          dataBindingNodes={workSpaceNodes}
+          dataBindingNodes={availableNodesForBinding}
           title={parameterDetails?.displayName}
           isAggrigator={isAggregatorPanel}
           isMMT={isMMTNode}
@@ -472,13 +424,9 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
           showTextModel={showTextModel}
           setShowTextModel={setShowTextModel}
           setIsDirty={props.setIsDirty}
-          // editInputInfo={editInputInfo}
           isProjectArchived={props.isProjectArchived}
           executionStatus={props.executionStatus}
-          // handleCancelDialog={handleCancelDialog}
-          // updateJson={updateModelJson}
           type={props.type}
-          // updateValue={updateValue}
           setTempText={setTempText}
           groupKey={props.groupKey}
           parameterKey={props.parameterKey}
@@ -492,9 +440,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
         id="popper"
         bindingItemData={bindingItemData}
         setOpenDataBindingDialog={setOpenDataBindingDialog}
-        // path={boundedPath}
         modelData={props.modelData}
-        // handleIsDirty={handleIsDirty}
         inputMetaData={props.inputMetaData}
         setUnitValue={setUnitValue}
         onEdit={onEditBindingHandler}

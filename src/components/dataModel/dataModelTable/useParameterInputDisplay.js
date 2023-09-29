@@ -34,12 +34,9 @@ const useParameterInputDisplay = (props) => {
   const { t } = useTranslation();
   const { instance } = useMsal();
   const { groupKey, parameterKey, defaultValue } = props;
-  const selectedTaskNodeDetails = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
-  );
-  const workSpaceNodes = useSelector(
-    (state) => state.workspaceStore.canvas.workSpace.Nodes
-  );
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
+  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
+  const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
   const workSpaceId = useSelector(
     (state) => state.workspaceStore.canvas.workSpace.workspaceId
   );
@@ -64,6 +61,10 @@ const useParameterInputDisplay = (props) => {
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
   );
+  const defaultValueDetails = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode.Input.default_Value
+  );
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const dispatch = useDispatch();
 
@@ -85,7 +86,13 @@ const useParameterInputDisplay = (props) => {
   const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID;
 
   useEffect(() => {
-    setTempText(defaultValue);
+    let temporaryValue = "";
+    if (defaultValue === "" && Object.keys(defaultValueDetails).length){
+      temporaryValue = defaultValueDetails[selectedTaskNodeDetails?.data?.taskId][`${groupKey}.${parameterKey}.value.value`];
+    } else {
+      temporaryValue = defaultValue;
+    }
+    setTempText(temporaryValue);
   }, [defaultValue]);
 
   const hasBinding = (item) => {
@@ -181,9 +188,7 @@ const useParameterInputDisplay = (props) => {
     } else {
       setBindingItemData({});
       setSourceNodeName("");
-      //   setBoundedPath(parameter?.path);
       handleDataBinding();
-      //   setTitle(parameter?.displayName);
       const selectedUnitVal = parameter?.guiunit?.value;
       parameter?.guiunit?.options.map((val, index) => {
         setUnitValue((prevValue) => [
@@ -204,9 +209,6 @@ const useParameterInputDisplay = (props) => {
 
   const handleBindingRightClick = (event, item) => {
     event.preventDefault();
-    // setBoundedPath(item?.path)
-    // props.setHidePopper(true);
-    // setTitle(item?.displayName);
     const selectedUnitVal = item?.value?.unit_conversion?.targetUnitValue;
     item?.guiunit?.options.map((val, index) => {
       setUnitValue((prevValue) => [
@@ -246,10 +248,6 @@ const useParameterInputDisplay = (props) => {
   };
 
   const onDeleteBindingHandler = () => {
-    // const path = boundedPath?.split(".");
-    // const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
-    // deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData, deleteEdgesFunction);
-    // deleteModelDataJson(path, VALUE, modelData);
     dispatch(
       removeBindingValueInControlPanel({
         groupKey: groupKey,
@@ -336,7 +334,6 @@ const useParameterInputDisplay = (props) => {
       dispatch(setToggleTableArresterWindow(true));
     }
     dispatch(setData({ input: inputParamDetails }));
-    // dispatch(setInitialControlPanelData({ input: JSON.parse(JSON.stringify(props?.modelData)) }));
     setOpenArrester(true);
   };
   return {
@@ -375,7 +372,8 @@ const useParameterInputDisplay = (props) => {
     openArrester,
     handleArresterTableDialogPopup,
     setSearchParams,
-    loading
+    loading,
+    availableNodesForBinding
   };
 
 };

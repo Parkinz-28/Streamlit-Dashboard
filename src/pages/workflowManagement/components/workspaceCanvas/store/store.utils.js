@@ -153,7 +153,7 @@ export const updateVectorSizeValidationError = (InputGroups) => {
         })
 }
 
-export const handleErrors = (paramObject, valueKey, selectedNode) => {
+export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) => {
     const hasAnyDimensionErrors =
         paramObject?.hasOwnProperty(modelKeys.Errors) &&
         paramObject[modelKeys.Errors].includes(
@@ -162,7 +162,10 @@ export const handleErrors = (paramObject, valueKey, selectedNode) => {
 
     const validatableObj = { ...paramObject[valueKey] };
     if (validatableObj?.isBinding) {
-        validatableObj.value = resolveAliases(paramObject[valueKey].value, selectedNode.InputMetadata, 'sourceValue')
+        validatableObj.value = resolveAliases(paramObject[valueKey]?.value, selectedNode.InputMetadata, 'sourceValue')
+    }
+    if (validatableObj?.isFormulaGenerated){
+        validatableObj.value = parseInt(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)
     }
     let errors = getValidationRuleErrors(
         validatableObj,
