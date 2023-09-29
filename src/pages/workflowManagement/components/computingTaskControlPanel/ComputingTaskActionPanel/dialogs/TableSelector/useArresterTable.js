@@ -178,6 +178,13 @@ const useArresterTable = (props) => {
     dispatch(updateCurrentSharingParams({ key, itemKey, inputvalue }));
   };
 
+  //This function is to check validation for current sharing params in Second Table Arrester
+  const validationCheckCurrentParams = (index, invalue) => {
+    let object = currentSharingParam[index];
+    let errors = invalue !== "" && getValidationRuleErrors({ ...object?.value, value: invalue });
+    dispatch(setCurrentParamErrors({ index, isError: errors }));
+  };
+
   //This function is to send the flattenJson to payload and get the response from api
   const onGenerateClick = () => {
     let payload = flattenJSON(arrestInputJSON, tempInputMetaData?.aliases);
@@ -495,7 +502,8 @@ const useArresterTable = (props) => {
     workSpaceId,
     selectedTaskNodeDetails,
     isMMTNode,
-    inputMetaDataDetails
+    inputMetaDataDetails,
+    validationCheckCurrentParams
   };
 };
 export default useArresterTable;

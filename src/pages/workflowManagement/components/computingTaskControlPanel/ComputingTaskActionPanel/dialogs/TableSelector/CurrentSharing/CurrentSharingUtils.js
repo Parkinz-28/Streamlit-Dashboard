@@ -29,7 +29,7 @@ export const checkEmptyval = (currentSharingParam) => {
     flag = true;
   }else{
     filter_param.forEach(element => {
-      if(element.groupKey === COLUMNSIPL && element?.value?.value === ""){
+      if((element.groupKey === COLUMNSIPL && element?.value?.value === "") ||  element?.isErrorMessages?.length > 0){
         flag = true;
       }
     });

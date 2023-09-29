@@ -21,6 +21,7 @@ import {
   useHvTableSticky,
   HvTooltip,
   HvLoading,
+  HvWarningText,
 } from "@hitachivantara/uikit-react-core";
 
 import {
@@ -268,7 +269,8 @@ const SecondTableSelector = (props) => {
   const {
     updateValueForCurrentSharingParam,
     onGenerateClick,
-    isLoading
+    isLoading,
+    validationCheckCurrentParams
   } = useArresterTable();
   const [checkedIndex, setCheckedIndex] = useState(null);
   const [urefmin, setUrefMin] = useState();
@@ -478,10 +480,18 @@ const SecondTableSelector = (props) => {
                           event.target.value,
                           "value"
                         );
+                        validationCheckCurrentParams(index, event.target.value);
                         dispatch(setIsDirtyArresterTable(true));
                       }
                     }}
                   ></HvInput>
+                  {e?.isErrorMessages && e?.isErrorMessages.length > 0 && (
+                    <div className={classes.warningStyle}>
+                      <HvWarningText isVisible={true}>
+                        {e?.isErrorMessages[0]}
+                      </HvWarningText>
+                    </div>
+                  )}
                 </>
               ) : (
                 <HvDropdown
