@@ -103,6 +103,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
             (parameterDetails?.valueKey === CCOV &&
               parameterDetails?.value?.isBinding) ? (
             <div
+              tabIndex={-1}
               id="bindingInDataModel"
               className={
                 isAggregatorPanel
@@ -117,6 +118,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                 props?.groupKey === t("GENERAL_INPUTS")) &&
               AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? (
                 <HvButton
+                  tabIndex={-1}
                   id={props.parameterKey + "-button1"}
                   category="ghost"
                   groupKey
@@ -144,6 +146,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                 ></HvButton>
               ) : (
                 <HvButton
+                  tabIndex={-1}
                   id={props.parameterKey + "-button1"}
                   category="ghost"
                   className={`${
