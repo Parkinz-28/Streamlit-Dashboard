@@ -73,7 +73,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
 import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData } from "./store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, confirmtionModalPopup } from "./store/workspaceSlice";
 
 
 const nodeTypes = {
@@ -613,6 +613,7 @@ const useWSCanvas = (props) => {
                 dispatch(saveEdgesInStorage(saveEdgesToSessionStorage));
                 dispatch(getEdgesFromStorage(getEdgesArrayFromStorage));
                 dispatch(setInitialNodesData(currentWorkspace?.workspace_jsonb?.nodes))
+                dispatch(confirmtionModalPopup(setConfirmationModalTrue))
             });
 
             setnextNodeId(allTaskNodes.nextNodeId);
@@ -1193,22 +1194,6 @@ const useWSCanvas = (props) => {
             },
         })
             .then((res) => {
-                //setting nodes again to remove copidFrom from the existing nodes on canvas
-
-                let newNodeData =
-                    res?.data?.fun_insert_task_instance[0]?.workspace_jsonb?.nodes;
-                const newData = newNodeData.map((element) => ({
-                    ...element,
-                    data: {
-                        ...element.data,
-                        textNodeHandler,
-                        setTaskNodeText,
-                        setTaskNodeId,
-                        setTaskNodeStatus,
-                        setSaveButton: setWorkSpaceState,
-                    },
-                }));
-                reactFlowInstance.setNodes(newData);
                 displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
                 setWorkSpaceState(true);
                 if (!onSuccess) return;
@@ -1735,6 +1720,7 @@ const useWSCanvas = (props) => {
         setTimeout(() => {
             undoUnsavedBindingConnections();
         }, 100)
+        setAggregatorPanel(false)
     };
 
     // handle cancel confirmation Dialog Close and refetch the workspace details

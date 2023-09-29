@@ -64,6 +64,9 @@ const useParameterInputDisplay = (props) => {
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
   );
+  const workSpaceSliceInfo = useSelector(
+    (state) => state.workspaceStore
+)
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const dispatch = useDispatch();
 
@@ -265,9 +268,14 @@ const useParameterInputDisplay = (props) => {
   };
 
   const handleBindNavigation = (e, item) => {
-    setSearchParams({});
-    const selectedNodeData = sourceNodePathName(item);
-    setSearchParams({ expand: selectedNodeData?.data?.label?.toLowerCase() });
+    let isDirty = workSpaceSliceInfo?.canvas?.selectedNode?.Input.IsInputDirty
+    if(isDirty){
+      workSpaceSliceInfo?.confirmtionModalPopup()
+    }else{
+      setSearchParams({});
+      const selectedNodeData = sourceNodePathName(item);
+      setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase()});
+    }
   };
 
   //control panel navigation

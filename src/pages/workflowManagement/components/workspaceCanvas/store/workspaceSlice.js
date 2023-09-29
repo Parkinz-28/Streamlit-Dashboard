@@ -24,6 +24,7 @@ const initialState = {
   workspaceId: null,
   getNextNodeId: "",
   isCanvasDirty: true,
+  confirmtionModalPopup:null,
   canvas: {
     workSpace: {
       Nodes: [],
@@ -382,7 +383,10 @@ export const workspaceSlice = createSlice({
     },
     setInitialNodesData: (state, action) => {
       state.canvas.workSpace.Nodes = action.payload
-    }
+    },
+    confirmtionModalPopup: (state, action) => {
+      state.confirmtionModalPopup = action.payload
+    },
   },
 });
 
@@ -405,7 +409,8 @@ export const {
   setNodeExecutionStatus,
   updateVectorDetailsInInput,
   addingNodeToWorkspace,
-  setInitialNodesData
+  setInitialNodesData,
+  confirmtionModalPopup
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
