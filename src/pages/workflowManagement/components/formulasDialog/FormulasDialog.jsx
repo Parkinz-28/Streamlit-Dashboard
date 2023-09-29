@@ -290,7 +290,7 @@ const FormulasDialog = (props) => {
       },
     },
     bindingButtonStyle: {
-      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`
+      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
     }
   }));
   const classes = useStyles();
@@ -519,14 +519,10 @@ const FormulasDialog = (props) => {
           <HvGrid item xs={6} md={6}>
             <HvTooltip
               title={
-                data[key]?.formula === null ? (
-                  ""
-                ) : data[key]?.formula?.toString().trim().length <
+                data[key]?.formula?.toString().trim().length >
                   MAX_CHAR_BINDING_INPUT ? (
-                  ""
-                ) : (
                   <HvTypography>{data[key]?.formula}</HvTypography>
-                )
+                ) : ""
               }
             >
               <div>

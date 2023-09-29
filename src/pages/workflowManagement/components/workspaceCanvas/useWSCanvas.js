@@ -73,7 +73,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
 import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, confirmtionModalPopup } from "./store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace,confirmtionModalPopup } from "./store/workspaceSlice";
 
 
 const nodeTypes = {
@@ -387,6 +387,7 @@ const useWSCanvas = (props) => {
     }
     //props.nodeSelection
     const handleNodeSelection = (newNode) => {
+        dispatch(setWorkSpaceData({ Nodes: reactFlowInstance?.getNodes() }))
         setNode(newNode);
     }
     //management functions end
@@ -1414,7 +1415,9 @@ const useWSCanvas = (props) => {
 
     //for deleting text and task nodes
     const deleteNodes = (nodeID) => {
-        reactFlowInstance.setNodes((nds) => nds.filter((el) => el.id !== nodeID));
+        const removingDeletedNode = reactFlowInstance?.getNodes()?.filter((el) => el.id !== nodeID)
+        reactFlowInstance.setNodes(removingDeletedNode);
+        dispatch(removingNodeInWorkspace(removingDeletedNode))
         const getAlledges = reactFlowInstance?.getEdges();
         let sourceEdgeID = `t${taskNodeId}`;
         let foundEdges = getAlledges.filter(
@@ -1569,6 +1572,7 @@ const useWSCanvas = (props) => {
             setPanel(false);
             unSelectAllNodes();
             if (openDrawer === false && clicked.isDrawerClicked) {
+                setAggregatorPanel(false);
                 setOpenDrawer(true);
                 resetDefaults();
             } else if (openContext === false && clicked.isNodeRightClicked) {
@@ -2188,6 +2192,7 @@ const useWSCanvas = (props) => {
         searchParams,
         selectedNode,
         setWorkSpaceState,
+        reactFlowInstance
     };
 };
 

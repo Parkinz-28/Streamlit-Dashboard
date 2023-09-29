@@ -8,7 +8,7 @@ import {
   DisableAllParameters,
   handleErrors,
 } from "./store.utils";
-import { DEFAULTVECTORTABNAME, ERRORS_MESSAGES, modelKeys } from "core/constants";
+import { DEFAULTVECTORTABNAME } from "core/constants";
 
 const initialState = {
   shouldTriggerCalculation: false,
@@ -37,19 +37,30 @@ const initialState = {
     },
     selectedTextNode: null,
     selectedNode: null || {
-      nodeDetails: null,
+      nodeDetails: {},
       isVectorValidationRequired: false,
       Input: {
         IsInputDirty: false,
         isInputsHasAnyValidationErrors: false,
-        Input_jsonb: null,
+        Input_jsonb: {},
+        default_Value: {}
       },
-      Output: null,
-      InputMetadata: null,
+      Output: {},
+      InputMetadata: {
+        aliases: {},
+        vectorGeneratorSource : {
+          [DEFAULTVECTORTABNAME] : { }
+        },
+        formulas: {
+          variables: [],
+          SIPL: {},
+          LIPL: {},
+        },
+      },
       nodeStatus: "",
       OutputToggle: false,
-      PreviousOutput: null,
-      OutputCopy: null,
+      PreviousOutput: {},
+      OutputCopy: {},
     },
     textNode: {
       fontSize: "",
@@ -132,6 +143,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.InputMetadata = metaDataDetails;
       state.canvas.selectedNode.isVectorValidationRequired =
         action.payload.is_vector_validation;
+      state.canvas.selectedNode.Input.default_Value = action.payload.default_value || {};
     },
     setControlPanelDirty: (state, action) => {
       state.canvas.selectedNode.Input.IsInputDirty = action.payload;
@@ -143,8 +155,10 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
       paramObject[valueKey][updateKey] = value;
       state.canvas.selectedNode.Input.IsInputDirty = true;
-      handleErrors(paramObject,valueKey,state.canvas.selectedNode)
-      if (paramObject[valueKey]?.rules?.length > 0) {
+      if(paramObject[valueKey]?.ui_type === "Textbox"){
+        handleErrors(paramObject,valueKey,state.canvas.selectedNode, parameterKey)
+      }
+      if (paramObject[valueKey]?.rules?.length) {
         paramObject[valueKey]?.rules?.forEach((rule) => {
           let result = jsonLogic.apply(rule?.condition, { value: value });
           rule.target.map((item) => {
@@ -237,7 +251,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.IsInputDirty = true;
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
-      handleErrors(paramObject,valueKey,state.canvas.selectedNode)
+      handleErrors(paramObject,valueKey,state.canvas.selectedNode, parameterKey)
     },
     removeBindingValueInControlPanel: (state, action) => {
       const { groupKey, parameterKey, valueKey, updateKey, valueToBeDeleted } =
@@ -259,6 +273,13 @@ export const workspaceSlice = createSlice({
     },
     updateFormulaVariablesInControlPanel: (state, action) => {
       const { formulaExpressions, formulaVariables, aliasesData } = action.payload;
+      state.canvas.selectedNode.InputMetadata.formulas = {
+        variables : formulaVariables,
+        SIPL: formulaExpressions.SIPL,
+        LIPL: formulaExpressions.LIPL
+      }
+      state.canvas.selectedNode.InputMetadata.aliases = aliasesData;
+      state.canvas.selectedNode.Input.IsInputDirty = true;
       for (const key in formulaExpressions) {
         if ("formula" in formulaExpressions[key] && formulaExpressions[key].formula !== null) {
           state.canvas.selectedNode.Input.Input_jsonb["inputs"][key]["value"][
@@ -288,13 +309,6 @@ export const workspaceSlice = createSlice({
           }
         }
       }
-      state.canvas.selectedNode.InputMetadata.formulas = {
-        variables : formulaVariables,
-        SIPL: formulaExpressions.SIPL,
-        LIPL: formulaExpressions.LIPL
-      }
-      state.canvas.selectedNode.InputMetadata.aliases = aliasesData;
-      state.canvas.selectedNode.Input.IsInputDirty = true;
     },
     resetSelectedNode: (state, action) => {
       state.canvas.selectedNode = {
@@ -381,6 +395,9 @@ export const workspaceSlice = createSlice({
     addingNodeToWorkspace: (state, action) => {
       state.canvas.workSpace.Nodes.push(action.payload);
     },
+    removingNodeInWorkspace: (state, action) => {
+      state.canvas.workSpace.Nodes = action.payload;
+    },
     setInitialNodesData: (state, action) => {
       state.canvas.workSpace.Nodes = action.payload
     },
@@ -410,7 +427,8 @@ export const {
   updateVectorDetailsInInput,
   addingNodeToWorkspace,
   setInitialNodesData,
-  confirmtionModalPopup
+  confirmtionModalPopup,
+  removingNodeInWorkspace
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

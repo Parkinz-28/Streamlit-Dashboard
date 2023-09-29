@@ -97,6 +97,7 @@ const useArresterTable = (props) => {
     (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
   );
   const nodes = useSelector((store)=> store.workspaceStore.canvas.workSpace.Nodes);
+  const availableNodesForBinding = nodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
   
   const taskId = useSelector((store)=> store.workspaceStore.canvas.selectedNode.nodeDetails.data?.taskId);
   const dispatch = useDispatch();
@@ -176,6 +177,13 @@ const useArresterTable = (props) => {
       dispatch(updateSiplandLiplParams({ key, inputvalue, itemKey }));
     }
     dispatch(updateCurrentSharingParams({ key, itemKey, inputvalue }));
+  };
+
+  //This function is to check validation for current sharing params in Second Table Arrester
+  const validationCheckCurrentParams = (index, invalue) => {
+    let object = currentSharingParam[index];
+    let errors = invalue !== "" && getValidationRuleErrors({ ...object?.value, value: invalue });
+    dispatch(setCurrentParamErrors({ index, isError: errors }));
   };
 
   //This function is to send the flattenJson to payload and get the response from api
@@ -495,7 +503,9 @@ const useArresterTable = (props) => {
     workSpaceId,
     selectedTaskNodeDetails,
     isMMTNode,
-    inputMetaDataDetails
+    inputMetaDataDetails,
+    validationCheckCurrentParams,
+    availableNodesForBinding
   };
 };
 export default useArresterTable;

@@ -161,20 +161,11 @@ function OutputDataModelTable(props) {
                         : { input: styling.outputStyle }
                     }
                     output-toggle={props.outputToggle}
-                  // endAdornment={
-                  //   !currentExecutingStatus && (
-                  //     <DropRightXS
-                  //       className={styling.inputEditIconStyle}
-                  //       onClick={() => {
-                  //         handleEditTextClick(
-                  //           parameter,
-                  //           parameter.groupKey,
-                  //           parameter.valueKey
-                  //         );
-                  //       }}
-                  //     />
-                  //   )
-                  // }
+                  endAdornment={
+                      <DropRightXS
+                        className={styling.inputEditIconStyle}
+                        onClick={() => {handleEditTextClick()}}
+                      />}
                   ></HvInput>
                 </div>
               </HvTooltip>

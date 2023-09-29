@@ -26,16 +26,7 @@ const useOutputDataModel = (props) => {
     }
   }, [props.hidePopper]);
 
-  const handleEditTextClick = (obj, groupKey, valueKey) => {
-    const value = checkVector(obj?.value);
-    const info = {
-      ...obj.value,
-      value: resolveAlias(value, props.inputMetaData?.aliases),
-      displayName: obj.displayName,
-      groupKey: groupKey,
-      valueKey: valueKey,
-    }
-    setEditInputInfo(info);
+  const handleEditTextClick = () => {
     setShowTextModel(true);
   };
 

@@ -198,7 +198,7 @@ const FirstTableSelector = (props) => {
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog,nodes,taskId,workSpaceId,selectedTaskNodeDetails,isMMTNode,inputMetaDataDetails } = useArresterTable(props);
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog,nodes,taskId,workSpaceId,selectedTaskNodeDetails,isMMTNode,inputMetaDataDetails, availableNodesForBinding } = useArresterTable(props);
   return (
     <div className={styling.displayFirstTable}>
       {parameters && parameters?.map((item, index) => (
@@ -373,9 +373,9 @@ const FirstTableSelector = (props) => {
         setBindingItemData={setBindingItemData}
         sourceNodeName={sourceNodeName}
         setSourceNodeName={setSourceNodeName}
-        nodes={nodes}
+        nodes={availableNodesForBinding}
         workspaceId={workSpaceId}
-        dataBindingNodes={nodes}
+        dataBindingNodes={availableNodesForBinding}
         title={bindingItemData?.groupKey}
         isAggrigator={false}
         isMMT={isMMTNode}

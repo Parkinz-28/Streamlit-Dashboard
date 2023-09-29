@@ -134,7 +134,7 @@ function CalculateButton(props) {
               category="ghost"
               startIcon={<Play />}
               aria-label={t("Play")}
-              onClick={() => dispatch(initiateCalculation())}
+                onClick={() => handleCalculate()}
               disabled={
                 (((props.taskId === MMT_TASKID) ||
                   AC_DC_ARRESTOR_GROUP_IDS.includes(

@@ -331,8 +331,8 @@ function Parameter(props) {
                     updateControlPanelValues({
                       groupKey: groupKey,
                       parameterKey: parameterKey,
-                      valueKey: checkBoxDisplay,
-                      updateKey: "tolPctMin",
+                      valueKey: "tolPctMin",
+                      updateKey: "value",
                       value: e?.target?.value.trim(),
                     })
                   );
@@ -354,8 +354,8 @@ function Parameter(props) {
                     updateControlPanelValues({
                       groupKey: groupKey,
                       parameterKey: parameterKey,
-                      valueKey: checkBoxDisplay,
-                      updateKey: "tolPctMax",
+                      valueKey: "tolPctMax",
+                      updateKey: "value",
                       value: e?.target?.value.trim(),
                     })
                   );

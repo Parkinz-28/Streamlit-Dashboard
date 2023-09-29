@@ -69,7 +69,8 @@ const Binding = (props) => {
     setOpenConfirmationDialog,
     closingBindingPopup,
     boundedVectorValue,
-    displayErrorToast
+    displayErrorToast,
+    availableNodesForBinding
   } = useBinding(props);
 
   return (
@@ -121,12 +122,12 @@ const Binding = (props) => {
           setOpenDataBindingDialog={setDataBindingPopup}
           openDataBindingDialog={dataBindingPopup}
           title={selectedParameterName}
-          nodes={props.nodes}
+          nodes={availableNodesForBinding}
           workspaceId={props.workspaceId}
           unitValue={unitValue}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
-          dataBindingNodes={props.nodes}
+          dataBindingNodes={availableNodesForBinding}
           setUnitValue={setUnitValue}
           bindingItemData={bindingItemData}
           setBindingItemData={setBindingItemData}
