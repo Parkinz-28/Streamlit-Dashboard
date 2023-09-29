@@ -23,7 +23,7 @@ import {
 } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { integratorStatus } from "core/enums";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { updateTaskDetails } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { setControlPanelDirty, updateTaskDetails } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useAggregatorPanel = (props) => {
   const { displaySuccessSnackBar } = useSnackBarService();
@@ -135,6 +135,7 @@ const useAggregatorPanel = (props) => {
       setReleaseNotes("");
       setPublishDialog(true);
     }
+    dispatch(setControlPanelDirty(false));
   };
 
   const closePublish = () => {
