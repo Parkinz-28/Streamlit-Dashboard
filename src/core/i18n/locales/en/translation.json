@@ -398,5 +398,15 @@
   "DeleteVersion": "Delete Version",
   "SelectAllLabel": "Select All",
   "InvalidInput": "InvalidInput",
-  "Required": "Required"
+  "Required": "Required",
+  "SaveTemplate":"Save as Template",
+  "NewTemplate": "New Template",
+  "SuccessfullySavedCanvasAsTemplate": "Template created - it can now be used when starting a new version of a canvas",
+  "TemplateNameUniquenessErrorMessage": "Failed to create template - template name must be unique",
+  "FailedToCreateTemplate": "Failed to create Template",
+  "NameLimitErrMessageForNewTemplate" : "Title must be between 1 and 50 characters long.",
+  "DescriptionLimitErrMessageNewTemplate": "Description must be between 1 and 300 characters long.",
+  "EnterDescripton": "Enter Description",
+  "PublicTemplateMessage": "A public template is available for everyone.",
+  "PublicTemplate": "Public Template"
 }
