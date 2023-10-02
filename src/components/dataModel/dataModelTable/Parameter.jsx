@@ -100,10 +100,8 @@ function Parameter(props) {
     nodeStatus === taskExecutionStatus.Queued ||
     nodeStatus === taskExecutionStatus.Calculating;
 
-  console.count('Parameter '+parameterKey);
   return (
-    <HvGrid container spacing={0}>
-      <HvGrid
+    <HvGrid
         item
         md={12}
         lg={12}
@@ -384,7 +382,6 @@ function Parameter(props) {
             )}
           </div>
         }
-      </HvGrid>
     </HvGrid>
   );
 }

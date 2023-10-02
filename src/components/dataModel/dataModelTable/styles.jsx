@@ -253,6 +253,7 @@ const useStyles = makeStyles((theme) => ({
       "& .HvBaseInput-root": {
         "& .HvBaseInput-inputRoot": {
           height: 31,
+          background: "none"
         },
       },
       "&:hover ": {

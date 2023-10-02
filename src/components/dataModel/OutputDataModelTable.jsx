@@ -93,7 +93,6 @@ function OutputDataModelTable(props) {
       const parameterDetails =
         selectedTaskNodeDetails?.Output[groupKey][parameterKey];
       return (
-        <HvGrid container spacing={0}>
           <HvGrid
             item
             md={12}
@@ -191,7 +190,6 @@ function OutputDataModelTable(props) {
               </HvTooltip>
             </div>
           </HvGrid>
-        </HvGrid>
       );
     });
   };
