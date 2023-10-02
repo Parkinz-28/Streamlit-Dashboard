@@ -22,7 +22,8 @@ import {
   UC,
   CCOV,
   AUX_DC_YP_ARRESTOR_GROUP_IDS,
-  EMPTY_VAL
+  EMPTY_VAL,
+  DCOV
 } from "core/constants";
 import { ICONS } from "assets/icons/icons";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
@@ -253,7 +254,7 @@ const FirstTableSelector = (props) => {
                   />
                 )}
                 {
-                  (item.groupKey === UC || item.groupKey === CCOV) && item.value.isBinding ?
+                  (item.groupKey === UC || item.groupKey === CCOV || item.groupKey === DCOV) && item.value.isBinding ?
 
                     (
                       <HvTooltip
@@ -275,20 +276,18 @@ const FirstTableSelector = (props) => {
                         </HvTypography>
                       </HvTooltip>
                     )
-                    : (item.groupKey === UC || item.groupKey === CCOV) ?
+                    : (item.groupKey === UC || item.groupKey === CCOV || item.groupKey === DCOV) ?
                       (<HvButton
                         category="ghost"
                         icon
                         onClick={() => bindingIconClickHandler(item)}
-                        disabled={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(taskId) ? true : nodes.length > 1 ? false : true}
                         focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-                        className={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(taskId)  ? styling.opacityClass : nodes.length > 1 ? null : styling.opacityClass}
                       >
                         <img alt="" src={ICONS.BIND} />
                       </HvButton>) : null
                 }
                 {
-                  (item.groupKey === UC || item.groupKey === CCOV) && item.value.isBinding ?
+                  (item.groupKey === UC || item.groupKey === CCOV || item.groupKey === DCOV) && item.value.isBinding ?
                     (
                       <div
                         className={styling.input}
