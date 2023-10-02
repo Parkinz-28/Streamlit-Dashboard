@@ -66,6 +66,7 @@ const useParameterInputDisplay = (props) => {
       state.workspaceStore.canvas.selectedNode.Input.default_Value
   );
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
+  const isProjectArchieved = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === 'ARCHIVED');
   const dispatch = useDispatch();
 
   // States for Input
@@ -77,17 +78,17 @@ const useParameterInputDisplay = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [bindingItemData, setBindingItemData] = useState({});
   const [sourceNodeName, setSourceNodeName] = useState("");
-  const [openArrester,setOpenArrester] = useState(false);
+  const [openArrester, setOpenArrester] = useState(false);
   // State for editModel
   const [showTextModel, setShowTextModel] = useState(false);
-  const [loading,setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const isAggregatorPanel =
     selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[0];
   const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID;
 
   useEffect(() => {
     let temporaryValue = "";
-    if (defaultValue === "" && Object.keys(defaultValueDetails).length){
+    if (defaultValue === "" && Object.keys(defaultValueDetails).length) {
       temporaryValue = defaultValueDetails[selectedTaskNodeDetails?.data?.taskId][`${groupKey}.${parameterKey}.value.value`];
     } else {
       temporaryValue = defaultValue;
@@ -269,7 +270,7 @@ const useParameterInputDisplay = (props) => {
   };
 
   //control panel navigation
-  const keyDownHandler = (event, paramKey,groupKey) => {
+  const keyDownHandler = (event, paramKey, groupKey) => {
     let resultParam;
     if (event.key === ARROWDOWN) {
       resultParam = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, ASCENDING, inputParamDetails);
@@ -373,6 +374,7 @@ const useParameterInputDisplay = (props) => {
     handleArresterTableDialogPopup,
     setSearchParams,
     loading,
+    isProjectArchieved,
     availableNodesForBinding
   };
 

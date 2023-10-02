@@ -25,7 +25,7 @@ import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
 import ParameterInputDisplay from "./ParameterInputDisplay";
 import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
-import { taskExecutionStatus } from "core/enums";
+import { taskExecutionStatus, publishType } from "core/enums";
 
 function Parameter(props) {
   const styling = useStyles();
@@ -51,6 +51,7 @@ function Parameter(props) {
         parameterKey
       ]
   );
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const InputValue =
     parameterDetails?.value?.value_type === OBJECT
       ? orderSelectedObject(parameterDetails?.value?.value)
@@ -299,7 +300,7 @@ function Parameter(props) {
                   dropDownOptions={parameterDetails["guiunit"]?.options}
                   readOnly={readOnly}
                   currentExecutingStatus={currentExecutingStatus}
-                  isEnabled={!parameterDetails["guiunit"]?.isEnabled}
+                  isEnabled={!parameterDetails["guiunit"]?.isEnabled || selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary}
                 />
               </div>
             )}
