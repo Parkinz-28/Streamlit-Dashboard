@@ -15,6 +15,8 @@ import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import {
   AC_DC_ARRESTOR_GROUP_IDS,
   CONFIG_TYPE,
+  DAT,
+  DROPDOWN,
   MCP_CREEPAGE_GROUP_ID,
   MMT_TASKID,
   OBJECT,
@@ -66,9 +68,8 @@ function Parameter(props) {
       : `${parameterKey}cb`;
   const datDisplay = Object.keys(parameterDetails)
     .filter((e) =>
-      e.endsWith("dat") ? e.endsWith("dat") : parameterDetails[e]?.ui_type === 'Dropdown' ? e === parameterKey : ''
+      e.endsWith(DAT) ? e.endsWith(DAT) : parameterDetails[e]?.ui_type === DROPDOWN && !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId) && e === parameterKey ? e : ''
     ).pop();
-
   const dispatch = useDispatch();
   const { t } = useTranslation();
 
@@ -77,7 +78,7 @@ function Parameter(props) {
       <div>
         <div className={styling.headerStyles}>
           <Caution />
-          <HvTypography variant="xsTitle">Data Validation</HvTypography>
+          <HvTypography variant="xsTitle">{t("DataValidation")}</HvTypography>
         </div>
         {errorMessages.map((e) => (
           <div className={styling.bodyStyles}>

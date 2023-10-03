@@ -409,6 +409,7 @@
   "EnterDescripton": "Enter Description",
   "PublicTemplateMessage": "A public template is available for everyone.",
   "PublicTemplate": "Public Template",
+  "DataValidation": "Data Validation",
   "Private": "Private",
   "Public": "Public"
 }

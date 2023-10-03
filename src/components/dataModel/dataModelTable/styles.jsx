@@ -484,6 +484,12 @@ const useStyles = makeStyles((theme) => ({
           visibility: "visible",
         },
       },
+      "& .HvBaseInput-readOnly": {
+        "& .HvBaseInput-inputRootFocused": {
+          boxShadow: "none",
+          outline: "none",
+        },
+      },
     },
     modelInputStyleInt: {
       width: 228,

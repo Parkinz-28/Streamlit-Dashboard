@@ -21,12 +21,12 @@ export const cleanInput = (obj, isVectorConversionRequired = false) => {
       if (value?.isFormulaGenerated === true) {
         return value.value; 
       } 
-      if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";") || value?.value?.toString().includes(ALIAS_START)) && (value["value_type"] === FLOAT || value["value_type"] === COMPLEX)) {
+      if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";") ||value?.value?.toString().includes(ALIAS_START)) && (value["value_type"] === FLOAT || value["value_type"] === COMPLEX)) {
         if (typeof value.value === 'string' && isVectorConversionRequired)
           value.value = convertVectorToArray(value.value);
         return value.value
       } else if (value["value_type"] === OBJECT) {
-        return value.value = JSON.parse(JSON.stringify(value?.value));
+        return value.value = JSON.parse(value?.value);
       }
       else if (value["value_type"] === FLOAT && !value?.value?.toString().includes('Inf') && !value?.value?.toString().includes(ALIAS_START)) {
         if(value?.value !== '' && value?.value !== undefined) {

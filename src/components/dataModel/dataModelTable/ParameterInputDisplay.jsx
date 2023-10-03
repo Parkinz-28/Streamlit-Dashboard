@@ -21,7 +21,8 @@ import {
   STRING,
   UC,
   FLOAT,
-  AGGREGATOR
+  AGGREGATOR,
+  DCOV
 } from "core/constants";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
@@ -87,19 +88,25 @@ function ParameterInputDisplay(props) {
     setSearchParams,
     loading,
     isProjectArchieved,
-    availableNodesForBinding
+    availableNodesForBinding,
+    inputMetaDataDetails
   } = useParameterInputDisplay(props);
 
 const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
 const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
+
+console.log(parameterDetails);
   return (
     <>
       {(
         <>
           {!hasBinding(parameterDetails) ||
-            parameterDetails?.valueKey === UC ||
-            (parameterDetails?.valueKey === CCOV &&
-              parameterDetails?.value?.isBinding) ? (
+            (props?.parameterKey === UC &&
+            parameterDetails?.value?.isBinding) ||
+            (props?.parameterKey === CCOV &&
+              parameterDetails?.value?.isBinding) ||
+              (props?.parameterKey === DCOV &&
+                parameterDetails?.value?.isBinding) ? (
             <div
               tabIndex={-1}
               id="bindingInDataModel"
@@ -196,7 +203,10 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                     id={props.parameterKey + "-input1"}
                     autocomplete="new-password"
                     disabled={currentExecutingStatus || selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
-                    value={tempText || ""}
+                    value={hasBinding(parameterDetails) ? resolveAlias(
+                      parameterDetails?.value?.value,
+                      inputMetaDataDetails?.aliases
+                    ) : tempText || ""}
                     className={`${styling.modelInputStyle} ${(props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)? styling.tableStyle : ""}`}
                     disableClear={true}
                     onChange={(e) => {
@@ -459,9 +469,9 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
           isLoading={loading}
           taskLabel={props?.taskLabel}
           setSearchParams={setSearchParams}
-          setboundValue={() => props.setboundValue()}
           groupId={props?.groupId}
           boundValue={props.boundValue}
+          groupKey={props?.groupKey}
         />
       )}
     </>

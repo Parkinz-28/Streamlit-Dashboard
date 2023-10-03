@@ -127,6 +127,10 @@ export const arresterTableSlice = createSlice({
     setTempInputMetaData:(state, action) => {
       state.tempInputMetaData = action.payload
     },
+    setBindingValue: (state,action) => {
+      let {paramKey , paramValue} = action.payload;
+      state.controlPanelData = setModelPathValue(state.controlPanelData,`input.general_inputs.${paramKey}.value`,paramValue);
+    }
   },
 });
 
@@ -165,7 +169,8 @@ export const {
   setSelectedRecord,
   setIsLoading,
   setData,
-  setInitialControlPanelData
+  setInitialControlPanelData,
+  setBindingValue
 } = arresterTableSlice.actions;
 
 export default arresterTableSlice.reducer;
