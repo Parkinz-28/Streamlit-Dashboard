@@ -1,12 +1,8 @@
 import React from "react";
-import { useSelector } from "react-redux";
-import { makeStyles } from "@mui/styles";
 import { HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
 import { Down } from "@hitachivantara/uikit-react-icons";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
-import { AGGREGATOR } from "core/constants";
 import Parameter from "./Parameter";
-import { objectFilteringAndSorting } from "core/utilities/dataModelUtilities";
 import useStyles from "./styles";
 
 function Group(props) {

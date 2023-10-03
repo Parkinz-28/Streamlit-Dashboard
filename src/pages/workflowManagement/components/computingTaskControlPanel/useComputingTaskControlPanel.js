@@ -515,7 +515,7 @@ const useComputingTaskControlPanel = (props) => {
     setShowArresterTable(false);
   }
 
-  const handleFormulaDialogResults=(formulaExpressions, formulaVariables, aliasesData)=>{
+  const handleFormulaDialogResults=(formulaExpressions,  formulaVariables, aliasesData)=>{
     // const inputModelDatawithFormulas = updateFormulaValues(modelData.input,formulaExpressions)
     // setModelData(JSON.parse(JSON.stringify({...modelData,input:inputModelDatawithFormulas})));
     dispatch(updateFormulaVariablesInControlPanel({formulaExpressions, formulaVariables, aliasesData}))

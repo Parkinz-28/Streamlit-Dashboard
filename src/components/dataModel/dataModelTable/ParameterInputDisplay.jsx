@@ -94,7 +94,7 @@ const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Succe
 const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
   return (
     <>
-      {parameterDetails?.value?.ui_type === "Textbox" && (
+      {(
         <>
           {!hasBinding(parameterDetails) ||
             parameterDetails?.valueKey === UC ||
@@ -196,7 +196,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                     id={props.parameterKey + "-input1"}
                     autocomplete="new-password"
                     disabled={currentExecutingStatus || selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
-                    value={tempText}
+                    value={tempText || ""}
                     className={`${styling.modelInputStyle} ${(props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)? styling.tableStyle : ""}`}
                     disableClear={true}
                     onChange={(e) => {

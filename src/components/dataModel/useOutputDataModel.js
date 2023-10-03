@@ -18,7 +18,7 @@ const useOutputDataModel = (props) => {
   const [parameter, setParameter] = useState([]);
   const [tempText, setTempText] = useState({});
 
-  const OutputGroups = objectFilteringAndSorting(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Output || {})));
+  const OutputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode.Output);
 
   useEffect(() => {
     if (!props.hidePopper) {

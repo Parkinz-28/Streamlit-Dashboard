@@ -241,12 +241,12 @@ function Parameter(props) {
             </div>
           ))
         )}
-        <ParameterInputDisplay
+        {parameterDetails?.value?.ui_type === "Textbox" && <ParameterInputDisplay
           groupKey={groupKey}
           parameterKey={parameterKey}
           defaultValue={InputValue}
           nodeStatus={nodeStatus}
-        />
+        />}
         {"guiunit" in parameterDetails && "value" in parameterDetails ? (
           <div>
             {false ? (

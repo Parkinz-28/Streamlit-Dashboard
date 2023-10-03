@@ -473,7 +473,8 @@ const useFormulasDialog = (props) => {
                 ...props.inputMetaData,
                 formulas: updatedFormulaData,
               });
-              props.setFormulaDialogResults(formulaExpressions, formulaVariables, aliasesData);
+              let expressionValues = res?.data?.success || []
+              props.setFormulaDialogResults(expressionValues, formulaVariables, aliasesData);
               props.setShowFormulaDialog(false);
               dispatch(resetFormulas());
             }
