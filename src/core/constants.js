@@ -446,3 +446,4 @@ export const CORDCURRENTSIPL = "CordCurrentSIPL";
 export const COLUMNSIPL = "columnsSIPL";
 export const TEMPLATE_UNIQUENESS_CHECK = "template_name_unique_idx";
 export const DCOV = "DCOV";
+export const DAT = "dat";

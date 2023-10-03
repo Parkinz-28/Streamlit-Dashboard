@@ -20,6 +20,7 @@ import {
   setIsLoading,
   setTempModelData,
   setTempInputMetaData,
+  setBindingValue,
 } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getArresterData } from "core/services/executionService/ArresterUtils";
 import { getToken } from "core/services/authService/authService";
@@ -310,30 +311,14 @@ const useArresterTable = (props) => {
       origin: "output",
       sourceUnit: sourceParamUnitValue,
     };
-    props?.setboundValue(newValue?.value);
-    let generalInputsData = props.modelData?.input?.general_inputs;
-    const [paramkey, paramValue] = Object.entries(generalInputsData).find(([key]) => key === bindingItemData?.groupKey)
+    const [paramkey, paramValue] = Object.entries(arrestInputJSON).find(([key]) => key === bindingItemData?.groupKey)
     if (paramkey != undefined && paramValue != undefined) {
-      if (generalInputsData[paramkey]?.isErrorMessages) {
-        delete generalInputsData[paramkey]['isErrorMessages'];
+      if (arrestInputJSON[paramkey]?.isErrorMessages) {
+        delete arrestInputJSON[paramkey]['isErrorMessages'];
       }
-      generalInputsData[paramkey].value = { ...paramValue.value, ...newValue }
+      let value = { ...paramValue.value, ...newValue };
+      dispatch(setBindingValue({paramKey: paramkey, paramValue: value}));
     }
-    const modelData = {
-      input: {
-        air_clearance: props.modelData?.input?.air_clearance,
-        general_inputs: generalInputsData,
-        inserted_values: props.modelData?.input?.inserted_values,
-        sipl_and_lipl_inputs: props.modelData?.input?.sipl_and_lipl_inputs,
-        sipl_lipl_margins: props.modelData?.input?.sipl_lipl_margins,
-      },
-      output: props.modelData?.output,
-    }
-    props.setModelData(modelData);
-    dispatch(updateControlPanelData({
-      input: JSON.parse(JSON.stringify(modelData.input)),
-      output: JSON.parse(JSON.stringify(modelData.output)),
-    }));
     dispatch(
       updatedBindingValueInControlPanel({
         groupKey: 'general_inputs',
