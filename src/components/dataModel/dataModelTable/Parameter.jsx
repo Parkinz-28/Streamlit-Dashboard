@@ -37,13 +37,16 @@ function Parameter(props) {
     isProjectArchived,
     outputToggle,
     aggregatorPanel,
-    type,
-    taskId,
+    type
   } = props;
   const studyResourceGroupId = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
         ?.study_resource_group_id
+  );
+  const taskId = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId
   );
   const parameterDetails = useSelector(
     (state) =>
@@ -62,8 +65,10 @@ function Parameter(props) {
       ? parameterKey
       : `${parameterKey}cb`;
   const datDisplay = Object.keys(parameterDetails)
-    .filter((e) => e.endsWith("dat"))
-    .pop();
+    .filter((e) =>
+      e.endsWith("dat") ? e.endsWith("dat") : parameterDetails[e]?.ui_type === 'Dropdown' ? e === parameterKey : ''
+    ).pop();
+
   const dispatch = useDispatch();
   const { t } = useTranslation();
 

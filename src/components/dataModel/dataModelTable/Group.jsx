@@ -16,7 +16,7 @@ function Group(props) {
   const displayParametersByGroup = (parameters) => {
     return parameters?.map(([parameterKey,parameter]) => {
       return (
-          <Parameter key={parameterKey} groupKey={groupKey} parameterKey={parameterKey} parameterDetails={parameter} />
+          <Parameter key={parameterKey} groupKey={groupKey} parameterKey={parameterKey} parameterDetails={parameter}/>
       );
     });
   }

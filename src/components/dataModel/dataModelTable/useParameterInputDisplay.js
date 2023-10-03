@@ -270,26 +270,24 @@ const useParameterInputDisplay = (props) => {
   };
 
   //control panel navigation
-  const keyDownHandler = (event, paramKey, groupKey) => {
-    let resultParam;
+  const keyDownHandler = (event, groupKey) => {
+    let resultParamPath;
     if (event.key === ARROWDOWN) {
-      resultParam = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, ASCENDING, inputParamDetails);
-      if (Object.keys(resultParam).length === 0) {
-        resultParam = getNextUpAndDownGroupParam(groupKey, ASCENDING, inputParamDetails);
+      resultParamPath = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, ASCENDING, inputParamDetails);
+      if (Object.keys(resultParamPath).length === 0) {
+        resultParamPath = getNextUpAndDownGroupParam(groupKey, ASCENDING, inputParamDetails);
       }
     }
     if (event.key === ARROWUP) {
-      resultParam = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, DESCENDING, inputParamDetails);
-      if (Object.keys(resultParam).length === 0) {
-        resultParam = getNextUpAndDownGroupParam(groupKey, DESCENDING, inputParamDetails);
+      resultParamPath = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, DESCENDING, inputParamDetails);
+      if (Object.keys(resultParamPath).length === 0) {
+        resultParamPath = getNextUpAndDownGroupParam(groupKey, DESCENDING, inputParamDetails);
       }
     }
-    const path = resultParam?.value?.path?.split('.');
-    let elementId = path ? path[1] + '-input1-input' : '';
+    let elementId = resultParamPath ? resultParamPath + '-input1-input' : '';
     let element = document.getElementById(elementId);
     if (element !== null) {
-      element.focus();
-      setTimeout(function () { element.select(); }, 100);
+      setTimeout(function () { element.focus(); element.select(); }, 100);
     }
   };
 

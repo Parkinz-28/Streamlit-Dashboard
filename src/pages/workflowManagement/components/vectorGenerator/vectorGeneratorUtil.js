@@ -1,5 +1,14 @@
 import { TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL } from "core/constants";
 
+export const checkEnabledOptions = (lastParameterValues) => {
+  const resultCount = lastParameterValues?.filter((param) => param.disabled === false);
+  if (resultCount && resultCount?.length > 1) {
+    return true;
+  } else {
+    return false;
+  }
+}
+
 export const getFilteredParameters = (taskParameters, existingParameters) => {
   const Names = Object.keys(existingParameters);
   const lastParameter = Names[Names.length - 1];

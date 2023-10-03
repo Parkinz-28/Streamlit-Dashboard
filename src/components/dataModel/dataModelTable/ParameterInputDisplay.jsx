@@ -231,7 +231,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                     }
                     onKeyDown={(event) => {
                       if (event.key === ARROWDOWN || event.key === ARROWUP)
-                        keyDownHandler(event, props?.parameterKey, props?.groupKey);
+                        keyDownHandler(event, props?.groupKey);
                     }}
                   />
                 </div>
