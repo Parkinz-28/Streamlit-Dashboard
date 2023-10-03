@@ -328,7 +328,9 @@ const useDataBinding = (props) => {
                 return obj;
               }));
               const paramId = result.filter(obj => aliasesPath === obj?.path)[0].index;
+              const origin = result.filter(obj => aliasesPath === obj?.path)[0].type;
               setParamId(paramId);
+              setOrigin(origin);
               setParamValue(editParamValue);
               setValue(BIND_PARAM, editParamValue);
               setOperator(operatorValue);

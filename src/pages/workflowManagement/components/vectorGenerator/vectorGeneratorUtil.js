@@ -246,13 +246,13 @@ export const addBindingToMetaData = (inputMetaData, setInputMetaData, path, node
   return newKey
 }
 
-export const addDetailsToMetaData = (aliasesData, binding, nodeId, targetValue, sourceParamUnitValue = "", bindingKey, selectedParameter) => {
+export const addDetailsToMetaData = (aliasesData, binding, nodeId, targetValue, sourceParamUnitValue = "", bindingKey, selectedParameter, origin) => {
   const newKey = Object.keys(aliasesData).length === 0 ? 'V1' : `V${+Object?.keys(aliasesData)?.pop()?.replace("V", "") + 1}`;
   const newAliasesData = {
     sourceNodeId: parseInt(nodeId),
     path: binding,
     sourceValue: targetValue,
-    origin: "output",
+    origin: origin,
     sourceUnit: sourceParamUnitValue,
     bindingKey,
     selectedParameter
