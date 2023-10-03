@@ -183,6 +183,9 @@ const useStyles = makeStyles((theme) => ({
   },
   filterButton: {
     paddingRight: "4px"
+  },
+  rapNameVersion: {
+    display: "flex"
   }
 }));
 
@@ -337,7 +340,7 @@ const WorkspaceDrawer = (props) => {
                                     : ""
                                     }`}
                                 >
-                                  <div style={{ display: "flex" }}>
+                                  <div className={classes.rapNameVersion}>
                                     <HvTypography component="span"
                                       className={`${classes.taskName}`}
                                     >
