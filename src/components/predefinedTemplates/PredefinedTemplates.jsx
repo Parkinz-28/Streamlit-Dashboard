@@ -305,7 +305,7 @@ const PredefinedTemplatesPopup = (props) => {
                   <HvCard
                     className={classes.cardStyle}
                     bgcolor={theme.hv.palette.atmosphere.atmo2}
-                    id={value.template_id || value.selectedTemplateId === null}
+                    id={value.template_id}
                     selected={selectedTemplate === value.template_id}
                     key={value.template_id}
                     onClick={() => {
