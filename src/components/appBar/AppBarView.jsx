@@ -19,6 +19,7 @@ import SnackBarView from "../snackBar/SnackBarView";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 import { ERROR_CODE_NO_ACCESS } from "core/constants"
+import { useSelector } from "react-redux";
 
 const AppBarView = () => {
   const {
@@ -33,7 +34,7 @@ const AppBarView = () => {
     onRoleNavigate,
     userInfo,
     projectDetail,
-    openCloseConfirmationDialog, 
+    openCloseConfirmationDialog,
     setOpenCloseConfirmationDialog,
     redirectToLogout
   } = useAppBar();
@@ -92,16 +93,25 @@ const AppBarView = () => {
         background: theme.hv.palette.atmosphere.atmos,
       },
     },
+    appBorderNone: {
+      border: "none",
+      "& .HvHeader-header": {
+        padding: "0px 10px",
+      },
+    }
   }));
   const classes = useStyles();
   const appStyles = defaultAppStyles();
   const { t } = useTranslation();
+  const showTemplatePopup = useSelector(
+    (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
+  );
 
   return (
     <>
       <HvHeader
         position="fixed"
-        className={classes.appBorder}
+        className={`${showTemplatePopup ? classes.appBorderNone : classes.appBorder}`}
         classes={{
           header: classes.noBoxShadow,
         }}
@@ -112,7 +122,7 @@ const AppBarView = () => {
           className={classes.gridStarIcon}
           disabled={window.location.pathname === ERROR_CODE_NO_ACCESS}
         >
-          <HvBadge icon={<HitachiLogo />} onClick={ window.location.pathname !== ERROR_CODE_NO_ACCESS ? onHome : null} />
+          <HvBadge icon={<HitachiLogo />} onClick={window.location.pathname !== ERROR_CODE_NO_ACCESS ? onHome : null} />
         </HvButton>
         {window.location.pathname !== ERROR_CODE_NO_ACCESS ? (
           <HvButton

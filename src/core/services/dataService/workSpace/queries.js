@@ -98,7 +98,7 @@ export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($taskId: Int!, $
     is_enabled
   }
 }
-` 
+`
 
 export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
      $objects: get_task_instance_data_args!)
@@ -215,6 +215,7 @@ export const GETTEMPLATE = gql`query Get_Predefined_Templates($studyid: Int!) {
     template_name
     template_desc
     study_id
+    is_public_template
   }
 }`
 
