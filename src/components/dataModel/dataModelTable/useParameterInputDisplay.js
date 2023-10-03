@@ -373,7 +373,8 @@ const useParameterInputDisplay = (props) => {
     setSearchParams,
     loading,
     isProjectArchieved,
-    availableNodesForBinding
+    availableNodesForBinding,
+    inputMetaDataDetails
   };
 
 };
