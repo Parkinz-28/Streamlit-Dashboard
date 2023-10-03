@@ -129,6 +129,7 @@ const WSCanvas = (props) => {
       searchParams,
       selectedNode,
       setWorkSpaceState,
+      setNewNodesFromResponse
     } = useWSCanvas(props);
 
     const classes = useStyles();
@@ -248,6 +249,7 @@ const WSCanvas = (props) => {
                             unSelectNode={unSelectAllNodes}
                             setSearchParams={setSearchParams}
                             isAggregatorPanelOpen={isAggregatorPanelOpen}
+                            setNewNodesFromResponse={setNewNodesFromResponse}
                         />
                         <ReactFlowProvider>
                             <div className={classes.wrapperStyle}>
