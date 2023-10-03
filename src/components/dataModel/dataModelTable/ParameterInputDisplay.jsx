@@ -21,6 +21,8 @@ import {
   STRING,
   UC,
   FLOAT,
+  AGGREGATOR,
+  DCOV
 } from "core/constants";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
@@ -38,9 +40,9 @@ import DataBindingView from "../dataBinding/DataBindingView";
 import useParameterInputDisplay from "./useParameterInputDisplay";
 import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";
 import EditTextModelPopUp from "./EditTextModelPopUp";
-import { replaceNulltoItalic } from "core/utilities/dataModelUtilities";
+import { getParsedValues, replaceNulltoItalic } from "core/utilities/dataModelUtilities";
 import { sanitize } from 'dompurify';
-import { taskExecutionStatus } from "core/enums";
+import { taskExecutionStatus, publishType } from "core/enums";
 import ArresterTable from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
 
 function ParameterInputDisplay(props) {
@@ -85,19 +87,26 @@ function ParameterInputDisplay(props) {
     handleArresterTableDialogPopup,
     setSearchParams,
     loading,
-    availableNodesForBinding
+    isProjectArchieved,
+    availableNodesForBinding,
+    inputMetaDataDetails
   } = useParameterInputDisplay(props);
 
 const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
 const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
+
+console.log(parameterDetails);
   return (
     <>
-      {parameterDetails?.value?.ui_type === "Textbox" && (
+      {(
         <>
           {!hasBinding(parameterDetails) ||
-            parameterDetails?.valueKey === UC ||
-            (parameterDetails?.valueKey === CCOV &&
-              parameterDetails?.value?.isBinding) ? (
+            (props?.parameterKey === UC &&
+            parameterDetails?.value?.isBinding) ||
+            (props?.parameterKey === CCOV &&
+              parameterDetails?.value?.isBinding) ||
+              (props?.parameterKey === DCOV &&
+                parameterDetails?.value?.isBinding) ? (
             <div
               tabIndex={-1}
               id="bindingInDataModel"
@@ -144,7 +153,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                   category="ghost"
                   className={`${
                     currentExecutingStatus ||
-                    props.isProjectArchived ||
+                    selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary ||
                     (parameterDetails?.value !== null &&
                       (parameterDetails?.value?.value_type === STRING ||
                         !parameterDetails?.value?.isEnabled))
@@ -154,11 +163,11 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                   startIcon={<img src={ICONS.BIND} />}
                   disabled={
                     currentExecutingStatus ||
-                    props.isProjectArchived ||
+                    selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary ||
                     (parameterDetails?.value !== null &&
                       (parameterDetails?.value?.value_type === STRING ||
                         !parameterDetails?.value?.isEnabled)) ||
-                    isexcutionSuccessorFailed
+                    (isexcutionSuccessorFailed && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[0])
                   }
                   onClick={() => {
                     handleBinidngBtnClick(parameterDetails);
@@ -193,8 +202,11 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                   <HvInput
                     id={props.parameterKey + "-input1"}
                     autocomplete="new-password"
-                    disabled={currentExecutingStatus ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
-                    value={tempText}
+                    disabled={currentExecutingStatus || selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
+                    value={hasBinding(parameterDetails) ? resolveAlias(
+                      parameterDetails?.value?.value,
+                      inputMetaDataDetails?.aliases
+                    ) : tempText || ""}
                     className={`${styling.modelInputStyle} ${(props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)? styling.tableStyle : ""}`}
                     disableClear={true}
                     onChange={(e) => {
@@ -210,13 +222,14 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                       isexcutionSuccessorFailed
                     }
                     onBlur={(e) => {
+                      const parsedValue = getParsedValues(e.target.value)
                       dispatch(
                         updateControlPanelValues({
                           groupKey: props.groupKey,
                           parameterKey: props.parameterKey,
                           valueKey: "value",
                           updateKey: "value",
-                          value: e.target.value,
+                          value: parsedValue,
                         })
                       );
                     }}
@@ -228,7 +241,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                     }
                     onKeyDown={(event) => {
                       if (event.key === ARROWDOWN || event.key === ARROWUP)
-                        keyDownHandler(event, props?.parameterKey, props?.groupKey);
+                        keyDownHandler(event, props?.groupKey);
                     }}
                   />
                 </div>
@@ -261,7 +274,9 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                       handleBindNavigation(e, parameterDetails);
                     }}
                     onContextMenu={(event) => {
+                      if(!isProjectArchieved){
                       handleBindingRightClick(event, parameterDetails);
+                      }
                     }}
                   >
                     {AMPERSAND}
@@ -308,7 +323,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                 id="bindingAmpersandBtn"
                 category="ghost"
                 className={
-                  props.isProjectArchived
+                  isProjectArchieved
                     ? styling.vectoriconArchiveStyle
                     : `${parameterDetails?.value_type !== FLOAT ? "" : ""}  ${styling.vectoriconStyle
                     }`
@@ -316,7 +331,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                 icon={
                   <img
                     src={
-                      props.isProjectArchived
+                      isProjectArchieved
                         ? ICONS.VECTORGENERATEDDISABLED
                         : ICONS.VECTORGENERATED
                     }
@@ -346,7 +361,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                   <HvInput
                     disableClear={true}
                     className={
-                      props.isProjectArchived
+                      isProjectArchieved
                         ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}`
                         : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`
                     }
@@ -370,7 +385,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
               <HvBadge
                 category="ghost"
                 className={
-                  props.isProjectArchived
+                  isProjectArchieved
                     ? styling.formulaiconArchiveStyle
                     : `${parameterDetails?.value_type !== FLOAT ? "" : ""} ${styling.formulaiconStyle
                     }`
@@ -378,7 +393,7 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
                 icon={
                   <img
                     src={
-                      props.isProjectArchived
+                      isProjectArchieved
                         ? ICONS.FormulaIconDisabled
                         : ICONS.FORMULAICONEXECUTED
                     }
@@ -423,8 +438,8 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
         <EditTextModelPopUp
           showTextModel={showTextModel}
           setShowTextModel={setShowTextModel}
-          setIsDirty={props.setIsDirty}
-          isProjectArchived={props.isProjectArchived}
+          setIsDirty={props.setIsDirty}    
+          isProjectArchived={isProjectArchieved}
           executionStatus={props.executionStatus}
           type={props.type}
           setTempText={setTempText}
@@ -454,9 +469,9 @@ const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiate
           isLoading={loading}
           taskLabel={props?.taskLabel}
           setSearchParams={setSearchParams}
-          setboundValue={() => props.setboundValue()}
           groupId={props?.groupId}
           boundValue={props.boundValue}
+          groupKey={props?.groupKey}
         />
       )}
     </>

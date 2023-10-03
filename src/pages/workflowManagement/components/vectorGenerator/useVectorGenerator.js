@@ -144,7 +144,7 @@ const useVectorGenerator = (props) => {
             setVectorGeneratorSource((prevState) => {
                 return {
                     ...prevState,
-                    [firstParameter.label]: {
+                    [firstParameter?.label]: {
                         values: [""],
                         order: orderNumbers.length === 0 ? 1 : +Math.max(...orderNumbers) + 1,
                         ...groupAndParameterNames

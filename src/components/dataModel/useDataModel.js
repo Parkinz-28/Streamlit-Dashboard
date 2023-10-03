@@ -50,7 +50,6 @@ const useDataModel = (props) => {
   const general_inputs = useSelector((store) => store.arresterTableStore.controlPanelData?.input?.general_inputs);
   let currentSharingFilterData = [];
   const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
-  // const InputGroups = objectFilteringAndSorting(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb || {})));
 
   useEffect(() => {
     if (!props.hidePopper) {

@@ -428,7 +428,7 @@ export const CELL = "Cell";
 export const ENERGYCOL = "EnergyCol";
 export const ORIGINAL = "original";
 export const MCT_TASKID = 3;
-export const DRAG_DROP="dragDrop"
+export const DRAG_DROP = "dragDrop"
 export const ARROWDOWN = 'ArrowDown';
 export const ARROWUP = 'ArrowUp';
 export const ASCENDING = 'ascending';
@@ -436,11 +436,14 @@ export const DESCENDING = 'descending';
 export const modelKeys = {
   Group: "Group",
   Parameter: "Parameter",
-  Property:'Property',
-  TextBox:'Textbox',
+  Property: 'Property',
+  TextBox: 'Textbox',
   ValidationRules: "validation_rules",
   isEnabled: "isEnabled",
   Errors: "errors"
-}
+};
 export const CORDCURRENTSIPL = "CordCurrentSIPL";
-export const COLUMNSIPL = "columnsSIPL"
+export const COLUMNSIPL = "columnsSIPL";
+export const TEMPLATE_UNIQUENESS_CHECK = "template_name_unique_idx";
+export const DCOV = "DCOV";
+export const DAT = "dat";

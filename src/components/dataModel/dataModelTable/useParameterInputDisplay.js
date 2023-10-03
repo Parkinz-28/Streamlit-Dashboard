@@ -69,6 +69,7 @@ const useParameterInputDisplay = (props) => {
       state.workspaceStore.canvas.selectedNode.Input.default_Value
   );
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
+  const isProjectArchieved = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === 'ARCHIVED');
   const dispatch = useDispatch();
 
   // States for Input
@@ -80,17 +81,17 @@ const useParameterInputDisplay = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [bindingItemData, setBindingItemData] = useState({});
   const [sourceNodeName, setSourceNodeName] = useState("");
-  const [openArrester,setOpenArrester] = useState(false);
+  const [openArrester, setOpenArrester] = useState(false);
   // State for editModel
   const [showTextModel, setShowTextModel] = useState(false);
-  const [loading,setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const isAggregatorPanel =
     selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[0];
   const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID;
 
   useEffect(() => {
     let temporaryValue = "";
-    if (defaultValue === "" && Object.keys(defaultValueDetails).length){
+    if (defaultValue === "" && Object.keys(defaultValueDetails).length) {
       temporaryValue = defaultValueDetails[selectedTaskNodeDetails?.data?.taskId][`${groupKey}.${parameterKey}.value.value`];
     } else {
       temporaryValue = defaultValue;
@@ -277,26 +278,24 @@ const useParameterInputDisplay = (props) => {
   };
 
   //control panel navigation
-  const keyDownHandler = (event, paramKey,groupKey) => {
-    let resultParam;
+  const keyDownHandler = (event, groupKey) => {
+    let resultParamPath;
     if (event.key === ARROWDOWN) {
-      resultParam = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, ASCENDING, inputParamDetails);
-      if (Object.keys(resultParam).length === 0) {
-        resultParam = getNextUpAndDownGroupParam(groupKey, ASCENDING, inputParamDetails);
+      resultParamPath = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, ASCENDING, inputParamDetails);
+      if (Object.keys(resultParamPath).length === 0) {
+        resultParamPath = getNextUpAndDownGroupParam(groupKey, ASCENDING, inputParamDetails);
       }
     }
     if (event.key === ARROWUP) {
-      resultParam = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, DESCENDING, inputParamDetails);
-      if (Object.keys(resultParam).length === 0) {
-        resultParam = getNextUpAndDownGroupParam(groupKey, DESCENDING, inputParamDetails);
+      resultParamPath = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, DESCENDING, inputParamDetails);
+      if (Object.keys(resultParamPath).length === 0) {
+        resultParamPath = getNextUpAndDownGroupParam(groupKey, DESCENDING, inputParamDetails);
       }
     }
-    const path = resultParam?.value?.path?.split('.');
-    let elementId = path ? path[1] + '-input1-input' : '';
+    let elementId = resultParamPath ? resultParamPath + '-input1-input' : '';
     let element = document.getElementById(elementId);
     if (element !== null) {
-      element.focus();
-      setTimeout(function () { element.select(); }, 100);
+      setTimeout(function () { element.focus(); element.select(); }, 100);
     }
   };
 
@@ -381,7 +380,9 @@ const useParameterInputDisplay = (props) => {
     handleArresterTableDialogPopup,
     setSearchParams,
     loading,
-    availableNodesForBinding
+    isProjectArchieved,
+    availableNodesForBinding,
+    inputMetaDataDetails
   };
 
 };

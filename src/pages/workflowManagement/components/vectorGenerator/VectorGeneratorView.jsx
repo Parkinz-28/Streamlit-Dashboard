@@ -15,7 +15,7 @@ import {
 
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import useVectorGenerator from "./useVectorGenerator";
-import { getFilteredParameters } from "./vectorGeneratorUtil";
+import { getFilteredParameters, checkEnabledOptions } from "./vectorGeneratorUtil";
 import { ICONS } from "assets/icons/icons";
 import InputParametersContainer from "./InputParametersContainer/InputParametersContainer";
 import VectorGeneratorActions from "./VectorGeneratorActions/VectorGeneratorActions";
@@ -222,7 +222,7 @@ const VectorGeneratorView = (props) => {
               updateAllInputsValidations={updateAllInputsValidations}
               proptsInputParameterWithType={proptsInputParameterWithType}
             />
-            {lastParameterValues.length > 1 && (
+            {checkEnabledOptions(lastParameterValues) && (
               <div className={classes.parameterButtonContainer}>
                 <HvButton
                   id="AddStation"

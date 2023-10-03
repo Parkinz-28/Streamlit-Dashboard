@@ -253,6 +253,7 @@ const useStyles = makeStyles((theme) => ({
       "& .HvBaseInput-root": {
         "& .HvBaseInput-inputRoot": {
           height: 31,
+          background: "none"
         },
       },
       "&:hover ": {
@@ -481,6 +482,12 @@ const useStyles = makeStyles((theme) => ({
       "&:hover ": {
         "& $inputEditIconStyle": {
           visibility: "visible",
+        },
+      },
+      "& .HvBaseInput-readOnly": {
+        "& .HvBaseInput-inputRootFocused": {
+          boxShadow: "none",
+          outline: "none",
         },
       },
     },

@@ -473,7 +473,8 @@ const useFormulasDialog = (props) => {
                 ...props.inputMetaData,
                 formulas: updatedFormulaData,
               });
-              props.setFormulaDialogResults(formulaExpressions, formulaVariables, aliasesData);
+              let expressionValues = res?.data?.success || []
+              props.setFormulaDialogResults(expressionValues, formulaVariables, aliasesData);
               props.setShowFormulaDialog(false);
               dispatch(resetFormulas());
             }
@@ -605,7 +606,8 @@ const useFormulasDialog = (props) => {
     sourceParamValue,
     sourceParamUnitValue,
     sourceNodeId,
-    taskName
+    taskName,
+    origin
   ) => {
     let pathWithOutNodeLabel = "";
     if (taskName !== "" && taskName !== undefined) {
@@ -621,12 +623,16 @@ const useFormulasDialog = (props) => {
       }
     }
     const newAliasesData = addDetailsToMetaData(
-      aliasesData,
+      data,
       pathWithOutNodeLabel,
       sourceNodeId,
       sourceParamValue,
-      sourceParamUnitValue
+      sourceParamUnitValue,
+      "",
+      "",
+      origin
     )
+
     const index = formulaVariables.findIndex((e) => e.order === selectedOrder);
     dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
     dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData}))

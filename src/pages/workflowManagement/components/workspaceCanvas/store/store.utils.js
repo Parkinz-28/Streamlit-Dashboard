@@ -24,6 +24,9 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,sel
                                 if (validatableObj?.isBinding) {
                                     validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, 'sourceValue')
                                 }
+                                if (validatableObj?.isFormulaGenerated){
+                                    validatableObj.value = parseInt(selectedNode?.InputMetadata?.formulas[pkey]?.value)
+                                }
                                 let errors = getValidationRuleErrors(
                                     validatableObj,
                                     isVectorValidationRequired

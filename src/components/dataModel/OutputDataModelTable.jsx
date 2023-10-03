@@ -21,6 +21,7 @@ import {
 } from "core/utilities/dataModelUtilities";
 import useOutputDataModel from "./useOutputDataModel";
 import useStyles from "./dataModelTable/styles";
+import OutputGroup from "./dataModelTable/OutputGroup";
 
 function OutputDataModelTable(props) {
   const { t } = useTranslation();
@@ -39,7 +40,9 @@ function OutputDataModelTable(props) {
     OutputGroups,
   } = useOutputDataModel(props);
 
-  const nodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
+  const nodeStatus = useSelector(
+    (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
+  );
   const currentExecutingStatus =
     (nodeStatus === taskExecutionStatus.Initiated ||
       nodeStatus === taskExecutionStatus.Queued ||
@@ -53,36 +56,16 @@ function OutputDataModelTable(props) {
    */
 
   const getAccordion = () => {
-    return Object.keys(OutputGroups).map((groupKey) => {
-      return (
-        <Accordion
-          className={styling.accordionHeader}
-          classes={{ root: styling.accordionRoot }}
-          defaultExpanded
-        >
-          <AccordionSummary
-            expandIcon={<Down />}
-            className={styling.accordionContainer}
-          >
-            <HvGrid container spacing={0}>
-              <HvGrid item md={12} lg={12} xl={12}>
-                <HvTypography
-                  variant={props.outputToggle ? "disabledText" : ""}
-                >
-                  {selectedTaskNodeDetails?.Output[groupKey]?.displayName}
-                </HvTypography>
-              </HvGrid>
-            </HvGrid>
-          </AccordionSummary>
-          <AccordionDetails
-            className={`${styling.dataAccordionTable} ${props.isIntregrator ? styling.dataAccordionTableAggInt : ""
-              }`}
-          >
-            {parameterDisplay(groupKey)}
-          </AccordionDetails>
-        </Accordion>
-      );
-    });
+    if (OutputGroups) {
+      return Object.entries(OutputGroups)
+      .filter(([itemKey, item]) => item.type === "Group")
+      .sort(([a,aitem], [b,bitem]) => aitem.order - bitem.order)
+      .map(([groupKey, group]) => {
+        return (
+          <OutputGroup key={groupKey} groupKey={groupKey} groupDetails={group} />
+        );
+      });
+    }
   };
 
   const parameterDisplay = (groupKey) => {
@@ -93,7 +76,6 @@ function OutputDataModelTable(props) {
       const parameterDetails =
         selectedTaskNodeDetails?.Output[groupKey][parameterKey];
       return (
-        <HvGrid container spacing={0}>
           <HvGrid
             item
             md={12}
@@ -103,11 +85,6 @@ function OutputDataModelTable(props) {
             className={styling.accordionSummaryStyle}
           >
             <div
-              // className={
-              //   props.isIntregrator
-              //     ? styling.parameterDisplaNameInt
-              //     : styling.parameterDisplayName
-              // }
               style={{
                 flex: "auto",
                 paddingLeft: 23,
@@ -135,7 +112,7 @@ function OutputDataModelTable(props) {
               <HvTooltip
                 title={
                   parameterDetails?.value?.value?.toString()?.length >
-                    MIN_CHAR_OUTPUT_LIMIT_DMT ? (
+                  MIN_CHAR_OUTPUT_LIMIT_DMT ? (
                     <HvTypography>
                       {parameterDetails?.value?.value}
                     </HvTypography>
@@ -161,23 +138,29 @@ function OutputDataModelTable(props) {
                         : { input: styling.outputStyle }
                     }
                     output-toggle={props.outputToggle}
-                  endAdornment={
+                    endAdornment={
                       <DropRightXS
                         className={styling.inputEditIconStyle}
-                        onClick={() => {handleEditTextClick()}}
-                      />}
+                        onClick={() => {
+                          handleEditTextClick();
+                        }}
+                      />
+                    }
                   ></HvInput>
                 </div>
               </HvTooltip>
             </div>
 
             <div
-              className={`${styling.textboxUnit} ${props.isIntregrator ? styling.textboxUnitAgg : ""
-                }`}
+              className={`${styling.textboxUnit} ${
+                props.isIntregrator ? styling.textboxUnitAgg : ""
+              }`}
             >
               <HvTooltip
                 title={
-                  <HvTypography>{parameterDetails?.guiunit?.value}</HvTypography>
+                  <HvTypography>
+                    {parameterDetails?.guiunit?.value}
+                  </HvTypography>
                 }
               >
                 <HvTypography
@@ -191,7 +174,6 @@ function OutputDataModelTable(props) {
               </HvTooltip>
             </div>
           </HvGrid>
-        </HvGrid>
       );
     });
   };
@@ -199,21 +181,6 @@ function OutputDataModelTable(props) {
   return (
     <>
       {getAccordion()}
-      {showTextModel && (
-        <EditTextModelPopUp
-          setIsDirty={props.setIsDirty}
-          setShowTextModel={setShowTextModel}
-          editInputInfo={editInputInfo}
-          showTextModel={showTextModel}
-          isProjectArchived={props.isProjectArchived}
-          executionStatus={props.executionStatus}
-          handleCancelDialog={handleCancelDialog}
-          updateJson={updateModelJson}
-          type={props.type}
-          updateValue={updateValue}
-          setTempText={setTempText}
-        />
-      )}
     </>
   );
 }

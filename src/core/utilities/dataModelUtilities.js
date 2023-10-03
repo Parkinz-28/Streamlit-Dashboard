@@ -168,12 +168,12 @@ export const isValidComplexNumber = (inputString, isVectorValidationRequired = f
   }
 
   const trimmedInput = inputString ? inputString.toString().trim().replace(/['"]+/g, '') : '';
-  const complexRegex = /^(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i]$/
+  const complexRegex = /^([-+]?\d*\.?\d+)[-+]?\d*\.?\d*i$/;
   /**
    * if condition for checking MCT to should be removed in future and handled in datamodel
    * Bug ids #28117 & #28134
    */
-  return complexRegex.test(trimmedInput) || isFloatNumber(trimmedInput, isVectorValidationRequired)
+  return complexRegex.test(trimmedInput);
 }
 
 /**
@@ -245,9 +245,14 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValid
           * if condition for checking MCT to should be removed in future and handled in datamodel
           * Bug ids #28117 & #28134
           */
-          if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && !isFloatNumber(entry, isVectorValidationRequired) && isValidEntry) {
+          if(isComplexAllowed){
+            if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed)  && isValidEntry) {
+              isValidEntry = false;
+              break;
+            }
+          }else if(entry.length > 0 && !isFloatNumber(entry, isVectorValidationRequired) && isValidEntry ){
             isValidEntry = false;
-            break;
+              break;
           }
         }
       }
@@ -443,8 +448,9 @@ export const replaceNulltoItalic = (label) => {
 
 // parameter Soritng DESCENDING and ASCENDING order
 export const sortingParams = (groupParams, order) => {
-  let sortedParam = Object.values(groupParams).filter((parameter) => parameter?.type === PARAMETER)
-    .sort((a, b) => ASCENDING === order ? a?.order - b?.order : DESCENDING === order ? b?.order - a?.order : a?.order - b?.order);
+  const sortedParam = Object.entries(groupParams)
+    .filter(([itemKey, item]) => item.type === PARAMETER)
+    .sort(([a, aitem], [b, bitem]) => ASCENDING === order ? aitem.order - bitem.order : DESCENDING === order ? bitem.order - aitem.order : aitem.order - bitem.order);
   return sortedParam;
 }
 
@@ -456,11 +462,12 @@ export const getGroupParameters = (path, parameter) => {
 
 // this function will return the perticular group from parameters based on order
 export const getParameterBasedOnOrder = (order, parameter) => {
-  const result = Object.values(parameter).find((data) => {
-    if (data?.order === order) {
-      return data;
-    }
-  });
+  const result = Object.entries(parameter)
+    .find(([itemKey, item]) => {
+      if (item?.order === order) {
+        return item;
+      }
+    });
   return result;
 };
 
@@ -468,17 +475,17 @@ export const getParameterBasedOnOrder = (order, parameter) => {
 export const filterSortedParams = (sortedParam, order, sortingOrder) => {
   let filterParam = {};
   for (const key in sortedParam) {
-    if (!sortedParam[key]?.value?.isBinding && sortedParam[key]?.value?.isEnabled && sortedParam[key]?.value?.ui_type === TEXTBOX) {
-      if (sortingOrder === ASCENDING && sortedParam[key]?.order > order) {
-        filterParam = sortedParam[key];
+    if (!sortedParam[key][1]?.value?.isBinding && sortedParam[key][1]?.value?.isEnabled && sortedParam[key][1]?.value?.ui_type === TEXTBOX) {
+      if (sortingOrder === ASCENDING && sortedParam[key][1]?.order > order) {
+        filterParam = sortedParam[key][0];
         break;
       }
-      if (sortingOrder === DESCENDING && sortedParam[key]?.order < order) {
-        filterParam = sortedParam[key];
+      if (sortingOrder === DESCENDING && sortedParam[key][1]?.order < order) {
+        filterParam = sortedParam[key][0];
         break;
       }
       if (sortingOrder === undefined) {
-        filterParam = sortedParam[key];
+        filterParam = sortedParam[key][0];
         break;
       }
     }
@@ -488,7 +495,7 @@ export const filterSortedParams = (sortedParam, order, sortingOrder) => {
 
 // this fuction  will retturn up and down parameter details.
 export const downAndUpParameterDetails = (groupParams, sortingOrder) => {
-  let sortedParam = sortingParams(groupParams, sortingOrder);
+  let sortedParam = sortingParams(groupParams[1], sortingOrder);
   let filterParam = filterSortedParams(sortedParam);
   return filterParam;
 };
@@ -509,7 +516,7 @@ export const getNextUpAndDownGroupParam = (path, sortingOrder, parameter) => {
   const groupParameters = getParameterBasedOnOrder(groupOrder, parameter);
   let resultParam = groupParameters && downAndUpParameterDetails(groupParameters, sortingOrder);
   if (groupParameters && Object.keys(resultParam).length === 0) {
-    resultParam = getNextUpAndDownGroupParam(groupParameters?.path, sortingOrder, parameter);
+    resultParam = getNextUpAndDownGroupParam(groupParameters[0], sortingOrder, parameter);
   }
   return resultParam;
 };

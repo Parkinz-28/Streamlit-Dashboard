@@ -15,6 +15,8 @@ import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import {
   AC_DC_ARRESTOR_GROUP_IDS,
   CONFIG_TYPE,
+  DAT,
+  DROPDOWN,
   MCP_CREEPAGE_GROUP_ID,
   MMT_TASKID,
   OBJECT,
@@ -25,7 +27,7 @@ import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
 import ParameterInputDisplay from "./ParameterInputDisplay";
 import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
-import { taskExecutionStatus } from "core/enums";
+import { taskExecutionStatus, publishType } from "core/enums";
 
 function Parameter(props) {
   const styling = useStyles();
@@ -37,13 +39,16 @@ function Parameter(props) {
     isProjectArchived,
     outputToggle,
     aggregatorPanel,
-    type,
-    taskId,
+    type
   } = props;
   const studyResourceGroupId = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
         ?.study_resource_group_id
+  );
+  const taskId = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId
   );
   const parameterDetails = useSelector(
     (state) =>
@@ -51,6 +56,7 @@ function Parameter(props) {
         parameterKey
       ]
   );
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const InputValue =
     parameterDetails?.value?.value_type === OBJECT
       ? orderSelectedObject(parameterDetails?.value?.value)
@@ -61,8 +67,9 @@ function Parameter(props) {
       ? parameterKey
       : `${parameterKey}cb`;
   const datDisplay = Object.keys(parameterDetails)
-    .filter((e) => e.endsWith("dat"))
-    .pop();
+    .filter((e) =>
+      e.endsWith(DAT) ? e.endsWith(DAT) : parameterDetails[e]?.ui_type === DROPDOWN && !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId) && e === parameterKey ? e : ''
+    ).pop();
   const dispatch = useDispatch();
   const { t } = useTranslation();
 
@@ -71,7 +78,7 @@ function Parameter(props) {
       <div>
         <div className={styling.headerStyles}>
           <Caution />
-          <HvTypography variant="xsTitle">Data Validation</HvTypography>
+          <HvTypography variant="xsTitle">{t("DataValidation")}</HvTypography>
         </div>
         {errorMessages.map((e) => (
           <div className={styling.bodyStyles}>
@@ -99,10 +106,8 @@ function Parameter(props) {
     nodeStatus === taskExecutionStatus.Queued ||
     nodeStatus === taskExecutionStatus.Calculating;
 
-  console.count('Parameter '+parameterKey);
   return (
-    <HvGrid container spacing={0}>
-      <HvGrid
+    <HvGrid
         item
         md={12}
         lg={12}
@@ -242,12 +247,12 @@ function Parameter(props) {
             </div>
           ))
         )}
-        <ParameterInputDisplay
+        {parameterDetails?.value?.ui_type === "Textbox" && <ParameterInputDisplay
           groupKey={groupKey}
           parameterKey={parameterKey}
           defaultValue={InputValue}
           nodeStatus={nodeStatus}
-        />
+        />}
         {"guiunit" in parameterDetails && "value" in parameterDetails ? (
           <div>
             {false ? (
@@ -299,7 +304,7 @@ function Parameter(props) {
                   dropDownOptions={parameterDetails["guiunit"]?.options}
                   readOnly={readOnly}
                   currentExecutingStatus={currentExecutingStatus}
-                  isEnabled={!parameterDetails["guiunit"]?.isEnabled}
+                  isEnabled={!parameterDetails["guiunit"]?.isEnabled || selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary}
                 />
               </div>
             )}
@@ -383,7 +388,6 @@ function Parameter(props) {
             )}
           </div>
         }
-      </HvGrid>
     </HvGrid>
   );
 }

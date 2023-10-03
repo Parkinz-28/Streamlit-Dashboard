@@ -61,40 +61,6 @@ const EditTextModelPopUp = (props) => {
   const styling = useStyles();
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  // const objStr = JSON.stringify(props?.editInputInfo?.value); // Convert the object to a string using JSON.stringify()
-  // const values = Object.values(objStr); // Get an array of the object's values
-  // const joinedValues = values.join(";");
-  // const value =
-  //   props?.editInputInfo?.value !== "" && props?.editInputInfo?.value !== null && props?.editInputInfo?.value_type !== OBJECT
-  //     ? props?.editInputInfo?.value &&
-  //       typeof props?.editInputInfo?.value != ARRAY
-  //       ? props?.editInputInfo?.value
-  //           .toString()
-  //           .replace(EscapedCharachter, "")
-  //           .replace(SemicolonSeparated, ";\n")
-  //           .replace(CommaSeparated,", ")
-  //       : joinedValues
-  //     :  props?.editInputInfo?.value_type === OBJECT ? 
-  //     orderSelectedObject(JSON.parse(props?.editInputInfo?.value.toString())) 
-  //     : "";
-  // let isexcutionSuccessorFailed =
-  //   props.executionStatus === taskExecutionStatus.Success ||
-  //   props.executionStatus === taskExecutionStatus.Failed;
-  // const disableTextArea =
-  //   props.editInputInfo?.value_type === "object" ||
-  //   props.editInputInfo?.isVectorGenerated ||
-  //   props.isProjectArchived ||
-  //   isexcutionSuccessorFailed
-  //     ? true
-  //     : !props.editInputInfo.isEnabled;
-  // const handlePageRefresh = () => {
-  //   window.addEventListener("beforeunload", function (e) {
-  //     var confirmationMessage = t("WorkspaceDirtyWarningMsg");
-
-  //     (e || window.event).returnValue = confirmationMessage;
-  //     return confirmationMessage;
-  //   });
-  // };
   return (
     <div>
       <HvDialog
@@ -130,34 +96,24 @@ const EditTextModelPopUp = (props) => {
             }}
           >
             <HvTextArea
-              // className={
-              //   `${!props.editInputInfo.isEnabled ? styling.editTextAreaStyle : ""} ${value.toString().includes(EMPTY_VAL) && (disableTextArea || props.type === OUTPUT) ? styling.bindingFontStyle : ""}`
-              // }
               name="body"
               defaultValue={props.value}
-              // readOnly={disableTextArea || props.type === OUTPUT}
-              // defaultValue={ props.editInputInfo?.value_type !== "object"? value : JSON.stringify(JSON.parse(value.toString()), null, 2)}
+              readOnly={props.type === OUTPUT}
               rows={6}
             />
           </form>
         </HvDialogContent>
-        {/* {!props.isProjectArchived &&
-        !props.editInputInfo?.isVectorGenerated &&
-        props.editInputInfo?.value_type !== "object" ? ( */}
           <HvDialogActions className={styling.dialogAction}>
             <HvButton
               className={styling.okBtnStyle}
               type="submit"
               form="dialog-form"
               category="ghost"
-              // disabled={disableTextArea || props.type === OUTPUT ? true : false}
+              disabled={props.type === OUTPUT}
             >
               {t("OK")}
             </HvButton>
           </HvDialogActions>
-        {/* ) : (
-          <></>
-        )} */}
       </HvDialog>
     </div>
   );
