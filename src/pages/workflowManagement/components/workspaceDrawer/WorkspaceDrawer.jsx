@@ -13,14 +13,13 @@ import {
   HvTypography,
   HvContainer,
   HvTooltip,
+  HvOverflowTooltip,
   HvCheckBox,
 } from "@hitachivantara/uikit-react-core";
 
 import { ICONS } from "assets/icons/icons";
 import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
 import {
-  MAX_TASK_DESCRIPTION_LENGTH,
-  MAX_TASK_NAME,
   AGGREGATOR,
   INTEGRATOR,
 } from "core/constants";
@@ -53,7 +52,6 @@ const useStyles = makeStyles((theme) => ({
   listStyle: {
     height: "60px",
     margin: "4px",
-    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     "&:focus": {
       background: `${theme.hv.palette.atmosphere.atmo1}`,
       boxShadow: `0 0 0 1px ${theme.hv.viz.palette.categorical.cviz16}, 0 0 0 4px rgba(29,155,209,.3)`,
@@ -67,13 +65,15 @@ const useStyles = makeStyles((theme) => ({
     fontWeight: "bold",
     paddingTop: "9px",
     margin: "0",
+    textOverflow: "ellipsis",
+    overflow: "hidden",
+    whiteSpace: "nowrap",
   },
   versionName: {
-    lineHeight: "16px",
-    height: "16px",
-    marginLeft: "45px",
-    marginTop: "0",
-    marginBottom: "4px",
+    marginLeft: 5,
+    paddingTop: 9,
+    paddingRight: 4,
+    fontSize: 10
   },
   loaderContainer: {
     display: "flex",
@@ -113,20 +113,23 @@ const useStyles = makeStyles((theme) => ({
     overflow: "auto",
   },
   descriptionListStyle: {
-    lineHeight: "16px",
-    height: "16px",
-    marginLeft: "36px",
-    width: "200px",
+    lineHeight: 16,
+    height: 16,
+    width: "100%",
+    whiteSpace: "initial"
   },
   iconStyle: {
     marginRight: "5px",
-    width: "45px",
-    paddingTop: "10px",
+    width: "34px",
+    paddingTop: "8px",
   },
   descriptionStyle: {
-    textOverflow: "ellipsis",
     overflow: "hidden",
-    whiteSpace: "nowrap",
+    display: "-webkit-box",
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: "vertical",
+    paddingRight: 5,
+    whiteSpace: "pre-wrap"
   },
   disableNode: {
     cursor: "none",
@@ -148,7 +151,7 @@ const useStyles = makeStyles((theme) => ({
       border: ` 2px solid ${theme.hv.palette.accent.acce9}`,
       borderRadius: "15px",
     },
-    "& .HvCheckBox-container":{
+    "& .HvCheckBox-container": {
       transition: "none"
     }
   },
@@ -175,11 +178,14 @@ const useStyles = makeStyles((theme) => ({
       transition: "none",
     },
   },
-  filterContainer:{
+  filterContainer: {
     display: "flex"
   },
-  filterButton:{
+  filterButton: {
     paddingRight: "4px"
+  },
+  rapNameVersion: {
+    display: "flex"
   }
 }));
 
@@ -234,7 +240,7 @@ const WorkspaceDrawer = (props) => {
               </HvTooltip>
             </div>
             {/* Hiding the search box and it
-            it will used in feature. 
+            it will used in feature.
              <HvInput
               className={appStyles.inputDefaultStyle}
               type="search"
@@ -245,23 +251,24 @@ const WorkspaceDrawer = (props) => {
               }}
             /> */}
             <div className={classes.filterContainer}>
-            {Object.keys(resourceData).length !== 0 &&              
-              Object.values(resourceData.fn_get_list_of_filters).map((data)=>
-            (  
-              <div className={classes.filterButton}>
-              <HvCheckBox
-                  label={data?.filter_type}
-                  className={`${Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical.find(sym => data?.filter_type.includes(sym)) === data?.filter_type ? classes.FilterColor : classes.defaultFilterColor}`}
-                  onClick={(e) => { symmetricalAsymmtricalButton(e,data?.filter_type)
-                  }}
-                />
-              </div>
-           )
-            )}
+              {Object.keys(resourceData).length !== 0 &&
+                Object.values(resourceData.fn_get_list_of_filters).map((data) =>
+                (
+                  <div className={classes.filterButton}>
+                    <HvCheckBox
+                      label={data?.filter_type}
+                      className={`${Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical.find(sym => data?.filter_type.includes(sym)) === data?.filter_type ? classes.FilterColor : classes.defaultFilterColor}`}
+                      onClick={(e) => {
+                        symmetricalAsymmtricalButton(e, data?.filter_type)
+                      }}
+                    />
+                  </div>
+                )
+                )}
             </div>
-         
+
             <HvContainer className={classes.drawerContent}>
-              {Object.keys(resourceData).length !== 0 &&              
+              {Object.keys(resourceData).length !== 0 &&
                 Object.values(resourceData.view_study_groups).map(
                   (data, index) => (
                     <HvAccordion
@@ -269,40 +276,41 @@ const WorkspaceDrawer = (props) => {
                       label={data?.name}
                       headingLevel={3}
                       className={classes.accodionStyle}
-                      key = {index}
+                      key={index}
                       onChange={() => {
                         accordionChange(data?.name)
                       }}
-                      expanded={ isExpand !== undefined && isExpand[data?.name] === true ? false :true}                     
+                      expanded={isExpand !== undefined && isExpand[data?.name] === true ? true : false}
                     >
                       <HvListContainer
                         interactive
                         condensed
                         className={classes.listPostion}
-                        key = {index}
+                        key={index}
                       >
                         {data?.tasks?.length !== 0 ? (
                           data?.tasks
                             ?.filter((insideData) => {
-                              if(Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical.every(item => item === undefined)){
+                              if (Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical.every(item => item === undefined)) {
                                 return insideData
                               }
-                             else if(Array.isArray(insideData.filter_type)){
-                               if (
+                              else if (Array.isArray(insideData.filter_type)) {
+                                if (
                                   (Array.isArray(symmetricalAsymmtrical)) ||
                                   insideData?.filter_type === null
                                 ) {
-                                if(symmetricalAsymmtrical.some(value => insideData.filter_type.includes(value))){
-                                  return insideData;
+                                  if (symmetricalAsymmtrical.some(value => insideData.filter_type.includes(value))) {
+                                    return insideData;
+                                  }
                                 }
-                              }} else
-                              return insideData;
+                              } else
+                                return insideData;
                             })
                             .map((insideData, index) => (
                               <>
                                 <HvListItem
                                   draggable
-                                  key = {index}
+                                  key={index}
                                   startAdornment={
                                     <img
                                       alt=''
@@ -311,8 +319,8 @@ const WorkspaceDrawer = (props) => {
                                           ? ICONS.AGGNODE
                                           : insideData?.task_type ===
                                             INTEGRATOR[1]
-                                          ? ICONS.INTNODE
-                                          : ICONS.COMPUTINGTASK
+                                            ? ICONS.INTNODE
+                                            : ICONS.COMPUTINGTASK
                                       }
                                       className={classes.iconStyle}
                                     ></img>
@@ -324,36 +332,38 @@ const WorkspaceDrawer = (props) => {
                                     );
                                     handleDragEnd();
                                   }}
-                                  className={`${classes.listStyle} ${
-                                    (insideData?.task_type === INTEGRATOR[1] &&
-                                      integratorNode?.length === 1) ||
+                                  className={`${classes.listStyle} ${(insideData?.task_type === INTEGRATOR[1] &&
+                                    integratorNode?.length === 1) ||
                                     (insideData?.task_type === AGGREGATOR[1] &&
                                       aggregatorNode?.length === 1)
-                                      ? classes.disableNode
-                                      : ""
-                                  }`}
+                                    ? classes.disableNode
+                                    : ""
+                                    }`}
                                 >
-                                  <HvTooltip
-                                    title={
-                                      insideData.task_name.length >
-                                        MAX_TASK_NAME && (
-                                        <HvTypography>
-                                          {insideData.task_name
-                                            ? insideData.task_name
-                                            : t("NoTaskFound")}
-                                        </HvTypography>
-                                      )
-                                    }
-                                  >
-                                    <HvTypography
-                                      className={`${classes.taskName} ${classes.descriptionStyle}`}
+                                  <div className={classes.rapNameVersion}>
+                                    <HvTypography component="span"
+                                      className={`${classes.taskName}`}
                                     >
-                                      {insideData.task_name
+                                      <HvOverflowTooltip data={insideData.task_name
                                         ? insideData.task_name
-                                        : t("NoTaskFound")}{" "}
+                                        : t("NoTaskFound")}
+                                      />
                                     </HvTypography>
-                                  </HvTooltip>
+                                    <HvTypography
+                                      variant="normalText"
+                                      className={classes.versionName}
+                                    >
+                                      {insideData?.task_type === AGGREGATOR[1] ||
+                                        insideData?.task_type === INTEGRATOR[1]
+                                        ? ""
+                                        : insideData.version
+                                          ? `${"v"} ${insideData.version}`
+                                          : t("NoTaskFound")}{" "}
+                                    </HvTypography>
+                                  </div>
+
                                   {insideData.description !== "" && (
+
                                     <div
                                       className={classes.descriptionListStyle}
                                       onMouseMove={() =>
@@ -364,8 +374,7 @@ const WorkspaceDrawer = (props) => {
                                         placement="bottom-start"
                                         title={
                                           tooltipVisibility &&
-                                          insideData.description.length >
-                                            MAX_TASK_DESCRIPTION_LENGTH && (
+                                          (
                                             <HvTypography>
                                               {insideData.description}
                                             </HvTypography>
@@ -381,26 +390,14 @@ const WorkspaceDrawer = (props) => {
                                       </HvTooltip>
                                     </div>
                                   )}
-                                  <HvTypography
-                                    variant="normalText"
-                                    className={classes.versionName}
-                                  >
-                                    {insideData?.task_type === AGGREGATOR[1] ||
-                                    insideData?.task_type === INTEGRATOR[1]
-                                      ? ""
-                                      : insideData.version
-                                      ? `${t("version")} ${insideData.version}`
-                                      : t("NoTaskFound")}{" "}
-                                  </HvTypography>
                                 </HvListItem>
                               </>
                             ))
                         ) : (
                           <div className={classes.headerContent}>
                             <Info />
-                            <HvLabel>{`${t("NoTaskFound")} ${
-                              data?.name
-                            }`}</HvLabel>
+                            <HvLabel>{`${t("NoTaskFound")} ${data?.name
+                              }`}</HvLabel>
                           </div>
                         )}
                       </HvListContainer>
