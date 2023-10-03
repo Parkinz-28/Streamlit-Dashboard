@@ -139,3 +139,18 @@ fn_delete_unpublished_version(args:{workspaceid:$workspace_id})
   is_version_deleted   
 }
 }`
+
+export const SAVE_CANVAS_AS_TEMPLATE = gql `
+mutation Save_Canvas_As_Template ($workspaceid: Int!, $templatename: String!, $templatedesc: String, $ispublic: Boolean) 
+{
+  fn_save_canvas_as_template(args: {workspaceid: $workspaceid, templatename: $templatename, templatedesc: $templatedesc, ispublic: $ispublic}) 
+  {
+    template_name
+	template_desc
+	study_id
+	is_public_template
+	created_by
+	created_at
+  }
+}
+`

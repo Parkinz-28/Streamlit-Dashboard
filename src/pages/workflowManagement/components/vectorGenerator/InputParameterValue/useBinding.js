@@ -6,6 +6,7 @@ import { EMPTY_VAL } from "core/constants";
 import { getParameterByName } from "core/utilities/dataModelUtilities";
 import { resolveParamValues, addBindingToMetaData } from '../vectorGeneratorUtil';
 import { getAliasesData } from "../vectorGeneratorUtil";
+import { useSelector } from "react-redux";
 
 const useBinding = (props) => {
     
@@ -24,6 +25,9 @@ const useBinding = (props) => {
     const inputMetaData = props.inputMetaData;
     const setInputMetaData = props.setInputMetaData;
 
+    const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
+    const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
+    const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
     const onDataBindingIconClick = (evt, parameterName, index) => {
         resetBindingData();
         setDataBindingPopup(true)
@@ -151,7 +155,8 @@ const useBinding = (props) => {
         setOpenConfirmationDialog,
         closingBindingPopup,
         boundedVectorValue,
-        displayErrorToast
+        displayErrorToast,
+        availableNodesForBinding
     };
 }
 

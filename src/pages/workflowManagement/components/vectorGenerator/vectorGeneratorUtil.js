@@ -1,5 +1,14 @@
 import { TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL } from "core/constants";
 
+export const checkEnabledOptions = (lastParameterValues) => {
+  const resultCount = lastParameterValues?.filter((param) => param.disabled === false);
+  if (resultCount && resultCount?.length > 1) {
+    return true;
+  } else {
+    return false;
+  }
+}
+
 export const getFilteredParameters = (taskParameters, existingParameters) => {
   const Names = Object.keys(existingParameters);
   const lastParameter = Names[Names.length - 1];
@@ -211,6 +220,15 @@ export const getAliasesData = (parameterName, inputMetaData) => {
   return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit };
 }
 
+export const getAliasesDataWithAlias = (parameterName, aliases) => {
+  const bindingKey = parameterName.replace("[[", "").replace("]]", "");
+  const path = aliases?.[bindingKey]?.path;
+  const value = aliases?.[bindingKey]?.sourceValue;
+  const sourceNodeId = aliases?.[bindingKey]?.sourceNodeId;
+  const sourceUnit = aliases?.[bindingKey]?.sourceUnit;
+  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit };
+}
+
 export const addBindingToMetaData = (inputMetaData, setInputMetaData, path, nodeId, targetValue, sourceParamUnitValue = "", bindingKey, selectedParameter, origin) => {
   const aliases = inputMetaData?.aliases || {};
   const newKey = Object.keys(aliases).length === 0 ? 'V1' : `V${+Object?.keys(aliases)?.pop()?.replace("V", "") + 1}`;
@@ -226,6 +244,20 @@ export const addBindingToMetaData = (inputMetaData, setInputMetaData, path, node
   inputMetaData.aliases = { ...aliases, [newKey]: aliasesData };
   setInputMetaData({ ...inputMetaData })
   return newKey
+}
+
+export const addDetailsToMetaData = (aliasesData, binding, nodeId, targetValue, sourceParamUnitValue = "", bindingKey, selectedParameter, origin) => {
+  const newKey = Object.keys(aliasesData).length === 0 ? 'V1' : `V${+Object?.keys(aliasesData)?.pop()?.replace("V", "") + 1}`;
+  const newAliasesData = {
+    sourceNodeId: parseInt(nodeId),
+    path: binding,
+    sourceValue: targetValue,
+    origin: origin,
+    sourceUnit: sourceParamUnitValue,
+    bindingKey,
+    selectedParameter
+  }
+  return { newKey, aliasesData: newAliasesData }
 }
 
 export const updateAllInputsValidations = (vectorgeneratorSource) => {

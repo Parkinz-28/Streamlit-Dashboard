@@ -22,7 +22,8 @@ import {
   UC,
   CCOV,
   AUX_DC_YP_ARRESTOR_GROUP_IDS,
-  EMPTY_VAL
+  EMPTY_VAL,
+  DCOV
 } from "core/constants";
 import { ICONS } from "assets/icons/icons";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
@@ -164,7 +165,6 @@ const useStyles = makeStyles((theme) => ({
     flexWrap: "wrap",
     fontSize: "small",
     flex: "auto",
-    background: theme.hv.palette.accent.acce8,
     background: theme.hv.palette.semantic.sema7,
   },
   bindingTextStyles: {
@@ -199,7 +199,7 @@ const FirstTableSelector = (props) => {
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog } = useArresterTable(props);
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog,nodes,taskId,workSpaceId,selectedTaskNodeDetails,isMMTNode,inputMetaDataDetails, availableNodesForBinding } = useArresterTable(props);
   return (
     <div className={styling.displayFirstTable}>
       {parameters && parameters?.map((item, index) => (
@@ -254,7 +254,7 @@ const FirstTableSelector = (props) => {
                   />
                 )}
                 {
-                  (item.groupKey === UC || item.groupKey === CCOV) && item.value.isBinding ?
+                  (item.groupKey === UC || item.groupKey === CCOV || item.groupKey === DCOV) && item.value.isBinding ?
 
                     (
                       <HvTooltip
@@ -276,30 +276,28 @@ const FirstTableSelector = (props) => {
                         </HvTypography>
                       </HvTooltip>
                     )
-                    : (item.groupKey === UC || item.groupKey === CCOV) ?
+                    : (item.groupKey === UC || item.groupKey === CCOV || item.groupKey === DCOV) ?
                       (<HvButton
                         category="ghost"
                         icon
                         onClick={() => bindingIconClickHandler(item)}
-                        disabled={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(props?.taskID) ? true : props?.nodes.length > 1 ? false : true}
                         focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-                        className={AUX_DC_YP_ARRESTOR_GROUP_IDS.includes(props?.taskID)  ? styling.opacityClass : props?.nodes.length > 1 ? null : styling.opacityClass}
                       >
-                        <img src={ICONS.BIND} />
+                        <img alt="" src={ICONS.BIND} />
                       </HvButton>) : null
                 }
                 {
-                  (item.groupKey === UC || item.groupKey === CCOV) && item.value.isBinding ?
+                  (item.groupKey === UC || item.groupKey === CCOV || item.groupKey === DCOV) && item.value.isBinding ?
                     (
                       <div
                         className={styling.input}
                       >
                         <HvTypography
                           variant="link"
-                          className={`${styling.bindingTextStyles} ${resolveAlias(item.value.value, props.inputMetaData.aliases) === EMPTY_VAL ? styling.bindingFontStyle : ""}`}
+                          className={`${styling.bindingTextStyles} ${resolveAlias(item.value.value, inputMetaDataDetails.aliases) === EMPTY_VAL ? styling.bindingFontStyle : ""}`}
                         >
                           <HvOverflowTooltip
-                            data={resolveAlias(item.value.value, props.inputMetaData.aliases) === 'null' ? EMPTY_VAL : resolveAlias(item.value.value, props.inputMetaData.aliases)}
+                            data={resolveAlias(item.value.value, inputMetaDataDetails.aliases) === 'null' ? EMPTY_VAL : resolveAlias(item.value.value, inputMetaDataDetails.aliases)}
                           />
                         </HvTypography>
                       </div>
@@ -366,23 +364,22 @@ const FirstTableSelector = (props) => {
       ))}
       {openDataBindingPopup && (
         <DataBindingView
-          taskID={props?.taskID}
-          parameterSelectionRule= {parameterFilterRuleType.ArresterDialogue}
-          workspaceId={props.workspaceId}
-          nodes={props.nodes}
-          setOpenDataBindingDialog={setOpenDataBindingPopup}
-          openDataBindingDialog={openDataBindingPopup}
-          title={bindingItemData?.groupKey}
-          sourceNodeName={sourceNodeName}
-          setSourceNodeName={setSourceNodeName}
-          unitValue={unitValue}
-          setUnitValue={setUnitValue}
-          bindingItemData={bindingItemData}
-          setBindingItemData={setBindingItemData}
-          boundDataCallBack={boundDataCallBack}
-          inputMetaData={props.inputMetaData}
-          setInputMetaData={props.setInputMetaData}
-          taskLabel={props?.taskLabel}
+        openDataBindingDialog={openDataBindingPopup}
+        setOpenDataBindingDialog={setOpenDataBindingPopup}
+        unitValue={unitValue}
+        setUnitValue={setUnitValue}
+        bindingItemData={bindingItemData}
+        setBindingItemData={setBindingItemData}
+        sourceNodeName={sourceNodeName}
+        setSourceNodeName={setSourceNodeName}
+        nodes={availableNodesForBinding}
+        workspaceId={workSpaceId}
+        dataBindingNodes={availableNodesForBinding}
+        title={bindingItemData?.groupKey}
+        isAggrigator={false}
+        isMMT={isMMTNode}
+        taskLabel={selectedTaskNodeDetails?.data?.label}
+        boundDataCallBack={boundDataCallBack}
         />
       )}
       <EditDataBindingPopup
@@ -394,9 +391,10 @@ const FirstTableSelector = (props) => {
         path={boundedPath}
         modelData={props.modelData}
         handleIsDirty={() => { }}
-        inputMetaData={props.inputMetaData}
+        inputMetaData={inputMetaDataDetails}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
+        taskLabel={selectedTaskNodeDetails?.data?.label}
       />
       {
         openNavigateConfirmationDialog && (

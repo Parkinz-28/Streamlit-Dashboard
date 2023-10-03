@@ -6,7 +6,7 @@ import useWorkspaceManagement from "./useWorkspaceManagement";
 import { WorkSpaceCanvas } from "./components";
 import { projectStatus } from "core/enums";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
-import { COMPONENT_NAME, GRIDSTAR_APP_INSIGHTS } from 'core/constants.js';
+import { GRIDSTAR_APP_INSIGHTS } from 'core/constants.js';
 const useStyles = makeStyles((theme) => ({
   mainWrapper: {
     height: "calc(100vh - 50px)",

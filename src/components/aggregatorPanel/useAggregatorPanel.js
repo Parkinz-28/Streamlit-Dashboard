@@ -23,12 +23,11 @@ import {
 } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { integratorStatus } from "core/enums";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { setControlPanelDirty, updateTaskDetails } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useAggregatorPanel = (props) => {
   const { displaySuccessSnackBar } = useSnackBarService();
   const [openPublishDialog, setPublishDialog] = useState(false);
-  const [validateErrors, setValidateErrors] = useState(false);
-  const [checkError, setCheckError] = useState(false);
   const [showError, setShowError] = useState(false);
   const [errorCounter, setErrorCounter] = useState(0);
   const [getAggregatorData, { loading: loadingInOut }] = useLazyQuery(
@@ -41,7 +40,6 @@ const useAggregatorPanel = (props) => {
   const initialData = { input: {}, output: {} };
   const [modelData, setModelData] = useState(initialData);
   const [inputData, setInputData] = useState({});
-  const [isLoading, setIsLoading] = useState(false);
   const [isVectorValidationRequired, setIsVectorValidationRequired] =
     useState(false);
   const [inputMetaData, setInputMetaData] = useState({});
@@ -49,6 +47,7 @@ const useAggregatorPanel = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const [saveDraft] = useMutation(PUBLISH_AGGREGATOR, {
     fetchPolicy: "no-cache",
   });
@@ -79,11 +78,9 @@ const useAggregatorPanel = (props) => {
         res?.data?.get_task_instance_data?.length !== 0 &&
         res?.data?.get_task_instance_data?.length !== undefined
       ) {
-        let isVector =
-          res?.data?.get_task_instance_data[0].is_vector_validation;
-        setModelData({
-          input: res.data.get_task_instance_data[0].publish_output_jsonb,
-        });
+        let isVector = res?.data?.get_task_instance_data[0].is_vector_validation;
+        dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
+        setModelData(res.data.get_task_instance_data[0].in_jsonb);
         setShowError(false);
         setIsVectorValidationRequired(isVector);
         setInputMetaData(
@@ -138,19 +135,12 @@ const useAggregatorPanel = (props) => {
       setReleaseNotes("");
       setPublishDialog(true);
     }
+    dispatch(setControlPanelDirty(false));
   };
 
   const closePublish = () => {
     setReleaseNotes("");
     setPublishDialog(false);
-  };
-
-  const ValidateVectorErrors = () => {
-    setValidateErrors(true);
-    setTimeout(() => {
-      setValidateErrors(false);
-    }, 1000);
-    return false;
   };
 
   //Simulating onClick on the save draft button if user press control+s
@@ -179,14 +169,6 @@ const useAggregatorPanel = (props) => {
     }
   }, [props.saveButton, workSpaceSliceInfo?.saveDraftAggregator, isDirty]);
 
-  const checkIsValid = () => {
-    setCheckError(true);
-    setTimeout(() => {
-      setCheckError(false);
-    }, 1000);
-    return false;
-  };
-
   const aggregatorPanelSaveDraft = () => {
     let metaData = formatInputMetaData(inputMetaData);
     var cleanedInputData = cleanInput(
@@ -212,18 +194,9 @@ const useAggregatorPanel = (props) => {
     });
   };
 
-  const closeAggregatorPanel = () => {
-    props.closAggregatorPanel();
-    setTimeout(() => {
-      props.unSelectNode();
-    }, 10);
-  };
-
   const publishApiCall = () => {
-    let metaData = formatInputMetaData(inputMetaData);
-    var cleanedInputData = cleanInput(
-      JSON.parse(JSON.stringify(modelData.input))
-    );
+    let inputMetaData = formatInputMetaData(selectedTaskNodeDetails?.InputMetadata);
+    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true);
     saveDraft(
       {
         variables: {
@@ -231,7 +204,7 @@ const useAggregatorPanel = (props) => {
           studyoutputdata: cleanedInputData,
           releasenotes: releaseNotes,
           workspace_id: props.workspaceId,
-          studyoutputmetadata: metaData,
+          studyoutputmetadata: inputMetaData,
         },
       },
       {
@@ -281,12 +254,10 @@ const useAggregatorPanel = (props) => {
   };
 
   return {
-    checkError,
     showError,
     setShowError,
     inputData,
     setInputData,
-    isLoading,
     inputMetaData,
     setInputMetaData,
     outputToggle,
@@ -316,6 +287,7 @@ const useAggregatorPanel = (props) => {
     loader,
     updateBtnClick,
     deviationFlag,
+    setModelData
   };
 };
 

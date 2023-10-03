@@ -356,7 +356,7 @@ const TaskNode = (props) => {
           readOnly={disabled}
           onDoubleClick={() => onDoubleClick()}
           onKeyDown={(e) => handleKeyDown(e)}
-          maxlength="49"
+          maxLength="49"
           onBlur={(e) => {
             if (!checkRightClick) {
               onBlurhandler(e);

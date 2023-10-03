@@ -7,6 +7,7 @@ import {
   HvGrid,
 } from "@hitachivantara/uikit-react-core";
 import useStatePoppers from "./useStatePoppers";
+import { v4 as uuidv4 } from 'uuid';
 
 const useStyles = makeStyles((theme) => ({
   buttonsGroup: {
@@ -52,7 +53,7 @@ const StatePopperView = ({
   });
 
   const pageStyles = useStyles();
-
+  const uid = uuidv4();
   return (
     <HvPanel className={pageStyles.tagList}>
       <HvGrid className={pageStyles.topContainer}>
@@ -61,6 +62,7 @@ const StatePopperView = ({
           useSelector
           selectable
           values={temporaryArray}
+          key = {uid}
           onChange={(evt) => {
             setTemporaryArray(evt);
           }}

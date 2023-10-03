@@ -60,17 +60,6 @@ const useStyles = makeStyles((theme) => ({
     overflowY: "scroll",
     height: "calc(100vh - 165px)",
   },
-  listItem: {
-    width: "100%",
-    display: "flex",
-    alignItems: "center",
-    padding: 0,
-    margin: "10px 0",
-  },
-  listText: {
-    width: "40%",
-    paddingLeft: "5px",
-  },
   updateInformationMsg: {
     display: "flex",
     alignItems: "center",
@@ -209,12 +198,10 @@ const AggregatorPanelView = (props) => {
   const classes = useStyles();
   const theme = useTheme();
   const {
-    checkError,
     showError,
     setShowError,
     isMDSstatus,
     setInputData,
-    isLoading,
     onPublishButtonClick,
     setReleaseNotes,
     outputToggle,
@@ -223,7 +210,6 @@ const AggregatorPanelView = (props) => {
     setPublishDialog,
     openPublishDialog,
     modelData,
-    validateErrors,
     hidePopper,
     setHidePopper,
     releaseNotes,
@@ -243,20 +229,21 @@ const AggregatorPanelView = (props) => {
     loader,
     deviationFlag,
     workSpaceSliceInfo,
-    updateBtnClick
+    updateBtnClick,
+    setModelData
   } = useAggregatorPanel(props);
 
   const { t } = useTranslation();
   return (
     <>
     <div className={classes.wrapper}>
-      {!loadingInOut && !isLoading ? (
+      {!loadingInOut ? (
         <div>
           <div className={classes.headerAndButton}>
             <HvDialogTitle
               id="min-max-title"
               className={classes.textWidth}
-              customIcon={<img src={ICONS.INTEGRATOR} />}
+              customIcon={<img alt="" src={ICONS.INTEGRATOR} />}
             >
               {t("studyoutput")}
             </HvDialogTitle>
@@ -274,7 +261,7 @@ const AggregatorPanelView = (props) => {
               ) : (
                 <HvButton
                   startIcon={<Deploy color={"atmo1"} />}
-                  className={[classes.buttonMargin, classes.buttonBack]}
+                  className= {`${classes.buttonMargin} ${classes.buttonBack}`}
                   category="primary"
                   aria-label="Play"
                   disabled={workSpaceSliceInfo.studyStatus === integratorStatus.Outdated || deviationFlag || errorCounter > 0}
@@ -307,7 +294,7 @@ const AggregatorPanelView = (props) => {
             {(workSpaceSliceInfo.studyStatus === integratorStatus.Outdated || deviationFlag) && !isMDSstatus ? (
               <div className={classes.newDataAvailable}>
                 <div className={classes.newDataAvailableMsg}>
-                  <img src={ICONS.WARNING}></img>
+                  <img alt="" src={ICONS.WARNING}></img>
                   <HvTypography>{t("NewDataAvailableTextAgg")}</HvTypography>
                 </div>
                 <HvButton
@@ -340,36 +327,36 @@ const AggregatorPanelView = (props) => {
                 : classes.listContainerHeight
             }
           >
-            <DataModelTable
-              modelData={modelData.input}
-              nodes={props.nodes}
-              type={INPUT}
-              workspaceId={props.workspaceId}
-              checkError={checkError}
-              setShowError={setShowError}
-              showError={showError}
-              isProjectArchived={
-                props.isProjectArchived ||
-                status === publishType.Preliminary ||
-                status === publishType.Approved
-              }
-              executionStatus={SUCCESS}
-              publish={true}
-              setdata={setInputData}
-              setIsDirty={setIsDirty}
-              isDirty={isDirty}
-              errorCounter={errorCounter}
-              setErrorCounter={setErrorCounter}
-              dataBindingNodes={props.dataBindingNodes}
-              isVectorValidationRequired={isVectorValidationRequired}
-              setInputMetaData={setInputMetaData}
-              inputMetaData={inputMetaData}
-              validateErrors={validateErrors}
-              aggregatorPanel={true}
-              openControlPanelClick={props.openControlPanelClick}
-              setHidePopper={setHidePopper}
-              hidePopper={hidePopper}
-            />
+              <DataModelTable
+                modelData={modelData?.input}
+                input={modelData}
+                nodes={props.nodes}
+                type={INPUT}
+                workspaceId={props.workspaceId}
+                setShowError={setShowError}
+                showError={showError}
+                isProjectArchived={
+                  props.isProjectArchived ||
+                  status === publishType.Preliminary ||
+                  status === publishType.Approved
+                }
+                executionStatus={SUCCESS}
+                publish={true}
+                setdata={setModelData}
+                setIsDirty={setIsDirty}
+                isDirty={isDirty}
+                errorCounter={errorCounter}
+                setErrorCounter={setErrorCounter}
+                dataBindingNodes={props.dataBindingNodes}
+                isVectorValidationRequired={isVectorValidationRequired}
+                setInputMetaData={setInputMetaData}
+                inputMetaData={inputMetaData}
+                aggregatorPanel={true}
+                openControlPanelClick={props.openControlPanelClick}
+                setHidePopper={setHidePopper}
+                hidePopper={hidePopper}
+              />
+          
           </HvPanel>
           {openPublishDialog && (
             <PublishDialogView

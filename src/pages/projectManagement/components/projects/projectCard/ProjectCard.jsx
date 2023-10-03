@@ -101,9 +101,9 @@ function ProjectCard({
       overflow: "hidden",
       textOverflow: "ellipsis",
       whiteSpace: "nowrap",
-      opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
-      pointerEvents: `${data.status === projectStatus.ARCHIVED ? "none" : 1}`,
-      paddingTop: 8,
+      opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
+      pointerEvents: `${data.status === projectStatus?.ARCHIVED ? "none" : 1}`,
+      paddingTop: 8
     },
     container: {
       display: "flex",
@@ -186,8 +186,8 @@ function ProjectCard({
       },
     },
     avatarIcon: {
-      opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
-      pointerEvents: `${data.status === projectStatus.ARCHIVED ? "none" : 1}`,
+      opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
+      pointerEvents: `${data.status === projectStatus?.ARCHIVED ? "none" : 1}`,
       minWidth: "21px !important",
       height: "22px !important",
       padding: 4,
@@ -208,7 +208,7 @@ function ProjectCard({
       justifyContent: "flex-end",
     },
     fadedTags: {
-      opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
+      opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
     },
     descriptionListStyle: {
       maxWidth: "140px",
@@ -217,15 +217,15 @@ function ProjectCard({
 
   const pageStyles = useStyles();
   const dropDownMenus =
-    data.status === projectStatus.ARCHIVED
+    data.status === projectStatus?.ARCHIVED
       ? [
           { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
           {
             id: DUPLICATE_PROJECT,
             label: t("DuplicateProjectLabel"),
-            icon: <img src={ICONS.DUPLICATE} />,
+            icon: <img alt="" src={ICONS.DUPLICATE} />,
           },
-          data.status === projectStatus.ARCHIVED
+          data.status === projectStatus?.ARCHIVED
             ? {
                 id: UNARCHIVE,
                 label: t("UnarchiveLabel"),
@@ -237,13 +237,13 @@ function ProjectCard({
                 icon: <Archives />,
               },
         ]
-      : data.status === projectStatus.COMPLETED
+      : data.status === projectStatus?.COMPLETED
       ? [
           { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
           {
             id: DUPLICATE_PROJECT,
             label: t("DuplicateProjectLabel"),
-            icon: <img src={ICONS.DUPLICATE} />,
+            icon: <img alt="" src={ICONS.DUPLICATE} />,
           },
           { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> },
         ]
@@ -252,9 +252,9 @@ function ProjectCard({
           {
             id: DUPLICATE_PROJECT,
             label: t("DuplicateProjectLabel"),
-            icon: <img src={ICONS.DUPLICATE} />,
+            icon: <img alt="" src={ICONS.DUPLICATE} />,
           },
-          data.status === projectStatus.ARCHIVED
+          data.status === projectStatus?.ARCHIVED
             ? {
                 id: UNARCHIVE,
                 label: t("UnarchiveLabel"),
@@ -290,9 +290,10 @@ function ProjectCard({
   const generateStatusButtons = (data) => {
     return projectStatusInfo?.map((element, index) => (
       <HvButton
-        id={index}
+        id={"GrpBtn"+ index}
         category="secondary"
         className={pageStyles.buttonStyles}
+        key = {index}
         onClick={() => handleGroups(element?.description, data)}
       >
         {element?.description}
@@ -306,7 +307,7 @@ function ProjectCard({
           <HvGrid spacing={0} container className={pageStyles.container}>
             <HvGrid item xs={9} className={pageStyles.containerZeroPadding}>
               <HvTypography
-                id={"projectName_" + [data.project_name]}
+                id={"projectName_" + [data?.project_name]}
                 variant="sTitle"
                 className={pageStyles.textStyles}
               >
@@ -377,7 +378,6 @@ function ProjectCard({
                   onToggle={(e, s) => {
                     setAnchorEl(null);
                   }}
-                  onContainerCreation={""}
                 />
               }
               {openDialog && (
@@ -423,8 +423,8 @@ function ProjectCard({
       </HvCardContent>
       <HvActionBar className={pageStyles.actionCardStyles}>
         <HvGrid className={pageStyles.bottomContainerLeft}>
-          <img src={ICONS.TIMEMINI} />
-          <HvTypography id={"timeAgoText_" + [data.project_name]}>
+          <img alt="" src={ICONS.TIMEMINI} />
+          <HvTypography id={"timeAgoText_" + [data?.project_name ? data?.project_name : ""]}/>
           <HvTimeAgo
             locale="en"
             timestamp={
@@ -432,7 +432,6 @@ function ProjectCard({
               new Date(data?.created_at).getTime()
             }
             />
-          </HvTypography>
         </HvGrid>
         <ProjectStatus data={data} />
       </HvActionBar>

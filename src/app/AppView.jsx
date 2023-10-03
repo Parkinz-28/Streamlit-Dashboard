@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   AuthenticatedTemplate,
   UnauthenticatedTemplate,
@@ -97,4 +98,4 @@ function AppView() {
   );
 }
 
-export default AppView;
+export default React.memo(AppView);

@@ -7,8 +7,7 @@ import {
   HvTableRow,
   useHvTableSticky,
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles, useTheme } from "@mui/styles";
-import { useTranslation } from "react-i18next";
+import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
 import useDataModelParametersTable from "./useDataModelParametersTable";
 
@@ -29,48 +28,11 @@ const useStyles = makeStyles((theme) => ({
       padding: "0",
     },
   },
-  dataAccordionTable: {
-    paddingLeft: "45px",
-  },
-  accordionHeader: {
-    margin: "0",
-  },
-  dragBase: {
-    visibility: "hidden",
-    "&:hover": {
-      visibility: "visible",
-    },
-  },
-  inputProperty: {
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    width: "85px",
-    marginLeft: "0px",
-    height: "32px",
-    "& .HvBaseInput-inputBorderContainer": {
-      display: "none",
-      backgroundColor: "none",
-    },
-  },
-  dropdownProperty: {
-    width: "85px",
-    marginLeft: "0px",
-    "& .HvBaseDropdown-header": {
-      border: "none",
-      height: "32px",
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
-  },
-  actionsDropdown: {
-    visibility: "hidden",
-  },
+  
 }));
 
 function DataModelParametersTableView(props) {
-  const theme = useTheme();
   const classes = useStyles();
-  const { t } = useTranslation();
-  const styling = useStyles();
-
   const { data, columns } = useDataModelParametersTable(props, classes);
   const { getTableProps, getTableBodyProps, rows, prepareRow } = useHvData(
     {

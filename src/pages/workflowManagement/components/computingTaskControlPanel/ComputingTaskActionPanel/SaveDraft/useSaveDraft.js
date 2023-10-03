@@ -7,14 +7,17 @@ import { saveDraftFunction, getInitialEdges } from "pages/workflowManagement/use
 import { cleanInput } from "core/utilities/clearInput";
 import { SAVE_DRAFT_DATA } from "core/services/dataService/workSpace/mutations";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { setControlPanelDirty } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useSaveDraft = (props) => {
+  const { saveButtonStatus, isDirty, setIsDirty, handleSaveDraftResponse, outputToggle, setOutputToggle, handleSaveClick } = props;
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [updateDraftData] = useMutation(SAVE_DRAFT_DATA);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
 
   //Simulating onClick on the save draft button if user press control+s 
   const simulateDraftButtonClickEvent = () => {
@@ -29,29 +32,30 @@ const useSaveDraft = (props) => {
   };
 
   useEffect(() => {
-    if (props.saveButtonStatus && props.isDirty) {
+    if (saveButtonStatus && isDirty) {
       saveApiHandler();
     }
     if (workSpaceSliceInfo?.saveDraftFunction === null) {
       dispatch(saveDraftFunction(simulateDraftButtonClickEvent));
     }
-  }, [props.saveButtonStatus, workSpaceSliceInfo?.saveDraftFunction]);
+  }, [saveButtonStatus, workSpaceSliceInfo?.saveDraftFunction]);
 
   // saveApi call
   const saveApiHandler = () => {
-    props.setIsDirty(false);
-    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify(props.modelData?.input)), false);
+    setIsDirty(false);
+    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false);
     updateDraftData({
       variables: {
-        task_instance_id: props.taskInstanceId,
-        workspace_id: props.workspaceId,
+        task_instance_id: selectedTaskNodeDetails?.nodeDetails?.data?.id,
+        workspace_id: workSpaceSliceInfo?.workSpaceId,
         inputjsonbui: cleanedInputData,
-        input_metadata: props?.inputMetaData ? props?.inputMetaData : {}
+        input_metadata: selectedTaskNodeDetails?.InputMetadata || {}
       }
     }).then(async res => {
       dispatch(getInitialEdges(workSpaceSliceInfo?.reactFlowInstance?.getEdges()));
-      props.handleSaveDraftResponse(res);
+      handleSaveDraftResponse(res);
       displaySuccessSnackBar(t("SaveDraftMessage"))
+      dispatch(setControlPanelDirty(false));
     }).catch(error => {
       displayErrorSnackBar(t("failedSaveDraftMessage"))
     });
@@ -60,25 +64,25 @@ const useSaveDraft = (props) => {
 
   // Save draft data
   const handleSaveDraftClick = () => {
-    if (!props.saveButtonStatus) {
-      setConfirmationDialog(!props.saveButtonStatus);
+    if (!saveButtonStatus) {
+      setConfirmationDialog(!saveButtonStatus);
     }
     else {
       saveApiHandler();
     }
-    if (props.outputToggle) {
-      props.setOutputToggle(false);  //seting outputToggle to false if it's true
+    if (outputToggle) {
+      setOutputToggle(false);  //seting outputToggle to false if it's true
     }
   };
 
   // confirmation popup ok click 
   const handleSaveConfirmation = async () => {
-    await props.handleSaveClick();
+    await handleSaveClick();
     setTimeout(saveApiHandler, 100);
   }
 
   return {
-    handleSaveDraftClick, handleSaveConfirmation, openConfirmationDialog, setConfirmationDialog
+    handleSaveDraftClick, handleSaveConfirmation, openConfirmationDialog, setConfirmationDialog, selectedTaskNodeDetails
   }
 
 };

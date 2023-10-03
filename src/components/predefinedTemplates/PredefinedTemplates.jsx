@@ -15,6 +15,7 @@ import {
   HvLoading,
   HvRadio,
   HvSimpleGrid,
+  HvTooltip,
   HvTypography,
   HvWarningText,
 } from "@hitachivantara/uikit-react-core";
@@ -22,6 +23,7 @@ import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
 
 import { ICONS } from "assets/icons/icons";
+import { Info } from "@hitachivantara/uikit-react-icons";
 import { GETTEMPLATE } from "core/services/dataService/workSpace/queries";
 import {
   createBlankWorkspace,
@@ -29,6 +31,8 @@ import {
   createTemplateWorkspace,
   resetTemplates,
 } from "./store/predefinedTemplatesSlice";
+
+import { v4 as uuidv4 } from 'uuid';
 
 const PredefinedTemplatesPopup = (props) => {
   const theme = useTheme();
@@ -118,7 +122,7 @@ const PredefinedTemplatesPopup = (props) => {
       width: "100%",
       position: "relative",
       display: "flex",
-      alignItems: "flex-start",
+      alignItems: "center",
       justifyContent: "space-between",
     },
     contentStyle: {
@@ -147,9 +151,14 @@ const PredefinedTemplatesPopup = (props) => {
     },
     marginRight:{
       marginRight: "10px"
+    },
+    templateName:{
+      wordBreak:"break-word",
+      width:180
     }
   }));
   const classes = useStyles();
+  const uid = uuidv4();
 
   useEffect(() => {
     if (showTemplatePopup && predefinedTemplates.length === 0) {
@@ -213,7 +222,7 @@ const PredefinedTemplatesPopup = (props) => {
     <HvDialog className={classes.dialogPopUp} open={showTemplatePopup}>
       <HvDialogTitle
         className={classes.dialogTitle}
-        customIcon={<img src={ICONS.TEMPLATE}></img>}
+        customIcon={<img alt="" src={ICONS.TEMPLATE}></img>}
       >
         {t("Templates")}
       </HvDialogTitle>
@@ -221,7 +230,7 @@ const PredefinedTemplatesPopup = (props) => {
         {loadingTemplates ? (
           <HvLoading style={{ height: 180, position: "relative" }}></HvLoading>
         ) : (
-          <HvSimpleGrid breakpoints={breakPointsArray}>
+          <HvSimpleGrid breakpoints={breakPointsArray} key = {uid}>
             {!loadingTemplates &&
               predefinedTemplates &&
               predefinedTemplates?.length > 0 &&
@@ -259,15 +268,15 @@ const PredefinedTemplatesPopup = (props) => {
                       }
                     ></HvCardHeader>
                     <HvCardContent className={classes.cardContentStyle}>
-                      <div className={classes.contentStyle}>
-                        <HvTypography variant="highlightText">
+                      <HvTypography variant="highlightText" className={classes.templateName}>
                           {value.template_name}
-                        </HvTypography>
-                        <HvTypography style={{ marginTop: 10 }}>
-                          {value.template_desc}
-                        </HvTypography>
+                      </HvTypography>
+                      <div style={{display:'flex'}}>
+                        <HvTooltip title={<HvTypography>{value.template_desc}</HvTypography>}>
+                          <img src={ICONS.INFO}></img>
+                        </HvTooltip>
+                        <HvDropDownMenu dataList={[]} disabled={true}></HvDropDownMenu>
                       </div>
-                      <HvDropDownMenu dataList={[]} disabled={true}></HvDropDownMenu>
                     </HvCardContent>
                   </HvCard>
                 </>

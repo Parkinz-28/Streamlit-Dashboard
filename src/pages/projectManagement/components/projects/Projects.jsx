@@ -77,8 +77,8 @@ function Projects({
             {t("Pinned")}
           </HvTypography>
           <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
-            {sortedProjects.map((e) => {
-              return projectCardDisplay(e.project);
+            {sortedProjects.map((e, index) => {
+              return projectCardDisplay(e.project, index);
             })}
           </HvSimpleGrid>
           <hr className={pageStyles.rulerStyles} />
@@ -121,8 +121,8 @@ function Projects({
               )
             ) : (
               <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
-                {allProjectsData?.search_projects.slice(0, count).map((e) => {
-                  return projectCardDisplay(e);
+                {allProjectsData?.search_projects.slice(0, count).map((e, index) => {
+                  return projectCardDisplay(e, index);
                 })}
               </HvSimpleGrid>
             )
@@ -134,7 +134,7 @@ function Projects({
       {searchDisplay ? (
         allProjectsLoading ? (
           <HvLoading className={pageStyles.centerLoader}></HvLoading>
-        ) : allProjectsData?.search_projects.length == 0 ? (
+        ) : allProjectsData?.search_projects.length === 0 ? (
           <HvEmptyState
             title={`${t("YourSearch")} - "${searchValue}" - ${t("NotMatch")} `}
             icon={<Info />}

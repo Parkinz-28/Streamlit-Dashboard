@@ -36,7 +36,7 @@ const useAppBar = () => {
   const dispatch = useDispatch();
   const [projectDetail, setProjectName] = useState();
   const [openCloseConfirmationDialog, setOpenCloseConfirmationDialog] = useState(false);
-
+  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
 
   const { data: selectedStudies, loading: studiesLoading } = useQuery(GET_PROJECT_SELECTED_STUDIES, {
     variables: {
@@ -69,7 +69,7 @@ const useAppBar = () => {
   const onHome = () => {
     setProjectNav(true);
     dispatch(setProjectIconClick(true));
-    if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot && !workSpaceSliceInfo.isControlPanelChangesSaved) || workSpaceSliceInfo.isControlPanelChangesSaved) {
+    if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot && isDirty) || isDirty) {
       return
     } else {
       Navigate(`/${ROUTECONTANT.PROJECT}`)
@@ -89,8 +89,8 @@ const useAppBar = () => {
     setProjectName();
     if (selectedStudies && !studiesLoading) {
       const id = []
-      selectedStudies?.project[0]?.selected_studies?.map((data) => {
-        selectedStudies?.study?.map((studyData, index) => {
+      selectedStudies?.project[0]?.selected_studies?.forEach((data) => {
+        selectedStudies?.study?.forEach((studyData, index) => {
           if (data === studyData.study_id) {
             id.push(studyData.study_id);
           }
@@ -134,7 +134,7 @@ const useAppBar = () => {
 
   // function to handle dirty check on click of Logout button
   const redirectToLogout = () => {
-    if(!workSpaceSliceInfo.isWorkSpaceSavedOrNot || workSpaceSliceInfo.isControlPanelChangesSaved) {
+    if(!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty) {
       setOpenCloseConfirmationDialog(true);
       dispatch(setLogOutState(true));
     }

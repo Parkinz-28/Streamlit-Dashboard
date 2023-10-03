@@ -180,7 +180,6 @@ const MinMaxDialogView = (props) => {
     openConfirmationDialog,
     setConfirmationDialog,
     onConfirmationClick,
-    handlePanel,
   } = useMinMaxDialog(props);
 
   const styling = useStyles();
@@ -266,7 +265,7 @@ const MinMaxDialogView = (props) => {
         <HvDialogTitle
           id="min-max-title"
           className={styling.dialogTitle}
-          customIcon={<img src={ICONS.BINDTITLE} />}
+          customIcon={<img alt='' src={ICONS.BINDTITLE} />}
         >
           {t("SelectParameters")}
         </HvDialogTitle>
@@ -389,7 +388,7 @@ const MinMaxDialogView = (props) => {
               getAccordion()
             ) : (
               <div className={styling.buttonsWrapper}>
-                <img src={ICONS.LIST} />
+                <img alt='' src={ICONS.LIST} />
                 <HvTypography
                   variant={"sectionTitle"}
                   component="p"

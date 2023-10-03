@@ -1,0 +1,149 @@
+import {
+  HvGrid,
+  HvInput,
+  HvTooltip,
+  HvTypography,
+} from "@hitachivantara/uikit-react-core";
+import { MIN_CHAR_OUTPUT_LIMIT_DMT, OUTPUT } from "core/constants";
+import React from "react";
+import { useSelector } from "react-redux";
+import EditTextModelPopUp from "./EditTextModelPopUp";
+import useStyles from "./styles";
+import { DropRightXS } from "@hitachivantara/uikit-react-icons";
+import { useState } from "react";
+
+function ParameterOutputDisplay(props) {
+  const styling = useStyles();
+  const { groupKey, parameterKey } = props;
+
+  const [showTextModel, setShowTextModel] = useState(false)
+  const parameterDetails = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode.Output[groupKey][
+        parameterKey
+      ]
+  );
+
+  const handleEditTextClick = () => {
+    setShowTextModel(true);
+  }
+
+  const handleCancelDialog = () => {
+    setShowTextModel(false);
+  }
+
+  return (
+    <>
+      <HvGrid container spacing={0}>
+        <HvGrid
+          item
+          md={12}
+          lg={12}
+          xl={12}
+          spacing={0}
+          className={styling.accordionSummaryStyle}
+        >
+          <div
+            style={{
+              flex: "auto",
+              paddingLeft: 23,
+              "& .HvTypography-normalText": {
+                width: 170,
+              },
+            }}
+          >
+            <HvTooltip
+              title={
+                <HvTypography>{parameterDetails?.description}</HvTypography>
+              }
+              placement="top-start"
+            >
+              <HvTypography
+                id={parameterKey}
+                variant={props.outputToggle ? "disabledText" : ""}
+              >
+                {parameterDetails?.displayName}
+              </HvTypography>
+            </HvTooltip>
+          </div>
+
+          <div>
+            <HvTooltip
+              title={
+                parameterDetails?.value?.value?.toString()?.length >
+                MIN_CHAR_OUTPUT_LIMIT_DMT ? (
+                  <HvTypography>{parameterDetails?.value?.value}</HvTypography>
+                ) : (
+                  ""
+                )
+              }
+            >
+              <div>
+                <HvInput
+                  id={parameterKey + "-output"}
+                  value={parameterDetails?.value?.value}
+                  className={
+                    !("guiunit" in parameterDetails)
+                      ? styling.singleOutTextbox
+                      : styling.outputProperty
+                  }
+                  disableClear={true}
+                  readOnly={true}
+                  classes={
+                    props.outputToggle
+                      ? { input: styling.calculatedoutputStyle }
+                      : { input: styling.outputStyle }
+                  }
+                  output-toggle={props.outputToggle}
+                  endAdornment={
+                    <DropRightXS
+                      className={styling.inputEditIconStyle}
+                      onClick={() => {handleEditTextClick()}}
+                    />
+                  }
+                ></HvInput>
+              </div>
+            </HvTooltip>
+          </div>
+
+          <div
+            className={`${styling.textboxUnit} ${
+              props.isIntregrator ? styling.textboxUnitAgg : ""
+            }`}
+          >
+            <HvTooltip
+              title={
+                <HvTypography>{parameterDetails?.guiunit?.value}</HvTypography>
+              }
+            >
+              <HvTypography
+                id={parameterKey + "-guiunit"}
+                className={styling.outputArea}
+                nowrap={true}
+                variant={`${!props.outputToggle ? "disabledText" : ""}`}
+              >
+                {parameterDetails?.guiunit?.value}
+              </HvTypography>
+            </HvTooltip>
+          </div>
+        </HvGrid>
+      </HvGrid>
+      {showTextModel && (
+        <EditTextModelPopUp
+        showTextModel={showTextModel}
+        setShowTextModel={setShowTextModel}
+        setIsDirty={props.setIsDirty}
+        isProjectArchived={props.isProjectArchived}
+        executionStatus={props.executionStatus}
+        type={OUTPUT}
+        groupKey={props.groupKey}
+        parameterKey={props.parameterKey}
+        value={parameterDetails?.value?.value}
+        displayName={parameterDetails?.displayName}
+        />
+      )}
+    </>
+  );
+}
+
+export default React.memo(ParameterOutputDisplay);

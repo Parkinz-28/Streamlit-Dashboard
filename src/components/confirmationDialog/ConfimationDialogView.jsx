@@ -67,8 +67,8 @@ const ConfirmationDialogView = (props) => {
 };
 
 ConfirmationDialogView.propTypes = {
-  messageId: PropTypes.string.isRequired,
-  titleId: PropTypes.string.isRequired,
+  messageId: PropTypes.string,
+  titleId: PropTypes.string,
   defaultButton: PropTypes.bool,
 };
 

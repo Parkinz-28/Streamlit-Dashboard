@@ -13,7 +13,6 @@ const initialState = {
   saveDraftFunction: null,
   copiedNodeStatus: "Not saved",
   conformationPopUpState: { popupMessage: "", popupTitle: "" },
-  nodeStatus: "",
   majorVersion: null,
   allVersions: [],
   selectedDropDownVersion: "",
@@ -80,9 +79,6 @@ export const workspaceManagementSlice = createSlice({
     },
     conformationPopUpState: (state, action) => {
       state.conformationPopUpState = action.payload;
-    },
-    setNodeExecutionStatus: (state, action) => {
-      state.nodeStatus = action.payload;
     },
     setAllVersions: (state, action) => {
       state.allVersions = action.payload;
@@ -171,7 +167,6 @@ export const {
   saveDraftFunction,
   checkCopiedNodeStatus,
   conformationPopUpState,
-  setNodeExecutionStatus,
   setAllVersions,
   setMajorVersion,
   setSelectedDropdownVersion,

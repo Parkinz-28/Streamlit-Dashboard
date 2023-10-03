@@ -43,7 +43,7 @@ const DeviationDialogView = (props) => {
     >
       <HvDialogTitle
         id="alert-dialog-title"
-        customIcon={<img className={classes.warningIcon} src={ICONS.WARNING} />}
+        customIcon={<img alt='' className={classes.warningIcon} src={ICONS.WARNING} />}
       >
         {t("DeviationTitle")}
       </HvDialogTitle>

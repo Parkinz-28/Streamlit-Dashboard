@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import {
   HvButton,
@@ -31,8 +32,6 @@ import {
   MIN_CHAR_INPUT_LIMIT_DMT,
   MIN_CHAR_OUTPUT_LIMIT_DMT,
   STRING,
-  UNIT_CONVERSION,
-  VALUE,
   OBJECT,
   MCP_CREEPAGE_GROUP_ID,
   CONFIG_TYPE,
@@ -57,8 +56,11 @@ import { setData, setInitialControlPanelData, setToggleTableArresterWindow } fro
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
 import { replaceNulltoItalic } from "core/utilities/dataModelUtilities";
 import { sanitize } from 'dompurify';
+import Group from "./dataModelTable/Group";
+import useStyles from "./dataModelTable/styles";
 
 function DataModelTable(props) {
+  const InputGroups = props.input
   const { t } = useTranslation();
   const inputRef = useRef(EMPTY_VAL);
   const {
@@ -100,15 +102,15 @@ function DataModelTable(props) {
     generateArresterData,
     isLoading,
     MMT_TASKID,
-    keyDownHandler
+    keyDownHandler,
+    // InputGroups,
+    // selectedTaskNodeDetails
   } = useDataModel(props);
 
-  const workSpaceSliceInfo = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
-  );
+  const nodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
   const currentExecutingStatus =
-    (workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Initiated ||
-      workSpaceSliceInfo.nodeStatus === taskExecutionStatus.Queued ||
+    (nodeStatus === taskExecutionStatus.Initiated ||
+      nodeStatus === taskExecutionStatus.Queued ||
       props.executionStatus === taskExecutionStatus.Calculating) &&
     !props.aggregatorPanel;
   const isexcutionSuccessorFailed =
@@ -185,67 +187,22 @@ function DataModelTable(props) {
   };
 
   const getAccordion = () => {
-    return parameter
-      .sort((a, b) => a.order - b.order)
-      .map((group, groupIndex) => {
-        return (
-          <Accordion
-            className={styling.accordionHeader}
-            classes={{ root: styling.accordionRoot }}
-            defaultExpanded
-          >
-            <AccordionSummary
-              tabIndex={-1}
-              expandIcon={<Down />}
-              className={`${styling.accordionContainer} ${props.isIntregrator || props.aggregatorPanel
-                ? styling.accordionContainerAggInt
-                : ""
-                }`}
-            >
-              <HvGrid container spacing={0}>
-                <HvGrid item md={12} lg={12} xl={12}>
-                  <HvTypography
-                    variant={
-                      props.type === OUTPUT && props.outputToggle
-                        ? "disabledText"
-                        : ""
-                    }
-                  >
-                    {" "}
-                    {group.displayName}
-                  </HvTypography>
-                </HvGrid>
-              </HvGrid>
-            </AccordionSummary>
-            <AccordionDetails
-              className={`${styling.dataAccordionTable} ${props.isIntregrator || props.aggregatorPanel
-                ? styling.dataAccordionTableAggInt
-                : ""
-                }`}
-            >
-              {Object.entries(group)
-                .filter((parameter) => parameter[1]?.type === PARAMETER)
-                .sort((a, b) => a[1]?.order - b[1]?.order)
-                .map((parameter, index) => {
-                  return getCheckBoxAndParameter(
-                    {
-                      ...parameter[1],
-                      valueKey: parameter[0],
-                      groupKey: group.groupKey,
-                    },
-                    index,
-                    groupIndex
-                  );
-                })}
-            </AccordionDetails>
-          </Accordion>
-        );
-      });
+    if (InputGroups) {
+      return Object.entries(InputGroups)
+        .filter(([itemKey, item]) => item.type === "Group")
+        .sort(([a,aitem], [b,bitem]) => aitem.order - bitem.order)
+        .map(([groupKey, group]) => {
+          return (
+            <Group key={groupKey} groupKey={groupKey} groupDetails={group}/>
+          );
+        });
+    }
   };
 
   const getCheckBoxAndParameter = (parameter, index, groupIndex) => {
     return (
       <HvGrid
+        key = {index}
         item
         md={12}
         lg={12}
@@ -279,7 +236,7 @@ function DataModelTable(props) {
               variant={
                 props.type === OUTPUT && props.outputToggle
                   ? "disabledText"
-                  : ""
+                  : "normalText"
               }
             >
               {parameter.displayName}
@@ -507,7 +464,7 @@ function DataModelTable(props) {
                   }`}
                 startIcon={
                   AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId) && (
-                    <img src={ICONS.BLUEARRESTERTABLE} />
+                    <img alt="" src={ICONS.BLUEARRESTERTABLE} />
                   )
                 }
                 readOnly={props.type === OUTPUT || props.isIntregrator}
@@ -521,7 +478,7 @@ function DataModelTable(props) {
               ></HvButton>
               <HvTypography
                 id={parameter?.path?.split(".")[1] + "-dropdownArrester"}
-                nowrap={true}
+                nowrap={"true"}
                 className={styling.dropdownArresterStyle}
               >
                 {parameter?.guiunit
@@ -565,10 +522,10 @@ function DataModelTable(props) {
                             parameter?.groupKey === t("GENERAL_INPUTS")) &&
                             (!isexcutionSuccessorFailed ||
                               !currentExecutingStatus)
-                            ? styling.tableIconStyle
-                            : styling.tableIconDisabledStyle
-                            }`}
-                          startIcon={<img src={ICONS.BLUEARRESTERTABLE} />}
+                              ? styling.tableIconStyle
+                              : styling.tableIconDisabledStyle
+                          }`}
+                          startIcon={<img alt="" src={ICONS.BLUEARRESTERTABLE} />}
                           readOnly={
                             props.type === OUTPUT || props.isIntregrator
                           }
@@ -598,10 +555,10 @@ function DataModelTable(props) {
                             (parameter?.value !== null &&
                               (parameter?.value?.value_type === STRING ||
                                 !parameter?.value?.isEnabled))
-                            ? styling.opacityClass
-                            : ""
-                            }`}
-                          startIcon={<img src={ICONS.BIND} />}
+                              ? styling.opacityClass
+                              : ""
+                          }`}
+                          startIcon={<img alt="" src={ICONS.BIND} />}
                           readOnly={
                             props.type === OUTPUT || props.isIntregrator
                           }
@@ -627,7 +584,7 @@ function DataModelTable(props) {
                         parameter?.value?.value?.toString()?.length >
                           MIN_CHAR_INPUT_LIMIT_DMT ? (
                           parameter?.value?.value == null ||
-                            parameter?.value?.value == "" ? (
+                            parameter?.value?.value === "" ? (
                             ""
                           ) : parameter.value.value_type === OBJECT ? (
                             <HvTypography>
@@ -755,13 +712,13 @@ function DataModelTable(props) {
                   <div
                     className={`${[
                       (parameter.isErrorMessages &&
-                        parameter.isErrorMessages.length) == true
+                        parameter.isErrorMessages.length) === true
                         ? styling.rightBase
                         : styling.bindingBackground,
                     ]} ${props.aggregatorPanel
                       ? styling.rightBaseBindingAggInt
                       : ""
-                      } ${props.isIntregrator == true
+                      } ${props.isIntregrator === true
                         ? styling.modelInputStyleInt
                         : ""
                       }`}
@@ -813,7 +770,7 @@ function DataModelTable(props) {
                         variant="link"
                         className={`${[
                           (parameter?.isErrorMessages &&
-                            parameter?.isErrorMessages.length) == true
+                            parameter?.isErrorMessages.length) === true
                             ? styling.inputLinkStyle
                             : styling.bindingStyle,
                         ]} ${props.isIntregrator ? styling.bindingStyleInt : ""
@@ -839,6 +796,7 @@ function DataModelTable(props) {
                       }
                       icon={
                         <img
+                          alt=""
                           src={
                             props.isProjectArchived
                               ? ICONS.VECTORGENERATEDDISABLED
@@ -917,6 +875,7 @@ function DataModelTable(props) {
                       }
                       icon={
                         <img
+                          alt=""
                           src={
                             props.isProjectArchived
                               ? ICONS.FormulaIconDisabled
@@ -970,7 +929,7 @@ function DataModelTable(props) {
                           ? { input: styling.calculatedoutputStyle }
                           : { input: styling.outputStyle }
                       }
-                      output-toggle={props.outputToggle}
+                      output-toggle={props?.outputToggle?.toString()}
                       endAdornment={
                         !currentExecutingStatus &&
                         !props.isIntregrator && (
@@ -1010,7 +969,7 @@ function DataModelTable(props) {
                     <HvTypography
                       id={parameter?.path?.split(".")[1] + "-guiunit"}
                       className={styling.outputArea}
-                      nowrap={true}
+                      nowrap={"true"}
                     >
                       {parameter?.guiunit?.value}
                     </HvTypography>
@@ -1019,7 +978,7 @@ function DataModelTable(props) {
                   <HvTypography
                     className={styling.outputArea}
                     variant="disabledText"
-                    nowrap={true}
+                    nowrap={"true"}
                   >
                     {parameter?.guiunit?.value}
                   </HvTypography>
@@ -1216,7 +1175,7 @@ function DataModelTable(props) {
           >
             {parameter.isErrorMessages && parameter.isErrorMessages.length ? (
               <HvTooltip title={getToolTip(parameter.isErrorMessages)}>
-                <img src={ICONS.WARNINGTRIANGLE} />
+                <img alt="" src={ICONS.WARNINGTRIANGLE} />
               </HvTooltip>
             ) : (
               <div style={{ minWidth: 32 }}></div>
@@ -1227,690 +1186,11 @@ function DataModelTable(props) {
     );
   };
 
-  const useStyles = makeStyles((theme) => ({
-    disableOutput: {
-      width: 200,
-      marginLeft: 0,
-      paddingRight: 8.5,
-      display: "flex",
-      justifyContent: "flex-end",
-      alignContent: "center",
-      flexWrap: "wrap",
-      height: 32,
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    inputEditIconStyle: {
-      cursor: "pointer",
-      visibility: "hidden",
-      "&:hover": {
-        visibility: "visible",
-      },
-    },
-    calculatedoutputStyle: {
-      textAlign: "right",
-      color: `${theme.hv.palette.atmosphere.atmo5}`,
-    },
-    tableIconStyle: {
-      "&:hover": {
-        backgroundColor: theme.hv.palette.semantic.sema7,
-      },
-      backgroundColor: theme.hv.palette.semantic.sema7,
-      borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    tableIconDisabledStyle: {
-      backgroundColor: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    vectoroutputStyle: {
-      "& .HvBaseInput-inputRoot": {
-        height: "32px",
-        marginLeft: "1px",
-        backgroundColor: theme.hv.palette.semantic.sema7,
-      },
-    },
-    vectoroutputArchiveStyle: {
-      "& .HvBaseInput-inputRoot": {
-        height: "32px",
-        marginLeft: "1px",
-        backgroundColor: theme.hv.palette.atmosphere.atmo3,
-      },
-    },
-    vectoriconArchiveStyle: {
-      height: "31px",
-      width: "70px",
-      paddingLeft: "15px",
-      backgroundColor: theme.hv.palette.atmosphere.atmo3,
-    },
-    vectoriconStyle: {
-      height: "30px",
-      width: "70px",
-      paddingLeft: "15px",
-      backgroundColor: theme.hv.palette.semantic.sema7,
-    },
-    formulaiconStyle: {
-      height: "30px",
-      width: "70px",
-      padding: "8px 0px 0px 22px",
-      backgroundColor: theme.hv.palette.semantic.sema7,
-    },
-    formulaiconArchiveStyle: {
-      height: "30px",
-      width: "70px",
-      padding: "8px 0px 0px 22px",
-      backgroundColor: theme.hv.palette.atmosphere.atmo3,
-    },
-    vectoriconStyleBgc: {
-      background: theme.hv.palette.semantic.sema7,
-    },
-    textboxUnit: {
-      height: 32,
-      width: 100,
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    textboxDropdownArrester: {
-      height: 32,
-      width: 221,
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      background: theme.hv.palette.semantic.sema7,
-      display: "flex",
-      borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    configTypeDropdownMCPCreep: {
-      height: 32,
-      width: 221,
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      display: "flex",
-    },
-    textboxUnitAgg: {
-      width: 60,
-      border: 0,
-    },
-    bindingBackground: {
-      display: "flex",
-      alignItems: "center",
-      width: 221,
-      height: 31,
-      justifyContent: "right",
-      background: theme.hv.palette.semantic.sema7,
-    },
-    outputStyle: {
-      textAlign: "right",
-    },
-    inputEditIconStyle: {
-      cursor: "pointer",
-      visibility: "hidden",
-    },
-    accordionContainer: {
-      width: "100%",
-      maxHeight: "32px",
-      minHeight: "32px !important",
-      margin: "0",
-      backgroundColor: theme.hv.palette.atmosphere.atmo2,
-      flexDirection: "row-reverse",
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      "&:hover": {
-        "& $rightBase": {
-          visibility: "visible",
-        },
-      },
-      "& .MuiAccordionSummary-expandIconWrapper.Mui-expanded": {
-        transform: "rotate(180deg)",
-      },
-      "& .MuiAccordionSummary-content": {
-        marginLeft: theme.spacing(1),
-        display: "flow-root",
-      },
-    },
-    dropdownArresterStyle: {
-      position: "relative",
-      top: "0.5rem",
-      marginLeft: "auto",
-      right: "34px",
-    },
-    accordionContainerAggInt: {
-      backgroundColor: `${theme.hv.palette.atmosphere.atmo6}`,
-    },
-    bindingBtn: {
-      display: "flex",
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    bindingBtnBorder: {
-      display: "flex",
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      height: "32px",
-      marginLeft: 10
-    },
-    checkBox: {
-      marginRight: 220,
-      position: "relative",
-      borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    checkBoxAggInt: {
-      borderRight: 0,
-      marginRight: 205,
-    },
-    checkBoxProperty: {
-      marginLeft: "5px",
-      position: "relative",
-    },
-    singleDropDown: {
-      width: 221,
-      "& .HvDropdown-root": {
-        marginLeft: '1px'
-      },
-      "& .HvBaseDropdown-header": {
-        border: "none",
-        height: "32px",
-        background: "initial",
-        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      },
-    },
-    bodyTextStyles: {
-      color: theme.hv.palette.accent.acce3,
-      padding: "5px",
-    },
-    headerStyles: {
-      display: "flex",
-      alignItems: "center",
-      paddingBottom: "10px",
-    },
-    bodyStyles: {
-      border: `1px solid ${theme.hv.palette.accent.acce3}`,
-      display: "flex",
-      marginBottom: "5px",
-    },
-    opacityClass: {
-      opacity: "0.5",
-    },
-    outputArea: {
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      whiteSpace: "nowrap",
-      marginLeft: 5,
-      position: "relative",
-      top: 8,
-    },
-    dataAccordionTable: {
-      padding: "0",
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    dataAccordionTableAggInt: {
-      border: 0,
-    },
-    bindingBtnStyle: {
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      textDecoration: "none",
-      height: 30,
-      display: "flex",
-      alignContent: "center",
-      flexWrap: "wrap",
-      paddingLeft: 23,
-      fontSize: "small",
-      flex: "auto",
-      paddingRight: 23,
-      background: theme.hv.palette.semantic.sema7,
-      marginRight: 11
-    },
-    singleOutTextbox: {
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      width: 200,
-      marginLeft: 0,
-      height: "32px",
-      paddingRight: "1.5px",
-      "& .HvBaseInput-readOnly": {
-        "& .HvBaseInput-inputRootFocused": {
-          boxShadow: "none",
-          outline: "none",
-        },
-      },
-      "& .HvBaseInput-inputBorderContainer": {
-        display: "none",
-      },
-      "& .HvBaseInput-root": {
-        "& .HvBaseInput-inputRoot": {
-          height: 31,
-        },
-      },
-      "&:hover ": {
-        "& $inputEditIconStyle": {
-          visibility: "visible",
-        },
-      },
-    },
-    outText: {
-      marginRight: 99,
-    },
-    outputProperty: {
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      width: "200px",
-      marginLeft: 0,
-      height: "32px",
-      paddingRight: "1.5px",
-      "& .HvBaseInput-inputBorderContainer": {
-        display: "none",
-      },
-      "& .HvBaseInput-root": {
-        "& .HvBaseInput-inputRoot": {
-          height: 30,
-          marginTop: 1,
-        },
-      },
-      "& .HvBaseInput-readOnly": {
-        "& .HvBaseInput-inputRootFocused": {
-          boxShadow: "none",
-          outline: "none",
-        },
-      },
-      "&:hover ": {
-        "& $inputEditIconStyle": {
-          visibility: "visible",
-        },
-      },
-    },
-    inputProperty: {
-      width: 150,
-      marginLeft: 0,
-      height: "32px",
-      paddingRight: "2px",
-      textAlign: "right",
-      "& .HvBaseInput-inputBorderContainer": {
-        display: "none",
-        backgroundColor: "none",
-      },
-      "& .HvBaseInput-input": {
-        textAlign: "right",
-        marginLeft: 5,
-        marginRight: 5,
-      },
-      "& .HvBaseInput-root": {
-        background: "none",
-        "& .HvBaseInput-inputRoot": {
-          height: 32,
-          borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        },
-      },
-    },
-    inputPropertyMinMax: {
-      marginLeft: 0,
-      paddingRight: 2,
-      paddingBottom: 3,
-      height: 32,
-      display: "flex",
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      "& .HvBaseInput-inputBorderContainer": {
-        display: "none",
-        backgroundColor: "none",
-      },
-      "& .HvBaseInput-input": {
-        textAlign: "right",
-        marginLeft: 5,
-        marginRight: 5,
-        marginTop: -2,
-      },
-      "& .HvBaseInput-root": {
-        "& .HvBaseInput-inputRoot": {
-          height: 31,
-        },
-      },
-    },
-    inputMinBoxContainer: {
-      width: "80px",
-      paddingLeft: "1px",
-      borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    inputMaxBoxContainer: {
-      paddingLeft: "1px",
-      width: "79px",
-      borderRight: `${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    percentageIcon: {
-      padding: "3.5px",
-      marginRight: "-12px",
-      alignSelf: "center",
-    },
-    checkBoxContainer: {
-      borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      padding: "5px 16px 5px 16px",
-      display: "flex",
-    },
-    accordionRoot: {
-      borderLeft: 0,
-    },
-    dialogTitlePara: {
-      fontSize: "14px",
-      fontWeight: 400,
-      lineHeight: "20px",
-      letterSpacing: "0.36px",
-      margin: "10px 0 15px 0",
-    },
-    parameterEmpty: {
-      fontSize: "10px",
-      fontWeight: 700,
-      lineHeight: "14px",
-      color: "#CCCED0",
-      letterSpacing: "0.36px",
-      margin: "51px 0 20px 0",
-    },
-    levelDropDown: {
-      paddingTop: "5px",
-    },
-    accordionHeader: {
-      margin: "0 !important",
-    },
-    tagsInput: {
-      display: "block",
-      height: "30px",
-    },
-    inputTagContainer: {
-      marginTop: "28px",
-    },
-    panelRoot: {
-      padding: "0",
-      maxHeight: "116px",
-      minHeight: "50px",
-      overflow: "auto",
-      position: "relative",
-      marginTop: "23px",
-      zIndex: "9",
-      width: "100%",
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    selectionListRoot: {
-      width: "100%",
-      "& .HvSelectionList-listbox": {
-        paddingBottom: "0",
-      },
-    },
-    tagCheckBox: {
-      padding: "3px 0",
-    },
-    buttonsWrapper: {
-      display: "flex",
-      width: "98%",
-      height: "inherit",
-      justifyContent: "center",
-      marginRight: "10px",
-      alignItems: "center",
-      flexFlow: "column",
-    },
-    dropDown: {
-      height: "110px",
-    },
-    emptyDropdown: {
-      width: 100,
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      height: 32,
-    },
-    emptyDropdownAggre: {
-      width: 100,
-      borderLeft: "none",
-      height: 32,
-    },
-    emptyDropdownInt: {
-      width: 100,
-      borderLeft: 0,
-      height: 32,
-    },
-    dropdownProperty: {
-      marginLeft: "0px",
-      width: 100,
-      "& .HvBaseDropdown-header": {
-        marginLeft: "1px",
-        border: "none",
-        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      },
-    },
-    dropdownArresterProperty: {
-      marginLeft: "0px",
-      width: 100,
-      "& .HvBaseDropdown-header": {
-        border: "none",
-        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        background: theme.hv.palette.semantic.sema7,
-      },
-    },
-    dropdownPropertyAggre: {
-      marginLeft: "10px",
-      width: 66,
-    },
-    modelInputStyle: {
-      width: 150,
-      marginLeft: 0,
-      paddingBottom: 3,
-      height: 30,
-      "& .HvBaseInput-inputBorderContainer": {
-        display: "none",
-        backgroundColor: "none",
-      },
-      "& .HvBaseInput-input": {
-        height: "5px",
-        textAlign: "right",
-        marginLeft: 5,
-        marginRight: 5,
-      },
-      "& .HvBaseInput-root": {
-        "& .HvBaseInput-inputRoot": {
-          height: 29,
-          marginTop: 1,
-        },
-      },
-      "&:hover ": {
-        "& $inputEditIconStyle": {
-          visibility: "visible",
-        },
-      },
-    },
-    modelInputStyleInt: {
-      width: 228,
-    },
-    dropdownListContainerInner: {
-      minWidth: 100,
-      "& .HvDropdownList-listContainer": {
-        padding: 5,
-      },
-    },
-    rightBase: {
-      display: "flex",
-      justifyContent: "flex-end",
-      paddingRight: "1px",
-      height: "32px",
-      alignItems: "center",
-      borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      "&[data-error='true']": {
-        background: theme.hv.palette.semantic.sema9,
-        "& .HvBaseDropdown-header": {
-          backgroundColor: theme.hv.palette.semantic.sema9,
-        },
-      },
-      "&[data-error='false']": {
-        "&:hover": {
-          cursor: "pointer",
-          background: theme.hv.palette.atmosphere.atmo3,
-        },
-      },
-    },
-    rightBaseAggInt: {
-      border: 0,
-      margin: "5px 0",
-      paddingLeft: "10px",
-      "&[data-error='true']": {
-        "& .HvBaseDropdown-header": {
-          backgroundColor: "none",
-        },
-      },
-      "&[data-error='false']": {
-        "&:hover": {
-          cursor: "pointer",
-          background: "none",
-        },
-      },
-    },
-    rightBaseBindingAggInt: {
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      paddingLeft: 0,
-      margin: "5px 0",
-      width: 224,
-      borderRadius: 2,
-      "&[data-error='true']": {
-        "& .HvBaseDropdown-header": {
-          backgroundColor: "none",
-        },
-      },
-      "&[data-error='false']": {
-        "&:hover": {
-          cursor: "pointer",
-          background: "none",
-        },
-      },
-    },
-    inputLinkStyle: {
-      textDecoration: "none",
-      paddingRight: 35,
-      fontSize: "small",
-      textAlign: "right",
-      width: 150,
-      color: theme.hv.palette.accent.acce1
-    },
-    inputInlineEdit: {
-      display: "flex",
-      "& .HvBaseInput-readOnly": {
-        "& .HvBaseInput-inputRootFocused": {
-          boxShadow: "none",
-          outline: "none",
-        },
-      },
-      "& .HvButton-ghostDisabled": {
-        borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      },
-    },
-    warningIcon: {
-      minWidth: 30,
-      display: "revert",
-      height: 32,
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    warningIconAggr: {
-      minWidth: 30,
-      display: "revert",
-      height: 32,
-      borderLeft: "none",
-    },
-    parameterDisplayName: {
-      flex: "auto",
-      paddingLeft: 23,
-      "& .HvTypography-normalText": {
-        width: 170,
-      },
-    },
-    parameterDisplayNameAggre: {
-      flex: "auto",
-      paddingLeft: "20px",
-      width: 140,
-      minWidth: 138,
-      whiteSpace: "nowrap",
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      "& .HvTypography-normalText": {
-        width: "150px",
-      },
-    },
-    parameterDisplaNameInt: {
-      flex: "auto",
-      width: 280,
-      overflow: "hidden",
-      whiteSpace: "nowrap",
-      paddingLeft: 20,
-      textOverflow: "ellipsis",
-    },
-    bindingStyle: {
-      textDecoration: "none",
-      paddingRight: 35,
-      fontSize: "small",
-      textAlign: "right",
-      width: 150
-    },
-    fontItalicStyle: {
-      fontStyle: "italic"
-    },
-    fontAggItalicStyle: {
-      fontStyle: "italic",
-      textAlign: "center",
-      paddingRight: 0,
-      paddingLeft: 56
-    }
-    ,
-    tooltipStyle: {
-      maxHeight: 220,
-      overflow: "auto !important",
-      maxWidth: 450
-    },
-    bindingStyleInt: {
-      width: 230,
-      padding: "8px 5px",
-      height: 34,
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      borderRadius: 2,
-    },
-    tableStyle: {
-      "& .HvBaseInput-root": {
-        "& .HvBaseInput-inputRoot": {
-          height: 31,
-          backgroundColor: theme.hv.palette.semantic.sema7,
-          borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        },
-      },
-    },
-    tooltipStyling: {
-      maxHeight: 250,
-      overflow: "auto",
-      "& .HvTypography-root": {
-        wordBreak: 'break-all'
-      }
-    }
-  }));
-
   const styling = useStyles();
   const appStyles = defaultAppStyles();
   return (
     <>
       {getAccordion()}
-      {showTextModel && (
-        <EditTextModelPopUp
-          setIsDirty={props.setIsDirty}
-          setShowTextModel={setShowTextModel}
-          editInputInfo={editInputInfo}
-          showTextModel={showTextModel}
-          isProjectArchived={props.isProjectArchived}
-          executionStatus={props.executionStatus}
-          handleCancelDialog={handleCancelDialog}
-          updateJson={updateModelJson}
-          type={props.type}
-          updateValue={updateValue}
-          setTempText={setTempText}
-        />
-      )}
-      {openDataBindingDialog && (
-        <DataBindingView
-          nodes={props.nodes}
-          setOpenDataBindingDialog={setOpenDataBindingDialog}
-          workspaceId={props.workspaceId}
-          dataBindingNodes={props.dataBindingNodes}
-          openDataBindingDialog={openDataBindingDialog}
-          unitValue={unitValue}
-          setUnitValue={setUnitValue}
-          title={title}
-          isAggrigator={props.aggregatorPanel}
-          searchParams={props.searchParams}
-          boundDataCallBack={boundDataCallBack}
-          bindingItemData={bindingItemData}
-          sourceNodeName={sourceNodeName}
-          setBindingItemData={setBindingItemData}
-          setSourceNodeName={setSourceNodeName}
-          inputMetaData={props.inputMetaData}
-          isMMT={props.taskId === MMT_TASKID}
-          taskLabel={props?.taskLabel}
-        ></DataBindingView>
-      )}
       {openArrester && (
         <ArresterTable
           workspaceId={props.workspaceId}
@@ -1933,21 +1213,6 @@ function DataModelTable(props) {
           boundValue={props.boundValue}
         />
       )}
-      <EditDataBindingPopup
-        anchorEl={anchorEl}
-        setAnchorEl={setAnchorEl}
-        id="popper"
-        bindingItemData={bindingItemData}
-        setOpenDataBindingDialog={setOpenDataBindingDialog}
-        path={boundedPath}
-        modelData={props.modelData}
-        handleIsDirty={handleIsDirty}
-        inputMetaData={props.inputMetaData}
-        setUnitValue={setUnitValue}
-        onEdit={onEditBindingHandler}
-        onDelete={onDeleteBindingHandler}
-        taskLabel={props?.taskLabel}
-      />
     </>
   );
 }

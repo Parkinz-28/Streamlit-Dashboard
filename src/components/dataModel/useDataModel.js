@@ -8,7 +8,7 @@ import { DESCENDING, ASCENDING, ARROWDOWN, ARROWUP, ALIASES, PARAMETER, NODES, P
 import { dataModelInputTypeEnum } from "core/enums";
 import { updateModelDataJson, getEvaluatedValue, deleteModelDataJson, deleteAlieseJsonData } from "core/utilities/updateBindingDataUtilities";
 import { isVectorSizeValid, resetRowsandColumns } from "core/utilities/vectorValidation";
-import { hasCommaOrSemiColon, getValidationRuleErrors, isDimensionErrorExist } from "core/utilities/dataModelUtilities";
+import { hasCommaOrSemiColon, getValidationRuleErrors, isDimensionErrorExist, objectFilteringAndSorting } from "core/utilities/dataModelUtilities";
 import { checkVector, convertArrayToVector } from "core/utilities/misc";
 import { convertVectorArrayToString, hasAnEntry } from "core/utilities/misc";
 import { setControlPanelStatus, setSaveDraftAggregator } from "pages/workflowManagement/useWorkspaceManagementSlice";
@@ -24,7 +24,7 @@ import { ComplexNumber } from "core/utilities/regex";
 
 const useDataModel = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
-  const { modelData, setdata } = props;
+  const { modelData } = props;
   const [showTextModel, setShowTextModel] = useState(false);
   const [editInputInfo, setEditInputInfo] = useState();
   const [pageErrorNodes, setPageErrorNodes] = useState([]);
@@ -49,6 +49,7 @@ const useDataModel = (props) => {
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const general_inputs = useSelector((store) => store.arresterTableStore.controlPanelData?.input?.general_inputs);
   let currentSharingFilterData = [];
+  const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
 
   useEffect(() => {
     if (!props.hidePopper) {
@@ -223,14 +224,12 @@ const useDataModel = (props) => {
         Object.entries(param).forEach(([key, items]) => {
           if (items.type == PARAMETER) {
             const prop = { ...items?.value };
-            // items.props.forEach((prop, i) => {
             if (prop && prop.hasOwnProperty('value') && prop?.ui_type === 'Textbox') {
               if (isEligibleVectorProperty(prop)) {
                 const validationruleErrors = getValidationRuleErrors(prop, true);
                 passingErrorsToParameters(prop, [ERRORS_MESSAGES['DimensionMismatch'], ...validationruleErrors]);
               }
             }
-            // })
           }
         });
       }
@@ -293,7 +292,6 @@ const useDataModel = (props) => {
     }
     { !props.aggregatorPanel && setPropValue(modelData, path, value) };
     setProcessedJson(processObjectToArray(modelData));
-    setdata(modelData);
   };
 
   const getProperty = (obj, path) => {
@@ -429,7 +427,7 @@ const useDataModel = (props) => {
     props.setHidePopper(true);
     setTitle(item?.displayName);
     const selectedUnitVal = item?.value?.unit_conversion?.targetUnitValue;
-    item?.guiunit?.options.map((val, index) => {
+    item?.guiunit?.options.forEach((val, index) => {
       setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: selectedUnitVal === val && true }]);
     });
     setAnchorEl(event.target.parentElement);
@@ -544,7 +542,7 @@ const useDataModel = (props) => {
       handleDataBinding();
       setTitle(parameter?.displayName);
       const selectedUnitVal = parameter?.guiunit?.value;
-      parameter?.guiunit?.options.map((val, index) => {
+      parameter?.guiunit?.options.forEach((val, index) => {
         setUnitValue(prevValue => [...prevValue, { id: index, label: val, selected: selectedUnitVal === val && true }]);
       });
     }
@@ -651,7 +649,8 @@ const useDataModel = (props) => {
     formulaExpressionValues,
     generateArresterData,
     isLoading,
-    MMT_TASKID
+    MMT_TASKID,
+    InputGroups,
   };
 };
 

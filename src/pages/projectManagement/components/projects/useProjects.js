@@ -44,8 +44,8 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch }
 
   const { data: studiesData } = useQuery(GET_ALL_STUDIES_IN_PROJECT);
 
-  const projectCardDisplay = (data) => {
-    return <ProjectCard projectStatusInfo={projectStatusInfo} data={data} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} />
+  const projectCardDisplay = (data, index) => {
+    return <ProjectCard projectStatusInfo={projectStatusInfo} data={data} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} key= {index} />
   }
 
   return {

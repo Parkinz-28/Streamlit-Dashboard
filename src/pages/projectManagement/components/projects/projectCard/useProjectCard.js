@@ -22,6 +22,7 @@ import {
 import ROUTECONTANT from "core/routeConstants";
 import { getSelectedGroup } from "core/utilities/misc";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { loadProjectDetails } from 'pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice';
 
 const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
@@ -43,8 +44,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const [openEditProject, setOpenEditProject] = useState(false);
   const [getProjectDetails, { refetch }] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
   const [selectedProjectData, setSelectedProjectData] = useState({});
+  const dispatch = useDispatch();
 
-  const dispatch = useDispatch()
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
       {
@@ -86,7 +87,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     if (roles?.projects.length > 0) {
       setProjectRoles(roles?.projects)
     }
-  }, [])
+  }, []);
   const openPanel = (item, data, isPinnedClicked, setIsPinnedClicked) => {
     /**
      *  to get the context menu unique id for popper placement
@@ -264,6 +265,16 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     const selectedFirstStudy = studiesData?.study?.find((e) => (e.study_id === data?.selected_studies[0]))
     const baseURL = `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}`;
     const selectedGroup = getSelectedGroup(label);
+    dispatch(
+      loadProjectDetails({
+        projectId: data?.project_id,
+        groupName: selectedGroup,
+        studyName: selectedFirstStudy?.short_name,
+        projectName: data.project_name,
+        studies: studiesData?.study,
+        projectStatus: data?.status
+      })
+    );
     Navigate({ pathname: `${baseURL}/${selectedGroup}/${selectedFirstStudy?.short_name}` })
   };
 

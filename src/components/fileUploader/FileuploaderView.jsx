@@ -101,9 +101,9 @@ const FileUploaderView = (props) => {
   );
 };
 FileUploaderView.propTypes = {
-  fileNumberLimit: PropTypes.number.isRequired,
-  fileExtensions: PropTypes.array.isRequired,
-  maxFileSize: PropTypes.number.isRequired,
+  fileNumberLimit: PropTypes.number,
+  fileExtensions: PropTypes.array,
+  maxFileSize: PropTypes.number,
 };
 
 FileUploaderView.defaultProps = {

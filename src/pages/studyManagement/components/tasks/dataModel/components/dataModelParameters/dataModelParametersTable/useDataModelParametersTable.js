@@ -53,7 +53,7 @@ const useDataModelParametersTable = (props, classes) => {
             Cell: (cellData) => {
                 return (
                     <>
-                        <HvStack item direction="row" spacing={0} className={classes.rightBase}>
+                        <HvStack item direction="row" className={classes.rightBase}>
                             {cellData.row.original.props.map(prop => {
                                 return (
                                     <div>

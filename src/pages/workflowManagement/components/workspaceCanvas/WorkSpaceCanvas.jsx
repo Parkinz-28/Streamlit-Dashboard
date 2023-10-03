@@ -161,7 +161,6 @@ const WorkSpaceCanvas = (props) => {
   const { t } = useTranslation();
   const wrapperRef = useRef(null);
   useCloseIfOutsideWindow(wrapperRef);
-  const isMcpPublished = props.isPublished;
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );

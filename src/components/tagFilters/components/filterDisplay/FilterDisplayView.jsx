@@ -18,6 +18,7 @@ import {
 } from "core/constants";
 
 import useFilterDisplay from "./useFilterDisplay";
+import { v4 as uuidv4 } from 'uuid';
 
 function FilterDisplayView(props) {
   const { t } = useTranslation();
@@ -132,6 +133,7 @@ function FilterDisplayView(props) {
     onTagClearHandler,
     onTagApplyHandler,
   } = useFilterDisplay(props);
+  const uid = uuidv4();
 
   let tagValues = Object.entries(props.applyFilterData.ProjectTags).map(
     (entry) => {
@@ -180,6 +182,7 @@ function FilterDisplayView(props) {
                   maxContent
                   selectable
                   values={userPlaceHolder}
+                  key = {uid}
                   onChange={(evt) => {
                     filterChangeHandler(evt);
                   }}
@@ -239,6 +242,7 @@ function FilterDisplayView(props) {
                   useSelector
                   selectable
                   values={statePlaceHolder}
+                  key = {uid}
                   onChange={(evt) => {
                     filterChangeHandler(evt);
                   }}
@@ -366,6 +370,7 @@ function FilterDisplayView(props) {
                           useSelector
                           selectable
                           values={tagPlaceHolder}
+                          key = {uid}
                           onChange={(evt) => {
                             filterChangeHandler(evt);
                           }}

@@ -16,7 +16,7 @@ import {
   HvOverflowTooltip,
   HvCheckBox,
 } from "@hitachivantara/uikit-react-core";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
+
 import { ICONS } from "assets/icons/icons";
 import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
 import {
@@ -203,7 +203,6 @@ const useStyles = makeStyles((theme) => ({
 
 const WorkspaceDrawer = (props) => {
   const classes = useStyles();
-  const appStyles = defaultAppStyles();
   const { t } = useTranslation();
   const {
     handleCloseDrawer,
@@ -233,7 +232,7 @@ const WorkspaceDrawer = (props) => {
           <>
             <div className={classes.headerStyle}>
               <div className={classes.headerContent}>
-                <img src={ICONS.COMPUTINGTASK} className={classes.iconStyle} />
+                <img alt='' src={ICONS.COMPUTINGTASK} className={classes.iconStyle} />
                 <HvTypography variant="xxsTitle">
                   {t("TaskDrawer")}
                 </HvTypography>
@@ -289,6 +288,7 @@ const WorkspaceDrawer = (props) => {
                       label={data?.name}
                       headingLevel={3}
                       className={classes.accodionStyle}
+                      key={index}
                       onChange={() => {
                         accordionChange(data?.name)
                       }}
@@ -298,6 +298,7 @@ const WorkspaceDrawer = (props) => {
                         interactive
                         condensed
                         className={classes.listPostion}
+                        key={index}
                       >
                         {data?.tasks?.length !== 0 ? (
                           data?.tasks
@@ -317,12 +318,14 @@ const WorkspaceDrawer = (props) => {
                               } else
                                 return insideData;
                             })
-                            .map((insideData) => (
+                            .map((insideData, index) => (
                               <>
                                 <HvListItem
                                   draggable
+                                  key={index}
                                   startAdornment={
                                     <img
+                                      alt=''
                                       src={
                                         insideData?.task_type === AGGREGATOR[1]
                                           ? ICONS.AGGNODE

@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { LIPL, SIPL, SIPLANDLIPLINITIALSTATE } from "core/constants";
+import { ALIASES, ALIAS_END, ALIAS_START, LIPL, SIPL, SIPLANDLIPLINITIALSTATE } from "core/constants";
 
 const initialState = {
   isFromulaFormDirty: false,
@@ -17,22 +17,13 @@ const initialState = {
   dataLoader: false,
   initialDraftStatus: false,
   displayIcon: false,
+  aliases: {}
 };
 
 export const formulasSlice = createSlice({
   name: "formulasStore",
   initialState,
   reducers: {
-    loadInitialLIPLExpression: (state, action) => {
-      state.expressions[LIPL] = { ...action.payload };
-      state.dataLoader = true;
-    },
-    loadInitialSIPLExpression: (state, action) => {
-      state.expressions[SIPL] = { ...action.payload };
-    },
-    loadInitialVariables: (state, action) => {
-      state.variables = [...action.payload];
-    },
     loadMasterVariables: (state, action) => {
       state.masterVariables = [...action.payload];
     },
@@ -105,9 +96,6 @@ export const formulasSlice = createSlice({
       const { key, errorMessage } = action.payload;
       state.expressions[key].errors = errorMessage;
     },
-    updateInitialDraftStatus: (state, action) => {
-      state.initialDraftStatus = action.payload
-    },
     resetFormulas: (state) => {
       state.variables = [];
       state.expressions = {
@@ -120,6 +108,27 @@ export const formulasSlice = createSlice({
       state.expressions[SIPL].value = null;
       state.expressions[LIPL].errors = null;
       state.expressions[LIPL].value = null;
+    },
+    updateFormulaMetaData: (state, action) => {
+      const { key, value } = action.payload
+      state.aliases = {
+        ...state.aliases,
+        [key] : value
+      }
+    },
+    loadInitialValues: (state, action) => {
+      const { Variables, SIPL, LIPL, initialDraftStatus, aliases } = action.payload;
+      state.variables = [...Variables];
+      state.expressions.LIPL = { ...LIPL };
+      state.expressions.SIPL = { ...SIPL };
+      state.dataLoader = true;
+      state.aliases = aliases;
+      state.initialDraftStatus = initialDraftStatus;
+      state.isFromulaFormDirty = false;
+    },
+    deleteFormulaBindingAlias: (state, action) => {
+      const aliasKey = action.payload.replace(ALIAS_START,"").replace(ALIAS_END,"");
+      delete state.aliases[aliasKey];
     }
   },
 });
@@ -144,7 +153,11 @@ export const {
   updateExpressionNameError,
   updateInitialDraftStatus,
   resetSiplLiplValues,
-  updatedAutoBindingVariables
+  updatedAutoBindingVariables,
+  updateInitialAliases,
+  updateFormulaMetaData,
+  loadInitialValues,
+  deleteFormulaBindingAlias
 } = formulasSlice.actions;
 
 export default formulasSlice.reducer;

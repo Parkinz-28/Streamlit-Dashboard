@@ -99,7 +99,7 @@ const useVectorGenerator = (props) => {
                 }
             }
             props.setInputMetaData(updatedInputMetaData);
-            props.setVectorResults(generatedVectorValues);
+            props.setVectorResults(generatedVectorValues, updatedInputMetaData);
             props.handleShowHideVectorGenerator(false);
             if (isFormDirty && (generatedVectorValues.length || props.executionStatus === taskExecutionStatus.Draft)) {
                 handleIsDirty();
@@ -144,7 +144,7 @@ const useVectorGenerator = (props) => {
             setVectorGeneratorSource((prevState) => {
                 return {
                     ...prevState,
-                    [firstParameter.label]: {
+                    [firstParameter?.label]: {
                         values: [""],
                         order: orderNumbers.length === 0 ? 1 : +Math.max(...orderNumbers) + 1,
                         ...groupAndParameterNames
@@ -440,7 +440,7 @@ const useVectorGenerator = (props) => {
             }
         }
         props.setInputMetaData(updatedInputMetaData);
-        props.setVectorResults(generatedVectorValues);
+        props.setVectorResults(generatedVectorValues, updatedInputMetaData);
         props.handleShowHideVectorGenerator(false);
         setIsFormDirty(false);
         workSpaceSliceInfo.getEdgesFromStorage()

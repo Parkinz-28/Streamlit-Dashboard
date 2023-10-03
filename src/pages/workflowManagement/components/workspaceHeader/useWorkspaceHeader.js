@@ -20,6 +20,7 @@ const useWorkspaceHeader = (props) => {
   const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
   const stages = [];
   const [openDeleteVersionConfirmationPopup,setOpenDeleteVersionConfirmationPopup] = useState(false);
+  const [openSaveTemplatePopup,setOpenSaveTemplatePopup] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [deleteVersion] = useMutation(DELETE_VERSION,{
     fetchPolicy: 'no-cache'
@@ -182,6 +183,18 @@ const useWorkspaceHeader = (props) => {
     }
   };
 
-  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName, handleVersionCreation, workSpaceSliceInfo, handleVersionChange, onClickDeleteVersion, openDeleteVersionConfirmationPopup, setOpenDeleteVersionConfirmationPopup, handleDeleteVersion };
+  const onCanvasMenuOptionClick = (selectedOption) => {
+    switch(selectedOption?.name){
+      case "SAVE_TEMPLATE": setOpenSaveTemplatePopup(true);
+        break;
+      case "DELETE_VERSION": setOpenDeleteVersionConfirmationPopup(true);
+        break;
+    }
+  }
+
+  const onNewTemplatePopupClose = () => {
+    setOpenSaveTemplatePopup(false);
+  }
+  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName, handleVersionCreation, workSpaceSliceInfo, handleVersionChange, onClickDeleteVersion, openDeleteVersionConfirmationPopup, setOpenDeleteVersionConfirmationPopup, handleDeleteVersion,onCanvasMenuOptionClick, openSaveTemplatePopup, onNewTemplatePopupClose};
 }
 export default useWorkspaceHeader;

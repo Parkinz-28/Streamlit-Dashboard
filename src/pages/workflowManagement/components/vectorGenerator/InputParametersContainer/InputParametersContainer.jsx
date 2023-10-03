@@ -176,7 +176,7 @@ const InputParametersContainer = (props) => {
                 props.onRemoveParameter(parameterName);
               }}
             >
-              <CloseXS iconSize="s"></CloseXS>
+              <CloseXS iconSize="S"></CloseXS>
             </HvButton>
           </div>
         </div>

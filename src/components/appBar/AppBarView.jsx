@@ -117,12 +117,7 @@ const AppBarView = () => {
         {window.location.pathname !== ERROR_CODE_NO_ACCESS ? (
           <HvButton
             id="gridStarHomeBtn"
-            className={[
-              classes.homeWrapper,
-              isWorkspacePage
-                ? classes.homeIconsHover
-                : classes.homeWrapperBackground,
-            ]}
+            className={`${classes.homeWrapper} ${isWorkspacePage ? classes.homeIconsHover : classes.homeWrapperBackground}`}
             icon
             onClick={onHome}
           >
@@ -158,7 +153,7 @@ const AppBarView = () => {
             icon
             onClick={onStudy}
             disabled
-            className={[classes.disabledStudy, appStyles.hidingDom]}
+            className={`${classes.disabledStudy} ${appStyles.hidingDom}`}
           >
             <HvBadge icon={<StudyLogo />} />
           </HvButton>

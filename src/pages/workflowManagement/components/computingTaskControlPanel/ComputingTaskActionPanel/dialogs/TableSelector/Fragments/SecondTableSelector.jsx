@@ -19,9 +19,9 @@ import {
   HvTableHead,
   HvTableHeader,
   useHvTableSticky,
-  HvWarningText,
   HvTooltip,
   HvLoading,
+  HvWarningText,
 } from "@hitachivantara/uikit-react-core";
 
 import {
@@ -30,7 +30,6 @@ import {
 } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useArresterTable from "../useArresterTable";
 import { ICONS } from "assets/icons/icons";
-import { checkEmptyval } from "../CurrentSharing/CurrentSharingUtils";
 import { ENERGYFACTOR } from "core/constants";
 import { ORIGINAL, CELL, ENERGYCOL, AC_DC_ARRESTOR_GROUP_IDS, AC_ARRESTER_PARAMS, DC_ARRESTER_PARAMS } from "core/constants.js"; 
 
@@ -269,9 +268,9 @@ const SecondTableSelector = (props) => {
   const [headerValues, setHeaderValues] = useState();
   const {
     updateValueForCurrentSharingParam,
-    validationCheckCurrentParams,
     onGenerateClick,
-    isLoading
+    isLoading,
+    validationCheckCurrentParams
   } = useArresterTable();
   const [checkedIndex, setCheckedIndex] = useState(null);
   const [urefmin, setUrefMin] = useState();
@@ -528,8 +527,6 @@ const SecondTableSelector = (props) => {
             props.handleCurrentSharing();
           }}
           disabled={
-            checkEmptyval(currentSharingParam) ||
-            insertValueToggle ||
             props.isProjectArchived
           }
         >
