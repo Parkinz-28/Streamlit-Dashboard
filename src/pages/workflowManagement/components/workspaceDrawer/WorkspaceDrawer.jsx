@@ -20,8 +20,6 @@ import {
 import { ICONS } from "assets/icons/icons";
 import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
 import {
-  MAX_TASK_DESCRIPTION_LENGTH,
-  MAX_TASK_NAME,
   AGGREGATOR,
   INTEGRATOR,
 } from "core/constants";
@@ -129,19 +127,6 @@ const useStyles = makeStyles((theme) => ({
     overflow: "hidden",
     display: "-webkit-box",
     WebkitLineClamp: 2,
-    WebkitBoxOrient: "vertical",
-    paddingRight: 5,
-    whiteSpace: "pre-wrap"
-  },
-  descriptionStyleSingleLine: {
-    WebkitLineClamp: 2,
-    textOverflow: "ellipsis",
-    whiteSpace: "pre-wrap"
-  },
-  descriptionStyleDoubleLine: {
-    overflow: "hidden",
-    display: "-webkit-box",
-    WebkitLineClamp: 1,
     WebkitBoxOrient: "vertical",
     paddingRight: 5,
     whiteSpace: "pre-wrap"
