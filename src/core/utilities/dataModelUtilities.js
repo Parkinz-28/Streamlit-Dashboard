@@ -168,12 +168,12 @@ export const isValidComplexNumber = (inputString, isVectorValidationRequired = f
   }
 
   const trimmedInput = inputString ? inputString.toString().trim().replace(/['"]+/g, '') : '';
-  const complexRegex = /^(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i]$/
+  const complexRegex = /^([-+]?\d*\.?\d+)[-+]?\d*\.?\d*i$/;
   /**
    * if condition for checking MCT to should be removed in future and handled in datamodel
    * Bug ids #28117 & #28134
    */
-  return complexRegex.test(trimmedInput) || isFloatNumber(trimmedInput, isVectorValidationRequired)
+  return complexRegex.test(trimmedInput);
 }
 
 /**
@@ -245,9 +245,14 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValid
           * if condition for checking MCT to should be removed in future and handled in datamodel
           * Bug ids #28117 & #28134
           */
-          if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && !isFloatNumber(entry, isVectorValidationRequired) && isValidEntry) {
+          if(isComplexAllowed){
+            if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed)  && isValidEntry) {
+              isValidEntry = false;
+              break;
+            }
+          }else if(entry.length > 0 && !isFloatNumber(entry, isVectorValidationRequired) && isValidEntry ){
             isValidEntry = false;
-            break;
+              break;
           }
         }
       }
