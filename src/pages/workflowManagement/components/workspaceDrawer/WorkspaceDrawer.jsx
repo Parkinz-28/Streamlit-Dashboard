@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React from 'react';
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Close, Info } from "@hitachivantara/uikit-react-icons";
@@ -15,10 +15,7 @@ import {
   HvTooltip,
   HvOverflowTooltip,
   HvCheckBox,
-  HvGrid,
-  HvCard,
 } from "@hitachivantara/uikit-react-core";
-
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { ICONS } from "assets/icons/icons";
 import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
@@ -118,12 +115,10 @@ const useStyles = makeStyles((theme) => ({
     overflow: "auto",
   },
   descriptionListStyle: {
-    display: "flex",
     lineHeight: 16,
     height: 16,
-    // width: "100%",
-    whiteSpace: "initial",
-    //textOverflow: "ellipsis",
+    width: "100%",
+    whiteSpace: "initial"
   },
   iconStyle: {
     marginRight: "5px",
@@ -131,25 +126,25 @@ const useStyles = makeStyles((theme) => ({
     paddingTop: "8px",
   },
   descriptionStyle: {
-    //maxLines: 3,
-    //lineClamp: 2,
-    //position: "relative",
-    display: "-webkit-box !important",
-    WebkitLineClamp: "2 !important",
-    // whiteSpace: "normal",
-    WebkitBoxOrient: "vertical !important",
-    textWrap: "wrap"
-    // maxHeight: "2.5em",
-    // lineHeight: "1.5em",
-
-    //flex: "1 1 auto"
-    // wordBreak: "break-all",
-    // whiteSpace: "nowrap",
-    // overflow: "hidden",
-    // textOverflow: "ellipsis",
-    // width: "100%",
-    //lineClamp: 2,
-    // position: "contents"
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: "vertical",
+    paddingRight: 5,
+    whiteSpace: "pre-wrap"
+  },
+  descriptionStyleSingleLine: {
+    WebkitLineClamp: 2,
+    textOverflow: "ellipsis",
+    whiteSpace: "pre-wrap"
+  },
+  descriptionStyleDoubleLine: {
+    overflow: "hidden",
+    display: "-webkit-box",
+    WebkitLineClamp: 1,
+    WebkitBoxOrient: "vertical",
+    paddingRight: 5,
+    whiteSpace: "pre-wrap"
   },
   disableNode: {
     cursor: "none",
@@ -210,13 +205,6 @@ const WorkspaceDrawer = (props) => {
   const classes = useStyles();
   const appStyles = defaultAppStyles();
   const { t } = useTranslation();
-  const [isOverflowed, setIsOverflow] = useState(false);
-  const textElementRef = useRef();
-  useEffect(() => {
-    console.log(textElementRef?.current?.scrollWidth)
-    //setIsOverflow(textElementRef.current.scrollWidth > textElementRef.current.clientWidth);
-  }, [textElementRef]);
-
   const {
     handleCloseDrawer,
     resourceData,
@@ -265,7 +253,7 @@ const WorkspaceDrawer = (props) => {
               </HvTooltip>
             </div>
             {/* Hiding the search box and it
-            it will used in feature. 
+            it will used in feature.
              <HvInput
               className={appStyles.inputDefaultStyle}
               type="search"
@@ -386,14 +374,12 @@ const WorkspaceDrawer = (props) => {
                                   {insideData.description !== "" && (
 
                                     <div
-                                      //  className={classes.descriptionListStyle}
-                                      style={{ position: "relative", display: "flex" }}
+                                      className={classes.descriptionListStyle}
                                       onMouseMove={() =>
                                         setTooltipVisibility(true)
                                       }
                                     >
-                                      {/* <HvTooltip
-                                        // disableHoverListener={!isOverflowed}
+                                      <HvTooltip
                                         placement="bottom-start"
                                         title={
                                           tooltipVisibility &&
@@ -403,28 +389,15 @@ const WorkspaceDrawer = (props) => {
                                             </HvTypography>
                                           )
                                         }
-                                      > */}
-
-                                      <HvTypography
-                                        variant="vizText"
-                                        component="div"
-                                        // ref={textElementRef}
-                                        // className={classes.descriptionStyle}
-                                        style={{
-                                          display: "grid",
-
-
-                                        }}
                                       >
-
-                                        <HvOverflowTooltip placement="top" className={classes.descriptionStyle}
-                                          data={insideData?.description}
-                                        />
-
-                                      </HvTypography>
-                                      {/* </HvTooltip> */}
+                                        <HvTypography
+                                          variant="vizText"
+                                          className={classes.descriptionStyle}
+                                        >
+                                          {insideData.description}
+                                        </HvTypography>
+                                      </HvTooltip>
                                     </div>
-
                                   )}
                                 </HvListItem>
                               </>
