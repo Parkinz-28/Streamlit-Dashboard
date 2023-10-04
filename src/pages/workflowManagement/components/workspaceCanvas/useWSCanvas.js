@@ -73,7 +73,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
 import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace } from "./store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace,confirmtionModalPopup } from "./store/workspaceSlice";
 
 
 const nodeTypes = {
@@ -111,6 +111,8 @@ const useWSCanvas = (props) => {
     const [isPublished, setIsPublished] = useState(false);
     const isPublishClicked = workSpaceSliceInfo.isPublished;
     const [selectedStudies, setSelectedStudies] = useState();
+    const [newNodesFromResponse, setNewNodesFromResponse] = useState(false);
+
     const setWorkSpaceState = (state) => {
         dispatch(setWorkSpaceStatus(state));
     }
@@ -330,6 +332,7 @@ const useWSCanvas = (props) => {
                                 ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
                                 : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
                         }
+                        setNewNodesFromResponse(false)
                     });
         }
     }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies]);
@@ -614,6 +617,7 @@ const useWSCanvas = (props) => {
                 dispatch(saveEdgesInStorage(saveEdgesToSessionStorage));
                 dispatch(getEdgesFromStorage(getEdgesArrayFromStorage));
                 dispatch(setInitialNodesData(currentWorkspace?.workspace_jsonb?.nodes))
+                dispatch(confirmtionModalPopup(setConfirmationModalTrue))
             });
 
             setnextNodeId(allTaskNodes.nextNodeId);
@@ -1194,24 +1198,24 @@ const useWSCanvas = (props) => {
             },
         })
             .then((res) => {
-                //setting nodes again to remove copidFrom from the existing nodes on canvas
-
-                let newNodeData =
-                    res?.data?.fun_insert_task_instance[0]?.workspace_jsonb?.nodes;
-                const newData = newNodeData.map((element) => ({
-                    ...element,
-                    data: {
-                        ...element.data,
-                        textNodeHandler,
-                        setTaskNodeText,
-                        setTaskNodeId,
-                        setTaskNodeStatus,
-                        setSaveButton: setWorkSpaceState,
-                    },
-                }));
-                reactFlowInstance.setNodes(newData);
                 displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
                 setWorkSpaceState(true);
+                if (newNodesFromResponse === false) {
+                    let newNodeData =
+                        res?.data?.fun_insert_task_instance[0]?.workspace_jsonb?.nodes;
+                    const newData = newNodeData.map((element) => ({
+                        ...element,
+                        data: {
+                            ...element.data,
+                            textNodeHandler,
+                            setTaskNodeText,
+                            setTaskNodeId,
+                            setTaskNodeStatus,
+                            setSaveButton: setWorkSpaceState,
+                        },
+                    }));
+                    reactFlowInstance.setNodes(newData)
+                }
                 if (!onSuccess) return;
                 onSuccess();
             })
@@ -1739,10 +1743,12 @@ const useWSCanvas = (props) => {
         setTimeout(() => {
             undoUnsavedBindingConnections();
         }, 100)
+        setAggregatorPanel(false)
     };
 
     // handle cancel confirmation Dialog Close and refetch the workspace details
     const confirmationDialogClose = () => {
+        setNewNodesFromResponse(false)
         setConfirmationDialog(false);
         dispatch(setProjectIconClick(false));
         resetDefaults();
@@ -2187,6 +2193,8 @@ const useWSCanvas = (props) => {
         closAggregatorPanel,
         openIntregtorDrawer,
         onNodeDragStart,
+        setNewNodesFromResponse,
+        setTaskNodeStatus,
 
         //management exports
         propsisProjectArchived,

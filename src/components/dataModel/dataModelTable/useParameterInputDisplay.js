@@ -61,6 +61,9 @@ const useParameterInputDisplay = (props) => {
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
   );
+  const workSpaceSliceInfo = useSelector(
+    (state) => state.workspaceStore
+)
   const defaultValueDetails = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode.Input.default_Value
@@ -264,9 +267,14 @@ const useParameterInputDisplay = (props) => {
   };
 
   const handleBindNavigation = (e, item) => {
-    setSearchParams({});
-    const selectedNodeData = sourceNodePathName(item);
-    setSearchParams({ expand: selectedNodeData?.data?.label?.toLowerCase() });
+    let isDirty = workSpaceSliceInfo?.canvas?.selectedNode?.Input.IsInputDirty
+    if(isDirty){
+      workSpaceSliceInfo?.confirmtionModalPopup()
+    }else{
+      setSearchParams({});
+      const selectedNodeData = sourceNodePathName(item);
+      setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase()});
+    }
   };
 
   //control panel navigation
