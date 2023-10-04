@@ -1,0 +1,115 @@
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { useMsal } from "@azure/msal-react";
+import { getToken } from "core/services/authService/authService";
+import { sasApiRequest } from "core/services/authService/authConfig";
+import { getExportCanvasToCSV } from "core/services/executionService/exportToCsvRequest";
+import { getTimeandDate } from "core/utilities/dateFormatUtilities";
+import { useLazyQuery } from "@apollo/client";
+import { GETNODENAME } from "core/services/dataService/workSpace/queries";
+import { useParams } from "react-router-dom";
+import { UNINITIALISED } from "core/constants";
+
+const useExportCanvas = (props) => {
+    const [isLoading, setIsLoading] = useState(false);
+    const [isCheckAll, setIsCheckAll] = useState(false);
+    const [selectedItems, setSelectedItems] = useState([])
+    const workspaceId = useSelector((store) => store.workSpaceSaveInfo.workSpaceId);
+    const { instance } = useMsal();
+    const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+    const { urlProjectId } = useParams();
+
+    const [getNodeDetails , { data: nodeName, loading: nodesLoading }] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' })
+    const closeExportCanvas = () => {
+        props.closeDialog();
+    }
+
+    useEffect(() => {
+        getNodeDetails({
+            variables: { "workspaceId": workspaceId, "projectId": urlProjectId }
+        })
+    }, [workspaceId, urlProjectId, props.stage, props.studyID])
+
+    const handleCheckboxClick = (e, val) => {
+        const updatedSelectedItems = [...selectedItems];
+        const index = updatedSelectedItems.map(item => item.taskInstanceId).indexOf(val.task_instance_id);
+        if(index === -1) {
+            updatedSelectedItems.push({taskInstanceId: val.task_instance_id, taskInstanceName: val.node_name, taskId: val.task_id}) //if not selected
+        }
+        else {
+            updatedSelectedItems.splice(index, 1) //if already selected
+        }
+        setSelectedItems(updatedSelectedItems);
+        setIsCheckAll(updatedSelectedItems.length === nodeName?.fn_get_saved_nodes_details.length)
+    }
+
+    const onExportClick = () => {
+        const projectName = nodeName?.project?.map(projName => projName?.project_name).join('')
+        if(selectedItems.length === 0) {
+            setIsLoading(false);
+        } 
+        else {
+        let payload = {
+          workspaceId: workspaceId,
+          projectName: projectName,
+          studyId: props.studyID,
+          version: workSpaceSliceInfo?.majorVersion.toString(),
+          taskInstanceInfo: selectedItems
+        }
+        setIsLoading(true);
+        getToken(instance, sasApiRequest).then((data) => {
+            let token = data?.accessToken;
+            getExportCanvasToCSV(token, payload)
+            .then((response) => {
+                if(response?.data){
+                    const blob = new Blob([response.data], { type: "application/octet-stream" });
+                    const link = document.createElement("a");
+                    const url = URL.createObjectURL(blob);
+                    link.setAttribute("href", url);
+                    link.setAttribute("download", `${projectName}_${getTimeandDate()}.xlsx`);
+                    link.style.visibility = "hidden";
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setIsLoading(false);
+                }
+            }).catch((error) => {
+                setIsLoading(false);
+            });
+        });
+    }
+    }
+
+    const handleSelectAll = () => {
+        setIsCheckAll(!isCheckAll);
+        if(!isCheckAll) {
+            //select all items
+            setSelectedItems(
+              nodeName?.fn_get_saved_nodes_details?.filter(item => item.execution_status !== UNINITIALISED).map((item) => {
+                return {
+                  taskInstanceId: item.task_instance_id,
+                  taskInstanceName: item.node_name,
+                  taskId: item.task_id
+                };
+              })
+            );
+        }
+        else {
+            setSelectedItems([]); //deselect
+        }
+    }
+
+    return {
+        closeExportCanvas,
+        handleCheckboxClick,
+        isLoading,
+        onExportClick,
+        isCheckAll,
+        handleSelectAll,
+        selectedItems,
+        nodeName,
+        nodesLoading
+    }
+}
+
+export default useExportCanvas;

@@ -7,7 +7,7 @@ import {
   HvTypography,
   HvDropDownMenu
 } from "@hitachivantara/uikit-react-core";
-import { CompletedStep, Add, Delete, Save } from "@hitachivantara/uikit-react-icons";
+import { CompletedStep, Add, Delete, Save, DocExcel } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 
@@ -17,6 +17,7 @@ import { ICONS } from "assets/icons/icons.js";
 import { CURRENT, OUTDATED } from "core/constants.js";
 import PredefinedTemplatesPopup from "components/predefinedTemplates/PredefinedTemplates";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import ExportCanvas from './dialog/ExportCanvas';
 import SaveTemplatePopup from 'components/saveTemplates/SaveTemplatePopup';
 
 const useStyles = makeStyles((theme) => ({
@@ -111,7 +112,7 @@ const useStyles = makeStyles((theme) => ({
     color: theme.hv.palette.semantic.sema1
   },
   deleteIcon:{
-    width: "10rem",
+    width: "11rem",
     "& .HvListItem-disabled":{
       color: theme.hv.palette.atmosphere.atmo5,
       "& .HvTypography-selectedNavText ":{
@@ -150,7 +151,10 @@ const WorkspaceHeaderView = (props) => {
     handleDeleteVersion,
     onCanvasMenuOptionClick,
     openSaveTemplatePopup,
-    onNewTemplatePopupClose
+    onNewTemplatePopupClose,
+    openExportCanvasPopup, 
+    setOpenExportCanvasPopup,
+    closeExporCanvasWindow
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
@@ -161,6 +165,25 @@ const WorkspaceHeaderView = (props) => {
     </div>
     )
   };
+
+  const dropdownList = [
+      {
+        label:<HvTypography>{t("SaveTemplate")}</HvTypography>, 
+        icon:<img src={ICONS.SAVETEMPLATE} style={{width:32,height:32}}></img>, 
+        name:"SAVE_TEMPLATE" 
+      },
+      {
+        label:<HvTypography variant='selectedNavText' className={classes.deleteVersionTextStyle}>{t("DeleteVersion")}</HvTypography>, 
+        icon:<Delete semantic="sema4" />, 
+        disabled:workSpaceSliceInfo?.allVersions.length === 1 || workSpaceSliceInfo?.isCurrentVersionPublished,
+        name:"DELETE_VERSION"
+      },
+      {
+        label: t("ExportCanvas"), 
+        icon:<DocExcel semantic="acce1" />,
+        name: "ExportCanvas" 
+      }
+  ]
 
   return (
     <>
@@ -217,8 +240,8 @@ const WorkspaceHeaderView = (props) => {
           id="version"
           className={
             props.isProjectArchived
-            ? `${classes.workspaceSave} ${classes.versionDropRootList}`
-            : classes.versionDropRootList
+              ? `${classes.workspaceSave} ${classes.versionDropRootList}`
+              : classes.versionDropRootList
           }
           classes={{
             dropdownListContainer: classes.dropdownListContainer,
@@ -227,7 +250,12 @@ const WorkspaceHeaderView = (props) => {
           onChange={handleVersionChange}
           values={workSpaceSliceInfo?.allVersions?.map((data) => {
             return {
-              label: <VersionControlIcon Status={data?.current_status} Label={`Version ${data.display_name}`} />,
+              label: (
+                <VersionControlIcon
+                  Status={data?.current_status}
+                  Label={`Version ${data.display_name}`}
+                />
+              ),
               version: data.version_num,
               selected: workSpaceSliceInfo?.majorVersion === data.version_num,
             };
@@ -237,35 +265,24 @@ const WorkspaceHeaderView = (props) => {
         {!props.isProjectArchived && (
           <>
             <HvButton
-            id="new-version-btn"
-            startIcon={<Add />}
-            variant="secondaryGhost"
-            onClick={handleVersionCreation}
-          >
-            {t("newVersion")}
-          </HvButton>
-          <HvDropDownMenu 
-            dataList={[
-              {
-                label:<HvTypography>{t("SaveTemplate")}</HvTypography>, 
-                icon:<img src={ICONS.SAVETEMPLATE} style={{width:32,height:32}}></img>, 
-                name:"SAVE_TEMPLATE"
-              },
-              {
-                label:<HvTypography variant='selectedNavText' className={classes.deleteVersionTextStyle}>{t("DeleteVersion")}</HvTypography>, 
-                icon:<Delete semantic="sema4" />, 
-                disabled:workSpaceSliceInfo?.allVersions.length === 1 || workSpaceSliceInfo?.isCurrentVersionPublished,
-                name:"DELETE_VERSION"
-              }
-            ]}
-            classes={{menuList:classes.deleteIcon}}
-            onClick={(e,item) => onCanvasMenuOptionClick(item)}
-            disablePortal={true}
-            keepOpened={false}
-            onContainerCreation={()=>{}}
-
-          >
-          </HvDropDownMenu>
+              id="new-version-btn"
+              startIcon={<Add />}
+              variant="secondaryGhost"
+              onClick={handleVersionCreation}
+            >
+              {t("newVersion")}
+            </HvButton>
+            <HvDropDownMenu
+              dataList={dropdownList}
+              classes={{
+                menuList: classes.deleteIcon,
+                container: classes.dropDownMenu,
+              }}
+              onClick={(e, item) => onCanvasMenuOptionClick(item)}
+              disablePortal={true}
+              keepOpened={false}
+              onContainerCreation={() => {}}
+            ></HvDropDownMenu>
           </>
         )}
       </HvContainer>
@@ -276,22 +293,30 @@ const WorkspaceHeaderView = (props) => {
           isAggregatorPanelOpen={props.isAggregatorPanelOpen}
         />
       }
-      {openDeleteVersionConfirmationPopup &&
-       <ConfirmationDialogView
+      {openDeleteVersionConfirmationPopup && (
+        <ConfirmationDialogView
           defaultButton={true}
           onConfirmation={handleDeleteVersion}
           confirmationMsg={openDeleteVersionConfirmationPopup}
           setConfirmationMsg={setOpenDeleteVersionConfirmationPopup}
           messageId={t("DeleteVersionConfirmationMessage")}
         />
-      }
-      {openSaveTemplatePopup &&
+      )}
+      {openSaveTemplatePopup && (
         <SaveTemplatePopup
-          open = {openSaveTemplatePopup}
-          onNewTemplatePopupClose = {onNewTemplatePopupClose}
+          open={openSaveTemplatePopup}
+          onNewTemplatePopupClose={onNewTemplatePopupClose}
         />
-      }
+      )}
       <PredefinedTemplatesPopup></PredefinedTemplatesPopup>
+      {openExportCanvasPopup && props.saveButton && (
+        <ExportCanvas
+          openDialog={openExportCanvasPopup}
+          closeDialog={closeExporCanvasWindow}
+          studyID={props.studyId}
+          stages={props.stage}
+        />
+      )}
     </>
   );
 };
