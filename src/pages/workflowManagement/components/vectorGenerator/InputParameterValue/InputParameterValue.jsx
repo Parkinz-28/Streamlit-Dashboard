@@ -62,7 +62,8 @@ const useStyles = makeStyles((theme) => ({
         height: 34,
         marginTop: -1,
         border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
-        width: "50%"
+        width: "50%",
+        borderLeft: "transparent"
       },
     },
     "&:hover ": {
@@ -71,8 +72,8 @@ const useStyles = makeStyles((theme) => ({
       },
     },
   },
-  modelInputFontStyle:{
-    fontStyle : "italic"
+  modelInputFontStyle: {
+    fontStyle: "italic"
   }
 }));
 
@@ -147,9 +148,8 @@ const InputParameterValue = (props) => {
                   ? theme.hv.palette.accent.acce3
                   : "",
                 width: 90,
-                background: `${
-                  isBinding ? theme.hv.palette.semantic.sema7 : ""
-                }`,
+                background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""
+                  }`,
               }}
               value={displayValue}
               className={`${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
@@ -159,42 +159,42 @@ const InputParameterValue = (props) => {
           ) : (
             <HvInput
               id="vector-input"
-                autoFocus={isLastInput && !hasValue}
-                style={{
-                  borderColor: parameterValuseErrors?.[parameterName]?.includes(
-                    index
-                  )
-                    ? theme.hv.palette.accent.acce3
-                    : "",
-                  width: 90,
-                  background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""
-                    }`,
-                }}
-                value={displayValue}
-                className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
-                disableClear={true}
+              autoFocus={isLastInput && !hasValue}
+              style={{
+                borderColor: parameterValuseErrors?.[parameterName]?.includes(
+                  index
+                )
+                  ? theme.hv.palette.accent.acce3
+                  : "",
+                width: 90,
+                background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""
+                  }`,
+              }}
+              value={displayValue}
+              className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
+              disableClear={true}
               readOnly={isBinding}
-                onChange={(evt) =>
-                  props.onParameterInputValueChange(evt, parameterName, index)
-                }
-                onBlur={(evt) =>
-                  props.onParameterInputValueChange(
-                    evt,
-                    parameterName,
-                    index,
-                    BLUR
-                  )
-                }
-                endAdornment={
-                  !hasOnlyOneInput && (
-                    <Close
-                      className={`${classes.inputRemoveIconStyle}`}
-                      onClick={() => {
-                        props.onRemoveParameterInput(parameterName, index);
-                      }}
-                    />
-                  )
-                }
+              onChange={(evt) =>
+                props.onParameterInputValueChange(evt, parameterName, index)
+              }
+              onBlur={(evt) =>
+                props.onParameterInputValueChange(
+                  evt,
+                  parameterName,
+                  index,
+                  BLUR
+                )
+              }
+              endAdornment={
+                !hasOnlyOneInput && (
+                  <Close
+                    className={`${classes.inputRemoveIconStyle}`}
+                    onClick={() => {
+                      props.onRemoveParameterInput(parameterName, index);
+                    }}
+                  />
+                )
+              }
             ></HvInput>
           )}
         </div>
