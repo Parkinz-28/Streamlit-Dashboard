@@ -72,8 +72,8 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
     from "core/services/dataService/workSpace/queries.js";
 import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
-import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace,confirmtionModalPopup } from "./store/workspaceSlice";
+import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup } from "./store/workspaceSlice";
 
 
 const nodeTypes = {
@@ -179,7 +179,7 @@ const useWSCanvas = (props) => {
     const popperId = openPopper ? SIMPLE_POPPER : undefined;
     const { t } = useTranslation();
     const dispatch = useDispatch();
-    
+
 
     const [contextEvent, setContextEvent] = useState();
     const [isSelectedNode, setIsSelectedNode] = useState("");
@@ -282,15 +282,15 @@ const useWSCanvas = (props) => {
                             );
                             dispatch(
                                 setWorkSpaceData({
-                                  Nodes: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes,
-                                  Edges: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.edges,
-                                  stageName: stage.toUpperCase(),
-                                  study_id: studyId,
-                                  viewport: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.viewport,
-                                  workspaceId: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.workspaceId,
-                                  nextNodeId: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nextNodeId,
+                                    Nodes: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes,
+                                    Edges: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.edges,
+                                    stageName: stage.toUpperCase(),
+                                    study_id: studyId,
+                                    viewport: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.viewport,
+                                    workspaceId: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.workspaceId,
+                                    nextNodeId: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nextNodeId,
                                 })
-                              );
+                            );
                             setCurrentWorkspace((prevItems) => {
                                 let newItems = { ...prevItems };
                                 res?.data?.get_specific_or_latest_workspace_version &&
@@ -320,6 +320,8 @@ const useWSCanvas = (props) => {
                             };
                         }
                         if (res?.data?.allversions?.length === 0) {
+                            dispatch(displayTemplates(true));
+                            dispatch(cancelTemplate(false));
                             dispatch(setMajorVersion(1));
                             dispatch(setAllVersions([{ version_num: '1', display_name: '1' }]));
                         }
@@ -816,7 +818,7 @@ const useWSCanvas = (props) => {
             })
         );
     };
-    
+
     const handleOpenDrawer = () => {
         if (isDirty === true) {
             setConfirmationModalTrue();
