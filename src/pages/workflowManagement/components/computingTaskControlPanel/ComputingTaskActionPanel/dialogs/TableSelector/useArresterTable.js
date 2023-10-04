@@ -269,7 +269,7 @@ const useArresterTable = (props) => {
     setBindingItemData(item);
   };
 
-  const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName) => {
+  const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName, origin) => {
     let pathWithOutNodeLabel = "";
     if (taskName !== "" && taskName !== undefined) {
       let taskIndex = path.indexOf(taskName);
@@ -304,11 +304,12 @@ const useArresterTable = (props) => {
       "isBinding": true,
       "path": path
     }
+    
     const aliasesData = {
       sourceNodeId: parseInt(sourceNodeId),
       path: pathWithOutNodeLabel,
       sourceValue: sourceParamValue,
-      origin: "output",
+      origin: origin,
       sourceUnit: sourceParamUnitValue,
     };
     const [paramkey, paramValue] = Object.entries(arrestInputJSON).find(([key]) => key === bindingItemData?.groupKey)

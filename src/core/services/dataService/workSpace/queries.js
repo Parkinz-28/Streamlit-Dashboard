@@ -131,19 +131,6 @@ query GetProjectNames($project_id:Int!) {
   }
 }`
 
-export const GET_INTEGRATOR = gql`
-query GetIntegrators($workspaceid: Int!) {
-  fn_list_of_available_study_integrator(args: {workspaceid: $workspaceid}) {
-    study_name
-    study_id
-    version_num
-    is_latest
-    release_notes
-    already_pulled
-    output_status
-  }
-}`
-
 export const GET_SPECIFIC_INTEGRATOR = gql`
 query GetIntegrators($workspaceid: Int!, $sourcestudyid: Int!) {
   fn_list_of_available_study_integrator(args: {workspaceid: $workspaceid, sourcestudyid: $sourcestudyid}) {
@@ -175,11 +162,11 @@ export const GET_AGGREGATOR_DATA = gql`
 query GetAggregatorData($workspace_id: Int!) {
   get_task_instance_data: get_aggregator_instance_data(args: { workspaceid: $workspace_id }) {
     is_vector_validation
-    output_status
+    current_status: output_status
     release_notes
     study_id
     in_jsonb:publish_output_jsonb
-    publish_output_metadata
+    in_metadata:publish_output_metadata
     is_current_published
   }
 }`

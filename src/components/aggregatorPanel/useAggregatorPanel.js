@@ -87,7 +87,7 @@ const useAggregatorPanel = (props) => {
           res?.data?.get_task_instance_data[0]?.publish_output_metadata || {}
         );
         setReleaseNotesApi(res?.data?.get_task_instance_data[0]?.release_notes);
-        setStatus(res?.data?.get_task_instance_data[0]?.output_status);
+        setStatus(res?.data?.get_task_instance_data[0]?.current_status);
         setIsMDSstatus(
           res?.data?.get_task_instance_data[0]?.is_current_published
         );
@@ -197,6 +197,7 @@ const useAggregatorPanel = (props) => {
   const publishApiCall = () => {
     let inputMetaData = formatInputMetaData(selectedTaskNodeDetails?.InputMetadata);
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true);
+    
     saveDraft(
       {
         variables: {

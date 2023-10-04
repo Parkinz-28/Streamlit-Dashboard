@@ -94,8 +94,6 @@ function ParameterInputDisplay(props) {
 
 const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
 const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
-
-console.log(parameterDetails);
   return (
     <>
       {(
@@ -134,7 +132,7 @@ console.log(parameterDetails);
                       styling.tableIconStyle
                       : styling.tableIconDisabledStyle
                   }`}
-                  startIcon={<img src={ICONS.BLUEARRESTERTABLE} />}
+                  startIcon={<img alt="" src={ICONS.BLUEARRESTERTABLE} />}
                   onClick={() => {
                     props?.groupKey === t("GENERAL_INPUTS")
                       ? handleArresterBtnClick(
@@ -160,14 +158,14 @@ console.log(parameterDetails);
                       ? styling.opacityClass
                       : ""
                     }`}
-                  startIcon={<img src={ICONS.BIND} />}
+                  startIcon={<img alt="" src={ICONS.BIND} />}
                   disabled={
                     currentExecutingStatus ||
                     selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary ||
                     (parameterDetails?.value !== null &&
                       (parameterDetails?.value?.value_type === STRING ||
                         !parameterDetails?.value?.isEnabled)) ||
-                    (isexcutionSuccessorFailed && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[0])
+                    (isexcutionSuccessorFailed && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1])
                   }
                   onClick={() => {
                     handleBinidngBtnClick(parameterDetails);
@@ -201,7 +199,7 @@ console.log(parameterDetails);
                 <div>
                   <HvInput
                     id={props.parameterKey + "-input1"}
-                    autocomplete="new-password"
+                    autoComplete="new-password"
                     disabled={currentExecutingStatus || selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
                     value={hasBinding(parameterDetails) ? resolveAlias(
                       parameterDetails?.value?.value,
@@ -219,7 +217,7 @@ console.log(parameterDetails);
                         AC_DC_ARRESTOR_GROUP_IDS.includes(
                           selectedTaskNodeDetails?.data?.study_resource_group_id
                         )) ||
-                      isexcutionSuccessorFailed
+                      ( isexcutionSuccessorFailed && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1])
                     }
                     onBlur={(e) => {
                       const parsedValue = getParsedValues(e.target.value)
@@ -330,6 +328,7 @@ console.log(parameterDetails);
                 }
                 icon={
                   <img
+                    alt=""
                     src={
                       isProjectArchieved
                         ? ICONS.VECTORGENERATEDDISABLED
@@ -392,6 +391,7 @@ console.log(parameterDetails);
                 }
                 icon={
                   <img
+                    alt=""
                     src={
                       isProjectArchieved
                         ? ICONS.FormulaIconDisabled
