@@ -250,7 +250,7 @@ export let currentSharingParamkeys = [
   "energyFactor",
 ];
 export const SYMMETRICAL_ASYMMETRICAL_ARRESTER = [
-  9, 10, 14, 15, 28, 27, 25, 26, 17, 20, 21, 18, 19, 16,
+  9, 10, 14, 15, 28, 27, 25, 26, 17, 20, 21, 18, 19, 16, 22, 23, 24
 ];
 export const VT_ASYMMETRICAL_ARRESTER = [22, 23];
 export const PREINSERTION_RESISTOR_TASKID = 29;
@@ -449,6 +449,7 @@ export const DCOV = "DCOV";
 export const GETEXPORTCANVAS_END_POINT = "/ExportCanvasToExcel/ExportCanvasToExcel";
 export const DAT = "dat";
 export const UNINITIALISED = "Uninitialized";
+export const NAMEWITHTYPE = "NameWithType";
 export const SAVE_TEMPLATE = "SAVE_TEMPLATE";
 export const DELETE_VERSION = "DELETE_VERSION";
 export const EXPORT_CANVAS = "ExportCanvas";

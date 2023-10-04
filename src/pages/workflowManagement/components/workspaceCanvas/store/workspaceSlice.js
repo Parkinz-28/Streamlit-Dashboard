@@ -191,6 +191,12 @@ export const workspaceSlice = createSlice({
                 state.canvas.selectedNode.Input.Input_jsonb[updatingGroupKey][
                   updatingParameterKey
                 ][updatingValueKey].value = "";
+                state.canvas.selectedNode.Input.Input_jsonb[updatingGroupKey][
+                  updatingParameterKey
+                ][updatingValueKey]["isBinding"] = false;
+                delete state.canvas.selectedNode.Input.Input_jsonb[updatingGroupKey][
+                  updatingParameterKey
+                ].errors
               }
             } else {
               const [

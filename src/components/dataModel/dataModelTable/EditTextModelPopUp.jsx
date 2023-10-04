@@ -12,12 +12,10 @@ import {
 } from "@hitachivantara/uikit-react-core";
 
 import { taskExecutionStatus } from "core/enums";
-import { ARRAY, EMPTY_VAL, OBJECT, OUTPUT } from "core/constants";
-import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
-import { CommaSeparated, EscapedCharachter, SemicolonSeparated } from "core/utilities/regex";
+import { OUTPUT } from "core/constants";
 import { getParsedValues } from "core/utilities/dataModelUtilities";
 import { updateControlPanelValues } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -38,7 +36,7 @@ const useStyles = makeStyles((theme) => ({
       "& .HvBaseInput-inputRootMultiline": {
         "& .HvBaseInput-input": {
           border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-          padding: '5px 6px'
+          padding: "5px 6px",
         },
       },
     },
@@ -51,22 +49,34 @@ const useStyles = makeStyles((theme) => ({
   },
   editTextAreaStyle: {
     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    wordBreak:'break-all'
+    wordBreak: "break-all",
   },
-  bindingFontStyle:{
-    fontStyle: "italic"
-  }
+  bindingFontStyle: {
+    fontStyle: "italic",
+  },
 }));
 const EditTextModelPopUp = (props) => {
   const styling = useStyles();
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const nodeStatus = useSelector(
+    (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
+  );
+  const isReadOnly =
+    nodeStatus === taskExecutionStatus.Success ||
+    nodeStatus === taskExecutionStatus.Failed ||
+    nodeStatus === taskExecutionStatus.Initiated ||
+    nodeStatus === taskExecutionStatus.Queued ||
+    nodeStatus === taskExecutionStatus.Calculating;
+
   return (
     <div>
       <HvDialog
         open={props.showTextModel}
         className={styling.dialogPopUp}
-        onClose={()=>{props.setShowTextModel(false)}}
+        onClose={() => {
+          props.setShowTextModel(false);
+        }}
       >
         <HvDialogTitle>
           <HvTypography variant="highlightText" component="h6">
@@ -85,35 +95,37 @@ const EditTextModelPopUp = (props) => {
                 .replace(/\n/g, "")
                 .trim()
                 .replace(/ /g, "");
-              formValue = getParsedValues(formValue)
-              dispatch(updateControlPanelValues({
-                groupKey: props.groupKey,
-                parameterKey: props.parameterKey,
-                valueKey: "value",
-                updateKey: "value",
-                value: formValue,
-              }))
+              formValue = getParsedValues(formValue);
+              dispatch(
+                updateControlPanelValues({
+                  groupKey: props.groupKey,
+                  parameterKey: props.parameterKey,
+                  valueKey: "value",
+                  updateKey: "value",
+                  value: formValue,
+                })
+              );
             }}
           >
             <HvTextArea
               name="body"
               defaultValue={props.value}
-              readOnly={props.type === OUTPUT}
+              readOnly={props.type === OUTPUT || isReadOnly}
               rows={6}
             />
           </form>
         </HvDialogContent>
-          <HvDialogActions className={styling.dialogAction}>
-            <HvButton
-              className={styling.okBtnStyle}
-              type="submit"
-              form="dialog-form"
-              category="ghost"
-              disabled={props.type === OUTPUT}
-            >
-              {t("OK")}
-            </HvButton>
-          </HvDialogActions>
+        <HvDialogActions className={styling.dialogAction}>
+          <HvButton
+            className={styling.okBtnStyle}
+            type="submit"
+            form="dialog-form"
+            category="ghost"
+            disabled={props.type === OUTPUT || isReadOnly}
+          >
+            {t("OK")}
+          </HvButton>
+        </HvDialogActions>
       </HvDialog>
     </div>
   );

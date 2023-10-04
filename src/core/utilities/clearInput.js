@@ -8,13 +8,13 @@ export const cleanInput = (obj, isVectorConversionRequired = false) => {
     if (value['type'] === "Group") {
       delete value.nodes;
       delete value.path;
-      delete value.isErrorMessages;
+      delete value.errors;
       cleanInput(value, isVectorConversionRequired);
     }
     else if (value['type'] === "Parameter") {
       delete value.props;
       delete value.path;
-      delete value.isErrorMessages;
+      delete value.errors;
       cleanInput(value, isVectorConversionRequired);
     }
     else if (value['type'] === "Property" && !value['isBinding']) {
@@ -39,15 +39,12 @@ export const cleanInput = (obj, isVectorConversionRequired = false) => {
       else {
         return value.value;
       }
-      delete value.nodes;
-      delete value.path;
-      delete value.isErrorMessages;
     }
     if (value['isBinding']) {
       delete value?.nodes;
       delete value?.['unit_conversion']?.['nodes'];
       delete value?.path;
-      delete value?.isErrorMessages;
+      delete value?.errors;
     }
   });
   return obj;

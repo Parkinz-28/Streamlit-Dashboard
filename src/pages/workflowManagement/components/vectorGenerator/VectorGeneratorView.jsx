@@ -134,6 +134,7 @@ const VectorGeneratorView = (props) => {
     openConfirmationModal,
     setOpenConfirmationModal,
     handleDirtyCheckConfirmation,
+    modelInput
   } = useVectorGenerator(props);
   const lastParameterValues = getFilteredParameters(
     proptsInputParameters,
@@ -210,7 +211,7 @@ const VectorGeneratorView = (props) => {
               setVectorGeneratorSource={setVectorGeneratorSource}
               setInputMetaData={props.setInputMetaData}
               deleteDataBinding={deleteDataBinding}
-              modelInput={props.modelInput}
+              modelInput={modelInput}
               modelData={props.modelData}
               taskLabel={props?.taskLabel}
               setSearchParams={props.setSearchParams}
