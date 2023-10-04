@@ -28,7 +28,7 @@ import { projectStatus } from "core/enums";
 import useStyles from "./styles";
 
 const WSCanvas = (props) => {
-    const ableLock=false;
+    const ableLock = false;
     // const propsisProjectArchived=true;//TODO: update with currentProjectStatus === projectStatus.ARCHIVED
     const appInsights = useAppInsightsContext();
     const metricData = {
@@ -111,25 +111,26 @@ const WSCanvas = (props) => {
         closAggregatorPanel,
         onNodeDragStart,
         reactFlowInstance,
-      //management exports
-      propsisProjectArchived,
-      isPublished,
-      studyFlag,
-      setStudyFlag,
-      setStudyId,
-      studyId,
-      selectedStudies,
-      setStage,
-      stage,
-      propssaveButton,
-      selectedStudyIndex,
-      initialClickedData,
-      setSearchParams,
-      currentWorkspace,
-      searchParams,
-      selectedNode,
-      setWorkSpaceState,
-      setNewNodesFromResponse
+        //management exports
+        propsisProjectArchived,
+        isPublished,
+        studyFlag,
+        setStudyFlag,
+        setStudyId,
+        studyId,
+        selectedStudies,
+        setStage,
+        stage,
+        propssaveButton,
+        selectedStudyIndex,
+        initialClickedData,
+        setSearchParams,
+        currentWorkspace,
+        searchParams,
+        selectedNode,
+        setWorkSpaceState,
+        workspaceloading,
+        setNewNodesFromResponse
     } = useWSCanvas(props);
 
     const classes = useStyles();
@@ -143,71 +144,71 @@ const WSCanvas = (props) => {
     const displayControlPanel = () => {
         const expandDescription = searchParams.get("expand");
         switch (true) {
-          case expandDescription?.trim()?.endsWith("out"):
-            return (
-                <AggregatorPanelView
-                handleSaveClick={handleSaveClick}
-                isDirty={isDirty}
-                setAggregatorPanel={openAggregatorPanel}
-                nodes={nodes}
-                workspaceId={currentWorkspace?.workspaceId}
-                setIsDirty={() => {}}
-                dataBindingNodes={dataBindingNodes}
-                isProjectArchived={propsisProjectArchived}
-                creteDynamicAggIntNodes={creteDynamicAggIntNodes}
-                saveButton={propssaveButton}
-                openControlPanelClick={openControlPanelClick}
-                closAggregatorPanel={closAggregatorPanel}
-                unSelectNode={unSelectAllNodes}
-            />
-            );
-          case expandDescription?.trim()?.startsWith("from"):
-        return (
-                <WorkspaceIntegratorDrawer
-                openIntregtorDrawer={openIntregtorDrawer}
-                setOpenIntregtorDrawer={setOpenIntregtorDrawer}
-                selectedInegratorBtnData={selectedInegratorBtnData}
-                workspaceId={currentWorkspace?.workspaceId}
-                creteDynamicAggIntNodes={creteDynamicAggIntNodes}
-                nodes={nodes}
-                dataBindingNodes={dataBindingNodes}
-                handleSaveClick={handleSaveClick}
-                isProjectArchived={propsisProjectArchived}
-                setSearchParams={setSearchParams}
-                searchParams={searchParams}
-                isPublished={isPublished}
-            />
-            );
-          case expandDescription !== null:
-            return (
-                <ComputingTaskControlPanelView
-                isDirty={isDirty}
-                setIsDirty={() => {}}
-                handleConfirmationModal={handleConfirmationModal}
-                node={selectedNode}
-                setPanel={setPanel}
-                unSelectNode={() => unSelectAllNodes()}
-                workspaceId={currentWorkspace?.workspaceId}
-                taskInstanceId={selectedNode?.data?.id}
-                taskId={selectedNode?.data?.taskId}
-                handleSaveClick={handleSaveClick}
-                saveButton={propssaveButton}
-                getTaskNodeStatus={taskNodeStatus}
-                searchParams={searchParams}
-                setSearchParams={setSearchParams}
-                    nodes={reactFlowInstance?.getNodes()}
-                dataBindingNodes={dataBindingNodes}
-                isProjectArchived={propsisProjectArchived || isPublished}
-                openControlPanelClick={openControlPanelClick}
-            />
-            );
-          default:
-            return <></>;
+            case expandDescription?.trim()?.endsWith("out"):
+                return (
+                    <AggregatorPanelView
+                        handleSaveClick={handleSaveClick}
+                        isDirty={isDirty}
+                        setAggregatorPanel={openAggregatorPanel}
+                        nodes={nodes}
+                        workspaceId={currentWorkspace?.workspaceId}
+                        setIsDirty={() => { }}
+                        dataBindingNodes={dataBindingNodes}
+                        isProjectArchived={propsisProjectArchived}
+                        creteDynamicAggIntNodes={creteDynamicAggIntNodes}
+                        saveButton={propssaveButton}
+                        openControlPanelClick={openControlPanelClick}
+                        closAggregatorPanel={closAggregatorPanel}
+                        unSelectNode={unSelectAllNodes}
+                    />
+                );
+            case expandDescription?.trim()?.startsWith("from"):
+                return (
+                    <WorkspaceIntegratorDrawer
+                        openIntregtorDrawer={openIntregtorDrawer}
+                        setOpenIntregtorDrawer={setOpenIntregtorDrawer}
+                        selectedInegratorBtnData={selectedInegratorBtnData}
+                        workspaceId={currentWorkspace?.workspaceId}
+                        creteDynamicAggIntNodes={creteDynamicAggIntNodes}
+                        nodes={nodes}
+                        dataBindingNodes={dataBindingNodes}
+                        handleSaveClick={handleSaveClick}
+                        isProjectArchived={propsisProjectArchived}
+                        setSearchParams={setSearchParams}
+                        searchParams={searchParams}
+                        isPublished={isPublished}
+                    />
+                );
+            case expandDescription !== null:
+                return (
+                    <ComputingTaskControlPanelView
+                        isDirty={isDirty}
+                        setIsDirty={() => { }}
+                        handleConfirmationModal={handleConfirmationModal}
+                        node={selectedNode}
+                        setPanel={setPanel}
+                        unSelectNode={() => unSelectAllNodes()}
+                        workspaceId={currentWorkspace?.workspaceId}
+                        taskInstanceId={selectedNode?.data?.id}
+                        taskId={selectedNode?.data?.taskId}
+                        handleSaveClick={handleSaveClick}
+                        saveButton={propssaveButton}
+                        getTaskNodeStatus={taskNodeStatus}
+                        searchParams={searchParams}
+                        setSearchParams={setSearchParams}
+                        nodes={reactFlowInstance?.getNodes()}
+                        dataBindingNodes={dataBindingNodes}
+                        isProjectArchived={propsisProjectArchived || isPublished}
+                        openControlPanelClick={openControlPanelClick}
+                    />
+                );
+            default:
+                return <></>;
         }
-      };
+    };
     return (
         <>
-            {false ? (
+            {workspaceloading ? (
                 <HvLoading className={classes.loaderContainerPostion} />
             ) : (
                 <div className={classes.mainWrapper}>
@@ -223,7 +224,7 @@ const WSCanvas = (props) => {
                             setClicked={setClicked}
                             setShowPaneContext={setShowPaneContext}
                             isDirty={isDirty}
-                            setIsDirty={() => {}}
+                            setIsDirty={() => { }}
                             handleConfirmationModal={handleConfirmationModal}
                             setTempStage={setTempStage}
                             studyFlag={studyFlag}
@@ -253,14 +254,14 @@ const WSCanvas = (props) => {
                         />
                         <ReactFlowProvider>
                             <div className={classes.wrapperStyle}>
-                                 
+
                                 <div
                                     className={`${classes.flowStyle} ${isAggregatorPanelOpen ? classes.aggregatorOpened : ""
                                         }`}
                                 >
                                     <ReactFlow
-                                       onNodeClick={(event, node) => {
-                                        openControlPanelClick(event, node);
+                                        onNodeClick={(event, node) => {
+                                            openControlPanelClick(event, node);
                                         }}
                                         onPaneClick={addTextNode}
                                         nodes={nodes}

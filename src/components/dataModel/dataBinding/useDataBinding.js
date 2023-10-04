@@ -283,7 +283,7 @@ const useDataBinding = (props) => {
             setOutput(data);
             let mmtKey;
             if (selectedTaskDetails?.taskId === MMT_TASKID) {
-              mmtKey = Object.keys(res?.data?.get_task_instance_data[0]?.out_jsonb);
+              mmtKey = res?.data?.fn_get_param_list_for_data_binding;
             }
             let result = [];
             switch (props?.parameterSelectionRule) {
@@ -468,7 +468,7 @@ const useDataBinding = (props) => {
   };
 
   const onSubmit = (data) => {
-    const matches = suggestionParamList?.filter((v) => v?.value?.toUpperCase() === paramValue.toUpperCase());
+    const matches = suggestionParamList?.filter((v) => v?.index === paramId);
     const selectedSourceNode = props?.nodes?.filter(obj =>
       (obj?.type === BIND_TASK || obj?.type === taskNodeTypes.integrator) && obj?.data?.label.toString().trim() === taskName.toString().trim()
     );
