@@ -40,7 +40,7 @@ const AppBarView = () => {
   } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
-      borderTop: `4px solid ${theme.hv.palette.accent.acce1}`,
+      borderTop: "none",
       "& .HvHeader-header": {
         padding: "0px 10px",
       },
@@ -93,12 +93,6 @@ const AppBarView = () => {
         background: theme.hv.palette.atmosphere.atmos,
       },
     },
-    appBorderNone: {
-      border: "none",
-      "& .HvHeader-header": {
-        padding: "0px 10px",
-      },
-    }
   }));
   const classes = useStyles();
   const appStyles = defaultAppStyles();
@@ -111,7 +105,7 @@ const AppBarView = () => {
     <>
       <HvHeader
         position="fixed"
-        className={`${showTemplatePopup ? classes.appBorderNone : classes.appBorder}`}
+        className={classes.appBorder}
         classes={{
           header: classes.noBoxShadow,
         }}
