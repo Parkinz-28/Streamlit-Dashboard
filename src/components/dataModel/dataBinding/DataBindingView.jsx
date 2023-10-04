@@ -397,10 +397,10 @@ const DataBindingView = (props) => {
     return (
       <div style={{ display: "flex" }} className={disabled !== FLOAT ? classes.disable : ""} >
         <span>
-          {type === INPUT ? <img alt='' src={ICONS.AGGNODE} className={classes.paraInputIcon} /> : <img alt=''  src={ICONS.INTNODE} className={classes.paraInputIcon} />}
+          {type === INPUT ? <img alt='' src={ICONS.AGGNODE} className={classes.paraInputIcon} /> : <img alt='' src={ICONS.INTNODE} className={classes.paraInputIcon} />}
         </span>
         <HvTooltip
-          title={label.length >= MAX_TASK_NAME && <div className={classes.tooltipValue}><HvTypography>{label}</HvTypography></div>}
+          title={label.length >= MAX_TASK_NAME && <div className={classes.tooltipValue}> <HvTypography className={classes.parameaterInputLabel} dangerouslySetInnerHTML={{ __html: sanitize(replaceNulltoItalic(label)) }}></HvTypography></div>}
           classes={{ popper: classes.valueTooltip }}
         >
           <HvTypography className={classes.parameaterInputLabel} dangerouslySetInnerHTML={{ __html: sanitize(replaceNulltoItalic(label)) }}>
@@ -565,7 +565,7 @@ const DataBindingView = (props) => {
                     >
                       <HvTooltip classes={{ popper: classes.valueTooltip }} title={targetValue.length > MAX_TASK_DESCRIPTION_LENGTH && <div className={classes.tooltipValue}><HvTypography>{targetValue}</HvTypography></div>} >
                         <div className={classes.sourceValue}>
-                            <div
+                          <div
                             dangerouslySetInnerHTML={{ __html: sanitize(formattedValue) }}
                             className={`${classes.valueBox}`}>
                           </div>
@@ -691,7 +691,7 @@ const DataBindingView = (props) => {
               )}
 
               {taskValue !== ""
-                  && paramValue?.includes(null) && (
+                && paramValue?.includes(null) && (
                   <div className={classes.targetValueStyle}>
                     <img alt='' src={ICONS.INFORMATION}></img>
                     <HvTypography>{t("NoValue")}</HvTypography>

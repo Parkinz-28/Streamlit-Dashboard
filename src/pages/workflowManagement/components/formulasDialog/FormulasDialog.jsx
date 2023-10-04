@@ -246,6 +246,9 @@ const FormulasDialog = (props) => {
       paddingRight: "5px",
     },
     variableValueBoxStyles: {
+      "& .HvBaseInput-inputRoot": {
+        borderLeft: "transparent"
+      },
       "& .HvBaseInput-inputRootFocused": {
         boxShadow: "none",
       },
@@ -290,7 +293,7 @@ const FormulasDialog = (props) => {
       },
     },
     bindingButtonStyle: {
-      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`
     }
   }));
   const classes = useStyles();
@@ -316,7 +319,7 @@ const FormulasDialog = (props) => {
                 <HvTooltip
                   title={
                     (e?.name !== null || e?.name !== "") &&
-                    e?.name?.toString().trim().length <
+                      e?.name?.toString().trim().length <
                       MAX_CHAR_BINDING_INPUT ? (
                       ""
                     ) : (
@@ -342,7 +345,7 @@ const FormulasDialog = (props) => {
                       readOnly={
                         props.isProjectArchived ||
                         props.currentNodeStatus ===
-                          taskExecutionStatus.Success ||
+                        taskExecutionStatus.Success ||
                         props.currentNodeStatus === taskExecutionStatus.Failed
                       }
                     ></HvInput>
@@ -386,7 +389,7 @@ const FormulasDialog = (props) => {
                       onContextMenu={(evt) => {
                         if (
                           props.currentNodeStatus !==
-                            taskExecutionStatus.Success &&
+                          taskExecutionStatus.Success &&
                           props.currentNodeStatus !== taskExecutionStatus.Failed
                         ) {
                           handleBindingRightClick(evt, e, index);
@@ -401,7 +404,7 @@ const FormulasDialog = (props) => {
                   </HvTooltip>
                 ) : (
                   <HvButton
-                      className={classes.bindingButtonStyle}
+                    className={classes.bindingButtonStyle}
                     category="ghost"
                     icon
                     onClick={() => bindingIconClickHandler(e)}
@@ -422,17 +425,16 @@ const FormulasDialog = (props) => {
                 {isBinding ? (
                   <HvTypography
                     variant="link"
-                    className={`${classes.bindingTextStyles} ${
-                      resolveAlias(e.value, aliasesData) ===
+                    className={`${classes.bindingTextStyles} ${resolveAlias(e.value, aliasesData) ===
                       EMPTY_VAL
-                        ? classes.bindingFontStyle
-                        : ""
-                    }`}
+                      ? classes.bindingFontStyle
+                      : ""
+                      }`}
                   >
                     <HvOverflowTooltip
                       data={
                         resolveAlias(e.value, aliasesData) ===
-                        null
+                          null
                           ? EMPTY_VAL
                           : resolveAlias(e.value, aliasesData)
                       }
@@ -442,7 +444,7 @@ const FormulasDialog = (props) => {
                   <HvTooltip
                     title={
                       (e?.value !== null || e?.value !== "") &&
-                      e?.value?.toString().trim().length <
+                        e?.value?.toString().trim().length <
                         FORMULA_VALUE_TOOLTIP ? (
                         ""
                       ) : (
@@ -467,7 +469,7 @@ const FormulasDialog = (props) => {
                         readOnly={
                           props.isProjectArchived ||
                           props.currentNodeStatus ===
-                            taskExecutionStatus.Success ||
+                          taskExecutionStatus.Success ||
                           props.currentNodeStatus === taskExecutionStatus.Failed
                         }
                       ></HvInput>
@@ -554,11 +556,10 @@ const FormulasDialog = (props) => {
             xs={1}
             className={classes.bindingIconStyles}
             style={{
-              backgroundColor: `${
-                data[key]?.value !== null
-                  ? theme.hv.palette.semantic.sema7
-                  : theme.hv.palette.accent.acce7
-              }`,
+              backgroundColor: `${data[key]?.value !== null
+                ? theme.hv.palette.semantic.sema7
+                : theme.hv.palette.accent.acce7
+                }`,
             }}
           >
             <HvButton icon disabled>
@@ -573,9 +574,8 @@ const FormulasDialog = (props) => {
             {data[key]?.value !== null ? (
               <HvTypography
                 variant="link"
-                className={`${classes.bindingTextStyles} ${
-                  data[key]?.value === EMPTY_VAL ? classes.bindingFontStyle : ""
-                }`}
+                className={`${classes.bindingTextStyles} ${data[key]?.value === EMPTY_VAL ? classes.bindingFontStyle : ""
+                  }`}
               >
                 <HvOverflowTooltip data={data[key]?.value} />
               </HvTypography>
@@ -650,7 +650,7 @@ const FormulasDialog = (props) => {
                         className={
                           props.currentNodeStatus ===
                             taskExecutionStatus.Success ||
-                          props.currentNodeStatus === taskExecutionStatus.Failed
+                            props.currentNodeStatus === taskExecutionStatus.Failed
                             ? classes.btnDisplayNone
                             : ""
                         }
@@ -702,7 +702,7 @@ const FormulasDialog = (props) => {
                 startIcon={<Close />}
                 className={
                   props.currentNodeStatus === taskExecutionStatus.Success ||
-                  props.currentNodeStatus === taskExecutionStatus.Failed
+                    props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : ""
                 }
@@ -725,7 +725,7 @@ const FormulasDialog = (props) => {
                 onClick={evaluateClickHandler}
                 className={
                   props.currentNodeStatus === taskExecutionStatus.Success ||
-                  props.currentNodeStatus === taskExecutionStatus.Failed
+                    props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : classes.buttonStyles
                 }
@@ -742,7 +742,7 @@ const FormulasDialog = (props) => {
               <HvButton
                 className={
                   props.currentNodeStatus === taskExecutionStatus.Success ||
-                  props.currentNodeStatus === taskExecutionStatus.Failed
+                    props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : ""
                 }
@@ -782,7 +782,7 @@ const FormulasDialog = (props) => {
         setOpenDataBindingDialog={setOpenDataBindingPopup}
         path={boundedPath}
         modelData={props.modelData}
-        handleIsDirty={() => {}}
+        handleIsDirty={() => { }}
         inputMetaData={props.inputMetaData}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
