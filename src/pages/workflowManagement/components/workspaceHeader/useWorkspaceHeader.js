@@ -22,6 +22,7 @@ const useWorkspaceHeader = (props) => {
   const stages = [];
   const [openDeleteVersionConfirmationPopup, setOpenDeleteVersionConfirmationPopup] = useState(false);
   const [openSaveTemplatePopup, setOpenSaveTemplatePopup] = useState(false);
+  const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
@@ -93,7 +94,7 @@ const useWorkspaceHeader = (props) => {
   }
 
   //Below function is calling delete version api and displaying snackbar message
-  const handleDeleteVersion = () => {
+  const handleDeleteVersion = (item) => {
     deleteVersion({
       variables: {
         "workspace_id": workSpaceSliceInfo.workSpaceId
@@ -117,6 +118,9 @@ const useWorkspaceHeader = (props) => {
       });
   }
 
+  const handleConfirmationPopUp = () => {
+    setOpenExportCanvasPopup(true);
+  }
   const handleStageChange = (selection) => {
     props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false)
@@ -204,12 +208,22 @@ const useWorkspaceHeader = (props) => {
         break;
       case "DELETE_VERSION": setOpenDeleteVersionConfirmationPopup(true);
         break;
+      case "ExportCanvas": if (!props.saveButton) {
+        props.handleSaveClick(handleConfirmationPopUp());
+      } else {
+        handleConfirmationPopUp();
+      }
+        break;
+      default: break;
     }
   }
 
   const onNewTemplatePopupClose = () => {
     setOpenSaveTemplatePopup(false);
   }
-  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName, handleVersionCreation, workSpaceSliceInfo, handleVersionChange, onClickDeleteVersion, openDeleteVersionConfirmationPopup, setOpenDeleteVersionConfirmationPopup, handleDeleteVersion, onCanvasMenuOptionClick, openSaveTemplatePopup, onNewTemplatePopupClose, showTemplatePopup };
+  const closeExporCanvasWindow = () => {
+    setOpenExportCanvasPopup(false);
+  }
+  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName, handleVersionCreation, workSpaceSliceInfo, handleVersionChange, onClickDeleteVersion, openDeleteVersionConfirmationPopup, setOpenDeleteVersionConfirmationPopup, handleDeleteVersion, onCanvasMenuOptionClick, openSaveTemplatePopup, onNewTemplatePopupClose, openExportCanvasPopup, setOpenExportCanvasPopup, closeExporCanvasWindow, showTemplatePopup };
 }
 export default useWorkspaceHeader;

@@ -399,6 +399,8 @@
   "SelectAllLabel": "Select All",
   "InvalidInput": "InvalidInput",
   "Required": "Required",
+  "ExportCanvas": "Export Canvas to Excel",
+  "NodesTextLabel": "Nodes",
   "SaveTemplate": "Save as Template",
   "NewTemplate": "New Template",
   "SuccessfullySavedCanvasAsTemplate": "Template created - it can now be used when starting a new version of a canvas",
@@ -409,6 +411,7 @@
   "EnterDescripton": "Enter Description",
   "PublicTemplateMessage": "A public template is available for everyone.",
   "PublicTemplate": "Public Template",
+  "SELECTATLEASTONENODE": "A minimum of one node needs to be selected",
   "DataValidation": "Data Validation",
   "Private": "Private",
   "Public": "Public"

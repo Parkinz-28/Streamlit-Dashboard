@@ -266,6 +266,7 @@ const PredefinedTemplatesPopup = (props) => {
                 selected={defaultClicked === t("BlankCanvas")}
                 onClick={() => {
                   onCreateBlankClick();
+                  setSelectedTemplate(null);
                   setDefaultClicked(t("BlankCanvas"));
                 }}
               >
