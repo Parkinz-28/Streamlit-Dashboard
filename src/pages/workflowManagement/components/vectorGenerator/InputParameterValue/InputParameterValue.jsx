@@ -63,7 +63,6 @@ const useStyles = makeStyles((theme) => ({
         marginTop: -1,
         border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
         width: "50%",
-        borderLeft: "transparent"
       },
     },
     "&:hover ": {
@@ -169,6 +168,9 @@ const InputParameterValue = (props) => {
                 width: 90,
                 background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""
                   }`,
+                borderLeftColor: parameterValuseErrors?.[parameterName]?.includes(
+                  index
+                ) ? theme.hv.palette.accent.acce3 : "transparent",
               }}
               value={displayValue}
               className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
