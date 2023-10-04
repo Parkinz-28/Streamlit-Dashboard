@@ -202,7 +202,7 @@ const PredefinedTemplatesPopup = (props) => {
           if (res) {
             setLoadingTemplates(false);
             if (res?.data) {
-              let result = res?.data?.fn_get_predefined_templates.sort((a, b) => a.template_name > b.template_name ? 1 : -1)
+              let result = res?.data?.fn_get_predefined_templates.sort((a, b) => a.template_name.toLowerCase() > b.template_name.toLowerCase() ? 1 : -1)
               dispatch(
                 loadPredefinedTemplates(result)
               );
@@ -223,6 +223,9 @@ const PredefinedTemplatesPopup = (props) => {
     if (selectedTemplate) {
       dispatch(createTemplateWorkspace(selectedTemplate));
       return;
+    }
+    if (defaultClicked === t("BlankCanvas")) {
+      onCreateBlankClick();
     }
     setDisplayTemplateError(true);
   };
@@ -265,7 +268,6 @@ const PredefinedTemplatesPopup = (props) => {
                 bgcolor={theme.hv.palette.atmosphere.atmo2}
                 selected={defaultClicked === t("BlankCanvas")}
                 onClick={() => {
-                  onCreateBlankClick();
                   setSelectedTemplate(null);
                   setDefaultClicked(t("BlankCanvas"));
                 }}
@@ -284,7 +286,7 @@ const PredefinedTemplatesPopup = (props) => {
                       <HvCardMedia
                         className={classes.templateIconStyle}
                         component="img"
-                        image={ICONS.TEMPLATEICON}
+                        image={ICONS.BLANKTEMPLATE}
                       />
                     </>
                   }
