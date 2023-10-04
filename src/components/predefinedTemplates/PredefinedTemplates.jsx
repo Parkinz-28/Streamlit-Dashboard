@@ -256,7 +256,7 @@ const PredefinedTemplatesPopup = (props) => {
         {loadingTemplates ? (
           <HvLoading style={{ height: 180, position: "relative" }}></HvLoading>
         ) : (
-          <HvSimpleGrid breakpoints={breakPointsArray}>
+          <HvSimpleGrid breakpoints={breakPointsArray} key={uid}>
             {!loadingTemplates &&
               predefinedTemplates &&
               predefinedTemplates?.length > 0 &&
