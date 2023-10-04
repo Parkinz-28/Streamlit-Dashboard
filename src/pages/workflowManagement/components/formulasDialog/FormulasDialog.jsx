@@ -246,6 +246,9 @@ const FormulasDialog = (props) => {
       paddingRight: "5px",
     },
     variableValueBoxStyles: {
+      "& .HvBaseInput-inputRoot": {
+        borderLeft: "transparent"
+      },
       "& .HvBaseInput-inputRootFocused": {
         boxShadow: "none",
       },
@@ -289,6 +292,9 @@ const FormulasDialog = (props) => {
         padding: "0 10px 0 5px",
       },
     },
+    bindingButtonStyle: {
+      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`
+    }
   }));
   const classes = useStyles();
 
@@ -398,6 +404,7 @@ const FormulasDialog = (props) => {
                   </HvTooltip>
                 ) : (
                   <HvButton
+                    className={classes.bindingButtonStyle}
                     category="ghost"
                     icon
                     onClick={() => bindingIconClickHandler(e)}
