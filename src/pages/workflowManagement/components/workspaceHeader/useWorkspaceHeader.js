@@ -43,6 +43,7 @@ const useWorkspaceHeader = (props) => {
   }, [props.selectedStudies]);
 
   const handleStudyTabsChange = (e, data, index) => {
+    props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false);
     if (workSpaceSliceInfo.majorVersion.length !== 0 || workSpaceSliceInfo.majorVersion.length !== undefined) {
       dispatch(displayTemplates(false));
@@ -84,7 +85,6 @@ const useWorkspaceHeader = (props) => {
         }
       }
     }
-
   };
 
   //Below function is called on clicking Delete Version button 
@@ -118,6 +118,7 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handleStageChange = (selection) => {
+    props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false)
     if (workSpaceSliceInfo.majorVersion.length !== 0 || workSpaceSliceInfo.majorVersion.length !== undefined) {
       dispatch(displayTemplates(false));
@@ -171,6 +172,7 @@ const useWorkspaceHeader = (props) => {
   });
 
   const handleVersionCreation = () => {
+    props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false);
     if (!props.saveButton || props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) {
       props.headerChangeHandler(DROPDOWN_VERSION, true);
@@ -180,6 +182,7 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handleVersionChange = (selectedVersion) => {
+    props.setNewNodesFromResponse(true)
     if (selectedVersion === undefined || selectedVersion === null || workSpaceSliceInfo?.majorVersion === selectedVersion?.version) {
       return;
     } else {

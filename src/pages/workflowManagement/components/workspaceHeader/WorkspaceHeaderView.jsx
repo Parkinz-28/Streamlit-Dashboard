@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "assets/icons/icons.js";
-import { CURRENT, OUTDATED } from "core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE } from "core/constants.js";
 import PredefinedTemplatesPopup from "components/predefinedTemplates/PredefinedTemplates";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 import SaveTemplatePopup from 'components/saveTemplates/SaveTemplatePopup';
@@ -256,7 +256,7 @@ const WorkspaceHeaderView = (props) => {
                 {
                   label: <HvTypography>{t("SaveTemplate")}</HvTypography>,
                   icon: <img src={ICONS.SAVETEMPLATE} style={{ width: 32, height: 32 }}></img>,
-                  name: "SAVE_TEMPLATE"
+                  name: SAVE_TEMPLATE
                 },
                 {
                   label: <HvTypography variant='selectedNavText' className={classes.deleteVersionTextStyle}>{t("DeleteVersion")}</HvTypography>,

@@ -6,9 +6,10 @@ import { DESCRIPTION, INVALID, NAME_SCHEMA, TEMPLATE_UNIQUENESS_CHECK, VALID } f
 import { SAVE_CANVAS_AS_TEMPLATE } from 'core/services/dataService/workSpace/mutations';
 import useSnackBarService from 'core/utilities/useSnackBarService';
 import { t } from 'i18next';
-import React from 'react'
+import React, { useState } from 'react'
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
+import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -40,7 +41,8 @@ const useStyles = makeStyles((theme) => ({
   },
   toggleLable:{
     marginBottom:0,
-    marginLeft:10
+    marginLeft:10,
+    fontWeight: 100
   },
   inputStyle:{
     "& .HvBaseInput-input":{
@@ -65,11 +67,16 @@ const useStyles = makeStyles((theme) => ({
   },
   gridContainer:{
     padding: 20 
+  },
+  textFontStyle:{
+    fontWeight:100
   }
 }));
 const SaveTemplatePopup = (props) => {
   const [saveCanvasApi] = useMutation(SAVE_CANVAS_AS_TEMPLATE);
   const styling = useStyles();
+  const [isFormDirty,setIsFormDirty] = useState(false);
+  const [openConfirmationDialog,setOpenConfirmationDialog] = useState(false);
   const workSpaceId = useSelector((store) => store?.workSpaceSaveInfo?.workSpaceId);
   const {register,handleSubmit, setValue, formState:{errors}} = useForm({
     defaultValues:{
@@ -100,9 +107,18 @@ const SaveTemplatePopup = (props) => {
       }
     });
   }
+
+  const handleCancelButton = () => {
+    if(isFormDirty){
+      setOpenConfirmationDialog(true);
+    }else{
+      props?.onNewTemplatePopupClose();
+    }
+  }
+
   return (
     <div>
-      <HvDialog className={styling.dialogPopUp} open={props?.open} onClose={props?.onNewTemplatePopupClose}>
+      <HvDialog className={styling.dialogPopUp} open={props?.open} onClose={handleCancelButton}>
         <HvDialogTitle customIcon={<img src={ICONS.SAVETEMPLATE} className={styling.dialogTitle}></img>}>
           {t("NewTemplate")}
         </HvDialogTitle>
@@ -127,10 +143,13 @@ const SaveTemplatePopup = (props) => {
                 statusMessage={errors?.name ? errors?.name?.message : ""}
                 label={t("ResourceHeaderName")}
                 placeholder={t("DescriptionAreaPlaceHolder")}
-                onBlur={(e) => setValue(NAME_SCHEMA, e.target.value, {
-                  shouldValidate: true,
-                  shouldDirty: true
-                })}
+                onBlur={(e) =>{
+                  setValue(NAME_SCHEMA, e.target.value, {
+                    shouldValidate: true,
+                    shouldDirty: true
+                  });
+                  setIsFormDirty(true);
+                }}
                 disableClear={true}
               />
               <HvTextArea
@@ -148,24 +167,34 @@ const SaveTemplatePopup = (props) => {
                 status={errors?.description ? INVALID : VALID}
                 required
                 statusMessage={errors?.description ? errors?.description?.message : ""}
-                onBlur={(e) => setValue(DESCRIPTION, e.target.value, {
+                onBlur={(e) => {
+                setValue(DESCRIPTION, e.target.value, {
                   shouldValidate: true,
                   shouldDirty: true
-                })}
+                });
+                setIsFormDirty(true);
+              }}
                 placeholder={t("DescriptionAreaPlaceHolder")}
                 label={t("DescriptionAreaLabel")}
                 rows={5}
               />
               <HvSwitch label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} disabled></HvSwitch>
-              <HvTypography variant='disabledText'>{t("PublicTemplateMessage")}</HvTypography>
+              <HvTypography variant='disabledText' className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
             </HvGrid>
           </HvGrid>
         </HvDialogContent>
         <HvDialogActions>
-          <HvButton category='ghost' onClick={props?.onNewTemplatePopupClose}>{t("Cancel")}</HvButton>
+          <HvButton category='ghost' onClick={handleCancelButton}>{t("Cancel")}</HvButton>
           <HvButton type='submit' onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButton>
         </HvDialogActions>
     </HvDialog>
+    {openConfirmationDialog && (
+        <ConfirmationDialogView
+          onConfirmation={props.onNewTemplatePopupClose}
+          confirmationMsg={openConfirmationDialog}
+          setConfirmationMsg={setOpenConfirmationDialog}
+        />
+      )}
     </div>
   )
 }
