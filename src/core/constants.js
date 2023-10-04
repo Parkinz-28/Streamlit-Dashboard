@@ -449,3 +449,6 @@ export const DCOV = "DCOV";
 export const GETEXPORTCANVAS_END_POINT = "/ExportCanvasToExcel/ExportCanvasToExcel";
 export const DAT = "dat";
 export const UNINITIALISED = "Uninitialized";
+export const SAVE_TEMPLATE = "SAVE_TEMPLATE";
+export const DELETE_VERSION = "DELETE_VERSION";
+export const EXPORT_CANVAS = "ExportCanvas";

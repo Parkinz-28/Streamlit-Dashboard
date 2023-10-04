@@ -23,8 +23,7 @@ export const predefinedTemplatesSlice = createSlice({
       state.selectedStudyId = action.payload;
     },
     displayTemplates: (state, action) => {
-      state.showTemplatePopup = true;
-      state.canCancel = action.payload;
+      state.showTemplatePopup = action.payload;
     },
     loadPredefinedTemplates: (state, action) => {
       state.predefinedTemplates = action.payload
@@ -42,6 +41,9 @@ export const predefinedTemplatesSlice = createSlice({
     },
     resetTemplates: (state) => {
       return { ...initialState, selectedStudyId: state.selectedStudyId };
+    },
+    cancelTemplate: (state, action) => {
+      state.canCancel = action.payload;
     }
   },
 });
@@ -54,7 +56,8 @@ export const {
   createTemplateWorkspace,
   createBlankWorkspace,
   createBasedWorkspace,
-  resetTemplates
+  resetTemplates,
+  cancelTemplate
 } = predefinedTemplatesSlice.actions;
 
 export default predefinedTemplatesSlice.reducer;

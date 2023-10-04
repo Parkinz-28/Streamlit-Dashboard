@@ -10,6 +10,7 @@ import ROUTECONTANT from "core/routeConstants";
 import { STAGE, STUDY, DROPDOWN_VERSION } from "core/constants";
 import { DELETE_VERSION } from "core/services/dataService/workSpace/mutations";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { displayTemplates } from 'components/predefinedTemplates/store/predefinedTemplatesSlice';
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -19,14 +20,19 @@ const useWorkspaceHeader = (props) => {
   let navigate = useNavigate();
   const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
   const stages = [];
-  const [openDeleteVersionConfirmationPopup,setOpenDeleteVersionConfirmationPopup] = useState(false);
+  const [openDeleteVersionConfirmationPopup, setOpenDeleteVersionConfirmationPopup] = useState(false);
+  const [openSaveTemplatePopup, setOpenSaveTemplatePopup] = useState(false);
   const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
-  const [openSaveTemplatePopup,setOpenSaveTemplatePopup] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  const [deleteVersion] = useMutation(DELETE_VERSION,{
+  const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
   });
-  const {displayErrorSnackBar,displaySuccessSnackBar} = useSnackBarService();
+
+  const showTemplatePopup = useSelector(
+    (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
+  );
+
+  const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
   useEffect(() => {
     props.selectedStudies?.project[0]?.selected_studies?.map((data) => {
       props.selectedStudies?.study?.map((studyData, index) => {
@@ -40,6 +46,9 @@ const useWorkspaceHeader = (props) => {
   const handleStudyTabsChange = (e, data, index) => {
     props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false);
+    if (workSpaceSliceInfo.majorVersion.length !== 0 || workSpaceSliceInfo.majorVersion.length !== undefined) {
+      dispatch(displayTemplates(false));
+    }
     if (props.isDirty === true) {
       props.handleConfirmationModal();
       props.setClicked(prevState => ({
@@ -87,26 +96,26 @@ const useWorkspaceHeader = (props) => {
   //Below function is calling delete version api and displaying snackbar message
   const handleDeleteVersion = (item) => {
     deleteVersion({
-      variables:{
+      variables: {
         "workspace_id": workSpaceSliceInfo.workSpaceId
       },
     },
-    {
-      fetchPolicy:''
-    }).then((res) => {
-      if(res?.data){
-        if(res?.data?.fn_delete_unpublished_version[0]?.is_version_deleted){
-          displaySuccessSnackBar(t("DeleteVersion_Successful"));
-          props?.setSearchParams({});
-          props.setPanel(false);
-          dispatch(removeDeletedVersion());
-        }else{
-          displayErrorSnackBar(t("DeleteVersion_Failed"));
+      {
+        fetchPolicy: ''
+      }).then((res) => {
+        if (res?.data) {
+          if (res?.data?.fn_delete_unpublished_version[0]?.is_version_deleted) {
+            displaySuccessSnackBar(t("DeleteVersion_Successful"));
+            props?.setSearchParams({});
+            props.setPanel(false);
+            dispatch(removeDeletedVersion());
+          } else {
+            displayErrorSnackBar(t("DeleteVersion_Failed"));
+          }
         }
-      }
-    }).catch((error)=>{
-      displayErrorSnackBar(t("DeleteVersion_Failed"));
-    });
+      }).catch((error) => {
+        displayErrorSnackBar(t("DeleteVersion_Failed"));
+      });
   }
 
   const handleConfirmationPopUp = () => {
@@ -115,6 +124,9 @@ const useWorkspaceHeader = (props) => {
   const handleStageChange = (selection) => {
     props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false)
+    if (workSpaceSliceInfo.majorVersion.length !== 0 || workSpaceSliceInfo.majorVersion.length !== undefined) {
+      dispatch(displayTemplates(false));
+    }
     workSpaceSliceInfo.setTaskNodeFunc();
     if (props.isDirty === true) {
       props.handleConfirmationModal();
@@ -191,16 +203,16 @@ const useWorkspaceHeader = (props) => {
   };
 
   const onCanvasMenuOptionClick = (selectedOption) => {
-    switch(selectedOption?.name){
+    switch (selectedOption?.name) {
       case "SAVE_TEMPLATE": setOpenSaveTemplatePopup(true);
         break;
       case "DELETE_VERSION": setOpenDeleteVersionConfirmationPopup(true);
         break;
-      case "ExportCanvas": if(!props.saveButton) {
+      case "ExportCanvas": if (!props.saveButton) {
         props.handleSaveClick(handleConfirmationPopUp());
-        } else {
+      } else {
         handleConfirmationPopUp();
-        }
+      }
         break;
       default: break;
     }
@@ -209,30 +221,9 @@ const useWorkspaceHeader = (props) => {
   const onNewTemplatePopupClose = () => {
     setOpenSaveTemplatePopup(false);
   }
-
   const closeExporCanvasWindow = () => {
     setOpenExportCanvasPopup(false);
   }
-
-  return {
-    stages,
-    handleStudyTabsChange,
-    handleStageChange,
-    selectedStudyData,
-    studyShortName,
-    handleVersionCreation,
-    workSpaceSliceInfo,
-    handleVersionChange,
-    onClickDeleteVersion,
-    openDeleteVersionConfirmationPopup,
-    setOpenDeleteVersionConfirmationPopup,
-    handleDeleteVersion,
-    onCanvasMenuOptionClick,
-    openSaveTemplatePopup,
-    onNewTemplatePopupClose,
-    openExportCanvasPopup, 
-    setOpenExportCanvasPopup,
-    closeExporCanvasWindow,
-  };
+  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName, handleVersionCreation, workSpaceSliceInfo, handleVersionChange, onClickDeleteVersion, openDeleteVersionConfirmationPopup, setOpenDeleteVersionConfirmationPopup, handleDeleteVersion, onCanvasMenuOptionClick, openSaveTemplatePopup, onNewTemplatePopupClose, openExportCanvasPopup, setOpenExportCanvasPopup, closeExporCanvasWindow, showTemplatePopup };
 }
 export default useWorkspaceHeader;

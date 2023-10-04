@@ -42,6 +42,7 @@ const PredefinedTemplatesPopup = (props) => {
   });
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [displayTemplateError, setDisplayTemplateError] = useState(false);
+  const [defaultClicked, setDefaultClicked] = useState(null);
   const showTemplatePopup = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
   );
@@ -59,6 +60,7 @@ const PredefinedTemplatesPopup = (props) => {
   const useStyles = makeStyles((theme) => ({
     dialogPopUp: {
       overflow: "hidden",
+      top: 100,
       "& .HvDialog-paper": {
         width: "auto",
         maxHeight: "90%",
@@ -68,6 +70,9 @@ const PredefinedTemplatesPopup = (props) => {
       "& .HvDialog-closeButton": {
         display: "none",
       },
+      "& .HvDialog-background": {
+        top: 100
+      }
     },
     dialogTitle: {
       padding: "10px 20px",
@@ -135,7 +140,7 @@ const PredefinedTemplatesPopup = (props) => {
       position: "absolute",
     },
     actionBarContainer: {
-      padding:   `${displayTemplateError ? "0px" : "20px"} 20px 20px 20px`,
+      padding: `${displayTemplateError ? "0px" : "20px"} 20px 20px 20px`,
     },
     footerContainer: {
       width: "100%",
@@ -149,16 +154,36 @@ const PredefinedTemplatesPopup = (props) => {
     errorContainer: {
       width: "500px",
     },
-    marginRight:{
+    marginRight: {
       marginRight: "10px"
     },
-    templateName:{
-      wordBreak:"break-word",
-      width:180
+    templateName: {
+      wordBreak: "break-word",
+      width: 180
+    },
+    privateFlag: {
+      position: "absolute",
+      paddingLeft: "4px",
+      width: "50px",
+      right: "7px",
+      backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`
+    },
+    publicFlag: {
+      position: "absolute",
+      paddingLeft: "4px",
+      width: "50px",
+      right: "7px",
+      backgroundColor: `${theme.hv.palette.semantic.sema7}`
     }
   }));
   const classes = useStyles();
   const uid = uuidv4();
+
+  useEffect(() => {
+    return () => {
+      setDefaultClicked(null);
+    }
+  }, [showTemplatePopup])
 
   useEffect(() => {
     if (showTemplatePopup && predefinedTemplates.length === 0) {
@@ -177,8 +202,9 @@ const PredefinedTemplatesPopup = (props) => {
           if (res) {
             setLoadingTemplates(false);
             if (res?.data) {
+              let result = res?.data?.fn_get_predefined_templates.sort((a, b) => a.template_name > b.template_name ? 1 : -1)
               dispatch(
-                loadPredefinedTemplates(res?.data?.fn_get_predefined_templates)
+                loadPredefinedTemplates(result)
               );
             }
           }
@@ -230,7 +256,48 @@ const PredefinedTemplatesPopup = (props) => {
         {loadingTemplates ? (
           <HvLoading style={{ height: 180, position: "relative" }}></HvLoading>
         ) : (
-          <HvSimpleGrid breakpoints={breakPointsArray} key = {uid}>
+          <HvSimpleGrid breakpoints={breakPointsArray} key={uid}>
+            {!loadingTemplates &&
+              predefinedTemplates &&
+              predefinedTemplates?.length > 0 &&
+              <HvCard
+                className={classes.cardStyle}
+                bgcolor={theme.hv.palette.atmosphere.atmo2}
+                selected={defaultClicked === t("BlankCanvas")}
+                onClick={() => {
+                  onCreateBlankClick();
+                  setSelectedTemplate(null);
+                  setDefaultClicked(t("BlankCanvas"));
+                }}
+              >
+                <HvCardHeader
+                  classes={{ title: classes.cardHeaderStyle }}
+                  title={
+                    <>
+                      <HvRadio
+                        className={classes.radioButtonStyle}
+                        checked={defaultClicked === t("BlankCanvas")}
+                        onChange={() => {
+                          setDefaultClicked(t("BlankCanvas"));
+                        }}
+                      ></HvRadio>
+                      <HvCardMedia
+                        className={classes.templateIconStyle}
+                        component="img"
+                        image={ICONS.TEMPLATEICON}
+                      />
+                    </>
+                  }
+                ></HvCardHeader>
+                <HvCardContent className={classes.cardContentStyle}>
+                  <div className={classes.contentStyle}>
+                    <HvTypography variant="highlightText">
+                      {t("BlankCanvas")}
+                    </HvTypography>
+                  </div>
+                </HvCardContent>
+              </HvCard>
+            }
             {!loadingTemplates &&
               predefinedTemplates &&
               predefinedTemplates?.length > 0 &&
@@ -251,6 +318,11 @@ const PredefinedTemplatesPopup = (props) => {
                       classes={{ title: classes.cardHeaderStyle }}
                       title={
                         <>
+                          <div className={`${value.is_public_template === false ? classes.privateFlag : classes.publicFlag}`}>
+                            <HvTypography>
+                              {value.is_public_template === false ? t("Private") : t("public")}
+                            </HvTypography>
+                          </div>
                           <HvRadio
                             className={classes.radioButtonStyle}
                             checked={selectedTemplate === value.template_id}
@@ -269,9 +341,9 @@ const PredefinedTemplatesPopup = (props) => {
                     ></HvCardHeader>
                     <HvCardContent className={classes.cardContentStyle}>
                       <HvTypography variant="highlightText" className={classes.templateName}>
-                          {value.template_name}
+                        {value.template_name}
                       </HvTypography>
-                      <div style={{display:'flex'}}>
+                      <div style={{ display: 'flex' }}>
                         <HvTooltip title={<HvTypography>{value.template_desc}</HvTypography>}>
                           <img src={ICONS.INFO}></img>
                         </HvTooltip>
@@ -309,14 +381,6 @@ const PredefinedTemplatesPopup = (props) => {
                 {t("Cancel")}
               </HvButton>
             )}
-            <HvButton
-              id="createBlank-btn-template"
-              category="secondary"
-              classes={{ secondary: classes.createBlankStyle }}
-              onClick={onCreateBlankClick}
-            >
-              {t("CreateBlank")}
-            </HvButton>
             <HvButton id="create-btn-template" onClick={onCreateClick}>
               {t("Create")}
             </HvButton>

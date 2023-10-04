@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "assets/icons/icons.js";
-import { CURRENT, OUTDATED } from "core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSION } from "core/constants.js";
 import PredefinedTemplatesPopup from "components/predefinedTemplates/PredefinedTemplates";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 import ExportCanvas from './dialog/ExportCanvas';
@@ -107,30 +107,35 @@ const useStyles = makeStyles((theme) => ({
   versionIcons: {
     float: "right",
     marginRight: 5
-  }, 
+  },
   versionApproved: {
     color: theme.hv.palette.semantic.sema1
   },
-  deleteIcon:{
+  deleteIcon: {
     width: "11rem",
-    "& .HvListItem-disabled":{
+    "& .HvListItem-disabled": {
       color: theme.hv.palette.atmosphere.atmo5,
-      "& .HvTypography-selectedNavText ":{
+      "& .HvTypography-selectedNavText ": {
         color: theme.hv.palette.atmosphere.atmo5
       },
     },
-    "& .HvListItem-gutters":{
-      display:"flex",
-      alignItems:"center"
+    "& .HvListItem-gutters": {
+      display: "flex",
+      alignItems: "center"
     },
-    "& .HvListItem-startAdornment":{
+    "& .HvListItem-startAdornment": {
       padding: "0px"
     }
   },
-  deleteVersionTextStyle:{
-    "& .HvFocus-focusDisabled":{
+  deleteVersionTextStyle: {
+    "& .HvFocus-focusDisabled": {
       color: theme.hv.palette.atmosphere.atmo5
     },
+  },
+  disableVersion: {
+    float: "left",
+    margin: "8px 5px 5px 0",
+    color: `${theme.hv.palette.atmosphere.atmo8}`
   }
 }));
 
@@ -152,37 +157,38 @@ const WorkspaceHeaderView = (props) => {
     onCanvasMenuOptionClick,
     openSaveTemplatePopup,
     onNewTemplatePopupClose,
-    openExportCanvasPopup, 
+    openExportCanvasPopup,
     setOpenExportCanvasPopup,
-    closeExporCanvasWindow
+    closeExporCanvasWindow,
+    showTemplatePopup
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
   const VersionControlIcon = ({ Status, Label }) => {
     return (<div className={classes.versionDropDownRoot}>
-      <HvTypography variant="highlightText" className={`${classes.versionDropDownLabel} ${Status === CURRENT ? classes.versionApproved : Status === OUTDATED ? classes.versionOutdated : ''}`}>{Label}</HvTypography>
+      <HvTypography variant="highlightText" className={`${showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel} ${Status === CURRENT ? classes.versionApproved : Status === OUTDATED ? classes.versionOutdated : ''}`}>{Label}</HvTypography>
       {Status === CURRENT ? <img alt='' src={ICONS.PUBLISHED} className={classes.versionIcons} /> : Status === OUTDATED ? <img alt='' src={ICONS.PREVIEW} className={classes.versionIcons} /> : ''}
     </div>
     )
   };
 
   const dropdownList = [
-      {
-        label:<HvTypography>{t("SaveTemplate")}</HvTypography>, 
-        icon:<img src={ICONS.SAVETEMPLATE} style={{width:32,height:32}}></img>, 
-        name:"SAVE_TEMPLATE" 
-      },
-      {
-        label:<HvTypography variant='selectedNavText' className={classes.deleteVersionTextStyle}>{t("DeleteVersion")}</HvTypography>, 
-        icon:<Delete semantic="sema4" />, 
-        disabled:workSpaceSliceInfo?.allVersions.length === 1 || workSpaceSliceInfo?.isCurrentVersionPublished,
-        name:"DELETE_VERSION"
-      },
-      {
-        label: t("ExportCanvas"), 
-        icon:<DocExcel semantic="acce1" />,
-        name: "ExportCanvas" 
-      }
+    {
+      label: <HvTypography>{t("SaveTemplate")}</HvTypography>,
+      icon: <img src={ICONS.SAVETEMPLATE} style={{ width: 32, height: 32 }}></img>,
+      name: SAVE_TEMPLATE
+    },
+    {
+      label: <HvTypography variant='selectedNavText' className={classes.deleteVersionTextStyle}>{t("DeleteVersion")}</HvTypography>,
+      icon: <Delete semantic="sema4" />,
+      disabled: workSpaceSliceInfo?.allVersions.length === 1 || workSpaceSliceInfo?.isCurrentVersionPublished,
+      name: DELETE_VERSION
+    },
+    {
+      label: t("ExportCanvas"),
+      icon: <DocExcel semantic="acce1" />,
+      name: EXPORT_CANVAS
+    }
   ]
 
   return (
@@ -238,6 +244,7 @@ const WorkspaceHeaderView = (props) => {
         )}
         <HvDropdown
           id="version"
+          disabled={showTemplatePopup}
           className={
             props.isProjectArchived
               ? `${classes.workspaceSave} ${classes.versionDropRootList}`
@@ -267,12 +274,14 @@ const WorkspaceHeaderView = (props) => {
             <HvButton
               id="new-version-btn"
               startIcon={<Add />}
+              disabled={showTemplatePopup}
               variant="secondaryGhost"
               onClick={handleVersionCreation}
             >
               {t("newVersion")}
             </HvButton>
             <HvDropDownMenu
+              disabled={showTemplatePopup}
               dataList={dropdownList}
               classes={{
                 menuList: classes.deleteIcon,
@@ -281,7 +290,7 @@ const WorkspaceHeaderView = (props) => {
               onClick={(e, item) => onCanvasMenuOptionClick(item)}
               disablePortal={true}
               keepOpened={false}
-              onContainerCreation={() => {}}
+              onContainerCreation={() => { }}
             ></HvDropDownMenu>
           </>
         )}
