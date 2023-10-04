@@ -15,6 +15,7 @@ import { EVENTS, SESSION_EXPIRY_DURATION } from "core/constants";
 import { workspaceStageType } from "core/enums";
 import { minutesDiff } from "core/utilities/dateFormatUtilities";
 import { setLogOutState } from "app/appSlice";
+import { displayTemplates } from 'components/predefinedTemplates/store/predefinedTemplatesSlice';
 
 const useAppBar = () => {
   const { t } = useTranslation();
@@ -51,10 +52,10 @@ const useAppBar = () => {
     logOutTimer = new Date();
   }
 
-  EVENTS.forEach(function(name) {
-  document.addEventListener(name, resetTimer, true);
+  EVENTS.forEach(function (name) {
+    document.addEventListener(name, resetTimer, true);
   });
-  
+
   setInterval(() => {
     currentTime = new Date();
     if (minutesDiff(currentTime, logOutTimer) >= SESSION_EXPIRY_DURATION) {
@@ -69,6 +70,9 @@ const useAppBar = () => {
   const onHome = () => {
     setProjectNav(true);
     dispatch(setProjectIconClick(true));
+    if (workSpaceSliceInfo.majorVersion.length !== 0 || workSpaceSliceInfo.majorVersion.length !== undefined) {
+      dispatch(displayTemplates(false));
+    }
     if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot && isDirty) || isDirty) {
       return
     } else {
@@ -120,8 +124,8 @@ const useAppBar = () => {
 
   // useEffect to dispatch setLogOutState as false i.e.,isLoggingOutInfo(state) 
   useEffect(() => {
-    if(!openCloseConfirmationDialog) {
-    dispatch(setLogOutState(false));
+    if (!openCloseConfirmationDialog) {
+      dispatch(setLogOutState(false));
     }
   }, [openCloseConfirmationDialog])
   /**
@@ -134,7 +138,7 @@ const useAppBar = () => {
 
   // function to handle dirty check on click of Logout button
   const redirectToLogout = () => {
-    if(!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty) {
+    if (!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty) {
       setOpenCloseConfirmationDialog(true);
       dispatch(setLogOutState(true));
     }
