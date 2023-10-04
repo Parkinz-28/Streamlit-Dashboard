@@ -274,12 +274,14 @@ const WorkspaceHeaderView = (props) => {
             <HvButton
               id="new-version-btn"
               startIcon={<Add />}
+              disabled={showTemplatePopup}
               variant="secondaryGhost"
               onClick={handleVersionCreation}
             >
               {t("newVersion")}
             </HvButton>
             <HvDropDownMenu
+              disabled={showTemplatePopup}
               dataList={dropdownList}
               classes={{
                 menuList: classes.deleteIcon,
