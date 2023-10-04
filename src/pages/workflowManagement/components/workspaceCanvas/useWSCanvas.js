@@ -729,23 +729,30 @@ const useWSCanvas = (props) => {
         }));
     };
     // TODO:  Commented below code revisit again
-    // useEffect(() => {
-    //     if (taskNodeStatus) {
-    //         let tempBindData = nodes;
-    //         let dataNodesId = nodes?.findIndex(
-    //             (item) =>
-    //                 item.id ==
-    //                 taskNodeStatus?.task_instance_execution[0]?.task_instance_id
-    //         );
-    //         if (dataNodesId !== -1) {
-    //             tempBindData[dataNodesId].execution_status =
-    //                 taskNodeStatus?.task_instance_execution[0]?.execution_status;
-    //             tempBindData[dataNodesId].data.current_status =
-    //                 taskNodeStatus?.task_instance_execution[0]?.execution_status;
-    //             setDataBindingNodes(tempBindData);
-    //         }
-    //     }
-    // }, [taskNodeStatus, panel]);
+    useEffect(() => {
+        if (taskNodeStatus) {
+
+            setNodes((nds) =>
+                nds.map((node) => {
+                    if (node.id == taskNodeStatus?.task_instance_execution[0]?.task_instance_id) {
+                        return {
+                            ...node,
+                            execution_status:
+                                taskNodeStatus?.task_instance_execution[0]?.execution_status,
+                            data: {
+                                ...node.data,
+                                current_status:
+                                    taskNodeStatus?.task_instance_execution[0]?.execution_status
+                            },
+                        };
+                    }
+                    else {
+                        return node;
+                    }
+                })
+            );
+        }
+    }, [taskNodeStatus, panel]);
 
     const addTextNode = (event) => {
         event.preventDefault();
@@ -2214,7 +2221,8 @@ const useWSCanvas = (props) => {
         searchParams,
         selectedNode,
         setWorkSpaceState,
-        reactFlowInstance
+        reactFlowInstance,
+        workspaceloading
     };
 };
 
