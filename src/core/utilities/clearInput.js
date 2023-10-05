@@ -25,7 +25,7 @@ export const cleanInput = (obj, isVectorConversionRequired = false) => {
         if (typeof value.value === 'string' && isVectorConversionRequired)
           value.value = convertVectorToArray(value.value);
         return value.value
-      } else if (value["value_type"] === OBJECT) {
+      } else if (value["value_type"] === OBJECT && typeof(value?.value) !== "object") {
         return value.value = JSON.parse(value?.value);
       }
       else if (value["value_type"] === FLOAT && !value?.value?.toString().includes('Inf') && !value?.value?.toString().includes(ALIAS_START)) {
