@@ -73,7 +73,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
 import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup } from "./store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, setAggregatorPanelDirty } from "./store/workspaceSlice";
 
 
 const nodeTypes = {
@@ -1179,7 +1179,7 @@ const useWSCanvas = (props) => {
                 viewport,
                 onSuccess
             );
-            dispatch(setSaveDraftAggregator(false));
+            dispatch(setAggregatorPanelDirty(false));
             setWorkSpaceState(false);
         });
     };
@@ -1659,7 +1659,7 @@ const useWSCanvas = (props) => {
         } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
             setAggregatorPanel(false);
             unSelectAllNodes();
-            dispatch(setSaveDraftAggregator(false));
+            dispatch(setAggregatorPanelDirty(false));
             if (openDrawer === false && clicked.isDrawerClicked) {
                 setOpenDrawer(true);
                 resetDefaults();
@@ -1668,14 +1668,14 @@ const useWSCanvas = (props) => {
             } else if (openContext === false && clicked.isNodeRightClicked) {
                 const selectedNode = nodes.find((e) => e.selected === true);
                 setPositionAndOpenContextMenu(contextEvent, selectedNode);
-                dispatch(setSaveDraftAggregator(false));
+                dispatch(setAggregatorPanelDirty(false));
                 resetDefaults();
             } else if (clicked.isTextLabelClicked) {
-                dispatch(setSaveDraftAggregator(false));
+                dispatch(setAggregatorPanelDirty(false));
                 setAddText(true);
                 resetDefaults();
             } else if (clicked.isStageClicked) {
-                dispatch(setSaveDraftAggregator(false));
+                dispatch(setAggregatorPanelDirty(false));
                 handleStageChange(stageData);
                 setWorkSpaceState(true);
                 Navigate(
@@ -1694,10 +1694,10 @@ const useWSCanvas = (props) => {
                         handleOpenPanel();
                     }, 100);
                 }
-                dispatch(setSaveDraftAggregator(false));
+                dispatch(setAggregatorPanelDirty(false));
                 resetDefaults();
             } else if (clicked.isStudyClicked) {
-                dispatch(setSaveDraftAggregator(false));
+                dispatch(setAggregatorPanelDirty(false));
                 setSelection(index);
                 handleStudyChange(study.study_id);
                 Navigate(
@@ -1705,12 +1705,12 @@ const useWSCanvas = (props) => {
                 );
                 resetDefaults();
             } else if (DROPDOWN_VERSION === studyOrStageLabel) {
-                dispatch(setSaveDraftAggregator(false));
+                dispatch(setAggregatorPanelDirty(false));
                 dispatch(setShowVersionPopup(versionValue));
                 setPanel(false);
                 setVersionValue();
             } else if (studyOrStageLabel === t("newVersion")) {
-                dispatch(setSaveDraftAggregator(false));
+                dispatch(setAggregatorPanelDirty(false));
                 dispatch(setSelectedDropdownVersion(versionValue));
                 dispatch(setMajorVersion(versionValue));
                 setPanel(false);
@@ -1748,7 +1748,7 @@ const useWSCanvas = (props) => {
         }
         dispatch(setProjectIconClick(false));
         dispatch(setControlPanelDirty(false));
-        dispatch(setSaveDraftAggregator(false));
+        dispatch(setAggregatorPanelDirty(false));
         setTimeout(() => {
             undoUnsavedBindingConnections();
         }, 100)

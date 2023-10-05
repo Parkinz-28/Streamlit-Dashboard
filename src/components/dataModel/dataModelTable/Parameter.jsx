@@ -252,6 +252,7 @@ function Parameter(props) {
           parameterKey={parameterKey}
           defaultValue={InputValue}
           nodeStatus={nodeStatus}
+        aggregatorPanel={props.aggregatorPanel}
         />}
         {"guiunit" in parameterDetails && "value" in parameterDetails ? (
           <div>

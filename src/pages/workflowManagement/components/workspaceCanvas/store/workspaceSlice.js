@@ -41,6 +41,7 @@ const initialState = {
       isVectorValidationRequired: false,
       Input: {
         IsInputDirty: false,
+        isAggregatorPanelDirty: false, 
         isInputsHasAnyValidationErrors: false,
         Input_jsonb: {},
         default_Value: {}
@@ -152,6 +153,9 @@ export const workspaceSlice = createSlice({
     },
     setControlPanelDirty: (state, action) => {
       state.canvas.selectedNode.Input.IsInputDirty = action.payload;
+    },
+    setAggregatorPanelDirty: (state, action) => {
+      state.canvas.selectedNode.Input.isAggregatorPanelDirty = action.payload;
     },
     updateControlPanelValues: (state, action) => {
       const { groupKey, parameterKey, valueKey, updateKey, value } =
@@ -440,6 +444,7 @@ export const {
   setSelectedNodeDetails,
   updateTaskDetails,
   setControlPanelDirty,
+  setAggregatorPanelDirty,
   updateControlPanelValues,
   updatedBindingValueInControlPanel,
   updateFormulaVariablesInControlPanel,
