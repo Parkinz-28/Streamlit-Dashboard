@@ -24,6 +24,7 @@ const useExportCanvas = (props) => {
     const closeExportCanvas = () => {
         props.closeDialog();
     }
+    let nodeDetails = nodeName;
 
     useEffect(() => {
         getNodeDetails({
@@ -41,11 +42,11 @@ const useExportCanvas = (props) => {
             updatedSelectedItems.splice(index, 1) //if already selected
         }
         setSelectedItems(updatedSelectedItems);
-        setIsCheckAll(updatedSelectedItems.length === nodeName?.fn_get_saved_nodes_details.length)
+        setIsCheckAll(updatedSelectedItems.length === nodeDetails?.fn_get_saved_nodes_details.length)
     }
 
     const onExportClick = () => {
-        const projectName = nodeName?.project?.map(projName => projName?.project_name).join('')
+        const projectName = nodeDetails?.project?.map(projName => projName?.project_name).join('')
         if(selectedItems.length === 0) {
             setIsLoading(false);
         } 
@@ -86,7 +87,7 @@ const useExportCanvas = (props) => {
         if(!isCheckAll) {
             //select all items
             setSelectedItems(
-              nodeName?.fn_get_saved_nodes_details?.filter(item => item.execution_status !== UNINITIALISED).map((item) => {
+                nodeDetails?.fn_get_saved_nodes_details?.filter(item => item.execution_status !== UNINITIALISED).map((item) => {
                 return {
                   taskInstanceId: item.task_instance_id,
                   taskInstanceName: item.node_name.replace(REPLACEBACKSLASH, '\\'),
@@ -108,7 +109,7 @@ const useExportCanvas = (props) => {
         isCheckAll,
         handleSelectAll,
         selectedItems,
-        nodeName,
+        nodeDetails,
         nodesLoading
     }
 }
