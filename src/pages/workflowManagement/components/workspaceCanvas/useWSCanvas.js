@@ -276,6 +276,12 @@ const useWSCanvas = (props) => {
                                         ?.version_num
                                 )
                             );
+                            dispatch(
+                                setWorkspaceId(
+                                    res?.data?.get_specific_or_latest_workspace_version[0]
+                                        ?.workspace_id
+                                )
+                            );
                             setIsPublished(
                                 res?.data?.get_specific_or_latest_workspace_version[0]
                                     ?.is_published

@@ -95,6 +95,8 @@ function ParameterInputDisplay(props) {
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
+const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
+
   return (
     <>
       {(
@@ -149,18 +151,17 @@ function ParameterInputDisplay(props) {
                   tabIndex={-1}
                   id={props.parameterKey + "-button1"}
                   category="ghost"
-                  className={`${currentExecutingStatus ||
-                      selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary ||
-                      (parameterDetails?.value !== null &&
-                        (parameterDetails?.value?.value_type === STRING ||
-                          !parameterDetails?.value?.isEnabled))
+                  className={`${
+                    currentExecutingStatus || isPreliminaryApproved ||
+                    (parameterDetails?.value !== null &&
+                      (parameterDetails?.value?.value_type === STRING ||
+                        !parameterDetails?.value?.isEnabled))
                       ? styling.opacityClass
                       : ""
                     }`}
                   startIcon={<img alt="" src={ICONS.BIND} />}
                   disabled={
-                    currentExecutingStatus ||
-                    selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary ||
+                    currentExecutingStatus || isPreliminaryApproved ||
                     (parameterDetails?.value !== null &&
                       (parameterDetails?.value?.value_type === STRING ||
                         !parameterDetails?.value?.isEnabled)) ||
@@ -198,8 +199,8 @@ function ParameterInputDisplay(props) {
                 <div>
                   <HvInput
                     id={props.parameterKey + "-input1"}
-                    autoComplete="new-password"
-                    disabled={currentExecutingStatus || selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary ? true : props?.groupKey === t("GENERAL_INPUTS") && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? false : !parameterDetails?.value?.isEnabled}
+                    autocomplete="new-password"
+                    disabled={currentExecutingStatus || isPreliminaryApproved ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
                     value={hasBinding(parameterDetails) ? resolveAlias(
                       parameterDetails?.value?.value,
                       inputMetaDataDetails?.aliases

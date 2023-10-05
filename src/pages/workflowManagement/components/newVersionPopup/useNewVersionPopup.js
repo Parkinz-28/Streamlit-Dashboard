@@ -16,7 +16,7 @@ const useNewVersionPopup = (props) => {
   };
 
   const closeAggregatorPanel = (isEmptyVersion) => {
-    if (!isEmptyVersion) {
+    if (isEmptyVersion) {
       props.closAggregatorPanel();
       setTimeout(() => {
         props.unSelectNode();

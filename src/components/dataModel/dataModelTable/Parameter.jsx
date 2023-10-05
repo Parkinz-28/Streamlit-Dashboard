@@ -20,6 +20,7 @@ import {
   MCP_CREEPAGE_GROUP_ID,
   MMT_TASKID,
   OBJECT,
+  AGGREGATOR
 } from "core/constants";
 import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -28,6 +29,7 @@ import ParameterInputDisplay from "./ParameterInputDisplay";
 import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
 import { taskExecutionStatus, publishType } from "core/enums";
+import { getParsedValues } from "core/utilities/dataModelUtilities";
 
 function Parameter(props) {
   const styling = useStyles();
@@ -106,6 +108,8 @@ function Parameter(props) {
     nodeStatus === taskExecutionStatus.Queued ||
     nodeStatus === taskExecutionStatus.Calculating;
 
+    const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
+
   return (
     <HvGrid
         item
@@ -155,7 +159,7 @@ function Parameter(props) {
               checkBoxDisplay={checkBoxDisplay}
               defaultValue={parameterDetails[checkBoxDisplay]?.value}
               currentExecutingStatus={currentExecutingStatus}
-              readOnly={readOnly}
+              readOnly={(readOnly && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || isPreliminaryApproved}
             ></CheckBoxControl>
           </div>
         )}
@@ -175,7 +179,7 @@ function Parameter(props) {
               dropDownOptions={parameterDetails[datDisplay]?.options}
               readOnly={readOnly}
               currentExecutingStatus={currentExecutingStatus}
-              isEnabled={!parameterDetails[datDisplay]?.isEnabled}
+              isEnabled={!parameterDetails[datDisplay]?.isEnabled || isPreliminaryApproved}
             />
           </div>
         ) : (
@@ -203,7 +207,7 @@ function Parameter(props) {
                 dropDownOptions={parameterDetails["guiunit"]?.options}
                 readOnly={readOnly}
                 currentExecutingStatus={currentExecutingStatus}
-                isEnabled={!parameterDetails["guiunit"]?.isEnabled}
+                isEnabled={!parameterDetails["guiunit"]?.isEnabled || isPreliminaryApproved}
               />
             </div>
           ) : (
@@ -303,9 +307,9 @@ function Parameter(props) {
                   valueKey={"guiunit"}
                   selectedDropDownValue={parameterDetails["guiunit"]?.value}
                   dropDownOptions={parameterDetails["guiunit"]?.options}
-                  readOnly={readOnly}
+                  readOnly={readOnly && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]}
                   currentExecutingStatus={currentExecutingStatus}
-                  isEnabled={!parameterDetails["guiunit"]?.isEnabled || selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary}
+                  isEnabled={!parameterDetails["guiunit"]?.isEnabled || isPreliminaryApproved}
                 />
               </div>
             )}
@@ -329,17 +333,30 @@ function Parameter(props) {
               <HvInput
                 id={parameterKey + "-min"}
                 className={styling.inputMinBoxContainer}
+                value={parameterDetails?.tolPctMin?.value}
                 defaultValue={parameterDetails?.tolPctMin?.value}
                 disableClear={true}
                 placeholder={parameterDetails.tolPctMin.placeholder_text}
-                onBlur={(e) => {
+                onChange={(e) => {
                   dispatch(
                     updateControlPanelValues({
                       groupKey: groupKey,
                       parameterKey: parameterKey,
                       valueKey: "tolPctMin",
                       updateKey: "value",
-                      value: e?.target?.value.trim(),
+                      value:  e?.target?.value.trim(),
+                    })
+                  );
+                }}
+                onBlur={(e) => {
+                  const parsedValue = getParsedValues(e.target.value)
+                  dispatch(
+                    updateControlPanelValues({
+                      groupKey: groupKey,
+                      parameterKey: parameterKey,
+                      valueKey: "tolPctMin",
+                      updateKey: "value",
+                      value:  parsedValue,
                     })
                   );
                 }}
@@ -352,10 +369,11 @@ function Parameter(props) {
               <HvInput
                 id={parameterKey + "-max"}
                 className={styling.inputMaxBoxContainer}
+                value={parameterDetails?.tolPctMax?.value}
                 defaultValue={parameterDetails?.tolPctMax?.value}
                 disableClear={true}
                 placeholder={parameterDetails.tolPctMax.placeholder_text}
-                onBlur={(e) => {
+                onChange={(e) => {
                   dispatch(
                     updateControlPanelValues({
                       groupKey: groupKey,
@@ -363,6 +381,18 @@ function Parameter(props) {
                       valueKey: "tolPctMax",
                       updateKey: "value",
                       value: e?.target?.value.trim(),
+                    })
+                  );
+                }}
+                onBlur={(e) => {
+                  const parsedValue = getParsedValues(e.target.value)
+                  dispatch(
+                    updateControlPanelValues({
+                      groupKey: groupKey,
+                      parameterKey: parameterKey,
+                      valueKey: "tolPctMax",
+                      updateKey: "value",
+                      value: parsedValue,
                     })
                   );
                 }}
