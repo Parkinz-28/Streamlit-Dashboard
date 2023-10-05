@@ -334,11 +334,13 @@ const useStyles = makeStyles((theme) => ({
       },
       "& .HvBaseInput-root": {
         "& .HvBaseInput-inputRoot": {
-          height: 31,
+          marginTop: 2,
+          height: 28,
         },
       },
     },
     inputMinBoxContainer: {
+      height: "32px",
       width: "80px",
       paddingLeft: "1px",
       borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
