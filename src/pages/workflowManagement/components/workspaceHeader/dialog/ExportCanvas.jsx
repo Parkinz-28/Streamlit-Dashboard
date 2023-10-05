@@ -65,7 +65,7 @@ const ExportCanvas = (props) => {
     isCheckAll,
     handleSelectAll,
     selectedItems,
-    nodeName,
+    nodeDetails,
     nodesLoading
   } = useExportCanvas(props);
   const styling = useStyles();
@@ -116,7 +116,7 @@ const ExportCanvas = (props) => {
             </div>
           </HvTypography>
           <>{selectedItems.length === 0 && !nodesLoading? <HvWarningText isVisible={true}>{t("SELECTATLEASTONENODE")}</HvWarningText> : null}</>
-          {nodeName?.fn_get_saved_nodes_details?.sort((e1,e2) => e1?.node_name.localeCompare(e2?.node_name)).map((item) => {
+          {nodeDetails?.fn_get_saved_nodes_details?.sort((e1,e2) => e1?.node_name.localeCompare(e2?.node_name)).map((item) => {
             return (
               <div>
                 <HvCheckBox

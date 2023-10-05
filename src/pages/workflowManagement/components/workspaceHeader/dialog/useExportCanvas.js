@@ -9,6 +9,7 @@ import { useLazyQuery } from "@apollo/client";
 import { GETNODENAME } from "core/services/dataService/workSpace/queries";
 import { useParams } from "react-router-dom";
 import { UNINITIALISED } from "core/constants";
+import { REPLACEBACKSLASH } from "core/utilities/regex";
 
 const useExportCanvas = (props) => {
     const [isLoading, setIsLoading] = useState(false);
@@ -23,6 +24,7 @@ const useExportCanvas = (props) => {
     const closeExportCanvas = () => {
         props.closeDialog();
     }
+    let nodeDetails = nodeName;
 
     useEffect(() => {
         getNodeDetails({
@@ -34,17 +36,17 @@ const useExportCanvas = (props) => {
         const updatedSelectedItems = [...selectedItems];
         const index = updatedSelectedItems.map(item => item.taskInstanceId).indexOf(val.task_instance_id);
         if(index === -1) {
-            updatedSelectedItems.push({taskInstanceId: val.task_instance_id, taskInstanceName: val.node_name, taskId: val.task_id}) //if not selected
+            updatedSelectedItems.push({taskInstanceId: val.task_instance_id, taskInstanceName: val.node_name.replace(REPLACEBACKSLASH, '\\'), taskId: val.task_id}) //if not selected
         }
         else {
             updatedSelectedItems.splice(index, 1) //if already selected
         }
         setSelectedItems(updatedSelectedItems);
-        setIsCheckAll(updatedSelectedItems.length === nodeName?.fn_get_saved_nodes_details.length)
+        setIsCheckAll(updatedSelectedItems.length === nodeDetails?.fn_get_saved_nodes_details.length)
     }
 
     const onExportClick = () => {
-        const projectName = nodeName?.project?.map(projName => projName?.project_name).join('')
+        const projectName = nodeDetails?.project?.map(projName => projName?.project_name).join('')
         if(selectedItems.length === 0) {
             setIsLoading(false);
         } 
@@ -85,10 +87,10 @@ const useExportCanvas = (props) => {
         if(!isCheckAll) {
             //select all items
             setSelectedItems(
-              nodeName?.fn_get_saved_nodes_details?.filter(item => item.execution_status !== UNINITIALISED).map((item) => {
+                nodeDetails?.fn_get_saved_nodes_details?.filter(item => item.execution_status !== UNINITIALISED).map((item) => {
                 return {
                   taskInstanceId: item.task_instance_id,
-                  taskInstanceName: item.node_name,
+                  taskInstanceName: item.node_name.replace(REPLACEBACKSLASH, '\\'),
                   taskId: item.task_id
                 };
               })
@@ -107,7 +109,7 @@ const useExportCanvas = (props) => {
         isCheckAll,
         handleSelectAll,
         selectedItems,
-        nodeName,
+        nodeDetails,
         nodesLoading
     }
 }
