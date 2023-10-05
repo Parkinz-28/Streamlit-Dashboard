@@ -766,6 +766,7 @@ function ComputingTaskControlPanelView(props) {
                       setboundValue={setboundValue}
                       modelDataInputOutput={modelData}
                       setModelData={setModelData}
+                      displayFormulaDialogWindow={displayFormulaDialogWindow}
                     />
                   ) : (
                     <HvLoading className={classes.loader} />

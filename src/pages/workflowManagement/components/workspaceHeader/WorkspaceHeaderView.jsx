@@ -163,6 +163,7 @@ const WorkspaceHeaderView = (props) => {
     openExportCanvasPopup,
     setOpenExportCanvasPopup,
     closeExporCanvasWindow,
+    saveDraftAggregator,
     showTemplatePopup
   } = useWorkspaceHeader(props);
 
@@ -237,7 +238,7 @@ const WorkspaceHeaderView = (props) => {
               id={"save-Button"}
               startIcon={<CompletedStep color={"atmo1"} />}
               disabled={
-                props.saveButton && !workSpaceSliceInfo?.saveDraftAggregator
+                props.saveButton && !saveDraftAggregator
               }
               onClick={props.handleSaveClick}
             >

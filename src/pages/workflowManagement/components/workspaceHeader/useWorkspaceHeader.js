@@ -24,6 +24,8 @@ const useWorkspaceHeader = (props) => {
   const [openSaveTemplatePopup, setOpenSaveTemplatePopup] = useState(false);
   const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
+
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
   });
@@ -224,6 +226,27 @@ const useWorkspaceHeader = (props) => {
   const closeExporCanvasWindow = () => {
     setOpenExportCanvasPopup(false);
   }
-  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName, handleVersionCreation, workSpaceSliceInfo, handleVersionChange, onClickDeleteVersion, openDeleteVersionConfirmationPopup, setOpenDeleteVersionConfirmationPopup, handleDeleteVersion, onCanvasMenuOptionClick, openSaveTemplatePopup, onNewTemplatePopupClose, openExportCanvasPopup, setOpenExportCanvasPopup, closeExporCanvasWindow, showTemplatePopup };
+
+  return {
+    stages,
+    handleStudyTabsChange,
+    handleStageChange,
+    selectedStudyData,
+    studyShortName,
+    handleVersionCreation,
+    workSpaceSliceInfo,
+    handleVersionChange,
+    onClickDeleteVersion,
+    openDeleteVersionConfirmationPopup,
+    setOpenDeleteVersionConfirmationPopup,
+    handleDeleteVersion,
+    onCanvasMenuOptionClick,
+    openSaveTemplatePopup,
+    onNewTemplatePopupClose,
+    openExportCanvasPopup, 
+    setOpenExportCanvasPopup,
+    closeExporCanvasWindow,
+    saveDraftAggregator
+  };
 }
 export default useWorkspaceHeader;

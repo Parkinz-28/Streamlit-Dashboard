@@ -41,6 +41,7 @@ const initialState = {
       isVectorValidationRequired: false,
       Input: {
         IsInputDirty: false,
+        isAggregatorPanelDirty: false, 
         isInputsHasAnyValidationErrors: false,
         Input_jsonb: {},
         default_Value: {}
@@ -48,8 +49,8 @@ const initialState = {
       Output: {},
       InputMetadata: {
         aliases: {},
-        vectorGeneratorSource : {
-          [DEFAULTVECTORTABNAME] : { }
+        vectorGeneratorSource: {
+          [DEFAULTVECTORTABNAME]: {}
         },
         formulas: {
           variables: [],
@@ -120,19 +121,19 @@ export const workspaceSlice = createSlice({
       let newInputPayload = action.payload.in_jsonb;
       let metaDataDetails =
         action?.payload?.in_metadata &&
-        Object.keys(action?.payload?.in_metadata).length
+          Object.keys(action?.payload?.in_metadata).length
           ? action.payload.in_metadata
           : {
-              aliases: {},
-              vectorGeneratorSource: {
-                [DEFAULTVECTORTABNAME]: {},
-              },
-              formulas: {
-                variables: [],
-                SIPL: {},
-                LIPL: {},
-              },
-            };
+            aliases: {},
+            vectorGeneratorSource: {
+              [DEFAULTVECTORTABNAME]: {},
+            },
+            formulas: {
+              variables: [],
+              SIPL: {},
+              LIPL: {},
+            },
+          };
       const shouldDisable = state.selectedProject?.projectStatus === "ARCHIVED"; // TODO: check isProjectArchieved || Executing || Queued ....
       if (shouldDisable) {
         newInputPayload = DisableAllParameters(action.payload.in_jsonb);
@@ -152,6 +153,9 @@ export const workspaceSlice = createSlice({
     },
     setControlPanelDirty: (state, action) => {
       state.canvas.selectedNode.Input.IsInputDirty = action.payload;
+    },
+    setAggregatorPanelDirty: (state, action) => {
+      state.canvas.selectedNode.Input.isAggregatorPanelDirty = action.payload;
     },
     updateControlPanelValues: (state, action) => {
       const { groupKey, parameterKey, valueKey, updateKey, value } =
@@ -256,7 +260,7 @@ export const workspaceSlice = createSlice({
       } = action.payload;
       const keyObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
-          valueKey
+        valueKey
         ];
       keyObject[updateKey] = value.value;
       keyObject["unit_conversion"] = value.unit_conversion;
@@ -280,7 +284,7 @@ export const workspaceSlice = createSlice({
         action.payload;
       const keyObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
-          valueKey
+        valueKey
         ];
       keyObject[updateKey] = "";
       keyObject["isBinding"] = false;
@@ -419,6 +423,8 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases;
       state.canvas.selectedNode.InputMetadata.vectorGeneratorSource =
         inputMetaData.vectorGeneratorSource;
+      state.canvas.selectedNode.Input.IsInputDirty = true
+
     },
     addingNodeToWorkspace: (state, action) => {
       state.canvas.workSpace.Nodes.push(action.payload);
@@ -440,6 +446,7 @@ export const {
   setSelectedNodeDetails,
   updateTaskDetails,
   setControlPanelDirty,
+  setAggregatorPanelDirty,
   updateControlPanelValues,
   updatedBindingValueInControlPanel,
   updateFormulaVariablesInControlPanel,

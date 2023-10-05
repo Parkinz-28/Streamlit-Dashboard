@@ -19,6 +19,7 @@ const useExportCanvas = (props) => {
     const { instance } = useMsal();
     const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const { urlProjectId } = useParams();
+    const [showAlertMsg, setShowAlertMsg] = useState(false);
 
     const [getNodeDetails , { data: nodeName, loading: nodesLoading }] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' })
     const closeExportCanvas = () => {
@@ -42,13 +43,15 @@ const useExportCanvas = (props) => {
             updatedSelectedItems.splice(index, 1) //if already selected
         }
         setSelectedItems(updatedSelectedItems);
-        setIsCheckAll(updatedSelectedItems.length === nodeDetails?.fn_get_saved_nodes_details.length)
+        setIsCheckAll(updatedSelectedItems.length === nodeDetails?.fn_get_saved_nodes_details.length);
+        setShowAlertMsg(false);
     }
 
     const onExportClick = () => {
         const projectName = nodeDetails?.project?.map(projName => projName?.project_name).join('')
         if(selectedItems.length === 0) {
             setIsLoading(false);
+            setShowAlertMsg(true);
         } 
         else {
         let payload = {
@@ -99,6 +102,7 @@ const useExportCanvas = (props) => {
         else {
             setSelectedItems([]); //deselect
         }
+        setShowAlertMsg(false);
     }
 
     return {
@@ -110,7 +114,8 @@ const useExportCanvas = (props) => {
         handleSelectAll,
         selectedItems,
         nodeDetails,
-        nodesLoading
+        nodesLoading,
+        showAlertMsg
     }
 }
 
