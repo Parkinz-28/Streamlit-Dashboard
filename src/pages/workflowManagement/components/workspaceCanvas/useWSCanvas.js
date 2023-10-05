@@ -1307,12 +1307,19 @@ const useWSCanvas = (props) => {
         let allTaskArray = [];
         let allNodesLabel = [];
         let lastNumber = "";
+        let lastTwoChars ="";
         //for getting the last number from the end of the string of task node label
         const getNumberFromLabel = (label, array) => {
-            lastNumber = label.match(/[1-9][0-9]*/);
-            if (lastNumber !== null) {
-                array.push(parseInt(lastNumber[0]));
-            }
+          if (label !== null) {
+            lastTwoChars = label
+              .toString()
+              .trim()
+              .substring(label.length - 2, label.length);
+          }
+          lastNumber = lastTwoChars.match(NumberRegex);
+          if (lastNumber !== null) {
+            array.push(parseInt(lastNumber[0]));
+          }
         };
 
         nodes.map((nodeData) => {
@@ -1327,11 +1334,12 @@ const useWSCanvas = (props) => {
 
         let maxValOFNode = Math.max.apply(Math, allTaskArray);
         let maxValOfAllNodes = Math.max.apply(Math, allNodesLabel);
+        let copiedNodeLable = copiedNodeDetails?.data?.label?.toString().trim();
+        let lastNumCopiedNode = copiedNodeLable.substring(copiedNodeLable.length-2,copiedNodeLable.length);
 
-        let labelWithNoNumber = copiedNodeDetails.data.label.replace(
-            NumberRegex,
-            ""
-        );
+        let labelWithNoNumber = copiedNodeLable.substring(0, copiedNodeLable.length - 2) +
+                lastNumCopiedNode.replace(NumberRegex, "");
+              
         let newNodeLabel = `${labelWithNoNumber.trim()}${" "}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1
             }`;
 
