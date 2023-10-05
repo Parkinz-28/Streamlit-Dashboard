@@ -22,6 +22,7 @@ import {
   UC,
   FLOAT,
   AGGREGATOR,
+  SIPL,
   DCOV
 } from "core/constants";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
@@ -52,6 +53,8 @@ function ParameterInputDisplay(props) {
   const dispatch = useDispatch();
   const appStyles = defaultAppStyles();
   const {
+    sipl_formula,
+    lipl_formula,
     tempText,
     setTempText,
     openDataBindingDialog,
@@ -95,9 +98,9 @@ function ParameterInputDisplay(props) {
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
-const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
+  const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
 
-  return (
+return (
     <>
       {(
         <>
@@ -385,15 +388,18 @@ const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === 
             </div>
           ) : (
             <div className={styling.bindingBackground}>
-              <HvBadge
+              <HvTooltip
+              title = {<HvTypography>{(parameterDetails?.displayName === SIPL)? sipl_formula : lipl_formula}</HvTypography>}
+              >
+              <HvButton
                 category="ghost"
                 className={
                   isProjectArchieved
                     ? styling.formulaiconArchiveStyle
-                    : `${parameterDetails?.value_type !== FLOAT ? "" : ""} ${styling.formulaiconStyle
+                    : `${parameterDetails?.value_type !== FLOAT ? "" : ""} ${styling.formulabtn
                     }`
                 }
-                icon={
+                startIcon={
                   <img
                     alt=""
                     src={
@@ -403,7 +409,9 @@ const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === 
                     }
                   />
                 }
-              ></HvBadge>
+              onClick={() => props.displayFormulaDialogWindow()}
+              ></HvButton>
+              </HvTooltip>
               <HvTypography
                 variant="link"
                 className={`${styling.bindingStyle} ${formulaExpressionValues[parameterDetails?.displayName]?.value === EMPTY_VAL ? styling.fontItalicStyle : ""}`}

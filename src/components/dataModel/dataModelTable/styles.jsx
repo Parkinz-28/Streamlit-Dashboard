@@ -77,7 +77,18 @@ const useStyles = makeStyles((theme) => ({
       paddingLeft: "15px",
       backgroundColor: theme.hv.palette.semantic.sema7,
     },
-    formulaiconStyle: {
+    formulabtn:{
+      "&:hover": {
+      backgroundColor: theme.hv.palette.semantic.sema7,
+      },
+      padding:"0px 4px 0px 0px",
+      height: "31px",
+      width:"71px",
+      minHeight: "30px",
+      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      backgroundColor: theme.hv.palette.semantic.sema7,
+    },
+    formulaiconStyle: { 
       height: "30px",
       width: "70px",
       padding: "8px 0px 0px 22px",

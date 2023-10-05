@@ -193,7 +193,7 @@ function DataModelTable(props) {
         .sort(([a,aitem], [b,bitem]) => aitem.order - bitem.order)
         .map(([groupKey, group]) => {
           return (
-            <Group key={groupKey} groupKey={groupKey} groupDetails={group} aggregatorPanel={props.aggregatorPanel} />
+            <Group key={groupKey} groupKey={groupKey} groupDetails={group} aggregatorPanel={props.aggregatorPanel} displayFormulaDialogWindow={props.displayFormulaDialogWindow} />
           );
         });
     }
@@ -1188,7 +1188,7 @@ function DataModelTable(props) {
 
   const styling = useStyles();
   const appStyles = defaultAppStyles();
-  return (
+    return (
     <>
       {getAccordion()}
       {openArrester && (
