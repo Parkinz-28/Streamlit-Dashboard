@@ -9,6 +9,7 @@ import { useLazyQuery } from "@apollo/client";
 import { GETNODENAME } from "core/services/dataService/workSpace/queries";
 import { useParams } from "react-router-dom";
 import { UNINITIALISED } from "core/constants";
+import { REPLACEBACKSLASH } from "core/utilities/regex";
 
 const useExportCanvas = (props) => {
     const [isLoading, setIsLoading] = useState(false);
@@ -34,7 +35,7 @@ const useExportCanvas = (props) => {
         const updatedSelectedItems = [...selectedItems];
         const index = updatedSelectedItems.map(item => item.taskInstanceId).indexOf(val.task_instance_id);
         if(index === -1) {
-            updatedSelectedItems.push({taskInstanceId: val.task_instance_id, taskInstanceName: val.node_name, taskId: val.task_id}) //if not selected
+            updatedSelectedItems.push({taskInstanceId: val.task_instance_id, taskInstanceName: val.node_name.replace(REPLACEBACKSLASH, '\\'), taskId: val.task_id}) //if not selected
         }
         else {
             updatedSelectedItems.splice(index, 1) //if already selected
@@ -88,7 +89,7 @@ const useExportCanvas = (props) => {
               nodeName?.fn_get_saved_nodes_details?.filter(item => item.execution_status !== UNINITIALISED).map((item) => {
                 return {
                   taskInstanceId: item.task_instance_id,
-                  taskInstanceName: item.node_name,
+                  taskInstanceName: item.node_name.replace(REPLACEBACKSLASH, '\\'),
                   taskId: item.task_id
                 };
               })
