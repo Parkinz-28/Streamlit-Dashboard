@@ -34,7 +34,7 @@ import { resolveAlias } from "pages/workflowManagement/components/vectorGenerato
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 import { parameterFilterRuleType } from "core/enums";
 import { sanitize } from 'dompurify';
-import {replaceNulltoItalic, getParsedValues} from "core/utilities/dataModelUtilities";
+import { replaceNulltoItalic, getParsedValues } from "core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({
   displayFirstTable: {
@@ -157,11 +157,11 @@ const useStyles = makeStyles((theme) => ({
   bindingBtnStyle: {
     textDecoration: "none",
     height: 33,
-    width:33,
+    width: 33,
     padding: '0px 5px',
     display: "flex",
     alignContent: "center",
-    justifyContent:"center",
+    justifyContent: "center",
     flexWrap: "wrap",
     fontSize: "small",
     flex: "auto",
@@ -177,7 +177,7 @@ const useStyles = makeStyles((theme) => ({
     paddingTop: "8px",
     paddingRight: "12px"
   },
-  bindingFontStyle:{
+  bindingFontStyle: {
     fontStyle: "italic",
     textAlign: "right",
     paddingRight: 15
@@ -199,7 +199,12 @@ const FirstTableSelector = (props) => {
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog,nodes,taskId,workSpaceId,selectedTaskNodeDetails,isMMTNode,inputMetaDataDetails, availableNodesForBinding } = useArresterTable(props);
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog, nodes, taskId, workSpaceId, selectedTaskNodeDetails, isMMTNode, inputMetaDataDetails, availableNodesForBinding } = useArresterTable(props);
+
+  const arresterUnit = parameters?.find((item) => {
+    if (item?.guiunit && item?.value) return item
+  })
+
   return (
     <div className={styling.displayFirstTable}>
       {parameters && parameters?.map((item, index) => (
@@ -260,7 +265,7 @@ const FirstTableSelector = (props) => {
                       <HvTooltip
                         className={`${styling.bindingBtnStyle}`}
                         title={
-                           <HvTypography dangerouslySetInnerHTML={{__html: sanitize(replaceNulltoItalic(resolveBoundedPath(item?.value?.value)))}}/>
+                          <HvTypography dangerouslySetInnerHTML={{ __html: sanitize(replaceNulltoItalic(resolveBoundedPath(item?.value?.value))) }} />
                         }
                       >
                         <HvTypography
@@ -315,7 +320,7 @@ const FirstTableSelector = (props) => {
                         <HvInput
                           type="text"
                           className={styling.inputStyle}
-                           value={item?.value?.value}
+                          value={item?.value?.value}
                           defaultValue={item?.value?.value}
                           disableClear={true}
                           onChange={(e) => {
@@ -364,22 +369,23 @@ const FirstTableSelector = (props) => {
       ))}
       {openDataBindingPopup && (
         <DataBindingView
-        openDataBindingDialog={openDataBindingPopup}
-        setOpenDataBindingDialog={setOpenDataBindingPopup}
-        unitValue={unitValue}
-        setUnitValue={setUnitValue}
-        bindingItemData={bindingItemData}
-        setBindingItemData={setBindingItemData}
-        sourceNodeName={sourceNodeName}
-        setSourceNodeName={setSourceNodeName}
-        nodes={availableNodesForBinding}
-        workspaceId={workSpaceId}
-        dataBindingNodes={availableNodesForBinding}
-        title={bindingItemData?.groupKey}
-        isAggrigator={false}
-        isMMT={isMMTNode}
-        taskLabel={selectedTaskNodeDetails?.data?.label}
-        boundDataCallBack={boundDataCallBack}
+          openDataBindingDialog={openDataBindingPopup}
+          setOpenDataBindingDialog={setOpenDataBindingPopup}
+          unitValue={unitValue}
+          setUnitValue={setUnitValue}
+          bindingItemData={bindingItemData}
+          setBindingItemData={setBindingItemData}
+          sourceNodeName={sourceNodeName}
+          setSourceNodeName={setSourceNodeName}
+          nodes={availableNodesForBinding}
+          workspaceId={workSpaceId}
+          dataBindingNodes={availableNodesForBinding}
+          title={bindingItemData?.groupKey}
+          isAggrigator={false}
+          isMMT={isMMTNode}
+          taskLabel={selectedTaskNodeDetails?.data?.label}
+          boundDataCallBack={boundDataCallBack}
+          arresterUnits={arresterUnit?.guiunit?.value}
         />
       )}
       <EditDataBindingPopup

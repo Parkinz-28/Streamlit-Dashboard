@@ -571,7 +571,7 @@ const DataBindingView = (props) => {
                           </div>
                           <HvTypography className={classes.valueUnit}>
                             <HvOverflowTooltip
-                              data={suggestionParamList == [] ? "" : guiUnit} />
+                              data={Array.isArray(suggestionParamList) && suggestionParamList.length === 0 ? "" : guiUnit} />
                           </HvTypography>
                         </div>
                       </HvTooltip>
@@ -673,7 +673,7 @@ const DataBindingView = (props) => {
                           </div>
                           <HvTypography className={classes.valueUnit}>
                             <HvOverflowTooltip
-                              data={`${props.unitValue.length !== 0 ? unitTargetValue?.label : ""}`} />
+                              data={`${props.unitValue.length !== 0 ? unitTargetValue?.label : props?.arresterUnits !== undefined ? props?.arresterUnits : ""}`} />
                           </HvTypography>
                         </div>
                       </HvTooltip>
