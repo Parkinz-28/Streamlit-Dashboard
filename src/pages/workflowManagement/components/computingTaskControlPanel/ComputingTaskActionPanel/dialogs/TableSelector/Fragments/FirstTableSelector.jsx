@@ -201,10 +201,6 @@ const FirstTableSelector = (props) => {
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
     setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog, nodes, taskId, workSpaceId, selectedTaskNodeDetails, isMMTNode, inputMetaDataDetails, availableNodesForBinding } = useArresterTable(props);
 
-  const arresterUnit = parameters?.find((item) => {
-    if (item?.guiunit && item?.value) return item
-  })
-
   return (
     <div className={styling.displayFirstTable}>
       {parameters && parameters?.map((item, index) => (
@@ -385,7 +381,6 @@ const FirstTableSelector = (props) => {
           isMMT={isMMTNode}
           taskLabel={selectedTaskNodeDetails?.data?.label}
           boundDataCallBack={boundDataCallBack}
-          arresterUnits={arresterUnit?.guiunit?.value}
         />
       )}
       <EditDataBindingPopup
