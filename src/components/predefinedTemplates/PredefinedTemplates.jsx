@@ -227,10 +227,10 @@ const PredefinedTemplatesPopup = (props) => {
       dispatch(createTemplateWorkspace(selectedTemplate));
       return;
     }
-    if (defaultClicked === t("BlankCanvas")) {
+    else if (defaultClicked === t("BlankCanvas")) {
       onCreateBlankClick();
     }
-    setDisplayTemplateError(true);
+    else setDisplayTemplateError(true);
   };
 
   const onCancelClick = () => {
@@ -271,6 +271,7 @@ const PredefinedTemplatesPopup = (props) => {
                 bgcolor={theme.hv.palette.atmosphere.atmo2}
                 selected={defaultClicked === t("BlankCanvas")}
                 onClick={() => {
+                  setDisplayTemplateError(false);
                   setSelectedTemplate(null);
                   setDefaultClicked(t("BlankCanvas"));
                 }}
@@ -284,6 +285,7 @@ const PredefinedTemplatesPopup = (props) => {
                         checked={defaultClicked === t("BlankCanvas")}
                         onChange={() => {
                           setDefaultClicked(t("BlankCanvas"));
+                          setDisplayTemplateError(false);
                         }}
                       ></HvRadio>
                       <HvCardMedia
