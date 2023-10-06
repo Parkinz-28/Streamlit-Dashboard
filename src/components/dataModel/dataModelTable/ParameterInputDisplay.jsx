@@ -203,6 +203,12 @@ return (
                 }
               >
                 <div>
+                  {
+                    /**
+                     * Removing the empty string from tempText and value as its not displaying 0 instead display empty string
+                     * hasBinding(parameterDetails) ? resolveAlias(parameterDetails?.value?.value,inputMetaDataDetails?.aliases) : tempText || ""
+                     */
+                  }
                   <HvInput
                     id={props.parameterKey + "-input1"}
                     autoComplete="new-password"
@@ -210,7 +216,7 @@ return (
                     value={hasBinding(parameterDetails) ? resolveAlias(
                       parameterDetails?.value?.value,
                       inputMetaDataDetails?.aliases
-                    ) : tempText || ""}
+                    ) : tempText}
                     className={`${styling.modelInputStyle} ${selectedTaskNodeDetails.type===INTEGRATOR[0]
                       ? styling.modelInputStyleInt
                       : ""
