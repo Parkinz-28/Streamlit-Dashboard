@@ -1,7 +1,7 @@
 import { TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars } from './vectorValidation';
-import { floatRegex, NumberwithSeparator } from 'core/utilities/regex';
+import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX } from 'core/utilities/regex';
 
 export function createParameters(dataModel, output, taskName) {
 
@@ -168,12 +168,11 @@ export const isValidComplexNumber = (inputString, isVectorValidationRequired = f
   }
 
   const trimmedInput = inputString ? inputString.toString().trim().replace(/['"]+/g, '') : '';
-  const complexRegex = /^[-+]?\d+(\.\d+)?[+-]\d+(\.\d+)?i$/;
-  /**
+   /**
    * if condition for checking MCT to should be removed in future and handled in datamodel
    * Bug ids #28117 & #28134
    */
-  return complexRegex.test(trimmedInput);
+  return COMPLEXNUMBERREGEX.test(trimmedInput);
 }
 
 /**

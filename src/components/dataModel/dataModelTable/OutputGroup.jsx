@@ -21,7 +21,7 @@ function OutputGroup(props) {
       );
     });
   }
-  console.count('Group '+groupKey);
+
   return (
     <Accordion
       className={styling.accordionHeader}

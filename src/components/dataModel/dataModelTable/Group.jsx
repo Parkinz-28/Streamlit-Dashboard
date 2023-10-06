@@ -20,7 +20,7 @@ function Group(props) {
       );
     });
   }
-    console.count('Group '+groupKey);
+  
   return (
     <Accordion
       className={styling.accordionHeader}

@@ -19,6 +19,7 @@ import {
   handleOutputValues,
   objectFilteringAndSorting,
 } from "core/utilities/dataModelUtilities";
+
 import useOutputDataModel from "./useOutputDataModel";
 import useStyles from "./dataModelTable/styles";
 import OutputGroup from "./dataModelTable/OutputGroup";
@@ -166,7 +167,7 @@ function OutputDataModelTable(props) {
                 <HvTypography
                   id={parameterKey + "-guiunit"}
                   className={styling.outputArea}
-                  nowrap={true}
+                  nowrap={"true"}
                   variant={`${!props.outputToggle ? "disabledText" : ""}`}
                 >
                   {parameterDetails?.guiunit?.value}

@@ -250,7 +250,7 @@ function Parameter(props) {
               ></HvButton>
               <HvTypography
                 id={parameterKey + "-dropdownArrester"}
-                nowrap={true}
+                nowrap={"true"}
                 className={styling.dropdownArresterStyle}
               >
                 {parameterDetails?.guiunit
@@ -289,7 +289,7 @@ function Parameter(props) {
                     <HvTypography
                       id={parameterKey + "-guiunit"}
                       className={styling.outputArea}
-                      nowrap={true}
+                      nowrap={"true"}
                     >
                       {parameterDetails?.guiunit?.value}
                     </HvTypography>
@@ -298,7 +298,7 @@ function Parameter(props) {
                   <HvTypography
                     className={styling.outputArea}
                     variant="disabledText"
-                    nowrap={true}
+                    nowrap={"true"}
                   >
                     {parameterDetails?.guiunit?.value}
                   </HvTypography>
@@ -323,7 +323,7 @@ function Parameter(props) {
                   valueKey={"guiunit"}
                   selectedDropDownValue={parameterDetails["guiunit"]?.value}
                   dropDownOptions={parameterDetails["guiunit"]?.options}
-                  readOnly={readOnly && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]}
+                  readOnly={(readOnly && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || parameterDetails["guiunit"]?.options?.length < 2}
                   currentExecutingStatus={currentExecutingStatus}
                   isEnabled={!parameterDetails["guiunit"]?.isEnabled || isPreliminaryApproved}
                 />

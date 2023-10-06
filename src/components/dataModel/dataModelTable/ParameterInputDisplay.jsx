@@ -205,7 +205,7 @@ return (
                 <div>
                   <HvInput
                     id={props.parameterKey + "-input1"}
-                    autocomplete="new-password"
+                    autoComplete="new-password"
                     disabled={currentExecutingStatus || isPreliminaryApproved ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
                     value={hasBinding(parameterDetails) ? resolveAlias(
                       parameterDetails?.value?.value,

@@ -4,13 +4,14 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { INTEGRATOR, MIN_CHAR_OUTPUT_LIMIT_DMT, OUTPUT } from "core/constants";
+import { INTEGRATOR, MIN_CHAR_OUTPUT_LIMIT_DMT, OUTPUT, EMPTY_VAL } from "core/constants";
 import React from "react";
 import { useSelector } from "react-redux";
 import EditTextModelPopUp from "./EditTextModelPopUp";
 import useStyles from "./styles";
 import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { useState } from "react";
+import { convertArrayToVector } from "core/utilities/misc";
 
 function ParameterOutputDisplay(props) {
   const styling = useStyles();
@@ -32,6 +33,15 @@ function ParameterOutputDisplay(props) {
   const handleCancelDialog = () => {
     setShowTextModel(false);
   }
+
+  const handleOutputValues = (input) => {
+    if (Array.isArray(input))
+      return convertArrayToVector(input);
+    else if (input === null)
+      return EMPTY_VAL;
+    else
+      return input;
+  };
 
   return (
     <>
@@ -82,7 +92,7 @@ function ParameterOutputDisplay(props) {
               <div>
                 <HvInput
                   id={parameterKey + "-output"}
-                  value={parameterDetails?.value?.value}
+                  value={handleOutputValues(parameterDetails?.value?.value)}
                   className={
                     !("guiunit" in parameterDetails)
                       ? styling.singleOutTextbox
@@ -122,7 +132,7 @@ function ParameterOutputDisplay(props) {
               <HvTypography
                 id={parameterKey + "-guiunit"}
                 className={styling.outputArea}
-                nowrap={true}
+                nowrap={"true"}
                 variant={`${!props.outputToggle ? "disabledText" : ""}`}
               >
                 {parameterDetails?.guiunit?.value}
