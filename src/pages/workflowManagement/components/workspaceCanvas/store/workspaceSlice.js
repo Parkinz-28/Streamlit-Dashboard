@@ -7,6 +7,7 @@ import {
   setModelPathValue,
   DisableAllParameters,
   handleErrors,
+  updateBindingErrors,
 } from "./store.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING } from "core/constants";
 
@@ -24,7 +25,7 @@ const initialState = {
   workspaceId: null,
   getNextNodeId: "",
   isCanvasDirty: true,
-  confirmtionModalPopup:null,
+  confirmtionModalPopup: null,
   canvas: {
     workSpace: {
       Nodes: [],
@@ -41,16 +42,16 @@ const initialState = {
       isVectorValidationRequired: false,
       Input: {
         IsInputDirty: false,
-        isAggregatorPanelDirty: false, 
+        isAggregatorPanelDirty: false,
         isInputsHasAnyValidationErrors: false,
         Input_jsonb: {},
-        default_Value: {}
+        default_Value: {},
       },
       Output: {},
       InputMetadata: {
         aliases: {},
         vectorGeneratorSource: {
-          [DEFAULTVECTORTABNAME]: {}
+          [DEFAULTVECTORTABNAME]: {},
         },
         formulas: {
           variables: [],
@@ -121,19 +122,19 @@ export const workspaceSlice = createSlice({
       let newInputPayload = action.payload.in_jsonb;
       let metaDataDetails =
         action?.payload?.in_metadata &&
-          Object.keys(action?.payload?.in_metadata).length
+        Object.keys(action?.payload?.in_metadata).length
           ? action.payload.in_metadata
           : {
-            aliases: {},
-            vectorGeneratorSource: {
-              [DEFAULTVECTORTABNAME]: {},
-            },
-            formulas: {
-              variables: [],
-              SIPL: {},
-              LIPL: {},
-            },
-          };
+              aliases: {},
+              vectorGeneratorSource: {
+                [DEFAULTVECTORTABNAME]: {},
+              },
+              formulas: {
+                variables: [],
+                SIPL: {},
+                LIPL: {},
+              },
+            };
       const shouldDisable = state.selectedProject?.projectStatus === "ARCHIVED"; // TODO: check isProjectArchieved || Executing || Queued ....
       if (shouldDisable) {
         newInputPayload = DisableAllParameters(action.payload.in_jsonb);
@@ -150,6 +151,36 @@ export const workspaceSlice = createSlice({
         action.payload.is_vector_validation;
       state.canvas.selectedNode.Input.default_Value =
         action.payload.default_value || {};
+      if (
+        Object.keys(action.payload.default_value || {}).length &&
+        state.canvas.selectedNode.nodeDetails.data.taskId in
+          action.payload.default_value
+      ) {
+        for (const key in action.payload.default_value[
+          state.canvas.selectedNode.nodeDetails.data.taskId
+        ]) {
+          const [groupKey, parameterKey, valueKey, updateValue] =
+            key.split(".");
+          state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
+            valueKey
+          ][updateValue] =
+            action.payload.default_value[
+              state.canvas.selectedNode.nodeDetails.data.taskId
+            ][key];
+        }
+      }
+      if (
+        !shouldDisable &&
+        Object.keys(state.canvas.selectedNode.InputMetadata.aliases).length
+      ) {
+        const hasAnyError = updateBindingErrors(
+          state.canvas.selectedNode.Input.Input_jsonb,
+          false,
+          state.canvas.selectedNode
+        );
+        state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
+          hasAnyError;
+      }
     },
     setControlPanelDirty: (state, action) => {
       state.canvas.selectedNode.Input.IsInputDirty = action.payload;
@@ -198,9 +229,9 @@ export const workspaceSlice = createSlice({
                 state.canvas.selectedNode.Input.Input_jsonb[updatingGroupKey][
                   updatingParameterKey
                 ][updatingValueKey]["isBinding"] = false;
-                delete state.canvas.selectedNode.Input.Input_jsonb[updatingGroupKey][
-                  updatingParameterKey
-                ].errors
+                delete state.canvas.selectedNode.Input.Input_jsonb[
+                  updatingGroupKey
+                ][updatingParameterKey].errors;
               }
             } else {
               const [
@@ -260,7 +291,7 @@ export const workspaceSlice = createSlice({
       } = action.payload;
       const keyObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
-        valueKey
+          valueKey
         ];
       keyObject[updateKey] = value.value;
       keyObject["unit_conversion"] = value.unit_conversion;
@@ -284,7 +315,7 @@ export const workspaceSlice = createSlice({
         action.payload;
       const keyObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
-        valueKey
+          valueKey
         ];
       keyObject[updateKey] = "";
       keyObject["isBinding"] = false;
@@ -344,9 +375,11 @@ export const workspaceSlice = createSlice({
     resetSelectedNode: (state, action) => {
       state.canvas.selectedNode = {
         ...state.canvas.selectedNode,
+        isVectorValidationRequired: false,
         Input: {
           IsInputDirty: false,
           Input_jsonb: {},
+          default_Value: {},
         },
         Output: {},
         InputMetadata: {
@@ -423,8 +456,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases;
       state.canvas.selectedNode.InputMetadata.vectorGeneratorSource =
         inputMetaData.vectorGeneratorSource;
-      state.canvas.selectedNode.Input.IsInputDirty = true
-
+      state.canvas.selectedNode.Input.IsInputDirty = true;
     },
     addingNodeToWorkspace: (state, action) => {
       state.canvas.workSpace.Nodes.push(action.payload);
@@ -436,7 +468,7 @@ export const workspaceSlice = createSlice({
       state.canvas.workSpace.Nodes = action.payload;
     },
     confirmtionModalPopup: (state, action) => {
-      state.confirmtionModalPopup = action.payload
+      state.confirmtionModalPopup = action.payload;
     },
   },
 });
@@ -463,7 +495,7 @@ export const {
   addingNodeToWorkspace,
   setInitialNodesData,
   confirmtionModalPopup,
-  removingNodeInWorkspace
+  removingNodeInWorkspace,
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

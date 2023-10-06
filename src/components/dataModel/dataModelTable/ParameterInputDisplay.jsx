@@ -23,7 +23,8 @@ import {
   FLOAT,
   AGGREGATOR,
   SIPL,
-  DCOV
+  DCOV,
+  INPUT
 } from "core/constants";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
@@ -379,7 +380,8 @@ return (
                     )}
                     endAdornment={
                       <DropRightXS
-                        className={styling.inputEditIconStyle}
+                      className={styling.inputEditIconStyle}
+                      onClick={() => { setShowTextModel(true) }}
                       />
                     }
                   />
@@ -453,12 +455,14 @@ return (
           setIsDirty={props.setIsDirty}
           isProjectArchived={isProjectArchieved}
           executionStatus={props.executionStatus}
-          type={props.type}
+          type={INPUT}
           setTempText={setTempText}
           groupKey={props.groupKey}
           parameterKey={props.parameterKey}
           value={tempText}
           displayName={parameterDetails?.displayName}
+          isVectorGenerated={parameterDetails?.value?.isVectorGenerated || false}
+          isEnabled={parameterDetails?.value?.isEnabled}
         />
       )}
       <EditDataBindingPopup

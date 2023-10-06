@@ -136,10 +136,12 @@ function ParameterOutputDisplay(props) {
         isProjectArchived={props.isProjectArchived}
         executionStatus={props.executionStatus}
         type={OUTPUT}
-        groupKey={props.groupKey}
-        parameterKey={props.parameterKey}
+        groupKey={groupKey}
+        parameterKey={parameterKey}
         value={parameterDetails?.value?.value}
         displayName={parameterDetails?.displayName}
+        isVectorGenerated={false}
+        isEnabled={parameterDetails?.value?.isEnabled}
         />
       )}
     </>

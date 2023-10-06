@@ -98,13 +98,7 @@ const useParameterInputDisplay = (props) => {
   const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID;
 
   useEffect(() => {
-    let temporaryValue = "";
-    if (defaultValue === "" && Object.keys(defaultValueDetails).length) {
-      temporaryValue = defaultValueDetails[selectedTaskNodeDetails?.data?.taskId][`${groupKey}.${parameterKey}.value.value`];
-    } else {
-      temporaryValue = defaultValue;
-    }
-    setTempText(temporaryValue);
+    setTempText(defaultValue);
   }, [defaultValue]);
 
   const hasBinding = (item) => {
