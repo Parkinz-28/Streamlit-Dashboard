@@ -202,12 +202,8 @@ const PredefinedTemplatesPopup = (props) => {
           if (res) {
             setLoadingTemplates(false);
             if (res?.data) {
-              let sortData = res?.data?.fn_get_predefined_templates.sort((a, b) => a.template_name.toLowerCase() > b.template_name.toLowerCase() ? 1 : -1)
-              const privateData = sortData?.filter((item) => item.is_public_template == false).map((item) => item)
-              const publicData = sortData?.filter((item) => item.is_public_template == true).map((item) => item)
-              const result = privateData !== undefined && publicData !== undefined ? publicData.concat(privateData) : privateData === undefined ? publicData : privateData
               dispatch(
-                loadPredefinedTemplates(result)
+                loadPredefinedTemplates(res?.data?.fn_get_predefined_templates)
               );
             }
           }
