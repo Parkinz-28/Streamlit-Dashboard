@@ -2031,6 +2031,7 @@ const useWSCanvas = (props) => {
         } else {
             setAggregatorPanel(false);
             setSearchParams({});
+            setPanel(false)
         }
     };
 

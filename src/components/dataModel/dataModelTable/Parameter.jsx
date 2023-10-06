@@ -14,13 +14,14 @@ import { updateControlPanelValues } from "pages/workflowManagement/components/wo
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import {
   AC_DC_ARRESTOR_GROUP_IDS,
+  AGGREGATOR,
   CONFIG_TYPE,
   DAT,
   DROPDOWN,
+  INTEGRATOR,
   MCP_CREEPAGE_GROUP_ID,
   MMT_TASKID,
-  OBJECT,
-  AGGREGATOR
+  OBJECT
 } from "core/constants";
 import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -102,7 +103,9 @@ function Parameter(props) {
 
   const readOnly =
     nodeStatus === taskExecutionStatus.Success ||
-    nodeStatus === taskExecutionStatus.Failed;
+    nodeStatus === taskExecutionStatus.Failed||
+    selectedTaskNodeDetails.type===INTEGRATOR[0]
+    ;
   const currentExecutingStatus =
     nodeStatus === taskExecutionStatus.Initiated ||
     nodeStatus === taskExecutionStatus.Queued ||
@@ -116,8 +119,11 @@ function Parameter(props) {
         md={12}
         lg={12}
         xl={12}
-        spacing={0}
-        className={styling.accordionSummaryStyle}
+        className={`${styling.rightBase}
+        ${selectedTaskNodeDetails.type===INTEGRATOR[0] || selectedTaskNodeDetails.type===AGGREGATOR[0]
+              ? styling.rightBaseAggInt
+              : styling.rightBase
+            }`}
         data-error={
           parameterDetails?.errors && parameterDetails?.errors?.length > 0
             ? true
@@ -125,13 +131,13 @@ function Parameter(props) {
         }
       >
         <div
-          style={{
-            flex: "auto",
-            paddingLeft: 23,
-            "& .HvTypography-normalText": {
-              width: 170,
-            },
-          }}
+         className={
+          selectedTaskNodeDetails.type===AGGREGATOR[0]
+            ? styling.parameterDisplayNameAggre
+            :selectedTaskNodeDetails.type===INTEGRATOR[0]
+              ? styling.parameterDisplaNameInt
+              : styling.parameterDisplayName
+        }
         >
           <HvTooltip
             title={<HvTypography>{parameterDetails?.description}</HvTypography>}
@@ -139,7 +145,7 @@ function Parameter(props) {
           >
             <HvTypography
               id={parameterDetails?.displayName}
-              style={{ width: "fit-content" }}
+
             >
               {parameterDetails?.displayName}
             </HvTypography>
@@ -147,11 +153,14 @@ function Parameter(props) {
         </div>
         {parameterDetails[checkBoxDisplay]?.ui_type === "Checkbox" && (
           <div
-            className={`${
-              !("guiunit" in parameterDetails) && !("value" in parameterDetails)
-                ? styling.checkBox
-                : styling.checkBoxProperty
-            }`}
+          className={`${!Object.keys(parameterDetails).includes("guiunit") &&
+          !Object.keys(parameterDetails).includes("value")
+          ? styling.checkBox
+          : styling.checkBoxProperty
+          } ${selectedTaskNodeDetails.type===AGGREGATOR[0] || selectedTaskNodeDetails.type===INTEGRATOR[0]
+            ? styling.checkBoxAggInt
+            : ""
+          }`}
           >
             <CheckBoxControl
               groupKey={groupKey}
@@ -213,7 +222,9 @@ function Parameter(props) {
           ) : (
             <div
               className={
-                !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
+                selectedTaskNodeDetails.type===AGGREGATOR[0] || selectedTaskNodeDetails.type===INTEGRATOR[0]
+                ? styling.bindingBtnBorder
+                :!AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
                   ? styling.configTypeDropdownMCPCreep
                   : styling.textboxDropdownArrester
               }
@@ -295,12 +306,16 @@ function Parameter(props) {
               </div>
             ) : (
               <div
-                className={
-                  groupKey === t("GENERAL_INPUTS") &&
-                  AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
+              className={
+                selectedTaskNodeDetails.type===AGGREGATOR[0]
+                  ? styling.dropdownPropertyAggre
+                  :selectedTaskNodeDetails.type===INTEGRATOR[0]
+                  ?styling.dropdownPropertyIntegrator
+                  :groupKey === t("GENERAL_INPUTS") &&
+                    AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)
                     ? styling.dropdownArresterProperty
                     : styling.dropdownProperty
-                }
+              }
               >
                 <DropDownControl
                   groupKey={groupKey}
@@ -318,9 +333,9 @@ function Parameter(props) {
         ) : taskId !== MMT_TASKID ? (
           <div
             className={
-              aggregatorPanel
+              selectedTaskNodeDetails.type===AGGREGATOR[0]
                 ? styling.emptyDropdownAggre
-                : isIntregrator
+                :  selectedTaskNodeDetails.type===INTEGRATOR[0]
                 ? styling.emptyDropdownInt
                 : styling.emptyDropdown
             }
@@ -405,21 +420,21 @@ function Parameter(props) {
               />
             </div>
           )}
-        {
+        { selectedTaskNodeDetails.type!==INTEGRATOR[0] ?
           <div
             className={
-              aggregatorPanel ? styling.warningIconAggr : styling.warningIcon
+              selectedTaskNodeDetails.type===AGGREGATOR[0] ? styling.warningIconAggr : styling.warningIcon
             }
           >
             {parameterDetails?.errors && parameterDetails?.errors?.length ? (
               <HvTooltip title={getToolTip(parameterDetails?.errors)}>
-                <img src={ICONS.WARNINGTRIANGLE} />
-              </HvTooltip>
+              <img src={ICONS.WARNINGTRIANGLE} />
+            </HvTooltip>
             ) : (
               <div style={{ minWidth: 32 }}></div>
             )}
           </div>
-        }
+        :""}
     </HvGrid>
   );
 }
