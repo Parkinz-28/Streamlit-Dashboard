@@ -463,7 +463,6 @@ const DataBindingView = (props) => {
   const formateInputData = (value) => {
     return value.replace(/(null)/g, '<i>$1</i>');
   }
-
   const formattedValue = formateInputData(targetValue);
   const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
   return (
@@ -571,7 +570,7 @@ const DataBindingView = (props) => {
                           </div>
                           <HvTypography className={classes.valueUnit}>
                             <HvOverflowTooltip
-                              data={suggestionParamList == [] ? "" : guiUnit} />
+                              data={Array.isArray(suggestionParamList) && suggestionParamList.length === 0 ? "" : guiUnit} />
                           </HvTypography>
                         </div>
                       </HvTooltip>
@@ -673,7 +672,7 @@ const DataBindingView = (props) => {
                           </div>
                           <HvTypography className={classes.valueUnit}>
                             <HvOverflowTooltip
-                              data={`${props.unitValue.length !== 0 ? unitTargetValue?.label : ""}`} />
+                              data={`${props.unitValue.length !== 0 ? unitTargetValue?.label : props.bindingItemData?.guiunit?.value !== undefined ? props.bindingItemData?.guiunit?.value : ""}`} />
                           </HvTypography>
                         </div>
                       </HvTooltip>
