@@ -228,12 +228,12 @@ function ProjectCard({
           data.status === projectStatus?.ARCHIVED
             ? {
                 id: UNARCHIVE,
-                label: t("UnarchiveLabel"),
+                label:<HvOverflowTooltip data = {t("UnarchiveLabel")} />,
                 icon: <ArchiveDropUp />,
               }
             : {
                 id: ARCHIVE,
-                label: t("ArchiveProjectLable"),
+                label:<HvOverflowTooltip data = {t("ArchiveProjectLable")}/>,
                 icon: <Archives />,
               },
         ]
@@ -245,7 +245,7 @@ function ProjectCard({
             label: t("DuplicateProjectLabel"),
             icon: <img alt="" src={ICONS.DUPLICATE} />,
           },
-          { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> },
+          { id: ARCHIVE, label: <HvOverflowTooltip data = {t("ArchiveProjectLable")}/>, icon: <Archives /> },
         ]
       : [
           { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
@@ -257,12 +257,12 @@ function ProjectCard({
           data.status === projectStatus?.ARCHIVED
             ? {
                 id: UNARCHIVE,
-                label: t("UnarchiveLabel"),
+                label:<HvOverflowTooltip data = {t("UnarchiveLabel")} />,
                 icon: <ArchiveDropUp />,
               }
             : {
                 id: ARCHIVE,
-                label: t("ArchiveProjectLable"),
+                label: <HvOverflowTooltip data = {t("ArchiveProjectLable")}/>,
                 icon: <Archives />,
               },
         ];
