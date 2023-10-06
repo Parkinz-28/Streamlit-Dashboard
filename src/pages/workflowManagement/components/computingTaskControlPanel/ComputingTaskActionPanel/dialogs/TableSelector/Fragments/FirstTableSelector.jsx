@@ -34,7 +34,7 @@ import { resolveAlias } from "pages/workflowManagement/components/vectorGenerato
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 import { parameterFilterRuleType } from "core/enums";
 import { sanitize } from 'dompurify';
-import {replaceNulltoItalic, getParsedValues} from "core/utilities/dataModelUtilities";
+import { replaceNulltoItalic, getParsedValues } from "core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({
   displayFirstTable: {
@@ -157,11 +157,11 @@ const useStyles = makeStyles((theme) => ({
   bindingBtnStyle: {
     textDecoration: "none",
     height: 33,
-    width:33,
+    width: 33,
     padding: '0px 5px',
     display: "flex",
     alignContent: "center",
-    justifyContent:"center",
+    justifyContent: "center",
     flexWrap: "wrap",
     fontSize: "small",
     flex: "auto",
@@ -177,7 +177,7 @@ const useStyles = makeStyles((theme) => ({
     paddingTop: "8px",
     paddingRight: "12px"
   },
-  bindingFontStyle:{
+  bindingFontStyle: {
     fontStyle: "italic",
     textAlign: "right",
     paddingRight: 15
@@ -199,7 +199,7 @@ const FirstTableSelector = (props) => {
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog,nodes,taskId,workSpaceId,selectedTaskNodeDetails,isMMTNode,inputMetaDataDetails, availableNodesForBinding } = useArresterTable(props);
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog, nodes, taskId, workSpaceId, selectedTaskNodeDetails, isMMTNode, tempInputMetaData, availableNodesForBinding } = useArresterTable(props);
   return (
     <div className={styling.displayFirstTable}>
       {parameters && parameters?.map((item, index) => (
@@ -218,7 +218,7 @@ const FirstTableSelector = (props) => {
               <div
                 className={styling.rightBaseBorder}
                 data-error={
-                  item?.isErrorMessages && item?.isErrorMessages.length > 0
+                  item?.errors && item?.errors.length > 0
                     ? true
                     : false
                 }
@@ -260,7 +260,7 @@ const FirstTableSelector = (props) => {
                       <HvTooltip
                         className={`${styling.bindingBtnStyle}`}
                         title={
-                           <HvTypography dangerouslySetInnerHTML={{__html: sanitize(replaceNulltoItalic(resolveBoundedPath(item?.value?.value)))}}/>
+                          <HvTypography dangerouslySetInnerHTML={{ __html: sanitize(replaceNulltoItalic(resolveBoundedPath(item?.value?.value))) }} />
                         }
                       >
                         <HvTypography
@@ -294,10 +294,10 @@ const FirstTableSelector = (props) => {
                       >
                         <HvTypography
                           variant="link"
-                          className={`${styling.bindingTextStyles} ${resolveAlias(item.value.value, inputMetaDataDetails.aliases) === EMPTY_VAL ? styling.bindingFontStyle : ""}`}
+                          className={`${styling.bindingTextStyles} ${resolveAlias(item?.value?.value, tempInputMetaData?.aliases) === EMPTY_VAL ? styling.bindingFontStyle : ""}`}
                         >
                           <HvOverflowTooltip
-                            data={resolveAlias(item.value.value, inputMetaDataDetails.aliases) === 'null' ? EMPTY_VAL : resolveAlias(item.value.value, inputMetaDataDetails.aliases)}
+                            data={resolveAlias(item?.value?.value, tempInputMetaData?.aliases) === 'null' ? EMPTY_VAL : resolveAlias(item?.value?.value, tempInputMetaData?.aliases)}
                           />
                         </HvTypography>
                       </div>
@@ -315,7 +315,7 @@ const FirstTableSelector = (props) => {
                         <HvInput
                           type="text"
                           className={styling.inputStyle}
-                           value={item?.value?.value}
+                          value={item?.value?.value}
                           defaultValue={item?.value?.value}
                           disableClear={true}
                           onChange={(e) => {
@@ -349,13 +349,13 @@ const FirstTableSelector = (props) => {
             </div>
           </div>
           <>
-            {!props.isProjectArchived && item?.isErrorMessages && item?.isErrorMessages.length > 0 && (
+            {!props.isProjectArchived && item?.errors && item?.errors.length > 0 && (
               <div
                 className={styling.warningStyle}
-                data-length={item?.isErrorMessages[0].length}
+                data-length={item?.errors[0].length}
               >
                 <HvWarningText isVisible={true}>
-                  {item?.isErrorMessages[0]}
+                  {item?.errors[0]}
                 </HvWarningText>
               </div>
             )}
@@ -364,22 +364,22 @@ const FirstTableSelector = (props) => {
       ))}
       {openDataBindingPopup && (
         <DataBindingView
-        openDataBindingDialog={openDataBindingPopup}
-        setOpenDataBindingDialog={setOpenDataBindingPopup}
-        unitValue={unitValue}
-        setUnitValue={setUnitValue}
-        bindingItemData={bindingItemData}
-        setBindingItemData={setBindingItemData}
-        sourceNodeName={sourceNodeName}
-        setSourceNodeName={setSourceNodeName}
-        nodes={availableNodesForBinding}
-        workspaceId={workSpaceId}
-        dataBindingNodes={availableNodesForBinding}
-        title={bindingItemData?.groupKey}
-        isAggrigator={false}
-        isMMT={isMMTNode}
-        taskLabel={selectedTaskNodeDetails?.data?.label}
-        boundDataCallBack={boundDataCallBack}
+          openDataBindingDialog={openDataBindingPopup}
+          setOpenDataBindingDialog={setOpenDataBindingPopup}
+          unitValue={unitValue}
+          setUnitValue={setUnitValue}
+          bindingItemData={bindingItemData}
+          setBindingItemData={setBindingItemData}
+          sourceNodeName={sourceNodeName}
+          setSourceNodeName={setSourceNodeName}
+          nodes={availableNodesForBinding}
+          workspaceId={workSpaceId}
+          dataBindingNodes={availableNodesForBinding}
+          title={bindingItemData?.groupKey}
+          isAggrigator={false}
+          isMMT={isMMTNode}
+          taskLabel={selectedTaskNodeDetails?.data?.label}
+          boundDataCallBack={boundDataCallBack}
         />
       )}
       <EditDataBindingPopup
@@ -391,7 +391,7 @@ const FirstTableSelector = (props) => {
         path={boundedPath}
         modelData={props.modelData}
         handleIsDirty={() => { }}
-        inputMetaData={inputMetaDataDetails}
+        inputMetaData={tempInputMetaData}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
         taskLabel={selectedTaskNodeDetails?.data?.label}

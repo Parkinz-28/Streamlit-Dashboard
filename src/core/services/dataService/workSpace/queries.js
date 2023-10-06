@@ -98,7 +98,7 @@ export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($taskId: Int!, $
     is_enabled
   }
 }
-` 
+`
 
 export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
      $objects: get_task_instance_data_args!)
@@ -128,19 +128,6 @@ query GetProjectNames($project_id:Int!) {
     project_name
     short_name
     status
-  }
-}`
-
-export const GET_INTEGRATOR = gql`
-query GetIntegrators($workspaceid: Int!) {
-  fn_list_of_available_study_integrator(args: {workspaceid: $workspaceid}) {
-    study_name
-    study_id
-    version_num
-    is_latest
-    release_notes
-    already_pulled
-    output_status
   }
 }`
 
@@ -175,11 +162,11 @@ export const GET_AGGREGATOR_DATA = gql`
 query GetAggregatorData($workspace_id: Int!) {
   get_task_instance_data: get_aggregator_instance_data(args: { workspaceid: $workspace_id }) {
     is_vector_validation
-    output_status
+    current_status: output_status
     release_notes
     study_id
     in_jsonb:publish_output_jsonb
-    publish_output_metadata
+    in_metadata:publish_output_metadata
     is_current_published
   }
 }`
@@ -210,11 +197,12 @@ export const GET_PREDEFINED_VARIABLES = gql`query GetPredefineVariables($task_id
 }`
 
 export const GETTEMPLATE = gql`query Get_Predefined_Templates($studyid: Int!) {
-  fn_get_predefined_templates(args: {studyid: $studyid}) {
+  fn_get_predefined_templates(args: {studyid: $studyid}, order_by: {template_name: asc, is_public_template: desc}) {
     template_id
     template_name
     template_desc
     study_id
+    is_public_template
   }
 }`
 

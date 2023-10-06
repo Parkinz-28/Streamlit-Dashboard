@@ -168,7 +168,7 @@ export const isValidComplexNumber = (inputString, isVectorValidationRequired = f
   }
 
   const trimmedInput = inputString ? inputString.toString().trim().replace(/['"]+/g, '') : '';
-  const complexRegex = /^([-+]?\d*\.?\d+)[-+]?\d*\.?\d*i$/;
+  const complexRegex = /^[-+]?\d+(\.\d+)?[+-]\d+(\.\d+)?i$/;
   /**
    * if condition for checking MCT to should be removed in future and handled in datamodel
    * Bug ids #28117 & #28134

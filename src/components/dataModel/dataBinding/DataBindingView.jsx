@@ -397,10 +397,10 @@ const DataBindingView = (props) => {
     return (
       <div style={{ display: "flex" }} className={disabled !== FLOAT ? classes.disable : ""} >
         <span>
-          {type === INPUT ? <img alt='' src={ICONS.AGGNODE} className={classes.paraInputIcon} /> : <img alt=''  src={ICONS.INTNODE} className={classes.paraInputIcon} />}
+          {type === INPUT ? <img alt='' src={ICONS.AGGNODE} className={classes.paraInputIcon} /> : <img alt='' src={ICONS.INTNODE} className={classes.paraInputIcon} />}
         </span>
         <HvTooltip
-          title={label.length >= MAX_TASK_NAME && <div className={classes.tooltipValue}><HvTypography>{label}</HvTypography></div>}
+          title={label.length >= MAX_TASK_NAME && <div className={classes.tooltipValue}> <HvTypography className={classes.parameaterInputLabel} dangerouslySetInnerHTML={{ __html: sanitize(replaceNulltoItalic(label)) }}></HvTypography></div>}
           classes={{ popper: classes.valueTooltip }}
         >
           <HvTypography className={classes.parameaterInputLabel} dangerouslySetInnerHTML={{ __html: sanitize(replaceNulltoItalic(label)) }}>
@@ -463,7 +463,6 @@ const DataBindingView = (props) => {
   const formateInputData = (value) => {
     return value.replace(/(null)/g, '<i>$1</i>');
   }
-
   const formattedValue = formateInputData(targetValue);
   const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
   return (
@@ -565,13 +564,13 @@ const DataBindingView = (props) => {
                     >
                       <HvTooltip classes={{ popper: classes.valueTooltip }} title={targetValue.length > MAX_TASK_DESCRIPTION_LENGTH && <div className={classes.tooltipValue}><HvTypography>{targetValue}</HvTypography></div>} >
                         <div className={classes.sourceValue}>
-                            <div
+                          <div
                             dangerouslySetInnerHTML={{ __html: sanitize(formattedValue) }}
                             className={`${classes.valueBox}`}>
                           </div>
                           <HvTypography className={classes.valueUnit}>
                             <HvOverflowTooltip
-                              data={suggestionParamList == [] ? "" : guiUnit} />
+                              data={Array.isArray(suggestionParamList) && suggestionParamList.length === 0 ? "" : guiUnit} />
                           </HvTypography>
                         </div>
                       </HvTooltip>
@@ -673,7 +672,7 @@ const DataBindingView = (props) => {
                           </div>
                           <HvTypography className={classes.valueUnit}>
                             <HvOverflowTooltip
-                              data={`${props.unitValue.length !== 0 ? unitTargetValue?.label : ""}`} />
+                              data={`${props.unitValue.length !== 0 ? unitTargetValue?.label : props.bindingItemData?.guiunit?.value !== undefined ? props.bindingItemData?.guiunit?.value : ""}`} />
                           </HvTypography>
                         </div>
                       </HvTooltip>
@@ -691,7 +690,7 @@ const DataBindingView = (props) => {
               )}
 
               {taskValue !== ""
-                  && paramValue?.includes(null) && (
+                && paramValue?.includes(null) && (
                   <div className={classes.targetValueStyle}>
                     <img alt='' src={ICONS.INFORMATION}></img>
                     <HvTypography>{t("NoValue")}</HvTypography>

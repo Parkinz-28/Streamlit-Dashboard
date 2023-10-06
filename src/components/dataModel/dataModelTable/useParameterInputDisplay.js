@@ -54,6 +54,14 @@ const useParameterInputDisplay = (props) => {
     (state) =>
       state.workspaceStore.canvas.selectedNode.Input.Input_jsonb['sipl_and_lipl_inputs']
   );
+  const lipl_formula = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb['inputs']?.LIPL?.value?.value
+  )
+  const sipl_formula = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb['inputs']?.SIPL?.value?.value
+  )
   const inputParamDetails = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode.Input.Input_jsonb
@@ -374,6 +382,8 @@ const useParameterInputDisplay = (props) => {
     handleBindNavigation,
     keyDownHandler,
     boundedPathValue,
+    lipl_formula,
+    sipl_formula,
     formulaExpressionValues,
     handleArresterBtnClick,
     openArrester,

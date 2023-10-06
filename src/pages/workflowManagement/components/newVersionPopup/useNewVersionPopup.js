@@ -3,7 +3,7 @@ import { useMutation } from "@apollo/client";
 
 import { CREATE_NEW_VERSION } from "core/services/dataService/workSpace/mutations";
 import { setShowVersionPopup, setVersionClose } from "../../useWorkspaceManagementSlice"
-import { createBasedWorkspace, displayTemplates } from 'components/predefinedTemplates/store/predefinedTemplatesSlice';
+import { cancelTemplate, createBasedWorkspace, displayTemplates } from 'components/predefinedTemplates/store/predefinedTemplatesSlice';
 
 const useNewVersionPopup = (props) => {
 
@@ -16,7 +16,7 @@ const useNewVersionPopup = (props) => {
   };
 
   const closeAggregatorPanel = (isEmptyVersion) => {
-    if (!isEmptyVersion) {
+    if (isEmptyVersion) {
       props.closAggregatorPanel();
       setTimeout(() => {
         props.unSelectNode();
@@ -26,10 +26,11 @@ const useNewVersionPopup = (props) => {
 
   // Create version based on parameter
   const handleCreateVersion = (isEmptyVersion) => {
-    if(isEmptyVersion){
+    if (isEmptyVersion) {
       dispatch(displayTemplates(true));
+      dispatch(cancelTemplate(true));
     }
-    else{
+    else {
       dispatch(createBasedWorkspace())
     }
     if (props.isAggregatorPanelOpen) {

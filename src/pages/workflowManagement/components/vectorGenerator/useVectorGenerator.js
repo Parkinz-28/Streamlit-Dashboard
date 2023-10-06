@@ -3,15 +3,16 @@ import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 
 import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
-import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX, EMPTY_VAL } from 'core/constants';
+import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE } from 'core/constants';
 import { setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { isFloatNumber, isValidComplexNumber, getParsedValues } from "core/utilities/dataModelUtilities";
 import { taskExecutionStatus } from "core/enums";
 
 const useVectorGenerator = (props) => {
+    const modelInput = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
     const dispatch = useDispatch();
-    const proptsInputParameters = getAllParametersNames(props.modelInput, 'Name');
-    const proptsInputParameterWithType = getAllParametersNames(props.modelInput, 'NameWithType');
+    const proptsInputParameters = getAllParametersNames(modelInput, NAME);
+    const proptsInputParameterWithType = getAllParametersNames(modelInput, NAMEWITHTYPE);
     const vectorData = sortVectorObject(JSON.parse(JSON.stringify({ ...props.inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] })) || {})
     const [vectorGeneratorSource, setVectorGeneratorSource] = useState(vectorData);
     const [isPreviewMode, setIsPreviewMode] = useState(false);
@@ -123,7 +124,7 @@ const useVectorGenerator = (props) => {
 
     const getGroupAndParameterNames = (label) => {
         let outputValues = {}
-        Object.entries(props.modelInput).forEach(([groupName, groupValues]) => {
+        Object.entries(modelInput).forEach(([groupName, groupValues]) => {
             Object.entries(groupValues).forEach(([parameterName, parameterValues]) => {
                 if (parameterValues?.displayName === label) {
                     outputValues.group = groupName;
@@ -475,7 +476,8 @@ const useVectorGenerator = (props) => {
         proptsInputParameterWithType,
         openConfirmationModal,
         setOpenConfirmationModal,
-        handleDirtyCheckConfirmation
+        handleDirtyCheckConfirmation,
+        modelInput
     };
 };
 
