@@ -422,7 +422,7 @@ const useStyles = makeStyles((theme) => ({
       height: "110px",
     },
     emptyDropdown: {
-      width: 100,
+      width: 90,
       borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       height: 32,
     },
@@ -438,7 +438,7 @@ const useStyles = makeStyles((theme) => ({
     },
     dropdownProperty: {
       marginLeft: "0px",
-      width: 100,
+      width: 90,
       "& .HvBaseDropdown-header": {
         border: "none",
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -457,12 +457,22 @@ const useStyles = makeStyles((theme) => ({
       marginLeft: "10px",
       width: 66,
     },
+    dropdownPropertyIntegrator:{
+      marginLeft: "0px",
+      width: 100,
+      "& .HvBaseDropdown-header": {
+        border: "none"
+      },
+      "& .HvBaseDropdown-arrow": {
+        display: "none"
+      },
+    },
     modelInputStyle: {
       width: 150,
       marginLeft: 0,
       paddingBottom: 3,
       height: 30,
-      paddingRight: 3,
+      paddingRight: 0,
       "& .HvBaseInput-inputBorderContainer": {
         display: "none",
         backgroundColor: "none",
@@ -471,7 +481,7 @@ const useStyles = makeStyles((theme) => ({
         height: "5px",
         textAlign: "right",
         marginLeft: 5,
-        marginRight: 5,
+        marginRight: 20,
       },
       "& .HvBaseInput-root": {
         "& .HvBaseInput-inputRoot": {
@@ -607,7 +617,7 @@ const useStyles = makeStyles((theme) => ({
     },
     parameterDisplaNameInt: {
       flex: "auto",
-      width: 280,
+      width: 150,
       overflow: "hidden",
       whiteSpace: "nowrap",
       paddingLeft: 20,

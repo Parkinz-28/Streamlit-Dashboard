@@ -4,7 +4,7 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { MIN_CHAR_OUTPUT_LIMIT_DMT, OUTPUT } from "core/constants";
+import { INTEGRATOR, MIN_CHAR_OUTPUT_LIMIT_DMT, OUTPUT } from "core/constants";
 import React from "react";
 import { useSelector } from "react-redux";
 import EditTextModelPopUp from "./EditTextModelPopUp";
@@ -23,6 +23,7 @@ function ParameterOutputDisplay(props) {
         parameterKey
       ]
   );
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
 
   const handleEditTextClick = () => {
     setShowTextModel(true);
@@ -96,10 +97,12 @@ function ParameterOutputDisplay(props) {
                   }
                   output-toggle={props.outputToggle}
                   endAdornment={
-                    <DropRightXS
-                      className={styling.inputEditIconStyle}
-                      onClick={() => {handleEditTextClick()}}
-                    />
+                    !selectedTaskNodeDetails.type===INTEGRATOR[0] && (
+                      <DropRightXS
+                        className={styling.inputEditIconStyle}
+                        onClick={() => {handleEditTextClick()}}
+                      />
+                    )
                   }
                 ></HvInput>
               </div>
