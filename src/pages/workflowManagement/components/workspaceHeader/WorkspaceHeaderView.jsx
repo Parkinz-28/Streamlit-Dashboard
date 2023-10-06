@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "assets/icons/icons.js";
-import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSION } from "core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS } from "core/constants.js";
 import PredefinedTemplatesPopup from "components/predefinedTemplates/PredefinedTemplates";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 import ExportCanvas from './dialog/ExportCanvas';
@@ -186,7 +186,7 @@ const WorkspaceHeaderView = (props) => {
       label: <HvTypography variant='selectedNavText' className={classes.deleteVersionTextStyle}>{t("DeleteVersion")}</HvTypography>,
       icon: <Delete semantic="sema4" />,
       disabled: workSpaceSliceInfo?.allVersions.length === 1 || workSpaceSliceInfo?.isCurrentVersionPublished,
-      name: DELETE_VERSION
+      name: DELETE_VERSIONS
     },
     {
       label: t("ExportCanvas"),

@@ -62,12 +62,16 @@ const EditTextModelPopUp = (props) => {
   const nodeStatus = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
   );
+
   const isReadOnly =
     nodeStatus === taskExecutionStatus.Success ||
     nodeStatus === taskExecutionStatus.Failed ||
     nodeStatus === taskExecutionStatus.Initiated ||
     nodeStatus === taskExecutionStatus.Queued ||
-    nodeStatus === taskExecutionStatus.Calculating;
+    nodeStatus === taskExecutionStatus.Calculating ||
+    props.type === OUTPUT ||
+    props?.isVectorGenerated ||
+    !props.isEnabled
 
   return (
     <div>
@@ -110,7 +114,7 @@ const EditTextModelPopUp = (props) => {
             <HvTextArea
               name="body"
               defaultValue={props.value}
-              readOnly={props.type === OUTPUT || isReadOnly}
+              readOnly={isReadOnly}
               rows={6}
             />
           </form>
@@ -121,7 +125,7 @@ const EditTextModelPopUp = (props) => {
             type="submit"
             form="dialog-form"
             category="ghost"
-            disabled={props.type === OUTPUT || isReadOnly}
+            disabled={isReadOnly}
           >
             {t("OK")}
           </HvButton>

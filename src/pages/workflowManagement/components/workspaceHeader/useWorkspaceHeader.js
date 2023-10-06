@@ -7,10 +7,10 @@ import { useMutation, useQuery } from "@apollo/client";
 
 import { GET_ALL_PROJECTS_STAGES } from "core/services/dataService/workSpace/queries";
 import ROUTECONTANT from "core/routeConstants";
-import { STAGE, STUDY, DROPDOWN_VERSION } from "core/constants";
-import { DELETE_VERSION } from "core/services/dataService/workSpace/mutations";
+import { STAGE, STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS } from "core/constants";
 import useSnackBarService from "core/utilities/useSnackBarService";
 import { displayTemplates } from 'components/predefinedTemplates/store/predefinedTemplatesSlice';
+import { DELETE_VERSION } from "core/services/dataService/workSpace/mutations";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -206,11 +206,17 @@ const useWorkspaceHeader = (props) => {
 
   const onCanvasMenuOptionClick = (selectedOption) => {
     switch (selectedOption?.name) {
-      case "SAVE_TEMPLATE": setOpenSaveTemplatePopup(true);
+      case SAVE_TEMPLATE: 
+      if(!props.saveButton){
+        props.handleSaveClick();
+        setOpenSaveTemplatePopup(true);
+      }else{
+        setOpenSaveTemplatePopup(true);
+      }
         break;
-      case "DELETE_VERSION": setOpenDeleteVersionConfirmationPopup(true);
+      case DELETE_VERSIONS: setOpenDeleteVersionConfirmationPopup(true);
         break;
-      case "ExportCanvas": if (!props.saveButton) {
+      case EXPORT_CANVAS: if (!props.saveButton) {
         props.handleSaveClick(handleConfirmationPopUp());
       } else {
         handleConfirmationPopUp();

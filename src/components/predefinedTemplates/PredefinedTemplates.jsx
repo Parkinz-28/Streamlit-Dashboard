@@ -186,7 +186,7 @@ const PredefinedTemplatesPopup = (props) => {
   }, [showTemplatePopup])
 
   useEffect(() => {
-    if (showTemplatePopup && predefinedTemplates.length === 0) {
+    if (showTemplatePopup) {
       setLoadingTemplates(true);
       fetchTemplate(
         {
