@@ -10,7 +10,7 @@ import { GET_INTEGRATOR_DATA, GET_EDIT_TASK_DETAILS } from "core/services/dataSe
 import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, MMT_TASKID, AGGREGATOR, MCT_TASKID, FLOAT } from "core/constants";
 import { createParametersForBinding } from "core/utilities/dataModelUtilities";
 import { INFINITY, TARGET_UNIT_DEFAULT_VALUE, SIPL, LIPL } from 'core/constants';
-import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { getAliasesData, getAliasesDataWithAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { taskNodeTypes, parameterFilterRuleType, integratorStatus } from "core/enums";
 
 const useDataBinding = (props) => {
@@ -160,7 +160,7 @@ const useDataBinding = (props) => {
           path: data.path
         }));
     } else {
-      return outputData.filter((data) => data.disp_name === title)
+      return outputData
         .map((data, index) => ({
           label: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${data.guiunit ? data.guiunit : ""
             })`,
@@ -307,7 +307,12 @@ const useDataBinding = (props) => {
               setIsTaskLoading(false);
             }
             if (isEditBinding === 1) {
-              const aliasesData = getAliasesData(props?.bindingItemData?.value?.value, inputMetaDataDetails);
+              let aliasesData;
+              switch (props?.formulaBinding) {
+                case props?.formulaBinding: aliasesData = getAliasesDataWithAlias(props?.bindingItemData?.value?.value, props.formulaAliasesData);
+                  break;
+                default: result = aliasesData = getAliasesData(props?.bindingItemData?.value?.value, inputMetaDataDetails);
+              }
               let sourceVal;
               if (aliasesData?.sourceValue === "" || aliasesData?.sourceValue === null) {
                 sourceVal = EMPTY_VAL.italics();

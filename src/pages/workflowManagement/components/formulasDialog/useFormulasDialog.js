@@ -47,7 +47,8 @@ import {
   SINGLE_SPACE,
   UNDER_SCORE,
   ALIASES,
-  EMPTY_VALUE
+  EMPTY_VALUE,
+  OUTPUT_BINDING
 } from "core/constants";
 import { taskExecutionStatus } from 'core/enums';
 import { useTranslation } from "react-i18next";
@@ -101,7 +102,6 @@ const useFormulasDialog = (props) => {
         }
       }
     );
-
   const workSpaceId = useSelector(
     (state) => state.workspaceStore.canvas.workSpace.workspaceId
   );
@@ -204,7 +204,7 @@ const useFormulasDialog = (props) => {
               const currentStatus = res?.data?.get_task_instance_data[0]?.current_status;
               const hasValidNode = currentStatus === taskExecutionStatus.Draft || currentStatus === taskExecutionStatus.Success || currentStatus === taskExecutionStatus.New
               if (key === `output_${variableName}` && typeof val === "object" && hasValidNode) {
-                const newAliasesData = addDetailsToMetaData(aliasesData, `sipl_lipl_margins.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value);
+                const newAliasesData = addDetailsToMetaData(aliasesData, `sipl_lipl_margins.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
                 dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
                 dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData}))
                 getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
@@ -235,7 +235,7 @@ const useFormulasDialog = (props) => {
             .then((res) => {
               Object.entries(res?.data?.get_task_instance_data[0]?.out_jsonb?.outputs).forEach(([key, val]) => {
                 if (key === variable && typeof val === "object") {
-                  const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value);
+                  const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
                   dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
                   dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData}))
                   getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
@@ -262,7 +262,7 @@ const useFormulasDialog = (props) => {
             .then((res) => {
               Object.entries(res?.data?.get_task_instance_data[0]?.out_jsonb?.outputs).forEach(([key, val]) => {
                 if (key === variable && typeof val === "object") {
-                  const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value);
+                  const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
                   dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
                   dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData}))
                   getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
@@ -291,7 +291,7 @@ const useFormulasDialog = (props) => {
           .then((res) => {
             Object.entries(res?.data?.get_task_instance_data[0]?.out_jsonb?.outputs).forEach(([key, val]) => {
               if (key === variable && typeof val === "object") {
-                const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value);
+                const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
                 dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
                 dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData}))
                 getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
@@ -319,7 +319,7 @@ const useFormulasDialog = (props) => {
           .then((res) => {
             Object.entries(res?.data?.get_task_instance_data[0]?.out_jsonb?.outputs).forEach(([key, val]) => {
               if (key === variable && typeof val === "object") {
-                const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value);
+                const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
                 dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
                 dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData}))
                 getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
@@ -623,7 +623,7 @@ const useFormulasDialog = (props) => {
       }
     }
     const newAliasesData = addDetailsToMetaData(
-      data,
+      aliasesData,
       pathWithOutNodeLabel,
       sourceNodeId,
       sourceParamValue,
@@ -643,7 +643,7 @@ const useFormulasDialog = (props) => {
   };
 
   const resolveBoundedPath = (item) => {
-    const aliaseData = getAliasesData(item, props.inputMetaData);
+    const aliaseData = getAliasesDataWithAlias(item, aliasesData);
     const result = workSpaceNodes.filter(
       (e) => e.data.id == aliaseData.sourceNodeId
     );
@@ -800,7 +800,7 @@ const useFormulasDialog = (props) => {
   const handleBindingRightClick = (evt, obj, index) => {
     evt.preventDefault();
     setAnchorEl(evt.target.parentElement);
-    const aliaseData = getAliasesData(obj.value, props.inputMetaData);
+    const aliaseData = getAliasesDataWithAlias(obj.value, aliasesData);
     const result = workSpaceNodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });

@@ -772,6 +772,8 @@ const FormulasDialog = (props) => {
           taskLabel={selectedTaskNodeDetails?.data?.label}
           boundDataCallBack={boundDataCallBack}
           parameterSelectionRule={isFormulaBinding}
+          formulaBinding={true}
+          formulaAliasesData={aliasesData}
         />
       )}
       <EditDataBindingPopup
