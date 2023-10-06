@@ -451,6 +451,6 @@ export const DAT = "dat";
 export const UNINITIALISED = "Uninitialized";
 export const NAMEWITHTYPE = "NameWithType";
 export const SAVE_TEMPLATE = "SAVE_TEMPLATE";
-export const DELETE_VERSION = "DELETE_VERSION";
+export const DELETE_VERSIONS = "DELETE_VERSION";
 export const EXPORT_CANVAS = "ExportCanvas";
 export const ERRORS = "errors"

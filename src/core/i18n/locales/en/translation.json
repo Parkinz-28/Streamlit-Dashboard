@@ -409,7 +409,7 @@
   "NameLimitErrMessageForNewTemplate": "Name must be between 1 and 50 characters long.",
   "DescriptionLimitErrMessageNewTemplate": "Description must be between 1 and 300 characters long.",
   "EnterDescripton": "Enter Description",
-  "PublicTemplateMessage": "A public template is available for everyone.",
+  "PublicTemplateMessage": "A public template is visible for everyone.",
   "PublicTemplate": "Public Template",
   "SELECTATLEASTONENODE": "A minimum of one node needs to be selected",
   "DataValidation": "Data Validation",
