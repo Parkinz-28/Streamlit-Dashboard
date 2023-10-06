@@ -264,8 +264,6 @@ const PredefinedTemplatesPopup = (props) => {
         ) : (
           <HvSimpleGrid breakpoints={breakPointsArray} key={uid}>
             {!loadingTemplates &&
-              predefinedTemplates &&
-              predefinedTemplates?.length > 0 &&
               <HvCard
                 className={classes.cardStyle}
                 bgcolor={theme.hv.palette.atmosphere.atmo2}
@@ -363,7 +361,7 @@ const PredefinedTemplatesPopup = (props) => {
             {!loadingTemplates &&
               predefinedTemplates &&
               predefinedTemplates?.length === 0 && (
-                <div>t("NoTemplatesFound")</div>
+                <div>{t("NoTemplatesFound")}</div>
               )}
           </HvSimpleGrid>
         )}
