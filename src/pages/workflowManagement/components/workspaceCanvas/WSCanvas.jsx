@@ -302,7 +302,7 @@ const WSCanvas = (props) => {
                                                 <Controls
                                                     showInteractive={ableLock}
                                                     className={panel ? classes.controlPosition : ""}
-                                                    position={panel ? "top-right" : "bottom-right"}
+                                                    position={panel && !searchParams.get("expand")?.trim()?.endsWith("out") ? "top-right" : "bottom-right"}
                                                 />
                                                 {!openDrawer && (
                                                     <Fab

@@ -23,7 +23,7 @@ import {
 } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { integratorStatus } from "core/enums";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { setControlPanelDirty, updateTaskDetails } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { setControlPanelDirty, updateTaskDetails, setAggregatorPanelDirty } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useAggregatorPanel = (props) => {
   const { displaySuccessSnackBar } = useSnackBarService();
@@ -62,6 +62,8 @@ const useAggregatorPanel = (props) => {
   const [deviationFlag, setDeviationFlag] = useState(false);
   const [openDeviationview, setOpenDeviationview] = useState(false);
   const [loader, setLoader] = useState(false);
+  const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
+  const isControlDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
 
   const getParameterData = () => {
     getAggregatorData(
@@ -122,8 +124,8 @@ const useAggregatorPanel = (props) => {
       workSpaceSliceInfo.studyStatus === integratorStatus.Outdated ||
       deviationFlag
     ) {
-      if (!props.saveButton || workSpaceSliceInfo?.saveDraftAggregator) {
-        dispatch(setSaveDraftAggregator(false));
+      if (!props.saveButton || saveDraftAggregator) {
+        dispatch(setAggregatorPanelDirty(false));
         props.handleSaveClick();
       }
       setOpenDeviationview(true);
@@ -136,6 +138,7 @@ const useAggregatorPanel = (props) => {
       setPublishDialog(true);
     }
     dispatch(setControlPanelDirty(false));
+    dispatch(setAggregatorPanelDirty(false));
   };
 
   const closePublish = () => {
@@ -158,22 +161,20 @@ const useAggregatorPanel = (props) => {
   useEffect(() => {
     if (
       !props.saveButton &&
-      isDirty &&
-      !workSpaceSliceInfo?.saveDraftAggregator &&
+      isControlDirty &&
+      !saveDraftAggregator &&
       !loader
     ) {
       aggregatorPanelSaveDraft();
     }
-    if (workSpaceSliceInfo?.saveDraftFunction === null) {
+    if (saveDraftAggregator === null) {
       dispatch(saveDraftFunction(simulateDraftButtonClickEvent));
     }
-  }, [props.saveButton, workSpaceSliceInfo?.saveDraftAggregator, isDirty]);
+  }, [props.saveButton, saveDraftAggregator]);
 
   const aggregatorPanelSaveDraft = () => {
-    let metaData = formatInputMetaData(inputMetaData);
-    var cleanedInputData = cleanInput(
-      JSON.parse(JSON.stringify(modelData.input))
-    );
+    let inputMetaData = formatInputMetaData(selectedTaskNodeDetails?.InputMetadata);
+    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true);
     saveDraft(
       {
         variables: {
@@ -181,14 +182,15 @@ const useAggregatorPanel = (props) => {
           studyoutputdata: cleanedInputData,
           releasenotes: "",
           workspace_id: props.workspaceId,
-          studyoutputmetadata: metaData,
+          studyoutputmetadata: inputMetaData,
         },
       },
       {
         fetchPolicy: "network-only",
       }
     ).then((res) => {
-      dispatch(setSaveDraftAggregator(false));
+      dispatch(setAggregatorPanelDirty(false));
+      dispatch(setControlPanelDirty(false));
       setIsDirty(false);
       displaySuccessSnackBar(t("publishDraft"));
     });
@@ -245,8 +247,8 @@ const useAggregatorPanel = (props) => {
   }
 
   const onPublishButtonClick = () => {
-    if (!props.saveButton || workSpaceSliceInfo?.saveDraftAggregator) {
-      dispatch(setSaveDraftAggregator(false));
+    if (!props.saveButton || saveDraftAggregator) {
+      dispatch(setAggregatorPanelDirty(false));
       props.handleSaveClick(publishCall);
     }
     if(props.saveButton){
