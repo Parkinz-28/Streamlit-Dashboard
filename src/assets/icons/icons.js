@@ -83,6 +83,7 @@ import NodeType from "./NodeType.svg";
 import Template from "./Template.svg";
 import SaveTemplate from "./SaveTemplate.svg";
 import Info from "./Info.svg";
+import BlankTemplate from "./BlankTemplate.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -167,7 +168,8 @@ export const ICONS = {
   ATSIGN: AtSign,
   SORT: Sort,
   TEMPLATEICON: NodeType,
-  TEMPLATE : Template,
+  TEMPLATE: Template,
   SAVETEMPLATE: SaveTemplate,
-  INFO: Info
+  INFO: Info,
+  BLANKTEMPLATE: BlankTemplate
 };

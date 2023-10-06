@@ -202,9 +202,8 @@ const PredefinedTemplatesPopup = (props) => {
           if (res) {
             setLoadingTemplates(false);
             if (res?.data) {
-              let result = res?.data?.fn_get_predefined_templates.sort((a, b) => a.template_name > b.template_name ? 1 : -1)
               dispatch(
-                loadPredefinedTemplates(result)
+                loadPredefinedTemplates(res?.data?.fn_get_predefined_templates)
               );
             }
           }
@@ -224,7 +223,10 @@ const PredefinedTemplatesPopup = (props) => {
       dispatch(createTemplateWorkspace(selectedTemplate));
       return;
     }
-    setDisplayTemplateError(true);
+    else if (defaultClicked === t("BlankCanvas")) {
+      onCreateBlankClick();
+    }
+    else setDisplayTemplateError(true);
   };
 
   const onCancelClick = () => {
@@ -258,14 +260,12 @@ const PredefinedTemplatesPopup = (props) => {
         ) : (
           <HvSimpleGrid breakpoints={breakPointsArray} key={uid}>
             {!loadingTemplates &&
-              predefinedTemplates &&
-              predefinedTemplates?.length > 0 &&
               <HvCard
                 className={classes.cardStyle}
                 bgcolor={theme.hv.palette.atmosphere.atmo2}
                 selected={defaultClicked === t("BlankCanvas")}
                 onClick={() => {
-                  onCreateBlankClick();
+                  setDisplayTemplateError(false);
                   setSelectedTemplate(null);
                   setDefaultClicked(t("BlankCanvas"));
                 }}
@@ -279,12 +279,13 @@ const PredefinedTemplatesPopup = (props) => {
                         checked={defaultClicked === t("BlankCanvas")}
                         onChange={() => {
                           setDefaultClicked(t("BlankCanvas"));
+                          setDisplayTemplateError(false);
                         }}
                       ></HvRadio>
                       <HvCardMedia
                         className={classes.templateIconStyle}
                         component="img"
-                        image={ICONS.TEMPLATEICON}
+                        image={ICONS.BLANKTEMPLATE}
                       />
                     </>
                   }
@@ -356,7 +357,7 @@ const PredefinedTemplatesPopup = (props) => {
             {!loadingTemplates &&
               predefinedTemplates &&
               predefinedTemplates?.length === 0 && (
-                <div>t("NoTemplatesFound")</div>
+                <div>{t("NoTemplatesFound")}</div>
               )}
           </HvSimpleGrid>
         )}

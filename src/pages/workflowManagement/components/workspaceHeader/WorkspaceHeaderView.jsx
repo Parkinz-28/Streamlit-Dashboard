@@ -95,6 +95,9 @@ const useStyles = makeStyles((theme) => ({
         fontWeight: "bold",
       },
     },
+    "& .HvBaseDropdown-rootDisabled": {
+      marginBottom: 5
+    },
   },
   versionDropDownRoot: {
     height: "32px",
