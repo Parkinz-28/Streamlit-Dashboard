@@ -243,10 +243,11 @@ const useWorkspaceHeader = (props) => {
     onCanvasMenuOptionClick,
     openSaveTemplatePopup,
     onNewTemplatePopupClose,
-    openExportCanvasPopup, 
+    openExportCanvasPopup,
     setOpenExportCanvasPopup,
     closeExporCanvasWindow,
-    saveDraftAggregator
+    saveDraftAggregator,
+    showTemplatePopup
   };
 }
 export default useWorkspaceHeader;
