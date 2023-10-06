@@ -453,3 +453,4 @@ export const NAMEWITHTYPE = "NameWithType";
 export const SAVE_TEMPLATE = "SAVE_TEMPLATE";
 export const DELETE_VERSION = "DELETE_VERSION";
 export const EXPORT_CANVAS = "ExportCanvas";
+export const ERRORS = "errors"

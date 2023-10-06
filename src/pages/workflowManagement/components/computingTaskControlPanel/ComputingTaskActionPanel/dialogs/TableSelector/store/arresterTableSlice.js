@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { ERRORS, STRING } from "core/constants";
 import { taskExecutionStatus } from "core/enums";
 
 const initialState = {
@@ -15,6 +16,7 @@ const initialState = {
   isLoading: false,
   initialControlPanelInputData:{},
   tempInputMetaData: {},
+  boundedValues: {},
 };
 
 export const arresterTableSlice = createSlice({
@@ -42,7 +44,7 @@ export const arresterTableSlice = createSlice({
     setArresterErrorMessage: (state, action) => {
       const { object, isError } = action.payload;
       const key = object?.groupKey;
-      state.controlPanelData.input.general_inputs[key]["isErrorMessages"] = isError;
+      state.controlPanelData.input.general_inputs[key][ERRORS] = isError;
     },
     updateSiplandLiplParams: (state, action) => {
       const { key, inputvalue, itemKey } = action.payload;
@@ -50,7 +52,7 @@ export const arresterTableSlice = createSlice({
     },
     setCurrentParamErrors: (state, action) => {
       const { index, isError } = action.payload;
-      state.currentSharingParam[index]["isErrorMessages"] = isError;
+      state.currentSharingParam[index][ERRORS] = isError;
     },
     updateCurrentSharingParams: (state, action) => {
       const { key, itemKey, inputvalue } = action.payload;
@@ -79,6 +81,7 @@ export const arresterTableSlice = createSlice({
     },
     updateSelectedArresterTableRecord: (state, action) => {
       state.selectedArresterTableRecord = action.payload;
+      state.isDirtyArresterTable = true;
     },
     addArresterTableRecord: (state) => {
       const selectedRecord = { ...state.selectedArresterTableRecord };
@@ -95,21 +98,23 @@ export const arresterTableSlice = createSlice({
     },
     setRemoveErrorMessage: (state, action) => {
       let key = action.payload.object.groupKey
-      delete state.controlPanelData.input.general_inputs[key].isErrorMessages;
+      delete state.controlPanelData.input.general_inputs[key].errors;
     },
     resetGeneralData: (state,action) => {
-      const {general_inputs,sipl_and_lipl_inputs,currentSharingParam, selectedArresterTableRecord} = state.initialGeneralData;
+      const {general_inputs,sipl_and_lipl_inputs,currentSharingParam, selectedArresterTableRecord, inputMetaData} = state.initialGeneralData;
       const {input} = state.initialControlPanelInputData;
       state.controlPanelData.input.general_inputs = general_inputs;
       state.controlPanelData.input.sipl_and_lipl_inputs = sipl_and_lipl_inputs;
       state.currentSharingParam = currentSharingParam;
       state.selectedArresterTableRecord = selectedArresterTableRecord;
+      let metaDataDetails = inputMetaData &&  Object.keys(inputMetaData).length ? inputMetaData : { aliases:{}}
+      state.tempInputMetaData.aliases = metaDataDetails?.aliases;
       state.controlPanelData.input = input !== undefined ? input : state.controlPanelData?.input;
       state.initialControlPanelInputData = {};
     },
     setSelectedRecord: (state,action) => {
-      let tableSelectedRecord = state.controlPanelData?.input?.inserted_values?.Arrester_Table?.value?.value.toString();
-      state.selectedArresterTableRecord = tableSelectedRecord.length > 0 ? JSON.parse(tableSelectedRecord) : null ;
+      let tableSelectedRecord = state.controlPanelData?.input?.inserted_values?.Arrester_Table?.value?.value;
+      state.selectedArresterTableRecord = tableSelectedRecord ?typeof(tableSelectedRecord) === STRING ? JSON.parse(tableSelectedRecord) : tableSelectedRecord : null ;
     },
     setIsLoading: (state,action) => {
       state.isLoading = action.payload;
@@ -125,11 +130,52 @@ export const arresterTableSlice = createSlice({
       state.initialControlPanelInputData = action.payload;
     },
     setTempInputMetaData:(state, action) => {
-      state.tempInputMetaData = action.payload
+      let {aliases} = action.payload;
+      let metaDataDetails = action.payload &&  Object.keys(aliases).length ? aliases : { aliases:{}}
+      state.tempInputMetaData = metaDataDetails
     },
     setBindingValue: (state,action) => {
       let {paramKey , paramValue} = action.payload;
       state.controlPanelData = setModelPathValue(state.controlPanelData,`input.general_inputs.${paramKey}.value`,paramValue);
+    },
+    setBoundedValues: (state,action) => {
+      state.boundedValues = action.payload;
+    },
+    updateTempDataBinding: (state,action) => {
+      const {
+        groupKey,
+        parameterKey,
+        valueKey,
+        updateKey,
+        value,
+        metaDataKey,
+        aliasesData,
+      } = action.payload;
+      const keyObject =
+        state.controlPanelData.input[groupKey][parameterKey][
+          valueKey
+        ];
+      keyObject[updateKey] = value.value;
+      keyObject["unit_conversion"] = value.unit_conversion;
+      keyObject["isBinding"] = true;
+      keyObject["isVectorGenerated"] = false;
+      keyObject["isFormulaGenerated"] = false;
+      state.tempInputMetaData.aliases[metaDataKey] =
+        aliasesData;
+      state.isDirtyArresterTable = true;
+    },
+    removeBindingValueInTempData: (state, action) => {
+      const { groupKey, parameterKey, valueKey, updateKey, valueToBeDeleted } =
+        action.payload;
+      const keyObject = state.controlPanelData.input[groupKey][parameterKey][valueKey];
+      keyObject[updateKey] = "";
+      keyObject["isBinding"] = false;
+      keyObject["isVectorGenerated"] = false;
+      keyObject["isFormulaGenerated"] = false;
+      state.isDirtyArresterTable = true;
+      delete keyObject["unit_conversion"];
+      delete state.tempInputMetaData.aliases[valueToBeDeleted];
+      delete state.controlPanelData.input[groupKey][parameterKey][ERRORS];
     }
   },
 });
@@ -170,7 +216,10 @@ export const {
   setIsLoading,
   setData,
   setInitialControlPanelData,
-  setBindingValue
+  setBindingValue,
+  setBoundedValues,
+  updateTempDataBinding,
+  removeBindingValueInTempData
 } = arresterTableSlice.actions;
 
 export default arresterTableSlice.reducer;

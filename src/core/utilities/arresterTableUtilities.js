@@ -8,7 +8,7 @@ export const flattenJSON = (modelData,inputMetaDataAliases, isError) => {
     const [key, value] = element;
     if (typeof value === 'object') {
       if (value.hasOwnProperty('value')) {
-        if (value.isErrorMessages && value.isErrorMessages.length > 0) {
+        if (value?.errors && value?.errors.length > 0) {
           isError = true;
           return;
         }
