@@ -116,7 +116,7 @@ const ExportCanvas = (props) => {
             </div>
           </HvTypography>
           <>{showAlertMsg ? <HvWarningText isVisible={true}>{t("SELECTATLEASTONENODE")}</HvWarningText> : null}</>
-          {nodeDetails?.fn_get_saved_nodes_details?.slice().sort((e1,e2) => e1?.node_name.localeCompare(e2?.node_name)).map((item) => {
+          {nodeDetails?.fn_get_saved_nodes_details?.slice().sort((e1,e2) => e1?.node_name.localeCompare(e2?.node_name, "en", {numeric: true})).map((item) => {
             return (
               <div>
                 <HvCheckBox

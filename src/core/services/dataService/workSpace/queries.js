@@ -217,4 +217,3 @@ export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $p
     project_name
   }
 }`
-

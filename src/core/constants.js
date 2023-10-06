@@ -455,3 +455,6 @@ export const DELETE_VERSIONS = "DELETE_VERSION";
 export const EXPORT_CANVAS = "ExportCanvas";
 export const OUTPUT_BINDING = "output";
 export const ERRORS = "errors";
+export const DOWNLOAD_TEXT = "download";
+export const HIDDEN_TEXT = "hidden";
+export const CONTENT_TYPE = "application/octet-stream";

@@ -8,7 +8,7 @@ import { getTimeandDate } from "core/utilities/dateFormatUtilities";
 import { useLazyQuery } from "@apollo/client";
 import { GETNODENAME } from "core/services/dataService/workSpace/queries";
 import { useParams } from "react-router-dom";
-import { UNINITIALISED } from "core/constants";
+import { CONTENT_TYPE, DOWNLOAD_TEXT, HIDDEN_TEXT, UNINITIALISED } from "core/constants";
 import { REPLACEBACKSLASH } from "core/utilities/regex";
 
 const useExportCanvas = (props) => {
@@ -18,7 +18,7 @@ const useExportCanvas = (props) => {
     const workspaceId = useSelector((store) => store.workSpaceSaveInfo.workSpaceId);
     const { instance } = useMsal();
     const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-    const { urlProjectId } = useParams();
+    const { urlProjectId, studyShortName } = useParams();
     const [showAlertMsg, setShowAlertMsg] = useState(false);
 
     const [getNodeDetails , { data: nodeName, loading: nodesLoading }] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' })
@@ -67,12 +67,12 @@ const useExportCanvas = (props) => {
             getExportCanvasToCSV(token, payload)
             .then((response) => {
                 if(response?.data){
-                    const blob = new Blob([response.data], { type: "application/octet-stream" });
+                    const blob = new Blob([response.data], { type: CONTENT_TYPE });
                     const link = document.createElement("a");
                     const url = URL.createObjectURL(blob);
                     link.setAttribute("href", url);
-                    link.setAttribute("download", `${projectName}_${getTimeandDate()}.xlsx`);
-                    link.style.visibility = "hidden";
+                    link.setAttribute(DOWNLOAD_TEXT, `${projectName}_${studyShortName}_V${`${workSpaceSliceInfo?.majorVersion}`}_${getTimeandDate()}.xlsx`);
+                    link.style.visibility = HIDDEN_TEXT;
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
