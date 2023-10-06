@@ -1,5 +1,5 @@
 import { convertVectorToArray } from "./misc";
-import { ALIAS_START, FLOAT, COMPLEX, OBJECT } from "../constants";
+import { ALIAS_START, FLOAT, COMPLEX, OBJECT, STRING } from "../constants";
 
 // clean the Input json data before save draft
 export const cleanInput = (obj, isVectorConversionRequired = false) => {
@@ -22,11 +22,11 @@ export const cleanInput = (obj, isVectorConversionRequired = false) => {
         return value.value; 
       } 
       if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";") ||value?.value?.toString().includes(ALIAS_START)) && (value["value_type"] === FLOAT || value["value_type"] === COMPLEX)) {
-        if (typeof value.value === 'string' && isVectorConversionRequired)
-          value.value = convertVectorToArray(value.value);
+        if (typeof value.value === STRING && isVectorConversionRequired)
+          value.value = convertVectorToArray(value?.value);
         return value.value
-      } else if (value["value_type"] === OBJECT && typeof(value?.value) !== "object") {
-        return value.value = JSON.parse(value?.value);
+      } else if (value["value_type"] === OBJECT) {
+        return value.value = typeof(value?.value) === STRING ?  JSON.parse(value?.value) : value?.value;
       }
       else if (value["value_type"] === FLOAT && !value?.value?.toString().includes('Inf') && !value?.value?.toString().includes(ALIAS_START)) {
         if(value?.value !== '' && value?.value !== undefined) {

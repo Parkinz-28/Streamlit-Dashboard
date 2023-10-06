@@ -485,10 +485,10 @@ const SecondTableSelector = (props) => {
                       }
                     }}
                   ></HvInput>
-                  {e?.isErrorMessages && e?.isErrorMessages.length > 0 && (
+                  {e?.errors && e?.errors.length > 0 && (
                     <div className={classes.warningStyle}>
                       <HvWarningText isVisible={true}>
-                        {e?.isErrorMessages[0]}
+                        {e?.errors[0]}
                       </HvWarningText>
                     </div>
                   )}
