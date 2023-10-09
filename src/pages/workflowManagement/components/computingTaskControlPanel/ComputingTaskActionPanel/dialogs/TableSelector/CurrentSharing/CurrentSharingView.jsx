@@ -113,7 +113,8 @@ const CurrentSharingView = (props) => {
     energyFactor,
     onYesClick,
     displayEnergyFactorErrorMessage,
-    displayEnergyFactor
+    displayEnergyFactor,
+    handleOnCloseClick
   } = useCurrentSharing(props);
   const { t } = useTranslation();
   const classes = useStyles();
@@ -152,7 +153,7 @@ const CurrentSharingView = (props) => {
       <HvDialog
         open={true}
         onClose={() => {
-          props.handleCloseCurrentSharing();
+          handleOnCloseClick();
         }}
         aria-labelledby="alert-dialog-title"
         aria-describedby="alert-dialog-description"
@@ -222,10 +223,9 @@ const CurrentSharingView = (props) => {
                 {t("CurrentSubTitleTwo")}
               </HvTypography>
             </HvGrid>
-            {
-              displayEnergyFactor &&
+            {(props.defualtEnergyFactor != energyFactor || displayEnergyFactorErrorMessage ) && displayEnergyFactor &&
               <HvGrid item style={{ width: "100%" }}>
-                {props.defualtEnergyFactor != energyFactor && displayEnergyFactorErrorMessage === "" ? (
+                {props.defualtEnergyFactor != energyFactor && (displayEnergyFactorErrorMessage === undefined || displayEnergyFactorErrorMessage === "")  ? (
                   <>
                     <HvDialogTitle
                       className={classes.dialogBorder}
@@ -262,7 +262,7 @@ const CurrentSharingView = (props) => {
             }
           </HvGrid>
         </HvDialogContent>
-        {!displayEnergyFactorErrorMessage && displayEnergyFactor  &&
+        {(displayEnergyFactorErrorMessage === undefined || displayEnergyFactorErrorMessage === "" )&& displayEnergyFactor &&
           <HvDialogActions className={classes.actionStyle}>
             {props.defualtEnergyFactor != energyFactor && (
               <>

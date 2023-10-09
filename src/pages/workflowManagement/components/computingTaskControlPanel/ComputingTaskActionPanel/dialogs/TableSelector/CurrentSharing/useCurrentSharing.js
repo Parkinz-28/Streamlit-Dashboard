@@ -17,7 +17,7 @@ const useCurrentSharing = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
   const dispatch = useDispatch();
   const { instance } = useMsal();
-  const [energyFactor, setEnergyFactor] = useState();
+  const [energyFactor, setEnergyFactor] = useState(0);
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
   );
@@ -25,17 +25,19 @@ const useCurrentSharing = (props) => {
   const [displayEnergyFactorErrorMessage,setDisplayEnergyFactorErrorMessage] = useState("");
   useEffect(() => {
     if(!checkEmptyval(currentSharingParam)){
+      setDisplayEnergyFactor(true);
       getToken(instance, pythonUtilityApiRequest).then((data) => {
         let token = data?.accessToken;
         getCurrentShare(currentSharingParam, token).then((response) => {
           if (response?.data?.error) {
             displayErrorSnackBar(response?.data?.error);
-            setDisplayEnergyFactor(false);
           } else {
-              setDisplayEnergyFactor(true);
               let errorMessage = response?.data?.energyFactor?.energyFactorError;
-              setDisplayEnergyFactorErrorMessage(errorMessage ? errorMessage : "");
-              setEnergyFactor(response?.data?.energyFactor?.value);
+              if(errorMessage !== undefined){
+                setDisplayEnergyFactorErrorMessage(errorMessage ? errorMessage : "");
+              }else{
+                setEnergyFactor(response?.data?.energyFactor?.value);
+              }
           }
         });
       });
@@ -64,11 +66,18 @@ const useCurrentSharing = (props) => {
     props.setEnergyFactor(energyFactor);
     props.handleCloseCurrentSharing();
   };
+
+  const handleOnCloseClick = () => {
+    props.handleCloseCurrentSharing();
+    setDisplayEnergyFactorErrorMessage("");
+    setEnergyFactor(0);
+  }
   return {
     energyFactor,
     onYesClick,
     displayEnergyFactorErrorMessage,
-    displayEnergyFactor
+    displayEnergyFactor,
+    handleOnCloseClick
   };
 };
 

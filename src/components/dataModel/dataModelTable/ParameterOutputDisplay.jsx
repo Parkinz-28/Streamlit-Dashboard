@@ -45,7 +45,6 @@ function ParameterOutputDisplay(props) {
 
   return (
     <>
-      <HvGrid container spacing={0}>
         <HvGrid
           item
           md={12}
@@ -72,6 +71,7 @@ function ParameterOutputDisplay(props) {
               <HvTypography
                 id={parameterKey}
                 variant={props.outputToggle ? "disabledText" : ""}
+                style={{width:'fit-content'}}
               >
                 {parameterDetails?.displayName}
               </HvTypography>
@@ -139,7 +139,6 @@ function ParameterOutputDisplay(props) {
             </HvTooltip>
           </div>
         </HvGrid>
-      </HvGrid>
       {showTextModel && (
         <EditTextModelPopUp
         showTextModel={showTextModel}
