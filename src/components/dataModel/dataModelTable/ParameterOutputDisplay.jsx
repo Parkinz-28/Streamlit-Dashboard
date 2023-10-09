@@ -106,8 +106,7 @@ function ParameterOutputDisplay(props) {
                       : { input: styling.outputStyle }
                   }
                   output-toggle={props.outputToggle}
-                  endAdornment={
-                    !selectedTaskNodeDetails.type===INTEGRATOR[0] && (
+                  endAdornment={(
                       <DropRightXS
                         className={styling.inputEditIconStyle}
                         onClick={() => {handleEditTextClick()}}

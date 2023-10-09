@@ -213,10 +213,7 @@ return (
                     id={props.parameterKey + "-input1"}
                     autoComplete="new-password"
                     disabled={currentExecutingStatus || isPreliminaryApproved ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
-                    value={hasBinding(parameterDetails) ? resolveAlias(
-                      parameterDetails?.value?.value,
-                      inputMetaDataDetails?.aliases
-                    ) : tempText}
+                    value={tempText}
                     className={`${styling.modelInputStyle} ${selectedTaskNodeDetails.type===INTEGRATOR[0]
                       ? styling.modelInputStyleInt
                       : ""
@@ -260,11 +257,9 @@ return (
                       );
                     }}
                     endAdornment={
-                      !currentExecutingStatus &&
-                      !selectedTaskNodeDetails.type === AGGREGATOR[0] &&
+                      selectedTaskNodeDetails.type !== INTEGRATOR[0] &&
                       <DropRightXS
-                      disabled={selectedTaskNodeDetails.type===INTEGRATOR[0]}
-                      className={styling.inputEditIconStyle}
+                        className={styling.inputEditIconStyle}
                         onClick={() => { setShowTextModel(true) }}
                       />
                     }
@@ -281,7 +276,7 @@ return (
             <div
             className={`${[
               (
-                parameterDetails.isErrorMessages.length) === true
+                parameterDetails?.errors?.length) === true
                 ? styling.rightBase
                 : styling.bindingBackground,
             ]} ${props.aggregatorPanel
@@ -292,7 +287,7 @@ return (
                 : ""
               }`}
             >
-              {!selectedTaskNodeDetails.type===INTEGRATOR[0] &&
+              {
                 <HvTooltip
                   className={`${styling.bindingBtnStyle}`}
                   title={
@@ -335,7 +330,7 @@ return (
                   variant="link"
                   className={`${[
                     (
-                      parameterDetails?.isErrorMessages.length) === true
+                      parameterDetails?.errors?.length) === true
                       ? styling.inputLinkStyle
                       : styling.bindingStyle,
                   ]} ${selectedTaskNodeDetails.type===INTEGRATOR[0] ? styling.bindingStyleInt : ""
