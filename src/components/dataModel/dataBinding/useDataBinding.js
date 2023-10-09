@@ -308,10 +308,10 @@ const useDataBinding = (props) => {
             }
             if (isEditBinding === 1) {
               let aliasesData;
-              switch (props?.formulaBinding) {
-                case props?.formulaBinding: aliasesData = getAliasesDataWithAlias(props?.bindingItemData?.value?.value, props.formulaAliasesData);
-                  break;
-                default: result = aliasesData = getAliasesData(props?.bindingItemData?.value?.value, inputMetaDataDetails);
+              if (props?.formulaBinding) {
+                aliasesData = getAliasesDataWithAlias(props?.bindingItemData?.value?.value, props.formulaAliasesData);
+              } else {
+                aliasesData = getAliasesData(props?.bindingItemData?.value?.value, inputMetaDataDetails);
               }
               let sourceVal;
               if (aliasesData?.sourceValue === "" || aliasesData?.sourceValue === null) {
