@@ -313,6 +313,7 @@ const PredefinedTemplatesPopup = (props) => {
                     onClick={() => {
                       setSelectedTemplate(value.template_id);
                       setDisplayTemplateError(false);
+                      setDefaultClicked(null)
                     }}
                   >
                     <HvCardHeader
@@ -321,7 +322,7 @@ const PredefinedTemplatesPopup = (props) => {
                         <>
                           <div className={`${value.is_public_template === false ? classes.privateFlag : classes.publicFlag}`}>
                             <HvTypography>
-                              {value.is_public_template === false ? t("Private") : t("public")}
+                              {value.is_public_template === false ? t("Private") : t("Public")}
                             </HvTypography>
                           </div>
                           <HvRadio

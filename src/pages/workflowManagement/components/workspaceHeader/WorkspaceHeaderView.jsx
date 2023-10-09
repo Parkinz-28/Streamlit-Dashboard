@@ -238,7 +238,7 @@ const WorkspaceHeaderView = (props) => {
               id={"save-Button"}
               startIcon={<CompletedStep color={"atmo1"} />}
               disabled={
-                props.saveButton && !saveDraftAggregator
+                props.saveButton && !saveDraftAggregator || showTemplatePopup
               }
               onClick={props.handleSaveClick}
             >
