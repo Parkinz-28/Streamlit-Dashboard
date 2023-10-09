@@ -244,7 +244,7 @@ function Parameter(props) {
                 startIcon={
                   groupKey === t("GENERAL_INPUTS") &&
                   AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && (
-                    <img src={ICONS.BLUEARRESTERTABLE}></img>
+                    <img alt="" src={ICONS.BLUEARRESTERTABLE}></img>
                   )
                 }
               ></HvButton>
@@ -307,14 +307,14 @@ function Parameter(props) {
             ) : (
               <div
               className={
-                selectedTaskNodeDetails.type===AGGREGATOR[0]
+                `${selectedTaskNodeDetails.type===AGGREGATOR[0]
                   ? styling.dropdownPropertyAggre
                   :selectedTaskNodeDetails.type===INTEGRATOR[0]
                   ?styling.dropdownPropertyIntegrator
                   :groupKey === t("GENERAL_INPUTS") &&
                     AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)
                     ? styling.dropdownArresterProperty
-                    : styling.dropdownProperty
+                    : styling.dropdownProperty} ${parameterDetails["guiunit"]?.options?.length < 2 ? styling.displayArrow : ""}`
               }
               >
                 <DropDownControl

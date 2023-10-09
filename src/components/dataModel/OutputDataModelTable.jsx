@@ -8,7 +8,7 @@ import {
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { DropRightXS } from "@hitachivantara/uikit-react-icons";
-import { PARAMETER, MIN_CHAR_OUTPUT_LIMIT_DMT } from "../../core/constants";
+import { PARAMETER, MIN_CHAR_OUTPUT_LIMIT_DMT, EMPTY_VAL } from "../../core/constants";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Down } from "@hitachivantara/uikit-react-icons";
@@ -126,10 +126,10 @@ function OutputDataModelTable(props) {
                   <HvInput
                     id={parameterKey + "-output"}
                     value={parameterDetails?.value?.value}
-                    className={
+                    className={`${
                       !("guiunit" in parameter)
                         ? styling.singleOutTextbox
-                        : styling.outputProperty
+                        : styling.outputProperty} ${ parameterDetails?.value?.value === EMPTY_VAL ? styling.fontItalicStyle : ""}`
                     }
                     disableClear={true}
                     readOnly={true}

@@ -678,6 +678,11 @@ const useStyles = makeStyles((theme) => ({
       "& .HvTypography-root": {
         wordBreak: 'break-all'
       }
+    },
+    displayArrow:{
+      "& .HvBaseDropdown-arrow":{
+        visibility: "hidden"
+      }
     }
   }));
 
