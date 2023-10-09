@@ -68,7 +68,7 @@ const SLDSymWithLabels = () => {
             <path d="M415.5 204L406.5 216" stroke="#414141" />
             <rect x="422.5" y="196.5" width="27" height="27" stroke="#414141" />
             <path d="M437.375 206.289H438.598L436.656 212H435.336L433.398 206.289H434.621L435.695 209.688C435.755 209.888 435.816 210.122 435.879 210.391C435.944 210.656 435.984 210.841 436 210.945C436.029 210.706 436.126 210.286 436.293 209.688L437.375 206.289Z" fill="#414141" />
-            <text x="20" y="35" class="small" style={{whiteSpace: 'pre'}}>My</text>
+            <text x="20" y="35" class="small" style={{ whiteSpace: 'pre' }}>My</text>
             <path d="M411.102 158L413.246 153.312H410.43V152.297H414.527V153.055L412.367 158H411.102Z" fill="#414141" />
             <path d="M703 171V197" stroke="#414141" />
             <path d="M703 223V245" stroke="#414141" />
@@ -475,17 +475,17 @@ const SLDSymWithLabels = () => {
             <path d="M588 635L588 659" stroke="#414141" />
             <path d="M588 688.83V697H618V649" stroke="#414141" />
             <path d="M618 457L660 457V697H618" stroke="#414141" />
-            <text style={{ fill: 'rgb(51, 51, 51)', fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="403.187" y="137.932" id="Ucreep_7">{nodeStatus === SUCCESS && voltageForCreepageDistance.Ucreep_7?.value?.value ? voltageForCreepageDistance.Ucreep_7?.value?.value : 'null'}</text>
-            <text style={{ fill: "rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="695.187" y="137.932" id="Ucreep_11">{nodeStatus === SUCCESS && voltageForCreepageDistance.Ucreep_11?.value?.value ? voltageForCreepageDistance.Ucreep_11?.value?.value : 'null'}</text>
-            <text style={{ fill: 'rgb(51, 51, 51)', fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="785.187" y="137.932" id="Ucreep_13">{nodeStatus === SUCCESS && voltageForCreepageDistance.Ucreep_13?.value?.value ? voltageForCreepageDistance.Ucreep_13?.value?.value : 'null'}</text>
-            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="875.187" y="137.932" id="Ucreep_15">{nodeStatus === SUCCESS && voltageForCreepageDistance.Ucreep_15?.value?.value ? voltageForCreepageDistance.Ucreep_15?.value?.value : 'null'}</text>
-            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="403.187" y="489.932" id="Ucreep_8">{nodeStatus === SUCCESS && voltageForCreepageDistance.Ucreep_8?.value?.value ? voltageForCreepageDistance.Ucreep_8?.value?.value : 'null'}</text>
-            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="695.187" y="489.932" id="Ucreep_12">{nodeStatus === SUCCESS && voltageForCreepageDistance.Ucreep_12?.value?.value ? voltageForCreepageDistance.Ucreep_12?.value?.value : 'null'}</text>
-            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="786.187" y="489.932" id="Ucreep_14">{nodeStatus === SUCCESS && voltageForCreepageDistance.Ucreep_14?.value?.value ? voltageForCreepageDistance.Ucreep_14?.value?.value : 'null'}</text>
-            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="876.187" y="489.932" id="Ucreep_16">{nodeStatus === SUCCESS && voltageForCreepageDistance.Ucreep_16?.value?.value ? voltageForCreepageDistance.Ucreep_16?.value?.value : 'null'}</text>
-            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="276.187" y="313.932" id="Ucreep_4">{nodeStatus === SUCCESS && voltageForCreepageDistance.Ucreep_4?.value?.value ?  voltageForCreepageDistance.Ucreep_4?.value?.value : 'null'}</text>
-            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="99.187" y="313.932" id="Ucreep_1b">{nodeStatus === SUCCESS && voltageForCreepageDistance.Ucreep_1b?.value?.value ? voltageForCreepageDistance.Ucreep_1b?.value?.value : 'null'}</text>
-            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="171.187" y="298.932" id="Ucreep_3">{nodeStatus === SUCCESS && voltageForCreepageDistance.Ucreep_17?.value?.value ? voltageForCreepageDistance.Ucreep_17?.value?.value : 'null'}</text>
+            <text style={{ fill: 'rgb(51, 51, 51)', fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="403.187" y="137.932" id="Ucreep_7">{nodeStatus === SUCCESS ? voltageForCreepageDistance.Ucreep_7?.value?.value : 'null'}</text>
+            <text style={{ fill: "rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="695.187" y="137.932" id="Ucreep_11">{nodeStatus === SUCCESS ? voltageForCreepageDistance.Ucreep_11?.value?.value : 'null'}</text>
+            <text style={{ fill: 'rgb(51, 51, 51)', fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="785.187" y="137.932" id="Ucreep_13">{nodeStatus === SUCCESS ? voltageForCreepageDistance.Ucreep_13?.value?.value : 'null'}</text>
+            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="875.187" y="137.932" id="Ucreep_15">{nodeStatus === SUCCESS ? voltageForCreepageDistance.Ucreep_15?.value?.value : 'null'}</text>
+            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="403.187" y="489.932" id="Ucreep_8">{nodeStatus === SUCCESS ? voltageForCreepageDistance.Ucreep_8?.value?.value : 'null'}</text>
+            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="695.187" y="489.932" id="Ucreep_12">{nodeStatus === SUCCESS ? voltageForCreepageDistance.Ucreep_12?.value?.value : 'null'}</text>
+            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="786.187" y="489.932" id="Ucreep_14">{nodeStatus === SUCCESS ? voltageForCreepageDistance.Ucreep_14?.value?.value : 'null'}</text>
+            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="876.187" y="489.932" id="Ucreep_16">{nodeStatus === SUCCESS ? voltageForCreepageDistance.Ucreep_16?.value?.value : 'null'}</text>
+            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="276.187" y="313.932" id="Ucreep_4">{nodeStatus === SUCCESS ? voltageForCreepageDistance.Ucreep_4?.value?.value : 'null'}</text>
+            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="99.187" y="313.932" id="Ucreep_1b">{nodeStatus === SUCCESS ? voltageForCreepageDistance.Ucreep_1b?.value?.value : 'null'}</text>
+            <text style={{ fill: " rgb(51, 51, 51)", fontFamily: 'Arial, sans-serif', fontSize: '11px', whiteSpace: 'pre' }} x="171.187" y="298.932" id="Ucreep_3">{nodeStatus === SUCCESS ? voltageForCreepageDistance.Ucreep_3?.value?.value : 'null'}</text>
         </svg>
     );
 }
