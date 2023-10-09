@@ -20,6 +20,7 @@ import { getAliasesData } from "pages/workflowManagement/components/vectorGenera
 import {
   removeBindingValueInControlPanel,
   updatedBindingValueInControlPanel,
+  setAggregatorPanelDirty
 } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -166,6 +167,9 @@ const useParameterInputDisplay = (props) => {
         targetUnitValue: data?.Unit ? data?.Unit : "",
       },
     };
+    if (selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[1]) {
+      dispatch(setAggregatorPanelDirty(true));
+    }
     dispatch(
       updatedBindingValueInControlPanel({
         groupKey: groupKey,
@@ -254,6 +258,9 @@ const useParameterInputDisplay = (props) => {
   };
 
   const onDeleteBindingHandler = () => {
+    if (selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[1]) {
+      dispatch(setAggregatorPanelDirty(true));
+    }
     dispatch(
       removeBindingValueInControlPanel({
         groupKey: groupKey,
