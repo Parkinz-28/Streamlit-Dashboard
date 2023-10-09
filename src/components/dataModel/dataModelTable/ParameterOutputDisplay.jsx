@@ -94,9 +94,9 @@ function ParameterOutputDisplay(props) {
                   id={parameterKey + "-output"}
                   value={handleOutputValues(parameterDetails?.value?.value)}
                   className={
-                    !("guiunit" in parameterDetails)
+                    `${!("guiunit" in parameterDetails)
                       ? styling.singleOutTextbox
-                      : styling.outputProperty
+                      : styling.outputProperty} ${handleOutputValues(parameterDetails?.value?.value) === EMPTY_VAL ? styling.fontItalicStyle : ""}`
                   }
                   disableClear={true}
                   readOnly={true}
