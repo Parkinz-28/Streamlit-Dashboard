@@ -494,7 +494,7 @@ const useStyles = makeStyles((theme) => ({
         height: "5px",
         textAlign: "right",
         marginLeft: 5,
-        marginRight: 20,
+        marginRight: 5,
       },
       "& .HvBaseInput-root": {
         "& .HvBaseInput-inputRoot": {
