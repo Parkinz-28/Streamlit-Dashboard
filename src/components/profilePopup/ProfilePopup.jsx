@@ -45,6 +45,7 @@ const ProfilePopup = (props) => {
       paddingTop: "48px",
       right: "16px",
       left: "auto !important",
+      zIndex: 9999
     },
     profilePaper: {
       width: "400px",

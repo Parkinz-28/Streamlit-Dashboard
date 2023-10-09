@@ -48,7 +48,10 @@ const useWorkspaceHeader = (props) => {
   const handleStudyTabsChange = (e, data, index) => {
     props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false);
-    if (workSpaceSliceInfo.majorVersion.length !== 0 || workSpaceSliceInfo.majorVersion.length !== undefined) {
+    if (data?.study_id !== props.studyId && workSpaceSliceInfo.majorVersion.length === undefined) {
+      dispatch(displayTemplates(false));
+    }
+    if (data?.study_id !== props.studyId && workSpaceSliceInfo.majorVersion.length !== undefined) {
       dispatch(displayTemplates(false));
     }
     if (props.isDirty === true) {
@@ -126,7 +129,10 @@ const useWorkspaceHeader = (props) => {
   const handleStageChange = (selection) => {
     props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false)
-    if (workSpaceSliceInfo.majorVersion.length !== 0 || workSpaceSliceInfo.majorVersion.length !== undefined) {
+    if (props.stage !== selection.data && workSpaceSliceInfo.majorVersion.length === undefined) {
+      dispatch(displayTemplates(false));
+    }
+    if (props.stage !== selection.data && workSpaceSliceInfo.majorVersion.length !== undefined) {
       dispatch(displayTemplates(false));
     }
     workSpaceSliceInfo.setTaskNodeFunc();
@@ -188,6 +194,7 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handleVersionChange = (selectedVersion) => {
+    props.setOpenDrawer(false)
     props.setNewNodesFromResponse(true)
     if (selectedVersion === undefined || selectedVersion === null || workSpaceSliceInfo?.majorVersion === selectedVersion?.version) {
       return;
@@ -206,13 +213,13 @@ const useWorkspaceHeader = (props) => {
 
   const onCanvasMenuOptionClick = (selectedOption) => {
     switch (selectedOption?.name) {
-      case SAVE_TEMPLATE: 
-      if(!props.saveButton){
-        props.handleSaveClick();
-        setOpenSaveTemplatePopup(true);
-      }else{
-        setOpenSaveTemplatePopup(true);
-      }
+      case SAVE_TEMPLATE:
+        if (!props.saveButton) {
+          props.handleSaveClick();
+          setOpenSaveTemplatePopup(true);
+        } else {
+          setOpenSaveTemplatePopup(true);
+        }
         break;
       case DELETE_VERSIONS: setOpenDeleteVersionConfirmationPopup(true);
         break;

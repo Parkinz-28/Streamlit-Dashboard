@@ -73,7 +73,7 @@ const useAppBar = () => {
     if (workSpaceSliceInfo.majorVersion.length !== 0 || workSpaceSliceInfo.majorVersion.length !== undefined) {
       dispatch(displayTemplates(false));
     }
-    if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot && isDirty) || isDirty) {
+    if (!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty) {
       return
     } else {
       Navigate(`/${ROUTECONTANT.PROJECT}`)
