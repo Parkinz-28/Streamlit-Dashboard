@@ -143,7 +143,7 @@ export const hasCommaOrSemiColon = (input) => {
  * Bug ids #28117 & #28134
  */
 export const isFloatNumber = (input, isMctNode = false) => {
-  if (input?.toString().includes("\"") && input?.toString().includes("'")) {
+  if (input?.toString().includes("\"") || input?.toString().includes("'")) {
     return false;
   }
 
@@ -168,10 +168,10 @@ export const isValidComplexNumber = (inputString, isVectorValidationRequired = f
   }
 
   const trimmedInput = inputString ? inputString.toString().trim().replace(/['"]+/g, '') : '';
-   /**
-   * if condition for checking MCT to should be removed in future and handled in datamodel
-   * Bug ids #28117 & #28134
-   */
+  /**
+  * if condition for checking MCT to should be removed in future and handled in datamodel
+  * Bug ids #28117 & #28134
+  */
   return COMPLEXNUMBERREGEX.test(trimmedInput);
 }
 
@@ -244,14 +244,14 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValid
           * if condition for checking MCT to should be removed in future and handled in datamodel
           * Bug ids #28117 & #28134
           */
-          if(isComplexAllowed){
-            if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed)  && isValidEntry) {
+          if (isComplexAllowed) {
+            if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && isValidEntry) {
               isValidEntry = false;
               break;
             }
-          }else if(entry.length > 0 && !isFloatNumber(entry, isVectorValidationRequired) && isValidEntry ){
+          } else if (entry.length > 0 && !isFloatNumber(entry, isVectorValidationRequired) && isValidEntry) {
             isValidEntry = false;
-              break;
+            break;
           }
         }
       }

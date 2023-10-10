@@ -9,7 +9,7 @@ import * as yup from "yup";
 import { GET_INTEGRATOR_DATA, GET_EDIT_TASK_DETAILS } from "core/services/dataService/workSpace/queries";
 import { VALID, INVALID, TASK, EMPTY_VAL, BIND_VALUE, BIND_PARAM, BIND_TASK, INITIAL_OPERATOR_VALUE, MMT_TASKID, AGGREGATOR, MCT_TASKID, FLOAT } from "core/constants";
 import { createParametersForBinding } from "core/utilities/dataModelUtilities";
-import { INFINITY, TARGET_UNIT_DEFAULT_VALUE, SIPL, LIPL } from 'core/constants';
+import { INFINITY, SIPL, LIPL } from 'core/constants';
 import { getAliasesData, getAliasesDataWithAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { taskNodeTypes, parameterFilterRuleType, integratorStatus } from "core/enums";
 
@@ -109,10 +109,6 @@ const useDataBinding = (props) => {
         then: yup.string().required(t("UnitMsg")),
         otherwise: yup.string().notRequired()
       }),
-    targetUnitValue: yup
-      .string()
-      .trim()
-      .required(t("EnterValue"))
   });
 
   const {
@@ -136,7 +132,6 @@ const useDataBinding = (props) => {
         setTargetUnit(val.label);
       }
     });
-    setValue(t("targetUnitValue"), TARGET_UNIT_DEFAULT_VALUE);
 
     if (props?.sourceNodeName) {
       workSpaceSliceInfo?.handleEdgesOnEdit(props?.sourceNodeName)
@@ -241,7 +236,6 @@ const useDataBinding = (props) => {
           });
           setOperatorList(opSeletedList);
           setUnitTargetValue(props?.bindingItemData?.value?.unit_conversion?.operand);
-          setValue(t("targetUnitValue"), props?.bindingItemData?.value?.unit_conversion?.operand);
           setIsEditBinding(null);
           setIsTaskLoading(false);
         }
@@ -350,7 +344,6 @@ const useDataBinding = (props) => {
               });
               setOperatorList(opSeletedList);
               setUnitTargetValue(props?.bindingItemData?.value?.unit_conversion?.operand);
-              setValue("targetUnitValue", props?.bindingItemData?.value?.unit_conversion?.operand);
               setIsEditBinding(null);
               setIsTaskLoading(false);
             }
@@ -387,31 +380,29 @@ const useDataBinding = (props) => {
     setSourceParamUnitValue(
       output[pVal].guiunit ? output[pVal].guiunit : ""
     );
-    setValue(t("targetUnitValue"), 1, { shouldValidate: true });
     setUnitTargetValue(1);
   }
 
   const setTaskNodeParameter = () => {
     const index = paramId;
     const path = (output[index].path);
-        setPath(taskName + "." + path);
-        setValue(BIND_VALUE, output[index].value);
-        const targetValue = output[index].value?.toString().length > 0
-          ? `${output[index].value}`
-          : `${EMPTY_VAL}`
-        const GuiUnit = `${output[index].guiunit === undefined ? "" : output[index].guiunit}`
-        setGuiUnit(GuiUnit);
-        setTargetValue(targetValue.toString());
-        setSourceParamValue(
-          output[index].value?.toString().length > 0
-            ? output[index].value
-            : EMPTY_VAL
-        );
-        setSourceParamUnitValue(
-          output[index].guiunit ? output[index].guiunit : ""
-        );
-        setValue(t("targetUnitValue"), 1, { shouldValidate: true });
-        setUnitTargetValue(1);
+    setPath(taskName + "." + path);
+    setValue(BIND_VALUE, output[index].value);
+    const targetValue = output[index].value?.toString().length > 0
+      ? `${output[index].value}`
+      : `${EMPTY_VAL}`
+    const GuiUnit = `${output[index].guiunit === undefined ? "" : output[index].guiunit}`
+    setGuiUnit(GuiUnit);
+    setTargetValue(targetValue.toString());
+    setSourceParamValue(
+      output[index].value?.toString().length > 0
+        ? output[index].value
+        : EMPTY_VAL
+    );
+    setSourceParamUnitValue(
+      output[index].guiunit ? output[index].guiunit : ""
+    );
+    setUnitTargetValue(1);
   }
 
   // Take updated value on parameter chage 

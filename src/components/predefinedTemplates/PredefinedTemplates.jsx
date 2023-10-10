@@ -55,6 +55,7 @@ const PredefinedTemplatesPopup = (props) => {
   const canCancel = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.canCancel
   );
+  const isProjectArchieved = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === 'ARCHIVED');
   const [loadingTemplates, setLoadingTemplates] = useState(false);
 
   const useStyles = makeStyles((theme) => ({
@@ -247,7 +248,7 @@ const PredefinedTemplatesPopup = (props) => {
   ];
 
   return (
-    <HvDialog className={classes.dialogPopUp} open={showTemplatePopup}>
+    <HvDialog className={classes.dialogPopUp} open={showTemplatePopup && !isProjectArchieved}>
       <HvDialogTitle
         className={classes.dialogTitle}
         customIcon={<img alt="" src={ICONS.TEMPLATE}></img>}
@@ -355,11 +356,6 @@ const PredefinedTemplatesPopup = (props) => {
                   </HvCard>
                 </>
               ))}
-            {!loadingTemplates &&
-              predefinedTemplates &&
-              predefinedTemplates?.length === 0 && (
-                <div>{t("NoTemplatesFound")}</div>
-              )}
           </HvSimpleGrid>
         )}
       </HvDialogContent>
