@@ -55,7 +55,7 @@ const PredefinedTemplatesPopup = (props) => {
   const canCancel = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.canCancel
   );
-  const isProjectArchieved = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === 'ARCHIVED');
+  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === 'ARCHIVED');
   const [loadingTemplates, setLoadingTemplates] = useState(false);
 
   const useStyles = makeStyles((theme) => ({
@@ -248,7 +248,7 @@ const PredefinedTemplatesPopup = (props) => {
   ];
 
   return (
-    <HvDialog className={classes.dialogPopUp} open={showTemplatePopup && !isProjectArchieved}>
+    <HvDialog className={classes.dialogPopUp} open={showTemplatePopup && !isProjectArchived}>
       <HvDialogTitle
         className={classes.dialogTitle}
         customIcon={<img alt="" src={ICONS.TEMPLATE}></img>}
