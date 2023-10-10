@@ -20,6 +20,7 @@ import {
   UC,
   FLOAT,
   AGGREGATOR,
+  COMPLEX,
   SIPL,
   DCOV,
   INTEGRATOR,
@@ -242,7 +243,11 @@ return (
                       isexcutionSuccessorFailed ||selectedTaskNodeDetails.type===INTEGRATOR[0]
                     }
                     onBlur={(e) => {
-                      const parsedValue = getParsedValues(e.target.value)
+                      if(parameterDetails?.value?.value_type === COMPLEX){
+                        e.target.value = e.target.value.replaceAll(' ','')
+                        setTempText(e.target.value);  
+                      }
+                      const parsedValue = getParsedValues(e.target.value);
                       dispatch(
                         updateControlPanelValues({
                           groupKey: props.groupKey,
@@ -489,6 +494,7 @@ return (
           displayName={parameterDetails?.displayName}
           isVectorGenerated={parameterDetails?.value?.isVectorGenerated || false}
           isEnabled={parameterDetails?.value?.isEnabled}
+          valueType = {parameterDetails?.value?.value_type}
         />
       )}
       <EditDataBindingPopup

@@ -12,7 +12,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 
 import { taskExecutionStatus } from "core/enums";
-import { OUTPUT } from "core/constants";
+import { OUTPUT, COMPLEX } from "core/constants";
 import { getParsedValues } from "core/utilities/dataModelUtilities";
 import { updateControlPanelValues } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -98,6 +98,9 @@ const EditTextModelPopUp = (props) => {
                 .get("body")
                 .replace(/\n/g, "")
                 .trim();
+              if(props.valueType === COMPLEX){
+                formValue = formValue.replaceAll(' ','')
+              }
               formValue = getParsedValues(formValue);
               dispatch(
                 updateControlPanelValues({
