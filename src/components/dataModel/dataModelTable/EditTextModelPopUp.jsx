@@ -97,8 +97,7 @@ const EditTextModelPopUp = (props) => {
               let formValue = formData
                 .get("body")
                 .replace(/\n/g, "")
-                .trim()
-                .replace(/ /g, "");
+                .trim();
               formValue = getParsedValues(formValue);
               dispatch(
                 updateControlPanelValues({

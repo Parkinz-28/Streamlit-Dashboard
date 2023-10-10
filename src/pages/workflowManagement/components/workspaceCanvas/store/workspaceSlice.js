@@ -8,6 +8,7 @@ import {
   DisableAllParameters,
   handleErrors,
   updateBindingErrors,
+  updateErrorsWhileDeletion,
 } from "./store.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING } from "core/constants";
 
@@ -327,6 +328,11 @@ export const workspaceSlice = createSlice({
       delete state.canvas.selectedNode.Input.Input_jsonb[groupKey][
         parameterKey
       ]["errors"];
+      const hasAnyError = updateErrorsWhileDeletion(
+        state.canvas.selectedNode.Input.Input_jsonb,
+      );
+      state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
+        hasAnyError;    
     },
     updateFormulaVariablesInControlPanel: (state, action) => {
       const { formulaExpressions, formulaVariables, aliasesData } =
