@@ -2,6 +2,7 @@ import {
   AGGREGATOR,
   ALIAS_END,
   ALIAS_START,
+  ARCHIVED,
   ARROWDOWN,
   ARROWUP,
   ASCENDING,
@@ -78,7 +79,7 @@ const useParameterInputDisplay = (props) => {
       state.workspaceStore.canvas.selectedNode.Input.default_Value
   );
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
-  const isProjectArchieved = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === 'ARCHIVED');
+  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const dispatch = useDispatch();
 
   // States for Input
@@ -391,7 +392,7 @@ const useParameterInputDisplay = (props) => {
     handleArresterTableDialogPopup,
     setSearchParams,
     loading,
-    isProjectArchieved,
+    isProjectArchived,
     availableNodesForBinding,
     inputMetaDataDetails
   };

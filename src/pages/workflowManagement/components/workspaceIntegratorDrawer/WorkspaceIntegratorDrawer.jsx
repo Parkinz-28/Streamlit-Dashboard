@@ -260,6 +260,7 @@ const WorkspaceIntegratorDrawer = (props) => {
             handleCloseIntegrator={handleCloseIntegrator}
             setSearchParams={props.setSearchParams}
             searchParams={props.searchParams}
+            setPanel={props.setPanel}
           />
         }
       </div>

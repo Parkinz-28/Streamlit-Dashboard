@@ -304,6 +304,7 @@ const WorkspaceHeaderView = (props) => {
           closAggregatorPanel={props.closAggregatorPanel}
           unSelectNode={props.unSelectNode}
           isAggregatorPanelOpen={props.isAggregatorPanelOpen}
+          setPanel={props.setPanel}
         />
       }
       {openDeleteVersionConfirmationPopup && (

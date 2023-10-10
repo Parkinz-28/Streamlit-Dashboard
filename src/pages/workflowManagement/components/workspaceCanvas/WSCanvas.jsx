@@ -177,6 +177,7 @@ const WSCanvas = (props) => {
                         setSearchParams={setSearchParams}
                         searchParams={searchParams}
                         isPublished={isPublished}
+                        setPanel={setPanel}
                     />
                 );
             case expandDescription !== null:

@@ -53,7 +53,7 @@ const useStyles = makeStyles((theme) => ({
       width: "100%",
   },
   controlPosition: {
-      bottom: 260,
+      bottom: 300,
       top: "auto !important",
   },
   visible: {

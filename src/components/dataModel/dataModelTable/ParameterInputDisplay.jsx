@@ -15,14 +15,11 @@ import {
   CCOV,
   EMPTY_VAL,
   MIN_CHAR_INPUT_LIMIT_DMT,
-  MIN_CHAR_OUTPUT_LIMIT_DMT,
-  MMT_TASKID,
   OBJECT,
   STRING,
   UC,
   FLOAT,
   AGGREGATOR,
-  
   SIPL,
   DCOV,
   INTEGRATOR,
@@ -94,14 +91,14 @@ function ParameterInputDisplay(props) {
     handleArresterTableDialogPopup,
     setSearchParams,
     loading,
-    isProjectArchieved,
+    isProjectArchived,
     availableNodesForBinding,
-    inputMetaDataDetails
   } = useParameterInputDisplay(props);
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
   const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
+  const enableContextMenu = !isProjectArchived && !isPreliminaryApproved && !isexcutionSuccessorFailed && !currentExecutingStatus 
 
 return (
     <>
@@ -305,7 +302,7 @@ return (
                       handleBindNavigation(e, parameterDetails);
                     }}
                     onContextMenu={(event) => {
-                      if (!isProjectArchieved) {
+                      if (enableContextMenu) {
                         handleBindingRightClick(event, parameterDetails);
                       }
                     }}
@@ -349,7 +346,7 @@ return (
                 id="bindingAmpersandBtn"
                 category="ghost"
                 className={
-                  isProjectArchieved
+                  isProjectArchived
                     ? styling.vectoriconArchiveStyle
                     : `${parameterDetails?.value_type !== FLOAT ? "" : ""}  ${styling.vectoriconStyle
                     }`
@@ -358,7 +355,7 @@ return (
                   <img
                     alt=""
                     src={
-                      isProjectArchieved
+                      isProjectArchived
                         ? ICONS.VECTORGENERATEDDISABLED
                         : ICONS.VECTORGENERATED
                     }
@@ -393,7 +390,7 @@ return (
                   <HvInput
                     disableClear={true}
                     className={
-                      isProjectArchieved
+                      isProjectArchived
                         ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}`
                         : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`
                     }
@@ -425,7 +422,7 @@ return (
               <HvButton
                 category="ghost"
                 className={
-                  isProjectArchieved
+                  isProjectArchived
                     ? styling.formulaiconArchiveStyle
                     : `${parameterDetails?.value_type !== FLOAT ? "" : ""} ${styling.formulabtn
                     }`
@@ -434,7 +431,7 @@ return (
                   <img
                     alt=""
                     src={
-                      isProjectArchieved
+                      isProjectArchived
                         ? ICONS.FormulaIconDisabled
                         : ICONS.FORMULAICONEXECUTED
                     }
@@ -482,7 +479,7 @@ return (
           showTextModel={showTextModel}
           setShowTextModel={setShowTextModel}
           setIsDirty={props.setIsDirty}
-          isProjectArchived={isProjectArchieved}
+          isProjectArchived={isProjectArchived}
           executionStatus={props.executionStatus}
           type={INPUT}
           setTempText={setTempText}

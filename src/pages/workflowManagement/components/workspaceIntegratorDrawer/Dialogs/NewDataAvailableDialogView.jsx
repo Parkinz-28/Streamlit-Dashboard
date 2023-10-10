@@ -113,7 +113,9 @@ const NewDataAvailableDialogView = (props) => {
           )}
         </HvDialogActions>
       </HvDialog>
-      <NewVersionPopup />
+      <NewVersionPopup 
+      setPanel={props.setPanel}
+      />
     </>
   );
 };
