@@ -158,6 +158,7 @@ const useExportToCSV = (props) => {
             const [key, value] = item;
             if (Object.keys(value).length) {
               value.checked = true;
+              value.pathName = key;
               output.push(value);
             }
           });
@@ -171,6 +172,7 @@ const useExportToCSV = (props) => {
           Object.keys(modifiedGroup).forEach((key) => {
             if (modifiedGroup[key].type === PARAMETER) {
               modifiedGroup[key].checked = true;
+              modifiedGroup[key].path = modifiedGroup.pathName + "." + key;
             }
           });
           return modifiedGroup;
