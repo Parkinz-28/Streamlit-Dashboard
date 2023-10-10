@@ -1,5 +1,4 @@
 import {
-  HvButton,
   HvGrid,
   HvInput,
   HvTooltip,
@@ -11,7 +10,6 @@ import { Caution } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "assets/icons/icons";
 import useStyles from "./styles";
 import { updateControlPanelValues } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import {
   AC_DC_ARRESTOR_GROUP_IDS,
   AGGREGATOR,
@@ -31,18 +29,15 @@ import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
 import { taskExecutionStatus, publishType } from "core/enums";
 import { getParsedValues } from "core/utilities/dataModelUtilities";
+import ArresterTextboxDisplay from "./ArresterTextboxDisplay";
 
 function Parameter(props) {
   const styling = useStyles();
-  const appStyles = defaultAppStyles();
   const {
     groupKey,
     parameterKey,
     isIntregrator,
-    isProjectArchived,
-    outputToggle,
-    aggregatorPanel,
-    type
+    outputToggle
   } = props;
   const studyResourceGroupId = useSelector(
     (state) =>
@@ -111,7 +106,9 @@ function Parameter(props) {
     nodeStatus === taskExecutionStatus.Queued ||
     nodeStatus === taskExecutionStatus.Calculating;
 
-    const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
+  const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
+
+  const isexcutionSuccessorFailed = nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed;
 
   return (
     <HvGrid
@@ -198,68 +195,9 @@ function Parameter(props) {
           !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) &&
           parameterDetails?.valueKey !== CONFIG_TYPE &&
           !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId) ? (
-            <div
-              className={
-                (!("guiunit" in parameterDetails) &&
-                  !("value" in parameterDetails)) ||
-                ("guiunit" in parameterDetails &&
-                  !("value" in parameterDetails))
-                  ? styling.singleDropDown
-                  : styling.dropdownProperty
-              }
-            >
-              <DropDownControl
-                groupKey={groupKey}
-                parameterKey={parameterKey}
-                valueKey={"guiunit"}
-                selectedDropDownValue={parameterDetails["guiunit"]?.value}
-                dropDownOptions={parameterDetails["guiunit"]?.options}
-                readOnly={readOnly}
-                currentExecutingStatus={currentExecutingStatus}
-                isEnabled={!parameterDetails["guiunit"]?.isEnabled || isPreliminaryApproved}
-              />
-            </div>
+            <></>
           ) : (
-            <div
-              className={
-                selectedTaskNodeDetails.type===AGGREGATOR[0] || selectedTaskNodeDetails.type===INTEGRATOR[0]
-                ? styling.bindingBtnBorder
-                :!AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
-                  ? styling.configTypeDropdownMCPCreep
-                  : styling.textboxDropdownArrester
-              }
-            >
-              <HvButton
-                id={parameterKey + "-blueHighlightButton1"}
-                category="ghost"
-                readOnly={false}
-                disabled={false}
-                focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-                className={
-                  groupKey === t("GENERAL_INPUTS") &&
-                  AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
-                    ? styling.tableIconStyle
-                    : ""
-                }
-                startIcon={
-                  groupKey === t("GENERAL_INPUTS") &&
-                  AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && (
-                    <img alt="" src={ICONS.BLUEARRESTERTABLE}></img>
-                  )
-                }
-              ></HvButton>
-              <HvTypography
-                id={parameterKey + "-dropdownArrester"}
-                nowrap={"true"}
-                className={styling.dropdownArresterStyle}
-              >
-                {parameterDetails?.guiunit
-                  ? parameterDetails[parameterKey]?.value +
-                    " " +
-                    parameterDetails?.guiunit?.value
-                  : parameterDetails[parameterKey]?.value}
-              </HvTypography>
-            </div>
+            <ArresterTextboxDisplay groupKey = {groupKey} parameterKey = {parameterKey} parameterDetails={parameterDetails} isEnabled = {currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed}/>
           ))
         )}
         {parameterDetails?.value?.ui_type === "Textbox" && <ParameterInputDisplay
@@ -312,7 +250,7 @@ function Parameter(props) {
                   :selectedTaskNodeDetails.type===INTEGRATOR[0]
                   ?styling.dropdownPropertyIntegrator
                   :groupKey === t("GENERAL_INPUTS") &&
-                    AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)
+                    AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
                     ? styling.dropdownArresterProperty
                     : styling.dropdownProperty} ${parameterDetails["guiunit"]?.options?.length < 2 ? styling.displayArrow : ""}`
               }
@@ -325,7 +263,8 @@ function Parameter(props) {
                   dropDownOptions={parameterDetails["guiunit"]?.options}
                   readOnly={(readOnly && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || parameterDetails["guiunit"]?.options?.length < 2}
                   currentExecutingStatus={currentExecutingStatus}
-                  isEnabled={!parameterDetails["guiunit"]?.isEnabled || isPreliminaryApproved}
+                  isEnabled={(!parameterDetails["guiunit"]?.isEnabled && !( groupKey === t("GENERAL_INPUTS") &&
+                  AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)) ) || isPreliminaryApproved}
                 />
               </div>
             )}

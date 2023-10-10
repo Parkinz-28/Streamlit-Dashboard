@@ -350,7 +350,7 @@ const useParameterInputDisplay = (props) => {
       generateArresterData();
       dispatch(setToggleTableArresterWindow(true));
     }
-    dispatch(setData({ input: inputParamDetails }));
+    dispatch(setData({ input: inputParamDetails, inputMetadata: inputMetaDataDetails?.aliases }));
     setOpenArrester(true);
   };
   return {

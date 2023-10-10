@@ -115,6 +115,11 @@ const useStyles = makeStyles((theme) => ({
       background: theme.hv.palette.semantic.sema7,
       display: "flex",
       borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      "& .HvBaseInput-root": {
+        "& .HvBaseInput-inputRoot": {
+          background: 'none',
+        },
+      },
     },
     configTypeDropdownMCPCreep: {
       height: 32,
@@ -233,7 +238,6 @@ const useStyles = makeStyles((theme) => ({
       border: 0,
     },
     bindingBtnStyle: {
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       textDecoration: "none",
       height: 30,
       display: "flex",
@@ -459,7 +463,7 @@ const useStyles = makeStyles((theme) => ({
     },
     dropdownArresterProperty: {
       marginLeft: "0px",
-      width: 100,
+      width: 90,
       "& .HvBaseDropdown-header": {
         border: "none",
         borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -469,6 +473,7 @@ const useStyles = makeStyles((theme) => ({
     dropdownPropertyAggre: {
       marginLeft: "10px",
       width: 66,
+      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     },
     dropdownPropertyIntegrator:{
       marginLeft: "0px",
@@ -562,7 +567,7 @@ const useStyles = makeStyles((theme) => ({
     rightBaseBindingAggInt: {
       border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       paddingLeft: 0,
-      margin: "5px 0",
+      marginLeft: 10,
       width: 224,
       borderRadius: 2,
       "&[data-error='true']": {
@@ -664,13 +669,6 @@ const useStyles = makeStyles((theme) => ({
       height: 34,
       border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       borderRadius: 2,
-    },
-    tableStyle: {
-      "& .HvBaseInput-root": {
-        "& .HvBaseInput-inputRoot": {
-          backgroundColor: theme.hv.palette.semantic.sema7,
-        },
-      },
     },
     tooltipStyling: {
       maxHeight: 250,

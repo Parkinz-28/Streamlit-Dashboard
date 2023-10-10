@@ -30,7 +30,7 @@ import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import useStyles from "./styles";
 import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
@@ -94,13 +94,18 @@ function ParameterInputDisplay(props) {
     loading,
     isProjectArchived,
     availableNodesForBinding,
+    inputMetaDataDetails
   } = useParameterInputDisplay(props);
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
   const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
   const enableContextMenu = !isProjectArchived && !isPreliminaryApproved && !isexcutionSuccessorFailed && !currentExecutingStatus 
-
+  const studyResourceGroupId = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
+        ?.study_resource_group_id
+  );
 return (
     <>
       {(
@@ -139,6 +144,7 @@ return (
                       : styling.tableIconDisabledStyle
                     }`}
                   startIcon={<img alt="" src={ICONS.BLUEARRESTERTABLE} />}
+                  disabled = { currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed } 
                   onClick={() => {
                     props?.groupKey === t("GENERAL_INPUTS")
                       ? handleArresterBtnClick(
@@ -211,20 +217,19 @@ return (
                     id={props.parameterKey + "-input1"}
                     autoComplete="new-password"
                     disabled={currentExecutingStatus || isPreliminaryApproved ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
-                    value={tempText}
-                    className={`${styling.modelInputStyle} ${selectedTaskNodeDetails.type===INTEGRATOR[0]
+                    value={hasBinding(parameterDetails) ? resolveAlias(parameterDetails?.value?.value,
+                      inputMetaDataDetails?.aliases,
+                      true) : tempText}
+                    className={`${styling.modelInputStyle} 
+                    ${selectedTaskNodeDetails.type===INTEGRATOR[0]
                       ? styling.modelInputStyleInt
                       : ""
-                      } ${(parameterDetails?.isArresterTable ||
-                        parameterDetails?.groupKey === t("GENERAL_INPUTS")) &&
-                        AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId)
-                        ? styling.tableStyle
-                        : ""
-                      } ${parameterDetails?.value?.value === EMPTY_VAL && (selectedTaskNodeDetails.type===INTEGRATOR[0] ||
+                      }
+                     ${parameterDetails?.value?.value === EMPTY_VAL && (selectedTaskNodeDetails.type===INTEGRATOR[0] ||
                         isexcutionSuccessorFailed ||
                         ((parameterDetails?.isArresterTable ||
                           parameterDetails?.groupKey === t("GENERAL_INPUTS")) &&
-                          AC_DC_ARRESTOR_GROUP_IDS.includes(props?.groupId))) ? styling.fontAggItalicStyle : ""}`}
+                          AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) ? styling.fontAggItalicStyle : ""}`}
                     disableClear={true}
                     onChange={(e) => {
                       setTempText(e.target.value);

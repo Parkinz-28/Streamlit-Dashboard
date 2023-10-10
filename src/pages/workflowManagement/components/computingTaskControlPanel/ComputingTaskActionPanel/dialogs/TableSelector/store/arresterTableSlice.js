@@ -123,8 +123,9 @@ export const arresterTableSlice = createSlice({
       state.tempModelData = action.payload
     },
     setData: (state,action) => {
-      let {input} = action.payload;
+      let {input, inputMetadata} = action.payload;
       state.controlPanelData.input = JSON.parse(JSON.stringify(input));
+      state.tempInputMetaData.aliases = inputMetadata;
     },
     setInitialControlPanelData: (state,action) => {
       state.initialControlPanelInputData = action.payload;
