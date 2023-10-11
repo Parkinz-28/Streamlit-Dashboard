@@ -2033,7 +2033,7 @@ const useWSCanvas = (props) => {
     };
 
     const closAggregatorPanel = (value = false) => {
-        if (workSpaceSliceInfo?.saveDraftAggregator === true && !value) {
+        if (isDirty || (workSpaceSliceInfo?.saveDraftAggregator === true && !value)) {
             setConfirmationModalTrue();
         } else {
             setAggregatorPanel(false);
