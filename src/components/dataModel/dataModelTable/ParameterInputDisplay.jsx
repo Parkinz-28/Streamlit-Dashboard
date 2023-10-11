@@ -338,13 +338,9 @@ return (
               >
                 <HvTypography
                   variant="link"
-                  className={`${[
-                    (
-                      parameterDetails?.errors?.length) === true
-                      ? styling.inputLinkStyle
-                      : styling.bindingStyle,
-                  ]} ${selectedTaskNodeDetails.type===INTEGRATOR[0] ? styling.bindingStyleInt : ""
-                    } ${boundedValue(parameterDetails) === EMPTY_VAL && !selectedTaskNodeDetails.type===AGGREGATOR[0] ? styling.fontItalicStyle : boundedValue(parameterDetails) === EMPTY_VAL && selectedTaskNodeDetails.type===AGGREGATOR[0] ? styling.fontAggItalicStyle : ""}`}
+                  className={`${(parameterDetails?.errors?.length) === true ? styling.inputLinkStyle : styling.bindingStyle} 
+                              ${selectedTaskNodeDetails.type===INTEGRATOR[0] ? styling.bindingStyleInt : "" } 
+                              ${boundedValue(parameterDetails) === EMPTY_VAL && !selectedTaskNodeDetails.type===AGGREGATOR[0] ? styling.fontItalicStyle : boundedValue(parameterDetails) === EMPTY_VAL && selectedTaskNodeDetails.type===AGGREGATOR[0] ? styling.fontAggItalicStyle : boundedValue(parameterDetails) === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
                 >
                   <HvOverflowTooltip
                     open={false}
