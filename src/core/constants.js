@@ -440,7 +440,8 @@ export const modelKeys = {
   TextBox: 'Textbox',
   ValidationRules: "validation_rules",
   isEnabled: "isEnabled",
-  Errors: "errors"
+  Errors: "errors",
+  isBinding: "isBinding"
 };
 export const CORDCURRENTSIPL = "CordCurrentSIPL";
 export const COLUMNSIPL = "columnsSIPL";

@@ -141,6 +141,7 @@ export const workspaceSlice = createSlice({
       if (shouldDisable) {
         newInputPayload = DisableAllParameters(action.payload.in_jsonb);
       }
+      state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
       state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
       state.canvas.selectedNode.Input.IsInputDirty = false;
       state.canvas.selectedNode.Output = action.payload.out_jsonb;
@@ -387,6 +388,7 @@ export const workspaceSlice = createSlice({
           IsInputDirty: false,
           Input_jsonb: {},
           default_Value: {},
+          isInputsHasAnyValidationErrors: false,
         },
         Output: {},
         InputMetadata: {
@@ -480,6 +482,12 @@ export const workspaceSlice = createSlice({
     updateIsPublished: (state, action) => {
       state.isPublished = action.payload;
     },
+    checkErrorOnSaveDraft: (state, action) => {
+      const cleanedInput = action.payload
+      const hasAnyError = updateErrorsWhileDeletion(cleanedInput);
+      state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
+        hasAnyError;
+    }
   },
 });
 
@@ -506,7 +514,8 @@ export const {
   setInitialNodesData,
   confirmtionModalPopup,
   removingNodeInWorkspace,
-  updateIsPublished
+  updateIsPublished,
+  checkErrorOnSaveDraft
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

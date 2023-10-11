@@ -186,7 +186,7 @@ return (
               ):""}
               <HvTooltip
                 title={
-                  parameterDetails?.value?.value?.toString()?.length >
+                  tempText?.toString()?.length >
                     MIN_CHAR_INPUT_LIMIT_DMT ? (
                     parameterDetails?.value?.value == null ||
                       parameterDetails?.value?.value == "" ? (
@@ -198,7 +198,7 @@ return (
                     ) : (
                       <div className={styling.tooltipStyling}>
                         <HvTypography>
-                          {tempText}
+                          {tempText?.toString()}
                         </HvTypography>
                       </div>
                     )
