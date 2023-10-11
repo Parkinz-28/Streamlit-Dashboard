@@ -21,6 +21,7 @@ const useExportToCSV = (props) => {
     const [isSwitchClicked, setIsSwitchClicked] = useState(true);
     const [parameter, setParameter] = useState([]);
     const [isCheckAll, setIsCheckAll] = useState(true);
+    const [isError, setIsError] = useState(false);
     const dataExport = (e, val) => {
         const modifiedObject = parameter?.map((group) => {
             const modifiedGroup = { ...group };
@@ -52,6 +53,7 @@ const useExportToCSV = (props) => {
           });
           setInputData(modifiedInputObject);
           checkAllCheckboxChecked(modifiedInputObject, modifiedObject);
+          setIsError(false);
     }
 
     //Below function is to change the checked value of Select All checkbox if any of the child checkbox value is changed
@@ -89,6 +91,7 @@ const useExportToCSV = (props) => {
       let outputDataObject = InputOutputData(e, parameter);
       setInputData(inputDataObject);
       setParameter(outputDataObject);
+      setIsError(false);
     }
 
     const getGroupLevelCheckboxData = (e, obj, value) => {
@@ -114,11 +117,13 @@ const useExportToCSV = (props) => {
     const groupLevelInputCheckbox = (e, value) => {
       let inputDataObject = getGroupLevelCheckboxData(e,inputData,value);
       setInputData(inputDataObject);
+      setIsError(false);
     };
 
     const groupLevelOutputCheckbox = (e, value) => {
       let outputDataObject = getGroupLevelCheckboxData(e,parameter,value)
       setParameter(outputDataObject);
+      setIsError(false);
     };
 
     const displayInputOutputData = (data) => {
@@ -187,7 +192,7 @@ const useExportToCSV = (props) => {
         let paramValues = getAllCheckedParams(parameter);
         let inputParams = getAllCheckedParams(inputData);
         if(paramValues.length === 0 && (isSwitchClicked && inputParams.length === 0)){
-            displayErrorSnackBar(t("SELECTATLEASTONEPARAMETER"))
+            setIsError(true);
             setIsLoading(false);
         }else{
             let payload = {
@@ -215,7 +220,7 @@ const useExportToCSV = (props) => {
                         setIsLoading(false);
                     }
                 }).catch((error) => {
-                    displayErrorSnackBar(t("SELECTATLEASTONEPARAMETER"));
+                    setIsError(true);
                     setIsLoading(false);
                 });
             });
@@ -226,7 +231,22 @@ const useExportToCSV = (props) => {
         setIsSwitchClicked(!isSwitchClicked);
     }
     return {
-      isCheckAll, groupLevelOutputCheckbox, groupLevelInputCheckbox, handleSelectAll, parameter, isSwitchClicked, handleSwitchClick, inputData, data, isDownloadDialogOpened, setIsDownloadDialogOpened, onDownloadCloseClick, dataExport, onExportClick, isLoading
+      isCheckAll,
+      groupLevelOutputCheckbox,
+      groupLevelInputCheckbox,
+      handleSelectAll,
+      parameter,
+      isSwitchClicked,
+      handleSwitchClick,
+      inputData,
+      data,
+      isDownloadDialogOpened,
+      setIsDownloadDialogOpened,
+      onDownloadCloseClick,
+      dataExport,
+      onExportClick,
+      isLoading,
+      isError
     };
 }
 

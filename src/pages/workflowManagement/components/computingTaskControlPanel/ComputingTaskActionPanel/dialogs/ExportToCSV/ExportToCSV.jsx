@@ -9,7 +9,8 @@ import {
   HvLoading,
   HvSwitch,
   HvGrid,
-  HvCheckBox
+  HvCheckBox,
+  HvWarningText
 } from "@hitachivantara/uikit-react-core";
 import {
   Accordion,
@@ -152,7 +153,21 @@ const ExportToCSV = (props) => {
     }
   }));
 
-  const { parameter, isSwitchClicked, handleSwitchClick, inputData, onDownloadCloseClick, dataExport, onExportClick, isLoading, groupLevelOutputCheckbox, groupLevelInputCheckbox, handleSelectAll, isCheckAll} = useExportToCSV(props);
+  const {
+    parameter,
+    isSwitchClicked,
+    handleSwitchClick,
+    inputData,
+    onDownloadCloseClick,
+    dataExport,
+    onExportClick,
+    isLoading,
+    groupLevelOutputCheckbox,
+    groupLevelInputCheckbox,
+    handleSelectAll,
+    isCheckAll,
+    isError
+  } = useExportToCSV(props);
   const styling = useStyles();
   const { t } = useTranslation();
 
@@ -331,6 +346,7 @@ const ExportToCSV = (props) => {
           </div>
           <div className={styling.showCheckbox}>{displaySelectAllCheckbox()}</div>
         </HvTypography>
+        {isError ? <HvWarningText isVisible={true}>{t("SELECTATLEASTONEPARAMETER")}</HvWarningText> : null}
           {getInputAccordion()}
 
         <HvTypography variant="xxsTitle" className={styling.outputParamLabel}>{t('OutputParameterLabel')}</HvTypography>
