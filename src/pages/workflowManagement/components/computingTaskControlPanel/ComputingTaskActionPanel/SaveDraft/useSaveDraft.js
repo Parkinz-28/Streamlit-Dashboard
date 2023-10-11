@@ -43,6 +43,7 @@ const useSaveDraft = (props) => {
   // saveApi call
   const saveApiHandler = () => {
     setIsDirty(false);
+    dispatch(setControlPanelDirty(false));
     var cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false);
     updateDraftData({
       variables: {
@@ -55,7 +56,6 @@ const useSaveDraft = (props) => {
       dispatch(getInitialEdges(workSpaceSliceInfo?.reactFlowInstance?.getEdges()));
       handleSaveDraftResponse(res);
       displaySuccessSnackBar(t("SaveDraftMessage"))
-      dispatch(setControlPanelDirty(false));
     }).catch(error => {
       displayErrorSnackBar(t("failedSaveDraftMessage"))
     });
