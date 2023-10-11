@@ -193,7 +193,14 @@ function DataModelTable(props) {
         .sort(([a,aitem], [b,bitem]) => aitem.order - bitem.order)
         .map(([groupKey, group]) => {
           return (
-            <Group key={groupKey} groupKey={groupKey} groupDetails={group} aggregatorPanel={props.aggregatorPanel} displayFormulaDialogWindow={props.displayFormulaDialogWindow} />
+            <Group 
+              key={groupKey} 
+              groupKey={groupKey} 
+              groupDetails={group} 
+              aggregatorPanel={props.aggregatorPanel} 
+              displayFormulaDialogWindow={props.displayFormulaDialogWindow} 
+              executionStatus={props.executionStatus}
+            />
           );
         });
     }

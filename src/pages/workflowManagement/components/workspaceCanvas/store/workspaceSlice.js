@@ -24,6 +24,7 @@ const initialState = {
   selectedVersion: null,
   versionClose: false,
   workspaceId: null,
+  isPublished: false,
   getNextNodeId: "",
   isCanvasDirty: true,
   confirmtionModalPopup: null,
@@ -476,6 +477,9 @@ export const workspaceSlice = createSlice({
     confirmtionModalPopup: (state, action) => {
       state.confirmtionModalPopup = action.payload;
     },
+    updateIsPublished: (state, action) => {
+      state.isPublished = action.payload;
+    },
   },
 });
 
@@ -502,6 +506,7 @@ export const {
   setInitialNodesData,
   confirmtionModalPopup,
   removingNodeInWorkspace,
+  updateIsPublished
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

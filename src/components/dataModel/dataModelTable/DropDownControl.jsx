@@ -1,9 +1,10 @@
 import { HvDropdown } from "@hitachivantara/uikit-react-core";
 import { updateControlPanelValues } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import React from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import useStyles from './styles';
 function DropDownControl(props) {
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const {
     groupKey,
     parameterKey,
@@ -20,7 +21,7 @@ function DropDownControl(props) {
     <HvDropdown
       id={parameterKey + "-dropdown1"}
       singleSelectionToggle={false}
-      disabled={currentExecutingStatus ? true : isEnabled}
+      disabled={currentExecutingStatus || isPublished ? true : isEnabled}
       readOnly={readOnly}
 
       classes={{ rootList: styling.dropdownListContainerInner}}

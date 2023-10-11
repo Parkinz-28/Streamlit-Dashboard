@@ -191,9 +191,8 @@ const VectorGeneratorView = (props) => {
         >
           {`${t("VectorGenerator")}`}
         </HvDialogTitle>
-        <HvDialogContent>
         {!isPreviewMode ? (
-          <div className={classes.contentStyle}>
+          <HvDialogContent className={classes.contentStyle}>
             <InputParametersContainer
               vectorGeneratorSource={vectorGeneratorSource}
               formErrors={formErrors}
@@ -222,23 +221,10 @@ const VectorGeneratorView = (props) => {
               setIsFormDirty={setIsFormDirty}
               updateAllInputsValidations={updateAllInputsValidations}
               proptsInputParameterWithType={proptsInputParameterWithType}
-            />
-            {checkEnabledOptions(lastParameterValues) && (
-              <div className={classes.parameterButtonContainer}>
-                <HvButton
-                  id="AddStation"
-                  category="ghost"
-                  startIcon={<Add />}
-                  className={classes.addParameterBtn}
-                  onClick={() => onAddParameter()}
-                >
-                  {t("AddParameter")}
-                </HvButton>
-              </div>
-            )}
-          </div>
+            />  
+          </HvDialogContent>
         ) : (
-          <div className={classes.contentStylePreview}>
+          <HvDialogContent className={classes.contentStylePreview}>
             <HvGrid container spacing={2}>
               <HvGrid item md={12} className={classes.parentGridStyle}>
                 <HvTypography
@@ -260,9 +246,21 @@ const VectorGeneratorView = (props) => {
                 </div>
               </HvGrid>
             </HvGrid>
-          </div>
+          </HvDialogContent>
         )}
-        </HvDialogContent>
+        {!isPreviewMode && checkEnabledOptions(lastParameterValues) && (
+              <div className={classes.parameterButtonContainer}>
+                <HvButton
+                  id="AddStation"
+                  category="ghost"
+                  startIcon={<Add />}
+                  className={classes.addParameterBtn}
+                  onClick={() => onAddParameter()}
+                >
+                  {t("AddParameter")}
+                </HvButton>
+              </div>
+            )}
         <HvDialogActions className={classes.actionStyle}>
           <VectorGeneratorActions
             isPreviewMode={isPreviewMode}

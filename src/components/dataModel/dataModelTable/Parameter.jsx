@@ -207,6 +207,7 @@ function Parameter(props) {
           nodeStatus={nodeStatus}
           aggregatorPanel={props.aggregatorPanel}
           displayFormulaDialogWindow={props.displayFormulaDialogWindow}
+          executionStatus={props.executionStatus}
         />}
         {"guiunit" in parameterDetails && "value" in parameterDetails ? (
           <div>

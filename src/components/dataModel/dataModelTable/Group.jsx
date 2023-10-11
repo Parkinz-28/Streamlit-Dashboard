@@ -16,7 +16,15 @@ function Group(props) {
   const displayParametersByGroup = (parameters) => {
     return parameters?.map(([parameterKey,parameter]) => {
       return (
-        <Parameter key={parameterKey} groupKey={groupKey} parameterKey={parameterKey} parameterDetails={parameter} aggregatorPanel={props.aggregatorPanel}  displayFormulaDialogWindow={props.displayFormulaDialogWindow} />
+        <Parameter 
+          key={parameterKey} 
+          groupKey={groupKey} 
+          parameterKey={parameterKey} 
+          parameterDetails={parameter} 
+          aggregatorPanel={props.aggregatorPanel}  
+          displayFormulaDialogWindow={props.displayFormulaDialogWindow} 
+          executionStatus={props.executionStatus} 
+          />
       );
     });
   }

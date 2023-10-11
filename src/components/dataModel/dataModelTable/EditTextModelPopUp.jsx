@@ -116,22 +116,26 @@ const EditTextModelPopUp = (props) => {
             <HvTextArea
               name="body"
               defaultValue={props.value}
-              readOnly={isReadOnly}
+              readOnly={isReadOnly || props.isPublished}
               rows={6}
             />
           </form>
         </HvDialogContent>
-        <HvDialogActions className={styling.dialogAction}>
+        { !props.isPublished ? (
+          <HvDialogActions className={styling.dialogAction}>
           <HvButton
             className={styling.okBtnStyle}
             type="submit"
             form="dialog-form"
             category="ghost"
-            disabled={isReadOnly}
+            disabled={isReadOnly || props.isPublished}
           >
             {t("OK")}
           </HvButton>
         </HvDialogActions>
+        ):(
+          <></>
+        )}
       </HvDialog>
     </div>
   );

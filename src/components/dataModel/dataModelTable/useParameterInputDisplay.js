@@ -36,6 +36,7 @@ const useParameterInputDisplay = (props) => {
   const { t } = useTranslation();
   const { instance } = useMsal();
   const { groupKey, parameterKey, defaultValue } = props;
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
   const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
@@ -394,7 +395,8 @@ const useParameterInputDisplay = (props) => {
     loading,
     isProjectArchived,
     availableNodesForBinding,
-    inputMetaDataDetails
+    inputMetaDataDetails,
+    isPublished
   };
 
 };

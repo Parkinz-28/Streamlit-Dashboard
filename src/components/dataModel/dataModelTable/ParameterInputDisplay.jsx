@@ -94,7 +94,8 @@ function ParameterInputDisplay(props) {
     loading,
     isProjectArchived,
     availableNodesForBinding,
-    inputMetaDataDetails
+    inputMetaDataDetails,
+    isPublished,
   } = useParameterInputDisplay(props);
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
@@ -162,7 +163,7 @@ return (
                   id={props.parameterKey + "-button1"}
                   category="ghost"
                   className={`${
-                    currentExecutingStatus || isPreliminaryApproved ||
+                    isPublished || currentExecutingStatus || isPreliminaryApproved ||
                     (parameterDetails?.value !== null &&
                       (parameterDetails?.value?.value_type === STRING ||
                         !parameterDetails?.value?.isEnabled))
@@ -171,7 +172,7 @@ return (
                     }`}
                   startIcon={<img alt="" src={ICONS.BIND} />}
                   disabled={
-                    currentExecutingStatus || isPreliminaryApproved ||
+                    isPublished || currentExecutingStatus || isPreliminaryApproved ||
                     (parameterDetails?.value !== null &&
                       (parameterDetails?.value?.value_type === STRING ||
                         !parameterDetails?.value?.isEnabled)) ||
@@ -216,7 +217,7 @@ return (
                   <HvInput
                     id={props.parameterKey + "-input1"}
                     autoComplete="new-password"
-                    disabled={currentExecutingStatus || isPreliminaryApproved ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
+                    disabled={isPublished || currentExecutingStatus || isPreliminaryApproved ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
                     value={hasBinding(parameterDetails) ? resolveAlias(parameterDetails?.value?.value,
                       inputMetaDataDetails?.aliases,
                       true) : tempText}
@@ -447,7 +448,11 @@ return (
                     }
                   />
                 }
-              onClick={() => props.displayFormulaDialogWindow()}
+                onClick={() => props.displayFormulaDialogWindow()}
+                disabled={
+                  props.executionStatus === taskExecutionStatus.Calculating ||
+                  currentExecutingStatus
+                }
               ></HvButton>
               </HvTooltip>
               <HvTypography
@@ -500,6 +505,7 @@ return (
           isVectorGenerated={parameterDetails?.value?.isVectorGenerated || false}
           isEnabled={parameterDetails?.value?.isEnabled}
           valueType = {parameterDetails?.value?.value_type}
+          isPublished = {isPublished}
         />
       )}
       <EditDataBindingPopup
