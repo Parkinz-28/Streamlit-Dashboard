@@ -132,10 +132,11 @@ const Binding = (props) => {
           bindingItemData={bindingItemData}
           setBindingItemData={setBindingItemData}
           boundDataCallBack={boundDataCallBack}
-          inputMetaData={inputMetaData}
+          aliasesData={inputMetaData}
           index={selectedIndex}
           parameterName={parameterName}
           taskLabel={props?.taskLabel}
+          isVector={true}
         />
       )}
       <EditDataBindingPopup

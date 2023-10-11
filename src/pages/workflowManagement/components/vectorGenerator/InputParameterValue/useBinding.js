@@ -98,17 +98,19 @@ const useBinding = (props) => {
     const handleBindingRightClick = (e, parameterName, index, parameterValue) => {
         e.preventDefault();
         setAnchorEl(e.target.parentElement);
-        let parameterValues = getParameterByName(parameterName, props.modelInput)
+        let values = getParameterByName(parameterName, props.modelInput);
+        let parameter = { ...values };
         const aliaseData = getAliasesData(props.vectorGeneratorSource?.[parameterName]?.values?.[index], props.inputMetaData);
         const result = props.nodes.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
-        parameterValues.value.value = props.vectorGeneratorSource?.[parameterName]?.values?.[index];
-        parameterValues.value.isBinding = true;
-        parameterValues.value.isVectorGenerated = true;
+        let parameterValues = { ...parameter.value };
+        parameterValues.value = props.vectorGeneratorSource?.[parameterName]?.values?.[index];
+        parameterValues.isBinding = true;
+        parameterValues.isVectorGenerated = true;
         setSelectedIndex(index)
-        setSelectedParameterName(parameterValues?.displayName)
-        setBindingItemData({ ...parameterValues })
+        setSelectedParameterName(parameter?.displayName)
+        setBindingItemData({ ...parameter, value: parameterValues })
         setSourceNodeName(result?.data?.label)
         setBoundedPath(parameterValues?.path)
         setUnitValue([])
