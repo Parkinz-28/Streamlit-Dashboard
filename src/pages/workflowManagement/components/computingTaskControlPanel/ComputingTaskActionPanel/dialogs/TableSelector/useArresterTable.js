@@ -89,7 +89,7 @@ const useArresterTable = (props) => {
   );
   const nodes = useSelector((store)=> store.workspaceStore.canvas.workSpace.Nodes);
   const availableNodesForBinding = nodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
-  
+  const isDirty = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.IsInputDirty)
   const taskId = useSelector((store)=> store.workspaceStore.canvas.selectedNode.nodeDetails.data?.taskId);
   const dispatch = useDispatch();
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
@@ -360,7 +360,7 @@ const useArresterTable = (props) => {
 
   const handleBindingNavigation = (item) => {
     setBindingItem(item);
-    if (props.isDirty || isDirtyArresterTable || currentStatus === taskExecutionStatus.New) {
+    if ( isDirty || isDirtyArresterTable) {
       setNavigateOpenConfirmationDialog(true);
     } else {
       closingBindingPopup(item);

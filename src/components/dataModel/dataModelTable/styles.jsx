@@ -678,6 +678,9 @@ const useStyles = makeStyles((theme) => ({
       }
     },
     displayArrow:{
+      "& .HvBaseDropdown-selection":{
+        padding: "0px 20px 0px 10px"
+      },
       "& .HvBaseDropdown-arrow":{
         visibility: "hidden"
       }

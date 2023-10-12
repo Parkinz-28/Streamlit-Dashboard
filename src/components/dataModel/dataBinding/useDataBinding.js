@@ -286,7 +286,10 @@ const useDataBinding = (props) => {
             } else {
               result = data.map((d, index) => {
                 return {
-                  label: selectedTaskDetails?.taskId === MCT_TASKID ? `${d.disp_name} (${d.value?.toString().length > 0 ? d.value : EMPTY_VAL} ${d.guiunit ? d.guiunit : ""})` : `${d.disp_name} (${d.value?.toString().length > 0 ? d.value : EMPTY_VAL} ${d.guiunit ? d.guiunit : ""})`,
+                  label: selectedTaskDetails?.taskId === MCT_TASKID ? 
+                  `${d.disp_name} (${d.value?.toString().length > 0 ? d.value : EMPTY_VAL} ${d.guiunit ? d.guiunit : ""})` 
+                  : selectedTaskDetails?.taskId === MMT_TASKID ? 
+                  `${d.group_name.trim()+"-"+d.disp_name} (${d.value?.toString().length > 0 ? d.value : EMPTY_VAL} ${d.guiunit ? d.guiunit : ""})`  : `${d.disp_name} (${d.value?.toString().length > 0 ? d.value : EMPTY_VAL} ${d.guiunit ? d.guiunit : ""})`,
                   value: `${d.disp_name} (${d.value?.toString().length > 0 ? d.value : EMPTY_VAL} ${d.guiunit ? d.guiunit : ""})`,
                   value_type: d.value_type,
                   selected: false,
