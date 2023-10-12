@@ -467,7 +467,7 @@ return (
           )}
         </>
       )}
-      {openDataBindingDialog && (
+    {openDataBindingDialog && (
         <DataBindingView
           openDataBindingDialog={openDataBindingDialog}
           setOpenDataBindingDialog={setOpenDataBindingDialog}
@@ -484,6 +484,7 @@ return (
           isAggrigator={isAggregatorPanel}
           isMMT={isMMTNode}
           taskLabel={selectedTaskNodeDetails?.data?.label}
+        targetTaskId={selectedTaskNodeDetails?.data.taskId}
           boundDataCallBack={boundDataCallBack}
         ></DataBindingView>
       )}
@@ -501,6 +502,7 @@ return (
           value={tempText}
           displayName={parameterDetails?.displayName}
           isVectorGenerated={parameterDetails?.value?.isVectorGenerated || false}
+        targetTaskId={selectedTaskNodeDetails?.data.taskId}
           isEnabled={parameterDetails?.value?.isEnabled}
           valueType = {parameterDetails?.value?.value_type}
           isPublished = {isPublished}

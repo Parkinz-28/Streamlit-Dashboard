@@ -70,7 +70,8 @@ const Binding = (props) => {
     closingBindingPopup,
     boundedVectorValue,
     displayErrorToast,
-    availableNodesForBinding
+    availableNodesForBinding,
+    selectedTaskNodeDetails
   } = useBinding(props);
 
   return (
@@ -136,6 +137,7 @@ const Binding = (props) => {
           index={selectedIndex}
           parameterName={parameterName}
           taskLabel={props?.taskLabel}
+          targetTaskId={selectedTaskNodeDetails?.data.taskId}
           isVector={true}
         />
       )}
@@ -152,6 +154,7 @@ const Binding = (props) => {
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
         taskLabel={props?.taskLabel}
+        targetTaskId={selectedTaskNodeDetails?.data.taskId}
       />
       {openConfirmationDialog && (
         <ConfirmationDialogView
