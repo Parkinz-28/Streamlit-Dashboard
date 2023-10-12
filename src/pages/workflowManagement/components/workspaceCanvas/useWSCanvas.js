@@ -633,7 +633,8 @@ const useWSCanvas = (props) => {
                 dispatch(saveEdgesInStorage(saveEdgesToSessionStorage));
                 dispatch(getEdgesFromStorage(getEdgesArrayFromStorage));
                 dispatch(setInitialNodesData(currentWorkspace?.workspace_jsonb?.nodes))
-                dispatch(confirmtionModalPopup(setConfirmationModalTrue))
+                dispatch(confirmtionModalPopup(setConfirmationModalTrue));
+                dispatch(setIsAggregatorPanelOpen(false));
             });
 
             setnextNodeId(allTaskNodes.nextNodeId);

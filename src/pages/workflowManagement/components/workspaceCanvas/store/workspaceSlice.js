@@ -274,11 +274,6 @@ export const workspaceSlice = createSlice({
       );
       state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
         state.canvas.selectedNode.Input.Input_jsonb,
-        "inserted_values.Arrester_Table.value.isEnabled",
-        true
-      );
-      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
-        state.canvas.selectedNode.Input.Input_jsonb,
         "inserted_values.Arrester_Table.isArresterTable",
         true
       );

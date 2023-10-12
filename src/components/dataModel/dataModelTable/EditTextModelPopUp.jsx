@@ -115,13 +115,13 @@ const EditTextModelPopUp = (props) => {
           >
             <HvTextArea
               name="body"
-              defaultValue={props.value}
+              defaultValue={props?.valueType === 'object'? JSON.stringify(JSON.parse(props?.value.toString()), null, 2) :  props.value}
               readOnly={isReadOnly || props.isPublished}
               rows={6}
             />
           </form>
         </HvDialogContent>
-        { !props.isPublished ? (
+        { !props.isPublished && props?.valueType !== 'object' ? (
           <HvDialogActions className={styling.dialogAction}>
           <HvButton
             className={styling.okBtnStyle}
