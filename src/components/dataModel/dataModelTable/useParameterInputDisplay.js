@@ -23,6 +23,7 @@ import {
   removeBindingValueInControlPanel,
   updatedBindingValueInControlPanel,
   setAggregatorPanelDirty,
+  updateNavigationNodeDetails,
   setSelectedNodeDetails
 } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useState, useEffect } from "react";
@@ -288,7 +289,9 @@ const useParameterInputDisplay = (props) => {
   const handleBindNavigation = (e, item) => {
     let isDirty = workSpaceSliceInfo?.canvas?.selectedNode?.Input.IsInputDirty
     if(isDirty){
-      workSpaceSliceInfo?.confirmtionModalPopup()
+      const selectedNodeData = sourceNodePathName(item);
+      workSpaceSliceInfo?.confirmtionModalPopup();
+      dispatch(updateNavigationNodeDetails(selectedNodeData));
     }else{
       if(isAggregatorPanelOpen){
         dispatch(setIsAggregatorPanelOpen(false));

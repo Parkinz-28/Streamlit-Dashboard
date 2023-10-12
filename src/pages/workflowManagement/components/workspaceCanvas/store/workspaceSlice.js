@@ -86,6 +86,7 @@ const initialState = {
   contextPosition: {},
   nodeContextStatus: false,
   paneContextStatus: false,
+  setNavigationNode: {},
   setAggrigatorPannelState:null
 };
 
@@ -489,6 +490,9 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
     },
+    updateNavigationNodeDetails: (state, action) => {
+      state.setNavigationNode = action.payload;
+    },
     setAggrigatorPannelState: (state, action) => {
       state.setAggrigatorPannelState = action.payload;
     },
@@ -520,7 +524,8 @@ export const {
   removingNodeInWorkspace,
   updateIsPublished,
   setAggrigatorPannelState,
-  checkErrorOnSaveDraft
+  checkErrorOnSaveDraft,
+  updateNavigationNodeDetails
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

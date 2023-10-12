@@ -74,7 +74,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
 import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, setAggregatorPanelDirty, updateIsPublished, setAggrigatorPannelState } from "./store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, setAggregatorPanelDirty, updateIsPublished, setAggrigatorPannelState, updateNavigationNodeDetails } from "./store/workspaceSlice";
 
 
 const nodeTypes = {
@@ -173,7 +173,6 @@ const useWSCanvas = (props) => {
         currentWorkspace?.workspace_jsonb?.nodes
     );
     const [selectedStudyIndex, setSelectedStudyIndex] = useState(-1);
-    const [navigationNode, setNavigationNode] = useState();
     const [versionValue, setVersionValue] = useState();
     const Navigate = useNavigate();
     const openPopper = Boolean(anchorEl);
@@ -201,6 +200,7 @@ const useWSCanvas = (props) => {
     const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
     const [nodesBeforeDrag, setNodesBeforeDrag] = useState()
     const isLoggingOutInfo = useSelector((appSlice) => appSlice.appPrivileges.isLoggingOut)
+    const navigationNode = useSelector((state) => state.workspaceStore.setNavigationNode);
     const theme = useTheme();
 
     //management functions start
@@ -897,7 +897,7 @@ const useWSCanvas = (props) => {
             }));
             if (node) {
                 const selectedNode = nodes.find((i) => node.id === i.id);
-                setNavigationNode(selectedNode);
+                dispatch(updateNavigationNodeDetails(selectedNode));
             }
         } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
             let nodeHighlightArray = reactFlowInstance
@@ -916,7 +916,7 @@ const useWSCanvas = (props) => {
             }));
             if (node) {
                 const selectedNode = nodes.find((i) => node.id === i.id);
-                setNavigationNode(selectedNode);
+                dispatch(updateNavigationNodeDetails(selectedNode))
             }
         } else {
             if (node.type !== taskNodeTypes.text) {
@@ -1657,6 +1657,7 @@ const useWSCanvas = (props) => {
                         expand: navigationNode?.data?.label?.toLowerCase(),
                     });
                     handleOpenPanel();
+                    dispatch(updateNavigationNodeDetails({}));
                 }
                 resetDefaults();
             } else if (isAggregatorPanelOpen === false && clicked.isAggregatorPanel) {
@@ -1665,6 +1666,7 @@ const useWSCanvas = (props) => {
                     expand: navigationNode?.data?.label?.toLowerCase(),
                 });
                 resetDefaults();
+                dispatch(updateNavigationNodeDetails({}));
             } else if (clicked.isStudyClicked) {
                 setSelection(index);
                 Navigate(
@@ -1682,6 +1684,12 @@ const useWSCanvas = (props) => {
                 setPanel(false);
                 setVersionValue();
                 setWorkSpaceState(true);
+            } else if(Object.keys(navigationNode)) {
+                setSearchParams({
+                    expand: navigationNode?.data?.label?.toLowerCase(),
+                });
+                dispatch(setSelectedNodeDetails(navigationNode));
+                dispatch(updateNavigationNodeDetails({}));
             }
         } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
             dispatch(setIsAggregatorPanelOpen(false));
@@ -1720,6 +1728,7 @@ const useWSCanvas = (props) => {
                     setTimeout(() => {
                         handleOpenPanel();
                     }, 100);
+                    dispatch(updateNavigationNodeDetails({}));
                 }
                 dispatch(setAggregatorPanelDirty(false));
                 resetDefaults();
@@ -2058,7 +2067,7 @@ const useWSCanvas = (props) => {
             }));
             if (node) {
                 const selectedNode = nodes.find((i) => node.id === i.id);
-                setNavigationNode(selectedNode);
+                dispatch(setSelectedNodeDetails(selectedNode));
             }
         } else if (openDrawer) {
             setOpenDrawer(false);

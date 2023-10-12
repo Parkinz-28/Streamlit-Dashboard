@@ -42,7 +42,8 @@ const useExportCanvas = (props) => {
         else {
             updatedSelectedItems.splice(index, 1) //if already selected
         }
-        setSelectedItems(updatedSelectedItems);
+        const sortedList = [...updatedSelectedItems].sort((a,b) => a.taskInstanceName.localeCompare(b.taskInstanceName));
+        setSelectedItems(sortedList);
         setIsCheckAll(updatedSelectedItems.length === nodeDetails?.fn_get_saved_nodes_details.length);
         setShowAlertMsg(false);
     }
@@ -89,15 +90,15 @@ const useExportCanvas = (props) => {
         setIsCheckAll(!isCheckAll);
         if(!isCheckAll) {
             //select all items
-            setSelectedItems(
-                nodeDetails?.fn_get_saved_nodes_details?.filter(item => item.execution_status !== UNINITIALISED).map((item) => {
+            const updateSelectedItems =  nodeDetails?.fn_get_saved_nodes_details?.filter(item => item.execution_status !== UNINITIALISED).map((item) => {
                 return {
                   taskInstanceId: item.task_instance_id,
                   taskInstanceName: item.node_name.replace(REPLACEBACKSLASH, '\\'),
                   taskId: item.task_id
                 };
               })
-            );
+            const sortedItems = [...updateSelectedItems].sort((a,b) => a.taskInstanceName.localeCompare(b.taskInstanceName));
+            setSelectedItems(sortedItems);
         }
         else {
             setSelectedItems([]); //deselect
