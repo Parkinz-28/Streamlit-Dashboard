@@ -86,6 +86,7 @@ const initialState = {
   contextPosition: {},
   nodeContextStatus: false,
   paneContextStatus: false,
+  setAggrigatorPannelState:null
 };
 
 PropTypes.checkPropTypes(
@@ -487,7 +488,10 @@ export const workspaceSlice = createSlice({
       const hasAnyError = updateErrorsWhileDeletion(cleanedInput);
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
-    }
+    },
+    setAggrigatorPannelState: (state, action) => {
+      state.setAggrigatorPannelState = action.payload;
+    },
   },
 });
 
@@ -515,6 +519,7 @@ export const {
   confirmtionModalPopup,
   removingNodeInWorkspace,
   updateIsPublished,
+  setAggrigatorPannelState,
   checkErrorOnSaveDraft
 } = workspaceSlice.actions;
 
