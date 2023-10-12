@@ -158,7 +158,8 @@ const useBinding = (props) => {
         closingBindingPopup,
         boundedVectorValue,
         displayErrorToast,
-        availableNodesForBinding
+        availableNodesForBinding,
+        selectedTaskNodeDetails
     };
 }
 

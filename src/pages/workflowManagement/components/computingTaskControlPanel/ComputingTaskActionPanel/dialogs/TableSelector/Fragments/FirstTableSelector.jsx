@@ -379,6 +379,7 @@ const FirstTableSelector = (props) => {
           isAggrigator={false}
           isMMT={isMMTNode}
           taskLabel={selectedTaskNodeDetails?.data?.label}
+          targetTaskId={selectedTaskNodeDetails?.data.taskId}
           boundDataCallBack={boundDataCallBack}
         />
       )}
@@ -395,6 +396,7 @@ const FirstTableSelector = (props) => {
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
         taskLabel={selectedTaskNodeDetails?.data?.label}
+        targetTaskId={selectedTaskNodeDetails?.data.taskId}
       />
       {
         openNavigateConfirmationDialog && (

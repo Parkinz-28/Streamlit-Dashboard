@@ -773,6 +773,7 @@ const FormulasDialog = (props) => {
           boundDataCallBack={boundDataCallBack}
           parameterSelectionRule={isFormulaBinding}
           formulaBinding={true}
+          targetTaskId={selectedTaskNodeDetails?.data.taskId}
           aliasesData={aliasesData}
         />
       )}
@@ -788,6 +789,7 @@ const FormulasDialog = (props) => {
         inputMetaData={props.inputMetaData}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
+        targetTaskId={selectedTaskNodeDetails?.data.taskId}
       />
       {openConfirmationDialog && (
         <ConfirmationDialogView
