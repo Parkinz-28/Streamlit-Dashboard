@@ -498,6 +498,7 @@ const useWSCanvas = (props) => {
                         item?.data?.label?.toLowerCase().trim()
                     );
                 });
+                dispatch(setSelectedNodeDetails(sourceStudyId));
             if (sourceStudyId) {
                 setSelectedInegratorBtnData(sourceStudyId?.data);
             }
@@ -781,6 +782,7 @@ const useWSCanvas = (props) => {
             setOpenIntregtorDrawer(false);
             dispatch(setIsAggregatorPanelOpen(false));
             setSearchParams({});
+            dispatch(setSelectedNodeDetails({}));
             let nodeId = nextNodeId?.toString();
 
             const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
@@ -824,6 +826,7 @@ const useWSCanvas = (props) => {
 
     const unSelectAllNodes = () => {
         setSearchParams({});
+        dispatch(setSelectedNodeDetails({}));
         reactFlowInstance.setNodes(
             reactFlowInstance.getNodes().map((value, index) => {
                 value.selected = false;
@@ -961,6 +964,7 @@ const useWSCanvas = (props) => {
     const handlePanelMovement = () => {
         if (panel && !isDirty) {
             setPanel(false);
+            dispatch(setSelectedNodeDetails({}));
         }
         if (workSpaceSliceInfo.isControlPanelChangesSaved === true) {
             let nodeHighlightArray = reactFlowInstance
@@ -1624,6 +1628,7 @@ const useWSCanvas = (props) => {
             if (openDrawer === false && clicked.isDrawerClicked) {
                 dispatch(setIsAggregatorPanelOpen(false));
                 setOpenDrawer(true);
+                dispatch(setSelectedNodeDetails({}));
                 resetDefaults();
             } else if (openContext === false && clicked.isNodeRightClicked) {
                 const selectedNode = nodes.find((e) => e.selected === true);

@@ -99,7 +99,7 @@ function Parameter(props) {
   const readOnly =
     nodeStatus === taskExecutionStatus.Success ||
     nodeStatus === taskExecutionStatus.Failed||
-    selectedTaskNodeDetails.type===INTEGRATOR[0]
+    selectedTaskNodeDetails?.type===INTEGRATOR[0]
     ;
   const currentExecutingStatus =
     nodeStatus === taskExecutionStatus.Initiated ||
@@ -109,7 +109,6 @@ function Parameter(props) {
   const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
 
   const isexcutionSuccessorFailed = nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed;
-
   return (
     <HvGrid
         item
@@ -117,7 +116,7 @@ function Parameter(props) {
         lg={12}
         xl={12}
         className={`${styling.rightBase}
-        ${selectedTaskNodeDetails.type===INTEGRATOR[0] || selectedTaskNodeDetails.type===AGGREGATOR[0]
+        ${selectedTaskNodeDetails?.type===INTEGRATOR[0] || selectedTaskNodeDetails?.type===AGGREGATOR[0] || props.aggregatorPanel
               ? styling.rightBaseAggInt
               : styling.rightBase
             }`}
@@ -129,9 +128,9 @@ function Parameter(props) {
       >
         <div
          className={
-          selectedTaskNodeDetails.type===AGGREGATOR[0]
+          selectedTaskNodeDetails?.type===AGGREGATOR[0] || props.aggregatorPanel
             ? styling.parameterDisplayNameAggre
-            :selectedTaskNodeDetails.type===INTEGRATOR[0]
+            :selectedTaskNodeDetails?.type===INTEGRATOR[0]
               ? styling.parameterDisplaNameInt
               : styling.parameterDisplayName
         }
@@ -154,7 +153,7 @@ function Parameter(props) {
           !Object.keys(parameterDetails).includes("value")
           ? styling.checkBox
           : styling.checkBoxProperty
-          } ${selectedTaskNodeDetails.type===AGGREGATOR[0] || selectedTaskNodeDetails.type===INTEGRATOR[0]
+          } ${selectedTaskNodeDetails?.type===AGGREGATOR[0] || selectedTaskNodeDetails?.type===INTEGRATOR[0] || props.aggregatorPanel
             ? styling.checkBoxAggInt
             : ""
           }`}
@@ -246,9 +245,9 @@ function Parameter(props) {
             ) : (
               <div
               className={
-                `${selectedTaskNodeDetails.type===AGGREGATOR[0]
+                `${selectedTaskNodeDetails?.type===AGGREGATOR[0] || props.aggregatorPanel
                   ? styling.dropdownPropertyAggre
-                  :selectedTaskNodeDetails.type===INTEGRATOR[0]
+                  :selectedTaskNodeDetails?.type===INTEGRATOR[0]
                   ?styling.dropdownPropertyIntegrator
                   :groupKey === t("GENERAL_INPUTS") &&
                     AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
@@ -274,9 +273,9 @@ function Parameter(props) {
         ) : taskId !== MMT_TASKID ? (
           <div
             className={
-              selectedTaskNodeDetails.type===AGGREGATOR[0]
+              selectedTaskNodeDetails?.type===AGGREGATOR[0] || props.aggregatorPanel
                 ? styling.emptyDropdownAggre
-                :  selectedTaskNodeDetails.type===INTEGRATOR[0]
+                :  selectedTaskNodeDetails?.type===INTEGRATOR[0]
                 ? styling.emptyDropdownInt
                 : styling.emptyDropdown
             }
@@ -361,10 +360,10 @@ function Parameter(props) {
               />
             </div>
           )}
-        { selectedTaskNodeDetails.type!==INTEGRATOR[0] ?
+        { selectedTaskNodeDetails?.type!==INTEGRATOR[0] ?
           <div
             className={
-              selectedTaskNodeDetails.type===AGGREGATOR[0] ? styling.warningIconAggr : styling.warningIcon
+              selectedTaskNodeDetails?.type===AGGREGATOR[0] || props.aggregatorPanel ? styling.warningIconAggr : styling.warningIcon
             }
           >
             {parameterDetails?.errors && parameterDetails?.errors?.length ? (
