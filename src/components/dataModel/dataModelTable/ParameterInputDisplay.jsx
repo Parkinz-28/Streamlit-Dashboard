@@ -186,7 +186,7 @@ return (
               ):""}
               <HvTooltip
                 title={
-                  parameterDetails?.value?.value?.toString()?.length >
+                  tempText?.toString()?.length >
                     MIN_CHAR_INPUT_LIMIT_DMT ? (
                     parameterDetails?.value?.value == null ||
                       parameterDetails?.value?.value == "" ? (
@@ -198,7 +198,7 @@ return (
                     ) : (
                       <div className={styling.tooltipStyling}>
                         <HvTypography>
-                          {tempText}
+                          {tempText?.toString()}
                         </HvTypography>
                       </div>
                     )
@@ -249,20 +249,22 @@ return (
                       isexcutionSuccessorFailed ||selectedTaskNodeDetails.type===INTEGRATOR[0]
                     }
                     onBlur={(e) => {
-                      if(parameterDetails?.value?.value_type === COMPLEX){
-                        e.target.value = e.target.value.replaceAll(' ','')
-                        setTempText(e.target.value);  
+                      if (selectedTaskNodeDetails.type !== INTEGRATOR[0]) {
+                        if (parameterDetails?.value?.value_type === COMPLEX) {
+                          e.target.value = e.target.value.replaceAll(' ', '')
+                          setTempText(e.target.value);
+                        }
+                        const parsedValue = getParsedValues(e.target.value);
+                        dispatch(
+                          updateControlPanelValues({
+                            groupKey: props.groupKey,
+                            parameterKey: props.parameterKey,
+                            valueKey: "value",
+                            updateKey: "value",
+                            value: parsedValue,
+                          })
+                        );
                       }
-                      const parsedValue = getParsedValues(e.target.value);
-                      dispatch(
-                        updateControlPanelValues({
-                          groupKey: props.groupKey,
-                          parameterKey: props.parameterKey,
-                          valueKey: "value",
-                          updateKey: "value",
-                          value: parsedValue,
-                        })
-                      );
                     }}
                     endAdornment={
                       selectedTaskNodeDetails.type !== INTEGRATOR[0] &&
@@ -336,13 +338,9 @@ return (
               >
                 <HvTypography
                   variant="link"
-                  className={`${[
-                    (
-                      parameterDetails?.errors?.length) === true
-                      ? styling.inputLinkStyle
-                      : styling.bindingStyle,
-                  ]} ${selectedTaskNodeDetails.type===INTEGRATOR[0] ? styling.bindingStyleInt : ""
-                    } ${boundedValue(parameterDetails) === EMPTY_VAL && !selectedTaskNodeDetails.type===AGGREGATOR[0] ? styling.fontItalicStyle : boundedValue(parameterDetails) === EMPTY_VAL && selectedTaskNodeDetails.type===AGGREGATOR[0] ? styling.fontAggItalicStyle : ""}`}
+                  className={`${(parameterDetails?.errors?.length) === true ? styling.inputLinkStyle : styling.bindingStyle} 
+                              ${selectedTaskNodeDetails.type===INTEGRATOR[0] ? styling.bindingStyleInt : "" } 
+                              ${boundedValue(parameterDetails) === EMPTY_VAL && !selectedTaskNodeDetails.type===AGGREGATOR[0] ? styling.fontItalicStyle : boundedValue(parameterDetails) === EMPTY_VAL && selectedTaskNodeDetails.type===AGGREGATOR[0] ? styling.fontAggItalicStyle : boundedValue(parameterDetails) === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
                 >
                   <HvOverflowTooltip
                     open={false}

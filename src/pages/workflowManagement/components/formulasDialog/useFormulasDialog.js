@@ -125,7 +125,7 @@ const useFormulasDialog = (props) => {
   const [boundedPath, setBoundedPath] = useState({});
   const [editOrDeleteIndex, setEditOrDeleteIndex] = useState(-1);
   const [nodesAvailableForBinding, setNodesAvailableForBinding] = useState([]);
-  const [isFormulaBinding, setIsFormulaBinding] = useState();
+  const [isFormulaBinding, setIsFormulaBinding] = useState(false);
   const [tempData, setTempData] = useState(initialTempData);
   const [selectedIndex, setSelectedIndex] = useState(-1);
   let verifySiplExpressionError = formulaExpressions[SIPL]?.errors === "";
@@ -573,7 +573,7 @@ const useFormulasDialog = (props) => {
   };
 
   const filteringRequiredNodes = (name) => {
-    setIsFormulaBinding(parameterFilterRuleType.FormulaDialogue);
+    setIsFormulaBinding(true);
     if (name.trim().startsWith(LIPL) || name.trim().startsWith(SIPL)) {
       let key = name.split(UNDER_SCORE).pop();
       let outputArray = availableNodesForBinding.filter((e) => (e?.data?.taskName?.trim().startsWith(`${key} ${ARRESTER}`)));
@@ -632,7 +632,7 @@ const useFormulasDialog = (props) => {
       "",
       origin
     )
-
+    setIsFormulaBinding(false);
     const index = formulaVariables.findIndex((e) => e.order === selectedOrder);
     dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
     dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData}))

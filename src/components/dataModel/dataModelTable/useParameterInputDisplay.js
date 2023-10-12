@@ -10,6 +10,7 @@ import {
   EMPTY_VAL,
   FLOAT,
   MMT_TASKID,
+  OBJECT,
 } from "core/constants";
 import { getToken } from "core/services/authService/authService";
 import { getArresterData } from "core/services/executionService/ArresterUtils";
@@ -101,7 +102,11 @@ const useParameterInputDisplay = (props) => {
   const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID;
 
   useEffect(() => {
-    setTempText(defaultValue);
+    setTempText(
+      typeof defaultValue === OBJECT && defaultValue?.some(Array.isArray)
+        ? defaultValue?.map((subArray) => subArray.join(",")).join(";")
+        : defaultValue?.toString()
+    );
   }, [defaultValue]);
 
   const hasBinding = (item) => {

@@ -773,7 +773,7 @@ const FormulasDialog = (props) => {
           boundDataCallBack={boundDataCallBack}
           parameterSelectionRule={isFormulaBinding}
           formulaBinding={true}
-          formulaAliasesData={aliasesData}
+          aliasesData={aliasesData}
         />
       )}
       <EditDataBindingPopup

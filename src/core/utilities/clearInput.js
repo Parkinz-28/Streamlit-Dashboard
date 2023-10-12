@@ -1,5 +1,5 @@
 import { convertVectorToArray } from "./misc";
-import { ALIAS_START, FLOAT, COMPLEX, OBJECT, STRING } from "../constants";
+import { ALIAS_START, FLOAT, COMPLEX, OBJECT, STRING, VALUE, modelKeys } from "../constants";
 
 // clean the Input json data before save draft
 export const cleanInput = (obj, isVectorConversionRequired = false) => {
@@ -14,7 +14,7 @@ export const cleanInput = (obj, isVectorConversionRequired = false) => {
     else if (value['type'] === "Parameter") {
       delete value.props;
       delete value.path;
-      delete value.errors;
+      !value?.[VALUE]?.[modelKeys.isBinding] && delete value?.errors;
       cleanInput(value, isVectorConversionRequired);
     }
     else if (value['type'] === "Property" && !value['isBinding']) {

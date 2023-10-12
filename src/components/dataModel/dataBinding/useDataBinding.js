@@ -155,7 +155,7 @@ const useDataBinding = (props) => {
           path: data.path
         }));
     } else {
-      return outputData
+      return outputData.filter((data) => data.disp_name === title)
         .map((data, index) => ({
           label: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${data.guiunit ? data.guiunit : ""
             })`,
@@ -280,10 +280,10 @@ const useDataBinding = (props) => {
               mmtKey = res?.data?.fn_get_param_list_for_data_binding;
             }
             let result = [];
-            switch (props?.parameterSelectionRule) {
-              case parameterFilterRuleType.FormulaDialogue: result = showFilteredObjectList(data, props.title);
-                break;
-              default: result = data.map((d, index) => {
+            if (props?.parameterSelectionRule) {
+              result = showFilteredObjectList(data, props.title);
+            } else {
+              result = data.map((d, index) => {
                 return {
                   label: selectedTaskDetails?.taskId === MCT_TASKID ? `${d.disp_name} (${d.value?.toString().length > 0 ? d.value : EMPTY_VAL} ${d.guiunit ? d.guiunit : ""})` : `${d.disp_name} (${d.value?.toString().length > 0 ? d.value : EMPTY_VAL} ${d.guiunit ? d.guiunit : ""})`,
                   value: `${d.disp_name} (${d.value?.toString().length > 0 ? d.value : EMPTY_VAL} ${d.guiunit ? d.guiunit : ""})`,
@@ -303,9 +303,9 @@ const useDataBinding = (props) => {
             if (isEditBinding === 1) {
               let aliasesData;
               if (props?.formulaBinding) {
-                aliasesData = getAliasesDataWithAlias(props?.bindingItemData?.value?.value, props.formulaAliasesData);
+                aliasesData = getAliasesDataWithAlias(props?.bindingItemData?.value?.value, props.aliasesData);
               } else {
-                aliasesData = getAliasesData(props?.bindingItemData?.value?.value, inputMetaDataDetails);
+                aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props?.isVector ? props.aliasesData : inputMetaDataDetails);
               }
               let sourceVal;
               if (aliasesData?.sourceValue === "" || aliasesData?.sourceValue === null) {

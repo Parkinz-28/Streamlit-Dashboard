@@ -83,7 +83,7 @@ function ParameterOutputDisplay(props) {
               title={
                 parameterDetails?.value?.value?.toString()?.length >
                 MIN_CHAR_OUTPUT_LIMIT_DMT ? (
-                  <HvTypography>{parameterDetails?.value?.value}</HvTypography>
+                  <HvTypography>{parameterDetails?.value?.value?.toString()}</HvTypography>
                 ) : (
                   ""
                 )

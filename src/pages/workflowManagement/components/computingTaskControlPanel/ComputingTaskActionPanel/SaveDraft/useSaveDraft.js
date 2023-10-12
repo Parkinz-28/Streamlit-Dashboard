@@ -7,7 +7,7 @@ import { saveDraftFunction, getInitialEdges } from "pages/workflowManagement/use
 import { cleanInput } from "core/utilities/clearInput";
 import { SAVE_DRAFT_DATA } from "core/services/dataService/workSpace/mutations";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { setControlPanelDirty } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { checkErrorOnSaveDraft, setControlPanelDirty } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useSaveDraft = (props) => {
   const { saveButtonStatus, isDirty, setIsDirty, handleSaveDraftResponse, outputToggle, setOutputToggle, handleSaveClick } = props;
@@ -43,6 +43,7 @@ const useSaveDraft = (props) => {
   // saveApi call
   const saveApiHandler = () => {
     setIsDirty(false);
+    dispatch(setControlPanelDirty(false));
     var cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false);
     updateDraftData({
       variables: {
@@ -55,7 +56,7 @@ const useSaveDraft = (props) => {
       dispatch(getInitialEdges(workSpaceSliceInfo?.reactFlowInstance?.getEdges()));
       handleSaveDraftResponse(res);
       displaySuccessSnackBar(t("SaveDraftMessage"))
-      dispatch(setControlPanelDirty(false));
+      dispatch(checkErrorOnSaveDraft(cleanedInputData));
     }).catch(error => {
       displayErrorSnackBar(t("failedSaveDraftMessage"))
     });
