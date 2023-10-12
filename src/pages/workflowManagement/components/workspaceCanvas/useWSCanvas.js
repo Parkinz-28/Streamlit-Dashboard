@@ -498,8 +498,8 @@ const useWSCanvas = (props) => {
                         item?.data?.label?.toLowerCase().trim()
                     );
                 });
-                dispatch(setSelectedNodeDetails(sourceStudyId));
             if (sourceStudyId) {
+                dispatch(setSelectedNodeDetails(sourceStudyId));
                 setSelectedInegratorBtnData(sourceStudyId?.data);
             }
         }
