@@ -40,7 +40,8 @@ const initialState = {
   saveEdgesInStorage:null,
   getEdgesFromStorage:null,
   copiedNodeCurrentStatus:"",
-  isCurrentVersionPublished:false
+  isCurrentVersionPublished:false,
+  isAggregatorPanelOpen: false
 };
 
 export const workspaceManagementSlice = createSlice({
@@ -150,6 +151,9 @@ export const workspaceManagementSlice = createSlice({
       const filteredList = state.allVersions.filter((versionItem) => versionItem.version_num !== state.majorVersion);
       state.majorVersion = filteredList[0]?.version_num;
       state.isWorkSpaceSavedOrNot = true;
+    },
+    setIsAggregatorPanelOpen : (state,action) => {
+      state.isAggregatorPanelOpen = action.payload
     }
   },
 });
@@ -188,7 +192,8 @@ export const {
   saveEdgesInStorage,
   getEdgesFromStorage,
   setCopiedNodeCurrentStatus,
-  removeDeletedVersion
+  removeDeletedVersion,
+  setIsAggregatorPanelOpen
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

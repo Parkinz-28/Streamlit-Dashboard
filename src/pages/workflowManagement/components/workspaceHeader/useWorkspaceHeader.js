@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
-import { removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { removeDeletedVersion, setIsAggregatorPanelOpen, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery } from "@apollo/client";
@@ -79,6 +79,7 @@ const useWorkspaceHeader = (props) => {
         props.setOpenDrawer(false);
         props.setPanel(false);
         props.setStudy(data);
+        dispatch(setIsAggregatorPanelOpen(false));
         if (!props.saveButton) {
           if (data?.study_id !== props.studyId) {
             props.headerChangeHandler(STUDY);
@@ -169,6 +170,7 @@ const useWorkspaceHeader = (props) => {
         props.setStage(selection.data);
         props.setStudyFlag(!props.studyFlag);
       }
+      dispatch(setIsAggregatorPanelOpen(false));
       props.setOpenDrawer(false);
       props.setPanel(false);
       navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)

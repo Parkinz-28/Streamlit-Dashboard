@@ -22,7 +22,8 @@ import { getAliasesData } from "pages/workflowManagement/components/vectorGenera
 import {
   removeBindingValueInControlPanel,
   updatedBindingValueInControlPanel,
-  setAggregatorPanelDirty
+  setAggregatorPanelDirty,
+  setSelectedNodeDetails
 } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -30,6 +31,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { useMsal } from "@azure/msal-react";
 import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
+import { setIsAggregatorPanelOpen } from "pages/workflowManagement/useWorkspaceManagementSlice";
 
 const useParameterInputDisplay = (props) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -100,6 +102,7 @@ const useParameterInputDisplay = (props) => {
   const isAggregatorPanel =
     selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[0];
   const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID;
+  const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen); 
 
   useEffect(() => {
     setTempText(
@@ -287,10 +290,13 @@ const useParameterInputDisplay = (props) => {
     if(isDirty){
       workSpaceSliceInfo?.confirmtionModalPopup()
     }else{
+      if(isAggregatorPanelOpen){
+        dispatch(setIsAggregatorPanelOpen(false));
+      }
       setSearchParams({});
       const selectedNodeData = sourceNodePathName(item);
+      dispatch(setSelectedNodeDetails(selectedNodeData));
       setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase()});
-      workSpaceSliceInfo?.setAggrigatorPannelState(false)
     }
   };
 
