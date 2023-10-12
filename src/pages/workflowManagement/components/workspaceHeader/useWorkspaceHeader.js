@@ -184,6 +184,8 @@ const useWorkspaceHeader = (props) => {
   });
 
   const handleVersionCreation = () => {
+    props.setOpenIntregtorDrawer(false)
+    props.setOpenDrawer(false)
     props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false);
     if (!props.saveButton || props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) {

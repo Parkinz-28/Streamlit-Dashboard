@@ -86,6 +86,7 @@ const initialState = {
   contextPosition: {},
   nodeContextStatus: false,
   paneContextStatus: false,
+  setAggrigatorPannelState:null
 };
 
 PropTypes.checkPropTypes(
@@ -480,6 +481,9 @@ export const workspaceSlice = createSlice({
     updateIsPublished: (state, action) => {
       state.isPublished = action.payload;
     },
+    setAggrigatorPannelState: (state, action) => {
+      state.setAggrigatorPannelState = action.payload;
+    },
   },
 });
 
@@ -506,7 +510,8 @@ export const {
   setInitialNodesData,
   confirmtionModalPopup,
   removingNodeInWorkspace,
-  updateIsPublished
+  updateIsPublished,
+  setAggrigatorPannelState
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

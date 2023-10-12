@@ -252,6 +252,7 @@ const WSCanvas = (props) => {
                             setSearchParams={setSearchParams}
                             isAggregatorPanelOpen={isAggregatorPanelOpen}
                             setNewNodesFromResponse={setNewNodesFromResponse}
+                            setOpenIntregtorDrawer={setOpenIntregtorDrawer}
                         />
                         <ReactFlowProvider>
                             <div className={classes.wrapperStyle}>

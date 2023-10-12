@@ -285,6 +285,7 @@ const useParameterInputDisplay = (props) => {
       setSearchParams({});
       const selectedNodeData = sourceNodePathName(item);
       setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase()});
+      workSpaceSliceInfo?.setAggrigatorPannelState(false)
     }
   };
 
