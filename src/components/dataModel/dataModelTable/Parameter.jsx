@@ -266,6 +266,7 @@ function Parameter(props) {
                   currentExecutingStatus={currentExecutingStatus}
                   isEnabled={(!parameterDetails["guiunit"]?.isEnabled && !( groupKey === t("GENERAL_INPUTS") &&
                   AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)) ) || isPreliminaryApproved}
+                  aggregatorPanel = {props.aggregatorPanel}
                 />
               </div>
             )}

@@ -21,7 +21,7 @@ function DropDownControl(props) {
     <HvDropdown
       id={parameterKey + "-dropdown1"}
       singleSelectionToggle={false}
-      disabled={currentExecutingStatus || isPublished ? true : isEnabled}
+      disabled={ (currentExecutingStatus && !props.aggregatorPanel) || isPublished ? true : isEnabled}
       readOnly={readOnly}
 
       classes={{ rootList: styling.dropdownListContainerInner}}

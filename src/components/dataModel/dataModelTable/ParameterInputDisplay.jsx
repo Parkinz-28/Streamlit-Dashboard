@@ -163,7 +163,7 @@ return (
                   id={props.parameterKey + "-button1"}
                   category="ghost"
                   className={`${
-                    isPublished || currentExecutingStatus || isPreliminaryApproved ||
+                    isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ||
                     (parameterDetails?.value !== null &&
                       (parameterDetails?.value?.value_type === STRING ||
                         !parameterDetails?.value?.isEnabled))
@@ -172,7 +172,7 @@ return (
                     }`}
                   startIcon={<img alt="" src={ICONS.BIND} />}
                   disabled={
-                    isPublished || currentExecutingStatus || isPreliminaryApproved ||
+                    isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ||
                     (parameterDetails?.value !== null &&
                       (parameterDetails?.value?.value_type === STRING ||
                         !parameterDetails?.value?.isEnabled)) ||
@@ -217,7 +217,7 @@ return (
                   <HvInput
                     id={props.parameterKey + "-input1"}
                     autoComplete="new-password"
-                    disabled={isPublished || currentExecutingStatus || isPreliminaryApproved ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
+                    disabled={isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ? true : props?.groupKey === t("GENERAL_INPUTS")  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
                     value={hasBinding(parameterDetails) ? resolveAlias(parameterDetails?.value?.value,
                       inputMetaDataDetails?.aliases,
                       true) : tempText}
@@ -241,12 +241,12 @@ return (
 
                     }}
                     readOnly={
-                      ((props?.groupKey === t("GENERAL_INPUTS") ||
+                      (((props?.groupKey === t("GENERAL_INPUTS") ||
                         parameterDetails?.isArresterTable) &&
                         AC_DC_ARRESTOR_GROUP_IDS.includes(
                           selectedTaskNodeDetails?.data?.study_resource_group_id
                         )) ||
-                      isexcutionSuccessorFailed ||selectedTaskNodeDetails.type===INTEGRATOR[0]
+                      isexcutionSuccessorFailed ||selectedTaskNodeDetails.type===INTEGRATOR[0]) && !props.aggregatorPanel
                     }
                     onBlur={(e) => {
                       if (selectedTaskNodeDetails.type !== INTEGRATOR[0]) {

@@ -247,7 +247,9 @@ const FormulasDialog = (props) => {
     },
     variableValueBoxStyles: {
       "& .HvBaseInput-inputRoot": {
-        borderLeft: "transparent"
+        borderLeft: "transparent",
+        borderTopLeftRadius: "0%",
+        borderBottomLeftRadius: "0%",
       },
       "& .HvBaseInput-inputRootFocused": {
         boxShadow: "none",
@@ -293,7 +295,11 @@ const FormulasDialog = (props) => {
       },
     },
     bindingButtonStyle: {
-      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`
+      borderRadius: "2px",
+      borderBottomRightRadius:"0%",
+      borderTopRightRadius:"0%",
+      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+      borderRight:"transparent"
     }
   }));
   const classes = useStyles();
@@ -403,22 +409,23 @@ const FormulasDialog = (props) => {
                     </HvTypography>
                   </HvTooltip>
                 ) : (
-                  <HvButton
-                    className={classes.bindingButtonStyle}
-                    category="ghost"
-                    icon
-                    onClick={() => bindingIconClickHandler(e)}
-                    disabled={
-                      props.isProjectArchived ||
-                      e.errors ||
-                      props.currentNodeStatus === taskExecutionStatus.Success ||
-                      props.currentNodeStatus === taskExecutionStatus.Failed
-                    }
-                    focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-                    id="formula-unbinded"
-                  >
-                    <img alt="" src={ICONS.BIND} />
-                  </HvButton>
+                  <div className={classes.bindingButtonStyle}>
+                    <HvButton
+                      category="ghost"
+                      icon
+                      onClick={() => bindingIconClickHandler(e)}
+                      disabled={
+                        props.isProjectArchived ||
+                        e.errors ||
+                        props.currentNodeStatus === taskExecutionStatus.Success ||
+                        props.currentNodeStatus === taskExecutionStatus.Failed
+                      }
+                      focusVisibleClassName={appStyles.bindingButtonShadowStyles}
+                      id="formula-unbinded"
+                    >
+                      <img alt="" src={ICONS.BIND} />
+                    </HvButton>
+                  </div>
                 )}
               </HvGrid>
               <HvGrid item xs={3} md={3}>
