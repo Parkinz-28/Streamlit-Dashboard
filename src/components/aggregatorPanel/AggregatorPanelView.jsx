@@ -230,7 +230,8 @@ const AggregatorPanelView = (props) => {
     deviationFlag,
     workSpaceSliceInfo,
     updateBtnClick,
-    setModelData
+    setModelData,
+    isInputsHasAnyValidationErrors
   } = useAggregatorPanel(props);
 
   const { t } = useTranslation();
@@ -264,7 +265,7 @@ const AggregatorPanelView = (props) => {
                   className= {`${classes.buttonMargin} ${classes.buttonBack}`}
                   category="primary"
                   aria-label="Play"
-                  disabled={workSpaceSliceInfo.studyStatus === integratorStatus.Outdated || deviationFlag || errorCounter > 0}
+                  disabled={workSpaceSliceInfo.studyStatus === integratorStatus.Outdated || deviationFlag || errorCounter > 0 || isInputsHasAnyValidationErrors}
                   onClick={() => handlePublishClick()}
                 >
                   {t("Publish")}

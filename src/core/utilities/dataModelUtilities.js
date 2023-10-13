@@ -1,4 +1,4 @@
-import { TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE } from '../constants';
+import { TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, AGGREGATOR } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX } from 'core/utilities/regex';
@@ -182,6 +182,11 @@ export const isValidComplexNumber = (inputString, isVectorValidationRequired = f
 export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValidationRequired = false) => {
   const input = item.value;
   const isVectorGenerated = item.isVectorGenerated;
+  const isBinding = item.isBinding;
+  
+    if((input === EMPTY_VALUE) && isBinding) {
+      return false;
+    }
 
   const isNullInVectorValue = (input, isVectorGenerated) => {
     if ((input === EMPTY_VAL) && isVectorGenerated) {
@@ -333,7 +338,7 @@ export const getRangeCheckError = (value, errorRule) => {
   return [];
 }
 
-export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
+export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggregator) => {
   let errors = [];
   if (hasAnEntry(item.value) && !item.hasOwnProperty('validation_rules')) {
     const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired);
@@ -353,6 +358,11 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
           break;
         case 'InputCheck':
           if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired);
+            if (InputCheckerrors.length > 0) {
+              errors = [...errors, ...InputCheckerrors]
+            }
+          } else if(isAggregator) {
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]

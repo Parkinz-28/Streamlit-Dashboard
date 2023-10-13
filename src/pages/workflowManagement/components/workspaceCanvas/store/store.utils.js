@@ -1,5 +1,5 @@
 import { hasCommaOrSemiColon, getValidationRuleErrors } from "core/utilities/dataModelUtilities";
-import { OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START } from 'core/constants';
+import { OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR } from 'core/constants';
 import { isVectorSizeValid, resetRowsandColumns } from "core/utilities/vectorValidation";
 import { convertVectorArrayToString, hasAnEntry } from 'core/utilities/misc';
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
@@ -7,6 +7,7 @@ import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,selectedNode) => {
     let hasAnyError = false;
     let isVectorSizeErrorFound = false;
+    const isAggregator = selectedNode.nodeDetails.data.taskType.toString() === AGGREGATOR[1];
     resetRowsandColumns();
     for (const key in NodeObj) {
         if (NodeObj[key]?.type === modelKeys.Group) {
@@ -29,7 +30,8 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,sel
                                 }
                                 let errors = getValidationRuleErrors(
                                     validatableObj,
-                                    isVectorValidationRequired
+                                    isVectorValidationRequired,
+                                    isAggregator
                                 );
                                 // handling vector size validation.
                                 if (isVectorValidationRequired && !isVectorSizeErrorFound) {
@@ -59,6 +61,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,sel
 };
 
 export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selectedNode) => {
+    const isAggregator = selectedNode.nodeDetails.data.taskType.toString() === AGGREGATOR[1];
     let hasAnyError = false;
     for (const key in NodeObj) {
         if (NodeObj[key]?.type === modelKeys.Group) {
@@ -79,7 +82,8 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                                 validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, 'sourceValue')
                                 let errors = getValidationRuleErrors(
                                     validatableObj,
-                                    isVectorValidationRequired
+                                    isVectorValidationRequired,
+                                    isAggregator
                                 );
                                 if (errors?.length) {
                                     paramObj[modelKeys.Errors] = [...errors];
@@ -230,6 +234,7 @@ export const updateVectorSizeValidationError = (InputGroups) => {
 }
 
 export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) => {
+    const isAggregator = selectedNode.nodeDetails.data.taskType.toString() === AGGREGATOR[1];
     const hasAnyDimensionErrors =
         paramObject?.hasOwnProperty(modelKeys.Errors) &&
         paramObject[modelKeys.Errors].includes(
@@ -245,7 +250,8 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) 
     }
     let errors = getValidationRuleErrors(
         validatableObj,
-        selectedNode.isVectorValidationRequired
+        selectedNode.isVectorValidationRequired,
+        isAggregator
     );
     if (hasAnyDimensionErrors) {
         errors = [...errors, ERRORS_MESSAGES["DimensionMismatch"]];

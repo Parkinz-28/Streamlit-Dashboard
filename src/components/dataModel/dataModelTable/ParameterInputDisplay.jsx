@@ -247,12 +247,7 @@ function ParameterInputDisplay(props) {
                         )) ||
                         isexcutionSuccessorFailed || selectedTaskNodeDetails?.type === INTEGRATOR[0]) && !props.aggregatorPanel
                     }
-                    onBlur={(e) => {
-                      if (props.aggregatorPanel) {
-                        if (e.target.value !== '') {
-                          return false;
-                        }
-                      } else {
+                    onBlur={(e) => {                
                         if (selectedTaskNodeDetails?.type !== INTEGRATOR[0]) {
                           if (parameterDetails?.value?.value_type === COMPLEX) {
                             e.target.value = e.target.value.replaceAll(' ', '')
@@ -268,8 +263,7 @@ function ParameterInputDisplay(props) {
                               value: parsedValue,
                             })
                           );
-                        }
-                      }
+                        }                     
                     }}
                     endAdornment={
                       selectedTaskNodeDetails?.type !== INTEGRATOR[0] &&

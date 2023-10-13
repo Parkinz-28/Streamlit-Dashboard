@@ -64,6 +64,7 @@ const useAggregatorPanel = (props) => {
   const [loader, setLoader] = useState(false);
   const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
   const isControlDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
+  const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.isInputsHasAnyValidationErrors);
 
   const getParameterData = () => {
     getAggregatorData(
@@ -290,7 +291,8 @@ const useAggregatorPanel = (props) => {
     loader,
     updateBtnClick,
     deviationFlag,
-    setModelData
+    setModelData,
+    isInputsHasAnyValidationErrors
   };
 };
 
