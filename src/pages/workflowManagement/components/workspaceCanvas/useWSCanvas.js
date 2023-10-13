@@ -324,6 +324,7 @@ const useWSCanvas = (props) => {
                                                 .workspace_id,
                                     });
                                 dispatch(getInitialEdges(newItems?.workspace_jsonb?.edges));
+                                setNewNodesFromResponse(false)
                                 return newItems;
                             });
                         } else {
@@ -347,7 +348,6 @@ const useWSCanvas = (props) => {
                                 ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
                                 : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
                         }
-                        setNewNodesFromResponse(false)
                     });
         }
     }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies]);
