@@ -696,6 +696,7 @@ const useFormulasDialog = (props) => {
     let searchText = ""
     const tempExpressionData = tempData[key] && tempData[key].split(stringSplitRegex);
     const expressionInput = value.split(stringSplitRegex);
+    const diffIndex = tempExpressionData?.findIndex((e,index) => e !== expressionInput[index]);
     expressionInput.forEach((e, index) => {
       if (tempExpressionData === undefined || tempExpressionData === EMPTY_VALUE) {
         return searchText = e
@@ -719,7 +720,36 @@ const useFormulasDialog = (props) => {
       (e) => e?.name?.startsWith(searchText)
     );
     if (foundValues.length === 0) return null;
-    return foundValues.map((e, index) => ({ id: index + 1, label: e.name }));
+
+    let beforeVal = EMPTY_VAL;
+    let afterVal = EMPTY_VAL;
+    
+    if (diffIndex === expressionInput.length - 1) {
+      beforeVal = expressionInput.slice(0, expressionInput.length - 1).join("");
+      return foundValues.map((e, index) => ({
+        id: index + 1,
+        label: e.name,
+        value: beforeVal + e.name,
+      }));
+    } else if (diffIndex === 0) {
+      afterVal = expressionInput.slice(1, expressionInput.length).join("");
+      return foundValues.map((e, index) => ({
+        id: index + 1,
+        label: e.name,
+        value: e.name + afterVal,
+      }));
+    } else if (diffIndex < expressionInput.length && diffIndex > 0) {
+      beforeVal = expressionInput.slice(0, diffIndex).join("");
+      afterVal = expressionInput
+        .slice(diffIndex + 1, expressionInput.length)
+        .join("");
+      return foundValues.map((e, index) => ({
+        id: index + 1,
+        label: e.name,
+        value: beforeVal + e.name + afterVal,
+      }));
+    }
+    return foundValues.map((e, index) => ({ id: index + 1, label: e.name, value: e.name}));
   };
 
   const expressionNameOnChangeHandler = (Name, key) => {
