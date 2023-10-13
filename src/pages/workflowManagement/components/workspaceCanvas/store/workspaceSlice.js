@@ -180,7 +180,7 @@ export const workspaceSlice = createSlice({
       ) {
         const hasAnyError = updateBindingErrors(
           state.canvas.selectedNode.Input.Input_jsonb,
-          false,
+          state.canvas.selectedNode.isVectorValidationRequired,
           state.canvas.selectedNode
         );
         state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
