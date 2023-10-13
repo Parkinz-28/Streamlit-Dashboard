@@ -101,13 +101,13 @@ function ParameterInputDisplay(props) {
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
   const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
-  const enableContextMenu = !isProjectArchived && !isPreliminaryApproved && !isexcutionSuccessorFailed && !currentExecutingStatus 
+  const enableContextMenu = !isProjectArchived && !isPreliminaryApproved && !isexcutionSuccessorFailed && !currentExecutingStatus
   const studyResourceGroupId = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
         ?.study_resource_group_id
   );
-return (
+  return (
     <>
       {(
         <>
@@ -122,7 +122,7 @@ return (
               tabIndex={-1}
               id="bindingInDataModel"
               className={
-                selectedTaskNodeDetails?.type===AGGREGATOR[0] || selectedTaskNodeDetails?.type===INTEGRATOR[0] || props.aggregatorPanel
+                selectedTaskNodeDetails?.type === AGGREGATOR[0] || selectedTaskNodeDetails?.type === INTEGRATOR[0] || props.aggregatorPanel
                   ? styling.bindingBtnBorder
                   : (props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) &&
                     AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)
@@ -130,7 +130,7 @@ return (
                     : styling.bindingBtn
               }
             >
-              {selectedTaskNodeDetails?.type!==INTEGRATOR[0] ? (parameterDetails?.isArresterTable ||
+              {selectedTaskNodeDetails?.type !== INTEGRATOR[0] ? (parameterDetails?.isArresterTable ||
                 props?.groupKey === t("GENERAL_INPUTS")) &&
                 AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? (
                 <HvButton
@@ -139,13 +139,13 @@ return (
                   category="ghost"
                   groupKey
                   className={`${parameterDetails?.isArresterTable ||
-                      props?.groupKey === t("GENERAL_INPUTS")
-                      ?
-                      styling.tableIconStyle
-                      : styling.tableIconDisabledStyle
+                    props?.groupKey === t("GENERAL_INPUTS")
+                    ?
+                    styling.tableIconStyle
+                    : styling.tableIconDisabledStyle
                     }`}
                   startIcon={<img alt="" src={ICONS.BLUEARRESTERTABLE} />}
-                  disabled = { currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed } 
+                  disabled={currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed}
                   onClick={() => {
                     props?.groupKey === t("GENERAL_INPUTS")
                       ? handleArresterBtnClick(
@@ -162,13 +162,12 @@ return (
                   tabIndex={-1}
                   id={props.parameterKey + "-button1"}
                   category="ghost"
-                  className={`${
-                    isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ||
+                  className={`${isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ||
                     (parameterDetails?.value !== null &&
                       (parameterDetails?.value?.value_type === STRING ||
                         !parameterDetails?.value?.isEnabled))
-                      ? styling.opacityClass
-                      : ""
+                    ? styling.opacityClass
+                    : ""
                     }`}
                   startIcon={<img alt="" src={ICONS.BIND} />}
                   disabled={
@@ -183,7 +182,7 @@ return (
                   }}
                   focusVisibleClassName={appStyles.bindingButtonShadowStyles}
                 ></HvButton>
-              ):""}
+              ) : ""}
               <HvTooltip
                 title={
                   tempText?.toString()?.length >
@@ -217,16 +216,16 @@ return (
                   <HvInput
                     id={props.parameterKey + "-input1"}
                     autoComplete="new-password"
-                    disabled={isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ? true : ( parameterDetails?.isArresterTable || props?.groupKey === t("GENERAL_INPUTS"))  &&  AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)  ? false :!parameterDetails?.value?.isEnabled}
+                    disabled={isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ? true : (parameterDetails?.isArresterTable || props?.groupKey === t("GENERAL_INPUTS")) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? false : !parameterDetails?.value?.isEnabled}
                     value={hasBinding(parameterDetails) ? resolveAlias(parameterDetails?.value?.value,
                       inputMetaDataDetails?.aliases,
                       true) : tempText}
                     className={`${styling.modelInputStyle} 
-                    ${selectedTaskNodeDetails?.type===INTEGRATOR[0]
-                      ? styling.modelInputStyleInt
-                      : ""
+                    ${selectedTaskNodeDetails?.type === INTEGRATOR[0]
+                        ? styling.modelInputStyleInt
+                        : resolveAlias(parameterDetails?.value?.value, inputMetaDataDetails?.aliases, true) === EMPTY_VAL ? styling.fontItalicStyle : ""
                       }
-                     ${parameterDetails?.value?.value === EMPTY_VAL && (selectedTaskNodeDetails?.type===INTEGRATOR[0] ||
+                     ${parameterDetails?.value?.value === EMPTY_VAL && (selectedTaskNodeDetails?.type === INTEGRATOR[0] ||
                         isexcutionSuccessorFailed ||
                         ((parameterDetails?.isArresterTable ||
                           parameterDetails?.groupKey === t("GENERAL_INPUTS")) &&
@@ -246,7 +245,7 @@ return (
                         AC_DC_ARRESTOR_GROUP_IDS.includes(
                           selectedTaskNodeDetails?.data?.study_resource_group_id
                         )) ||
-                      isexcutionSuccessorFailed ||selectedTaskNodeDetails?.type===INTEGRATOR[0]) && !props.aggregatorPanel
+                        isexcutionSuccessorFailed || selectedTaskNodeDetails?.type === INTEGRATOR[0]) && !props.aggregatorPanel
                     }
                     onBlur={(e) => {
                       if (selectedTaskNodeDetails?.type !== INTEGRATOR[0]) {
@@ -284,18 +283,18 @@ return (
           ) : !parameterDetails?.value?.isVectorGenerated &&
             !parameterDetails?.value?.isFormulaGenerated ? (
             <div
-            className={`${[
-              (
-                parameterDetails?.errors?.length) === true
-                ? styling.rightBase
-                : styling.bindingBackground,
-            ]} ${props.aggregatorPanel
-              ? styling.rightBaseBindingAggInt
-              : ""
-              } ${selectedTaskNodeDetails?.type===INTEGRATOR[0] === true
-                ? styling.modelInputStyleInt
+              className={`${[
+                (
+                  parameterDetails?.errors?.length) === true
+                  ? styling.rightBase
+                  : styling.bindingBackground,
+              ]} ${props.aggregatorPanel
+                ? styling.rightBaseBindingAggInt
                 : ""
-              }`}
+                } ${selectedTaskNodeDetails?.type === INTEGRATOR[0] === true
+                  ? styling.modelInputStyleInt
+                  : ""
+                }`}
             >
               {
                 <HvTooltip
@@ -339,8 +338,8 @@ return (
                 <HvTypography
                   variant="link"
                   className={`${(parameterDetails?.errors?.length) === true ? styling.inputLinkStyle : styling.bindingStyle} 
-                              ${selectedTaskNodeDetails?.type===INTEGRATOR[0] ? styling.bindingStyleInt : "" } 
-                              ${boundedValue(parameterDetails) === EMPTY_VAL && !selectedTaskNodeDetails?.type===AGGREGATOR[0] ? styling.fontItalicStyle : boundedValue(parameterDetails) === EMPTY_VAL && selectedTaskNodeDetails?.type===AGGREGATOR[0] ? styling.fontAggItalicStyle : boundedValue(parameterDetails) === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
+                              ${selectedTaskNodeDetails?.type === INTEGRATOR[0] ? styling.bindingStyleInt : ""} 
+                              ${boundedValue(parameterDetails) === EMPTY_VAL && !selectedTaskNodeDetails?.type === AGGREGATOR[0] ? styling.fontItalicStyle : boundedValue(parameterDetails) === EMPTY_VAL && selectedTaskNodeDetails?.type === AGGREGATOR[0] ? styling.fontAggItalicStyle : boundedValue(parameterDetails) === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
                 >
                   <HvOverflowTooltip
                     open={false}
@@ -373,7 +372,7 @@ return (
                 disabled={
                   parameterDetails.value_type !== FLOAT ||
                   isexcutionSuccessorFailed ||
-                  selectedTaskNodeDetails?.type===INTEGRATOR[0]
+                  selectedTaskNodeDetails?.type === INTEGRATOR[0]
                 }
               ></HvBadge>
               <HvTooltip
@@ -404,7 +403,7 @@ return (
                         : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`
                     }
                     readOnly={
-                      selectedTaskNodeDetails?.type===INTEGRATOR[0] || isexcutionSuccessorFailed
+                      selectedTaskNodeDetails?.type === INTEGRATOR[0] || isexcutionSuccessorFailed
                         ? true
                         : false
                     }
@@ -415,8 +414,8 @@ return (
                     )}
                     endAdornment={
                       <DropRightXS
-                      className={styling.inputEditIconStyle}
-                      onClick={() => { setShowTextModel(true) }}
+                        className={styling.inputEditIconStyle}
+                        onClick={() => { setShowTextModel(true) }}
                       />
                     }
                   />
@@ -426,32 +425,32 @@ return (
           ) : (
             <div className={styling.bindingBackground}>
               <HvTooltip
-              title = {<HvTypography>{(parameterDetails?.displayName === SIPL)? sipl_formula : lipl_formula}</HvTypography>}
+                title={<HvTypography>{(parameterDetails?.displayName === SIPL) ? sipl_formula : lipl_formula}</HvTypography>}
               >
-              <HvButton
-                category="ghost"
-                className={
-                  isProjectArchived
-                    ? styling.formulaiconArchiveStyle
-                    : `${parameterDetails?.value_type !== FLOAT ? "" : ""} ${styling.formulabtn
-                    }`
-                }
-                startIcon={
-                  <img
-                    alt=""
-                    src={
-                      isProjectArchived
-                        ? ICONS.FormulaIconDisabled
-                        : ICONS.FORMULAICONEXECUTED
-                    }
-                  />
-                }
-                onClick={() => props.displayFormulaDialogWindow()}
-                disabled={
-                  props.executionStatus === taskExecutionStatus.Calculating ||
-                  currentExecutingStatus
-                }
-              ></HvButton>
+                <HvButton
+                  category="ghost"
+                  className={
+                    isProjectArchived
+                      ? styling.formulaiconArchiveStyle
+                      : `${parameterDetails?.value_type !== FLOAT ? "" : ""} ${styling.formulabtn
+                      }`
+                  }
+                  startIcon={
+                    <img
+                      alt=""
+                      src={
+                        isProjectArchived
+                          ? ICONS.FormulaIconDisabled
+                          : ICONS.FORMULAICONEXECUTED
+                      }
+                    />
+                  }
+                  onClick={() => props.displayFormulaDialogWindow()}
+                  disabled={
+                    props.executionStatus === taskExecutionStatus.Calculating ||
+                    currentExecutingStatus
+                  }
+                ></HvButton>
               </HvTooltip>
               <HvTypography
                 variant="link"
@@ -467,7 +466,7 @@ return (
           )}
         </>
       )}
-    {openDataBindingDialog && (
+      {openDataBindingDialog && (
         <DataBindingView
           openDataBindingDialog={openDataBindingDialog}
           setOpenDataBindingDialog={setOpenDataBindingDialog}
@@ -504,8 +503,8 @@ return (
           isVectorGenerated={parameterDetails?.value?.isVectorGenerated || false}
           targetTaskId={selectedTaskNodeDetails?.data?.taskId}
           isEnabled={parameterDetails?.value?.isEnabled}
-          valueType = {parameterDetails?.value?.value_type}
-          isPublished = {isPublished}
+          valueType={parameterDetails?.value?.value_type}
+          isPublished={isPublished}
         />
       )}
       <EditDataBindingPopup
