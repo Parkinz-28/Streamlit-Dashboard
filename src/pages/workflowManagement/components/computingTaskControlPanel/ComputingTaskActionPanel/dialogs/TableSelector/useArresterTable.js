@@ -200,7 +200,6 @@ const useArresterTable = (props) => {
       dispatch(setToggleTableArresterWindow(false));
       dispatch(setIsDirtyArresterTable(false));
       dispatch(setControlPanelDirty(true));
-      dispatch(setControlPanelStatus(true));
       props.handleArresterTableDialogPopup();
     }
   };
