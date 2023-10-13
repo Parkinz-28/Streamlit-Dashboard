@@ -540,7 +540,6 @@ const useComputingTaskControlPanel = (props) => {
     });
     setRequiredVariableDetails({...requiredDetails})
     setShowFormulaDialog(true)
-    workSpaceSliceInfo?.saveEdgesInStorage()
   }
   return {
     boundValue,

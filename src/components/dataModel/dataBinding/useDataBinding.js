@@ -282,6 +282,8 @@ const useDataBinding = (props) => {
             }
             let result = [];
             if (props?.parameterSelectionRule) {
+              const filteredData = data.filter((d) => d.disp_name === props.title);
+              setOutput(filteredData);
               result = showFilteredObjectList(data, props.title);
             } else {
               result = data.map((d, index) => {
@@ -324,14 +326,15 @@ const useDataBinding = (props) => {
               const editParamValue = `${aliasesData?.path?.split(".").pop()} (${sourceVal} ${!props.isMMT ? aliasesData?.sourceUnit : ""})`;
               const operatorValue = props?.bindingItemData?.value?.unit_conversion?.operator || "*";
               const aliasesPath = aliasesData.path;
+              const aliasesOrigin = aliasesData.origin;
               setSuggestionParamList(result.map((obj) => {
-                if (aliasesPath === obj?.path) {
+                if (aliasesPath === obj?.path && aliasesOrigin === obj?.type) {
                   return { ...obj, selected: true };
                 }
                 return obj;
               }));
-              const paramId = result.filter(obj => aliasesPath === obj?.path)[0].index;
-              const origin = result.filter(obj => aliasesPath === obj?.path)[0].type;
+              const paramId = result.filter(obj => aliasesPath === obj?.path && aliasesOrigin === obj?.type)[0].index;
+              const origin = result.filter(obj => aliasesPath === obj?.path && aliasesOrigin === obj?.type)[0].type;
               setParamId(paramId);
               setOrigin(origin);
               setParamValue(editParamValue);
