@@ -3,9 +3,9 @@ import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 
 import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
-import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE } from 'core/constants';
+import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE, RANGE_CHECK, modelKeys, VALUE } from 'core/constants';
 import { setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { isFloatNumber, isValidComplexNumber, getParsedValues } from "core/utilities/dataModelUtilities";
+import { isFloatNumber, isValidComplexNumber, getParsedValues, getRangeCheckError } from "core/utilities/dataModelUtilities";
 import { taskExecutionStatus } from "core/enums";
 
 const useVectorGenerator = (props) => {
@@ -233,6 +233,9 @@ const useVectorGenerator = (props) => {
         let formErrors = {};
         let parameterValuseErrors = {};
         Object.keys(vectorgeneratorSource).forEach((key, index) => {
+            let param = vectorgeneratorSource[key];
+            let rangeCheck = modelInput[param?.group][param?.parameter][VALUE]
+            [modelKeys.ValidationRules]?.filter((e) => e.type === RANGE_CHECK);
             let tempArray = [];
             let tempInvalidNumArray = [];
             const parameter = vectorgeneratorSource[key]?.values;
@@ -244,6 +247,14 @@ const useVectorGenerator = (props) => {
                     parameterValuseErrors[key] = tempArray;
                 }
                 else {
+                    if(rangeCheck && rangeCheck.length > 0) {
+                        let errors = getRangeCheckError(parameter[i],rangeCheck[0]);
+                        if(errors?.length){
+                            formErrors[key] = errors;
+                            tempInvalidNumArray.push(i);
+                            parameterValuseErrors[key] = tempInvalidNumArray;
+                        }
+                    }
                     /**
                      * if condition for checking MCT to should be removed in future and handled in datamodel
                      * Bug ids #28117 & #28134

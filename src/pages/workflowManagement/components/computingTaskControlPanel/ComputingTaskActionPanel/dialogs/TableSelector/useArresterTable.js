@@ -196,10 +196,9 @@ const useArresterTable = (props) => {
     if (Object.keys(selectedArresterTableRecord).length > 0) {
       dispatch(setInitialGeneralData({ general_inputs: arrestInputJSON, sipl_and_lipl_inputs: siplandliplinputs, currentSharingParam, selectedArresterTableRecord, inputMetaData: tempInputMetaData}));
       dispatch(addArresterTableRecord());
-      dispatch(updateArresterTableData({selectedRecord:selectedArresterTableRecord,general_inputs:arrestInputJSON, sipl_and_lipl_inputs:siplandliplinputs, inputMetaData: tempInputMetaData}));
+      dispatch(updateArresterTableData({selectedRecord:selectedArresterTableRecord,general_inputs:arrestInputJSON, sipl_and_lipl_inputs:siplandliplinputs, inputMetaData: tempInputMetaData, isDirty:isDirtyArresterTable}));
       dispatch(setToggleTableArresterWindow(false));
       dispatch(setIsDirtyArresterTable(false));
-      dispatch(setControlPanelDirty(true));
       props.handleArresterTableDialogPopup();
     }
   };
@@ -215,7 +214,6 @@ const useArresterTable = (props) => {
   };
   //this function is to close the confirmation pop up when OK button is clicked
   const onConfirmationClick = () => {
-    dispatch(setControlPanelDirty(false));
     dispatch(resetGeneralData());
     dispatch(setIsDirtyArresterTable(false));
     dispatch(setToggleTableArresterWindow(false));

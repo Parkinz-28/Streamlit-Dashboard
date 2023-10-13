@@ -461,3 +461,4 @@ export const HIDDEN_TEXT = "hidden";
 export const CONTENT_TYPE = "application/octet-stream";
 export const Arrester_Table_First_Step = "first";
 export const Arrester_Table_Second_Step = "second";
+export const RANGE_CHECK = "RangeCheck";
