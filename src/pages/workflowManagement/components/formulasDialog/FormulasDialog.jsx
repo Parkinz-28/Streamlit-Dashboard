@@ -339,7 +339,11 @@ const FormulasDialog = (props) => {
                       value={e.name}
                       onChange={(e, val) => updateVariableName(val, index)}
                       className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
-                      onBlur={(e, val) => variableNameOnBlurHandler(val, index)}
+                      onBlur={(e, val) => {
+                        if (props.currentNodeStatus !== taskExecutionStatus.Success) {
+                          variableNameOnBlurHandler(val, index)
+                        }
+                      }}
                       style={{
                         borderColor: e.errors
                           ? theme.hv.palette.accent.acce3
@@ -460,26 +464,22 @@ const FormulasDialog = (props) => {
                     }
                   >
                     <div>
-                      <HvInput
-                        id="formula-binded-value"
-                        className={`${appStyles.inputDefaultStyle} ${classes.variableValueBoxStyles}`}
-                        value={e.value}
-                        disabled={e.errors}
-                        onChange={(e) => {
-                          updateVariableVal(e.target.value, index);
-                        }}
-                        onBlur={(e) => {
-                          const parseValue = getParsedValues(e.target.value);
-                          updateVariableVal(parseValue, index);
-                        }}
-                        disableClear
-                        readOnly={
-                          props.isProjectArchived ||
-                          props.currentNodeStatus ===
-                          taskExecutionStatus.Success ||
-                          props.currentNodeStatus === taskExecutionStatus.Failed
-                        }
-                      ></HvInput>
+                        <HvInput
+                          id="formula-binded-value"
+                          className={`${appStyles.inputDefaultStyle} ${classes.variableValueBoxStyles}`}
+                          value={e.value}
+                          disabled={e.errors}
+                          onChange={(e) => {
+                            updateVariableVal(e.target.value, index);
+                          }}
+                          disableClear
+                          readOnly={
+                            props.isProjectArchived ||
+                            props.currentNodeStatus ===
+                            taskExecutionStatus.Success ||
+                            props.currentNodeStatus === taskExecutionStatus.Failed
+                          }
+                        ></HvInput>
                     </div>
                   </HvTooltip>
                 )}
@@ -542,8 +542,10 @@ const FormulasDialog = (props) => {
                     expressionNameOnChangeHandler(name, key)
                   }
                   onBlur={(e) => {
-                    const parseValue = getParsedValues(e.target.value);
-                    expressionNameOnChangeHandler(parseValue, key);
+                    if (data[key]?.value === null && props.currentNodeStatus !== taskExecutionStatus.Success) {
+                      const parseValue = getParsedValues(e.target.value);
+                      expressionNameOnChangeHandler(parseValue, key);
+                    }
                   }}
                   suggestionListCallback={(val) =>
                     expressionSuggestion(val, key)

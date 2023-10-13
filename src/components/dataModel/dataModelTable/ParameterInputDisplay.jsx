@@ -248,21 +248,27 @@ function ParameterInputDisplay(props) {
                         isexcutionSuccessorFailed || selectedTaskNodeDetails?.type === INTEGRATOR[0]) && !props.aggregatorPanel
                     }
                     onBlur={(e) => {
-                      if (selectedTaskNodeDetails?.type !== INTEGRATOR[0]) {
-                        if (parameterDetails?.value?.value_type === COMPLEX) {
-                          e.target.value = e.target.value.replaceAll(' ', '')
-                          setTempText(e.target.value);
+                      if (props.aggregatorPanel) {
+                        if (e.target.value !== '') {
+                          return false;
                         }
-                        const parsedValue = getParsedValues(e.target.value);
-                        dispatch(
-                          updateControlPanelValues({
-                            groupKey: props.groupKey,
-                            parameterKey: props.parameterKey,
-                            valueKey: "value",
-                            updateKey: "value",
-                            value: parsedValue,
-                          })
-                        );
+                      } else {
+                        if (selectedTaskNodeDetails?.type !== INTEGRATOR[0]) {
+                          if (parameterDetails?.value?.value_type === COMPLEX) {
+                            e.target.value = e.target.value.replaceAll(' ', '')
+                            setTempText(e.target.value);
+                          }
+                          const parsedValue = getParsedValues(e.target.value);
+                          dispatch(
+                            updateControlPanelValues({
+                              groupKey: props.groupKey,
+                              parameterKey: props.parameterKey,
+                              valueKey: "value",
+                              updateKey: "value",
+                              value: parsedValue,
+                            })
+                          );
+                        }
                       }
                     }}
                     endAdornment={
