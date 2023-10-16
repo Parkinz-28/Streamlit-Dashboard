@@ -142,8 +142,10 @@ const useDataBinding = (props) => {
   const showFilteredObjectList = (outputData, title) => {
     if (title.startsWith(LIPL) || title.startsWith(SIPL)) {
       let searchingKey = `output_${title.split("_").shift()}`
+      const filteredData = outputData.filter((d) => d.key_name === searchingKey);
+      setOutput(filteredData);
       return outputData
-        .filter((data) => data.disp_name === searchingKey)
+        .filter((data) => data.key_name === searchingKey)
         .map((data, index) => ({
           label: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${data.guiunit ? data.guiunit : ""
             })`,
@@ -155,6 +157,8 @@ const useDataBinding = (props) => {
           path: data.path
         }));
     } else {
+      const filteredData = outputData.filter((d) => d.disp_name === title);
+      setOutput(filteredData);
       return outputData.filter((data) => data.disp_name === title)
         .map((data, index) => ({
           label: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${data.guiunit ? data.guiunit : ""
@@ -282,8 +286,6 @@ const useDataBinding = (props) => {
             }
             let result = [];
             if (props?.parameterSelectionRule) {
-              const filteredData = data.filter((d) => d.disp_name === props.title);
-              setOutput(filteredData);
               result = showFilteredObjectList(data, props.title);
             } else {
               result = data.map((d, index) => {
@@ -311,7 +313,7 @@ const useDataBinding = (props) => {
               if (props?.formulaBinding) {
                 aliasesData = getAliasesDataWithAlias(props?.bindingItemData?.value?.value, props.aliasesData);
               } else {
-                aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props?.isVector ? props.aliasesData : inputMetaDataDetails);
+                aliasesData = getAliasesData(props?.bindingItemData?.value?.value, props?.isVector || props.isFirstTableSelector ? props.aliasesData : inputMetaDataDetails);
               }
               let sourceVal;
               if (aliasesData?.sourceValue === "" || aliasesData?.sourceValue === null) {

@@ -573,12 +573,13 @@ const useFormulasDialog = (props) => {
   };
 
   const filteringRequiredNodes = (name) => {
-    setIsFormulaBinding(true);
     if (name.trim().startsWith(LIPL) || name.trim().startsWith(SIPL)) {
+      setIsFormulaBinding(true);
       let key = name.split(UNDER_SCORE).pop();
       let outputArray = availableNodesForBinding.filter((e) => (e?.data?.taskName?.trim().startsWith(`${key} ${ARRESTER}`)));
       return outputArray
     } else {
+      setIsFormulaBinding(true);
       if (COMMON_CREEPAGE_PARAMETERS.includes(name.trim())) {
         let outputArray = availableNodesForBinding.filter((e) => (e?.data?.taskName === MCP_CREEPAGE_SYMMETRICAL || e?.data?.taskName === MCP_CREEPAGE_ASYMMETRICAL));
         return outputArray

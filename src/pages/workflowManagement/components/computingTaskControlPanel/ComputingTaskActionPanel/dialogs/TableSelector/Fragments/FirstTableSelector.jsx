@@ -381,6 +381,8 @@ const FirstTableSelector = (props) => {
           taskLabel={selectedTaskNodeDetails?.data?.label}
           targetTaskId={selectedTaskNodeDetails?.data.taskId}
           boundDataCallBack={boundDataCallBack}
+          aliasesData={tempInputMetaData}
+          isFirstTableSelector={true}
         />
       )}
       <EditDataBindingPopup
