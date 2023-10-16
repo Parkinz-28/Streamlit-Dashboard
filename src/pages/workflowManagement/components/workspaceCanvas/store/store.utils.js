@@ -5,45 +5,47 @@ import { convertVectorArrayToString, hasAnEntry } from 'core/utilities/misc';
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 
 export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,selectedNode) => {
-    let hasAnyError = false;
-    let isVectorSizeErrorFound = false;
-    const isAggregator = selectedNode.nodeDetails.data.taskType.toString() === AGGREGATOR[1];
-    resetRowsandColumns();
-    for (const key in NodeObj) {
-        if (NodeObj[key]?.type === modelKeys.Group) {
-            const groupObj = NodeObj[key];
-            for (const pkey in groupObj) {
-                const paramObj = groupObj[pkey];
-                if (paramObj?.type === modelKeys.Parameter) {
-                    for (const paramkey in paramObj) {
-                        if (typeof paramObj[paramkey] === OBJECT && !Array.isArray(paramObj[paramkey])) {
-                            if (
-                                paramObj[paramkey]?.isEnabled &&
-                                paramObj[paramkey].hasOwnProperty(modelKeys.ValidationRules)
-                            ) {
-                                const validatableObj = { ...paramObj[paramkey] };
-                                if (validatableObj?.isBinding) {
-                                    validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, 'sourceValue')
-                                }
-                                if (validatableObj?.isFormulaGenerated){
-                                    validatableObj.value = parseInt(selectedNode?.InputMetadata?.formulas[pkey]?.value)
-                                }
-                                let errors = getValidationRuleErrors(
-                                    validatableObj,
-                                    isVectorValidationRequired,
-                                    isAggregator
-                                );
-                                // handling vector size validation.
-                                if (isVectorValidationRequired && !isVectorSizeErrorFound) {
-                                    isVectorSizeErrorFound = validateVectorSizeValidaion(paramObj[paramkey])
-                                }
-                                if (errors?.length) {
-                                    paramObj[modelKeys.Errors] = [...errors];
-                                    if (!hasAnyError) {
-                                        hasAnyError = true;
+    if(selectedNode?.nodeDetails){
+        let hasAnyError = false;
+        let isVectorSizeErrorFound = false;
+        const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
+        resetRowsandColumns();
+        for (const key in NodeObj) {
+            if (NodeObj[key]?.type === modelKeys.Group) {
+                const groupObj = NodeObj[key];
+                for (const pkey in groupObj) {
+                    const paramObj = groupObj[pkey];
+                    if (paramObj?.type === modelKeys.Parameter) {
+                        for (const paramkey in paramObj) {
+                            if (typeof paramObj[paramkey] === OBJECT && !Array.isArray(paramObj[paramkey])) {
+                                if (
+                                    paramObj[paramkey]?.isEnabled &&
+                                    paramObj[paramkey].hasOwnProperty(modelKeys.ValidationRules)
+                                ) {
+                                    const validatableObj = { ...paramObj[paramkey] };
+                                    if (validatableObj?.isBinding) {
+                                        validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, 'sourceValue')
                                     }
-                                } else {
-                                    delete paramObj[modelKeys.Errors];
+                                    if (validatableObj?.isFormulaGenerated){
+                                        validatableObj.value = parseInt(selectedNode?.InputMetadata?.formulas[pkey]?.value)
+                                    }
+                                    let errors = getValidationRuleErrors(
+                                        validatableObj,
+                                        isVectorValidationRequired,
+                                        isAggregator
+                                    );
+                                    // handling vector size validation.
+                                    if (isVectorValidationRequired && !isVectorSizeErrorFound) {
+                                        isVectorSizeErrorFound = validateVectorSizeValidaion(paramObj[paramkey])
+                                    }
+                                    if (errors?.length) {
+                                        paramObj[modelKeys.Errors] = [...errors];
+                                        if (!hasAnyError) {
+                                            hasAnyError = true;
+                                        }
+                                    } else {
+                                        delete paramObj[modelKeys.Errors];
+                                    }
                                 }
                             }
                         }
@@ -51,13 +53,13 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,sel
                 }
             }
         }
+    
+        if (isVectorSizeErrorFound) {
+            updateVectorSizeValidationError(NodeObj);
+            return true;
+        }
+        return hasAnyError;   
     }
-
-    if (isVectorSizeErrorFound) {
-        updateVectorSizeValidationError(NodeObj);
-        return true;
-    }
-    return hasAnyError;
 };
 
 export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selectedNode) => {
@@ -234,7 +236,8 @@ export const updateVectorSizeValidationError = (InputGroups) => {
 }
 
 export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) => {
-    const isAggregator = selectedNode.nodeDetails.data.taskType.toString() === AGGREGATOR[1];
+    if(selectedNode?.nodeDetails){
+        const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
     const hasAnyDimensionErrors =
         paramObject?.hasOwnProperty(modelKeys.Errors) &&
         paramObject[modelKeys.Errors].includes(
@@ -266,5 +269,6 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) 
         ) {
             selectedNode.Input.isInputsHasAnyValidationErrors = false;
         }
+    }
     }
 }
