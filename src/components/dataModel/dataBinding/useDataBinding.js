@@ -466,6 +466,9 @@ const useDataBinding = (props) => {
     if (workSpaceSliceInfo?.handleEdgesOnEdit) {
       workSpaceSliceInfo?.handleEdgesOnEdit()
     }
+    if (props?.formulaBinding) {
+      props.setIsFormulaBinding(false);
+    }
     props.setOpenDataBindingDialog(false);
     props.setUnitValue([]);
     props.setBindingItemData({});
