@@ -579,14 +579,16 @@ const useFormulasDialog = (props) => {
       let outputArray = availableNodesForBinding.filter((e) => (e?.data?.taskName?.trim().startsWith(`${key} ${ARRESTER}`)));
       return outputArray
     } else {
-      setIsFormulaBinding(true);
       if (COMMON_CREEPAGE_PARAMETERS.includes(name.trim())) {
+        setIsFormulaBinding(true);
         let outputArray = availableNodesForBinding.filter((e) => (e?.data?.taskName === MCP_CREEPAGE_SYMMETRICAL || e?.data?.taskName === MCP_CREEPAGE_ASYMMETRICAL));
         return outputArray
       } else if (MCP_SYMMETRICAL_PARAMETERS.includes(name.trim())) {
+        setIsFormulaBinding(true);
         let outputArray = availableNodesForBinding.filter((e) => (e?.data?.taskName === MCP_CREEPAGE_SYMMETRICAL));
         return outputArray
       } else if (MCP_ASYMMETRICAL_PARAMETERS.includes(name.trim())) {
+        setIsFormulaBinding(true);
         let outputArray = availableNodesForBinding.filter((e) => (e?.data?.taskName === MCP_CREEPAGE_ASYMMETRICAL));
         return outputArray
       }
@@ -633,11 +635,11 @@ const useFormulasDialog = (props) => {
       "",
       origin
     )
-    setIsFormulaBinding(false);
     const index = formulaVariables.findIndex((e) => e.order === selectedOrder);
     dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
     dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData}))
     setUnitValue([]);
+    setIsFormulaBinding(false);
     setOpenDataBindingPopup(false);
     props.setIsDirty(true);
     dispatch(resetSiplLiplValues());
@@ -947,7 +949,8 @@ const useFormulasDialog = (props) => {
     setShowExpanded,
     aliasesData,
     workSpaceId,
-    selectedTaskNodeDetails
+    selectedTaskNodeDetails,
+    setIsFormulaBinding
   };
 };
 

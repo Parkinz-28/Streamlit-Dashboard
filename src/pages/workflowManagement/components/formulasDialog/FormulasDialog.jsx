@@ -99,7 +99,8 @@ const FormulasDialog = (props) => {
     setShowExpanded,
     aliasesData,
     workSpaceId,
-    selectedTaskNodeDetails
+    selectedTaskNodeDetails,
+    setIsFormulaBinding
   } = useFormulasDialog(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -784,6 +785,7 @@ const FormulasDialog = (props) => {
           formulaBinding={true}
           targetTaskId={selectedTaskNodeDetails?.data.taskId}
           aliasesData={aliasesData}
+          setIsFormulaBinding={setIsFormulaBinding}
         />
       )}
       <EditDataBindingPopup

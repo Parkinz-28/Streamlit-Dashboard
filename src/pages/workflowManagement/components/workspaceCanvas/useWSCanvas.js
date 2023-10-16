@@ -865,7 +865,6 @@ const useWSCanvas = (props) => {
         if (openIntregtorDrawer === false) {
             setOpenIntregtorDrawer(true);
             setSelectedInegratorBtnData(data);
-            unSelectAllNodes();
             setOpenDrawer(false);
             setPanel(false);
             setClicked((prevState) => ({
@@ -875,6 +874,7 @@ const useWSCanvas = (props) => {
             setSearchParams({ expand: data?.label.toLowerCase() });
         } else {
             setOpenIntregtorDrawer(false);
+            unSelectAllNodes();
             setSearchParams({});
         }
     };
