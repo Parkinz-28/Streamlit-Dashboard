@@ -14,7 +14,7 @@ import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "core/services/
 import { cleanInput } from "core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { resetCalculationTrigger, setNodeExecutionStatus} from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { resetCalculationTrigger, setNodeExecutionStatus, setControlPanelDirty } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useCalculateButton = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -128,6 +128,7 @@ const useCalculateButton = (props) => {
       setCalculateFailedState();
     });
     props.setIsDirty(false);
+    dispatch(setControlPanelDirty(false));
   });
 
   const handleCancelCalculate = () => {
