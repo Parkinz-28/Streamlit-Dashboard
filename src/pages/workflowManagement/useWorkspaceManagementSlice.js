@@ -35,13 +35,14 @@ const initialState = {
   overRideFlag: false,
   versionClick: false,
   versionClose: false,
-  handleSaveFunc:null,
+  handleSaveFunc: null,
   studyStatus: "",
-  saveEdgesInStorage:null,
-  getEdgesFromStorage:null,
-  copiedNodeCurrentStatus:"",
-  isCurrentVersionPublished:false,
-  isAggregatorPanelOpen: false
+  saveEdgesInStorage: null,
+  getEdgesFromStorage: null,
+  copiedNodeCurrentStatus: "",
+  isCurrentVersionPublished: false,
+  isAggregatorPanelOpen: false,
+  homeButtonClicked: false
 };
 
 export const workspaceManagementSlice = createSlice({
@@ -83,7 +84,7 @@ export const workspaceManagementSlice = createSlice({
     },
     setAllVersions: (state, action) => {
       state.allVersions = action.payload;
-      const versionRecord = action.payload.find((version) => 
+      const versionRecord = action.payload.find((version) =>
         (version?.version_num === state.majorVersion));
       state.isCurrentVersionPublished = versionRecord?.current_status === CURRENT || versionRecord?.current_status === OUTDATED;
     },
@@ -147,13 +148,16 @@ export const workspaceManagementSlice = createSlice({
     setCopiedNodeCurrentStatus: (state, action) => {
       state.copiedNodeCurrentStatus = action.payload;
     },
-    removeDeletedVersion: (state,action) => {
+    removeDeletedVersion: (state, action) => {
       const filteredList = state.allVersions.filter((versionItem) => versionItem.version_num !== state.majorVersion);
       state.majorVersion = filteredList[0]?.version_num;
       state.isWorkSpaceSavedOrNot = true;
     },
-    setIsAggregatorPanelOpen : (state,action) => {
+    setIsAggregatorPanelOpen: (state, action) => {
       state.isAggregatorPanelOpen = action.payload
+    },
+    setHomeButtonClicked: (state, action) => {
+      state.homeButtonClicked = action.payload
     }
   },
 });
@@ -193,7 +197,8 @@ export const {
   getEdgesFromStorage,
   setCopiedNodeCurrentStatus,
   removeDeletedVersion,
-  setIsAggregatorPanelOpen
+  setIsAggregatorPanelOpen,
+  setHomeButtonClicked
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

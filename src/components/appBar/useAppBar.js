@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 
 import ROUTECONTANT from "core/routeConstants";
 import { handleLogout } from "core/services/authService/authService";
-import { setProjectIconClick, setAllVersions } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { setProjectIconClick, setAllVersions, setHomeButtonClicked } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "core/services/dataService/workSpace/queries";
 import { EVENTS, SESSION_EXPIRY_DURATION } from "core/constants";
 import { workspaceStageType } from "core/enums";
@@ -70,6 +70,7 @@ const useAppBar = () => {
   const onHome = () => {
     setProjectNav(true);
     dispatch(setProjectIconClick(true));
+    dispatch(setHomeButtonClicked(true));
     if (workSpaceSliceInfo.majorVersion.length !== 0 || workSpaceSliceInfo.majorVersion.length !== undefined) {
       dispatch(displayTemplates(false));
     }

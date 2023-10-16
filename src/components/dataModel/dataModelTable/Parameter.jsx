@@ -19,7 +19,8 @@ import {
   INTEGRATOR,
   MCP_CREEPAGE_GROUP_ID,
   MMT_TASKID,
-  OBJECT
+  OBJECT,
+  MAX_CHAR_CTRL_PANAL_INPUT
 } from "core/constants";
 import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -51,7 +52,7 @@ function Parameter(props) {
   const parameterDetails = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode.Input.Input_jsonb[groupKey][
-        parameterKey
+      parameterKey
       ]
   );
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
@@ -98,8 +99,8 @@ function Parameter(props) {
 
   const readOnly =
     nodeStatus === taskExecutionStatus.Success ||
-    nodeStatus === taskExecutionStatus.Failed||
-    selectedTaskNodeDetails?.type===INTEGRATOR[0]
+    nodeStatus === taskExecutionStatus.Failed ||
+    selectedTaskNodeDetails?.type === INTEGRATOR[0]
     ;
   const currentExecutingStatus =
     nodeStatus === taskExecutionStatus.Initiated ||
@@ -111,270 +112,285 @@ function Parameter(props) {
   const isexcutionSuccessorFailed = nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed;
   return (
     <HvGrid
-        item
-        md={12}
-        lg={12}
-        xl={12}
-        className={`${styling.rightBase}
-        ${selectedTaskNodeDetails?.type===INTEGRATOR[0] || selectedTaskNodeDetails?.type===AGGREGATOR[0] || props.aggregatorPanel
-              ? styling.rightBaseAggInt
-              : styling.rightBase
-            }`}
-        data-error={
-          parameterDetails?.errors && parameterDetails?.errors?.length > 0
-            ? true
-            : false
-        }
-      >
-        <div
-         className={
-          selectedTaskNodeDetails?.type===AGGREGATOR[0] || props.aggregatorPanel
+      item
+      md={12}
+      lg={12}
+      xl={12}
+      className={`${styling.rightBase}
+        ${selectedTaskNodeDetails?.type === INTEGRATOR[0] || selectedTaskNodeDetails?.type === AGGREGATOR[0] || props.aggregatorPanel
+          ? styling.rightBaseAggInt
+          : styling.rightBase
+        }`}
+      data-error={
+        parameterDetails?.errors && parameterDetails?.errors?.length > 0
+          ? true
+          : false
+      }
+    >
+      <div
+        className={
+          selectedTaskNodeDetails?.type === AGGREGATOR[0] || props.aggregatorPanel
             ? styling.parameterDisplayNameAggre
-            :selectedTaskNodeDetails?.type===INTEGRATOR[0]
+            : selectedTaskNodeDetails?.type === INTEGRATOR[0]
               ? styling.parameterDisplaNameInt
               : styling.parameterDisplayName
         }
+      >
+        <HvTooltip
+          title={<HvTypography>{parameterDetails?.description}</HvTypography>}
+          placement="top-start"
         >
-          <HvTooltip
-            title={<HvTypography>{parameterDetails?.description}</HvTypography>}
-            placement="top-start"
-          >
-            <HvTypography
-              id={parameterDetails?.displayName}
+          <HvTypography
+            id={parameterDetails?.displayName}
 
-            >
-              {parameterDetails?.displayName}
-            </HvTypography>
-          </HvTooltip>
-        </div>
-        {parameterDetails[checkBoxDisplay]?.ui_type === "Checkbox" && (
-          <div
+          >
+            {parameterDetails?.displayName}
+          </HvTypography>
+        </HvTooltip>
+      </div>
+      {parameterDetails[checkBoxDisplay]?.ui_type === "Checkbox" && (
+        <div
           className={`${!Object.keys(parameterDetails).includes("guiunit") &&
-          !Object.keys(parameterDetails).includes("value")
-          ? styling.checkBox
-          : styling.checkBoxProperty
-          } ${selectedTaskNodeDetails?.type===AGGREGATOR[0] || selectedTaskNodeDetails?.type===INTEGRATOR[0] || props.aggregatorPanel
-            ? styling.checkBoxAggInt
-            : ""
-          }`}
-          >
-            <CheckBoxControl
-              groupKey={groupKey}
-              parameterKey={parameterKey}
-              checkBoxDisplay={checkBoxDisplay}
-              defaultValue={parameterDetails[checkBoxDisplay]?.value}
-              currentExecutingStatus={currentExecutingStatus}
-              readOnly={(readOnly && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || isPreliminaryApproved}
-            ></CheckBoxControl>
-          </div>
-        )}
-        {datDisplay ? (
-          <div
-            className={
-              !("guiunit" in parameterDetails) && !("value" in parameterDetails)
-                ? styling.singleDropDown
-                : styling.dropdownProperty
-            }
-          >
-            <DropDownControl
-              groupKey={groupKey}
-              parameterKey={parameterKey}
-              valueKey={datDisplay}
-              selectedDropDownValue={parameterDetails[datDisplay]?.value}
-              dropDownOptions={parameterDetails[datDisplay]?.options}
-              readOnly={readOnly}
-              currentExecutingStatus={currentExecutingStatus}
-              isEnabled={!parameterDetails[datDisplay]?.isEnabled || isPreliminaryApproved}
-            />
-          </div>
-        ) : (
-          parameterDetails[parameterKey] &&
-          parameterDetails[parameterKey]?.ui_type === "Dropdown" &&
-          (groupKey !== "general_inputs" &&
+            !Object.keys(parameterDetails).includes("value")
+            ? styling.checkBox
+            : styling.checkBoxProperty
+            } ${selectedTaskNodeDetails?.type === AGGREGATOR[0] || selectedTaskNodeDetails?.type === INTEGRATOR[0] || props.aggregatorPanel
+              ? styling.checkBoxAggInt
+              : ""
+            }`}
+        >
+          <CheckBoxControl
+            groupKey={groupKey}
+            parameterKey={parameterKey}
+            checkBoxDisplay={checkBoxDisplay}
+            defaultValue={parameterDetails[checkBoxDisplay]?.value}
+            currentExecutingStatus={currentExecutingStatus}
+            readOnly={(readOnly && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || isPreliminaryApproved}
+          ></CheckBoxControl>
+        </div>
+      )}
+      {datDisplay ? (
+        <div
+          className={
+            !("guiunit" in parameterDetails) && !("value" in parameterDetails)
+              ? styling.singleDropDown
+              : styling.dropdownProperty
+          }
+        >
+          <DropDownControl
+            groupKey={groupKey}
+            parameterKey={parameterKey}
+            valueKey={datDisplay}
+            selectedDropDownValue={parameterDetails[datDisplay]?.value}
+            dropDownOptions={parameterDetails[datDisplay]?.options}
+            readOnly={readOnly}
+            currentExecutingStatus={currentExecutingStatus}
+            isEnabled={!parameterDetails[datDisplay]?.isEnabled || isPreliminaryApproved}
+          />
+        </div>
+      ) : (
+        parameterDetails[parameterKey] &&
+        parameterDetails[parameterKey]?.ui_type === "Dropdown" &&
+        (groupKey !== "general_inputs" &&
           !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) &&
           parameterDetails?.valueKey !== CONFIG_TYPE &&
           !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId) ? (
-            <></>
-          ) : (
-            <ArresterTextboxDisplay groupKey = {groupKey} parameterKey = {parameterKey} parameterDetails={parameterDetails} isEnabled = {currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed}/>
-          ))
-        )}
-        {parameterDetails?.value?.ui_type === "Textbox" && <ParameterInputDisplay
-          groupKey={groupKey}
-          parameterKey={parameterKey}
-          defaultValue={InputValue}
-          nodeStatus={nodeStatus}
-          aggregatorPanel={props.aggregatorPanel}
-          displayFormulaDialogWindow={props.displayFormulaDialogWindow}
-          executionStatus={props.executionStatus}
-        />}
-        {"guiunit" in parameterDetails && "value" in parameterDetails ? (
-          <div>
-            {false ? (
-              <div
-                className={`${styling.textboxUnit} ${
-                  isIntregrator ? styling.textboxUnitAgg : ""
+          <></>
+        ) : (
+          <ArresterTextboxDisplay groupKey={groupKey} parameterKey={parameterKey} parameterDetails={parameterDetails} isEnabled={currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed} />
+        ))
+      )}
+      {parameterDetails?.value?.ui_type === "Textbox" && <ParameterInputDisplay
+        groupKey={groupKey}
+        parameterKey={parameterKey}
+        defaultValue={InputValue}
+        nodeStatus={nodeStatus}
+        aggregatorPanel={props.aggregatorPanel}
+        displayFormulaDialogWindow={props.displayFormulaDialogWindow}
+        executionStatus={props.executionStatus}
+      />}
+      {"guiunit" in parameterDetails && "value" in parameterDetails ? (
+        <div>
+          {false ? (
+            <div
+              className={`${styling.textboxUnit} ${isIntregrator ? styling.textboxUnitAgg : ""
                 }`}
-              >
-                {!outputToggle ? (
-                  <HvTooltip
-                    title={
-                      <HvTypography>
-                        {parameterDetails?.guiunit?.value}
-                      </HvTypography>
-                    }
-                  >
-                    <HvTypography
-                      id={parameterKey + "-guiunit"}
-                      className={styling.outputArea}
-                      nowrap={"true"}
-                    >
+            >
+              {!outputToggle ? (
+                <HvTooltip
+                  title={
+                    <HvTypography>
                       {parameterDetails?.guiunit?.value}
                     </HvTypography>
-                  </HvTooltip>
-                ) : (
+                  }
+                >
                   <HvTypography
+                    id={parameterKey + "-guiunit"}
                     className={styling.outputArea}
-                    variant="disabledText"
                     nowrap={"true"}
                   >
                     {parameterDetails?.guiunit?.value}
                   </HvTypography>
-                )}
-              </div>
-            ) : (
-              <div
+                </HvTooltip>
+              ) : (
+                <HvTypography
+                  className={styling.outputArea}
+                  variant="disabledText"
+                  nowrap={"true"}
+                >
+                  {parameterDetails?.guiunit?.value}
+                </HvTypography>
+              )}
+            </div>
+          ) : (
+            <div
               className={
-                `${selectedTaskNodeDetails?.type===AGGREGATOR[0] || props.aggregatorPanel
+                `${selectedTaskNodeDetails?.type === AGGREGATOR[0] || props.aggregatorPanel
                   ? styling.dropdownPropertyAggre
-                  :selectedTaskNodeDetails?.type===INTEGRATOR[0]
-                  ?styling.dropdownPropertyIntegrator
-                  :groupKey === t("GENERAL_INPUTS") &&
-                    AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
-                    ? styling.dropdownArresterProperty
-                    : styling.dropdownProperty} ${parameterDetails["guiunit"]?.options?.length < 2 ? styling.displayArrow : ""}`
+                  : selectedTaskNodeDetails?.type === INTEGRATOR[0]
+                    ? styling.dropdownPropertyIntegrator
+                    : groupKey === t("GENERAL_INPUTS") &&
+                      AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
+                      ? styling.dropdownArresterProperty
+                      : styling.dropdownProperty} ${parameterDetails["guiunit"]?.options?.length < 2 ? styling.displayArrow : ""}`
               }
-              >
-                <DropDownControl
-                  groupKey={groupKey}
-                  parameterKey={parameterKey}
-                  valueKey={"guiunit"}
-                  selectedDropDownValue={parameterDetails["guiunit"]?.value}
-                  dropDownOptions={parameterDetails["guiunit"]?.options}
-                  readOnly={(readOnly && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || parameterDetails["guiunit"]?.options?.length < 2}
-                  currentExecutingStatus={currentExecutingStatus}
-                  isEnabled={(!parameterDetails["guiunit"]?.isEnabled && !( groupKey === t("GENERAL_INPUTS") &&
-                  AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)) ) || isPreliminaryApproved}
-                  aggregatorPanel = {props.aggregatorPanel}
-                />
-              </div>
-            )}
-          </div>
-        ) : taskId !== MMT_TASKID ? (
-          <div
-            className={
-              selectedTaskNodeDetails?.type===AGGREGATOR[0] || props.aggregatorPanel
-                ? styling.emptyDropdownAggre
-                :  selectedTaskNodeDetails?.type===INTEGRATOR[0]
-                ? styling.emptyDropdownInt
-                : styling.emptyDropdown
-            }
-          ></div>
-        ) : (
-          ""
-        )}
-        {parameterDetails?.tolPctMax !== null &&
-          "tolPctMax" in parameterDetails && (
-            <div className={styling.inputPropertyMinMax}>
-              <HvInput
-                id={parameterKey + "-min"}
-                className={styling.inputMinBoxContainer}
-                value={parameterDetails?.tolPctMin?.value}
-                defaultValue={parameterDetails?.tolPctMin?.value}
-                disableClear={true}
-                placeholder={parameterDetails.tolPctMin.placeholder_text}
-                onChange={(e) => {
-                  dispatch(
-                    updateControlPanelValues({
-                      groupKey: groupKey,
-                      parameterKey: parameterKey,
-                      valueKey: "tolPctMin",
-                      updateKey: "value",
-                      value:  e?.target?.value.trim(),
-                    })
-                  );
-                }}
-                onBlur={(e) => {
-                  const parsedValue = getParsedValues(e.target.value)
-                  dispatch(
-                    updateControlPanelValues({
-                      groupKey: groupKey,
-                      parameterKey: parameterKey,
-                      valueKey: "tolPctMin",
-                      updateKey: "value",
-                      value:  parsedValue,
-                    })
-                  );
-                }}
-                endAdornment={
-                  <InputAdornment className={styling.percentageIcon}>
-                    %
-                  </InputAdornment>
-                }
-              />
-              <HvInput
-                id={parameterKey + "-max"}
-                className={styling.inputMaxBoxContainer}
-                value={parameterDetails?.tolPctMax?.value}
-                defaultValue={parameterDetails?.tolPctMax?.value}
-                disableClear={true}
-                placeholder={parameterDetails.tolPctMax.placeholder_text}
-                onChange={(e) => {
-                  dispatch(
-                    updateControlPanelValues({
-                      groupKey: groupKey,
-                      parameterKey: parameterKey,
-                      valueKey: "tolPctMax",
-                      updateKey: "value",
-                      value: e?.target?.value.trim(),
-                    })
-                  );
-                }}
-                onBlur={(e) => {
-                  const parsedValue = getParsedValues(e.target.value)
-                  dispatch(
-                    updateControlPanelValues({
-                      groupKey: groupKey,
-                      parameterKey: parameterKey,
-                      valueKey: "tolPctMax",
-                      updateKey: "value",
-                      value: parsedValue,
-                    })
-                  );
-                }}
-                endAdornment={
-                  <InputAdornment className={styling.percentageIcon}>
-                    %
-                  </InputAdornment>
-                }
+            >
+              <DropDownControl
+                groupKey={groupKey}
+                parameterKey={parameterKey}
+                valueKey={"guiunit"}
+                selectedDropDownValue={parameterDetails["guiunit"]?.value}
+                dropDownOptions={parameterDetails["guiunit"]?.options}
+                readOnly={(readOnly && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || parameterDetails["guiunit"]?.options?.length < 2}
+                currentExecutingStatus={currentExecutingStatus}
+                isEnabled={(!parameterDetails["guiunit"]?.isEnabled && !(groupKey === t("GENERAL_INPUTS") &&
+                  AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) || isPreliminaryApproved}
+                aggregatorPanel={props.aggregatorPanel}
               />
             </div>
           )}
-        { selectedTaskNodeDetails?.type!==INTEGRATOR[0] ?
-          <div
-            className={
-              selectedTaskNodeDetails?.type===AGGREGATOR[0] || props.aggregatorPanel ? styling.warningIconAggr : styling.warningIcon
-            }
-          >
-            {parameterDetails?.errors && parameterDetails?.errors?.length ? (
-              <HvTooltip title={getToolTip(parameterDetails?.errors)}>
+        </div>
+      ) : taskId !== MMT_TASKID ? (
+        <div
+          className={
+            selectedTaskNodeDetails?.type === AGGREGATOR[0] || props.aggregatorPanel
+              ? styling.emptyDropdownAggre
+              : selectedTaskNodeDetails?.type === INTEGRATOR[0]
+                ? styling.emptyDropdownInt
+                : styling.emptyDropdown
+          }
+        ></div>
+      ) : (
+        ""
+      )}
+      {parameterDetails?.tolPctMax !== null &&
+        "tolPctMax" in parameterDetails && (
+
+          <div className={styling.inputPropertyMinMax}>
+            <HvTooltip
+              title={parameterDetails?.tolPctMin?.value.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
+                <HvTypography>{parameterDetails?.tolPctMin?.value}</HvTypography> : ""}
+            >
+              <div>
+                <HvInput
+                  id={parameterKey + "-min"}
+                  className={styling.inputMinBoxContainer}
+                  value={parameterDetails?.tolPctMin?.value}
+                  defaultValue={parameterDetails?.tolPctMin?.value}
+                  disableClear={true}
+                  placeholder={parameterDetails.tolPctMin.placeholder_text}
+                  onChange={(e) => {
+                    dispatch(
+                      updateControlPanelValues({
+                        groupKey: groupKey,
+                        parameterKey: parameterKey,
+                        valueKey: "tolPctMin",
+                        updateKey: "value",
+                        value: e?.target?.value.trim(),
+                      })
+                    );
+                  }}
+                  onBlur={(e) => {
+                    const parsedValue = getParsedValues(e.target.value)
+                    dispatch(
+                      updateControlPanelValues({
+                        groupKey: groupKey,
+                        parameterKey: parameterKey,
+                        valueKey: "tolPctMin",
+                        updateKey: "value",
+                        value: parsedValue,
+                      })
+                    );
+                  }}
+                  endAdornment={
+                    <InputAdornment className={styling.percentageIcon}>
+                      %
+                    </InputAdornment>
+                  }
+                />
+              </div>
+            </HvTooltip>
+            <HvTooltip
+              title={parameterDetails?.tolPctMax?.value.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
+                <HvTypography>{parameterDetails?.tolPctMax?.value}</HvTypography> : ""}
+            >
+              <div>
+                <HvInput
+                  id={parameterKey + "-max"}
+                  className={styling.inputMaxBoxContainer}
+                  // value={parameterDetails?.tolPctMax?.value}
+                  defaultValue={parameterDetails?.tolPctMax?.value}
+                  disableClear={true}
+                  placeholder={parameterDetails.tolPctMax.placeholder_text}
+                  onChange={(e) => {
+                    dispatch(
+                      updateControlPanelValues({
+                        groupKey: groupKey,
+                        parameterKey: parameterKey,
+                        valueKey: "tolPctMax",
+                        updateKey: "value",
+                        value: e?.target?.value.trim(),
+                      })
+                    );
+                  }}
+                  onBlur={(e) => {
+                    const parsedValue = getParsedValues(e.target.value)
+                    dispatch(
+                      updateControlPanelValues({
+                        groupKey: groupKey,
+                        parameterKey: parameterKey,
+                        valueKey: "tolPctMax",
+                        updateKey: "value",
+                        value: parsedValue,
+                      })
+                    );
+                  }}
+                  endAdornment={
+                    <InputAdornment className={styling.percentageIcon}>
+                      %
+                    </InputAdornment>
+                  }
+                />
+              </div>
+            </HvTooltip>
+          </div>
+
+        )}
+      {selectedTaskNodeDetails?.type !== INTEGRATOR[0] ?
+        <div
+          className={
+            selectedTaskNodeDetails?.type === AGGREGATOR[0] || props.aggregatorPanel ? styling.warningIconAggr : styling.warningIcon
+          }
+        >
+          {parameterDetails?.errors && parameterDetails?.errors?.length ? (
+            <HvTooltip title={getToolTip(parameterDetails?.errors)}>
               <img src={ICONS.WARNINGTRIANGLE} />
             </HvTooltip>
-            ) : (
-              <div style={{ minWidth: 32 }}></div>
-            )}
-          </div>
-        :""}
+          ) : (
+            <div style={{ minWidth: 32 }}></div>
+          )}
+        </div>
+        : ""}
     </HvGrid>
   );
 }
