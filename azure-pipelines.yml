@@ -13,6 +13,11 @@ parameters:
   type: boolean
   default: false
 
+- name: deployAPI
+  displayName: Build & Deploy to API
+  type: boolean
+  default: false
+
 - name: deploySIT
   displayName: Build & Deploy to SIT
   type: boolean
@@ -241,7 +246,102 @@ stages:
               containerRegistryType: 'Azure Container Registry'
               azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
               azureContainerRegistry: '$(acrLoginServer)'
-              forceUpdate: false                
+              forceUpdate: false       
+
+  - stage: APIBuild
+    displayName: "Webapp API  Build"
+    variables: 
+     - group: hvdcgridstar-api
+    condition: |
+      eq(${{ parameters.deployAPI }}, true)
+      - job: Build
+        displayName: "Build"
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '16.x'
+            displayName: 'Install Node.js'  
+          - task: Npm@1
+            inputs:
+                command: 'install'
+            displayName: "npm install"
+          - task: replacetokens@5
+            inputs:
+              targetFiles: '**/*.env,**/nginx.conf'
+              encoding: 'auto'
+              tokenPattern: 'default'
+              writeBOM: true
+              actionOnMissing: 'warn'
+              keepToken: false
+              actionOnNoFiles: 'continue'
+              enableTransforms: false
+              enableRecursion: false
+              useLegacyPattern: false
+              enableTelemetry: false
+          - task: Npm@1
+            displayName: "npm run build"
+            inputs:
+              command: 'custom'
+              customCommand: 'run build'
+          
+          - task: Docker@0
+            displayName: 'Build an image'
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: '$(subscriptionName)'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
+              action: 'Build an image'
+              dockerFile: 'Dockerfile'
+              buildArguments: 'ACRREG=$(acrLoginServer)'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
+
+          - task: Docker@0
+            displayName: 'push an image'
+            condition: succeeded()
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: '$(subscriptionName)'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
+              action: 'Push an image'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
+            
+      - job: Deploy
+        dependsOn: Build
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
+        displayName: Deploy Job
+        steps:
+          - task: replacetokens@4
+            displayName: 'Replace values in yaml files'
+            inputs:
+              rootDirectory: '$(Pipeline.Workspace)/s/KubernetesManifest'
+              targetFiles: '**/*.yaml'
+              encoding: 'auto'
+              tokenPattern: 'azpipelines'
+              writeBOM: true
+              actionOnMissing: 'warn'
+              keepToken: false
+              actionOnNoFiles: 'continue'
+              enableTransforms: false
+              enableRecursion: false
+              useLegacyPattern: false
+              enableTelemetry: true
+    
+          - task: Kubernetes@1
+            displayName: 'Deploy on AKS'
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: '$(subscriptionName)'
+              azureResourceGroup: '$(rgName)'
+              kubernetesCluster: '$(clusterName)'
+              useClusterAdmin: true
+              command: 'apply'
+              useConfigurationFile: true
+              configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
+              secretType: 'dockerRegistry'
+              containerRegistryType: 'Azure Container Registry'
+              azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
+              azureContainerRegistry: '$(acrLoginServer)'
+              forceUpdate: false           
 
   - stage: SITBuild
     variables: 
