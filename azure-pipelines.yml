@@ -254,6 +254,7 @@ stages:
      - group: hvdcgridstar-api
     condition: |
       eq(${{ parameters.deployAPI }}, true)
+    jobs:
       - job: Build
         displayName: "Build"
         steps:
