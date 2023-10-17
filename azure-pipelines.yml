@@ -40,7 +40,7 @@ stages:
      - group: hvdcgridstar-dev
     displayName: "Webapp dev build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -116,7 +116,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.securityScan }}, true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
+        condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.securityScan }}, true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
         displayName: Deploy Job
         steps:
           - task: replacetokens@4
@@ -253,7 +253,7 @@ stages:
     variables: 
      - group: hvdcgridstar-api
     condition: |
-      eq(${{ parameters.deployAPI }}, true)
+      and(eq(${{ parameters.deployAPI }}, true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -308,7 +308,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        #condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
+        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
         displayName: Deploy Job
         steps:
           - task: Bash@3
@@ -317,7 +317,7 @@ stages:
               script: |
                 TagName='$(rgName)-$(Build.SourceVersion)'
                 echo "##vso[task.setvariable variable=TagName]$TagName"
-                
+
           - task: replacetokens@4
             displayName: 'Replace values in yaml files'
             inputs:
