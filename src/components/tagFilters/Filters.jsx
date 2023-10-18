@@ -88,10 +88,12 @@ function TagFilters(props) {
       outline: "none",
     },
     container: {
+      marginTop: 2,
       backgroundColor: theme.hv.palette.viz.sequential.cviz2,
-      padding: "10px",
+      padding: "10px 0px 10px 10px",
       display: "flex",
       justifyContent: "space-between",
+      marginLeft: 0
     },
     clearAllContainer: {
       display: "flex",
@@ -118,6 +120,13 @@ function TagFilters(props) {
     hidingMembers: {
       display: "none",
     },
+    filterRow: {
+      paddingTop: "0px",
+      paddingLeft: "0px"
+    },
+    AddButton: {
+      marginLeft: -19,
+    }
   }));
 
   const styling = useStyles();
@@ -222,13 +231,13 @@ function TagFilters(props) {
   };
 
   return (
-    <HvGrid container className={styling.container}>
-      <HvGrid item xs={11}>
+    <HvGrid className={styling.container}>
+      <HvGrid xs={11} className={styling.filterRow}>
         <HvStack direction="row">
           <HvGrid className={styling.filterDisplay}>
-            {filterDataArray.map((data, index ) => (
+            {filterDataArray.map((data, index) => (
               <FilterDisplayView
-                key  = {index}
+                key={index}
                 data={data}
                 applyFilterData={props.applyFilterData}
                 setApplyFilterData={props.setApplyFilterData}
@@ -239,7 +248,7 @@ function TagFilters(props) {
               />
             ))}
           </HvGrid>
-          <HvGrid>
+          <HvGrid className={styling.AddButton}>
             <HvBaseDropdown
               adornment={<Add />}
               onToggle={toggleContextMenu}
