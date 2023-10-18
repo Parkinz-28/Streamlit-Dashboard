@@ -160,7 +160,7 @@ const WSCanvas = (props) => {
                         openControlPanelClick={openControlPanelClick}
                         closAggregatorPanel={closAggregatorPanel}
                         unSelectNode={unSelectAllNodes}
-                    />
+                    /> 
                 );
             case expandDescription?.trim()?.startsWith("from"):
                 return (

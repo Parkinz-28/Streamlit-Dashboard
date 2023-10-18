@@ -559,7 +559,7 @@ const useWSCanvas = (props) => {
         }
         if (
             selectedNodeData === undefined &&
-            currentWorkspace?.workspace_jsonb?.nodes.length > 0
+            currentWorkspace?.workspace_jsonb?.nodes.length >= 0
         ) {
             setSearchParams({});
         }
