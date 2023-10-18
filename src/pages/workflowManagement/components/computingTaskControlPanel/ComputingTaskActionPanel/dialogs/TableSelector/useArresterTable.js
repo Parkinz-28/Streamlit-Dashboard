@@ -370,10 +370,11 @@ const useArresterTable = (props) => {
       (e) => e.data.id == aliaseData.sourceNodeId
     );
     props?.setSearchParams({ expand: result?.data?.label.toLowerCase() });
-    if (isDirtyArresterTable) {
-      const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
-      deleteAlieseJsonData(ALIASES, bItem, tempInputMetaData, deleteEdgesFunction);
-    }
+    //Sumit will check this once edges will enable currently this throwing the error.
+    // if (isDirtyArresterTable) {
+    //   const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
+    //   deleteAlieseJsonData(ALIASES, bItem, tempInputMetaData, deleteEdgesFunction);
+    // }
     dispatch(resetGeneralData());
     dispatch(setToggleTableArresterWindow(false));
     props.handleArresterTableDialogPopup();
