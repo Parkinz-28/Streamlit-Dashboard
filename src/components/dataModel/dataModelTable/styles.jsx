@@ -197,6 +197,7 @@ const useStyles = makeStyles((theme) => ({
     },
     singleDropDown: {
       width: 221,
+      zIndex: 1,
       "& .HvBaseDropdown-header": {
         border: "none",
         height: "32px",
@@ -490,7 +491,7 @@ const useStyles = makeStyles((theme) => ({
       marginLeft: 0,
       paddingBottom: 3,
       height: 30,
-      paddingRight: 0,
+      paddingRight: 2,
       "& .HvBaseInput-inputBorderContainer": {
         display: "none",
         backgroundColor: "none",
