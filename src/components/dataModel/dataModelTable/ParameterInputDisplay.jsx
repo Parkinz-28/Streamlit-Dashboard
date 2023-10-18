@@ -248,7 +248,8 @@ function ParameterInputDisplay(props) {
                         isexcutionSuccessorFailed || selectedTaskNodeDetails?.type === INTEGRATOR[0]) && !props.aggregatorPanel
                     }
                     onBlur={(e) => {                
-                        if (selectedTaskNodeDetails?.type !== INTEGRATOR[0]) {
+                      if (selectedTaskNodeDetails?.type !== INTEGRATOR[0]) {
+                        if (e.target.value !== '') {
                           if (parameterDetails?.value?.value_type === COMPLEX) {
                             e.target.value = e.target.value.replaceAll(' ', '')
                             setTempText(e.target.value);
@@ -263,7 +264,8 @@ function ParameterInputDisplay(props) {
                               value: parsedValue,
                             })
                           );
-                        }                     
+                        }
+                      }
                     }}
                     endAdornment={
                       selectedTaskNodeDetails?.type !== INTEGRATOR[0] &&

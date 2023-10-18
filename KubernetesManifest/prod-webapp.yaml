@@ -16,7 +16,7 @@ spec:
     useVMManagedIdentity: "true"
     userAssignedIdentityID: $(keyVaultIdentity)
     keyvaultName: $(keyVaultName)
-    cloudName: ""
+    cloudName:  ""
     objects:  |
       array:
         - |
