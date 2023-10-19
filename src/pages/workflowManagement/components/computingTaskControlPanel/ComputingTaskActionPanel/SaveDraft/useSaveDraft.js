@@ -3,7 +3,7 @@ import { useMutation } from "@apollo/client";
 import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from 'react-redux';
 
-import { saveDraftFunction, getInitialEdges } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { saveDraftFunction, getInitialEdges, setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { cleanInput } from "core/utilities/clearInput";
 import { SAVE_DRAFT_DATA } from "core/services/dataService/workSpace/mutations";
 import useSnackBarService from "core/utilities/useSnackBarService";
@@ -70,6 +70,7 @@ const useSaveDraft = (props) => {
     }
     else {
       saveApiHandler();
+      dispatch(setControlPanelStatus(false));
     }
     if (outputToggle) {
       setOutputToggle(false);  //seting outputToggle to false if it's true

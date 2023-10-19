@@ -60,6 +60,7 @@ import {
     setWorkspaceId,
     setAllVersions,
     setIsAggregatorPanelOpen,
+    setControlPanelStatus,
 } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONTANT from "core/routeConstants";
@@ -1199,7 +1200,8 @@ const useWSCanvas = (props) => {
             );
             dispatch(setAggregatorPanelDirty(false));
             setWorkSpaceState(false);
-            setWorkSpaceStatus(false)
+            setWorkSpaceStatus(false);
+            dispatch(setControlPanelStatus(false));
         });
     };
 
