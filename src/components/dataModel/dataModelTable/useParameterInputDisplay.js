@@ -230,7 +230,7 @@ const useParameterInputDisplay = (props) => {
 
   const handleBindingRightClick = (event, item) => {
     event.preventDefault();
-    const selectedUnitVal = item?.value?.unit_conversion?.targetUnitValue;
+    const selectedUnitVal = item?.guiunit?.value;
     item?.guiunit?.options.map((val, index) => {
       setUnitValue((prevValue) => [
         ...prevValue,

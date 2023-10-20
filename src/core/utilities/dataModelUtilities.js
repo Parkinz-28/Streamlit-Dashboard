@@ -183,10 +183,10 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValid
   const input = item.value;
   const isVectorGenerated = item.isVectorGenerated;
   const isBinding = item.isBinding;
-  
-    if((input === EMPTY_VALUE) && isBinding) {
-      return false;
-    }
+
+  if ((input === EMPTY_VALUE) && isBinding) {
+    return false;
+  }
 
   const isNullInVectorValue = (input, isVectorGenerated) => {
     if ((input === EMPTY_VAL) && isVectorGenerated) {
@@ -338,6 +338,13 @@ export const getRangeCheckError = (value, errorRule) => {
   return [];
 }
 
+const getNumberCheckError = (value, errorRule) => {
+  if (value % 1 !== 0) {
+    return [ERRORS_MESSAGES[errorRule.messageKey]];
+  }
+  return [];
+}
+
 export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggregator) => {
   let errors = [];
   if (hasAnEntry(item.value) && !item.hasOwnProperty('validation_rules')) {
@@ -362,7 +369,7 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggr
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]
             }
-          } else if(isAggregator) {
+          } else if (isAggregator) {
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]
@@ -374,6 +381,14 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggr
             const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
             if (RangeCheckerrors.length > 0) {
               errors = [...errors, ...RangeCheckerrors]
+            }
+          }
+          break;
+        case 'NumberCheck':
+          if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+            const NumberCheckerrors = getNumberCheckError(item.value, errorRule);
+            if (NumberCheckerrors.length > 0) {
+              errors = [...errors, ...NumberCheckerrors]
             }
           }
           break;
