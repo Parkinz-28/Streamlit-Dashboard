@@ -158,6 +158,14 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     justifyContent: "center",
   }, 
+  shortNameStation1: {
+    padding: '10px 10px 0 0'
+  },
+  shortNameStation: {
+    "&:first-child": {
+      padding: '30px 10px 0 0'
+    }
+  }
 }));
 
 function CreateNewProject(props) {
@@ -253,6 +261,7 @@ function CreateNewProject(props) {
     return stations.map((element, index) => (
       <HvGrid container spacing={2} key={"stationName" + [index]}>
         <HvGrid item md={11} className={styling.parentGridStyle}>
+        <HvGrid item className={index === 0 ? styling.shortNameStation : styling.shortNameStation1}>S{`${[index+1]}`}</HvGrid>
           <HvGrid item md={6}>
             <Controller
               name={"stationName" + [index]}

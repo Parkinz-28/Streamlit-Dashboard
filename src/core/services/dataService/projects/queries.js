@@ -98,9 +98,10 @@ query GetProjectDetail($projectid : Int!)
     short_name,
     selected_studies,
     status
-    project_stations{
+    project_stations(order_by: {station_shortname: asc}){
       station_name,
-      country_name
+      country_name,
+      station_shortname
     }
   }
 }`;

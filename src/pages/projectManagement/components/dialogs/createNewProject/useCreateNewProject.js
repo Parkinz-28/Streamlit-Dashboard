@@ -292,10 +292,11 @@ const useCreateNewProject = (props) => {
         stationCountry: getStationCountry(item.stationCountry),
       };
     });
-    const newStations = newfilteredStation.map((item) => {
+    const newStations = newfilteredStation.map((item, index) => {
       return {
         station_name: item.stationName.replace(RemoveDOMElement, ""),
         country_name: item.stationCountry,
+        station_shortname: `S${`${index+1}`}`
       };
     });
     return newStations;
@@ -311,11 +312,12 @@ const useCreateNewProject = (props) => {
         stationCountry: getStationCountry(item.stationCountry),
       };
     });
-    const newStations = newfilteredStation.map((item) => {
+    const newStations = newfilteredStation.map((item,index) => {
       return {
         station_name: item.stationName.replace(RemoveDOMElement, ""),
         country_name: item.stationCountry,
         project_id: props.projectId,
+        station_shortname: `S${`${index+1}`}`
       };
     });
     return newStations;
