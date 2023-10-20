@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import { HvListItem } from "@hitachivantara/uikit-react-core";
 import MenuItem from "@mui/material/MenuItem";
 import { makeStyles } from "@mui/styles";
