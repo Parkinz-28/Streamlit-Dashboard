@@ -645,6 +645,7 @@ const useFormulasDialog = (props) => {
     setOpenDataBindingPopup(false);
     props.setIsDirty(true);
     dispatch(resetSiplLiplValues());
+    setSourceNodeName('');
   };
 
   const resolveBoundedPath = (item) => {
