@@ -175,6 +175,23 @@ const PredefinedTemplatesPopup = (props) => {
       width: "50px",
       right: "7px",
       backgroundColor: `${theme.hv.palette.semantic.sema7}`
+    },
+    closeButton:{
+      overflow: "hidden",
+      top: 100,
+      "& .HvDialog-paper": {
+        width: "auto",
+        maxHeight: "90%",
+        minWidth: "80%",
+        borderRadius: 3,
+      },
+      "& .HvDialog-closeButton": {
+        minWidth: "unset",
+        top: 12
+      },
+      "& .HvDialog-background": {
+        top: 100
+      },
     }
   }));
   const classes = useStyles();
@@ -248,7 +265,9 @@ const PredefinedTemplatesPopup = (props) => {
   ];
 
   return (
-    <HvDialog className={classes.dialogPopUp} open={showTemplatePopup && !isProjectArchived}>
+    <HvDialog className={`${canCancel ? classes.closeButton : classes.dialogPopUp}`} open={showTemplatePopup && !isProjectArchived}
+    onClose={onCancelClick}
+    >
       <HvDialogTitle
         className={classes.dialogTitle}
         customIcon={<img alt="" src={ICONS.TEMPLATE}></img>}
