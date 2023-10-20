@@ -561,7 +561,9 @@ const useFormulasDialog = (props) => {
 
   const updateVariableName = (Name, index) => {
     dispatch(updateVariable({ Name, index }));
-    autoBindingForVariables(Name, index)
+    if(!showExpanded){
+      autoBindingForVariables(Name, index);
+    }
     props.setIsDirty(true);
   };
 
