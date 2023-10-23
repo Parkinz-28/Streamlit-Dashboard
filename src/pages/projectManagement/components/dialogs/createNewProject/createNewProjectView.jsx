@@ -117,8 +117,8 @@ const useStyles = makeStyles((theme) => ({
     width: "260px !important",
   },   
   contentScrollStyle: {
-    height: "55vh",
-    overflowY: "scroll",
+    height: "calc (100% - 50vh)",
+    overflowY: "auto",
     overflowX: "hidden",
   },
   errorStyle: {
@@ -514,8 +514,9 @@ function CreateNewProject(props) {
             <HvDialogTitle className={styling.dialogBorder}>
               {t("StationSettings")}
             </HvDialogTitle>
-            <div className={styling.stationSettings}>{displayStation()}</div>
-            <HvButton
+            <div className={styling.stationSettings}>{displayStation()}</div>          
+          </div>
+          <HvButton
               id="AddStation"
               category="ghost"
               startIcon={<Add />}
@@ -534,7 +535,6 @@ function CreateNewProject(props) {
             ) : (
               ""
             )}
-          </div>
           <HvDialogActions>
             <HvButton id="cancel" category="ghost" onClick={handleCancelDialog}>
               {t("Cancel")}
