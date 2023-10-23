@@ -165,6 +165,7 @@ function Parameter(props) {
             checkBoxDisplay={checkBoxDisplay}
             defaultValue={parameterDetails[checkBoxDisplay]?.value}
             currentExecutingStatus={currentExecutingStatus}
+            checkBoxEnable={!parameterDetails[checkBoxDisplay]?.isEnabled}
             readOnly={(readOnly && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || isPreliminaryApproved}
           ></CheckBoxControl>
         </div>

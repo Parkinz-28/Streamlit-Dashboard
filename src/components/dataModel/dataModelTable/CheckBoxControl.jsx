@@ -5,7 +5,7 @@ import { updateControlPanelValues } from "pages/workflowManagement/components/wo
 
 function CheckBoxControl(props) {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const { groupKey, parameterKey, checkBoxDisplay, defaultValue, currentExecutingStatus, readOnly } = props;
+  const { groupKey, parameterKey, checkBoxDisplay, defaultValue, currentExecutingStatus, readOnly, checkBoxEnable } = props;
   const [tempCheckBox, setTempCheckBox] = useState(defaultValue);
   const dispatch = useDispatch();
   const checkBoxChange = (value) => {
@@ -25,7 +25,7 @@ function CheckBoxControl(props) {
     <HvCheckBox
       id={groupKey + parameterKey + checkBoxDisplay + "-checkbox"}
       checked={tempCheckBox}
-      disabled={currentExecutingStatus || readOnly || isPublished ? true : false}
+      disabled={currentExecutingStatus || readOnly || isPublished || checkBoxEnable ? true : false}
       onChange={(e) => {
         checkBoxChange(e.target.checked);
       }}
