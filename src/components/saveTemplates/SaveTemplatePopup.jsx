@@ -13,45 +13,78 @@ import ConfirmationDialogView from "components/confirmationDialog/ConfimationDia
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
+    "& .HvDialogActions-root":{
+      padding: 16
+    },
+    "& .HvDialogContent-root":{
+      padding: 16,
+    },
     "& .HvDialog-paper": {
+      borderRadius: 4,
+      width: 600,
+      minWidth: "15%",
       maxHeight: 560,
-      minWidth:'50%',
-      minHeight: 460,
+      minHeight: 400,
     },
     "& .HvDialog-closeButton": {
       minWidth: "auto ",
+      marginTop: -4,
+      marginRight: -4,
     },
   },
   dialogTitle:{
-    width:40,
-    height:40
+    "& .HvDialogTitle-textWithIcon": {
+      marginLeft: 4,
+  },
+    padding: 16
+  },
+  dialogTitleImg:{  
+    width: 32,
+    height: 32
   },
   dialogContent:{
     display:'grid', 
-    gap:10
+    gap: 8
+  },
+  textArea:{
+    "& .HvBaseInput-input":{
+      border:`1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      padding: 8,
+    },
+    "& .HvBaseInput-input::placeholder":{
+      color: `${theme.hv.palette.atmosphere.atmo4}`,
+    },
   },
   dialongContentBorder:{
-    borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`
+    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`
+  },
+  dialogActionsBorder:{
+    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`
   },
   toggleStyle:{
+    marginLeft: 4,
     display: "flex", 
     alignItems: "center",
     flexDirection: "row-reverse",
     justifyContent: "left"
   },
   toggleLable:{
-    marginBottom:0,
-    marginLeft:10,
+    marginBottom: 0,
+    marginLeft: 10,
     fontWeight: 100
   },
   inputStyle:{
     "& .HvBaseInput-input":{
-      border:`1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      borderRadius: 2,
+      border:`1px solid ${theme.hv.palette.atmosphere.atmo3}`,
       margin:0,
-      padding:5,
+      padding:8,
       "&:hover": {
         border: `1px solid ${theme.hv.palette.base.base2}`,
       }
+    },
+    "& .HvBaseInput-input::placeholder":{
+      color: `${theme.hv.palette.atmosphere.atmo4}`,
     },
     "& .HvBaseInput-invalid":{
       "& .HvBaseInput-inputRoot": {
@@ -66,10 +99,11 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   gridContainer:{
-    padding: 20 
+    display: "block"
   },
   textFontStyle:{
-    fontWeight:100
+    marginLeft: 4, 
+    fontWeight: 100
   }
 }));
 const SaveTemplatePopup = (props) => {
@@ -119,7 +153,7 @@ const SaveTemplatePopup = (props) => {
   return (
     <div>
       <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.open} onClose={handleCancelButton}>
-        <HvDialogTitle id={"new-template-title"} customIcon={<img alt='' src={ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitle}></img>}>
+        <HvDialogTitle id={"new-template-title"} className={styling.dialogTitle} customIcon={<img alt='' src={ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitleImg}></img>}>
           {t("NewTemplate")}
         </HvDialogTitle>
         <HvDialogContent className={styling.dialongContentBorder}>
@@ -143,7 +177,7 @@ const SaveTemplatePopup = (props) => {
                 status={errors?.name ? INVALID : VALID}
                 statusMessage={errors?.name ? errors?.name?.message : ""}
                 label={t("ResourceHeaderName")}
-                placeholder={t("DescriptionAreaPlaceHolder")}
+                placeholder={t("EnterName")}
                 onBlur={(e) =>{
                   setValue(NAME_SCHEMA, e.target.value, {
                     shouldValidate: true,
@@ -166,6 +200,7 @@ const SaveTemplatePopup = (props) => {
                     message: t("DescriptionLimitErrMessageNewTemplate")
                   }
                 })}
+                className={styling.textArea}
                 status={errors?.description ? INVALID : VALID}
                 required
                 statusMessage={errors?.description ? errors?.description?.message : ""}
@@ -176,16 +211,18 @@ const SaveTemplatePopup = (props) => {
                 });
                 setIsFormDirty(true);
               }}
-                placeholder={t("DescriptionAreaPlaceHolder")}
+                placeholder={t("EnterDescripton")}
                 label={t("DescriptionAreaLabel")}
                 rows={5}
               />
+              <div>
               <HvSwitch id={"public-template-switch"} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} disabled></HvSwitch>
-              <HvTypography variant='disabledText' id = {"public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
+              <HvTypography variant='vizTextDisabled' id = {"public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
+              </div>
             </HvGrid>
           </HvGrid>
         </HvDialogContent>
-        <HvDialogActions>
+        <HvDialogActions className={styling.dialogActionsBorder}>
           <HvButton category='ghost' id = {"cancel-save-template-btn"} onClick={handleCancelButton}>{t("Cancel")}</HvButton>
           <HvButton type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButton>
         </HvDialogActions>
