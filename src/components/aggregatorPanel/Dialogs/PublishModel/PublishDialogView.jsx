@@ -94,7 +94,7 @@ const PublishDialogView = (props) => {
           autoComplete="off"
         >
           <HvDialogTitle>
-            <div className={styling.dialogStyles}>
+            <div id={"publish-dialog"} className={styling.dialogStyles}>
               <Deploy />
               {t("Publish")}
             </div>
@@ -104,10 +104,11 @@ const PublishDialogView = (props) => {
           <HvDialogContent>
             <div className={styling.toggleStyle}>
               <HvSwitch
+                id= {"result-switchToggel"}
                 className={styling.outputToggle}
                 onChange={handleSwitch}
               />
-              <HvTypography>{t("ResultApprove")}</HvTypography>
+              <HvTypography id={"result-approved"}>{t("ResultApprove")}</HvTypography>
             </div>
             <Controller
               name={"releaseNotes"}

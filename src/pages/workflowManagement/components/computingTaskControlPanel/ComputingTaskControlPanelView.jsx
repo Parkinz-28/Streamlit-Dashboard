@@ -413,6 +413,7 @@ function ComputingTaskControlPanelView(props) {
                 !loadingInOut &&
                 executionStatus === t("Draft") && (
                   <HvButton
+                    id= {"discard-draft-btn"}
                     className={classes.discardBtn}
                     category="semantic"
                     onClick={() => {
@@ -423,7 +424,7 @@ function ComputingTaskControlPanelView(props) {
                     }}
                   >
                     <Close iconSize="XS" />
-                    <HvTypography variant="highlightText" className="">
+                    <HvTypography  id= {"discard-draft-btn-text"} variant="highlightText" className="">
                       {t("DiscardDraft")}
                     </HvTypography>
                   </HvButton>

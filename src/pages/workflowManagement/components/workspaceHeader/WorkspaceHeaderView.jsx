@@ -179,17 +179,20 @@ const WorkspaceHeaderView = (props) => {
   const dropdownList = [
     {
       label: <HvTypography>{t("SaveTemplate")}</HvTypography>,
-      icon: <img src={ICONS.SAVETEMPLATE} style={{ width: 32, height: 32 }}></img>,
+      id : "save-template-label",
+      icon: <img alt='' src={ICONS.SAVETEMPLATE} style={{ width: 32, height: 32 }}></img>,
       name: SAVE_TEMPLATE
     },
     {
       label: <HvTypography variant='selectedNavText' className={classes.deleteVersionTextStyle}>{t("DeleteVersion")}</HvTypography>,
+      id : "delete-version-label",
       icon: <Delete semantic="sema4" />,
       disabled: workSpaceSliceInfo?.allVersions.length === 1 || workSpaceSliceInfo?.isCurrentVersionPublished,
       name: DELETE_VERSIONS
     },
     {
       label: t("ExportCanvas"),
+      id: "export-canvas",
       icon: <DocExcel semantic="acce1" />,
       name: EXPORT_CANVAS
     }
@@ -287,6 +290,7 @@ const WorkspaceHeaderView = (props) => {
             <HvDropDownMenu
               disabled={showTemplatePopup}
               dataList={dropdownList}
+              id={"app-bar-drop-down-menu"}
               classes={{
                 menuList: classes.deleteIcon,
                 container: classes.dropDownMenu,

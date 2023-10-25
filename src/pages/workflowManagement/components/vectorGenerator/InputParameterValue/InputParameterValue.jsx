@@ -190,6 +190,7 @@ const InputParameterValue = (props) => {
               endAdornment={
                 !hasOnlyOneInput && (
                   <Close
+                    id = {"input-parametor-close"}
                     className={`${classes.inputRemoveIconStyle}`}
                     onClick={() => {
                       props.onRemoveParameterInput(parameterName, index);

@@ -262,6 +262,7 @@ const AggregatorPanelView = (props) => {
               ) : (
                 <HvButton
                   startIcon={<Deploy color={"atmo1"} />}
+                  id={"publish-study-btn"}
                   className= {`${classes.buttonMargin} ${classes.buttonBack}`}
                   category="primary"
                   aria-label="Play"

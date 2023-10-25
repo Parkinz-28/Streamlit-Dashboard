@@ -118,15 +118,16 @@ const SaveTemplatePopup = (props) => {
 
   return (
     <div>
-      <HvDialog className={styling.dialogPopUp} open={props?.open} onClose={handleCancelButton}>
-        <HvDialogTitle customIcon={<img src={ICONS.SAVETEMPLATE} className={styling.dialogTitle}></img>}>
+      <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.open} onClose={handleCancelButton}>
+        <HvDialogTitle id={"new-template-title"} customIcon={<img alt='' src={ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitle}></img>}>
           {t("NewTemplate")}
         </HvDialogTitle>
         <HvDialogContent className={styling.dialongContentBorder}>
-          <HvGrid container spacing={0} className={styling. gridContainer}>
+          <HvGrid container spacing={0} className={styling.gridContainer}>
             <HvGrid item className={styling.dialogContent} md={12} lg={12} xl={12}>
               <HvInput
                 name={NAME_SCHEMA}
+                id= {"save-template-name"}
                 className={styling.inputStyle}
                 {...register(NAME_SCHEMA, {
                   required: {
@@ -154,6 +155,7 @@ const SaveTemplatePopup = (props) => {
               />
               <HvTextArea
                 name={DESCRIPTION}
+                id= {"template-description"}
                 {...register(DESCRIPTION, {
                   required: {
                     value: true,
@@ -178,14 +180,14 @@ const SaveTemplatePopup = (props) => {
                 label={t("DescriptionAreaLabel")}
                 rows={5}
               />
-              <HvSwitch label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} disabled></HvSwitch>
-              <HvTypography variant='disabledText' className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
+              <HvSwitch id={"public-template-switch"} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} disabled></HvSwitch>
+              <HvTypography variant='disabledText' id = {"public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
             </HvGrid>
           </HvGrid>
         </HvDialogContent>
         <HvDialogActions>
-          <HvButton category='ghost' onClick={handleCancelButton}>{t("Cancel")}</HvButton>
-          <HvButton type='submit' onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButton>
+          <HvButton category='ghost' id = {"cancel-save-template-btn"} onClick={handleCancelButton}>{t("Cancel")}</HvButton>
+          <HvButton type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButton>
         </HvDialogActions>
     </HvDialog>
     {openConfirmationDialog && (
