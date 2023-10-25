@@ -247,8 +247,8 @@ const useComputingTaskControlPanel = (props) => {
     let isInstanceData = false;
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data) {
       responseData = res?.data?.get_task_instance_data[0];
-      dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
-      setSelectedNodeResponse(res.data.get_task_instance_data[0])
+      dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res?.data?.get_task_instance_data[0]))));
+      setSelectedNodeResponse(res?.data?.get_task_instance_data[0])
       isInstanceData = true;
     } else if (!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation?.length !== 0) {
       responseData = res?.data?.fn_new_calculation[0];

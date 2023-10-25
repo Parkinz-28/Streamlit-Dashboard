@@ -1660,6 +1660,7 @@ const useWSCanvas = (props) => {
                         expand: navigationNode?.data?.label?.toLowerCase(),
                     });
                     handleOpenPanel();
+                    dispatch(setSelectedNodeDetails(navigationNode));
                     dispatch(updateNavigationNodeDetails({}));
                 }
                 resetDefaults();
