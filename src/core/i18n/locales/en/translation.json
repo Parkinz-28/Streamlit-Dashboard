@@ -414,5 +414,8 @@
   "SELECTATLEASTONENODE": "A minimum of one node needs to be selected",
   "DataValidation": "Data Validation",
   "Private": "Private",
-  "Public": "Public"
+  "Public": "Public",
+  "Outdated_Canvas": "Outdated Canvas",
+  "OutDatePopupMessage": "This canvas has been changed by another user since you opened it. You will need to discard your changes and refresh the canvas to be able to save.",
+  "DiscardChangesAndRefresh": "Discard Changes and Refresh"
 }

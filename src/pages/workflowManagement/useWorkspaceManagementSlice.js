@@ -42,7 +42,9 @@ const initialState = {
   copiedNodeCurrentStatus: "",
   isCurrentVersionPublished: false,
   isAggregatorPanelOpen: false,
-  homeButtonClicked: false
+  homeButtonClicked: false,
+  outdatedPopup: false,
+  workspaceUpdatedAt: ""
 };
 
 export const workspaceManagementSlice = createSlice({
@@ -158,6 +160,12 @@ export const workspaceManagementSlice = createSlice({
     },
     setHomeButtonClicked: (state, action) => {
       state.homeButtonClicked = action.payload
+    },
+    setOutdatePopup: (state,action) => {
+      state.outdatedPopup = action.payload
+    },
+    setWorkspaceUpdatedAt: (state,action) => {
+      state.workspaceUpdatedAt = action.payload;
     }
   },
 });
@@ -198,7 +206,9 @@ export const {
   setCopiedNodeCurrentStatus,
   removeDeletedVersion,
   setIsAggregatorPanelOpen,
-  setHomeButtonClicked
+  setHomeButtonClicked,
+  setOutdatePopup,
+  setWorkspaceUpdatedAt
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

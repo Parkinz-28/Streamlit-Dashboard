@@ -61,6 +61,8 @@ import {
     setAllVersions,
     setIsAggregatorPanelOpen,
     setControlPanelStatus,
+    setWorkspaceUpdatedAt,
+    setOutdatePopup,
 } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONTANT from "core/routeConstants";
@@ -203,7 +205,7 @@ const useWSCanvas = (props) => {
     const isLoggingOutInfo = useSelector((appSlice) => appSlice.appPrivileges.isLoggingOut)
     const navigationNode = useSelector((state) => state.workspaceStore.setNavigationNode);
     const theme = useTheme();
-
+    const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
     //management functions start
     useEffect(() => {
         if (optionCode !== null) {
@@ -249,107 +251,120 @@ const useWSCanvas = (props) => {
         dispatch(updateSelectedStudyId(studyId));
     }, [selectedStudies, currentWorkspace, projectStage]);
 
+    const getWorkspaceDetailsApi = () => {
+        getWorkspaceData({
+            variables: {
+                projectid: urlProjectId,
+                stageName: stage.toUpperCase(),
+                studyid: studyId,
+                version: workSpaceSliceInfo?.selectedDropDownVersion
+            }
+        },
+            {
+                fetchPolicy: 'network-only'
+            }).then((res) => {
+                if (res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes?.length > 0) {
+                    res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes.map((val) => {
+                        val.selected = false
+                    })
+                    dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
+                }
+                if (res?.data?.get_specific_or_latest_workspace_version?.length > 0) {
+                    dispatch(
+                        setMajorVersion(
+                            res?.data?.get_specific_or_latest_workspace_version[0]
+                                ?.version_num
+                        )
+                    );
+                    dispatch(
+                        setWorkspaceId(
+                            res?.data?.get_specific_or_latest_workspace_version[0]
+                                ?.workspace_id
+                        )
+                    );
+                    setIsPublished(
+                        res?.data?.get_specific_or_latest_workspace_version[0]
+                            ?.is_published
+                    );
+                    dispatch(
+                        setWorkspaceUpdatedAt(
+                          res?.data?.get_specific_or_latest_workspace_version[0]?.updated_at
+                        )
+                    );
+                    dispatch(
+                        updateIsPublished(
+                          res?.data?.get_specific_or_latest_workspace_version[0]
+                          ?.is_published
+                        )
+                      );
+                    dispatch(
+                        setWorkSpaceData({
+                            Nodes: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes,
+                            Edges: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.edges,
+                            stageName: stage.toUpperCase(),
+                            study_id: studyId,
+                            viewport: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.viewport,
+                            workspaceId: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.workspaceId,
+                            nextNodeId: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nextNodeId,
+                        })
+                    );
+                    setCurrentWorkspace((prevItems) => {
+                        let newItems = { ...prevItems };
+                        res?.data?.get_specific_or_latest_workspace_version &&
+                            res?.data?.get_specific_or_latest_workspace_version?.length >
+                            0 &&
+                            res?.data?.get_specific_or_latest_workspace_version[0]
+                                ?.workspace_jsonb
+                            ? (newItems = {
+                                ...res?.data?.get_specific_or_latest_workspace_version[0],
+                                workspaceId:
+                                    res?.data?.get_specific_or_latest_workspace_version[0]
+                                        .workspace_id,
+                            })
+                            : (newItems = {
+                                ...initialWorkspaceState,
+                                workspaceId:
+                                    res?.data?.get_specific_or_latest_workspace_version[0]
+                                        .workspace_id,
+                            });
+                        dispatch(getInitialEdges(newItems?.workspace_jsonb?.edges));
+                        setNewNodesFromResponse(false)
+                        return newItems;
+                    });
+                } else {
+                    dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
+                    if (currentProjectStatus && currentProjectStatus !== projectStatus.ARCHIVED) {
+                        dispatch(displayTemplates(false))
+                    };
+                }
+                if (res?.data?.allversions?.length === 0) {
+                    dispatch(displayTemplates(true));
+                    dispatch(cancelTemplate(false));
+                    dispatch(setMajorVersion(1));
+                    dispatch(setAllVersions([{ version_num: '1', display_name: '1' }]));
+                }
+                else if (res?.data?.allversions?.length > 0) {
+                    dispatch(setAllVersions(res?.data?.allversions));
+                }
+                dispatch(setSelectedDropdownVersion(""));
+                {
+                    res?.data?.get_specific_or_latest_workspace_version[0]?.version_num && res?.data?.get_specific_or_latest_workspace_version[0]?.version_num !== undefined
+                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
+                        : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
+                }
+            });
+    }
 
+    const onDiscardChangesAndRefreshClick = () => {
+        dispatch(setOutdatePopup(false));
+        setWorkSpaceState(true);
+        getWorkspaceDetailsApi();
+    }
     useEffect(() => {
         setCurrentWorkspace(initialWorkspaceState)
         {
             urlProjectId && stage && studyId &&
-                getWorkspaceData({
-                    variables: {
-                        projectid: urlProjectId,
-                        stageName: stage.toUpperCase(),
-                        studyid: studyId,
-                        version: workSpaceSliceInfo?.selectedDropDownVersion
-                    }
-                },
-                    {
-                        fetchPolicy: 'network-only'
-                    }).then((res) => {
-                        if (res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes?.length > 0) {
-                            res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes.map((val) => {
-                                val.selected = false
-                            })
-                            dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
-                        }
-                        if (res?.data?.get_specific_or_latest_workspace_version?.length > 0) {
-                            dispatch(
-                                setMajorVersion(
-                                    res?.data?.get_specific_or_latest_workspace_version[0]
-                                        ?.version_num
-                                )
-                            );
-                            dispatch(
-                                setWorkspaceId(
-                                    res?.data?.get_specific_or_latest_workspace_version[0]
-                                        ?.workspace_id
-                                )
-                            );
-                            setIsPublished(
-                                res?.data?.get_specific_or_latest_workspace_version[0]
-                                    ?.is_published
-                            );
-                            dispatch(
-                                updateIsPublished(
-                                  res?.data?.get_specific_or_latest_workspace_version[0]
-                                  ?.is_published
-                                )
-                              );
-                            dispatch(
-                                setWorkSpaceData({
-                                    Nodes: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes,
-                                    Edges: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.edges,
-                                    stageName: stage.toUpperCase(),
-                                    study_id: studyId,
-                                    viewport: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.viewport,
-                                    workspaceId: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.workspaceId,
-                                    nextNodeId: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nextNodeId,
-                                })
-                            );
-                            setCurrentWorkspace((prevItems) => {
-                                let newItems = { ...prevItems };
-                                res?.data?.get_specific_or_latest_workspace_version &&
-                                    res?.data?.get_specific_or_latest_workspace_version?.length >
-                                    0 &&
-                                    res?.data?.get_specific_or_latest_workspace_version[0]
-                                        ?.workspace_jsonb
-                                    ? (newItems = {
-                                        ...res?.data?.get_specific_or_latest_workspace_version[0],
-                                        workspaceId:
-                                            res?.data?.get_specific_or_latest_workspace_version[0]
-                                                .workspace_id,
-                                    })
-                                    : (newItems = {
-                                        ...initialWorkspaceState,
-                                        workspaceId:
-                                            res?.data?.get_specific_or_latest_workspace_version[0]
-                                                .workspace_id,
-                                    });
-                                dispatch(getInitialEdges(newItems?.workspace_jsonb?.edges));
-                                setNewNodesFromResponse(false)
-                                return newItems;
-                            });
-                        } else {
-                            dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
-                            if (currentProjectStatus && currentProjectStatus !== projectStatus.ARCHIVED) {
-                                dispatch(displayTemplates(false))
-                            };
-                        }
-                        if (res?.data?.allversions?.length === 0) {
-                            dispatch(displayTemplates(true));
-                            dispatch(cancelTemplate(false));
-                            dispatch(setMajorVersion(1));
-                            dispatch(setAllVersions([{ version_num: '1', display_name: '1' }]));
-                        }
-                        else if (res?.data?.allversions?.length > 0) {
-                            dispatch(setAllVersions(res?.data?.allversions));
-                        }
-                        dispatch(setSelectedDropdownVersion(""));
-                        {
-                            res?.data?.get_specific_or_latest_workspace_version[0]?.version_num && res?.data?.get_specific_or_latest_workspace_version[0]?.version_num !== undefined
-                                ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
-                                : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
-                        }
-                    });
+                getWorkspaceDetailsApi();
         }
     }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies]);
     useEffect(() => {
@@ -1225,29 +1240,35 @@ const useWSCanvas = (props) => {
                     viewport: viewport,
                     nextNodeId: nextNodeId,
                 },
+                client_updated_at: workspaceUpdatedAt
             },
         })
             .then((res) => {
-                displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
-                setWorkSpaceState(true);
-                if (newNodesFromResponse === false) {
+                if (res?.data?.fun_insert_task_instance[0]?.is_outdated) {
+                    dispatch(setOutdatePopup(true));
+                } else {
+                  displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
+                  setWorkSpaceState(true);
+                  if (newNodesFromResponse === false) {
                     let newNodeData =
-                        res?.data?.fun_insert_task_instance[0]?.workspace_jsonb?.nodes;
+                      res?.data?.fun_insert_task_instance[0]?.workspace_jsonb
+                        ?.nodes;
                     const newData = newNodeData.map((element) => ({
-                        ...element,
-                        data: {
-                            ...element.data,
-                            textNodeHandler,
-                            setTaskNodeText,
-                            setTaskNodeId,
-                            setTaskNodeStatus,
-                            setSaveButton: setWorkSpaceState,
-                        },
+                      ...element,
+                      data: {
+                        ...element.data,
+                        textNodeHandler,
+                        setTaskNodeText,
+                        setTaskNodeId,
+                        setTaskNodeStatus,
+                        setSaveButton: setWorkSpaceState,
+                      },
                     }));
-                    reactFlowInstance.setNodes(newData)
+                    reactFlowInstance.setNodes(newData);
+                  }
+                  if (!onSuccess) return;
+                  onSuccess();
                 }
-                if (!onSuccess) return;
-                onSuccess();
             })
             .catch((error) => {
                 displayErrorSnackBar(t("WorkspaceFailedMsg"));
@@ -2265,7 +2286,8 @@ const useWSCanvas = (props) => {
         selectedNode,
         setWorkSpaceState,
         reactFlowInstance,
-        workspaceloading
+        workspaceloading,
+        onDiscardChangesAndRefreshClick
     };
 };
 

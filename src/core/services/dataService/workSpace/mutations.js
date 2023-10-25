@@ -13,11 +13,12 @@ mutation CreateWorkSpace($objects:[workspace_insert_input!]!)
 }`;
 
 
-export const UPDATE_WORKSPACE = gql`mutation SaveWorkspaceDetail($workspaceid: Int!, $workspacejson: jsonb!) {
-  fun_insert_task_instance(args: {workspaceid: $workspaceid, workspacejsonb: $workspacejson})
+export const UPDATE_WORKSPACE = gql`mutation SaveWorkspaceDetail($workspaceid: Int!, $workspacejson: jsonb!,$client_updated_at: timestamptz!) {
+fun_insert_task_instance(args: {workspaceid: $workspaceid, workspacejsonb: $workspacejson,client_updated_at: $client_updated_at})
   {
     workspace_id
     workspace_jsonb
+    is_outdated
   }
 }`;
 export const REQUEST_CANCELLATION = gql`

@@ -26,6 +26,7 @@ import { COMPONENT_NAME, GRIDSTAR_APP_INSIGHTS } from 'core/constants.js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
 import { projectStatus } from "core/enums";
 import useStyles from "./styles";
+import OutdatedCanvasPopup from 'components/outdatedCanvasPopup/OutdatedCanvasPopup';
 
 const WSCanvas = (props) => {
     const ableLock = false;
@@ -130,7 +131,8 @@ const WSCanvas = (props) => {
         selectedNode,
         setWorkSpaceState,
         workspaceloading,
-        setNewNodesFromResponse
+        setNewNodesFromResponse,
+        onDiscardChangesAndRefreshClick
     } = useWSCanvas(props);
 
     const classes = useStyles();
@@ -138,6 +140,7 @@ const WSCanvas = (props) => {
     const wrapperRef = useRef(null);
     useCloseIfOutsideWindow(wrapperRef);
     const isMcpPublished = isPublished;
+    const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
@@ -380,6 +383,12 @@ const WSCanvas = (props) => {
                     </div>
                 </div>
             )}
+            {outdatedPopup &&
+                <OutdatedCanvasPopup
+                    open={outdatedPopup}
+                    onDiscardClick = {onDiscardChangesAndRefreshClick}
+                />
+            }
         </>
 
     );
