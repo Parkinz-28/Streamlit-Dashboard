@@ -394,3 +394,20 @@ export const sortVectorObject = (source) => {
     return duplicateObject
   } else return source
 }
+
+export const validateVectorGenerator = (inputMetaData) => {
+  const vectorgeneratorSource = JSON.parse(JSON.stringify({ ...inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] }) || {})
+  let vectorGeneratorButtonFlag = false;
+  Object.keys(vectorgeneratorSource).forEach((key, index) => {
+    const parameter = vectorgeneratorSource[key]?.values;
+    for (let i = 0; i < parameter?.length; i++) {
+      if (parameter[i].toString().includes('[[')) {
+        const value = resolveAlias(parameter[i], inputMetaData?.aliases);
+        if (Array.isArray(value)) {
+          vectorGeneratorButtonFlag = true;
+        }
+      }
+    }
+  })
+  return vectorGeneratorButtonFlag;
+}
