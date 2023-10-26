@@ -45,6 +45,7 @@ const useStyles = makeStyles((theme) => ({
     justifyContent: "flex-start",
     flexWrap: "wrap",
     paddingBottom: 8,
+    paddingLeft: 8,
   },
   titleStyle: {
     display: "flex",
@@ -108,7 +109,6 @@ const useStyles = makeStyles((theme) => ({
   dropDown: {
     display: "flex",
     marginTop: 5,
-    marginLeft: 8,
     marginRight: 8,
     flexDirection: "column",
     alignItems: "flex-start",
@@ -260,18 +260,18 @@ const useStyles = makeStyles((theme) => ({
     marginBottom: 16,
   "&.HvPagination-root .HvPagination-pageSizeInputRoot":{
     border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
-   "&.HvBaseInput-root:hover .HvBaseInput-inputBorderContainer":{
-      backgroundColor: 'none',    
-    },
-    "&.HvBaseInput-root:focus-within .HvBaseInput-inputBorderContainer":{
-      backgroundColor: 'none', 
-    }
   }
   },
   inputroot:{
     "&.HvBaseInput-inputRoot":{
       width: 'auto'
     }
+  },
+  pagiRoot:{
+    "& .HvBaseInput-root":{
+    "& .HvBaseInput-inputBorderContainer":{
+      display: "none"
+    }}
   }
 }));
 const SecondTableSelector = (props) => {
@@ -621,7 +621,7 @@ const SecondTableSelector = (props) => {
             </HvTable>
           </HvTableContainer>
           {page?.length ? (
-            <HvPagination id="pagination" className={classes.tablePaginationRoot} {...getHvPaginationProps()} />
+            <HvPagination id="pagination" classes={{root: classes.pagiRoot}} className={classes.tablePaginationRoot} {...getHvPaginationProps()} />
           ) : undefined}
         </>
       ) : (
