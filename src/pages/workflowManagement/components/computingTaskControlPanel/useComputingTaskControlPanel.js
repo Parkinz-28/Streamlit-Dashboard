@@ -489,7 +489,23 @@ const useComputingTaskControlPanel = (props) => {
           "task_instance_id": props.taskInstanceId
         }
       }).then((res) => {
+        workSpaceSliceInfo.discardDraftFunction()
+        let allAlasisData = Object.values(res?.data?.get_task_instance_data[0]?.in_metadata?.aliases)
+        let allSourceNodeIdArray = []
+        let allNodes = props.reactFlowInstance.getNodes()
+        let foundNodes = []
         handlePanelResponseData(res, null);
+        allAlasisData?.map((data) => (
+          allSourceNodeIdArray?.push(data.sourceNodeId)
+        ))
+        allNodes.map((data)=> {
+          allSourceNodeIdArray.map((id) => {
+            if(data.id == id){
+              foundNodes.push(data)
+            }
+          })
+        })
+        workSpaceSliceInfo.createEdgesFunction(foundNodes)
         dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
         setIsLoading(false);
         displaySuccessSnackBar(t("DiscardDraftMsg"))

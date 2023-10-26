@@ -1244,9 +1244,6 @@ const useWSCanvas = (props) => {
             },
         })
             .then((res) => {
-                if (res?.data?.fun_insert_task_instance[0]?.is_outdated) {
-                    dispatch(setOutdatePopup(true));
-                } else {
                   displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
                   setWorkSpaceState(true);
                   if (newNodesFromResponse === false) {
@@ -1268,7 +1265,6 @@ const useWSCanvas = (props) => {
                   }
                   if (!onSuccess) return;
                   onSuccess();
-                }
             })
             .catch((error) => {
                 displayErrorSnackBar(t("WorkspaceFailedMsg"));
@@ -1899,6 +1895,7 @@ const useWSCanvas = (props) => {
                     },
                 };
                 multipleNodesSelectedEdges.push(newEdgeObject);
+                //console.log(newEdgeObject,"newEdgeObject")
             }
 
             reactFlowInstance?.addEdges(multipleNodesSelectedEdges);
@@ -1985,10 +1982,12 @@ const useWSCanvas = (props) => {
         setWorkSpaceState(false);
     };
 
-    const discardAllEdges = (id) => {
+    const discardAllEdges = () => {
         //if discard draft find all the target edges and delete them all
+        let allNodes = reactFlowInstance.getNodes()
+        const targetNodeId = allNodes?.find((node) => node?.selected)?.id;
         const getAlledges = reactFlowInstance?.getEdges();
-        let sourceEdgeID = `t${id}`;
+        let sourceEdgeID = `t${targetNodeId}`;
         let foundEdges = getAlledges.filter(
             (data) =>
                 data?.id !== undefined &&
