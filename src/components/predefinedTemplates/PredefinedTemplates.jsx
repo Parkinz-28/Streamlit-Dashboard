@@ -266,7 +266,7 @@ const PredefinedTemplatesPopup = (props) => {
 
   return (
     <HvDialog className={`${canCancel ? classes.closeButton : classes.dialogPopUp}`} open={showTemplatePopup && !isProjectArchived}
-    onClose={onCancelClick}
+    onClose={onCancelClick} disableBackdropClick
     >
       <HvDialogTitle
         className={classes.dialogTitle}
