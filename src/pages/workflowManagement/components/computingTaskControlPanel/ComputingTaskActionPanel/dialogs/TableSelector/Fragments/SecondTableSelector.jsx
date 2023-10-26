@@ -37,12 +37,14 @@ const useStyles = makeStyles((theme) => ({
   firstLayout: {
     display: "flex",
     flexDirection: "row",
-    height: 80,
+    height: 'auto',
     border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     borderRadius: 4,
     boxSizing: "border-box",
-    marginTop: 5,
+    marginTop: 8,
     justifyContent: "flex-start",
+    flexWrap: "wrap",
+    paddingBottom: 8,
   },
   titleStyle: {
     display: "flex",
@@ -86,29 +88,32 @@ const useStyles = makeStyles((theme) => ({
       display: "none",
       backgroundColor: "none",
     },
-    "& .HvInput-labelContainer": {
-      marginLeft: 10,
-    },
+    "&.HvBaseInput-inputRoot":{
+      width: 'auto'
+    }
   },
   input: {
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
     padding: "0px 5px 0px 0px",
-    width: 190.5,
+    width: 'auto',
     height: 32,
     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     textAlign: "right",
+    "&.HvBaseInput-input":{
+      marginLeft: 0,
+    }
   },
   dropDown: {
     display: "flex",
     marginTop: 5,
-    marginLeft: 10,
-    marginRight: 10,
+    marginLeft: 8,
+    marginRight: 8,
     flexDirection: "column",
     alignItems: "flex-start",
     padding: 0,
-    width: 215,
+    width: 'auto',
     height: 55,
     "& .HvBaseDropdown-selection": {
       height: 32,
@@ -118,6 +123,9 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvBaseDropdown-headerDisabled":{
       background:'none'
+    },
+    "&.HvBaseDropdown-anchor":{
+      width: "unset"
     }
   },
   label: {
@@ -213,8 +221,8 @@ const useStyles = makeStyles((theme) => ({
   urefMinStyles: {
     display: "flex",
     flexDirection: "row",
-    marginTop: "0.5rem",
-    marginBottom: "0.5rem",
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   urefMinLabel: {
     fontWeight: 600,
@@ -248,7 +256,22 @@ const useStyles = makeStyles((theme) => ({
     height: "30px !important"
   },
   tablePaginationRoot: {
-    marginTop: 5
+    marginTop: 8,
+    marginBottom: 16,
+  "&.HvPagination-root .HvPagination-pageSizeInputRoot":{
+    border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+   "&.HvBaseInput-root:hover .HvBaseInput-inputBorderContainer":{
+      backgroundColor: 'none',    
+    },
+    "&.HvBaseInput-root:focus-within .HvBaseInput-inputBorderContainer":{
+      backgroundColor: 'none', 
+    }
+  }
+  },
+  inputroot:{
+    "&.HvBaseInput-inputRoot":{
+      width: 'auto'
+    }
   }
 }));
 const SecondTableSelector = (props) => {

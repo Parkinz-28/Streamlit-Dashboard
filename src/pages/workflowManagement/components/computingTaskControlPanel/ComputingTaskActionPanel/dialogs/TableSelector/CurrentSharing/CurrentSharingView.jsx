@@ -21,6 +21,7 @@ const useStyles = makeStyles((theme) => ({
       width: "100%",
       maxHeight: "100%",
       minWidth: "70%",
+      borderRadius: 4
     },
     "& .HvDialog-closeButton": {
       minWidth: "auto",
@@ -31,17 +32,23 @@ const useStyles = makeStyles((theme) => ({
   },
   titleStyle: {
     height: 75,
-    borderBottom: `2px solid${theme.hv.palette.atmosphere.atmo4}`,
-    marginBottom: 20,
+    borderBottom: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
+    "&.HvDialogTitle-root":{
+      padding: 16
+    }
   },
   contentStyle: {
     height: 401,
     marginBottom: 5,
+    "&.HvDialogContent-root":{
+      padding: 16
+    }
   },
   actionStyle: {
     height: 75,
-    "& .HvDialogActions-root": {
-      borderTop: "none",
+    "&.HvDialogActions-root": {
+      borderTop: `3px solid${theme.hv.palette.atmosphere.atmo4}`,
+      padding: 16
     },
   },
   flexContainer: {
@@ -71,7 +78,6 @@ const useStyles = makeStyles((theme) => ({
   textStyles: {
     fontSize: "15px",
     marginLeft: "2px",
-    textAlign: "center"
   },
   errorTextStyles: {
     fontSize: "15px"
@@ -79,6 +85,7 @@ const useStyles = makeStyles((theme) => ({
   textStylesCurrentS: {
     fontSize: "13px",
     fontStyle: "italic  !important",
+    paddingBottom: 4
   },
   dialogBorder: {
     borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
@@ -160,7 +167,7 @@ const CurrentSharingView = (props) => {
         disableBackdropClick
         className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
       >
-        <HvDialogTitle id="data-binding-title" className={classes.titleStyle}>
+        <HvDialogTitle id="data-binding-title" className={classes.titleStyle}  variant="xxsTitle" >
           {`${t("CurrentSharing")}`}
         </HvDialogTitle>
         <HvDialogContent className={classes.contentStyle}>
@@ -210,7 +217,7 @@ const CurrentSharingView = (props) => {
                 })}
               </div>
             </HvGrid>
-            <HvGrid item>
+            <HvGrid item style={{paddingTop: 8}}>
               <HvTypography
                 className={classes.textStylesCurrentS}
               >
@@ -262,6 +269,8 @@ const CurrentSharingView = (props) => {
             }
           </HvGrid>
         </HvDialogContent>
+        {(displayEnergyFactorErrorMessage === undefined || displayEnergyFactorErrorMessage === "" )&& !displayEnergyFactor && 
+        <HvDialogActions className={classes.actionStyle}></HvDialogActions>}
         {(displayEnergyFactorErrorMessage === undefined || displayEnergyFactorErrorMessage === "" )&& displayEnergyFactor &&
           <HvDialogActions className={classes.actionStyle}>
             {props.defualtEnergyFactor != energyFactor && (
