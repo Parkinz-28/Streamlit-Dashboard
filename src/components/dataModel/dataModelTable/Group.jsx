@@ -20,7 +20,6 @@ function Group(props) {
           key={parameterKey} 
           groupKey={groupKey} 
           parameterKey={parameterKey} 
-          parameterDetails={parameter} 
           aggregatorPanel={props.aggregatorPanel}  
           displayFormulaDialogWindow={props.displayFormulaDialogWindow} 
           executionStatus={props.executionStatus} 
@@ -42,7 +41,7 @@ function Group(props) {
       >
         <HvGrid container spacing={0}>
           <HvGrid item md={12} lg={12} xl={12}>
-            <HvTypography>{groupDetails.displayName}</HvTypography>
+            <HvTypography>{groupDetails?.displayName}</HvTypography>
           </HvGrid>
         </HvGrid>
       </AccordionSummary>
