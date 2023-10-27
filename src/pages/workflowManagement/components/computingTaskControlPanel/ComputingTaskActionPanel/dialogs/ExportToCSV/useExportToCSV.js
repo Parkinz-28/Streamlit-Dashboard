@@ -8,7 +8,7 @@ import { getToken } from "core/services/authService/authService";
 import { sasApiRequest } from "core/services/authService/authConfig";
 import { getTimeandDate } from "core/utilities/dateFormatUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { PARAMETER } from "core/constants";
+import { EXCLUDE_FROM_EXPORT, PARAMETER } from "core/constants";
 
 const useExportToCSV = (props) => {
     const { displayErrorSnackBar } = useSnackBarService();
@@ -146,12 +146,14 @@ const useExportToCSV = (props) => {
     const getAllCheckedParams = (object) => {
         const checkedData = [];
         object.forEach((group) => {
+          if(!group?.hasOwnProperty(EXCLUDE_FROM_EXPORT)) {
           Object.values(group).filter((e) => e.type === PARAMETER).sort((a, b) => a.order - b.order).forEach((parameter) => {
             if (parameter && parameter.checked) {
               let itemObj = { paramName: parameter?.displayName, path: parameter?.path }
               checkedData.push(itemObj);
             }
           });
+        }
         });
         return checkedData;
     }
