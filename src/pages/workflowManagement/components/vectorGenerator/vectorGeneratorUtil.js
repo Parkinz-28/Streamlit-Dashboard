@@ -287,7 +287,7 @@ export const updateAllInputsValidations = (vectorgeneratorSource) => {
 
 export const formatInputMetaData = (data) => {
   if (data?.vectorGeneratorSource) {
-    let inputMetaData = data?.vectorGeneratorSource[DEFAULTVECTORTABNAME];
+    let inputMetaData = JSON.parse(JSON.stringify(data?.vectorGeneratorSource[DEFAULTVECTORTABNAME]) || {});
     Object.keys(inputMetaData).forEach((key, index) => {
       inputMetaData[key].values = inputMetaData[key]?.values.map((value) => {
         if (!isNaN(value)) {
