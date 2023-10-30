@@ -834,8 +834,9 @@ const useWSCanvas = (props) => {
                     setFontSize("");
                     setWorkSpaceState(false);
                     setnextNodeId(nextNodeId + 1);
+                    setAddText(false);
                 }
-                setAddText(false);
+                
             }
             setTextNodeId(nodeId);
         }
