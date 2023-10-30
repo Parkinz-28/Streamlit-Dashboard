@@ -288,15 +288,15 @@ const useWSCanvas = (props) => {
                     );
                     dispatch(
                         setWorkspaceUpdatedAt(
-                          res?.data?.get_specific_or_latest_workspace_version[0]?.updated_at
+                            res?.data?.get_specific_or_latest_workspace_version[0]?.updated_at
                         )
                     );
                     dispatch(
                         updateIsPublished(
-                          res?.data?.get_specific_or_latest_workspace_version[0]
-                          ?.is_published
+                            res?.data?.get_specific_or_latest_workspace_version[0]
+                                ?.is_published
                         )
-                      );
+                    );
                     dispatch(
                         setWorkSpaceData({
                             Nodes: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes,
@@ -575,7 +575,7 @@ const useWSCanvas = (props) => {
         }
         if (
             selectedNodeData === undefined &&
-            currentWorkspace?.workspace_jsonb?.nodes.length >= 0
+            currentWorkspace?.workspace_jsonb?.nodes.length > 0
         ) {
             setSearchParams({});
         }
@@ -961,7 +961,7 @@ const useWSCanvas = (props) => {
                 return;
             } else if (node.type === taskNodeTypes.integrator) {
                 event.preventDefault();
-                event.stopPropagation(); 
+                event.stopPropagation();
                 dispatch(setIsAggregatorPanelOpen(false));
                 handleOpenIntregtorDrawer(node?.data);
                 return;
@@ -1248,27 +1248,27 @@ const useWSCanvas = (props) => {
                 if (res?.data?.fun_insert_task_instance[0]?.is_outdated) {
                     dispatch(setOutdatePopup(true));
                 } else {
-                  displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
-                  setWorkSpaceState(true);
-                  if (newNodesFromResponse === false) {
-                    let newNodeData =
-                      res?.data?.fun_insert_task_instance[0]?.workspace_jsonb
-                        ?.nodes;
-                    const newData = newNodeData.map((element) => ({
-                      ...element,
-                      data: {
-                        ...element.data,
-                        textNodeHandler,
-                        setTaskNodeText,
-                        setTaskNodeId,
-                        setTaskNodeStatus,
-                        setSaveButton: setWorkSpaceState,
-                      },
-                    }));
-                    reactFlowInstance.setNodes(newData);
-                  }
-                  if (!onSuccess) return;
-                  onSuccess();
+                    displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
+                    setWorkSpaceState(true);
+                    if (newNodesFromResponse === false) {
+                        let newNodeData =
+                            res?.data?.fun_insert_task_instance[0]?.workspace_jsonb
+                                ?.nodes;
+                        const newData = newNodeData.map((element) => ({
+                            ...element,
+                            data: {
+                                ...element.data,
+                                textNodeHandler,
+                                setTaskNodeText,
+                                setTaskNodeId,
+                                setTaskNodeStatus,
+                                setSaveButton: setWorkSpaceState,
+                            },
+                        }));
+                        reactFlowInstance.setNodes(newData);
+                    }
+                    if (!onSuccess) return;
+                    onSuccess();
                 }
             })
             .catch((error) => {
@@ -1710,7 +1710,7 @@ const useWSCanvas = (props) => {
                 setPanel(false);
                 setVersionValue();
                 setWorkSpaceState(true);
-            } else if(Object.keys(navigationNode)) {
+            } else if (Object.keys(navigationNode)) {
                 setSearchParams({
                     expand: navigationNode?.data?.label?.toLowerCase(),
                 });
@@ -2076,7 +2076,7 @@ const useWSCanvas = (props) => {
     const closAggregatorPanel = (value = false) => {
         if (isDirty || (workSpaceSliceInfo?.saveDraftAggregator === true && !value)) {
             setConfirmationModalTrue();
-        } else {  
+        } else {
             dispatch(setIsAggregatorPanelOpen(false));
             setSearchParams({});
             setPanel(false)
