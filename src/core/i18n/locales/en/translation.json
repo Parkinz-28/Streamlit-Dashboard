@@ -307,6 +307,8 @@
   "CircularReferenceDetected": "Circular reference detected, data binding not possible to this Task",
   "deleteDependencyTitle": "Can't delete task due to dependencies",
   "deleteDependencyMessage": "This task cannot be deleted because it is a dependency (has been used as data-binding sources) of other Tasks",
+  "deleteDependentNodeTitle":"This task is a dependency to other task(s)",
+  "deleteDependentNodeMessage":"You are attempting to delete a task that is depended on (has been bounded to) by other tasks, continuing will remove those data-bindings from them. Would you like to proceed?",
   "cancelPopup": "CANCEL",
   "integrationTitle": "Study Input",
   "updateInfoMsg": "New data available in the Master Data Sheet",
@@ -417,5 +419,6 @@
   "Public": "Public",
   "Outdated_Canvas": "Outdated Canvas",
   "OutDatePopupMessage": "This canvas has been changed by another user since you opened it. You will need to discard your changes and refresh the canvas to be able to save.",
-  "DiscardChangesAndRefresh": "Discard Changes and Refresh"
+  "DiscardChangesAndRefresh": "Discard Changes and Refresh",
+  "Unlink_dependencies":"Continue,unlink dependencies"
 }

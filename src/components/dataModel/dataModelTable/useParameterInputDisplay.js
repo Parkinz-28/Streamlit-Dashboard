@@ -41,6 +41,7 @@ const useParameterInputDisplay = (props) => {
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
   const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
+  const [sourceNodeId,setSourceNodeId] = useState("")
   const workSpaceId = useSelector(
     (state) => state.workspaceStore.canvas.workSpace.workspaceId
   );
@@ -100,7 +101,8 @@ const useParameterInputDisplay = (props) => {
   const isAggregatorPanel =
     selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[0];
   const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID;
-  const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen); 
+  const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
+  const deleteEdgesFunction = useSelector((store) => store.workSpaceSaveInfo.deleteEdgesFunction)
 
   useEffect(() => {
     setTempText(
@@ -145,15 +147,28 @@ const useParameterInputDisplay = (props) => {
           pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
       }
     }
-    const metaDataKey =
-      Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0
-        ? "V1"
-        : `V${parseInt(
-          Object.keys(inputMetaDataDetails?.aliases)
-            ?.pop()
-            ?.replace("V", "")
-        ) + 1
-        }`;
+
+    let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
+    const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
+
+    let  metaDataKey =
+    Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0
+      ? "V1"
+      : `V${parseInt(
+        Object.keys(inputMetaDataDetails?.aliases)
+          ?.pop()
+          ?.replace("V", "")
+      ) + 1
+      }`;
+
+    if (allBindingKeys && editBindingKey) {
+      allBindingKeys.forEach((data) => {
+        if(data === editBindingKey){
+          metaDataKey = data
+        }
+      })      
+    }
+
     const aliasesData = {
       sourceNodeId: parseInt(sourceNodeId),
       path: pathWithOutNodeLabel,
@@ -161,6 +176,7 @@ const useParameterInputDisplay = (props) => {
       origin: origin,
       sourceUnit: sourceParamUnitValue,
     };
+
     const newValue = {
       value: `[[${metaDataKey}]]`,
       unit_conversion: {
@@ -236,6 +252,7 @@ const useParameterInputDisplay = (props) => {
     });
     setAnchorEl(event.target.parentElement);
     setSourceNodeName(sourceNodePathName(item)?.data?.label);
+    setSourceNodeId(sourceNodePathName(item)?.id)
     setBindingItemData(item);
   };
 
@@ -283,6 +300,7 @@ const useParameterInputDisplay = (props) => {
           .replace(ALIAS_END, ""),
       })
     );
+    deleteEdgesFunction(sourceNodeId)
     setUnitValue([]);
   };
 

@@ -76,16 +76,26 @@ const PredefinedTemplatesPopup = (props) => {
       }
     },
     dialogTitle: {
-      padding: "10px 20px",
-      borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+      "& .HvDialogTitle-textWithIcon":{
+        marginLeft: 4,
+      },
+      padding: 16,
+      borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
     },
     cardBackgroundColor: {
       background: theme.hv.palette.atmosphere.atmo4,
     },
     cardStyle: {
+      "& .HvCardContent-content:last-child":{
+        padding: "24px 8px 8px 16px",
+        height: 80,
+      },
+      "& .HvCardHeader-root":{
+        padding: 8,
+      },
       height: "auto",
       width: "100%",
-      borderRadius: 4,
+      borderRadius: 2,
       "& .HvCard-semanticContainer": {
         display: "none",
       },
@@ -98,11 +108,25 @@ const PredefinedTemplatesPopup = (props) => {
       overflowY: "auto",
       height: 90,
       "&.HvDialogContent-root": {
-        padding: "1px 7px 2px 15px",
-        marginTop: 10,
-        marginBottom: 10,
-        marginRight: 5,
+        padding: "8px 16px 16px",
       },
+    },
+    container: {
+      gap: 16,
+      display: 'grid',
+      boxSizing: 'border-box',
+      "@media (min-width: 600px)":{
+        gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
+      },
+      "@media (min-width: 755px)":{
+        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      },
+      "@media (min-width: 980px)":{
+        gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+      },
+      "@media (min-width: 1180px)":{
+        gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+      }, 
     },
     createBlankStyle: {
       marginRight: "10px",
@@ -131,17 +155,27 @@ const PredefinedTemplatesPopup = (props) => {
       alignItems: "center",
       justifyContent: "space-between",
     },
+    loadingStyle: {
+      height: 180, 
+      position: "relative"
+    },
+    infoIcon: {
+      display: 'flex', 
+      marginLeft:"4px"
+    },
     contentStyle: {
       position: "relative",
       display: "flex",
       flexDirection: "column",
       paddingLeft: 3,
+      paddingTop: 5,
     },
     radioButtonStyle: {
       position: "absolute",
     },
     actionBarContainer: {
-      padding: `${displayTemplateError ? "0px" : "20px"} 20px 20px 20px`,
+      borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+      padding: `${displayTemplateError ? "0px" : "16px"} 16px 16px 16px`,
     },
     footerContainer: {
       width: "100%",
@@ -182,10 +216,12 @@ const PredefinedTemplatesPopup = (props) => {
       "& .HvDialog-paper": {
         width: "auto",
         maxHeight: "90%",
-        minWidth: "80%",
-        borderRadius: 3,
+        minWidth: "min(1200px,80%)",
+        borderRadius: 4,
       },
       "& .HvDialog-closeButton": {
+        marginTop: 4,
+        marginRight: -4,
         minWidth: "unset",
         top: 12
       },
@@ -258,7 +294,7 @@ const PredefinedTemplatesPopup = (props) => {
   };
 
   const breakPointsArray = [
-    { minWidth: 1090, cols: 3, spacing: "md" },
+    { minWidth: 1180, cols: 4, spacing: "md" },
     { minWidth: 980, cols: 3, spacing: "md" },
     { minWidth: 755, cols: 2, spacing: "sm" },
     { minWidth: 600, cols: 1, spacing: "sm" },
@@ -272,13 +308,13 @@ const PredefinedTemplatesPopup = (props) => {
         className={classes.dialogTitle}
         customIcon={<img alt="" src={ICONS.TEMPLATE}></img>}
       >
-        {t("Templates")}
+        <HvTypography variant="xxsTitle">{t("Templates")}</HvTypography>
       </HvDialogTitle>
       <HvDialogContent className={classes.dialogContent}>
         {loadingTemplates ? (
-          <HvLoading style={{ height: 180, position: "relative" }}></HvLoading>
+          <HvLoading className={classes.loadingStyle}></HvLoading>
         ) : (
-          <HvSimpleGrid breakpoints={breakPointsArray} key={uid}>
+          <HvSimpleGrid className={classes.container} breakpoints={breakPointsArray} key={uid}>
             {!loadingTemplates &&
               <HvCard
                 className={classes.cardStyle}
@@ -365,7 +401,7 @@ const PredefinedTemplatesPopup = (props) => {
                       <HvTypography variant="highlightText" className={classes.templateName}>
                         {value.template_name}
                       </HvTypography>
-                      <div style={{ display: 'flex' }}>
+                      <div className={classes.infoIcon}>
                         <HvTooltip title={<HvTypography>{value.template_desc}</HvTypography>}>
                           <img src={ICONS.INFO}></img>
                         </HvTooltip>
@@ -398,7 +434,7 @@ const PredefinedTemplatesPopup = (props) => {
                 {t("Cancel")}
               </HvButton>
             )}
-            <HvButton id="create-btn-template" onClick={onCreateClick}>
+            <HvButton id="create-btn-template" onClick={onCreateClick} disabled={!selectedTemplate && !defaultClicked}>
               {t("Create")}
             </HvButton>
           </div>

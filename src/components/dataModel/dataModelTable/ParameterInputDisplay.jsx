@@ -146,7 +146,7 @@ function ParameterInputDisplay(props) {
                     : styling.tableIconDisabledStyle
                     }`}
                   startIcon={<img alt="" src={ICONS.BLUEARRESTERTABLE} />}
-                  disabled={currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed}
+                  disabled={currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived}
                   onClick={() => {
                     props?.groupKey === t("GENERAL_INPUTS")
                       ? handleArresterBtnClick(

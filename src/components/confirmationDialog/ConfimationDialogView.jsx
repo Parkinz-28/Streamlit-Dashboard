@@ -20,7 +20,7 @@ const useStyles = makeStyles((theme) => ({
 
 const ConfirmationDialogView = (props) => {
   const { t } = useTranslation();
-  const { handleClose, handleClickOK } = useConfirmationDialog(props);
+  const { handleClose, handleClickOK,handleClickContinue } = useConfirmationDialog(props);
   const classes = useStyles();
   return (
     <HvDialog
@@ -39,9 +39,13 @@ const ConfirmationDialogView = (props) => {
       <HvDialogActions>
         {props.defaultButton ? (
           <>
-            <HvButton id="confirmation-dialog-ok-btn" onClick={handleClickOK} autoFocus>
-              {t("OK")}
-            </HvButton>
+          {props.messageId==="deleteDependentNodeMessage"?
+          <HvButton id="confirmation-dialog-ok-btn" onClick={handleClickContinue} autoFocus>
+             {t("Unlink_dependencies")}
+             </HvButton>:
+          <HvButton id="confirmation-dialog-ok-btn" onClick={handleClickOK} autoFocus>
+            {t("OK")}
+          </HvButton>}
             {props?.showCancelButton ? (
               ""
             ) : (

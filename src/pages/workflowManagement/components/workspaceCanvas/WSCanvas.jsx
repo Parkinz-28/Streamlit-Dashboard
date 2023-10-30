@@ -201,6 +201,7 @@ const WSCanvas = (props) => {
                         searchParams={searchParams}
                         setSearchParams={setSearchParams}
                         nodes={reactFlowInstance?.getNodes()}
+                        reactFlowInstance={reactFlowInstance}
                         dataBindingNodes={dataBindingNodes}
                         isProjectArchived={propsisProjectArchived || isPublished}
                         openControlPanelClick={openControlPanelClick}
@@ -381,14 +382,7 @@ const WSCanvas = (props) => {
                     </div>
                 </div>
             )}
-            {outdatedPopup &&
-                <OutdatedCanvasPopup
-                    open={outdatedPopup}
-                    onDiscardClick = {onDiscardChangesAndRefreshClick}
-                />
-            }
         </>
-
     );
 };
 
