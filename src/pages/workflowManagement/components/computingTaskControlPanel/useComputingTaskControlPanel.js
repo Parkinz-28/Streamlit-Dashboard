@@ -67,9 +67,9 @@ const useComputingTaskControlPanel = (props) => {
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
   const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
-  const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.isInputsHasAnyValidationErrors);
-  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
-  const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode.OutputToggle)
+  const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails);
+  const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle)
   const isOtherEquipmentsOrPhVoltageTask =
   OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
     props?.node?.data?.study_resource_group_id
@@ -84,15 +84,15 @@ const useComputingTaskControlPanel = (props) => {
   const currentStatus = useSelector(
     (store) => store.arresterTableStore.currentStatus
   );
-  const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode.InputMetadata);
+  const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
 
   const general_inputs = useSelector(
     (state) =>
-      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb['general_inputs']
+      state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.general_inputs
   );
   const sipl_and_lipl_inputs = useSelector(
     (state) =>
-      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb['sipl_and_lipl_inputs']
+      state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.sipl_and_lipl_inputs
   );
   const [selectedNodeResponse,setSelectedNodeResponse]=useState(null);
 
