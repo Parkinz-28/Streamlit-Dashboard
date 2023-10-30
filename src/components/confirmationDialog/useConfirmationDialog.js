@@ -1,4 +1,4 @@
-import { useLazyQuery } from "@apollo/client";
+import { useMutation } from '@apollo/client';
 import { setHomeButtonClicked, setWorkSpaceStatus, setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { useSelector, useDispatch } from "react-redux";
 import { DELETE_NODE } from "core/services/dataService/workSpace/mutations";
@@ -6,7 +6,7 @@ import { setnodeDeleted } from "../../pages/workflowManagement/components/worksp
 
 const useConfirmationDialog = (props) => {
   const dispatch = useDispatch();
-  const [deleteNode] = useLazyQuery(DELETE_NODE, { fetchPolicy: 'no-cache' });
+  const [deleteNode] = useMutation(DELETE_NODE);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
 
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
