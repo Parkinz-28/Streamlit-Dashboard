@@ -38,7 +38,7 @@ const useStyles = makeStyles((theme) => ({
       maxWidth: "100px",
     },
     "& button.HvMultiButton-button.HvMultiButton-selected": {
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+      border: `1px solid ${theme.hv.palette.accent.acce1}`,
     },
   },
   loaderContainer: {
