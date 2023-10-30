@@ -32,6 +32,9 @@ export function isVectorSizeValid(value) {
   return false;
 }
 
+export function getMaxRowsAndColumns(){
+  return {maxRows:totalRows,maxColumns:totalColumns}
+}
 
 function isRowColumnSizeValid(input) {
   let isError = false;

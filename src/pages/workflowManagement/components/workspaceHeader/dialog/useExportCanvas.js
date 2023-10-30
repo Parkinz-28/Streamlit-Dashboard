@@ -34,6 +34,7 @@ const useExportCanvas = (props) => {
     }, [workspaceId, urlProjectId, props.stage, props.studyID])
 
     const handleCheckboxClick = (e, val) => {
+        const initialisedNodeCB = nodeDetails?.fn_get_saved_nodes_details?.map(item => item?.execution_status !== UNINITIALISED).filter(val => val === true);
         const updatedSelectedItems = [...selectedItems];
         const index = updatedSelectedItems.map(item => item.taskInstanceId).indexOf(val.task_instance_id);
         if(index === -1) {
@@ -44,7 +45,7 @@ const useExportCanvas = (props) => {
         }
         const sortedList = [...updatedSelectedItems].sort((a,b) => a.taskInstanceName.localeCompare(b.taskInstanceName));
         setSelectedItems(sortedList);
-        setIsCheckAll(updatedSelectedItems.length === nodeDetails?.fn_get_saved_nodes_details.length);
+        setIsCheckAll(updatedSelectedItems.length === initialisedNodeCB.length);
         setShowAlertMsg(false);
     }
 

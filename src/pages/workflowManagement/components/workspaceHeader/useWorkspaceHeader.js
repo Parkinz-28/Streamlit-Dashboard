@@ -25,6 +25,7 @@ const useWorkspaceHeader = (props) => {
   const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
+  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
 
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
@@ -264,7 +265,8 @@ const useWorkspaceHeader = (props) => {
     setOpenExportCanvasPopup,
     closeExporCanvasWindow,
     saveDraftAggregator,
-    showTemplatePopup
+    showTemplatePopup,
+    workSpaceNodes
   };
 }
 export default useWorkspaceHeader;

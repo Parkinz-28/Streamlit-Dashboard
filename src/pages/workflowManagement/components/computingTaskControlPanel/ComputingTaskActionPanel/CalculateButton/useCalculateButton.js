@@ -15,6 +15,7 @@ import { cleanInput } from "core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import useSnackBarService from "core/utilities/useSnackBarService";
 import { resetCalculationTrigger, setNodeExecutionStatus, setControlPanelDirty } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { getMaxRowsAndColumns } from "core/utilities/vectorValidation";
 
 const useCalculateButton = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -105,11 +106,12 @@ const useCalculateButton = (props) => {
   const onCalculate = useCallback(() => {
     let inputMetaData = formatInputMetaData(selectedTaskNodeDetails?.InputMetadata);
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true);
+    const vectorMaxValues = getMaxRowsAndColumns();
     const payload = {
       "workspaceId": workSpaceSliceInfo?.workSpaceId,
       "taskInstanceId": selectedTaskNodeDetails?.nodeDetails?.data?.id,
       "executionInputJson": cleanedInputData,
-      "InputMetadata": inputMetaData,
+      "InputMetadata": {...inputMetaData,vectorMaxValues},
     }
     setCalculating(true);
     props.setShowOutputToggle(false);
