@@ -1,5 +1,17 @@
 import { AC_DC_ARRESTOR_GROUP_IDS, NODES, PROPS, currentSharingParamkeys } from "core/constants";
 import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
+import { useMsal } from "@azure/msal-react";
+import { useDispatch } from "react-redux";
+import { setCurrentSharingParams, setToggleTableArresterWindow, setSelectedRecord, setGenerateArresterData } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { getToken } from "core/services/authService/authService";
+import { getArresterData } from "core/services/executionService/ArresterUtils";
+import useSnackBarService from "core/utilities/useSnackBarService";
+import { useState } from "react";
+
+
+
+
 
 //This function is to flatten the object
 export const flattenJSON = (modelData,inputMetaDataAliases, isError) => {
@@ -81,3 +93,39 @@ export const orderSelectedObject = (object) => {
     return JSON.stringify(temp_obj);
   }
 }
+
+const useGenerateArresterData = (props) =>{
+ const {instance} = useMsal();
+ const dispatch = useDispatch();
+ const { displayErrorSnackBar } = useSnackBarService();
+ const [loading, setLoading] = useState(false);
+
+ const generateArresterData = (general_inputs, inputMetaDataAliases, sipl_and_lipl_inputs) => {
+  let payload = flattenJSON(general_inputs, inputMetaDataAliases);
+  let currentSharingFilterData = [];
+  dispatch(setSelectedRecord());
+  setLoading(true);
+  getToken(instance, pythonUtilityApiRequest).then((data) => {
+    let token = data?.accessToken;
+    getArresterData(token, payload).then((response) => {
+      if (response?.data?.error) {
+        setLoading(false);
+        displayErrorSnackBar(response?.data?.error);
+      } else {
+        setLoading(false);
+        let arresterTable = response?.data;
+        getFilterdData(general_inputs, currentSharingFilterData);
+        getFilterdData(sipl_and_lipl_inputs, currentSharingFilterData);
+        dispatch(setCurrentSharingParams(currentSharingFilterData));
+        dispatch(setGenerateArresterData(arresterTable));
+        dispatch(setToggleTableArresterWindow(true));
+      }
+    });
+  });
+};
+
+ return{
+    setLoading, generateArresterData ,loading
+ }
+};
+export default useGenerateArresterData;

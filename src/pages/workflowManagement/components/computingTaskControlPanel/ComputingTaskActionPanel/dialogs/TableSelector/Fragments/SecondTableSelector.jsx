@@ -376,7 +376,15 @@ const SecondTableSelector = (props) => {
                 )
               }
             >
-              <HvTypography className={classes.cellData}>
+              <HvTypography className={classes.cellData} 
+                onClick={(e) => {
+                    setCheckedIndex(cellData.cell.row.original.index);
+                    dispatch(
+                      updateSelectedArresterTableRecord(
+                        unFormatData(cellData.cell?.row?.original?.index)
+                      )
+                    );
+                  }}>
                 {cellData.cell.row.original.EnergyCol}
               </HvTypography>
             </HvTooltip>
@@ -398,7 +406,16 @@ const SecondTableSelector = (props) => {
                 )
               }
             >
-              <HvTypography className={classes.cellData}>
+              <HvTypography className={classes.cellData}
+                onClick={(e) => {
+                  setCheckedIndex(cellData.cell.row.original.index);
+                  dispatch(
+                    updateSelectedArresterTableRecord(
+                      unFormatData(cellData.cell?.row?.original?.index)
+                    )
+                  );
+                }}
+              >
                 {cellData.cell.row.original[e]}
               </HvTypography>
             </HvTooltip>
@@ -529,7 +546,7 @@ const SecondTableSelector = (props) => {
                       selected: option === e[e?.groupKey]?.value,
                     };
                   })}
-                  disabled={true}
+                  disabled={false}
                   singleSelectionToggle={false}
                   onChange={(event) => {
                     let value = event?.label;
