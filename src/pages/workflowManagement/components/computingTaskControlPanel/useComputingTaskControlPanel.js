@@ -500,6 +500,7 @@ const useComputingTaskControlPanel = (props) => {
         dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
         setIsLoading(false);
         displaySuccessSnackBar(t("DiscardDraftMsg"))
+        props.handleSaveClick();
       })
       props.setIsDirty(false);
     }, 1000)

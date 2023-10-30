@@ -162,7 +162,7 @@ const useParameterInputDisplay = (props) => {
       }`;
 
     if (allBindingKeys && editBindingKey) {
-      allBindingKeys.map((data) => {
+      allBindingKeys.forEach((data) => {
         if(data === editBindingKey){
           metaDataKey = data
         }

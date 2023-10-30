@@ -1895,7 +1895,6 @@ const useWSCanvas = (props) => {
                     },
                 };
                 multipleNodesSelectedEdges.push(newEdgeObject);
-                //console.log(newEdgeObject,"newEdgeObject")
             }
 
             reactFlowInstance?.addEdges(multipleNodesSelectedEdges);
@@ -1995,9 +1994,6 @@ const useWSCanvas = (props) => {
         );
         dispatch(getInitialEdges(foundEdges));
         reactFlowInstance?.setEdges(foundEdges);
-        setTimeout(() => {
-            handleSaveClick();
-        }, 300);
     };
 
     const handleEdgesOnEditDatabinding = (nodeName) => {
