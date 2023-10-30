@@ -122,7 +122,8 @@ function ComputingTaskControlPanelView(props) {
     selectedNodeResponse,
     outputToggleValue,
     loadingOut,
-    validateVectorGeneratorFlag
+    validateVectorGeneratorFlag,
+    loading
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch()
@@ -926,6 +927,7 @@ function ComputingTaskControlPanelView(props) {
           taskLabel={props?.node?.data?.label}
           setboundValue={setboundValue}
           groupId={props?.node?.data?.study_resource_group_id}
+          isLoading={loading}
         />
       )}
     </>
