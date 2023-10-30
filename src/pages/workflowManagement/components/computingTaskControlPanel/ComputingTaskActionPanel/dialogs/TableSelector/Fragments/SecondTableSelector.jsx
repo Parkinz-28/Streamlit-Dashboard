@@ -37,15 +37,14 @@ const useStyles = makeStyles((theme) => ({
   firstLayout: {
     display: "flex",
     flexDirection: "row",
-    height: 'auto',
+    height: 69,
     border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     borderRadius: 4,
     boxSizing: "border-box",
     marginTop: 8,
     justifyContent: "flex-start",
     flexWrap: "wrap",
-    paddingBottom: 8,
-    paddingLeft: 8,
+    padding: 8,
   },
   titleStyle: {
     display: "flex",
@@ -75,12 +74,11 @@ const useStyles = makeStyles((theme) => ({
   },
   inputStyle: {
     display: "flex",
-    marginTop: 5,
     flexDirection: "column",
     alignItems: "flex-start",
     padding: 0,
     width: 225,
-    height: 55,
+    height: 53,
     color: `${theme.hv.palette.accent.acce1}`,
     "& .HvBaseInput-inputRootFocused": {
       boxShadow: "none",
@@ -90,7 +88,8 @@ const useStyles = makeStyles((theme) => ({
       backgroundColor: "none",
     },
     "&.HvBaseInput-inputRoot":{
-      width: 'auto'
+      width: 'auto',
+      marginRight: 8
     }
   },
   input: {
@@ -108,13 +107,12 @@ const useStyles = makeStyles((theme) => ({
   },
   dropDown: {
     display: "flex",
-    marginTop: 5,
     marginRight: 8,
     flexDirection: "column",
     alignItems: "flex-start",
     padding: 0,
     width: 'auto',
-    height: 55,
+    height: 53,
     "& .HvBaseDropdown-selection": {
       height: 32,
     },
@@ -135,7 +133,7 @@ const useStyles = makeStyles((theme) => ({
     padding: 0,
     gap: 10,
     width: 190.5,
-    height: 18,
+    height: 19,
   },
   loader: {
     height: "100%",
@@ -170,8 +168,8 @@ const useStyles = makeStyles((theme) => ({
   },
   currentSharingButtonStyles: {
     position: "relative",
-    top: 16,
-    left: 2,
+    top: 12,
+    left: 20,
     border: `1px solid ${theme.hv.palette.accent.acce1}`,
     "&:hover": {
       border: `1px solid ${theme.hv.palette.accent.acce1}`,
@@ -279,7 +277,7 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     padding: "0px 5px 0px 0px",
-    height: 32,
+    height: 33,
     textAlign: "right",
     "&.HvBaseInput-input":{
       marginLeft: 0,
@@ -287,13 +285,13 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   readonlyInputStyle:{
-    width: '14%', display: "flex",
-    marginTop: 5,
+    width: '10%',
+    display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
-    padding: 0,
-    //width: 225,
-    height: 55,
+    "& .HvBaseInput-input":{
+      marginRight: 0,
+    }
   },
   readonly:{
     width: '100%'
