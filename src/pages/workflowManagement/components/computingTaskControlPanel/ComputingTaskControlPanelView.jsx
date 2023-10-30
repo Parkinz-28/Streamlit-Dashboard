@@ -122,7 +122,8 @@ function ComputingTaskControlPanelView(props) {
     selectedNodeResponse,
     outputToggleValue,
     loadingOut,
-    validateVectorGeneratorFlag
+    validateVectorGeneratorFlag,
+    loading
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch()
@@ -439,7 +440,7 @@ function ComputingTaskControlPanelView(props) {
                   messageId={t("DiscardDraftWarningMsg")}
                 />
               )}
-              {isInputsHasAnyValidationErrors || validateVectorGeneratorFlag && (
+              {isInputsHasAnyValidationErrors || validateVectorGeneratorFlag ? (
                 <HvButton category="semantic">
                   <img
                     alt=""
@@ -450,7 +451,7 @@ function ComputingTaskControlPanelView(props) {
                     {t("ValidationError")}
                   </HvTypography>
                 </HvButton>
-              )}
+              ) : ''}
               {props?.node?.data?.taskId === MCPCREEPAGE_ASYMMETRICAL_TASKID ||
                 props?.node?.data?.taskId === MCPCREEPAGE_SYMMETRICAL_TASKID ? (
                 <HvButton
@@ -926,6 +927,7 @@ function ComputingTaskControlPanelView(props) {
           taskLabel={props?.node?.data?.label}
           setboundValue={setboundValue}
           groupId={props?.node?.data?.study_resource_group_id}
+          isLoading={loading}
         />
       )}
     </>
