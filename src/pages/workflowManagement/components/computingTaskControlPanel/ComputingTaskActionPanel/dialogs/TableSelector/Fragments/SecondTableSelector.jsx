@@ -279,7 +279,6 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     padding: "0px 5px 0px 0px",
-    //width: '50%',
     height: 32,
     textAlign: "right",
     "&.HvBaseInput-input":{
