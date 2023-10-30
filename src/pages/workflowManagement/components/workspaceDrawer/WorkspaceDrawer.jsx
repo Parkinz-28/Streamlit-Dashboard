@@ -28,7 +28,7 @@ const useStyles = makeStyles((theme) => ({
   headerStyle: {
     display: "flex",
     justifyContent: "space-between",
-    marginBottom: "10px",
+    marginBottom: "16px",
   },
   headerContent: {
     display: "flex",
@@ -41,7 +41,7 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   accodionStyle: {
-    marginTop: "1px",
+    marginTop: "16px",
     marginBottom: "10px",
     "& .HvAccordion-label": {
       flexDirection: "row-reverse",
@@ -96,6 +96,7 @@ const useStyles = makeStyles((theme) => ({
     "& .HvButton-startIcon": {
       marginLeft: "20px",
       marginRight: "-20px",
+      marginTop:"10px",
     },
   },
   panelStyle: {
@@ -103,7 +104,7 @@ const useStyles = makeStyles((theme) => ({
     width: "calc(100vh / 2)",
     borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     "& .HvPanel-root": {
-      padding: "12px",
+      padding: "16px",
     },
     userSelect: "none",
     WebkitUserSelect: "none",
@@ -119,7 +120,7 @@ const useStyles = makeStyles((theme) => ({
     whiteSpace: "initial"
   },
   iconStyle: {
-    marginRight: "5px",
+    marginRight: "8px",
     width: "34px",
     paddingTop: "8px",
   },
