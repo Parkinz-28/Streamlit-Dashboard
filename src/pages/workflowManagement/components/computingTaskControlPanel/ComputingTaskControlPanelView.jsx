@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { makeStyles } from "@mui/styles";
+import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import useComputingTaskControlPanel from "./useComputingTaskControlPanel";
 import { ICONS } from "assets/icons/icons";
@@ -121,7 +121,8 @@ function ComputingTaskControlPanelView(props) {
     isInputsHasAnyValidationErrors,
     selectedNodeResponse,
     outputToggleValue,
-    loadingOut
+    loadingOut,
+    validateVectorGeneratorFlag
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch()
@@ -315,6 +316,7 @@ function ComputingTaskControlPanelView(props) {
       backgroundColor: `${theme.hv.palette.semantic.sema7}`,
     },
   }));
+  const theme = useTheme();
   const classes = useStyles();
   const { t } = useTranslation();
   const [hidePopper, setHidePopper] = useState(true);
@@ -437,7 +439,7 @@ function ComputingTaskControlPanelView(props) {
                   messageId={t("DiscardDraftWarningMsg")}
                 />
               )}
-              {isInputsHasAnyValidationErrors && (
+              {isInputsHasAnyValidationErrors || validateVectorGeneratorFlag && (
                 <HvButton category="semantic">
                   <img
                     alt=""
@@ -623,6 +625,9 @@ function ComputingTaskControlPanelView(props) {
                         }}
                         id="vector-generator-btn"
                         category="semantic"
+                        style={{
+                          border: validateVectorGeneratorFlag ? `1px solid ${theme.hv.palette.accent.acce3}` : ''
+                        }}
                         className={classes.vectorgeneratedStyle}
                         startIcon={
                           isVectorGenerated ? (

@@ -287,7 +287,7 @@ export const updateAllInputsValidations = (vectorgeneratorSource) => {
 
 export const formatInputMetaData = (data) => {
   if (data?.vectorGeneratorSource) {
-    let inputMetaData = data?.vectorGeneratorSource[DEFAULTVECTORTABNAME];
+    let inputMetaData = JSON.parse(JSON.stringify(data?.vectorGeneratorSource[DEFAULTVECTORTABNAME]) || {});
     Object.keys(inputMetaData).forEach((key, index) => {
       inputMetaData[key].values = inputMetaData[key]?.values.map((value) => {
         if (!isNaN(value)) {
@@ -393,4 +393,21 @@ export const sortVectorObject = (source) => {
     keys.forEach((parameter) => duplicateObject[parameter] = source[parameter])
     return duplicateObject
   } else return source
+}
+
+export const validateVectorGenerator = (inputMetaData) => {
+  const vectorgeneratorSource = JSON.parse(JSON.stringify({ ...inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] }) || {})
+  let vectorGeneratorButtonFlag = false;
+  Object.keys(vectorgeneratorSource).forEach((key, index) => {
+    const parameter = vectorgeneratorSource[key]?.values;
+    for (let i = 0; i < parameter?.length; i++) {
+      if (parameter[i].toString().includes('[[')) {
+        const value = resolveAlias(parameter[i], inputMetaData?.aliases);
+        if (Array.isArray(value)) {
+          vectorGeneratorButtonFlag = true;
+        }
+      }
+    }
+  })
+  return vectorGeneratorButtonFlag;
 }

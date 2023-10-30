@@ -28,7 +28,7 @@ const useStyles = makeStyles((theme) => ({
     justifyContent: "center",
     backgroundColor: theme.hv.palette.semantic.sema7,
     textDecoration: "none",
-    height: "34px",
+    height: "32px",
   },
   bindingIconButtonStyles: {
     paddingLeft: 15,

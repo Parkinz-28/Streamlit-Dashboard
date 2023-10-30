@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 
-import { getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
-import { BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE, RANGE_CHECK, modelKeys, VALUE } from 'core/constants';
+import { resolveAlias, getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
+import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE, RANGE_CHECK, modelKeys, VALUE } from 'core/constants';
 import { setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { isFloatNumber, isValidComplexNumber, getParsedValues, getRangeCheckError } from "core/utilities/dataModelUtilities";
 import { taskExecutionStatus } from "core/enums";
@@ -30,6 +30,7 @@ const useVectorGenerator = (props) => {
     );
 
     useEffect(() => {
+        validateForm();
         if (isFormDirty) {
             window.addEventListener("beforeunload", handleLeavePage);
         }
@@ -38,6 +39,10 @@ const useVectorGenerator = (props) => {
 
     }, [isFormDirty])
 
+    useEffect(() => {
+      validateForm();
+    }, [])
+    
     // function to check for dirty and display popup when user tries to refresh page
     const handleLeavePage = (e) => {
         var confirmationMessage = t("WorkspaceDirtyWarningMsg");
@@ -46,7 +51,6 @@ const useVectorGenerator = (props) => {
     }
     const validateForm = () => {
         updateAllInputsValidations(vectorGeneratorSource, props?.inputMetaData?.aliases);
-        setIsFormDirty(true);
     }
     const onPreviewClick = () => {
         let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(vectorGeneratorSource))
@@ -241,6 +245,7 @@ const useVectorGenerator = (props) => {
             const parameter = vectorgeneratorSource[key]?.values;
             const parameterType = getParameterType(key);
             for (let i = 0; i < parameter?.length; i++) {
+                const isBinding = parameter[i].toString().includes('[[');
                 if (parameter[i] === '') {
                     formErrors[key] = INVALID_INPUT;
                     tempArray.push(i);
@@ -253,6 +258,15 @@ const useVectorGenerator = (props) => {
                             formErrors[key] = errors;
                             tempInvalidNumArray.push(i);
                             parameterValuseErrors[key] = tempInvalidNumArray;
+                        }
+                    }
+
+                    if (isBinding) {
+                        const value = resolveAlias(parameter[i], props.inputMetaData?.aliases);
+                        if (Array.isArray(value)) {
+                            formErrors[key] = INVALID_VECTORS;
+                            tempArray.push(i);
+                            parameterValuseErrors[key] = tempArray;
                         }
                     }
                     /**
@@ -434,6 +448,7 @@ const useVectorGenerator = (props) => {
         parameterValues.values[index] = '';
         tempDeletebindings.push(parameterValue);
         setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
+        setIsFormDirty(true);
         validateForm();
     }
 

@@ -73,6 +73,9 @@ const useStyles = makeStyles((theme) => ({
   },
   modelInputFontStyle: {
     fontStyle: "italic"
+  },
+  invalidBindingCss:{
+    borderColor: theme.hv.palette.accent.acce3
   }
 }));
 
@@ -102,7 +105,10 @@ const InputParameterValue = (props) => {
     props.vectorGeneratorSource[props.parameterName]?.values?.length === 1;
   const hasValue = displayValue?.toString()?.length > 0;
   return (
-    <div className={classes.parameterInputStyle}>
+    <div className={`${classes.parameterInputStyle} ${isBinding && parameterValuseErrors?.[parameterName]?.includes(
+      index
+    ) ? classes.invalidBindingCss : ""}`}
+    >
       <Binding
         hasBinding={isBinding}
         parameterValue={parameterValue}
@@ -141,12 +147,9 @@ const InputParameterValue = (props) => {
               id="binded-input"
               autoFocus={isLastInput && !hasValue}
               style={{
-                borderColor: parameterValuseErrors?.[parameterName]?.includes(
-                  index
-                )
-                  ? theme.hv.palette.accent.acce3
-                  : "",
-                width: 90,
+                height: 32,
+                marginTop: 0,
+                width: 88,
                 background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""
                   }`,
               }}

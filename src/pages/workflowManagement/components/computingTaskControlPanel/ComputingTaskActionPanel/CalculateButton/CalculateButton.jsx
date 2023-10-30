@@ -149,7 +149,7 @@ function CalculateButton(props) {
             </HvButton>
           )}
           <HvButton category="semantic" className={classes.splitter}></HvButton>
-          {executionStatus === taskExecutionStatus.Success && (
+          {(executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed) && (
             <HvDropDownMenu
               id="download_dropdown"
               keepOpened={false}
