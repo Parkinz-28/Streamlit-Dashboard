@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { makeStyles } from "@mui/styles";
+import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import useComputingTaskControlPanel from "./useComputingTaskControlPanel";
 import { ICONS } from "assets/icons/icons";
@@ -121,7 +121,9 @@ function ComputingTaskControlPanelView(props) {
     isInputsHasAnyValidationErrors,
     selectedNodeResponse,
     outputToggleValue,
-    loadingOut
+    loadingOut,
+    validateVectorGeneratorFlag,
+    loading
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch()
@@ -315,6 +317,7 @@ function ComputingTaskControlPanelView(props) {
       backgroundColor: `${theme.hv.palette.semantic.sema7}`,
     },
   }));
+  const theme = useTheme();
   const classes = useStyles();
   const { t } = useTranslation();
   const [hidePopper, setHidePopper] = useState(true);
@@ -413,6 +416,7 @@ function ComputingTaskControlPanelView(props) {
                 !loadingInOut &&
                 executionStatus === t("Draft") && (
                   <HvButton
+                    id= {"discard-draft-btn"}
                     className={classes.discardBtn}
                     category="semantic"
                     onClick={() => {
@@ -423,7 +427,7 @@ function ComputingTaskControlPanelView(props) {
                     }}
                   >
                     <Close iconSize="XS" />
-                    <HvTypography variant="highlightText" className="">
+                    <HvTypography  id= {"discard-draft-btn-text"} variant="highlightText" className="">
                       {t("DiscardDraft")}
                     </HvTypography>
                   </HvButton>
@@ -436,7 +440,7 @@ function ComputingTaskControlPanelView(props) {
                   messageId={t("DiscardDraftWarningMsg")}
                 />
               )}
-              {isInputsHasAnyValidationErrors && (
+              {isInputsHasAnyValidationErrors || validateVectorGeneratorFlag ? (
                 <HvButton category="semantic">
                   <img
                     alt=""
@@ -447,7 +451,7 @@ function ComputingTaskControlPanelView(props) {
                     {t("ValidationError")}
                   </HvTypography>
                 </HvButton>
-              )}
+              ) : ''}
               {props?.node?.data?.taskId === MCPCREEPAGE_ASYMMETRICAL_TASKID ||
                 props?.node?.data?.taskId === MCPCREEPAGE_SYMMETRICAL_TASKID ? (
                 <HvButton
@@ -622,6 +626,9 @@ function ComputingTaskControlPanelView(props) {
                         }}
                         id="vector-generator-btn"
                         category="semantic"
+                        style={{
+                          border: validateVectorGeneratorFlag ? `1px solid ${theme.hv.palette.accent.acce3}` : ''
+                        }}
                         className={classes.vectorgeneratedStyle}
                         startIcon={
                           isVectorGenerated ? (
@@ -920,6 +927,7 @@ function ComputingTaskControlPanelView(props) {
           taskLabel={props?.node?.data?.label}
           setboundValue={setboundValue}
           groupId={props?.node?.data?.study_resource_group_id}
+          isLoading={loading}
         />
       )}
     </>

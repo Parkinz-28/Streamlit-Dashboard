@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "assets/icons/icons.js";
-import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS } from "core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, COMPUTING } from "core/constants.js";
 import PredefinedTemplatesPopup from "components/predefinedTemplates/PredefinedTemplates";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 import ExportCanvas from './dialog/ExportCanvas';
@@ -164,7 +164,8 @@ const WorkspaceHeaderView = (props) => {
     setOpenExportCanvasPopup,
     closeExporCanvasWindow,
     saveDraftAggregator,
-    showTemplatePopup
+    showTemplatePopup,
+    workSpaceNodes
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
@@ -175,25 +176,50 @@ const WorkspaceHeaderView = (props) => {
     </div>
     )
   };
+  const isWorkSpaceContainsAggIntOnly = workSpaceNodes?.some(
+    (item) =>
+      item?.data?.taskType === COMPUTING
+  );
 
   const dropdownList = [
     {
       label: <HvTypography>{t("SaveTemplate")}</HvTypography>,
-      icon: <img src={ICONS.SAVETEMPLATE} style={{ width: 32, height: 32 }}></img>,
-      name: SAVE_TEMPLATE
+      id: "save-template-label",
+      icon: (
+        <img
+          alt=""
+          src={ICONS.SAVETEMPLATE}
+          style={{ width: 32, height: 32 }}
+        ></img>
+      ),
+      name: SAVE_TEMPLATE,
     },
     {
-      label: <HvTypography variant='selectedNavText' className={classes.deleteVersionTextStyle}>{t("DeleteVersion")}</HvTypography>,
+      label: (
+        <HvTypography
+          variant="selectedNavText"
+          className={classes.deleteVersionTextStyle}
+        >
+          {t("DeleteVersion")}
+        </HvTypography>
+      ),
+      id: "delete-version-label",
       icon: <Delete semantic="sema4" />,
-      disabled: workSpaceSliceInfo?.allVersions.length === 1 || workSpaceSliceInfo?.isCurrentVersionPublished,
-      name: DELETE_VERSIONS
+      disabled:
+        workSpaceSliceInfo?.allVersions.length === 1 ||
+        workSpaceSliceInfo?.isCurrentVersionPublished,
+      name: DELETE_VERSIONS,
     },
     {
       label: t("ExportCanvas"),
+      id: "export-canvas",
       icon: <DocExcel semantic="acce1" />,
-      name: EXPORT_CANVAS
-    }
-  ]
+      name: EXPORT_CANVAS,
+      disabled:
+        workSpaceNodes?.length === 0 ||
+          (workSpaceNodes?.length > 0 && !isWorkSpaceContainsAggIntOnly),
+    },
+  ];
 
   return (
     <>
@@ -287,6 +313,7 @@ const WorkspaceHeaderView = (props) => {
             <HvDropDownMenu
               disabled={showTemplatePopup}
               dataList={dropdownList}
+              id={"app-bar-drop-down-menu"}
               classes={{
                 menuList: classes.deleteIcon,
                 container: classes.dropDownMenu,

@@ -141,7 +141,7 @@ function Parameter(props) {
           placement="top-start"
         >
           <HvTypography
-            id={parameterDetails?.displayName}
+            id={parameterKey}
 
           >
             {parameterDetails?.displayName}

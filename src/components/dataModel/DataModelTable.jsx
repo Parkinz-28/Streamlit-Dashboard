@@ -60,7 +60,6 @@ import Group from "./dataModelTable/Group";
 import useStyles from "./dataModelTable/styles";
 
 function DataModelTable(props) {
-  const InputGroups = props.input
   const { t } = useTranslation();
   const inputRef = useRef(EMPTY_VAL);
   const {
@@ -103,7 +102,7 @@ function DataModelTable(props) {
     isLoading,
     MMT_TASKID,
     keyDownHandler,
-    // InputGroups,
+    InputGroups,
     // selectedTaskNodeDetails
   } = useDataModel(props);
 
@@ -188,7 +187,7 @@ function DataModelTable(props) {
 
   const getAccordion = () => {
     if (InputGroups) {
-      return Object.entries(InputGroups)
+      return Object.entries(JSON.parse(JSON.stringify(InputGroups)))
         .filter(([itemKey, item]) => item.type === "Group")
         .sort(([a,aitem], [b,bitem]) => aitem.order - bitem.order)
         .map(([groupKey, group]) => {

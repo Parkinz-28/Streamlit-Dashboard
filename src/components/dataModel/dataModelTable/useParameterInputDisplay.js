@@ -12,12 +12,9 @@ import {
   MMT_TASKID,
   OBJECT,
 } from "core/constants";
-import { getToken } from "core/services/authService/authService";
-import { getArresterData } from "core/services/executionService/ArresterUtils";
-import { flattenJSON, getFilterdData } from "core/utilities/arresterTableUtilities";
 import { currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "core/utilities/dataModelUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { setCurrentSharingParams, setData, setGenerateArresterData, setSelectedRecord, setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { setData, setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   removeBindingValueInControlPanel,
@@ -31,14 +28,14 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { useMsal } from "@azure/msal-react";
-import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
 import { setIsAggregatorPanelOpen } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { convert2DArrayToString } from "core/utilities/misc";
+import useGenerateArresterData from "core/utilities/arresterTableUtilities";
 
 const useParameterInputDisplay = (props) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { displayErrorSnackBar } = useSnackBarService();
   const { t } = useTranslation();
-  const { instance } = useMsal();
   const { groupKey, parameterKey, defaultValue } = props;
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
@@ -48,6 +45,7 @@ const useParameterInputDisplay = (props) => {
   const workSpaceId = useSelector(
     (state) => state.workspaceStore.canvas.workSpace.workspaceId
   );
+  const {loading, generateArresterData} = useGenerateArresterData();
   const parameterDetails = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode.Input.Input_jsonb[
@@ -100,7 +98,6 @@ const useParameterInputDisplay = (props) => {
   const [openArrester, setOpenArrester] = useState(false);
   // State for editModel
   const [showTextModel, setShowTextModel] = useState(false);
-  const [loading, setLoading] = useState(false);
   const isAggregatorPanel =
     selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[0];
   const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID;
@@ -279,7 +276,10 @@ const useParameterInputDisplay = (props) => {
     // }else{
     outPut =
       aliaseData?.sourceValue?.toString().length > 0
-        ? aliaseData?.sourceValue
+        ? typeof aliaseData?.sourceValue === OBJECT &&
+          aliaseData?.sourceValue?.some(Array.isArray)
+          ? convert2DArrayToString(aliaseData?.sourceValue)
+          : aliaseData?.sourceValue?.toString()
         : EMPTY_VAL;
     //}
     return outPut;
@@ -347,41 +347,18 @@ const useParameterInputDisplay = (props) => {
   const boundedPathValue = (item) => {
     const result = sourceNodePathName(item);
     const aliaseData = getAliasesData(item?.value?.value, inputMetaDataDetails);
-    return `${result?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL} ${aliaseData?.sourceUnit})`
+    return `${result?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue} ${aliaseData?.sourceUnit})`
   };
 
   const handleArresterTableDialogPopup = () => {
     setOpenArrester(false);
   };
-  const generateArresterData = () => {
-    let payload = flattenJSON(general_inputs, inputMetaDataDetails?.aliases);
-    let currentSharingFilterData = [];
-    dispatch(setSelectedRecord());
-    setLoading(true);
-    getToken(instance, pythonUtilityApiRequest).then((data) => {
-      let token = data?.accessToken;
-      getArresterData(token, payload).then((response) => {
-        if (response?.data?.error) {
-          setLoading(false);
-          displayErrorSnackBar(response?.data?.error);
-        } else {
-          setLoading(false);
-          let arresterTable = response?.data;
-          getFilterdData(general_inputs, currentSharingFilterData);
-          getFilterdData(sipl_and_lipl_inputs, currentSharingFilterData);
-          dispatch(setCurrentSharingParams(currentSharingFilterData));
-          dispatch(setGenerateArresterData(arresterTable));
-          dispatch(setToggleTableArresterWindow(true));
-        }
-      });
-    });
-  }
 
   const handleArresterBtnClick = (page) => {
     if (page === t("Arrester_Table_First_Step")) {
       dispatch(setToggleTableArresterWindow(false));
     } else if (page === t("Arrester_Table_Second_Step")) {
-      generateArresterData();
+      generateArresterData(general_inputs, inputMetaDataDetails?.aliases, sipl_and_lipl_inputs);
       dispatch(setToggleTableArresterWindow(true));
     }
     dispatch(setData({ input: inputParamDetails, inputMetadata: inputMetaDataDetails?.aliases }));

@@ -208,7 +208,7 @@ const WorkspaceIntegratorDrawer = (props) => {
                   {!props.isProjectArchived && !props.isPublished &&
                     specificIntDetails?.current_status ===
                       integratorStatus.Available && (
-                      <HvButton variant="ghost" onClick={handlePullClick}>
+                      <HvButton id={"integrator-pullBtn"} variant="ghost" onClick={handlePullClick}>
                         {(!localCopyLoading && t("Pull")) || (
                           <HvLoading small hidden={!localCopyLoading} />
                         )}

@@ -789,9 +789,9 @@ const DataBindingView = (props) => {
               )}
 
               {taskValue !== "" && paramValue?.includes(null) && (
-                <div className={classes.targetValueStyle}>
+                <div id = {"target-value-text" }className={classes.targetValueStyle}>
                   <img alt="" src={ICONS.INFORMATION}></img>
-                  <HvTypography>{t("NoValue")}</HvTypography>
+                  <HvTypography id = {"no-value-text" }>{t("NoValue")}</HvTypography>
                 </div>
               )}
             </div>

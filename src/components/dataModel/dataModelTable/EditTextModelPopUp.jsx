@@ -16,6 +16,7 @@ import { OUTPUT, COMPLEX } from "core/constants";
 import { getParsedValues } from "core/utilities/dataModelUtilities";
 import { updateControlPanelValues } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useDispatch, useSelector } from "react-redux";
+import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -73,6 +74,8 @@ const EditTextModelPopUp = (props) => {
     props?.isVectorGenerated ||
     !props.isEnabled
 
+    const aliaseData = getAliasesData(props.parameterDetails?.value?.value,props.inputMetaDataDetails);
+
   return (
     <div>
       <HvDialog
@@ -115,7 +118,7 @@ const EditTextModelPopUp = (props) => {
           >
             <HvTextArea
               name="body"
-              defaultValue={props?.valueType === 'object'? JSON.stringify(JSON.parse(props?.value.toString()), null, 2) :  props.value}
+              defaultValue={props?.valueType === 'object'? JSON.stringify(JSON.parse(props?.value.toString()), null, 2) :  props.value.includes("[[") ? aliaseData.sourceValue : props.value}
               readOnly={isReadOnly || props.isPublished}
               rows={6}
             />

@@ -7,21 +7,19 @@ import { useMsal } from "@azure/msal-react";
 
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "core/services/dataService/workSpace/queries";
 import { taskExecutionStatus } from "core/enums";
-import { getParameterVectors, resolveParamValues, updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
+import { validateVectorGenerator, getParameterVectors, resolveParamValues, updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "core/services/dataService/workSpace/mutations";
 import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME } from "core/constants";
-import { setCurrentSharingParams, setInitialControlPanelData, setInitialGeneralData, setTempInputMetaData, updateControlPanelData, updateCurrentStatus } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import { updateFormulaValues } from "core/utilities/formulaDialogUtilitis";
+import { setCurrentSharingParams, setInitialGeneralData, setTempInputMetaData, updateControlPanelData, updateCurrentStatus ,setToggleTableArresterWindow } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getToken } from "core/services/authService/authService";
 import { sasApiRequest } from "core/services/authService/authConfig";
 import { postFormulaExecutionRequest } from "core/services/executionService/queueExecutionRequest";
 import { resetSiplLiplValues, updateExpressionValue } from "../formulasDialog/store/formulasSlice";
 import { setPropValue } from "core/utilities/dataModelUtilities";
 import { displayFormulaIcon } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { arresterTaskIdExists, getFilterdData } from "core/utilities/arresterTableUtilities";
+import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "core/utilities/arresterTableUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { updateTaskDetails, updateSelectedNodeInputDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
-
+import { updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useComputingTaskControlPanel = (props) => {
   
@@ -32,15 +30,12 @@ const useComputingTaskControlPanel = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [open, setOpen] = useState(false);
   const [calutating, setCalutating] = useState(false);
-  // const [inputData, setInputData] = useState({});
-  // const [outputData, setOutputData] = useState({});
   const [getTaskDetails, { loading: loadingInOut }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
   const [getTaskDetailsOut, { loading: loadingOut }] = useLazyQuery(GET_TASK_DETAILS_OUTPUT, { fetchPolicy: 'no-cache' });
   const initialData = { "input": {}, "output": {} };
   const [modelData, setModelData] = useState(initialData);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
-
-  //const [validateErrors, setValidateErrors] = useState(false);
+  const { loading, generateArresterData } = useGenerateArresterData();
   const [checkError, setCheckError] = useState(false);
   const [showError, setShowError] = useState(false);
   const [errorCounter, setErrorCounter] = useState(0);
@@ -72,9 +67,9 @@ const useComputingTaskControlPanel = (props) => {
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
   const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
-  const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.isInputsHasAnyValidationErrors);
-  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
-  const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode.OutputToggle)
+  const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails);
+  const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle)
   const isOtherEquipmentsOrPhVoltageTask =
   OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
     props?.node?.data?.study_resource_group_id
@@ -89,10 +84,21 @@ const useComputingTaskControlPanel = (props) => {
   const currentStatus = useSelector(
     (store) => store.arresterTableStore.currentStatus
   );
-  const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode.InputMetadata);
+  const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
+
+  const general_inputs = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.general_inputs
+  );
+  const sipl_and_lipl_inputs = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.sipl_and_lipl_inputs
+  );
   const [selectedNodeResponse,setSelectedNodeResponse]=useState(null);
 
   let currentSharingFilterData = [];
+  
+  let validateVectorGeneratorFlag = validateVectorGenerator(inputMetaData);
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
   */
@@ -381,15 +387,6 @@ const useComputingTaskControlPanel = (props) => {
     }
   }
 
-  // const setModelDataWithDefaultValues = (input,output,defalutValues) => {
-  //   if(defalutValues) {
-  //     Object.entries(defalutValues).forEach(item=>{
-  //      setPropValue(input, item[0]+'.value', item[1]);
-  //     });
-  //   }
-  //   setModelData(JSON.parse(JSON.stringify({ "input": input, "output": output })));
-  // }
-
   const handleSaveConfirmation = () => {
     props.handleSaveClick();
     if(arresterTaskIdExists(props?.node?.data?.study_resource_group_id)){
@@ -447,12 +444,6 @@ const useComputingTaskControlPanel = (props) => {
     dispatch(initiateCalculation());
     return false;
   }
-
-  // const ValidateVectorErrors = () => {
-  //   setValidateErrors(true);
-  //   setTimeout(() => { setValidateErrors(false) }, 1000);
-  //   return false;
-  // }
 
   const handlePanelClose = () => {
     if (props.isDirty === true) {
@@ -521,7 +512,8 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const handleArresterTableDialog = () => {
-    dispatch(setInitialControlPanelData({input:JSON.parse(JSON.stringify(modelData?.input))}));
+    generateArresterData(general_inputs, inputMetaDataDetails?.aliases, sipl_and_lipl_inputs);
+    dispatch(setToggleTableArresterWindow(true));
     setShowArresterTable(true);
   }
 
@@ -533,8 +525,6 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handleFormulaDialogResults=(formulaExpressions,  formulaVariables, aliasesData)=>{
-    // const inputModelDatawithFormulas = updateFormulaValues(modelData.input,formulaExpressions)
-    // setModelData(JSON.parse(JSON.stringify({...modelData,input:inputModelDatawithFormulas})));
     dispatch(updateFormulaVariablesInControlPanel({formulaExpressions, formulaVariables, aliasesData}))
   }
   
@@ -558,7 +548,9 @@ const useComputingTaskControlPanel = (props) => {
     workSpaceSliceInfo.saveEdgesInStorage()
     setShowFormulaDialog(true)
   }
+
   return {
+    validateVectorGeneratorFlag,
     boundValue,
     setboundValue,
     setModelData,
@@ -568,7 +560,7 @@ const useComputingTaskControlPanel = (props) => {
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
     showOutputToggle, preveseResponceData, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
-    workSpaceDetails, selectedTaskNodeDetails,
+    workSpaceDetails, selectedTaskNodeDetails,loading,
     isInputsHasAnyValidationErrors, selectedNodeResponse, outputToggleValue
   };
 };

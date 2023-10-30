@@ -25,7 +25,7 @@ import { useTranslation } from "react-i18next";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import FormControlLabel from '@material-ui/core/FormControlLabel';
 import useExportToCSV from "./useExportToCSV";
-import { PARAMETER } from 'core/constants';
+import { EXCLUDE_FROM_EXPORT, PARAMETER } from 'core/constants';
 
 
 const ExportToCSV = (props) => {
@@ -193,6 +193,9 @@ const ExportToCSV = (props) => {
 
   const getInputAccordion = () => {
     return inputData?.map((group) => {
+      if(group?.hasOwnProperty(EXCLUDE_FROM_EXPORT)) {
+        return null;
+      }
      let isChecked = getAllCheckboxValues(group)
       return (
         <Accordion

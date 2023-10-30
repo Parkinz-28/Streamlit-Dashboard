@@ -266,7 +266,7 @@ const PredefinedTemplatesPopup = (props) => {
 
   return (
     <HvDialog className={`${canCancel ? classes.closeButton : classes.dialogPopUp}`} open={showTemplatePopup && !isProjectArchived}
-    onClose={onCancelClick}
+    onClose={onCancelClick} disableBackdropClick
     >
       <HvDialogTitle
         className={classes.dialogTitle}
@@ -310,9 +310,9 @@ const PredefinedTemplatesPopup = (props) => {
                     </>
                   }
                 ></HvCardHeader>
-                <HvCardContent className={classes.cardContentStyle}>
-                  <div className={classes.contentStyle}>
-                    <HvTypography variant="highlightText">
+                <HvCardContent id={"blank-canvas"} className={classes.cardContentStyle}>
+                  <div id={"blank-canvas-content"} className={classes.contentStyle}>
+                    <HvTypography id={"blank-canvas-text"} variant="highlightText">
                       {t("BlankCanvas")}
                     </HvTypography>
                   </div>

@@ -298,10 +298,11 @@ function TagFilters(props) {
         {props.displayClearAll ? (
           <HvButton
             category="ghost"
+            id= {"clear-all-btn"}
             onClick={() => clearAllFilter(props.setApplyFilterData)}
             startIcon={<Close />}
           >
-            Clear All
+            {t("ClearAll")}
           </HvButton>
         ) : (
           ""
