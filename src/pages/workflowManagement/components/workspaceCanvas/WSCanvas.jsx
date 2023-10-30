@@ -309,14 +309,12 @@ const WSCanvas = (props) => {
                                                     className={panel ? classes.controlPosition : ""}
                                                     position={panel && !searchParams.get("expand")?.trim()?.endsWith("out") ? "top-right" : "bottom-right"}
                                                 />
-                                                {!openDrawer && (
                                                     <Fab
                                                         onClick={handleOpenDrawer}
                                                         className={classes.fabStyle}
                                                     >
-                                                        <img src={ICONS.COMPUTINGTASK} alt="computing task" />
+                                                        <img src={openDrawer ? ICONS.OPENSELECTIONAREA : ICONS.COMPUTINGTASK} />
                                                     </Fab>
-                                                )}
                                                 <Fab
                                                     ref={wrapperRef}
                                                     disabled={addText ? true : false}

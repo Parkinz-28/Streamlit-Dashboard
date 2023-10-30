@@ -50,8 +50,7 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   listStyle: {
-    height: "60px",
-    margin: "4px",
+    height: "40px",
     "&:focus": {
       background: `${theme.hv.palette.atmosphere.atmo1}`,
       boxShadow: `0 0 0 1px ${theme.hv.viz.palette.categorical.cviz16}, 0 0 0 4px rgba(29,155,209,.3)`,
