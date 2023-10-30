@@ -486,10 +486,10 @@ const useComputingTaskControlPanel = (props) => {
         let allNodes = props.reactFlowInstance.getNodes()
         let foundNodes = []
         handlePanelResponseData(res, null);
-        allAlasisData?.map((data) => (
+        allAlasisData?.forEach((data) => (
           allSourceNodeIdArray?.push(data.sourceNodeId)
         ))
-        allNodes.map((data)=> {
+        allNodes.forEach((data)=> {
           allSourceNodeIdArray.map((id) => {
             if(data.id == id){
               foundNodes.push(data)

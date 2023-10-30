@@ -518,7 +518,7 @@ const useFormulasDialog = (props) => {
     let deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
 
     // here with the help of aliases we can get node id
-    Object.values(aliasesData)?.map((data) => {
+    Object.values(aliasesData)?.forEach((data) => {
       allNodeIds.push(data.sourceNodeId)
     })
     deleteEdgesFunction(allNodeIds)
