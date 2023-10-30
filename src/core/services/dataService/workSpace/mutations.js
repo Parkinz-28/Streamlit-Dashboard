@@ -155,7 +155,7 @@ mutation Save_Canvas_As_Template ($workspaceid: Int!, $templatename: String!, $t
   }
 }
 `
-export const DELETE_NODE=gql`query DeleteNodeWithBinding($workspaceid: Int!,$taskinstanceid: Int!) {
+export const DELETE_NODE=gql`mutation DeleteNodeWithBinding($workspaceid: Int!,$taskinstanceid: Int!) {
   fn_delete_node_with_binding(args:{workspaceid:$workspaceid,taskinstanceid:$taskinstanceid}) {
    workspace_id,
     workspace_jsonb
