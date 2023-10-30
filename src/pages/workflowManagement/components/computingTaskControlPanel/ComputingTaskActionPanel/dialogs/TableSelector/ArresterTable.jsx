@@ -38,7 +38,8 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvDialog-closeButton": {
       minWidth: 30,
-      marginTop: -10
+      marginTop: -4,
+      marginRight: -4
     },
   },
   secondDialogPopUp: {
@@ -51,7 +52,8 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvDialog-closeButton": {
       minWidth: 30,
-      marginTop: -10
+      marginTop: -4,
+      marginRight: -4
     },
   },
   dialogTitle: {

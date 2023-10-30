@@ -170,7 +170,7 @@ const useStyles = makeStyles((theme) => ({
   },
   currentSharingButtonStyles: {
     position: "relative",
-    top: 23,
+    top: 16,
     left: 2,
     border: `1px solid ${theme.hv.palette.accent.acce1}`,
     "&:hover": {
@@ -272,6 +272,35 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseInput-inputBorderContainer":{
       display: "none"
     }}
+  }, 
+  readonlyInput:{
+    border: 'none',
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    padding: "0px 5px 0px 0px",
+    //width: '50%',
+    height: 32,
+    textAlign: "right",
+    "&.HvBaseInput-input":{
+      marginLeft: 0,
+      width: "50%"
+    }
+  },
+  readonlyInputStyle:{
+    width: '14%', display: "flex",
+    marginTop: 5,
+    flexDirection: "column",
+    alignItems: "flex-start",
+    padding: 0,
+    //width: 225,
+    height: 55,
+  },
+  readonly:{
+    width: '100%'
+  },
+  displayName:{
+    fontWeight: 600,
   }
 }));
 const SecondTableSelector = (props) => {
@@ -488,7 +517,7 @@ const SecondTableSelector = (props) => {
       <div className={classes.firstLayout}>
         {currentSharingParam.map((e, index) => {
           return (
-            <div>
+            <div className={`${e.groupKey === ENERGYFACTOR ? classes.readonlyInputStyle : ''}`}>
               {e?.value ? (
                 <>
                   <HvInput
@@ -498,7 +527,7 @@ const SecondTableSelector = (props) => {
                         ? true
                         : false
                     }
-                    label={<HvTypography>{e?.displayName}</HvTypography>}
+                    label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
                     value={
                       tempText?.index === index && index !== undefined
                         ? tempText.value
@@ -506,9 +535,9 @@ const SecondTableSelector = (props) => {
                     }
                     classes={{
                       label: `${classes.label}`,
-                      input: `${classes.input}`,
+                      input: `${e.groupKey === ENERGYFACTOR || props.isProjectArchived ? classes.readonlyInput : classes.input}`,
                     }}
-                    className={classes.inputStyle}
+                    className={`${e.groupKey === ENERGYFACTOR ? classes.readonly : classes.inputStyle}`}
                     disableClear={true}
                     onChange={(event) => {
                       setTempText({ value: event.target.value, index: index });
@@ -538,7 +567,7 @@ const SecondTableSelector = (props) => {
                   id="second-table"
                   classes={{ label: `${classes.label}` }}
                   className={classes.dropDown}
-                  label={<HvTypography>{e?.displayName}</HvTypography>}
+                  label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
                   value={e[e?.groupKey]?.value}
                   values={e[e?.groupKey]?.options?.map((option) => {
                     return {

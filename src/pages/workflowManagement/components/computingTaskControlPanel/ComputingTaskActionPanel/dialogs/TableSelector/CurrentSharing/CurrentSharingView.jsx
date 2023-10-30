@@ -25,17 +25,19 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvDialog-closeButton": {
       minWidth: "auto",
-    },
+      top: 16,
+      right: 16,
+    }
   },
   parentGridStyle: {
     display: "flex",
   },
   titleStyle: {
-    height: 75,
     borderBottom: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
     "&.HvDialogTitle-root":{
       padding: 16
-    }
+    },
+   
   },
   contentStyle: {
     height: 401,
@@ -112,6 +114,9 @@ const useStyles = makeStyles((theme) => ({
   fontStyleCss:{
     color: theme.hv.palette.accent.secondary,
     fontWeight: "600"
+  },
+  currentName:{
+    paddingTop: "8px !important"
   }
 }));
 
@@ -217,13 +222,12 @@ const CurrentSharingView = (props) => {
                 })}
               </div>
             </HvGrid>
-            <HvGrid item style={{paddingTop: 8}}>
+            <HvGrid item className={classes.currentName}>
               <HvTypography
                 className={classes.textStylesCurrentS}
               >
                 {t("CurrentSubTitle")}
               </HvTypography>
-              <br></br>
               <HvTypography
                 className={classes.textStylesCurrentS}
               >
