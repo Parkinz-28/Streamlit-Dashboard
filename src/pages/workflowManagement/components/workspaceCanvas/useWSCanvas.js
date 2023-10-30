@@ -1997,7 +1997,7 @@ const useWSCanvas = (props) => {
         reactFlowInstance?.setEdges(foundEdges);
         setTimeout(() => {
             handleSaveClick();
-        }, 100);
+        }, 300);
     };
 
     const handleEdgesOnEditDatabinding = (nodeName) => {

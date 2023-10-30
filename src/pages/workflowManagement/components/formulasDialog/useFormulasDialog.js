@@ -498,9 +498,12 @@ const useFormulasDialog = (props) => {
 
   const removeVariableClickHandler = (index) => {
     let formulaVariablesDuplicate = [...formulaVariables];
+    const sourceId = getAliasesDataWithAlias(formulaVariablesDuplicate[0].value, aliasesData).sourceNodeId;
     formulaVariablesDuplicate.splice(index, 1);
     const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
-    deleteAlieseJsonData(ALIASES, formulaVariables[index]?.value, props.inputMetaData, deleteEdgesFunction);
+    if(sourceId&&deleteEdgesFunction){
+      deleteEdgesFunction(sourceId)
+    }
     dispatch(removeVariable({ value: formulaVariablesDuplicate }));
     dispatch(
       updateDeletedVariableName([...formulaVariables].splice(index, 1).pop())
@@ -512,46 +515,15 @@ const useFormulasDialog = (props) => {
 
   const clearAllClickHandler = () => {
     let allNodeIds = []
-    let AllKeys = []
-    let path = ALIASES
-    let multipleBinding = true
     let deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
-    // code for getting node aliases from metadata
-    let inputMetaDataCopy = { ...props.inputMetaData };
-
-    path = path?.split(".");
-    for (let i = 0; i < path.length; i++) {
-      const key = path[i];
-
-      if (!inputMetaDataCopy.hasOwnProperty(key)) {
-        inputMetaDataCopy[key] = {};
-      }
-      inputMetaDataCopy = inputMetaDataCopy[key];
-    }
-
-    // to get the different nodeID for which we need to delete the edges we are finding alias 
-    formulaVariables.forEach((formula) => {
-      if (formula?.value.toString().includes(ALIAS_START)) {
-        AllKeys.push(formula?.value.replace("[[", "").replace("]]", ""));
-      }
-    });
 
     // here with the help of aliases we can get node id
-    for (const key of AllKeys) {
-      if (inputMetaDataCopy.hasOwnProperty(key)) {
-        let sourceId = inputMetaDataCopy[key].sourceNodeId;
-        allNodeIds.push(sourceId);
-      }
-    }
+    Object.values(aliasesData)?.map((data) => {
+      allNodeIds.push(data.sourceNodeId)
+    })
     deleteEdgesFunction(allNodeIds)
 
     //deleteAliesJson data from metadata
-    formulaVariables.forEach((formula) => {
-      if (formula?.value.toString().includes(ALIAS_START)) {
-        deleteAlieseJsonData(ALIASES, formula?.value, props.inputMetaData, deleteEdgesFunction, multipleBinding);
-      }
-    });
-
     dispatch(resetFormulas());
     dispatch(makeFormDirty(true));
     setTempData(initialTempData);
@@ -819,6 +791,7 @@ const useFormulasDialog = (props) => {
   };
 
   const onDeleteBindingHandler = () => {
+
     dispatch(
       updateVariableValue({
         Value: "",
@@ -827,8 +800,11 @@ const useFormulasDialog = (props) => {
       })
     );
     dispatch(deleteFormulaBindingAlias(bindingItemData?.value?.value));
+    const sourceId = getAliasesDataWithAlias(bindingItemData?.value?.value, aliasesData).sourceNodeId;
     const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
-    deleteAlieseJsonData(ALIASES, bindingItemData?.value?.value, props.inputMetaData, deleteEdgesFunction);
+    if(sourceId&&deleteEdgesFunction){
+      deleteEdgesFunction(sourceId)
+    }
     resetBindingData();
     props.setIsDirty(true);
   };
