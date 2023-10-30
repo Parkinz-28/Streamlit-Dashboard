@@ -329,7 +329,7 @@ const useParameterInputDisplay = (props) => {
   const boundedPathValue = (item) => {
     const result = sourceNodePathName(item);
     const aliaseData = getAliasesData(item?.value?.value, inputMetaDataDetails);
-    return `${result?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL} ${aliaseData?.sourceUnit})`
+    return `${result?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue} ${aliaseData?.sourceUnit})`
   };
 
   const handleArresterTableDialogPopup = () => {

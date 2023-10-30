@@ -439,7 +439,7 @@ function ComputingTaskControlPanelView(props) {
                   messageId={t("DiscardDraftWarningMsg")}
                 />
               )}
-              {isInputsHasAnyValidationErrors || validateVectorGeneratorFlag && (
+              {isInputsHasAnyValidationErrors || validateVectorGeneratorFlag ? (
                 <HvButton category="semantic">
                   <img
                     alt=""
@@ -450,7 +450,7 @@ function ComputingTaskControlPanelView(props) {
                     {t("ValidationError")}
                   </HvTypography>
                 </HvButton>
-              )}
+              ) : ''}
               {props?.node?.data?.taskId === MCPCREEPAGE_ASYMMETRICAL_TASKID ||
                 props?.node?.data?.taskId === MCPCREEPAGE_SYMMETRICAL_TASKID ? (
                 <HvButton
