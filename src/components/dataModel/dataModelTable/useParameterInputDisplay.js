@@ -33,6 +33,7 @@ import { useSearchParams } from "react-router-dom";
 import { useMsal } from "@azure/msal-react";
 import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
 import { setIsAggregatorPanelOpen } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { convert2DArrayToString } from "core/utilities/misc";
 
 const useParameterInputDisplay = (props) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -262,7 +263,10 @@ const useParameterInputDisplay = (props) => {
     // }else{
     outPut =
       aliaseData?.sourceValue?.toString().length > 0
-        ? aliaseData?.sourceValue
+        ? typeof aliaseData?.sourceValue === OBJECT &&
+          aliaseData?.sourceValue?.some(Array.isArray)
+          ? convert2DArrayToString(aliaseData?.sourceValue)
+          : aliaseData?.sourceValue?.toString()
         : EMPTY_VAL;
     //}
     return outPut;

@@ -108,3 +108,7 @@ export const splitByChar = (input, splitChar) => {
     return inputRowStrings;
   }
 }
+
+export const convert2DArrayToString = (input) => {
+  return input?.map((subArray) => subArray.join(",")).join(";")
+};
