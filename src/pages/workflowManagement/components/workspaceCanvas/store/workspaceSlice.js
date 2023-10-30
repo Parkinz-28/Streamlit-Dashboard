@@ -87,7 +87,9 @@ const initialState = {
   nodeContextStatus: false,
   paneContextStatus: false,
   setNavigationNode: {},
-  setAggrigatorPannelState:null
+  setAggrigatorPannelState:null,
+  selectedNodeId:"",
+  nodeDeleted:false,
 };
 
 PropTypes.checkPropTypes(
@@ -492,6 +494,12 @@ export const workspaceSlice = createSlice({
     setAggrigatorPannelState: (state, action) => {
       state.setAggrigatorPannelState = action.payload;
     },
+    setselectedNodeId:(state,action)=>{
+      state.selectedNodeId=action.payload;
+    },
+    setnodeDeleted:(state,action)=>{
+      state.nodeDeleted=action.payload;
+    }
   },
 });
 
@@ -521,7 +529,9 @@ export const {
   updateIsPublished,
   setAggrigatorPannelState,
   checkErrorOnSaveDraft,
-  updateNavigationNodeDetails
+  updateNavigationNodeDetails,
+  setselectedNodeId,
+  setnodeDeleted
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

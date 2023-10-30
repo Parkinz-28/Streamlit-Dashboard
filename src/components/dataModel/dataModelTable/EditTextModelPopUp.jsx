@@ -74,7 +74,10 @@ const EditTextModelPopUp = (props) => {
     props?.isVectorGenerated ||
     !props.isEnabled
 
-    const aliaseData = getAliasesData(props.parameterDetails?.value?.value,props.inputMetaDataDetails);
+  let aliaseData = null;
+  if(props?.parameterDetails?.value?.isBinding){
+     aliaseData = getAliasesData(props?.parameterDetails?.value?.value,props?.inputMetaDataDetails);
+    }
 
   return (
     <div>
@@ -118,7 +121,7 @@ const EditTextModelPopUp = (props) => {
           >
             <HvTextArea
               name="body"
-              defaultValue={props?.valueType === 'object'? JSON.stringify(JSON.parse(props?.value.toString()), null, 2) :  props.value.includes("[[") ? aliaseData.sourceValue : props.value}
+              defaultValue={props?.valueType === 'object'? JSON.stringify(JSON.parse(props?.value.toString()), null, 2) : props?.parameterDetails?.value?.isBinding ? aliaseData?.sourceValue : props?.value}
               readOnly={isReadOnly || props.isPublished}
               rows={6}
             />
