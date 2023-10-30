@@ -1245,31 +1245,27 @@ const useWSCanvas = (props) => {
             },
         })
             .then((res) => {
-                if (res?.data?.fun_insert_task_instance[0]?.is_outdated) {
-                    dispatch(setOutdatePopup(true));
-                } else {
-                    displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
-                    setWorkSpaceState(true);
-                    if (newNodesFromResponse === false) {
-                        let newNodeData =
-                            res?.data?.fun_insert_task_instance[0]?.workspace_jsonb
-                                ?.nodes;
-                        const newData = newNodeData.map((element) => ({
-                            ...element,
-                            data: {
-                                ...element.data,
-                                textNodeHandler,
-                                setTaskNodeText,
-                                setTaskNodeId,
-                                setTaskNodeStatus,
-                                setSaveButton: setWorkSpaceState,
-                            },
-                        }));
-                        reactFlowInstance.setNodes(newData);
-                    }
-                    if (!onSuccess) return;
-                    onSuccess();
-                }
+                  displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
+                  setWorkSpaceState(true);
+                  if (newNodesFromResponse === false) {
+                    let newNodeData =
+                      res?.data?.fun_insert_task_instance[0]?.workspace_jsonb
+                        ?.nodes;
+                    const newData = newNodeData.map((element) => ({
+                      ...element,
+                      data: {
+                        ...element.data,
+                        textNodeHandler,
+                        setTaskNodeText,
+                        setTaskNodeId,
+                        setTaskNodeStatus,
+                        setSaveButton: setWorkSpaceState,
+                      },
+                    }));
+                    reactFlowInstance.setNodes(newData);
+                  }
+                  if (!onSuccess) return;
+                  onSuccess();
             })
             .catch((error) => {
                 displayErrorSnackBar(t("WorkspaceFailedMsg"));
@@ -1986,10 +1982,12 @@ const useWSCanvas = (props) => {
         setWorkSpaceState(false);
     };
 
-    const discardAllEdges = (id) => {
+    const discardAllEdges = () => {
         //if discard draft find all the target edges and delete them all
+        let allNodes = reactFlowInstance.getNodes()
+        const targetNodeId = allNodes?.find((node) => node?.selected)?.id;
         const getAlledges = reactFlowInstance?.getEdges();
-        let sourceEdgeID = `t${id}`;
+        let sourceEdgeID = `t${targetNodeId}`;
         let foundEdges = getAlledges.filter(
             (data) =>
                 data?.id !== undefined &&
@@ -1997,9 +1995,6 @@ const useWSCanvas = (props) => {
         );
         dispatch(getInitialEdges(foundEdges));
         reactFlowInstance?.setEdges(foundEdges);
-        setTimeout(() => {
-            handleSaveClick();
-        }, 100);
     };
 
     const handleEdgesOnEditDatabinding = (nodeName) => {
