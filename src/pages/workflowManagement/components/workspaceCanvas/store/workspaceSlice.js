@@ -201,7 +201,9 @@ export const workspaceSlice = createSlice({
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
       paramObject[valueKey][updateKey] = value;
-      state.canvas.selectedNode.Input.IsInputDirty = true;
+      if(value !== ''){
+        state.canvas.selectedNode.Input.IsInputDirty = true;
+      }
       if (paramObject[valueKey]?.ui_type === "Textbox") {
         handleErrors(
           paramObject,
