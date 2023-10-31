@@ -242,7 +242,7 @@ const useWSCanvas = (props) => {
         const id = []
         selectedStudies && selectedStudies?.project[0]?.selected_studies?.map((data) => {
             selectedStudies?.study?.map((studyData, index) => {
-                if (studyShortName.toUpperCase() === studyData.short_name) {
+                if (studyShortName.toUpperCase() === studyData.short_name.toUpperCase()) {
                     id.push(studyData.study_id);
                 }
             })
@@ -522,8 +522,9 @@ const useWSCanvas = (props) => {
         }
         if (selectedStudies !== undefined) {
             const study = selectedStudies?.study.find(
-                (e) => studyShortName.toUpperCase() === e.short_name
+                (e) => studyShortName.toUpperCase() === e.short_name.toUpperCase()
             );
+
             const isValidStudy =
                 selectedStudies?.project[0]?.selected_studies?.includes(
                     study?.study_id
