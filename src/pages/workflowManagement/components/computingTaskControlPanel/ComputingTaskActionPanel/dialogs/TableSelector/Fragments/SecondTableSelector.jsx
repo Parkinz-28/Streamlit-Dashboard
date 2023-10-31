@@ -37,12 +37,14 @@ const useStyles = makeStyles((theme) => ({
   firstLayout: {
     display: "flex",
     flexDirection: "row",
-    height: 80,
+    height: 69,
     border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     borderRadius: 4,
     boxSizing: "border-box",
-    marginTop: 5,
+    marginTop: 8,
     justifyContent: "flex-start",
+    flexWrap: "wrap",
+    padding: 8,
   },
   titleStyle: {
     display: "flex",
@@ -72,12 +74,11 @@ const useStyles = makeStyles((theme) => ({
   },
   inputStyle: {
     display: "flex",
-    marginTop: 5,
     flexDirection: "column",
     alignItems: "flex-start",
     padding: 0,
     width: 225,
-    height: 55,
+    height: 53,
     color: `${theme.hv.palette.accent.acce1}`,
     "& .HvBaseInput-inputRootFocused": {
       boxShadow: "none",
@@ -86,30 +87,32 @@ const useStyles = makeStyles((theme) => ({
       display: "none",
       backgroundColor: "none",
     },
-    "& .HvInput-labelContainer": {
-      marginLeft: 10,
-    },
+    "&.HvBaseInput-inputRoot":{
+      width: 'auto',
+      marginRight: 8
+    }
   },
   input: {
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
     padding: "0px 5px 0px 0px",
-    width: 190.5,
+    width: 'auto',
     height: 32,
     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     textAlign: "right",
+    "&.HvBaseInput-input":{
+      marginLeft: 0,
+    }
   },
   dropDown: {
     display: "flex",
-    marginTop: 5,
-    marginLeft: 10,
-    marginRight: 10,
+    marginRight: 8,
     flexDirection: "column",
     alignItems: "flex-start",
     padding: 0,
-    width: 215,
-    height: 55,
+    width: 'auto',
+    height: 53,
     "& .HvBaseDropdown-selection": {
       height: 32,
     },
@@ -118,6 +121,9 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvBaseDropdown-headerDisabled":{
       background:'none'
+    },
+    "&.HvBaseDropdown-anchor":{
+      width: "unset"
     }
   },
   label: {
@@ -127,7 +133,7 @@ const useStyles = makeStyles((theme) => ({
     padding: 0,
     gap: 10,
     width: 190.5,
-    height: 18,
+    height: 19,
   },
   loader: {
     height: "100%",
@@ -162,8 +168,8 @@ const useStyles = makeStyles((theme) => ({
   },
   currentSharingButtonStyles: {
     position: "relative",
-    top: 23,
-    left: 2,
+    top: 12,
+    left: 20,
     border: `1px solid ${theme.hv.palette.accent.acce1}`,
     "&:hover": {
       border: `1px solid ${theme.hv.palette.accent.acce1}`,
@@ -213,8 +219,8 @@ const useStyles = makeStyles((theme) => ({
   urefMinStyles: {
     display: "flex",
     flexDirection: "row",
-    marginTop: "0.5rem",
-    marginBottom: "0.5rem",
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   urefMinLabel: {
     fontWeight: 600,
@@ -248,7 +254,50 @@ const useStyles = makeStyles((theme) => ({
     height: "30px !important"
   },
   tablePaginationRoot: {
-    marginTop: 5
+    marginTop: 8,
+    marginBottom: 16,
+  "&.HvPagination-root .HvPagination-pageSizeInputRoot":{
+    border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+  }
+  },
+  inputroot:{
+    "&.HvBaseInput-inputRoot":{
+      width: 'auto'
+    }
+  },
+  pagiRoot:{
+    "& .HvBaseInput-root":{
+    "& .HvBaseInput-inputBorderContainer":{
+      display: "none"
+    }}
+  }, 
+  readonlyInput:{
+    border: 'none',
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    padding: "0px 5px 0px 0px",
+    height: 33,
+    textAlign: "right",
+    "&.HvBaseInput-input":{
+      marginLeft: 0,
+      width: "50%"
+    }
+  },
+  readonlyInputStyle:{
+    width: '10%',
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    "& .HvBaseInput-input":{
+      marginRight: 0,
+    }
+  },
+  readonly:{
+    width: '100%'
+  },
+  displayName:{
+    fontWeight: 600,
   }
 }));
 const SecondTableSelector = (props) => {
@@ -465,7 +514,7 @@ const SecondTableSelector = (props) => {
       <div className={classes.firstLayout}>
         {currentSharingParam.map((e, index) => {
           return (
-            <div>
+            <div className={`${e.groupKey === ENERGYFACTOR ? classes.readonlyInputStyle : ''}`}>
               {e?.value ? (
                 <>
                   <HvInput
@@ -475,7 +524,7 @@ const SecondTableSelector = (props) => {
                         ? true
                         : false
                     }
-                    label={<HvTypography>{e?.displayName}</HvTypography>}
+                    label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
                     value={
                       tempText?.index === index && index !== undefined
                         ? tempText.value
@@ -483,9 +532,9 @@ const SecondTableSelector = (props) => {
                     }
                     classes={{
                       label: `${classes.label}`,
-                      input: `${classes.input}`,
+                      input: `${e.groupKey === ENERGYFACTOR || props.isProjectArchived ? classes.readonlyInput : classes.input}`,
                     }}
-                    className={classes.inputStyle}
+                    className={`${e.groupKey === ENERGYFACTOR ? classes.readonly : classes.inputStyle}`}
                     disableClear={true}
                     onChange={(event) => {
                       setTempText({ value: event.target.value, index: index });
@@ -515,7 +564,7 @@ const SecondTableSelector = (props) => {
                   id="second-table"
                   classes={{ label: `${classes.label}` }}
                   className={classes.dropDown}
-                  label={<HvTypography>{e?.displayName}</HvTypography>}
+                  label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
                   value={e[e?.groupKey]?.value}
                   values={e[e?.groupKey]?.options?.map((option) => {
                     return {
@@ -615,7 +664,7 @@ const SecondTableSelector = (props) => {
             </HvTable>
           </HvTableContainer>
           {page?.length ? (
-            <HvPagination id="pagination" className={classes.tablePaginationRoot} {...getHvPaginationProps()} />
+            <HvPagination id="pagination" classes={{root: classes.pagiRoot}} className={classes.tablePaginationRoot} {...getHvPaginationProps()} />
           ) : undefined}
         </>
       ) : (
