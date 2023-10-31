@@ -250,7 +250,7 @@ const WorkspaceHeaderView = (props) => {
                 key={index}
                 id={"tabs-main" + index}
                 className={classes.studyTabStyle}
-                selected={studyShortName.toUpperCase() === data.short_name}
+                selected={studyShortName.toUpperCase() === data.short_name.toUpperCase()}
                 onClick={(e) => handleStudyTabsChange(e, data, index)}
               >
                 {data?.short_name}

@@ -481,15 +481,16 @@ const useComputingTaskControlPanel = (props) => {
         }
       }).then((res) => {
         workSpaceSliceInfo.discardDraftFunction()
-        let allAlasisData = Object.values(res?.data?.get_task_instance_data[0]?.in_metadata?.aliases)
+        const aliasesData = res?.data?.get_task_instance_data[0]?.in_metadata?.aliases;
+        let allAliasesData = Object.values(aliasesData || {});
         let allSourceNodeIdArray = []
         let allNodes = props.reactFlowInstance.getNodes()
         let foundNodes = []
         handlePanelResponseData(res, null);
-        allAlasisData?.forEach((data) => (
+        allAliasesData?.map((data) => (
           allSourceNodeIdArray?.push(data.sourceNodeId)
         ))
-        allNodes.forEach((data)=> {
+        allNodes?.map((data)=> {
           allSourceNodeIdArray.map((id) => {
             if(data.id == id){
               foundNodes.push(data)
