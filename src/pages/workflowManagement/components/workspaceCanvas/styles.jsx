@@ -11,7 +11,7 @@ const useStyles = makeStyles((theme) => ({
   },
   fabStyle: {
       float: "right",
-      marginRight: "20px",
+      marginRight: "10px",
       marginTop: "15px",
       marginBottom: "5px",
       background: theme.hv.palette.atmosphere.atmo1,
