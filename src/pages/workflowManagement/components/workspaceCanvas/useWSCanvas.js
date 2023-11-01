@@ -1021,12 +1021,16 @@ const useWSCanvas = (props) => {
 
     const onNodeDrag = useCallback(
         (event, node) => {
-            event.preventDefault();
-            setWorkSpaceState(false);
-            setOpenContext(false);
-            setAnchorEl(null);
-            handlePanelMovement();
-            checkOverlapping(node)
+            if (isDirty === true) {
+                setConfirmationDialog(true);
+            } else {
+                event.preventDefault();
+                setWorkSpaceState(false);
+                setOpenContext(false);
+                setAnchorEl(null);
+                handlePanelMovement();
+                checkOverlapping(node)
+            }
         },
         [workSpaceSliceInfo.isControlPanelChangesSaved, reactFlowInstance, nodesBeforeDrag]
     );
@@ -1692,6 +1696,7 @@ const useWSCanvas = (props) => {
                 resetDefaults();
                 dispatch(updateNavigationNodeDetails({}));
             } else if (clicked.isStudyClicked) {
+                handleSaveClick();
                 setSelection(index);
                 Navigate(
                     `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
