@@ -32,7 +32,7 @@ const useStyles = makeStyles((theme) => ({
   firstDialogPopUp: {
     overflow: "hidden",
     "& .HvDialog-paper": {
-      width: "auto",
+      width: "100%",
       maxHeight: "90%",
       minWidth: "40%",
     },

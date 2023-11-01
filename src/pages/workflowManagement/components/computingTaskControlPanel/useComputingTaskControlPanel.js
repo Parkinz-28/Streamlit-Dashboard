@@ -256,11 +256,11 @@ const useComputingTaskControlPanel = (props) => {
       dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res?.data?.get_task_instance_data[0]))));
       setSelectedNodeResponse(res?.data?.get_task_instance_data[0])
       isInstanceData = true;
-    } else if (!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation?.length !== 0) {
+    } else if (!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation && res?.data?.fn_new_calculation?.length !== 0) {
       responseData = res?.data?.fn_new_calculation[0];
       dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res?.data?.fn_new_calculation[0]))));
       setSelectedNodeResponse(res?.data?.fn_new_calculation[0])
-    } else if (res?.data?.fn_discard_draft?.length !== 0) {
+    } else if (res?.data?.fn_discard_draft && res?.data?.fn_discard_draft?.length !== 0) {
       responseData = res?.data?.fn_discard_draft[0];
       dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res?.data?.fn_discard_draft[0]))));
       setSelectedNodeResponse(res?.data?.fn_discard_draft[0])
