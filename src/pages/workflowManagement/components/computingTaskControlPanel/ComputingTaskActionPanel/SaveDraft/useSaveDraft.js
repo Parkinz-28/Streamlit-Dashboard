@@ -14,6 +14,7 @@ const useSaveDraft = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [updateDraftData] = useMutation(SAVE_DRAFT_DATA);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+  const [saveDraftFlag, setSaveDraftFlag] = useState(false);
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
@@ -32,8 +33,9 @@ const useSaveDraft = (props) => {
   };
 
   useEffect(() => {
-    if (saveButtonStatus && isDirty) {
+    if (saveButtonStatus && isDirty && !saveDraftFlag) {
       saveApiHandler();
+      setSaveDraftFlag(false);
     }
     if (workSpaceSliceInfo?.saveDraftFunction === null) {
       dispatch(saveDraftFunction(simulateDraftButtonClickEvent));
@@ -79,6 +81,7 @@ const useSaveDraft = (props) => {
 
   // confirmation popup ok click 
   const handleSaveConfirmation = async () => {
+    setSaveDraftFlag(true);
     await handleSaveClick();
     setTimeout(saveApiHandler, 100);
   }
