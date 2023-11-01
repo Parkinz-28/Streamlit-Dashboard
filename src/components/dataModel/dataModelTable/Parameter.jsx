@@ -175,7 +175,7 @@ function Parameter(props) {
           className={
             !("guiunit" in parameterDetails) && !("value" in parameterDetails)
               ? styling.singleDropDown
-              : styling.dropdownProperty
+              : ("guiunit" in parameterDetails) && parameterDetails[parameterKey]?.ui_type === "Dropdown" ? styling.singleDropDown : styling.dropdownProperty
           }
         >
           <DropDownControl
@@ -210,7 +210,7 @@ function Parameter(props) {
         displayFormulaDialogWindow={props.displayFormulaDialogWindow}
         executionStatus={props.executionStatus}
       />}
-      {"guiunit" in parameterDetails && "value" in parameterDetails ? (
+      {"guiunit" in parameterDetails ? (
         <div>
           {false ? (
             <div
