@@ -100,7 +100,7 @@ const useCreateNewProject = (props) => {
         const isSelected =
           props?.selectedProjectData?.selected_studies?.includes(item.study_id);
         return {
-          name: item.name + " " + "(" + item.short_name + ")",
+          name: item.name.toUpperCase() === item.short_name.toUpperCase() ? item.name : item.name + " " + "(" + item.short_name + ")",
           checked: isNewProject ? true : isSelected,
           study_id: item.study_id,
         };
