@@ -572,7 +572,7 @@ const SecondTableSelector = (props) => {
                       selected: option === e[e?.groupKey]?.value,
                     };
                   })}
-                  disabled={false}
+                  disabled={true}
                   singleSelectionToggle={false}
                   onChange={(event) => {
                     let value = event?.label;

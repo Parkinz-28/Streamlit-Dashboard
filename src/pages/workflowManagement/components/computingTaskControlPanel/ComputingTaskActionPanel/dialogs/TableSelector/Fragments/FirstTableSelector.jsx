@@ -251,6 +251,7 @@ const FirstTableSelector = (props) => {
                       );
                       dispatch(setIsDirtyArresterTable(true));
                     }}
+                    hasTooltips={true}
                   />
                 )}
                 {
