@@ -71,6 +71,8 @@ const ExportCanvas = (props) => {
   const styling = useStyles();
   const { t } = useTranslation();
 
+  const initialisedNodeCB = nodeDetails?.fn_get_saved_nodes_details?.map(item => item?.execution_status === UNINITIALISED).every(val => val === true);
+
   const displaySelectAllCheckbox = () => {
     return (
       <HvGrid
@@ -84,6 +86,7 @@ const ExportCanvas = (props) => {
           label={t("SelectAllLabel")}
           checked={isCheckAll}
           onChange={handleSelectAll}
+          disabled={initialisedNodeCB}
         />
       </HvGrid>
     );
@@ -152,6 +155,7 @@ const ExportCanvas = (props) => {
                 ></HvLoading>
               )
             }
+            disabled={initialisedNodeCB}
           >
             {isLoading ? t("EXPORTING") : t("Export")}
           </HvButton>
