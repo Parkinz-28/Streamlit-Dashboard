@@ -162,6 +162,7 @@ function CalculateButton(props) {
                 {
                   label: t("ExportToCSV"),
                   name: EXPORT_TO_CSV,
+                  disabled:(executionStatus === taskExecutionStatus.Failed)?true:false,
                   icon: <Report />,
                 },
               ]}
@@ -172,6 +173,7 @@ function CalculateButton(props) {
               }} 
             />
           )}
+          
         </>
       )}
       {calculating && (
