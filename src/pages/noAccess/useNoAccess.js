@@ -1,4 +1,6 @@
 import { useMsal } from "@azure/msal-react";
+import { useNavigate } from 'react-router-dom';
+import ROUTECONTANT from "core/routeConstants";
 
 import { handleLogout } from "core/services/authService/authService";
 // Every function must have comments
@@ -12,6 +14,7 @@ import { handleLogout } from "core/services/authService/authService";
 
 const useNoAccess = () => {
     const { instance } = useMsal();
+    const Navigate = useNavigate();
 
     /**
      * Logout the application and navigate back to login page
@@ -20,8 +23,12 @@ const useNoAccess = () => {
         handleLogout(instance);
     }
 
+    const onHome =()=>{
+       // Navigate(`/${ROUTECONTANT.PROJECT}`)
+       window.open("https://hitachienergy.ssmcloud.net/ECM/workflowmanagement/requesthome")
+    }
 
-    return { handleLogoutApp };
+    return { handleLogoutApp,onHome };
 };
 
 

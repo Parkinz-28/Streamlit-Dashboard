@@ -6,94 +6,101 @@ import { useIsAuthenticated } from "@azure/msal-react";
 import useNoAccess from "./useNoAccess";
 
 import {
+  HvButton,
   HvContainer,
   HvGrid,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 
 const useStyles = makeStyles((theme) => ({
-  wrapper: {
-    height: "calc(50vh - 22px)",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "flex-end",
+  imageSpecs: {
+    width: "100%",
+    height: "100vh",
+    objectFit: "contain",
+    objectPosition: "center",
   },
-  gridStarLogo: {
-    marginLeft: "210px",
+  containerStyle: {
+    width: "100%",
+    height: "92vh",
+    overflow: "hidden",
+    padding: "0%",
+    "& .css-aoy8jw-MuiContainer-root": {
+      maxWidth: "none",
+    },
   },
-  notFoundWrapper: {
-    height: "calc(50vh - 22px)",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "flex-start",
-    paddingTop: "20px",
+  erroMsgStyle: {
+    display: 'grid',
+    placeItems: 'center',
+    fontSize: '20px',
+    lineHeight: '30px',
+    color: theme.hv.palette.atmosphere.atmo8,
   },
-  notFoundContent: {
-    width: "375px",
-    marginLeft: "20px",
+  accesStyle: {
+    display: 'grid',
+    placeItems: 'center',
+    fontSize: '42px',
+    lineHeight: '63px',
+    fontWeight: 600,
+    color: theme.hv.palette.atmosphere.atmo8
   },
-  notFoundContentInner: {
-    width: "325px",
+  groupStyle: {
+    paddingTop: '0px !important'
   },
-  mainText: {
-    margin: "10px 0 15px 20px",
-    fontSize: "60px",
+  banContaner: {
+    paddingTop: '0px !important',
+    display: 'grid',
+    placeItems: 'center'
   },
-  clickHere: {
-    cursor: "pointer",
-    color: theme.hv.palette.viz.categorical.cviz1,
+  banStyle: {
+    height: 615
   },
-  contactSupportText: {
-    fontSize: "12px",
-    lineHeight: "18px",
-    fontWeight: "600",
-    color: theme.hv.palette.base.base2,
+  accessButton: {
+    display: 'grid',
+    placeItems: 'center'
+  },
+  containerStyle: {
+    marginTop: '0px'
   }
 }));
 
 function NoAccessView() {
-  const { handleLogoutApp } = useNoAccess();
+  const { handleLogoutApp, onHome } = useNoAccess();
   const style = useStyles();
   const { t } = useTranslation();
   const isAuthenticated = useIsAuthenticated();
 
   return (
     !window.pageIsSigningOut && ( // This is work around solution to hide 404 page during sign out due to match with * route
-      <HvContainer>
-        <HvGrid item className={style.wrapper}>
-          <img
-            id="logo"
-            className={style.gridStarLogo}
-            src={ICONS.LOGO}
-            alt=""
-          />
-          <HvTypography
-            id="logoLabel"
-            variant="5xlTitle"
-            className={style.mainText}
-          >
-            {t("LogoLabel")}
-          </HvTypography>
-        </HvGrid>
-        <HvGrid container spacing={2} item className={style.notFoundWrapper}>
-          <HvGrid item>
-            <img src={ICONS.NOACCESS} alt="" />
+      <HvContainer className={style.containerStyle}>
+        <HvGrid container classes={{root: style.containerStyle}}>
+          <HvGrid xs={2} sm={2} className={style.imageSpecs}></HvGrid>
+          <HvGrid item xs={4} sm={4} classes={{root: style.groupStyle}}>
+            <img
+              id="logo"
+              src={ICONS.GROUPIMG}
+              className={style.imageSpecs}
+            />
           </HvGrid>
-          <HvGrid item className={style.notFoundContent}>
-            <HvTypography id="error401" variant="xlTitle">
-              {t("ERROR401")}
-            </HvTypography>
-            <HvTypography
-              id="accessDenied"
-              className={style.notFoundContentInner}
-              variant="sTitle"
-            >
-              {t("ACCESSDENIED")}{" "}     
-            </HvTypography>
-            <HvTypography className={style.contactSupportText}>
-              <span id="accessDenied"> {t("ACCESSDENIEDERROR")}</span>
-            </HvTypography>
+          <HvGrid item xs={4} sm={4} classes={{root: style.banContaner}}>
+            <div className={style.banStyle}>
+              <img
+                id="logo"
+                src={ICONS.BAN}
+              />
+              <HvTypography className={style.erroMsgStyle}>
+                {'Error 401'}
+              </HvTypography>
+              <HvTypography className={style.accesStyle}>
+                {'Access Denied'}
+              </HvTypography>
+              <div className={style.accessButton}>
+                <HvButton onClick={onHome}>
+                  <span>{"Request Access"}</span>
+                </HvButton>
+              </div>
+            </div>
           </HvGrid>
+          <HvGrid xs={2} sm={2} className={style.imageSpecs}></HvGrid>
         </HvGrid>
       </HvContainer>
     )

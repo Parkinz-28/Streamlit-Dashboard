@@ -84,7 +84,9 @@ import Template from "./Template.svg";
 import SaveTemplate from "./SaveTemplate.svg";
 import Info from "./Info.svg";
 import BlankTemplate from "./BlankTemplate.svg";
-import OpenSelectionarea from "./OpenSelectionarea.svg"
+import OpenSelectionarea from "./OpenSelectionarea.svg";
+import GroupImg from "./GroupImg.svg";
+import Ban from "./Ban.svg"
 
 export const ICONS = {
   DOC: Doc,
@@ -173,5 +175,7 @@ export const ICONS = {
   SAVETEMPLATE: SaveTemplate,
   INFO: Info,
   BLANKTEMPLATE: BlankTemplate,
-  OPENSELECTIONAREA: OpenSelectionarea
+  OPENSELECTIONAREA: OpenSelectionarea,
+  GROUPIMG: GroupImg,
+  BAN: Ban
 };
