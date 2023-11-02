@@ -12,11 +12,12 @@ import {
 } from "@hitachivantara/uikit-react-core";
 
 import { taskExecutionStatus } from "core/enums";
-import { OUTPUT, COMPLEX } from "core/constants";
+import { OUTPUT, COMPLEX, OBJECT } from "core/constants";
 import { getParsedValues } from "core/utilities/dataModelUtilities";
 import { updateControlPanelValues } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { convert2DArrayToString } from "core/utilities/misc";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -100,12 +101,9 @@ const EditTextModelPopUp = (props) => {
               evt.preventDefault();
               props.setShowTextModel(false);
               const formData = new FormData(evt.target);
-              let formValue = formData
-                .get("body")
-                .replace(/\n/g, "")
-                .trim();
-              if(props.valueType === COMPLEX){
-                formValue = formValue.replaceAll(' ','')
+              let formValue = formData.get("body").replace(/\n/g, "").trim();
+              if (props.valueType === COMPLEX) {
+                formValue = formValue.replaceAll(" ", "");
               }
               formValue = getParsedValues(formValue);
               dispatch(
@@ -121,25 +119,34 @@ const EditTextModelPopUp = (props) => {
           >
             <HvTextArea
               name="body"
-              defaultValue={props?.valueType === 'object'? JSON.stringify(JSON.parse(props?.value.toString()), null, 2) : props?.parameterDetails?.value?.isBinding ? aliaseData?.sourceValue : props?.value}
+              defaultValue={
+                props?.valueType === OBJECT
+                  ? JSON.stringify(JSON.parse(props?.value.toString()), null, 2)
+                  : props?.parameterDetails?.value?.isBinding
+                  ? aliaseData?.sourceValue
+                  : typeof props?.value === OBJECT &&
+                    props?.value?.some(Array.isArray)
+                  ? convert2DArrayToString(props?.value)
+                  : props?.value?.toString()
+              }
               readOnly={isReadOnly || props.isPublished}
               rows={6}
             />
           </form>
         </HvDialogContent>
-        { !props.isPublished && props?.valueType !== 'object' ? (
+        {!props.isPublished && props?.valueType !== OBJECT ? (
           <HvDialogActions className={styling.dialogAction}>
-          <HvButton
-            className={styling.okBtnStyle}
-            type="submit"
-            form="dialog-form"
-            category="ghost"
-            disabled={isReadOnly || props.isPublished}
-          >
-            {t("OK")}
-          </HvButton>
-        </HvDialogActions>
-        ):(
+            <HvButton
+              className={styling.okBtnStyle}
+              type="submit"
+              form="dialog-form"
+              category="ghost"
+              disabled={isReadOnly || props.isPublished}
+            >
+              {t("OK")}
+            </HvButton>
+          </HvDialogActions>
+        ) : (
           <></>
         )}
       </HvDialog>
