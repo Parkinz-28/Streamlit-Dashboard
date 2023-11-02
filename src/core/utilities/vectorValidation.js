@@ -32,8 +32,18 @@ export function isVectorSizeValid(value) {
   return false;
 }
 
-export function getMaxRowsAndColumns(){
-  return {maxRows:totalRows,maxColumns:totalColumns}
+export function getMaxRowsAndColumns() {
+  let maxRows = totalRows;
+  let maxColumns = totalColumns;
+  if (totalRows > 0 || totalColumns > 0) {
+    if (totalColumns === 0 && totalRows > 0) {
+      maxColumns = 1;
+    }
+    if (totalRows === 0 && totalColumns > 0) {
+      maxRows = 1;
+    }
+  }
+  return { maxRows, maxColumns }
 }
 
 function isRowColumnSizeValid(input) {
