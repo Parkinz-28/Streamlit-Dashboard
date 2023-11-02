@@ -1622,7 +1622,7 @@ const useWSCanvas = (props) => {
         if (workSpaceSliceInfo.conformationPopUpState.closePopup === true) {
             return;
         } else {
-            deleteNodes(taskNodeId);
+            deleteNodes(contextNode.id);
             displaySuccessSnackBar(t("taskDeleted"));
         }
     };
