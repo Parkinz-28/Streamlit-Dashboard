@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
@@ -41,8 +41,10 @@ const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
     "& .HvDialog-paper": {
       width: "100%",
-      maxHeight: "100%",
+      minHeight: "72%",
+      maxHeight: "95%",
       minWidth: "50%",
+      borderRadius: 4,
     },
     "& .HvDialog-closeButton": {
       minWidth: "auto ",
@@ -53,7 +55,9 @@ const useStyles = makeStyles((theme) => ({
     maxHeight: "120px",
   },
   stationSettings: {
-    margin: "0 15px 0px 15px",
+    padding:"0px 15px 0px 15px",
+    minHeight: 130,
+    maxHeight: 160
   },
   tagText: {
     margin: "0 0 0 15px",
@@ -135,6 +139,7 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   parentGridStyle: {
+    maxHeight: "95%",
     display: "flex",
   },
   dropDownStyle: {
@@ -204,6 +209,12 @@ function CreateNewProject(props) {
   const { t } = useTranslation();
   const styling = useStyles();
   const appStyles = defaultAppStyles();
+  const element = document.getElementById("lastStation");
+
+  useEffect(()=>{
+    element?.scrollIntoView();
+  },[stations])
+  
   let studiesData = studyData?.map((study, index) => {
     return (
       <Controller
@@ -514,7 +525,11 @@ function CreateNewProject(props) {
             <HvDialogTitle className={styling.dialogBorder}>
               {t("StationSettings")}
             </HvDialogTitle>
-            <div className={styling.stationSettings}>{displayStation()}</div>          
+            <HvDialogContent className={styling.stationSettings}>
+              {displayStation()}
+              <div id="lastStation"/>
+              
+            </HvDialogContent>
           </div>
           <HvButton
               id="AddStation"
