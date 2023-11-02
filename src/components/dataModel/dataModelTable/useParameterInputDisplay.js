@@ -40,7 +40,7 @@ const useParameterInputDisplay = (props) => {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
-  const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
+  const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
   const [sourceNodeId,setSourceNodeId] = useState("")
   const workSpaceId = useSelector(
     (state) => state.workspaceStore.canvas.workSpace.workspaceId

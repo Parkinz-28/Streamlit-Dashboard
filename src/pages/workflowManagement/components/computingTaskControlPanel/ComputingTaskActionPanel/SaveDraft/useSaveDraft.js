@@ -3,7 +3,7 @@ import { useMutation } from "@apollo/client";
 import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from 'react-redux';
 
-import { saveDraftFunction, getInitialEdges, setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { saveDraftFunction, getInitialEdges, setControlPanelStatus, setWorkspaceUpdatedAt, setonClickSaveDraftButton } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { cleanInput } from "core/utilities/clearInput";
 import { SAVE_DRAFT_DATA } from "core/services/dataService/workSpace/mutations";
 import useSnackBarService from "core/utilities/useSnackBarService";
@@ -19,7 +19,7 @@ const useSaveDraft = (props) => {
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
-
+  
   //Simulating onClick on the save draft button if user press control+s 
   const simulateDraftButtonClickEvent = () => {
     const draftButton = document.querySelector('#my-draft-button');
@@ -31,7 +31,7 @@ const useSaveDraft = (props) => {
 
     draftButton.dispatchEvent(clickEvent);
   };
-
+  
   useEffect(() => {
     if (saveButtonStatus && isDirty && !saveDraftFlag) {
       saveApiHandler();
@@ -44,8 +44,6 @@ const useSaveDraft = (props) => {
 
   // saveApi call
   const saveApiHandler = () => {
-    setIsDirty(false);
-    dispatch(setControlPanelDirty(false));
     var cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false);
     updateDraftData({
       variables: {
@@ -55,10 +53,18 @@ const useSaveDraft = (props) => {
         input_metadata: selectedTaskNodeDetails?.InputMetadata || {}
       }
     }).then(async res => {
+      dispatch(
+        setWorkspaceUpdatedAt(
+          res?.data?.get_task_instance_data[0]?.updated_at
+        )
+    );
       dispatch(getInitialEdges(workSpaceSliceInfo?.reactFlowInstance?.getEdges()));
       handleSaveDraftResponse(res);
-      displaySuccessSnackBar(t("SaveDraftMessage"))
+      displaySuccessSnackBar(t("SaveDraftMessage"));
       dispatch(checkErrorOnSaveDraft(cleanedInputData));
+      setIsDirty(false);
+      dispatch(setControlPanelDirty(false));
+      dispatch(setonClickSaveDraftButton(false));
     }).catch(error => {
       displayErrorSnackBar(t("failedSaveDraftMessage"))
     });
@@ -67,12 +73,13 @@ const useSaveDraft = (props) => {
 
   // Save draft data
   const handleSaveDraftClick = () => {
+    dispatch(setonClickSaveDraftButton(true));
     if (!saveButtonStatus) {
       setConfirmationDialog(!saveButtonStatus);
     }
     else {
       saveApiHandler();
-      dispatch(setControlPanelStatus(false));
+            dispatch(setControlPanelStatus(false));
     }
     if (outputToggle) {
       setOutputToggle(false);  //seting outputToggle to false if it's true

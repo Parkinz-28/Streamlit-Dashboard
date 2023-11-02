@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 
 import ROUTECONTANT from "core/routeConstants";
 import { handleLogout } from "core/services/authService/authService";
-import { setProjectIconClick, setAllVersions, setHomeButtonClicked } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "core/services/dataService/workSpace/queries";
 import { EVENTS, SESSION_EXPIRY_DURATION } from "core/constants";
 import { workspaceStageType } from "core/enums";
@@ -38,7 +38,7 @@ const useAppBar = () => {
   const [projectDetail, setProjectName] = useState();
   const [openCloseConfirmationDialog, setOpenCloseConfirmationDialog] = useState(false);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
-
+  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const { data: selectedStudies, loading: studiesLoading } = useQuery(GET_PROJECT_SELECTED_STUDIES, {
     variables: {
       project_id: param[2]
@@ -74,11 +74,13 @@ const useAppBar = () => {
     if (workSpaceSliceInfo.majorVersion.length !== 0 || workSpaceSliceInfo.majorVersion.length !== undefined) {
       dispatch(displayTemplates(false));
     }
-    if (!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty) {
+    if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty) && !outdatedPopup) {
       return
     } else {
       Navigate(`/${ROUTECONTANT.PROJECT}`)
       dispatch(setAllVersions([]));
+      dispatch(setOutdatePopup(false));
+      dispatch(setOutdatedPopupStatus(false));
     }
     document.title = t('Gridstar');
   };

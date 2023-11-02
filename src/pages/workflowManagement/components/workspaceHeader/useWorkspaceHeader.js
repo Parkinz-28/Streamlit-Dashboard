@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { removeDeletedVersion, setIsAggregatorPanelOpen, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
-import { useMutation, useQuery } from "@apollo/client";
+import { useMutation, useQuery, useSubscription } from "@apollo/client";
 
 import { GET_ALL_PROJECTS_STAGES } from "core/services/dataService/workSpace/queries";
 import ROUTECONTANT from "core/routeConstants";
@@ -11,6 +11,7 @@ import { STAGE, STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VE
 import useSnackBarService from "core/utilities/useSnackBarService";
 import { displayTemplates } from 'components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION } from "core/services/dataService/workSpace/mutations";
+import { UPDATE_TIME_SUBSCRIPTION } from "core/services/dataService/workSpace/subscription";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -30,6 +31,17 @@ const useWorkspaceHeader = (props) => {
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
   });
+
+  const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
+    UPDATE_TIME_SUBSCRIPTION,
+    {
+      variables: {
+        workspace_id: workSpaceSliceInfo.workSpaceId,
+      },
+    }
+  );
+
+  const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
 
   const showTemplatePopup = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
@@ -81,7 +93,7 @@ const useWorkspaceHeader = (props) => {
         props.setPanel(false);
         props.setStudy(data);
         dispatch(setIsAggregatorPanelOpen(false));
-        if (!props.saveButton) {
+        if (!props.saveButton && latestUpdatedWorkspaceTime?.workspace[0]?.updated_at === workspaceUpdatedAt) {
           if (data?.study_id !== props.studyId) {
             props.headerChangeHandler(STUDY);
             props.setIndex(index)

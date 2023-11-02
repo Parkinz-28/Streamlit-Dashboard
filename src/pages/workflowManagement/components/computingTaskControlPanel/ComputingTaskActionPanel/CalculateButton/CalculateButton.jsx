@@ -114,6 +114,8 @@ function CalculateButton(props) {
     return message;
   };
 
+  const calculateButton = useSelector((store) => store.workSpaceSaveInfo.calculateButton);
+
   return (
     <>
       {!calculating && (
@@ -125,6 +127,7 @@ function CalculateButton(props) {
               startIcon={<Add />}
               aria-label={t("Add")}
               onClick={enableInputControlPanel}
+              disabled = {calculateButton}
             >
               {t("NewCalculation")}
             </HvButton>
@@ -142,7 +145,7 @@ function CalculateButton(props) {
                   ))) &&
                 ((executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) ||
                   executionStatus === taskExecutionStatus.Uninitialized ||
-                  executionStatus === taskExecutionStatus.NotSaved) ? true : false
+                  executionStatus === taskExecutionStatus.NotSaved) || calculateButton ? true : false
               }
             >
               {t("Calculate")}

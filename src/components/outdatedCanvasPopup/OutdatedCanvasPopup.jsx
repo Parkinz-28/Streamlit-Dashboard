@@ -1,7 +1,7 @@
 import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle } from '@hitachivantara/uikit-react-core';
 import { makeStyles } from '@mui/styles';
 import { ICONS } from 'assets/icons/icons';
-import { setOutdatePopup} from 'pages/workflowManagement/useWorkspaceManagementSlice';
+import { disableAllButtonsInWorkSpace, setOutdatePopup, setOutdatedPopupStatus} from 'pages/workflowManagement/useWorkspaceManagementSlice';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch } from 'react-redux';
@@ -37,7 +37,8 @@ const OutdatedCanvasPopup = (props) => {
   const classes = useStyles();
   const dispatch = useDispatch();
   const handleOnClose = () => {
-    dispatch(setOutdatePopup(false));
+    dispatch(setOutdatedPopupStatus(false));
+    dispatch(disableAllButtonsInWorkSpace());
   }
   return (
     <div>
