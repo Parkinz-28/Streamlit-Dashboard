@@ -178,7 +178,7 @@ export const workspaceSlice = createSlice({
       }
       if (
         !shouldDisable &&
-        Object.keys(state.canvas.selectedNode.InputMetadata.aliases).length
+        state?.canvas?.selectedNode?.InputMetadata?.aliases &&  Object.keys(state?.canvas?.selectedNode?.InputMetadata?.aliases).length
       ) {
         const hasAnyError = updateBindingErrors(
           state.canvas.selectedNode.Input.Input_jsonb,

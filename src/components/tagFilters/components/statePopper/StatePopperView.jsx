@@ -18,12 +18,17 @@ const useStyles = makeStyles((theme) => ({
   tagList: {
     maxHeight: "220px",
     overflowY: "auto",
-    padding: "0",
+    padding: 4,
   },
   topContainer: {
     maxHeight: "170px",
     overflowY: "auto",
   },
+  listStyle:{
+    "& .HvIsFocused":{
+      boxShadow: "none"
+    }
+  }
 }));
 
 const StatePopperView = ({
@@ -66,6 +71,7 @@ const StatePopperView = ({
           onChange={(evt) => {
             setTemporaryArray(evt);
           }}
+          className={pageStyles.listStyle}
         ></HvList>
       </HvGrid>
       <HvGrid className={pageStyles.buttonsGroup}>

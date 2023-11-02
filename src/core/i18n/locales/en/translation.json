@@ -30,7 +30,7 @@
   "Tags": "Tags",
   "StationSettings": "Stations",
   "StationName": "Name *",
-  "StationCountry": "Country",
+  "StationCountry": "Country *",
   "Cancel": "Cancel",
   "CreateProject": "Create Project",
   "AddStation": "Add Station",
