@@ -572,6 +572,7 @@ const useFormulasDialog = (props) => {
   }
 
   const bindingIconClickHandler = (e) => {
+    resetBindingData();
     setSelectedParameterName(e?.name);
     setSelectedOrder(e?.order);
     let requiredVariableList = suggestedVariables?.includes(e?.name) ? filteringRequiredNodes(e?.name) : availableNodesForBinding;
