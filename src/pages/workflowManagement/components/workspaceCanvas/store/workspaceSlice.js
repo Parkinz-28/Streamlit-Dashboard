@@ -9,6 +9,7 @@ import {
   handleErrors,
   updateBindingErrors,
   updateErrorsWhileDeletion,
+  isSameObjects
 } from "./store.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING } from "core/constants";
 
@@ -463,11 +464,13 @@ export const workspaceSlice = createSlice({
     },
     updateVectorDetailsInInput: (state, action) => {
       const { input, inputMetaData } = action.payload;
-      state.canvas.selectedNode.Input.Input_jsonb = input;
-      state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases;
-      state.canvas.selectedNode.InputMetadata.vectorGeneratorSource =
-        inputMetaData.vectorGeneratorSource;
-      state.canvas.selectedNode.Input.IsInputDirty = true;
+      if(!isSameObjects(input,state.canvas.selectedNode.Input.Input_jsonb)){
+        state.canvas.selectedNode.Input.Input_jsonb = input;
+        state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases;
+        state.canvas.selectedNode.InputMetadata.vectorGeneratorSource =
+          inputMetaData.vectorGeneratorSource;
+        state.canvas.selectedNode.Input.IsInputDirty = true;
+      }
     },
     addingNodeToWorkspace: (state, action) => {
       state.canvas.workSpace.Nodes.push(action.payload);

@@ -298,3 +298,38 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) 
     }
     }
 }
+
+export const isSameObjects=(object1,object2)=>{
+    if(typeof object1 !== typeof object2){
+        return false;
+    }
+
+    if(typeof object1 !== 'object' || object1 === null){
+        return object1 === object2
+    }
+
+    let obj1 =  JSON.parse(JSON.stringify(object1));
+    let obj2 =  JSON.parse(JSON.stringify(object2));
+
+    // below keys were not in use hence excluding these from comparision.
+    delete obj1.nodes;
+    delete obj1.path;
+    delete obj1.props;
+    delete obj2.nodes;
+    delete obj2.path;
+    delete obj2.props;
+
+    const keys1 = Object.keys(obj1);
+    const keys2 = Object.keys(obj2);
+
+    if(keys1.length !== keys2.length){
+        return false;
+    }
+
+    for(const key of keys1){
+        if(!keys2.includes(key) || !isSameObjects(obj1[key],obj2[key])){
+            return false;
+        }
+    }
+    return true;
+}
