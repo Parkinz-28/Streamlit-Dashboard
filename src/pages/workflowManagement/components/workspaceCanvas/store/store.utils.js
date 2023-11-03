@@ -299,6 +299,9 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) 
     }
 }
 
+/**
+ * Below Function Compares two Object and their values, if values and object structures were same it return true else false.
+ */
 export const isSameObjects=(object1,object2)=>{
     if(typeof object1 !== typeof object2){
         return false;
