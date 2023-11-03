@@ -453,21 +453,6 @@ const useVectorGenerator = (props) => {
     }
 
     const handleDirtyCheckConfirmation = () => {
-        let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(vectorData))
-        Object.keys(vectorGeneratorSourceCopy).forEach((key) => {
-            const parameterValues = vectorGeneratorSourceCopy[key]?.values;
-            vectorGeneratorSourceCopy[key].values = resolveParamValues(parameterValues, props.inputMetaData.aliases).map((value) => value === EMPTY_VAL ? EMPTY_VAL : value)
-        });
-        const generatedVectorValues = getParameterVectors(vectorGeneratorSourceCopy)
-        const updatedInputMetaData = {
-            ...props?.inputMetaData,
-            vectorGeneratorSource: {
-                ...props?.inputMetaData?.vectorGeneratorSource,
-                [DEFAULTVECTORTABNAME]: vectorData
-            }
-        }
-        props.setInputMetaData(updatedInputMetaData);
-        props.setVectorResults(generatedVectorValues, updatedInputMetaData);
         props.handleShowHideVectorGenerator(false);
         setIsFormDirty(false);
         workSpaceSliceInfo.getEdgesFromStorage()

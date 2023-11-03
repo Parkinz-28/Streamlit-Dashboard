@@ -443,7 +443,9 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const checkIsValid = () => {
-    dispatch(initiateCalculation());
+    if(!validateVectorGeneratorFlag){
+      dispatch(initiateCalculation());
+    }
     return false;
   }
 

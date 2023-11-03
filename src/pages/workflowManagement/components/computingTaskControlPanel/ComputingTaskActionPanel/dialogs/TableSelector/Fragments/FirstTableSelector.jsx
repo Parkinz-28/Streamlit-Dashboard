@@ -21,7 +21,7 @@ import {
   SYMMETRICAL_ASYMMETRICAL_ARRESTER,
   UC,
   CCOV,
-  AUX_DC_YP_ARRESTOR_GROUP_IDS,
+  DISABLED_ARRESTORS,
   EMPTY_VAL,
   DCOV
 } from "core/constants";
@@ -187,7 +187,10 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: "row",
     width: "180px",
     height: 32,
-  }
+  },
+  disabledBinding: {
+    opacity: "0.4",
+  },
 }));
 
 const FirstTableSelector = (props) => {
@@ -280,8 +283,10 @@ const FirstTableSelector = (props) => {
                     : (item.groupKey === UC || item.groupKey === CCOV || item.groupKey === DCOV) ?
                       (<HvButton
                         category="ghost"
+                        disabled={DISABLED_ARRESTORS.includes(props?.taskID) ? true : false}
                         icon
                         onClick={() => bindingIconClickHandler(item)}
+                        className={DISABLED_ARRESTORS.includes(props?.taskID) ? styling.disabledBinding : ''}
                         focusVisibleClassName={appStyles.bindingButtonShadowStyles}
                       >
                         <img alt="" src={ICONS.BIND} />

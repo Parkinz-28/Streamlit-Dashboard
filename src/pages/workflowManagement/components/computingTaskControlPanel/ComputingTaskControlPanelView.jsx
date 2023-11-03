@@ -645,6 +645,8 @@ function ComputingTaskControlPanelView(props) {
                               style={{
                                 opacity:
                                   executionStatus ===
+                                  taskExecutionStatus.Calculating ||
+                                  executionStatus ===
                                     taskExecutionStatus.Success ||
                                     !isVectorValidationRequired
                                     ? "0.4"
@@ -655,6 +657,8 @@ function ComputingTaskControlPanelView(props) {
                         }
                         aria-label="Play"
                         disabled={
+                          executionStatus ===
+                          taskExecutionStatus.Calculating ||
                           executionStatus === taskExecutionStatus.Success ||
                           !isVectorValidationRequired || vecGenButton
                         }

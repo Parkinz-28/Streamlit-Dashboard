@@ -400,7 +400,7 @@ export const COMPONENT_NAME = "Component Name";
 export const UC = "Uc";
 export const CCOV = "CCOV";
 export const TEXT_NODE_FONT_SIZE = "textNodeFontSize";
-export const AUX_DC_YP_ARRESTOR_GROUP_IDS = [8, 15, 14, 11];
+export const DISABLED_ARRESTORS = [11,14,15];
 export const DOT = ".";
 export const EVENTS = [
   "mousedown",
