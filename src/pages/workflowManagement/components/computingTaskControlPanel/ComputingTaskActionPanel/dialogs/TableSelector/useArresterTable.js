@@ -245,7 +245,10 @@ const useArresterTable = (props) => {
       }
     }
     setOpenDataBindingPopup(false);
-    const metaDataKey =
+    let allBindingKeys = Object.keys(tempInputMetaData?.aliases)
+    const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
+
+    let metaDataKey =
       Object.keys(tempInputMetaData?.aliases || {})?.length === 0
         ? "V1"
         : `V${parseInt(
@@ -254,6 +257,15 @@ const useArresterTable = (props) => {
             ?.replace("V", "")
         ) + 1
         }`;
+
+    if (allBindingKeys && editBindingKey) {
+      allBindingKeys.forEach((data) => {
+        if (data === editBindingKey) {
+          metaDataKey = data
+        }
+      })
+    }
+
     const newValue = {
       "value": `[[${metaDataKey}]]`,
       "unit_conversion": {
@@ -264,7 +276,7 @@ const useArresterTable = (props) => {
       "isBinding": true,
       "path": path
     }
-    
+
     const aliasesData = {
       sourceNodeId: parseInt(sourceNodeId),
       path: pathWithOutNodeLabel,
@@ -370,11 +382,9 @@ const useArresterTable = (props) => {
       (e) => e.data.id == aliaseData.sourceNodeId
     );
     props?.setSearchParams({ expand: result?.data?.label.toLowerCase() });
-    //Sumit will check this once edges will enable currently this throwing the error.
-    // if (isDirtyArresterTable) {
-    //   const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
-    //   deleteAlieseJsonData(ALIASES, bItem, tempInputMetaData, deleteEdgesFunction);
-    // }
+    if (isDirtyArresterTable) {
+      getCanvasDetails?.getEdgesFromStorage();
+    }
     dispatch(resetGeneralData());
     dispatch(setToggleTableArresterWindow(false));
     props.handleArresterTableDialogPopup();
