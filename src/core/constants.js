@@ -442,7 +442,9 @@ export const modelKeys = {
   ValidationRules: "validation_rules",
   isEnabled: "isEnabled",
   Errors: "errors",
-  isBinding: "isBinding"
+  isBinding: "isBinding",
+  TolPctMin: "tolPctMin",
+  TolPctMax: "tolPctMax"
 };
 export const CORDCURRENTSIPL = "CordCurrentSIPL";
 export const COLUMNSIPL = "columnsSIPL";

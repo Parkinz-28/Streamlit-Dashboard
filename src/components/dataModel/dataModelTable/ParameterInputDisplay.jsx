@@ -120,6 +120,7 @@ function ParameterInputDisplay(props) {
               parameterDetails?.value?.isBinding) ||
             (props?.parameterKey === DCOV &&
               parameterDetails?.value?.isBinding) ? (
+
             <div
               tabIndex={-1}
               id="bindingInDataModel"
@@ -172,7 +173,7 @@ function ParameterInputDisplay(props) {
                     : ""
                     }`}
                   startIcon={<img alt="" src={ICONS.BIND} />}
-                  disabled={
+                  disabled={isProjectArchived ||
                     isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ||
                     (parameterDetails?.value !== null &&
                       (parameterDetails?.value?.value_type === STRING ||
@@ -218,7 +219,7 @@ function ParameterInputDisplay(props) {
                   <HvInput
                     id={props.parameterKey + "-input1"}
                     autoComplete="new-password"
-                    disabled={isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ? true : (parameterDetails?.isArresterTable || props?.groupKey === t("GENERAL_INPUTS")) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? false : !parameterDetails?.value?.isEnabled}
+                    disabled={ isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ? true : (parameterDetails?.isArresterTable || props?.groupKey === t("GENERAL_INPUTS")) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? false : !parameterDetails?.value?.isEnabled}
                     value={hasBinding(parameterDetails) ? resolveAlias(parameterDetails?.value?.value,
                       inputMetaDataDetails?.aliases,
                       true) : tempText}

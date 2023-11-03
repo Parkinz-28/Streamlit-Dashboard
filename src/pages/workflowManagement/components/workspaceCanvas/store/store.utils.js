@@ -1,5 +1,5 @@
-import { hasCommaOrSemiColon, getValidationRuleErrors } from "core/utilities/dataModelUtilities";
-import { OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE } from 'core/constants';
+import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "core/utilities/dataModelUtilities";
+import { OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE } from 'core/constants';
 import { isVectorSizeValid, resetRowsandColumns } from "core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from 'core/utilities/misc';
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
@@ -15,7 +15,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,sel
                 const groupObj = NodeObj[key];
                 for (const pkey in groupObj) {
                     const paramObj = groupObj[pkey];
-                    if (paramObj?.type === modelKeys.Parameter) {
+                    if (paramObj?.type === modelKeys.Parameter && selectedNode?.nodeDetails?.data?.taskId !== MMT_TASKID) {
                         for (const paramkey in paramObj) {
                             if (typeof paramObj[paramkey] === OBJECT && !Array.isArray(paramObj[paramkey])) {
                                 if (
@@ -56,6 +56,32 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,sel
                             }
                         }
                     }
+                    if (
+                      paramObj?.type === modelKeys.Parameter &&
+                      selectedNode?.nodeDetails?.data?.taskId === MMT_TASKID
+                    ) {
+                      let valueObject = { ...paramObj[VALUE] };
+                      if (valueObject?.isBinding) {
+                        valueObject.value = resolveAliases(
+                          paramObj[VALUE]?.value,
+                          selectedNode.InputMetadata,
+                          SOURCEVALUE
+                        );
+                      }
+                      let errors = getValidationRuleErrorsForMMT(
+                        valueObject,
+                        { ...paramObj[modelKeys.TolPctMax] },
+                        { ...paramObj[modelKeys.TolPctMin] }
+                      );
+                      if (errors?.length) {
+                        paramObj[modelKeys.Errors] = [...errors];
+                        if (!hasAnyError) {
+                          hasAnyError = true;
+                        }
+                      } else {
+                        delete paramObj[modelKeys.Errors];
+                      }
+                    }
                 }
             }
         }
@@ -84,7 +110,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                                     paramObj[paramkey]?.isEnabled &&
                                     paramObj[paramkey].hasOwnProperty(modelKeys.ValidationRules) &&
                                     "isBinding" in paramObj[paramkey] && paramObj[paramkey]["isBinding"] &&
-                                    paramObj[paramkey]["value"].startsWith(ALIAS_START)
+                                    paramObj[paramkey][VALUE].startsWith(ALIAS_START)
                                 ) {
                                     delete paramObj[modelKeys.Errors];
                                     const validatableObj = { ...paramObj[paramkey] };
@@ -262,6 +288,7 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode) => {
 }
 
 export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) => {
+    let errors;
     if(selectedNode?.nodeDetails){
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
     const hasAnyDimensionErrors =
@@ -277,11 +304,23 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) 
     if (validatableObj?.isFormulaGenerated){
         validatableObj.value = parseInt(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)
     }
-    let errors = getValidationRuleErrors(
-        validatableObj,
-        selectedNode.isVectorValidationRequired,
-        isAggregator
-    );
+
+    if(selectedNode?.nodeDetails?.data?.taskId === MMT_TASKID){
+        let valueObject = {...paramObject[VALUE]};
+        if(valueObject?.isBinding){
+            valueObject.value = resolveAliases(paramObject[VALUE]?.value, selectedNode.InputMetadata, SOURCEVALUE);
+        }
+        errors = getValidationRuleErrorsForMMT(
+            valueObject, {...paramObject[modelKeys.TolPctMax]}, {...paramObject[modelKeys.TolPctMin]}, 
+
+        );
+    }else{
+        errors = getValidationRuleErrors(
+            validatableObj,
+            selectedNode.isVectorValidationRequired,
+            isAggregator
+        );
+    }
     if (hasAnyDimensionErrors) {
         errors = [...errors, ERRORS_MESSAGES["DimensionMismatch"]];
     }

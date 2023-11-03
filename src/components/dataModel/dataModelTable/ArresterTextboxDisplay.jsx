@@ -79,11 +79,7 @@ const ArresterTextboxDisplay = (props) => {
         nowrap={"true"}
         className={styling.dropdownArresterStyle}
       >
-        {parameterDetails?.guiunit
-          ? parameterDetails[parameterKey]?.value +
-          " " +
-          parameterDetails?.guiunit?.value
-          : parameterDetails[parameterKey]?.value}
+      {parameterDetails[parameterKey]?.value}
       </HvTypography>
       {openArrester && (
       <ArresterTable
