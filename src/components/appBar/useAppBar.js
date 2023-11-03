@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 
 import ROUTECONTANT from "core/routeConstants";
 import { handleLogout } from "core/services/authService/authService";
-import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "core/services/dataService/workSpace/queries";
 import { EVENTS, SESSION_EXPIRY_DURATION } from "core/constants";
 import { workspaceStageType } from "core/enums";
@@ -124,6 +124,7 @@ const useAppBar = () => {
     if (projectDetail?.project_name && param[1] === ROUTECONTANT.WORKSPACE && (param[3] === workspaceStageType.EXPERT_GROUP || param[3] === workspaceStageType.TENDER || param[3] === workspaceStageType.EXECUTION)) {
       document.title = `${t('Gridstar')} - ${projectDetail?.project_name}`
     }
+    dispatch(setWorkspaceUsedBy(value));
   }, [projectDetail?.project_name]);
 
   // useEffect to dispatch setLogOutState as false i.e.,isLoggingOutInfo(state) 
