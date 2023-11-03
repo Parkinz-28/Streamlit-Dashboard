@@ -298,7 +298,7 @@ function Parameter(props) {
                   id={parameterKey + "-min"}
                   className={styling.inputMinBoxContainer}
                   value={parameterDetails?.tolPctMin?.value}
-                  defaultValue={parameterDetails?.tolPctMin?.value}
+                  defaultValue = {parameterDetails?.tolPctMin?.value}
                   disableClear={true}
                   placeholder={parameterDetails.tolPctMin.placeholder_text}
                   onChange={(e) => {
@@ -340,7 +340,7 @@ function Parameter(props) {
                 <HvInput
                   id={parameterKey + "-max"}
                   className={styling.inputMaxBoxContainer}
-                  // value={parameterDetails?.tolPctMax?.value}
+                  value={parameterDetails?.tolPctMax?.value}
                   defaultValue={parameterDetails?.tolPctMax?.value}
                   disableClear={true}
                   placeholder={parameterDetails.tolPctMax.placeholder_text}
@@ -351,7 +351,7 @@ function Parameter(props) {
                         parameterKey: parameterKey,
                         valueKey: "tolPctMax",
                         updateKey: "value",
-                        value: e?.target?.value.trim(),
+                        value: e?.target?.value.trim()
                       })
                     );
                   }}

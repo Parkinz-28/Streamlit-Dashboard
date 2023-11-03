@@ -120,6 +120,7 @@ function ParameterInputDisplay(props) {
               parameterDetails?.value?.isBinding) ||
             (props?.parameterKey === DCOV &&
               parameterDetails?.value?.isBinding) ? (
+
             <div
               tabIndex={-1}
               id="bindingInDataModel"
