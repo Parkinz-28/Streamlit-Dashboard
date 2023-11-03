@@ -15,7 +15,7 @@ import {
 const useStyles = makeStyles((theme) => ({
   imageSpecs: {
     width: "100%",
-    height: "100vh",
+    //height: "100vh",
     objectFit: "contain",
     objectPosition: "center",
   },
@@ -24,6 +24,7 @@ const useStyles = makeStyles((theme) => ({
     height: "92vh",
     overflow: "hidden",
     padding: "0%",
+    marginTop: '0px !important',
     "& .css-aoy8jw-MuiContainer-root": {
       maxWidth: "none",
     },
@@ -43,10 +44,7 @@ const useStyles = makeStyles((theme) => ({
     fontWeight: 600,
     color: theme.hv.palette.atmosphere.atmo8
   },
-  groupStyle: {
-    paddingTop: '0px !important'
-  },
-  banContaner: {
+  mainContaner: {
     paddingTop: '0px !important',
     display: 'grid',
     placeItems: 'center'
@@ -55,11 +53,20 @@ const useStyles = makeStyles((theme) => ({
     height: 615
   },
   accessButton: {
+    paddingTop: 20,
     display: 'grid',
     placeItems: 'center'
   },
-  containerStyle: {
-    marginTop: '0px'
+  frameGridStyle: {
+    display: 'grid',
+    placeItems: 'center'
+  },
+  rameGridLogo:{
+    paddingLeft: '85px'
+  },
+  banContanerStyle:{
+    paddingBottom: 30,
+    paddingLeft:50,
   }
 }));
 
@@ -71,31 +78,40 @@ function NoAccessView() {
 
   return (
     !window.pageIsSigningOut && ( // This is work around solution to hide 404 page during sign out due to match with * route
-      <HvContainer className={style.containerStyle}>
+      <HvContainer className={style.containerStyle} classes={{root: style.container}}>
         <HvGrid container classes={{root: style.containerStyle}}>
           <HvGrid xs={2} sm={2} className={style.imageSpecs}></HvGrid>
-          <HvGrid item xs={4} sm={4} classes={{root: style.groupStyle}}>
-            <img
-              id="logo"
-              src={ICONS.GROUPIMG}
+          <HvGrid item xs={4} sm={4} classes={{root: style.mainContaner}}>
+         <div className={style.banStyle}>
+         <img
+              id="frontPage"
+              src={ICONS.FRONTPAGE}
               className={style.imageSpecs}
             />
+           <div className={style.frameGridStyle}>
+           <img
+                id="frameGrid"
+                src={ICONS.FRAMEGRIDLOGO}
+                className={style.rameGridLogo}
+                />
+           </div>
+         </div>
           </HvGrid>
-          <HvGrid item xs={4} sm={4} classes={{root: style.banContaner}}>
-            <div className={style.banStyle}>
+          <HvGrid item xs={4} sm={4} classes={{root: style.mainContaner}}>
+          <div className={style.banContanerStyle}>
               <img
                 id="logo"
                 src={ICONS.BAN}
               />
               <HvTypography className={style.erroMsgStyle}>
-                {'Error 401'}
+                {t('ERROR401')}
               </HvTypography>
               <HvTypography className={style.accesStyle}>
-                {'Access Denied'}
+                {t('AccessDeniedText')}
               </HvTypography>
               <div className={style.accessButton}>
                 <HvButton onClick={onHome}>
-                  <span>{"Request Access"}</span>
+                  <span>{t("RequestAccess")}</span>
                 </HvButton>
               </div>
             </div>
