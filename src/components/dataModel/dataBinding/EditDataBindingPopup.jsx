@@ -74,7 +74,7 @@ const EditDataBindingPopup = (props) => {
       }}
     >
       <Paper className={classes.editPaper} placement="bottomStart">
-        <ClickAwayListener onClickAway={handleClose}>
+        <ClickAwayListener onClickAway={handleClose} mouseEvent="onMouseDown">
           <MenuList autoFocusItem={open} id="account-menuList">
             <MenuItem className={classes.row1} onClick={editButtonHandler}>
               <HvListItem startAdornment={<Edit />}>{EDIT}</HvListItem>
