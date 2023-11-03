@@ -1,5 +1,5 @@
 import { workspaceStageType } from "../enums";
-import { EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START, EMPTY_VAL } from "../constants";
+import { EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START, EMPTY_VAL, OBJECT } from "../constants";
 
 export function createEnum(values) {
   const enumObject = {};
@@ -109,6 +109,35 @@ export const splitByChar = (input, splitChar) => {
   }
 }
 
+export const checkForStringInArray = (value) => {
+  if (value.includes(";")) {
+    const subArray = value.split(";");
+    return checkForStringIn2DArray(subArray);
+  } else {
+    return value.split(",").some((subContent) => isNaN(subContent));
+  }
+};
+
+export const checkForStringIn2DArray = (value) => {
+  let output = false;
+   for(let i = 0; i < value.length; i++){
+    if(checkForStringInArray(value[i])){
+      output = true
+      break;
+    }
+  }
+  return output;
+};
+
 export const convert2DArrayToString = (input) => {
   return input?.map((subArray) => subArray.join(",")).join(";")
 };
+
+export const convertBindingValueToString = (resolvedValue) => {
+  return resolvedValue?.toString().length > 0
+  ? typeof resolvedValue === OBJECT &&
+    resolvedValue?.some(Array.isArray)
+    ? convert2DArrayToString(resolvedValue)
+    : resolvedValue?.toString()
+  : EMPTY_VAL;
+}

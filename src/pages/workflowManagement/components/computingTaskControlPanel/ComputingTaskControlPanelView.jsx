@@ -127,6 +127,10 @@ function ComputingTaskControlPanelView(props) {
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch()
+  const formulaButton = useSelector((store) => store.workSpaceSaveInfo.formulaButton);
+  const vecGenButton = useSelector((store) => store.workSpaceSaveInfo.vecGenButton);
+  const minMaxButton = useSelector((store) => store.workSpaceSaveInfo.minMaxButton);
+  const arresterButton = useSelector((store) => store.workSpaceSaveInfo.arresterButton);
   const isVectorGenerated =
     Object.keys(
       inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {}
@@ -326,7 +330,7 @@ function ComputingTaskControlPanelView(props) {
     selectedNodeStatus === taskExecutionStatus.Initiated ||
     selectedNodeStatus === taskExecutionStatus.Queued ||
     executionStatus === taskExecutionStatus.Calculating;
-
+  const discardDraft = useSelector((store) => store.workSpaceSaveInfo.discardDraft);
   const onScroll = (e) => {
     if (e.target.scrollTop) {
       setHidePopper(false);
@@ -419,6 +423,7 @@ function ComputingTaskControlPanelView(props) {
                     id= {"discard-draft-btn"}
                     className={classes.discardBtn}
                     category="semantic"
+                    disabled = {discardDraft}
                     onClick={() => {
                       handleDraftBtnClick();
                       if (outputToggle) {
@@ -470,7 +475,7 @@ function ComputingTaskControlPanelView(props) {
                   taskInstanceId={props.taskInstanceId}
                   modelData={modelData}
                   executionStatus={executionStatus}
-                  isDirty={props.isDirty}
+                  isDirty={props.isDirty }
                   setIsDirty={props.setIsDirty}
                   isVectorValidationRequired={isVectorValidationRequired}
                   saveButtonStatus={props.saveButton}
@@ -579,7 +584,7 @@ function ComputingTaskControlPanelView(props) {
                     <HvButton
                       id="generate-table-btn"
                       category="secondary"
-                      disabled={props.isProjectArchived}
+                      disabled={props.isProjectArchived || arresterButton}
                       onClick={() => onGenerateTableClick()}
                       classes={{ secondary: classes.generateTable }}
                       startIcon={
@@ -651,7 +656,7 @@ function ComputingTaskControlPanelView(props) {
                         aria-label="Play"
                         disabled={
                           executionStatus === taskExecutionStatus.Success ||
-                          !isVectorValidationRequired
+                          !isVectorValidationRequired || vecGenButton
                         }
                       >
                         {t("VectorGenerator")}
@@ -686,7 +691,7 @@ function ComputingTaskControlPanelView(props) {
                           disabled={
                             executionStatus ===
                             taskExecutionStatus.Calculating ||
-                            currentExecutingStatus
+                            currentExecutingStatus || formulaButton
                           }
                           className={
                             isFormulaGenerated && classes.formulaGeneratedStyles
@@ -718,7 +723,7 @@ function ComputingTaskControlPanelView(props) {
                           className={classes.arresterTableButton}
                           disabled={
                             executionStatus === taskExecutionStatus.Success ||
-                            currentExecutingStatus
+                            currentExecutingStatus || arresterButton
                           }
                         >
                           {t("ARRESTERTABLE")}

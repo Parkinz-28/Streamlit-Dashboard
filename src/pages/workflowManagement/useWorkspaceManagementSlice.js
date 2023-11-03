@@ -1,3 +1,4 @@
+import { FlashOffRounded } from "@mui/icons-material";
 import { createSlice } from "@reduxjs/toolkit";
 import { OUTDATED, CURRENT } from "core/constants";
 
@@ -44,7 +45,19 @@ const initialState = {
   isAggregatorPanelOpen: false,
   homeButtonClicked: false,
   outdatedPopup: false,
-  workspaceUpdatedAt: ""
+  outdatedPopupStatus: false,
+  workspaceUpdatedAt: "",
+  savedWorkspace: false,
+  headerMenu:false,
+  calculateButton: false,
+  draft: false,
+  discardDraft: false,
+  publish: false,
+  newVersion: false,
+  disableSaveWorkspace: false,
+  minMaxButton : false,
+  discardOnClick: false,
+  onSaveDraftClick: false
 };
 
 export const workspaceManagementSlice = createSlice({
@@ -166,6 +179,38 @@ export const workspaceManagementSlice = createSlice({
     },
     setWorkspaceUpdatedAt: (state,action) => {
       state.workspaceUpdatedAt = action.payload;
+    },
+    setOutdatedPopupStatus: (state,action) => {
+      state.outdatedPopupStatus = action.payload;
+    },
+    setSavedWorkspace: (state,action) => {
+      state.savedWorkspace = action.payload;
+    },
+    disableAllButtonsInWorkSpace: (state,action) => {
+      state.disableSaveWorkspace = true;
+      state.headerMenu = true;
+      state.calculateButton = true;
+      state.draft = true;
+      state.discardDraft = true;
+      state.publish = true;
+      state.newVersion = true;
+      state.minMaxButton = true;
+    },
+    resetButtons: (state,action) => {
+      state.disableSaveWorkspace = false;
+      state.headerMenu = false;
+      state.calculateButton = false;
+      state.draft = false;
+      state.discardDraft = false;
+      state.publish = false;
+      state.newVersion = false;
+      state.minMaxButton = false;
+    },
+    setonClickDiscardButton: (state,action) => {
+      state.discardOnClick = action.payload;
+    },
+    setonClickSaveDraftButton: (state,action) => {
+      state.onSaveDraftClick = action.payload;
     }
   },
 });
@@ -208,7 +253,13 @@ export const {
   setIsAggregatorPanelOpen,
   setHomeButtonClicked,
   setOutdatePopup,
-  setWorkspaceUpdatedAt
+  setWorkspaceUpdatedAt,
+  setOutdatedPopupStatus,
+  setSavedWorkspace,
+  disableAllButtonsInWorkSpace,
+  resetButtons,
+  setonClickDiscardButton,
+  setonClickSaveDraftButton
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

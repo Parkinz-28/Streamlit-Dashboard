@@ -26,6 +26,7 @@ import { publishType } from "core/enums";
 import DeviationDialogView from "./Dialogs/deviationPopup/DeviationDialogView";
 import LoaderView from "../loader/LoaderView";
 import { integratorStatus } from "core/enums";
+import { useSelector } from 'react-redux';
 
 const useStyles = makeStyles((theme) => ({
   wrapper: {
@@ -234,6 +235,7 @@ const AggregatorPanelView = (props) => {
     isInputsHasAnyValidationErrors
   } = useAggregatorPanel(props);
 
+  const publish = useSelector((store) => store.workSpaceSaveInfo.publish);
   const { t } = useTranslation();
   return (
     <>
@@ -266,7 +268,7 @@ const AggregatorPanelView = (props) => {
                   className= {`${classes.buttonMargin} ${classes.buttonBack}`}
                   category="primary"
                   aria-label="Play"
-                  disabled={workSpaceSliceInfo.studyStatus === integratorStatus.Outdated || deviationFlag || errorCounter > 0 || isInputsHasAnyValidationErrors}
+                  disabled={workSpaceSliceInfo.studyStatus === integratorStatus.Outdated || deviationFlag || errorCounter > 0 || isInputsHasAnyValidationErrors || publish}
                   onClick={() => handlePublishClick()}
                 >
                   {t("Publish")}

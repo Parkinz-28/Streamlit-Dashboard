@@ -64,11 +64,13 @@ import { getToken } from "core/services/authService/authService";
 import { stringSplitRegex, AlphaSpecialChar } from "core/utilities/regex";
 import { deleteAlieseJsonData } from 'core/utilities/updateBindingDataUtilities';
 import { parameterFilterRuleType } from "core/enums";
+import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useFormulasDialog = (props) => {
   const dispatch = useDispatch();
   const { instance } = useMsal();
   const { t } = useTranslation();
+  const { displayErrorSnackBar } = useSnackBarService();
   const inputRef = useRef(null);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const initialTempData = {
@@ -586,6 +588,10 @@ const useFormulasDialog = (props) => {
     taskName,
     origin
   ) => {
+    if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
+      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      return;
+    }
     let pathWithOutNodeLabel = "";
     if (taskName !== "" && taskName !== undefined) {
       let taskIndex = path.indexOf(taskName);

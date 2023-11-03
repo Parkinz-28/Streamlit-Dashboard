@@ -19,6 +19,8 @@ import PredefinedTemplatesPopup from "components/predefinedTemplates/PredefinedT
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 import ExportCanvas from './dialog/ExportCanvas';
 import SaveTemplatePopup from 'components/saveTemplates/SaveTemplatePopup';
+import { useDispatch, useSelector } from 'react-redux';
+import { setSavedWorkspace } from 'pages/workflowManagement/useWorkspaceManagementSlice';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -169,6 +171,9 @@ const WorkspaceHeaderView = (props) => {
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
+  const disableSaveWorkspace = useSelector((store) => store.workSpaceSaveInfo.disableSaveWorkspace);
+  const newVersion = useSelector((store) => store.workSpaceSaveInfo.newVersion);
+  const dispatch = useDispatch();
   const VersionControlIcon = ({ Status, Label }) => {
     return (<div className={classes.versionDropDownRoot}>
       <HvTypography variant="highlightText" className={`${showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel} ${Status === CURRENT ? classes.versionApproved : Status === OUTDATED ? classes.versionOutdated : ''}`}>{Label}</HvTypography>
@@ -264,9 +269,12 @@ const WorkspaceHeaderView = (props) => {
               id={"save-Button"}
               startIcon={<CompletedStep color={"atmo1"} />}
               disabled={
-                props.saveButton && !saveDraftAggregator
+                (props.saveButton && !saveDraftAggregator) || disableSaveWorkspace
               }
-              onClick={props.handleSaveClick}
+              onClick={() => { 
+                dispatch(setSavedWorkspace(true));
+                props.handleSaveClick();
+              }}
             >
               {t("Save")}
             </HvButton>
@@ -304,7 +312,7 @@ const WorkspaceHeaderView = (props) => {
             <HvButton
               id="new-version-btn"
               startIcon={<Add />}
-              disabled={showTemplatePopup}
+              disabled={showTemplatePopup || newVersion}
               variant="secondaryGhost"
               onClick={handleVersionCreation}
             >

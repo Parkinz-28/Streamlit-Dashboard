@@ -101,7 +101,8 @@ function ParameterInputDisplay(props) {
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
   const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
-  const enableContextMenu = isProjectArchived || isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved || (isexcutionSuccessorFailed && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1])
+  const enableContextMenu = isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved || (isexcutionSuccessorFailed && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1])
+  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const studyResourceGroupId = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
@@ -237,7 +238,9 @@ function ParameterInputDisplay(props) {
                       if (props.aggregatorPanel) {
                         dispatch(setAggregatorPanelDirty(true));
                       }
-                      dispatch(setControlPanelDirty(true));
+                      if(!outdatedPopup){
+                        dispatch(setControlPanelDirty(true));
+                      }
 
                     }}
                     readOnly={

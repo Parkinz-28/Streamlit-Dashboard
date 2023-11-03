@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useEdgesState, useNodesState } from "reactflow";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
-import { useLazyQuery, useMutation } from "@apollo/client";
+import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { useSelector, useDispatch, batch } from "react-redux";
 import { MarkerType } from "reactflow";
 import { useTheme } from "@mui/styles";
@@ -63,6 +63,9 @@ import {
     setControlPanelStatus,
     setWorkspaceUpdatedAt,
     setOutdatePopup,
+    setOutdatedPopupStatus,
+    setSavedWorkspace,
+    resetButtons,
 } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONTANT from "core/routeConstants";
@@ -78,6 +81,7 @@ import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mu
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
 import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, setAggregatorPanelDirty, updateIsPublished, setAggrigatorPannelState, updateNavigationNodeDetails,setselectedNodeId } from "./store/workspaceSlice";
+import { UPDATE_TIME_SUBSCRIPTION } from "core/services/dataService/workSpace/subscription";
 
 
 const nodeTypes = {
@@ -117,7 +121,8 @@ const useWSCanvas = (props) => {
     const [selectedStudies, setSelectedStudies] = useState();
     const [newNodesFromResponse, setNewNodesFromResponse] = useState(false);
     const nodeDeleted = useSelector((state) => state.workspaceStore.nodeDeleted); 
-
+    const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+    const savedWorkspace = useSelector((store) => store.workSpaceSaveInfo.savedWorkspace);
     const setWorkSpaceState = (state) => {
         dispatch(setWorkSpaceStatus(state));
     }
@@ -199,6 +204,7 @@ const useWSCanvas = (props) => {
         isIntregtorClick: false,
         isAggregatorPanel: false,
     };
+    const discardOnClick = useSelector((store) => store.workSpaceSaveInfo.discardOnClick);
     const [clicked, setClicked] = useState(initialClickedData);
     const [openIntregtorDrawer, setOpenIntregtorDrawer] = useState(false);
     const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
@@ -206,7 +212,28 @@ const useWSCanvas = (props) => {
     const isLoggingOutInfo = useSelector((appSlice) => appSlice.appPrivileges.isLoggingOut)
     const navigationNode = useSelector((state) => state.workspaceStore.setNavigationNode);
     const theme = useTheme();
+    const onSaveDraftClick = useSelector((store) => store.workSpaceSaveInfo.onSaveDraftClick);
     const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
+    const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
+      UPDATE_TIME_SUBSCRIPTION,
+      {
+        variables: {
+          workspace_id:
+            currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
+        },
+      }
+    );
+
+    useEffect(() => {
+        console.log(latestUpdatedWorkspaceTime?.workspace[0]?.updated_at,workspaceUpdatedAt);
+        if(latestUpdatedWorkspaceTime && !updateTimeLoading && (workspaceUpdatedAt !== null && workspaceUpdatedAt !== undefined) && (latestUpdatedWorkspaceTime?.workspace[0]?.updated_at !== null && latestUpdatedWorkspaceTime?.workspace[0]?.updated_at !== undefined) && !onSaveDraftClick && !discardOnClick && !savedWorkspace){
+            if(latestUpdatedWorkspaceTime?.workspace[0]?.updated_at !== workspaceUpdatedAt){
+                dispatch(setOutdatePopup(true));
+                dispatch(setOutdatedPopupStatus(true));
+            }
+        }
+    },[latestUpdatedWorkspaceTime?.workspace[0]?.updated_at,updateTimeLoading,onSaveDraftClick, discardOnClick]);
+
     //management functions start
     useEffect(() => {
         if (optionCode !== null) {
@@ -353,13 +380,17 @@ const useWSCanvas = (props) => {
                         ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
                         : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
                 }
+                dispatch(setOutdatePopup(false));
+                dispatch(setOutdatedPopupStatus(false));
+                dispatch(resetButtons());
             });
     }
 
     const onDiscardChangesAndRefreshClick = () => {
         dispatch(setOutdatePopup(false));
+        dispatch(setOutdatedPopupStatus(false));
         setWorkSpaceState(true);
-        getWorkspaceDetailsApi();
+        window.location.reload();
     }
     useEffect(() => {
         setCurrentWorkspace(initialWorkspaceState)
@@ -452,11 +483,11 @@ const useWSCanvas = (props) => {
     useEffect(() => {
         if (
             workSpaceSliceInfo.projectIconClick &&
-            !workSpaceSliceInfo.isWorkSpaceSavedOrNot
+            !workSpaceSliceInfo.isWorkSpaceSavedOrNot && !outdatedPopup
         ) {
             setConfirmationDialog(true);
         }
-        if (workSpaceSliceInfo.projectIconClick) {
+        if (workSpaceSliceInfo.projectIconClick && !outdatedPopup) {
             setConfirmationDialog(true);
         }
     }, [workSpaceSliceInfo.projectIconClick]);
@@ -791,7 +822,7 @@ const useWSCanvas = (props) => {
 
     const addTextNode = (event) => {
         event.preventDefault();
-        if (isDirty === true) {
+        if (isDirty === true && !outdatedPopup) {
             setConfirmationModalTrue();
         } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
             setConfirmationModalTrue();
@@ -856,7 +887,7 @@ const useWSCanvas = (props) => {
     };
 
     const handleOpenDrawer = () => {
-        if (isDirty === true) {
+        if (isDirty === true && !outdatedPopup) {
             setConfirmationModalTrue();
             setClicked((prevState) => ({
                 ...initialClickedData,
@@ -901,7 +932,7 @@ const useWSCanvas = (props) => {
     const openControlPanelClick = (event, node) => {
         event.stopPropagation();
         dispatch(setSelectedNodeDetails(node));
-        if (isDirty === true && isSelectedNode != node.id) {
+        if (isDirty === true && isSelectedNode != node.id && !outdatedPopup) {
             let nodeHighlightArray = reactFlowInstance
                 ?.getNodes()
                 ?.map((e) =>
@@ -995,7 +1026,7 @@ const useWSCanvas = (props) => {
                         : { ...e, selected: false }
                 );
             reactFlowInstance.setNodes(nodeHighlightArray);
-            setConfirmationDialog(true);
+                        setConfirmationDialog(true);
         }
         if (workSpaceSliceInfo.saveDraftAggregator === true) {
             let nodeHighlightArray = reactFlowInstance
@@ -1270,6 +1301,11 @@ const useWSCanvas = (props) => {
                     }));
                     reactFlowInstance.setNodes(newData);
                   }
+                  if(!isDirty && !discardOnClick && !onSaveDraftClick){
+                    dispatch(
+                        setWorkspaceUpdatedAt(res?.data?.fun_insert_task_instance[0]?.updated_at));
+                        dispatch(setSavedWorkspace(false));
+                  }
                   if (!onSuccess) return;
                   onSuccess();
             })
@@ -1311,7 +1347,7 @@ const useWSCanvas = (props) => {
         }
 
         if (node.type === NODE_TASK) {
-            if (isDirty) {
+            if (isDirty && !outdatedPopup) {
                 setConfirmationModalTrue();
                 setClicked((prevState) => ({
                     ...initialClickedData,
@@ -1634,11 +1670,11 @@ const useWSCanvas = (props) => {
         }
     };
     const headerChangeHandler = (label, val = "") => {
-        setStudyOrStageLabel(label);
+                setStudyOrStageLabel(label);
         setConfirmationDialog(true);
         if (val !== "") {
             setVersionValue(val);
-        }
+            }
     };
 
     const undoUnsavedBindingConnections = () => {
@@ -1648,7 +1684,7 @@ const useWSCanvas = (props) => {
 
     // handle Save confirmation Dialog  and save the workspace details
     const handleSaveConfirmation = () => {
-        if (isDirty === true) {
+        if (isDirty === true && !outdatedPopup) {
             setConfirmationDialog(false);
             setPanel(false);
             unSelectAllNodes();
@@ -1865,7 +1901,7 @@ const useWSCanvas = (props) => {
      * function to set confirmation modal to true when click of drawer
      */
     const displayConfirmationPopup = () => {
-        if (isDirty === true) {
+        if (isDirty === true && !outdatedPopup) {
             setConfirmationDialog(true);
             setClicked((prevState) => ({
                 ...initialClickedData,
@@ -2087,7 +2123,7 @@ const useWSCanvas = (props) => {
 
     const openAggregatorPanel = (node) => {
         setOpenIntregtorDrawer(false);
-        if (isDirty === true) {
+        if (isDirty === true && !outdatedPopup) {
             setConfirmationModalTrue();
             setClicked((prevState) => ({
                 ...initialClickedData,

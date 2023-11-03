@@ -19,6 +19,7 @@ fun_insert_task_instance(args: {workspaceid: $workspaceid, workspacejsonb: $work
     workspace_id
     workspace_jsonb
     is_outdated
+    updated_at
   }
 }`;
 export const REQUEST_CANCELLATION = gql`
@@ -40,6 +41,7 @@ mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $inputjsonb
       out_jsonb
       in_metadata
       is_vector_validation
+      updated_at
     }
   }`
 
@@ -73,6 +75,7 @@ get_task_instance_data: fn_discard_draft(args:{workspaceid:$workspace_id,taskins
   out_jsonb,
   in_metadata
   is_vector_validation
+  updated_at
 }
 }`
 
@@ -160,5 +163,12 @@ export const DELETE_NODE=gql`mutation DeleteNodeWithBinding($workspaceid: Int!,$
    workspace_id,
     workspace_jsonb
     __typename
+  }
+}`
+export const UPDATE_TIMESTAMP = gql`mutation UpdateWorkspaceTimestamp($workspaceid:Int!) {
+  update_workspace(where: {workspace_id: {_eq: $workspaceid}}, _set: {updated_at: "NOW()"}) {
+    returning {
+      updated_at
+    }
   }
 }`

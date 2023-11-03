@@ -5,7 +5,6 @@ import { useLazyQuery } from "@apollo/client";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-
 import {
   GET_INTEGRATOR_DATA,
   GET_EDIT_TASK_DETAILS,
@@ -20,9 +19,8 @@ import {
   BIND_TASK,
   INITIAL_OPERATOR_VALUE,
   MMT_TASKID,
-  AGGREGATOR,
-  MCT_TASKID,
   FLOAT,
+  MCT_TASKID,
 } from "core/constants";
 import { createParametersForBinding } from "core/utilities/dataModelUtilities";
 import { INFINITY, SIPL, LIPL } from "core/constants";
@@ -32,9 +30,9 @@ import {
 } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   taskNodeTypes,
-  parameterFilterRuleType,
   integratorStatus,
 } from "core/enums";
+import { convertBindingValueToString } from "core/utilities/misc";
 
 const useDataBinding = (props) => {
   const suggestions = [];
@@ -78,36 +76,26 @@ const useDataBinding = (props) => {
   const [guiUnit, setGuiUnit] = useState("");
   const [origin, setOrigin] = useState();
 
-  const dataStatus = props?.nodes?.find((item) => {
-    if (item?.type === taskNodeTypes.integrator) {
-      return item?.data?.current_status;
-    }
-  });
-
   const getNodeStatus = (nodesStatus) => {
     if (nodesStatus.type === taskNodeTypes.integrator) {
       if (
         getCanvasDetails.studyStatus === integratorStatus.Latest ||
-        (dataStatus?.data?.current_status &&
-          dataStatus?.data?.current_status === integratorStatus.Latest)
+        nodesStatus?.data?.current_status === integratorStatus.Latest
       ) {
         return integratorStatus.Latest;
       } else if (
         getCanvasDetails.studyStatus === integratorStatus.Outdated ||
-        (dataStatus?.data?.current_status &&
-          dataStatus?.data?.current_status === integratorStatus.Outdated)
+        nodesStatus?.data?.current_status === integratorStatus.Outdated
       ) {
         return integratorStatus.Outdated;
       } else if (
         getCanvasDetails.studyStatus === integratorStatus.NotAvailable ||
-        (dataStatus?.data?.current_status &&
-          dataStatus?.data?.current_status === integratorStatus.NotAvailable)
+        nodesStatus?.data?.current_status === integratorStatus.NotAvailable
       ) {
         return integratorStatus.NotAvailable;
       } else if (
         getCanvasDetails.studyStatus === integratorStatus.Available ||
-        (dataStatus?.data?.current_status &&
-          dataStatus?.data?.current_status === integratorStatus.Available)
+        nodesStatus?.data?.current_status === integratorStatus.Available
       ) {
         return integratorStatus.Available;
       }
@@ -116,14 +104,6 @@ const useDataBinding = (props) => {
     }
   };
 
-  const nodeDetails = props?.nodes?.map((item) => item.data);
-  function filterData(taskType, studyId) {
-    return nodeDetails
-      .filter((item) => item.taskType === taskType && item.study_id === studyId)
-      .map((item) => item.label);
-  }
-  const filterData1 = filterData(AGGREGATOR[1], 1);
-  const filterData2 = filterData(AGGREGATOR[1], 2);
   // Fill all node details in suggestion
   props.nodes?.forEach((arr) => {
     if (
@@ -189,7 +169,6 @@ const useDataBinding = (props) => {
         setTargetUnit(val.label);
       }
     });
-
     if (props?.sourceNodeName) {
       workSpaceSliceInfo?.handleEdgesOnEdit(props?.sourceNodeName);
     }
@@ -401,9 +380,7 @@ const useDataBinding = (props) => {
                   return {
                     label:
                       selectedTaskDetails?.taskId === MCT_TASKID
-                        ? `${d.disp_name} (${
-                            d.value?.toString().length > 0 ? d.value : EMPTY_VAL
-                          } ${d.guiunit ? d.guiunit : ""})`
+                        ? `${d.disp_name} (${convertBindingValueToString(d.value)} ${d.guiunit ? d.guiunit : ""})`
                         : selectedTaskDetails?.taskId === MMT_TASKID
                         ? `${d.group_name.trim() + "-" + d.disp_name} (${
                             d.value?.toString().length > 0 ? d.value : EMPTY_VAL
@@ -411,9 +388,7 @@ const useDataBinding = (props) => {
                         : `${d.disp_name} (${
                             d.value?.toString().length > 0 ? d.value : EMPTY_VAL
                           } ${d.guiunit ? d.guiunit : ""})`,
-                    value: `${d.disp_name} (${
-                      d.value?.toString().length > 0 ? d.value : EMPTY_VAL
-                    } ${d.guiunit ? d.guiunit : ""})`,
+                    value: `${d.disp_name} (${convertBindingValueToString(d.value)} ${d.guiunit ? d.guiunit : ""})`,
                     value_type: d.value_type,
                     selected: false,
                     disabled: d.value_type !== FLOAT ? true : false,
@@ -525,18 +500,13 @@ const useDataBinding = (props) => {
   const setIntegratorParamData = (pVal) => {
     setPath(output[pVal].path);
     setValue(BIND_VALUE, output[pVal].VALUE);
-    const targetValue =
-      output[pVal].VALUE?.toString().length > 0
-        ? `${output[pVal].VALUE}`
-        : `${EMPTY_VAL}`;
+    const targetValue = convertBindingValueToString(output[pVal].VALUE);
     const GuiUnit = `${
       output[pVal].guiunit === undefined ? "" : output[pVal].guiunit
     }`;
     setGuiUnit(GuiUnit);
     setTargetValue(targetValue.toString());
-    setSourceParamValue(
-      output[pVal].VALUE?.toString().length > 0 ? output[pVal].VALUE : EMPTY_VAL
-    );
+    setSourceParamValue(targetValue?.toString());
     setSourceParamUnitValue(output[pVal].guiunit ? output[pVal].guiunit : "");
     setUnitTargetValue(1);
   };
@@ -546,20 +516,13 @@ const useDataBinding = (props) => {
     const path = output[index].path;
     setPath(taskName + "." + path);
     setValue(BIND_VALUE, output[index].value);
-    const targetValue =
-      output[index].value?.toString().length > 0
-        ? `${output[index].value}`
-        : `${EMPTY_VAL}`;
+    const targetValue = convertBindingValueToString(output[index].value);
     const GuiUnit = `${
       output[index].guiunit === undefined ? "" : output[index].guiunit
     }`;
     setGuiUnit(GuiUnit);
     setTargetValue(targetValue.toString());
-    setSourceParamValue(
-      output[index].value?.toString().length > 0
-        ? output[index].value
-        : EMPTY_VAL
-    );
+    setSourceParamValue(targetValue?.toString());
     setSourceParamUnitValue(output[index].guiunit ? output[index].guiunit : "");
     setUnitTargetValue(1);
   };
@@ -697,8 +660,6 @@ const useDataBinding = (props) => {
     isParamDropDownOpen,
     loading,
     resourceIntLoading,
-    filterData1,
-    filterData2,
     guiUnit,
     paramId,
   };

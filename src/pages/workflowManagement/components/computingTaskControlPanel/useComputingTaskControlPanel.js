@@ -16,7 +16,7 @@ import { sasApiRequest } from "core/services/authService/authConfig";
 import { postFormulaExecutionRequest } from "core/services/executionService/queueExecutionRequest";
 import { resetSiplLiplValues, updateExpressionValue } from "../formulasDialog/store/formulasSlice";
 import { setPropValue } from "core/utilities/dataModelUtilities";
-import { displayFormulaIcon } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { displayFormulaIcon, setWorkspaceUpdatedAt, setonClickDiscardButton } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "core/utilities/arresterTableUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
 import { updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
@@ -96,6 +96,7 @@ const useComputingTaskControlPanel = (props) => {
   );
   const [selectedNodeResponse,setSelectedNodeResponse]=useState(null);
 
+  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   let currentSharingFilterData = [];
   
   let validateVectorGeneratorFlag = validateVectorGenerator(inputMetaData);
@@ -446,7 +447,7 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handlePanelClose = () => {
-    if (props.isDirty === true) {
+    if (props.isDirty === true && !outdatedPopup) {
       props.handleConfirmationModal();
       setDisplayPanel(true);
     }
@@ -471,6 +472,7 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handleDiscardDraft = () => {
+    dispatch(setonClickDiscardButton(true));
     //discard all edges of the target node
     setTimeout(() => {
       setIsLoading(true);
@@ -486,6 +488,11 @@ const useComputingTaskControlPanel = (props) => {
         let allSourceNodeIdArray = []
         let allNodes = props.reactFlowInstance.getNodes()
         let foundNodes = []
+        dispatch(
+          setWorkspaceUpdatedAt(
+            res?.data?.get_task_instance_data[0]?.updated_at
+          )
+      );
         handlePanelResponseData(res, null);
         allAliasesData?.map((data) => (
           allSourceNodeIdArray?.push(data.sourceNodeId)
@@ -500,6 +507,7 @@ const useComputingTaskControlPanel = (props) => {
         workSpaceSliceInfo.createEdgesFunction(foundNodes)
         dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
         setIsLoading(false);
+        dispatch(setonClickDiscardButton(false));
         displaySuccessSnackBar(t("DiscardDraftMsg"))
         props.handleSaveClick();
       })

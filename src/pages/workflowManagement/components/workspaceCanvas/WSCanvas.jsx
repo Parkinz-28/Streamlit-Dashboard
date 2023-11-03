@@ -141,6 +141,9 @@ const WSCanvas = (props) => {
     useCloseIfOutsideWindow(wrapperRef);
     const isMcpPublished = isPublished;
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+    const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
+    const addTextButton = useSelector((store) => store.workSpaceSaveInfo.addTextButton);
+    const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
@@ -151,7 +154,7 @@ const WSCanvas = (props) => {
                 return (
                     <AggregatorPanelView
                         handleSaveClick={handleSaveClick}
-                        isDirty={isDirty}
+                        isDirty={isDirty && !outdatedPopup}
                         setAggregatorPanel={openAggregatorPanel}
                         nodes={nodes}
                         workspaceId={currentWorkspace?.workspaceId}
@@ -186,7 +189,7 @@ const WSCanvas = (props) => {
             case expandDescription !== null:
                 return (
                     <ComputingTaskControlPanelView
-                        isDirty={isDirty}
+                        isDirty={isDirty && !outdatedPopup}
                         setIsDirty={() => { }}
                         handleConfirmationModal={handleConfirmationModal}
                         node={selectedNode}
@@ -228,7 +231,7 @@ const WSCanvas = (props) => {
                         <WorkspaceHeaderView
                             setClicked={setClicked}
                             setShowPaneContext={setShowPaneContext}
-                            isDirty={isDirty}
+                            isDirty={isDirty && !outdatedPopup}
                             setIsDirty={() => { }}
                             handleConfirmationModal={handleConfirmationModal}
                             setTempStage={setTempStage}
@@ -282,7 +285,7 @@ const WSCanvas = (props) => {
                                         onDragOver={onDragOver}
                                         onDrop={onDrop}
                                         onNodeContextMenu={(event, node) => {
-                                            if (isDirty) {
+                                            if (isDirty && !outdatedPopup) {
                                                 setContextEvent(event);
                                             }
                                             if (
@@ -313,12 +316,13 @@ const WSCanvas = (props) => {
                                                     <Fab
                                                         onClick={handleOpenDrawer}
                                                         className={classes.fabStyle}
+                                                        disabled = {drawerButton}
                                                     >
                                                         <img src={openDrawer ? ICONS.OPENSELECTIONAREA : ICONS.COMPUTINGTASK} />
                                                     </Fab>
                                                 <Fab
                                                     ref={wrapperRef}
-                                                    disabled={addText ? true : false}
+                                                    disabled={addText || addTextButton ? true : false}
                                                     onClick={() => {
                                                         setAddText(!addText);
                                                         displayConfirmationPopup();
@@ -382,6 +386,12 @@ const WSCanvas = (props) => {
                     </div>
                 </div>
             )}
+            {outdatedPopup && outdatedPopupStatus &&
+                <OutdatedCanvasPopup
+                    open={outdatedPopup && outdatedPopupStatus}
+                    onDiscardClick = {onDiscardChangesAndRefreshClick}
+                />
+            }
         </>
     );
 };

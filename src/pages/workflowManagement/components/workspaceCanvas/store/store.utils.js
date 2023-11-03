@@ -1,7 +1,7 @@
 import { hasCommaOrSemiColon, getValidationRuleErrors } from "core/utilities/dataModelUtilities";
-import { OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR } from 'core/constants';
+import { OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE } from 'core/constants';
 import { isVectorSizeValid, resetRowsandColumns } from "core/utilities/vectorValidation";
-import { convertVectorArrayToString, hasAnEntry } from 'core/utilities/misc';
+import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from 'core/utilities/misc';
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 
 export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,selectedNode) => {
@@ -24,7 +24,13 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,sel
                                 ) {
                                     const validatableObj = { ...paramObj[paramkey] };
                                     if (validatableObj?.isBinding) {
-                                        validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, 'sourceValue')
+                                      const resolvedValue = resolveAliases(
+                                        validatableObj.value,
+                                        selectedNode.InputMetadata,
+                                        SOURCEVALUE
+                                      );
+                                      validatableObj.value = convertBindingValueToString(resolvedValue);
+                                      validatableObj.isBinding = false;
                                     }
                                     if (validatableObj?.isFormulaGenerated){
                                         validatableObj.value = parseInt(selectedNode?.InputMetadata?.formulas[pkey]?.value)
@@ -36,7 +42,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,sel
                                     );
                                     // handling vector size validation.
                                     if (isVectorValidationRequired && !isVectorSizeErrorFound) {
-                                        isVectorSizeErrorFound = validateVectorSizeValidaion(paramObj[paramkey])
+                                        isVectorSizeErrorFound = validateVectorSizeValidaion(paramObj[paramkey], selectedNode)
                                     }
                                     if (errors?.length) {
                                         paramObj[modelKeys.Errors] = [...errors];
@@ -55,7 +61,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,sel
         }
     
         if (isVectorSizeErrorFound) {
-            updateVectorSizeValidationError(NodeObj);
+            updateVectorSizeValidationError(NodeObj, selectedNode);
             return true;
         }
         return hasAnyError;   
@@ -82,7 +88,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                                 ) {
                                     delete paramObj[modelKeys.Errors];
                                     const validatableObj = { ...paramObj[paramkey] };
-                                    validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, 'sourceValue')
+                                    validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
                                     let errors = getValidationRuleErrors(
                                         validatableObj,
                                         isVectorValidationRequired,
@@ -139,10 +145,19 @@ export const updateErrorsWhileDeletion = (
   return hasAnyError;
 };
 
-const validateVectorSizeValidaion = (prop) => {
+const validateVectorSizeValidaion = (props, selectedNode) => {
     let isVectorSizeErrorFound = false;
+    let prop = { ...props };
+    if (prop?.isBinding && prop?.value?.toString()?.startsWith(ALIAS_START)) {
+      const resolvedValue = resolveAliases(
+        prop.value,
+        selectedNode.InputMetadata,
+        SOURCEVALUE
+      );
+      prop.value = convertBindingValueToString(resolvedValue);
+    }
     const stringValue = convertVectorArrayToString(prop?.value);
-    if (isEligibleVectorProperty(prop)) {
+    if (isEligibleVectorProperty(prop, selectedNode)) {
         const isVectorSizeNOTValid = isVectorSizeValid(stringValue);
         if (isVectorSizeNOTValid) {
             isVectorSizeErrorFound = true;
@@ -205,7 +220,16 @@ const isEnabledTextBox = (prop) => {
     return prop?.ui_type === modelKeys.TextBox && prop.isEnabled
 }
 
-const isEligibleVectorProperty = (prop) => {
+const isEligibleVectorProperty = (props, selectedNode) => {
+    let prop = { ...props };
+    if (prop?.isBinding && prop?.value?.toString()?.startsWith(ALIAS_START)) {
+      const resolvedValue = resolveAliases(
+        prop.value,
+        selectedNode.InputMetadata,
+        SOURCEVALUE
+      );
+      prop.value = convertBindingValueToString(resolvedValue);
+    }
     let enable = isEnabledTextBox(prop)
     let type = (prop.value_type === FLOAT || prop.value_type === COMPLEX)
     let entry = hasAnEntry(prop.value)
@@ -213,7 +237,7 @@ const isEligibleVectorProperty = (prop) => {
     return (enable && type && entry && coma)
 }
 
-export const updateVectorSizeValidationError = (InputGroups) => {
+export const updateVectorSizeValidationError = (InputGroups, selectedNode) => {
     Object.entries(InputGroups)
         .filter(([_, groupItem]) => groupItem.type === modelKeys.Group)
         .map(([_, groupItem]) => {
@@ -226,7 +250,7 @@ export const updateVectorSizeValidationError = (InputGroups) => {
                             propItem.type === modelKeys.Property
                             && propItem.ui_type === modelKeys.TextBox
                             && propItem.isEnabled
-                            && isEligibleVectorProperty(propItem))
+                            && isEligibleVectorProperty(propItem, selectedNode))
                         .map((prop) => {
                             if (paramItem.hasOwnProperty(modelKeys.Errors))
                                 paramItem[modelKeys.Errors] = [...paramItem[modelKeys.Errors], ERRORS_MESSAGES['DimensionMismatch']]
@@ -248,7 +272,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) 
 
     const validatableObj = { ...paramObject[valueKey] };
     if (validatableObj?.isBinding) {
-        validatableObj.value = resolveAliases(paramObject[valueKey]?.value, selectedNode.InputMetadata, 'sourceValue')
+        validatableObj.value = resolveAliases(paramObject[valueKey]?.value, selectedNode.InputMetadata, SOURCEVALUE)
     }
     if (validatableObj?.isFormulaGenerated){
         validatableObj.value = parseInt(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)

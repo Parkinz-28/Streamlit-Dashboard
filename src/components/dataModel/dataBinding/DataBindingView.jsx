@@ -17,7 +17,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import { Controller } from "react-hook-form";
-
 import useDataBinding from "./useDataBinding";
 import { ICONS } from "assets/icons/icons";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
@@ -352,8 +351,6 @@ const DataBindingView = (props) => {
     isParamDropDownOpen,
     loading,
     resourceIntLoading,
-    filterData1,
-    filterData2,
     guiUnit,
     paramId,
   } = useDataBinding(props);
@@ -422,7 +419,6 @@ const DataBindingView = (props) => {
           title={
             label.length >= MAX_TASK_NAME && (
               <div className={classes.tooltipValue}>
-                {" "}
                 <HvTypography
                   className={classes.parameaterInputLabel}
                   dangerouslySetInnerHTML={{
@@ -507,7 +503,7 @@ const DataBindingView = (props) => {
       };
     });
   };
-  let taskData = props.taskLabel || filterData1[0] || filterData2[0];
+  let taskData = props.taskLabel
   let unitTargetValue = props?.unitValue.find((item) => item.selected === true);
 
   const formateInputData = (value) => {

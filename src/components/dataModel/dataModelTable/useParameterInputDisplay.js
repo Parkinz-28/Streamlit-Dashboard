@@ -8,6 +8,7 @@ import {
   ASCENDING,
   DESCENDING,
   EMPTY_VAL,
+  EMPTY_VALUE,
   FLOAT,
   MMT_TASKID,
   OBJECT,
@@ -29,7 +30,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { useMsal } from "@azure/msal-react";
 import { setIsAggregatorPanelOpen } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { convert2DArrayToString } from "core/utilities/misc";
+import { checkForStringInArray, convert2DArrayToString, convertBindingValueToString } from "core/utilities/misc";
 import useGenerateArresterData from "core/utilities/arresterTableUtilities";
 
 const useParameterInputDisplay = (props) => {
@@ -40,7 +41,7 @@ const useParameterInputDisplay = (props) => {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
-  const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
+  const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
   const [sourceNodeId,setSourceNodeId] = useState("")
   const workSpaceId = useSelector(
     (state) => state.workspaceStore.canvas.workSpace.workspaceId
@@ -81,6 +82,10 @@ const useParameterInputDisplay = (props) => {
   const defaultValueDetails = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode.Input.default_Value
+  );
+  const isVectorValidationRequired = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode.isVectorValidationRequired
   );
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
@@ -129,7 +134,11 @@ const useParameterInputDisplay = (props) => {
     taskName,
     origin
   ) => {
-    if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
+    if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired) {
+      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      return;
+    }
+    if(checkForStringInArray(sourceParamValue) && sourceParamValue !== EMPTY_VAL && isVectorValidationRequired){
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
       return;
     }
@@ -274,13 +283,7 @@ const useParameterInputDisplay = (props) => {
     //     }catch(error){
     //     };
     // }else{
-    outPut =
-      aliaseData?.sourceValue?.toString().length > 0
-        ? typeof aliaseData?.sourceValue === OBJECT &&
-          aliaseData?.sourceValue?.some(Array.isArray)
-          ? convert2DArrayToString(aliaseData?.sourceValue)
-          : aliaseData?.sourceValue?.toString()
-        : EMPTY_VAL;
+    outPut = convertBindingValueToString(aliaseData?.sourceValue);
     //}
     return outPut;
   };
@@ -347,7 +350,8 @@ const useParameterInputDisplay = (props) => {
   const boundedPathValue = (item) => {
     const result = sourceNodePathName(item);
     const aliaseData = getAliasesData(item?.value?.value, inputMetaDataDetails);
-    return `${result?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue} ${aliaseData?.sourceUnit})`
+    const value = convertBindingValueToString(aliaseData?.sourceValue);
+    return `${result?.data?.label}.${aliaseData?.path}(${value} ${aliaseData?.sourceUnit})`
   };
 
   const handleArresterTableDialogPopup = () => {
