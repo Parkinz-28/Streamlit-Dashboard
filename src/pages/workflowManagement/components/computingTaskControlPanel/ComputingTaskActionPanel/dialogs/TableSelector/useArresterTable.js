@@ -115,20 +115,20 @@ const useArresterTable = (props) => {
 
   const checkAllErrors = () => {
     Object.entries(arrestInputJSON).map((paramObj) => {
-      const [key, value] = paramObj;
+      const [key, parameter] = paramObj;
       let errors = [];
-      if (typeof value === OBJECT) {
-        if (value.hasOwnProperty(VALUE)) {
-          if (value?.value.isBinding) {
-            let resolvedValue = resolveAlias(value?.value?.value, tempInputMetaData.aliases);
-            errors = getValidationRuleErrors(resolvedValue);
+      if (typeof parameter === OBJECT) {
+        if (parameter.hasOwnProperty(VALUE)) {
+          if (parameter?.value.isBinding) {
+            let resolvedValue = resolveAlias(parameter?.value?.value, tempInputMetaData.aliases);
+            errors = getValidationRuleErrors({...parameter.value,value:resolvedValue});
           } else {
-            errors = getValidationRuleErrors(value?.value);
+            errors = getValidationRuleErrors(parameter?.value);
           }
         }
         if (errors.length > 0 && !errorParamKey.includes(key)) {
           dispatch(
-            setArresterErrorMessage({ object: { ...value, groupKey: key }, isError: errors })
+            setArresterErrorMessage({ object: { ...parameter, groupKey: key }, isError: errors })
           );
           errorParamKey.push(key);
         }
