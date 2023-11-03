@@ -108,7 +108,7 @@ const PredefinedTemplatesPopup = (props) => {
       overflowY: "auto",
       height: 90,
       "&.HvDialogContent-root": {
-        padding: "8px 16px 16px",
+        padding: "16px",
       },
     },
     container: {
@@ -152,7 +152,7 @@ const PredefinedTemplatesPopup = (props) => {
       width: "100%",
       position: "relative",
       display: "flex",
-      alignItems: "center",
+      alignItems: "end",
       justifyContent: "space-between",
     },
     loadingStyle: {
@@ -167,8 +167,8 @@ const PredefinedTemplatesPopup = (props) => {
       position: "relative",
       display: "flex",
       flexDirection: "column",
-      paddingLeft: 3,
       paddingTop: 5,
+      marginBottom: 6,
     },
     radioButtonStyle: {
       position: "absolute",
@@ -194,7 +194,8 @@ const PredefinedTemplatesPopup = (props) => {
     },
     templateName: {
       wordBreak: "break-word",
-      width: 180
+      width: 180,
+      marginBottom: 6,
     },
     privateFlag: {
       position: "absolute",
@@ -405,7 +406,6 @@ const PredefinedTemplatesPopup = (props) => {
                         <HvTooltip title={<HvTypography>{value.template_desc}</HvTypography>}>
                           <img src={ICONS.INFO}></img>
                         </HvTooltip>
-                        <HvDropDownMenu dataList={[]} disabled={true}></HvDropDownMenu>
                       </div>
                     </HvCardContent>
                   </HvCard>
