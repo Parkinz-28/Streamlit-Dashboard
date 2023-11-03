@@ -20,7 +20,8 @@ import {
   MCP_CREEPAGE_GROUP_ID,
   MMT_TASKID,
   OBJECT,
-  MAX_CHAR_CTRL_PANAL_INPUT
+  MAX_CHAR_CTRL_PANAL_INPUT,
+  ARCHIVED
 } from "core/constants";
 import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -108,7 +109,7 @@ function Parameter(props) {
     nodeStatus === taskExecutionStatus.Calculating;
 
   const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
-
+  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isexcutionSuccessorFailed = nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed;
   return (
     <HvGrid
@@ -198,7 +199,7 @@ function Parameter(props) {
           !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId) ? (
           <></>
         ) : (
-          <ArresterTextboxDisplay groupKey={groupKey} parameterKey={parameterKey} parameterDetails={parameterDetails} isEnabled={currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed} />
+          <ArresterTextboxDisplay groupKey={groupKey} parameterKey={parameterKey} parameterDetails={parameterDetails} isEnabled={currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived} />
         ))
       )}
       {parameterDetails?.value?.ui_type === "Textbox" && <ParameterInputDisplay
@@ -297,7 +298,7 @@ function Parameter(props) {
                   id={parameterKey + "-min"}
                   className={styling.inputMinBoxContainer}
                   value={parameterDetails?.tolPctMin?.value}
-                  defaultValue={parameterDetails?.tolPctMin?.value}
+                  defaultValue = {parameterDetails?.tolPctMin?.value}
                   disableClear={true}
                   placeholder={parameterDetails.tolPctMin.placeholder_text}
                   onChange={(e) => {
@@ -339,7 +340,7 @@ function Parameter(props) {
                 <HvInput
                   id={parameterKey + "-max"}
                   className={styling.inputMaxBoxContainer}
-                  // value={parameterDetails?.tolPctMax?.value}
+                  value={parameterDetails?.tolPctMax?.value}
                   defaultValue={parameterDetails?.tolPctMax?.value}
                   disableClear={true}
                   placeholder={parameterDetails.tolPctMax.placeholder_text}
@@ -350,7 +351,7 @@ function Parameter(props) {
                         parameterKey: parameterKey,
                         valueKey: "tolPctMax",
                         updateKey: "value",
-                        value: e?.target?.value.trim(),
+                        value: e?.target?.value.trim()
                       })
                     );
                   }}

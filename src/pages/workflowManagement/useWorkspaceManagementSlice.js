@@ -22,12 +22,6 @@ const initialState = {
   createEdgesFunction: null,
   deleteEdgesFunction: null,
   discardDraftFunction: null,
-  arrestInputJSON: { input: {} },
-  generateArresterData: {},
-  siplandliplinputs: { input: {} },
-  currentSharingParam: [],
-  insertValueToggle: false,
-  isDirtyArresterTable: false,
   handleEdgesOnEdit: null,
   saveDraftAggregator: false,
   isPublished: false,
@@ -57,13 +51,21 @@ const initialState = {
   disableSaveWorkspace: false,
   minMaxButton : false,
   discardOnClick: false,
-  onSaveDraftClick: false
+  onSaveDraftClick: false,
+  workspaceUsedBy_UUID: {},
+  workspaceChangesDoneBy: {}
 };
 
 export const workspaceManagementSlice = createSlice({
   name: "workSpaceSaveInfo",
   initialState,
   reducers: {
+    setWorkspaceUsedBy: (state,action) => {
+      state.workspaceUsedBy_UUID = action.payload;
+    },
+    setWorkSpaceChangesDoneBy: (state,action) => {
+       state.workspaceChangesDoneBy = action.payload
+    }, 
     setProjectIconClick: (state, action) => {
       state.projectIconClick = action.payload;
     },
@@ -259,7 +261,9 @@ export const {
   disableAllButtonsInWorkSpace,
   resetButtons,
   setonClickDiscardButton,
-  setonClickSaveDraftButton
+  setonClickSaveDraftButton,
+  setWorkspaceUsedBy,
+  setWorkSpaceChangesDoneBy
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

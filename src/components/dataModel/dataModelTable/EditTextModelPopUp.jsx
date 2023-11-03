@@ -12,7 +12,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 
 import { taskExecutionStatus } from "core/enums";
-import { OUTPUT, COMPLEX, OBJECT } from "core/constants";
+import { OUTPUT, COMPLEX, OBJECT, EMPTY_VAL } from "core/constants";
 import { getParsedValues } from "core/utilities/dataModelUtilities";
 import { updateControlPanelValues } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -119,16 +119,7 @@ const EditTextModelPopUp = (props) => {
           >
             <HvTextArea
               name="body"
-              defaultValue={
-                props?.valueType === OBJECT
-                  ? JSON.stringify(JSON.parse(props?.value.toString()), null, 2)
-                  : props?.parameterDetails?.value?.isBinding
-                  ? aliaseData?.sourceValue
-                  : typeof props?.value === OBJECT &&
-                    props?.value?.some(Array.isArray)
-                  ? convert2DArrayToString(props?.value)
-                  : props?.value?.toString()
-              }
+              defaultValue={props?.valueType === 'object'? JSON.stringify(JSON.parse(props?.value.toString()), null, 2) : props?.parameterDetails?.value?.isBinding ? aliaseData?.sourceValue : props?.value === null ? EMPTY_VAL : props?.value}
               readOnly={isReadOnly || props.isPublished}
               rows={6}
             />

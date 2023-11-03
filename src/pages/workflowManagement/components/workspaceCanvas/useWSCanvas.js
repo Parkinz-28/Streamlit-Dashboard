@@ -66,6 +66,7 @@ import {
     setOutdatedPopupStatus,
     setSavedWorkspace,
     resetButtons,
+    setWorkSpaceChangesDoneBy,
 } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONTANT from "core/routeConstants";
@@ -214,6 +215,7 @@ const useWSCanvas = (props) => {
     const theme = useTheme();
     const onSaveDraftClick = useSelector((store) => store.workSpaceSaveInfo.onSaveDraftClick);
     const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
+    const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
     const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
       UPDATE_TIME_SUBSCRIPTION,
       {
@@ -225,9 +227,9 @@ const useWSCanvas = (props) => {
     );
 
     useEffect(() => {
-        console.log(latestUpdatedWorkspaceTime?.workspace[0]?.updated_at,workspaceUpdatedAt);
         if(latestUpdatedWorkspaceTime && !updateTimeLoading && (workspaceUpdatedAt !== null && workspaceUpdatedAt !== undefined) && (latestUpdatedWorkspaceTime?.workspace[0]?.updated_at !== null && latestUpdatedWorkspaceTime?.workspace[0]?.updated_at !== undefined) && !onSaveDraftClick && !discardOnClick && !savedWorkspace){
-            if(latestUpdatedWorkspaceTime?.workspace[0]?.updated_at !== workspaceUpdatedAt){
+            if(latestUpdatedWorkspaceTime?.workspace[0]?.updated_at !== workspaceUpdatedAt && latestUpdatedWorkspaceTime?.workspace[0]?.updated_by !== workSpaceUsedBy?.user_id){
+                dispatch(setWorkSpaceChangesDoneBy({...latestUpdatedWorkspaceTime?.workspace[0]?.updated_by_user , lastupdated_at: latestUpdatedWorkspaceTime?.workspace[0]?.updated_at} ));
                 dispatch(setOutdatePopup(true));
                 dispatch(setOutdatedPopupStatus(true));
             }
@@ -1622,7 +1624,7 @@ const useWSCanvas = (props) => {
         if (workSpaceSliceInfo.conformationPopUpState.closePopup === true) {
             return;
         } else {
-            deleteNodes(taskNodeId);
+            deleteNodes(contextNode.id);
             displaySuccessSnackBar(t("taskDeleted"));
         }
     };
