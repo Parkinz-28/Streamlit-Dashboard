@@ -20,7 +20,7 @@ import ConfirmationDialogView from "components/confirmationDialog/ConfimationDia
 import ExportCanvas from './dialog/ExportCanvas';
 import SaveTemplatePopup from 'components/saveTemplates/SaveTemplatePopup';
 import { useDispatch, useSelector } from 'react-redux';
-import { setSavedWorkspace } from 'pages/workflowManagement/useWorkspaceManagementSlice';
+import { setOutdatePopup, setOutdatedPopupStatus, setSavedWorkspace } from 'pages/workflowManagement/useWorkspaceManagementSlice';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -141,6 +141,19 @@ const useStyles = makeStyles((theme) => ({
     float: "left",
     margin: "8px 5px 5px 0",
     color: `${theme.hv.palette.atmosphere.atmo8}`
+  },
+  outdatedPopupIcon: {
+    marginRight: 15,
+    marginLeft:5
+  },
+  outdatedPopupButton: {
+    minWidth: 152,
+    background: `${theme.hv.palette.semantic.sema9}`,
+    borderRadius:0,
+    padding:"0px 8px 0px 0px",
+    "&:hover":{
+      background: `${theme.hv.palette.semantic.sema9}`
+    }
   }
 }));
 
@@ -186,6 +199,7 @@ const WorkspaceHeaderView = (props) => {
       item?.data?.taskType === COMPUTING
   );
 
+  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const dropdownList = [
     {
       label: <HvTypography>{t("SaveTemplate")}</HvTypography>,
@@ -264,6 +278,21 @@ const WorkspaceHeaderView = (props) => {
           </HvMultiButton>
         </div>
         {!props.isProjectArchived && (
+            outdatedPopup ? 
+            <div className={classes.workspaceSave}>
+            <HvButton
+                id={"outdatedCanvas-Button"}
+                classes={{ startIcon: classes.outdatedPopupIcon, root: classes.outdatedPopupButton }}
+                startIcon={<img src={ICONS.INFORMATION} />}
+                onClick={() => {
+                  dispatch(setOutdatePopup(true));
+                  dispatch(setOutdatedPopupStatus(true));
+                }}
+                variant='ghost'
+            >
+              {t("Outdated_Canvas")}
+            </HvButton>
+          </div> : 
           <div className={classes.workspaceSave}>
             <HvButton
               id={"save-Button"}
