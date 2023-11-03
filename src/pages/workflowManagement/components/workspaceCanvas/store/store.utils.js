@@ -307,7 +307,7 @@ export const isSameObjects=(object1,object2)=>{
         return false;
     }
 
-    if(typeof object1 !== 'object' || object1 === null){
+    if(typeof object1 !== OBJECT || object1 === null){
         return object1 === object2
     }
 
