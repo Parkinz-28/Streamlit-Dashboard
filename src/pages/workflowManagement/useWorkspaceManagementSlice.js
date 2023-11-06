@@ -47,8 +47,6 @@ const initialState = {
   draft: false,
   discardDraft: false,
   publish: false,
-  newVersion: false,
-  disableSaveWorkspace: false,
   minMaxButton : false,
   discardOnClick: false,
   onSaveDraftClick: false,
@@ -189,23 +187,19 @@ export const workspaceManagementSlice = createSlice({
       state.savedWorkspace = action.payload;
     },
     disableAllButtonsInWorkSpace: (state,action) => {
-      state.disableSaveWorkspace = true;
-      state.headerMenu = true;
+      state.isWorkSpaceSavedOrNot = true;
       state.calculateButton = true;
       state.draft = true;
       state.discardDraft = true;
       state.publish = true;
-      state.newVersion = true;
       state.minMaxButton = true;
     },
     resetButtons: (state,action) => {
-      state.disableSaveWorkspace = false;
-      state.headerMenu = false;
+      state.isWorkSpaceSavedOrNot = true;
       state.calculateButton = false;
       state.draft = false;
       state.discardDraft = false;
       state.publish = false;
-      state.newVersion = false;
       state.minMaxButton = false;
     },
     setonClickDiscardButton: (state,action) => {
