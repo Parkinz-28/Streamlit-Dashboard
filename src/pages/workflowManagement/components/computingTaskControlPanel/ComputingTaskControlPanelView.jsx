@@ -432,7 +432,7 @@ function ComputingTaskControlPanelView(props) {
                     }}
                   >
                     <Close iconSize="XS" />
-                    <HvTypography  id= {"discard-draft-btn-text"} variant="highlightText" className="">
+                    <HvTypography  id= {"discard-draft-btn-text"} variant= { discardDraft ? "disabledText" :  "highlightText" }className="">
                       {t("DiscardDraft")}
                     </HvTypography>
                   </HvButton>

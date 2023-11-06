@@ -433,17 +433,14 @@ export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
            if (hasAnEntry(value.value) && value.value !== EMPTY_VAL && Object.keys(value).length) {
              let value_InputCheckerrors;
              if (value?.isBinding) {
-               value_InputCheckerrors = getInputCheckError(
-                 value,
-                 errorRule,
-                 false
-               );
+               return;
+             }else{
+              value_InputCheckerrors = getInputCheckError(
+                value,
+                errorRule,
+                false
+              );
              }
-             value_InputCheckerrors = getInputCheckError(
-               value,
-               errorRule,
-               false
-             );
              if (value_InputCheckerrors.length > 0) {
                errors = [...errors, ...value_InputCheckerrors];
              }

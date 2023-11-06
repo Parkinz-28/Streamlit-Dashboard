@@ -198,12 +198,14 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.isAggregatorPanelDirty = action.payload;
     },
     updateControlPanelValues: (state, action) => {
-      const { groupKey, parameterKey, valueKey, updateKey, value } =
+      const { groupKey, parameterKey, valueKey, updateKey, value, isCanvasOutdated } =
         action.payload;
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
       if (!isSame(paramObject[valueKey][updateKey], value)) {
-        state.canvas.selectedNode.Input.IsInputDirty = true;
+        if(!isCanvasOutdated){
+          state.canvas.selectedNode.Input.IsInputDirty = true;
+        }
         paramObject[valueKey][updateKey] = value;
       }
       if (paramObject[valueKey]?.ui_type === "Textbox") {
