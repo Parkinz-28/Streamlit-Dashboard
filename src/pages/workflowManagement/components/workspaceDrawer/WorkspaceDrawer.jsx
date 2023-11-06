@@ -29,6 +29,7 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     justifyContent: "space-between",
     marginBottom: "16px",
+    alignItems: 'center',
   },
   headerContent: {
     display: "flex",
@@ -39,15 +40,21 @@ const useStyles = makeStyles((theme) => ({
       padding: 0,
       userSelect: "none",
     },
+    "& .HvListItem-interactive:not(.HvListItem-disabled):not(.HvListItem-selected):hover":{
+      borderRadius: 2
+    }
   },
   accodionStyle: {
-    marginTop: "16px",
-    marginBottom: "10px",
+    marginBottom: 8,
     "& .HvAccordion-label": {
       flexDirection: "row-reverse",
       justifyContent: "space-between",
       textTransform: "uppercase",
+      paddingLeft: 8,
     },
+    "& .HvAccordion-label:hover":{
+      borderRadius: 2
+    }
   },
   listStyle: {
     height: "60px",
@@ -95,7 +102,6 @@ const useStyles = makeStyles((theme) => ({
     "& .HvButton-startIcon": {
       marginLeft: "20px",
       marginRight: "-20px",
-      marginTop:"10px",
     },
   },
   panelStyle: {
@@ -104,6 +110,7 @@ const useStyles = makeStyles((theme) => ({
     borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     "& .HvPanel-root": {
       padding: "16px",
+      boxShadow: "10px 13px 6px 9px"
     },
     userSelect: "none",
     WebkitUserSelect: "none",
@@ -111,6 +118,7 @@ const useStyles = makeStyles((theme) => ({
   drawerContent: {
     padding: 0,
     overflow: "auto",
+    marginTop: 16,
   },
   descriptionListStyle: {
     lineHeight: 16,
@@ -120,6 +128,11 @@ const useStyles = makeStyles((theme) => ({
   },
   iconStyle: {
     marginRight: "8px",
+    width: "34px",
+    paddingTop: "8px",
+    marginLeft: 4
+  },
+  iconStyleHeader:{
     width: "34px",
     paddingTop: "8px",
   },
@@ -186,6 +199,11 @@ const useStyles = makeStyles((theme) => ({
   },
   rapNameVersion: {
     display: "flex"
+  },
+  headingStyle:{
+    marginLeft: 8,
+    lineHeight: "24px",
+    fontSize: "16px",
   }
 }));
 
@@ -220,8 +238,10 @@ const WorkspaceDrawer = (props) => {
           <>
             <div className={classes.headerStyle}>
               <div className={classes.headerContent}>
-                <img alt='' src={ICONS.COMPUTINGTASK} className={classes.iconStyle} />
-                <HvTypography variant="xxsTitle">
+                <div>
+                <img alt='' src={ICONS.COMPUTINGTASK} className={classes.iconStyleHeader} />
+                </div>
+                <HvTypography variant="xxsTitle" className={classes.headingStyle}>
                   {t("TaskDrawer")}
                 </HvTypography>
               </div>
