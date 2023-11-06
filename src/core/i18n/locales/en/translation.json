@@ -420,5 +420,6 @@
   "Outdated_Canvas": "Outdated Canvas",
   "OutDatePopupMessage": "This canvas has been changed by another user since you opened it. You will need to discard your changes and refresh the canvas to be able to save.",
   "DiscardChangesAndRefresh": "Discard Changes and Refresh",
-  "Unlink_dependencies":"Continue,unlink dependencies"
+  "Unlink_dependencies":"Continue,unlink dependencies",
+  "LAST_SAVED": "LAST SAVED "
 }

@@ -134,7 +134,7 @@ const WSCanvas = (props) => {
         setNewNodesFromResponse,
         onDiscardChangesAndRefreshClick,
         displaySuccessSnackBar,
-        unlinkDependency
+        unlinkDependency,
     } = useWSCanvas(props);
 
     const classes = useStyles();

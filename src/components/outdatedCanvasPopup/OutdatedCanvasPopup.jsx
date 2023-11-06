@@ -2,17 +2,19 @@ import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, Hv
 import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
 import { makeStyles } from '@mui/styles';
 import { ICONS } from 'assets/icons/icons';
-import { disableAllButtonsInWorkSpace, setOutdatePopup, setOutdatedPopupStatus} from 'pages/workflowManagement/useWorkspaceManagementSlice';
+import { setControlPanelDirty } from 'pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice';
+import { disableAllButtonsInWorkSpace, setOutdatePopup, setOutdatedPopupStatus } from 'pages/workflowManagement/useWorkspaceManagementSlice';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 
 const useStyles = makeStyles((theme) => ({
-  dialogBackground:{
-    top:100
+  dialogBackground: {
+    top: 100
   },
-  dialogPaper:{
-    width:500
+  dialogPaper: {
+    width: 500,
+    borderRadius: 4
   },
   titleStyle: {
     padding: 16,
@@ -20,36 +22,42 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     gap: 8
   },
-  discardAndRefreshButton:{
+  discardAndRefreshButton: {
     backgroundColor: `${theme.hv.palette.accent.acce3}`,
-    "&:hover":{
+    "&:hover": {
       backgroundColor: `${theme.hv.palette.accent.acce3}`
     }
   },
-  closeButton:{
-    top:16
+  closeButton: {
+    top: 16
   },
-  actionStyling:{
-    padding:16,
-    height:64
+  actionStyling: {
+    padding: 16,
+    height: 64
   },
-  lastUpdatedBy:{
-    width:375, 
-    height: 60, 
-    display: 'flex', 
+  lastUpdatedBy: {
+    width: 375,
+    height: 60,
+    display: 'flex',
     padding: 10,
-    background:`${theme.hv.palette.atmosphere.atmo2}`,
+    background: `${theme.hv.palette.atmosphere.atmo2}`,
     marginTop: '0.5rem',
-    flexDirection: "column" 
+    flexDirection: "column",
+    textDecoration: "none",
+    color: `${theme.hv.palette.accent.acce1}`,
+    borderRadius: 2
   },
-  usedByName:{
+  usedByName: {
     fontSize: 14,
     fontWeight: 600,
     lineHeight: 2,
     letterSpacing: 0.36
   },
-  timestampStyling:{
-    textTransform: 'uppercase'
+  timestampStyling: {
+    textTransform: 'uppercase',
+    color: `${theme.hv.palette.atmosphere.atmo5}`,
+    fontWeight: 700,
+    fontSize: 10
   }
 }));
 
@@ -59,28 +67,34 @@ const OutdatedCanvasPopup = (props) => {
   const classes = useStyles();
   const dispatch = useDispatch();
   const workspaceChangesDoneBy = useSelector((store) => store.workSpaceSaveInfo.workspaceChangesDoneBy);
+  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
+
   const handleOnClose = () => {
+    if(isDirty){
+      dispatch(setControlPanelDirty(false));
+    }
     dispatch(setOutdatedPopupStatus(false));
     dispatch(disableAllButtonsInWorkSpace());
   }
   return (
     <div>
-      <HvDialog open = {open} classes={{paper: classes.dialogPaper, closeButton: classes.closeButton, background:classes.dialogBackground}} onClose={handleOnClose}>
+      <HvDialog open={open} classes={{ paper: classes.dialogPaper, closeButton: classes.closeButton, background: classes.dialogBackground }} onClose={handleOnClose}>
         <HvDialogTitle className={classes.titleStyle} customIcon={<img src={ICONS.INFO}></img>}>{t("Outdated_Canvas")}</HvDialogTitle>
-        <HvDialogContent indentContent={true}> 
-        {t("OutDatePopupMessage")}
-        <a className={classes.lastUpdatedBy}> 
-          {/* //<div className={classes.lastUpdatedBy}> */}
-            <HvTypography classes={{root: classes.usedByName}}>{workspaceChangesDoneBy?.given_name + " " + workspaceChangesDoneBy?.family_name}</HvTypography>
-            <HvTimeAgo timestamp = {workspaceChangesDoneBy?.lastupdated_at} justText = {true} classes={{root: classes.timestampStyling}} component={<HvTypography/>}></HvTimeAgo>
-          {/* </div> */}
-        </a>
+        <HvDialogContent indentContent={true}>
+          {t("OutDatePopupMessage")}
+          <a className={classes.lastUpdatedBy} href={`mailto:${workspaceChangesDoneBy?.email_id}`}>
+            <HvTypography classes={{ root: classes.usedByName }}>{workspaceChangesDoneBy?.given_name + " " + workspaceChangesDoneBy?.family_name}</HvTypography>
+            <HvTypography classes={{root: classes.timestampStyling}}>
+              {t("LAST_SAVED")}
+              <HvTimeAgo timestamp={workspaceChangesDoneBy?.lastupdated_at} justText={true} classes={{ root: classes.timestampStyling }}/>
+            </HvTypography>
+          </a>
         </HvDialogContent>
-        <HvDialogActions classes={{root: classes.actionStyling}}>
+        <HvDialogActions classes={{ root: classes.actionStyling }}>
           <HvButton category='ghost' onClick={handleOnClose}>{t("Cancel")}</HvButton>
-          <HvButton 
-          classes={{ primary: classes.discardAndRefreshButton } }
-          onClick={onDiscardClick}
+          <HvButton
+            classes={{ primary: classes.discardAndRefreshButton }}
+            onClick={onDiscardClick}
           >
             {t("DiscardChangesAndRefresh")}
           </HvButton>
