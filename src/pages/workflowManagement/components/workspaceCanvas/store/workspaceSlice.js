@@ -9,7 +9,8 @@ import {
   handleErrors,
   updateBindingErrors,
   updateErrorsWhileDeletion,
-  isSameObjects
+  isSameObjects,
+  isSame
 } from "./store.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING } from "core/constants";
 
@@ -201,9 +202,9 @@ export const workspaceSlice = createSlice({
         action.payload;
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
-      paramObject[valueKey][updateKey] = value;
-      if(value !== ''){
+      if (!isSame(paramObject[valueKey][updateKey], value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
+        paramObject[valueKey][updateKey] = value;
       }
       if (paramObject[valueKey]?.ui_type === "Textbox") {
         handleErrors(

@@ -338,6 +338,10 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) 
     }
 }
 
+export const isSame=(object1, object2)=>{
+    return object1 === object2;
+}
+
 /**
  * Below Function Compares two Object and their values, if values and object structures were same it return true else false.
  */
