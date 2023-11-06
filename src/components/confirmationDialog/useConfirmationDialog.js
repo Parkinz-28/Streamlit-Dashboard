@@ -17,21 +17,10 @@ const useConfirmationDialog = (props) => {
     props.setConfirmationMsg(false);
     props.confirmationDialogClose && props.confirmationDialogClose();
   };
-  const handleClickContinue=()=>{   
-    deleteNode({
-      variables: {
-        workspaceid: getCanvasDetails.workSpaceId,
-        taskinstanceid: selectedNodeId    
-      }
-    }).then((res) => {
-    if (res?.data) {
+  const handleClickContinue=()=>{
+       props.unlinkDependency()
        props.onConfirmation(false);
        props.setConfirmationMsg(false);
-       props.reactFlowInstance.setNodes(res?.data.fn_delete_node_with_binding[0]?.workspace_jsonb.nodes)
-       props.reactFlowInstance.setEdges(res?.data.fn_delete_node_with_binding[0]?.workspace_jsonb.edges)
-       props.displaySuccessSnackBar(t("taskDeleted"));
-    }
-    })
   };
   const handleClickOK = () => {
     dispatch(setControlPanelStatus(false));
