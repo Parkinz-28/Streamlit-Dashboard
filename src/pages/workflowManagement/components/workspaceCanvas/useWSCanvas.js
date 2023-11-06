@@ -121,7 +121,6 @@ const useWSCanvas = (props) => {
     const isPublishClicked = workSpaceSliceInfo.isPublished;
     const [selectedStudies, setSelectedStudies] = useState();
     const [newNodesFromResponse, setNewNodesFromResponse] = useState(false);
-    const nodeDeleted = useSelector((state) => state.workspaceStore.nodeDeleted); 
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const savedWorkspace = useSelector((store) => store.workSpaceSaveInfo.savedWorkspace);
     const setWorkSpaceState = (state) => {
@@ -400,7 +399,7 @@ const useWSCanvas = (props) => {
             urlProjectId && stage && studyId &&
                 getWorkspaceDetailsApi();
         }
-    }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies,nodeDeleted]);
+    }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies]);
     useEffect(() => {
         getProjectStatus({
             variables: {
@@ -2307,6 +2306,7 @@ const useWSCanvas = (props) => {
         onNodeDragStart,
         setNewNodesFromResponse,
         setTaskNodeStatus,
+        displaySuccessSnackBar,
 
         //management exports
         propsisProjectArchived,

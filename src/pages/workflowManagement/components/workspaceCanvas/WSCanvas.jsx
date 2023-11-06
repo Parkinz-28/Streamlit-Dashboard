@@ -132,7 +132,8 @@ const WSCanvas = (props) => {
         setWorkSpaceState,
         workspaceloading,
         setNewNodesFromResponse,
-        onDiscardChangesAndRefreshClick
+        onDiscardChangesAndRefreshClick,
+        displaySuccessSnackBar
     } = useWSCanvas(props);
 
     const classes = useStyles();
@@ -381,6 +382,8 @@ const WSCanvas = (props) => {
                                 deletNodeConfirmation={deletNodeConfirmation}
                                 deleteNodeConfirmationClose={deleteNodeConfirmationClose}
                                 useCloseIfOutsideWindow={useCloseIfOutsideWindow}
+                                reactFlowInstance={reactFlowInstance}
+                                displaySuccessSnackBar={displaySuccessSnackBar}
                             />
                         )}
                     </div>
