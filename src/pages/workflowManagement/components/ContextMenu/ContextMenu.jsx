@@ -243,6 +243,7 @@ const ContextMenu = (props) => {
           showCancelButton={
             workSpaceSliceInfo?.conformationPopUpState?.showCancelButton
           }
+          unlinkDependency={props.unlinkDependency}
         />
       </div>
     </>

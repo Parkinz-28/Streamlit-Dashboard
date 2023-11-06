@@ -10,7 +10,7 @@ import TaskNode from "../workspaceNodes/taskNode/TaskNode";
 import AggIntNodes from "../workspaceNodes/AggIntNodes/AggIntNodes";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { OPTIONCODES, workspaceStageType, projectStatus, taskNodeTypes, taskExecutionStatus } from "core/enums";
-import { UPDATE_WORKSPACE } from "core/services/dataService/workSpace/mutations";
+import { DELETE_NODE, UPDATE_WORKSPACE } from "core/services/dataService/workSpace/mutations";
 import {
     COPIEDNOTSAVED,
     ESCAPE,
@@ -192,6 +192,7 @@ const useWSCanvas = (props) => {
     const [contextEvent, setContextEvent] = useState();
     const [isSelectedNode, setIsSelectedNode] = useState("");
     const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
+    const [deleteNode] = useMutation(DELETE_NODE);
 
     const initialClickedData = {
         isDrawerClicked: false,
@@ -2234,6 +2235,34 @@ const useWSCanvas = (props) => {
         setWorkSpaceState(false);
     };
 
+    const unlinkDependency = () => {
+        deleteNode({
+            variables: {
+                workspaceid: currentWorkspaceId,
+                taskinstanceid: contextNode.id
+            }
+        }).then((res) => {
+            if (res?.data) {
+                let newEdges = res?.data.fn_delete_node_with_binding[0]?.workspace_jsonb.edges
+                let newNodeData = res?.data.fn_delete_node_with_binding[0]?.workspace_jsonb.nodes
+                const newData = newNodeData.map((element) => ({
+                    ...element,
+                    data: {
+                        ...element.data,
+                        textNodeHandler,
+                        setTaskNodeText,
+                        setTaskNodeId,
+                        setTaskNodeStatus,
+                        setSaveButton: setWorkSpaceState,
+                    },
+                }));
+                reactFlowInstance.setNodes(newData);
+                reactFlowInstance.setEdges(newEdges);
+                displaySuccessSnackBar(t("taskDeleted"));
+        }
+        })
+      };
+
     return {
         reactFlowWrapper,
         addTextNode,
@@ -2315,6 +2344,7 @@ const useWSCanvas = (props) => {
         setNewNodesFromResponse,
         setTaskNodeStatus,
         displaySuccessSnackBar,
+        unlinkDependency,
 
         //management exports
         propsisProjectArchived,
