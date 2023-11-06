@@ -17,7 +17,7 @@ import { getParsedValues } from "core/utilities/dataModelUtilities";
 import { updateControlPanelValues } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { convert2DArrayToString } from "core/utilities/misc";
+import { handleOutputValues } from "core/utilities/misc";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -80,6 +80,20 @@ const EditTextModelPopUp = (props) => {
      aliaseData = getAliasesData(props?.parameterDetails?.value?.value,props?.inputMetaDataDetails);
     }
 
+  const displayDefaultValue = () => {
+    if (props?.type === OUTPUT) {
+      return handleOutputValues(props?.value);
+    } else if (props?.valueType === OBJECT) {
+      return JSON.stringify(JSON.parse(props?.value.toString()), null, 2);
+    } else if (props?.parameterDetails?.value?.isBinding) {
+      return aliaseData?.sourceValue;
+    } else if (props?.value === null) {
+      return EMPTY_VAL;
+    } else {
+      return props?.value;
+    }
+  };
+
   return (
     <div>
       <HvDialog
@@ -119,7 +133,7 @@ const EditTextModelPopUp = (props) => {
           >
             <HvTextArea
               name="body"
-              defaultValue={props?.valueType === 'object'? JSON.stringify(JSON.parse(props?.value.toString()), null, 2) : props?.parameterDetails?.value?.isBinding ? aliaseData?.sourceValue : props?.value === null ? EMPTY_VAL : props?.value}
+              defaultValue={displayDefaultValue}
               readOnly={isReadOnly || props.isPublished}
               rows={6}
             />

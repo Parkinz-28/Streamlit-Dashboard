@@ -4,14 +4,14 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { INTEGRATOR, MIN_CHAR_OUTPUT_LIMIT_DMT, OUTPUT, EMPTY_VAL, OBJECT } from "core/constants";
+import { MIN_CHAR_OUTPUT_LIMIT_DMT, OUTPUT, EMPTY_VAL } from "core/constants";
 import React from "react";
 import { useSelector } from "react-redux";
 import EditTextModelPopUp from "./EditTextModelPopUp";
 import useStyles from "./styles";
 import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { useState } from "react";
-import { convert2DArrayToString } from "core/utilities/misc";
+import { handleOutputValues } from "core/utilities/misc";
 
 function ParameterOutputDisplay(props) {
   const styling = useStyles();
@@ -33,20 +33,6 @@ function ParameterOutputDisplay(props) {
   const handleCancelDialog = () => {
     setShowTextModel(false);
   }
-
-  const handleOutputValues = (input) => {
-    if (Array.isArray(input)){
-      if(input.some(Array.isArray)){
-        return convert2DArrayToString(input)
-      } else {
-        return input.toString();
-      }
-    }
-    else if (input === null)
-      return EMPTY_VAL;
-    else
-      return input;
-  };
 
   return (
     <>
