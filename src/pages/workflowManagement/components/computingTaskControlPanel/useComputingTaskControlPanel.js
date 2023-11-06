@@ -19,7 +19,7 @@ import { setPropValue } from "core/utilities/dataModelUtilities";
 import { displayFormulaIcon, setWorkspaceUpdatedAt, setonClickDiscardButton } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "core/utilities/arresterTableUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useComputingTaskControlPanel = (props) => {
   
@@ -310,6 +310,7 @@ const useComputingTaskControlPanel = (props) => {
     }
 
     if (
+      !validateVectorGenerator({...responseData?.in_metadata}) &&
       responseData?.is_vector_validation === true &&
       Object.keys(responseData?.in_metadata?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {})?.length > 0 &&
       responseData?.current_status !== taskExecutionStatus.Success &&
@@ -323,6 +324,8 @@ const useComputingTaskControlPanel = (props) => {
       generatedVectorValues.forEach((key)=>(
         input[vectorGeneratorSourceCopy[key.parameterName].group][vectorGeneratorSourceCopy[key.parameterName].parameter].value.value = key.parameterVectorValue
       ))
+      dispatch(updateSelectedNodeInputDetails({...input}));
+      dispatch(setTempInputMetaData({aliases:{...responseData?.in_metadata}}));
     }
 
     setModelData(JSON.parse(JSON.stringify({ "input": input, "output": output })));
