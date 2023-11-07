@@ -236,7 +236,7 @@ function ParameterInputDisplay(props) {
                     disableClear={true}
                     onChange={(e) => {
                       setTempText(e.target.value);
-                      if (props.aggregatorPanel) {
+                      if (props.aggregatorPanel && !outdatedPopup) {
                         dispatch(setAggregatorPanelDirty(true));
                       }
                       if(!outdatedPopup){
@@ -267,6 +267,7 @@ function ParameterInputDisplay(props) {
                               valueKey: "value",
                               updateKey: "value",
                               value: parsedValue,
+                              isCanvasOutdated: outdatedPopup
                             })
                           );
                         }

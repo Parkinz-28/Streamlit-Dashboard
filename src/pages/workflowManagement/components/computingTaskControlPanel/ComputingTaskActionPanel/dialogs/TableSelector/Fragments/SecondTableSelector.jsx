@@ -159,7 +159,7 @@ const useStyles = makeStyles((theme) => ({
   bodyTableCell: {
     border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     lineHeight: 0,
-    padding: "0px 5px",
+    padding: 0,
     textAlign: "right",
     "& .HvRadio-root": {
       display: "flex",
@@ -231,8 +231,12 @@ const useStyles = makeStyles((theme) => ({
     textOverflow: "ellipsis",
     overflow: "hidden",
     whiteSpace: "nowrap",
-    width: "auto",
-    fontSize: "0.72rem"
+    width: "-webkit-fill-available",
+    height: 30,
+    fontSize: "0.72rem",
+    display: "grid",
+    alignItems: "center",
+    padding: "0px 5px",
   },
   validationError: {
     "& .HvWarningText-topBorder": {
@@ -251,7 +255,8 @@ const useStyles = makeStyles((theme) => ({
     justifyContent: 'center',
   },
   tableRadioButton: {
-    height: "30px !important"
+    height: "30px !important",
+    padding: "0px 5px",
   },
   tablePaginationRoot: {
     marginTop: 8,

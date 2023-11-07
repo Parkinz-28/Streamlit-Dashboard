@@ -2,7 +2,7 @@ import { useMutation } from '@apollo/client';
 import { setHomeButtonClicked, setWorkSpaceStatus, setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { useSelector, useDispatch } from "react-redux";
 import { DELETE_NODE } from "core/services/dataService/workSpace/mutations";
-import { setnodeDeleted } from "../../pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { useTranslation } from "react-i18next";
 
 const useConfirmationDialog = (props) => {
   const dispatch = useDispatch();
@@ -11,25 +11,16 @@ const useConfirmationDialog = (props) => {
 
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const selectedNodeId = useSelector((state) => state.workspaceStore.selectedNodeId); 
-  const nodeDeleted = useSelector((state) => state.workspaceStore.nodeDeleted); 
+  const { t } = useTranslation();
 
   const handleClose = () => {
     props.setConfirmationMsg(false);
     props.confirmationDialogClose && props.confirmationDialogClose();
   };
-  const handleClickContinue=()=>{   
-    deleteNode({
-      variables: {
-        workspaceid: getCanvasDetails.workSpaceId,
-        taskinstanceid: selectedNodeId    
-      }
-    }).then((res) => {
-    if (res?.data) {
-       dispatch(setnodeDeleted(!nodeDeleted));
+  const handleClickContinue=()=>{
+       props.unlinkDependency()
        props.onConfirmation(false);
        props.setConfirmationMsg(false);
-    }
-    })
   };
   const handleClickOK = () => {
     dispatch(setControlPanelStatus(false));

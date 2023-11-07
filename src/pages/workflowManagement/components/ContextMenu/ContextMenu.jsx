@@ -230,7 +230,9 @@ const ContextMenu = (props) => {
 
         <ConfirmationDialogView
           confirmationMsg={deleteNodeConfirmation}
+          reactFlowInstance={props.reactFlowInstance}
           setConfirmationMsg={setDeleteNodeConfirmation}
+          displaySuccessSnackBar={props.displaySuccessSnackBar}
           messageId={workSpaceSliceInfo?.conformationPopUpState?.popupMessage}
           onConfirmation={deletNodeConfirmation}
           confirmationDialogClose={deleteNodeConfirmationClose}
@@ -241,6 +243,7 @@ const ContextMenu = (props) => {
           showCancelButton={
             workSpaceSliceInfo?.conformationPopUpState?.showCancelButton
           }
+          unlinkDependency={props.unlinkDependency}
         />
       </div>
     </>

@@ -422,5 +422,6 @@
   "DiscardChangesAndRefresh": "Discard Changes and Refresh",
   "Unlink_dependencies":"Continue,unlink dependencies",
   "RequestAccess": "Request Access",
-  "AccessDeniedText": "Access denied"
+  "AccessDeniedText": "Access denied",
+  "LAST_SAVED": "LAST SAVED "
 }

@@ -10,7 +10,7 @@ import TaskNode from "../workspaceNodes/taskNode/TaskNode";
 import AggIntNodes from "../workspaceNodes/AggIntNodes/AggIntNodes";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
 import { OPTIONCODES, workspaceStageType, projectStatus, taskNodeTypes, taskExecutionStatus } from "core/enums";
-import { UPDATE_WORKSPACE } from "core/services/dataService/workSpace/mutations";
+import { DELETE_NODE, UPDATE_WORKSPACE } from "core/services/dataService/workSpace/mutations";
 import {
     COPIEDNOTSAVED,
     ESCAPE,
@@ -121,9 +121,7 @@ const useWSCanvas = (props) => {
     const isPublishClicked = workSpaceSliceInfo.isPublished;
     const [selectedStudies, setSelectedStudies] = useState();
     const [newNodesFromResponse, setNewNodesFromResponse] = useState(false);
-    const nodeDeleted = useSelector((state) => state.workspaceStore.nodeDeleted); 
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
-    const savedWorkspace = useSelector((store) => store.workSpaceSaveInfo.savedWorkspace);
     const setWorkSpaceState = (state) => {
         dispatch(setWorkSpaceStatus(state));
     }
@@ -194,6 +192,7 @@ const useWSCanvas = (props) => {
     const [contextEvent, setContextEvent] = useState();
     const [isSelectedNode, setIsSelectedNode] = useState("");
     const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
+    const [deleteNode] = useMutation(DELETE_NODE);
 
     const initialClickedData = {
         isDrawerClicked: false,
@@ -223,18 +222,15 @@ const useWSCanvas = (props) => {
           workspace_id:
             currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
         },
-      }
-    );
-
-    useEffect(() => {
-        if(latestUpdatedWorkspaceTime && !updateTimeLoading && (workspaceUpdatedAt !== null && workspaceUpdatedAt !== undefined) && (latestUpdatedWorkspaceTime?.workspace[0]?.updated_at !== null && latestUpdatedWorkspaceTime?.workspace[0]?.updated_at !== undefined) && !onSaveDraftClick && !discardOnClick && !savedWorkspace){
-            if(latestUpdatedWorkspaceTime?.workspace[0]?.updated_at !== workspaceUpdatedAt && latestUpdatedWorkspaceTime?.workspace[0]?.updated_by !== workSpaceUsedBy?.user_id){
-                dispatch(setWorkSpaceChangesDoneBy({...latestUpdatedWorkspaceTime?.workspace[0]?.updated_by_user , lastupdated_at: latestUpdatedWorkspaceTime?.workspace[0]?.updated_at} ));
+        onSubscriptionData: (result) => {
+            if(result?.subscriptionData?.data?.workspace[0]?.updated_at !== workspaceUpdatedAt && result?.subscriptionData?.data?.workspace[0]?.updated_by !== workSpaceUsedBy?.user_id){
+                dispatch(setWorkSpaceChangesDoneBy({...result?.subscriptionData?.data?.workspace[0]?.updated_by_user , lastupdated_at: result?.subscriptionData?.data?.workspace[0]?.updated_at} ));
                 dispatch(setOutdatePopup(true));
                 dispatch(setOutdatedPopupStatus(true));
             }
         }
-    },[latestUpdatedWorkspaceTime?.workspace[0]?.updated_at,updateTimeLoading,onSaveDraftClick, discardOnClick]);
+      }
+    );
 
     //management functions start
     useEffect(() => {
@@ -400,7 +396,7 @@ const useWSCanvas = (props) => {
             urlProjectId && stage && studyId &&
                 getWorkspaceDetailsApi();
         }
-    }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies,nodeDeleted]);
+    }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies]);
     useEffect(() => {
         getProjectStatus({
             variables: {
@@ -824,7 +820,7 @@ const useWSCanvas = (props) => {
 
     const addTextNode = (event) => {
         event.preventDefault();
-        if (isDirty === true && !outdatedPopup) {
+        if (isDirty === true) {
             setConfirmationModalTrue();
         } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
             setConfirmationModalTrue();
@@ -867,9 +863,11 @@ const useWSCanvas = (props) => {
                     dispatch(addingNodeToWorkspace(newNode));
                     setNodeText("");
                     setFontSize("");
-                    setWorkSpaceState(false);
                     setnextNodeId(nextNodeId + 1);
                     setAddText(false);
+                    if(!outdatedPopup){
+                        setWorkSpaceState(false);
+                    }
                 }
                 
             }
@@ -889,7 +887,7 @@ const useWSCanvas = (props) => {
     };
 
     const handleOpenDrawer = () => {
-        if (isDirty === true && !outdatedPopup) {
+        if (isDirty === true) {
             setConfirmationModalTrue();
             setClicked((prevState) => ({
                 ...initialClickedData,
@@ -934,7 +932,7 @@ const useWSCanvas = (props) => {
     const openControlPanelClick = (event, node) => {
         event.stopPropagation();
         dispatch(setSelectedNodeDetails(node));
-        if (isDirty === true && isSelectedNode != node.id && !outdatedPopup) {
+        if (isDirty === true && isSelectedNode != node.id) {
             let nodeHighlightArray = reactFlowInstance
                 ?.getNodes()
                 ?.map((e) =>
@@ -1054,16 +1052,18 @@ const useWSCanvas = (props) => {
 
     const onNodeDrag = useCallback(
         (event, node) => {
-            if (isDirty === true) {
+              if (isDirty === true) {
                 setConfirmationDialog(true);
-            } else {
+              } else {
                 event.preventDefault();
-                setWorkSpaceState(false);
                 setOpenContext(false);
                 setAnchorEl(null);
                 handlePanelMovement();
-                checkOverlapping(node)
-            }
+                checkOverlapping(node);
+                if(!outdatedPopup){
+                    setWorkSpaceState(false);
+                }
+              }
         },
         [workSpaceSliceInfo.isControlPanelChangesSaved, reactFlowInstance, nodesBeforeDrag]
     );
@@ -1209,7 +1209,9 @@ const useWSCanvas = (props) => {
         if (!overlappingDetected) {
             reactFlowInstance.addNodes(newNode);
             dispatch(addingNodeToWorkspace(newNode));
-            setWorkSpaceState(false);
+            if(!outdatedPopup){
+                setWorkSpaceState(false);
+            }
         }
     };
 
@@ -1349,7 +1351,7 @@ const useWSCanvas = (props) => {
         }
 
         if (node.type === NODE_TASK) {
-            if (isDirty && !outdatedPopup) {
+            if (isDirty) {
                 setConfirmationModalTrue();
                 setClicked((prevState) => ({
                     ...initialClickedData,
@@ -1464,7 +1466,9 @@ const useWSCanvas = (props) => {
             dispatch(addingNodeToWorkspace(newNode));
             setShowPaneContext(false);
             setnextNodeId(nextNodeId + 1);
-            setWorkSpaceState(false);
+            if(!outdatedPopup){
+                setWorkSpaceState(false);
+            }
 
             //COPY EDGES FOR DATABINDING IF COPIED NODE HAVE BINDINGS AND EDGES
             const getAllEdges = reactFlowInstance?.getEdges();
@@ -1525,10 +1529,12 @@ const useWSCanvas = (props) => {
         if (!checkOverLapping) {
             reactFlowInstance.addNodes(newNode);
             dispatch(addingNodeToWorkspace(newNode));
-            setWorkSpaceState(false);
             setnextNodeId(nextNodeId + 1);
             setAddText(false);
             setTextNodeId(nodeId);
+            if(!outdatedPopup){
+                setWorkSpaceState(false);
+            }
         }
     };
 
@@ -1662,9 +1668,11 @@ const useWSCanvas = (props) => {
     const textNodeHandler = (e, data) => {
         if (
             !propsisProjectArchived &&
-            !(isPublished && studyShortName === STUDY_MCP)
+            !(isPublished && studyShortName === STUDY_MCP) 
         ) {
-            setWorkSpaceState(false);
+            if(!outdatedPopup){
+                setWorkSpaceState(false);
+            }
             var val = e.target.value.length;
             if (val < MAX_TEXT_LIMIT) {
                 setNodeText(e.target.value.trim());
@@ -1686,7 +1694,7 @@ const useWSCanvas = (props) => {
 
     // handle Save confirmation Dialog  and save the workspace details
     const handleSaveConfirmation = () => {
-        if (isDirty === true && !outdatedPopup) {
+        if (isDirty === true) {
             setConfirmationDialog(false);
             setPanel(false);
             unSelectAllNodes();
@@ -1903,7 +1911,7 @@ const useWSCanvas = (props) => {
      * function to set confirmation modal to true when click of drawer
      */
     const displayConfirmationPopup = () => {
-        if (isDirty === true && !outdatedPopup) {
+        if (isDirty === true) {
             setConfirmationDialog(true);
             setClicked((prevState) => ({
                 ...initialClickedData,
@@ -2125,7 +2133,7 @@ const useWSCanvas = (props) => {
 
     const openAggregatorPanel = (node) => {
         setOpenIntregtorDrawer(false);
-        if (isDirty === true && !outdatedPopup) {
+        if (isDirty === true) {
             setConfirmationModalTrue();
             setClicked((prevState) => ({
                 ...initialClickedData,
@@ -2227,6 +2235,34 @@ const useWSCanvas = (props) => {
         setWorkSpaceState(false);
     };
 
+    const unlinkDependency = () => {
+        deleteNode({
+            variables: {
+                workspaceid: currentWorkspaceId,
+                taskinstanceid: contextNode.id
+            }
+        }).then((res) => {
+            if (res?.data) {
+                let newEdges = res?.data.fn_delete_node_with_binding[0]?.workspace_jsonb.edges
+                let newNodeData = res?.data.fn_delete_node_with_binding[0]?.workspace_jsonb.nodes
+                const newData = newNodeData.map((element) => ({
+                    ...element,
+                    data: {
+                        ...element.data,
+                        textNodeHandler,
+                        setTaskNodeText,
+                        setTaskNodeId,
+                        setTaskNodeStatus,
+                        setSaveButton: setWorkSpaceState,
+                    },
+                }));
+                reactFlowInstance.setNodes(newData);
+                reactFlowInstance.setEdges(newEdges);
+                displaySuccessSnackBar(t("taskDeleted"));
+        }
+        })
+      };
+
     return {
         reactFlowWrapper,
         addTextNode,
@@ -2307,6 +2343,8 @@ const useWSCanvas = (props) => {
         onNodeDragStart,
         setNewNodesFromResponse,
         setTaskNodeStatus,
+        displaySuccessSnackBar,
+        unlinkDependency,
 
         //management exports
         propsisProjectArchived,

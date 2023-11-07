@@ -141,3 +141,17 @@ export const convertBindingValueToString = (resolvedValue) => {
     : resolvedValue?.toString()
   : EMPTY_VAL;
 }
+
+export const handleOutputValues = (input) => {
+  if (Array.isArray(input)){
+    if(input.some(Array.isArray)){
+      return convert2DArrayToString(input)
+    } else {
+      return input.toString();
+    }
+  }
+  else if (input === null)
+    return EMPTY_VAL;
+  else
+    return input;
+};

@@ -226,7 +226,7 @@ const WorkspaceHeaderView = (props) => {
       icon: <Delete semantic="sema4" />,
       disabled:
         workSpaceSliceInfo?.allVersions.length === 1 ||
-        workSpaceSliceInfo?.isCurrentVersionPublished,
+        workSpaceSliceInfo?.isCurrentVersionPublished || outdatedPopup,
       name: DELETE_VERSIONS,
     },
     {
@@ -278,8 +278,9 @@ const WorkspaceHeaderView = (props) => {
           </HvMultiButton>
         </div>
         {!props.isProjectArchived && (
-            outdatedPopup ? 
+            
             <div className={classes.workspaceSave}>
+              {outdatedPopup ? 
             <HvButton
                 id={"outdatedCanvas-Button"}
                 classes={{ startIcon: classes.outdatedPopupIcon, root: classes.outdatedPopupButton }}
@@ -291,14 +292,12 @@ const WorkspaceHeaderView = (props) => {
                 variant='ghost'
             >
               {t("Outdated_Canvas")}
-            </HvButton>
-          </div> : 
-          <div className={classes.workspaceSave}>
+            </HvButton> : 
             <HvButton
               id={"save-Button"}
               startIcon={<CompletedStep color={"atmo1"} />}
               disabled={
-                (props.saveButton && !saveDraftAggregator) || disableSaveWorkspace
+                (props.saveButton && !saveDraftAggregator)
               }
               onClick={() => { 
                 dispatch(setSavedWorkspace(true));
@@ -307,6 +306,7 @@ const WorkspaceHeaderView = (props) => {
             >
               {t("Save")}
             </HvButton>
+}
           </div>
         )}
         <HvDropdown
