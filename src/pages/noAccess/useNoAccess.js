@@ -12,6 +12,7 @@ import { handleLogout } from "core/services/authService/authService";
 
 const useNoAccess = () => {
     const { instance } = useMsal();
+    
 
     /**
      * Logout the application and navigate back to login page
@@ -21,7 +22,8 @@ const useNoAccess = () => {
     }
 
     const onHome =()=>{
-       window.open("https://hitachienergy.ssmcloud.net/ECM/workflowmanagement/requesthome")
+        const url =  process.env.REACT_APP_REQUEST_ACCESS;
+            window.location.href = url;
     }
 
     return { handleLogoutApp,onHome };
