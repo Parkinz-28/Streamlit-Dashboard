@@ -21,6 +21,7 @@ import {
   MMT_TASKID,
   FLOAT,
   MCT_TASKID,
+  OBJECT,
 } from "core/constants";
 import { createParametersForBinding } from "core/utilities/dataModelUtilities";
 import { INFINITY, SIPL, LIPL } from "core/constants";
@@ -380,15 +381,26 @@ const useDataBinding = (props) => {
                   return {
                     label:
                       selectedTaskDetails?.taskId === MCT_TASKID
-                        ? `${d.disp_name} (${convertBindingValueToString(d.value)} ${d.guiunit ? d.guiunit : ""})`
+                        ? `${d.disp_name} (${convertBindingValueToString(
+                            d.value
+                          )} ${d.guiunit ? d.guiunit : ""})`
                         : selectedTaskDetails?.taskId === MMT_TASKID
                         ? `${d.group_name.trim() + "-" + d.disp_name} (${
                             d.value?.toString().length > 0 ? d.value : EMPTY_VAL
                           } ${d.guiunit ? d.guiunit : ""})`
                         : `${d.disp_name} (${
-                            d.value?.toString().length > 0 ? d.value : EMPTY_VAL
+                            d.value?.toString().length > 0
+                              ? typeof d.value === OBJECT &&
+                                !Array.isArray(d.value)
+                                ? JSON.stringify(d.value)
+                                : d.value
+                              : EMPTY_VAL
                           } ${d.guiunit ? d.guiunit : ""})`,
-                    value: `${d.disp_name} (${convertBindingValueToString(d.value)} ${d.guiunit ? d.guiunit : ""})`,
+                    value: `${d.disp_name} (${
+                      typeof d.value === OBJECT && !Array.isArray(d.value)
+                        ? JSON.stringify(d.value)
+                        : convertBindingValueToString(d.value)
+                    } ${d.guiunit ? d.guiunit : ""})`,
                     value_type: d.value_type,
                     selected: false,
                     disabled: d.value_type !== FLOAT ? true : false,
