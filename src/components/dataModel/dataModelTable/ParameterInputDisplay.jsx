@@ -24,7 +24,8 @@ import {
   SIPL,
   DCOV,
   INTEGRATOR,
-  INPUT
+  INPUT,
+  ARCHIVED
 } from "core/constants";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
@@ -96,13 +97,14 @@ function ParameterInputDisplay(props) {
     availableNodesForBinding,
     inputMetaDataDetails,
     isPublished,
+    workspaceOutdated
   } = useParameterInputDisplay(props);
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
-  const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
-  const enableContextMenu = isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved || (isexcutionSuccessorFailed && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1])
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+  const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
+  const enableContextMenu = isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved || (isexcutionSuccessorFailed && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || outdatedPopup;
   const studyResourceGroupId = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
@@ -148,7 +150,7 @@ function ParameterInputDisplay(props) {
                     : styling.tableIconDisabledStyle
                     }`}
                   startIcon={<img alt="" src={ICONS.BLUEARRESTERTABLE} />}
-                  disabled={currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived}
+                  disabled={currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived || workspaceOutdated === ARCHIVED}
                   onClick={() => {
                     props?.groupKey === t("GENERAL_INPUTS")
                       ? handleArresterBtnClick(
@@ -168,7 +170,7 @@ function ParameterInputDisplay(props) {
                   className={`${isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ||
                     (parameterDetails?.value !== null &&
                       (parameterDetails?.value?.value_type === STRING ||
-                        !parameterDetails?.value?.isEnabled))
+                        !parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED ))
                     ? styling.opacityClass
                     : ""
                     }`}
@@ -177,7 +179,7 @@ function ParameterInputDisplay(props) {
                     isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ||
                     (parameterDetails?.value !== null &&
                       (parameterDetails?.value?.value_type === STRING ||
-                        !parameterDetails?.value?.isEnabled)) ||
+                        !parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED)) ||
                     (isexcutionSuccessorFailed && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1])
                   }
                   onClick={() => {
@@ -219,7 +221,7 @@ function ParameterInputDisplay(props) {
                   <HvInput
                     id={props.parameterKey + "-input1"}
                     autoComplete="new-password"
-                    disabled={ isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ? true : (parameterDetails?.isArresterTable || props?.groupKey === t("GENERAL_INPUTS")) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? false : !parameterDetails?.value?.isEnabled}
+                    disabled={ isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ? true : (parameterDetails?.isArresterTable || props?.groupKey === t("GENERAL_INPUTS")) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? false : !parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED}
                     value={hasBinding(parameterDetails) ? resolveAlias(parameterDetails?.value?.value,
                       inputMetaDataDetails?.aliases,
                       true) : tempText}
@@ -456,7 +458,7 @@ function ParameterInputDisplay(props) {
                   onClick={() => props.displayFormulaDialogWindow()}
                   disabled={
                     props.executionStatus === taskExecutionStatus.Calculating ||
-                    currentExecutingStatus
+                    currentExecutingStatus || outdatedPopup
                   }
                 ></HvButton>
               </HvTooltip>

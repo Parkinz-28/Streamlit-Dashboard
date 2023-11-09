@@ -91,7 +91,7 @@ const initialState = {
   setNavigationNode: {},
   setAggrigatorPannelState:null,
   selectedNodeId:"",
-  nodeDeleted:false,
+  nodeDeleted:false
 };
 
 PropTypes.checkPropTypes(

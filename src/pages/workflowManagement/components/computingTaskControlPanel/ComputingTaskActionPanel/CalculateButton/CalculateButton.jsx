@@ -18,7 +18,6 @@ import {
 } from "core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
-import { initiateCalculation } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 function CalculateButton(props) {
   const { t } = useTranslation();
@@ -114,8 +113,6 @@ function CalculateButton(props) {
     return message;
   };
 
-  const calculateButton = useSelector((store) => store.workSpaceSaveInfo.calculateButton);
-
   return (
     <>
       {!calculating && (
@@ -127,7 +124,6 @@ function CalculateButton(props) {
               startIcon={<Add />}
               aria-label={t("Add")}
               onClick={enableInputControlPanel}
-              disabled = {calculateButton}
             >
               {t("NewCalculation")}
             </HvButton>
@@ -145,7 +141,7 @@ function CalculateButton(props) {
                   ))) &&
                 ((executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) ||
                   executionStatus === taskExecutionStatus.Uninitialized ||
-                  executionStatus === taskExecutionStatus.NotSaved) || calculateButton ? true : false
+                  executionStatus === taskExecutionStatus.NotSaved) ? true : false
               }
             >
               {t("Calculate")}

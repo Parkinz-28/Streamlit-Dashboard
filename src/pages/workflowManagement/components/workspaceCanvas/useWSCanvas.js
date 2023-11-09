@@ -101,10 +101,11 @@ const useWSCanvas = (props) => {
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
+    const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
     const [selectedNode, setNode] = useState(null);
     const [studyFlag, setStudyFlag] = useState(false);
     const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
-    const propsisProjectArchived = currentProjectStatus === projectStatus.ARCHIVED; // TODO: update with currentProjectStatus === projectStatus.ARCHIVED
+    const propsisProjectArchived = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED ; // TODO: update with currentProjectStatus === projectStatus.ARCHIVED
     const [studyId, setStudyId] = useState(null);
     const [stage, setStage] = useState(projectStage);
     const [getWorkspaceData, { data: workspaceDetail, loading: workspaceloading, error: workspaceError }] = useMutation(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
@@ -387,6 +388,7 @@ const useWSCanvas = (props) => {
     const onDiscardChangesAndRefreshClick = () => {
         dispatch(setOutdatePopup(false));
         dispatch(setOutdatedPopupStatus(false));
+        dispatch(resetButtons());
         setWorkSpaceState(true);
         window.location.reload();
     }
