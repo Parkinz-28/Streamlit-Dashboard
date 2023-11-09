@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "assets/icons/icons.js";
-import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, COMPUTING } from "core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, COMPUTING, ARCHIVED } from "core/constants.js";
 import PredefinedTemplatesPopup from "components/predefinedTemplates/PredefinedTemplates";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
 import ExportCanvas from './dialog/ExportCanvas';
@@ -184,8 +184,6 @@ const WorkspaceHeaderView = (props) => {
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
-  const disableSaveWorkspace = useSelector((store) => store.workSpaceSaveInfo.disableSaveWorkspace);
-  const newVersion = useSelector((store) => store.workSpaceSaveInfo.newVersion);
   const dispatch = useDispatch();
   const VersionControlIcon = ({ Status, Label }) => {
     return (<div className={classes.versionDropDownRoot}>
@@ -198,7 +196,7 @@ const WorkspaceHeaderView = (props) => {
     (item) =>
       item?.data?.taskType === COMPUTING
   );
-
+  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const dropdownList = [
     {
@@ -226,7 +224,7 @@ const WorkspaceHeaderView = (props) => {
       icon: <Delete semantic="sema4" />,
       disabled:
         workSpaceSliceInfo?.allVersions.length === 1 ||
-        workSpaceSliceInfo?.isCurrentVersionPublished || outdatedPopup,
+        workSpaceSliceInfo?.isCurrentVersionPublished,
       name: DELETE_VERSIONS,
     },
     {
@@ -277,43 +275,43 @@ const WorkspaceHeaderView = (props) => {
             ))}
           </HvMultiButton>
         </div>
-        {!props.isProjectArchived && (
-            
-            <div className={classes.workspaceSave}>
-              {outdatedPopup ? 
-            <HvButton
-                id={"outdatedCanvas-Button"}
-                classes={{ startIcon: classes.outdatedPopupIcon, root: classes.outdatedPopupButton }}
-                startIcon={<img src={ICONS.INFORMATION} />}
-                onClick={() => {
-                  dispatch(setOutdatePopup(true));
-                  dispatch(setOutdatedPopupStatus(true));
-                }}
-                variant='ghost'
-            >
-              {t("Outdated_Canvas")}
-            </HvButton> : 
+        {!props.isProjectArchived && !outdatedPopup ? (
+
+          <div className={classes.workspaceSave}>
             <HvButton
               id={"save-Button"}
               startIcon={<CompletedStep color={"atmo1"} />}
               disabled={
                 (props.saveButton && !saveDraftAggregator)
               }
-              onClick={() => { 
+              onClick={() => {
                 dispatch(setSavedWorkspace(true));
                 props.handleSaveClick();
               }}
             >
               {t("Save")}
             </HvButton>
-}
           </div>
-        )}
+        ) : workspaceOutdated === ARCHIVED || outdatedPopup ?
+          (<div className={classes.workspaceSave}>
+            <HvButton
+              id={"outdatedCanvas-Button"}
+              classes={{ startIcon: classes.outdatedPopupIcon, root: classes.outdatedPopupButton }}
+              startIcon={<img src={ICONS.INFORMATION} />}
+              onClick={() => {
+                dispatch(setOutdatePopup(true));
+                dispatch(setOutdatedPopupStatus(true));
+              }}
+              variant='ghost'
+            >
+              {t("Outdated_Canvas")}
+            </HvButton>
+          </div>) : ""}
         <HvDropdown
           id="version"
           disabled={showTemplatePopup}
           className={
-            props.isProjectArchived
+            props.isProjectArchived && !outdatedPopup
               ? `${classes.workspaceSave} ${classes.versionDropRootList}`
               : classes.versionDropRootList
           }
@@ -341,7 +339,7 @@ const WorkspaceHeaderView = (props) => {
             <HvButton
               id="new-version-btn"
               startIcon={<Add />}
-              disabled={showTemplatePopup || newVersion}
+              disabled={showTemplatePopup}
               variant="secondaryGhost"
               onClick={handleVersionCreation}
             >

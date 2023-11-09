@@ -1,6 +1,6 @@
-import { FlashOffRounded } from "@mui/icons-material";
 import { createSlice } from "@reduxjs/toolkit";
 import { OUTDATED, CURRENT } from "core/constants";
+import { projectStatus } from "core/enums";
 
 const initialState = {
   projectIconClick: false,
@@ -41,17 +41,11 @@ const initialState = {
   outdatedPopup: false,
   outdatedPopupStatus: false,
   workspaceUpdatedAt: "",
-  savedWorkspace: false,
-  headerMenu:false,
-  calculateButton: false,
-  draft: false,
-  discardDraft: false,
-  publish: false,
-  minMaxButton : false,
   discardOnClick: false,
   onSaveDraftClick: false,
   workspaceUsedBy_UUID: {},
-  workspaceChangesDoneBy: {}
+  workspaceChangesDoneBy: {},
+  workspaceOutdated: ""
 };
 
 export const workspaceManagementSlice = createSlice({
@@ -187,20 +181,10 @@ export const workspaceManagementSlice = createSlice({
       state.savedWorkspace = action.payload;
     },
     disableAllButtonsInWorkSpace: (state,action) => {
-      state.isWorkSpaceSavedOrNot = true;
-      state.calculateButton = true;
-      state.draft = true;
-      state.discardDraft = true;
-      state.publish = true;
-      state.minMaxButton = true;
+      state.workspaceOutdated = projectStatus.ARCHIVED
     },
     resetButtons: (state,action) => {
-      state.isWorkSpaceSavedOrNot = true;
-      state.calculateButton = false;
-      state.draft = false;
-      state.discardDraft = false;
-      state.publish = false;
-      state.minMaxButton = false;
+      state.workspaceOutdated = ""
     },
     setonClickDiscardButton: (state,action) => {
       state.discardOnClick = action.payload;
