@@ -41,8 +41,7 @@ const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
     "& .HvDialog-paper": {
       width: "100%",
-      minHeight: "72%",
-      maxHeight: "95%",
+      maxHeight: "98%",
       minWidth: "50%",
       borderRadius: 4,
     },
@@ -56,8 +55,6 @@ const useStyles = makeStyles((theme) => ({
   },
   stationSettings: {
     padding:"0px 15px 0px 15px",
-    minHeight: 130,
-    maxHeight: 160
   },
   tagText: {
     margin: "0 0 0 15px",
@@ -68,6 +65,7 @@ const useStyles = makeStyles((theme) => ({
   },
   projectLabelIcon: {
     paddingLeft: 10,
+    paddingBottom: 8,
   },
   addButton: {
     padding: "5px 0 0 14px",
@@ -121,9 +119,24 @@ const useStyles = makeStyles((theme) => ({
     width: "260px !important",
   },   
   contentScrollStyle: {
-    height: "calc (100% - 50vh)",
+    "@media (min-height: 600px)":{
+      maxHeight: "calc(370px - ((550px - 100vh) / 2))",
+    },
+    "@media (min-height: 700px)":{
+      maxHeight: 450,
+    },
+    "@media (max-height: 599px)":{
+      maxHeight: "calc(380px - ((650px - 100vh) / 2))",
+    },
+    "@media (max-height: 502px)":{
+      maxHeight: "calc(380px - ((750px - 100vh) / 2))",
+    },
+    "@media (max-height: 399px)":{
+      maxHeight: "calc(330px - ((850px - 100vh) / 2))",
+    },
     overflowY: "auto",
     overflowX: "hidden",
+    padding: 0,
   },
   errorStyle: {
     marginLeft: "10px",
@@ -209,10 +222,12 @@ function CreateNewProject(props) {
   const { t } = useTranslation();
   const styling = useStyles();
   const appStyles = defaultAppStyles();
-  const element = document.getElementById("lastStation");
-
+  
   useEffect(()=>{
-    element?.scrollIntoView();
+    const id = "stationName"+(stations?.length-1);
+    const element = document.getElementById(id);
+    if(stations?.length > 1)
+      element?.scrollIntoView();
   },[stations])
   
   let studiesData = studyData?.map((study, index) => {
@@ -391,7 +406,7 @@ function CreateNewProject(props) {
             {t("CreateProjectInstruction")}
           </HvDialogContent>
           <div className={styling.dialogHeaderBorder}></div>
-          <div className={styling.contentScrollStyle}>
+          <HvDialogContent className={styling.contentScrollStyle}>
             <div className={styling.nameInputs}>
               <HvGrid container spacing={2}>
                 <HvGrid
@@ -527,11 +542,8 @@ function CreateNewProject(props) {
             </HvDialogTitle>
             <HvDialogContent className={styling.stationSettings}>
               {displayStation()}
-              <div id="lastStation"/>
-              
             </HvDialogContent>
-          </div>
-          <HvButton
+            <HvButton
               id="AddStation"
               category="ghost"
               startIcon={<Add />}
@@ -550,6 +562,7 @@ function CreateNewProject(props) {
             ) : (
               ""
             )}
+          </HvDialogContent>
           <HvDialogActions>
             <HvButton id="cancel" category="ghost" onClick={handleCancelDialog}>
               {t("Cancel")}
