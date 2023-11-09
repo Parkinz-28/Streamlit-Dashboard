@@ -317,6 +317,7 @@ export const SQRT_KEYWORD = "sqrt";
 export const ARRESTER_ASYMMETRICAL = "ASYMMETRICAL";
 export const ARRESTER_SYMMETRICAL = "SYMMETRICAL";
 export const CONFIG_TYPE = "ConfigType";
+export const CONFIGURATION = "Configuration";
 export const ENTER_EXPRESSION_NAME = "Enter Expression Name";
 export const AC_DC_ARRESTOR_GROUP_IDS = [5, 6];
 export const OTHER_EQUIPMENTS_PH_PH_GROUP_IDS = [7, 8];
