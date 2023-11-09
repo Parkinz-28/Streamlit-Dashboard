@@ -30,10 +30,12 @@ const useStyles = makeStyles((theme) => ({
     justifyContent: "space-between",
     marginBottom: "16px",
     alignItems: 'center',
+    height: 32
   },
   headerContent: {
     display: "flex",
     alignItems: "center",
+    height: 32
   },
   listPostion: {
     "& .HvListItem-gutters": {
@@ -128,13 +130,11 @@ const useStyles = makeStyles((theme) => ({
   },
   iconStyle: {
     marginRight: "8px",
-    width: "34px",
     paddingTop: "8px",
     marginLeft: 4
   },
   iconStyleHeader:{
-    width: "34px",
-    paddingTop: "8px",
+    height: 32
   },
   descriptionStyle: {
     overflow: "hidden",
@@ -238,8 +238,8 @@ const WorkspaceDrawer = (props) => {
           <>
             <div className={classes.headerStyle}>
               <div className={classes.headerContent}>
-                <div>
-                <img alt='' src={ICONS.COMPUTINGTASK} className={classes.iconStyleHeader} />
+                <div className={classes.iconStyleHeader} >
+                <img alt='' src={ICONS.COMPUTINGTASK} />
                 </div>
                 <HvTypography variant="xxsTitle" className={classes.headingStyle}>
                   {t("TaskDrawer")}
