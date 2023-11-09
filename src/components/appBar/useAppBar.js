@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 
 import ROUTECONTANT from "core/routeConstants";
 import { handleLogout } from "core/services/authService/authService";
-import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "core/services/dataService/workSpace/queries";
 import { EVENTS, SESSION_EXPIRY_DURATION } from "core/constants";
 import { workspaceStageType } from "core/enums";
@@ -81,6 +81,7 @@ const useAppBar = () => {
       dispatch(setAllVersions([]));
       dispatch(setOutdatePopup(false));
       dispatch(setOutdatedPopupStatus(false));
+      dispatch(resetButtons());
     }
     document.title = t('Gridstar');
   };

@@ -201,14 +201,14 @@ const PredefinedTemplatesPopup = (props) => {
       position: "absolute",
       paddingLeft: "4px",
       width: "50px",
-      right: "7px",
+      right: "8px",
       backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`
     },
     publicFlag: {
       position: "absolute",
       paddingLeft: "4px",
       width: "50px",
-      right: "7px",
+      right: "8px",
       backgroundColor: `${theme.hv.palette.semantic.sema7}`
     },
     closeButton:{

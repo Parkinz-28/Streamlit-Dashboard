@@ -164,10 +164,12 @@ const useStyles = makeStyles((theme) => ({
       },
     },
     dropdownArresterStyle: {
+      maxWidth:150,
       position: "relative",
       top: "0.5rem",
       marginLeft: "auto",
-      right: "34px",
+      paddingRight: "34px",
+      textAlign: "right",
     },
     accordionContainerAggInt: {
       backgroundColor: `${theme.hv.palette.atmosphere.atmo6}`,
