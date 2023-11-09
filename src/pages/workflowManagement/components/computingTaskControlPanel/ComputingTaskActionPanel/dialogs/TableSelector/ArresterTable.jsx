@@ -23,8 +23,8 @@ const useStyles = makeStyles((theme) => ({
   editButton: {
     border: `1px solid ${theme.hv.palette.accent.acce1}`,
     position: "absolute",
-    top: 17,
-    left: 17,
+    top: 16,
+    left: 15,
     "&:hover": {
       border: `1px solid ${theme.hv.palette.accent.acce1}`,
     },
@@ -59,17 +59,19 @@ const useStyles = makeStyles((theme) => ({
   dialogTitle: {
     padding: "16px 16px",
     borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
-    "&.HvDialogTitle-textWithIcon":{
+    "& .HvDialogTitle-textWithIcon":{
       marginLeft: 4,
     }
   },
   dialogAction: {
     position: "relative",
     padding: 16,  
+    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
   },
   dialogContent: {
     width: "auto",
-    padding: "0px 16px 5px 20px"
+    padding: "0px 16px 0px 16px",
+    marginTop: 16
   },
   inputStyle: {
     marginTop: 10,
@@ -94,6 +96,10 @@ const useStyles = makeStyles((theme) => ({
       },
     },
   },
+  buttonStyle:{
+    marginLeft: '8px !important',
+    padding: '7px 16px'
+  }
 }));
 const ArresterTable = (props) => {
   const styling = useStyles();
@@ -176,7 +182,7 @@ const ArresterTable = (props) => {
               {t("Edit")}
             </HvButton>
           )}
-          <HvButton id="cancel-btn-arrester" category="ghost" onClick={() => onCloseClick()} disabled={isLoading}>
+          <HvButton className={styling.buttonStyle} id="cancel-btn-arrester" category="ghost" onClick={() => onCloseClick()} disabled={isLoading}>
             Cancel
           </HvButton>
           {!toggleTableArresterWindow ? (
@@ -192,7 +198,7 @@ const ArresterTable = (props) => {
               {t("GenerateTable")}
             </HvButton>
           ) : (
-            <HvButton id="insert-value-btn" disabled={insertValueToggle || props.isProjectArchived || selectedArresterTableRecord === null}
+            <HvButton className={styling.buttonStyle} id="insert-value-btn" disabled={insertValueToggle || props.isProjectArchived || selectedArresterTableRecord === null}
               onClick={() => onInsertValuesClick()}>
               {t("InsertValues")}
             </HvButton>

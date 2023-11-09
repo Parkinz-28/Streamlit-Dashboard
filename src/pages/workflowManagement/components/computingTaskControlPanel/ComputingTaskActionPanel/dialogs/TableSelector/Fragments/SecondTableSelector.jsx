@@ -37,11 +37,10 @@ const useStyles = makeStyles((theme) => ({
   firstLayout: {
     display: "flex",
     flexDirection: "row",
-    height: 69,
+    height: "auto",
     border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     borderRadius: 4,
     boxSizing: "border-box",
-    marginTop: 8,
     justifyContent: "flex-start",
     flexWrap: "wrap",
     padding: 8,
@@ -79,17 +78,16 @@ const useStyles = makeStyles((theme) => ({
     padding: 0,
     width: 225,
     height: 53,
+    marginRight: 8,
+    borderRadius: 2,
     color: `${theme.hv.palette.accent.acce1}`,
-    "& .HvBaseInput-inputRootFocused": {
-      boxShadow: "none",
-    },
     "& .HvBaseInput-inputBorderContainer": {
       display: "none",
       backgroundColor: "none",
     },
     "&.HvBaseInput-inputRoot":{
       width: 'auto',
-      marginRight: 8
+      marginRight: 8,
     }
   },
   input: {
@@ -99,11 +97,11 @@ const useStyles = makeStyles((theme) => ({
     padding: "0px 5px 0px 0px",
     width: 'auto',
     height: 32,
+    borderRadius: 2,
     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     textAlign: "right",
-    "&.HvBaseInput-input":{
       marginLeft: 0,
-    }
+      marginRight: 0
   },
   dropDown: {
     display: "flex",
@@ -157,7 +155,7 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   bodyTableCell: {
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     lineHeight: 0,
     padding: 0,
     textAlign: "right",
@@ -169,7 +167,7 @@ const useStyles = makeStyles((theme) => ({
   currentSharingButtonStyles: {
     position: "relative",
     top: 12,
-    left: 20,
+    marginBottom: 17,
     border: `1px solid ${theme.hv.palette.accent.acce1}`,
     "&:hover": {
       border: `1px solid ${theme.hv.palette.accent.acce1}`,
@@ -248,7 +246,7 @@ const useStyles = makeStyles((theme) => ({
       top: 7,
     },
   },
-  loaderStyle:{
+  loaderStyle: {
     height: '200px',
     alignItems: 'center',
     display: 'flex',
@@ -259,24 +257,31 @@ const useStyles = makeStyles((theme) => ({
     padding: "0px 5px",
   },
   tablePaginationRoot: {
-    marginTop: 8,
+    marginTop: 0,
     marginBottom: 16,
   "&.HvPagination-root .HvPagination-pageSizeInputRoot":{
     border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+    height: 35
+  },
+  "& .HvPagination-pageNavigator":{
+    height: 35
+  },
+  "& .HvPagination-pageInfo":{
+    height: 35
   }
   },
-  inputroot:{
+  inputroot: {
     "&.HvBaseInput-inputRoot":{
       width: 'auto'
     }
   },
-  pagiRoot:{
+  pagiRoot: {
     "& .HvBaseInput-root":{
     "& .HvBaseInput-inputBorderContainer":{
       display: "none"
     }}
   }, 
-  readonlyInput:{
+  readonlyInput: {
     border: 'none',
     display: "flex",
     flexDirection: "row",
@@ -287,22 +292,30 @@ const useStyles = makeStyles((theme) => ({
     "&.HvBaseInput-input":{
       marginLeft: 0,
       width: "50%"
-    }
+    },
   },
-  readonlyInputStyle:{
-    width: '10%',
+  readonlyInputStyle: {
+    width: '11%',
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
-    "& .HvBaseInput-input":{
-      marginRight: 0,
+      marginRight: 8,
+    "& .HvBaseInput-inputRoot": {
+      boxShadow: 'none'
     }
   },
-  readonly:{
+  readonly: {
     width: '100%'
   },
-  displayName:{
+  displayName: {
     fontWeight: 600,
+  },
+  tableContainer: {
+    maxHeight: 360,
+    paddingBottom: 8,
+  },
+  tableBorder:{
+    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
   }
 }));
 const SecondTableSelector = (props) => {
@@ -621,8 +634,8 @@ const SecondTableSelector = (props) => {
       <>
       {!insertValueToggle && Object.keys(generateArresterData).length > 0 ? (
         <>
-          <HvTableContainer style={{ maxHeight: 360 }}>
-            <HvTable {...getTableProps()}>
+          <HvTableContainer className={classes.tableContainer}>
+            <HvTable {...getTableProps()} className={classes.tableBorder}>
               <HvTableHead {...getTableHeadProps()}>
                 {headerGroups.map((headerGroup) => (
                   <HvTableRow className={classes.rootHeaderTableRow} {...headerGroup.getHeaderGroupProps()}>
