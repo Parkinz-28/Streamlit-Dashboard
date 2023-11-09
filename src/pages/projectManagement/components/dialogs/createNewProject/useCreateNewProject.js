@@ -18,6 +18,7 @@ import {
   SHORT_NAME_SCHEMA,
   ENTER,
   ACTIVE,
+  PROJECT_UNIQUENESS_CHECK
 } from "core/constants";
 import { GET_COUNTRIES } from "core/services/dataService/shared/queries";
 import { GET_ALL_PROJECTS } from "core/services/dataService/projects/queries";
@@ -425,14 +426,12 @@ const useCreateNewProject = (props) => {
       (res) => {
         props.handleCreateProjectDialog(false, true);
         props.allProjectsRefetch();
-      },
-      (err) => {
+      }).catch(error => {
         const displayErrorMessage = isNewProject
-          ? t("CreateProjectFailedMessage")
+          ? error?.message?.includes(PROJECT_UNIQUENESS_CHECK) ?  t("CreateProjectDuplicateMessage") : t("CreateProjectFailedMessage")
           : t("EditProjectFailedMessage");
         displayErrorSnackBar(displayErrorMessage)
-      }
-    );
+      });
   };
   /**
    * Function to close the popup on cancel button.

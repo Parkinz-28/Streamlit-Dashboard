@@ -220,6 +220,7 @@ const MinMaxDialogView = (props) => {
           className={styling.accordionHeader}
           classes={{ root: styling.accordionRoot }}
           defaultExpanded
+          onClick={handleCloseDropDown}
         >
           <AccordionSummary
             expandIcon={<Down />}
@@ -266,6 +267,7 @@ const MinMaxDialogView = (props) => {
           id="min-max-title"
           className={styling.dialogTitle}
           customIcon={<img alt='' src={ICONS.BINDTITLE} />}
+          onClick={handleCloseDropDown}
         >
           {t("SelectParameters")}
         </HvDialogTitle>
@@ -276,7 +278,7 @@ const MinMaxDialogView = (props) => {
         >
           <HvDialogContent className={styling.contentBox}>
             <HvGrid container spacing={1} className={styling.dropDown}>
-              <HvGrid item xs={4} className={styling.dropDownContainer}>
+              <HvGrid item xs={4} className={styling.dropDownContainer} onClick={handleCloseDropDown}>
                 <HvTypography
                   variant={"xxsTitle"}
                   className={styling.dialogSubTitle}
@@ -318,7 +320,6 @@ const MinMaxDialogView = (props) => {
                         id="SubTask-Selection"
                         label={t("Tasks")}
                         onFocus={handleOpenDropDown}
-                        onBlur={handleCloseDropDown}
                         onDelete={(e, value) => {
                           handleSubTaskChange(value.label);
                         }}
@@ -369,6 +370,7 @@ const MinMaxDialogView = (props) => {
             <HvTypography
               variant={"xxsTitle"}
               className={styling.dialogTitlePara}
+              onClick={handleCloseDropDown}
             >
               {t("Parameters")}
             </HvTypography>
@@ -399,7 +401,7 @@ const MinMaxDialogView = (props) => {
               </div>
             )}
           </HvDialogContent>
-          <HvDialogActions>
+          <HvDialogActions onClick={handleCloseDropDown}>
             <HvButton id="cancel" category="ghost" onClick={onMinMaxCloseClick}>
               {t("Cancel")}
             </HvButton>

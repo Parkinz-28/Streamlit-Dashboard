@@ -109,15 +109,15 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: "column",
     alignItems: "flex-start",
     padding: 0,
-    width: 'auto',
+    width: 225,
     height: 53,
-    "& .HvBaseDropdown-selection": {
-      height: 32,
-    },
-    "& .HvBaseDropdown-headerReadOnly": {
+    "& .HvBaseInput-inputRoot":{
       border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     },
-    "& .HvBaseDropdown-headerDisabled":{
+    "& .HvBaseInput-inputBorderContainer": {
+      width: 'unset',
+    },
+    "& .HvBaseInput-inputRootDisabled":{
       background:'none'
     },
     "&.HvBaseDropdown-anchor":{
@@ -578,18 +578,12 @@ const SecondTableSelector = (props) => {
                   )}
                 </>
               ) : (
-                <HvDropdown
+                <HvInput
                   id="second-table"
                   classes={{ label: `${classes.label}` }}
                   className={classes.dropDown}
                   label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
                   value={e[e?.groupKey]?.value}
-                  values={e[e?.groupKey]?.options?.map((option) => {
-                    return {
-                      label: option,
-                      selected: option === e[e?.groupKey]?.value,
-                    };
-                  })}
                   disabled={true}
                   singleSelectionToggle={false}
                   onChange={(event) => {
@@ -598,7 +592,7 @@ const SecondTableSelector = (props) => {
                     updateValueForCurrentSharingParam(key, value, key);
                   }}
                   readOnly={props.isProjectArchived}
-                ></HvDropdown>
+                ></HvInput>
               )}
             </div>
           );
