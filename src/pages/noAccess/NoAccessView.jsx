@@ -109,7 +109,7 @@ function NoAccessView() {
                 {t('AccessDeniedText')}
               </HvTypography>
               <div id="RequestAccessMain" className={style.accessButton}>
-                <HvButton onClick={onHome}>
+                <HvButton id="RequestBtn" onClick={onHome}>
                   <span id="RequestAccess">{t("RequestAccess")}</span>
                 </HvButton>
               </div>
