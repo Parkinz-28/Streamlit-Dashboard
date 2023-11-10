@@ -66,6 +66,9 @@ const useStyles = makeStyles((theme) => ({
   banContanerStyle:{
     paddingBottom: 30,
     paddingLeft:50,
+  },
+  RequestBtn:{
+    padding: "7px 16px"
   }
 }));
 
@@ -109,7 +112,7 @@ function NoAccessView() {
                 {t('AccessDeniedText')}
               </HvTypography>
               <div id="RequestAccessMain" className={style.accessButton}>
-                <HvButton id="RequestBtn" onClick={onHome}>
+                <HvButton id="RequestBtn" className={style.RequestBtn} onClick={onHome}>
                   <span id="RequestAccess">{t("RequestAccess")}</span>
                 </HvButton>
               </div>
