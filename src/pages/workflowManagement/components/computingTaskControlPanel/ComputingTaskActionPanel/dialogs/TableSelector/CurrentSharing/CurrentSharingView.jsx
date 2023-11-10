@@ -37,27 +37,30 @@ const useStyles = makeStyles((theme) => ({
     "&.HvDialogTitle-root":{
       padding: 16
     },
-   
+   "& .HvTypography-xxsTitle":{
+    paddingTop: 4,
+    paddingBottom: 4
+   }
   },
   contentStyle: {
     height: 401,
-    marginBottom: 5,
     "&.HvDialogContent-root":{
-      padding: "16px 16px 0px 16px"
+      padding: "0px 16px 0px 16px",
+      marginTop: 16
     }
   },
   actionStyle: {
-    height: 75,
+    height: 64,
     "&.HvDialogActions-root": {
-      borderTop: `3px solid${theme.hv.palette.atmosphere.atmo4}`,
+      borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
       padding: 16,
-      marginTop: 16
+      marginTop: 16,
     },
   },
   actionStyleDisplay: {
-    height: 75,
+    height: 64,
     "&.HvDialogActions-root": {
-      borderTop: `3px solid${theme.hv.palette.atmosphere.atmo4}`,
+      borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
       padding: 16,
     },
   },
@@ -66,7 +69,7 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: "column",
     alignItems: "stretch",
     width: "100%",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
   },
   flexContainerdiv: {
     display: "flex",
@@ -74,7 +77,8 @@ const useStyles = makeStyles((theme) => ({
   },
   cellContent: {
     display: "flex",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     fontSize: "13px",
     textAlign: "center",
     alignItems: "center",
@@ -98,7 +102,7 @@ const useStyles = makeStyles((theme) => ({
     paddingBottom: 4
   },
   dialogBorder: {
-    borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
     padding: 0,
     marginTop: 16,
   },

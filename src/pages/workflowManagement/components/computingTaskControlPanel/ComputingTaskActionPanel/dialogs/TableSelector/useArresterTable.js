@@ -26,7 +26,7 @@ import { getArresterData } from "core/services/executionService/ArresterUtils";
 import { getToken } from "core/services/authService/authService";
 import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
 import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
-import { GENERAL_INPUTS, ALIASES, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END} from "core/constants.js";
+import { GENERAL_INPUTS, ALIASES, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, SYMMETRICAL, ASYMMETRICAL} from "core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -98,6 +98,9 @@ const useArresterTable = (props) => {
   let errorParamKey = [];
   const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID;
   var parameters = processObjectToArray(arrestInputJSON);
+  const isSymmetrical = selectedTaskNodeDetails?.data?.taskName?.toString().includes(SYMMETRICAL);
+  const isAsymmetrical = selectedTaskNodeDetails?.data?.taskName?.toString().includes(ASYMMETRICAL);
+  const isEArrester = selectedTaskNodeDetails?.data?.taskName?.toString().startsWith('E');
   //This function is to check validation of each parameter in the First Table Arrester
   const checkValidationRules = (item, index) => {
     let errors = getValidationRuleErrors(item);
@@ -439,7 +442,10 @@ const useArresterTable = (props) => {
     isMMTNode,
     tempInputMetaData,
     validationCheckCurrentParams,
-    availableNodesForBinding
+    availableNodesForBinding,
+    isAsymmetrical,
+    isSymmetrical,
+    isEArrester,
   };
 };
 export default useArresterTable;

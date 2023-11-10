@@ -5,7 +5,6 @@ import { Save } from "@hitachivantara/uikit-react-icons";
 
 import useSaveDraft from "./useSaveDraft";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
-import { useSelector } from 'react-redux';
 
 const SaveDraftView = (props) => {
   const { t } = useTranslation();
@@ -16,7 +15,7 @@ const SaveDraftView = (props) => {
     setConfirmationDialog,
     selectedTaskNodeDetails
   } = useSaveDraft(props);
-  const draft = useSelector((store) => store.workSpaceSaveInfo.draft);
+
   return (
     <>
       <HvButton
@@ -25,7 +24,7 @@ const SaveDraftView = (props) => {
         startIcon={<Save />}
         aria-label="Save"
         onClick={handleSaveDraftClick}
-        disabled={!selectedTaskNodeDetails?.Input?.IsInputDirty || draft}
+        disabled={!selectedTaskNodeDetails?.Input?.IsInputDirty}
       >
         {t("SaveDraft")}
       </HvButton>

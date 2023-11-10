@@ -23,7 +23,8 @@ import {
   CCOV,
   DISABLED_ARRESTORS,
   EMPTY_VAL,
-  DCOV
+  DCOV,
+  CONFIGURATION
 } from "core/constants";
 import { ICONS } from "assets/icons/icons";
 import { defaultAppStyles } from "core/themes/defaultAppStyles";
@@ -202,7 +203,8 @@ const FirstTableSelector = (props) => {
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog, nodes, taskId, workSpaceId, selectedTaskNodeDetails, isMMTNode, tempInputMetaData, availableNodesForBinding } = useArresterTable(props);
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog, nodes, taskId, workSpaceId, selectedTaskNodeDetails, isMMTNode, tempInputMetaData, availableNodesForBinding,
+    isAsymmetrical, isSymmetrical, isEArrester } = useArresterTable(props);
   return (
     <div className={styling.displayFirstTable}>
       {parameters && parameters?.map((item, index) => (
@@ -226,7 +228,48 @@ const FirstTableSelector = (props) => {
                     : false
                 }
               >
-                {item?.[item.groupKey] && !item.value && (
+                {item?.[item.groupKey] && !item.value && (item?.displayName === CONFIGURATION && (isAsymmetrical || isSymmetrical || isEArrester)) ? (
+                <div className={styling.valueWithoutUnitStyle}>
+                  <HvInput
+                    type="text"
+                    className={styling.inputStyle}
+                    value={item?.[item.groupKey]?.value}
+                    disableClear={true}
+                    readOnly={props.isProjectArchived || item.groupKey === CONFIG_TYPE}
+                  ></HvInput>
+                </div>
+                ): item?.[item.groupKey] && !item.value && ((isAsymmetrical || isSymmetrical)) ? (
+                  <HvDropdown
+                    className={styling.singleDropDownStyle}
+                    singleSelectionToggle={false}
+                    value={item?.[item.groupKey]?.value}
+                    values={
+                      item?.[item.groupKey]?.options?.map((option) => {
+                        return {
+                          label: item?.guiunit
+                            ? option + " " + item?.guiunit?.value
+                            : option,
+                          selected: option === item?.[item.groupKey]?.value,
+                          value: option,
+                        };
+                      })
+                    }
+                    readOnly={props.isProjectArchived || (item.groupKey === CONFIG_TYPE &&
+                      SYMMETRICAL_ASYMMETRICAL_ARRESTER.includes(props?.taskID)) ? true : false}
+                    onChange={(e) => {
+                      const value = e?.value;
+                      updateValuetoJSON(
+                        item?.groupKey,
+                        value,
+                        item?.groupKey,
+                        index
+                      );
+                      dispatch(setIsDirtyArresterTable(true));
+                    }}
+                    hasTooltips={true}
+                  />
+                ):
+                item?.[item.groupKey] && !item.value && (
                   <HvDropdown
                     className={styling.singleDropDownStyle}
                     singleSelectionToggle={false}

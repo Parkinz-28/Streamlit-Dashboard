@@ -12,7 +12,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 
 import { taskExecutionStatus } from "core/enums";
-import { OUTPUT, COMPLEX, OBJECT, EMPTY_VAL } from "core/constants";
+import { OUTPUT, COMPLEX, OBJECT, EMPTY_VAL, ARCHIVED } from "core/constants";
 import { getParsedValues } from "core/utilities/dataModelUtilities";
 import { updateControlPanelValues } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -65,6 +65,7 @@ const EditTextModelPopUp = (props) => {
     (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
   );
 
+  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const isReadOnly =
     nodeStatus === taskExecutionStatus.Success ||
     nodeStatus === taskExecutionStatus.Failed ||
@@ -73,7 +74,7 @@ const EditTextModelPopUp = (props) => {
     nodeStatus === taskExecutionStatus.Calculating ||
     props.type === OUTPUT ||
     props?.isVectorGenerated ||
-    !props.isEnabled
+    !props.isEnabled || workspaceOutdated === ARCHIVED
 
   let aliaseData = null;
   if(props?.parameterDetails?.value?.isBinding){
