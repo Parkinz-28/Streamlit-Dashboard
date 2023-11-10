@@ -445,7 +445,9 @@ export const modelKeys = {
   Errors: "errors",
   isBinding: "isBinding",
   TolPctMin: "tolPctMin",
-  TolPctMax: "tolPctMax"
+  TolPctMax: "tolPctMax",
+  rules: "rules",
+  useMultipleParameters: "useMultipleParameters"
 };
 export const CORDCURRENTSIPL = "CordCurrentSIPL";
 export const COLUMNSIPL = "columnsSIPL";
