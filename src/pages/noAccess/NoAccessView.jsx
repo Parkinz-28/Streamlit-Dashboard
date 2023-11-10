@@ -87,7 +87,7 @@ function NoAccessView() {
               src={ICONS.FRONTPAGE}
               className={style.imageSpecs}
             />
-           <div id="frameGrid" className={style.frameGridStyle}>
+           <div id="frameGridMain" className={style.frameGridStyle}>
            <img
                 id="frameGrid"
                 src={ICONS.FRAMEGRIDLOGO}
@@ -102,15 +102,15 @@ function NoAccessView() {
                 id="logoBan"
                 src={ICONS.BAN}
               />
-              <HvTypography className={style.erroMsgStyle}>
+              <HvTypography id="ERROR401" className={style.erroMsgStyle}>
                 {t('ERROR401')}
               </HvTypography>
-              <HvTypography className={style.accesStyle}>
+              <HvTypography id="AccessDeniedText" className={style.accesStyle}>
                 {t('AccessDeniedText')}
               </HvTypography>
-              <div className={style.accessButton}>
+              <div id="RequestAccessMain" className={style.accessButton}>
                 <HvButton onClick={onHome}>
-                  <span>{t("RequestAccess")}</span>
+                  <span id="RequestAccess">{t("RequestAccess")}</span>
                 </HvButton>
               </div>
             </div>
