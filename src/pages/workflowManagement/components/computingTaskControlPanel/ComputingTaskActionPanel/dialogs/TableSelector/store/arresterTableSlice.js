@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { ERRORS, STRING } from "core/constants";
+import { ERRORS, modelKeys, STRING } from "core/constants";
 import { taskExecutionStatus } from "core/enums";
+import jsonLogic from "json-logic-js-enhanced";
 
 const initialState = {
   controlPanelData: null,
@@ -29,6 +30,30 @@ export const arresterTableSlice = createSlice({
     updateArresterInputValue: (state, action) => {
       const { key, inputvalue, itemKey } = action.payload;
       state.controlPanelData.input.general_inputs[key][itemKey].value = inputvalue;
+      if (
+        modelKeys.rules in
+          state.controlPanelData.input.general_inputs[key][itemKey]
+      ) {
+        state.controlPanelData.input.general_inputs[key][
+          itemKey
+        ]?.rules?.forEach((rule) => {
+          let result = jsonLogic.apply(
+            rule?.condition,
+            state.controlPanelData.input
+          );
+          rule.target.map((item) => {
+            const [
+              updatingGroupKey,
+              updatingParameterKey,
+              updatingValueKey,
+              updatedKey,
+            ] = item.split(".");
+            state.controlPanelData.input[updatingGroupKey][
+              updatingParameterKey
+            ][updatingValueKey][updatedKey] = result;
+          });
+        });
+      }
     },
     setGenerateArresterData: (state, action) => {
       state.generateArresterData = action.payload;

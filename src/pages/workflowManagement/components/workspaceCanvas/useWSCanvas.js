@@ -1056,6 +1056,7 @@ const useWSCanvas = (props) => {
         (event, node) => {
               if (isDirty === true) {
                 setConfirmationDialog(true);
+                setWorkSpaceState(false)
               } else {
                 event.preventDefault();
                 setOpenContext(false);
