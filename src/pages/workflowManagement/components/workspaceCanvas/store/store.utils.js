@@ -339,7 +339,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) 
 }
 
 export const isSame=(object1, object2)=>{
-    return object1 === object2;
+    return String(object1) === String(object2);
 }
 
 /**
