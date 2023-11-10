@@ -424,5 +424,7 @@
   "Unlink_dependencies":"Continue,unlink dependencies",
   "RequestAccess": "Request Access",
   "AccessDeniedText": "Access denied",
-  "LAST_SAVED": "LAST SAVED "
+  "LAST_SAVED": "LAST SAVED ",
+  "INPUT": "Input",
+  "OUTPUT": "Output"
 }
