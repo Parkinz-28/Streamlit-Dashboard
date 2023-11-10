@@ -42,7 +42,8 @@ export const formulasSlice = createSlice({
     },
     updateVariable: (state, action) => {
       const { Name, index } = action.payload;
-      state.variables[index].name = Name;
+      const suggestedName = state.suggestedVariables.find((v) => v.variable?.toLowerCase() === Name.toLowerCase())?.variable || Name;
+      state.variables[index].name = suggestedName;
       state.expressions[SIPL].value = null;
       state.expressions[LIPL].value = null;
       state.isFromulaFormDirty = true;

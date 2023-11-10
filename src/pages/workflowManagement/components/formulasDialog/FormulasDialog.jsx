@@ -365,8 +365,8 @@ const FormulasDialog = (props) => {
                       expanded={
                         showExpanded &&
                         previousValueID === index &&
-                        e.name.length === 0 &&
-                        filteredSuggestions.length !== 0
+                        e.name?.length === 0 &&
+                        filteredSuggestions?.length !== 0
                       }
                       anchorEl={inputRef?.current?.parentElement}
                       onClose={() => setShowExpanded(false)}

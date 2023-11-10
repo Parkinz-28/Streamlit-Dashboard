@@ -65,6 +65,7 @@ import { stringSplitRegex, AlphaSpecialChar } from "core/utilities/regex";
 import { deleteAlieseJsonData } from 'core/utilities/updateBindingDataUtilities';
 import { parameterFilterRuleType } from "core/enums";
 import useSnackBarService from "core/utilities/useSnackBarService";
+import { predefinedVariablesResponseMock } from "./store/mock";
 
 const useFormulasDialog = (props) => {
   const dispatch = useDispatch();
@@ -99,7 +100,7 @@ const useFormulasDialog = (props) => {
           expressionDataLoader: store.dataLoader,
           validationIconDisplay: store.displayIcon,
           masterVariables: store.masterVariables,
-          suggestedVariables: store.suggestedVariables,
+          suggestedVariables: store.suggestedVariables?.map((v)=> v?.variable) || [],
           aliasesData: store.aliases
         }
       }
@@ -156,12 +157,20 @@ const useFormulasDialog = (props) => {
     });
     getPredefinedVariables({
       variables: {
-        "task_id": `{${requiredDetails.join(",")}}`
+        "workspaceid": workSpaceSliceId || props.workspaceId,
+        "task_id": selectedTaskNodeDetails?.id
       }
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
-      dispatch(loadSuggestedVariables({ masterVariables: res.data.master_list_variables[0].variable, suggestedVariables: res.data.predefined_variables[0].variable }))
+      res = predefinedVariablesResponseMock;
+      const suggestedVariables = res.data.predefined_variables;
+      dispatch(loadSuggestedVariables({ masterVariables: res.data.master_list_variables[0].variable, suggestedVariables}))
+    })
+    .catch((res)=>{
+      res = predefinedVariablesResponseMock;
+      const suggestedVariables = res.data.predefined_variables;
+      dispatch(loadSuggestedVariables({ masterVariables: res.data.master_list_variables[0].variable, suggestedVariables }))
     });
 
     dispatch(
@@ -534,7 +543,7 @@ const useFormulasDialog = (props) => {
 
 
   const updateVariableName = (Name, index) => {
-    dispatch(updateVariable({ Name, index }));
+        dispatch(updateVariable({ Name, index }));
     if(!showExpanded){
       autoBindingForVariables(Name, index);
     }
@@ -648,7 +657,7 @@ const useFormulasDialog = (props) => {
         return variable
       }
     }).filter(
-      (variable) => variable?.startsWith(val)
+      (variable) => variable.toLowerCase()?.startsWith(val.toLowerCase())
     );
     if (foundValues.length === 0) return null;
     const sorted = [...foundValues].sort((a, b) => {
@@ -786,7 +795,7 @@ const useFormulasDialog = (props) => {
   };
 
   const variableNameOnBlurHandler = (value, index) => {
-    verifyAllInputs(formulaVariables);
+        verifyAllInputs(formulaVariables);
     let errorMessage = validateVariableName(value, index, formulaVariables, suggestedVariables, masterVariables);
     if (formulaVariables[index]?.value === "" && !errorMessage) {
       autoBindingForVariables(value, index)

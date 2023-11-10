@@ -28,7 +28,7 @@ export const validateVariableName = (val, index, formulaVariables, suggestedVari
   checkVariableNames.splice(index, 1);
   const variableNames = checkVariableNames.map((e) => e.name);
   const invalidCharacterCheck =
-    val.includes(" ") || /[0-9]/.test(val.charAt(0));
+    val?.includes(" ") || /[0-9]/.test(val.charAt(0));
 
   const isValidVariable = (val) => {
     if (suggestedVariables.includes(val)) {
