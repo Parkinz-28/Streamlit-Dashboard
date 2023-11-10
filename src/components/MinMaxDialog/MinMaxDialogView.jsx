@@ -118,6 +118,13 @@ const useStyles = makeStyles((theme) => ({
   tagsInput: {
     display: "block",
     height: "30px",
+    "& .HvTagsInput-singleLine":{
+      overflowX: "auto",
+      overflowY: "hidden",
+    },
+    "& .HvTagsInput-singleLine::-webkit-scrollbar":{
+      display: "none",
+    },
   },
   inputTagContainer: {
     marginTop: "28px",
