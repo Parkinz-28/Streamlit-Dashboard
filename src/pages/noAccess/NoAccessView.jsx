@@ -15,7 +15,6 @@ import {
 const useStyles = makeStyles((theme) => ({
   imageSpecs: {
     width: "100%",
-    //height: "100vh",
     objectFit: "contain",
     objectPosition: "center",
   },
@@ -82,13 +81,13 @@ function NoAccessView() {
         <HvGrid container classes={{root: style.containerStyle}}>
           <HvGrid xs={2} sm={2} className={style.imageSpecs}></HvGrid>
           <HvGrid item xs={4} sm={4} classes={{root: style.mainContaner}}>
-         <div className={style.banStyle}>
+         <div id="fontPageMain" className={style.banStyle}>
          <img
               id="frontPage"
               src={ICONS.FRONTPAGE}
               className={style.imageSpecs}
             />
-           <div className={style.frameGridStyle}>
+           <div id="frameGrid" className={style.frameGridStyle}>
            <img
                 id="frameGrid"
                 src={ICONS.FRAMEGRIDLOGO}
@@ -98,9 +97,9 @@ function NoAccessView() {
          </div>
           </HvGrid>
           <HvGrid item xs={4} sm={4} classes={{root: style.mainContaner}}>
-          <div className={style.banContanerStyle}>
+          <div id="banContaner" className={style.banContanerStyle}>
               <img
-                id="logo"
+                id="logoBan"
                 src={ICONS.BAN}
               />
               <HvTypography className={style.erroMsgStyle}>
