@@ -70,6 +70,7 @@ function Parameter(props) {
     .filter((e) =>
       e.endsWith(DAT) ? e.endsWith(DAT) : parameterDetails[e]?.ui_type === DROPDOWN && !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId) && e === parameterKey ? e : ''
     ).pop();
+  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const dispatch = useDispatch();
   const { t } = useTranslation();
 
@@ -142,7 +143,7 @@ function Parameter(props) {
           placement="top-start"
         >
           <HvTypography
-            id={parameterKey}
+            id={`${parameterKey}${"_"}${t("INPUT")}`}
 
           >
             {parameterDetails?.displayName}
@@ -166,7 +167,7 @@ function Parameter(props) {
             checkBoxDisplay={checkBoxDisplay}
             defaultValue={parameterDetails[checkBoxDisplay]?.value}
             currentExecutingStatus={currentExecutingStatus}
-            checkBoxEnable={!parameterDetails[checkBoxDisplay]?.isEnabled}
+            checkBoxEnable={!parameterDetails[checkBoxDisplay]?.isEnabled ||  workspaceOutdated === ARCHIVED}
             readOnly={(readOnly && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || isPreliminaryApproved}
           ></CheckBoxControl>
         </div>
@@ -187,7 +188,7 @@ function Parameter(props) {
             dropDownOptions={parameterDetails[datDisplay]?.options}
             readOnly={readOnly}
             currentExecutingStatus={currentExecutingStatus}
-            isEnabled={!parameterDetails[datDisplay]?.isEnabled || isPreliminaryApproved}
+            isEnabled={!parameterDetails[datDisplay]?.isEnabled || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED}
           />
         </div>
       ) : (
@@ -199,7 +200,7 @@ function Parameter(props) {
           !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId) ? (
           <></>
         ) : (
-          <ArresterTextboxDisplay groupKey={groupKey} parameterKey={parameterKey} parameterDetails={parameterDetails} isEnabled={currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived} />
+          <ArresterTextboxDisplay groupKey={groupKey} parameterKey={parameterKey} parameterDetails={parameterDetails} isEnabled={currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived ||  workspaceOutdated === ARCHIVED} />
         ))
       )}
       {parameterDetails?.value?.ui_type === "Textbox" && <ParameterInputDisplay
@@ -266,7 +267,7 @@ function Parameter(props) {
                 readOnly={(readOnly && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || parameterDetails["guiunit"]?.options?.length < 2}
                 currentExecutingStatus={currentExecutingStatus}
                 isEnabled={(!parameterDetails["guiunit"]?.isEnabled && !(groupKey === t("GENERAL_INPUTS") &&
-                  AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) || isPreliminaryApproved}
+                  AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED}
                 aggregatorPanel={props.aggregatorPanel}
               />
             </div>

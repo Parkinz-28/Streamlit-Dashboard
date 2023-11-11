@@ -87,6 +87,7 @@ const useParameterInputDisplay = (props) => {
     (state) =>
       state.workspaceStore.canvas.selectedNode.isVectorValidationRequired
   );
+  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const dispatch = useDispatch();
@@ -410,7 +411,8 @@ const useParameterInputDisplay = (props) => {
     isProjectArchived,
     availableNodesForBinding,
     inputMetaDataDetails,
-    isPublished
+    isPublished,
+    workspaceOutdated
   };
 
 };

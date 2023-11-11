@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import useStyles from './styles';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { HvButton, HvTypography } from '@hitachivantara/uikit-react-core';
+import { HvButton, HvOverflowTooltip, HvTypography } from '@hitachivantara/uikit-react-core';
 import { ICONS } from 'assets/icons/icons';
 import { defaultAppStyles } from 'core/themes/defaultAppStyles';
 import { setData, setToggleTableArresterWindow } from 'pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice';
@@ -79,7 +79,9 @@ const ArresterTextboxDisplay = (props) => {
         nowrap={"true"}
         className={styling.dropdownArresterStyle}
       >
-      {parameterDetails[parameterKey]?.value}
+      <HvOverflowTooltip
+        data ={parameterDetails[parameterKey]?.value}
+      />
       </HvTypography>
       {openArrester && (
       <ArresterTable

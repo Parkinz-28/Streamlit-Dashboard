@@ -3,7 +3,7 @@ import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
 import { makeStyles } from '@mui/styles';
 import { ICONS } from 'assets/icons/icons';
 import { setControlPanelDirty } from 'pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice';
-import { disableAllButtonsInWorkSpace, setOutdatePopup, setOutdatedPopupStatus } from 'pages/workflowManagement/useWorkspaceManagementSlice';
+import { disableAllButtonsInWorkSpace, setOutdatedPopupStatus } from 'pages/workflowManagement/useWorkspaceManagementSlice';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';

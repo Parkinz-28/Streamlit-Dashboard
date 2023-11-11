@@ -123,7 +123,7 @@ const SaveTemplatePopup = (props) => {
     saveCanvasApi({
       variables:{
         "workspaceid": workSpaceId,
-        "templatename": data?.name,
+        "templatename": data?.name.trim(),
         "templatedesc": data?.description,
         "ispublic": false
       }

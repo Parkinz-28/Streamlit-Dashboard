@@ -12,9 +12,11 @@ import useStyles from "./styles";
 import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { useState } from "react";
 import { handleOutputValues } from "core/utilities/misc";
+import { useTranslation } from "react-i18next";
 
 function ParameterOutputDisplay(props) {
   const styling = useStyles();
+  const { t } = useTranslation();
   const { groupKey, parameterKey } = props;
 
   const [showTextModel, setShowTextModel] = useState(false)
@@ -60,7 +62,7 @@ function ParameterOutputDisplay(props) {
               placement="top-start"
             >
               <HvTypography
-                id={parameterKey}
+                id={`${parameterKey}${"_"}${t("OUTPUT")}`}
                 variant={props.outputToggle ? "disabledText" : ""}
                 style={{width:'fit-content'}}
               >
