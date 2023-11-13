@@ -269,7 +269,7 @@ function ParameterInputDisplay(props) {
                               valueKey: "value",
                               updateKey: "value",
                               value: parsedValue,
-                              isCanvasOutdated: outdatedPopup
+                              eventType: e.type
                             })
                           );
                         }

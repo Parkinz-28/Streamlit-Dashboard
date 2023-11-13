@@ -298,7 +298,7 @@ function Parameter(props) {
                 <HvInput
                   id={parameterKey + "-min"}
                   className={styling.inputMinBoxContainer}
-                  value={parameterDetails?.tolPctMin?.value}
+                  value={ parameterDetails?.tolPctMin?.value } 
                   defaultValue = {parameterDetails?.tolPctMin?.value}
                   disableClear={true}
                   placeholder={parameterDetails.tolPctMin.placeholder_text}
@@ -310,6 +310,7 @@ function Parameter(props) {
                         valueKey: "tolPctMin",
                         updateKey: "value",
                         value: e?.target?.value.trim(),
+                        eventType: e?.type
                       })
                     );
                   }}
@@ -322,6 +323,7 @@ function Parameter(props) {
                         valueKey: "tolPctMin",
                         updateKey: "value",
                         value: parsedValue,
+                        eventType: e?.type
                       })
                     );
                   }}
@@ -352,7 +354,8 @@ function Parameter(props) {
                         parameterKey: parameterKey,
                         valueKey: "tolPctMax",
                         updateKey: "value",
-                        value: e?.target?.value.trim()
+                        value: e?.target?.value.trim(),
+                        eventType: e?.type
                       })
                     );
                   }}
@@ -365,6 +368,7 @@ function Parameter(props) {
                         valueKey: "tolPctMax",
                         updateKey: "value",
                         value: parsedValue,
+                        eventType: e?.type
                       })
                     );
                   }}

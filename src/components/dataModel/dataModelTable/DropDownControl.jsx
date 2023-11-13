@@ -40,6 +40,7 @@ function DropDownControl(props) {
             valueKey: valueKey,
             updateKey: "value",
             value: e?.label,
+            eventType: e?.type
           })
         );
       }}

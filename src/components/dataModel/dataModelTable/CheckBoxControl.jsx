@@ -8,7 +8,7 @@ function CheckBoxControl(props) {
   const { groupKey, parameterKey, checkBoxDisplay, defaultValue, currentExecutingStatus, readOnly, checkBoxEnable } = props;
   const [tempCheckBox, setTempCheckBox] = useState(defaultValue);
   const dispatch = useDispatch();
-  const checkBoxChange = (value) => {
+  const checkBoxChange = (value,eventType) => {
     setTempCheckBox(value);
     dispatch(
       updateControlPanelValues({
@@ -17,6 +17,7 @@ function CheckBoxControl(props) {
         valueKey: checkBoxDisplay,
         updateKey: "value",
         value: value,
+        eventType: eventType
       })
     );
   };
@@ -27,7 +28,7 @@ function CheckBoxControl(props) {
       checked={tempCheckBox}
       disabled={currentExecutingStatus || readOnly || isPublished || checkBoxEnable ? true : false}
       onChange={(e) => {
-        checkBoxChange(e.target.checked);
+        checkBoxChange(e.target.checked, e?.type);
       }}
     />
   );

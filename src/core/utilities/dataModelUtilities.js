@@ -1,7 +1,7 @@
 import { TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, AGGREGATOR, modelKeys } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars } from './vectorValidation';
-import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX } from 'core/utilities/regex';
+import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from 'core/utilities/regex';
 
 export function createParameters(dataModel, output, taskName) {
 
@@ -155,7 +155,10 @@ export const isFloatNumber = (input, isMctNode = false) => {
   if ([INF, NEGATIVE_INF].includes(value) && isMctNode) {
     return true;
   }
-  return floatRegex.test(value)
+  if(value.toString()?.match(ExponentialRegex)){
+    return true;
+  }
+  return floatRegex.test(value);
 }
 
 /**
@@ -431,17 +434,12 @@ export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
            break;
          case "InputCheck":
            if (hasAnEntry(value.value) && value.value !== EMPTY_VAL && Object.keys(value).length) {
-             let value_InputCheckerrors;
-             if (value?.isBinding) {
-               return;
-             }else{
-              value_InputCheckerrors = getInputCheckError(
+             let value_InputCheckerrors = getInputCheckError(
                 value,
                 errorRule,
-                false
+                true
               );
-             }
-             if (value_InputCheckerrors.length > 0) {
+             if (value_InputCheckerrors?.length > 0) {
                errors = [...errors, ...value_InputCheckerrors];
              }
            }
