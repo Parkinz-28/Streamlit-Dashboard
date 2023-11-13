@@ -1762,7 +1762,7 @@ const useWSCanvas = (props) => {
                 setPanel(false);
                 setVersionValue();
                 setWorkSpaceState(true);
-            } else if (Object.keys(navigationNode)) {
+            } else if (Object.keys(navigationNode).length > 0) {
                 setSearchParams({
                     expand: navigationNode?.data?.label?.toLowerCase(),
                 });
