@@ -189,16 +189,21 @@ query IsLocalDataOutdated($workspace_id: Int!) {
   }
 }`
 
-export const GET_PREDEFINED_VARIABLES = gql`query GetPredefineVariables($workspaceid:Int!,$taskinstanceid: Int) {
-  predefined_variables: fn_get_predefined_variables_auto_binding(args: {workspaceid:$workspaceid,taskinstanceid: $taskinstanceid}) {
-    variable
-    task_id
-    origin
-    param_key
-    path
+export const GET_PREDEFINED_VARIABLES = gql`query GetPredefineVariables($workspaceid:Int!,$task_id: Int) {
+  predefined_variables: fn_get_predefined_variables_auto_binding(args: {workspaceid:$workspaceid,taskinstanceid: $task_id}) {
+    variable     
+      Predefined_variable_record{
+       task_id
+       origin
+       param_key
+       path
+    }
     source_node_id
     source_value
     source_unit
+ 	  origin
+    param_key
+    path
   }
   master_list_variables: fn_get_predefined_master_list {
     variable

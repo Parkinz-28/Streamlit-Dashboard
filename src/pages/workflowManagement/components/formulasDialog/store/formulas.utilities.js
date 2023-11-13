@@ -38,14 +38,31 @@ const getNewAlias = (aliases) => {
     return newKey;
 }
 
-const validateAllVariables = (state) => {
+const removeBinding = (state, aliasName) => {
+    const name = aliasName.replace(ALIAS_START, '').replace(ALIAS_END, '');
+    delete state.aliases[name];
+}
+
+export const validateAllVariables = (state) => {
     if (state.variables.length) {
         state.variables.map((e, index) => {
-            let errorMessage = validateVariableName(e.name, index, state.variables, state.suggestedVariables, state.masterVariables);
-            state.variables[index].errors = errorMessage;
-            if (errorMessage) {
-                state.variables[index].value = '';
-                state.variables[index].isBinding = false;
+            let errorMessage = validateVariableName(e.name, index, state.variables, state.suggestedVariables.map(v => v.variable), state.masterVariables);
+            if(errorMessage.length){
+               if (state.variables[index].isBinding) {
+                   removeBinding(state, state.variables[index].value);
+                   state.variables[index].isBinding = false;
+                }
+                state.variables[index] = {
+                    ...state.variables[index],
+                    errors: errorMessage,
+                    value: ''
+                }
+            }
+            else{
+                state.variables[index] = {
+                    ...state.variables[index],
+                    errors: '',
+                }
             }
         });
     }

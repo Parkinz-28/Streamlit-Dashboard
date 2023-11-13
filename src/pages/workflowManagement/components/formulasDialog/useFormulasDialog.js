@@ -16,7 +16,6 @@ import {
   updateDeletedVariableName,
   updateExpressionName,
   updateFormulaVariable,
-  updateVariable,
   updateVariableValue,
   updateVariableNameError,
   updateExpressionNameError,
@@ -164,15 +163,10 @@ const useFormulasDialog = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
-      res = predefinedVariablesResponseMock;
+      // res = predefinedVariablesResponseMock;
       const suggestedVariables = res.data.predefined_variables;
       dispatch(loadSuggestedVariables({ masterVariables: res.data.master_list_variables[0].variable, suggestedVariables}))
     })
-    .catch((res)=>{
-      res = predefinedVariablesResponseMock;
-      const suggestedVariables = res.data.predefined_variables;
-      dispatch(loadSuggestedVariables({ masterVariables: res.data.master_list_variables[0].variable, suggestedVariables }))
-    });
 
     dispatch(
       loadInitialValues({
@@ -371,12 +365,6 @@ const useFormulasDialog = (props) => {
     }
     dispatch(resetFormulas());
   };
-  const verifyAllInputs = (formulaVariable) => {
-    formulaVariable.map((e, index) => {
-      let errorMessage = validateVariableName(e.name, index, formulaVariable, suggestedVariables, masterVariables);
-      dispatch(updateVariableNameError({ errorMessage, index }));
-    });
-  };
 
   const expressionValueChanger = () => {
     dispatch(resetSiplLiplValues())
@@ -475,7 +463,7 @@ const useFormulasDialog = (props) => {
               })
             ))
             if (verifyVariableError || expressionErrorArray.length > 0) {
-              verifyAllInputs(formulaVariables);
+              // verifyAllInputs(formulaVariables);
             } else {
               const updatedFormulaData = {
                 variables: formulaVariables,
@@ -520,7 +508,6 @@ const useFormulasDialog = (props) => {
     dispatch(
       updateDeletedVariableName([...formulaVariables].splice(index, 1).pop())
     );
-    verifyAllInputs(formulaVariablesDuplicate);
     setShowExpanded(false);
     props.setIsDirty(true);
   };
@@ -544,10 +531,7 @@ const useFormulasDialog = (props) => {
 
 
   const updateVariableName = (Name, index) => {
-        dispatch(updateVariable({ Name, index }));
-    if(!showExpanded){
-      autoBindingForVariables(Name, index);
-    }
+    dispatch(updateFormulaVariable({ Name, index, isEntryCompleted:false }));
     props.setIsDirty(true);
   };
 
@@ -680,7 +664,7 @@ const useFormulasDialog = (props) => {
 
   // function to handle on click of a suggestion list of variable input
   const handleSelectedVariableSelection = (val, index) => {
-    dispatch(updateFormulaVariable({Name:val.label,index}));
+    dispatch(updateFormulaVariable({Name:val.label,index,isEntryCompleted:true}));
     setShowExpanded(false);
   }
   const expressionSuggestion = (value, key) => {
@@ -792,7 +776,7 @@ const useFormulasDialog = (props) => {
   };
 
   const variableNameOnBlurHandler = (Name, index) => {
-    dispatch(updateFormulaVariable({Name,index}));
+    dispatch(updateFormulaVariable({Name,index,isEntryCompleted:true}));
   };
 
   const onEditBindingHandler = () => {

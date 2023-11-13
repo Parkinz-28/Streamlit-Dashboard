@@ -309,7 +309,7 @@ const FormulasDialog = (props) => {
     const formulaVariablesNames = formulaVariables.map((v) => v.name);
     const filteredSuggestions = suggestedVariables.filter(
       (variable) => !formulaVariablesNames.includes(variable)
-    );
+    ).filter(v => v !== null);
     return (
       formulaVariables &&
       formulaVariables?.map((e, index) => {

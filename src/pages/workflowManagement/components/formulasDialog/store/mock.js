@@ -1,46 +1,7 @@
 export const predefinedVariablesResponseMock = {
     "data": {
       "predefined_variables": [
-        {
-          "variable": "CCOV_CB",
-          "Predefined_variable_record": [
-            {
-              "task_id": 5,
-              "origin": "output",
-              "param_key": "CCOV_CB",
-              "path": "outputs.CCOV_CB"
-            },
-            {
-              "task_id": 6,
-              "origin": "output",
-              "param_key": "CCOV_CB",
-              "path": "outputs.CCOV_CB"
-            }
-          ],
-          "source_node_id": 15,
-          "source_value": null,
-          "source_unit": null
-        },
-        {
-          "variable": "COV_A",
-          "Predefined_variable_record": [
-            {
-              "task_id": 5,
-              "origin": "output",
-              "param_key": "COV_A",
-              "path": "outputs.COV_A"
-            },
-            {
-              "task_id": 6,
-              "origin": "output",
-              "param_key": "COV_A",
-              "path": "outputs.COV_A"
-            }
-          ],
-          "source_node_id": 15,
-          "source_value": null,
-          "source_unit": null
-        },
+         
         {
           "variable": "Freq",
           "Predefined_variable_record": [
@@ -57,10 +18,14 @@ export const predefinedVariablesResponseMock = {
               "path": "inputs.freq"
             }
           ],
-          "source_node_id": 15,
+          "source_node_id": null,
           "source_value": "",
-          "source_unit": "Hz"
+          "source_unit": "Hz",
+          "origin": "input",
+          "param_key": "freq",
+          "path": "inputs.freq"
         },
+        
         {
           "variable": "LIPL_A",
           "Predefined_variable_record": [
@@ -72,28 +37,11 @@ export const predefinedVariablesResponseMock = {
             }
           ],
           "source_node_id": 5,
-          "source_value": null,
-          "source_unit": null
-        },
-        {
-          "variable": "Ncell",
-          "Predefined_variable_record": [
-            {
-              "task_id": 5,
-              "origin": "input",
-              "param_key": "Ncell",
-              "path": "inputs.Ncell"
-            },
-            {
-              "task_id": 6,
-              "origin": "input",
-              "param_key": "Ncell",
-              "path": "inputs.Ncell"
-            }
-          ],
-          "source_node_id": 15,
-          "source_value": "",
-          "source_unit": null
+          "source_value": "8",
+          "source_unit": "Kv",
+          "origin": "output",
+          "param_key": "output_LIPL",
+          "path": "sipl_lipl_margins.output_LIPL"
         },
         {
           "variable": "SIPL_A",
@@ -101,77 +49,17 @@ export const predefinedVariablesResponseMock = {
             {
               "task_id": 7,
               "origin": "output",
-              "param_key": "output_LIPL",
-              "path": "sipl_lipl_margins.output_LIPL"
+              "param_key": "output_SIPL",
+              "path": "sipl_lipl_margins.output_SIPL"
             }
           ],
-          "source_node_id": 5,
+          "source_node_id": null,
           "source_value": null,
-          "source_unit": null
-        },
-        {
-          "variable": "Ucmax",
-          "Predefined_variable_record": [
-            {
-              "task_id": 6,
-              "origin": "input",
-              "param_key": "Ucmax",
-              "path": "inputs.Ucmax"
-            },
-            {
-              "task_id": 5,
-              "origin": "input",
-              "param_key": "Ucmax",
-              "path": "inputs.Ucmax"
-            }
-          ],
-          "source_node_id": 15,
-          "source_value": "",
-          "source_unit": "kVrms",
-          "origin": "input",
-          "param_key": "Ucmax",
-          "path": "inputs.Ucmax"
-        },
-        {
-          "variable": "uT",
-          "Predefined_variable_record": [
-            {
-              "task_id": 5,
-              "origin": "output",
-              "param_key": "uT",
-              "path": "outputs.uT"
-            },
-            {
-              "task_id": 6,
-              "origin": "output",
-              "param_key": "uT",
-              "path": "outputs.uT"
-            }
-          ],
-          "source_node_id": 15,
-          "source_value": null,
-          "source_unit": null
-        },
-        {
-          "variable": "uT3",
-          "Predefined_variable_record": [
-            {
-              "task_id": 5,
-              "origin": "output",
-              "param_key": "uT3",
-              "path": "outputs.uT3"
-            },
-            {
-              "task_id": 6,
-              "origin": "output",
-              "param_key": "uT3",
-              "path": "outputs.uT3"
-            }
-          ],
-          "source_node_id": 15,
-          "source_value": null,
-          "source_unit": null
-        }
+          "source_unit": null,
+          "origin": "output",
+          "param_key": "output_SIPL",
+          "path": "sipl_lipl_margins.output_SIPL"
+        }        
       ],
       "master_list_variables": [
         {
