@@ -1,21 +1,22 @@
 import { convertVectorToArray } from "./misc";
-import { ALIAS_START, FLOAT, COMPLEX, OBJECT, STRING, VALUE, modelKeys } from "../constants";
+import { ALIAS_START, FLOAT, COMPLEX, OBJECT, STRING, VALUE, modelKeys, EMPTY_VAL } from "../constants";
+import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 // clean the Input json data before save draft
-export const cleanInput = (obj, isVectorConversionRequired = false) => {
+export const cleanInput = (obj, isVectorConversionRequired = false, inputMetaDataAliases) => {
   Object.entries(obj).forEach(item => {
     const [key, value] = item;
     if (value['type'] === "Group") {
       delete value.nodes;
       delete value.path;
       delete value.errors;
-      cleanInput(value, isVectorConversionRequired);
+      cleanInput(value, isVectorConversionRequired, inputMetaDataAliases);
     }
     else if (value['type'] === "Parameter") {
       delete value.props;
       delete value.path;
       !value?.[VALUE]?.[modelKeys.isBinding] && delete value?.errors;
-      cleanInput(value, isVectorConversionRequired);
+      cleanInput(value, isVectorConversionRequired, inputMetaDataAliases);
     }
     else if (value['type'] === "Property" && !value['isBinding']) {
       if (value?.isFormulaGenerated === true) {
@@ -40,7 +41,7 @@ export const cleanInput = (obj, isVectorConversionRequired = false) => {
         return value.value;
       }
     }
-    if (value['isBinding']) {
+    if (value?.[VALUE]?.['isBinding'] && resolveAlias(value?.value?.value, inputMetaDataAliases, true) !==  EMPTY_VAL) {
       delete value?.nodes;
       delete value?.['unit_conversion']?.['nodes'];
       delete value?.path;

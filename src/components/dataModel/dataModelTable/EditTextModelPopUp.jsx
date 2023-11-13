@@ -128,6 +128,7 @@ const EditTextModelPopUp = (props) => {
                   valueKey: "value",
                   updateKey: "value",
                   value: formValue,
+                  eventType: evt?.type
                 })
               );
             }}

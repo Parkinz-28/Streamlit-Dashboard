@@ -12,7 +12,7 @@ import {
   isSameObjects,
   isSame
 } from "./store.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING } from "core/constants";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType } from "core/constants";
 
 const initialState = {
   shouldTriggerCalculation: false,
@@ -198,17 +198,15 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.isAggregatorPanelDirty = action.payload;
     },
     updateControlPanelValues: (state, action) => {
-      const { groupKey, parameterKey, valueKey, updateKey, value, isCanvasOutdated } =
+      const { groupKey, parameterKey, valueKey, updateKey, value, eventType} =
         action.payload;
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
+        state.canvas.selectedNode.Input.IsInputDirty = true;
       if (!isSame(paramObject[valueKey][updateKey], value)) {
-        if(!isCanvasOutdated){
-          state.canvas.selectedNode.Input.IsInputDirty = true;
-        }
         paramObject[valueKey][updateKey] = value;
       }
-      if (paramObject[valueKey]?.ui_type === "Textbox") {
+      if (paramObject[valueKey]?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
         handleErrors(
           paramObject,
           valueKey,

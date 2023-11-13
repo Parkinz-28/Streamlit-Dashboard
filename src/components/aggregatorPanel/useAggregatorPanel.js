@@ -175,7 +175,7 @@ const useAggregatorPanel = (props) => {
 
   const aggregatorPanelSaveDraft = () => {
     let inputMetaData = formatInputMetaData(selectedTaskNodeDetails?.InputMetadata);
-    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true);
+    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true, selectedTaskNodeDetails?.InputMetadata?.aliases);
     saveDraft(
       {
         variables: {
