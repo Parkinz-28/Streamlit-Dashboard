@@ -1,5 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { ALIASES, ALIAS_END, ALIAS_START, LIPL, SIPL, SIPLANDLIPLINITIALSTATE } from "core/constants";
+import { handleAutoBinding } from './formulas.utilities';
 
 const initialState = {
   isFromulaFormDirty: false,
@@ -39,6 +40,16 @@ export const formulasSlice = createSlice({
       state.variables.push({ order: action.payload, name: "", value: "" });
       state.isFromulaFormDirty = true;
       state.displayIcon = false;
+    },
+    updateFormulaVariable: (state,action) => {
+      const { Name, index } = action.payload;
+      const suggestedName = state.suggestedVariables.find((v) => v.variable?.toLowerCase() === Name.toLowerCase())?.variable || Name;
+      state.variables[index].name = suggestedName;
+      state.expressions[SIPL].value = null;
+      state.expressions[LIPL].value = null;
+      state.isFromulaFormDirty = true;
+      state.displayIcon = false;
+      handleAutoBinding(state,action,suggestedName);
     },
     updateVariable: (state, action) => {
       const { Name, index } = action.payload;
@@ -138,6 +149,7 @@ export const {
   loadMasterVariables,
   loadSuggestedVariables,
   addVariable,
+  updateFormulaVariable,
   updateVariable,
   updateVariableValue,
   removeVariable,

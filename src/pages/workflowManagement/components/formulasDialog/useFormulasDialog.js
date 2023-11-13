@@ -15,6 +15,7 @@ import {
   updateExpressionValue,
   updateDeletedVariableName,
   updateExpressionName,
+  updateFormulaVariable,
   updateVariable,
   updateVariableValue,
   updateVariableNameError,
@@ -679,11 +680,7 @@ const useFormulasDialog = (props) => {
 
   // function to handle on click of a suggestion list of variable input
   const handleSelectedVariableSelection = (val, index) => {
-    dispatch(updateVariable({ Name: val.label, index }));
-    autoBindingForVariables(val.label, index)
-    let formulaVariablesCopy = JSON.parse(JSON.stringify(formulaVariables))
-    formulaVariablesCopy[index].name = val.label
-    verifyAllInputs(formulaVariablesCopy);
+    dispatch(updateFormulaVariable({Name:val.label,index}));
     setShowExpanded(false);
   }
   const expressionSuggestion = (value, key) => {
@@ -794,12 +791,8 @@ const useFormulasDialog = (props) => {
     dispatch(updateExpressionNameError({ key: key, errorMessage }));
   };
 
-  const variableNameOnBlurHandler = (value, index) => {
-        verifyAllInputs(formulaVariables);
-    let errorMessage = validateVariableName(value, index, formulaVariables, suggestedVariables, masterVariables);
-    if (formulaVariables[index]?.value === "" && !errorMessage) {
-      autoBindingForVariables(value, index)
-    }
+  const variableNameOnBlurHandler = (Name, index) => {
+    dispatch(updateFormulaVariable({Name,index}));
   };
 
   const onEditBindingHandler = () => {

@@ -31,7 +31,7 @@ export const validateVariableName = (val, index, formulaVariables, suggestedVari
     val?.includes(" ") || /[0-9]/.test(val.charAt(0));
 
   const isValidVariable = (val) => {
-    if (suggestedVariables.includes(val)) {
+    if (suggestedVariables.find(v=>v.variable === val)) {
       return true;
     }
     if (masterVariables.includes(val)) {
