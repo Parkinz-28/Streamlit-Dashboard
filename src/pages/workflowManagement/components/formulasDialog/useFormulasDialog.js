@@ -65,7 +65,6 @@ import { stringSplitRegex, AlphaSpecialChar } from "core/utilities/regex";
 import { deleteAlieseJsonData } from 'core/utilities/updateBindingDataUtilities';
 import { parameterFilterRuleType } from "core/enums";
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { predefinedVariablesResponseMock } from "./store/mock";
 
 const useFormulasDialog = (props) => {
   const dispatch = useDispatch();
@@ -90,7 +89,7 @@ const useFormulasDialog = (props) => {
 
   const { formulaVariables, formulaExpressions, formulaDirtyPopup,
     expressionDataLoader, validationIconDisplay,
-    masterVariables, suggestedVariables, aliasesData } = useSelector(
+    masterVariables, suggestedVariables, suggestedVariablesSource, aliasesData } = useSelector(
       (state) => {
         const store = state.formulasStore;
         return {
@@ -101,6 +100,7 @@ const useFormulasDialog = (props) => {
           validationIconDisplay: store.displayIcon,
           masterVariables: store.masterVariables,
           suggestedVariables: store.suggestedVariables?.map((v)=> v?.variable) || [],
+          suggestedVariablesSource: store.suggestedVariables || [],
           aliasesData: store.aliases
         }
       }
@@ -123,6 +123,7 @@ const useFormulasDialog = (props) => {
   const [unitValue, setUnitValue] = useState([]);
   const [bindingItemData, setBindingItemData] = useState(null);
   const [selectedParameterName, setSelectedParameterName] = useState("");
+  const [selectedParameterFilter, setSelectedParameterFilter] = useState({ origin: 'output', parameterKey : null });
   const [selectedOrder, setSelectedOrder] = useState("");
   const [anchorEl, setAnchorEl] = useState(null);
   const [boundedPath, setBoundedPath] = useState({});
@@ -158,12 +159,11 @@ const useFormulasDialog = (props) => {
     getPredefinedVariables({
       variables: {
         "workspaceid": workSpaceSliceId || props.workspaceId,
-        "task_id": selectedTaskNodeDetails?.id
+        "taskinstanceid": selectedTaskNodeDetails?.id
       }
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
-      // res = predefinedVariablesResponseMock;
       const suggestedVariables = res.data.predefined_variables;
       dispatch(loadSuggestedVariables({ masterVariables: res.data.master_list_variables[0].variable, suggestedVariables}))
     })
@@ -543,33 +543,27 @@ const useFormulasDialog = (props) => {
   };
 
   const filteringRequiredNodes = (name) => {
-    if (name.trim().startsWith(LIPL) || name.trim().startsWith(SIPL)) {
-      setIsFormulaBinding(true);
-      let key = name.split(UNDER_SCORE).pop();
-      let outputArray = availableNodesForBinding.filter((e) => (e?.data?.taskName?.trim().startsWith(`${key} ${ARRESTER}`)));
+    setIsFormulaBinding(true);
+    const variabledata = suggestedVariablesSource.find((sv)=> sv.variable === name);
+    if(variabledata){
+      const taskIds= variabledata?.Predefined_variable_record.map((task) => task.task_id);
+      let outputArray = availableNodesForBinding.filter((e) => (taskIds?.includes(e?.data?.taskId)));
       return outputArray
-    } else {
-      if (COMMON_CREEPAGE_PARAMETERS.includes(name.trim())) {
-        setIsFormulaBinding(true);
-        let outputArray = availableNodesForBinding.filter((e) => (e?.data?.taskName === MCP_CREEPAGE_SYMMETRICAL || e?.data?.taskName === MCP_CREEPAGE_ASYMMETRICAL));
-        return outputArray
-      } else if (MCP_SYMMETRICAL_PARAMETERS.includes(name.trim())) {
-        setIsFormulaBinding(true);
-        let outputArray = availableNodesForBinding.filter((e) => (e?.data?.taskName === MCP_CREEPAGE_SYMMETRICAL));
-        return outputArray
-      } else if (MCP_ASYMMETRICAL_PARAMETERS.includes(name.trim())) {
-        setIsFormulaBinding(true);
-        let outputArray = availableNodesForBinding.filter((e) => (e?.data?.taskName === MCP_CREEPAGE_ASYMMETRICAL));
-        return outputArray
-      }
     }
   }
 
   const bindingIconClickHandler = (e) => {
+    let requiredVariableList = availableNodesForBinding;
+    let seletedParameterName = e?.name;
     resetBindingData();
-    setSelectedParameterName(e?.name);
     setSelectedOrder(e?.order);
-    let requiredVariableList = suggestedVariables?.includes(e?.name) ? filteringRequiredNodes(e?.name) : availableNodesForBinding;
+    
+    if(suggestedVariables?.includes(e?.name)){
+      const variabledata = suggestedVariablesSource.find((sv)=> sv.variable === e?.name);
+      requiredVariableList = filteringRequiredNodes(e?.name);
+      setSelectedParameterFilter({ origin: variabledata.Predefined_variable_record[0].origin, parameterKey : variabledata.Predefined_variable_record[0].param_key })
+    }
+    setSelectedParameterName(seletedParameterName);
     setNodesAvailableForBinding([...requiredVariableList])
     setOpenDataBindingPopup(true);
   };
@@ -922,7 +916,8 @@ const useFormulasDialog = (props) => {
     aliasesData,
     workSpaceId,
     selectedTaskNodeDetails,
-    setIsFormulaBinding
+    setIsFormulaBinding,
+    selectedParameterFilter
   };
 };
 

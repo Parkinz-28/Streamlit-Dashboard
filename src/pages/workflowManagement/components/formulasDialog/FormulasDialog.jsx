@@ -100,7 +100,8 @@ const FormulasDialog = (props) => {
     aliasesData,
     workSpaceId,
     selectedTaskNodeDetails,
-    setIsFormulaBinding
+    setIsFormulaBinding,
+    selectedParameterFilter
   } = useFormulasDialog(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -779,6 +780,7 @@ const FormulasDialog = (props) => {
           nodes={nodesAvailableForBinding}
           workspaceId={workSpaceId}
           title={selectedParameterName}
+          parameterFilter={selectedParameterFilter}
           taskLabel={selectedTaskNodeDetails?.data?.label}
           boundDataCallBack={boundDataCallBack}
           parameterSelectionRule={isFormulaBinding}

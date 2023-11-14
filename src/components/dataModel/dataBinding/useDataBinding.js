@@ -175,45 +175,29 @@ const useDataBinding = (props) => {
     }
   }, []);
 
-  const showFilteredObjectList = (outputData, title) => {
-    if (title.startsWith(LIPL) || title.startsWith(SIPL)) {
-      let searchingKey = `output_${title.split("_").shift()}`;
-      const filteredData = outputData.filter(
-        (d) => d.key_name === searchingKey
+  const showFilteredObjectList = (outputData, parameterFilter = { origin: 'output', parameterKey : null }) => {
+    let searchingKey = parameterFilter.parameterKey;
+    let parametersResult = outputData;
+    if(searchingKey != null){
+      parametersResult = parametersResult.filter(
+        (d) => d.key_name === searchingKey && d.origin === parameterFilter.origin
       );
-      setOutput(filteredData);
-      return outputData
-        .filter((data) => data.key_name === searchingKey)
-        .map((data, index) => ({
-          label: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${
-            data.guiunit ? data.guiunit : ""
-          })`,
-          value: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${
-            data.guiunit ? data.guiunit : ""
-          })`,
-          value_type: data.value_type,
-          type: data.origin,
-          index: index,
-          path: data.path,
-        }));
-    } else {
-      const filteredData = outputData.filter((d) => d.disp_name === title);
-      setOutput(filteredData);
-      return outputData
-        .filter((data) => data.disp_name === title)
-        .map((data, index) => ({
-          label: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${
-            data.guiunit ? data.guiunit : ""
-          })`,
-          value: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${
-            data.guiunit ? data.guiunit : ""
-          })`,
-          value_type: data.value_type,
-          type: data.origin,
-          index: index,
-          path: data.path,
-        }));
     }
+      setOutput(parametersResult);
+      return parametersResult
+        .filter((data) => data.key_name === searchingKey )
+        .map((data, index) => ({
+          label: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${
+            data.guiunit ? data.guiunit : ""
+          })`,
+          value: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${
+            data.guiunit ? data.guiunit : ""
+          })`,
+          value_type: data.value_type,
+          type: data.origin,
+          index: index,
+          path: data.path,
+        }));
   };
 
   const getIntegratorNodeData = (arr, taskValue, selectedTaskDetails) => {
@@ -375,7 +359,7 @@ const useDataBinding = (props) => {
               }
               let result = [];
               if (props?.parameterSelectionRule) {
-                result = showFilteredObjectList(data, props.title);
+                result = showFilteredObjectList(data, props.parameterFilter);
               } else {
                 result = data.map((d, index) => {
                   return {
