@@ -72,6 +72,7 @@ const useFormulasDialog = (props) => {
   const { t } = useTranslation();
   const { displayErrorSnackBar } = useSnackBarService();
   const inputRef = useRef(null);
+  const inputExpressionRef = useRef(null);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const initialTempData = {
     LIPL: "",
@@ -137,7 +138,9 @@ const useFormulasDialog = (props) => {
   let expressionErrorArray = [];
   const [savedAliases, setSavedAliases] = useState({});
   const [showExpanded, setShowExpanded] = useState(false);
+  const [showExpressionExpanded, setShowExpressionExpanded] = useState(false);
   const [previousValueID, setPreviousValueID] = useState(-1);
+  const [presentExpressionIndex, setPresentExpressionIndex] = useState("");
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
   );
@@ -656,15 +659,46 @@ const useFormulasDialog = (props) => {
     }
   }
 
+  // function to get the suggestion list when clicked on expression input
+  const getExpressionSuggestions = (val, key) => {
+    setPresentExpressionIndex(key);
+    //if (expressionSuggestion(val,key)?.length > 0) {
+      setShowExpressionExpanded(true);
+    //}
+    // else {
+    //   setShowExpressionExpanded(false);
+    // }
+  }
+
   // function to handle on click of a suggestion list of variable input
   const handleSelectedVariableSelection = (val, index) => {
     dispatch(updateFormulaVariable({Name:val.label,index,isEntryCompleted:true}));
     setShowExpanded(false);
   }
+
+  const handleSelectedExpressionSelection = (val, key) => {
+    expressionNameOnChangeHandler(val,key)
+    setShowExpressionExpanded(false);
+  }
+
   const expressionSuggestion = (value, key) => {
+    if (value === EMPTY_VALUE || value === undefined) {
+      const predefinedListFromDB =
+        predefinedLiplSiplData?.predefined_expression?.find(
+          (e) => e.param_name === key
+        );
+      const modifiedPredefinedList = predefinedListFromDB?.expression_val.map(
+        (e) => {
+          if (e !== CUSTOM) return { name: e.replaceAll(PIPE, COMMA) };
+        }
+      );
+      const availableFormulaVariables = formulaVariables.filter((e) => e?.errors === "")
+      const foundValues = [...modifiedPredefinedList, ...availableFormulaVariables].filter(v=> v !== null && v !== undefined)
+      return foundValues.map((e, index) => ({ id: index + 1, label: e.name, value: e.name}));
+    }
     let searchText = ""
     const tempExpressionData = tempData[key] && tempData[key].split(stringSplitRegex);
-    const expressionInput = value.split(stringSplitRegex);
+    const expressionInput = value?.split(stringSplitRegex) || [];
     const diffIndex = tempExpressionData?.findIndex((e,index) => e !== expressionInput[index]);
     expressionInput.forEach((e, index) => {
       if (tempExpressionData === undefined || tempExpressionData === EMPTY_VALUE) {
@@ -688,21 +722,21 @@ const useFormulasDialog = (props) => {
     const foundValues = [...modifiedPredefinedList, ...availableFormulaVariables].filter(
       (e) => e?.name?.startsWith(searchText)
     );
-    if (foundValues.length === 0) return null;
+    if (foundValues.length === 0) return [];
 
     let beforeVal = EMPTY_VAL;
     let afterVal = EMPTY_VAL;
-    
+    let result = foundValues.map((e, index) => ({ id: index + 1, label: e.name, value: e.name}));
     if (diffIndex === expressionInput.length - 1) {
       beforeVal = expressionInput.slice(0, expressionInput.length - 1).join("");
-      return foundValues.map((e, index) => ({
+      result = foundValues.map((e, index) => ({
         id: index + 1,
         label: e.name,
         value: beforeVal + e.name,
       }));
     } else if (diffIndex === 0) {
       afterVal = expressionInput.slice(1, expressionInput.length).join("");
-      return foundValues.map((e, index) => ({
+      result = foundValues.map((e, index) => ({
         id: index + 1,
         label: e.name,
         value: e.name + afterVal,
@@ -712,13 +746,13 @@ const useFormulasDialog = (props) => {
       afterVal = expressionInput
         .slice(diffIndex + 1, expressionInput.length)
         .join("");
-      return foundValues.map((e, index) => ({
+        result = foundValues.map((e, index) => ({
         id: index + 1,
         label: e.name,
         value: beforeVal + e.name + afterVal,
       }));
     }
-    return foundValues.map((e, index) => ({ id: index + 1, label: e.name, value: e.name}));
+    return result || [];
   };
 
   const expressionNameOnChangeHandler = (Name, key) => {
@@ -762,6 +796,7 @@ const useFormulasDialog = (props) => {
       setTempData({ ...tempData, [key]: Name.trim().length === 0 ? undefined : enteredName });
     }
     props.setIsDirty(true);
+    setShowExpressionExpanded(false);
   };
 
   const expressionNameOnBlurHandler = (name, key) => {
@@ -917,7 +952,14 @@ const useFormulasDialog = (props) => {
     workSpaceId,
     selectedTaskNodeDetails,
     setIsFormulaBinding,
-    selectedParameterFilter
+    selectedParameterFilter,
+    getExpressionSuggestions,
+    inputExpressionRef,
+    showExpressionExpanded,
+    setShowExpressionExpanded,
+    presentExpressionIndex,
+    handleSelectedExpressionSelection,
+    predefinedLiplSiplData
   };
 };
 
