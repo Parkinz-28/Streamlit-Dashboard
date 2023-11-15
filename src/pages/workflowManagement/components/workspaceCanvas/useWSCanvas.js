@@ -2261,6 +2261,8 @@ const useWSCanvas = (props) => {
                 }));
                 reactFlowInstance.setNodes(newData);
                 reactFlowInstance.setEdges(newEdges);
+                setPanel(false);
+                unSelectAllNodes();
                 displaySuccessSnackBar(t("taskDeleted"));
         }
         })
