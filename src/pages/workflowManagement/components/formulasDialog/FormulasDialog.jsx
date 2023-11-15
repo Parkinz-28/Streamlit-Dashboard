@@ -590,14 +590,13 @@ const FormulasDialog = (props) => {
                       className={classes.suggestInput}
                       expanded={
                         showExpressionExpanded &&
-                        presentExpressionIndex === key &&
-                        expressionInputValue(data,key)?.length === 0
-                        // && filteredSuggestions?.length !== 0
+                        presentExpressionIndex === key 
+                        && formulaExpressions?.length !== 0
                       }
                       anchorEl={inputExpressionRef?.current?.parentElement}
                       onClose={() => setShowExpressionExpanded(false)}
-                      onSuggestionSelected={(e, val) => 
-                        handleSelectedExpressionSelection(val.value, key)
+                      onSuggestionSelected={(e, val) =>{
+                        handleSelectedExpressionSelection(val.label, key)}
                       }
                       suggestionValues={
                         formulaExpressions

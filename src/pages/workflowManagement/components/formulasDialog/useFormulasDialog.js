@@ -720,7 +720,7 @@ const useFormulasDialog = (props) => {
     );
     const availableFormulaVariables = formulaVariables.filter((e) => e?.errors === "")
     const foundValues = [...modifiedPredefinedList, ...availableFormulaVariables].filter(
-      (e) => e?.name?.startsWith(searchText)
+      (e) => e?.name?.toLowerCase().startsWith(searchText.toLowerCase())
     );
     if (foundValues.length === 0) return [];
 
