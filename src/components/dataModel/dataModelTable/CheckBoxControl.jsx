@@ -28,7 +28,7 @@ function CheckBoxControl(props) {
       checked={tempCheckBox}
       disabled={currentExecutingStatus || readOnly || isPublished || checkBoxEnable ? true : false}
       onChange={(e) => {
-        checkBoxChange(e.target.checked, e?.type);
+        checkBoxChange(e?.target?.checked, e?.type);
       }}
     />
   );

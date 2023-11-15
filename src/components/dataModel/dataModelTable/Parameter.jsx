@@ -315,7 +315,7 @@ function Parameter(props) {
                     );
                   }}
                   onBlur={(e) => {
-                    const parsedValue = getParsedValues(e.target.value)
+                    const parsedValue = getParsedValues(e?.target?.value)
                     dispatch(
                       updateControlPanelValues({
                         groupKey: groupKey,
@@ -360,7 +360,7 @@ function Parameter(props) {
                     );
                   }}
                   onBlur={(e) => {
-                    const parsedValue = getParsedValues(e.target.value)
+                    const parsedValue = getParsedValues(e?.target?.value)
                     dispatch(
                       updateControlPanelValues({
                         groupKey: groupKey,
