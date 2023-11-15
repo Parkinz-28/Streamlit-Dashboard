@@ -459,11 +459,11 @@ const useWSCanvas = (props) => {
     //management functions end
 
     useEffect(() => {
-        if (!panel) {
+        if (!panel && !outdatedPopup) {
             sessionStorage.removeItem(EDGES_ARRAY_AFTER_EDIT)
             sessionStorage.removeItem(SAVE_EDGES_ARRAY)
         }
-        if (!isLoggingOutInfo) {
+        if (!isLoggingOutInfo && !outdatedPopup ) {
             if (isDirty || !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
                 window.addEventListener("beforeunload", handleLeavePage);
             }
@@ -472,7 +472,7 @@ const useWSCanvas = (props) => {
                 window.removeEventListener("beforeunload", handleLeavePage);
             };
         }
-    }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot, isLoggingOutInfo, panel]);
+    }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot, isLoggingOutInfo, panel, outdatedPopup]);
 
     // function to check for dirty and display popup when user tries to refresh page
     const handleLeavePage = (e) => {
