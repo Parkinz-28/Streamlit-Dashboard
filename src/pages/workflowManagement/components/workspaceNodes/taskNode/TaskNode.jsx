@@ -365,8 +365,10 @@ const TaskNode = (props) => {
           rows={
             props?.data?.label?.length <= 16
               ? ROWS.ONE_ROW
-              : props?.data?.label?.length <= 32
+              : props?.data?.label?.length <= 26
               ? ROWS.TWO_ROW
+              : props?.data?.label?.length <= 32
+              ? ROWS.THREE_ROW
               : ROWS.FOUR_ROW
           }
           spellCheck="false"
