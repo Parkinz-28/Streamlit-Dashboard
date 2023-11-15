@@ -162,24 +162,6 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.default_Value =
         action.payload.default_value || {};
       if (
-        Object.keys(action.payload.default_value || {}).length &&
-        state.canvas.selectedNode.nodeDetails.data.taskId in
-          action.payload.default_value
-      ) {
-        for (const key in action.payload.default_value[
-          state.canvas.selectedNode.nodeDetails.data.taskId
-        ]) {
-          const [groupKey, parameterKey, valueKey, updateValue] =
-            key.split(".");
-          state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
-            valueKey
-          ][updateValue] =
-            action.payload.default_value[
-              state.canvas.selectedNode.nodeDetails.data.taskId
-            ][key];
-        }
-      }
-      if (
         !shouldDisable &&
         state?.canvas?.selectedNode?.InputMetadata?.aliases &&  Object.keys(state?.canvas?.selectedNode?.InputMetadata?.aliases).length
       ) {
