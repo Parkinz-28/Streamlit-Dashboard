@@ -13,6 +13,7 @@ import {
   isSame
 } from "./store.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType } from "core/constants";
+import { convertBindingValueToString } from "core/utilities/misc";
 
 const initialState = {
   shouldTriggerCalculation: false,
@@ -203,7 +204,8 @@ export const workspaceSlice = createSlice({
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
         state.canvas.selectedNode.Input.IsInputDirty = true;
-      if (!isSame(paramObject[valueKey][updateKey], value)) {
+      const inputString = Array.isArray(paramObject[valueKey][updateKey]) ? convertBindingValueToString(paramObject[valueKey][updateKey]) : paramObject[valueKey][updateKey]
+      if (!isSame(inputString, value)) {
         paramObject[valueKey][updateKey] = value;
       }
       if (paramObject[valueKey]?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
