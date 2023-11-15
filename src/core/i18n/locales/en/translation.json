@@ -76,7 +76,7 @@
   "CreateProjectSuccesMessage": "Project Saved",
   "CreateProjectDuplicateMessage": "Project Name already exists",
   "CreateProjectFailedMessage": "Failed to create project",
-  "EditProjectFailedMessage": "Failed to save project",
+  "EditProjectFailedMessage": "Project Name already exists",
   "CreateProjectInstruction": "Enter the project details before saving.",
   "StationNameReqMessage": "Enter Station Name",
   "StudyGroupDialogTitle": "Groups",

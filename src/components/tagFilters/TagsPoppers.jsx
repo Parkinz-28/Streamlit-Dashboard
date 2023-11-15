@@ -13,7 +13,7 @@ import {
 const useStyles = makeStyles((theme) => ({
   panel: {
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
-    width: "210px",
+    width: "220px",
     height: "auto",
     padding: "20px",
     "& .HvCheckBoxGroup-root": {
