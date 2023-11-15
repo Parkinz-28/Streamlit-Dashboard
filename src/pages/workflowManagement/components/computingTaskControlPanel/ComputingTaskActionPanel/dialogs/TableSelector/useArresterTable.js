@@ -249,7 +249,7 @@ const useArresterTable = (props) => {
     }
     setOpenDataBindingPopup(false);
     let allBindingKeys = Object.keys(tempInputMetaData?.aliases)
-    const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
+    const editBindingKey =bindingItemData?.value?.isBinding === true ? bindingItemData?.value?.value?.split("[[").join("").split("]]").join("") : "";
 
     let metaDataKey =
       Object.keys(tempInputMetaData?.aliases || {})?.length === 0

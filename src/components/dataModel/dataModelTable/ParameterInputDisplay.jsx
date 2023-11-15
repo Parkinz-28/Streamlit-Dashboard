@@ -237,7 +237,7 @@ function ParameterInputDisplay(props) {
                           AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) ? styling.fontAggItalicStyle : ""}`}
                     disableClear={true}
                     onChange={(e) => {
-                      setTempText(e.target.value);
+                      setTempText(e?.target?.value);
                       if (props.aggregatorPanel && !outdatedPopup) {
                         dispatch(setAggregatorPanelDirty(true));
                       }
@@ -256,12 +256,12 @@ function ParameterInputDisplay(props) {
                     }
                     onBlur={(e) => {                
                       if (selectedTaskNodeDetails?.type !== INTEGRATOR[0] && !isexcutionSuccessorFailed) {
-                        if ((e.target.value !== '' && selectedTaskNodeDetails?.type === AGGREGATOR[0] ) || selectedTaskNodeDetails?.type !== AGGREGATOR[0]) {
+                        if ((e?.target?.value !== '' && selectedTaskNodeDetails?.type === AGGREGATOR[0] ) || selectedTaskNodeDetails?.type !== AGGREGATOR[0]) {
                           if (parameterDetails?.value?.value_type === COMPLEX) {
-                            e.target.value = e.target.value.replaceAll(' ', '')
-                            setTempText(e.target.value);
+                            e.target.value = e?.target?.value?.replaceAll(' ', '')
+                            setTempText(e?.target?.value);
                           }
-                          const parsedValue = getParsedValues(e.target.value);
+                          const parsedValue = getParsedValues(e?.target?.value);
                           dispatch(
                             updateControlPanelValues({
                               groupKey: props.groupKey,

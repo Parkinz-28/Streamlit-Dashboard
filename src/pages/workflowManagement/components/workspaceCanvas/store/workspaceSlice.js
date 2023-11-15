@@ -13,6 +13,7 @@ import {
   isSame
 } from "./store.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType } from "core/constants";
+import { convertBindingValueToString } from "core/utilities/misc";
 
 const initialState = {
   shouldTriggerCalculation: false,
@@ -161,24 +162,6 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.default_Value =
         action.payload.default_value || {};
       if (
-        Object.keys(action.payload.default_value || {}).length &&
-        state.canvas.selectedNode.nodeDetails.data.taskId in
-          action.payload.default_value
-      ) {
-        for (const key in action.payload.default_value[
-          state.canvas.selectedNode.nodeDetails.data.taskId
-        ]) {
-          const [groupKey, parameterKey, valueKey, updateValue] =
-            key.split(".");
-          state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
-            valueKey
-          ][updateValue] =
-            action.payload.default_value[
-              state.canvas.selectedNode.nodeDetails.data.taskId
-            ][key];
-        }
-      }
-      if (
         !shouldDisable &&
         state?.canvas?.selectedNode?.InputMetadata?.aliases &&  Object.keys(state?.canvas?.selectedNode?.InputMetadata?.aliases).length
       ) {
@@ -203,7 +186,8 @@ export const workspaceSlice = createSlice({
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
         state.canvas.selectedNode.Input.IsInputDirty = true;
-      if (!isSame(paramObject[valueKey][updateKey], value)) {
+      const inputString = Array.isArray(paramObject[valueKey][updateKey]) ? convertBindingValueToString(paramObject[valueKey][updateKey]) : paramObject[valueKey][updateKey]
+      if (!isSame(inputString, value)) {
         paramObject[valueKey][updateKey] = value;
       }
       if (paramObject[valueKey]?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
