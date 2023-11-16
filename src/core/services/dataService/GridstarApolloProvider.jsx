@@ -29,6 +29,11 @@ const GridstarApolloProvider = ({ instance, showError }) => {
       ...hasuraApiRequest,
       account: instance.getActiveAccount(),
     });
+    sessionStorage.setItem(
+      "roles",
+      JSON.parse(atob(response.accessToken.split('.')[1])).roles
+    );
+
     return {
       headers: {
         ...headers,
@@ -99,7 +104,6 @@ const GridstarApolloProvider = ({ instance, showError }) => {
       }),
     [showError]
   );
-
   return (
     <ApolloProvider client={client}>
       <Provider store={store}>

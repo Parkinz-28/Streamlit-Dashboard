@@ -26,12 +26,12 @@ const ProfilePic = (props) => {
         image ? (
           <HvAvatar
             src={image}
-            size={props.size}
-            backgroundColor={props.bgColor}
+            style={props?.customstyle} 
+            backgroundColor={props?.bgColor}
           />
         ) : (
-          <HvAvatar backgroundColor={props.bgColor} size={props.size}>
-            {getStatusIcon(props.value)}
+          <HvAvatar backgroundColor={props?.bgColor} style={props?.customstyle} >
+            {getStatusIcon(props?.value)}
           </HvAvatar>
         )
       ) : (
