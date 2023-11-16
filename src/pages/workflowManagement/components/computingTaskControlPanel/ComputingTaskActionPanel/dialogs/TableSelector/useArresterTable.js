@@ -72,6 +72,8 @@ const useArresterTable = (props) => {
   const arrestInputJSON = controlPanelData?.input?.general_inputs
 
   const siplandliplinputs = controlPanelData?.input?.sipl_and_lipl_inputs
+  const siplandliplMargins = controlPanelData?.input?.sipl_lipl_margins
+  const siplandliplAirClearance = controlPanelData?.input?.air_clearance
 
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
@@ -199,7 +201,7 @@ const useArresterTable = (props) => {
     if (Object.keys(selectedArresterTableRecord).length > 0) {
       dispatch(setInitialGeneralData({ general_inputs: arrestInputJSON, sipl_and_lipl_inputs: siplandliplinputs, currentSharingParam, selectedArresterTableRecord, inputMetaData: tempInputMetaData}));
       dispatch(addArresterTableRecord());
-      dispatch(updateArresterTableData({selectedRecord:selectedArresterTableRecord,general_inputs:arrestInputJSON, sipl_and_lipl_inputs:siplandliplinputs, inputMetaData: tempInputMetaData, isDirty:isDirtyArresterTable}));
+      dispatch(updateArresterTableData({selectedRecord:selectedArresterTableRecord,general_inputs:arrestInputJSON, sipl_and_lipl_inputs:siplandliplinputs, sipl_lipl_margins: siplandliplMargins, air_clearance: siplandliplAirClearance, inputMetaData: tempInputMetaData, isDirty:isDirtyArresterTable}));
       dispatch(setToggleTableArresterWindow(false));
       dispatch(setIsDirtyArresterTable(false));
       props.handleArresterTableDialogPopup();

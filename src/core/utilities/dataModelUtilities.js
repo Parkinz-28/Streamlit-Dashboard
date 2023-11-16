@@ -361,9 +361,11 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggr
     for (let errorRule of item.validation_rules) {
       switch (errorRule.type) {
         case 'Required':
-          const Requirederror = getRequiredError(item.value, errorRule);
-          if (Requirederror.length > 0) {
-            errors = [...errors, ...Requirederror]
+          if (errorRule?.condition?.IsRequired) {
+            const Requirederror = getRequiredError(item.value, errorRule);
+            if (Requirederror.length > 0) {
+              errors = [...errors, ...Requirederror]
+            }
           }
           break;
         case 'InputCheck':
@@ -402,104 +404,104 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggr
 }
 
 export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
-   let tolPCTMax_validationRules = tolPCTMax[modelKeys.ValidationRules];
-   let errors = [];
-   if (tolPCTMax_validationRules) {
-     for (let errorRule of tolPCTMax_validationRules) {
-       switch (errorRule.type) {
-         case "Required":
-           if (Object.keys(value).length) {
-             const value_Requirederror = getRequiredError(
-               value?.value,
-               errorRule
-             );
-             if (value_Requirederror.length > 0) {
-               errors = [...errors, ...value_Requirederror];
-             }
-           }
-           const tolPCTMax_Requirederror = getRequiredError(
-             tolPCTMax.value,
-             errorRule
-           );
-           if (tolPCTMax_Requirederror.length > 0) {
-             errors = [...errors, ...tolPCTMax_Requirederror];
-           }
-           const tolPctMin_Requirederror = getRequiredError(
-             tolPctMin.value,
-             errorRule
-           );
-           if (tolPctMin_Requirederror.length > 0) {
-             errors = [...errors, ...tolPctMin_Requirederror];
-           }
-           break;
-         case "InputCheck":
-           if (hasAnEntry(value.value) && value.value !== EMPTY_VAL && Object.keys(value).length) {
-             let value_InputCheckerrors = getInputCheckError(
-                value,
-                errorRule,
-                true
-              );
-             if (value_InputCheckerrors?.length > 0) {
-               errors = [...errors, ...value_InputCheckerrors];
-             }
-           }
-           if (hasAnEntry(tolPCTMax.value) && tolPCTMax.value !== EMPTY_VAL) {
-             const tolPCTMax_InputCheckerrors = getInputCheckError(
-               tolPCTMax,
-               errorRule,
-               false
-             );
-             if (tolPCTMax_InputCheckerrors.length > 0) {
-               errors = [...errors, ...tolPCTMax_InputCheckerrors];
-             }
-           }
-           if (hasAnEntry(tolPctMin.value) && tolPctMin.value !== EMPTY_VAL) {
-             const tolPctMin_InputCheckerrors = getInputCheckError(
-               tolPctMin,
-               errorRule,
-               false
-             );
-             if (tolPctMin_InputCheckerrors.length > 0) {
-               errors = [...errors, ...tolPctMin_InputCheckerrors];
-             }
-           }
-           break;
-         case "RangeCheck":
-           if (hasAnEntry(value.value) && value.value !== EMPTY_VAL && Object.keys(value).length) {
-             const value_RangeCheckerrors = getRangeCheckError(
-               value.value,
-               errorRule
-             );
-             if (value_RangeCheckerrors.length > 0) {
-               errors = [...errors, ...value_RangeCheckerrors];
-             }
-           }
-           if (hasAnEntry(tolPCTMax.value) && tolPCTMax.value !== EMPTY_VAL) {
-             const tolPCTMax_RangeCheckerrors = getRangeCheckError(
-               tolPCTMax.value,
-               errorRule
-             );
-             if (tolPCTMax_RangeCheckerrors.length > 0) {
-               errors = [...errors, ...tolPCTMax_RangeCheckerrors];
-             }
-           }
-           if (hasAnEntry(tolPctMin.value) && tolPctMin.value !== EMPTY_VAL) {
-             const tolPctMin_RangeCheckerrors = getRangeCheckError(
-               tolPctMin.value,
-               errorRule
-             );
-             if (tolPctMin_RangeCheckerrors.length > 0) {
-               errors = [...errors, ...tolPctMin_RangeCheckerrors];
-             }
-           }
-           break;
-       }
-     }
-   }
-   errors = errors.filter((value, index) => {
-     return errors.indexOf(value) === index;
-   });
-   return errors;
+  let tolPCTMax_validationRules = tolPCTMax[modelKeys.ValidationRules];
+  let errors = [];
+  if (tolPCTMax_validationRules) {
+    for (let errorRule of tolPCTMax_validationRules) {
+      switch (errorRule.type) {
+        case "Required":
+          if (Object.keys(value).length) {
+            const value_Requirederror = getRequiredError(
+              value?.value,
+              errorRule
+            );
+            if (value_Requirederror.length > 0) {
+              errors = [...errors, ...value_Requirederror];
+            }
+          }
+          const tolPCTMax_Requirederror = getRequiredError(
+            tolPCTMax.value,
+            errorRule
+          );
+          if (tolPCTMax_Requirederror.length > 0) {
+            errors = [...errors, ...tolPCTMax_Requirederror];
+          }
+          const tolPctMin_Requirederror = getRequiredError(
+            tolPctMin.value,
+            errorRule
+          );
+          if (tolPctMin_Requirederror.length > 0) {
+            errors = [...errors, ...tolPctMin_Requirederror];
+          }
+          break;
+        case "InputCheck":
+          if (hasAnEntry(value.value) && value.value !== EMPTY_VAL && Object.keys(value).length) {
+            let value_InputCheckerrors = getInputCheckError(
+              value,
+              errorRule,
+              true
+            );
+            if (value_InputCheckerrors?.length > 0) {
+              errors = [...errors, ...value_InputCheckerrors];
+            }
+          }
+          if (hasAnEntry(tolPCTMax.value) && tolPCTMax.value !== EMPTY_VAL) {
+            const tolPCTMax_InputCheckerrors = getInputCheckError(
+              tolPCTMax,
+              errorRule,
+              false
+            );
+            if (tolPCTMax_InputCheckerrors.length > 0) {
+              errors = [...errors, ...tolPCTMax_InputCheckerrors];
+            }
+          }
+          if (hasAnEntry(tolPctMin.value) && tolPctMin.value !== EMPTY_VAL) {
+            const tolPctMin_InputCheckerrors = getInputCheckError(
+              tolPctMin,
+              errorRule,
+              false
+            );
+            if (tolPctMin_InputCheckerrors.length > 0) {
+              errors = [...errors, ...tolPctMin_InputCheckerrors];
+            }
+          }
+          break;
+        case "RangeCheck":
+          if (hasAnEntry(value.value) && value.value !== EMPTY_VAL && Object.keys(value).length) {
+            const value_RangeCheckerrors = getRangeCheckError(
+              value.value,
+              errorRule
+            );
+            if (value_RangeCheckerrors.length > 0) {
+              errors = [...errors, ...value_RangeCheckerrors];
+            }
+          }
+          if (hasAnEntry(tolPCTMax.value) && tolPCTMax.value !== EMPTY_VAL) {
+            const tolPCTMax_RangeCheckerrors = getRangeCheckError(
+              tolPCTMax.value,
+              errorRule
+            );
+            if (tolPCTMax_RangeCheckerrors.length > 0) {
+              errors = [...errors, ...tolPCTMax_RangeCheckerrors];
+            }
+          }
+          if (hasAnEntry(tolPctMin.value) && tolPctMin.value !== EMPTY_VAL) {
+            const tolPctMin_RangeCheckerrors = getRangeCheckError(
+              tolPctMin.value,
+              errorRule
+            );
+            if (tolPctMin_RangeCheckerrors.length > 0) {
+              errors = [...errors, ...tolPctMin_RangeCheckerrors];
+            }
+          }
+          break;
+      }
+    }
+  }
+  errors = errors.filter((value, index) => {
+    return errors.indexOf(value) === index;
+  });
+  return errors;
 }
 
 const extractPropertyFromObject = (obj, path) => {

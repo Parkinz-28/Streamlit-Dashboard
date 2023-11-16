@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { ERRORS, modelKeys, STRING } from "core/constants";
 import { taskExecutionStatus } from "core/enums";
-import jsonLogic from "json-logic-js-enhanced";
+import { loopingOverRules } from "pages/workflowManagement/components/workspaceCanvas/store/store.utils";
 
 const initialState = {
   controlPanelData: null,
@@ -34,25 +34,7 @@ export const arresterTableSlice = createSlice({
         modelKeys.rules in
           state.controlPanelData.input.general_inputs[key][itemKey]
       ) {
-        state.controlPanelData.input.general_inputs[key][
-          itemKey
-        ]?.rules?.forEach((rule) => {
-          let result = jsonLogic.apply(
-            rule?.condition,
-            state.controlPanelData.input
-          );
-          rule.target.map((item) => {
-            const [
-              updatingGroupKey,
-              updatingParameterKey,
-              updatingValueKey,
-              updatedKey,
-            ] = item.split(".");
-            state.controlPanelData.input[updatingGroupKey][
-              updatingParameterKey
-            ][updatingValueKey][updatedKey] = result;
-          });
-        });
+        loopingOverRules(state.controlPanelData.input.general_inputs[key][itemKey]?.rules, state.controlPanelData.input, state.tempInputMetaData, inputvalue)
       }
     },
     setGenerateArresterData: (state, action) => {
@@ -74,6 +56,12 @@ export const arresterTableSlice = createSlice({
     updateSiplandLiplParams: (state, action) => {
       const { key, inputvalue, itemKey } = action.payload;
       state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey].value = inputvalue;
+      if (
+        modelKeys.rules in
+          state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey]
+      ) {
+        loopingOverRules(state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey]?.rules, state.controlPanelData.input, state.tempInputMetaData, inputvalue)
+      }
     },
     setCurrentParamErrors: (state, action) => {
       const { index, isError } = action.payload;

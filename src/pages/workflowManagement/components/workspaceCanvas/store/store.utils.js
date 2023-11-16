@@ -1,8 +1,9 @@
 import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "core/utilities/dataModelUtilities";
-import { OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE } from 'core/constants';
+import { OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX } from 'core/constants';
 import { isVectorSizeValid, resetRowsandColumns } from "core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from 'core/utilities/misc';
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
+import jsonLogic from "json-logic-js-enhanced";
 
 export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,selectedNode) => {
     if(selectedNode?.nodeDetails){
@@ -379,3 +380,67 @@ export const isSameObjects=(object1,object2)=>{
     }
     return true;
 }
+
+/**
+ * Perform Conditional rendering
+ */
+ export const conditionalRenderingFunction = (item, updateObj, result) => {
+   const [groupKey, parameterKey, valueKey, updatedKey, ...restValues] = item.split(".");
+   const propertyObject = updateObj[groupKey][parameterKey][valueKey];
+   if (item.match(/\./g).length === 3) {
+     propertyObject[updatedKey] = result;
+     if (!result && propertyObject.ui_type === TEXTBOX) {
+       propertyObject.value = "";
+       propertyObject[modelKeys.isBinding] = false;
+       delete updateObj[groupKey][parameterKey].errors;
+     }
+     if (!result && propertyObject.ui_type === CHECKBOX) {
+       propertyObject.value = false;
+       if (propertyObject?.rules?.length) {
+         loopingOverRules(propertyObject?.rules, updateObj, {}, false);
+       }
+     }
+   } else {
+     propertyObject.validation_rules[0].condition.IsRequired = result;
+   }
+ };
+
+ export const resolveInput = (inputObject, inputMetaData) => {
+   const object = { ...inputObject };
+   for (const gKey in object) {
+     if (object[gKey]?.type === modelKeys.Group) {
+       for (const pKey in object[gKey]) {
+         if (object[gKey][pKey]?.type === modelKeys.Parameter) {
+           const parameterObject = object[gKey][pKey];
+           if (parameterObject?.value?.[modelKeys.isBinding]) {
+             const resolvedBindingValue = resolveAliases(parameterObject?.value?.value, inputMetaData, "sourceValue");
+             if (resolvedBindingValue === EMPTY_VAL) {
+               parameterObject.value.value = "";
+             } else {
+               parameterObject.value.value = resolvedBindingValue;
+             }
+           }
+           if (parameterObject?.value?.[modelKeys.isFormulaGenerated]) {
+             parameterObject.value.value = inputMetaData.formulas[pKey].value;
+           }
+         }
+       }
+     }
+   }
+   return object;
+ };
+
+ export const loopingOverRules = (rules, inputObject, inputMetaData, value) => {
+  rules?.forEach((rule) => {
+    rule?.target?.map((item) => {
+      let result = ''
+      if(modelKeys.useMultipleParameters in rule){
+        const resolvedInput = resolveInput(JSON.parse(JSON.stringify(inputObject)), inputMetaData);
+        result = jsonLogic.apply(rule?.condition, resolvedInput);
+      } else {
+        result = jsonLogic.apply(rule?.condition, { value: value });
+      }
+      conditionalRenderingFunction(item, inputObject, result);
+    });
+  });
+ }

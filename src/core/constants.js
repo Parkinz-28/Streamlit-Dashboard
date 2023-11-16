@@ -448,7 +448,10 @@ export const modelKeys = {
   TolPctMin: "tolPctMin",
   TolPctMax: "tolPctMax",
   rules: "rules",
-  useMultipleParameters: "useMultipleParameters"
+  useMultipleParameters: "useMultipleParameters",
+  isFormulaGenerated: "isFormulaGenerated",
+  isVectorGenerated: "isVectorGenerated",
+  value: "value"
 };
 export const CORDCURRENTSIPL = "CordCurrentSIPL";
 export const COLUMNSIPL = "columnsSIPL";

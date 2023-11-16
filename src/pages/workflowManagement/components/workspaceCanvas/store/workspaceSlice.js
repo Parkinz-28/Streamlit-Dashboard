@@ -1,7 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import PropTypes from "prop-types";
 import { initialStatePropTypes } from "./initialState.proptypes";
-import jsonLogic from "json-logic-js-enhanced";
 import {
   updateAllParameterErrors,
   setModelPathValue,
@@ -10,9 +9,11 @@ import {
   updateBindingErrors,
   updateErrorsWhileDeletion,
   isSameObjects,
-  isSame
+  isSame,
+  loopingOverRules
 } from "./store.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType } from "core/constants";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, modelKeys } from "core/constants";
+import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "core/utilities/misc";
 
 const initialState = {
@@ -199,53 +200,11 @@ export const workspaceSlice = createSlice({
         );
       }
       if (paramObject[valueKey]?.rules?.length) {
-        paramObject[valueKey]?.rules?.forEach((rule) => {
-          let result = jsonLogic.apply(rule?.condition, { value: value });
-          rule.target.map((item) => {
-            if (item.match(/\./g).length === 3) {
-              const [
-                updatingGroupKey,
-                updatingParameterKey,
-                updatingValueKey,
-                updatedKey,
-              ] = item.split(".");
-              state.canvas.selectedNode.Input.Input_jsonb[updatingGroupKey][
-                updatingParameterKey
-              ][updatingValueKey][updatedKey] = result;
-              if (
-                !result &&
-                state.canvas.selectedNode.Input.Input_jsonb[updatingGroupKey][
-                  updatingParameterKey
-                ][updatingValueKey].ui_type === "Textbox"
-              ) {
-                state.canvas.selectedNode.Input.Input_jsonb[updatingGroupKey][
-                  updatingParameterKey
-                ][updatingValueKey].value = "";
-                state.canvas.selectedNode.Input.Input_jsonb[updatingGroupKey][
-                  updatingParameterKey
-                ][updatingValueKey]["isBinding"] = false;
-                delete state.canvas.selectedNode.Input.Input_jsonb[
-                  updatingGroupKey
-                ][updatingParameterKey].errors;
-              }
-            } else {
-              const [
-                updatingGroupKey,
-                updatingParameterKey,
-                updatingValueKey,
-                ...restValues
-              ] = item.split(".");
-              state.canvas.selectedNode.Input.Input_jsonb[updatingGroupKey][
-                updatingParameterKey
-              ][updatingValueKey].validation_rules[0].condition.IsRequired =
-                result;
-            }
-          });
-        });
+        loopingOverRules(paramObject[valueKey]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, value)
       }
     },
     updateArresterTableData: (state, action) => {
-      const { selectedRecord, general_inputs, sipl_and_lipl_inputs, inputMetaData, isDirty } =
+      const { selectedRecord, general_inputs, sipl_and_lipl_inputs, sipl_lipl_margins, air_clearance, inputMetaData, isDirty } =
         action.payload;
       state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
         state.canvas.selectedNode.Input.Input_jsonb,
@@ -256,6 +215,16 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb,
         "sipl_and_lipl_inputs",
         sipl_and_lipl_inputs
+      );
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
+        state.canvas.selectedNode.Input.Input_jsonb,
+        "sipl_lipl_margins",
+        sipl_lipl_margins
+      );
+      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
+        state.canvas.selectedNode.Input.Input_jsonb,
+        "air_clearance",
+        air_clearance
       );
       state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
         state.canvas.selectedNode.Input.Input_jsonb,
@@ -294,6 +263,10 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.IsInputDirty = true;
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
+        if (keyObject?.rules?.length) {
+          const value = resolveAliases(value.value, state?.canvas?.selectedNode?.InputMetadata, "sourceValue");
+          loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, value)
+        }
       handleErrors(
         paramObject,
         valueKey,
@@ -318,6 +291,9 @@ export const workspaceSlice = createSlice({
       delete state.canvas.selectedNode.Input.Input_jsonb[groupKey][
         parameterKey
       ]["errors"];
+      if (keyObject?.rules?.length) {
+        loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, "")
+      }
       const hasAnyError = updateErrorsWhileDeletion(
         state.canvas.selectedNode.Input.Input_jsonb,
       );
@@ -346,24 +322,27 @@ export const workspaceSlice = createSlice({
         }
       });
       for (const key in metaDataObject.formulas) {
+        const paramObject = inputObject["inputs"][key][modelKeys.value];
         if (
           "formula" in metaDataObject.formulas[key] &&
           metaDataObject.formulas[key].formula !== null
         ) {
-          const paramObject = inputObject["inputs"][key];
-          inputObject["inputs"][key]["value"]["isBinding"] = false;
-          inputObject["inputs"][key]["value"]["isVectorGenerated"] = false;
-          inputObject["inputs"][key]["value"]["isFormulaGenerated"] = true;
-          inputObject["inputs"][key]["value"]["value"] =
-            metaDataObject.formulas[key].formula;
+          paramObject[modelKeys.isBinding] = false;
+          paramObject[modelKeys.isVectorGenerated] = false;
+          paramObject[modelKeys.isFormulaGenerated] = true;
+          paramObject[modelKeys.value] = metaDataObject.formulas[key].formula;
+          if (paramObject?.rules?.length) {
+            const value = metaDataObject.formulas[key].value
+            loopingOverRules(paramObject?.rules, inputObject, metaDataObject, value)
+          }
           handleErrors(paramObject, "value", state.canvas.selectedNode, key);
         } else {
           if (
             key !== "variables" &&
-            inputObject["inputs"][key]["value"]["isFormulaGenerated"]
+            paramObject[modelKeys.isFormulaGenerated]
           ) {
-            inputObject["inputs"][key]["value"]["isFormulaGenerated"] = false;
-            inputObject["inputs"][key]["value"]["value"] = "";
+            paramObject[modelKeys.isFormulaGenerated] = false;
+            paramObject[modelKeys.value] = "";
           }
         }
       }
