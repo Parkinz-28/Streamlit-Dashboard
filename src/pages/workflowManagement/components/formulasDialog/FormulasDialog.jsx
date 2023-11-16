@@ -31,7 +31,7 @@ import {
   FORMULA_VALUE_TOOLTIP,
   EMPTY_VAL,
 } from "core/constants";
-import { AMPERSAND } from "core/constants";
+import { AMPERSAND, CUSTOM, PIPE, COMMA } from "core/constants";
 import { resolveAlias } from "../vectorGenerator/vectorGeneratorUtil";
 import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
 import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
@@ -95,12 +95,20 @@ const FormulasDialog = (props) => {
     inputRef,
     showExpanded,
     handleSelectedVariableSelection,
+    handleSelectedExpressionSelection,
     previousValueID,
     setShowExpanded,
     aliasesData,
     workSpaceId,
     selectedTaskNodeDetails,
-    setIsFormulaBinding
+    setIsFormulaBinding,
+    selectedParameterFilter,
+    getExpressionSuggestions,
+    inputExpressionRef,
+    showExpressionExpanded,
+    setShowExpressionExpanded,
+    presentExpressionIndex,
+    predefinedLiplSiplData
   } = useFormulasDialog(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -309,7 +317,8 @@ const FormulasDialog = (props) => {
     const formulaVariablesNames = formulaVariables.map((v) => v.name);
     const filteredSuggestions = suggestedVariables.filter(
       (variable) => !formulaVariablesNames.includes(variable)
-    );
+    ).filter(v => v !== null);
+
     return (
       formulaVariables &&
       formulaVariables?.map((e, index) => {
@@ -365,8 +374,8 @@ const FormulasDialog = (props) => {
                       expanded={
                         showExpanded &&
                         previousValueID === index &&
-                        e.name.length === 0 &&
-                        filteredSuggestions.length !== 0
+                        e.name?.length === 0 &&
+                        filteredSuggestions?.length !== 0
                       }
                       anchorEl={inputRef?.current?.parentElement}
                       onClose={() => setShowExpanded(false)}
@@ -515,6 +524,23 @@ const FormulasDialog = (props) => {
   };
 
   const siplAndLiplDisplay = (data, key) => {
+    const predefinedListFromDB =
+    predefinedLiplSiplData?.predefined_expression?.find(
+      (e) => e.param_name === key
+    );
+  const modifiedPredefinedList = predefinedListFromDB?.expression_val?.map(
+    (e) => {
+      if (e !== CUSTOM) return { name: e.replaceAll(PIPE, COMMA) };
+    }
+  ) || [];
+  const availableFormulaVariables = formulaVariables.filter((e) => e?.errors === "")
+  const formulaExpressions = [...modifiedPredefinedList, ...availableFormulaVariables]
+  .filter(v=> v !== null && v !== undefined)
+  .map((e, index) => ({ id: index + 1, label: e.name, value: e.name}))
+
+    const expressionInputValue = (data,key) =>{
+      return data[key]?.formula === null ? "" : data[key]?.formula
+    }
     return (
       <div>
         <HvGrid container id={key} spacing={0} style={{ paddingTop: 10 }}>
@@ -537,7 +563,8 @@ const FormulasDialog = (props) => {
             >
               <div>
                 <HvInput
-                  value={data[key]?.formula === null ? "" : data[key]?.formula}
+                  id={"formula-expression-"+key}
+                  value={expressionInputValue(data,key)}
                   className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
                   onChange={(e, name) =>
                     expressionNameOnChangeHandler(name, key)
@@ -551,6 +578,7 @@ const FormulasDialog = (props) => {
                   suggestionListCallback={(val) =>
                     expressionSuggestion(val, key)
                   }
+                  onClick={(e,val)=>{ getExpressionSuggestions(val,key)}}
                   disableClear
                   readOnly={
                     props.isProjectArchived ||
@@ -558,6 +586,22 @@ const FormulasDialog = (props) => {
                     props.currentNodeStatus === taskExecutionStatus.Failed
                   }
                 ></HvInput>
+                 <HvSuggestions
+                      className={classes.suggestInput}
+                      expanded={
+                        showExpressionExpanded &&
+                        presentExpressionIndex === key 
+                        && formulaExpressions?.length !== 0
+                      }
+                      anchorEl={inputExpressionRef?.current?.parentElement}
+                      onClose={() => setShowExpressionExpanded(false)}
+                      onSuggestionSelected={(e, val) =>{
+                        handleSelectedExpressionSelection(val.label, key)}
+                      }
+                      suggestionValues={
+                        formulaExpressions
+                      }
+                    />
               </div>
             </HvTooltip>
           </HvGrid>
@@ -779,6 +823,7 @@ const FormulasDialog = (props) => {
           nodes={nodesAvailableForBinding}
           workspaceId={workSpaceId}
           title={selectedParameterName}
+          parameterFilter={selectedParameterFilter}
           taskLabel={selectedTaskNodeDetails?.data?.label}
           boundDataCallBack={boundDataCallBack}
           parameterSelectionRule={isFormulaBinding}

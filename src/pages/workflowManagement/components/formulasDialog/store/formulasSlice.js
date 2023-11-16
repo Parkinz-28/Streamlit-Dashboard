@@ -1,5 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { ALIASES, ALIAS_END, ALIAS_START, LIPL, SIPL, SIPLANDLIPLINITIALSTATE } from "core/constants";
+import { ALIAS_END, ALIAS_START, LIPL, SIPL, SIPLANDLIPLINITIALSTATE } from "core/constants";
+import { handleAutoBinding, validateAllVariables } from './formulas.utilities';
 
 const initialState = {
   isFromulaFormDirty: false,
@@ -36,17 +37,22 @@ export const formulasSlice = createSlice({
       state.suggestedVariables = suggestedVariables;
     },
     addVariable: (state, action) => {
-      state.variables.push({ order: action.payload, name: "", value: "" });
+      state.variables.push({ order: action.payload, name: "", value: "", errors:"",isBinding:false });
       state.isFromulaFormDirty = true;
       state.displayIcon = false;
     },
-    updateVariable: (state, action) => {
-      const { Name, index } = action.payload;
-      state.variables[index].name = Name;
+    updateFormulaVariable: (state,action) => {
+      const { Name, index, isEntryCompleted } = action.payload;
+      const suggestedName = state.suggestedVariables.find((v) => v.variable?.toLowerCase() === Name.toLowerCase())?.variable || Name;
+      state.variables[index].name = suggestedName;
       state.expressions[SIPL].value = null;
       state.expressions[LIPL].value = null;
       state.isFromulaFormDirty = true;
       state.displayIcon = false;
+      if(isEntryCompleted){
+        handleAutoBinding(state,action,suggestedName);
+        validateAllVariables(state);
+      }
     },
     updateVariableValue: (state, action) => {
       const { Value, index, bindingKey } = action.payload;
@@ -77,6 +83,7 @@ export const formulasSlice = createSlice({
       state.displayIcon = false;
       state.expressions[SIPL].value = null;
       state.expressions[LIPL].value = null;
+      validateAllVariables(state);
     },
     updateVariableNameError: (state, action) => {
       const { errorMessage, index } = action.payload;
@@ -137,7 +144,7 @@ export const {
   loadMasterVariables,
   loadSuggestedVariables,
   addVariable,
-  updateVariable,
+  updateFormulaVariable,
   updateVariableValue,
   removeVariable,
   resetFormulas,

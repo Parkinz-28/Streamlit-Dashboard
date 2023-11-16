@@ -66,7 +66,7 @@ const useComputingTaskControlPanel = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
-  const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
+    const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails);
   const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle)
@@ -545,6 +545,9 @@ const useComputingTaskControlPanel = (props) => {
   }
   
   const displayFormulaDialogWindow = () => {
+    if(!workSpaceSliceInfo.isWorkSpaceSavedOrNot){
+      props.handleSaveClick();
+    }
     let requiredDetails = {};
     setRequiredVariableDetails({})
     workSpaceDetails?.Nodes?.forEach((node) => {
