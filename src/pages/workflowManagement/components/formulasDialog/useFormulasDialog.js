@@ -4,7 +4,6 @@ import { useMsal } from "@azure/msal-react";
 import { useLazyQuery } from "@apollo/client";
 import {
   addDetailsToMetaData,
-  getAliasesData,
   getAliasesDataWithAlias,
 } from "../vectorGenerator/vectorGeneratorUtil";
 import {
@@ -17,7 +16,6 @@ import {
   updateExpressionName,
   updateFormulaVariable,
   updateVariableValue,
-  updateVariableNameError,
   updateExpressionNameError,
   resetSiplLiplValues,
   loadSuggestedVariables,
@@ -46,7 +44,6 @@ import {
   AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS,
   SINGLE_SPACE,
   UNDER_SCORE,
-  ALIASES,
   EMPTY_VALUE,
   OUTPUT_BINDING,
   ORIGINS
@@ -55,7 +52,6 @@ import { taskExecutionStatus } from 'core/enums';
 import { useTranslation } from "react-i18next";
 import {
   validateExpressionName,
-  validateVariableName,
 } from "core/utilities/formulaDialogUtilitis";
 import { PREDEFINED_LIPL_SIPL_LIST, GET_PREDEFINED_VARIABLES, GET_TASK_DETAILS } from "core/services/dataService/workSpace/queries";
 import { useQuery } from "@apollo/client";
@@ -63,8 +59,6 @@ import { postFormulaExecutionRequest } from "core/services/executionService/queu
 import { sasApiRequest } from "core/services/authService/authConfig";
 import { getToken } from "core/services/authService/authService";
 import { stringSplitRegex, AlphaSpecialChar } from "core/utilities/regex";
-import { deleteAlieseJsonData } from 'core/utilities/updateBindingDataUtilities';
-import { parameterFilterRuleType } from "core/enums";
 import useSnackBarService from "core/utilities/useSnackBarService";
 
 const useFormulasDialog = (props) => {
