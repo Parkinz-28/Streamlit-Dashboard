@@ -34,7 +34,7 @@ export const cleanInput = (obj, isVectorConversionRequired = false, inputMetaDat
           const convertedNumber = parseFloat(value?.value);
           return value.value =  isNaN(convertedNumber) ? value?.value : convertedNumber;
         } else {
-          return value?.value;
+          return value.value === "" ? value.value = null : value.value;
         }
       }
       else {

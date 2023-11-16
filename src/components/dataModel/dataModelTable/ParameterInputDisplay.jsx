@@ -228,7 +228,7 @@ function ParameterInputDisplay(props) {
                     className={`${styling.modelInputStyle} 
                     ${selectedTaskNodeDetails?.type === INTEGRATOR[0]
                         ? styling.modelInputStyleInt
-                        : resolveAlias(parameterDetails?.value?.value, inputMetaDataDetails?.aliases, true) === EMPTY_VAL && !parameterDetails?.isArresterTable ? styling.fontItalicStyle : ""
+                        : resolveAlias(parameterDetails?.value?.value, inputMetaDataDetails?.aliases, true) === EMPTY_VAL && parameterDetails?.value?.isBinding && !parameterDetails?.isArresterTable ? styling.fontItalicStyle : ""
                       }
                      ${parameterDetails?.value?.value === EMPTY_VAL && (selectedTaskNodeDetails?.type === INTEGRATOR[0] ||
                         isexcutionSuccessorFailed ||
