@@ -18,9 +18,11 @@ const useConfirmationDialog = (props) => {
     props.confirmationDialogClose && props.confirmationDialogClose();
   };
   const handleClickContinue=()=>{
+
        props.unlinkDependency()
        props.onConfirmation(false);
        props.setConfirmationMsg(false);
+       dispatch(setWorkSpaceStatus(false));
   };
   const handleClickOK = () => {
     dispatch(setControlPanelStatus(false));

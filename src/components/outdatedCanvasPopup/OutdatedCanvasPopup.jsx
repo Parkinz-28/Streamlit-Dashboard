@@ -9,9 +9,6 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 
 const useStyles = makeStyles((theme) => ({
-  dialogBackground: {
-    top: 100
-  },
   dialogPaper: {
     width: 500,
     borderRadius: 4
@@ -78,7 +75,7 @@ const OutdatedCanvasPopup = (props) => {
   }
   return (
     <div>
-      <HvDialog open={open} classes={{ paper: classes.dialogPaper, closeButton: classes.closeButton, background: classes.dialogBackground }} onClose={handleOnClose}>
+      <HvDialog open={open} classes={{ paper: classes.dialogPaper, closeButton: classes.closeButton }} onClose={handleOnClose}>
         <HvDialogTitle className={classes.titleStyle} customIcon={<img src={ICONS.INFO}></img>}>{t("Outdated_Canvas")}</HvDialogTitle>
         <HvDialogContent indentContent={true}>
           {t("OutDatePopupMessage")}
