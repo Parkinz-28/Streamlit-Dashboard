@@ -467,7 +467,7 @@ const useFormulasDialog = (props) => {
               })
             ))
             if (verifyVariableError || expressionErrorArray.length > 0) {
-              // verifyAllInputs(formulaVariables);
+              return;
             } else {
               const updatedFormulaData = {
                 variables: formulaVariables,
