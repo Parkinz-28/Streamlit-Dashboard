@@ -186,9 +186,9 @@ export const workspaceSlice = createSlice({
         action.payload;
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
-        state.canvas.selectedNode.Input.IsInputDirty = true;
       const inputString = Array.isArray(paramObject[valueKey][updateKey]) ? convertBindingValueToString(paramObject[valueKey][updateKey]) : paramObject[valueKey][updateKey]
       if (!isSame(inputString, value)) {
+        state.canvas.selectedNode.Input.IsInputDirty = true;
         paramObject[valueKey][updateKey] = value;
       }
       if (paramObject[valueKey]?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
