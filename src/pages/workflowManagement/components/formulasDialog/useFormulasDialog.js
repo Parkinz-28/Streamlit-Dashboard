@@ -663,12 +663,7 @@ const useFormulasDialog = (props) => {
   // function to get the suggestion list when clicked on expression input
   const getExpressionSuggestions = (val, key) => {
     setPresentExpressionIndex(key);
-    //if (expressionSuggestion(val,key)?.length > 0) {
-      setShowExpressionExpanded(true);
-    //}
-    // else {
-    //   setShowExpressionExpanded(false);
-    // }
+    setShowExpressionExpanded(true);
   }
 
   // function to handle on click of a suggestion list of variable input
