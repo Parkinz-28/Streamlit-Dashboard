@@ -124,7 +124,7 @@ const ProfilePopup = (props) => {
     }
   };
   const profileStyle = {width: '100px',height: '100px',fontSize: '3rem'}
-  const roleData = sessionStorage.getItem("role")
+  const roleData = sessionStorage.getItem("roles")
 
   return (
     <HvDialog
