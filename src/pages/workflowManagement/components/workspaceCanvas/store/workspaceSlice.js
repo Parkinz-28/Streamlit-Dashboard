@@ -264,8 +264,8 @@ export const workspaceSlice = createSlice({
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
         if (keyObject?.rules?.length) {
-          const value = resolveAliases(value.value, state?.canvas?.selectedNode?.InputMetadata, "sourceValue");
-          loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, value)
+          const resolvedValue = resolveAliases(value?.value, state?.canvas?.selectedNode?.InputMetadata, "sourceValue");
+          loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, resolvedValue)
         }
       handleErrors(
         paramObject,
@@ -322,27 +322,28 @@ export const workspaceSlice = createSlice({
         }
       });
       for (const key in metaDataObject.formulas) {
-        const paramObject = inputObject["inputs"][key][modelKeys.value];
         if (
           "formula" in metaDataObject.formulas[key] &&
           metaDataObject.formulas[key].formula !== null
         ) {
-          paramObject[modelKeys.isBinding] = false;
-          paramObject[modelKeys.isVectorGenerated] = false;
-          paramObject[modelKeys.isFormulaGenerated] = true;
-          paramObject[modelKeys.value] = metaDataObject.formulas[key].formula;
-          if (paramObject?.rules?.length) {
-            const value = metaDataObject.formulas[key].value
-            loopingOverRules(paramObject?.rules, inputObject, metaDataObject, value)
+          const paramObject = inputObject["inputs"][key];
+          inputObject["inputs"][key]["value"]["isBinding"] = false;
+          inputObject["inputs"][key]["value"]["isVectorGenerated"] = false;
+          inputObject["inputs"][key]["value"]["isFormulaGenerated"] = true;
+          inputObject["inputs"][key]["value"]["value"] =
+            metaDataObject.formulas[key].formula;
+          if (paramObject?.["value"]?.rules?.length) {
+            const resolvedValue = metaDataObject.formulas[key].value
+            loopingOverRules(paramObject?.["value"]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, resolvedValue)
           }
           handleErrors(paramObject, "value", state.canvas.selectedNode, key);
         } else {
           if (
             key !== "variables" &&
-            paramObject[modelKeys.isFormulaGenerated]
+            inputObject["inputs"][key]["value"]["isFormulaGenerated"]
           ) {
-            paramObject[modelKeys.isFormulaGenerated] = false;
-            paramObject[modelKeys.value] = "";
+            inputObject["inputs"][key]["value"]["isFormulaGenerated"] = false;
+            inputObject["inputs"][key]["value"]["value"] = "";
           }
         }
       }
