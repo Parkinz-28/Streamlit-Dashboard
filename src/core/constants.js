@@ -475,3 +475,7 @@ export const EventType = {
   Blur: 'blur',
   Submit: 'submit'
 }
+export const ORIGINS = {
+  input: 'input',
+  output: 'output'
+} 

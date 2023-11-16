@@ -664,7 +664,6 @@ const FormulasDialog = (props) => {
     );
   };
 
-  console.log('predefinedLiplSiplData:',predefinedLiplSiplData);
   return (
     <>
       <HvDialog

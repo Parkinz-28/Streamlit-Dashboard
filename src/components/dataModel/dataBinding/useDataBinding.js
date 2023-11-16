@@ -10,6 +10,7 @@ import {
   GET_EDIT_TASK_DETAILS,
 } from "core/services/dataService/workSpace/queries";
 import {
+  INFINITY,
   VALID,
   INVALID,
   TASK,
@@ -22,9 +23,9 @@ import {
   FLOAT,
   MCT_TASKID,
   OBJECT,
+  ORIGINS
 } from "core/constants";
 import { createParametersForBinding } from "core/utilities/dataModelUtilities";
-import { INFINITY, SIPL, LIPL } from "core/constants";
 import {
   getAliasesData,
   getAliasesDataWithAlias,
@@ -175,7 +176,7 @@ const useDataBinding = (props) => {
     }
   }, []);
 
-  const showFilteredObjectList = (outputData, parameterFilter = { origin: 'output', parameterKey : null }) => {
+  const showFilteredObjectList = (outputData, parameterFilter = { origin: ORIGINS.output, parameterKey : null }) => {
     let searchingKey = parameterFilter.parameterKey;
     let parametersResult = outputData;
     if(searchingKey != null){

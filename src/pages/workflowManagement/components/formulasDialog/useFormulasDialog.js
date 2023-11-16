@@ -48,7 +48,8 @@ import {
   UNDER_SCORE,
   ALIASES,
   EMPTY_VALUE,
-  OUTPUT_BINDING
+  OUTPUT_BINDING,
+  ORIGINS
 } from "core/constants";
 import { taskExecutionStatus } from 'core/enums';
 import { useTranslation } from "react-i18next";
@@ -124,7 +125,7 @@ const useFormulasDialog = (props) => {
   const [unitValue, setUnitValue] = useState([]);
   const [bindingItemData, setBindingItemData] = useState(null);
   const [selectedParameterName, setSelectedParameterName] = useState("");
-  const [selectedParameterFilter, setSelectedParameterFilter] = useState({ origin: 'output', parameterKey : null });
+  const [selectedParameterFilter, setSelectedParameterFilter] = useState({ origin: ORIGINS.output, parameterKey : null });
   const [selectedOrder, setSelectedOrder] = useState("");
   const [anchorEl, setAnchorEl] = useState(null);
   const [boundedPath, setBoundedPath] = useState({});
