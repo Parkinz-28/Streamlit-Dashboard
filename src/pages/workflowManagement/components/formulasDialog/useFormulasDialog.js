@@ -662,7 +662,9 @@ const useFormulasDialog = (props) => {
 
   // function to handle on click of a suggestion list of variable input
   const handleSelectedVariableSelection = (val, index) => {
+    let value = props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE)];
     dispatch(updateFormulaVariable({Name:val.label,index,isEntryCompleted:true}));
+    getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
     setShowExpanded(false);
   }
 
