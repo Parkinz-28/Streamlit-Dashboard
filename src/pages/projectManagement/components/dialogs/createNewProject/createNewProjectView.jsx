@@ -426,7 +426,7 @@ function CreateNewProject(props) {
             {t("CreateProjectInstruction")}
           </HvDialogContent>
           <div>
-            <HvSwitch id={"new-project-public-template-switch"} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled= {!sessionStorage.getItem(t("Role"))?.includes(t("ProjectAdministrator"))}></HvSwitch>
+            <HvSwitch id={"new-project-public-template-switch"} label={t("PublicProject")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled= {!sessionStorage.getItem(t("Role"))?.includes(t("ProjectAdministrator"))}></HvSwitch>
             <HvTypography variant='vizTextDisabled' id = {"new-project-public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
           </div>
           <div className={styling.dialogHeaderBorder}></div>

@@ -414,6 +414,7 @@
   "EnterDescripton": "Enter Description",
   "PublicTemplateMessage": "A public template is visible for everyone.",
   "PublicTemplate": "Public Template",
+  "PublicProject" : "Public Project",
   "SELECTATLEASTONENODE": "A minimum of one node needs to be selected",
   "DataValidation": "Data Validation",
   "Private": "Private",
@@ -428,5 +429,5 @@
   "INPUT": "Input",
   "OUTPUT": "Output",
   "ProjectAdministrator": "ProjectAdministrator",
-  "Role": "role"
+  "Role": "roles"
 }
