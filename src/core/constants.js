@@ -185,6 +185,7 @@ export const NEXT_NODEID = 1;
 export const ERRORS_MESSAGES = {
   Required: "This field is required",
   InvalidInput: "Invalid Input type",
+  InvalidInputArrester: "Invalid input type. Regenerate Arrester Table.",
   RangeMismatch: [
     "The value should not be less than [MIN]",
     "The value should not be greater than [MAX]",
@@ -481,4 +482,5 @@ export const EventType = {
 export const ORIGINS = {
   input: 'input',
   output: 'output'
-} 
+};
+export const MANDATORY_PARAMETER_ARRESTER = [UC, CCOV]

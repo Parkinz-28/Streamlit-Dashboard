@@ -1,5 +1,5 @@
 import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "core/utilities/dataModelUtilities";
-import { OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX } from 'core/constants';
+import { OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER } from 'core/constants';
 import { isVectorSizeValid, resetRowsandColumns } from "core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from 'core/utilities/misc';
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
@@ -96,7 +96,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,sel
 };
 
 export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selectedNode) => {
-    if (selectedNode?.nodeDetails) {
+    if (selectedNode?.nodeDetails && (!AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.nodeDetails?.data?.taskId))){
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
         let hasAnyError = false;
         for (const key in NodeObj) {
@@ -133,6 +133,37 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                     }
                 }
             }
+        }
+        return hasAnyError;
+    }
+    if(AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.nodeDetails?.data?.taskId)){
+        let hasAnyError = false;
+        let general_inputs = NodeObj?.general_inputs;
+        let inserted_Value = NodeObj?.inserted_values;
+        for (const paramkey in general_inputs) {
+           if(typeof general_inputs[paramkey] === OBJECT && (MANDATORY_PARAMETER_ARRESTER.includes(paramkey))){
+            if (
+                general_inputs[paramkey]?.value.hasOwnProperty(modelKeys.ValidationRules) &&
+                modelKeys.isBinding in general_inputs[paramkey]?.value && general_inputs[paramkey]?.value[modelKeys.isBinding] &&
+                general_inputs[paramkey]?.value[VALUE].startsWith(ALIAS_START)
+            ) {
+                delete general_inputs[paramkey][modelKeys.Errors];
+                const validatableObj = { ...general_inputs[paramkey]?.value };
+                validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
+                let errors = getValidationRuleErrors(
+                    validatableObj,
+                    isVectorValidationRequired,
+                    false
+                );
+                if (errors?.length) {
+                    general_inputs[paramkey][modelKeys.Errors] = [...errors];
+                    inserted_Value['Arrester_Table'][modelKeys.Errors] = [ ERRORS_MESSAGES['InvalidInputArrester']]
+                    if (!hasAnyError) {
+                        hasAnyError = true;
+                    }
+                }
+            }
+           }
         }
         return hasAnyError;
     }

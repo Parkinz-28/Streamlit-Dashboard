@@ -152,11 +152,13 @@ function ParameterInputDisplay(props) {
                   startIcon={<img alt="" src={ICONS.BLUEARRESTERTABLE} />}
                   disabled={currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived || workspaceOutdated === ARCHIVED}
                   onClick={() => {
-                    props?.groupKey === t("GENERAL_INPUTS")
+                      props?.groupKey === t("GENERAL_INPUTS")
                       ? handleArresterBtnClick(
                         t("Arrester_Table_First_Step")
                       )
-                      : handleArresterBtnClick(
+                      :parameterDetails?.errors? handleArresterBtnClick(
+                        t("Arrester_Table_First_Step")
+                      ) :  handleArresterBtnClick(
                         t("Arrester_Table_Second_Step")
                       );
                   }}

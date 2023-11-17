@@ -528,9 +528,14 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const handleArresterTableDialog = () => {
-    generateArresterData(general_inputs, inputMetaDataDetails?.aliases, sipl_and_lipl_inputs);
-    dispatch(setToggleTableArresterWindow(true));
-    setShowArresterTable(true);
+   if(isInputsHasAnyValidationErrors){
+      dispatch(setToggleTableArresterWindow(false));
+      setShowArresterTable(true);
+    } else {
+       generateArresterData(general_inputs, inputMetaDataDetails?.aliases, sipl_and_lipl_inputs);
+      dispatch(setToggleTableArresterWindow(true));
+      setShowArresterTable(true);
+    }
   }
 
   /**
