@@ -24,7 +24,7 @@ function ProjectStatus(props) {
         props.data.status === projectStatus.ON_HOLD ||
         props.data.status === projectStatus.ARCHIVED
           ? "0px 10px 0px 0px"
-          : "7.5px 10px"
+          : "7.5px 1px"
       }`,
     },
     activeTextStyles: {

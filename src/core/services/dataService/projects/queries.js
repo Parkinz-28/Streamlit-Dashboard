@@ -9,6 +9,7 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
     created_at
     updated_at
     status
+    visibility
     selected_studies,
     project_stations {
       station_id

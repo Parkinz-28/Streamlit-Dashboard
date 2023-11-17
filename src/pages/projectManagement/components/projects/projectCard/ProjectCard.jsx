@@ -32,6 +32,7 @@ import {
   ARCHIVE,
   EDIT_PROJECT,
   DUPLICATE_PROJECT,
+  PRIVATE,
 } from "core/constants";
 import ProjectMembers from "../../dialogs/projectMembers/projectMembersView";
 import ProjectStatus from "./ProjectStatus";
@@ -212,6 +213,9 @@ function ProjectCard({
     },
     descriptionListStyle: {
       maxWidth: "140px",
+    },
+    tagDisable: {
+      cursor: 'default'
     },
   }));
 
@@ -433,6 +437,7 @@ function ProjectCard({
             }
             />
         </HvGrid>
+        <HvTag classes={{disabled: pageStyles.tagDisable}} disabled={data.visibility === PRIVATE} label={data.visibility}/>
         <ProjectStatus data={data} />
       </HvActionBar>
       {openConfirmationDialog && (

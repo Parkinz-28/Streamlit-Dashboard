@@ -71,7 +71,7 @@ const useAppBar = () => {
     setProjectNav(true);
     dispatch(setProjectIconClick(true));
     dispatch(setHomeButtonClicked(true));
-    if (workSpaceSliceInfo.majorVersion.length !== 0 || workSpaceSliceInfo.majorVersion.length !== undefined) {
+    if (workSpaceSliceInfo?.majorVersion?.length !== 0 || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
       dispatch(displayTemplates(false));
     }
     if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty) && !outdatedPopup) {
