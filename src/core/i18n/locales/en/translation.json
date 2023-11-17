@@ -429,5 +429,6 @@
   "INPUT": "Input",
   "OUTPUT": "Output",
   "ProjectAdministrator": "ProjectAdministrator",
-  "Role": "roles"
+  "Role": "roles",
+  "VIEWER": "Viewer"
 }

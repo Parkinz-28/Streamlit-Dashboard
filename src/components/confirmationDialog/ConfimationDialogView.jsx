@@ -11,6 +11,7 @@ import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
 
 import useConfirmationDialog from "./useConfirmationDialog";
+import { ON_CANCEL_CONFIMATION_MESSAGE, CONFIRMATION } from 'core/constants';
 
 const useStyles = makeStyles((theme) => ({
   titleStyle: {
@@ -77,8 +78,8 @@ ConfirmationDialogView.propTypes = {
 };
 
 ConfirmationDialogView.defaultProps = {
-  messageId: "OnCancelConfimationMessage",
-  titleId: "Confirmation",
+  messageId: ON_CANCEL_CONFIMATION_MESSAGE,
+  titleId: CONFIRMATION,
   defaultButton: false,
 };
 

@@ -151,7 +151,8 @@ const ProfilePopup = (props) => {
               ></ProfilePic>
              </div>
               <div id="userRole" className={classes.userRole}>
-                { roleData === null ? <HvLoading /> :  roleData.split(',').map((data,index) =>
+                { roleData === null ? <HvLoading /> : roleData === UNDEFINED ? <HvTypography className={classes.role}>{t("VIEWER")}</HvTypography> 
+                : roleData.split(',').map((data,index) =>
                   <HvTypography id={"role" + index} key={index} className={classes.role}>{data.replace(AddSpace, '$1 $2')}</HvTypography>
                   )}
               </div>

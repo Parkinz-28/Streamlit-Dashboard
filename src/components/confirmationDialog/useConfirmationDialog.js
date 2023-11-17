@@ -3,6 +3,7 @@ import { setHomeButtonClicked, setWorkSpaceStatus, setControlPanelStatus } from 
 import { useSelector, useDispatch } from "react-redux";
 import { DELETE_NODE } from "core/services/dataService/workSpace/mutations";
 import { useTranslation } from "react-i18next";
+import { ON_CANCEL_CONFIMATION_MESSAGE } from 'core/constants';
 
 const useConfirmationDialog = (props) => {
   const dispatch = useDispatch();
@@ -34,7 +35,7 @@ const useConfirmationDialog = (props) => {
       dispatch(setHomeButtonClicked(false))
     }
     //if changes are not saves after opening the formula modal deleted edges will respawn 
-    if (!props.defaultButton && getCanvasDetails.getEdgesFromStorage !== null) {
+    if (!props.defaultButton && getCanvasDetails.getEdgesFromStorage !== null && props.messageId !== ON_CANCEL_CONFIMATION_MESSAGE) {
       getCanvasDetails.getEdgesFromStorage()
     }
   };
