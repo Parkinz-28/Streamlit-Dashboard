@@ -433,7 +433,7 @@ export const isSameObjects=(object1,object2)=>{
 /**
  * Perform Conditional rendering
  */
- export const conditionalRenderingFunction = (item, updateObj, result) => {
+ export const conditionalRenderingFunction = (item, updateObj, result, inputMetaData) => {
    const [groupKey, parameterKey, valueKey, updatedKey, ...restValues] = item.split(".");
    const propertyObject = updateObj[groupKey][parameterKey][valueKey];
    if (item.match(/\./g).length === 3) {
@@ -446,7 +446,7 @@ export const isSameObjects=(object1,object2)=>{
      if (!result && propertyObject.ui_type === CHECKBOX) {
        propertyObject.value = false;
        if (propertyObject?.rules?.length) {
-         loopingOverRules(propertyObject?.rules, updateObj, {}, false);
+         loopingOverRules(propertyObject?.rules, updateObj, inputMetaData, false);
        }
      }
    } else {
@@ -489,7 +489,7 @@ export const isSameObjects=(object1,object2)=>{
       } else {
         result = jsonLogic.apply(rule?.condition, { value: value });
       }
-      conditionalRenderingFunction(item, inputObject, result);
+      conditionalRenderingFunction(item, inputObject, result, inputMetaData);
     });
   });
  }

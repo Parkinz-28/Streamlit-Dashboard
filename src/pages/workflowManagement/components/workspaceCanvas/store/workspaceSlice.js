@@ -323,28 +323,27 @@ export const workspaceSlice = createSlice({
         }
       });
       for (const key in metaDataObject.formulas) {
+        const paramObject = inputObject["inputs"][key];
         if (
           "formula" in metaDataObject.formulas[key] &&
           metaDataObject.formulas[key].formula !== null
         ) {
-          const paramObject = inputObject["inputs"][key];
-          inputObject["inputs"][key]["value"]["isBinding"] = false;
-          inputObject["inputs"][key]["value"]["isVectorGenerated"] = false;
-          inputObject["inputs"][key]["value"]["isFormulaGenerated"] = true;
-          inputObject["inputs"][key]["value"]["value"] =
-            metaDataObject.formulas[key].formula;
+          paramObject["value"][modelKeys.isBinding] = false;
+          paramObject["value"][modelKeys.isVectorGenerated] = false;
+          paramObject["value"][modelKeys.isFormulaGenerated] = true;
+          paramObject["value"]["value"] = metaDataObject.formulas[key].formula;
           if (paramObject?.["value"]?.rules?.length) {
-            const resolvedValue = metaDataObject.formulas[key].value
-            loopingOverRules(paramObject?.["value"]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, resolvedValue)
+            const resolvedValue = metaDataObject.formulas[key]?.value;
+            loopingOverRules(paramObject?.["value"]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, resolvedValue);
           }
           handleErrors(paramObject, "value", state.canvas.selectedNode, key);
         } else {
-          if (
-            key !== "variables" &&
-            inputObject["inputs"][key]["value"]["isFormulaGenerated"]
-          ) {
-            inputObject["inputs"][key]["value"]["isFormulaGenerated"] = false;
-            inputObject["inputs"][key]["value"]["value"] = "";
+          if (key !== "variables" && paramObject["value"][modelKeys.isFormulaGenerated]) {
+            paramObject["value"][modelKeys.isFormulaGenerated] = false;
+            paramObject["value"]["value"] = "";
+            if (paramObject?.["value"]?.rules?.length) {
+              loopingOverRules(paramObject?.["value"]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, "");
+            }
           }
         }
       }
