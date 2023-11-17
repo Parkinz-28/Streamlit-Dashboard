@@ -76,9 +76,10 @@ const EditDataBindingPopup = (props) => {
       <Paper className={classes.editPaper} placement="bottomStart">
         <ClickAwayListener onClickAway={handleClose} mouseEvent="onMouseDown">
           <MenuList autoFocusItem={open} id="account-menuList">
+          {props.displayEdit &&
             <MenuItem className={classes.row1} onClick={editButtonHandler}>
               <HvListItem startAdornment={<Edit />}>{EDIT}</HvListItem>
-            </MenuItem>
+            </MenuItem>}
             <MenuItem className={classes.row2} onClick={deleteButtonHandler}>
               <HvListItem
                 startAdornment={
@@ -99,4 +100,7 @@ const EditDataBindingPopup = (props) => {
     </Popper>
   );
 };
+EditDataBindingPopup.defaultProps = {
+  displayEdit: true
+}
 export default React.memo(EditDataBindingPopup);

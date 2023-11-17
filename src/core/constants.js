@@ -227,6 +227,7 @@ export const BINDING_UNIQUE_VECTOR_VALUE =
 export const PATH = "path";
 export const INVALID_NUMBER = "Invalid number";
 export const SOURCEVALUE = "sourceValue";
+export const SOURCENODEID = "sourceNodeId";
 export const ALIAS_START = "[[";
 export const ALIAS_END = "]]";
 export const UNDEFINED = "undefined";
@@ -483,4 +484,5 @@ export const ORIGINS = {
   input: 'input',
   output: 'output'
 };
-export const MANDATORY_PARAMETER_ARRESTER = [UC, CCOV]
+export const MANDATORY_PARAMETER_ARRESTER = [UC, CCOV];
+export const SOURCE_NODE_UNDEFINED_MSG = "Data binding source is not found - it may have been deleted";

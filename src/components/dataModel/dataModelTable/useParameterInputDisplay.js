@@ -12,6 +12,7 @@ import {
   FLOAT,
   MMT_TASKID,
   OBJECT,
+  SOURCE_NODE_UNDEFINED_MSG
 } from "core/constants";
 import { currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "core/utilities/dataModelUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
@@ -96,6 +97,7 @@ const useParameterInputDisplay = (props) => {
   const [tempText, setTempText] = useState("");
 
   // States for dataBinding
+  const [displayEdit, setDisplayEdit] = useState(true);
   const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
   const [unitValue, setUnitValue] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
@@ -261,7 +263,11 @@ const useParameterInputDisplay = (props) => {
       ]);
     });
     setAnchorEl(event.target.parentElement);
-    setSourceNodeName(sourceNodePathName(item)?.data?.label);
+    let result = sourceNodePathName(item);
+    setSourceNodeName(result?.data?.label);
+    if(result === undefined){
+      setDisplayEdit(false);
+    }
     setSourceNodeId(sourceNodePathName(item)?.id)
     setBindingItemData(item);
   };
@@ -312,16 +318,24 @@ const useParameterInputDisplay = (props) => {
     let isDirty = workSpaceSliceInfo?.canvas?.selectedNode?.Input.IsInputDirty
     if(isDirty){
       const selectedNodeData = sourceNodePathName(item);
-      workSpaceSliceInfo?.confirmtionModalPopup();
-      dispatch(updateNavigationNodeDetails(selectedNodeData));
+      if(selectedNodeData === undefined){
+        displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+      } else{
+        workSpaceSliceInfo?.confirmtionModalPopup();
+        dispatch(updateNavigationNodeDetails(selectedNodeData));
+      }
     }else{
       if(isAggregatorPanelOpen){
         dispatch(setIsAggregatorPanelOpen(false));
       }
-      setSearchParams({});
       const selectedNodeData = sourceNodePathName(item);
-      dispatch(setSelectedNodeDetails(selectedNodeData));
-      setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase()});
+      if(selectedNodeData === undefined){
+        displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+      } else{
+        setSearchParams({});
+        dispatch(setSelectedNodeDetails(selectedNodeData));
+        setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase()});
+      }
     }
   };
 
@@ -370,6 +384,7 @@ const useParameterInputDisplay = (props) => {
     setOpenArrester(true);
   };
   return {
+    displayEdit,
     tempText,
     setTempText,
     openDataBindingDialog,

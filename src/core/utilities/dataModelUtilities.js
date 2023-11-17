@@ -1,4 +1,4 @@
-import { TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, AGGREGATOR, modelKeys } from '../constants';
+import { SOURCE_NODE_UNDEFINED_MSG, TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, AGGREGATOR, modelKeys } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from 'core/utilities/regex';
@@ -348,8 +348,11 @@ const getNumberCheckError = (value, errorRule) => {
   return [];
 }
 
-export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggregator) => {
+export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggregator, isSourceNodeUndefined) => {
   let errors = [];
+  if (isSourceNodeUndefined){
+    errors = [SOURCE_NODE_UNDEFINED_MSG];
+  }
   if (hasAnEntry(item.value) && !item.hasOwnProperty('validation_rules')) {
     const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired);
     if (InputTypeCheckError.length > 0) {

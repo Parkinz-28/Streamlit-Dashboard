@@ -97,7 +97,8 @@ function ParameterInputDisplay(props) {
     availableNodesForBinding,
     inputMetaDataDetails,
     isPublished,
-    workspaceOutdated
+    workspaceOutdated,
+    displayEdit
   } = useParameterInputDisplay(props);
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
@@ -533,6 +534,7 @@ function ParameterInputDisplay(props) {
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
         taskLabel={selectedTaskNodeDetails?.data?.label}
+        displayEdit={displayEdit}
       />
       {openArrester && (
         <ArresterTable

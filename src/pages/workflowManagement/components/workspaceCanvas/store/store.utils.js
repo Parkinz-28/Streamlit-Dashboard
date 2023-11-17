@@ -1,11 +1,12 @@
 import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "core/utilities/dataModelUtilities";
-import { OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER } from 'core/constants';
+import { SOURCENODEID, OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER } from 'core/constants';
 import { isVectorSizeValid, resetRowsandColumns } from "core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from 'core/utilities/misc';
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 import jsonLogic from "json-logic-js-enhanced";
+import { taskExecutionStatus } from "core/enums";
 
-export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,selectedNode) => {
+export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,selectedNode,Nodes) => {
     if(selectedNode?.nodeDetails){
         let hasAnyError = false;
         let isVectorSizeErrorFound = false;
@@ -24,6 +25,8 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,sel
                                     paramObj[paramkey].hasOwnProperty(modelKeys.ValidationRules)
                                 ) {
                                     const validatableObj = { ...paramObj[paramkey] };
+                                    let sourceNodeId = resolveAliases(validatableObj.value, selectedNode?.InputMetadata, SOURCENODEID);
+                                    let isSourceNodeUndefined = validatableObj.isBinding  && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success  || selectedNode?.nodeStatus === taskExecutionStatus?.Failed) ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
                                     if (validatableObj?.isBinding) {
                                       const resolvedValue = resolveAliases(
                                         validatableObj.value,
@@ -39,7 +42,8 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,sel
                                     let errors = getValidationRuleErrors(
                                         validatableObj,
                                         isVectorValidationRequired,
-                                        isAggregator
+                                        isAggregator,
+                                        isSourceNodeUndefined
                                     );
                                     // handling vector size validation.
                                     if (isVectorValidationRequired && !isVectorSizeErrorFound) {
@@ -95,7 +99,18 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,sel
     }
 };
 
-export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selectedNode) => {
+export const isSourceNodeAvailable = (sourceNodeId, NodeObj) => {
+    const result = NodeObj?.find((data) => {
+        return data?.id == sourceNodeId;
+    });
+    if (result === undefined) {
+        return true;
+    } else {
+        return false;
+    }
+};
+
+export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selectedNode, Nodes) => {
     if (selectedNode?.nodeDetails && (!AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.nodeDetails?.data?.taskId))){
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
         let hasAnyError = false;
@@ -115,11 +130,14 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                                 ) {
                                     delete paramObj[modelKeys.Errors];
                                     const validatableObj = { ...paramObj[paramkey] };
+                                    let sourceNodeId = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCENODEID)
                                     validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
+                                    let isSourceNodeUndefined = validatableObj.isBinding && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success  || selectedNode?.nodeStatus === taskExecutionStatus?.Failed)  ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
                                     let errors = getValidationRuleErrors(
                                         validatableObj,
                                         isVectorValidationRequired,
-                                        isAggregator
+                                        isAggregator,
+                                        isSourceNodeUndefined,
                                     );
                                     if (errors?.length) {
                                         paramObj[modelKeys.Errors] = [...errors];

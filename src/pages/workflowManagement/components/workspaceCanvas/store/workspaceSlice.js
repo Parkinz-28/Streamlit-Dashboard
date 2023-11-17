@@ -169,7 +169,8 @@ export const workspaceSlice = createSlice({
         const hasAnyError = updateBindingErrors(
           state.canvas.selectedNode.Input.Input_jsonb,
           state.canvas.selectedNode.isVectorValidationRequired,
-          state.canvas.selectedNode
+          state.canvas.selectedNode,
+          state.canvas.workSpace.Nodes
         );
         state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
           hasAnyError;
@@ -401,7 +402,8 @@ export const workspaceSlice = createSlice({
       const hasAnyError = updateAllParameterErrors(
         state.canvas.selectedNode.Input.Input_jsonb,
         state.canvas.selectedNode.isVectorValidationRequired,
-        state.canvas.selectedNode
+        state.canvas.selectedNode,
+        state.canvas.workSpace.Nodes
       );
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
