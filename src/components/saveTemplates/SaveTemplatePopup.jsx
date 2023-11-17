@@ -111,6 +111,7 @@ const SaveTemplatePopup = (props) => {
   const styling = useStyles();
   const [isFormDirty,setIsFormDirty] = useState(false);
   const [openConfirmationDialog,setOpenConfirmationDialog] = useState(false);
+  const [isPublicTemplate, setIsPublicTemplate] = useState(false);
   const workSpaceId = useSelector((store) => store?.workSpaceSaveInfo?.workSpaceId);
   const {register,handleSubmit, setValue, formState:{errors}} = useForm({
     defaultValues:{
@@ -125,7 +126,7 @@ const SaveTemplatePopup = (props) => {
         "workspaceid": workSpaceId,
         "templatename": data?.name.trim(),
         "templatedesc": data?.description,
-        "ispublic": false
+        "ispublic": isPublicTemplate
       }
     }).then(res => {
       if(res?.data){
@@ -148,6 +149,10 @@ const SaveTemplatePopup = (props) => {
     }else{
       props?.onNewTemplatePopupClose();
     }
+  }
+
+  const handlePublicSwitch = ()=>{
+    setIsPublicTemplate(!isPublicTemplate);
   }
 
   return (
@@ -216,7 +221,7 @@ const SaveTemplatePopup = (props) => {
                 rows={5}
               />
               <div>
-              <HvSwitch id={"public-template-switch"} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} disabled></HvSwitch>
+              <HvSwitch id={"public-template-switch"} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled = {!sessionStorage.getItem(t("Role"))?.includes(t("ProjectAdministrator"))}></HvSwitch>
               <HvTypography variant='vizTextDisabled' id = {"public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
               </div>
             </HvGrid>

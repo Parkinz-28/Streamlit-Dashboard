@@ -426,5 +426,7 @@
   "AccessDeniedText": "Access Denied",
   "LAST_SAVED": "LAST SAVED ",
   "INPUT": "Input",
-  "OUTPUT": "Output"
+  "OUTPUT": "Output",
+  "ProjectAdministrator": "ProjectAdministrator",
+  "Role": "role"
 }

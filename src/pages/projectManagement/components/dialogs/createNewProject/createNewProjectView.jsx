@@ -15,6 +15,7 @@ import {
   HvTypography,
   HvPanel,
   HvCheckBox,
+  HvSwitch
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Fail, Add, CloseXS } from "@hitachivantara/uikit-react-icons";
@@ -183,6 +184,24 @@ const useStyles = makeStyles((theme) => ({
     "&:first-child": {
       padding: '30px 10px 0 0'
     }
+  },
+  toggleStyle:{
+    marginLeft: 15,
+    display: "flex",
+    gap: 10, 
+    alignItems: "center",
+    flexDirection: "row-reverse",
+    justifyContent: "left"
+  },
+  toggleLable:{
+    marginBottom: 0,
+    fontSize:12,
+    fontWeight: 400,
+  },
+  textFontStyle:{
+    marginLeft: 15, 
+    fontSize: 10,
+    fontWeight: 400,
   }
 }));
 
@@ -218,6 +237,7 @@ function CreateNewProject(props) {
     handleStationCheck,
     onKeyDownInput,
     setKeyDownValue,
+    handlePublicSwitch
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
@@ -405,6 +425,10 @@ function CreateNewProject(props) {
           <HvDialogContent id="projectDialogContent">
             {t("CreateProjectInstruction")}
           </HvDialogContent>
+          <div>
+            <HvSwitch id={"new-project-public-template-switch"} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled= {!sessionStorage.getItem(t("Role"))?.includes(t("ProjectAdministrator"))}></HvSwitch>
+            <HvTypography variant='vizTextDisabled' id = {"new-project-public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
+          </div>
           <div className={styling.dialogHeaderBorder}></div>
           <HvDialogContent className={styling.contentScrollStyle}>
             <div className={styling.nameInputs}>
