@@ -53,6 +53,7 @@ const useArresterTable = (props) => {
   const [boundedPath, setBoundedPath] = useState({});
   const [openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog] = useState(false);
   const [bindingItem, setBindingItem] = useState(null);
+  const [selectedSourceNodeId, setSelectedSourceNodeId] = useState()
   let filter = [];
   const workSpaceId = useSelector(
     (state) => state.workspaceStore.canvas.workSpace.workspaceId
@@ -343,6 +344,7 @@ const useArresterTable = (props) => {
     };
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
+    setSelectedSourceNodeId(result.id)
     setUnitValue([]);
   };
 
@@ -361,6 +363,8 @@ const useArresterTable = (props) => {
           .replace(ALIAS_END, ""),
       })
     );
+    const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
+    deleteEdgesFunction(selectedSourceNodeId)
     resetBindingData();
     setUnitValue([]);
   };

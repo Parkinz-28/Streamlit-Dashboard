@@ -33,6 +33,7 @@ import {
     EDGES_ARRAY_AFTER_EDIT,
     SAVE_EDGES_ARRAY,
     DRAG_DROP,
+    CIRCULAR_CONNECTION,
 } from "core/constants";
 import {
     checkCopiedNodeStatus,
@@ -83,6 +84,7 @@ import { NEXT_NODEID, EXPAND } from "core/constants.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
 import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, setAggregatorPanelDirty, updateIsPublished, setAggrigatorPannelState, updateNavigationNodeDetails,setselectedNodeId } from "./store/workspaceSlice";
 import { UPDATE_TIME_SUBSCRIPTION } from "core/services/dataService/workSpace/subscription";
+import { checkCircularConnection } from "core/utilities/checkCircularConnection";
 
 
 const nodeTypes = {
@@ -730,7 +732,7 @@ const useWSCanvas = (props) => {
                         data: {
                             textValue: nodeText,
                             textNodeHandler,
-                            fontSize,
+                            fontSize
                         },
                     };
                 })
@@ -854,7 +856,7 @@ const useWSCanvas = (props) => {
                         textValue: "",
                         textNodeHandler,
                         fontSize: SMALL,
-                        setFontSize,
+                        setFontSize
                     },
                 };
 
@@ -1990,7 +1992,17 @@ const useWSCanvas = (props) => {
                         orient: "horizontal",
                     },
                 };
-                reactFlowInstance?.addEdges(newEdgeObject);
+                let NoCircularConnection = checkCircularConnection(newEdgeObject,getAllEdges)
+                if(NoCircularConnection){
+                    reactFlowInstance?.addEdges(newEdgeObject)
+                } 
+                else{
+                    sessionStorage.setItem(CIRCULAR_CONNECTION,true)
+                    displayErrorSnackBar(t("CircularReferenceDetected"))
+                    setTimeout(() => {
+                        sessionStorage.removeItem(CIRCULAR_CONNECTION)
+                    }, 100);
+                }
             }
         }
 

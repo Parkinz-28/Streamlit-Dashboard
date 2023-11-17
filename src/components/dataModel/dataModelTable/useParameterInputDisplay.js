@@ -6,6 +6,7 @@ import {
   ARROWDOWN,
   ARROWUP,
   ASCENDING,
+  CIRCULAR_CONNECTION,
   DESCENDING,
   EMPTY_VAL,
   EMPTY_VALUE,
@@ -145,7 +146,7 @@ const useParameterInputDisplay = (props) => {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
       return;
     }
-    setOpenDataBindingDialog(false);
+ 
     let pathWithOutNodeLabel;
     if (taskName !== "" && taskName !== undefined) {
       let taskIndex = boundpath.indexOf(taskName);
@@ -160,64 +161,71 @@ const useParameterInputDisplay = (props) => {
       }
     }
 
-    let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
-    const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
+    setTimeout(() => {
+      const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION)
+      let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
+      const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
 
-    let  metaDataKey =
-    Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0
-      ? "V1"
-      : `V${parseInt(
-        Object.keys(inputMetaDataDetails?.aliases)
-          ?.pop()
-          ?.replace("V", "")
-      ) + 1
-      }`;
+      let metaDataKey =
+        Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0
+          ? "V1"
+          : `V${parseInt(
+            Object.keys(inputMetaDataDetails?.aliases)
+              ?.pop()
+              ?.replace("V", "")
+          ) + 1
+          }`;
 
-    if (allBindingKeys && editBindingKey) {
-      allBindingKeys.forEach((data) => {
-        if(data === editBindingKey){
-          metaDataKey = data
-        }
-      })      
-    }
+      if (allBindingKeys && editBindingKey) {
+        allBindingKeys.forEach((data) => {
+          if (data === editBindingKey) {
+            metaDataKey = data
+          }
+        })
+      }
 
-    const aliasesData = {
-      sourceNodeId: parseInt(sourceNodeId),
-      path: pathWithOutNodeLabel,
-      sourceValue: sourceParamValue,
-      origin: origin,
-      sourceUnit: sourceParamUnitValue,
-    };
+      const aliasesData = {
+        sourceNodeId: parseInt(sourceNodeId),
+        path: pathWithOutNodeLabel,
+        sourceValue: sourceParamValue,
+        origin: origin,
+        sourceUnit: sourceParamUnitValue,
+      };
 
-    const newValue = {
-      value: `[[${metaDataKey}]]`,
-      unit_conversion: {
-        operator: data?.targetUnitOperatorValue
-          ? data?.targetUnitOperatorValue
-          : "",
-        operand: data?.targetUnitValue
-          ? data?.targetUnitValue
-          : data?.targetUnitValue === 0
-            ? 0
+      const newValue = {
+        value: `[[${metaDataKey}]]`,
+        unit_conversion: {
+          operator: data?.targetUnitOperatorValue
+            ? data?.targetUnitOperatorValue
             : "",
-        targetUnitValue: data?.Unit ? data?.Unit : "",
-      },
-    };
-    if (selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[1]) {
-      dispatch(setAggregatorPanelDirty(true));
-    }
-    dispatch(
-      updatedBindingValueInControlPanel({
-        groupKey: groupKey,
-        parameterKey: parameterKey,
-        valueKey: "value",
-        updateKey: "value",
-        value: newValue,
-        metaDataKey: metaDataKey,
-        aliasesData: aliasesData,
-      })
-    );
-    setUnitValue([]);
+          operand: data?.targetUnitValue
+            ? data?.targetUnitValue
+            : data?.targetUnitValue === 0
+              ? 0
+              : "",
+          targetUnitValue: data?.Unit ? data?.Unit : "",
+        },
+      };
+      if (selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[1]) {
+        dispatch(setAggregatorPanelDirty(true));
+      }
+
+      if (!checkCircular) {
+        dispatch(
+          updatedBindingValueInControlPanel({
+            groupKey: groupKey,
+            parameterKey: parameterKey,
+            valueKey: "value",
+            updateKey: "value",
+            value: newValue,
+            metaDataKey: metaDataKey,
+            aliasesData: aliasesData,
+          })
+        );
+        setOpenDataBindingDialog(false);
+        setUnitValue([]);
+      }
+    }, 10);
   };
 
   const handleDataBinding = () => {

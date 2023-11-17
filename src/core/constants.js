@@ -480,6 +480,7 @@ export const EventType = {
   Blur: 'blur',
   Submit: 'submit'
 }
+export const CIRCULAR_CONNECTION = "circularConnection"
 export const PRIVATE= "Private";
 export const ORIGINS = {
   input: 'input',

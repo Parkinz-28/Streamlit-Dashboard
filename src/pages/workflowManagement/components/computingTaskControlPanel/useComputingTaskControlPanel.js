@@ -69,6 +69,7 @@ const useComputingTaskControlPanel = (props) => {
     const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails);
+  const NodeInput = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input);
   const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle)
   const isOtherEquipmentsOrPhVoltageTask =
   OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
@@ -366,7 +367,7 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handleVectorResults = (vectorGeneratorSource, metaData) => {
-    const inputModelDatawithVectors = updateParameterValues(modelData.input, vectorGeneratorSource)
+    const inputModelDatawithVectors = updateParameterValues(JSON.parse(JSON.stringify({...NodeInput?.Input_jsonb})), vectorGeneratorSource)
     setModelData(JSON.parse(JSON.stringify({ ...modelData, input: inputModelDatawithVectors })));
     dispatch(updateVectorDetailsInInput({input: inputModelDatawithVectors, inputMetaData: metaData}))
   }

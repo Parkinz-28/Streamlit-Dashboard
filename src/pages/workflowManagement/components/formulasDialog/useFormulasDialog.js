@@ -46,6 +46,7 @@ import {
   UNDER_SCORE,
   EMPTY_VALUE,
   OUTPUT_BINDING,
+  CIRCULAR_CONNECTION,
   ORIGINS
 } from "core/constants";
 import { taskExecutionStatus } from 'core/enums';
@@ -579,38 +580,43 @@ const useFormulasDialog = (props) => {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
       return;
     }
-    let pathWithOutNodeLabel = "";
-    if (taskName !== "" && taskName !== undefined) {
-      let taskIndex = path.indexOf(taskName);
-      if (taskIndex !== -1) {
-        pathWithOutNodeLabel = path.slice(taskIndex + taskName.length);
+    setTimeout(() => {
+      const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION)
+      if (!checkCircular) {
+        let pathWithOutNodeLabel = "";
+        if (taskName !== "" && taskName !== undefined) {
+          let taskIndex = path.indexOf(taskName);
+          if (taskIndex !== -1) {
+            pathWithOutNodeLabel = path.slice(taskIndex + taskName.length);
+          }
+          let index = pathWithOutNodeLabel.indexOf(".");
+          if (index !== -1) {
+            pathWithOutNodeLabel =
+              pathWithOutNodeLabel.slice(0, index) +
+              pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
+          }
+        }
+        const newAliasesData = addDetailsToMetaData(
+          aliasesData,
+          pathWithOutNodeLabel,
+          sourceNodeId,
+          sourceParamValue,
+          sourceParamUnitValue,
+          "",
+          "",
+          origin
+        )
+        const index = formulaVariables.findIndex((e) => e.order === selectedOrder);
+        dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
+        dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
+        setUnitValue([]);
+        setIsFormulaBinding(false);
+        setOpenDataBindingPopup(false);
+        props.setIsDirty(true);
+        dispatch(resetSiplLiplValues());
+        setSourceNodeName('');
       }
-      let index = pathWithOutNodeLabel.indexOf(".");
-      if (index !== -1) {
-        pathWithOutNodeLabel =
-          pathWithOutNodeLabel.slice(0, index) +
-          pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
-      }
-    }
-    const newAliasesData = addDetailsToMetaData(
-      aliasesData,
-      pathWithOutNodeLabel,
-      sourceNodeId,
-      sourceParamValue,
-      sourceParamUnitValue,
-      "",
-      "",
-      origin
-    )
-    const index = formulaVariables.findIndex((e) => e.order === selectedOrder);
-    dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
-    dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData}))
-    setUnitValue([]);
-    setIsFormulaBinding(false);
-    setOpenDataBindingPopup(false);
-    props.setIsDirty(true);
-    dispatch(resetSiplLiplValues());
-    setSourceNodeName('');
+    }, 10);
   };
 
   const resolveBoundedPath = (item) => {

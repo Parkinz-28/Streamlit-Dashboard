@@ -137,7 +137,7 @@ export const updateParameterValues = (modelData, vectorresults) => {
         }
       }
       if (item.type === GROUP) {
-        return updateParameterValues(item.nodes, vectorresults);
+        return updateParameterValues(item, vectorresults);
       }
     })
   }

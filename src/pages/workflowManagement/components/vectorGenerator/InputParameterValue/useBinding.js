@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { EMPTY_VAL } from "core/constants";
+import { CIRCULAR_CONNECTION, EMPTY_VAL } from "core/constants";
 import { getParameterByName } from "core/utilities/dataModelUtilities";
 import { resolveParamValues, addBindingToMetaData } from '../vectorGeneratorUtil';
 import { getAliasesData } from "../vectorGeneratorUtil";
@@ -44,29 +44,35 @@ const useBinding = (props) => {
             displayErrorToast(t("BindingDataTypeErrorMsg"))
             return;
         }
-        props.setIsFormDirty(true);
-        let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName]?.values, inputMetaData?.aliases)
-        resolvedparamValues[selectedIndex] = sourceParamValue;
-        let pathWithOutNodeLabel = "";
-        if (taskName !== "" && taskName !== undefined) {
-            let taskIndex = path.indexOf(taskName);
-            if (taskIndex !== -1) {
-                pathWithOutNodeLabel = path.slice(taskIndex + taskName.length);
+        setTimeout(() => {
+            const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION)
+            if (!checkCircular) {
+                props.setIsFormDirty(true);
+                let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName]?.values, inputMetaData?.aliases)
+                resolvedparamValues[selectedIndex] = sourceParamValue;
+                let pathWithOutNodeLabel = "";
+                if (taskName !== "" && taskName !== undefined) {
+                    let taskIndex = path.indexOf(taskName);
+                    if (taskIndex !== -1) {
+                        pathWithOutNodeLabel = path.slice(taskIndex + taskName.length);
+                    }
+                    let index = pathWithOutNodeLabel.indexOf(".");
+                    if (index !== -1) {
+                        pathWithOutNodeLabel = pathWithOutNodeLabel.slice(0, index) + pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
+                    }
+                }
+                const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue, selectedParameterName, "", origin)
+                const selectedTaskArray = vectorGeneratorSource[selectedParameterName];
+                selectedTaskArray.values[selectedIndex] = `[[${bindingKey}]]`
+                props.setVectorGeneratorSource((prevState) => {
+                    return { ...prevState, [selectedParameterName]: selectedTaskArray }
+                })
+                setUnitValue([]);
+                setDataBindingPopup(false)
+                props.updateAllInputsValidations({ ...vectorGeneratorSource, [selectedParameterName]: selectedTaskArray }, inputMetaData.aliases)
             }
-            let index = pathWithOutNodeLabel.indexOf(".");
-            if (index !== -1) {
-                pathWithOutNodeLabel = pathWithOutNodeLabel.slice(0, index) + pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
-            }
-        }
-        const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue, selectedParameterName, "", origin)
-        const selectedTaskArray = vectorGeneratorSource[selectedParameterName];
-        selectedTaskArray.values[selectedIndex] = `[[${bindingKey}]]`
-        props.setVectorGeneratorSource((prevState) => {
-            return { ...prevState, [selectedParameterName]: selectedTaskArray }
-        })
-        setUnitValue([]);
-        setDataBindingPopup(false)
-        props.updateAllInputsValidations({ ...vectorGeneratorSource, [selectedParameterName]: selectedTaskArray }, inputMetaData.aliases)
+        }, 10);
+        
     };
 
     const closingBindingPopup = (parameterValue) => {
