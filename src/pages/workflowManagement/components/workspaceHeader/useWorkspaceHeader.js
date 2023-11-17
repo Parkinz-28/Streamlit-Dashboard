@@ -203,8 +203,11 @@ const useWorkspaceHeader = (props) => {
     props.setOpenDrawer(false)
     props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false);
-    if (!props.saveButton || props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) {
+    if (props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) {
       props.headerChangeHandler(DROPDOWN_VERSION, true);
+    } else if (!props.saveButton) {
+      props.handleSaveClick();
+      dispatch(setShowVersionPopup(true));
     } else {
       dispatch(setShowVersionPopup(true));
     }

@@ -75,7 +75,7 @@ const useSaveDraft = (props) => {
   const handleSaveDraftClick = () => {
     dispatch(setonClickSaveDraftButton(true));
     if (!saveButtonStatus) {
-      setConfirmationDialog(!saveButtonStatus);
+    handleSaveClick();
     }
     else {
       saveApiHandler();

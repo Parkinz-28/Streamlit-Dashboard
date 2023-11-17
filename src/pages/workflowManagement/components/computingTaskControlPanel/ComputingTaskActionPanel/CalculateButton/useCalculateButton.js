@@ -73,7 +73,7 @@ const useCalculateButton = (props) => {
   const handleCalculate = () => {
     props.setOutputToggle(false);
     if (!props.saveButtonStatus) {
-      setConfirmationDialog(!props.saveButtonStatus);
+      props.handleSaveClick(props.checkIsValid);
     }
     else {
       props.checkIsValid();

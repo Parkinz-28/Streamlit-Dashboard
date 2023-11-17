@@ -376,7 +376,7 @@ const useComputingTaskControlPanel = (props) => {
   */
   const onAddParameterClick = () => {
     if (!props.saveButton) {
-      setSaveConfirmation(!props.saveButton);
+      handleSaveConfirmation();
     }
     else {
       setOpenMinMaxDialog(true);
@@ -386,7 +386,7 @@ const useComputingTaskControlPanel = (props) => {
   const onGenerateTableClick = () => {
     workSpaceSliceInfo.saveEdgesInStorage()
     if (!props.saveButton) {
-      setSaveConfirmation(!props.saveButton);
+      handleSaveConfirmation();
     }
     else {
       setShowArresterTable(true);
