@@ -291,7 +291,7 @@ function Parameter(props) {
 
           <div className={styling.inputPropertyMinMax}>
             <HvTooltip
-              title={parameterDetails?.tolPctMin?.value.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
+              title={parameterDetails?.tolPctMin?.value?.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
                 <HvTypography>{parameterDetails?.tolPctMin?.value}</HvTypography> : ""}
             >
               <div>
@@ -337,7 +337,7 @@ function Parameter(props) {
               </div>
             </HvTooltip>
             <HvTooltip
-              title={parameterDetails?.tolPctMax?.value.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
+              title={parameterDetails?.tolPctMax?.value?.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
                 <HvTypography>{parameterDetails?.tolPctMax?.value}</HvTypography> : ""}
             >
               <div>
