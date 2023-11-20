@@ -314,6 +314,7 @@ function Parameter(props) {
                       })
                     );
                   }}
+                  readOnly={readOnly}
                   onBlur={(e) => {
                     const parsedValue = getParsedValues(e?.target?.value)
                     dispatch(
@@ -359,6 +360,7 @@ function Parameter(props) {
                       })
                     );
                   }}
+                  readOnly={readOnly}
                   onBlur={(e) => {
                     const parsedValue = getParsedValues(e?.target?.value)
                     dispatch(
