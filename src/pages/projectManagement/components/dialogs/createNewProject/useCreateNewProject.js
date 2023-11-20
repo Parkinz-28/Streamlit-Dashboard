@@ -46,7 +46,7 @@ const useCreateNewProject = (props) => {
   const { instance } = useMsal();
   const [defaultValues, setDefaultValue] = useState({});
   const [keyDownValue, setKeyDownValue] = useState("");
-  const [isPublicProject, setIsPublicProject] = useState(false);
+  const [isPublicProject, setIsPublicProject] = useState(props?.selectedProjectData?.visibility &&  props?.selectedProjectData?.visibility === t("Public") ? true : false);
   const isNewProject =
     Object.keys(props?.selectedProjectData || {}).length === 0;
 
@@ -417,6 +417,7 @@ const useCreateNewProject = (props) => {
                 ? keyDownValue.replace(RemoveDOMElement, "")
                 : data.name,
             shortname: data.shortName,
+            visibility: isPublicProject ? t("Public") : t("Private"),
             selectstudies: "{" + studiesID.join() + "}",
             objects: stationsValue,
           },
@@ -497,7 +498,8 @@ const useCreateNewProject = (props) => {
     onKeyDownInput,
     setKeyDownValue,
     handleKeyUp,
-    handlePublicSwitch
+    handlePublicSwitch,
+    isPublicProject
   };
 };
 

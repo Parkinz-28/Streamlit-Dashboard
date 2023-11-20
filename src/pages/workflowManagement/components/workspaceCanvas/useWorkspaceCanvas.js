@@ -1028,7 +1028,7 @@ const useWorkspaceCanvas = (props) => {
   };
   //Copy a task node from the context menu
   const copyNode = () => {
-    let nodeId = nextNodeId.toString();
+    let nodeId = nextNodeId?.toString();
     const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
 
     const nodePosition = reactFlowInstance.project({
@@ -1044,7 +1044,7 @@ const useWorkspaceCanvas = (props) => {
     const getNumberFromLabel = (label, array) => {
       if(label !== null)
       {
-        lastTwoChars = label.toString().trim().substring(label.length-2,label.length);
+        lastTwoChars = label?.toString()?.trim().substring(label?.length-2,label?.length);
       }
       lastNumber = lastTwoChars.match(/[1-9][0-9]*/);
       if (lastNumber !== null) {
@@ -1064,7 +1064,7 @@ const useWorkspaceCanvas = (props) => {
 
     let maxValOFNode = Math.max.apply(Math, allTaskArray);
     let maxValOfAllNodes = Math.max.apply(Math, allNodesLabel);
-    let copiedNodeLable = copiedNodeDetails.data.label.toString().trim();
+    let copiedNodeLable = copiedNodeDetails?.data?.label?.toString()?.trim();
     let lastNumCopiedNode = copiedNodeLable.substring(copiedNodeLable.length-2,copiedNodeLable.length);
     let labelWithNoNumber = copiedNodeLable.substring(0,copiedNodeLable.length-2)+lastNumCopiedNode.replace(
       NumberRegex,
@@ -1151,7 +1151,7 @@ const useWorkspaceCanvas = (props) => {
 
   //Copy a text node from the context menu
   const copyTextNode = (event) => {
-    let nodeId = nextNodeId.toString();
+    let nodeId = nextNodeId?.toString();
     const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
     const position = reactFlowInstance.project({
       x: event.clientX - 60- reactFlowBounds.left,
@@ -1846,7 +1846,7 @@ const useWorkspaceCanvas = (props) => {
     }
 
     setnextNodeId(nextNodeId + 1);
-    let nodeId = nextNodeId.toString();
+    let nodeId = nextNodeId?.toString();
     let newNode = {
       id: nodeId,
       type: taskNodeTypes.intAggNode,

@@ -362,7 +362,7 @@ export const resolveAllParamValues = (source, aliases) => {
 }
 
 export const deleteAlias = (aliasName, inputMetaData) => {
-  const aliasesKey = aliasName.toString().replace(ALIAS_START, "").replace(ALIAS_END, "");
+  const aliasesKey = aliasName?.toString()?.replace(ALIAS_START, "")?.replace(ALIAS_END, "");
   if (inputMetaData?.['aliases'].hasOwnProperty(aliasesKey)) {
     delete inputMetaData?.['aliases']?.[aliasesKey];
   }
@@ -401,7 +401,7 @@ export const validateVectorGenerator = (inputMetaData) => {
   Object.keys(vectorgeneratorSource).forEach((key, index) => {
     const parameter = vectorgeneratorSource[key]?.values;
     for (let i = 0; i < parameter?.length; i++) {
-      if (parameter[i].toString().includes('[[')) {
+      if (parameter[i]?.toString()?.includes('[[')) {
         const value = resolveAlias(parameter[i], inputMetaData?.aliases);
         if (Array.isArray(value)) {
           vectorGeneratorButtonFlag = true;

@@ -93,7 +93,7 @@ const InputParametersContainer = (props) => {
         : [];
       const displayInputValues = parameterValues?.map(
         (parameterValue, index) => {
-          const isBinding = parameterValue.toString().includes("[[");
+          const isBinding = parameterValue?.toString()?.includes("[[");
           let paramterType = FLOAT;
           let parameterTypeObj = proptsInputParameterWithType.filter((item) => {
             return item.name === parameterName;

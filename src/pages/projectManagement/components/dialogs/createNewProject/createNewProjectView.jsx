@@ -202,6 +202,7 @@ const useStyles = makeStyles((theme) => ({
     marginLeft: 15, 
     fontSize: 10,
     fontWeight: 400,
+    marginBottom: 10
   }
 }));
 
@@ -237,7 +238,8 @@ function CreateNewProject(props) {
     handleStationCheck,
     onKeyDownInput,
     setKeyDownValue,
-    handlePublicSwitch
+    handlePublicSwitch,
+    isPublicProject
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
@@ -425,10 +427,6 @@ function CreateNewProject(props) {
           <HvDialogContent id="projectDialogContent">
             {t("CreateProjectInstruction")}
           </HvDialogContent>
-          <div>
-            <HvSwitch id={"new-project-public-template-switch"} label={t("PublicProject")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled= {!sessionStorage.getItem(t("Role"))?.includes(t("ProjectAdministrator"))}></HvSwitch>
-            <HvTypography variant='vizTextDisabled' id = {"new-project-public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
-          </div>
           <div className={styling.dialogHeaderBorder}></div>
           <HvDialogContent className={styling.contentScrollStyle}>
             <div className={styling.nameInputs}>
@@ -526,6 +524,11 @@ function CreateNewProject(props) {
                   <br />
                 </HvGrid>
               </HvGrid>
+            </div>
+            <div id={"public_project"}>
+              <HvSwitch id={"new-project-public-template-switch"} label={t("PublicProject")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled= {!sessionStorage.getItem(t("Role"))?.includes(t("ProjectAdministrator"))} 
+              checked = {isPublicProject}></HvSwitch>
+              <HvTypography variant='vizTextDisabled' id = {"new-project-public-template-msg"} className={styling.textFontStyle}>{t("PublicProjectMessage")}</HvTypography>
             </div>
             {SHOW_TAGS ? (
               <>

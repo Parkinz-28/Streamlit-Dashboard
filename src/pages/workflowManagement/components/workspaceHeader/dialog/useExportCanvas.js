@@ -60,7 +60,7 @@ const useExportCanvas = (props) => {
           workspaceId: workspaceId,
           projectName: projectName,
           studyId: props.studyID,
-          version: workSpaceSliceInfo?.majorVersion.toString(),
+          version: workSpaceSliceInfo?.majorVersion?.toString(),
           taskInstanceInfo: selectedItems
         }
         setIsLoading(true);

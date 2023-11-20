@@ -53,10 +53,11 @@ mutation UpdateProjectWithStation($projectid:Int,
   $projectname:String!,
   $shortname:String!,
   $selectstudies:_int4,
+  $visibility: String!,
   $objects:[project_station_insert_input!]! 
 )
 {
-  update_project(_set: {project_name:$projectname,short_name:$shortname,selected_studies:$selectstudies},
+  update_project(_set: {project_name:$projectname,short_name:$shortname,selected_studies:$selectstudies,visibility:$visibility},
   where:{project_id:{_eq:$projectid}})
   {
     returning{

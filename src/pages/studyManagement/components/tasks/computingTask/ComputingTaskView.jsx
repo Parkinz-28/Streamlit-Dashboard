@@ -401,7 +401,7 @@ const ComputingTaskView = (props) => {
                         type="number"
                         defaultValue={
                           props.computingSelectedRowData?.computing_timeout
-                            ? props.computingSelectedRowData?.computing_timeout.toString()
+                            ? props.computingSelectedRowData?.computing_timeout?.toString()
                             : DEFAULT_TIMEOUT_VALUE
                         }
                         status={parseStatus(name)}

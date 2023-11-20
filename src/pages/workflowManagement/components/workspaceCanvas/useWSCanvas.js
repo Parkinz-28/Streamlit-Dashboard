@@ -262,7 +262,7 @@ const useWSCanvas = (props) => {
         })
     }, [urlProjectId])
 
-    const validProjectIDs = projectId?.project?.map(e => (e?.project_id.toString()));
+    const validProjectIDs = projectId?.project?.map(e => (e?.project_id?.toString()));
 
 
 
@@ -1380,7 +1380,7 @@ const useWSCanvas = (props) => {
     };
     //Copy a task node from the context menu
     const copyNode = () => {
-        let nodeId = nextNodeId.toString();
+        let nodeId = nextNodeId?.toString();
         const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
 
         const nodePosition = reactFlowInstance.project({
@@ -1396,9 +1396,9 @@ const useWSCanvas = (props) => {
         const getNumberFromLabel = (label, array) => {
             if (label !== null) {
                 lastTwoChars = label
-                    .toString()
-                    .trim()
-                    .substring(label.length - 2, label.length);
+                    ?.toString()
+                    ?.trim()
+                    ?.substring(label.length - 2, label.length);
             }
             lastNumber = lastTwoChars.match(NumberRegex);
             if (lastNumber !== null) {
@@ -1508,7 +1508,7 @@ const useWSCanvas = (props) => {
 
     //Copy a text node from the context menu
     const copyTextNode = (event) => {
-        let nodeId = nextNodeId.toString();
+        let nodeId = nextNodeId?.toString();
         const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
         const position = reactFlowInstance.project({
             x: event.clientX - 60 - reactFlowBounds.left,
@@ -2234,7 +2234,7 @@ const useWSCanvas = (props) => {
         }
 
         setnextNodeId(nextNodeId + 1);
-        let nodeId = nextNodeId.toString();
+        let nodeId = nextNodeId?.toString();
         let newNode = {
             id: nodeId,
             type: taskNodeTypes.intAggNode,

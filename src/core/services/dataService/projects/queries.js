@@ -98,7 +98,8 @@ query GetProjectDetail($projectid : Int!)
     project_name,
     short_name,
     selected_studies,
-    status
+    status,
+    visibility
     project_stations(order_by: {station_shortname: asc}){
       station_name,
       country_name,
