@@ -1291,6 +1291,9 @@ const useWSCanvas = (props) => {
             },
         })
             .then((res) => {
+                if(res?.data?.fun_insert_task_instance[0]?.is_outdated){
+                    displayErrorSnackBar(t("WorkspaceFailedMsg"));
+                }else{
                   displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
                   setWorkSpaceState(true);
                   if (newNodesFromResponse === false) {
@@ -1317,6 +1320,7 @@ const useWSCanvas = (props) => {
                   }
                   if (!onSuccess) return;
                   onSuccess();
+                }
             })
             .catch((error) => {
                 displayErrorSnackBar(t("WorkspaceFailedMsg"));

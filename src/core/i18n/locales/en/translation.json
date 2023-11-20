@@ -292,6 +292,8 @@
   "SelectTaskLabel": "Select Task",
   "SaveDraftMessage": "Input data saved as draft",
   "failedSaveDraftMessage": "Failed to save as draft",
+  "failedDiscardDraftMessage": "Failed to discard draft",
+  "failedNewCalculateMessage": "Failed to new calculation",
   "NewCalculation": "New Calculation",
   "Add": "Add",
   "Play": "Play",

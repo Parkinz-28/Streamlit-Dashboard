@@ -19,7 +19,7 @@ const useSaveDraft = (props) => {
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
-  
+  const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
   //Simulating onClick on the save draft button if user press control+s 
   const simulateDraftButtonClickEvent = () => {
     const draftButton = document.querySelector('#my-draft-button');
@@ -50,21 +50,28 @@ const useSaveDraft = (props) => {
         task_instance_id: selectedTaskNodeDetails?.nodeDetails?.data?.id,
         workspace_id: workSpaceSliceInfo?.workSpaceId,
         inputjsonbui: cleanedInputData,
-        input_metadata: selectedTaskNodeDetails?.InputMetadata || {}
+        input_metadata: selectedTaskNodeDetails?.InputMetadata || {},
+        client_updated_at: workspaceUpdatedAt
       }
     }).then(async res => {
-      dispatch(
-        setWorkspaceUpdatedAt(
-          res?.data?.get_task_instance_data[0]?.updated_at
-        )
-    );
-      dispatch(getInitialEdges(workSpaceSliceInfo?.reactFlowInstance?.getEdges()));
-      handleSaveDraftResponse(res);
-      displaySuccessSnackBar(t("SaveDraftMessage"));
-      dispatch(checkErrorOnSaveDraft(cleanedInputData));
-      setIsDirty(false);
-      dispatch(setControlPanelDirty(false));
-      dispatch(setonClickSaveDraftButton(false));
+      if (res?.data?.get_task_instance_data[0]?.is_outdated) {
+        displayErrorSnackBar(t("failedSaveDraftMessage"))
+      } else {
+        dispatch(
+          setWorkspaceUpdatedAt(
+            res?.data?.get_task_instance_data[0]?.updated_at
+          )
+        );
+        dispatch(
+          getInitialEdges(workSpaceSliceInfo?.reactFlowInstance?.getEdges())
+        );
+        handleSaveDraftResponse(res);
+        displaySuccessSnackBar(t("SaveDraftMessage"));
+        dispatch(checkErrorOnSaveDraft(cleanedInputData));
+        setIsDirty(false);
+        dispatch(setControlPanelDirty(false));
+        dispatch(setonClickSaveDraftButton(false));
+      }
     }).catch(error => {
       displayErrorSnackBar(t("failedSaveDraftMessage"))
     });

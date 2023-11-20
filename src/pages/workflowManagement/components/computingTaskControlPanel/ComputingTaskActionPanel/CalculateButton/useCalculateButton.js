@@ -33,6 +33,7 @@ const useCalculateButton = (props) => {
   const dispatch = useDispatch();
 
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   useEffect(() => {
@@ -92,13 +93,18 @@ const useCalculateButton = (props) => {
     NewCalculation({
       variables: {
         "workspace_id": workSpaceSliceInfo?.workSpaceId,
-        "task_instance_id": selectedTaskNodeDetails?.nodeDetails?.data?.id
+        "task_instance_id": selectedTaskNodeDetails?.nodeDetails?.data?.id,
+        "client_updated_at": workspaceUpdatedAt
       }
     }, {
       fetchPolicy: 'network-only'
     }).then(res => {
       props.setIsLoading(false);
-      props.handlePanelResponseData(res, null);
+      if(res?.data?.get_task_instance_data[0]?.is_outdated){
+        displayErrorSnackBar(t("failedNewCalculateMessage"));
+      }else{
+        props.handlePanelResponseData(res, null);
+      }
     }).catch(error => {
     });
   }
@@ -111,7 +117,7 @@ const useCalculateButton = (props) => {
       "workspaceId": workSpaceSliceInfo?.workSpaceId,
       "taskInstanceId": selectedTaskNodeDetails?.nodeDetails?.data?.id,
       "executionInputJson": cleanedInputData,
-      "InputMetadata": {...inputMetaData,vectorMaxValues},
+      "InputMetadata": {...inputMetaData,vectorMaxValues}
     }
     setCalculating(true);
     props.setShowOutputToggle(false);

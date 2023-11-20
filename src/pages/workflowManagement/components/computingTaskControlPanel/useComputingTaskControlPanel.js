@@ -23,7 +23,7 @@ import { updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariabl
 
 const useComputingTaskControlPanel = (props) => {
   
-  const { displaySuccessSnackBar } = useSnackBarService();
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();
   const [displayPanel, setDisplayPanel] = useState(false);
   const [panelToggle, setPanelToggle] = useState(false);
@@ -66,6 +66,7 @@ const useComputingTaskControlPanel = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
+  const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
     const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails);
@@ -142,7 +143,7 @@ const useComputingTaskControlPanel = (props) => {
   }, [props.getTaskNodeStatus]);
 
   useEffect(() => {
-    if(inputMetaDataDetails !== {} && isOtherEquipmentsOrPhVoltageTask){
+    if(Object.keys(inputMetaDataDetails).length > 0 && isOtherEquipmentsOrPhVoltageTask){
       dispatch(resetSiplLiplValues());
       let aliasesData = inputMetaDataDetails?.aliases
         ? Object.entries(inputMetaDataDetails?.aliases).reduce(
@@ -486,37 +487,42 @@ const useComputingTaskControlPanel = (props) => {
       discardDraftChanges({
         variables: {
           "workspace_id": workSpaceSliceInfo?.workSpaceId,
-          "task_instance_id": props.taskInstanceId
+          "task_instance_id": props.taskInstanceId,
+          "client_updated_at": workspaceUpdatedAt
         }
       }).then((res) => {
-        workSpaceSliceInfo.discardDraftFunction()
-        const aliasesData = res?.data?.get_task_instance_data[0]?.in_metadata?.aliases;
-        let allAliasesData = Object.values(aliasesData || {});
-        let allSourceNodeIdArray = []
-        let allNodes = props.reactFlowInstance.getNodes()
-        let foundNodes = []
-        dispatch(
-          setWorkspaceUpdatedAt(
-            res?.data?.get_task_instance_data[0]?.updated_at
-          )
-      );
-        handlePanelResponseData(res, null);
-        allAliasesData?.map((data) => (
-          allSourceNodeIdArray?.push(data.sourceNodeId)
-        ))
-        allNodes?.map((data)=> {
-          allSourceNodeIdArray.map((id) => {
-            if(data.id == id){
-              foundNodes.push(data)
-            }
+        if(res?.data?.get_task_instance_data[0]?.is_outdated){
+          displayErrorSnackBar(t("failedDiscardDraftMessage"));
+        }else{
+          workSpaceSliceInfo.discardDraftFunction()
+          const aliasesData = res?.data?.get_task_instance_data[0]?.in_metadata?.aliases;
+          let allAliasesData = Object.values(aliasesData || {});
+          let allSourceNodeIdArray = []
+          let allNodes = props.reactFlowInstance.getNodes()
+          let foundNodes = []
+          dispatch(
+            setWorkspaceUpdatedAt(
+              res?.data?.get_task_instance_data[0]?.updated_at
+            )
+        );
+          handlePanelResponseData(res, null);
+          allAliasesData?.map((data) => (
+            allSourceNodeIdArray?.push(data.sourceNodeId)
+          ))
+          allNodes?.map((data)=> {
+            allSourceNodeIdArray.map((id) => {
+              if(data.id == id){
+                foundNodes.push(data)
+              }
+            })
           })
-        })
-        workSpaceSliceInfo.createEdgesFunction(foundNodes)
-        dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
-        setIsLoading(false);
-        dispatch(setonClickDiscardButton(false));
-        displaySuccessSnackBar(t("DiscardDraftMsg"))
-        props.handleSaveClick();
+          workSpaceSliceInfo.createEdgesFunction(foundNodes)
+          dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
+          setIsLoading(false);
+          dispatch(setonClickDiscardButton(false));
+          displaySuccessSnackBar(t("DiscardDraftMsg"))
+          props.handleSaveClick();
+      }
       })
       props.setIsDirty(false);
     }, 1000)

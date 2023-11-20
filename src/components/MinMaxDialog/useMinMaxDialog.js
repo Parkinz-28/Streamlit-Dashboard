@@ -32,6 +32,7 @@ const useMinMaxDialog = (props) => {
   const getCanvasDetails = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
+  const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
 
   /**
    * Form Validation schema

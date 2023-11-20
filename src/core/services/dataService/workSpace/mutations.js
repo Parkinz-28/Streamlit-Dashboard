@@ -31,9 +31,9 @@ mutation Request_Cancellation($workspaceid: Int!, $taskinstanceid: Int!) {
 }`
 
 export const SAVE_DRAFT_DATA = gql`
-mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $inputjsonbui: jsonb!,$input_metadata:jsonb!) {
+mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $inputjsonbui: jsonb!,$input_metadata:jsonb!, $client_updated_at: timestamptz!) {
   get_task_instance_data: fn_save_draft(args: {workspaceid: $workspace_id, taskinstanceid: $task_instance_id,
-    inputjsonbui: $inputjsonbui,inputmetadata:$input_metadata}) {
+    inputjsonbui: $inputjsonbui,inputmetadata:$input_metadata, client_updated_at: $client_updated_at}) {
       current_status
       prev_execution_out_jsonb
       prev_execution_status
@@ -42,14 +42,15 @@ mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $inputjsonb
       in_metadata
       is_vector_validation
       updated_at
+      is_outdated
     }
   }`
 
 
 export const SAVE_DRAFT_NEW_CALCULATION = gql`
-  mutation NewCalculation($workspace_id : Int!,$task_instance_id:Int! )
+  mutation NewCalculation($workspace_id : Int!,$task_instance_id:Int!, $client_updated_at: timestamptz! )
   {
-  fn_new_calculation(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id})
+  fn_new_calculation(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id, client_updated_at: $client_updated_at})
   {
     task_instance_id,
     current_status
@@ -59,13 +60,14 @@ export const SAVE_DRAFT_NEW_CALCULATION = gql`
     out_jsonb
     in_metadata
     is_vector_validation
+    is_outdated
   }
 }`
 
 export const DISCARD_DRAFT_CHANGES = gql`
-mutation DiscardDraft($workspace_id : Int!,$task_instance_id:Int! )
+mutation DiscardDraft($workspace_id : Int!,$task_instance_id:Int!, $client_updated_at: timestamptz! )
 {
-get_task_instance_data: fn_discard_draft(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id})
+get_task_instance_data: fn_discard_draft(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id, client_updated_at: $client_updated_at})
 {
   current_status
   prev_execution_out_jsonb
@@ -76,6 +78,7 @@ get_task_instance_data: fn_discard_draft(args:{workspaceid:$workspace_id,taskins
   in_metadata
   is_vector_validation
   updated_at
+  is_outdated
 }
 }`
 
