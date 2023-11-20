@@ -82,7 +82,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
 import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
 import { NEXT_NODEID, EXPAND } from "core/constants.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, setAggregatorPanelDirty, updateIsPublished, setAggrigatorPannelState, updateNavigationNodeDetails,setselectedNodeId } from "./store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, setAggregatorPanelDirty, updateIsPublished, setAggrigatorPannelState, updateNavigationNodeDetails,setselectedNodeId, setArresterError } from "./store/workspaceSlice";
 import { UPDATE_TIME_SUBSCRIPTION } from "core/services/dataService/workSpace/subscription";
 import { checkCircularConnection } from "core/utilities/checkCircularConnection";
 
@@ -936,6 +936,7 @@ const useWSCanvas = (props) => {
     const openControlPanelClick = (event, node) => {
         event.stopPropagation();
         dispatch(setSelectedNodeDetails(node));
+        dispatch(setArresterError(false))
         if (isDirty === true && isSelectedNode != node.id) {
             let nodeHighlightArray = reactFlowInstance
                 ?.getNodes()

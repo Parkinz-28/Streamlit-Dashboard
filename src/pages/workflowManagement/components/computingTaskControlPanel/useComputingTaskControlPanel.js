@@ -69,6 +69,7 @@ const useComputingTaskControlPanel = (props) => {
   const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
     const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
+  const arresterError = useSelector((state) => state.workspaceStore.arresterError);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails);
   const NodeInput = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input);
   const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle)
@@ -535,7 +536,7 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const handleArresterTableDialog = () => {
-   if(isInputsHasAnyValidationErrors){
+   if(arresterError){
       dispatch(setToggleTableArresterWindow(false));
       setShowArresterTable(true);
     } else {

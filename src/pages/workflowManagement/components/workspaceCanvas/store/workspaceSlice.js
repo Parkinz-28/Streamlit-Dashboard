@@ -93,7 +93,8 @@ const initialState = {
   setNavigationNode: {},
   setAggrigatorPannelState:null,
   selectedNodeId:"",
-  nodeDeleted:false
+  nodeDeleted:false,
+  arresterError: false
 };
 
 PropTypes.checkPropTypes(
@@ -174,7 +175,11 @@ export const workspaceSlice = createSlice({
         );
         state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
           hasAnyError;
+          state.arresterError = hasAnyError;
       }
+    },
+    setArresterError: (state, action) => {
+      state.arresterError = action.payload;
     },
     setControlPanelDirty: (state, action) => {
       state.canvas.selectedNode.Input.IsInputDirty = action.payload;
@@ -502,7 +507,8 @@ export const {
   checkErrorOnSaveDraft,
   updateNavigationNodeDetails,
   setselectedNodeId,
-  setnodeDeleted
+  setnodeDeleted,
+  setArresterError
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
