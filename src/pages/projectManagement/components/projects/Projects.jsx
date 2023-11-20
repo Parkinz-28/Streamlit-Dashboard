@@ -12,7 +12,7 @@ import { Info } from "@hitachivantara/uikit-react-icons";
 
 import useProjectGridView from "./useProjects";
 import InfiniteScroll from "react-infinite-scroll-component";
-import { ARCHIVED } from "core/constants";
+import { ACTIVE, ARCHIVED } from "core/constants";
 
 function Projects({
   initialDisplay,
@@ -26,7 +26,7 @@ function Projects({
   displayClearAll,
   allProjectsCalled,
   allProjectsRefetch,
-  filterStatusDetails
+  filterStatusDetails,
 }) {
   const { t } = useTranslation();
   const { pinnedProjectsData, count, fetchMore, projectCardDisplay } =
@@ -123,17 +123,19 @@ function Projects({
               )
             ) : (
               <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
-                {filterStatusDetails===`{${ARCHIVED}}` ? allProjectsData?.search_projects
-                  .slice(0, count)
-                  .map((e, index) => {
-                    return projectCardDisplay(e, index);
-                  }) : 
-                  allProjectsData?.search_projects
-                  ?.filter((val) => val.status !== ARCHIVED)
-                  .slice(0, count)
-                  .map((e, index) => {
-                    return projectCardDisplay(e, index);
-                  })}
+                {filterStatusDetails === `{${ARCHIVED}}` ||
+                filterStatusDetails === `{${ACTIVE},${ARCHIVED}}`
+                  ? allProjectsData?.search_projects
+                      .slice(0, count)
+                      .map((e, index) => {
+                        return projectCardDisplay(e, index);
+                      })
+                  : allProjectsData?.search_projects
+                      ?.filter((val) => val.status !== ARCHIVED)
+                      .slice(0, count)
+                      .map((e, index) => {
+                        return projectCardDisplay(e, index);
+                      })}
               </HvSimpleGrid>
             )
           ) : (
