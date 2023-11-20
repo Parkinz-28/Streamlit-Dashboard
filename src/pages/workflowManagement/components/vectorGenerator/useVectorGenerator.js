@@ -28,7 +28,7 @@ const useVectorGenerator = (props) => {
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
-
+    const deleteEdgesFunction = useSelector((store) => store.workSpaceSaveInfo.deleteEdgesFunction)
     useEffect(() => {
         validateForm();
         if (isFormDirty) {
@@ -443,7 +443,10 @@ const useVectorGenerator = (props) => {
         return result?.length > 0;
     }
 
-    const deleteDataBinding = (parameterName, index, parameterValue) => {
+    const deleteDataBinding = (parameterName, index, parameterValue, sourceNodeId) => {
+        if (sourceNodeId && deleteEdgesFunction) {
+            deleteEdgesFunction(sourceNodeId)
+        }
         let parameterValues = vectorGeneratorSource[parameterName];
         parameterValues.values[index] = '';
         tempDeletebindings.push(parameterValue);

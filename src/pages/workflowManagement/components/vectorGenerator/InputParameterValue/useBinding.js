@@ -17,6 +17,7 @@ const useBinding = (props) => {
     const [selectedIndex, setSelectedIndex] = useState('');
     const [unitValue, setUnitValue] = useState([]);
     const [sourceNodeName, setSourceNodeName] = useState("");
+    const [sourceNodeId, setSourceNodeId] = useState("");
     const [bindingItemData, setBindingItemData] = useState(null);
     const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null);
@@ -118,6 +119,7 @@ const useBinding = (props) => {
         setSelectedParameterName(parameter?.displayName)
         setBindingItemData({ ...parameter, value: parameterValues })
         setSourceNodeName(result?.data?.label)
+        setSourceNodeId(result?.data?.id)
         setBoundedPath(parameterValues?.path)
         setUnitValue([])
     }
@@ -127,7 +129,7 @@ const useBinding = (props) => {
     }
 
     const onDeleteBindingHandler = () => {
-        props.deleteDataBinding(selectedParameterName, selectedIndex, props.parameterValue);
+        props.deleteDataBinding(selectedParameterName, selectedIndex, props.parameterValue, sourceNodeId);
     }
 
     const resetBindingData = () => {
@@ -137,6 +139,7 @@ const useBinding = (props) => {
         setSourceNodeName('')
         setBoundedPath('')
         setUnitValue([])
+        setSourceNodeId("")
     }
 
     return {
