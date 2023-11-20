@@ -124,10 +124,10 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                             if (typeof paramObj[paramkey] === OBJECT && !Array.isArray(paramObj[paramkey])) {
                                 if (
                                     paramObj[paramkey]?.isEnabled &&
-                                    paramObj[paramkey].hasOwnProperty(modelKeys.ValidationRules) &&
                                     "isBinding" in paramObj[paramkey] && paramObj[paramkey]["isBinding"] &&
                                     paramObj[paramkey][VALUE].startsWith(ALIAS_START)
                                 ) {
+                                  if(paramObj[paramkey].hasOwnProperty(modelKeys.ValidationRules)){
                                     delete paramObj[modelKeys.Errors];
                                     const validatableObj = { ...paramObj[paramkey] };
                                     let sourceNodeId = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCENODEID)
@@ -145,6 +145,11 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                                             hasAnyError = true;
                                         }
                                     }
+                                  }
+                                  if(paramObj[paramkey].hasOwnProperty(modelKeys.rules) && paramObj[paramkey].rules?.length){
+                                    const resolvedValue = resolveAliases(paramObj[paramkey].value, selectedNode.InputMetadata, SOURCEVALUE)
+                                    loopingOverRules(paramObj[paramkey].rules, NodeObj, selectedNode.InputMetadata, resolvedValue)
+                                  }
                                 }
                             }
                         }
