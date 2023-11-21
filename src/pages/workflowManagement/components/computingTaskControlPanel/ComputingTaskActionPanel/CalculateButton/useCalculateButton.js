@@ -129,7 +129,7 @@ const useCalculateButton = (props) => {
       const token = data?.accessToken;
       postQueueExecutionRequest(token, payload)
         .then(res => {
-          dispatch(setWorkspaceUpdatedAt(res?.data?.UpdatedAt));
+          dispatch(setWorkspaceUpdatedAt(res?.data?.updatedAt));
           setExecutionStatus(taskExecutionStatus.Queued);
           dispatch(setNodeExecutionStatus('Queued'));
         }).catch(error => {
