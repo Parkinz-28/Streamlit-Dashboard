@@ -13,7 +13,7 @@ mutation CreateWorkSpace($objects:[workspace_insert_input!]!)
 }`;
 
 
-export const UPDATE_WORKSPACE = gql`mutation SaveWorkspaceDetail($workspaceid: Int!, $workspacejson: jsonb!,$client_updated_at: timestamptz!) {
+export const UPDATE_WORKSPACE = gql`mutation SaveWorkspaceDetail($workspaceid: Int!, $workspacejson: jsonb!,$client_updated_at: String!) {
 fun_insert_task_instance(args: {workspaceid: $workspaceid, workspacejsonb: $workspacejson,client_updated_at: $client_updated_at})
   {
     workspace_id
@@ -31,7 +31,7 @@ mutation Request_Cancellation($workspaceid: Int!, $taskinstanceid: Int!) {
 }`
 
 export const SAVE_DRAFT_DATA = gql`
-mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $inputjsonbui: jsonb!,$input_metadata:jsonb!, $client_updated_at: timestamptz!) {
+mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $inputjsonbui: jsonb!,$input_metadata:jsonb!, $client_updated_at: String!) {
   get_task_instance_data: fn_save_draft(args: {workspaceid: $workspace_id, taskinstanceid: $task_instance_id,
     inputjsonbui: $inputjsonbui,inputmetadata:$input_metadata, client_updated_at: $client_updated_at}) {
       current_status
@@ -48,7 +48,7 @@ mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $inputjsonb
 
 
 export const SAVE_DRAFT_NEW_CALCULATION = gql`
-  mutation NewCalculation($workspace_id : Int!,$task_instance_id:Int!, $client_updated_at: timestamptz! )
+  mutation NewCalculation($workspace_id : Int!,$task_instance_id:Int!, $client_updated_at: String! )
   {
   fn_new_calculation(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id, client_updated_at: $client_updated_at})
   {
@@ -65,7 +65,7 @@ export const SAVE_DRAFT_NEW_CALCULATION = gql`
 }`
 
 export const DISCARD_DRAFT_CHANGES = gql`
-mutation DiscardDraft($workspace_id : Int!,$task_instance_id:Int!, $client_updated_at: timestamptz! )
+mutation DiscardDraft($workspace_id : Int!,$task_instance_id:Int!, $client_updated_at: String! )
 {
 get_task_instance_data: fn_discard_draft(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id, client_updated_at: $client_updated_at})
 {
