@@ -364,7 +364,7 @@ export const resolveAllParamValues = (source, aliases) => {
 export const deleteAlias = (aliasName, inputMetaData) => {
   const aliasesKey = aliasName?.toString()?.replace(ALIAS_START, "")?.replace(ALIAS_END, "");
   if (inputMetaData?.['aliases'].hasOwnProperty(aliasesKey)) {
-    let data = inputMetaData?.['aliases'];
+    let data = JSON.parse(JSON.stringify(inputMetaData?.['aliases']));
     delete data?.[aliasesKey];
   }
   return inputMetaData;
