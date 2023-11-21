@@ -17,6 +17,7 @@ const useSaveDraft = (props) => {
   const [saveDraftFlag, setSaveDraftFlag] = useState(false);
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const isWorkSpaceSavedOrNot = useSelector((store) => store.workSpaceSaveInfo.isWorkSpaceSavedOrNot);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
@@ -31,16 +32,16 @@ const useSaveDraft = (props) => {
 
     draftButton.dispatchEvent(clickEvent);
   };
-  
   useEffect(() => {
-    if (saveButtonStatus && isDirty && !saveDraftFlag) {
+    if (workSpaceSliceInfo?.isWorkSpaceSavedOrNot && isDirty && !saveDraftFlag && props.updatedAt !== "") {
       saveApiHandler();
       setSaveDraftFlag(false);
     }
-    if (workSpaceSliceInfo?.saveDraftFunction === null) {
-      dispatch(saveDraftFunction(simulateDraftButtonClickEvent));
-    }
-  }, [saveButtonStatus, workSpaceSliceInfo?.saveDraftFunction]);
+    //Commented the below line just incase if used later
+    // if (workSpaceSliceInfo?.saveDraftFunction === null) {
+    //   dispatch(saveDraftFunction(simulateDraftButtonClickEvent));
+    // }
+  }, [workSpaceSliceInfo?.isWorkSpaceSavedOrNot, workSpaceSliceInfo?.saveDraftFunction, saveDraftFlag, isWorkSpaceSavedOrNot, props.updatedAt]);
 
   // saveApi call
   const saveApiHandler = () => {
@@ -51,9 +52,9 @@ const useSaveDraft = (props) => {
         workspace_id: workSpaceSliceInfo?.workSpaceId,
         inputjsonbui: cleanedInputData,
         input_metadata: selectedTaskNodeDetails?.InputMetadata || {},
-        client_updated_at: workspaceUpdatedAt
+        client_updated_at: props.updatedAt
       }
-    }).then(async res => {
+    }).then(res => {
       if (res?.data?.get_task_instance_data[0]?.is_outdated) {
         displayErrorSnackBar(t("failedSaveDraftMessage"))
       } else {
@@ -82,11 +83,11 @@ const useSaveDraft = (props) => {
   const handleSaveDraftClick = () => {
     dispatch(setonClickSaveDraftButton(true));
     if (!saveButtonStatus) {
-    handleSaveClick();
+      handleSaveClick();
     }
     else {
       saveApiHandler();
-            dispatch(setControlPanelStatus(false));
+      dispatch(setControlPanelStatus(false));
     }
     if (outputToggle) {
       setOutputToggle(false);  //seting outputToggle to false if it's true

@@ -218,6 +218,7 @@ const useWSCanvas = (props) => {
     const onSaveDraftClick = useSelector((store) => store.workSpaceSaveInfo.onSaveDraftClick);
     const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
     const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
+    const [updatedAt,setUpdatedAt] = useState("");
     const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
       UPDATE_TIME_SUBSCRIPTION,
       {
@@ -1295,6 +1296,9 @@ const useWSCanvas = (props) => {
                 if(res?.data?.fun_insert_task_instance[0]?.is_outdated){
                     displayErrorSnackBar(t("WorkspaceFailedMsg"));
                 }else{
+                    setUpdatedAt((prevState) => prevState = res?.data?.fun_insert_task_instance[0]?.updated_at);
+                    dispatch(
+                        setWorkspaceUpdatedAt(res?.data?.fun_insert_task_instance[0]?.updated_at));  
                   displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
                   setWorkSpaceState(true);
                   if (newNodesFromResponse === false) {
@@ -1313,11 +1317,6 @@ const useWSCanvas = (props) => {
                       },
                     }));
                     reactFlowInstance.setNodes(newData);
-                  }
-                  if(!isDirty && !discardOnClick && !onSaveDraftClick){
-                    dispatch(
-                        setWorkspaceUpdatedAt(res?.data?.fun_insert_task_instance[0]?.updated_at));
-                        dispatch(setSavedWorkspace(false));
                   }
                   if (!onSuccess) return;
                   onSuccess();
@@ -2388,7 +2387,8 @@ const useWSCanvas = (props) => {
         setWorkSpaceState,
         reactFlowInstance,
         workspaceloading,
-        onDiscardChangesAndRefreshClick
+        onDiscardChangesAndRefreshClick,
+        updatedAt
     };
 };
 

@@ -187,11 +187,11 @@ const MinMaxDialogView = (props) => {
     openConfirmationDialog,
     setConfirmationDialog,
     onConfirmationClick,
+    outdatedPopup
   } = useMinMaxDialog(props);
 
   const styling = useStyles();
   const { t } = useTranslation();
-
   const getCheckBoxAndParameter = (parameter) => {
     return (
       <HvGrid
@@ -417,6 +417,7 @@ const MinMaxDialogView = (props) => {
               category="primary"
               type="submit"
               onClick={onSubmit}
+              disabled={outdatedPopup}
             >
               {t("SubmitBtnLabel")}
             </HvButton>

@@ -16,6 +16,7 @@ import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUti
 import useSnackBarService from "core/utilities/useSnackBarService";
 import { resetCalculationTrigger, setNodeExecutionStatus, setControlPanelDirty } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { getMaxRowsAndColumns } from "core/utilities/vectorValidation";
+import { setWorkspaceUpdatedAt } from "pages/workflowManagement/useWorkspaceManagementSlice";
 
 const useCalculateButton = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -117,7 +118,8 @@ const useCalculateButton = (props) => {
       "workspaceId": workSpaceSliceInfo?.workSpaceId,
       "taskInstanceId": selectedTaskNodeDetails?.nodeDetails?.data?.id,
       "executionInputJson": cleanedInputData,
-      "InputMetadata": {...inputMetaData,vectorMaxValues}
+      "InputMetadata": {...inputMetaData,vectorMaxValues},
+      "ClientUpdatedAt": workspaceUpdatedAt
     }
     setCalculating(true);
     props.setShowOutputToggle(false);
@@ -127,8 +129,9 @@ const useCalculateButton = (props) => {
       const token = data?.accessToken;
       postQueueExecutionRequest(token, payload)
         .then(res => {
+          dispatch(setWorkspaceUpdatedAt(res?.data?.UpdatedAt));
           setExecutionStatus(taskExecutionStatus.Queued);
-          dispatch(setNodeExecutionStatus('Queued'))
+          dispatch(setNodeExecutionStatus('Queued'));
         }).catch(error => {
           setCalculateFailedState();
         });

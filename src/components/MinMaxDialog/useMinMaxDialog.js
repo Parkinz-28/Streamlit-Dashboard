@@ -32,8 +32,7 @@ const useMinMaxDialog = (props) => {
   const getCanvasDetails = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
-  const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
-
+  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   /**
    * Form Validation schema
    */
@@ -322,7 +321,7 @@ const useMinMaxDialog = (props) => {
    * Function to close Dialog on Dirty check
    */
   const onMinMaxCloseClick = () => {
-    if (isDirty) {
+    if (isDirty && !outdatedPopup) {
       setConfirmationDialog(true);
     } else {
       props.closeDialog();
@@ -416,6 +415,7 @@ const useMinMaxDialog = (props) => {
     setIsDirty,
     onConfirmationClick,
     handlePanel,
+    outdatedPopup
   };
 };
 

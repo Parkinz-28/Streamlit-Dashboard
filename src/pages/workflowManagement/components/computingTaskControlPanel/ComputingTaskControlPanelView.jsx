@@ -480,6 +480,7 @@ function ComputingTaskControlPanelView(props) {
                   setOutputToggle={setOutputToggle}
                   outputToggle={outputToggle}
                   handleSaveDraftResponse={handleApiResponse}
+                  updatedAt = {props?.updatedAt}
                 ></SaveDraftView>
               )}
               {!loadingInOut && (

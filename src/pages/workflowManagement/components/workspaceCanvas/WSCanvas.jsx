@@ -135,6 +135,7 @@ const WSCanvas = (props) => {
         onDiscardChangesAndRefreshClick,
         displaySuccessSnackBar,
         unlinkDependency,
+        updatedAt
     } = useWSCanvas(props);
 
     const classes = useStyles();
@@ -210,6 +211,7 @@ const WSCanvas = (props) => {
                         dataBindingNodes={dataBindingNodes}
                         isProjectArchived={propsisProjectArchived || isPublished}
                         openControlPanelClick={openControlPanelClick}
+                        updatedAt = {updatedAt}
                     />
                 );
             default:
