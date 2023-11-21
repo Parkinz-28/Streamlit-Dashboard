@@ -58,6 +58,7 @@ const useSaveDraft = (props) => {
       if (res?.data?.get_task_instance_data[0]?.is_outdated) {
         displayErrorSnackBar(t("failedSaveDraftMessage"))
       } else {
+        props.setUpdatedAt(res?.data?.get_task_instance_data[0]?.updated_at);
         dispatch(
           setWorkspaceUpdatedAt(
             res?.data?.get_task_instance_data[0]?.updated_at

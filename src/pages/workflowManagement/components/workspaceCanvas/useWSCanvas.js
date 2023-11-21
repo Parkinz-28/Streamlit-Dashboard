@@ -227,7 +227,7 @@ const useWSCanvas = (props) => {
             currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
         },
         onSubscriptionData: (result) => {
-            if(result?.subscriptionData?.data?.workspace[0]?.updated_at !== workspaceUpdatedAt && result?.subscriptionData?.data?.workspace[0]?.updated_by !== workSpaceUsedBy?.user_id){
+            if(result?.subscriptionData?.data?.workspace[0]?.updated_at !== updatedAt && result?.subscriptionData?.data?.workspace[0]?.updated_by !== workSpaceUsedBy?.user_id){
                 dispatch(setWorkSpaceChangesDoneBy({...result?.subscriptionData?.data?.workspace[0]?.updated_by_user , lastupdated_at: result?.subscriptionData?.data?.workspace[0]?.updated_at} ));
                 dispatch(setOutdatePopup(true));
                 dispatch(setOutdatedPopupStatus(true));
@@ -321,6 +321,7 @@ const useWSCanvas = (props) => {
                             res?.data?.get_specific_or_latest_workspace_version[0]?.updated_at
                         )
                     );
+                    setUpdatedAt((prevState) => prevState = res?.data?.get_specific_or_latest_workspace_version[0]?.updated_at);
                     dispatch(
                         updateIsPublished(
                             res?.data?.get_specific_or_latest_workspace_version[0]
@@ -1289,7 +1290,7 @@ const useWSCanvas = (props) => {
                     viewport: viewport,
                     nextNodeId: nextNodeId,
                 },
-                client_updated_at: workspaceUpdatedAt
+                client_updated_at: updatedAt
             },
         })
             .then((res) => {
@@ -2388,7 +2389,8 @@ const useWSCanvas = (props) => {
         reactFlowInstance,
         workspaceloading,
         onDiscardChangesAndRefreshClick,
-        updatedAt
+        updatedAt,
+        setUpdatedAt
     };
 };
 

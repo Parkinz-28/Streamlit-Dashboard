@@ -489,7 +489,7 @@ const useComputingTaskControlPanel = (props) => {
         variables: {
           "workspace_id": workSpaceSliceInfo?.workSpaceId,
           "task_instance_id": props.taskInstanceId,
-          "client_updated_at": workspaceUpdatedAt
+          "client_updated_at": props.updatedAt
         }
       }).then((res) => {
         if(res?.data?.get_task_instance_data[0]?.is_outdated){
@@ -501,11 +501,7 @@ const useComputingTaskControlPanel = (props) => {
           let allSourceNodeIdArray = []
           let allNodes = props.reactFlowInstance.getNodes()
           let foundNodes = []
-          dispatch(
-            setWorkspaceUpdatedAt(
-              res?.data?.get_task_instance_data[0]?.updated_at
-            )
-        );
+          props.setUpdatedAt((prevState) => prevState = res?.data?.get_task_instance_data[0]?.updated_at);
           handlePanelResponseData(res, null);
           allAliasesData?.map((data) => (
             allSourceNodeIdArray?.push(data.sourceNodeId)

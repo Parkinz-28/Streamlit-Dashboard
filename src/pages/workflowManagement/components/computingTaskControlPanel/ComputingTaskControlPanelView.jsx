@@ -481,6 +481,7 @@ function ComputingTaskControlPanelView(props) {
                   outputToggle={outputToggle}
                   handleSaveDraftResponse={handleApiResponse}
                   updatedAt = {props?.updatedAt}
+                  setUpdatedAt={props.setUpdatedAt}
                 ></SaveDraftView>
               )}
               {!loadingInOut && (
@@ -513,6 +514,8 @@ function ComputingTaskControlPanelView(props) {
                   studyResourceGroupId={
                     props?.node?.data?.study_resource_group_id
                   }
+                  updatedAt={props?.updatedAt}
+                  setUpdatedAt={props.setUpdatedAt}
                 />
               )}
 

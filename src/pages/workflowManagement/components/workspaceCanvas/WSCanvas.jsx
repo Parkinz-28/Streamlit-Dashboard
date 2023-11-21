@@ -135,7 +135,8 @@ const WSCanvas = (props) => {
         onDiscardChangesAndRefreshClick,
         displaySuccessSnackBar,
         unlinkDependency,
-        updatedAt
+        updatedAt,
+        setUpdatedAt
     } = useWSCanvas(props);
 
     const classes = useStyles();
@@ -212,6 +213,7 @@ const WSCanvas = (props) => {
                         isProjectArchived={propsisProjectArchived || isPublished}
                         openControlPanelClick={openControlPanelClick}
                         updatedAt = {updatedAt}
+                        setUpdatedAt={setUpdatedAt}
                     />
                 );
             default:
@@ -264,6 +266,7 @@ const WSCanvas = (props) => {
                             isAggregatorPanelOpen={isAggregatorPanelOpen}
                             setNewNodesFromResponse={setNewNodesFromResponse}
                             setOpenIntregtorDrawer={setOpenIntregtorDrawer}
+                                updatedAt={updatedAt}
                         />
                         <ReactFlowProvider>
                             <div className={classes.wrapperStyle}>

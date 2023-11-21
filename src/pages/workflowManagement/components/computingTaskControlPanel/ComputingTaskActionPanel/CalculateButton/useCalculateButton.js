@@ -95,15 +95,16 @@ const useCalculateButton = (props) => {
       variables: {
         "workspace_id": workSpaceSliceInfo?.workSpaceId,
         "task_instance_id": selectedTaskNodeDetails?.nodeDetails?.data?.id,
-        "client_updated_at": workspaceUpdatedAt
+        "client_updated_at": props.updatedAt
       }
     }, {
       fetchPolicy: 'network-only'
     }).then(res => {
       props.setIsLoading(false);
-      if(res?.data?.get_task_instance_data[0]?.is_outdated){
+      if (res?.data?.fn_new_calculation[0]?.is_outdated) {
         displayErrorSnackBar(t("failedNewCalculateMessage"));
       }else{
+        props.setUpdatedAt(res?.data?.fn_new_calculation[0]?.updated_at);
         props.handlePanelResponseData(res, null);
       }
     }).catch(error => {
@@ -119,7 +120,7 @@ const useCalculateButton = (props) => {
       "taskInstanceId": selectedTaskNodeDetails?.nodeDetails?.data?.id,
       "executionInputJson": cleanedInputData,
       "InputMetadata": {...inputMetaData,vectorMaxValues},
-      "ClientUpdatedAt": workspaceUpdatedAt
+      "ClientUpdatedAt": props.updatedAt
     }
     setCalculating(true);
     props.setShowOutputToggle(false);
@@ -129,6 +130,7 @@ const useCalculateButton = (props) => {
       const token = data?.accessToken;
       postQueueExecutionRequest(token, payload)
         .then(res => {
+          props.setUpdatedAt(res?.data?.updatedAt);
           dispatch(setWorkspaceUpdatedAt(res?.data?.updatedAt));
           setExecutionStatus(taskExecutionStatus.Queued);
           dispatch(setNodeExecutionStatus('Queued'));

@@ -93,7 +93,7 @@ const useWorkspaceHeader = (props) => {
         props.setPanel(false);
         props.setStudy(data);
         dispatch(setIsAggregatorPanelOpen(false));
-        if (!props.saveButton && latestUpdatedWorkspaceTime?.workspace[0]?.updated_at === workspaceUpdatedAt) {
+        if (!props.saveButton && latestUpdatedWorkspaceTime?.workspace[0]?.updated_at === props.updatedAt) {
           if (data?.study_id !== props.studyId) {
             props.headerChangeHandler(STUDY);
             props.setIndex(index)

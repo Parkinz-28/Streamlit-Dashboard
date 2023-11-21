@@ -61,6 +61,7 @@ export const SAVE_DRAFT_NEW_CALCULATION = gql`
     in_metadata
     is_vector_validation
     is_outdated
+    updated_at
   }
 }`
 
