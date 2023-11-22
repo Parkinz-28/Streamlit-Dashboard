@@ -21,7 +21,9 @@ import {
   loadSuggestedVariables,
   updateFormulaMetaData,
   loadInitialValues,
-  deleteFormulaBindingAlias
+  deleteFormulaBindingAlias,
+  submitForm,
+  resetFormSubmittion
 } from "./store/formulasSlice";
 import {
   ALIAS_END,
@@ -86,7 +88,7 @@ const useFormulasDialog = (props) => {
 
   const { formulaVariables, formulaExpressions, formulaDirtyPopup,
     expressionDataLoader, validationIconDisplay,
-    masterVariables, suggestedVariables, suggestedVariablesSource, aliasesData } = useSelector(
+    masterVariables, suggestedVariables, suggestedVariablesSource, aliasesData,isFormSubmitted } = useSelector(
       (state) => {
         const store = state.formulasStore;
         return {
@@ -98,7 +100,8 @@ const useFormulasDialog = (props) => {
           masterVariables: store.masterVariables,
           suggestedVariables: store.suggestedVariables?.map((v)=> v?.variable) || [],
           suggestedVariablesSource: store.suggestedVariables || [],
-          aliasesData: store.aliases
+          aliasesData: store.aliases,
+          isFormSubmitted: store.isFormSubmitted
         }
       }
     );
@@ -187,6 +190,76 @@ const useFormulasDialog = (props) => {
     expressionValueChanger();
   }, [expressionDataLoader]);
 
+  useEffect(()=>{
+    if(isFormSubmitted){
+      dispatch(resetFormSubmittion());
+      expressionErrorArray = [];
+      const verifyVariableError =
+        formulaVariables.filter((e) => e.errors !== "").length > 0;
+      const aliases = aliasesData
+        ? Object.entries(aliasesData).reduce(
+          (prev, curr) => ({ ...prev, [curr[0]]: (curr[1]?.sourceValue === "" || curr[1]?.sourceValue === EMPTY_VAL) ? EMPTY_VAL : curr[1]?.sourceValue }),
+          {}
+        )
+        : {};
+      const variablesData = formulaVariables.reduce(
+        (prev, curr) => ({
+          ...prev,
+          [curr?.name]: curr?.value,
+        }),
+        {}
+      );
+      const expressionData = Object.entries(formulaExpressions).reduce(
+        (prev, curr) => {
+          if (("formula" in curr[1]) && curr[1]?.formula !== null) {
+            return { ...prev, [curr[0]]: curr[1] }
+          } else
+            return { ...prev };
+        },
+        {}
+      );
+      const payload = {
+        alias: aliases,
+        variables: variablesData,
+        expression: expressionData,
+      };
+  
+      getToken(instance, sasApiRequest)
+        .then((data) => {
+          const token = data?.accessToken;
+          postFormulaExecutionRequest(token, payload)
+            .then((res) => {
+              dispatch(resetSiplLiplValues())
+              res.data?.success?.map((e) => e?.expression !== null && e?.formula !== null && e?.error !== "" && e?.error !== NULL_BINDING && expressionErrorArray.push(e?.error));
+              res.data?.success?.map((e) => e?.expression !== null && dispatch(
+                updateExpressionValue({
+                  Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
+                  key: e?.expression,
+                  errorMessage: e?.error === NULL_BINDING ? null : e?.error,
+                })
+              ))
+              if (verifyVariableError || expressionErrorArray.length > 0) {
+                return;
+              } else {
+                const updatedFormulaData = {
+                  variables: formulaVariables,
+                  ...formulaExpressions,
+                };
+                props.setInputMetaData({
+                  ...props.inputMetaData,
+                  formulas: updatedFormulaData,
+                });
+                let expressionValues = res?.data?.success || []
+                props.setFormulaDialogResults(expressionValues, formulaVariables, aliasesData);
+                props.setShowFormulaDialog(false);
+                dispatch(resetFormulas());
+              }
+            })
+            .catch((error) => { });
+        })
+        .catch((error) => { });
+    }
+  },[isFormSubmitted]);
   // After selecting the variable from the variable list the value for selected variable is updated automatically
   const autoBindingForVariables = (variable, index) => {
     if (variable.startsWith(SIPL) || variable.startsWith(LIPL)) {
@@ -416,71 +489,8 @@ const useFormulasDialog = (props) => {
   };
 
   const submitClickHandler = () => {
-    expressionErrorArray = [];
-    const verifyVariableError =
-      formulaVariables.filter((e) => e.errors !== "").length > 0;
-    const aliases = aliasesData
-      ? Object.entries(aliasesData).reduce(
-        (prev, curr) => ({ ...prev, [curr[0]]: (curr[1]?.sourceValue === "" || curr[1]?.sourceValue === EMPTY_VAL) ? EMPTY_VAL : curr[1]?.sourceValue }),
-        {}
-      )
-      : {};
-    const variablesData = formulaVariables.reduce(
-      (prev, curr) => ({
-        ...prev,
-        [curr?.name]: curr?.value,
-      }),
-      {}
-    );
-    const expressionData = Object.entries(formulaExpressions).reduce(
-      (prev, curr) => {
-        if (("formula" in curr[1]) && curr[1]?.formula !== null) {
-          return { ...prev, [curr[0]]: curr[1] }
-        } else
-          return { ...prev };
-      },
-      {}
-    );
-    const payload = {
-      alias: aliases,
-      variables: variablesData,
-      expression: expressionData,
-    };
-
-    getToken(instance, sasApiRequest)
-      .then((data) => {
-        const token = data?.accessToken;
-        postFormulaExecutionRequest(token, payload)
-          .then((res) => {
-            dispatch(resetSiplLiplValues())
-            res.data?.success?.map((e) => e?.expression !== null && e?.formula !== null && e?.error !== "" && e?.error !== NULL_BINDING && expressionErrorArray.push(e?.error));
-            res.data?.success?.map((e) => e?.expression !== null && dispatch(
-              updateExpressionValue({
-                Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
-                key: e?.expression,
-                errorMessage: e?.error === NULL_BINDING ? null : e?.error,
-              })
-            ))
-            if (verifyVariableError || expressionErrorArray.length > 0) {
-              return;
-            } else {
-              const updatedFormulaData = {
-                variables: formulaVariables,
-                ...formulaExpressions,
-              };
-              props.setInputMetaData({
-                ...props.inputMetaData,
-                formulas: updatedFormulaData,
-              });
-              let expressionValues = res?.data?.success || []
-              props.setFormulaDialogResults(expressionValues, formulaVariables, aliasesData);
-              props.setShowFormulaDialog(false);
-              dispatch(resetFormulas());
-            }
-          })
-          .catch((error) => { });
-      })
-      .catch((error) => { });
+    dispatch(submitForm());
+    
   };
 
   const addVariableClickHandler = () => {
@@ -552,16 +562,10 @@ const useFormulasDialog = (props) => {
   }
 
   const bindingIconClickHandler = (e) => {
-    let requiredVariableList = availableNodesForBinding;
     let seletedParameterName = e?.name;
     resetBindingData();
     setSelectedOrder(e?.order);
-    
-    if(suggestedVariables?.includes(e?.name)){
-      const variabledata = suggestedVariablesSource.find((sv)=> sv.variable === e?.name);
-      requiredVariableList = filteringRequiredNodes(e?.name);
-      setSelectedParameterFilter({ origin: variabledata.Predefined_variable_record[0].origin, parameterKey : variabledata.Predefined_variable_record[0].param_key })
-    }
+    let requiredVariableList = suggestedVariables?.includes(e?.name) ? filteringRequiredNodes(e?.name) : availableNodesForBinding;
     setSelectedParameterName(seletedParameterName);
     setNodesAvailableForBinding([...requiredVariableList])
     setOpenDataBindingPopup(true);
@@ -851,6 +855,7 @@ const useFormulasDialog = (props) => {
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
     setUnitValue([]);
+    setSelectedParameterFilter({ origin: aliaseData?.origin, parameterKey : aliaseData?.selectedParameter })
     let requiredVariableList = suggestedVariables?.includes(obj?.name) ? filteringRequiredNodes(obj?.name) : availableNodesForBinding;
     setNodesAvailableForBinding([...requiredVariableList])
   };

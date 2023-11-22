@@ -30,6 +30,7 @@ import {
   MAX_CHAR_BINDING_INPUT,
   FORMULA_VALUE_TOOLTIP,
   EMPTY_VAL,
+  EMPTY_VALUE
 } from "core/constants";
 import { AMPERSAND, CUSTOM, PIPE, COMMA } from "core/constants";
 import { resolveAlias } from "../vectorGenerator/vectorGeneratorUtil";
@@ -535,7 +536,7 @@ const FormulasDialog = (props) => {
   ) || [];
   const availableFormulaVariables = formulaVariables.filter((e) => e?.errors === "")
   const formulaExpressions = [...modifiedPredefinedList, ...availableFormulaVariables]
-  .filter(v=> v !== null && v !== undefined)
+  .filter(v=> v !== null && v !== undefined && v.value !== EMPTY_VALUE && v.value !== EMPTY_VAL)
   .map((e, index) => ({ id: index + 1, label: e.name, value: e.name}))
 
     const expressionInputValue = (data,key) =>{
@@ -569,12 +570,6 @@ const FormulasDialog = (props) => {
                   onChange={(e, name) =>
                     expressionNameOnChangeHandler(name, key)
                   }
-                  onBlur={(e) => {
-                    if (data[key]?.value === null && props.currentNodeStatus !== taskExecutionStatus.Success) {
-                      const parseValue = getParsedValues(e.target.value);
-                      expressionNameOnChangeHandler(parseValue, key);
-                    }
-                  }}
                   suggestionListCallback={(val) =>
                     expressionSuggestion(val, key)
                   }

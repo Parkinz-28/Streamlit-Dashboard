@@ -18,7 +18,8 @@ const initialState = {
   dataLoader: false,
   initialDraftStatus: false,
   displayIcon: false,
-  aliases: {}
+  aliases: {},
+  isFormSubmitted:false
 };
 
 export const formulasSlice = createSlice({
@@ -85,6 +86,13 @@ export const formulasSlice = createSlice({
       state.expressions[LIPL].value = null;
       validateAllVariables(state);
     },
+    submitForm:(state,action) => {
+      validateAllVariables(state);
+      state.isFormSubmitted = true;
+    },
+    resetFormSubmittion:(state)=>{
+      state.isFormSubmitted = false;
+    },
     updateVariableNameError: (state, action) => {
       const { errorMessage, index } = action.payload;
       state.variables[index].errors = errorMessage;
@@ -109,6 +117,7 @@ export const formulasSlice = createSlice({
         SIPL: SIPLANDLIPLINITIALSTATE,
         LIPL: SIPLANDLIPLINITIALSTATE,
       };
+      state.isFormSubmitted = false;
     },
     resetSiplLiplValues: (state) => {
       state.expressions[SIPL].errors = null;
@@ -164,7 +173,9 @@ export const {
   updateInitialAliases,
   updateFormulaMetaData,
   loadInitialValues,
-  deleteFormulaBindingAlias
+  deleteFormulaBindingAlias,
+  submitForm,
+  resetFormSubmittion
 } = formulasSlice.actions;
 
 export default formulasSlice.reducer;

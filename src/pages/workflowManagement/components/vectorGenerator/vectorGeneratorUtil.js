@@ -228,7 +228,7 @@ export const getAliasesDataWithAlias = (parameterName, aliases) => {
   const sourceNodeId = aliases?.[bindingKey]?.sourceNodeId;
   const sourceUnit = aliases?.[bindingKey]?.sourceUnit;
   const origin = aliases?.[bindingKey]?.origin;
-  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin };
+  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin, selectedParameter: aliases?.[bindingKey]?.selectedParameter};
 }
 
 export const addBindingToMetaData = (inputMetaData, setInputMetaData, path, nodeId, targetValue, sourceParamUnitValue = "", bindingKey, selectedParameter, origin) => {

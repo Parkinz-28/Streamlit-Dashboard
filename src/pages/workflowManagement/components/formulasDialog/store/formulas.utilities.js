@@ -13,7 +13,7 @@ export const handleAutoBinding = (state, action, suggestedName) => {
             [aliasKey]: {
                 sourceNodeId: parseInt(sourceNode.source_node_id),
                 path: sourceNode.path,
-                sourceValue: sourceNode.source_value,
+                sourceValue: sourceNode.source_value === null ? 'null' : sourceNode.source_value,
                 origin: sourceNode.origin,
                 sourceUnit: sourceNode.source_unit,
                 bindingKey: true,
