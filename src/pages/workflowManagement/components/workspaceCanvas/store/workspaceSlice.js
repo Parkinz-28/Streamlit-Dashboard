@@ -208,6 +208,11 @@ export const workspaceSlice = createSlice({
       if (paramObject[valueKey]?.rules?.length) {
         loopingOverRules(paramObject[valueKey]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, value)
       }
+      const hasAnyError = updateErrorsWhileDeletion(
+        state.canvas.selectedNode.Input.Input_jsonb,
+      );
+      state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
+        hasAnyError;
     },
     updateArresterTableData: (state, action) => {
       const { selectedRecord, general_inputs, sipl_and_lipl_inputs, sipl_lipl_margins, air_clearance, inputMetaData, isDirty } =
@@ -279,6 +284,11 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode,
         parameterKey
       );
+      const hasAnyError = updateErrorsWhileDeletion(
+        state.canvas.selectedNode.Input.Input_jsonb,
+      );
+      state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
+        hasAnyError;
     },
     removeBindingValueInControlPanel: (state, action) => {
       const { groupKey, parameterKey, valueKey, updateKey, valueToBeDeleted } =
@@ -352,6 +362,11 @@ export const workspaceSlice = createSlice({
           }
         }
       }
+      const hasAnyError = updateErrorsWhileDeletion(
+        state.canvas.selectedNode.Input.Input_jsonb,
+      );
+      state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
+        hasAnyError;
     },
     resetSelectedNode: (state, action) => {
       state.canvas.selectedNode = {
