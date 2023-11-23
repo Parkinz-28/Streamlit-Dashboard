@@ -16,7 +16,7 @@ import { sasApiRequest } from "core/services/authService/authConfig";
 import { postFormulaExecutionRequest } from "core/services/executionService/queueExecutionRequest";
 import { resetSiplLiplValues, updateExpressionValue } from "../formulasDialog/store/formulasSlice";
 import { setPropValue } from "core/utilities/dataModelUtilities";
-import { displayFormulaIcon, setWorkspaceUpdatedAt, setonClickDiscardButton } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "core/utilities/arresterTableUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
 import { updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
@@ -517,8 +517,8 @@ const useComputingTaskControlPanel = (props) => {
           dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
           setIsLoading(false);
           dispatch(setonClickDiscardButton(false));
-          displaySuccessSnackBar(t("DiscardDraftMsg"))
-          props.handleSaveClick();
+          displaySuccessSnackBar(t("DiscardDraftMsg"));
+          dispatch(setWorkSpaceStatus(false));
       }
       })
       props.setIsDirty(false);

@@ -24,5 +24,8 @@ subscription GetIntegratorData($sourcestudyid:Int!,$targetworkspaceid:Int! ) {
       family_name
       given_name
     }
+    workspace_updated_at{
+      updated_at
+    }
   }
 }`

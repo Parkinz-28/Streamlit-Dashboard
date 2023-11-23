@@ -68,6 +68,7 @@ import {
     setSavedWorkspace,
     resetButtons,
     setWorkSpaceChangesDoneBy,
+    setonClickSaveDraftButton,
 } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONTANT from "core/routeConstants";
@@ -160,7 +161,14 @@ const useWSCanvas = (props) => {
     const [addText, setAddText] = useState(false);
     const [openDrawer, setOpenDrawer] = useState(false);
     const [panel, setPanel] = useState(false);
-    const [updateWorkSpace] = useMutation(UPDATE_WORKSPACE);
+    const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
+    const [updateWorkSpace] = useMutation(UPDATE_WORKSPACE, {
+        onCompleted: () => {
+            if(isDirty){
+                dispatch(setonClickSaveDraftButton(true));
+            }
+        }
+    });
     const [nodeText, setNodeText] = useState("");
     const [textNodeId, setTextNodeId] = useState("");
     const [fontSize, setFontSize] = useState("");
@@ -179,7 +187,6 @@ const useWSCanvas = (props) => {
     const [studyOrStageLabel, setStudyOrStageLabel] = useState();
     const [showPaneContext, setShowPaneContext] = useState(false);
     const [copiedNodeDetails, setCopiedNodeDetails] = useState({});
-    const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
     const [dataBindingNodes, setDataBindingNodes] = useState(
         currentWorkspace?.workspace_jsonb?.nodes
     );
@@ -215,7 +222,6 @@ const useWSCanvas = (props) => {
     const isLoggingOutInfo = useSelector((appSlice) => appSlice.appPrivileges.isLoggingOut)
     const navigationNode = useSelector((state) => state.workspaceStore.setNavigationNode);
     const theme = useTheme();
-    const onSaveDraftClick = useSelector((store) => store.workSpaceSaveInfo.onSaveDraftClick);
     const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
     const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
     const [updatedAt,setUpdatedAt] = useState("");
@@ -228,7 +234,7 @@ const useWSCanvas = (props) => {
         },
         onSubscriptionData: (result) => {
             if(result?.subscriptionData?.data?.workspace[0]?.updated_at !== updatedAt && result?.subscriptionData?.data?.workspace[0]?.updated_by !== workSpaceUsedBy?.user_id){
-                dispatch(setWorkSpaceChangesDoneBy({...result?.subscriptionData?.data?.workspace[0]?.updated_by_user , lastupdated_at: result?.subscriptionData?.data?.workspace[0]?.updated_at} ));
+                dispatch(setWorkSpaceChangesDoneBy({...result?.subscriptionData?.data?.workspace[0]?.updated_by_user , lastupdated_at: result?.subscriptionData?.data?.workspace[0]?.workspace_updated_at?.updated_at} ));
                 dispatch(setOutdatePopup(true));
                 dispatch(setOutdatedPopupStatus(true));
             }
