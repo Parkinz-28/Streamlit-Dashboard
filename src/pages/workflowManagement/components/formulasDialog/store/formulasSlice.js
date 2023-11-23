@@ -42,6 +42,9 @@ export const formulasSlice = createSlice({
       state.isFromulaFormDirty = true;
       state.displayIcon = false;
     },
+    updateExpressions: (state,action)=>{
+      state.expressions = action.payload;
+    },
     updateFormulaVariable: (state,action) => {
       const { Name, index, isEntryCompleted } = action.payload;
       const suggestedName = state.suggestedVariables.find((v) => v.variable?.toLowerCase() === Name.toLowerCase())?.variable || Name;
@@ -150,6 +153,7 @@ export const formulasSlice = createSlice({
 });
 
 export const {
+  updateExpressions,
   loadMasterVariables,
   loadSuggestedVariables,
   addVariable,

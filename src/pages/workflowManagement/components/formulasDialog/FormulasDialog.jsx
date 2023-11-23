@@ -109,7 +109,8 @@ const FormulasDialog = (props) => {
     showExpressionExpanded,
     setShowExpressionExpanded,
     presentExpressionIndex,
-    predefinedLiplSiplData
+    predefinedLiplSiplData,
+    tempExpressions
   } = useFormulasDialog(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -539,6 +540,10 @@ const FormulasDialog = (props) => {
   .filter(v=> v !== null && v !== undefined && v.value !== EMPTY_VALUE && v.value !== EMPTY_VAL)
   .map((e, index) => ({ id: index + 1, label: e.name, value: e.name}))
 
+  const isReadOnly = props.isProjectArchived ||
+  props.currentNodeStatus === taskExecutionStatus.Success ||
+  props.currentNodeStatus === taskExecutionStatus.Failed
+
     const expressionInputValue = (data,key) =>{
       return data[key]?.formula === null ? "" : data[key]?.formula
     }
@@ -565,7 +570,8 @@ const FormulasDialog = (props) => {
               <div>
                 <HvInput
                   id={"formula-expression-"+key}
-                  value={expressionInputValue(data,key)}
+                  value={tempExpressions[key]?.formula === null ? EMPTY_VALUE : tempExpressions[key]?.formula}
+                  defaultValue={tempExpressions[key]?.formula === null ? EMPTY_VALUE : tempExpressions[key]?.formula}
                   className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
                   onChange={(e, name) =>
                     expressionNameOnChangeHandler(name, key)
@@ -576,9 +582,7 @@ const FormulasDialog = (props) => {
                   onClick={(e,val)=>{ getExpressionSuggestions(val,key)}}
                   disableClear
                   readOnly={
-                    props.isProjectArchived ||
-                    props.currentNodeStatus === taskExecutionStatus.Success ||
-                    props.currentNodeStatus === taskExecutionStatus.Failed
+                    isReadOnly
                   }
                 ></HvInput>
                  <HvSuggestions
@@ -587,6 +591,7 @@ const FormulasDialog = (props) => {
                         showExpressionExpanded &&
                         presentExpressionIndex === key 
                         && formulaExpressions?.length !== 0
+                        && !isReadOnly
                       }
                       anchorEl={inputExpressionRef?.current?.parentElement}
                       onClose={() => setShowExpressionExpanded(false)}
@@ -636,10 +641,10 @@ const FormulasDialog = (props) => {
             )}
           </HvGrid>
           <HvGrid xs={1} className={classes.iconStyles}>
-            {validationIconDisplay &&
-              (data[key]?.formula === null ? (
+            {
+              (tempExpressions[key]?.formula === null || tempExpressions[key]?.errors === null ? (
                 <></>
-              ) : data[key]?.errors ? (
+              ) : tempExpressions[key]?.errors?.length > 0 ? (
                 <img alt="" src={ICONS.ERRORICON} />
               ) : (
                 <img alt="" src={ICONS.CORRECTICON} />
@@ -647,10 +652,10 @@ const FormulasDialog = (props) => {
           </HvGrid>
         </HvGrid>
         <HvGrid>
-          {data[key]?.errors && (
+          {tempExpressions[key]?.errors !== null && tempExpressions[key]?.errors?.length > 0 && (
             <HvEmptyState
               className={classes.hasExpressionErrorStyle}
-              message={data[key]?.errors}
+              message={tempExpressions[key]?.errors}
               icon={<Fail color={theme.hv.palette.accent.acce3} />}
             />
           )}
@@ -731,8 +736,8 @@ const FormulasDialog = (props) => {
                   {t("Expressions")}
                 </HvTypography>
                 <div>
-                  {siplAndLiplDisplay(formulaExpressions, SIPL)}
-                  {siplAndLiplDisplay(formulaExpressions, LIPL)}
+                  {siplAndLiplDisplay(tempExpressions, SIPL)}
+                  {siplAndLiplDisplay(tempExpressions, LIPL)}
                 </div>
               </HvGrid>
             </HvGrid>

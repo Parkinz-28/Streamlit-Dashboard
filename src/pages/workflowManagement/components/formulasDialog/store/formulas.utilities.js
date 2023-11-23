@@ -1,12 +1,12 @@
 import { validateVariableName } from "core/utilities/formulaDialogUtilitis";
-import { ALIAS_START, ALIAS_END, SIPL, LIPL } from "core/constants";
+import { ALIAS_START, ALIAS_END, SIPL, LIPL, EMPTY_VALUE } from "core/constants";
 
 export const handleAutoBinding = (state, action, suggestedName) => {
     const { Name, index } = action.payload;
     const sourceNode = state.suggestedVariables.find(
         (v) => v.variable?.toLowerCase() === Name.toLowerCase() && v.source_node_id !== null);
     validateAllVariables(state, suggestedName);
-    if (sourceNode) {
+    if (sourceNode && state.variables[index].value === EMPTY_VALUE) {
         const aliasKey = getNewAlias(state.aliases);
         state.aliases = {
             ...state.aliases,

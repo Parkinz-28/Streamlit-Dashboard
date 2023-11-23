@@ -23,7 +23,8 @@ import {
   loadInitialValues,
   deleteFormulaBindingAlias,
   submitForm,
-  resetFormSubmittion
+  resetFormSubmittion,
+  updateExpressions
 } from "./store/formulasSlice";
 import {
   ALIAS_END,
@@ -140,12 +141,21 @@ const useFormulasDialog = (props) => {
   const [showExpressionExpanded, setShowExpressionExpanded] = useState(false);
   const [previousValueID, setPreviousValueID] = useState(-1);
   const [presentExpressionIndex, setPresentExpressionIndex] = useState("");
+  const [tempExpressions, setTempExpressions] = useState(formulaExpressions);
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
   );
   const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
   const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
+  const defaultExpressions= {
+    SIPL: SIPLANDLIPLINITIALSTATE,
+    LIPL: SIPLANDLIPLINITIALSTATE,
+  }
+
+  useEffect(()=>{
+    setTempExpressions(formulaExpressions)
+  },[]);
 
   useEffect(() => {
     let requiredDetails = [];
@@ -209,7 +219,7 @@ const useFormulasDialog = (props) => {
         }),
         {}
       );
-      const expressionData = Object.entries(formulaExpressions).reduce(
+      const expressionData = Object.entries(tempExpressions).reduce(
         (prev, curr) => {
           if (("formula" in curr[1]) && curr[1]?.formula !== null) {
             return { ...prev, [curr[0]]: curr[1] }
@@ -243,7 +253,7 @@ const useFormulasDialog = (props) => {
               } else {
                 const updatedFormulaData = {
                   variables: formulaVariables,
-                  ...formulaExpressions,
+                  ...tempExpressions,
                 };
                 props.setInputMetaData({
                   ...props.inputMetaData,
@@ -252,7 +262,7 @@ const useFormulasDialog = (props) => {
                 let expressionValues = res?.data?.success || []
                 props.setFormulaDialogResults(expressionValues, formulaVariables, aliasesData);
                 props.setShowFormulaDialog(false);
-                dispatch(resetFormulas());
+                dispatch(updateExpressions(tempExpressions))
               }
             })
             .catch((error) => { });
@@ -435,7 +445,6 @@ const useFormulasDialog = (props) => {
         })
       }
     }
-    dispatch(resetFormulas());
   };
 
   const expressionValueChanger = () => {
@@ -454,7 +463,7 @@ const useFormulasDialog = (props) => {
       }),
       {}
     );
-    const expressionData = Object.entries(formulaExpressions).reduce(
+    const expressionData = Object.entries(tempExpressions).reduce(
       (prev, curr) => {
         if (("formula" in curr[1]) && curr[1]?.formula !== null) {
           return { ...prev, [curr[0]]: curr[1] }
@@ -475,13 +484,20 @@ const useFormulasDialog = (props) => {
         postFormulaExecutionRequest(token, payload)
           .then((res) => {
             res.data?.success?.map((e) => e?.expression !== null && e?.formula !== null && e?.error !== "" && e?.error !== NULL_BINDING && expressionErrorArray.push(e.error));
-            res.data?.success?.map((e) => e?.expression !== null && dispatch(
-              updateExpressionValue({
-                Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
-                key: e?.expression,
-                errorMessage: e?.error === NULL_BINDING ? null : e?.error,
+            res.data?.success?.map((e) => {
+              if(e?.expression !== null ){
+                setTempExpressions((prev, curr) => {
+                  return {
+                  ...prev,
+                  [e?.expression]: {
+                    ...prev[e?.expression],
+                    errors: e?.error === NULL_BINDING ? EMPTY_VALUE : e?.error,
+                    value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
+                  },
+                }
               })
-            ))
+              }
+            })
           })
           .catch((error) => { });
       })
@@ -535,6 +551,7 @@ const useFormulasDialog = (props) => {
     dispatch(resetFormulas());
     dispatch(makeFormDirty(true));
     setTempData(initialTempData);
+    setTempExpressions(defaultExpressions);
     props.setIsDirty(true);
   };
 
@@ -672,14 +689,17 @@ const useFormulasDialog = (props) => {
 
   // function to handle on click of a suggestion list of variable input
   const handleSelectedVariableSelection = (val, index) => {
-    let value = props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE)];
     dispatch(updateFormulaVariable({Name:val.label,index,isEntryCompleted:true}));
-    getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
+    const sourceNode = suggestedVariablesSource.find(
+      (v) => v.variable?.toLowerCase() === val.label.toLowerCase() && v.source_node_id !== null);
+      if(sourceNode){
+        getCanvasDetails.createEdgesFunction(sourceNode?.source_node_id?.toString())
+      }
     setShowExpanded(false);
   }
 
   const handleSelectedExpressionSelection = (val, key) => {
-    expressionNameOnChangeHandler(val,key)
+    setTempExpressions({...tempExpressions,[key]:{...tempExpressions[key],formula:val}})
     setShowExpressionExpanded(false);
   }
 
@@ -784,17 +804,17 @@ const useFormulasDialog = (props) => {
     }
     if ((previousValue[key] === null || (previousValue[key] && previousValue[key].split(stringSplitRegex).length < 2)) && Name.split(stringSplitRegex).length <= 2) {
       let enteredName = Name?.toString().length > 0 ? Name : null;
-      dispatch(updateExpressionName({ Name: enteredName, key }));
+      setTempExpressions({...tempExpressions,[key]:{...tempExpressions[key],formula:enteredName}})
       setTempData({ ...tempData, [key]: Name.trim().length === 0 ? undefined : enteredName });
     } else if (foundValues && (previousValue[key] && previousValue[key].split(stringSplitRegex).filter((e) => e !== "").length > 2)) {
       let previousValueArray = previousValue[key].split(stringSplitRegex);
       previousValueArray[selectedIndex] = Name;
       let enteredName = previousValueArray.join("")
-      dispatch(updateExpressionName({ Name: enteredName, key }));
+      setTempExpressions({...tempExpressions,[key]:{...tempExpressions[key],formula:enteredName}})
       setTempData({ ...tempData, [key]: enteredName });
     } else {
       let enteredName = Name?.toString().length > 0 ? Name : null;
-      dispatch(updateExpressionName({ Name: enteredName, key }));
+      setTempExpressions({...tempExpressions,[key]:{...tempExpressions[key],formula:enteredName}})
       setTempData({ ...tempData, [key]: Name.trim().length === 0 ? undefined : enteredName });
     }
     props.setIsDirty(true);
@@ -808,6 +828,11 @@ const useFormulasDialog = (props) => {
 
   const variableNameOnBlurHandler = (Name, index) => {
     dispatch(updateFormulaVariable({Name,index,isEntryCompleted:true}));
+    const sourceNode = suggestedVariablesSource.find(
+      (v) => v.variable?.toLowerCase() === Name.toLowerCase() && v.source_node_id !== null);
+      if(sourceNode && formulaVariables[index]?.value === EMPTY_VALUE){
+        getCanvasDetails.createEdgesFunction(sourceNode?.source_node_id?.toString())
+      }
   };
 
   const onEditBindingHandler = () => {
@@ -962,7 +987,8 @@ const useFormulasDialog = (props) => {
     setShowExpressionExpanded,
     presentExpressionIndex,
     handleSelectedExpressionSelection,
-    predefinedLiplSiplData
+    predefinedLiplSiplData,
+    tempExpressions
   };
 };
 
