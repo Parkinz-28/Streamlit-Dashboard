@@ -12,10 +12,48 @@ import PropTypes from "prop-types";
 
 import useConfirmationDialog from "./useConfirmationDialog";
 import { ON_CANCEL_CONFIMATION_MESSAGE, CONFIRMATION } from 'core/constants';
+import { ICONS } from 'assets/icons/icons';
 
 const useStyles = makeStyles((theme) => ({
+  dialogStyle:{
+    "& .HvDialog-paper":{
+      maxWidth: 500,
+      borderRadius: 4,
+    },
+    "& .HvDialog-closeButton":{
+      minWidth: "auto ",
+      marginTop: -4,
+      marginRight: -4,
+    },
+    "& .HvTypography-normalText":{
+      fontSize: 14,
+      lineHeight: "21px",
+    },
+    "& .HvDialogActions-spacing":{
+      "& :not(:first-child)":{
+        marginLeft: 8,
+      }
+    },
+  },
   titleStyle: {
-    marginBottom: 20,
+    padding: 16,
+    "& .HvDialogTitle-textWithIcon":{
+      marginLeft: 4,
+    }
+  },
+  contentStyle:{
+   
+    padding: "0px 62px 16px 52px",
+  },
+  actionStyle:{
+    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    padding:16,
+  },
+  deleteButton: {
+    backgroundColor: `${theme.hv.palette.accent.acce3}`,
+    "&:hover": {
+      backgroundColor: `${theme.hv.palette.accent.acce3}`
+    }
   },
 }));
 
@@ -25,31 +63,37 @@ const ConfirmationDialogView = (props) => {
   const classes = useStyles();
   return (
     <HvDialog
+      className={classes.dialogStyle}
       open={props.confirmationMsg}
       onClose={handleClose}
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
       id="confirmation-dialog-cross-btn"
     >
-      <HvDialogTitle id="alert-dialog-title" className={classes.titleStyle}>
+      <HvDialogTitle id="alert-dialog-title" className={classes.titleStyle} 
+        customIcon={<img src={ICONS.INFO}></img>} 
+       >
         {t(props.titleId)}
       </HvDialogTitle>
-      <HvDialogContent>
+      <HvDialogContent className={classes.contentStyle}>
         {props.isArchive ? t("ArchiveConfirmationMsg") : t(props.messageId)}
       </HvDialogContent>
-      <HvDialogActions>
+      <HvDialogActions className={classes.actionStyle}>
         {props.defaultButton ? (
           <>
           {props.messageId==="deleteDependentNodeMessage"?
-          <HvButton id="confirmation-dialog-ok-btn" onClick={handleClickContinue} autoFocus>
-             {t("Unlink_dependencies")}
-             </HvButton>:
-          <HvButton id="confirmation-dialog-ok-btn" onClick={handleClickOK} autoFocus>
+            <HvButton id="confirmation-dialog-cancel" onClick={handleClose} category="ghost">
+              {t("cancelPopup")}
+            </HvButton>:
+            <HvButton id="confirmation-dialog-ok-btn" onClick={handleClickOK} autoFocus>
             {t("OK")}
-          </HvButton>}
+            </HvButton>}
             {props?.showCancelButton ? (
               ""
-            ) : (
+            ) : (props.messageId==="deleteDependentNodeMessage"?
+            <HvButton className={classes.deleteButton} id="confirmation-dialog-ok-btn" onClick={handleClickContinue} autoFocus>
+            {t("Unlink_dependencies")}
+            </HvButton>:
               <HvButton id="confirmation-dialog-cancel" onClick={handleClose} category="ghost">
                 {t("cancelPopup")}
               </HvButton>

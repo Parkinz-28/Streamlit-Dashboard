@@ -23,7 +23,7 @@ const useNoAccess = () => {
 
     const onHome =()=>{
         const url =  process.env.REACT_APP_REQUEST_ACCESS;
-            window.location.href = url;
+        window.open(url,"_blank");
     }
 
     return { handleLogoutApp,onHome };
