@@ -34,6 +34,10 @@ const useStyles = makeStyles((theme) => ({
     fontSize: '20px',
     lineHeight: '30px',
     color: theme.hv.palette.atmosphere.atmo8,
+    paddingTop: 20,
+    "@media (min-width: 1920px)":{
+      paddingTop: 20
+      },
   },
   accesStyle: {
     display: 'grid',
@@ -41,7 +45,11 @@ const useStyles = makeStyles((theme) => ({
     fontSize: '42px',
     lineHeight: '63px',
     fontWeight: 600,
-    color: theme.hv.palette.atmosphere.atmo8
+    color: theme.hv.palette.atmosphere.atmo8,
+    paddingTop: 20,
+    "@media (min-width: 1920px)":{
+      paddingTop: 20
+      },
   },
   mainContaner: {
     paddingTop: '0px !important',
@@ -49,26 +57,42 @@ const useStyles = makeStyles((theme) => ({
     placeItems: 'center'
   },
   banStyle: {
-    height: 615
+    height: 615,
+    filter: "grayscale(1)"
   },
   accessButton: {
     paddingTop: 20,
     display: 'grid',
-    placeItems: 'center'
+    placeItems: 'center',
+    "@media (min-width: 1920px)":{
+      paddingTop: 20
+      },
   },
   frameGridStyle: {
     display: 'grid',
     placeItems: 'center'
   },
   rameGridLogo:{
-    paddingLeft: '85px'
+    paddingLeft: '85px',
+    "@media (min-width: 1920px)":{
+      paddingLeft: '65px',
+       paddingTop: '10px',
+     },
   },
   banContanerStyle:{
-    paddingBottom: 30,
+    paddingBottom: 90,
     paddingLeft:50,
   },
   RequestBtn:{
     padding: "7px 16px"
+  },
+  shapeBanStyle:{
+    display: 'grid',
+    placeItems: 'center',
+  "@media (min-width: 1920px)":{
+    width: "55vh",
+    paddingTop: '31%',
+    },
   }
 }));
 
@@ -103,7 +127,8 @@ function NoAccessView() {
           <div id="banContaner" className={style.banContanerStyle}>
               <img
                 id="logoBan"
-                src={ICONS.BAN}
+                src={ICONS.SHAPEBAN}
+                className={style.shapeBanStyle}
               />
               <HvTypography id="ERROR401" className={style.erroMsgStyle}>
                 {t('ERROR401')}

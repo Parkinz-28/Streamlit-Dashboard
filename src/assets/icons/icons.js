@@ -86,8 +86,8 @@ import Info from "./Info.svg";
 import BlankTemplate from "./BlankTemplate.svg";
 import OpenSelectionarea from "./OpenSelectionarea.svg";
 import FrontPage from "./FrontPage.svg";
-import Ban from "./Ban.svg";
-import FrameGridLogo from "./FrameGridLogo.svg"
+import FrameGridLogo from "./FrameGridLogo.svg";
+import ShapeBan from "./ShapeBan.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -178,6 +178,6 @@ export const ICONS = {
   BLANKTEMPLATE: BlankTemplate,
   OPENSELECTIONAREA: OpenSelectionarea,
   FRONTPAGE: FrontPage,
-  BAN: Ban,
-  FRAMEGRIDLOGO: FrameGridLogo
+  FRAMEGRIDLOGO: FrameGridLogo,
+  SHAPEBAN: ShapeBan
 };
