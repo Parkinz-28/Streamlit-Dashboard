@@ -26,7 +26,7 @@ import { getArresterData } from "core/services/executionService/ArresterUtils";
 import { getToken } from "core/services/authService/authService";
 import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
 import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
-import { GENERAL_INPUTS, ALIASES, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, SYMMETRICAL, ASYMMETRICAL} from "core/constants.js";
+import {  SOURCENODEID, SOURCE_NODE_UNDEFINED_MSG, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, SYMMETRICAL, ASYMMETRICAL} from "core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -34,7 +34,8 @@ import {
 } from "core/utilities/arresterTableUtilities";
 import { setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
 import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { resolveAlias, 
+  isSourceNodeAvailable, resolveAliases } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { taskExecutionStatus } from "core/enums";
 import { deleteAlieseJsonData} from "core/utilities/updateBindingDataUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
@@ -44,6 +45,7 @@ import { updateArresterTableData } from 'pages/workflowManagement/components/wor
 const useArresterTable = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();
+  const [displayEdit, setDisplayEdit] = useState(true);
   const [showArresterTable, setShowArresterTable] = useState(false);
   const [openDataBindingPopup, setOpenDataBindingPopup] = useState(false);
   const [unitValue, setUnitValue] = useState([]);
@@ -325,6 +327,11 @@ const useArresterTable = (props) => {
 
   const handleBindingRightClick = (evt, obj, index) => {
     evt.preventDefault();
+    let sourceNodeId = resolveAliases(obj?.value?.value,tempInputMetaData, SOURCENODEID);
+    let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
+    if (isSourceNodeUndefined) {
+        setDisplayEdit(false);
+    }
     let path = GENERAL_INPUTS + obj?.groupKey;
     setBoundedPath(path);
     setAnchorEl(evt.target.parentElement);
@@ -344,7 +351,7 @@ const useArresterTable = (props) => {
     };
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
-    setSelectedSourceNodeId(result.id)
+    setSelectedSourceNodeId(result?.id)
     setUnitValue([]);
   };
 
@@ -377,11 +384,21 @@ const useArresterTable = (props) => {
   };
 
   const handleBindingNavigation = (item) => {
+    let sourceNodeId = resolveAliases(item, tempInputMetaData, SOURCENODEID);
+    let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
     setBindingItem(item);
     if ( isDirty || isDirtyArresterTable) {
-      setNavigateOpenConfirmationDialog(true);
+      if (isSourceNodeUndefined) {
+        displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+      }else{
+        setNavigateOpenConfirmationDialog(true);
+      }
     } else {
-      closingBindingPopup(item);
+      if (isSourceNodeUndefined) {
+        displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+      }else{
+        closingBindingPopup(item);
+      }
     }
   };
   const closingBindingPopup = (item) => {
@@ -400,6 +417,7 @@ const useArresterTable = (props) => {
   };
 
   return {
+    displayEdit,
     setNavigateOpenConfirmationDialog,
     closingBindingPopup,
     openNavigateConfirmationDialog,

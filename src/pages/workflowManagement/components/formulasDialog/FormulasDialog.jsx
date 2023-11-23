@@ -110,7 +110,8 @@ const FormulasDialog = (props) => {
     setShowExpressionExpanded,
     presentExpressionIndex,
     predefinedLiplSiplData,
-    tempExpressions
+    tempExpressions,
+    displayEdit
   } = useFormulasDialog(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -418,7 +419,7 @@ const FormulasDialog = (props) => {
                         }
                       }}
                       onClick={() => {
-                        handleBindingNavigation(index);
+                        handleBindingNavigation(index, e);
                       }}
                     >
                       {AMPERSAND}
@@ -834,6 +835,7 @@ const FormulasDialog = (props) => {
         />
       )}
       <EditDataBindingPopup
+        displayEdit={displayEdit}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
         id="popper"

@@ -71,7 +71,8 @@ const Binding = (props) => {
     boundedVectorValue,
     displayErrorToast,
     availableNodesForBinding,
-    selectedTaskNodeDetails
+    selectedTaskNodeDetails,
+    displayEdit
   } = useBinding(props);
 
   return (
@@ -142,6 +143,7 @@ const Binding = (props) => {
         />
       )}
       <EditDataBindingPopup
+        displayEdit={displayEdit}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
         id="popper"

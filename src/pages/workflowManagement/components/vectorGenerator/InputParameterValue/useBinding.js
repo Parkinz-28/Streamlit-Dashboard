@@ -2,16 +2,20 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { CIRCULAR_CONNECTION, EMPTY_VAL } from "core/constants";
+import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, SOURCE_NODE_UNDEFINED_MSG } from "core/constants";
 import { getParameterByName } from "core/utilities/dataModelUtilities";
 import { resolveParamValues, addBindingToMetaData } from '../vectorGeneratorUtil';
-import { getAliasesData } from "../vectorGeneratorUtil";
+import {
+    getAliasesData, resolveAliases,
+    isSourceNodeAvailable
+} from "../vectorGeneratorUtil";
 import { useSelector } from "react-redux";
 
 const useBinding = (props) => {
     
     const { displayErrorSnackBar } = useSnackBarService();
     const { t } = useTranslation()
+    const [displayEdit, setDisplayEdit] = useState(true);
     const [dataBindingPopup, setDataBindingPopup] = useState(false);
     const [selectedParameterName, setSelectedParameterName] = useState('');
     const [selectedIndex, setSelectedIndex] = useState('');
@@ -95,15 +99,30 @@ const useBinding = (props) => {
     }
 
     const handleBindNavigation = (e, parameterValue, index) => {
+        let sourceNodeId = resolveAliases(parameterValue, props.inputMetaData, SOURCENODEID);
+        let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
         if (props.isFormDirty) {
-            setOpenConfirmationDialog(true);
+            if (isSourceNodeUndefined) {
+               displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+            }else{
+               setOpenConfirmationDialog(true);
+            }
         } else {
-            closingBindingPopup(parameterValue);
+            if (isSourceNodeUndefined) {
+                displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+            }else{
+                closingBindingPopup(parameterValue);
+            }
         }
     }
 
     const handleBindingRightClick = (e, parameterName, index, parameterValue) => {
         e.preventDefault();
+        let sourceNodeId = resolveAliases(parameterValue, props.inputMetaData, SOURCENODEID);
+        let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
+        if (isSourceNodeUndefined) {
+            setDisplayEdit(false);
+        }
         setAnchorEl(e.target.parentElement);
         let values = getParameterByName(parameterName, props.modelInput);
         let parameter = { ...values };
@@ -168,7 +187,8 @@ const useBinding = (props) => {
         boundedVectorValue,
         displayErrorToast,
         availableNodesForBinding,
-        selectedTaskNodeDetails
+        selectedTaskNodeDetails,
+        displayEdit
     };
 }
 

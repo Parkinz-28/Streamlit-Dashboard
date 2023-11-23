@@ -199,7 +199,7 @@ const FirstTableSelector = (props) => {
   const appStyles = defaultAppStyles();
   const styling = useStyles();
   const dispatch = useDispatch();
-  const { closingBindingPopup, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
+  const {displayEdit, closingBindingPopup, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
@@ -435,6 +435,7 @@ const FirstTableSelector = (props) => {
         />
       )}
       <EditDataBindingPopup
+        displayEdit={displayEdit}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
         id="popper"

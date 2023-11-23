@@ -487,7 +487,7 @@ export const ORIGINS = {
   output: 'output'
 };
 export const MANDATORY_PARAMETER_ARRESTER = [UC, CCOV];
-export const SOURCE_NODE_UNDEFINED_MSG = "Data binding source is not found - it may have been deleted";
+export const SOURCE_NODE_UNDEFINED_MSG = "Data binding source is missing/deleted";
 export const ON_CANCEL_CONFIMATION_MESSAGE = "OnCancelConfimationMessage";
 export const CONFIRMATION = "Confirmation";
 export const ACTIVE_LABEL = 'Active';

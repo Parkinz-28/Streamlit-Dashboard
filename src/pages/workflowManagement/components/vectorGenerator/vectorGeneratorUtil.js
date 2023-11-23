@@ -1,5 +1,16 @@
 import { TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL } from "core/constants";
 
+export const isSourceNodeAvailable = (sourceNodeId, NodeObj) => {
+  const result = NodeObj?.find((data) => {
+      return data?.id == sourceNodeId;
+  });
+  if (result === undefined) {
+      return true;
+  } else {
+      return false;
+  }
+};
+
 export const checkEnabledOptions = (lastParameterValues) => {
   const resultCount = lastParameterValues?.filter((param) => param.disabled === false);
   if (resultCount && resultCount?.length > 1) {

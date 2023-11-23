@@ -5,6 +5,8 @@ import { useLazyQuery } from "@apollo/client";
 import {
   addDetailsToMetaData,
   getAliasesDataWithAlias,
+  resolveAliases,
+  isSourceNodeAvailable
 } from "../vectorGenerator/vectorGeneratorUtil";
 import {
   addVariable,
@@ -50,7 +52,9 @@ import {
   EMPTY_VALUE,
   OUTPUT_BINDING,
   CIRCULAR_CONNECTION,
-  ORIGINS
+  ORIGINS,
+  SOURCENODEID,
+  SOURCE_NODE_UNDEFINED_MSG
 } from "core/constants";
 import { taskExecutionStatus } from 'core/enums';
 import { useTranslation } from "react-i18next";
@@ -142,6 +146,7 @@ const useFormulasDialog = (props) => {
   const [previousValueID, setPreviousValueID] = useState(-1);
   const [presentExpressionIndex, setPresentExpressionIndex] = useState("");
   const [tempExpressions, setTempExpressions] = useState(formulaExpressions);
+  const [displayEdit, setDisplayEdit] = useState(true);
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
   );
@@ -860,6 +865,11 @@ const useFormulasDialog = (props) => {
 
   const handleBindingRightClick = (evt, obj, index) => {
     evt.preventDefault();
+    let sourceNodeId = resolveAliases(obj.value, inputMetaDataDetails, SOURCENODEID);
+    let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
+    if(isSourceNodeUndefined){
+      setDisplayEdit(false);
+    }
     setAnchorEl(evt.target.parentElement);
     const aliaseData = getAliasesDataWithAlias(obj.value, aliasesData);
     const result = workSpaceNodes.find((data) => {
@@ -885,12 +895,22 @@ const useFormulasDialog = (props) => {
     setNodesAvailableForBinding([...requiredVariableList])
   };
 
-  const handleBindingNavigation = (index) => {
+  const handleBindingNavigation = (index, obj) => {
+    let sourceNodeId = resolveAliases(obj.value, inputMetaDataDetails, SOURCENODEID);
+    let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
     setEditOrDeleteIndex(index);
     if (formulaDirtyPopup || props.isDirty) {
-      setOpenConfirmationDialog(true);
+      if (isSourceNodeUndefined) {
+        displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+      } else {
+        setOpenConfirmationDialog(true);
+      }
     } else {
-      closingBindingPopup(index);
+      if (isSourceNodeUndefined) {
+        displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+      } else {
+        closingBindingPopup(index);
+      }
     }
   };
 
@@ -923,6 +943,7 @@ const useFormulasDialog = (props) => {
   };
 
   return {
+    displayEdit,
     formulaVariables,
     addVariableClickHandler,
     cancelClickHandler,
