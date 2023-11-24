@@ -98,6 +98,7 @@ const useComputingTaskControlPanel = (props) => {
       state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.sipl_and_lipl_inputs
   );
   const [selectedNodeResponse,setSelectedNodeResponse]=useState(null);
+  const [formulaButtonClicked,setFormulaButtonClicked]=useState(false);
 
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   let currentSharingFilterData = [];
@@ -114,6 +115,30 @@ const useComputingTaskControlPanel = (props) => {
   useEffect(()=>{
     dispatch(displayFormulaIcon(false));
   },[]);
+
+  useEffect(()=>{
+    if(formulaButtonClicked && workSpaceSliceInfo.isWorkSpaceSavedOrNot){
+      setFormulaButtonClicked(false);
+      let requiredDetails = {};
+      setRequiredVariableDetails({})
+      workSpaceDetails?.Nodes?.forEach((node) => {
+        if (
+          AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
+            node?.data?.study_resource_group_id
+          )
+        ) {
+          const [value1,value2,...rest] = node?.data?.taskName.split(SINGLE_SPACE)
+          const taskName = AC_DC_ARRESTOR_GROUP_IDS.includes(
+            node?.data?.study_resource_group_id
+          ) ? `${value1}_${value2}` : node?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
+          requiredDetails[taskName] = requiredDetails[taskName] ? [{...node},...requiredDetails[taskName]] : [{...node}]
+        }
+      });
+      setRequiredVariableDetails({...requiredDetails})
+      workSpaceSliceInfo.saveEdgesInStorage()
+      setShowFormulaDialog(true)
+    }
+  },[formulaButtonClicked,workSpaceSliceInfo.isWorkSpaceSavedOrNot]);
 
   useEffect(() => {
     setExecutionStatus(currentStatus);
@@ -554,27 +579,10 @@ const useComputingTaskControlPanel = (props) => {
   }
   
   const displayFormulaDialogWindow = () => {
+    setFormulaButtonClicked(true);
     if(!workSpaceSliceInfo.isWorkSpaceSavedOrNot){
       props.handleSaveClick();
     }
-    let requiredDetails = {};
-    setRequiredVariableDetails({})
-    workSpaceDetails?.Nodes?.forEach((node) => {
-      if (
-        AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
-          node?.data?.study_resource_group_id
-        )
-      ) {
-        const [value1,value2,...rest] = node?.data?.taskName.split(SINGLE_SPACE)
-        const taskName = AC_DC_ARRESTOR_GROUP_IDS.includes(
-          node?.data?.study_resource_group_id
-        ) ? `${value1}_${value2}` : node?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
-        requiredDetails[taskName] = requiredDetails[taskName] ? [{...node},...requiredDetails[taskName]] : [{...node}]
-      }
-    });
-    setRequiredVariableDetails({...requiredDetails})
-    workSpaceSliceInfo.saveEdgesInStorage()
-    setShowFormulaDialog(true)
   }
 
   return {

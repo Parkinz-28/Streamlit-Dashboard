@@ -528,11 +528,13 @@ const useFormulasDialog = (props) => {
 
   const removeVariableClickHandler = (index) => {
     let formulaVariablesDuplicate = [...formulaVariables];
-    const sourceId = getAliasesDataWithAlias(formulaVariablesDuplicate[0].value, aliasesData).sourceNodeId;
-    formulaVariablesDuplicate.splice(index, 1);
-    const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
-    if(sourceId&&deleteEdgesFunction){
-      deleteEdgesFunction(sourceId)
+    if(formulaVariablesDuplicate[index].value && formulaVariablesDuplicate[index].value?.toString().includes(ALIAS_START)){
+      const sourceId = getAliasesDataWithAlias(formulaVariablesDuplicate[index].value, aliasesData).sourceNodeId;
+      formulaVariablesDuplicate.splice(index, 1);
+      const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
+      if(sourceId&&deleteEdgesFunction){
+        deleteEdgesFunction(sourceId)
+      }
     }
     dispatch(removeVariable({ value: formulaVariablesDuplicate }));
     dispatch(
@@ -590,6 +592,12 @@ const useFormulasDialog = (props) => {
     let requiredVariableList = suggestedVariables?.includes(e?.name) ? filteringRequiredNodes(e?.name) : availableNodesForBinding;
     setSelectedParameterName(seletedParameterName);
     setNodesAvailableForBinding([...requiredVariableList])
+    const suggestedParameter = suggestedVariablesSource.find((v)=> v.variable === e?.name);
+    if(suggestedParameter){
+      const paramorigin = suggestedParameter.Predefined_variable_record.length > 0 ? suggestedParameter.Predefined_variable_record[0].origin : 'output';
+      const paramkey = suggestedParameter.Predefined_variable_record.length > 0 ? suggestedParameter.Predefined_variable_record[0].param_key : null;
+      setSelectedParameterFilter({ origin: paramorigin, parameterKey : paramkey })
+    }
     setOpenDataBindingPopup(true);
   };
 
@@ -687,7 +695,7 @@ const useFormulasDialog = (props) => {
     setTimeout(()=>{
       let elementToScroll=document.getElementById("autoscroll")
       elementToScroll.scrollTop=elementToScroll.scrollHeight
-    },10);
+    },5);
   }
 
   // function to get the suggestion list when clicked on expression input
