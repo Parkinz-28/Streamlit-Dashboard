@@ -2,16 +2,18 @@ import { createSlice } from "@reduxjs/toolkit";
 import { ALIAS_END, ALIAS_START, LIPL, SIPL, SIPLANDLIPLINITIALSTATE } from "core/constants";
 import { handleAutoBinding, validateAllVariables } from './formulas.utilities';
 
+const defaultExpressions = {
+  SIPL: SIPLANDLIPLINITIALSTATE,
+  LIPL: SIPLANDLIPLINITIALSTATE,
+};
+
 const initialState = {
   isFromulaFormDirty: false,
   formulaDataBindingPopup: false,
   masterVariables: [],
   suggestedVariables: [],
   variables: [],
-  expressions: {
-    SIPL: SIPLANDLIPLINITIALSTATE,
-    LIPL: SIPLANDLIPLINITIALSTATE,
-  },
+  expressions: defaultExpressions,
   variableFormErrors: {},
   expressionFormErrors: {},
   deletedVariable: "",
@@ -76,9 +78,10 @@ export const formulasSlice = createSlice({
       state.expressions[LIPL].value = null;
     },
     updateExpressionValue: (state, action) => {
-      const { Value, key, errorMessage } = action.payload;
+      const { formula, Value, key, errorMessage } = action.payload;
       state.expressions[key].value = Value;
       state.expressions[key].errors = errorMessage;
+      state.expressions[key].formula = formula;
       state.displayIcon = true
     },
     removeVariable: (state, action) => {
@@ -123,10 +126,7 @@ export const formulasSlice = createSlice({
       state.isFormSubmitted = false;
     },
     resetSiplLiplValues: (state) => {
-      state.expressions[SIPL].errors = null;
-      state.expressions[SIPL].value = null;
-      state.expressions[LIPL].errors = null;
-      state.expressions[LIPL].value = null;
+      state.expressions = defaultExpressions;
     },
     updateFormulaMetaData: (state, action) => {
       const { key, value } = action.payload

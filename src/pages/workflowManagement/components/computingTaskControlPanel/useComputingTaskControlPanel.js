@@ -204,6 +204,7 @@ const useComputingTaskControlPanel = (props) => {
                 Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
                 key: e?.expression,
                 errorMessage: e?.error === NULL_BINDING ? null : e?.error,
+                formula: e?.formula
               })
             ))
           })
