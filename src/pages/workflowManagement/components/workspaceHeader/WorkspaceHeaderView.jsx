@@ -37,7 +37,7 @@ const useStyles = makeStyles((theme) => ({
   },
   studyTabStyle: {
     "& button.HvMultiButton-button": {
-      maxWidth: "100px",
+      minWidth: "auto",
     },
     "& button.HvMultiButton-button.HvMultiButton-selected": {
       border: `1px solid ${theme.hv.palette.accent.acce1}`,

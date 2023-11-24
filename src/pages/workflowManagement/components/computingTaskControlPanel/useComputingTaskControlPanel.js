@@ -520,6 +520,7 @@ const useComputingTaskControlPanel = (props) => {
         if(res?.data?.get_task_instance_data[0]?.is_outdated){
           displayErrorSnackBar(t("failedDiscardDraftMessage"));
         }else{
+          let initialEdges = workSpaceSliceInfo?.getInitialEdges?.length;
           workSpaceSliceInfo.discardDraftFunction()
           const aliasesData = res?.data?.get_task_instance_data[0]?.in_metadata?.aliases;
           let allAliasesData = Object.values(aliasesData || {});
@@ -538,12 +539,17 @@ const useComputingTaskControlPanel = (props) => {
               }
             })
           })
-          workSpaceSliceInfo.createEdgesFunction(foundNodes)
+          if(foundNodes.length!==0)
+            workSpaceSliceInfo.createEdgesFunction(foundNodes)
+          let currEdges = props.reactFlowInstance.getEdges();
           dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
           setIsLoading(false);
           dispatch(setonClickDiscardButton(false));
           displaySuccessSnackBar(t("DiscardDraftMsg"));
-          dispatch(setWorkSpaceStatus(false));
+          if(initialEdges !== currEdges.length)
+            dispatch(setWorkSpaceStatus(false));
+          else if(foundNodes.length !== 0 && (initialEdges === currEdges.length))
+            dispatch(setWorkSpaceStatus(false));
       }
       })
       props.setIsDirty(false);
