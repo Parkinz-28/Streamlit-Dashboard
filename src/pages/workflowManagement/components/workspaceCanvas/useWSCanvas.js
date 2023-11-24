@@ -404,11 +404,10 @@ const useWSCanvas = (props) => {
     }
     useEffect(() => {
         setCurrentWorkspace(initialWorkspaceState)
-        {
-            urlProjectId && stage && studyId &&
-                getWorkspaceDetailsApi();
+        if(urlProjectId && stage && studyId) {
+            getWorkspaceDetailsApi();
         }
-    }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies]);
+    }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies, urlProjectId]);
     useEffect(() => {
         getProjectStatus({
             variables: {
