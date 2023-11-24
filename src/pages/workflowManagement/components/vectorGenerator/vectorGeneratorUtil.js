@@ -297,6 +297,18 @@ export const updateAllInputsValidations = (vectorgeneratorSource) => {
 }
 
 export const formatInputMetaData = (data) => {
+  if (data?.aliases) {
+    const aliasesData = data?.aliases;
+    Object.keys(data?.aliases || {}).forEach((key, index) => {
+      if (
+        aliasesData[key].sourceValue === "" ||
+        aliasesData[key].sourceValue === "null" ||
+        aliasesData[key].sourceValue === null
+      ) {
+        aliasesData[key].sourceValue = null;
+      }
+    });
+  }
   if (data?.vectorGeneratorSource) {
     let inputMetaData = JSON.parse(JSON.stringify(data?.vectorGeneratorSource[DEFAULTVECTORTABNAME]) || {});
     Object.keys(inputMetaData).forEach((key, index) => {

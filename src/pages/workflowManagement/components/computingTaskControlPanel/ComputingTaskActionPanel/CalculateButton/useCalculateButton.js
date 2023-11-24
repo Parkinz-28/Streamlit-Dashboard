@@ -112,7 +112,7 @@ const useCalculateButton = (props) => {
   }
 
   const onCalculate = useCallback(() => {
-    let inputMetaData = formatInputMetaData(selectedTaskNodeDetails?.InputMetadata);
+    let inputMetaData = formatInputMetaData(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.InputMetadata)));
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true, selectedTaskNodeDetails?.InputMetadata?.aliases);
     const vectorMaxValues = getMaxRowsAndColumns();
     const payload = {
