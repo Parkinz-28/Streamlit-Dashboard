@@ -46,6 +46,12 @@ export const UPDATE_PROJECT_STATUS = gql`mutation UpdateProjectStatus($projectid
     project_id
     }
   }
+  update_workspace(
+    where:{project_id:{_eq:$projectid}}
+    _set:{updated_at:"NOW()"}
+  ){
+    affected_rows
+  }
 }`;
 
 export const EDIT_PROJECT = gql`
