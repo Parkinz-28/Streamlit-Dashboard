@@ -105,7 +105,8 @@ function ParameterInputDisplay(props) {
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
-  const enableContextMenu = isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved || (isexcutionSuccessorFailed && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || outdatedPopup;
+  const isArchived = useSelector((store) => store.workspaceStore.selectedProject?.projectStatus);
+  const enableContextMenu = isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved || (isexcutionSuccessorFailed && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || outdatedPopup || isArchived === ARCHIVED;
   const studyResourceGroupId = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
