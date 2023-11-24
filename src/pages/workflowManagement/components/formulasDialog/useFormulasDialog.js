@@ -525,6 +525,10 @@ const useFormulasDialog = (props) => {
     }
     dispatch(addVariable(idNumber));
     props.setIsDirty(true);
+    setTimeout(()=>{
+      let elementToScroll=document.getElementById("autoscroll")
+      elementToScroll.scrollTop=elementToScroll.scrollHeight
+    },5)
   };
 
   const removeVariableClickHandler = (index) => {

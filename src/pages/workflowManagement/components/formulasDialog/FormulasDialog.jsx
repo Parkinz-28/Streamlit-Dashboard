@@ -790,6 +790,7 @@ const FormulasDialog = (props) => {
                 <HvTypography
                   variant="body"
                   className={classes.buttonTextStyles}
+                  id="autoscroll"
                 >
                   {t("EvaluateBtnLabel")}
                 </HvTypography>
