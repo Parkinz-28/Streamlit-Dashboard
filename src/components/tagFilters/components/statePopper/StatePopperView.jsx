@@ -47,6 +47,7 @@ const StatePopperView = ({
     stateApplyFilter,
     temporaryArray,
     setTemporaryArray,
+    checkBoxFlag
   } = useStatePoppers({
     setShowContextMenu,
     applyFilterData,
@@ -79,7 +80,7 @@ const StatePopperView = ({
           {" "}
           {t("Clear")}
         </HvButton>
-        <HvButton category="primary" onClick={() => stateApplyFilter()}>
+        <HvButton disabled={checkBoxFlag === undefined} category="primary" onClick={() => stateApplyFilter()}>
           {" "}
           {t("ApplyFilter")}
         </HvButton>

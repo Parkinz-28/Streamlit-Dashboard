@@ -5,6 +5,9 @@ function useStatePoppers({ setShowContextMenu, applyFilterData, setApplyFilterDa
 
   const placeHolder = data?.map((e) => ({ ...e, label: e?.description, selected: e?.description === ACTIVE_LABEL ? true : false }));
   const [temporaryArray, setTemporaryArray] = useState(applyFilterData?.states?.length === 0 ? placeHolder : applyFilterData?.states)
+  const checkBoxFlag = temporaryArray?.length && temporaryArray.find(
+    (e) => e.selected === true
+  );
 
   const stateClearData = () => {
     setTemporaryArray([...placeHolder])
@@ -22,7 +25,8 @@ function useStatePoppers({ setShowContextMenu, applyFilterData, setApplyFilterDa
     stateClearData,
     stateApplyFilter,
     temporaryArray,
-    setTemporaryArray
+    setTemporaryArray,
+    checkBoxFlag
   }
 }
 
