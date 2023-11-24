@@ -44,6 +44,7 @@ query MyQuery($userid: uuid!) {
       selected_studies
       created_at
       updated_at
+      visibility
       project_stations {
         station_id
         station_name
