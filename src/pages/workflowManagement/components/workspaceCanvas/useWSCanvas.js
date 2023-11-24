@@ -2262,6 +2262,7 @@ const useWSCanvas = (props) => {
     };
 
     const unlinkDependency = () => {
+        handleSaveClick();
         deleteNode({
             variables: {
                 workspaceid: currentWorkspaceId,

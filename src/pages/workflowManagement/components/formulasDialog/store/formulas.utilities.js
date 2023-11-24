@@ -15,7 +15,7 @@ export const handleAutoBinding = (state, action, suggestedName) => {
                 path: sourceNode.path,
                 sourceValue: sourceNode.source_value === null ? 'null' : sourceNode.source_value,
                 origin: sourceNode.origin,
-                sourceUnit: sourceNode.source_unit,
+                sourceUnit: sourceNode.source_unit === null ? EMPTY_VALUE : sourceNode.source_unit,
                 bindingKey: true,
                 selectedParameter: suggestedName
             }
