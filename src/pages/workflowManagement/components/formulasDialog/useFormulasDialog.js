@@ -684,6 +684,10 @@ const useFormulasDialog = (props) => {
     else {
       setShowExpanded(false);
     }
+    setTimeout(()=>{
+      let elementToScroll=document.getElementById("autoscroll")
+      elementToScroll.scrollTop=elementToScroll.scrollHeight
+    },10);
   }
 
   // function to get the suggestion list when clicked on expression input

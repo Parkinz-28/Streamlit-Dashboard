@@ -695,7 +695,7 @@ const FormulasDialog = (props) => {
                 </HvTypography>
                 {formulaVariables.length > 0 ? (
                   <div>
-                    <div className={classes.variableSectionStyles}>
+                    <div className={classes.variableSectionStyles} id = "autoscroll">
                       {displayVariableInput()}
                     </div>
                     <div>
