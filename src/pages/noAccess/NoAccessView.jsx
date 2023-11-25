@@ -28,6 +28,16 @@ const useStyles = makeStyles((theme) => ({
       maxWidth: "none",
     },
   },
+  gridStyle: {
+    width: "-webkit-fill-available",
+    height: "92vh",
+    overflowY: "auto",
+    padding: "0%",
+    marginTop: '0px !important',
+    "& .css-aoy8jw-MuiContainer-root": {
+      maxWidth: "none",
+    },
+  },
   erroMsgStyle: {
     display: 'grid',
     placeItems: 'center',
@@ -105,7 +115,7 @@ function NoAccessView() {
   return (
     !window.pageIsSigningOut && ( // This is work around solution to hide 404 page during sign out due to match with * route
       <HvContainer className={style.containerStyle} classes={{root: style.container}}>
-        <HvGrid container classes={{root: style.containerStyle}}>
+        <HvGrid container classes={{root: style.gridStyle}}>
           <HvGrid xs={2} sm={2} className={style.imageSpecs}></HvGrid>
           <HvGrid item xs={4} sm={4} classes={{root: style.mainContaner}}>
          <div id="fontPageMain" className={style.banStyle}>
