@@ -901,13 +901,22 @@ const useFormulasDialog = (props) => {
         }
       },
     };
+    const pathvalues =aliaseData.path.split(".");
+    const bindingParameter=pathvalues[pathvalues.length -1];
     setSelectedOrder(obj?.order);
     setEditOrDeleteIndex(index);
-    setSelectedParameterName(obj.name);
+    setSelectedParameterName(bindingParameter);
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
     setUnitValue([]);
-    setSelectedParameterFilter({ origin: aliaseData?.origin, parameterKey : aliaseData?.selectedParameter })
+    const foundSuggestedVariable = suggestedVariablesSource.find((v)=> v.variable === obj.name);
+    if(foundSuggestedVariable){
+      let parameterKeyValue=foundSuggestedVariable.source_node_id ? foundSuggestedVariable.param_key : foundSuggestedVariable.Predefined_variable_record[0].param_key
+      setSelectedParameterFilter({ origin: aliaseData?.origin, parameterKey :parameterKeyValue  })
+    }
+    else{
+      setSelectedParameterFilter({ origin: ORIGINS.output, parameterKey : null });
+    }
     let requiredVariableList = suggestedVariables?.includes(obj?.name) ? filteringRequiredNodes(obj?.name) : availableNodesForBinding;
     setNodesAvailableForBinding([...requiredVariableList])
   };
