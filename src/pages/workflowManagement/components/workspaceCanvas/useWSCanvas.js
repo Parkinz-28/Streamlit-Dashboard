@@ -2261,7 +2261,15 @@ const useWSCanvas = (props) => {
     };
 
     const unlinkDependency = () => {
-        handleSaveClick();
+        if (!propssaveButton) {
+             handleSaveClick(deleteDependentNode);
+         } 
+         else{
+             deleteDependentNode();
+         }      
+       };
+      
+    const deleteDependentNode=()=>{
         deleteNode({
             variables: {
                 workspaceid: currentWorkspaceId,
@@ -2289,7 +2297,7 @@ const useWSCanvas = (props) => {
                 displaySuccessSnackBar(t("taskDeleted"));
         }
         })
-      };
+    };
 
     return {
         reactFlowWrapper,
