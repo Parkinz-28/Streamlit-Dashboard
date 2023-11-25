@@ -172,6 +172,7 @@ const useVectorGenerator = (props) => {
             workSpaceSliceInfo.deleteEdgesFunction(allSourceIdArray);
         }
         setVectorGeneratorSource((prevState) => { delete prevState[parameterName]; return { ...prevState } })
+        setIsFormDirty(true);
         validateForm();
     }
 
