@@ -312,7 +312,7 @@
   "deleteDependencyMessage": "This task cannot be deleted because it is a dependency (has been used as data-binding sources) of other Tasks",
   "deleteDependentNodeTitle":"Delete task and its data bindings?",
   "deleteDependentNodeMessage":"This task has been data bound to by other tasks on the canvas. Deleting it will break those bindings. Are you sure you want to continue?",
-  "cancelPopup": "CANCEL",
+  "cancelPopup": "Cancel",
   "integrationTitle": "Study Input",
   "updateInfoMsg": "New data available in the Master Data Sheet",
   "updateBtnTitle": "Update",
