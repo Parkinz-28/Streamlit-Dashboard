@@ -538,12 +538,12 @@ const useFormulasDialog = (props) => {
     let formulaVariablesDuplicate = [...formulaVariables];
     if(formulaVariablesDuplicate[index].value && formulaVariablesDuplicate[index].value?.toString().includes(ALIAS_START)){
       const sourceId = getAliasesDataWithAlias(formulaVariablesDuplicate[index].value, aliasesData).sourceNodeId;
-      formulaVariablesDuplicate.splice(index, 1);
       const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
       if(sourceId&&deleteEdgesFunction){
         deleteEdgesFunction(sourceId)
       }
     }
+    formulaVariablesDuplicate.splice(index, 1);
     dispatch(removeVariable({ value: formulaVariablesDuplicate }));
     dispatch(
       updateDeletedVariableName([...formulaVariables].splice(index, 1).pop())
