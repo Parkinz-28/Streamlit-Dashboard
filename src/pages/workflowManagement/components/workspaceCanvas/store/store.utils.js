@@ -464,7 +464,7 @@ export const isSameObjects=(object1,object2)=>{
              }
            }
            if (parameterObject?.value?.[modelKeys.isFormulaGenerated]) {
-             parameterObject.value.value = inputMetaData.formulas[pKey].value;
+             parameterObject.value.value = inputMetaData.formulas[pKey].value === "null" || inputMetaData.formulas[pKey].value === "" || inputMetaData.formulas[pKey].value === null  ? null : inputMetaData.formulas[pKey].value;
            }
          }
        }
