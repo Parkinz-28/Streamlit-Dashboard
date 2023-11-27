@@ -290,7 +290,7 @@ const useArresterTable = (props) => {
     const aliasesData = {
       sourceNodeId: parseInt(sourceNodeId),
       path: pathWithOutNodeLabel,
-      sourceValue: parseFloat(sourceParamValue),
+      sourceValue: (sourceParamValue === EMPTY_VAL || sourceParamValue === null) ? "null" : parseFloat(sourceParamValue),
       origin: origin,
       sourceUnit: sourceParamUnitValue,
     };

@@ -186,7 +186,7 @@ const useParameterInputDisplay = (props) => {
       const aliasesData = {
         sourceNodeId: parseInt(sourceNodeId),
         path: pathWithOutNodeLabel,
-        sourceValue: (sourceParamValue.includes(",") || sourceParamValue.includes(";")) ? sourceParamValue : parseFloat(sourceParamValue),
+        sourceValue: (sourceParamValue === EMPTY_VAL || sourceParamValue === null) ? "null" : (sourceParamValue.includes(",") || sourceParamValue.includes(";")) ? sourceParamValue : parseFloat(sourceParamValue),
         origin: origin,
         sourceUnit: sourceParamUnitValue,
       };

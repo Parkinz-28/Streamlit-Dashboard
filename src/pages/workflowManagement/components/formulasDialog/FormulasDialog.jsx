@@ -618,7 +618,7 @@ const FormulasDialog = (props) => {
             }}
           >
             <HvButton icon disabled>
-              {data[key]?.value !== null ? (
+              {tempExpressions[key]?.value !== null ? (
                 <img alt="" src={ICONS.FORMULAICONEXECUTED} />
               ) : (
                 <img alt="" src={ICONS.FORMULAICON} />
@@ -626,13 +626,13 @@ const FormulasDialog = (props) => {
             </HvButton>
           </HvGrid>
           <HvGrid item xs={3}>
-            {data[key]?.value !== null ? (
+            {tempExpressions[key]?.value !== null ? (
               <HvTypography
                 variant="link"
-                className={`${classes.bindingTextStyles} ${data[key]?.value === EMPTY_VAL ? classes.bindingFontStyle : ""
+                className={`${classes.bindingTextStyles} ${tempExpressions[key]?.value === EMPTY_VAL ? classes.bindingFontStyle : ""
                   }`}
               >
-                <HvOverflowTooltip data={data[key]?.value} />
+                <HvOverflowTooltip data={tempExpressions[key]?.value} />
               </HvTypography>
             ) : (
               <HvTypography
@@ -643,7 +643,7 @@ const FormulasDialog = (props) => {
           </HvGrid>
           <HvGrid xs={1} className={classes.iconStyles}>
             {
-              (tempExpressions[key]?.formula === null || tempExpressions[key]?.errors === null ? (
+              (tempExpressions[key]?.value === null || tempExpressions[key]?.errors === null ? (
                 <></>
               ) : tempExpressions[key]?.errors?.length > 0 ? (
                 <img alt="" src={ICONS.ERRORICON} />

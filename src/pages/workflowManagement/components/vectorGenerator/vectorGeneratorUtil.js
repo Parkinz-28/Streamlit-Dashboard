@@ -248,7 +248,7 @@ export const addBindingToMetaData = (inputMetaData, setInputMetaData, path, node
   const aliasesData = {
     sourceNodeId: parseInt(nodeId),
     path: path,
-    sourceValue: parseFloat(targetValue),
+    sourceValue: (targetValue === EMPTY_VAL || targetValue === null) ? "null" : parseFloat(targetValue),
     origin: origin,
     sourceUnit: sourceParamUnitValue,
     bindingKey,
@@ -264,7 +264,7 @@ export const addDetailsToMetaData = (aliasesData, binding, nodeId, targetValue, 
   const newAliasesData = {
     sourceNodeId: parseInt(nodeId),
     path: binding,
-    sourceValue: parseFloat(targetValue),
+    sourceValue: (targetValue === EMPTY_VAL || targetValue === null) ? "null" : parseFloat(targetValue),
     origin: origin,
     sourceUnit: sourceParamUnitValue,
     bindingKey,
