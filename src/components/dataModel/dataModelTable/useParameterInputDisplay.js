@@ -13,7 +13,6 @@ import {
   FLOAT,
   MMT_TASKID,
   OBJECT,
-  SOURCE_NODE_UNDEFINED_MSG
 } from "core/constants";
 import { currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "core/utilities/dataModelUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
@@ -327,7 +326,7 @@ const useParameterInputDisplay = (props) => {
     if(isDirty){
       const selectedNodeData = sourceNodePathName(item);
       if(selectedNodeData === undefined){
-        displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
       } else{
         workSpaceSliceInfo?.confirmtionModalPopup();
         dispatch(updateNavigationNodeDetails(selectedNodeData));
@@ -338,7 +337,7 @@ const useParameterInputDisplay = (props) => {
       }
       const selectedNodeData = sourceNodePathName(item);
       if(selectedNodeData === undefined){
-        displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
       } else{
         setSearchParams({});
         dispatch(setSelectedNodeDetails(selectedNodeData));

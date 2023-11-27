@@ -26,7 +26,7 @@ import { getArresterData } from "core/services/executionService/ArresterUtils";
 import { getToken } from "core/services/authService/authService";
 import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
 import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
-import {  SOURCENODEID, SOURCE_NODE_UNDEFINED_MSG, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, SYMMETRICAL, ASYMMETRICAL} from "core/constants.js";
+import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, SYMMETRICAL, ASYMMETRICAL} from "core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -41,8 +41,10 @@ import { deleteAlieseJsonData} from "core/utilities/updateBindingDataUtilities";
 import useSnackBarService from "core/utilities/useSnackBarService";
 import { setControlPanelDirty } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { updateArresterTableData } from 'pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice';
+import { useTranslation } from "react-i18next";
 
 const useArresterTable = (props) => {
+  const { t } = useTranslation();
   const { displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();
   const [displayEdit, setDisplayEdit] = useState(true);
@@ -389,13 +391,13 @@ const useArresterTable = (props) => {
     setBindingItem(item);
     if ( isDirty || isDirtyArresterTable) {
       if (isSourceNodeUndefined) {
-        displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
       }else{
         setNavigateOpenConfirmationDialog(true);
       }
     } else {
       if (isSourceNodeUndefined) {
-        displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
       }else{
         closingBindingPopup(item);
       }

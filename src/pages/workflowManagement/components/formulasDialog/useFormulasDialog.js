@@ -53,8 +53,7 @@ import {
   OUTPUT_BINDING,
   CIRCULAR_CONNECTION,
   ORIGINS,
-  SOURCENODEID,
-  SOURCE_NODE_UNDEFINED_MSG
+  SOURCENODEID
 } from "core/constants";
 import { taskExecutionStatus } from 'core/enums';
 import { useTranslation } from "react-i18next";
@@ -927,13 +926,13 @@ const useFormulasDialog = (props) => {
     setEditOrDeleteIndex(index);
     if (formulaDirtyPopup || props.isDirty) {
       if (isSourceNodeUndefined) {
-        displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
       } else {
         setOpenConfirmationDialog(true);
       }
     } else {
       if (isSourceNodeUndefined) {
-        displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
       } else {
         closingBindingPopup(index);
       }

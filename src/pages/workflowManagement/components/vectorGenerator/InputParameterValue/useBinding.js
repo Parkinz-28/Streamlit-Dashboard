@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import useSnackBarService from "core/utilities/useSnackBarService";
-import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, SOURCE_NODE_UNDEFINED_MSG } from "core/constants";
+import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID} from "core/constants";
 import { getParameterByName } from "core/utilities/dataModelUtilities";
 import { resolveParamValues, addBindingToMetaData } from '../vectorGeneratorUtil';
 import {
@@ -103,13 +103,13 @@ const useBinding = (props) => {
         let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
         if (props.isFormDirty) {
             if (isSourceNodeUndefined) {
-               displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+               displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
             }else{
                setOpenConfirmationDialog(true);
             }
         } else {
             if (isSourceNodeUndefined) {
-                displayErrorSnackBar(SOURCE_NODE_UNDEFINED_MSG);
+                displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
             }else{
                 closingBindingPopup(parameterValue);
             }
