@@ -19,8 +19,20 @@ const useStyles = makeStyles((theme) => ({
     objectPosition: "center",
   },
   containerStyle: {
-    width: "100%",
-    height: "92vh",
+    "@media (min-width: 400px)":{
+      width: "1100px",
+      overflow: "auto",
+      height: "100%",
+    },
+    "@media (min-width: 900px)":{
+      width: "1290px",
+      overflow: "auto",
+      height: "100%",
+    },
+    "@media (min-width: 1200px)":{
+      width: "100%",
+      height: "92vh",
+    },
     overflow: "hidden",
     padding: "0%",
     marginTop: '0px !important',
@@ -30,8 +42,7 @@ const useStyles = makeStyles((theme) => ({
   },
   gridStyle: {
     width: "-webkit-fill-available",
-    height: "92vh",
-    overflowY: "auto",
+    height: "100%",
     padding: "0%",
     marginTop: '0px !important',
     "& .css-aoy8jw-MuiContainer-root": {
