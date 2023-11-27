@@ -17,6 +17,7 @@ function useFilterDisplay(props) {
 
     const filterChangeHandler = (event) => {
         setCurrentFilterState([...event]);
+        setStatePlaceHolder([...event]);
     }
 
     const onUserCancelHandler = () => {
@@ -51,7 +52,7 @@ function useFilterDisplay(props) {
     }
 
     const onStateClearHandler = () => {
-        const states = props.data.states.map((e) => ({ ...e, selected: false }));
+        const states = props?.data?.states?.map((e) => ({ ...e, selected: false}));
         setStatePlaceHolder([...states]);
         filterChangeHandler([...states]);
     }

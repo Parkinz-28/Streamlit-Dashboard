@@ -10,7 +10,7 @@ function useStatePoppers({ setShowContextMenu, applyFilterData, setApplyFilterDa
   );
 
   const stateClearData = () => {
-    setTemporaryArray([...placeHolder])
+    setTemporaryArray(data?.map((e) => ({ ...e, label: e?.description, selected: false })))
   }
 
   const stateApplyFilter = () => {

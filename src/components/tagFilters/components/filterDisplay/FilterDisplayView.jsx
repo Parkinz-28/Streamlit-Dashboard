@@ -141,6 +141,8 @@ function FilterDisplayView(props) {
     }
   );
 
+  const isAllCheckboxClicked = statePlaceHolder?.length && statePlaceHolder?.find((e) => e?.selected === true);
+
   return (
     <>
       {Object.keys(props.data).join("") === PROJECT_DISPLAY_USERS ? (
@@ -252,7 +254,7 @@ function FilterDisplayView(props) {
                 <HvButton category="secondary" onClick={onStateClearHandler}>
                   {t("Clear")}
                 </HvButton>
-                <HvButton onClick={onStateApplyHandler}>
+                <HvButton disabled={!isAllCheckboxClicked} onClick={onStateApplyHandler}>
                   {t("ApplyFilter")}
                 </HvButton>
               </HvGrid>
