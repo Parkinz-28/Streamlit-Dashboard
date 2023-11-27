@@ -407,7 +407,7 @@ const useWSCanvas = (props) => {
         if(urlProjectId && stage && studyId) {
             getWorkspaceDetailsApi();
         }
-    }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies, urlProjectId]);
+    }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies]);
     useEffect(() => {
         getProjectStatus({
             variables: {
@@ -1759,6 +1759,7 @@ const useWSCanvas = (props) => {
             } else if (clicked.isStudyClicked) {
                 handleSaveClick();
                 setSelection(index);
+                handleStudyChange(study.study_id);
                 Navigate(
                     `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
                 );
