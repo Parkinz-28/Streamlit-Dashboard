@@ -159,7 +159,7 @@ const useFormulasDialog = (props) => {
 
   useEffect(()=>{
     setTempExpressions(formulaExpressions)
-  },[]);
+  },[formulaExpressions]);
 
   useEffect(() => {
     let requiredDetails = [];
