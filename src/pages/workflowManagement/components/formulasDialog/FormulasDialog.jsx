@@ -449,7 +449,7 @@ const FormulasDialog = (props) => {
                 {isBinding ? (
                   <HvTypography
                     variant="link"
-                    className={`${classes.bindingTextStyles} ${resolveAlias(e.value, aliasesData) ===
+                    className={`${classes.bindingTextStyles} ${resolveAlias(e.value, aliasesData,true) ===
                       EMPTY_VAL
                       ? classes.bindingFontStyle
                       : ""
@@ -457,8 +457,8 @@ const FormulasDialog = (props) => {
                   >
                     <HvOverflowTooltip
                       data={
-                        resolveAlias(e.value, aliasesData) ===
-                          null
+                        resolveAlias(e.value, aliasesData,true) ===
+                        EMPTY_VAL
                           ? EMPTY_VAL
                           : resolveAlias(e.value, aliasesData)
                       }

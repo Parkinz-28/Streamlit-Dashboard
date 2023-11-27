@@ -336,7 +336,7 @@ export const resolveAliases = (parameterName, inputMetaData, indicator) => {
 }
 
 export const resolveAlias = (input, aliases, displayNull = false) => {
-  if (Array.isArray(input)) {
+    if (Array.isArray(input)) {
     return input.map((value) => {
       return resolveAlias(value, aliases, displayNull)
     })
@@ -352,7 +352,7 @@ export const resolveAlias = (input, aliases, displayNull = false) => {
     if (input?.includes(ALIAS_START)) {
       const bindingKey = extractAliasKey(input);
       const inputValue = aliases?.[bindingKey]?.sourceValue;
-      if ((inputValue === '' || inputValue === EMPTY_VAL) && displayNull) return EMPTY_VAL;
+      if ((inputValue === '' || inputValue === null || inputValue === EMPTY_VAL) && displayNull) return EMPTY_VAL;
       return inputValue === '' ? EMPTY_VAL : inputValue
     }
   }
