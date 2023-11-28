@@ -13,16 +13,15 @@ import {
   HvWarningText,
 } from "@hitachivantara/uikit-react-core";
 
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import useVectorGenerator from "./useVectorGenerator";
 import { getFilteredParameters, checkEnabledOptions } from "./vectorGeneratorUtil";
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 import InputParametersContainer from "./InputParametersContainer/InputParametersContainer";
 import VectorGeneratorActions from "./VectorGeneratorActions/VectorGeneratorActions";
-import { EMPTY_VECTOR_VALUES } from "core/constants";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
-import { replaceNulltoItalic } from "core/utilities/dataModelUtilities";
-import { sanitize } from "dompurify";
+import { EMPTY_VECTOR_VALUES } from "@core/constants";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({
   parameterMainContainer: {
@@ -161,7 +160,7 @@ const VectorGeneratorView = (props) => {
               <p
                 className={classes.pTextStyle}
                 dangerouslySetInnerHTML={{
-                  __html: sanitize(
+                  __html: (
                     replaceNulltoItalic(`[ ${item.parameterVectorValue} ]`)
                   ),
                 }}

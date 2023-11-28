@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useQuery } from "@apollo/client";
 import { useTranslation } from "react-i18next";
 
-import { PROJECT_MANAGER, PROJECT, SUCCESS } from "core/constants";
-import { GET_ALL_PROJECTS } from "core/services/dataService/projects/queries";
-import useSnackBarService from "core/utilities/useSnackBarService";
+import { PROJECT_MANAGER, PROJECT, SUCCESS } from "@core/constants";
+import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useProjectMembers = (props) => {
 

@@ -1,6 +1,6 @@
 
 import { createSlice } from "@reduxjs/toolkit";
-import { OPTIONCODES } from "core/enums";
+import { OPTIONCODES } from "@core/enums";
 
 const initialState = {
   showTemplatePopup: false,

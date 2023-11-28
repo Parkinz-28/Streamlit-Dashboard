@@ -5,7 +5,7 @@ import {
   HvInput,
   HvTooltip,
 } from "@hitachivantara/uikit-react-core";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { PARAMETER, MIN_CHAR_OUTPUT_LIMIT_DMT, EMPTY_VAL } from "../../core/constants";
@@ -16,9 +16,8 @@ import { taskExecutionStatus } from "../../core/enums";
 import EditTextModelPopUp from "./dataModelTable/EditTextModelPopUp";
 import { useSelector } from "react-redux";
 import {
-  handleOutputValues,
   objectFilteringAndSorting,
-} from "core/utilities/dataModelUtilities";
+} from "@core/utilities/dataModelUtilities";
 
 import useOutputDataModel from "./useOutputDataModel";
 import useStyles from "./dataModelTable/styles";

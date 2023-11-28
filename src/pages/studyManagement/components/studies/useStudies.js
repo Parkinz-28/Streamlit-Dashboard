@@ -3,11 +3,11 @@ import { useLazyQuery } from "@apollo/client";
 import { useSelector } from 'react-redux';
 import { useTranslation } from "react-i18next";
 
-import { GET_STUDY_GROUPS } from "core/services/dataService/studyManagement/queries";
-import { CLOSE, SUCCESS, ERROR } from "core/constants";
-import { PRIVILEGES } from "core/constants";
-import { checkStudyPrivileges } from "core/utilities/privileges";
-import useSnackBarService from "core/utilities/useSnackBarService";
+import { GET_STUDY_GROUPS } from "@core/services/dataService/studyManagement/queries";
+import { CLOSE, SUCCESS, ERROR } from "@core/constants";
+import { PRIVILEGES } from "@core/constants";
+import { checkStudyPrivileges } from "@core/utilities/privileges";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 // Every function must have comments
 /**
  * <Function description>

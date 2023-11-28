@@ -1,7 +1,7 @@
 import axios from "axios"
 
 const postUpdateMinMaxToleranceRequest = async (token, payload) => {
-  const url = process.env.REACT_APP_UTILITY_SERVICE + "/MaxMinTolerance/UpdateMaxMinToleranceTemplate";
+  const url = import.meta.env.REACT_APP_UTILITY_SERVICE + "/MaxMinTolerance/UpdateMaxMinToleranceTemplate";
   const headers = {
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${token}`

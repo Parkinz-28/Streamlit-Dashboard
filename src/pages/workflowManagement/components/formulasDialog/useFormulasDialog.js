@@ -54,19 +54,19 @@ import {
   CIRCULAR_CONNECTION,
   ORIGINS,
   SOURCENODEID
-} from "core/constants";
-import { taskExecutionStatus } from 'core/enums';
+} from "@core/constants";
+import { taskExecutionStatus } from '@core/enums';
 import { useTranslation } from "react-i18next";
 import {
   validateExpressionName,
-} from "core/utilities/formulaDialogUtilitis";
-import { PREDEFINED_LIPL_SIPL_LIST, GET_PREDEFINED_VARIABLES, GET_TASK_DETAILS } from "core/services/dataService/workSpace/queries";
+} from "@core/utilities/formulaDialogUtilitis";
+import { PREDEFINED_LIPL_SIPL_LIST, GET_PREDEFINED_VARIABLES, GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { useQuery } from "@apollo/client";
-import { postFormulaExecutionRequest } from "core/services/executionService/queueExecutionRequest";
-import { sasApiRequest } from "core/services/authService/authConfig";
-import { getToken } from "core/services/authService/authService";
-import { stringSplitRegex, AlphaSpecialChar } from "core/utilities/regex";
-import useSnackBarService from "core/utilities/useSnackBarService";
+import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
+import { sasApiRequest } from "@core/services/authService/authConfig";
+import { getToken } from "@core/services/authService/authService";
+import { stringSplitRegex, AlphaSpecialChar } from "@core/utilities/regex";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useFormulasDialog = (props) => {
   const dispatch = useDispatch();

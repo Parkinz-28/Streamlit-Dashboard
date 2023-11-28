@@ -1,7 +1,7 @@
 import axios from "axios"
 
 export const postQueueExecutionRequest = async (token, data) => {
-  const url = process.env.REACT_APP_UTILITY_SERVICE + "/ExecutionRequest/QueueExecutionRequest";
+  const url = import.meta.env.REACT_APP_UTILITY_SERVICE + "/ExecutionRequest/QueueExecutionRequest";
   const headers = {
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${token}`
@@ -14,7 +14,7 @@ export const postQueueExecutionRequest = async (token, data) => {
 }
 
 export const postFormulaExecutionRequest = async (token, data) => {
-  const url = process.env.REACT_APP_UTILITY_SERVICE + "/Expression/EvaluateExpression";
+  const url = import.meta.env.REACT_APP_UTILITY_SERVICE + "/Expression/EvaluateExpression";
   const headers = {
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${token}`

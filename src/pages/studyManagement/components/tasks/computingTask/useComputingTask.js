@@ -12,14 +12,14 @@ import {
   TIMEOUT_SCHEMA, MEASURE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA,
   MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, COMPUTING, MIN_TIMEOUT_LIMIT, DEFAULT_TIMEOUT_VALUE, INPUT_MODEL_SCHEMA,
   OUTPUT_MODEL_SCHEMA, TASK, RESTYPE
-} from "core/constants";
-import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DATA_MODEL } from "core/services/dataService/studyManagement/tasks/queries";
-import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK, DELETE_COMPUTING_TASK } from "core/services/dataService/studyManagement/tasks/mutations";
-import { taskStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "core/enums";
-import { getToken } from "core/services/authService/authService";
-import useFileService from "core/services/fileService/useFileService";
-import { sasApiRequest } from "core/services/authService/authConfig";
-import useSnackBarService from "core/utilities/useSnackBarService";
+} from "@core/constants";
+import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DATA_MODEL } from "@core/services/dataService/studyManagement/tasks/queries";
+import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK, DELETE_COMPUTING_TASK } from "@core/services/dataService/studyManagement/tasks/mutations";
+import { taskStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "@core/enums";
+import { getToken } from "@core/services/authService/authService";
+import useFileService from "@core/services/fileService/useFileService";
+import { sasApiRequest } from "@core/services/authService/authConfig";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useComputingTask = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();

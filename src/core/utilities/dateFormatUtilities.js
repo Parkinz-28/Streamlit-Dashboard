@@ -1,4 +1,4 @@
-import { MILLI_SECONDS, SESSION_EXPIRY_DURATION } from "core/constants";
+import { MILLI_SECONDS, SESSION_EXPIRY_DURATION } from "@core/constants";
 
 export const dateFormating = (data) => {
     const year = new Date(data).getFullYear();

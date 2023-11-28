@@ -1,8 +1,8 @@
 import axios from "axios";
-import { COLUMNSIPL, CORDCURRENTSIPL, CURRENTSHARE_URL } from "core/constants";
+import { COLUMNSIPL, CORDCURRENTSIPL, CURRENTSHARE_URL } from "@core/constants";
 
 export const getCurrentShare = (currentSharingParam, token) => {
-  const url = process.env.REACT_APP_PYUTILITY + CURRENTSHARE_URL;
+  const url = import.meta.env.REACT_APP_PYUTILITY + CURRENTSHARE_URL;
   const headers = {
     "Content-Type": "application/json",
     'Authorization': `Bearer ${token}`

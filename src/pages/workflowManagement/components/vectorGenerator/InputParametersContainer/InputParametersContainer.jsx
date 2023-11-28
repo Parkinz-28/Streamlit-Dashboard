@@ -11,7 +11,7 @@ import {
 import InputParameterDropDown from "../InputParameterDropDown/InputParameterDropDown";
 import InputParameterValue from "../InputParameterValue/InputParameterValue";
 import { resolveAlias } from "../vectorGeneratorUtil";
-import { SOURCEVALUE, FLOAT } from "core/constants";
+import { SOURCEVALUE, FLOAT } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   parameterMainContainer: {

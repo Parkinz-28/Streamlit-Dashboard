@@ -1,7 +1,7 @@
 import React from "react";
 import { useTheme } from "@mui/styles";
 
-import { taskNodeStates, taskNodeTypes, taskExecutionStatus } from "core/enums";
+import { taskNodeStates, taskNodeTypes, taskExecutionStatus } from "@core/enums";
 
 const TaskNodeSvg = (props) => {
   const theme = useTheme();

@@ -4,11 +4,11 @@ import { HvProvider } from "@hitachivantara/uikit-react-core";
 import { createTheme } from '@mui/system';
 import { MsalProvider } from "@azure/msal-react";
 
-import { defaultAppTheme } from "core/themes/defaultTheme";
+import { defaultAppTheme } from "@core/themes/defaultTheme";
 import reportWebVitals from './reportWebVitals';
-import { initMsal } from 'core/services/authService/authService.js';
-import ErrorNotifier from 'components/unAuthorisedError/ErrorNotifier';
-import GridstarApolloProvider from 'core/services/dataService/GridstarApolloProvider';
+import { initMsal } from '@core/services/authService/authService.js';
+import ErrorNotifier from '@components/unAuthorisedError/ErrorNotifier';
+import GridstarApolloProvider from '@core/services/dataService/GridstarApolloProvider';
 
 const msalInstance = initMsal();
 const defaultTheme = createTheme(defaultAppTheme);

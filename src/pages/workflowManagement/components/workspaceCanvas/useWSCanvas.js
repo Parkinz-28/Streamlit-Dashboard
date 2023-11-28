@@ -9,8 +9,8 @@ import { useTheme } from "@mui/styles";
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
 import AggIntNodes from "../workspaceNodes/AggIntNodes/AggIntNodes";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
-import { OPTIONCODES, workspaceStageType, projectStatus, taskNodeTypes, taskExecutionStatus } from "core/enums";
-import { DELETE_NODE, UPDATE_WORKSPACE } from "core/services/dataService/workSpace/mutations";
+import { OPTIONCODES, workspaceStageType, projectStatus, taskNodeTypes, taskExecutionStatus } from "@core/enums";
+import { DELETE_NODE, UPDATE_WORKSPACE } from "@core/services/dataService/workSpace/mutations";
 import {
     COPIEDNOTSAVED,
     ESCAPE,
@@ -34,7 +34,7 @@ import {
     SAVE_EDGES_ARRAY,
     DRAG_DROP,
     CIRCULAR_CONNECTION,
-} from "core/constants";
+} from "@core/constants";
 import {
     checkCopiedNodeStatus,
     setProjectIconClick,
@@ -69,23 +69,23 @@ import {
     resetButtons,
     setWorkSpaceChangesDoneBy,
     setonClickSaveDraftButton,
-} from "pages/workflowManagement/useWorkspaceManagementSlice";
+} from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
-import ROUTECONTANT from "core/routeConstants";
-import { STAGE, STUDY } from "core/constants";
+import ROUTECONTANT from "@core/routeConstants";
+import { STAGE, STUDY } from "@core/constants";
 import CustomEdge from "../workspaceEdges/customEdge";
-import { NumberRegex } from "core/utilities/regex";
-import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
-import useSnackBarService from "core/utilities/useSnackBarService";
+import { NumberRegex } from "@core/utilities/regex";
+import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID }
-    from "core/services/dataService/workSpace/queries.js";
-import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
-import { NEXT_NODEID, EXPAND } from "core/constants.js";
-import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "components/predefinedTemplates/store/predefinedTemplatesSlice.js";
+    from "@core/services/dataService/workSpace/queries.js";
+import { CREATE_NEW_STUDY_VERSION } from "@core/services/dataService/workSpace/mutations";
+import { NEXT_NODEID, EXPAND } from "@core/constants.js";
+import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
 import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, setAggregatorPanelDirty, updateIsPublished, setAggrigatorPannelState, updateNavigationNodeDetails,setselectedNodeId, setArresterError } from "./store/workspaceSlice";
-import { UPDATE_TIME_SUBSCRIPTION } from "core/services/dataService/workSpace/subscription";
-import { checkCircularConnection } from "core/utilities/checkCircularConnection";
+import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
+import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 
 
 const nodeTypes = {

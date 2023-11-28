@@ -5,8 +5,8 @@ import { makeStyles } from "@mui/styles";
 import AggNodeSvg from "./AggNodeSvg";
 import IntNodeSvg from "./IntNodeSvg";
 import useAggIntNodes from "./useAggIntNodes";
-import { integratorStatus } from "core/enums";
-import { AGGREGATOR, INTEGRATOR, PRELIMINARY, APPROVED } from "core/constants";
+import { integratorStatus } from "@core/enums";
+import { AGGREGATOR, INTEGRATOR, PRELIMINARY, APPROVED } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   notExecutedStyle: {

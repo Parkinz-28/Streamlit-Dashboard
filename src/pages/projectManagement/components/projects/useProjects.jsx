@@ -4,8 +4,8 @@ import { useMsal } from "@azure/msal-react";
 
 import {
   GET_PINNED_PROJECTS, GET_ALL_PROJECT_STAGES, GET_ALL_STUDIES_IN_PROJECT
-} from "core/services/dataService/projects/queries";
-import { DISPLAY_PROJECTS_MAX } from "core/config";
+} from "@core/services/dataService/projects/queries";
+import { DISPLAY_PROJECTS_MAX } from "@core/config";
 import ProjectCard from './projectCard/ProjectCard'
 
 // Every function must have comments

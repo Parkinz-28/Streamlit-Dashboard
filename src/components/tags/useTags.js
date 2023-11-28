@@ -1,9 +1,9 @@
 import { useState, useRef } from "react";
 import { useLazyQuery } from '@apollo/client';
 
-import { INVALID } from 'core/constants';
-import { GET_TAG_NAMES, GET_TAG_VALUES } from "core/services/dataService/shared/queries";
-import { TAG_MAX_LENGTH } from "core/config";
+import { INVALID } from '@core/constants';
+import { GET_TAG_NAMES, GET_TAG_VALUES } from "@core/services/dataService/shared/queries";
+import { TAG_MAX_LENGTH } from "@core/config";
 
 const useTags = (props) => {
   const [name, setTagName] = useState("");

@@ -22,10 +22,10 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { HvTimeAgo } from "@hitachivantara/uikit-react-lab";
 
-import { projectStatus } from "core/enums";
+import { projectStatus } from "@core/enums";
 import useProjectCard from "./useProjectCard";
 import PopperComponent from "./PopperComponent";
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 import {
   MAX_TAGS,
   UNARCHIVE,
@@ -33,13 +33,13 @@ import {
   EDIT_PROJECT,
   DUPLICATE_PROJECT,
   PRIVATE,
-} from "core/constants";
+} from "@core/constants";
 import ProjectMembers from "../../dialogs/projectMembers/projectMembersView";
 import ProjectStatus from "./ProjectStatus";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
-import { PRIVILEGES } from "core/constants";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import { PRIVILEGES } from "@core/constants";
 import CreateNewProject from "../../dialogs/createNewProject/createNewProjectView";
-import { SHOW_TAGS } from "core/config";
+import { SHOW_TAGS } from "@core/config";
 import DuplicateProjectDialogView from "../../dialogs/duplicateProject/DuplicateProjectDialogView";
 
 function ProjectCard({

@@ -8,7 +8,7 @@ import * as yup from "yup";
 import {
   GET_INTEGRATOR_DATA,
   GET_EDIT_TASK_DETAILS,
-} from "core/services/dataService/workSpace/queries";
+} from "@core/services/dataService/workSpace/queries";
 import {
   INFINITY,
   VALID,
@@ -24,17 +24,17 @@ import {
   MCT_TASKID,
   OBJECT,
   ORIGINS
-} from "core/constants";
-import { createParametersForBinding } from "core/utilities/dataModelUtilities";
+} from "@core/constants";
+import { createParametersForBinding } from "@core/utilities/dataModelUtilities";
 import {
   getAliasesData,
   getAliasesDataWithAlias,
-} from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+} from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   taskNodeTypes,
   integratorStatus,
-} from "core/enums";
-import { convertBindingValueToString } from "core/utilities/misc";
+} from "@core/enums";
+import { convertBindingValueToString } from "@core/utilities/misc";
 
 const useDataBinding = (props) => {
   const suggestions = [];

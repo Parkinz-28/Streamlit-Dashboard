@@ -12,7 +12,7 @@ import {
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
 
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import useCurrentSharing from "./useCurrentSharing";
 
 const useStyles = makeStyles((theme) => ({

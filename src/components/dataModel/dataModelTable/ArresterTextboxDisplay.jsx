@@ -1,13 +1,13 @@
-import { AC_DC_ARRESTOR_GROUP_IDS, Arrester_Table_First_Step, GENERAL_INPUTS } from 'core/constants'
+import { AC_DC_ARRESTOR_GROUP_IDS, Arrester_Table_First_Step, GENERAL_INPUTS } from '@core/constants'
 import React, { useState } from 'react';
 import useStyles from './styles';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { HvButton, HvOverflowTooltip, HvTypography } from '@hitachivantara/uikit-react-core';
-import { ICONS } from 'assets/icons/icons';
-import { defaultAppStyles } from 'core/themes/defaultAppStyles';
-import { setData, setToggleTableArresterWindow } from 'pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice';
-import ArresterTable from 'pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable';
+import { ICONS } from '@assets/icons/icons';
+import { defaultAppStyles } from '@core/themes/defaultAppStyles';
+import { setData, setToggleTableArresterWindow } from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice';
+import ArresterTable from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable';
 import { useSearchParams } from 'react-router-dom';
 
 const ArresterTextboxDisplay = (props) => {

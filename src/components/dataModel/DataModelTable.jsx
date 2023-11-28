@@ -41,21 +41,20 @@ import {
   EMPTY_VAL,
   ARROWDOWN,
   ARROWUP
-} from "core/constants";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
-import { ICONS } from "assets/icons/icons";
-import { displayArrayToVector } from "core/utilities/misc";
-import { taskExecutionStatus } from "core/enums";
+} from "@core/constants";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { ICONS } from "@assets/icons/icons";
+import { displayArrayToVector } from "@core/utilities/misc";
+import { taskExecutionStatus } from "@core/enums";
 import EditTextModelPopUp from "./dataModelTable/EditTextModelPopUp";
 import useDataModel from "./useDataModel";
 import DataBindingView from "./dataBinding/DataBindingView";
 import EditDataBindingPopup from "./dataBinding/EditDataBindingPopup";
-import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import ArresterTable from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
-import { setData, setInitialControlPanelData, setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
-import { replaceNulltoItalic } from "core/utilities/dataModelUtilities";
-import { sanitize } from 'dompurify';
+import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import ArresterTable from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
+import { setData, setInitialControlPanelData, setToggleTableArresterWindow } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
+import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 import Group from "./dataModelTable/Group";
 import useStyles from "./dataModelTable/styles";
 
@@ -735,7 +734,7 @@ function DataModelTable(props) {
                         title={
                           boundedPathValue(parameter)?.toString()?.length >
                             MIN_CHAR_INPUT_LIMIT_DMT ? (
-                            <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{ __html: sanitize(replaceNulltoItalic(boundedPathValue(parameter))) }} />
+                            <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{ __html: replaceNulltoItalic(boundedPathValue(parameter)) }} />
                           ) : (
                             ""
                           )

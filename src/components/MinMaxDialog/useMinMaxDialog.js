@@ -7,11 +7,11 @@ import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 
-import { GET_TASK_DETAILS_OUTPUT } from "core/services/dataService/workSpace/queries";
-import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, AGGREGATOR } from "core/constants";
-import postUpdateMinMaxToleranceRequest from "core/services/executionService/updateMinMaxToleranceRequest";
-import { getToken } from "core/services/authService/authService";
-import { sasApiRequest } from "core/services/authService/authConfig";
+import { GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
+import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, AGGREGATOR } from "@core/constants";
+import postUpdateMinMaxToleranceRequest from "@core/services/executionService/updateMinMaxToleranceRequest";
+import { getToken } from "@core/services/authService/authService";
+import { sasApiRequest } from "@core/services/authService/authConfig";
 
 const useMinMaxDialog = (props) => {
   const { nodes } = props;

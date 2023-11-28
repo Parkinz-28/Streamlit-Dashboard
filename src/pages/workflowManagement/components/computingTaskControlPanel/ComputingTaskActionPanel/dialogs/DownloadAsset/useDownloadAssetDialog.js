@@ -3,11 +3,11 @@ import { useMsal } from "@azure/msal-react";
 import { useTranslation } from 'react-i18next';
 import FileDownload from 'react-file-download';
 
-import postAssetListRequest from "core/services/executionService/assetListRequest";
-import postDownloadAssetRequest from "core/services/executionService/downloadAssetRequest";
-import { sasApiRequest } from "core/services/authService/authConfig";
-import { getToken } from "core/services/authService/authService";
-import useSnackBarService from "core/utilities/useSnackBarService";
+import postAssetListRequest from "@core/services/executionService/assetListRequest";
+import postDownloadAssetRequest from "@core/services/executionService/downloadAssetRequest";
+import { sasApiRequest } from "@core/services/authService/authConfig";
+import { getToken } from "@core/services/authService/authService";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useDownloadAssetDialog = (props) => {
     const { displayErrorSnackBar } = useSnackBarService();

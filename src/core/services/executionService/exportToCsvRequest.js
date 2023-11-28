@@ -1,8 +1,8 @@
 import axios from "axios";
-import { GETEXPORTTOCSV_URL_ENDPOINT, GETEXPORTCANVAS_END_POINT } from "core/constants";
+import { GETEXPORTTOCSV_URL_ENDPOINT, GETEXPORTCANVAS_END_POINT } from "@core/constants";
 
 export const getExportToCSV = (token, payload) => {
-    const url = process.env.REACT_APP_UTILITY_SERVICE + GETEXPORTTOCSV_URL_ENDPOINT;
+    const url = import.meta.env.REACT_APP_UTILITY_SERVICE + GETEXPORTTOCSV_URL_ENDPOINT;
     const headers = {
         'Authorization': `Bearer ${token}`,
         'Content-Type':'application/json'
@@ -15,7 +15,7 @@ export const getExportToCSV = (token, payload) => {
 }
 
 export const getExportCanvasToCSV = (token, payload) => {
-    const url = process.env.REACT_APP_UTILITY_SERVICE + GETEXPORTCANVAS_END_POINT;
+    const url = import.meta.env.REACT_APP_UTILITY_SERVICE + GETEXPORTCANVAS_END_POINT;
     const headers = {
         'Authorization': `Bearer ${token}`,
         'Content-Type':'application/json'

@@ -5,8 +5,8 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation } from "@apollo/client";
 import * as yup from "yup";
 
-import { CREATE_STUDY_GROUP, UPDATE_STUDY_GROUP } from "core/services/dataService/studyManagement/mutations";
-import { INVALID, VALID, ERROR, CLOSE, SUCCESS, NAME_SCHEMA, DESCRIPTION } from "core/constants";
+import { CREATE_STUDY_GROUP, UPDATE_STUDY_GROUP } from "@core/services/dataService/studyManagement/mutations";
+import { INVALID, VALID, ERROR, CLOSE, SUCCESS, NAME_SCHEMA, DESCRIPTION } from "@core/constants";
 
 const useCreateEditStudyGroup = (props) => {
     const { studyId, editGroup, closeDialog } = props;

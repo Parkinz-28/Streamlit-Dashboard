@@ -5,21 +5,21 @@ import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 
-import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "core/services/dataService/workSpace/queries";
-import { taskExecutionStatus } from "core/enums";
+import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
+import { taskExecutionStatus } from "@core/enums";
 import { validateVectorGenerator, getParameterVectors, resolveParamValues, updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
-import { DISCARD_DRAFT_CHANGES } from "core/services/dataService/workSpace/mutations";
-import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME } from "core/constants";
+import { DISCARD_DRAFT_CHANGES } from "@core/services/dataService/workSpace/mutations";
+import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME } from "@core/constants";
 import { setCurrentSharingParams, setInitialGeneralData, setTempInputMetaData, updateControlPanelData, updateCurrentStatus ,setToggleTableArresterWindow } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import { getToken } from "core/services/authService/authService";
-import { sasApiRequest } from "core/services/authService/authConfig";
-import { postFormulaExecutionRequest } from "core/services/executionService/queueExecutionRequest";
+import { getToken } from "@core/services/authService/authService";
+import { sasApiRequest } from "@core/services/authService/authConfig";
+import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
 import { resetSiplLiplValues, updateExpressionValue } from "../formulasDialog/store/formulasSlice";
-import { setPropValue } from "core/utilities/dataModelUtilities";
-import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "core/utilities/arresterTableUtilities";
-import useSnackBarService from "core/utilities/useSnackBarService";
-import { updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { setPropValue } from "@core/utilities/dataModelUtilities";
+import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "@core/utilities/arresterTableUtilities";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useComputingTaskControlPanel = (props) => {
   

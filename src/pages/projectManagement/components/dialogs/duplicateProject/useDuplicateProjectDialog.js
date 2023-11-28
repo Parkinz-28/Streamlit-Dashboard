@@ -6,9 +6,9 @@ import {
   GET_ALL_PROJECTS,
   GET_PINNED_PROJECTS,
   SEARCH_PROJECTS
-} from "core/services/dataService/projects/queries";
-import { DUPLICATE_PROJECT } from "core/services/dataService/projects/mutations";
-import useSnackBarService from "core/utilities/useSnackBarService";
+} from "@core/services/dataService/projects/queries";
+import { DUPLICATE_PROJECT } from "@core/services/dataService/projects/mutations";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useDuplicateProjectDialog = (props) => {
   

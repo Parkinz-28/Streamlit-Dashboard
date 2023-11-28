@@ -17,7 +17,7 @@ import Divider from "@mui/material/Divider";
 import { Controller } from "react-hook-form";
 
 import useNewMemberDialog from "./useNewMemberDialog";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 
 function NewMemberDialog(props) {
   const {

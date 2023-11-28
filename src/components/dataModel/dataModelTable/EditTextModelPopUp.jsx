@@ -11,13 +11,13 @@ import {
   HvDialogActions,
 } from "@hitachivantara/uikit-react-core";
 
-import { taskExecutionStatus } from "core/enums";
-import { OUTPUT, COMPLEX, OBJECT, EMPTY_VAL, ARCHIVED } from "core/constants";
-import { getParsedValues } from "core/utilities/dataModelUtilities";
-import { updateControlPanelValues } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { taskExecutionStatus } from "@core/enums";
+import { OUTPUT, COMPLEX, OBJECT, EMPTY_VAL, ARCHIVED } from "@core/constants";
+import { getParsedValues } from "@core/utilities/dataModelUtilities";
+import { updateControlPanelValues } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useDispatch, useSelector } from "react-redux";
-import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { handleOutputValues } from "core/utilities/misc";
+import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { handleOutputValues } from "@core/utilities/misc";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {

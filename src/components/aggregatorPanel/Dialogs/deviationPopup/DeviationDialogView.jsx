@@ -10,7 +10,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 
 import useDeviationDialog from "./useDeviationDialog";
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
   emptyVersionBtnStyle: {

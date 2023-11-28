@@ -1,6 +1,6 @@
 import React from 'react';
 import { useSelector } from "react-redux";
-import { SUCCESS } from "core/constants";
+import { SUCCESS } from "@core/constants";
 
 const SLDSymWithLabels = () => {
     const selectedNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);

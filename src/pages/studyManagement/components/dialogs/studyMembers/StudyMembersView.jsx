@@ -15,8 +15,8 @@ import {
 import { People } from "@hitachivantara/uikit-react-icons";
 
 import useStudyMembers from "./useStudyMembers";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
-import UserListView from "components/userDetailsListView/UserListView";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import UserListView from "@components/userDetailsListView/UserListView";
 
 const useStyles = makeStyles((theme) => ({
   studyGroupLeftPanel: {

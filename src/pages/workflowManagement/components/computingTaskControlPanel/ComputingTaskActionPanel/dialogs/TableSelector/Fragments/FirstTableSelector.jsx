@@ -14,7 +14,7 @@ import { Favorite, Info } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 
 import useArresterTable from "../useArresterTable";
-import { setIsDirtyArresterTable } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { setIsDirtyArresterTable } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import {
   CONFIG_TYPE,
   NAME,
@@ -25,17 +25,16 @@ import {
   EMPTY_VAL,
   DCOV,
   CONFIGURATION
-} from "core/constants";
-import { ICONS } from "assets/icons/icons";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
-import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
-import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
-import { AMPERSAND } from "core/constants";
-import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
-import { parameterFilterRuleType } from "core/enums";
-import { sanitize } from 'dompurify';
-import { replaceNulltoItalic, getParsedValues } from "core/utilities/dataModelUtilities";
+} from "@core/constants";
+import { ICONS } from "@assets/icons/icons";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
+import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
+import { AMPERSAND } from "@core/constants";
+import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import { parameterFilterRuleType } from "@core/enums";
+import { replaceNulltoItalic, getParsedValues } from "@core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({
   displayFirstTable: {
@@ -307,7 +306,7 @@ const FirstTableSelector = (props) => {
                       <HvTooltip
                         className={`${styling.bindingBtnStyle}`}
                         title={
-                          <HvTypography dangerouslySetInnerHTML={{ __html: sanitize(replaceNulltoItalic(resolveBoundedPath(item?.value?.value))) }} />
+                          <HvTypography dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(resolveBoundedPath(item?.value?.value))) }} />
                         }
                       >
                         <HvTypography

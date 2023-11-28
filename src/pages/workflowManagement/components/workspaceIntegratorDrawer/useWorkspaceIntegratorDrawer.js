@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useSelector,useDispatch } from 'react-redux';
 import { useLazyQuery, useMutation } from "@apollo/client";
 
-import { GET_INTEGRATOR_DATA, GET_SPECIFIC_INTEGRATOR } from "core/services/dataService/workSpace/queries";
-import { COPY_DATA_MASTER_TO_LOCAL } from "core/services/dataService/workSpace/mutations";
+import { GET_INTEGRATOR_DATA, GET_SPECIFIC_INTEGRATOR } from "@core/services/dataService/workSpace/queries";
+import { COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
 import { updateTaskDetails } from "../workspaceCanvas/store/workspaceSlice";
 
 const useWorkspaceIntegratorDrawer = (props) => {

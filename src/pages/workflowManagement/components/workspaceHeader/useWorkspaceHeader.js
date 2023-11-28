@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
-import { removeDeletedVersion, setIsAggregatorPanelOpen, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "pages/workflowManagement/useWorkspaceManagementSlice";
+import { removeDeletedVersion, setIsAggregatorPanelOpen, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useSubscription } from "@apollo/client";
 
-import { GET_ALL_PROJECTS_STAGES } from "core/services/dataService/workSpace/queries";
-import ROUTECONTANT from "core/routeConstants";
-import { STAGE, STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS } from "core/constants";
-import useSnackBarService from "core/utilities/useSnackBarService";
-import { displayTemplates } from 'components/predefinedTemplates/store/predefinedTemplatesSlice';
-import { DELETE_VERSION } from "core/services/dataService/workSpace/mutations";
-import { UPDATE_TIME_SUBSCRIPTION } from "core/services/dataService/workSpace/subscription";
+import { GET_ALL_PROJECTS_STAGES } from "@core/services/dataService/workSpace/queries";
+import ROUTECONTANT from "@core/routeConstants";
+import { STAGE, STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS } from "@core/constants";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
+import { DELETE_VERSION } from "@core/services/dataService/workSpace/mutations";
+import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);

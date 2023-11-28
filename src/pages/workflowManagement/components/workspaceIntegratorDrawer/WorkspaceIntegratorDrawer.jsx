@@ -12,10 +12,10 @@ import Divider from "@mui/material/Divider";
 import { useTranslation } from "react-i18next";
 import { HvLoading } from "@hitachivantara/uikit-react-core";
 
-import { ICONS } from "assets/icons/icons";
-import { INPUT } from "core/constants";
-import { integratorStatus } from "core/enums";
-import DataModelTable from "components/dataModel/DataModelTable";
+import { ICONS } from "@assets/icons/icons";
+import { INPUT } from "@core/constants";
+import { integratorStatus } from "@core/enums";
+import DataModelTable from "@components/dataModel/DataModelTable";
 import useWorkspaceIntegratorDrawer from "./useWorkspaceIntegratorDrawer";
 import NewDataAvailableDialogView from "./Dialogs/NewDataAvailableDialogView";
 

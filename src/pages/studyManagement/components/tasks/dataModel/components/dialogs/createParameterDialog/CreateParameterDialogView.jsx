@@ -17,8 +17,8 @@ import { makeStyles, useTheme } from "@mui/styles";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-import { ICONS } from "assets/icons/icons";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { ICONS } from "@assets/icons/icons";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import {
   DROPDOWN,
   NAME_SCHEMA,
@@ -26,8 +26,8 @@ import {
   DESCRIPTION,
   DISPLAY_NAME_SCHEMA,
   SYSTEM_NAME_SCHEMA,
-} from "core/constants";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+} from "@core/constants";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import useCreateParameterDialog from "./useCreateParameterDialog";
 import PropertiesSelectDropDown from "./PropertiesSelectDropDown";
 

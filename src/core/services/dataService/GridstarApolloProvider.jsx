@@ -17,11 +17,11 @@ import { GraphQLWsLink } from "@apollo/client/link/subscriptions";
 import { createClient } from "graphql-ws";
 
 import { hasuraApiRequest } from "../authService/authConfig";
-import { store } from "redux/store";
-import i18n from "core/i18n/i18n";
-import AppView from "app/AppView";
-import { PERMISSION_ERROR } from "core/constants";
-import { getToken } from "core/services/authService/authService";
+import { store } from "@redux/store";
+import i18n from "@core/i18n/i18n";
+import AppView from "@app/AppView";
+import { PERMISSION_ERROR } from "@core/constants";
+import { getToken } from "@core/services/authService/authService";
 
 const GridstarApolloProvider = ({ instance, showError }) => {
   const authLink = setContext(async (_, { headers }) => {
@@ -51,7 +51,7 @@ const GridstarApolloProvider = ({ instance, showError }) => {
   };
 
   const httpLink = createHttpLink({
-    uri: process.env.REACT_APP_HASURA_ENDPOINT,
+    uri: import.meta.env.REACT_APP_HASURA_ENDPOINT,
   });
 
   const errorLink = onError(({ graphQLErrors }) => {
@@ -67,7 +67,7 @@ const GridstarApolloProvider = ({ instance, showError }) => {
     typeof window !== "undefined"
       ? new GraphQLWsLink(
           createClient({
-            url: process.env.REACT_APP_HASURA_ENDPOINT_WSS,
+            url: import.meta.env.REACT_APP_HASURA_ENDPOINT_WSS,
             connectionParams: async () => {
               const token = await getAuthLink();
               return {

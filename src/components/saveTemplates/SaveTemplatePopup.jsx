@@ -1,15 +1,15 @@
 import { useMutation } from '@apollo/client';
 import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvGrid, HvInput, HvSwitch, HvTextArea, HvTypography, HvWarningText } from '@hitachivantara/uikit-react-core'
 import { makeStyles } from '@mui/styles';
-import { ICONS } from 'assets/icons/icons';
-import { DESCRIPTION, INVALID, NAME_SCHEMA, TEMPLATE_UNIQUENESS_CHECK, VALID } from 'core/constants';
-import { SAVE_CANVAS_AS_TEMPLATE } from 'core/services/dataService/workSpace/mutations';
-import useSnackBarService from 'core/utilities/useSnackBarService';
+import { ICONS } from '@assets/icons/icons';
+import { DESCRIPTION, INVALID, NAME_SCHEMA, TEMPLATE_UNIQUENESS_CHECK, VALID } from '@core/constants';
+import { SAVE_CANVAS_AS_TEMPLATE } from '@core/services/dataService/workSpace/mutations';
+import useSnackBarService from '@core/utilities/useSnackBarService';
 import { t } from 'i18next';
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {

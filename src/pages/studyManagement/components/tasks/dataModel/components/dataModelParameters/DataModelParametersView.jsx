@@ -14,8 +14,8 @@ import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 
 import useDataModelParameters from "./useDataModelParameters";
 import DataModelParametersTableView from "./dataModelParametersTable/DataModelParametersTableView";
-import { ICONS } from "assets/icons/icons";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { ICONS } from "@assets/icons/icons";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 
 const useStyles = makeStyles((theme) => ({
   accordionContainer: {

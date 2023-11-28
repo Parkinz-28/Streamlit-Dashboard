@@ -6,8 +6,8 @@ import {
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import { Close } from "@hitachivantara/uikit-react-icons";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
-import { MAX_CHAR_CTRL_PANAL_INPUT, BLUR, EMPTY_VAL } from "core/constants";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { MAX_CHAR_CTRL_PANAL_INPUT, BLUR, EMPTY_VAL } from "@core/constants";
 import Binding from "./Binding";
 
 const useStyles = makeStyles((theme) => ({

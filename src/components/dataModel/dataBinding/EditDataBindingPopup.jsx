@@ -9,7 +9,7 @@ import ClickAwayListener from "@mui/material/ClickAwayListener";
 import MenuList from "@mui/material/MenuList";
 import { Edit, Delete } from "@hitachivantara/uikit-react-icons";
 
-import { DELETE, EDIT, ESCAPE } from "core/constants";
+import { DELETE, EDIT, ESCAPE } from "@core/constants";
 
 const EditDataBindingPopup = (props) => {
   const theme = useTheme();

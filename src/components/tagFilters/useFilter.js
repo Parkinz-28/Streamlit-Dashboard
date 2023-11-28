@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { FILTER_SELECTION_LIST, TAGS_CONTAINER } from "core/constants";
+import { FILTER_SELECTION_LIST, TAGS_CONTAINER } from "@core/constants";
 
 
 const useFilter = () => {

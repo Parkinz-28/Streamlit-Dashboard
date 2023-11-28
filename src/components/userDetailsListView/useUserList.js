@@ -3,10 +3,10 @@ import { useLazyQuery } from "@apollo/client";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-import { GET_PROJECT_MEMBER_ID } from "core/services/dataService/role/queries";
-import { ROLE_ACCESS_STUDIES, SUCCESS } from "core/constants.js"
-import { getRolesByTitleCase } from "core/utilities/misc";
-import useSnackBarService from "core/utilities/useSnackBarService";
+import { GET_PROJECT_MEMBER_ID } from "@core/services/dataService/role/queries";
+import { ROLE_ACCESS_STUDIES, SUCCESS } from "@core/constants.js"
+import { getRolesByTitleCase } from "@core/utilities/misc";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useUserList = (props, tableData) => {
   const { displaySuccessSnackBar } = useSnackBarService();

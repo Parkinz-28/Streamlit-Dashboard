@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 
-import ROUTECONTANT from "core/routeConstants";
+import ROUTECONTANT from "@core/routeConstants";
 
 import {
   ProjectManagement,

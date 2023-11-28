@@ -1,6 +1,6 @@
 import { useMsal } from "@azure/msal-react";
 
-import { handleLogout } from "core/services/authService/authService";
+import { handleLogout } from "@core/services/authService/authService";
 // Every function must have comments
 /**
  * <Function description>
@@ -22,7 +22,7 @@ const useNoAccess = () => {
     }
 
     const onHome =()=>{
-        const url =  process.env.REACT_APP_REQUEST_ACCESS;
+        const url =  import.meta.env.REACT_APP_REQUEST_ACCESS;
         window.open(url,"_blank");
     }
 

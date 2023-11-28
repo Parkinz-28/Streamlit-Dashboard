@@ -24,7 +24,7 @@ import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { Info } from "@hitachivantara/uikit-react-icons";
 
-import { PRIVILEGES } from "core/constants";
+import { PRIVILEGES } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   subElementTitle: {

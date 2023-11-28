@@ -12,9 +12,9 @@ import {
   isSame,
   loopingOverRules
 } from "./store.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, modelKeys } from "core/constants";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, modelKeys } from "@core/constants";
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
-import { convertBindingValueToString } from "core/utilities/misc";
+import { convertBindingValueToString } from "@core/utilities/misc";
 
 const initialState = {
   shouldTriggerCalculation: false,

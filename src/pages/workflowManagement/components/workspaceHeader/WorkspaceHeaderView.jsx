@@ -13,14 +13,14 @@ import { useTranslation } from "react-i18next";
 
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
-import { ICONS } from "assets/icons/icons.js";
-import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, COMPUTING, ARCHIVED } from "core/constants.js";
-import PredefinedTemplatesPopup from "components/predefinedTemplates/PredefinedTemplates";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import { ICONS } from "@assets/icons/icons.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, COMPUTING, ARCHIVED } from "@core/constants.js";
+import PredefinedTemplatesPopup from "@components/predefinedTemplates/PredefinedTemplates";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ExportCanvas from './dialog/ExportCanvas';
-import SaveTemplatePopup from 'components/saveTemplates/SaveTemplatePopup';
+import SaveTemplatePopup from '@components/saveTemplates/SaveTemplatePopup';
 import { useDispatch, useSelector } from 'react-redux';
-import { setOutdatePopup, setOutdatedPopupStatus, setSavedWorkspace } from 'pages/workflowManagement/useWorkspaceManagementSlice';
+import { setOutdatePopup, setOutdatedPopupStatus, setSavedWorkspace } from '@pages/workflowManagement/useWorkspaceManagementSlice';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {

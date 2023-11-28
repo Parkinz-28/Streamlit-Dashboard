@@ -3,15 +3,15 @@ import { useDispatch, useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 
 import { checkEmptyval, getCurrentShare } from "./CurrentSharingUtils";
-import { ENERGYFACTOR } from "core/constants";
+import { ENERGYFACTOR } from "@core/constants";
 import {
   setInsertValueButtonDisable,
   updateArresterInputValue,
   updateCurrentSharingParams,
-} from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
-import { getToken } from "core/services/authService/authService";
-import useSnackBarService from "core/utilities/useSnackBarService";
+} from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
+import { getToken } from "@core/services/authService/authService";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useCurrentSharing = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();

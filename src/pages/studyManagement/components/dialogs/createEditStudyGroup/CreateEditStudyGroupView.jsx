@@ -15,9 +15,9 @@ import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import useCreateEditStudyGroup from "./useCreateEditStudyGroup";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
-import { CLOSE } from "core/constants";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { CLOSE } from "@core/constants";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   studyGroupDialog: {

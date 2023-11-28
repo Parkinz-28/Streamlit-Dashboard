@@ -16,9 +16,9 @@ import HitachiLogo from "./component/HitachiLogo";
 import ProjectNavigation from "./component/ProjectNavigation";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
-import { ERROR_CODE_NO_ACCESS } from "core/constants"
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import { ERROR_CODE_NO_ACCESS } from "@core/constants"
 import { useSelector } from "react-redux";
 
 const AppBarView = () => {

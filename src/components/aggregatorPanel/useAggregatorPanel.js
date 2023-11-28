@@ -7,23 +7,23 @@ import {
   PRELIMINARY,
   APPROVED,
   DRAFT_PUBLISH,
-} from "core/constants";
+} from "@core/constants";
 import {
   GET_AGGREGATOR_DATA,
   CHECK_DEVIATION,
-} from "core/services/dataService/workSpace/queries";
-import { PUBLISH_AGGREGATOR } from "core/services/dataService/workSpace/mutations";
-import { formatInputMetaData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { cleanInput } from "core/utilities/clearInput";
+} from "@core/services/dataService/workSpace/queries";
+import { PUBLISH_AGGREGATOR } from "@core/services/dataService/workSpace/mutations";
+import { formatInputMetaData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { cleanInput } from "@core/utilities/clearInput";
 import {
   saveDraftFunction,
   setSaveDraftAggregator,
   setIsPublished,
   setSelectedDropdownVersion
-} from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { integratorStatus } from "core/enums";
-import useSnackBarService from "core/utilities/useSnackBarService";
-import { setControlPanelDirty, updateTaskDetails, setAggregatorPanelDirty } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+} from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { integratorStatus } from "@core/enums";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { setControlPanelDirty, updateTaskDetails, setAggregatorPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useAggregatorPanel = (props) => {
   const { displaySuccessSnackBar } = useSnackBarService();

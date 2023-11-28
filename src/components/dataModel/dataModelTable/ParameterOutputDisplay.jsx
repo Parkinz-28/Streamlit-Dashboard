@@ -4,14 +4,14 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { MIN_CHAR_OUTPUT_LIMIT_DMT, OUTPUT, EMPTY_VAL } from "core/constants";
+import { MIN_CHAR_OUTPUT_LIMIT_DMT, OUTPUT, EMPTY_VAL } from "@core/constants";
 import React from "react";
 import { useSelector } from "react-redux";
 import EditTextModelPopUp from "./EditTextModelPopUp";
 import useStyles from "./styles";
 import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { useState } from "react";
-import { handleOutputValues } from "core/utilities/misc";
+import { handleOutputValues } from "@core/utilities/misc";
 import { useTranslation } from "react-i18next";
 
 function ParameterOutputDisplay(props) {

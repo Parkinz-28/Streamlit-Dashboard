@@ -1,4 +1,4 @@
-import { TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL } from "core/constants";
+import { TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL } from "@core/constants";
 
 export const isSourceNodeAvailable = (sourceNodeId, NodeObj) => {
   const result = NodeObj?.find((data) => {

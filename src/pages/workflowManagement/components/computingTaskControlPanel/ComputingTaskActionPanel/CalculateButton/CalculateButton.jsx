@@ -8,14 +8,14 @@ import { useTheme } from "@mui/styles";
 import { useDispatch, useSelector } from "react-redux";
 
 import useCalculateButton from "./useCalculateButton";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
-import { taskExecutionStatus } from "core/enums";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import { taskExecutionStatus } from "@core/enums";
 import {
   EXPORT_TO_CSV,
   DOWNLOAD_ASSETS,
   MMT_TASKID,
   AC_DC_ARRESTOR_GROUP_IDS,
-} from "core/constants";
+} from "@core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
 

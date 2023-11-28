@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import { Controller } from "react-hook-form";
 
 import usePublishDialog from "./usePublishDialog";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {

@@ -18,8 +18,8 @@ import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import { Controller } from "react-hook-form";
 import useDataBinding from "./useDataBinding";
-import { ICONS } from "assets/icons/icons";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { ICONS } from "@assets/icons/icons";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import {
   BIND_TASK,
   BIND_PARAM,
@@ -29,17 +29,16 @@ import {
   MAX_TASK_LENGTH,
   INPUT,
   FLOAT,
-} from "core/constants";
+} from "@core/constants";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import {
   integratorStatus,
   taskNodeTypes,
   taskExecutionStatus,
-} from "core/enums";
-import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
-import { RemoveValueUnitFromParameter } from "core/utilities/regex";
-import { replaceNulltoItalic } from "core/utilities/dataModelUtilities";
-import { sanitize } from "dompurify";
+} from "@core/enums";
+import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
+import { RemoveValueUnitFromParameter } from "@core/utilities/regex";
+import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -422,7 +421,7 @@ const DataBindingView = (props) => {
                 <HvTypography
                   className={classes.parameaterInputLabel}
                   dangerouslySetInnerHTML={{
-                    __html: sanitize(replaceNulltoItalic(label)),
+                    __html: replaceNulltoItalic(label),
                   }}
                 ></HvTypography>
               </div>
@@ -433,7 +432,7 @@ const DataBindingView = (props) => {
           <HvTypography
             className={classes.parameaterInputLabel}
             dangerouslySetInnerHTML={{
-              __html: sanitize(replaceNulltoItalic(label)),
+              __html: (replaceNulltoItalic(label)),
             }}
           ></HvTypography>
         </HvTooltip>
@@ -620,7 +619,7 @@ const DataBindingView = (props) => {
                         <div className={classes.sourceValue}>
                           <div
                             dangerouslySetInnerHTML={{
-                              __html: sanitize(formattedValue),
+                              __html: formattedValue,
                             }}
                             className={`${classes.valueBox}`}
                           ></div>
@@ -749,7 +748,7 @@ const DataBindingView = (props) => {
                         >
                           <div
                             dangerouslySetInnerHTML={{
-                              __html: sanitize(`${formattedTargetValue}`),
+                              __html: (`${formattedTargetValue}`),
                             }}
                             className={` ${
                               taskValue !== "" && paramValue !== ""

@@ -1,12 +1,12 @@
-import { AC_DC_ARRESTOR_GROUP_IDS, NODES, PROPS, currentSharingParamkeys } from "core/constants";
-import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
+import { AC_DC_ARRESTOR_GROUP_IDS, NODES, PROPS, currentSharingParamkeys } from "@core/constants";
+import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { useDispatch } from "react-redux";
-import { setCurrentSharingParams, setToggleTableArresterWindow, setSelectedRecord, setGenerateArresterData } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import { getToken } from "core/services/authService/authService";
-import { getArresterData } from "core/services/executionService/ArresterUtils";
-import useSnackBarService from "core/utilities/useSnackBarService";
+import { setCurrentSharingParams, setToggleTableArresterWindow, setSelectedRecord, setGenerateArresterData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { getToken } from "@core/services/authService/authService";
+import { getArresterData } from "@core/services/executionService/ArresterUtils";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useState } from "react";
 
 

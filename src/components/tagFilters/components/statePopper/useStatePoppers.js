@@ -1,4 +1,4 @@
-import { ACTIVE_LABEL } from 'core/constants';
+import { ACTIVE_LABEL } from '@core/constants';
 import { useState } from 'react';
 
 function useStatePoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, data, setApplyHandler, setFilterGroupOpen }) {

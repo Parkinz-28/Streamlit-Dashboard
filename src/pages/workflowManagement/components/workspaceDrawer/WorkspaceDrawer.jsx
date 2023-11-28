@@ -17,12 +17,12 @@ import {
   HvCheckBox,
 } from "@hitachivantara/uikit-react-core";
 
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
 import {
   AGGREGATOR,
   INTEGRATOR,
-} from "core/constants";
+} from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   headerStyle: {

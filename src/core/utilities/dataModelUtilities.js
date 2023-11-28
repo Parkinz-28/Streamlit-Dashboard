@@ -1,7 +1,7 @@
 import { SOURCE_NODE_UNDEFINED_MSG, TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, AGGREGATOR, modelKeys } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars } from './vectorValidation';
-import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from 'core/utilities/regex';
+import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
 
 export function createParameters(dataModel, output, taskName) {
 

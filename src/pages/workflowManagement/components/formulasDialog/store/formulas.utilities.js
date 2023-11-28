@@ -1,5 +1,5 @@
-import { validateVariableName } from "core/utilities/formulaDialogUtilitis";
-import { ALIAS_START, ALIAS_END, SIPL, LIPL, EMPTY_VALUE } from "core/constants";
+import { validateVariableName } from "@core/utilities/formulaDialogUtilitis";
+import { ALIAS_START, ALIAS_END, SIPL, LIPL, EMPTY_VALUE } from "@core/constants";
 
 export const handleAutoBinding = (state, action, suggestedName) => {
     const { Name, index } = action.payload;

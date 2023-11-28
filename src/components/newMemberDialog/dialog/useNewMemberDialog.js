@@ -6,12 +6,12 @@ import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
 
-import getActiveDirectoryUsers from "core/services/userService/userService.js";
-import { getToken } from "core/services/authService/authService";
-import { ADD_MEMBER } from "core/services/dataService/role/mutations";
-import { ERROR, SUCCESS, INVALID, VALID } from "core/constants";
-import { ADD_MEMBER_MIN_CHAR_COUNT } from "core/config";
-import { loginRequest } from "core/services/authService/authConfig.js";
+import getActiveDirectoryUsers from "@core/services/userService/userService.js";
+import { getToken } from "@core/services/authService/authService";
+import { ADD_MEMBER } from "@core/services/dataService/role/mutations";
+import { ERROR, SUCCESS, INVALID, VALID } from "@core/constants";
+import { ADD_MEMBER_MIN_CHAR_COUNT } from "@core/config";
+import { loginRequest } from "@core/services/authService/authConfig.js";
 
 const useNewMemberDialog = (props) => {
     const { instance, accounts } = useMsal();

@@ -7,26 +7,26 @@ import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import "reactflow/dist/style.css";
 
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 import WorkspaceDrawer from "../workspaceDrawer/WorkspaceDrawer";
 import useWSCanvas from "./useWSCanvas";
 import ComputingTaskControlPanelView from "../computingTaskControlPanel/ComputingTaskControlPanelView";
 import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ContextMenu from "../ContextMenu/ContextMenu";
 import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceIntegratorDrawer";
 import {
     EXPAND,
     AGGREGATOR,
     INTEGRATOR,
-} from "core/constants";
-import AggregatorPanelView from "components/aggregatorPanel/AggregatorPanelView";
+} from "@core/constants";
+import AggregatorPanelView from "@components/aggregatorPanel/AggregatorPanelView";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
-import { COMPONENT_NAME, GRIDSTAR_APP_INSIGHTS } from 'core/constants.js';
+import { COMPONENT_NAME, GRIDSTAR_APP_INSIGHTS } from '@core/constants.js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
-import { projectStatus } from "core/enums";
+import { projectStatus } from "@core/enums";
 import useStyles from "./styles";
-import OutdatedCanvasPopup from 'components/outdatedCanvasPopup/OutdatedCanvasPopup';
+import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
 
 const WSCanvas = (props) => {
     const ableLock = false;

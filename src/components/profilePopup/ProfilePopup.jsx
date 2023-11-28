@@ -8,8 +8,8 @@ import { useTheme } from "@mui/styles";
 import Paper from "@mui/material/Paper";
 
 import ProfilePic from "../profilePic/ProfilePic";
-import { ESCAPE, UNDEFINED } from "core/constants";
-import { AddSpace } from "core/utilities/regex";
+import { ESCAPE, UNDEFINED } from "@core/constants";
+import { AddSpace } from "@core/utilities/regex";
 
 const ProfilePopup = (props) => {
   const theme = useTheme();

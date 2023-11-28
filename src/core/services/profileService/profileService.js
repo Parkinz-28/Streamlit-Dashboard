@@ -2,7 +2,7 @@ import axios from "axios"
 
 
 const getProfilePhoto = (userId, token) => {
-    const url = process.env.REACT_APP_MICROSOFT_GRAPH_API;
+    const url = import.meta.env.REACT_APP_MICROSOFT_GRAPH_API;
     const instance = axios.create({
         baseURL: `${url}/${userId}/photo/$value`,
         responseType: 'blob',

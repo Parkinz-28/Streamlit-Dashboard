@@ -1,7 +1,7 @@
 import axios from "axios"
 
 const postDownloadAssetRequest = async (token, data) => {
-  const url = process.env.REACT_APP_UTILITY_SERVICE + "/ExecutionAsset/DownloadExecutionAssets";
+  const url = import.meta.env.REACT_APP_UTILITY_SERVICE + "/ExecutionAsset/DownloadExecutionAssets";
   const headers = {
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${token}`

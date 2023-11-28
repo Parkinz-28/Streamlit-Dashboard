@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { OUTDATED, CURRENT } from "core/constants";
-import { projectStatus } from "core/enums";
+import { OUTDATED, CURRENT } from "@core/constants";
+import { projectStatus } from "@core/enums";
 
 const initialState = {
   projectIconClick: false,

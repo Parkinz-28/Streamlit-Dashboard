@@ -12,7 +12,7 @@ import { Info } from "@hitachivantara/uikit-react-icons";
 
 import useProjectGridView from "./useProjects";
 import InfiniteScroll from "react-infinite-scroll-component";
-import { ACTIVE, ARCHIVED } from "core/constants";
+import { ACTIVE, ARCHIVED } from "@core/constants";
 
 function Projects({
   initialDisplay,

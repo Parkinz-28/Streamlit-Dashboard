@@ -6,7 +6,7 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 import {
   AC_DC_ARRESTOR_GROUP_IDS,
   AMPERSAND,
@@ -26,28 +26,27 @@ import {
   INTEGRATOR,
   INPUT,
   ARCHIVED
-} from "core/constants";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
-import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
+} from "@core/constants";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import useStyles from "./styles";
 import { DropRightXS } from "@hitachivantara/uikit-react-icons";
-import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   setControlPanelDirty,
   setAggregatorPanelDirty,
   updateControlPanelValues,
-} from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+} from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import DataBindingView from "../dataBinding/DataBindingView";
 import useParameterInputDisplay from "./useParameterInputDisplay";
 import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";
 import EditTextModelPopUp from "./EditTextModelPopUp";
-import { getParsedValues, replaceNulltoItalic } from "core/utilities/dataModelUtilities";
-import { sanitize } from 'dompurify';
-import { taskExecutionStatus, publishType } from "core/enums";
-import ArresterTable from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
+import { getParsedValues, replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
+import { taskExecutionStatus, publishType } from "@core/enums";
+import ArresterTable from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
 
 function ParameterInputDisplay(props) {
   const styling = useStyles();
@@ -316,7 +315,7 @@ function ParameterInputDisplay(props) {
                   title={
                     boundedPathValue(parameterDetails)?.toString()?.length >
                       MIN_CHAR_INPUT_LIMIT_DMT ? (
-                      <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{ __html: sanitize(replaceNulltoItalic(boundedPathValue(parameterDetails))) }} />
+                      <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(boundedPathValue(parameterDetails))) }} />
                     ) : (
                       ""
                     )

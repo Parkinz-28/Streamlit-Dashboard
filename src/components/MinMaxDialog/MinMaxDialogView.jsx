@@ -21,10 +21,10 @@ import {
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { makeStyles } from "@mui/styles";
 
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 import useMinMaxDialog from "./useMinMaxDialog";
-import { PARAMETER, COMPLEX, STRING } from "core/constants";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import { PARAMETER, COMPLEX, STRING } from "@core/constants";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   accordionContainer: {

@@ -10,10 +10,10 @@ import {
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
 
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import SLDAsymWithLabels from "./SLDAsymWithLabels";
 import SLDSymWithLabels from "./SLDSymWithLabels";
-import { MCPCREEPAGE_ASYMMETRICAL_TASKID, MCPCREEPAGE_SYMMETRICAL_TASKID} from "core/constants";
+import { MCPCREEPAGE_ASYMMETRICAL_TASKID, MCPCREEPAGE_SYMMETRICAL_TASKID} from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {

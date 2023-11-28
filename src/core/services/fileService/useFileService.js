@@ -27,7 +27,7 @@ const useFileService = () => {
   };
 
   const getSasUrl = async (token) => {
-    const url = process.env.REACT_APP_GET_AZUREFILESHARE_SAS_URL;
+    const url = import.meta.env.REACT_APP_GET_AZUREFILESHARE_SAS_URL;
     const instance = axios.create({
       baseURL: url,
       headers: { "Authorization": `Bearer ${token}` },

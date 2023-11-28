@@ -3,9 +3,9 @@ import { useLazyQuery } from "@apollo/client";
 import { useSelector } from 'react-redux';
 import { useTranslation } from "react-i18next";
 
-import { GET_ALL_STUDY_ROLE, GET_ROLES } from "core/services/dataService/role/queries";
-import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY, SUCCESS } from "core/constants";
-import useSnackBarService from "core/utilities/useSnackBarService";
+import { GET_ALL_STUDY_ROLE, GET_ROLES } from "@core/services/dataService/role/queries";
+import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY, SUCCESS } from "@core/constants";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 // Every function must have comments
 /**
  * <Function description>

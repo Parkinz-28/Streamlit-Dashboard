@@ -5,12 +5,12 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
 
-import { CREATE_STUDY, UPDATE_STUDY } from "core/services/dataService/studyManagement/mutations";
-import { INVALID, VALID, NAME_SCHEMA, SHORT_NAME_SCHEMA, DESCRIPTION } from "core/constants";
-import { GET_ALL_STUDY } from "core/services/dataService/studyManagement/queries";
-import { GET_ALL_STUDY_ROLE } from "core/services/dataService/role/queries";
-import { entityType } from "core/enums";
-import useSnackBarService from "core/utilities/useSnackBarService";
+import { CREATE_STUDY, UPDATE_STUDY } from "@core/services/dataService/studyManagement/mutations";
+import { INVALID, VALID, NAME_SCHEMA, SHORT_NAME_SCHEMA, DESCRIPTION } from "@core/constants";
+import { GET_ALL_STUDY } from "@core/services/dataService/studyManagement/queries";
+import { GET_ALL_STUDY_ROLE } from "@core/services/dataService/role/queries";
+import { entityType } from "@core/enums";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useCreateEditStudy = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();

@@ -8,7 +8,7 @@ import {
   FLIP,
   RIGHT_START,
   VIEWPORT,
-} from "core/constants";
+} from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   panel: {

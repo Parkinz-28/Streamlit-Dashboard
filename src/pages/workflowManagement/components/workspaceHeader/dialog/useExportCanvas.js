@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
-import { getToken } from "core/services/authService/authService";
-import { sasApiRequest } from "core/services/authService/authConfig";
-import { getExportCanvasToCSV } from "core/services/executionService/exportToCsvRequest";
-import { getTimeandDate } from "core/utilities/dateFormatUtilities";
+import { getToken } from "@core/services/authService/authService";
+import { sasApiRequest } from "@core/services/authService/authConfig";
+import { getExportCanvasToCSV } from "@core/services/executionService/exportToCsvRequest";
+import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
 import { useLazyQuery } from "@apollo/client";
-import { GETNODENAME } from "core/services/dataService/workSpace/queries";
+import { GETNODENAME } from "@core/services/dataService/workSpace/queries";
 import { useParams } from "react-router-dom";
-import { CONTENT_TYPE, DOWNLOAD_TEXT, HIDDEN_TEXT, UNINITIALISED } from "core/constants";
-import { REPLACEBACKSLASH } from "core/utilities/regex";
+import { CONTENT_TYPE, DOWNLOAD_TEXT, HIDDEN_TEXT, UNINITIALISED } from "@core/constants";
+import { REPLACEBACKSLASH } from "@core/utilities/regex";
 
 const useExportCanvas = (props) => {
     const [isLoading, setIsLoading] = useState(false);

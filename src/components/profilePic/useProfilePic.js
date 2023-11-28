@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useMsal } from "@azure/msal-react";
 
-import getProfilePhoto from "core/services/profileService/profileService.js"
-import { getToken } from "core/services/authService/authService";
-import { loginRequest } from "core/services/authService/authConfig.js";
+import getProfilePhoto from "@core/services/profileService/profileService.js"
+import { getToken } from "@core/services/authService/authService";
+import { loginRequest } from "@core/services/authService/authConfig.js";
 
 const useProfilePic = (props) => {
     const { instance, accounts } = useMsal();

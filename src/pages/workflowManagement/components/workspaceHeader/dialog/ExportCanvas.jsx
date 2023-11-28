@@ -17,7 +17,7 @@ import { DocExcel } from "@hitachivantara/uikit-react-icons";
 import Divider from "@mui/material/Divider";
 
 import useExportCanvas from "./useExportCanvas";
-import { UNINITIALISED } from "core/constants";
+import { UNINITIALISED } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   typographyContainer: {

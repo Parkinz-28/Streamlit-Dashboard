@@ -5,8 +5,8 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
 import { useQuery } from "@apollo/client";
 
-import { INVALID, VALID, CLOSE, MAX_DESCRIPTION_LIMIT } from "core/constants";
-import { GET_ALL_PROPERTIES } from "core/services/dataService/studyManagement/queries";
+import { INVALID, VALID, CLOSE, MAX_DESCRIPTION_LIMIT } from "@core/constants";
+import { GET_ALL_PROPERTIES } from "@core/services/dataService/studyManagement/queries";
 
 const useDataModelParameters = (props) => {
     const [openConfirmationDialog, setConfirmationDialog] = useState(false);

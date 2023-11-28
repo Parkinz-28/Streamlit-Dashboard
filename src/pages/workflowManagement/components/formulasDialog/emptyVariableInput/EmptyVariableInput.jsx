@@ -3,9 +3,9 @@ import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import { makeStyles, useTheme } from "@mui/styles";
-import { taskExecutionStatus } from "core/enums";
+import { taskExecutionStatus } from "@core/enums";
 
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 
 const EmptyVariableInput = (props) => {
   const theme = useTheme();

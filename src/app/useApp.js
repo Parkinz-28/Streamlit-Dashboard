@@ -5,11 +5,11 @@ import { EventType } from "@azure/msal-browser";
 import { useNavigate } from "react-router-dom";
 import { useLazyQuery, useMutation } from "@apollo/client";
 
-import { GET_USER_ROLE_PRIVILEGES } from "core/services/dataService/role/queries";
-import { ASSIGN_MEMBER } from "core/services/dataService/role/mutations";
+import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
+import { ASSIGN_MEMBER } from "@core/services/dataService/role/mutations";
 import { setPrivileges } from "./appSlice";
-import ROUTECONTANT from "core/routeConstants.js";
-import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS } from "core/constants";
+import ROUTECONTANT from "@core/routeConstants.js";
+import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS } from "@core/constants";
 
 /**
  * <Function description>

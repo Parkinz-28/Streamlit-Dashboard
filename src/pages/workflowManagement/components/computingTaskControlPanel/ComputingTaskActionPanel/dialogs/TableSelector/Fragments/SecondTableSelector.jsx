@@ -27,11 +27,11 @@ import {
 import {
   setIsDirtyArresterTable,
   updateSelectedArresterTableRecord,
-} from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+} from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useArresterTable from "../useArresterTable";
-import { ICONS } from "assets/icons/icons";
-import { ENERGYFACTOR } from "core/constants";
-import { ORIGINAL, CELL, ENERGYCOL, AC_DC_ARRESTOR_GROUP_IDS, AC_ARRESTER_PARAMS, DC_ARRESTER_PARAMS } from "core/constants.js"; 
+import { ICONS } from "@assets/icons/icons";
+import { ENERGYFACTOR } from "@core/constants";
+import { ORIGINAL, CELL, ENERGYCOL, AC_DC_ARRESTOR_GROUP_IDS, AC_ARRESTER_PARAMS, DC_ARRESTER_PARAMS } from "@core/constants.js"; 
 
 const useStyles = makeStyles((theme) => ({
   firstLayout: {

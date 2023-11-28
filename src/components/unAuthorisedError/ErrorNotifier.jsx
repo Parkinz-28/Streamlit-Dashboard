@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ERROR, SNACKBAR_AUTO_HIDE_DURATION } from "core/constants";
+import { ERROR, SNACKBAR_AUTO_HIDE_DURATION } from "@core/constants";
 import SnackBarView from "../snackBar/SnackBarView";
 import useErrorNotifier from "./useErrorNotifier";
 

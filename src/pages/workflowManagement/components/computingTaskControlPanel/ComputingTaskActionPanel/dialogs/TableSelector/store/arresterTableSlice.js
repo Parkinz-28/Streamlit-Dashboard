@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { ERRORS, modelKeys, STRING } from "core/constants";
-import { taskExecutionStatus } from "core/enums";
-import { loopingOverRules } from "pages/workflowManagement/components/workspaceCanvas/store/store.utils";
+import { ERRORS, modelKeys, STRING } from "@core/constants";
+import { taskExecutionStatus } from "@core/enums";
+import { loopingOverRules } from "@pages/workflowManagement/components/workspaceCanvas/store/store.utils";
 
 const initialState = {
   controlPanelData: null,

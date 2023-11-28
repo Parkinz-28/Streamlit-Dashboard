@@ -4,7 +4,7 @@ import { HvButton } from "@hitachivantara/uikit-react-core";
 import { Save } from "@hitachivantara/uikit-react-icons";
 
 import useSaveDraft from "./useSaveDraft";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
 const SaveDraftView = (props) => {
   const { t } = useTranslation();

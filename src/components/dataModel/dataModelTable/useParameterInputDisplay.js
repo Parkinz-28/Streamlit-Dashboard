@@ -13,26 +13,26 @@ import {
   FLOAT,
   MMT_TASKID,
   OBJECT,
-} from "core/constants";
-import { currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "core/utilities/dataModelUtilities";
-import useSnackBarService from "core/utilities/useSnackBarService";
-import { setData, setToggleTableArresterWindow } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+} from "@core/constants";
+import { currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "@core/utilities/dataModelUtilities";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { setData, setToggleTableArresterWindow } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   removeBindingValueInControlPanel,
   updatedBindingValueInControlPanel,
   setAggregatorPanelDirty,
   updateNavigationNodeDetails,
   setSelectedNodeDetails
-} from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+} from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { useMsal } from "@azure/msal-react";
-import { setIsAggregatorPanelOpen } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { checkForStringInArray, convert2DArrayToString, convertBindingValueToString } from "core/utilities/misc";
-import useGenerateArresterData from "core/utilities/arresterTableUtilities";
+import { setIsAggregatorPanelOpen } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { checkForStringInArray, convert2DArrayToString, convertBindingValueToString } from "@core/utilities/misc";
+import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
 
 const useParameterInputDisplay = (props) => {
   const [searchParams, setSearchParams] = useSearchParams();

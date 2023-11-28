@@ -26,8 +26,8 @@ import {
   STATE,
   DATE,
   DROPDOWN_MENU,
-} from "core/constants";
-import { SHOW_TAGS } from "core/config";
+} from "@core/constants";
+import { SHOW_TAGS } from "@core/config";
 
 function TagFilters(props) {
   const {

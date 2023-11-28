@@ -1,6 +1,6 @@
 
 import { createSlice } from "@reduxjs/toolkit";
-import { SUCCESS } from "core/constants";
+import { SUCCESS } from "@core/constants";
 const initialState = {
   message : '',
   variant: SUCCESS

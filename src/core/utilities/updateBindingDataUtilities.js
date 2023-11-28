@@ -1,5 +1,5 @@
-import { IS_ERROR_MESSAGE, EMPTY_VAL, TARGETUNITVALUE } from "core/constants";
-import { evaluate } from 'core/utilities/misc';
+import { IS_ERROR_MESSAGE, EMPTY_VAL, TARGETUNITVALUE } from "@core/constants";
+import { evaluate } from '@core/utilities/misc';
 
 
 const compareAndMeregeObjects = (obj1, obj2, isUpdateDropdown, keyObj) => {

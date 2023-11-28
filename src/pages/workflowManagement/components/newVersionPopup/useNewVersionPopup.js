@@ -1,9 +1,9 @@
 import { useSelector, useDispatch } from 'react-redux';
 import { useMutation } from "@apollo/client";
 
-import { CREATE_NEW_VERSION } from "core/services/dataService/workSpace/mutations";
+import { CREATE_NEW_VERSION } from "@core/services/dataService/workSpace/mutations";
 import { setShowVersionPopup, setVersionClose } from "../../useWorkspaceManagementSlice"
-import { cancelTemplate, createBasedWorkspace, displayTemplates } from 'components/predefinedTemplates/store/predefinedTemplatesSlice';
+import { cancelTemplate, createBasedWorkspace, displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { useSearchParams } from 'react-router-dom';
 
 const useNewVersionPopup = (props) => {

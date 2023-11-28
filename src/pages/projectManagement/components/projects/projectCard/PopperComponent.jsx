@@ -10,7 +10,7 @@ import { OtherStep } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import Popper from "@mui/material/Popper";
 
-import { INFO } from "core/constants";
+import { INFO } from "@core/constants";
 
 function PopperComponent(props) {
   const anchorE1 = Boolean(props.anchorEl);

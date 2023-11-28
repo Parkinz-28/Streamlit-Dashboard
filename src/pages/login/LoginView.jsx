@@ -9,7 +9,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { LogIn } from "@hitachivantara/uikit-react-icons";
 
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 import useLogin from "./useLogin";
 
 const useStyles = makeStyles((theme) => ({

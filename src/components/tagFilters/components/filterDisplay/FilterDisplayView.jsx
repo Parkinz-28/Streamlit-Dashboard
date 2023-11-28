@@ -15,7 +15,7 @@ import {
   PROJECT_STATES,
   PROJECT_DATE,
   PROJECT_TAGS,
-} from "core/constants";
+} from "@core/constants";
 
 import useFilterDisplay from "./useFilterDisplay";
 import { v4 as uuidv4 } from 'uuid';

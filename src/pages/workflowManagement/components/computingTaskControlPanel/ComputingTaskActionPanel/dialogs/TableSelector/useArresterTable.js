@@ -21,26 +21,26 @@ import {
   setBoundedValues,
   updateTempDataBinding,
   removeBindingValueInTempData,
-} from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import { getArresterData } from "core/services/executionService/ArresterUtils";
-import { getToken } from "core/services/authService/authService";
-import { pythonUtilityApiRequest } from "core/services/authService/authConfig";
-import { getValidationRuleErrors } from "core/utilities/dataModelUtilities";
-import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, SYMMETRICAL, ASYMMETRICAL} from "core/constants.js";
+} from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { getArresterData } from "@core/services/executionService/ArresterUtils";
+import { getToken } from "@core/services/authService/authService";
+import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
+import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
+import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, SYMMETRICAL, ASYMMETRICAL} from "@core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
   processObjectToArray,
-} from "core/utilities/arresterTableUtilities";
-import { setControlPanelStatus } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { getAliasesData } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+} from "@core/utilities/arresterTableUtilities";
+import { setControlPanelStatus } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { resolveAlias, 
-  isSourceNodeAvailable, resolveAliases } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { taskExecutionStatus } from "core/enums";
-import { deleteAlieseJsonData} from "core/utilities/updateBindingDataUtilities";
-import useSnackBarService from "core/utilities/useSnackBarService";
-import { setControlPanelDirty } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
-import { updateArresterTableData } from 'pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice';
+  isSourceNodeAvailable, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { taskExecutionStatus } from "@core/enums";
+import { deleteAlieseJsonData} from "@core/utilities/updateBindingDataUtilities";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { setControlPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateArresterTableData } from '@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice';
 import { useTranslation } from "react-i18next";
 
 const useArresterTable = (props) => {

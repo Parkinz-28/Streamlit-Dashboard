@@ -10,7 +10,7 @@ import {
 import { useTranslation } from "react-i18next";
 
 import useNewVersionPopup from "./useNewVersionPopup";
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
   emptyVersionBtnStyle: {

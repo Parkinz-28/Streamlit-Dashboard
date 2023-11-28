@@ -4,9 +4,9 @@ import { HvLoading } from "@hitachivantara/uikit-react-core";
 
 import useWorkspaceManagement from "./useWorkspaceManagement";
 import { WorkSpaceCanvas } from "./components";
-import { projectStatus } from "core/enums";
+import { projectStatus } from "@core/enums";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
-import { GRIDSTAR_APP_INSIGHTS } from 'core/constants.js';
+import { GRIDSTAR_APP_INSIGHTS } from '@core/constants.js';
 const useStyles = makeStyles((theme) => ({
   mainWrapper: {
     height: "calc(100vh - 50px)",

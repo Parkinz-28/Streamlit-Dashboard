@@ -2,15 +2,15 @@ import { useTranslation } from "react-i18next";
 import { useMutation } from "@apollo/client";
 import { useSelector, useDispatch } from "react-redux";
 
-import { CREATE_NEW_STUDY_VERSION } from "core/services/dataService/workSpace/mutations";
+import { CREATE_NEW_STUDY_VERSION } from "@core/services/dataService/workSpace/mutations";
 import {
   setShowVersionPopup,
   setOverideFlag,
   setMajorVersion,
   setSelectedDropdownVersion
-} from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { OVERRIDE } from "core/constants";
-import useSnackBarService from "core/utilities/useSnackBarService";
+} from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { OVERRIDE } from "@core/constants";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useParams } from "react-router-dom";
 
 const useNewDataAvaialbleDialog = (props) => {

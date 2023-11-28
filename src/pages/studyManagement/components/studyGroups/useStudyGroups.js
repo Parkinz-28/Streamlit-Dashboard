@@ -3,12 +3,12 @@ import { useLazyQuery } from "@apollo/client";
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
-import { COMPUTING } from "core/constants";
-import { taskStatusEnum } from "core/enums";
-import { GET_STUDY_GROUPS_RESOURCES, GET_COMPUTING_TASK } from "core/services/dataService/studyManagement/queries";
-import { PRIVILEGES } from "core/constants";
-import { checkStudyPrivileges } from "core/utilities/privileges";
-import useSnackBarService from "core/utilities/useSnackBarService";
+import { COMPUTING } from "@core/constants";
+import { taskStatusEnum } from "@core/enums";
+import { GET_STUDY_GROUPS_RESOURCES, GET_COMPUTING_TASK } from "@core/services/dataService/studyManagement/queries";
+import { PRIVILEGES } from "@core/constants";
+import { checkStudyPrivileges } from "@core/utilities/privileges";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 // Every function must have comments
 /**
  * <Function description>

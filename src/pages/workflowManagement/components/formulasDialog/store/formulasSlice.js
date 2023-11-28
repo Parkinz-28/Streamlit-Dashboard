@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { ALIAS_END, ALIAS_START, LIPL, SIPL, SIPLANDLIPLINITIALSTATE } from "core/constants";
+import { ALIAS_END, ALIAS_START, LIPL, SIPL, SIPLANDLIPLINITIALSTATE } from "@core/constants";
 import { handleAutoBinding, validateAllVariables } from './formulas.utilities';
 
 const defaultExpressions = {

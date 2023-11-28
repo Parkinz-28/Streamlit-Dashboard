@@ -9,10 +9,10 @@ import {
   INVALID, VALID, NAME_SCHEMA, DESCRIPTION, STATE_SCHEMA,
   INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA,
   MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, SUCCESS,
-} from "core/constants";
-import { GET_COMPUTING_STATE, GET_DATA_MODEL } from "core/services/dataService/studyManagement/tasks/queries";
-import { taskStatusEnum } from "core/enums";
-import { CLOSE } from "core/constants";
+} from "@core/constants";
+import { GET_COMPUTING_STATE, GET_DATA_MODEL } from "@core/services/dataService/studyManagement/tasks/queries";
+import { taskStatusEnum } from "@core/enums";
+import { CLOSE } from "@core/constants";
 
 const useDataModel = (props) => {
   const [listOfTags, setListOfTags] = useState([]);

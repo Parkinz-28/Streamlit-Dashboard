@@ -7,20 +7,20 @@ import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import "reactflow/dist/style.css";
 
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 import WorkspaceDrawer from "../workspaceDrawer/WorkspaceDrawer";
 import useWorkspaceCanvas from "./useWorkspaceCanvas";
 import ComputingTaskControlPanelView from "../computingTaskControlPanel/ComputingTaskControlPanelView";
 import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ContextMenu from "../ContextMenu/ContextMenu";
 import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceIntegratorDrawer";
 import {
   EXPAND,
   AGGREGATOR,
   INTEGRATOR,
-} from "core/constants";
-import AggregatorPanelView from "components/aggregatorPanel/AggregatorPanelView";
+} from "@core/constants";
+import AggregatorPanelView from "@components/aggregatorPanel/AggregatorPanelView";
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {

@@ -22,9 +22,9 @@ import {
 import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
 
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 import { Info } from "@hitachivantara/uikit-react-icons";
-import { GETTEMPLATE } from "core/services/dataService/workSpace/queries";
+import { GETTEMPLATE } from "@core/services/dataService/workSpace/queries";
 import {
   createBlankWorkspace,
   loadPredefinedTemplates,

@@ -16,7 +16,7 @@ import {
   MAX_KEYWORD,
   MIN_KEYWORD,
   SQRT_KEYWORD,
-} from "core/constants";
+} from "@core/constants";
 import {
   expressionSpecialCharacterRegex,
   expressionSplitRegex,

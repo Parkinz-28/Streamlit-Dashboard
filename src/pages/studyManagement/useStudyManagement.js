@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { useTranslation } from 'react-i18next';
 
-import { GET_ALL_STUDY } from "core/services/dataService/studyManagement/queries";
-import useSnackBarService from "core/utilities/useSnackBarService";
+import { GET_ALL_STUDY } from "@core/services/dataService/studyManagement/queries";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useStudyManagement = () => {
 	const { displaySuccessSnackBar } = useSnackBarService();

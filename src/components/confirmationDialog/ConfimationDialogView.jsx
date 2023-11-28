@@ -11,8 +11,8 @@ import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
 
 import useConfirmationDialog from "./useConfirmationDialog";
-import { ON_CANCEL_CONFIMATION_MESSAGE, CONFIRMATION } from 'core/constants';
-import { ICONS } from 'assets/icons/icons';
+import { ON_CANCEL_CONFIMATION_MESSAGE, CONFIRMATION } from '@core/constants';
+import { ICONS } from '@assets/icons/icons';
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle:{

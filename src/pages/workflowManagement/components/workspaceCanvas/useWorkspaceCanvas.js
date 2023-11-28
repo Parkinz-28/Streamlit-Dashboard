@@ -9,8 +9,8 @@ import { useTheme } from "@mui/styles";
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
 import AggIntNodes from "../workspaceNodes/AggIntNodes/AggIntNodes";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
-import { taskNodeTypes, taskExecutionStatus } from "core/enums";
-import { UPDATE_WORKSPACE } from "core/services/dataService/workSpace/mutations";
+import { taskNodeTypes, taskExecutionStatus } from "@core/enums";
+import { UPDATE_WORKSPACE } from "@core/services/dataService/workSpace/mutations";
 import {
   COPIEDNOTSAVED,
   ESCAPE,
@@ -33,7 +33,7 @@ import {
   EDGES_ARRAY_AFTER_EDIT,
   SAVE_EDGES_ARRAY,
   DRAG_DROP,
-} from "core/constants";
+} from "@core/constants";
 import {
   checkCopiedNodeStatus,
   setControlPanelStatus,
@@ -56,15 +56,15 @@ import {
   saveEdgesInStorage,
   getEdgesFromStorage,
   setCopiedNodeCurrentStatus,
-} from "pages/workflowManagement/useWorkspaceManagementSlice";
+} from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import ROUTECONTANT from "core/routeConstants";
-import { STAGE, STUDY } from "core/constants";
+import ROUTECONTANT from "@core/routeConstants";
+import { STAGE, STUDY } from "@core/constants";
 import CustomEdge from "../workspaceEdges/customEdge";
-import { NumberRegex } from "core/utilities/regex";
-import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
-import useSnackBarService from "core/utilities/useSnackBarService";
+import { NumberRegex } from "@core/utilities/regex";
+import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setSelectedNodeDetails } from "./store/workspaceSlice";
 
 const nodeTypes = {

@@ -3,11 +3,11 @@ import { useMutation } from "@apollo/client";
 import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from 'react-redux';
 
-import { saveDraftFunction, getInitialEdges, setControlPanelStatus, setWorkspaceUpdatedAt, setonClickSaveDraftButton } from "pages/workflowManagement/useWorkspaceManagementSlice";
-import { cleanInput } from "core/utilities/clearInput";
-import { SAVE_DRAFT_DATA } from "core/services/dataService/workSpace/mutations";
-import useSnackBarService from "core/utilities/useSnackBarService";
-import { checkErrorOnSaveDraft, setControlPanelDirty } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { saveDraftFunction, getInitialEdges, setControlPanelStatus, setWorkspaceUpdatedAt, setonClickSaveDraftButton } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { cleanInput } from "@core/utilities/clearInput";
+import { SAVE_DRAFT_DATA } from "@core/services/dataService/workSpace/mutations";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { checkErrorOnSaveDraft, setControlPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useSaveDraft = (props) => {
   const { saveButtonStatus, isDirty, setIsDirty, handleSaveDraftResponse, outputToggle, setOutputToggle, handleSaveClick } = props;

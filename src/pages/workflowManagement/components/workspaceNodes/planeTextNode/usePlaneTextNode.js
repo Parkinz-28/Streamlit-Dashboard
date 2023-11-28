@@ -1,6 +1,6 @@
 import  { useRef, useState, useEffect } from "react";
 
-import { ENTER, ESCAPE } from "core/constants";
+import { ENTER, ESCAPE } from "@core/constants";
 
 
 const usePlaneTextNode = (props) => {

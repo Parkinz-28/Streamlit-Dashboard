@@ -24,8 +24,8 @@ import {
   NODE_TEXT,
   NODE_TASK,
   PAN,
-} from "core/constants";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+} from "@core/constants";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   dropdown: {

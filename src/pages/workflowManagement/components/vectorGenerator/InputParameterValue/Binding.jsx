@@ -7,14 +7,13 @@ import {
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 
-import { AMPERSAND, FLOAT } from "core/constants";
-import { ICONS } from "assets/icons/icons";
-import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
+import { AMPERSAND, FLOAT } from "@core/constants";
+import { ICONS } from "@assets/icons/icons";
+import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import useBinding from "./useBinding";
-import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
-import {replaceNulltoItalic} from "core/utilities/dataModelUtilities";
-import { sanitize } from 'dompurify';
+import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import {replaceNulltoItalic} from "@core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({
   bindingStyle: {
@@ -81,7 +80,7 @@ const Binding = (props) => {
         <HvTooltip
           className={`${classes.bindingStyle} `}
           title={
-            <HvTypography dangerouslySetInnerHTML={{__html: sanitize(replaceNulltoItalic(boundedVectorValue(parameterValue)))}}/>
+            <HvTypography dangerouslySetInnerHTML={{__html: (replaceNulltoItalic(boundedVectorValue(parameterValue)))}}/>
           }
         >
           <HvTypography

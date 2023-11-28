@@ -9,7 +9,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Add } from "@hitachivantara/uikit-react-icons";
 
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 
 const useStyles = makeStyles((theme) => ({
   textWidth: { width: "85px" },

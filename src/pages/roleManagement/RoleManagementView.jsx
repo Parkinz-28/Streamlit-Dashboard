@@ -15,10 +15,10 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { People, Add } from "@hitachivantara/uikit-react-icons";
 
-import UserListView from "components/userDetailsListView/UserListView";
+import UserListView from "@components/userDetailsListView/UserListView";
 import useRoleManagement from "./useRoleManagement";
-import { PRIVILEGES } from "core/constants";
-import NewMemberDialog from "components/newMemberDialog/dialog/NewMemberDialog";
+import { PRIVILEGES } from "@core/constants";
+import NewMemberDialog from "@components/newMemberDialog/dialog/NewMemberDialog";
 
 function RoleManagementView(props) {
   const {

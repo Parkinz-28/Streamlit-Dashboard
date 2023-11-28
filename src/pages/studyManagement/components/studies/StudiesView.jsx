@@ -14,15 +14,15 @@ import {
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
 
-import ShortNameIconView from "components/shortNameIcon/ShortNameIconView";
+import ShortNameIconView from "@components/shortNameIcon/ShortNameIconView";
 import PlusIcon from "../../components/PlusIcon";
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 import useStudies from "./useStudies";
 import CreateEditStudyGroupView from "../dialogs/createEditStudyGroup/CreateEditStudyGroupView";
 import StudyGroupsView from "../studyGroups/StudyGroupsView";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import StudyMembersView from "../dialogs/studyMembers/StudyMembersView";
-import { PRIVILEGES } from "core/constants";
+import { PRIVILEGES } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   panelCss: {

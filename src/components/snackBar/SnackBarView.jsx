@@ -1,7 +1,7 @@
 import React,{useEffect} from 'react';
 import { useSelector, useDispatch } from "react-redux";
 import { useHvSnackbar } from "@hitachivantara/uikit-react-core";
-import { resetMessage } from "components/snackBar/store/snackBarSlice";
+import { resetMessage } from "@components/snackBar/store/snackBarSlice";
 
 const SnackBarView = (props) => {
   const dispatch = useDispatch();

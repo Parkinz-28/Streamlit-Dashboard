@@ -9,7 +9,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Add, DropDownXS } from "@hitachivantara/uikit-react-icons";
 
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
   textWidth: { width: "61px", color: theme.hv.palette.atmosphere.atmo1 },

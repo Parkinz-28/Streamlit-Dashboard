@@ -9,20 +9,20 @@ import {
   PIN_PROJECTS,
   UNPIN_PROJECT,
   UPDATE_PROJECT_STATUS,
-} from "core/services/dataService/projects/mutations";
-import { EDIT_PROJECT, MEMBER, DUPLICATE_PROJECT, ACTIVE } from "core/constants";
-import { ARCHIVED, ARCHIVE, UNARCHIVE } from "core/constants";
-import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "core/config";
+} from "@core/services/dataService/projects/mutations";
+import { EDIT_PROJECT, MEMBER, DUPLICATE_PROJECT, ACTIVE } from "@core/constants";
+import { ARCHIVED, ARCHIVE, UNARCHIVE } from "@core/constants";
+import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "@core/config";
 import {
   GET_ALL_PROJECTS,
   GET_PINNED_PROJECTS,
   GET_PROJECT_DETAILS,
   SEARCH_PROJECTS
-} from "core/services/dataService/projects/queries";
-import ROUTECONTANT from "core/routeConstants";
-import { getSelectedGroup } from "core/utilities/misc";
-import useSnackBarService from "core/utilities/useSnackBarService";
-import { loadProjectDetails } from 'pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice';
+} from "@core/services/dataService/projects/queries";
+import ROUTECONTANT from "@core/routeConstants";
+import { getSelectedGroup } from "@core/utilities/misc";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { loadProjectDetails } from '@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice';
 
 const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**

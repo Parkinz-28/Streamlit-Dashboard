@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import useComputingTaskControlPanel from "./useComputingTaskControlPanel";
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 import {
   HvTypography,
   HvButton,
@@ -34,18 +34,18 @@ import {
   SIPL,
   LIPL,
   AGGREGATOR
-} from "core/constants";
-import { taskExecutionStatus } from "core/enums";
-import { MinMaxDialogView } from "components";
+} from "@core/constants";
+import { taskExecutionStatus } from "@core/enums";
+import { MinMaxDialogView } from "@components";
 import SaveDraftView from "./ComputingTaskActionPanel/SaveDraft/SaveDraftView";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ArresterTable from "./ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
 import VectorGeneratorView from "../vectorGenerator/VectorGeneratorView";
-import DataModelTable from "components/dataModel/DataModelTable";
+import DataModelTable from "@components/dataModel/DataModelTable";
 import FormulasDialog from "../formulasDialog/FormulasDialog";
 import CreepageVoltageView from "./ComputingTaskActionPanel/dialogs/CreepageVoltage/CreepageVoltageView";
-import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
-import OutputDataModelTable from "components/dataModel/OutputDataModelTable";
+import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
+import OutputDataModelTable from "@components/dataModel/OutputDataModelTable";
 import { updateToggleView } from "../workspaceCanvas/store/workspaceSlice";
 
 function ComputingTaskControlPanelView(props) {

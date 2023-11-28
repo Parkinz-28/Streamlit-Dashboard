@@ -1,6 +1,6 @@
 import { convertVectorToArray } from "./misc";
 import { ALIAS_START, FLOAT, COMPLEX, OBJECT, STRING, VALUE, modelKeys, EMPTY_VAL } from "../constants";
-import { resolveAlias } from "pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 // clean the Input json data before save draft
 export const cleanInput = (obj, isVectorConversionRequired = false, inputMetaDataAliases) => {

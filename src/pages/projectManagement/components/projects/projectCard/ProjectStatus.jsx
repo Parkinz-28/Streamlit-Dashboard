@@ -8,9 +8,9 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Pause, Archives } from "@hitachivantara/uikit-react-icons";
 
-import StateIconView from "components/StateIcon/StateIconView";
-import { ICONS } from "assets/icons/icons";
-import { projectStatus } from "core/enums";
+import StateIconView from "@components/StateIcon/StateIconView";
+import { ICONS } from "@assets/icons/icons";
+import { projectStatus } from "@core/enums";
 
 function ProjectStatus(props) {
   const { t } = useTranslation();

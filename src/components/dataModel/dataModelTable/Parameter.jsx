@@ -7,9 +7,9 @@ import {
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Caution } from "@hitachivantara/uikit-react-icons";
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 import useStyles from "./styles";
-import { updateControlPanelValues } from "pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateControlPanelValues } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import {
   AC_DC_ARRESTOR_GROUP_IDS,
   AGGREGATOR,
@@ -22,15 +22,15 @@ import {
   OBJECT,
   MAX_CHAR_CTRL_PANAL_INPUT,
   ARCHIVED
-} from "core/constants";
+} from "@core/constants";
 import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { orderSelectedObject } from "core/utilities/arresterTableUtilities";
+import { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
 import ParameterInputDisplay from "./ParameterInputDisplay";
 import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
-import { taskExecutionStatus, publishType } from "core/enums";
-import { getParsedValues } from "core/utilities/dataModelUtilities";
+import { taskExecutionStatus, publishType } from "@core/enums";
+import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import ArresterTextboxDisplay from "./ArresterTextboxDisplay";
 
 function Parameter(props) {

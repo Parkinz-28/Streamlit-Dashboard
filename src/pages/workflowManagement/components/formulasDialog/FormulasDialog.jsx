@@ -18,12 +18,12 @@ import { useTranslation } from "react-i18next";
 import { makeStyles, useTheme } from "@mui/styles";
 import { Close, Add, Fail } from "@hitachivantara/uikit-react-icons";
 
-import { ICONS } from "assets/icons/icons";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
+import { ICONS } from "@assets/icons/icons";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import useFormulasDialog from "./useFormulasDialog";
 import EmptyVariableInput from "./emptyVariableInput/EmptyVariableInput";
-import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
-import { taskExecutionStatus } from "core/enums";
+import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
+import { taskExecutionStatus } from "@core/enums";
 import {
   LIPL,
   SIPL,
@@ -31,16 +31,15 @@ import {
   FORMULA_VALUE_TOOLTIP,
   EMPTY_VAL,
   EMPTY_VALUE
-} from "core/constants";
-import { AMPERSAND, CUSTOM, PIPE, COMMA } from "core/constants";
+} from "@core/constants";
+import { AMPERSAND, CUSTOM, PIPE, COMMA } from "@core/constants";
 import { resolveAlias } from "../vectorGenerator/vectorGeneratorUtil";
-import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import {
   replaceNulltoItalic,
   getParsedValues,
-} from "core/utilities/dataModelUtilities";
-import { sanitize } from "dompurify";
+} from "@core/utilities/dataModelUtilities";
 
 const FormulasDialog = (props) => {
   const theme = useTheme();
@@ -399,7 +398,7 @@ const FormulasDialog = (props) => {
                     title={
                       <HvTypography
                         dangerouslySetInnerHTML={{
-                          __html: sanitize(
+                          __html: (
                             replaceNulltoItalic(resolveBoundedPath(e.value))
                           ),
                         }}

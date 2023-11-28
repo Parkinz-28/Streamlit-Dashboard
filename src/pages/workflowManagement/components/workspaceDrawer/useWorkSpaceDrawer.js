@@ -1,8 +1,8 @@
 import { useState,useEffect } from "react";
 import { useSelector } from 'react-redux';
 import { useQuery } from "@apollo/client";
-import { ISEXPAND } from "core/constants";
-import { GET_RESOURCE_BY_STUDYID } from "core/services/dataService/workSpace/queries";
+import { ISEXPAND } from "@core/constants";
+import { GET_RESOURCE_BY_STUDYID } from "@core/services/dataService/workSpace/queries";
 
 const useWorkSpaceDrawer = (props) => {
   const [tooltipVisibility, setTooltipVisibility] = useState(true);

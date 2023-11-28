@@ -13,11 +13,11 @@ import {
 import { Filters, Add } from "@hitachivantara/uikit-react-icons";
 
 import useProjectManagement from "./useProjectManagement";
-import { ACTIVE, ARCHIVED, PRIVILEGES } from "core/constants";
-import TagFilters from "components/tagFilters/Filters";
+import { ACTIVE, ARCHIVED, PRIVILEGES } from "@core/constants";
+import TagFilters from "@components/tagFilters/Filters";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects";
-import { ICONS } from "assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 
 function ProjectManagementView(props) {
   const {

@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { useMutation } from "@apollo/client";
 
-import { REVOKE_MEMBER, REVOKE_MEMBER_BY_PROJECT_ID, REVOKE_MEMBER_BY_STUDY_ID } from "core/services/dataService/role/mutations";
-import { SUCCESS } from "core/constants";
-import { getRolesByTitleCase } from "core/utilities/misc";
-import useSnackBarService from "core/utilities/useSnackBarService";
+import { REVOKE_MEMBER, REVOKE_MEMBER_BY_PROJECT_ID, REVOKE_MEMBER_BY_STUDY_ID } from "@core/services/dataService/role/mutations";
+import { SUCCESS } from "@core/constants";
+import { getRolesByTitleCase } from "@core/utilities/misc";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useRevokeMember = (props) => {
     const { displayErrorSnackBar } = useSnackBarService();

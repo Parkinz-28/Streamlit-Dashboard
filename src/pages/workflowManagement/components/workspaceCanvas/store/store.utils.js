@@ -1,10 +1,10 @@
-import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "core/utilities/dataModelUtilities";
-import { SOURCENODEID, OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER } from 'core/constants';
-import { isVectorSizeValid, resetRowsandColumns} from "core/utilities/vectorValidation";
-import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from 'core/utilities/misc';
+import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
+import { SOURCENODEID, OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER } from '@core/constants';
+import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
+import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { resolveAliases, isSourceNodeAvailable } from "../../vectorGenerator/vectorGeneratorUtil";
 import jsonLogic from "json-logic-js-enhanced";
-import { taskExecutionStatus } from "core/enums";
+import { taskExecutionStatus } from "@core/enums";
 
 export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,selectedNode,Nodes) => {
     if(selectedNode?.nodeDetails){
