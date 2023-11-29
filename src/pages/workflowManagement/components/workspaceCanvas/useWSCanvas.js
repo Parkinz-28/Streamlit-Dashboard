@@ -612,7 +612,7 @@ const useWSCanvas = (props) => {
                     : { ...e, selected: false }
             );
         if (selectedNodeData?.type === AGGREGATOR[0]) {
-            dispatch(setIsAggregatorPanelOpen(true));
+            // dispatch(setIsAggregatorPanelOpen(true));
             setOpenIntregtorDrawer(false);
         }
         if (
@@ -982,7 +982,7 @@ const useWSCanvas = (props) => {
                 dispatch(updateNavigationNodeDetails(selectedNode))
             }
         } else {
-            if (node.type !== taskNodeTypes.text) {
+            if (node.type !== taskNodeTypes.text && node.type !== taskNodeTypes.aggregator) {
                 setIsSelectedNode(node.id);
                 setSearchParams({ expand: node?.data?.label.toLowerCase() });
                 handleNodeSelection(node);
@@ -993,16 +993,17 @@ const useWSCanvas = (props) => {
                 setPanel(false);
                 return;
             } else if (
-                node.type === taskNodeTypes.Aggregator &&
+                node.type === taskNodeTypes.aggregator &&
                 studyShortName === STUDY_MCP
             ) {
-                event.preventDefault();
-                event.stopPropagation();
-                setPanel(false);
+                setPanel(true);
+                setIsSelectedNode(node.id);
+                setSearchParams({ expand: node?.data?.label.toLowerCase() });
+                handleNodeSelection(node);
                 setOpenDrawer(false);
-                dispatch(setIsAggregatorPanelOpen(!isAggregatorPanelOpen));
+                // dispatch(setIsAggregatorPanelOpen(!isAggregatorPanelOpen));
                 setOpenIntregtorDrawer(false);
-                unSelectAllNodes();
+                // unSelectAllNodes();
                 return;
             } else if (node.type === taskNodeTypes.integrator) {
                 event.preventDefault();
@@ -2371,9 +2372,7 @@ const useWSCanvas = (props) => {
         setOpenIntregtorDrawer,
         handleOpenIntregtorDrawer,
         selectedInegratorBtnData,
-        creteDynamicAggIntNodes,
         isAggregatorPanelOpen,
-        openAggregatorPanel,
         studyShortName,
         closAggregatorPanel,
         openIntregtorDrawer,

@@ -6,6 +6,7 @@ import workspaceReducer from "@pages/workflowManagement/components/workspaceCanv
 import arresterTableReducer from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import snackBarReducer from "@components/snackBar/store/snackBarSlice";
 import predefinedTemplatesReducer from "@components/predefinedTemplates/store/predefinedTemplatesSlice";
+import gatorReducer from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 
 export const store = configureStore({
   reducer: {
@@ -15,7 +16,8 @@ export const store = configureStore({
     arresterTableStore: arresterTableReducer,
     workspaceStore: workspaceReducer,
     snackBarStore: snackBarReducer,
-    predefinedTemplatesStore: predefinedTemplatesReducer
+    predefinedTemplatesStore: predefinedTemplatesReducer,
+    gatorStore: gatorReducer
   },
   //FOR REMOVING THE ERROR FROM THE CONSOLE FOR CHECKING serializableCheck
   middleware: (getDefaultMiddleware) =>

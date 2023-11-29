@@ -176,3 +176,10 @@ export const UPDATE_TIMESTAMP = gql`mutation UpdateWorkspaceTimestamp($workspace
     }
   }
 }`
+
+export const SAVE_AGGREGATOR_DATA= gql`mutation SaveAggregatorData($workspaceid: Int!, $studyoutputmetadata: jsonb!, $studyoutputdataid: Int!, $studyoutputdata: jsonb!) {
+  fn_update_study_output_data(args: {workspaceid: $workspaceid, studyoutputmetadata: $studyoutputmetadata, studyoutputdataid: $studyoutputdataid, studyoutputdata: $studyoutputdata}) {
+		study_id
+    study_output_id
+  }
+}`

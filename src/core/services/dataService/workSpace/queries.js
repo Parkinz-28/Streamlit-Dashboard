@@ -160,18 +160,6 @@ query GetIntegratorData($source_study_id:Int!,$targetworkspaceid:Int! ) {
   }
 }`;
 
-export const GET_AGGREGATOR_DATA = gql`
-query GetAggregatorData($workspace_id: Int!) {
-  get_task_instance_data: get_aggregator_instance_data(args: { workspaceid: $workspace_id }) {
-    is_vector_validation
-    current_status: output_status
-    release_notes
-    study_id
-    in_jsonb:publish_output_jsonb
-    in_metadata:publish_output_metadata
-    is_current_published
-  }
-}`
 
 export const PREDEFINED_LIPL_SIPL_LIST = gql`
 query GetPredefineLiplExpression($task_id:Int!) {
@@ -233,3 +221,24 @@ export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $p
     project_name
   }
 }`
+
+export const GET_AGGREGATOR_DATA = gql`
+query GetAggregatorData {
+  get_aggregator_table_instance_data(args: {studyoutputdataid: 3, workspaceid: 14}) {
+    aggregator_table_id
+    input_jsonb
+    input_metadata
+    output_status
+    publish_ts
+    release_notes
+    station_id
+    station_name
+    station_short_name
+    study_id
+    study_name
+    study_output_id
+    aggregator_data_model
+  }
+}`
+
+

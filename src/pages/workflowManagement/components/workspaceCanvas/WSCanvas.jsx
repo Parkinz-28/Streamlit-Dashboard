@@ -11,6 +11,7 @@ import { ICONS } from "@assets/icons/icons";
 import WorkspaceDrawer from "../workspaceDrawer/WorkspaceDrawer";
 import useWSCanvas from "./useWSCanvas";
 import ComputingTaskControlPanelView from "../computingTaskControlPanel/ComputingTaskControlPanelView";
+import GatorTaskControlPanelView from "../gatorTaskControlPanel/GatorTaskControlPanelView";
 import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ContextMenu from "../ContextMenu/ContextMenu";
@@ -152,25 +153,46 @@ const WSCanvas = (props) => {
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
     const displayControlPanel = () => {
+
         const expandDescription = searchParams.get("expand");
         switch (true) {
-            case expandDescription?.trim()?.endsWith("out"):
+            case expandDescription?.trim()?.endsWith("aggre"):
                 return (
-                    <AggregatorPanelView
-                        handleSaveClick={handleSaveClick}
+                    <GatorTaskControlPanelView
                         isDirty={isDirty && !outdatedPopup}
-                        setAggregatorPanel={openAggregatorPanel}
-                        nodes={nodes}
-                        workspaceId={currentWorkspace?.workspaceId}
                         setIsDirty={() => { }}
-                        dataBindingNodes={dataBindingNodes}
-                        isProjectArchived={propsisProjectArchived}
-                        creteDynamicAggIntNodes={creteDynamicAggIntNodes}
+                        handleConfirmationModal={handleConfirmationModal}
+                        node={selectedNode}
+                        setPanel={setPanel}
+                        unSelectNode={() => unSelectAllNodes()}
+                        workspaceId={currentWorkspace?.workspaceId}
+                        taskInstanceId={selectedNode?.data?.id}
+                        taskId={selectedNode?.data?.taskId}
+                        handleSaveClick={handleSaveClick}
                         saveButton={propssaveButton}
-                        openControlPanelClick={openControlPanelClick}
-                        closAggregatorPanel={closAggregatorPanel}
-                        unSelectNode={unSelectAllNodes}
-                    /> 
+                        getTaskNodeStatus={taskNodeStatus}
+                        searchParams={searchParams}
+                        setSearchParams={setSearchParams}
+                        nodes={reactFlowInstance?.getNodes()}
+                        reactFlowInstance={reactFlowInstance}
+                        dataBindingNodes={dataBindingNodes}
+                        isProjectArchived={propsisProjectArchived || isPublished}
+                        openControlPanelClick={openControlPanelClick} />
+                    // <AggregatorPanelView
+                    //     handleSaveClick={handleSaveClick}
+                    //     isDirty={isDirty && !outdatedPopup}
+                    //     setAggregatorPanel={openAggregatorPanel}
+                    //     nodes={nodes}
+                    //     workspaceId={currentWorkspace?.workspaceId}
+                    //     setIsDirty={() => { }}
+                    //     dataBindingNodes={dataBindingNodes}
+                    //     isProjectArchived={propsisProjectArchived}
+                    //     creteDynamicAggIntNodes={creteDynamicAggIntNodes}
+                    //     saveButton={propssaveButton}
+                    //     openControlPanelClick={openControlPanelClick}
+                    //     closAggregatorPanel={closAggregatorPanel}
+                    //     unSelectNode={unSelectAllNodes}
+                    // /> 
                 );
             case expandDescription?.trim()?.startsWith("from"):
                 return (

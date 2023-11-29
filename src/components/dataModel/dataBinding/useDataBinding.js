@@ -533,6 +533,7 @@ const useDataBinding = (props) => {
         setUnitTargetValue(1);
       } else {
         props.nodes?.filter((arr) => {
+
           if (
             arr?.data?.label?.trim() === taskValue?.trim() &&
             arr?.type === taskNodeTypes.integrator
