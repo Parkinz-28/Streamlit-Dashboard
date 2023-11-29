@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   HvDialog,
   HvDialogActions,
@@ -10,23 +10,18 @@ import {
   HvSwitch,
   HvGrid,
   HvCheckBox,
-  HvWarningText
+  HvWarningText,
 } from "@hitachivantara/uikit-react-core";
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-} from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import Checkbox from "@mui/material/Checkbox";
 import Divider from "@mui/material/Divider";
 import { DocCSV, Down } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import FormControlLabel from '@material-ui/core/FormControlLabel';
+import FormControlLabel from "@material-ui/core/FormControlLabel";
 import useExportToCSV from "./useExportToCSV";
-import { EXCLUDE_FROM_EXPORT, PARAMETER } from '@core/constants';
-
+import { EXCLUDE_FROM_EXPORT, PARAMETER } from "@core/constants";
 
 const ExportToCSV = (props) => {
   const useStyles = makeStyles((theme) => ({
@@ -67,28 +62,28 @@ const ExportToCSV = (props) => {
       color: "white",
     },
     switchBtn: {
-      padding: '20px 0 0 10px'
+      padding: "20px 0 0 10px",
     },
     switchText: {
-      position: 'relative',
-      left: '10px',
-      bottom: '3px'
+      position: "relative",
+      left: "10px",
+      bottom: "3px",
     },
     inputParamLabel: {
       fontSize: "14px",
       fontWeight: 400,
       lineHeight: "20px",
       letterSpacing: "0.02em",
-      margin: '10px 0 15px 0px',
-      display: 'flex',
-      justifyContent: 'space-between'
+      margin: "10px 0 15px 0px",
+      display: "flex",
+      justifyContent: "space-between",
     },
     outputParamLabel: {
       fontSize: "14px",
       fontWeight: 400,
       lineHeight: "20px",
       letterSpacing: "0.02em",
-      margin: '10px 0 15px 0px'
+      margin: "10px 0 15px 0px",
     },
     accordionContainer: {
       width: "100%",
@@ -115,7 +110,7 @@ const ExportToCSV = (props) => {
       margin: "0 !important",
     },
     accordionInputHeader: {
-      display: 'block',
+      display: "block",
       margin: "0 !important",
     },
     accordionRoot: {
@@ -127,30 +122,30 @@ const ExportToCSV = (props) => {
       borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     },
     hideInputAccordion: {
-      display: 'none'
+      display: "none",
     },
     hideInputLabel: {
-      display: 'none'
+      display: "none",
     },
     checkBoxContainer: {
       borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       padding: "5px 16px 5px 75px",
     },
     checkBoxStyle: {
-        color: `${theme.hv.palette.accent.acce1} !important`
+      color: `${theme.hv.palette.accent.acce1} !important`,
     },
     typographyContainer: {
-      display: 'flex',
-      justifyContent: 'flex-end',
-      alignItems: 'center'
+      display: "flex",
+      justifyContent: "flex-end",
+      alignItems: "center",
     },
     showCheckbox: {
       flex: 1,
-      textAlign: 'right'
+      textAlign: "right",
     },
     controlLabel: {
-      marginRight: 0
-    }
+      marginRight: 0,
+    },
   }));
 
   const {
@@ -166,20 +161,20 @@ const ExportToCSV = (props) => {
     groupLevelInputCheckbox,
     handleSelectAll,
     isCheckAll,
-    isError
+    isError,
   } = useExportToCSV(props);
   const styling = useStyles();
   const { t } = useTranslation();
 
   const getValesFromObject = (group) => {
-   const values= Object.values(group)
+    const values = Object.values(group)
       .filter((e) => e.type === PARAMETER)
       .sort((a, b) => a.order - b.order)
       .map((parameter) => {
-          return getCheckBoxAndParameter(parameter);      
-      })
-      return values;
-  }
+        return getCheckBoxAndParameter(parameter);
+      });
+    return values;
+  };
 
   const getAllCheckboxValues = (group) => {
     let checkTrueOrFalse = [];
@@ -189,14 +184,14 @@ const ExportToCSV = (props) => {
         .every((item) => item?.checked === true)
     );
     return checkTrueOrFalse;
-  }
+  };
 
   const getInputAccordion = () => {
-    return inputData?.map((group) => {
-      if(group?.hasOwnProperty(EXCLUDE_FROM_EXPORT)) {
+    return inputData?.map((group, id) => {
+      if (group?.hasOwnProperty(EXCLUDE_FROM_EXPORT)) {
         return null;
       }
-     let isChecked = getAllCheckboxValues(group)
+      let isChecked = getAllCheckboxValues(group);
       return (
         <Accordion
           className={
@@ -206,6 +201,7 @@ const ExportToCSV = (props) => {
           }
           classes={{ root: styling.accordionRoot }}
           defaultExpanded
+          id = {`group${id}`}
         >
           <AccordionSummary
             expandIcon={<ExpandMoreIcon />}
@@ -220,12 +216,12 @@ const ExportToCSV = (props) => {
                       event.stopPropagation();
                     }}
                     onFocus={(event) => event.stopPropagation()}
-                    classes={{root: styling.controlLabel}}
+                    classes={{ root: styling.controlLabel }}
                     control={
                       <Checkbox
-                        checked={isChecked.every(item => item === true)}
+                        checked={isChecked.every((item) => item === true)}
                         onChange={(e) => groupLevelInputCheckbox(e, group)}
-                        classes={{root: styling.checkBoxStyle}}
+                        classes={{ root: styling.checkBoxStyle }}
                       />
                     }
                   />{" "}
@@ -239,8 +235,8 @@ const ExportToCSV = (props) => {
           </AccordionDetails>
         </Accordion>
       );
-    })
-  }
+    });
+  };
 
   const getCheckBoxAndParameter = (parameter) => {
     return (
@@ -259,16 +255,17 @@ const ExportToCSV = (props) => {
         />
       </HvGrid>
     );
-  }
+  };
 
   const getOutputAccordion = () => {
-    return parameter?.map((group) => {
-      let isChecked = getAllCheckboxValues(group)
+    return parameter?.map((group, id) => {
+      let isChecked = getAllCheckboxValues(group);
       return (
         <Accordion
           className={styling.accordionHeader}
           classes={{ root: styling.accordionRoot }}
           defaultExpanded
+          id = {`${"group"}${id}`}
         >
           <AccordionSummary
             expandIcon={<Down />}
@@ -282,13 +279,13 @@ const ExportToCSV = (props) => {
                     onClick={(event) => {
                       event.stopPropagation();
                     }}
-                    classes={{root: styling.controlLabel}}
+                    classes={{ root: styling.controlLabel }}
                     onFocus={(event) => event.stopPropagation()}
                     control={
                       <Checkbox
-                        checked={isChecked.every(item => item === true)}
+                        checked={isChecked.every((item) => item === true)}
                         onChange={(e) => groupLevelOutputCheckbox(e, group)}
-                        classes={{root: styling.checkBoxStyle}}
+                        classes={{ root: styling.checkBoxStyle }}
                       />
                     }
                   />{" "}
@@ -302,8 +299,8 @@ const ExportToCSV = (props) => {
           </AccordionDetails>
         </Accordion>
       );
-    })
-  }
+    });
+  };
 
   const displaySelectAllCheckbox = () => {
     return (
@@ -337,22 +334,44 @@ const ExportToCSV = (props) => {
         </HvDialogTitle>
         <Divider />
 
-        <div className={styling.switchBtn}>
-        <HvSwitch onClick={handleSwitchClick} defaultChecked isSwitchClicked={isSwitchClicked}/>
-        <span className={styling.switchText}>{t('InputParameterText')}</span>       
+        <div className={styling.switchBtn} id="exportSwitch">
+          <HvSwitch
+            onClick={handleSwitchClick}
+            defaultChecked
+            isSwitchClicked={isSwitchClicked}
+            id = "exportInputParameter"
+          />
+          <span className={styling.switchText}>{t("InputParameterText")}</span>
         </div>
 
         <HvDialogContent className={styling.dialogBorder}>
-        <HvTypography variant="xxsTitle" className={styling.typographyContainer}>
-          <div className={isSwitchClicked ? styling.inputParamLabel : styling.hideInputLabel}>
-          {t('InputParameterLabel')}
-          </div>
-          <div className={styling.showCheckbox}>{displaySelectAllCheckbox()}</div>
-        </HvTypography>
-        {isError ? <HvWarningText isVisible={true}>{t("SELECTATLEASTONEPARAMETER")}</HvWarningText> : null}
+          <HvTypography
+            variant="xxsTitle"
+            className={styling.typographyContainer}
+          >
+            <div
+              className={
+                isSwitchClicked
+                  ? styling.inputParamLabel
+                  : styling.hideInputLabel
+              }
+            >
+              {t("InputParameterLabel")}
+            </div>
+            <div className={styling.showCheckbox}>
+              {displaySelectAllCheckbox()}
+            </div>
+          </HvTypography>
+          {isError ? (
+            <HvWarningText isVisible={true}>
+              {t("SELECTATLEASTONEPARAMETER")}
+            </HvWarningText>
+          ) : null}
           {getInputAccordion()}
 
-        <HvTypography variant="xxsTitle" className={styling.outputParamLabel}>{t('OutputParameterLabel')}</HvTypography>
+          <HvTypography variant="xxsTitle" className={styling.outputParamLabel}>
+            {t("OutputParameterLabel")}
+          </HvTypography>
           {getOutputAccordion()}
         </HvDialogContent>
 
@@ -360,8 +379,21 @@ const ExportToCSV = (props) => {
           <HvButton id="cancel" category="ghost" onClick={onDownloadCloseClick}>
             {t("Cancel")}
           </HvButton>
-          <HvButton id="Export" category="primary" onClick={onExportClick} startIcon={ isLoading && <HvLoading small color="white" style={{padding:'0 2px 0 2px'}}></HvLoading>}>
-          { isLoading ? t("EXPORTING") : t("Export") }
+          <HvButton
+            id="Export"
+            category="primary"
+            onClick={onExportClick}
+            startIcon={
+              isLoading && (
+                <HvLoading
+                  small
+                  color="white"
+                  style={{ padding: "0 2px 0 2px" }}
+                ></HvLoading>
+              )
+            }
+          >
+            {isLoading ? t("EXPORTING") : t("Export")}
           </HvButton>
         </HvDialogActions>
       </HvDialog>

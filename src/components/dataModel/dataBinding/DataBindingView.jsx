@@ -432,7 +432,7 @@ const DataBindingView = (props) => {
           <HvTypography
             className={classes.parameaterInputLabel}
             dangerouslySetInnerHTML={{
-              __html: (replaceNulltoItalic(label)),
+              __html: replaceNulltoItalic(label),
             }}
           ></HvTypography>
         </HvTooltip>
@@ -502,7 +502,7 @@ const DataBindingView = (props) => {
       };
     });
   };
-  let taskData = props.taskLabel
+  let taskData = props.taskLabel;
   let unitTargetValue = props?.unitValue.find((item) => item.selected === true);
 
   const formateInputData = (value) => {
@@ -748,7 +748,7 @@ const DataBindingView = (props) => {
                         >
                           <div
                             dangerouslySetInnerHTML={{
-                              __html: (`${formattedTargetValue}`),
+                              __html: `${formattedTargetValue}`,
                             }}
                             className={` ${
                               taskValue !== "" && paramValue !== ""
@@ -784,9 +784,14 @@ const DataBindingView = (props) => {
               )}
 
               {taskValue !== "" && paramValue?.includes(null) && (
-                <div id = {"target-value-text" }className={classes.targetValueStyle}>
+                <div
+                  id={"target-value-text"}
+                  className={classes.targetValueStyle}
+                >
                   <img alt="" src={ICONS.INFORMATION}></img>
-                  <HvTypography id = {"no-value-text" }>{t("NoValue")}</HvTypography>
+                  <HvTypography id={"no-value-text"}>
+                    {t("NoValue")}
+                  </HvTypography>
                 </div>
               )}
             </div>
@@ -798,6 +803,7 @@ const DataBindingView = (props) => {
                   variant="secondary"
                   startIcon={<Close />}
                   onClick={clearAllClickHandler}
+                  id="clearAllBindingBtn"
                 >
                   {t("ClearAll")}
                 </HvButton>
