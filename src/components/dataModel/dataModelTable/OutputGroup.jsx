@@ -2,25 +2,30 @@ import React from "react";
 import { HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
 import { Down } from "@hitachivantara/uikit-react-icons";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
-import Parameter from "./Parameter";
-import useStyles from "./styles";
 import ParameterOutputDisplay from "./ParameterOutputDisplay";
+import useStyles from "./styles";
+import { modelKeys } from "@core/constants";
 
 function OutputGroup(props) {
   const { groupKey, groupDetails } = props;
   const parameters = Object.entries(groupDetails)
-  .filter(([itemKey,item])=>item.type==="Parameter")
-  .sort(([a,aitem], [b,bitem]) => aitem.order - bitem.order)
+    .filter(([itemKey, item]) => item.type === modelKeys.Parameter)
+    .sort(([a, aitem], [b, bitem]) => aitem.order - bitem.order);
 
   const styling = useStyles();
 
   const displayParametersByGroup = (parameters) => {
-    return parameters?.map(([parameterKey,parameter]) => {
+    return parameters?.map(([parameterKey, parameter]) => {
       return (
-          <ParameterOutputDisplay key={parameterKey} groupKey={groupKey} parameterKey={parameterKey} parameterDetails={parameter} />
+        <ParameterOutputDisplay
+          key={parameterKey}
+          groupKey={groupKey}
+          parameterKey={parameterKey}
+          parameterDetails={parameter}
+        />
       );
     });
-  }
+  };
 
   return (
     <Accordion
@@ -35,13 +40,11 @@ function OutputGroup(props) {
       >
         <HvGrid container spacing={0}>
           <HvGrid item md={12} lg={12} xl={12}>
-            <HvTypography>{groupDetails.displayName}</HvTypography>
+            <HvTypography>{groupDetails?.displayName}</HvTypography>
           </HvGrid>
         </HvGrid>
       </AccordionSummary>
-      <AccordionDetails
-        className={styling.dataAccordionTable}
-      >
+      <AccordionDetails className={styling.dataAccordionTable}>
         {displayParametersByGroup(parameters)}
       </AccordionDetails>
     </Accordion>

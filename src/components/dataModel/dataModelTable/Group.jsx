@@ -4,30 +4,31 @@ import { Down } from "@hitachivantara/uikit-react-icons";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import Parameter from "./Parameter";
 import useStyles from "./styles";
+import { modelKeys } from "@core/constants";
 
 function Group(props) {
   const { groupKey, groupDetails } = props;
   const parameters = Object.entries(groupDetails)
-  .filter(([itemKey,item])=>item.type==="Parameter")
-  .sort(([a,aitem], [b,bitem]) => aitem.order - bitem.order)
+    .filter(([itemKey, item]) => item.type === modelKeys.Parameter)
+    .sort(([a, aitem], [b, bitem]) => aitem.order - bitem.order);
 
   const styling = useStyles();
 
   const displayParametersByGroup = (parameters) => {
-    return parameters?.map(([parameterKey,parameter]) => {
+    return parameters?.map(([parameterKey, parameter]) => {
       return (
-        <Parameter 
-          key={parameterKey} 
-          groupKey={groupKey} 
-          parameterKey={parameterKey} 
-          aggregatorPanel={props.aggregatorPanel}  
-          displayFormulaDialogWindow={props.displayFormulaDialogWindow} 
-          executionStatus={props.executionStatus} 
-          />
+        <Parameter
+          key={parameterKey}
+          groupKey={groupKey}
+          parameterKey={parameterKey}
+          aggregatorPanel={props.aggregatorPanel}
+          displayFormulaDialogWindow={props.displayFormulaDialogWindow}
+          executionStatus={props.executionStatus}
+        />
       );
     });
-  }
-  
+  };
+
   return (
     <Accordion
       className={styling.accordionHeader}
@@ -45,9 +46,7 @@ function Group(props) {
           </HvGrid>
         </HvGrid>
       </AccordionSummary>
-      <AccordionDetails
-        className={styling.dataAccordionTable}
-      >
+      <AccordionDetails className={styling.dataAccordionTable}>
         {displayParametersByGroup(parameters)}
       </AccordionDetails>
     </Accordion>

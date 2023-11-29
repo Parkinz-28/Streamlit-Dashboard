@@ -37,15 +37,12 @@ const useStyles = makeStyles((theme) => ({
       display: "none",
     },
     "& .HvFileUploaderFileList-list": {
-      marginTop: "0px",
+      marginTop: "10px",
       backgroundColor: theme.hv.palette.atmosphere.atmo6,
     },
     "& .HvFileUploaderFile-icon": {
       display: "none",
-    },
-    "& .HvFileUploaderFileList-list": {
-      marginTop: "10px",
-    },
+    }
   },
   errorStyle: {
     display: "flex",

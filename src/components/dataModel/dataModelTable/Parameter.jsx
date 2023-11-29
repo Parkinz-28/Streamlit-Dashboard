@@ -12,11 +12,9 @@ import useStyles from "./styles";
 import { updateControlPanelValues } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import {
   AC_DC_ARRESTOR_GROUP_IDS,
-  AGGREGATOR,
   CONFIG_TYPE,
   DAT,
   DROPDOWN,
-  INTEGRATOR,
   MCP_CREEPAGE_GROUP_ID,
   MMT_TASKID,
   OBJECT,
@@ -38,7 +36,6 @@ function Parameter(props) {
   const {
     groupKey,
     parameterKey,
-    isIntregrator,
     outputToggle
   } = props;
   const studyResourceGroupId = useSelector(
@@ -101,9 +98,7 @@ function Parameter(props) {
 
   const readOnly =
     nodeStatus === taskExecutionStatus.Success ||
-    nodeStatus === taskExecutionStatus.Failed ||
-    selectedTaskNodeDetails?.type === INTEGRATOR[0]
-    ;
+    nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus =
     nodeStatus === taskExecutionStatus.Initiated ||
     nodeStatus === taskExecutionStatus.Queued ||
@@ -118,11 +113,7 @@ function Parameter(props) {
       md={12}
       lg={12}
       xl={12}
-      className={`${styling.rightBase}
-        ${selectedTaskNodeDetails?.type === INTEGRATOR[0] || selectedTaskNodeDetails?.type === AGGREGATOR[0] || props.aggregatorPanel
-          ? styling.rightBaseAggInt
-          : styling.rightBase
-        }`}
+      className={styling.rightBase}
       data-error={
         parameterDetails?.errors && parameterDetails?.errors?.length > 0
           ? true
@@ -130,13 +121,7 @@ function Parameter(props) {
       }
     >
       <div
-        className={
-          selectedTaskNodeDetails?.type === AGGREGATOR[0] || props.aggregatorPanel
-            ? styling.parameterDisplayNameAggre
-            : selectedTaskNodeDetails?.type === INTEGRATOR[0]
-              ? styling.parameterDisplaNameInt
-              : styling.parameterDisplayName
-        }
+        className={styling.parameterDisplayName}
       >
         <HvTooltip
           title={<HvTypography>{parameterDetails?.description}</HvTypography>}
@@ -144,7 +129,6 @@ function Parameter(props) {
         >
           <HvTypography
             id={`${parameterKey}${"_"}${t("INPUT")}`}
-
           >
             {parameterDetails?.displayName}
           </HvTypography>
@@ -152,13 +136,10 @@ function Parameter(props) {
       </div>
       {parameterDetails[checkBoxDisplay]?.ui_type === "Checkbox" && (
         <div
-          className={`${!Object.keys(parameterDetails).includes("guiunit") &&
-            !Object.keys(parameterDetails).includes("value")
+          className={`${!("guiunit" in parameterDetails) &&
+            !("value" in parameterDetails)
             ? styling.checkBox
             : styling.checkBoxProperty
-            } ${selectedTaskNodeDetails?.type === AGGREGATOR[0] || selectedTaskNodeDetails?.type === INTEGRATOR[0] || props.aggregatorPanel
-              ? styling.checkBoxAggInt
-              : ""
             }`}
         >
           <CheckBoxControl
@@ -168,7 +149,7 @@ function Parameter(props) {
             defaultValue={parameterDetails[checkBoxDisplay]?.value}
             currentExecutingStatus={currentExecutingStatus}
             checkBoxEnable={!parameterDetails[checkBoxDisplay]?.isEnabled ||  workspaceOutdated === ARCHIVED}
-            readOnly={(readOnly && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || isPreliminaryApproved}
+            readOnly={readOnly || isPreliminaryApproved}
           ></CheckBoxControl>
         </div>
       )}
@@ -216,8 +197,7 @@ function Parameter(props) {
         <div>
           {false ? (
             <div
-              className={`${styling.textboxUnit} ${isIntregrator ? styling.textboxUnitAgg : ""
-                }`}
+              className={styling.textboxUnit}
             >
               {!outputToggle ? (
                 <HvTooltip
@@ -248,11 +228,7 @@ function Parameter(props) {
           ) : (
             <div
               className={
-                `${selectedTaskNodeDetails?.type === AGGREGATOR[0] || props.aggregatorPanel
-                  ? styling.dropdownPropertyAggre
-                  : selectedTaskNodeDetails?.type === INTEGRATOR[0]
-                    ? styling.dropdownPropertyIntegrator
-                    : groupKey === t("GENERAL_INPUTS") &&
+                `${groupKey === t("GENERAL_INPUTS") &&
                       AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
                       ? styling.dropdownArresterProperty
                       : styling.dropdownProperty} ${parameterDetails["guiunit"]?.options?.length < 2 ? styling.displayArrow : ""}`
@@ -264,7 +240,7 @@ function Parameter(props) {
                 valueKey={"guiunit"}
                 selectedDropDownValue={parameterDetails["guiunit"]?.value}
                 dropDownOptions={parameterDetails["guiunit"]?.options}
-                readOnly={(readOnly && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || parameterDetails["guiunit"]?.options?.length < 2}
+                readOnly={readOnly || parameterDetails["guiunit"]?.options?.length < 2}
                 currentExecutingStatus={currentExecutingStatus}
                 isEnabled={(!parameterDetails["guiunit"]?.isEnabled && !(groupKey === t("GENERAL_INPUTS") &&
                   AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED}
@@ -275,20 +251,13 @@ function Parameter(props) {
         </div>
       ) : taskId !== MMT_TASKID ? (
         <div
-          className={
-            selectedTaskNodeDetails?.type === AGGREGATOR[0] || props.aggregatorPanel
-              ? styling.emptyDropdownAggre
-              : selectedTaskNodeDetails?.type === INTEGRATOR[0]
-                ? styling.emptyDropdownInt
-                : styling.emptyDropdown
-          }
+          className={styling.emptyDropdown}
         ></div>
       ) : (
         ""
       )}
       {parameterDetails?.tolPctMax !== null &&
         "tolPctMax" in parameterDetails && (
-
           <div className={styling.inputPropertyMinMax}>
             <HvTooltip
               title={parameterDetails?.tolPctMin?.value?.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
@@ -385,11 +354,8 @@ function Parameter(props) {
           </div>
 
         )}
-      {selectedTaskNodeDetails?.type !== INTEGRATOR[0] ?
-        <div
-          className={
-            selectedTaskNodeDetails?.type === AGGREGATOR[0] || props.aggregatorPanel ? styling.warningIconAggr : styling.warningIcon
-          }
+      {<div
+          className={styling.warningIcon}
         >
           {parameterDetails?.errors && parameterDetails?.errors?.length ? (
             <HvTooltip title={getToolTip(parameterDetails?.errors)}>
@@ -398,8 +364,7 @@ function Parameter(props) {
           ) : (
             <div style={{ minWidth: 32 }}></div>
           )}
-        </div>
-        : ""}
+        </div>}
     </HvGrid>
   );
 }
