@@ -266,6 +266,7 @@ function Parameter(props) {
               <div>
                 <HvInput
                   id={parameterKey + "-min"}
+                  inputProps={{autoComplete: "off"}}
                   className={styling.inputMinBoxContainer}
                   value={ parameterDetails?.tolPctMin?.value } 
                   defaultValue = {parameterDetails?.tolPctMin?.value}
@@ -312,6 +313,7 @@ function Parameter(props) {
               <div>
                 <HvInput
                   id={parameterKey + "-max"}
+                  inputProps={{autoComplete: "off"}}
                   className={styling.inputMaxBoxContainer}
                   value={parameterDetails?.tolPctMax?.value}
                   defaultValue={parameterDetails?.tolPctMax?.value}

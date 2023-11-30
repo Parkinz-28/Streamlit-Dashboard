@@ -224,7 +224,7 @@ function ParameterInputDisplay(props) {
                   }
                   <HvInput
                     id={props.parameterKey + "-input1"}
-                    autoComplete="new-password"
+                    inputProps={{autoComplete: "off"}}
                     disabled={ isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ? true : (parameterDetails?.isArresterTable || props?.groupKey === t("GENERAL_INPUTS")) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? false : !parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED}
                     value={hasBinding(parameterDetails) ? resolveAlias(parameterDetails?.value?.value,
                       inputMetaDataDetails?.aliases,
@@ -415,6 +415,7 @@ function ParameterInputDisplay(props) {
                 <div>
                   <HvInput
                     disableClear={true}
+                    inputProps={{autoComplete: "off"}}
                     className={
                       isProjectArchived
                         ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}`
