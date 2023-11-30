@@ -94,7 +94,8 @@ const useStyles = makeStyles((theme) => ({
     padding: 16
   },
   errorTextStyles: {
-    fontSize: "15px"
+    fontSize: "15px",
+    padding: 16
   },
   textStylesCurrentS: {
     fontSize: "13px",
