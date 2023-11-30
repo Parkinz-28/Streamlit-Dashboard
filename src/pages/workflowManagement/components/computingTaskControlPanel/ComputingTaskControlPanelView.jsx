@@ -86,7 +86,7 @@ function ComputingTaskControlPanelView(props) {
     openMinMaxDialog,
     closeMinMaxDialog,
     handleShowHideVectorGenerator,
-    showVectorGenerator,
+    showHideVectorGenerator,
     inputMetaData,
     setInputMetaData,
     openConfirmationDialog,
@@ -874,7 +874,7 @@ function ComputingTaskControlPanelView(props) {
         />
       )}
 
-      {showVectorGenerator && (
+      {showHideVectorGenerator && (
         <VectorGeneratorView
           modelData={modelData}
           setIsDirty={props.setIsDirty}

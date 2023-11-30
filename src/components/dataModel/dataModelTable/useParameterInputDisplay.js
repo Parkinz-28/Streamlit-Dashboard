@@ -23,7 +23,8 @@ import {
   updatedBindingValueInControlPanel,
   setAggregatorPanelDirty,
   updateNavigationNodeDetails,
-  setSelectedNodeDetails
+  setSelectedNodeDetails,
+  showVectorGenerator
 } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -390,7 +391,13 @@ const useParameterInputDisplay = (props) => {
     dispatch(setData({ input: inputParamDetails, inputMetadata: inputMetaDataDetails?.aliases }));
     setOpenArrester(true);
   };
+
+  const handleShowVectorGenerator = () => {
+    dispatch(showVectorGenerator());
+  };
+
   return {
+    handleShowVectorGenerator,
     displayEdit,
     tempText,
     setTempText,

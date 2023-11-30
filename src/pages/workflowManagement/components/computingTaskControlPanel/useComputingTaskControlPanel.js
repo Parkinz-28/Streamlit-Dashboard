@@ -19,7 +19,7 @@ import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "@core/utilities/arresterTableUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { hideVectorGenerator, showVectorGenerator, updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useComputingTaskControlPanel = (props) => {
   
@@ -40,7 +40,6 @@ const useComputingTaskControlPanel = (props) => {
   const [showError, setShowError] = useState(false);
   const [errorCounter, setErrorCounter] = useState(0);
   const [triggerCalulate, setTriggerCalulate] = useState(false);
-  const [showVectorGenerator, setShowVectorGenerator] = useState(false);
   const [isVectorValidationRequired, setIsVectorValidationRequired] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [openMinMaxDialog, setOpenMinMaxDialog] = useState(false);
@@ -73,6 +72,7 @@ const useComputingTaskControlPanel = (props) => {
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails);
   const NodeInput = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input);
   const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle)
+  const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator)
   const isOtherEquipmentsOrPhVoltageTask =
   OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
     props?.node?.data?.study_resource_group_id
@@ -496,10 +496,12 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handleShowHideVectorGenerator = (showVectorGeneratorBindingPopUp) => {
-    if(showVectorGeneratorBindingPopUp){
+    if (showVectorGeneratorBindingPopUp) {
       workSpaceSliceInfo.saveEdgesInStorage()
+      dispatch(showVectorGenerator());
+    } else {
+      dispatch(hideVectorGenerator());
     }
-    setShowVectorGenerator(showVectorGeneratorBindingPopUp);
   }
 
   const handleDraftBtnClick = () => {
@@ -600,7 +602,7 @@ const useComputingTaskControlPanel = (props) => {
     handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, handleDiscardDraft, openConfirmationDialog, setConfirmationDialog, handleDraftBtnClick, handleVectorResults, modelData, anchorEl, open, panelToggle, calutating, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
     handleCancelCalculate, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
-    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
+    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showHideVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
     showOutputToggle, preveseResponceData, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     workSpaceDetails, selectedTaskNodeDetails,loading,

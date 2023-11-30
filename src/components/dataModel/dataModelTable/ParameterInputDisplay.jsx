@@ -97,7 +97,8 @@ function ParameterInputDisplay(props) {
     inputMetaDataDetails,
     isPublished,
     workspaceOutdated,
-    displayEdit
+    displayEdit,
+    handleShowVectorGenerator
   } = useParameterInputDisplay(props);
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
@@ -380,6 +381,10 @@ function ParameterInputDisplay(props) {
                         ? ICONS.VECTORGENERATEDDISABLED
                         : ICONS.VECTORGENERATED
                     }
+                    onClick={() => {
+                      !isexcutionSuccessorFailed && !isProjectArchived &&
+                      handleShowVectorGenerator(true);
+                    }}  
                   />
                 }
                 disabled={

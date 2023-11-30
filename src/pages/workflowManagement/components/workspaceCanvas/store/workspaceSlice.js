@@ -94,7 +94,8 @@ const initialState = {
   setAggrigatorPannelState:null,
   selectedNodeId:"",
   nodeDeleted:false,
-  arresterError: false
+  arresterError: false,
+  showVectorGenerator: false,
 };
 
 PropTypes.checkPropTypes(
@@ -125,6 +126,12 @@ export const workspaceSlice = createSlice({
         studies,
         projectStatus,
       };
+    },
+    showVectorGenerator:(state)=>{
+      state.showVectorGenerator = true;
+    },
+    hideVectorGenerator:(state)=>{
+      state.showVectorGenerator = false;
     },
     setSelectedNodeDetails: (state, action) => {
       state.canvas.selectedNode.nodeDetails = action.payload;
@@ -495,6 +502,8 @@ export const workspaceSlice = createSlice({
 });
 
 export const {
+  hideVectorGenerator,
+  showVectorGenerator,
   loadProjectDetails,
   setSelectedNodeDetails,
   updateTaskDetails,

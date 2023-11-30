@@ -17,7 +17,7 @@ function DataModelTable(props) {
         .sort(([a,aitem], [b,bitem]) => aitem.order - bitem.order)
         .map(([groupKey, group]) => {
           return (
-            <Group 
+            <Group
               key={groupKey} 
               groupKey={groupKey} 
               groupDetails={group} 
