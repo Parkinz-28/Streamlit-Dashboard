@@ -13,8 +13,10 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
     selected_studies,
     project_stations {
       station_id
-      station_name
+      station_name  
       country_name
+      environment_name
+      configuration_name
     }
     tags {
       name
@@ -49,6 +51,8 @@ query MyQuery($userid: uuid!) {
         station_id
         station_name
         country_name
+        environment_name
+        configuration_name
       }
       tags {
         name
@@ -77,6 +81,8 @@ query GetProjectByShortNameAndProjectName($projectName: String!,
       station_id
       station_name
       country_name
+      environment_name
+      configuration_name
     }
     tags {
       name
@@ -104,7 +110,9 @@ query GetProjectDetail($projectid : Int!)
     project_stations(order_by: {station_shortname: asc}){
       station_name,
       country_name,
-      station_shortname
+      station_shortname,
+      environment_name,
+      configuration_name
     }
   }
 }`;

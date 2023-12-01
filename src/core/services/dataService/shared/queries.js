@@ -32,9 +32,23 @@ export const GET_TAG_VALUES = gql`
     }
     `;
 
-export const GET_COUNTRIES = gql`
-    query MyQuery {
+    export const GET_COUNTRIES = gql`
+    query GetCountries {
         country(order_by: {country_name: asc}) {
           country_name
+        }
+      }`
+
+export const GET_ENVIRONMENTS = gql`
+      query GetEnvironments {
+          environment(order_by: {environment_name: asc}) {
+            environment_name
+          }
+        }`
+
+export const GET_CONFIGURATIONS = gql`
+    query GetConfigurations {
+        configuration_station(order_by: {configuration_name: asc}) {
+            configuration_name
         }
       }`

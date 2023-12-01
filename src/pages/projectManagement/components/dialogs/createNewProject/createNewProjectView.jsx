@@ -154,10 +154,42 @@ const useStyles = makeStyles((theme) => ({
   },
   parentGridStyle: {
     maxHeight: "95%",
-    display: "flex",
+    display: "flex"
   },
-  dropDownStyle: {
-    marginLeft: "20px",
+  dropDownGridStyle: {
+    maxWidth: "169px",
+    marginLeft: "3px",
+    marginRight: "3px",
+    overflow: "hidden"
+  },
+  inputGridStyle: {
+    maxWidth: "169px",
+    marginLeft: "3px",
+    marginRight: "3px"
+  },
+  inputDefaultStyle: {    
+    "& .HvBaseInput-inputRootFocused": {
+        boxShadow: 'none'
+    },
+    "& .HvBaseInput-inputRoot": {
+        height: "32px",
+        contentVisibility: "auto",
+        border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        "&:hover": {
+            border: `1px solid ${theme.hv.palette.base.base2}`,
+        }
+    },
+    "& .HvBaseInput-inputBorderContainer": {
+        display: "none",
+    },
+    "& .HvBaseInput-invalid": {
+        "& .HvBaseInput-inputRoot": {
+            border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+            "&:hover": {
+                border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+            }
+        },
+    }
   },
   checkBox: {
     border: "1px solid rgba(65,65,65,0.12)",
@@ -224,13 +256,19 @@ function CreateNewProject(props) {
     setName,
     setShortName,
     selectedCountry,
+    selectedEnvironment,
+    selectedConfiguration,
     countryList,
+    environmentList,
+    configurationList,
     setIsDirty,
     openConfirmationDialog,
     setConfirmationDialog,
     removeStation,
     addStationName,
     addStationCountry,
+    addStationEnvironment,
+    addStationConfiguration,
     stationCount,
     studyData,
     studySelectionCheck,
@@ -305,12 +343,57 @@ function CreateNewProject(props) {
   const uniqueSet = new Set(uniqueCountryListObject);
   const uniqueArray = Array.from(uniqueSet).map(JSON.parse);
 
+  const uniqueEnvironmentListObject = environmentList?.map(JSON.stringify);
+  const uniqueEnvironmentSet = new Set(uniqueEnvironmentListObject);
+  const uniqueEnvironmentArray = Array.from(uniqueEnvironmentSet).map(JSON.parse);
+
+  const uniqueConfigurationListObject = configurationList?.map(JSON.stringify);
+  const uniqueConfigurationSet = new Set(uniqueConfigurationListObject);
+  const uniqueConfigurationArray = Array.from(uniqueConfigurationSet).map(JSON.parse);
+
   const displayStation = () => {
     return stations.map((element, index) => (
       <HvGrid container spacing={2} key={"stationName" + [index]}>
         <HvGrid item md={11} className={styling.parentGridStyle}>
         <HvGrid item className={index === 0 ? styling.shortNameStation : styling.shortNameStation1}>S{`${[index+1]}`}</HvGrid>
-          <HvGrid item md={6}>
+
+          <HvGrid item md={3} className={styling.dropDownGridStyle}>
+            <Controller
+              name={"stationCountry" + [index]}
+              control={control}
+              render={({ field: { name } }) => (
+                <HvDropdown
+                  height={200}
+                  name={name}
+                  label={
+                    "stationCountry" + [index] === "stationCountry0"
+                      ? t("StationCountry")
+                      : null
+                  }
+                  id={"stationCountry" + [index]}
+                  hasTooltips={true}
+                  singleSelectionToggle={false}
+                  values={
+                    element?.stationCountry
+                      ? element?.stationCountry
+                      : uniqueArray
+                  }
+                  onChange={(selection) => {
+                    const value = selection?.label;
+                    addStationCountry(selection?.label, index);
+                    setValue(name, value);
+                    setIsDirty(true);
+                  }}
+                  status={parseStatus(name)}
+                  showSearch
+                  statusMessage={parseStatusMessage(name)}
+                  placeholder={t("DropdownDescriptionPlaceholder")}
+                />
+              )}
+            />
+          </HvGrid>
+
+          <HvGrid item md={3} className={styling.inputGridStyle}>
             <Controller
               name={"stationName" + [index]}
               control={control}
@@ -324,7 +407,7 @@ function CreateNewProject(props) {
                       : null
                   }
                   disableClear
-                  className={appStyles.inputDefaultStyle}
+                  className={styling.inputDefaultStyle}
                   status={parseStatus(name)}
                   statusMessage={parseStatusMessage(name)}
                   value={element?.stationName}
@@ -343,28 +426,67 @@ function CreateNewProject(props) {
             />
             <br />
           </HvGrid>
-          <HvGrid item md={6} className={styling.dropDownStyle}>
+
+          <HvGrid item md={3} className={styling.dropDownGridStyle}>
             <Controller
-              name={"stationCountry" + [index]}
+              name={"stationEnvironment" + [index]}
               control={control}
               render={({ field: { name } }) => (
                 <HvDropdown
-                  height={200}
+                  height={74}
                   name={name}
                   label={
-                    "stationCountry" + [index] === "stationCountry0"
-                      ? t("StationCountry")
+                    "stationEnvironment" + [index] === "stationEnvironment0"
+                      ? t("StationEnvironment")
                       : null
                   }
-                  id={"stationCountry" + [index]}
+                  id={"stationEnvironment" + [index]}
+                  hasTooltips={true}
+                  singleSelectionToggle={false}
                   values={
-                    element?.stationCountry
-                      ? element?.stationCountry
-                      : uniqueArray
+                    element?.stationEnvironment
+                      ? element?.stationEnvironment
+                      : uniqueEnvironmentArray                    
                   }
                   onChange={(selection) => {
                     const value = selection?.label;
-                    addStationCountry(selection?.label, index);
+                    addStationEnvironment(selection?.label, index);                    
+                    setValue(name, value);
+                    setIsDirty(true);
+                  }}
+                  status={parseStatus(name)}
+                  showSearch
+                  statusMessage={parseStatusMessage(name)}
+                  placeholder={t("DropdownDescriptionPlaceholder")}
+                />
+              )}
+            />          
+          </HvGrid>          
+        
+          <HvGrid item md={3} className={styling.dropDownGridStyle}>
+            <Controller
+              name={"stationConfiguration" + [index]}
+              control={control}
+              render={({ field: { name } }) => (
+                <HvDropdown
+                  height={140}
+                  name={name}
+                  label={
+                    "stationConfiguration" + [index] === "stationConfiguration0"
+                      ? t("StationConfiguration")
+                      : null
+                  }
+                  id={"stationConfiguration" + [index]}
+                  hasTooltips={true}
+                  singleSelectionToggle={false}
+                  values={
+                    element?.stationConfiguration
+                      ? element?.stationConfiguration
+                      : uniqueConfigurationArray
+                  }
+                  onChange={(selection) => {
+                    const value = selection?.label;
+                    addStationConfiguration(selection?.label, index);                    
                     setValue(name, value, { shouldValidate: true });
                     setIsDirty(true);
                   }}
@@ -374,8 +496,9 @@ function CreateNewProject(props) {
                   placeholder={t("DropdownDescriptionPlaceholder")}
                 />
               )}
-            />
+            />          
           </HvGrid>
+          
         </HvGrid>
         <HvGrid item md={1}>
           <HvButton
@@ -576,7 +699,7 @@ function CreateNewProject(props) {
               startIcon={<Add />}
               className={styling.addStationBtn}
               onClick={() => {
-                addStation(name, selectedCountry);
+                addStation(name, selectedCountry, selectedEnvironment, selectedConfiguration);
               }}
             >
               {t("AddStation")}
