@@ -359,7 +359,7 @@ function StudyGroupsView(props) {
                   <HvPanel className={classes.resourceGroupPanelCss}>
                     <div className={classes.content}>
                       <div>
-                        <img className={classes.imagePadding} src={ICONS.DOC} />
+                        <img alt="doc-disable" className={classes.imagePadding} src={ICONS.DOC} />
                         <HvTypography
                           className={classes.resourceTextPadding}
                           variant="disabledText"

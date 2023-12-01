@@ -163,7 +163,7 @@ const ComputingTaskView = (props) => {
       >
         <>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <HvDialogTitle customIcon={<img src={ICONS.COMPUTINGTASK} />}>
+            <HvDialogTitle customIcon={<img alt="computing-task-img" src={ICONS.COMPUTINGTASK} />}>
               <HvTypography variant="xxsTitle">
                 {t("ComputingTask")}
               </HvTypography>

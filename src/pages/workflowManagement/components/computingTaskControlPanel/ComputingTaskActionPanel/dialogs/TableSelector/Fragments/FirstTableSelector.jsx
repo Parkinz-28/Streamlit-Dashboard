@@ -24,16 +24,15 @@ import {
   DISABLED_ARRESTORS,
   EMPTY_VAL,
   DCOV,
-  CONFIGURATION
+  CONFIGURATION,
+  AMPERSAND
 } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import { AMPERSAND } from "@core/constants";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-import { parameterFilterRuleType } from "@core/enums";
 import { replaceNulltoItalic, getParsedValues } from "@core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({

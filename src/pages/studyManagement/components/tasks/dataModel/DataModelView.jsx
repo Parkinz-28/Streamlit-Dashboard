@@ -133,7 +133,7 @@ const DataModelView = (props) => {
         disableBackdropClick
       >
         <form onSubmit={handleSubmit(onSubmit)}>
-          <HvDialogTitle customIcon={<img src={ICONS.DATAMODEL} />}>
+          <HvDialogTitle customIcon={<img alt="data-model-img" src={ICONS.DATAMODEL} />}>
             <HvTypography variant="xxsTitle">{t("DataModel")}</HvTypography>
             <HvTypography>{t("DataModelSubTitle")}</HvTypography>
           </HvDialogTitle>

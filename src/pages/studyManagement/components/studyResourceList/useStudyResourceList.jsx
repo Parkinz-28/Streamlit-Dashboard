@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
 import { ICONS } from "@assets/icons/icons";
-import { DATAMODEL } from "@core/constants";
-import { PRIVILEGES } from "@core/constants";
+import { DATAMODEL, PRIVILEGES } from "@core/constants";
 import { checkStudyPrivileges } from "@core/utilities/privileges";
 // Every function must have comments
 /**
@@ -24,7 +23,6 @@ const useStudyResourceList = (props, classes) => {
     const [numPages, setNumPages] = useState(0);
     const { t } = useTranslation();
     const [applicationRoles, setApplicationRoles] = useState("");
-    const [studiesRoles, setStudiesRoles] = useState("");
     const [clickableResourceRow, setClickableResourceRow] = useState("");
     const roles = useSelector((appSlice) => appSlice.appPrivileges);
 
@@ -46,7 +44,7 @@ const useStudyResourceList = (props, classes) => {
             Cell: (cellData) => {
                 return (
                     <div className={classes.columnsNameCell}>
-                        <div className={classes.columnsNameImg}>{cellData.row.original.task_type == DATAMODEL ? <img src={ICONS.DATAMODEL} /> : <img src={ICONS.COMPUTINGTASK} />}</div>
+                        <div className={classes.columnsNameImg}>{cellData.row.original.task_type == DATAMODEL ? <img alt="data-model" src={ICONS.DATAMODEL} /> : <img alt="computing-task" src={ICONS.COMPUTINGTASK} />}</div>
                         <div className={classes.columnsNameContent}>
                             {`${cellData.cell.value}`}
                         </div>
@@ -120,7 +118,6 @@ const useStudyResourceList = (props, classes) => {
     const [data, setData] = useState(resourceList ?? [].slice(pageSize * page, pageSize * (page + 1)));
     return {
         pageSize, data, pageSizeOptions, page, numPages, columns, setPage, setPageSize, editStudyGroupResources, applicationRoles,
-        studiesRoles,
         clickableResourceRow
     };
 }

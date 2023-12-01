@@ -146,7 +146,6 @@ function StudyResourceListView(props) {
     setPageSize,
     editStudyGroupResources,
     applicationRoles,
-    studiesRoles,
     clickableResourceRow,
   } = useStudyResourceList(props, classes);
   const {

@@ -32,15 +32,11 @@ import {
   getFilterdData,
   processObjectToArray,
 } from "@core/utilities/arresterTableUtilities";
-import { setControlPanelStatus } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { resolveAlias, 
   isSourceNodeAvailable, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { taskExecutionStatus } from "@core/enums";
-import { deleteAlieseJsonData} from "@core/utilities/updateBindingDataUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { setControlPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
-import { updateArresterTableData } from '@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice';
+import { updateArresterTableData } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useTranslation } from "react-i18next";
 
 const useArresterTable = (props) => {

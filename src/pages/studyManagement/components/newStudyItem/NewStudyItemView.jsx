@@ -34,7 +34,7 @@ function NewStudyItemView(props) {
           {t("ComputingTask")}
         </HvTypography>
       ),
-      icon: <img src={ICONS.COMPUTINGTASK} />,
+      icon: <img alt="computing-task" src={ICONS.COMPUTINGTASK} />,
     },
     {
       label: (
@@ -42,7 +42,7 @@ function NewStudyItemView(props) {
           {t("DataModel")}
         </HvTypography>
       ),
-      icon: <img src={ICONS.DATAMODEL}></img>,
+      icon: <img alt="data-model" src={ICONS.DATAMODEL}></img>,
     },
     {
       label: (
@@ -50,7 +50,7 @@ function NewStudyItemView(props) {
           {t("WorkFlow")}
         </HvTypography>
       ),
-      icon: <img src={ICONS.WORKFLOW}></img>,
+      icon: <img alt="workflow" src={ICONS.WORKFLOW}></img>,
     },
   ];
   return (

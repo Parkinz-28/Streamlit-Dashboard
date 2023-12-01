@@ -161,7 +161,7 @@ const getAccordion = (
                   <div>
                     <HvPanel className={classes.groupPanelCss}>
                       <div className={classes.content}>
-                        <img className={classes.imagePadding} src={ICONS.DOC} />
+                        <img alt="doc-img" className={classes.imagePadding} src={ICONS.DOC} />
                         <HvTypography
                           className={classes.textPadding}
                           variant="disabledText"

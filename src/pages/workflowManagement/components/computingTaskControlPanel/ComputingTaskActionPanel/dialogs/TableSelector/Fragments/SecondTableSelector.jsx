@@ -4,7 +4,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { t } from "i18next";
 import {
   HvButton,
-  HvDropdown,
   HvInput,
   HvRadio,
   HvTypography,
@@ -681,7 +680,7 @@ const SecondTableSelector = (props) => {
         </>
       ) : (
         <div className={classes.regenerateTable}>
-          <img src={ICONS.TABLE} className={classes.iconStyle} />
+          <img alt="table-icon" src={ICONS.TABLE} className={classes.iconStyle} />
           <HvButton
             category="secondary"
             classes={{ secondary: classes.generateTable }}

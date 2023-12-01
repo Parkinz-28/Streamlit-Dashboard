@@ -521,10 +521,9 @@ function ComputingTaskControlPanelView(props) {
                 />
               )}
 
-              <HvButton id="toggle" icon aria-label="Expand/Collapse">
+              <HvButton onClick={() => handleExpandPanel(!panelToggle)} id="toggle" icon aria-label="Expand/Collapse">
                 <img
-                  src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}
-                  onClick={() => handleExpandPanel(!panelToggle)}
+                  src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}       
                   alt="toggle"
                 />
               </HvButton>
