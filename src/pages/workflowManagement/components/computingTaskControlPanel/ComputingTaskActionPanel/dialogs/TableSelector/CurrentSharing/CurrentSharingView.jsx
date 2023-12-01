@@ -14,6 +14,7 @@ import {
 
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import useCurrentSharing from "./useCurrentSharing";
+import { ICONS } from "@assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -93,13 +94,27 @@ const useStyles = makeStyles((theme) => ({
     fontSize: "15px",
     padding: 16
   },
+  errorDiv:{
+    padding: "4px 0px 16px 16px"
+  },
+  errorMsg:{
+    backgroundColor: theme.hv.palette.semantic.sema9,
+    width:"100%",
+    display: "flex",
+    paddingLeft: 10,
+    alignItems: "center"
+  },
   errorTextStyles: {
-    fontSize: "15px",
-    padding: 16
+    color:theme.hv.palette.accent.acce1,
+    fontSize: "12px",
+    lineHeight: "18px",
+    letterSpacing: "0.36px",
+    padding: "17px 16px 17px 10px",
   },
   textStylesCurrentS: {
-    fontSize: "13px",
-    fontStyle: "italic  !important",
+    fontSize: "10px",
+    lineHeight: "14px",
+    letterSpacing: "0.36px",
     paddingBottom: 4
   },
   dialogBorder: {
@@ -278,16 +293,17 @@ const CurrentSharingView = (props) => {
                   </>
                 ):
                 <>
-                    <div
-                      className={classes.dialogBorder}
-                    />
+                  <div className={classes.errorDiv}>
+                    <div className={classes.errorMsg}>
+                    <img src= {ICONS.DANGER}></img>
                     <HvTypography
                       className={classes.errorTextStyles}
-                      variant="selectedNavText"
                     >
                       {displayEnergyFactorErrorMessage}
                     </HvTypography>
-                  </>
+                    </div>
+                  </div>
+                </>
                 }
               </HvGrid>
             }
