@@ -626,9 +626,10 @@ function ComputingTaskControlPanelView(props) {
                       props.taskId !== MMT_TASKID ? (
                       <HvButton
                         onClick={() => {
-                          !(currentNodeStatus) ||
-                            !isVectorValidationRequired ?
-                          handleShowHideVectorGenerator(true) : ''
+                          if (!(currentNodeStatus) ||
+                            !isVectorValidationRequired) {
+                            handleShowHideVectorGenerator(true)
+                          }
                         }}
                         id="vector-generator-btn"
                         category="semantic"
