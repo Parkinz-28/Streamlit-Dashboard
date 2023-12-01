@@ -392,6 +392,9 @@ function ParameterInputDisplay(props) {
                   isexcutionSuccessorFailed ||
                   selectedTaskNodeDetails?.type === INTEGRATOR[0]
                 }
+                style={{
+                  cursor: isexcutionSuccessorFailed || isProjectArchived ?  'not-allowed' : ''
+                }}
               ></HvBadge>
               <HvTooltip
                 title={

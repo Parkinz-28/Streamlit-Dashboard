@@ -140,6 +140,7 @@ function ComputingTaskControlPanelView(props) {
   const isFormulaGenerated =
     (inputMetaData?.formulas?.[SIPL]?.formula && inputMetaData?.formulas?.[SIPL]?.formula) ||
     (inputMetaData?.formulas?.[LIPL]?.formula && inputMetaData?.formulas?.[LIPL]?.formula);
+  const currentNodeStatus = (executionStatus === taskExecutionStatus.Calculating || executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed);
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
       "&:hover": {
@@ -150,8 +151,9 @@ function ComputingTaskControlPanelView(props) {
       },
       color: `${isVectorGenerated ? theme.hv.palette.accent.acce2 : ""}`,
       margin: "5px",
-      backgroundColor: `${isVectorGenerated ? theme.hv.palette.semantic.sema7 : ""
-        }`,
+      backgroundColor: `${isVectorGenerated ? theme.hv.palette.semantic.sema7 : ""}`,
+      border: `${validateVectorGeneratorFlag ? `1px solid ${theme.hv.palette.accent.acce3}` : ''}`,
+      cursor: `${currentNodeStatus || !isVectorValidationRequired ? 'not-allowed' : 'pointer'}`
     },
     panelRoot: {
       position: "fixed",
@@ -625,13 +627,12 @@ function ComputingTaskControlPanelView(props) {
                       props.taskId !== MMT_TASKID ? (
                       <HvButton
                         onClick={() => {
-                          handleShowHideVectorGenerator(true);
+                          !(currentNodeStatus) ||
+                            !isVectorValidationRequired ?
+                          handleShowHideVectorGenerator(true) : ''
                         }}
                         id="vector-generator-btn"
                         category="semantic"
-                        style={{
-                          border: validateVectorGeneratorFlag ? `1px solid ${theme.hv.palette.accent.acce3}` : ''
-                        }}
                         className={classes.vectorgeneratedStyle}
                         startIcon={
                           isVectorGenerated ? (
@@ -640,26 +641,10 @@ function ComputingTaskControlPanelView(props) {
                             <img
                               alt=""
                               src={ICONS.VECTORGENERATOR}
-                              style={{
-                                opacity:
-                                  executionStatus ===
-                                  taskExecutionStatus.Calculating ||
-                                  executionStatus ===
-                                    taskExecutionStatus.Success ||
-                                    !isVectorValidationRequired
-                                    ? "0.4"
-                                    : "1",
-                              }}
                             />
                           )
                         }
                         aria-label="Play"
-                        disabled={
-                          executionStatus ===
-                          taskExecutionStatus.Calculating ||
-                          executionStatus === taskExecutionStatus.Success ||
-                          !isVectorValidationRequired
-                        }
                       >
                         {t("VectorGenerator")}
                       </HvButton>
