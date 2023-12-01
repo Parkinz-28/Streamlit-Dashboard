@@ -5,7 +5,7 @@ import { taskNodeStates, taskNodeTypes, taskExecutionStatus } from "@core/enums"
 
 const TaskNodeSvg = (props) => {
   const theme = useTheme();
-  var color =
+  const color =
     props.nodeType === taskNodeTypes.intAggNode ? theme.hv.palette.atmosphere.atmo1 :
       props.taskState === taskNodeStates.Executed
         ? theme.hv.palette.atmosphere.atmo1 : props.taskState === taskExecutionStatus.Success || props.taskState === taskExecutionStatus.Failed

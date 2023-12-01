@@ -33,11 +33,11 @@ import {
   EDIT_PROJECT,
   DUPLICATE_PROJECT,
   PRIVATE,
+  PRIVILEGES
 } from "@core/constants";
 import ProjectMembers from "../../dialogs/projectMembers/projectMembersView";
 import ProjectStatus from "./ProjectStatus";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-import { PRIVILEGES } from "@core/constants";
 import CreateNewProject from "../../dialogs/createNewProject/createNewProjectView";
 import { SHOW_TAGS } from "@core/config";
 import DuplicateProjectDialogView from "../../dialogs/duplicateProject/DuplicateProjectDialogView";

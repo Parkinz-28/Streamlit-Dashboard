@@ -70,7 +70,7 @@ function LoginView() {
           className={pageStyles.welcomeContaner}
         >
           <div>
-            <img src={ICONS.WELCOMICON} />
+            <img alt="" src={ICONS.WELCOMICON} />
             <HvTypography
               className={pageStyles.middlePadding}
               variant="xxsTitle"
@@ -99,6 +99,7 @@ function LoginView() {
             <img
               src={ICONS.HITACHINEXT}
               className={pageStyles.hitachiNextLogo}
+              alt=""
             />
           </div>
         </HvGrid>

@@ -404,7 +404,7 @@ const PredefinedTemplatesPopup = (props) => {
                       </HvTypography>
                       <div className={classes.infoIcon}>
                         <HvTooltip title={<HvTypography>{value.template_desc}</HvTypography>}>
-                          <img src={ICONS.INFO}></img>
+                          <img alt="" src={ICONS.INFO}></img>
                         </HvTooltip>
                       </div>
                     </HvCardContent>

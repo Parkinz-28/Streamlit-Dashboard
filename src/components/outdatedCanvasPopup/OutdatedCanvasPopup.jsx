@@ -76,7 +76,7 @@ const OutdatedCanvasPopup = (props) => {
   return (
     <div>
       <HvDialog open={open} classes={{ paper: classes.dialogPaper, closeButton: classes.closeButton }} onClose={handleOnClose}>
-        <HvDialogTitle className={classes.titleStyle} customIcon={<img src={ICONS.INFO}></img>}>{t("Outdated_Canvas")}</HvDialogTitle>
+        <HvDialogTitle className={classes.titleStyle} customIcon={<img alt='info-icon' src={ICONS.INFO}></img>}>{t("Outdated_Canvas")}</HvDialogTitle>
         <HvDialogContent indentContent={true}>
           {t("OutDatePopupMessage")}
           <a className={classes.lastUpdatedBy} href={`mailto:${workspaceChangesDoneBy?.email_id}`}>

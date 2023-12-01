@@ -39,6 +39,7 @@ import {
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import { RemoveValueUnitFromParameter } from "@core/utilities/regex";
 import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -836,6 +837,10 @@ const DataBindingView = (props) => {
       )}
     </HvDialog>
   );
+};
+
+DataBindingView.propTypes = {
+  taskLabel: PropTypes.string
 };
 
 export default React.memo(DataBindingView);

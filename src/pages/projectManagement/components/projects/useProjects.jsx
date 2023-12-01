@@ -29,8 +29,6 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch }
    */
   const {
     data: pinnedProjectsData,
-    loading: pinnedProjectsLoading,
-    error: pinnedProjectsError,
     refetch: pinnedProjectRefetch
   } = useQuery(GET_PINNED_PROJECTS, {
     variables: {

@@ -5,6 +5,7 @@ import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import ParameterOutputDisplay from "./ParameterOutputDisplay";
 import useStyles from "./styles";
 import { modelKeys } from "@core/constants";
+import PropTypes from "prop-types";
 
 function OutputGroup(props) {
   const { groupKey, groupDetails } = props;
@@ -51,4 +52,7 @@ function OutputGroup(props) {
   );
 }
 
+OutputGroup.propTypes = {
+  groupDetails: PropTypes.object
+};
 export default React.memo(OutputGroup);

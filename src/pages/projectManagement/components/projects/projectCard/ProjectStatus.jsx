@@ -78,7 +78,7 @@ function ProjectStatus(props) {
       ) : props.data.status === projectStatus.COMPLETED ? (
         <HvGrid className={containerStyles.commonStyles}>
           <HvBadge
-            icon={<img src={ICONS.COMPLETED} />}
+            icon={<img alt='' src={ICONS.COMPLETED} />}
             className={containerStyles.badgeStyles}
           />
           <HvTypography

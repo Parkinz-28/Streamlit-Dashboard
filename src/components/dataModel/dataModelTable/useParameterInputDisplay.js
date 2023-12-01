@@ -32,7 +32,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { useMsal } from "@azure/msal-react";
 import { setIsAggregatorPanelOpen } from "@pages/workflowManagement/useWorkspaceManagementSlice";
-import { checkForStringInArray, convert2DArrayToString, convertBindingValueToString } from "@core/utilities/misc";
+import { checkForStringInArray, convertBindingValueToString } from "@core/utilities/misc";
 import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
 
 const useParameterInputDisplay = (props) => {

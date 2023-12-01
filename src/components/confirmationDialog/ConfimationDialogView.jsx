@@ -71,7 +71,7 @@ const ConfirmationDialogView = (props) => {
       id="confirmation-dialog-cross-btn"
     >
       <HvDialogTitle id="alert-dialog-title" className={classes.titleStyle} 
-        customIcon={<img src={ICONS.INFO}></img>} 
+        customIcon={<img alt='dialog-info' src={ICONS.INFO}></img>} 
        >
         {t(props.titleId)}
       </HvDialogTitle>

@@ -10,8 +10,7 @@ import {
   UNPIN_PROJECT,
   UPDATE_PROJECT_STATUS,
 } from "@core/services/dataService/projects/mutations";
-import { EDIT_PROJECT, MEMBER, DUPLICATE_PROJECT, ACTIVE } from "@core/constants";
-import { ARCHIVED, ARCHIVE, UNARCHIVE } from "@core/constants";
+import { EDIT_PROJECT, MEMBER, DUPLICATE_PROJECT, ACTIVE, ARCHIVED, ARCHIVE, UNARCHIVE } from "@core/constants";
 import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "@core/config";
 import {
   GET_ALL_PROJECTS,

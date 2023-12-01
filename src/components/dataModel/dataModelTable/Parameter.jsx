@@ -361,7 +361,7 @@ function Parameter(props) {
         >
           {parameterDetails?.errors && parameterDetails?.errors?.length ? (
             <HvTooltip title={getToolTip(parameterDetails?.errors)}>
-              <img src={ICONS.WARNINGTRIANGLE} />
+              <img alt="warning-icon" src={ICONS.WARNINGTRIANGLE} />
             </HvTooltip>
           ) : (
             <div style={{ minWidth: 32 }}></div>

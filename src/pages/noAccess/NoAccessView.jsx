@@ -134,12 +134,14 @@ function NoAccessView() {
               id="frontPage"
               src={ICONS.FRONTPAGE}
               className={style.imageSpecs}
+              alt=""
             />
            <div id="frameGridMain" className={style.frameGridStyle}>
            <img
                 id="frameGrid"
                 src={ICONS.FRAMEGRIDLOGO}
                 className={style.rameGridLogo}
+                alt=""
                 />
            </div>
          </div>
@@ -150,6 +152,7 @@ function NoAccessView() {
                 id="logoBan"
                 src={ICONS.SHAPEBAN}
                 className={style.shapeBanStyle}
+                alt=""
               />
               <HvTypography id="ERROR401" className={style.erroMsgStyle}>
                 {t('ERROR401')}

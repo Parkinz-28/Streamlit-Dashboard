@@ -22,10 +22,9 @@ import { ICONS } from "@assets/icons/icons";
 import { INPUT, SUCCESS } from "@core/constants";
 import PublishDialogView from "./Dialogs/PublishModel/PublishDialogView";
 import DataModelTable from "@components/dataModel/DataModelTable";
-import { publishType } from "@core/enums";
+import { publishType, integratorStatus } from "@core/enums";
 import DeviationDialogView from "./Dialogs/deviationPopup/DeviationDialogView";
 import LoaderView from "../loader/LoaderView";
-import { integratorStatus } from "@core/enums";
 import { useSelector } from 'react-redux';
 
 const useStyles = makeStyles((theme) => ({
