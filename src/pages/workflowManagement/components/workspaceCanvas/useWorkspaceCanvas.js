@@ -33,6 +33,8 @@ import {
   EDGES_ARRAY_AFTER_EDIT,
   SAVE_EDGES_ARRAY,
   DRAG_DROP,
+  STAGE, 
+  STUDY
 } from "@core/constants";
 import {
   checkCopiedNodeStatus,
@@ -60,12 +62,10 @@ import {
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import ROUTECONTANT from "@core/routeConstants";
-import { STAGE, STUDY } from "@core/constants";
 import CustomEdge from "../workspaceEdges/customEdge";
 import { NumberRegex } from "@core/utilities/regex";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { setSelectedNodeDetails } from "./store/workspaceSlice";
 
 const nodeTypes = {
   text: planeTextNode,

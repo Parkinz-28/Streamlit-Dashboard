@@ -389,6 +389,7 @@ const WorkspaceDrawer = (props) => {
                                       onMouseMove={() =>
                                         setTooltipVisibility(true)
                                       }
+                                      role='button'
                                     >
                                       <HvTooltip
                                         placement="bottom-start"

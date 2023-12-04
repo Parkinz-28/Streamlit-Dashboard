@@ -297,7 +297,7 @@ const WorkspaceHeaderView = (props) => {
             <HvButton
               id={"outdatedCanvas-Button"}
               classes={{ startIcon: classes.outdatedPopupIcon, root: classes.outdatedPopupButton }}
-              startIcon={<img src={ICONS.INFORMATION} />}
+              startIcon={<img alt='info-icon' src={ICONS.INFORMATION} />}
               onClick={() => {
                 dispatch(setOutdatePopup(true));
                 dispatch(setOutdatedPopupStatus(true));

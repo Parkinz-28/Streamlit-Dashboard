@@ -34,7 +34,7 @@ const NewVersionPopup = (props) => {
     >
       <HvDialogTitle
         id="alert-dialog-title"
-        customIcon={<img src={ICONS.VERSION} />}
+        customIcon={<img alt='version-img' src={ICONS.VERSION} />}
       >
         {t("newVersion")}
       </HvDialogTitle>

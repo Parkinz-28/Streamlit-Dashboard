@@ -153,7 +153,7 @@ const WorkspaceIntegratorDrawer = (props) => {
             <div className={classes.dialogHeader}>
               <HvDialogTitle
                 id="integration-title"
-                customIcon={<img src={ICONS.INTEGRATOR} />}
+                customIcon={<img alt='integrator' src={ICONS.INTEGRATOR} />}
               >
                 {t("integrationTitle")}{" "}
               </HvDialogTitle>
@@ -190,7 +190,7 @@ const WorkspaceIntegratorDrawer = (props) => {
                 integratorStatus.Latest && (
                 <div className={classes.updateInformation}>
                   <div className={classes.updateInformationMsg}>
-                    <img src={ICONS.WARNING}></img>
+                    <img alt='warning' src={ICONS.WARNING}></img>
                     <HvTypography>{t("updateInfoMsg")}</HvTypography>
                   </div>
                   {!props.isProjectArchived && !props.isPublished &&

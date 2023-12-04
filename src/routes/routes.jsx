@@ -7,10 +7,11 @@ import {
   ProjectExecution,
   ProjectConfiguration,
   WSCanvas,
-  WorkspaceManagement,
   NotFound,
   NoAccess
 } from "../pages";
+import PropTypes from "prop-types";
+
 const AppRoutes = (props) => (
   <Routes>
     <Route exact path={`/`} element={props.isNotAuthorised ? <NoAccess /> : <Navigate to={`/${ROUTECONTANT.PROJECT}`} />} />
@@ -25,5 +26,9 @@ const AppRoutes = (props) => (
     <Route exact path={`/${ROUTECONTANT.NOACCESS}`} element={<NoAccess />} />
   </Routes>
 );
+
+AppRoutes.propTypes = {
+  isNotAuthorised: PropTypes.bool
+};
 
 export default AppRoutes;

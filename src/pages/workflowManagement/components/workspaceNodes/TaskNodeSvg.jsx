@@ -1,5 +1,6 @@
 import React from "react";
 import { useTheme } from "@mui/styles";
+import PropTypes from "prop-types";
 
 import { taskNodeStates, taskNodeTypes, taskExecutionStatus } from "@core/enums";
 
@@ -33,6 +34,12 @@ const TaskNodeSvg = (props) => {
       />
     </svg>
   );
+};
+
+TaskNodeSvg.propTypes = {
+  size: PropTypes.string,
+  nodeType: PropTypes.string,
+  taskState: PropTypes.string
 };
 
 export default TaskNodeSvg;

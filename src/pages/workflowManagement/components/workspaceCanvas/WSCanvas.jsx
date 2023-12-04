@@ -1,7 +1,6 @@
 import React, { useRef } from 'react';
 import ReactFlow, { Controls, Background, ReactFlowProvider } from "reactflow";
 import PropTypes from "prop-types";
-import { makeStyles } from "@mui/styles";
 import Fab from "@mui/material/Fab";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -17,15 +16,13 @@ import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDi
 import ContextMenu from "../ContextMenu/ContextMenu";
 import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceIntegratorDrawer";
 import {
-    EXPAND,
     AGGREGATOR,
     INTEGRATOR,
 } from "@core/constants";
 import AggregatorPanelView from "@components/aggregatorPanel/AggregatorPanelView";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
-import { COMPONENT_NAME, GRIDSTAR_APP_INSIGHTS } from '@core/constants.js';
+import { GRIDSTAR_APP_INSIGHTS } from '@core/constants.js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
-import { projectStatus } from "@core/enums";
 import useStyles from "./styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
 
@@ -347,7 +344,7 @@ const WSCanvas = (props) => {
                                                         className={classes.fabStyle}
                                                         disabled = {drawerButton}
                                                     >
-                                                        <img src={openDrawer ? ICONS.OPENSELECTIONAREA : ICONS.COMPUTINGTASK} />
+                                                        <img alt='textIcon' src={openDrawer ? ICONS.OPENSELECTIONAREA : ICONS.COMPUTINGTASK} />
                                                     </Fab>
                                                 <Fab
                                                     ref={wrapperRef}

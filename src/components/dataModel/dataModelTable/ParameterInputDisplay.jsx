@@ -380,13 +380,13 @@ function ParameterInputDisplay(props) {
                       isProjectArchived
                         ? ICONS.VECTORGENERATEDDISABLED
                         : ICONS.VECTORGENERATED
-                    }
-                    onClick={() => {
-                      !isexcutionSuccessorFailed && !isProjectArchived &&
-                      handleShowVectorGenerator(true);
-                    }}  
+                    }                 
                   />
                 }
+                onClick={() => {
+                      !isexcutionSuccessorFailed && !isProjectArchived &&
+                      handleShowVectorGenerator(true);
+                    }} 
                 disabled={
                   parameterDetails.value_type !== FLOAT ||
                   isexcutionSuccessorFailed ||
