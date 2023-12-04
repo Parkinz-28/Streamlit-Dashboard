@@ -32,6 +32,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { setIsAggregatorPanelOpen } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { convertBindingValueToString } from "@core/utilities/misc";
+import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
 
 const useParameterInputDisplay = (props) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -178,7 +179,7 @@ const useParameterInputDisplay = (props) => {
         path: pathWithOutNodeLabel,
         sourceValue:
           sourceParamValue === EMPTY_VAL || sourceParamValue === null
-            ? ""
+            ? null
             : ((sourceParamValue.includes(",") || sourceParamValue.includes(";")) || isNaN(sourceParamValue))
             ? sourceParamValue
             : parseFloat(sourceParamValue),
