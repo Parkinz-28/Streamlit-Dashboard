@@ -170,6 +170,7 @@ const useGatorDataModel = (props) => {
             sourceValue: sourceParamValue,
             origin: origin,
             sourceUnit: sourceParamUnitValue,
+            valueType: FLOAT
         };
 
         const newValue = {

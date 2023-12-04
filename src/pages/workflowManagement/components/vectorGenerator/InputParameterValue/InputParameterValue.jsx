@@ -153,7 +153,7 @@ const InputParameterValue = (props) => {
                 background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""
                   }`,
               }}
-              value={displayValue}
+              value={displayValue === null ? "null" : displayValue}
               className={`${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
               readOnly={isBinding}

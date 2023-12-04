@@ -171,20 +171,17 @@ function ParameterInputDisplay(props) {
                   tabIndex={-1}
                   id={props.parameterKey + "-button1"}
                   category="ghost"
-                  className={`${isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ||
+                  className={`${isPublished || currentExecutingStatus || isPreliminaryApproved ||
                     (parameterDetails?.value !== null &&
-                      (parameterDetails?.value?.value_type === STRING ||
-                        !parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED ))
+                      (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED ))
                     ? styling.opacityClass
                     : ""
                     }`}
                   startIcon={<img alt="" src={ICONS.BIND} />}
                   disabled={isProjectArchived ||
-                    isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ||
+                    isPublished || currentExecutingStatus || isPreliminaryApproved ||
                     (parameterDetails?.value !== null &&
-                      (parameterDetails?.value?.value_type === STRING ||
-                        !parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED)) ||
-                    (isexcutionSuccessorFailed && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1])
+                      (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED)) || isexcutionSuccessorFailed
                   }
                   onClick={() => {
                     handleBinidngBtnClick(parameterDetails);
@@ -507,6 +504,7 @@ function ParameterInputDisplay(props) {
           taskLabel={selectedTaskNodeDetails?.data?.label}
           targetTaskId={selectedTaskNodeDetails?.data?.taskId}
           boundDataCallBack={boundDataCallBack}
+          valueType={parameterDetails?.value?.value_type}
         ></DataBindingView>
       )}
       {showTextModel && (

@@ -139,6 +139,7 @@ const Binding = (props) => {
           taskLabel={props?.taskLabel}
           targetTaskId={selectedTaskNodeDetails?.data.taskId}
           isVector={true}
+          valueType={FLOAT}
         />
       )}
       <EditDataBindingPopup

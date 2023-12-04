@@ -229,7 +229,8 @@ export const getAliasesData = (parameterName, inputMetaData) => {
   const sourceNodeId = inputMetaData?.aliases?.[bindingKey]?.sourceNodeId;
   const sourceUnit = inputMetaData?.aliases?.[bindingKey]?.sourceUnit;
   const origin = inputMetaData?.aliases?.[bindingKey]?.origin;
-  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin };
+  const valueType = inputMetaData?.aliases?.[bindingKey]?.valueType;
+  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin, valueType: valueType };
 }
 
 export const getAliasesDataWithAlias = (parameterName, aliases) => {
@@ -239,7 +240,8 @@ export const getAliasesDataWithAlias = (parameterName, aliases) => {
   const sourceNodeId = aliases?.[bindingKey]?.sourceNodeId;
   const sourceUnit = aliases?.[bindingKey]?.sourceUnit;
   const origin = aliases?.[bindingKey]?.origin;
-  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin, selectedParameter: aliases?.[bindingKey]?.selectedParameter};
+  const valueType = aliases?.[bindingKey]?.valueType;
+  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin, selectedParameter: aliases?.[bindingKey]?.selectedParameter, valueType: valueType};
 }
 
 export const addBindingToMetaData = (inputMetaData, setInputMetaData, path, nodeId, targetValue, sourceParamUnitValue = "", bindingKey, selectedParameter, origin) => {
@@ -268,7 +270,8 @@ export const addDetailsToMetaData = (aliasesData, binding, nodeId, targetValue, 
     origin: origin,
     sourceUnit: sourceParamUnitValue,
     bindingKey,
-    selectedParameter
+    selectedParameter,
+    valueType: FLOAT
   }
   return { newKey, aliasesData: newAliasesData }
 }

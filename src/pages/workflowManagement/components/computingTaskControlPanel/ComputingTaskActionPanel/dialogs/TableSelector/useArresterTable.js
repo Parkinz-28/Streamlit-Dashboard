@@ -26,7 +26,7 @@ import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import { getToken } from "@core/services/authService/authService";
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
-import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, SYMMETRICAL, ASYMMETRICAL} from "@core/constants.js";
+import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, SYMMETRICAL, ASYMMETRICAL, FLOAT } from "@core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -289,6 +289,7 @@ const useArresterTable = (props) => {
       sourceValue: (sourceParamValue === EMPTY_VAL || sourceParamValue === null) ? "null" : parseFloat(sourceParamValue),
       origin: origin,
       sourceUnit: sourceParamUnitValue,
+      valueType: FLOAT
     };
     const [paramkey, paramValue] = Object.entries(arrestInputJSON).find(([key]) => key === bindingItemData?.groupKey)
     if (paramkey != undefined && paramValue != undefined) {

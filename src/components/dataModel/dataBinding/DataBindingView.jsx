@@ -406,7 +406,7 @@ const DataBindingView = (props) => {
     return (
       <div
         style={{ display: "flex" }}
-        className={disabled !== FLOAT ? classes.disable : ""}
+        className={disabled ? classes.disable : ""}
       >
         <span>
           {type === INPUT ? (
@@ -490,13 +490,13 @@ const DataBindingView = (props) => {
                 : arr?.label
             }
             type={arr?.type}
-            disabled={arr?.value_type}
+            disabled={arr?.disabled}
           />
         ),
         value: arr?.value,
         value_type: arr?.value_type,
         selected: paramId === arr?.index,
-        disabled: arr?.value_type !== FLOAT ? true : false,
+        disabled: arr?.disabled,
         searchValue: arr?.label?.trim(),
         id: arr?.index,
         origin: arr?.type,
@@ -624,7 +624,7 @@ const DataBindingView = (props) => {
                             }}
                             className={`${classes.valueBox}`}
                           ></div>
-                          <HvTypography className={classes.valueUnit}>
+                          {!(targetValue === null || targetValue === "null") && <HvTypography className={classes.valueUnit}>
                             <HvOverflowTooltip
                               data={
                                 Array.isArray(suggestionParamList) &&
@@ -633,7 +633,7 @@ const DataBindingView = (props) => {
                                   : guiUnit
                               }
                             />
-                          </HvTypography>
+                          </HvTypography>}
                         </div>
                       </HvTooltip>
                     </HvLabel>

@@ -34,6 +34,7 @@ import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBind
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { replaceNulltoItalic, getParsedValues } from "@core/utilities/dataModelUtilities";
+import { FLOAT } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   displayFirstTable: {
@@ -430,6 +431,7 @@ const FirstTableSelector = (props) => {
           boundDataCallBack={boundDataCallBack}
           aliasesData={tempInputMetaData}
           isFirstTableSelector={true}
+          valueType={FLOAT}
         />
       )}
       <EditDataBindingPopup

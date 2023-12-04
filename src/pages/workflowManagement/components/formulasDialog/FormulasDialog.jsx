@@ -34,14 +34,14 @@ import {
   AMPERSAND,
   CUSTOM,
   PIPE,
-  COMMA
+  COMMA,
+  FLOAT
 } from "@core/constants";
 import { resolveAlias } from "../vectorGenerator/vectorGeneratorUtil";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import {
-  replaceNulltoItalic,
-  getParsedValues,
+  replaceNulltoItalic
 } from "@core/utilities/dataModelUtilities";
 
 const FormulasDialog = (props) => {
@@ -835,6 +835,7 @@ const FormulasDialog = (props) => {
           targetTaskId={selectedTaskNodeDetails?.data.taskId}
           aliasesData={aliasesData}
           setIsFormulaBinding={setIsFormulaBinding}
+          valueType={FLOAT}
         />
       )}
       <EditDataBindingPopup

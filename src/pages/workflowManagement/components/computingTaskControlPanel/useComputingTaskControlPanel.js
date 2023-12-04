@@ -169,7 +169,7 @@ const useComputingTaskControlPanel = (props) => {
   }, [props.getTaskNodeStatus]);
 
   useEffect(() => {
-    if(Object.keys(inputMetaDataDetails).length > 0 && isOtherEquipmentsOrPhVoltageTask){
+    if(Object.keys(inputMetaDataDetails).length > 0 && isOtherEquipmentsOrPhVoltageTask && !formulaButtonClicked){
       dispatch(resetSiplLiplValues());
       let aliasesData = inputMetaDataDetails?.aliases
         ? Object.entries(inputMetaDataDetails?.aliases).reduce(

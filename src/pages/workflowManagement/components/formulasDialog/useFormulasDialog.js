@@ -667,9 +667,9 @@ const useFormulasDialog = (props) => {
       (e) => e.data.id == aliaseData.sourceNodeId
     );
     return `${result[0]?.data?.label}.${aliaseData?.path}(${(aliaseData?.sourceValue || aliaseData?.sourceValue === 0) ? aliaseData?.sourceValue : EMPTY_VAL
-      } ${aliaseData?.sourceUnit})`;
+      } ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`;
   };
-
+  
   const variableSuggestions = (val) => {
     if (typeof val !== STRING || val.trim() === "") return null;
     const availableVariables = formulaVariables.map((e) => {

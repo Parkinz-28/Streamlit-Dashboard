@@ -23,7 +23,8 @@ import {
   FLOAT,
   MCT_TASKID,
   OBJECT,
-  ORIGINS
+  ORIGINS,
+  STRING
 } from "@core/constants";
 import { createParametersForBinding } from "@core/utilities/dataModelUtilities";
 import {
@@ -273,7 +274,7 @@ const useDataBinding = (props) => {
           const editParamValue = `${aliasesData?.path
             ?.split(".")
             .pop()} (${sourceVal} ${
-            !props.isMMT ? aliasesData?.sourceUnit : ""
+            !(props.isMMT || sourceVal === null) ? aliasesData?.sourceUnit : ""
           })`;
           const operatorValue =
             props?.bindingItemData?.value?.unit_conversion?.operator || "*";
@@ -342,6 +343,7 @@ const useDataBinding = (props) => {
                 taskInstanceId: selectedTaskDetails?.id,
                 taskId: selectedTaskDetails?.taskId,
                 target_taskid: props.targetTaskId,
+                value_type: props.valueType
               },
             },
             {
@@ -388,7 +390,7 @@ const useDataBinding = (props) => {
                     } ${d.guiunit ? d.guiunit : ""})`,
                     value_type: d.value_type,
                     selected: false,
-                    disabled: d.value_type !== FLOAT ? true : false,
+                    disabled: !(d.value_type === props.valueType),
                     type: d.origin,
                     index: index,
                     path: d.path,
@@ -430,7 +432,7 @@ const useDataBinding = (props) => {
                 const editParamValue = `${aliasesData?.path
                   ?.split(".")
                   .pop()} (${sourceVal} ${
-                  !props.isMMT ? aliasesData?.sourceUnit : ""
+                  !(props.isMMT || sourceVal === null) ? aliasesData?.sourceUnit : ""
                 })`;
                 const operatorValue =
                   props?.bindingItemData?.value?.unit_conversion?.operator ||
@@ -612,9 +614,7 @@ const useDataBinding = (props) => {
         origin
       );
       //here checking the values are valid or not for data bindning for iso ,convertor reactor, if not stop making edges
-      if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
-        return;
-      } else getCanvasDetails.createEdgesFunction(sourceNodeId);
+      getCanvasDetails.createEdgesFunction(sourceNodeId);
     }
   };
 

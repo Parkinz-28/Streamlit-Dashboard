@@ -9,10 +9,10 @@ import {
   CIRCULAR_CONNECTION,
   DESCENDING,
   EMPTY_VAL,
-  EMPTY_VALUE,
   FLOAT,
   MMT_TASKID,
   OBJECT,
+  STRING
 } from "@core/constants";
 import { currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -30,10 +30,8 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
-import { useMsal } from "@azure/msal-react";
 import { setIsAggregatorPanelOpen } from "@pages/workflowManagement/useWorkspaceManagementSlice";
-import { checkForStringInArray, convertBindingValueToString } from "@core/utilities/misc";
-import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
+import { convertBindingValueToString } from "@core/utilities/misc";
 
 const useParameterInputDisplay = (props) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -137,16 +135,7 @@ const useParameterInputDisplay = (props) => {
     sourceNodeId,
     taskName,
     origin
-  ) => {
-    if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired) {
-      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
-      return;
-    }
-    if(checkForStringInArray(sourceParamValue) && sourceParamValue !== EMPTY_VAL && isVectorValidationRequired){
-      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
-      return;
-    }
- 
+  ) => { 
     let pathWithOutNodeLabel;
     if (taskName !== "" && taskName !== undefined) {
       let taskIndex = boundpath.indexOf(taskName);
@@ -187,9 +176,15 @@ const useParameterInputDisplay = (props) => {
       const aliasesData = {
         sourceNodeId: parseInt(sourceNodeId),
         path: pathWithOutNodeLabel,
-        sourceValue: (sourceParamValue === EMPTY_VAL || sourceParamValue === null) ? "null" : (sourceParamValue.includes(",") || sourceParamValue.includes(";")) ? sourceParamValue : parseFloat(sourceParamValue),
+        sourceValue:
+          sourceParamValue === EMPTY_VAL || sourceParamValue === null
+            ? ""
+            : ((sourceParamValue.includes(",") || sourceParamValue.includes(";")) || isNaN(sourceParamValue))
+            ? sourceParamValue
+            : parseFloat(sourceParamValue),
         origin: origin,
         sourceUnit: sourceParamUnitValue,
+        valueType: parameterDetails?.value?.value_type
       };
 
       const newValue = {
@@ -236,7 +231,7 @@ const useParameterInputDisplay = (props) => {
     if (
       parameter?.value !== null &&
       parameter?.value !== undefined &&
-      parameter?.value?.value_type !== FLOAT
+      !(parameter?.value?.value_type === FLOAT || parameter?.value?.value_type === STRING)
     ) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
     } else {
@@ -374,7 +369,7 @@ const useParameterInputDisplay = (props) => {
     const result = sourceNodePathName(item);
     const aliaseData = getAliasesData(item?.value?.value, inputMetaDataDetails);
     const value = convertBindingValueToString(aliaseData?.sourceValue);
-    return `${result?.data?.label}.${aliaseData?.path}(${value} ${aliaseData?.sourceUnit})`
+    return `${result?.data?.label}.${aliaseData?.path}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
   };
 
   const handleArresterTableDialogPopup = () => {

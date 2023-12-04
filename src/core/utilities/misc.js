@@ -138,7 +138,7 @@ export const convertBindingValueToString = (resolvedValue) => {
   ? typeof resolvedValue === OBJECT &&
     resolvedValue?.some(Array.isArray)
     ? convert2DArrayToString(resolvedValue)
-    : resolvedValue?.toString()
+    : resolvedValue
   : EMPTY_VAL;
 }
 
