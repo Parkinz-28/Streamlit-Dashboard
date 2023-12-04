@@ -1,8 +1,5 @@
-import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
-import { OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE } from '@core/constants';
-import { isVectorSizeValid, resetRowsandColumns } from "@core/utilities/vectorValidation";
-import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
-import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
+import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
+import { modelKeys } from '@core/constants';
 
 export const handleErrors = (value, param, column) => {
     let validatableObj = { value, value, validation_rules: param[1].validation_rules, value_type: param[1].value_type, ui_type: "Textbox" }

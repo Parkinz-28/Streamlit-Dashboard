@@ -1,6 +1,4 @@
-import { useEffect, useState } from "react";
-import { useLazyQuery, useMutation } from "@apollo/client";
-import { useTranslation } from 'react-i18next';
+import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } from "../store/gatorSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";

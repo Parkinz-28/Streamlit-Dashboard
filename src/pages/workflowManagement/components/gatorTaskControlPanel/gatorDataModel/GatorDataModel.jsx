@@ -1,13 +1,11 @@
-import React, { useState } from "react";
-import { makeStyles, useTheme } from "@mui/styles";
+import React from "react";
+import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import useGatorDataModel from "./useGatorDataModel";
 import { ICONS } from "@assets/icons/icons";
 import {
     HvTypography,
     HvButton,
-    HvContainer,
-    HvPanel,
     HvTooltip,
     HvInput,
     HvLabel,
@@ -15,9 +13,9 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { updatevalues, setGatorValuesData } from "../store/gatorSlice";
+import { updatevalues } from "../store/gatorSlice";
 import {
     AMPERSAND,
     MIN_CHAR_INPUT_LIMIT_DMT,
@@ -26,8 +24,8 @@ import {
     INTEGRATOR,
 } from "@core/constants";
 
-import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 import { Caution } from "@hitachivantara/uikit-react-icons";
+import PropTypes from "prop-types";
 
 function GatorDataModel(props) {
     const {
@@ -176,7 +174,6 @@ function GatorDataModel(props) {
             padding: "5px",
         },
     }));
-    const theme = useTheme();
     const classes = useStyles();
     const { t } = useTranslation();
 
@@ -232,7 +229,7 @@ function GatorDataModel(props) {
                                             <div className={classes.tableCell}>
                                                 {gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length &&
                                                     <HvTooltip title={getToolTip(gatorDataValues[cellData]?.errors)}>
-                                                        <img src={ICONS.WARNINGTRIANGLE} />
+                                                        <img alt="warning-triangle" src={ICONS.WARNINGTRIANGLE} />
                                                     </HvTooltip>}
 
                                                 {hasBinding(gatorDataValues[cellData]) ?
@@ -375,4 +372,7 @@ function GatorDataModel(props) {
     );
 }
 
+GatorDataModel.propTypes = {
+    isReadyOnly: PropTypes.bool
+  };
 export default React.memo(GatorDataModel);

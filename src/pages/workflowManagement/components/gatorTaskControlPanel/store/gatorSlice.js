@@ -2,7 +2,6 @@ import { createSlice } from "@reduxjs/toolkit";
 import {
     handleErrors
 } from "./gator.utils";
-import { fabClasses } from "@mui/material";
 
 const initialState = {
     gatorRenderData: null,
@@ -35,7 +34,7 @@ export const gatorSlice = createSlice({
             }
         },
         updatedBindingValuesinAggIntTable: (state, action) => {
-            const { groupKey, valueKey, updateKey, value, metaDataKey, aliasesData } = action.payload;
+            const { groupKey, value, metaDataKey, aliasesData } = action.payload;
             state.gatorDataValues[groupKey].value = value.value;
 
             state.gatorDataValues[groupKey]["unit_conversion"] = value.unit_conversion;

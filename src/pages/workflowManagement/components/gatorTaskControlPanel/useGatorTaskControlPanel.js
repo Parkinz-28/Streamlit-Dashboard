@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLazyQuery, useMutation } from "@apollo/client";
-import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
-import { useMsal } from "@azure/msal-react";
 import { setGatorRenderData, setGatorValuesData } from "./store/gatorSlice";
 import {
   GET_AGGREGATOR_DATA
@@ -11,7 +9,7 @@ import { SAVE_AGGREGATOR_DATA } from "@core/services/dataService/workSpace/mutat
 
 
 const useGatorTaskControlPanel = (props) => {
-  const [getAggregatorData, { loading: loadingInOut }] = useLazyQuery(
+  const [getAggregatorData ] = useLazyQuery(
     GET_AGGREGATOR_DATA,
     { fetchPolicy: "no-cache" }
   );

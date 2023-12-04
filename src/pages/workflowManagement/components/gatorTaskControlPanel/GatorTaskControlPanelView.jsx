@@ -1,9 +1,8 @@
 import React, { useState } from "react";
-import { makeStyles, useTheme } from "@mui/styles";
+import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 
 import { ICONS } from "@assets/icons/icons";
-import { CompletedStep } from "@hitachivantara/uikit-react-icons";
 import {
   HvTypography,
   HvButton,
@@ -16,22 +15,22 @@ import {
 import {
   Close,
   Info,
-  Add,
+  CompletedStep
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 
 import { taskExecutionStatus } from "@core/enums";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-import FormulasDialog from "../formulasDialog/FormulasDialog";
 import useGatorTaskControlPanel from "./useGatorTaskControlPanel";
 import GatorDataModel from "./gatorDataModel/GatorDataModel";
+import PropTypes from "prop-types";
+
 function GatorTaskControlPanelView(props) {
   const {
     handleDiscardDraft,
     setConfirmationDialog,
     handleDraftBtnClick,
-    modelData,
     anchorEl,
     open,
     panelToggle,
@@ -41,20 +40,12 @@ function GatorTaskControlPanelView(props) {
     handleClickInfoLeave,
     loadingInOut,
     executionStatus,
-    inputMetaData,
-    setInputMetaData,
     openConfirmationDialog,
     handleSaveConfirmation,
     openSaveConfirmation,
     setSaveConfirmation,
     outputToggle,
     setOutputToggle,
-    showFormulaDialog,
-    setShowFormulaDialog,
-    handleFormulaDialogResults,
-    requiredVariableDetails,
-    workSpaceDetails,
-    selectedTaskNodeDetails,
     isInputsHasAnyValidationErrors,
     validateVectorGeneratorFlag,
     isLoading,
@@ -62,8 +53,6 @@ function GatorTaskControlPanelView(props) {
     isReadyOnly,
     handleExpandPanel
   } = useGatorTaskControlPanel(props);
-
-  const dispatch = useDispatch()
 
   const useStyles = makeStyles((theme) => ({
     panelRoot: {
@@ -238,23 +227,9 @@ function GatorTaskControlPanelView(props) {
     }
   }));
 
-  const theme = useTheme();
   const classes = useStyles();
   const { t } = useTranslation();
-  const [hidePopper, setHidePopper] = useState(true);
   const selectedNodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
-  const currentExecutingStatus =
-    selectedNodeStatus === taskExecutionStatus.Initiated ||
-    selectedNodeStatus === taskExecutionStatus.Queued ||
-    executionStatus === taskExecutionStatus.Calculating;
-
-  const onScroll = (e) => {
-    if (e.target.scrollTop) {
-      setHidePopper(false);
-    } else {
-      setHidePopper(true);
-    }
-  };
 
   return (
     <>
@@ -274,10 +249,9 @@ function GatorTaskControlPanelView(props) {
             }
           ></div>
           <HvContainer className={classes.panelHeader}>
-            <div className={classes.title}>
+            <div onClick={() => handleExpandPanel(!panelToggle)} className={classes.title}>
               <img
                 className={classes.nodeImage}
-                onClick={() => handleExpandPanel(!panelToggle)}
                 src={ICONS.TASKNODE}
                 alt="tasknode"
               />
@@ -383,10 +357,9 @@ function GatorTaskControlPanelView(props) {
                 onClick={saveData}>Done
                 </HvButton>
 
-              <HvButton id="toggle" icon aria-label="Expand/Collapse">
+              <HvButton onClick={() => handleExpandPanel(!panelToggle)} id="toggle" icon aria-label="Expand/Collapse">
                 <img
                   src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}
-                  onClick={() => handleExpandPanel(!panelToggle)}
                   alt="toggle"
                 />
               </HvButton>
@@ -427,4 +400,8 @@ function GatorTaskControlPanelView(props) {
   );
 }
 
+GatorTaskControlPanelView.propTypes = {
+  node: PropTypes.object,
+  isProjectArchived: PropTypes.bool
+};
 export default React.memo(GatorTaskControlPanelView);

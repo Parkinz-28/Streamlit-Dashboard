@@ -30,9 +30,12 @@ import {
   MAX_CHAR_BINDING_INPUT,
   FORMULA_VALUE_TOOLTIP,
   EMPTY_VAL,
-  EMPTY_VALUE
+  EMPTY_VALUE,
+  AMPERSAND,
+  CUSTOM,
+  PIPE,
+  COMMA
 } from "@core/constants";
-import { AMPERSAND, CUSTOM, PIPE, COMMA } from "@core/constants";
 import { resolveAlias } from "../vectorGenerator/vectorGeneratorUtil";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
