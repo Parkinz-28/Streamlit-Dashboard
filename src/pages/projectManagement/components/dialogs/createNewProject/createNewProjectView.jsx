@@ -11,14 +11,13 @@ import {
   HvDialogContent,
   HvLabel,
   HvDropdown,
-  HvAvatar,
   HvTypography,
   HvPanel,
   HvCheckBox,
   HvSwitch,
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
-import { Fail, Add, CloseXS } from "@hitachivantara/uikit-react-icons";
+import { Edit, Fail, Add, CloseXS } from "@hitachivantara/uikit-react-icons";
 import { Info } from "@hitachivantara/uikit-react-icons";
 
 import { TagsView } from "@components";
@@ -241,6 +240,9 @@ const useStyles = makeStyles((theme) => ({
    flexDirection : "column",
    gap: 11
   },
+  stationModifyMsg:{
+    margin: '0px 0px 13px 15px'
+  }
 }));
 
 function CreateNewProject(props) {
@@ -588,7 +590,7 @@ function CreateNewProject(props) {
           </HvGrid>
         </HvGrid>
 
-        {!(isViewerRole && props.openEditProject) && (
+        {!(isViewerRole && props.openEditProject) && !(Object.keys(props?.selectedProjectData || {}).length) &&(
           <HvGrid item md={1}>
             <HvButton
               style={{ marginTop: index === 0 ? "20px" : null }}
@@ -619,19 +621,17 @@ function CreateNewProject(props) {
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
           {Object.keys(props?.selectedProjectData || {}).length ? (
-            <HvDialogTitle id="projectDialogTitle">
-              {t("projectLabel")}
+            <HvDialogTitle id="projectDialogTitle" customIcon={
+              <Edit />
+            }>
+              {t("editProjectLabel")}
             </HvDialogTitle>
           ) : (
             <HvDialogTitle
               id="projectDialogTitle"
               className={styling.projectLabelIcon}
               customIcon={
-                <HvAvatar size="XS">
-                  <HvTypography className={styling.hyphenStyling}>
-                    --
-                  </HvTypography>
-                </HvAvatar>
+                <Add />
               }
             >
               {t("projectLabel")}
@@ -828,10 +828,11 @@ function CreateNewProject(props) {
             <HvDialogTitle className={styling.dialogBorder}>
               {t("StationSettings")}
             </HvDialogTitle>
+            {Object.keys(props?.selectedProjectData || {}).length ? <div className={styling.stationModifyMsg}><HvTypography variant='label'>{t("CanNotModifyErrorMsg")}</HvTypography></div> : ''}
             <HvDialogContent className={styling.stationSettings}>
               {displayStation()}
             </HvDialogContent>
-            {!(isViewerRole && props.openEditProject) && (
+            {!(isViewerRole && props.openEditProject) && !(Object.keys(props?.selectedProjectData || {}).length) && (
               <HvButton
                 id="AddStation"
                 category="ghost"
@@ -848,6 +849,7 @@ function CreateNewProject(props) {
               >
                 {t("AddStation")}
               </HvButton>
+             
             )}
             {stationCount < 1 ? (
               <HvPanel className={styling.errorStyle}>
@@ -876,7 +878,7 @@ function CreateNewProject(props) {
                 type="submit"
               >
                 {Object.keys(props?.selectedProjectData || {}).length
-                  ? t("SaveChanges")
+                  ? t("Done")
                   : t("CreateProject")}
               </HvButton>
             </HvDialogActions>

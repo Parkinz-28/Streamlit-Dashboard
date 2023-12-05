@@ -4,7 +4,8 @@
   "TenderLabel": "Tender",
   "ActionLabel": "Action",
   "NewItemLabel": "New Item",
-  "projectLabel": "Project",
+  "projectLabel": "New Project",
+  "editProjectLabel": "Edit Project",
   "studyLabel": "Study",
   "projectStatusActiveLabel": "Active",
   "projectStatusInActiveLabel": "Inactive",
@@ -439,6 +440,7 @@
   "Role": "roles",
   "VIEWER": "Viewer",
   "Engineer": "Engineer",
-  "SourceIsMissingErrorMsg": "Data binding source is not found - it may have been deleted"
-
+  "SourceIsMissingErrorMsg": "Data binding source is not found - it may have been deleted",
+  "CanNotModifyErrorMsg": "The number of stations cannot be modified after the project has been created.",
+  "Done": "Done"
 }
