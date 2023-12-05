@@ -238,6 +238,9 @@ const WorkspaceHeaderView = (props) => {
     },
   ];
 
+  const roleData = sessionStorage.getItem(t("Role"))?.split(",");
+  const isViewerRole =  !roleData?.some(element=> element?.toLowerCase() === t("ProjectAdministrator").toLowerCase() || element?.toLowerCase() === t("Engineer").toLowerCase());
+
   return (
     <>
       <HvContainer className={classes.appBorder}>
@@ -384,7 +387,8 @@ const WorkspaceHeaderView = (props) => {
           onNewTemplatePopupClose={onNewTemplatePopupClose}
         />
       )}
-      <PredefinedTemplatesPopup></PredefinedTemplatesPopup>
+
+      {!isViewerRole && <PredefinedTemplatesPopup></PredefinedTemplatesPopup>}
       {openExportCanvasPopup && props.saveButton && (
         <ExportCanvas
           openDialog={openExportCanvasPopup}

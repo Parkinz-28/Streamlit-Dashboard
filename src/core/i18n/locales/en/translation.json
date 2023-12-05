@@ -435,9 +435,10 @@
   "LAST_SAVED": "LAST SAVED ",
   "INPUT": "Input",
   "OUTPUT": "Output",
-  "ProjectAdministrator": "ProjectAdministrator",
+  "ProjectAdministrator": "Administrator",
   "Role": "roles",
   "VIEWER": "Viewer",
+  "Engineer": "Engineer",
   "SourceIsMissingErrorMsg": "Data binding source is not found - it may have been deleted"
 
 }

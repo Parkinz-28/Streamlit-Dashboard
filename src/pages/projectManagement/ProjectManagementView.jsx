@@ -111,6 +111,7 @@ function ProjectManagementView(props) {
     { label: t("Alphabetical"), value: t("Alphabetical") }
   ];
 
+  const roleData = sessionStorage.getItem(t("Role"))?.split(",");
   return (
     <>
       <HvContainer className={styling.container}>
@@ -147,8 +148,8 @@ function ProjectManagementView(props) {
           <HvGrid item xs={6} className={styling.rightBase}>
             {applicationRoles &&
             applicationRoles[0]?.privileges.includes(
-              PRIVILEGES.APPLICATION.NEW_PROJECT
-            ) ? (
+              PRIVILEGES.APPLICATION.NEW_PROJECT 
+            ) && roleData?.some(element=> element?.toLowerCase() === t("ProjectAdministrator").toLowerCase() || element?.toLowerCase() === t("Engineer").toLowerCase()) ? (
               <HvButton
                 startIcon={<Add color="white" />}
                 category="primary"

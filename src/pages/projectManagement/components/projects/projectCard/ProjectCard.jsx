@@ -17,6 +17,7 @@ import {
   Archives,
   ArchiveDropUp,
   Edit,
+  Info
 } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
@@ -220,7 +221,10 @@ function ProjectCard({
   }));
 
   const pageStyles = useStyles();
-  const dropDownMenus =
+  const roleData = sessionStorage.getItem(t("Role"))?.split(",");
+  const dropDownMenus =    
+    !roleData?.some(element=> element?.toLowerCase() === t("ProjectAdministrator").toLowerCase() || element?.toLowerCase() === t("Engineer").toLowerCase()) ?
+    [{ id: EDIT_PROJECT, label: <HvOverflowTooltip data = {"Project Info"} />, icon: <Info /> }]:
     data.status === projectStatus?.ARCHIVED
       ? [
           { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
