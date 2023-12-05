@@ -27,8 +27,7 @@ import {
   MAX_TASK_DESCRIPTION_LENGTH,
   MAX_TASK_NAME,
   MAX_TASK_LENGTH,
-  INPUT,
-  FLOAT,
+  INPUT
 } from "@core/constants";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import {

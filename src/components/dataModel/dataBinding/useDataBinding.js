@@ -20,11 +20,9 @@ import {
   BIND_TASK,
   INITIAL_OPERATOR_VALUE,
   MMT_TASKID,
-  FLOAT,
   MCT_TASKID,
   OBJECT,
-  ORIGINS,
-  STRING
+  ORIGINS
 } from "@core/constants";
 import { createParametersForBinding } from "@core/utilities/dataModelUtilities";
 import {
@@ -390,7 +388,7 @@ const useDataBinding = (props) => {
                     } ${d.guiunit ? d.guiunit : ""})`,
                     value_type: d.value_type,
                     selected: false,
-                    disabled: !(d.value_type === props.valueType),
+                    disabled: d.value_type !== props.valueType ? true : false,
                     type: d.origin,
                     index: index,
                     path: d.path,

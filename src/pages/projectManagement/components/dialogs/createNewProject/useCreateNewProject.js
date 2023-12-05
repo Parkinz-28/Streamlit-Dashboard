@@ -21,9 +21,7 @@ import {
   PROJECT_UNIQUENESS_CHECK,
   ONSHORE
 } from "@core/constants";
-import { GET_COUNTRIES } from "@core/services/dataService/shared/queries";
-import { GET_ENVIRONMENTS } from "@core/services/dataService/shared/queries";
-import { GET_CONFIGURATIONS } from "@core/services/dataService/shared/queries";
+import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/services/dataService/shared/queries";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { RemoveDOMElement } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -471,7 +469,7 @@ const useCreateNewProject = (props) => {
   };
   const getStationCountry = (stationCountry) => {
     let label;
-    const newfilteredStation = stationCountry.map((item) => {
+    stationCountry.map((item) => {
       if (item.selected === true) {
         label = item.label;
       }
@@ -480,7 +478,7 @@ const useCreateNewProject = (props) => {
   };
   const getStationEnvironment = (stationEnvironment) => {
     let label;
-    const newfilteredStation = stationEnvironment.map((item) => {
+    stationEnvironment.map((item) => {
       if (item.selected === true) {
         label = item.label;
       }
@@ -489,7 +487,7 @@ const useCreateNewProject = (props) => {
   };
   const getStationConfiguration = (stationConfiguration) => {
     let label;
-    const newfilteredStation = stationConfiguration.map((item) => {
+    stationConfiguration.map((item) => {
       if (item.selected === true) {
         label = item.label;
       }

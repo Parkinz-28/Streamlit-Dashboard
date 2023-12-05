@@ -295,7 +295,7 @@ const CurrentSharingView = (props) => {
                 <>
                   <div className={classes.errorDiv}>
                     <div className={classes.errorMsg}>
-                    <img src= {ICONS.DANGER}></img>
+                    <img alt="danger-icon" src= {ICONS.DANGER}></img>
                     <HvTypography
                       className={classes.errorTextStyles}
                     >

@@ -25,6 +25,7 @@ import useCreateNewProject from "./useCreateNewProject";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { SHOW_TAGS } from "@core/config";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },
@@ -895,5 +896,10 @@ function CreateNewProject(props) {
     </>
   );
 }
+
+CreateNewProject.propTypes = {
+  openEditProject: PropTypes.bool,
+  selectedProjectData: PropTypes.object
+};
 
 export default React.memo(CreateNewProject);

@@ -80,14 +80,6 @@ const useParameterInputDisplay = (props) => {
   const workSpaceSliceInfo = useSelector(
     (state) => state.workspaceStore
 )
-  const defaultValueDetails = useSelector(
-    (state) =>
-      state.workspaceStore.canvas.selectedNode.Input.default_Value
-  );
-  const isVectorValidationRequired = useSelector(
-    (state) =>
-      state.workspaceStore.canvas.selectedNode.isVectorValidationRequired
-  );
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);

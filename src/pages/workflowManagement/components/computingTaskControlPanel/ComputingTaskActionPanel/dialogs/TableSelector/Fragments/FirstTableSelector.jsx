@@ -25,7 +25,8 @@ import {
   EMPTY_VAL,
   DCOV,
   CONFIGURATION,
-  AMPERSAND
+  AMPERSAND,
+  FLOAT
 } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
@@ -34,7 +35,6 @@ import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBind
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { replaceNulltoItalic, getParsedValues } from "@core/utilities/dataModelUtilities";
-import { FLOAT } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   displayFirstTable: {
