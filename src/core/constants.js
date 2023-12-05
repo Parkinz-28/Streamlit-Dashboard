@@ -494,3 +494,5 @@ export const SOURCE_NODE_UNDEFINED_MSG = "Data binding source is missing/deleted
 export const ON_CANCEL_CONFIMATION_MESSAGE = "OnCancelConfimationMessage";
 export const CONFIRMATION = "Confirmation";
 export const ACTIVE_LABEL = 'Active';
+export const MCA_OFF = "Environment-MCA Off-Shore";
+export const MCA_ON = "Environment-MCA On-Shore";

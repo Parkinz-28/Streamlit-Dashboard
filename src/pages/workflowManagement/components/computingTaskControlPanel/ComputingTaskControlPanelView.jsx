@@ -488,6 +488,7 @@ function ComputingTaskControlPanelView(props) {
               )}
               {!loadingInOut && (
                 <CalculateButton
+                  selectedTaskNodeDetails={selectedTaskNodeDetails}
                   outputToggle={outputToggle}
                   disabled={!props.isProjectArchived}
                   setOutputToggle={setOutputToggle}

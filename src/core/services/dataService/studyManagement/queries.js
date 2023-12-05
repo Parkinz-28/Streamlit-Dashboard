@@ -8,7 +8,7 @@ query MyQuery {
 }`;
 export const GET_ALL_STUDY = gql`
 query GetAllStudies {
-    study(order_by: {created_at: asc}){
+    study(order_by: {order_ui: asc}){
       study_id
       name
       short_name

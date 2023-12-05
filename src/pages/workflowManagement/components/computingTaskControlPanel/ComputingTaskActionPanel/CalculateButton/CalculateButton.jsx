@@ -18,6 +18,7 @@ import {
 } from "@core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
+import { MCA_OFF, MCA_ON } from "@core/constants";
 
 function CalculateButton(props) {
   const { t } = useTranslation();
@@ -39,13 +40,14 @@ function CalculateButton(props) {
   } = useCalculateButton(props);
   const theme = useTheme();
   const dispatch = useDispatch();
+  let taskName = props.selectedTaskNodeDetails?.data?.taskName;
 
   const SpinnerAnimation = keyframes`
             to {
                 transform: rotate(360deg);
             }
         `;
-
+  
   const Spinner = styled.div`
     position: relative;
     width: 30px;
@@ -141,7 +143,8 @@ function CalculateButton(props) {
                   ))) &&
                 ((executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) ||
                   executionStatus === taskExecutionStatus.Uninitialized ||
-                  executionStatus === taskExecutionStatus.NotSaved) ? true : false
+                  executionStatus === taskExecutionStatus.NotSaved) ||
+                  (taskName === MCA_OFF || taskName === MCA_ON) ? true : false
               }
             >
               {t("Calculate")}
