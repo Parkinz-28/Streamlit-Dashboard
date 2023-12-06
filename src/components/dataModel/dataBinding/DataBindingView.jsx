@@ -27,7 +27,8 @@ import {
   MAX_TASK_DESCRIPTION_LENGTH,
   MAX_TASK_NAME,
   MAX_TASK_LENGTH,
-  INPUT
+  INPUT,
+  STRING
 } from "@core/constants";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import {
@@ -509,7 +510,7 @@ const DataBindingView = (props) => {
     return value.replace(/(null)/g, "<i>$1</i>");
   };
   const formattedValue = formateInputData(targetValue);
-  const formattedTargetValue = formateInputData(targetValue?.split(" ")[0]);
+  const formattedTargetValue = formateInputData(targetValue);
   return (
     <HvDialog
       open={props.openDataBindingDialog}
@@ -623,7 +624,7 @@ const DataBindingView = (props) => {
                             }}
                             className={`${classes.valueBox}`}
                           ></div>
-                          {!(targetValue === null || targetValue === "null") && <HvTypography className={classes.valueUnit}>
+                          {!(targetValue === null || targetValue === "null" || props.valueType === STRING) && <HvTypography className={classes.valueUnit}>
                             <HvOverflowTooltip
                               data={
                                 Array.isArray(suggestionParamList) &&
@@ -733,7 +734,7 @@ const DataBindingView = (props) => {
                           targetValue.length > MAX_TASK_DESCRIPTION_LENGTH && (
                             <div className={classes.tooltipValue}>
                               <HvTypography>{`${
-                                targetValue.split(" ")[0]
+                                targetValue
                               }`}</HvTypography>
                             </div>
                           )
