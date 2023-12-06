@@ -81,11 +81,14 @@ const useStyles = makeStyles((theme) => ({
   dialogBorder: {
     borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
     padding: 15,
-    marginTop: 30,
+    marginTop: 16,
   },
   dialogStudiesBorder: {
     borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
     padding: 15,
+  },
+  studiesStyle: {
+    paddingLeft: 16,
   },
   hyphenStyling: {
     "&.HvTypography-normalText": {
@@ -193,7 +196,8 @@ const useStyles = makeStyles((theme) => ({
   },
   checkBox: {
     border: "1px solid rgba(65,65,65,0.12)",
-    margin: "0px 0px 0px 16px",
+    borderRadius: 4,
+    margin: "0px 8px 8px 0px",
   },
   avatarIcon: {
     opacity: 1,
@@ -813,7 +817,7 @@ function CreateNewProject(props) {
             <HvDialogTitle className={styling.dialogStudiesBorder}>
               {t("StudiesLabel")}
             </HvDialogTitle>
-            <div>
+            <div className={styling.studiesStyle}>
               {Object.keys(props?.selectedProjectData || {}).length
                 ? editStudyData
                 : studiesData}
