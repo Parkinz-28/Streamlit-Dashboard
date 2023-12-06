@@ -64,10 +64,6 @@ const useStyles = makeStyles((theme) => ({
     alignSelf: "flex-start",
     margin: "0 0 15px 15px",
   },
-  projectLabelIcon: {
-    paddingLeft: 10,
-    paddingBottom: 8,
-  },
   addButton: {
     padding: "5px 0 0 14px",
   },
@@ -247,6 +243,12 @@ const useStyles = makeStyles((theme) => ({
   },
   stationModifyMsg:{
     margin: '0px 0px 13px 15px'
+  },
+  stationModifyMsgStyle:{
+    font: 'Open Sans',
+    fontSize: "10px",
+    fontWeight: 400,
+    lineHeight: "18px",
   }
 }));
 
@@ -634,7 +636,6 @@ function CreateNewProject(props) {
           ) : (
             <HvDialogTitle
               id="projectDialogTitle"
-              className={styling.projectLabelIcon}
               customIcon={
                 <Add />
               }
@@ -642,9 +643,6 @@ function CreateNewProject(props) {
               {t("projectLabel")}
             </HvDialogTitle>
           )}
-          <HvDialogContent id="projectDialogContent">
-            {t("CreateProjectInstruction")}
-          </HvDialogContent>
           <div className={styling.dialogHeaderBorder}></div>
           <HvDialogContent className={styling.contentScrollStyle}>
             <div className={styling.nameInputs}>
@@ -833,7 +831,7 @@ function CreateNewProject(props) {
             <HvDialogTitle className={styling.dialogBorder}>
               {t("StationSettings")}
             </HvDialogTitle>
-            {Object.keys(props?.selectedProjectData || {}).length ? <div className={styling.stationModifyMsg}><HvTypography variant='label'>{t("CanNotModifyErrorMsg")}</HvTypography></div> : ''}
+            <div className={styling.stationModifyMsg}><HvTypography variant='label' className={styling.stationModifyMsgStyle}>{t("CanNotModifyErrorMsg")}</HvTypography></div>
             <HvDialogContent className={styling.stationSettings}>
               {displayStation()}
             </HvDialogContent>

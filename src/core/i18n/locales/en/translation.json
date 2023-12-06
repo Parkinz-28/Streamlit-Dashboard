@@ -80,7 +80,6 @@
   "CreateProjectDuplicateMessage": "Project Name already exists",
   "CreateProjectFailedMessage": "Failed to create project",
   "EditProjectFailedMessage": "Project Name already exists",
-  "CreateProjectInstruction": "Enter the project details before saving.",
   "StationNameReqMessage": "Enter Station Name",
   "StudyGroupDialogTitle": "Groups",
   "StudyGroupDialogSnackFailedMessage": "Failed to create study group",
