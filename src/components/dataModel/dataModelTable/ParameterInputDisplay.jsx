@@ -221,7 +221,7 @@ function ParameterInputDisplay(props) {
                   <HvInput
                     id={props.parameterKey + "-input1"}
                     inputProps={{autoComplete: "off"}}
-                    disabled={ isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ? true : (parameterDetails?.isArresterTable || props?.groupKey === t("GENERAL_INPUTS")) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? false : !parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED}
+                    disabled={ isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ? true : (parameterDetails?.isArresterTable || props?.groupKey === t("GENERAL_INPUTS")) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? false : !parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED || isProjectArchived}
                     value={hasBinding(parameterDetails) ? resolveAlias(parameterDetails?.value?.value,
                       inputMetaDataDetails?.aliases,
                       true) : tempText}
