@@ -155,16 +155,18 @@ const useStyles = makeStyles((theme) => ({
     maxHeight: "95%",
     display: "flex",
   },
-  dropDownGridStyle: {
-    maxWidth: "169px",
-    marginLeft: "3px",
-    marginRight: "3px",
-    overflow: "hidden",
+  stationGridStyle: {
+    width: "158px",
+    marginLeft: "1px",
+    marginRight: "1px",
   },
-  inputGridStyle: {
-    maxWidth: "169px",
-    marginLeft: "3px",
-    marginRight: "3px",
+  dropDownEnvStyle: {
+    width: "128px",
+    marginLeft: "1px",
+    marginRight: "1px",
+  },
+  removeStationButtonStyle: {
+    marginLeft: "22px",
   },
   inputDefaultStyle: {
     "& .HvBaseInput-inputRootFocused": {
@@ -172,11 +174,13 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvBaseInput-inputRoot": {
       height: "32px",
-      contentVisibility: "auto",
       border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
       "&:hover": {
         border: `1px solid ${theme.hv.palette.base.base2}`,
       },
+    },
+    "& .HvBaseInput-input": {
+      height: "18px",
     },
     "& .HvBaseInput-inputBorderContainer": {
       display: "none",
@@ -210,11 +214,11 @@ const useStyles = makeStyles((theme) => ({
     justifyContent: "center",
   },
   shortNameStation1: {
-    padding: "10px 10px 0 0",
+    padding: "9px 3px 0 0",
   },
   shortNameStation: {
     "&:first-child": {
-      padding: "28px 10px 0 0",
+      padding: "30px 3px 0 0",
     },
   },
   toggleStyle: {
@@ -234,7 +238,7 @@ const useStyles = makeStyles((theme) => ({
     marginLeft: 15,
     fontSize: 10,
     fontWeight: 400,
-    marginBottom: 10,
+    marginBottom: 15,
   },
   viewOnly: {
    display: "flex",
@@ -242,7 +246,7 @@ const useStyles = makeStyles((theme) => ({
    gap: 11
   },
   stationModifyMsg:{
-    margin: '0px 0px 13px 15px'
+    margin: '-7px 0px 13px 15px'
   },
   stationModifyMsgStyle:{
     font: 'Open Sans',
@@ -389,7 +393,7 @@ function CreateNewProject(props) {
             S{`${[index + 1]}`}
           </HvGrid>
 
-          <HvGrid item md={3} className={styling.dropDownGridStyle}>
+          <HvGrid item md={4}>
             {!(isViewerRole && props.openEditProject) ? (
               <Controller
                 name={"stationCountry" + [index]}
@@ -397,6 +401,7 @@ function CreateNewProject(props) {
                 render={({ field: { name } }) => (
                   <HvDropdown
                     height={200}
+                    className={styling.stationGridStyle}
                     name={name}
                     label={
                       "stationCountry" + [index] === "stationCountry0"
@@ -404,7 +409,6 @@ function CreateNewProject(props) {
                         : null
                     }
                     id={"stationCountry" + [index]}
-                    hasTooltips={true}
                     singleSelectionToggle={false}
                     values={
                       element?.stationCountry
@@ -414,7 +418,7 @@ function CreateNewProject(props) {
                     onChange={(selection) => {
                       const value = selection?.label;
                       addStationCountry(selection?.label, index);
-                      setValue(name, value);
+                      setValue(name, value, { shouldValidate: true });
                       setIsDirty(true);
                     }}
                     status={parseStatus(name)}
@@ -441,7 +445,7 @@ function CreateNewProject(props) {
             )}
           </HvGrid>
 
-          <HvGrid item md={3} className={styling.inputGridStyle}>
+          <HvGrid item md={4} className={styling.stationGridStyle}>
             {!(isViewerRole && props.openEditProject) ? (
               <Controller
                 name={"stationName" + [index]}
@@ -491,7 +495,7 @@ function CreateNewProject(props) {
             <br />
           </HvGrid>
 
-          <HvGrid item md={3} className={styling.dropDownGridStyle}>
+          <HvGrid item md={3}>
             {!(isViewerRole && props.openEditProject) ? (
               <Controller
                 name={"stationEnvironment" + [index]}
@@ -499,6 +503,7 @@ function CreateNewProject(props) {
                 render={({ field: { name } }) => (
                   <HvDropdown
                     height={74}
+                    className={styling.dropDownEnvStyle}
                     name={name}
                     label={
                       "stationEnvironment" + [index] === "stationEnvironment0"
@@ -543,7 +548,7 @@ function CreateNewProject(props) {
             )}
           </HvGrid>
 
-          <HvGrid item md={3} className={styling.dropDownGridStyle}>
+          <HvGrid item md={3}>
             {!(isViewerRole && props.openEditProject) ? (
               <Controller
                 name={"stationConfiguration" + [index]}
@@ -551,6 +556,7 @@ function CreateNewProject(props) {
                 render={({ field: { name } }) => (
                   <HvDropdown
                     height={140}
+                    className={styling.stationGridStyle}
                     name={name}
                     label={
                       "stationConfiguration" + [index] ===
@@ -601,6 +607,7 @@ function CreateNewProject(props) {
           <HvGrid item md={1}>
             <HvButton
               style={{ marginTop: index === 0 ? "20px" : null }}
+              className={styling.removeStationButtonStyle}
               category="ghost"
               icon
               onClick={() => {
