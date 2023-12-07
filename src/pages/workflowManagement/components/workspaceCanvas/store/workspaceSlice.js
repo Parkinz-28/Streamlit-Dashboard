@@ -459,7 +459,7 @@ export const workspaceSlice = createSlice({
       const { input, inputMetaData } = action.payload;
       if(!isSameObjects(input,state.canvas.selectedNode.Input.Input_jsonb)){
         state.canvas.selectedNode.Input.Input_jsonb = input;
-        state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases;
+        state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases || {};
         state.canvas.selectedNode.InputMetadata.vectorGeneratorSource =
           inputMetaData.vectorGeneratorSource;
         state.canvas.selectedNode.Input.IsInputDirty = true;

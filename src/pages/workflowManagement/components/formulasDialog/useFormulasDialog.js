@@ -268,6 +268,7 @@ const useFormulasDialog = (props) => {
                 props.setFormulaDialogResults(expressionValues, formulaVariables, aliasesData);
                 props.setShowFormulaDialog(false);
                 dispatch(updateExpressions(tempExpressions))
+                setTempExpressions({});
               }
             })
             .catch((error) => { });
@@ -655,7 +656,6 @@ const useFormulasDialog = (props) => {
         setIsFormulaBinding(false);
         setOpenDataBindingPopup(false);
         props.setIsDirty(true);
-        dispatch(resetSiplLiplValues());
         setSourceNodeName('');
       }
     }, 10);
