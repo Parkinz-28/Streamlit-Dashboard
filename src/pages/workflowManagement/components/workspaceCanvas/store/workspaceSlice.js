@@ -254,8 +254,14 @@ export const workspaceSlice = createSlice({
         "inserted_values.Arrester_Table.isArresterTable",
         true
       );
+      delete state.canvas.selectedNode.Input.Input_jsonb['inserted_values']['Arrester_Table']['errors']  
+      const hasAnyError = updateErrorsWhileDeletion(
+        state.canvas.selectedNode.Input.Input_jsonb['inserted_values']['Arrester_Table']['errors']
+      );
+      state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
+        hasAnyError; 
       state.canvas.selectedNode.Input.IsInputDirty = isDirty;
-      state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases
+      state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases    
     },
     updatedBindingValueInControlPanel: (state, action) => {
       const {
