@@ -44,6 +44,20 @@ const useStyles = makeStyles((theme) => ({
       paddingTop: 9,
     },
   },
+  outputStatus:{
+    display: "flex",
+    alignItems: "center",
+    marginTop: 10,
+    paddingBottom: 12,
+    "&.HvDialogContent-root": {
+      paddingTop: 9,
+    },
+  },
+  outputStatusTextColor:{
+    color: theme.hv.palette.semantic.sema1,
+    fontWeight: 600,
+    fontSize: 13
+  },
   outputToggle: {
     marginRight: "10px",
     display: "flex",
@@ -60,6 +74,13 @@ const useStyles = makeStyles((theme) => ({
       backgroundColor: theme.hv.palette.semantic.sema1,
     },
   },
+  textArea:{
+    "& .HvBaseInput-inputRootFocused":{
+      border:"none",
+      outline:"none",
+      boxShadow:"none",
+    }
+  }
 }));
 
 const PublishDialogView = (props) => {
@@ -75,6 +96,10 @@ const PublishDialogView = (props) => {
     openConfirmationDialog,
     setConfirmationDialog,
     onConfirmationClick,
+    publishApproveToggle,
+    isPublished,
+    releasedNotes,
+    outputStatus
   } = usePublishDialog(props);
   const styling = useStyles();
   const { t } = useTranslation();
@@ -96,20 +121,25 @@ const PublishDialogView = (props) => {
           <HvDialogTitle>
             <div id={"publish-dialog"} className={styling.dialogStyles}>
               <Deploy />
-              {t("Publish")}
+              { !isPublished ?  t("Publish") : t("Published") }
             </div>
           </HvDialogTitle>
 
           <Divider className={styling.divider}></Divider>
           <HvDialogContent>
-            <div className={styling.toggleStyle}>
+            { !isPublished ?
+              <div className={styling.toggleStyle}>
               <HvSwitch
                 id= {"result-switchToggel"}
                 className={styling.outputToggle}
                 onChange={handleSwitch}
               />
               <HvTypography id={"result-approved"}>{t("ResultApprove")}</HvTypography>
+            </div> :
+            <div className={styling.outputStatus}>
+              <HvTypography id={"output-status"} classes={{root: styling.outputStatusTextColor}}>{t("Result") +" " + outputStatus}</HvTypography>
             </div>
+            }
             <Controller
               name={"releaseNotes"}
               control={control}
@@ -118,8 +148,9 @@ const PublishDialogView = (props) => {
                   hideCounter
                   blockMax
                   className={styling.textArea}
-                  defaultValue={props.releaseNotes}
+                  defaultValue={releasedNotes}
                   onBlur={(e) => getReleaseNotes(e)}
+                  readOnly = {isPublished}
                   label={t("ReleaseNotes")}
                   status={parseStatus(name)}
                   statusMessage={parseStatusMessage(name)}
@@ -130,7 +161,8 @@ const PublishDialogView = (props) => {
             />
           </HvDialogContent>
           <Divider className={styling.divider}></Divider>
-          <HvDialogActions className={styling.dialogActions}>
+          { !isPublished &&
+            <HvDialogActions className={styling.dialogActions}>
             <HvButton
               id="cancel"
               category="ghost"
@@ -145,11 +177,12 @@ const PublishDialogView = (props) => {
               category="primary"
             >
               <Deploy color={"atmo1"} />
-              {!props.outputToggle
+              {!publishApproveToggle
                 ? t("PublishPreliminary")
                 : t("publishApproved")}
             </HvButton>
           </HvDialogActions>
+          }
         </form>
       </HvDialog>
       {openConfirmationDialog && (

@@ -16,6 +16,7 @@ import { workspaceStageType } from "@core/enums";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import { setLogOutState } from "@app/appSlice";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
+import { updateIsPublished } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useAppBar = () => {
   const { t } = useTranslation();
@@ -81,6 +82,7 @@ const useAppBar = () => {
       dispatch(setAllVersions([]));
       dispatch(setOutdatePopup(false));
       dispatch(setOutdatedPopupStatus(false));
+      dispatch(updateIsPublished(false));
       dispatch(resetButtons());
     }
     document.title = t('Gridstar');

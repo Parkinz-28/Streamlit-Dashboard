@@ -124,18 +124,19 @@ mutation CopyDataFromMasterToLocal($workspace_id: Int!, $study_id: Int!) {
   }
 `
 export const PUBLISH_AGGREGATOR = gql`
-mutation PublishAggregator($outputstatus:String!,$studyoutputdata:jsonb!,
-  $workspace_id:Int!,$studyoutputmetadata:jsonb!, $releasenotes:String!) {
+mutation PublishAggregator($outputstatus:String!,
+  $workspace_id:Int!, $releasenotes:String!) {
  fn_publish_study(args: {
   outputstatus: $outputstatus,
-  studyoutputdata: $studyoutputdata, 
-  releasenotes: $releasenotes, 
-  workspaceid: $workspace_id, 
-  studyoutputmetadata: $studyoutputmetadata
+  releasenotes: $releasenotes,
+  workspaceid: $workspace_id,
 }) {
    study_id
    workspace_id
    version_num
+   is_published
+   output_status
+   release_notes
    }
 }`
 

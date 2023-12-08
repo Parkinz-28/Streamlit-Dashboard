@@ -98,9 +98,7 @@ const AggIntNodes = (props) => {
           <>
             <div
               className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${
-                props?.data?.current_status &&
-                (props?.data?.current_status === PRELIMINARY ||
-                  props?.data?.current_status === APPROVED)
+                props?.data?.isPublished 
                   ? classes.activeStatus
                   : ""
               }`}

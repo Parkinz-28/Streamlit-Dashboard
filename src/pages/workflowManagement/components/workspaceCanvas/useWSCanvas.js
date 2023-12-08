@@ -84,6 +84,7 @@ import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedSt
 import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, setAggregatorPanelDirty, updateIsPublished, setAggrigatorPannelState, updateNavigationNodeDetails,setselectedNodeId, setArresterError } from "./store/workspaceSlice";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
+import { setReleaseNotesAndOutputStatus } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 
 
 const nodeTypes = {
@@ -332,6 +333,10 @@ const useWSCanvas = (props) => {
                                 ?.is_published
                         )
                     );
+                    dispatch(setReleaseNotesAndOutputStatus({
+                        release_notes: res?.data?.get_specific_or_latest_workspace_version[0]?.release_notes,
+                        output_status: res?.data?.get_specific_or_latest_workspace_version[0]?.output_status
+                    }))
                     dispatch(
                         setWorkSpaceData({
                             Nodes: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes,

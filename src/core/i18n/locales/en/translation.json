@@ -441,5 +441,6 @@
   "Engineer": "Engineer",
   "SourceIsMissingErrorMsg": "Data binding source is not found - it may have been deleted",
   "CanNotModifyErrorMsg": "The number of stations cannot be modified after the project has been created.",
-  "Done": "Done"
+  "Done": "Done",
+  "Result": "Result"
 }

@@ -266,7 +266,7 @@ const WSCanvas = (props) => {
                             headerChangeHandler={headerChangeHandler}
                             setStudyId={setStudyId}
                             studyId={studyId}
-                            handleSaveClick={() => handleSaveClick()}
+                            handleSaveClick={ handleSaveClick}
                             selectedStudies={selectedStudies}
                             setStage={setStage}
                             stage={stage}

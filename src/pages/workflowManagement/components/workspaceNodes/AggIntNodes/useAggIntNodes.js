@@ -10,14 +10,15 @@ const useAggIntNodes = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
+  const studyID = useSelector((store) => store.workspaceStore.canvas.workSpace.study_id);
   const { data: statusData, loading: statusLoading } = useSubscription(
     GET_INTEGRATOR_SUBSCRIPTION_DATA,
     {
       variables: {
         targetworkspaceid:
           workSpaceSliceInfo.workSpaceId || parseInt(props.data.workspaceId),
-        sourcestudyid: props?.data?.study_id,
-      },
+        sourcestudyid: studyID,
+      }
     }
   );
 

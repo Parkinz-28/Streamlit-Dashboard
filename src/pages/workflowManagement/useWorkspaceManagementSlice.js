@@ -45,7 +45,9 @@ const initialState = {
   onSaveDraftClick: false,
   workspaceUsedBy_UUID: {},
   workspaceChangesDoneBy: {},
-  workspaceOutdated: ""
+  workspaceOutdated: "",
+  releaseNotes: "",
+  outputStatus: ""
 };
 
 export const workspaceManagementSlice = createSlice({
@@ -191,6 +193,10 @@ export const workspaceManagementSlice = createSlice({
     },
     setonClickSaveDraftButton: (state,action) => {
       state.onSaveDraftClick = action.payload;
+    },
+    setReleaseNotesAndOutputStatus: (state,action) => {
+      state.releaseNotes = action.payload?.release_notes;
+      state.outputStatus = action.payload?.output_status;
     }
   },
 });
@@ -241,7 +247,8 @@ export const {
   setonClickDiscardButton,
   setonClickSaveDraftButton,
   setWorkspaceUsedBy,
-  setWorkSpaceChangesDoneBy
+  setWorkSpaceChangesDoneBy,
+  setReleaseNotesAndOutputStatus
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

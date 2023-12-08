@@ -12,6 +12,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
+import { updateIsPublished } from "../workspaceCanvas/store/workspaceSlice";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -27,7 +28,8 @@ const useWorkspaceHeader = (props) => {
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
-
+  const [openPublishDialog,setPublishDialog] = useState(false);
+  const [loader,setLoader] = useState(false);
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
   });
@@ -40,8 +42,6 @@ const useWorkspaceHeader = (props) => {
       },
     }
   );
-
-  const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
 
   const showTemplatePopup = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
@@ -59,6 +59,7 @@ const useWorkspaceHeader = (props) => {
   }, [props.selectedStudies]);
 
   const handleStudyTabsChange = (e, data, index) => {
+    dispatch(updateIsPublished(false));
     props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false);
     if (data?.study_id !== props.studyId && workSpaceSliceInfo.majorVersion.length === undefined) {
@@ -141,6 +142,7 @@ const useWorkspaceHeader = (props) => {
     setOpenExportCanvasPopup(true);
   }
   const handleStageChange = (selection) => {
+    dispatch(updateIsPublished(false));
     props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false)
     if (props.stage !== selection.data && workSpaceSliceInfo.majorVersion.length === undefined) {
@@ -260,6 +262,10 @@ const useWorkspaceHeader = (props) => {
     setOpenExportCanvasPopup(false);
   }
 
+  const handlePublishDialog = () => {
+    setPublishDialog(prevState => prevState = !openPublishDialog);
+  }
+
   return {
     stages,
     handleStudyTabsChange,
@@ -281,7 +287,12 @@ const useWorkspaceHeader = (props) => {
     closeExporCanvasWindow,
     saveDraftAggregator,
     showTemplatePopup,
-    workSpaceNodes
+    workSpaceNodes,
+    openPublishDialog,
+    setPublishDialog,
+    handlePublishDialog,
+    loader,
+    setLoader
   };
 }
 export default useWorkspaceHeader;
