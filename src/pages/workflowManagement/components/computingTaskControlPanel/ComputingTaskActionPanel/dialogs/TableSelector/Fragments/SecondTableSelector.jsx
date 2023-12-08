@@ -43,6 +43,7 @@ const useStyles = makeStyles((theme) => ({
     justifyContent: "flex-start",
     flexWrap: "wrap",
     padding: 8,
+    alignItems: "flex-end",
   },
   titleStyle: {
     display: "flex",
@@ -165,8 +166,7 @@ const useStyles = makeStyles((theme) => ({
   },
   currentSharingButtonStyles: {
     position: "relative",
-    top: 12,
-    marginBottom: 17,
+    height: 34,
     border: `1px solid ${theme.hv.palette.accent.acce1}`,
     "&:hover": {
       border: `1px solid ${theme.hv.palette.accent.acce1}`,

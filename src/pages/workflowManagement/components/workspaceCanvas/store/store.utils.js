@@ -177,6 +177,35 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
             }
            }
         }
+        let sipl_lipl_inputs = NodeObj?.sipl_and_lipl_inputs;
+        for (const paramkey in sipl_lipl_inputs) {
+          if(typeof sipl_lipl_inputs[paramkey] === OBJECT ){
+            if (
+                sipl_lipl_inputs[paramkey]?.value?.hasOwnProperty(modelKeys.ValidationRules) &&
+                modelKeys.isBinding in sipl_lipl_inputs[paramkey]?.value && sipl_lipl_inputs[paramkey]?.value[modelKeys.isBinding] &&
+                sipl_lipl_inputs[paramkey]?.value[VALUE].startsWith(ALIAS_START)
+            ) {
+                delete sipl_lipl_inputs[paramkey][modelKeys.Errors];
+                const validatableObj = { ...sipl_lipl_inputs[paramkey]?.value };
+                validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
+                let errors = getValidationRuleErrors(
+                    validatableObj,
+                    isVectorValidationRequired,
+                    false
+                );
+                if (errors?.length) {
+                    sipl_lipl_inputs[paramkey][modelKeys.Errors] = [...errors];
+                    if (!hasAnyError) {
+                        hasAnyError = true;
+                    }
+                }
+            }
+            if(sipl_lipl_inputs[paramkey]?.value?.hasOwnProperty(modelKeys.rules) && sipl_lipl_inputs[paramkey]?.value?.rules?.length){
+              const resolvedValue = resolveAliases(sipl_lipl_inputs[paramkey]?.value?.value, selectedNode.InputMetadata, SOURCEVALUE)
+              loopingOverRules(sipl_lipl_inputs[paramkey]?.value?.rules, NodeObj, selectedNode.InputMetadata, resolvedValue)
+            }
+           }
+       }
         return hasAnyError;
     }
 };
