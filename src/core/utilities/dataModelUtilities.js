@@ -608,7 +608,7 @@ export const getParameterBasedOnOrder = (order, parameter) => {
 export const filterSortedParams = (sortedParam, order, sortingOrder) => {
   let filterParam = {};
   for (const key in sortedParam) {
-    if (!sortedParam[key][1]?.value?.isBinding && sortedParam[key][1]?.value?.isEnabled && sortedParam[key][1]?.value?.ui_type === TEXTBOX) {
+    if (!sortedParam[key][1]?.value?.isFormulaGenerated && !sortedParam[key][1]?.value?.isVectorGenerated && !sortedParam[key][1]?.value?.isBinding && sortedParam[key][1]?.value?.isEnabled && sortedParam[key][1]?.value?.ui_type === TEXTBOX) {
       if (sortingOrder === ASCENDING && sortedParam[key][1]?.order > order) {
         filterParam = sortedParam[key][0];
         break;
