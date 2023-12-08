@@ -29,7 +29,8 @@ const useExportToCSV = (props) => {
               if (
                 modifiedGroup[key].type === PARAMETER &&
                 modifiedGroup[key].displayName === e.target.value &&
-                modifiedGroup[key].path === val.path
+                modifiedGroup[key].path === val.path &&
+                modifiedGroup[key].order === val?.order
               ) {
                 modifiedGroup[key].checked = !modifiedGroup[key].checked;
               }
@@ -44,7 +45,8 @@ const useExportToCSV = (props) => {
               if (
                 modifiedGroup[key].type === PARAMETER &&
                 modifiedGroup[key].displayName === e.target.value && 
-                modifiedGroup[key].path === val.path 
+                modifiedGroup[key].path === val.path &&
+                modifiedGroup[key].order === val?.order
               ) {
                 modifiedGroup[key].checked = e.target.checked;                
               }             
