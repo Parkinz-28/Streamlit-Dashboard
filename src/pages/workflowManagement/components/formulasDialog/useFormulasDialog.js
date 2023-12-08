@@ -901,7 +901,7 @@ const useFormulasDialog = (props) => {
     let sourceNodeId = resolveAliases(obj.value, inputMetaDataDetails, SOURCENODEID);
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
     if(isSourceNodeUndefined){
-      setDisplayEdit(false);
+      setDisplayEdit(true);
     }
     setAnchorEl(evt.target.parentElement);
     const aliaseData = getAliasesDataWithAlias(obj.value, aliasesData);
@@ -942,11 +942,7 @@ const useFormulasDialog = (props) => {
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
     setEditOrDeleteIndex(index);
     if (formulaDirtyPopup || props.isDirty) {
-      if (isSourceNodeUndefined) {
-        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
-      } else {
-        setOpenConfirmationDialog(true);
-      }
+      setOpenConfirmationDialog(true);
     } else {
       if (isSourceNodeUndefined) {
         displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
