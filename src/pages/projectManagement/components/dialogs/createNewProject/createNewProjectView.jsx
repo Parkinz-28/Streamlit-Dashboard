@@ -304,7 +304,7 @@ function CreateNewProject(props) {
   useEffect(() => {
     const id = "stationName" + (stations?.length - 1);
     const element = document.getElementById(id);
-    if (stations?.length > 1) element?.scrollIntoView();
+    if (stations?.length > 2){element?.scrollIntoView();}
   }, [stations]);
 
   const roleData = sessionStorage.getItem(t("Role"))?.split(",");
@@ -337,20 +337,19 @@ function CreateNewProject(props) {
   });
 
   let editStudyData = studyData?.map((study, index) => {
+    index = study?.study_id;
     return (
       <Controller
         name={""}
         control={control}
         render={({ field: { name } }) => (
           <HvCheckBox
-            id={index + 1}
+            id={index}
             className={styling.checkBox}
             label={study.name}
-            defaultChecked={props?.selectedProjectData.selected_studies.includes(
-              index + 1
-            )}
+            defaultChecked={props?.selectedProjectData.selected_studies.includes(index)}
             disabled={
-              props?.selectedProjectData.selected_studies.includes(index + 1)
+              props?.selectedProjectData.selected_studies.includes(index)
                 ? true
                 : false
             }

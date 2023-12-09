@@ -51,7 +51,6 @@ const useStyles = makeStyles((theme) => ({
     "& .HvAccordion-label": {
       flexDirection: "row-reverse",
       justifyContent: "space-between",
-      textTransform: "uppercase",
       paddingLeft: 8,
     },
     "& .HvAccordion-label:hover":{
