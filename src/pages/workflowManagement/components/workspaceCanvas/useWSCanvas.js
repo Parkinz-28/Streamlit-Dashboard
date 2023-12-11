@@ -947,8 +947,10 @@ const useWSCanvas = (props) => {
 
     const openControlPanelClick = (event, node) => {
         event.stopPropagation();
-        dispatch(setSelectedNodeDetails(node));
-        dispatch(setArresterError(false))
+        if(!isDirty){
+            dispatch(setSelectedNodeDetails(node));
+            dispatch(setArresterError(false))
+        }
         if (isDirty === true || isAggregatorPanelDirty === true && isSelectedNode != node.id) {
             let nodeHighlightArray = reactFlowInstance
                 ?.getNodes()

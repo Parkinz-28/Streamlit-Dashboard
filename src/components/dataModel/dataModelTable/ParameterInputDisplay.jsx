@@ -449,18 +449,14 @@ function ParameterInputDisplay(props) {
                   category="ghost"
                   className={
                     isProjectArchived
-                      ? styling.formulaiconArchiveStyle
+                      ? styling.formulabtn
                       : `${parameterDetails?.value_type !== FLOAT ? "" : ""} ${styling.formulabtn
                       }`
                   }
                   startIcon={
                     <img
                       alt=""
-                      src={
-                        isProjectArchived
-                          ? ICONS.FormulaIconDisabled
-                          : ICONS.FORMULAICONEXECUTED
-                      }
+                      src={ICONS.FORMULAICONEXECUTED}
                     />
                   }
                   onClick={() => props.displayFormulaDialogWindow()}
