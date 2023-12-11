@@ -263,7 +263,7 @@ function GatorDataModel(props) {
                         {gatorData.columns && gatorData.columns.map((column, index) => (
                             <th key={index}>
                                 <HvTypography className={classes.columnDisplayName} id={`${column.key}${"_"}${"columnName"}`}>
-                                    {column.sourcedisplayName}
+                                    {column.sourceDisplayName}
                                 </HvTypography>
                             </th>
                         ))}
@@ -278,7 +278,7 @@ function GatorDataModel(props) {
                                         title={<HvTypography>{param?.sourceDescription}</HvTypography>}
                                         placement="top-start">
                                         <HvTypography id={`${param.key}${"_"}${"parameter"}`}>
-                                            {param.sourcedisplayName}
+                                            {param.sourceDisplayName}
                                         </HvTypography>
                                     </HvTooltip>
                                 </div>
@@ -409,7 +409,7 @@ function GatorDataModel(props) {
                     nodes={availableNodesForBinding}
                     workspaceId={workSpaceId}
                     dataBindingNodes={availableNodesForBinding}
-                    title={currentParam?.sourcedisplayName}
+                    title={currentParam?.sourceDisplayName}
                     isAggrigator={false}
                     isMMT={false}
                     taskLabel={selectedTaskNodeDetails?.data?.label}
