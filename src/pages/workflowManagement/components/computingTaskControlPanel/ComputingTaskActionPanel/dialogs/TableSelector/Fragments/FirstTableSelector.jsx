@@ -373,6 +373,7 @@ const FirstTableSelector = (props) => {
                               "value",
                               index
                             );
+                            dispatch(setIsDirtyArresterTable(true));
                           }}
                           // endAdornment={<DropRightXS className={styling.displayOnHover} onClick={()=>handleEditTextClick(item,index)}/>}
                           onBlur={(e) => {
@@ -382,7 +383,6 @@ const FirstTableSelector = (props) => {
                               "value",
                               index
                             );
-                            dispatch(setIsDirtyArresterTable(true));
                           }}
                           readOnly={props.isProjectArchived || item.groupKey === NAME}
                         ></HvInput>
