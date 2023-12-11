@@ -407,7 +407,7 @@ export const COMPONENT_NAME = "Component Name";
 export const UC = "Uc";
 export const CCOV = "CCOV";
 export const TEXT_NODE_FONT_SIZE = "textNodeFontSize";
-export const DISABLED_ARRESTORS = [11,14,15];
+export const DISABLED_ARRESTORS = [11, 14, 15];
 export const DOT = ".";
 export const EVENTS = [
   "mousedown",
@@ -484,7 +484,7 @@ export const EventType = {
   Submit: 'submit'
 }
 export const CIRCULAR_CONNECTION = "circularConnection"
-export const PRIVATE= "Private";
+export const PRIVATE = "Private";
 export const ORIGINS = {
   input: 'input',
   output: 'output'
@@ -496,3 +496,4 @@ export const CONFIRMATION = "Confirmation";
 export const ACTIVE_LABEL = 'Active';
 export const MCA_OFF = "Environment-MCA Off-Shore";
 export const MCA_ON = "Environment-MCA On-Shore";
+export const CTL_RESOURCE_GROUPID = 9;

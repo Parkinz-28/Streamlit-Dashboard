@@ -21,7 +21,7 @@ import { useTranslation } from "react-i18next";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
 import useExportToCSV from "./useExportToCSV";
-import { EXCLUDE_FROM_EXPORT, PARAMETER } from "@core/constants";
+import { EXCLUDE_FROM_EXPORT, PARAMETER, CTL_RESOURCE_GROUPID} from "@core/constants";
 
 const ExportToCSV = (props) => {
   const useStyles = makeStyles((theme) => ({
@@ -368,11 +368,12 @@ const ExportToCSV = (props) => {
             </HvWarningText>
           ) : null}
           {getInputAccordion()}
-
+         
+          {props.resorceGroupId != CTL_RESOURCE_GROUPID ? (
           <HvTypography variant="xxsTitle" className={styling.outputParamLabel}>
             {t("OutputParameterLabel")}
-          </HvTypography>
-          {getOutputAccordion()}
+          </HvTypography>) : null}
+          {getOutputAccordion()} 
         </HvDialogContent>
 
         <HvDialogActions className={styling.dialogAction}>

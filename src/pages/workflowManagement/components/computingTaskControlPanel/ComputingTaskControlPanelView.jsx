@@ -33,7 +33,8 @@ import {
   MINMAXTOLERANCES,
   SIPL,
   LIPL,
-  AGGREGATOR
+  AGGREGATOR,
+  CTL_RESOURCE_GROUPID
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { MinMaxDialogView } from "@components";
@@ -47,6 +48,7 @@ import CreepageVoltageView from "./ComputingTaskActionPanel/dialogs/CreepageVolt
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import OutputDataModelTable from "@components/dataModel/OutputDataModelTable";
 import { updateToggleView } from "../workspaceCanvas/store/workspaceSlice";
+import HarmonicsOutputDataModel from "../../../workflowManagement/components/computingTaskControlPanel/HarmonicsOutputDataModel";
 
 function ComputingTaskControlPanelView(props) {
   const {
@@ -335,6 +337,12 @@ function ComputingTaskControlPanelView(props) {
       setHidePopper(true);
     }
   };
+
+  const studyResourceGroupId = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
+        ?.study_resource_group_id
+  );
 
   return (
     <>
@@ -775,7 +783,7 @@ function ComputingTaskControlPanelView(props) {
                   <img src={ICONS.OUTPUT} alt="tasknode" />
                   <HvTypography>{t("Outputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
-                    {showOutputToggle && (
+                    {showOutputToggle && studyResourceGroupId != CTL_RESOURCE_GROUPID && (
                       <div className={classes.outputToggle}>
                         <HvSwitch
                           onChange={(e) => {
@@ -805,7 +813,14 @@ function ComputingTaskControlPanelView(props) {
                     isLoading ||
                     outputUpdate ? (
                     <HvLoading className={classes.loader} />
-                  ) : (
+                  ) :  studyResourceGroupId == CTL_RESOURCE_GROUPID  ?
+                       <HarmonicsOutputDataModel
+                        executionStatus={executionStatus}
+                        workspaceId={props.workspaceId}
+                        taskInstanceId={props.taskInstanceId}
+                        panelToggle={panelToggle}
+                       />
+                  : (
                     <OutputDataModelTable
                       //setdata={setOutputData}
                       modelData={

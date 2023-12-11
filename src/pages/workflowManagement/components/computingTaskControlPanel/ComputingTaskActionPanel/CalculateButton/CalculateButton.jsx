@@ -216,6 +216,7 @@ function CalculateButton(props) {
           openDialog={isDownloadDialogOpened}
           closeDialog={closeDownload}
           taskInstanceId={props.taskInstanceId}
+          resorceGroupId={props?.studyResourceGroupId}
         />
       )}
       {isAssetDialogOpened && (
