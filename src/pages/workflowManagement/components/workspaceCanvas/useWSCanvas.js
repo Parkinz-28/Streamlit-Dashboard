@@ -34,6 +34,10 @@ import {
     SAVE_EDGES_ARRAY,
     DRAG_DROP,
     CIRCULAR_CONNECTION,
+    STAGE, 
+    STUDY, 
+    NEXT_NODEID, 
+    EXPAND
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -65,14 +69,12 @@ import {
     setWorkspaceUpdatedAt,
     setOutdatePopup,
     setOutdatedPopupStatus,
-    setSavedWorkspace,
     resetButtons,
     setWorkSpaceChangesDoneBy,
     setonClickSaveDraftButton,
 } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONTANT from "@core/routeConstants";
-import { STAGE, STUDY, NEXT_NODEID, EXPAND } from "@core/constants";
 import CustomEdge from "../workspaceEdges/customEdge";
 import { NumberRegex } from "@core/utilities/regex";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
@@ -215,7 +217,6 @@ const useWSCanvas = (props) => {
         isIntregtorClick: false,
         isAggregatorPanel: false,
     };
-    const discardOnClick = useSelector((store) => store.workSpaceSaveInfo.discardOnClick);
     const [clicked, setClicked] = useState(initialClickedData);
     const [openIntregtorDrawer, setOpenIntregtorDrawer] = useState(false);
     const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
@@ -223,7 +224,6 @@ const useWSCanvas = (props) => {
     const isLoggingOutInfo = useSelector((appSlice) => appSlice.appPrivileges.isLoggingOut)
     const navigationNode = useSelector((state) => state.workspaceStore.setNavigationNode);
     const theme = useTheme();
-    const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
     const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
     const [updatedAt,setUpdatedAt] = useState("");
     const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
@@ -617,7 +617,6 @@ const useWSCanvas = (props) => {
                     : { ...e, selected: false }
             );
         if (selectedNodeData?.type === AGGREGATOR[0]) {
-            // dispatch(setIsAggregatorPanelOpen(true));
             setOpenIntregtorDrawer(false);
         }
         if (
@@ -1008,9 +1007,7 @@ const useWSCanvas = (props) => {
                 setSearchParams({ expand: node?.data?.label.toLowerCase() });
                 handleNodeSelection(node);
                 setOpenDrawer(false);
-                // dispatch(setIsAggregatorPanelOpen(!isAggregatorPanelOpen));
                 setOpenIntregtorDrawer(false);
-                // unSelectAllNodes();
                 return;
             } else if (node.type === taskNodeTypes.integrator) {
                 event.preventDefault();
@@ -2167,109 +2164,6 @@ const useWSCanvas = (props) => {
         }
     };
 
-    const openAggregatorPanel = (node) => {
-        setOpenIntregtorDrawer(false);
-        if (isDirty === true) {
-            setConfirmationModalTrue();
-            setClicked((prevState) => ({
-                ...initialClickedData,
-                isAggregatorPanel: true,
-            }));
-            if (node) {
-                const selectedNode = nodes.find((i) => node.id === i.id);
-                dispatch(setSelectedNodeDetails(selectedNode));
-            }
-        } else if (openDrawer) {
-            setOpenDrawer(false);
-            dispatch(setIsAggregatorPanelOpen(!isAggregatorPanelOpen));
-            setSearchParams({ expand: node?.data?.label?.toLowerCase() });
-        } else if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
-            setSearchParams({});
-            dispatch(setIsAggregatorPanelOpen(true));
-            setSearchParams({ expand: node?.data?.label?.toLowerCase() });
-            setPanel(false);
-        } else if (panel) {
-            setPanel(!panel);
-            unSelectAllNodes();
-            handleNodeSelection(null);
-        } else {
-            dispatch(setIsAggregatorPanelOpen(true));
-            setSearchParams({ expand: node?.data?.label?.toLowerCase() });
-        }
-    };
-
-    const creteDynamicAggIntNodes = (position, label) => {
-        setWorkSpaceState(false);
-        const getAllNodes = reactFlowInstance.getNodes();
-        let nodePosition = {};
-        //setting left most position of node
-        if (position === "left") {
-            let leftmostNode = null;
-            let leftmostX = Infinity;
-
-            getAllNodes.forEach((node) => {
-                if (node.type === taskNodeTypes.text && node.position.x < leftmostX) {
-                    leftmostX = node.position.x;
-                    leftmostNode = node;
-                }
-            });
-
-            if (leftmostNode) {
-                nodePosition = {
-                    x: leftmostNode.position.x - 90,
-                    y: leftmostNode.position.y,
-                };
-            }
-        }
-        //setting right most position of node
-        else if (position === "right") {
-            let rightmostNode = null;
-            let rightmostX = Infinity;
-
-            if (getAllNodes.length > 0) {
-                getAllNodes.forEach((node, i) => {
-                    if (i === 0) {
-                        rightmostX = node.position.x;
-                        rightmostNode = node;
-                    } else if (
-                        node.type === taskNodeTypes.text &&
-                        node.position.x > rightmostX
-                    ) {
-                        rightmostX = node.position.x;
-                        rightmostNode = node;
-                    }
-                });
-
-                if (rightmostNode) {
-                    nodePosition = {
-                        x: rightmostNode.position.x + 90,
-                        y: rightmostNode.position.y,
-                    };
-                }
-            } else {
-                nodePosition = {
-                    x: 500,
-                    y: 90,
-                };
-            }
-        }
-
-        setnextNodeId(nextNodeId + 1);
-        let nodeId = nextNodeId?.toString();
-        let newNode = {
-            id: nodeId,
-            type: taskNodeTypes.intAggNode,
-            position: nodePosition,
-            data: {
-                workspaceId: currentWorkspace.workspaceId,
-                label: label,
-                agrInteNode: position === LEFT ? true : false,
-            },
-        };
-        reactFlowInstance.addNodes(newNode);
-        dispatch(addingNodeToWorkspace(newNode));
-        setWorkSpaceState(false);
-    };
 
     const unlinkDependency = () => {
         if (!propssaveButton) {

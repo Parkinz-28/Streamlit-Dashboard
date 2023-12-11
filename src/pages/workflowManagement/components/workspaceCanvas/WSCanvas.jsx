@@ -19,7 +19,6 @@ import {
     AGGREGATOR,
     INTEGRATOR,
 } from "@core/constants";
-import AggregatorPanelView from "@components/aggregatorPanel/AggregatorPanelView";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
 import { GRIDSTAR_APP_INSIGHTS } from '@core/constants.js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
@@ -28,7 +27,6 @@ import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasP
 
 const WSCanvas = (props) => {
     const ableLock = false;
-    // const propsisProjectArchived=true;//TODO: update with currentProjectStatus === projectStatus.ARCHIVED
     const appInsights = useAppInsightsContext();
     const metricData = {
         average: 10,
@@ -54,7 +52,6 @@ const WSCanvas = (props) => {
         openDrawer,
         setOpenDrawer,
         handleOpenDrawer,
-        handleOpenIntregtorDrawer,
         openIntregtorDrawer,
         setOpenIntregtorDrawer,
         onDragOver,
@@ -105,12 +102,10 @@ const WSCanvas = (props) => {
         setContextEvent,
         selectedInegratorBtnData,
         isAggregatorPanelOpen,
-        openAggregatorPanel,
         creteDynamicAggIntNodes,
         closAggregatorPanel,
         onNodeDragStart,
         reactFlowInstance,
-        //management exports
         propsisProjectArchived,
         isPublished,
         studyFlag,
@@ -143,7 +138,6 @@ const WSCanvas = (props) => {
     const { t } = useTranslation();
     const wrapperRef = useRef(null);
     useCloseIfOutsideWindow(wrapperRef);
-    const isMcpPublished = isPublished;
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const addTextButton = useSelector((store) => store.workSpaceSaveInfo.addTextButton);

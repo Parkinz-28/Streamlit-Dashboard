@@ -321,7 +321,6 @@ function ComputingTaskControlPanelView(props) {
       backgroundColor: `${theme.hv.palette.semantic.sema7}`,
     },
   }));
-  const theme = useTheme();
   const classes = useStyles();
   const { t } = useTranslation();
   const [hidePopper, setHidePopper] = useState(true);

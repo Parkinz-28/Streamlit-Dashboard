@@ -81,6 +81,7 @@ const usePublishDialog = (props) => {
     * Function to display error message
     */
     const parseStatusMessage = (name) => {
+        // Return the error message if it exists, or an empty string if there is no error.
         return errors?.[name]?.message || "";
     };
     const publishApiCall = () => {

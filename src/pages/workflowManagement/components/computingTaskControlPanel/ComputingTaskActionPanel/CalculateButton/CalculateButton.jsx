@@ -15,10 +15,11 @@ import {
   DOWNLOAD_ASSETS,
   MMT_TASKID,
   AC_DC_ARRESTOR_GROUP_IDS,
+  MCA_OFF, 
+  MCA_ON
 } from "@core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
-import { MCA_OFF, MCA_ON } from "@core/constants";
 
 function CalculateButton(props) {
   const { t } = useTranslation();
