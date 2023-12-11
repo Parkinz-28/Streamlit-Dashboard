@@ -47,7 +47,8 @@ function GatorTaskControlPanelView(props) {
     handleExpandPanel,
     editData,
     tabelStatus,
-    aggregatorPanelStatus
+    aggregatorPanelStatus,
+    isPublished
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -172,6 +173,10 @@ function GatorTaskControlPanelView(props) {
       backgroundColor: `${theme.hv.palette.accent.acce1}`,
       height: 3,
     },
+    publishBorder: {
+      backgroundColor: `${theme.hv.palette.semantic.sema48}`,
+      height: 3,
+    },
     switchStyle: {
       margin: "0px 10px",
       paddingTop: "8px",
@@ -243,7 +248,7 @@ function GatorTaskControlPanelView(props) {
           className={panelToggle ? classes.expanded : ""}
         >
           <div
-            className={
+            className={  isPublished ?  classes.publishBorder :
               classes.executionStatusBorder
             }
           ></div>
@@ -328,7 +333,7 @@ function GatorTaskControlPanelView(props) {
                   </HvTypography>
                 </HvButton>
               ) : ''}
-              {!isLoading && (tabelStatus === aggregatorPanelStatus.Draft ?
+              {!isLoading && !isPublished && (tabelStatus === aggregatorPanelStatus.Draft ?
               <HvButton
                 id={t("Edit")}
                 startIcon={<Edit color={"atmo1"} />}

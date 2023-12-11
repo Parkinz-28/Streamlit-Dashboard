@@ -138,6 +138,19 @@ function GatorDataModel(props) {
             color: theme.hv.palette.accent.acce1,
             background: theme.hv.palette.semantic.sema7,
         },
+        bindingBtnWhenPublish:{
+            textDecoration: "none",
+            height: 32,
+            display: "flex",
+            alignContent: "center",
+            flexWrap: "wrap",
+            paddingLeft: 11,
+            fontSize: "small",
+            flex: "auto",
+            paddingRight: 23,
+            color: theme.hv.palette.accent.acce1,
+            background: theme.hv.palette.semantic.sema8,
+        },
         tooltipStyle: {
             maxHeight: 220,
             overflow: "auto !important",
@@ -152,6 +165,16 @@ function GatorDataModel(props) {
             width: 150,
             color: theme.hv.palette.accent.acce1,
             background: theme.hv.palette.semantic.sema7,
+        },
+        bindingStyleWhenPublish: {
+            textDecoration: "none",
+            paddingRight: "17px",
+            paddingTop: "1px",
+            fontSize: "small",
+            textAlign: "right",
+            width: 150,
+            color: theme.hv.palette.accent.acce1,
+            background: theme.hv.palette.semantic.sema8,
         },
         fontItalicStyle: {
             fontStyle: "italic"
@@ -269,7 +292,7 @@ function GatorDataModel(props) {
                                                 {hasBinding(gatorDataValues[cellData]) ?
                                                     <>
                                                         <HvTooltip
-                                                            className={`${classes.bindingBtnStyle}`}
+                                                            className={props.tabelStatus === aggregatorPanelStatus.Draft ? classes.bindingBtnWhenPublish : classes.bindingBtnStyle}
                                                             title={
                                                                 <HvTypography className={classes.tooltipStyle}  >{boundedPathValue(gatorDataValues[cellData])}</HvTypography>
                                                             }
@@ -302,7 +325,7 @@ function GatorDataModel(props) {
                                                         >
                                                             <HvTypography
                                                                 variant="link"
-                                                                className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : classes.bindingStyle}
+                                                                className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : props.tabelStatus === aggregatorPanelStatus.Draft ? classes.bindingStyleWhenPublish : classes.bindingStyle}
                                                             ${boundedValue(gatorDataValues[cellData]) === EMPTY_VAL ? classes.fontItalicStyle : boundedValue(gatorDataValues[cellData]) === EMPTY_VAL && selectedTaskNodeDetails?.type === AGGREGATOR[0] ? classes.fontAggItalicStyle : boundedValue(gatorDataValues[cellData]) === EMPTY_VAL ? classes.fontItalicStyle : ""}`}
                                                             >
                                                                 <HvOverflowTooltip
@@ -319,11 +342,9 @@ function GatorDataModel(props) {
                                                                 className={classes.bindingButton}
                                                                 style={{ padding: 0 }}
                                                                 category="ghost"
-                                                                disabled={props.tabelStatus === aggregatorPanelStatus.Draft}
-                                                                startIcon={<img alt="" src={ICONS.BIND} />}
+                                                                startIcon={props.tabelStatus === aggregatorPanelStatus.Draft ? "" : <img alt="" src={ICONS.BIND} />}
                                                                 onClick={() => {
                                                                         handleBinidngBtnClick(column, param);
-                                                                    
                                                                 }}
                                                                 readOnly={props.tabelStatus === aggregatorPanelStatus.Draft}
                                                             ></HvButton>
@@ -339,13 +360,17 @@ function GatorDataModel(props) {
                                                                 className={classes.modelInputStyle}
                                                                 disableClear={true}
                                                                 onChange={(e) => {
+                                                                    if(props.tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
                                                                     update(value, param, column);
+                                                                    }
                                                                 }}
                                                                 readOnly={props.tabelStatus === aggregatorPanelStatus.Draft}
                                                                 onBlur={(e) => {
+                                                                    if(props.tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
                                                                     dispatch(updatevalues({ value, param: param, column }));
+                                                                    }
                                                                 }}
                                                             />
                                                             <HvLabel

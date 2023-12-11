@@ -24,6 +24,7 @@ const useGatorTaskControlPanel = (props) => {
   const [panelToggle, setPanelToggle] = useState(false);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+  const isPublished = useSelector((store) => store.workspaceStore.isPublished);
 
   const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors } = useSelector(
     (state) => {
@@ -49,6 +50,9 @@ const useGatorTaskControlPanel = (props) => {
   useEffect(() => {
     setIsLoading(true);
     getParameterData();
+    if(isPublished){
+      setTableStatus(aggregatorPanelStatus.Draft);
+    }
   }, []);
 
   const getParameterData = () => {
@@ -162,7 +166,8 @@ const useGatorTaskControlPanel = (props) => {
     handleClickInfoLeave,
     open,
     anchorEl,
-    aggregatorPanelStatus
+    aggregatorPanelStatus,
+    isPublished
   };
 };
 

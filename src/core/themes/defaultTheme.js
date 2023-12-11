@@ -23,6 +23,7 @@ export const defaultAppTheme = {
         sema3: "#F9C846",
         sema4: "#C62828",
         sema8: "#DFECD1",
+        sema48: "#3C840D",
         hover: {
           sema1: "#31660e",
           sema3: "#d4ad4a",
@@ -42,7 +43,7 @@ export const defaultAppTheme = {
           cviz1_300: "#BAE3F1",
           cviz1_100: "#E3F1F6",
           cviz2: "#F4F7FB",
-          cviz1_200: "#CFEAF3",
+          cviz1_200: "#CFEAF3"
         },
       },
     },
