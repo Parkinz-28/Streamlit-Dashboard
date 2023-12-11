@@ -20,7 +20,8 @@ import {
   OBJECT,
   MAX_CHAR_CTRL_PANAL_INPUT,
   ARCHIVED,
-  modelKeys
+  modelKeys,
+  GENERAL_INPUTS
 } from "@core/constants";
 import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -154,7 +155,7 @@ function Parameter(props) {
           ></CheckBoxControl>
         </div>
       )}
-      {datDisplay ? (
+      {datDisplay && (
         <div
           className={
             !("guiunit" in parameterDetails) && !("value" in parameterDetails)
@@ -173,17 +174,6 @@ function Parameter(props) {
             isEnabled={!parameterDetails[datDisplay]?.isEnabled || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED}
           />
         </div>
-      ) : (
-        parameterDetails[parameterKey] &&
-        parameterDetails[parameterKey]?.ui_type === "Dropdown" &&
-        (groupKey !== "general_inputs" &&
-          !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) &&
-          parameterDetails?.valueKey !== CONFIG_TYPE &&
-          !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId) ? (
-          <></>
-        ) : (
-          <ArresterTextboxDisplay groupKey={groupKey} parameterKey={parameterKey} parameterDetails={parameterDetails} isEnabled={currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived ||  workspaceOutdated === ARCHIVED} />
-        ))
       )}
       {parameterDetails?.value?.ui_type === "Textbox" && <ParameterInputDisplay
         groupKey={groupKey}
@@ -194,19 +184,31 @@ function Parameter(props) {
         displayFormulaDialogWindow={props.displayFormulaDialogWindow}
         executionStatus={props.executionStatus}
       />}
-      {parameterDetails?.value?.ui_type === DROPDOWN && 
-      <div className={styling.singleDropDown}>
-        <DropDownControl
-          groupKey={groupKey}
-          parameterKey={parameterKey}
-          valueKey={modelKeys.value}
-          selectedDropDownValue={parameterDetails?.value?.value}
-          dropDownOptions={parameterDetails?.value?.options}
-          readOnly={readOnly}
-          currentExecutingStatus={currentExecutingStatus}
-          isEnabled={!parameterDetails?.value?.isEnabled || isPreliminaryApproved || workspaceOutdated === ARCHIVED}
-        />
-      </div>}
+      {parameterDetails?.value?.ui_type === DROPDOWN &&
+        (groupKey !== GENERAL_INPUTS &&
+        !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) &&
+        parameterDetails?.valueKey !== CONFIG_TYPE &&
+        !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId) ? (
+          <div className={styling.singleDropDown}>
+            <DropDownControl
+              groupKey={groupKey}
+              parameterKey={parameterKey}
+              valueKey={modelKeys.value}
+              selectedDropDownValue={parameterDetails?.value?.value}
+              dropDownOptions={parameterDetails?.value?.options}
+              readOnly={readOnly}
+              currentExecutingStatus={currentExecutingStatus}
+              isEnabled={!parameterDetails?.value?.isEnabled || isPreliminaryApproved || workspaceOutdated === ARCHIVED}
+            />
+          </div>
+        ) : (
+          <ArresterTextboxDisplay
+            groupKey={groupKey}
+            parameterKey={parameterKey}
+            parameterDetails={parameterDetails}
+            isEnabled={currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived || workspaceOutdated === ARCHIVED}
+          />
+        ))}
       {"guiunit" in parameterDetails ? (
         <div>
           {false ? (

@@ -26,7 +26,8 @@ import {
   DCOV,
   CONFIGURATION,
   AMPERSAND,
-  FLOAT
+  FLOAT,
+  DROPDOWN
 } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
@@ -227,28 +228,28 @@ const FirstTableSelector = (props) => {
                     : false
                 }
               >
-                {item?.[item.groupKey] && !item.value && (item?.displayName === CONFIGURATION && (isAsymmetrical || isSymmetrical || isEArrester)) ? (
+                {item?.value?.ui_type === DROPDOWN && (item?.displayName === CONFIGURATION && (isAsymmetrical || isSymmetrical || isEArrester)) ? (
                 <div className={styling.valueWithoutUnitStyle}>
                   <HvInput
                     type="text"
                     className={styling.inputStyle}
-                    value={item?.[item.groupKey]?.value}
+                    value={item?.value?.value}
                     disableClear={true}
                     readOnly={props.isProjectArchived || item.groupKey === CONFIG_TYPE}
                   ></HvInput>
                 </div>
-                ): item?.[item.groupKey] && !item.value && ((isAsymmetrical || isSymmetrical)) ? (
+                ): item?.value?.ui_type === DROPDOWN && ((isAsymmetrical || isSymmetrical)) ? (
                   <HvDropdown
                     className={styling.singleDropDownStyle}
                     singleSelectionToggle={false}
-                    value={item?.[item.groupKey]?.value}
+                    value={item?.value?.value}
                     values={
-                      item?.[item.groupKey]?.options?.map((option) => {
+                      item?.value?.options?.map((option) => {
                         return {
                           label: item?.guiunit
                             ? option + " " + item?.guiunit?.value
                             : option,
-                          selected: option === item?.[item.groupKey]?.value,
+                          selected: option === item?.value?.value,
                           value: option,
                         };
                       })
@@ -260,7 +261,7 @@ const FirstTableSelector = (props) => {
                       updateValuetoJSON(
                         item?.groupKey,
                         value,
-                        item?.groupKey,
+                        "value",
                         index
                       );
                       dispatch(setIsDirtyArresterTable(true));
@@ -268,18 +269,18 @@ const FirstTableSelector = (props) => {
                     hasTooltips={true}
                   />
                 ):
-                item?.[item.groupKey] && !item.value && (
+                item?.value?.ui_type === DROPDOWN && (
                   <HvDropdown
                     className={styling.singleDropDownStyle}
                     singleSelectionToggle={false}
-                    value={item?.[item.groupKey]?.value}
+                    value={item?.value?.value}
                     values={
-                      item?.[item.groupKey]?.options?.map((option) => {
+                      item?.value?.options?.map((option) => {
                         return {
                           label: item?.guiunit
                             ? option + " " + item?.guiunit?.value
                             : option,
-                          selected: option === item?.[item.groupKey]?.value,
+                          selected: option === item?.value?.value,
                           value: option,
                         };
                       })
@@ -291,7 +292,7 @@ const FirstTableSelector = (props) => {
                       updateValuetoJSON(
                         item?.groupKey,
                         value,
-                        item?.groupKey,
+                        "value",
                         index
                       );
                       dispatch(setIsDirtyArresterTable(true));
@@ -351,7 +352,7 @@ const FirstTableSelector = (props) => {
                       </div>
                     )
                     :
-                    item?.value &&
+                    item?.value?.ui_type === "Textbox" &&
                     (
                       <div
                         className={

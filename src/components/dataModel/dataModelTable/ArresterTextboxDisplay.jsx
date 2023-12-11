@@ -80,7 +80,7 @@ const ArresterTextboxDisplay = (props) => {
         className={styling.dropdownArresterStyle}
       >
       <HvOverflowTooltip
-        data ={parameterDetails[parameterKey]?.value}
+        data ={parameterDetails?.value?.value}
       />
       </HvTypography>
       {openArrester && (
