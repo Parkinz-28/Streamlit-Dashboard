@@ -43,7 +43,7 @@ const useStyles = makeStyles((theme) => ({
     "& .HvDialog-paper": {
       width: "100%",
       maxHeight: "98%",
-      minWidth: "50%",
+      minWidth: "53%",
       borderRadius: 4,
     },
     "& .HvDialog-closeButton": {
@@ -75,12 +75,10 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   dialogBorder: {
-    borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
     padding: 15,
     marginTop: 16,
   },
   dialogStudiesBorder: {
-    borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
     padding: 15,
   },
   studiesStyle: {
@@ -154,19 +152,27 @@ const useStyles = makeStyles((theme) => ({
   parentGridStyle: {
     maxHeight: "95%",
     display: "flex",
+    gap: '8px'
   },
   stationGridStyle: {
     width: "158px",
     marginLeft: "1px",
+    marginRight: "1px"
+  },
+  configurationStyle:{
+    width: "158px",
+    marginLeft: "1px",
     marginRight: "1px",
+    cursor: 'not-allowed'
   },
   dropDownEnvStyle: {
     width: "128px",
     marginLeft: "1px",
     marginRight: "1px",
+    cursor: 'not-allowed'
   },
   removeStationButtonStyle: {
-    marginLeft: "22px",
+   marginTop: '2px'
   },
   inputDefaultStyle: {
     "& .HvBaseInput-inputRootFocused": {
@@ -253,6 +259,9 @@ const useStyles = makeStyles((theme) => ({
     fontSize: "10px",
     fontWeight: 400,
     lineHeight: "18px",
+  },
+  disabledDropDown: {
+    border: '1px solid #CCCED0'
   }
 }));
 
@@ -348,11 +357,14 @@ function CreateNewProject(props) {
             className={styling.checkBox}
             label={study.name}
             defaultChecked={props?.selectedProjectData.selected_studies.includes(index)}
-            disabled={
-              props?.selectedProjectData.selected_studies.includes(index)
-                ? true
-                : false
+            readOnly={
+              props?.selectedProjectData.selected_studies.includes(index + 1)
+                ? false
+                : true
             }
+            style={{cursor:
+              props?.selectedProjectData.selected_studies.includes(index + 1) ? ''
+              : 'not-allowed'}}
             onChange={(e) => {
               studySelectionCheck(e, study?.name);
               setIsDirty(true);
@@ -527,7 +539,11 @@ function CreateNewProject(props) {
                     showSearch
                     statusMessage={parseStatusMessage(name)}
                     placeholder={t("DropdownDescriptionPlaceholder")}
-                  />
+                    classes={{
+                      dropdownHeader: styling.disabledDropDown,
+                    }}
+                    readOnly={(Object.keys(props?.selectedProjectData || {}).length)}
+                  /> 
                 )}
               />
             ) : (
@@ -555,7 +571,7 @@ function CreateNewProject(props) {
                 render={({ field: { name } }) => (
                   <HvDropdown
                     height={140}
-                    className={styling.stationGridStyle}
+                    className={styling.configurationStyle}
                     name={name}
                     label={
                       "stationConfiguration" + [index] ===
@@ -581,6 +597,10 @@ function CreateNewProject(props) {
                     showSearch
                     statusMessage={parseStatusMessage(name)}
                     placeholder={t("DropdownDescriptionPlaceholder")}
+                    classes={{
+                      dropdownHeader: styling.disabledDropDown,
+                    }}
+                    readOnly={(Object.keys(props?.selectedProjectData || {}).length)}
                   />
                 )}
               />
@@ -600,13 +620,10 @@ function CreateNewProject(props) {
               </div>
             )}
           </HvGrid>
-        </HvGrid>
-
-        {!(isViewerRole && props.openEditProject) && !(Object.keys(props?.selectedProjectData || {}).length) &&(
+          {!(isViewerRole && props.openEditProject) && !(Object.keys(props?.selectedProjectData || {}).length) &&(
           <HvGrid item md={1}>
             <HvButton
-              style={{ marginTop: index === 0 ? "20px" : null }}
-              className={styling.removeStationButtonStyle}
+              style={{ marginTop: index === 0 ? "21px" : null }}
               category="ghost"
               icon
               onClick={() => {
@@ -618,6 +635,7 @@ function CreateNewProject(props) {
             </HvButton>
           </HvGrid>
         )}
+        </HvGrid>
       </HvGrid>
     ));
   };
