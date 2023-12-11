@@ -81,9 +81,10 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID }
     from "@core/services/dataService/workSpace/queries.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, setAggregatorPanelDirty, updateIsPublished, setAggrigatorPannelState, updateNavigationNodeDetails,setselectedNodeId, setArresterError } from "./store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, setAggrigatorPannelState, updateNavigationNodeDetails,setselectedNodeId, setArresterError } from "./store/workspaceSlice";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
+import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { setReleaseNotesAndOutputStatus } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 
 
@@ -161,6 +162,7 @@ const useWSCanvas = (props) => {
     const [openDrawer, setOpenDrawer] = useState(false);
     const [panel, setPanel] = useState(false);
     const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
+    const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
     const [updateWorkSpace] = useMutation(UPDATE_WORKSPACE, {
         onCompleted: () => {
             if(isDirty){
@@ -240,7 +242,7 @@ const useWSCanvas = (props) => {
         }
       }
     );
-
+    
     //management functions start
     useEffect(() => {
         if (optionCode !== null) {
@@ -476,7 +478,7 @@ const useWSCanvas = (props) => {
             sessionStorage.removeItem(SAVE_EDGES_ARRAY)
         }
         if (!isLoggingOutInfo && !outdatedPopup ) {
-            if (isDirty || !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
+            if (isDirty || isAggregatorPanelDirty || !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
                 window.addEventListener("beforeunload", handleLeavePage);
             }
 
@@ -484,7 +486,7 @@ const useWSCanvas = (props) => {
                 window.removeEventListener("beforeunload", handleLeavePage);
             };
         }
-    }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot, isLoggingOutInfo, panel, outdatedPopup]);
+    }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot, isLoggingOutInfo, panel, outdatedPopup, isAggregatorPanelDirty]);
 
     // function to check for dirty and display popup when user tries to refresh page
     const handleLeavePage = (e) => {
@@ -658,7 +660,7 @@ const useWSCanvas = (props) => {
 
     const escFunction = (event) => {
         if (event.key === ESCAPE) {
-            if (isDirty === true) {
+            if (isDirty === true || isAggregatorPanelDirty === true) {
                 setConfirmationModalTrue();
             } else {
                 setOpenIntregtorDrawer(false);
@@ -834,7 +836,7 @@ const useWSCanvas = (props) => {
 
     const addTextNode = (event) => {
         event.preventDefault();
-        if (isDirty === true) {
+        if (isDirty === true || isAggregatorPanelDirty === true) {
             setConfirmationModalTrue();
         } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
             setConfirmationModalTrue();
@@ -901,7 +903,7 @@ const useWSCanvas = (props) => {
     };
 
     const handleOpenDrawer = () => {
-        if (isDirty === true) {
+        if (isDirty === true || isAggregatorPanelDirty === true) {
             setConfirmationModalTrue();
             setClicked((prevState) => ({
                 ...initialClickedData,
@@ -947,7 +949,7 @@ const useWSCanvas = (props) => {
         event.stopPropagation();
         dispatch(setSelectedNodeDetails(node));
         dispatch(setArresterError(false))
-        if (isDirty === true && isSelectedNode != node.id) {
+        if (isDirty === true || isAggregatorPanelDirty === true && isSelectedNode != node.id) {
             let nodeHighlightArray = reactFlowInstance
                 ?.getNodes()
                 ?.map((e) =>
@@ -1029,7 +1031,7 @@ const useWSCanvas = (props) => {
     };
 
     const handlePanelMovement = () => {
-        if (panel && !isDirty) {
+        if (panel && !isDirty || !isAggregatorPanelDirty) {
             setPanel(false);
             dispatch(setSelectedNodeDetails({}));
         }
@@ -1068,7 +1070,7 @@ const useWSCanvas = (props) => {
 
     const onNodeDrag = useCallback(
         (event, node) => {
-              if (isDirty === true) {
+              if (isDirty === true || isAggregatorPanelDirty === true) {
                 setConfirmationDialog(true);
                 setWorkSpaceState(false)
               } else {
@@ -1370,7 +1372,7 @@ const useWSCanvas = (props) => {
         }
 
         if (node.type === NODE_TASK) {
-            if (isDirty) {
+            if (isDirty || isAggregatorPanelDirty) {
                 setConfirmationModalTrue();
                 setClicked((prevState) => ({
                     ...initialClickedData,
@@ -1713,7 +1715,7 @@ const useWSCanvas = (props) => {
 
     // handle Save confirmation Dialog  and save the workspace details
     const handleSaveConfirmation = () => {
-        if (isDirty === true) {
+        if (isDirty === true || isAggregatorPanelDirty === true) {
             setConfirmationDialog(false);
             setPanel(false);
             unSelectAllNodes();
@@ -1751,6 +1753,7 @@ const useWSCanvas = (props) => {
                     handleOpenPanel();
                     dispatch(setSelectedNodeDetails(navigationNode));
                     dispatch(updateNavigationNodeDetails({}));
+                    dispatch(setAggregatorPanelDirty(false));
                 }
                 resetDefaults();
             } else if (isAggregatorPanelOpen === false && clicked.isAggregatorPanel) {
@@ -1824,8 +1827,9 @@ const useWSCanvas = (props) => {
                         handleOpenPanel();
                     }, 100);
                     dispatch(updateNavigationNodeDetails({}));
+                    dispatch(setAggregatorPanelDirty(false));
+                   
                 }
-                dispatch(setAggregatorPanelDirty(false));
                 resetDefaults();
             } else if (clicked.isStudyClicked) {
                 dispatch(setAggregatorPanelDirty(false));
@@ -1878,8 +1882,8 @@ const useWSCanvas = (props) => {
             Navigate(`/${ROUTECONTANT.PROJECT}`);
         }
         dispatch(setProjectIconClick(false));
-        dispatch(setControlPanelDirty(false));
         dispatch(setAggregatorPanelDirty(false));
+        dispatch(setControlPanelDirty(false));
         setTimeout(() => {
             undoUnsavedBindingConnections();
         }, 100)
@@ -1931,7 +1935,7 @@ const useWSCanvas = (props) => {
      * function to set confirmation modal to true when click of drawer
      */
     const displayConfirmationPopup = () => {
-        if (isDirty === true) {
+        if (isDirty === true || isAggregatorPanelDirty === true) {
             setConfirmationDialog(true);
             setClicked((prevState) => ({
                 ...initialClickedData,
@@ -2152,7 +2156,7 @@ const useWSCanvas = (props) => {
     };
 
     const closAggregatorPanel = (value = false) => {
-        if (isDirty || (workSpaceSliceInfo?.saveDraftAggregator === true && !value)) {
+        if (isDirty || isAggregatorPanelDirty || (workSpaceSliceInfo?.saveDraftAggregator === true && !value)) {
             setConfirmationModalTrue();
         } else {
             dispatch(setIsAggregatorPanelOpen(false));
@@ -2407,7 +2411,9 @@ const useWSCanvas = (props) => {
         workspaceloading,
         onDiscardChangesAndRefreshClick,
         updatedAt,
-        setUpdatedAt
+        setUpdatedAt,
+        isAggregatorPanelDirty,
+        taskNodeTypes
     };
 };
 

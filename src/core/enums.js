@@ -18,3 +18,4 @@ export const publishType = createEnum(['Preliminary', 'Approved']);
 export const parameterFilterRuleType = createEnum(['FormulaDialogue', 'ArresterDialogue']);
 export const integratorStatus = createEnum(['Latest', 'Available', 'Outdated', 'NotAvailable']);
 export const OPTIONCODES = createEnum(['empty', 'template', 'based']);
+export const aggregatorPanelStatus = createEnum(["New", "Draft"]);

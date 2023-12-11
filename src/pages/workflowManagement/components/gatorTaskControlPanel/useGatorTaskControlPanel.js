@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { useDispatch, useSelector } from "react-redux";
-import { setGatorRenderData, setGatorValuesData } from "./store/gatorSlice";
+import { setGatorRenderData, setGatorValuesData, setAggregatorMetaData } from "./store/gatorSlice";
 import {
   GET_AGGREGATOR_DATA
 } from "@core/services/dataService/workSpace/queries";
 import { SAVE_AGGREGATOR_DATA } from "@core/services/dataService/workSpace/mutations";
-
+import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { aggregatorPanelStatus } from "@core/enums";
 
 const useGatorTaskControlPanel = (props) => {
+  const [open, setOpen] = useState(false);
+  const [anchorEl, setAnchorEl] = useState(null);
   const [getAggregatorData ] = useLazyQuery(
     GET_AGGREGATOR_DATA,
     { fetchPolicy: "no-cache" }
@@ -16,154 +19,24 @@ const useGatorTaskControlPanel = (props) => {
   const [saveAggregatorData] = useMutation(SAVE_AGGREGATOR_DATA);
   const [displayPanel, setDisplayPanel] = useState(false);
   const dispatch = useDispatch();
+  const [tabelStatus, setTableStatus] = useState();
   const [isReadyOnly, setReadyOnly] = useState(false);
   const [panelToggle, setPanelToggle] = useState(false);
+  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
+  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
 
-  const { gatorRenderData, gatorDataValues, InputMetadata } = useSelector(
+  const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors } = useSelector(
     (state) => {
       const store = state.gatorStore;
       return {
         gatorRenderData: store.gatorRenderData,
         gatorDataValues: store.gatorDataValues,
-        InputMetadata: store.InputMetadata
+        InputMetadata: store.InputMetadata,
+        isInputsHasAnyValidationErrors: store.isInputsHasAnyValidationErrors
       }
     }
   );
   const [isLoading, setIsLoading] = useState(false);
-
-  const data = {
-    "columns": [{ "key": "G1", "displayName": "G1" }, { "key": "G2", "displayName": "G2" },
-    { "key": "G3", "displayName": "G3" }, { "key": "G4", "displayName": "G4" }, { "key": "G5", "displayName": "G5" }, { "key": "G6", "displayName": "G6" }
-    ],
-    "parameters": {
-      "P1": {
-        "type": "Parameter",
-        "value_type": "float",
-        "validation_rules": [
-          {
-            "type": "InputCheck",
-            "condition": {
-              "type": "float"
-            },
-            "messageKey": "InvalidInput"
-          }
-        ]
-      },
-      "P2": {
-        "type": "Parameter",
-        "value_type": "float",
-        "validation_rules": [
-          {
-            "type": "InputCheck",
-            "condition": {
-              "type": "float"
-            },
-            "messageKey": "InvalidInput"
-          }
-        ]
-      },
-      "P3": {
-        "type": "Parameter",
-        "value_type": "float",
-        "validation_rules": [
-          {
-            "type": "InputCheck",
-            "condition": {
-              "type": "float"
-            },
-            "messageKey": "InvalidInput"
-          }
-        ]
-      }
-    }
-  }
-
-  let dataForUpdate = {
-    "G1-P1": {
-      "value": "",
-      "isBinding": false,
-      "IsFormulaGenerated": false,
-      "guiunit": "kA",
-    },
-    "G1-P2": {
-      "value": "",
-      "isBinding": false,
-      "isVectorGenerated": false,
-      "IsFormulaGenerated": false,
-      "guiunit": "kA"
-    },
-    "G1-P3": {
-      "value": "A+B",
-      "isBinding": false,
-      "isVectorGenerated": false,
-      "IsFormulaGenerated": true,
-      "guiunit": "kA",
-    },
-    "G2-P1": {
-      "value": "",
-      "isBinding": false,
-      "isVectorGenerated": false,
-      "IsFormulaGenerated": false,
-      "guiunit": "kA",
-    },
-    "G2-P2": {
-      "value": 10,
-      "isBinding": false,
-      "isVectorGenerated": false,
-      "IsFormulaGenerated": false,
-      "guiunit": "kA"
-    },
-    "G2-P3": {
-      "value": "A+B",
-      "isBinding": false,
-      "isVectorGenerated": false,
-      "IsFormulaGenerated": true,
-      "guiunit": "kA"
-    },
-    "G3-P1": {
-      "value": "A+B",
-      "isBinding": false,
-      "isVectorGenerated": false,
-      "IsFormulaGenerated": true,
-      "guiunit": "kA"
-    },
-    "G3-P2": {
-      "value": "A+B",
-      "isBinding": false,
-      "isVectorGenerated": false,
-      "IsFormulaGenerated": true,
-      "guiunit": "kA"
-    },
-    "G3-P3": {
-      "value": "A+B",
-      "isBinding": false,
-      "isVectorGenerated": false,
-      "IsFormulaGenerated": true,
-      "guiunit": "kA"
-    },
-    "G4-P1": {
-      "value": "A+B",
-      "isBinding": false,
-      "isVectorGenerated": false,
-      "IsFormulaGenerated": true,
-      "guiunit": "kA",
-
-    },
-    "G4-P2": {
-      "value": "A+B",
-      "isBinding": false,
-      "isVectorGenerated": false,
-      "IsFormulaGenerated": true,
-      "guiunit": "kA"
-    },
-    "G4-P3": {
-      "value": "A+B",
-      "isBinding": false,
-      "isVectorGenerated": false,
-      "IsFormulaGenerated": true,
-      "guiunit": "kA"
-    }
-  }
 
   useEffect(() => {
     if (props.node) {
@@ -179,61 +52,90 @@ const useGatorTaskControlPanel = (props) => {
   }, []);
 
   const getParameterData = () => {
-    dispatch(setGatorRenderData(data));
-    dispatch(setGatorValuesData(dataForUpdate))
-    setIsLoading(false);
+    setTableStatus(aggregatorPanelStatus.New);
     getAggregatorData(
       {
         variables: {
-          workspace_id: props.workspaceId,
+          workspaceid: props.workspaceId,
+          aggregatorinstanceid: props.taskInstanceId
         },
       },
       {
         fetchPolicy: "network-only",
       }
     ).then((res) => {
-      dispatch(setGatorRenderData(data));
-      dispatch(setGatorValuesData(dataForUpdate))
       if (
         res?.data?.get_aggregator_table_instance_data?.length !== 0 &&
         res?.data?.get_aggregator_table_instance_data?.length !== undefined
       ) {
-        // const data = res?.data?.get_aggregator_table_instance_data[0].aggregator_data_model;
-        // const dataForUpdate = res?.data?.get_aggregator_table_instance_data[0].input_jsonb;
-        // dispatch(setGatorRenderData(data));
-        // dispatch(setGatorValuesData(dataForUpdate))
+        const aggregatorInstanceStatus = res?.data?.get_aggregator_table_instance_data[0]?.aggregator_instance_status;
+        const aggregatorDataModel = res?.data?.get_aggregator_table_instance_data[0].aggregator_data_model;
+        const aggregatorInstanceData = res?.data?.get_aggregator_table_instance_data[0].aggregator_instance_data;
+        const aggregatorInstanceMetadata = res?.data?.get_aggregator_table_instance_data[0].aggregator_instance_metadata;
+        setTableStatus(aggregatorInstanceStatus);
+        dispatch(setGatorRenderData(aggregatorDataModel));
+        dispatch(setGatorValuesData(aggregatorInstanceData));
+        dispatch(setAggregatorMetaData(aggregatorInstanceMetadata || {aliases: {}}));
+        setIsLoading(false);
       }
     });
   };
 
+   /**
+   * 
+   * @param {*} event 
+   * Event to display the node information on mouse over
+   */
+   const handleClickInfoEnter = (event) => {
+    setAnchorEl(event.currentTarget);
+    setOpen(true);
+  };
+
+  /**
+   * 
+   * @param {*} event 
+   * Event to hide the node information on mouse exit
+   */
+  const handleClickInfoLeave = (event) => {
+    setAnchorEl(event.currentTarget);
+    setOpen(false);
+  };
 
   const handlePanelClose = () => {
-    if (props.isDirty === true) {
-      // props.handleConfirmationModal();
+    if (isAggregatorPanelDirty === true && !outdatedPopup) {
+      props.handleConfirmationModal();
       setDisplayPanel(true);
     }
     else {
       setDisplayPanel(false);
-      // setPanelToggle(false);
+      setPanelToggle(false);
       props.setPanel(false);
-      props.setSearchParams({})
       props.unSelectNode();
     }
   }
 
   const saveData = () => {
+    if(!isInputsHasAnyValidationErrors){
     saveAggregatorData({
       variables: {
         workspaceid: props.workspaceId,
-        studyoutputmetadata: InputMetadata,
-        studyoutputdataid: 3,
-        studyoutputdata: gatorDataValues
+        aggregatorinstancemetadata: InputMetadata,
+        aggregatorinstanceid: props.taskInstanceId,
+        aggregatorinstancedata: gatorDataValues
       }
     }).then((res) => {
       if (res?.data) {
-        setReadyOnly(true)
+        const aggregatorInstanceStatus = res?.data?.fn_update_aggregator_instance_data[0]?.aggregator_instance_status;
+        setTableStatus(aggregatorInstanceStatus);
+        setReadyOnly(true);
+        dispatch(setAggregatorPanelDirty(false));
       }
     })
+  }
+  }
+
+  const editData = () => {
+    setTableStatus(aggregatorPanelStatus.New);
   }
 
   /**
@@ -252,7 +154,15 @@ const useGatorTaskControlPanel = (props) => {
     saveData,
     isReadyOnly,
     panelToggle, setPanelToggle,
-    handleExpandPanel
+    handleExpandPanel,
+    editData,
+    isInputsHasAnyValidationErrors,
+    tabelStatus,
+    handleClickInfoEnter,
+    handleClickInfoLeave,
+    open,
+    anchorEl,
+    aggregatorPanelStatus
   };
 };
 

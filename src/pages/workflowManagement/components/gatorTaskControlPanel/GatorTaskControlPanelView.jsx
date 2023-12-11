@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 
@@ -15,12 +15,11 @@ import {
 import {
   Close,
   Info,
-  CompletedStep
+  CompletedStep,
+  Edit
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
-import { useSelector } from "react-redux";
 
-import { taskExecutionStatus } from "@core/enums";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import useGatorTaskControlPanel from "./useGatorTaskControlPanel";
 import GatorDataModel from "./gatorDataModel/GatorDataModel";
@@ -30,7 +29,6 @@ function GatorTaskControlPanelView(props) {
   const {
     handleDiscardDraft,
     setConfirmationDialog,
-    handleDraftBtnClick,
     anchorEl,
     open,
     panelToggle,
@@ -38,20 +36,18 @@ function GatorTaskControlPanelView(props) {
     handlePanelClose,
     handleClickInfoEnter,
     handleClickInfoLeave,
-    loadingInOut,
-    executionStatus,
     openConfirmationDialog,
     handleSaveConfirmation,
     openSaveConfirmation,
     setSaveConfirmation,
-    outputToggle,
-    setOutputToggle,
     isInputsHasAnyValidationErrors,
-    validateVectorGeneratorFlag,
     isLoading,
     saveData,
     isReadyOnly,
-    handleExpandPanel
+    handleExpandPanel,
+    editData,
+    tabelStatus,
+    aggregatorPanelStatus
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -115,13 +111,13 @@ function GatorTaskControlPanelView(props) {
     inputOutputItem: {
       width: "100%",
       "&:first-child": {
-        borderRight: `2px solid  ${theme.hv.palette.atmosphere.atmo3}`,
+        borderRight: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
       },
     },
     inputOutputHeader: {
       display: "flex",
       alignItems: "center",
-      borderBottom: `2px solid  ${theme.hv.palette.atmosphere.atmo3}`,
+      borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
       height: 34,
       padding: "0 5px",
     },
@@ -135,7 +131,7 @@ function GatorTaskControlPanelView(props) {
       height: "calc(100% - 34px)",
     },
     loader: {
-      height: "100%",
+      height: "calc(100% - 48px)",
     },
     loaderMMT: {
       height: "100%",
@@ -173,7 +169,7 @@ function GatorTaskControlPanelView(props) {
       height: "50%",
     },
     executionStatusBorder: {
-      backgroundColor: `${theme.hv.palette.accent.acce2}`,
+      backgroundColor: `${theme.hv.palette.accent.acce1}`,
       height: 3,
     },
     switchStyle: {
@@ -224,12 +220,17 @@ function GatorTaskControlPanelView(props) {
     },
     tagHeight: {
       height: "20px"
+    },
+    splitter: {
+      borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      margin: "0 10px",
+      padding: 0,
+      minWidth: 2,
     }
   }));
 
   const classes = useStyles();
   const { t } = useTranslation();
-  const selectedNodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
 
   return (
     <>
@@ -243,13 +244,11 @@ function GatorTaskControlPanelView(props) {
         >
           <div
             className={
-              executionStatus === taskExecutionStatus.Success && !loadingInOut
-                ? classes.executionStatusBorder
-                : ""
+              classes.executionStatusBorder
             }
           ></div>
           <HvContainer className={classes.panelHeader}>
-            <div onClick={() => handleExpandPanel(!panelToggle)} className={classes.title}>
+            <div className={classes.title}>
               <img
                 className={classes.nodeImage}
                 src={ICONS.TASKNODE}
@@ -272,7 +271,6 @@ function GatorTaskControlPanelView(props) {
                 onMouseLeave={handleClickInfoLeave}
                 onMouseOver={handleClickInfoEnter}
               >
-
                 <Info />
               </HvButton>
               <Popper
@@ -310,26 +308,6 @@ function GatorTaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.calculateAlign}>
-              {!props.isProjectArchived &&
-                !loadingInOut &&
-                executionStatus === t("Draft") && (
-                  <HvButton
-                    id={"discard-draft-btn"}
-                    className={classes.discardBtn}
-                    category="semantic"
-                    onClick={() => {
-                      handleDraftBtnClick();
-                      if (outputToggle) {
-                        setOutputToggle(false);
-                      }
-                    }}
-                  >
-                    <Close iconSize="XS" />
-                    <HvTypography id={"discard-draft-btn-text"} variant="highlightText" className="">
-                      {t("DiscardDraft")}
-                    </HvTypography>
-                  </HvButton>
-                )}
               {openConfirmationDialog && (
                 <ConfirmationDialogView
                   onConfirmation={handleDiscardDraft}
@@ -338,7 +316,7 @@ function GatorTaskControlPanelView(props) {
                   messageId={t("DiscardDraftWarningMsg")}
                 />
               )}
-              {isInputsHasAnyValidationErrors || validateVectorGeneratorFlag ? (
+              {isInputsHasAnyValidationErrors ? (
                 <HvButton category="semantic">
                   <img
                     alt=""
@@ -350,13 +328,19 @@ function GatorTaskControlPanelView(props) {
                   </HvTypography>
                 </HvButton>
               ) : ''}
-
+              {!isLoading && (tabelStatus === aggregatorPanelStatus.Draft ?
               <HvButton
+                id={t("Edit")}
+                startIcon={<Edit color={"atmo1"} />}
+                category={"secondary"}
+                onClick={editData}>{t("Edit")}
+              </HvButton> : 
+              <HvButton
+                id={t("Done")}
                 startIcon={<CompletedStep color={"atmo1"} />}
-                disabled={isReadyOnly}
-                onClick={saveData}>Done
-                </HvButton>
-
+                onClick={saveData}>{t("Done")}
+              </HvButton>)}
+              <HvButton category="semantic" className={classes.splitter}></HvButton>
               <HvButton onClick={() => handleExpandPanel(!panelToggle)} id="toggle" icon aria-label="Expand/Collapse">
                 <img
                   src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}
@@ -371,9 +355,9 @@ function GatorTaskControlPanelView(props) {
               >
                 <HvButton
                   id="close"
-                  onClick={() => {
-                    handlePanelClose();
-                  }}
+                  onClick={
+                    handlePanelClose
+                  }
                   icon
                   aria-label="Actions"
                 >
@@ -384,7 +368,7 @@ function GatorTaskControlPanelView(props) {
           </HvContainer>
           {isLoading ?
             <HvLoading className={classes.loader} /> :
-            <GatorDataModel isReadyOnly={isReadyOnly}/>}
+            <GatorDataModel isReadyOnly={isReadyOnly} tabelStatus={tabelStatus}/>}
         </HvPanel>
       )}
       {openSaveConfirmation && (

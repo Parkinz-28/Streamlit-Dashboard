@@ -363,7 +363,7 @@
   "publishDraft": "Draft saved for publish",
   "dataPublished": "Published to the Master Data Sheet",
   "InsertValuesBtnLabel": "Insert Values",
-  "AggregatorDirtyWarningMsg": "Your input values will be unsaved if you navigate away without publishing. Are you sure you would like to discard it?",
+  "AggregatorDirtyWarningMsg": "Your input values will be unsaved if you navigate away without saving. Are you sure you would like to discard it?",
   "UREFDCMIN": "Urefdcmin",
   "DeviationTitle": "Data is deviating from Master Data Sheet",
   "DeviationMsg": "This version cannot be published since the data it's based on is deviating from the Master Data Sheet.",

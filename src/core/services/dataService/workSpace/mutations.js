@@ -178,9 +178,8 @@ export const UPDATE_TIMESTAMP = gql`mutation UpdateWorkspaceTimestamp($workspace
   }
 }`
 
-export const SAVE_AGGREGATOR_DATA= gql`mutation SaveAggregatorData($workspaceid: Int!, $studyoutputmetadata: jsonb!, $studyoutputdataid: Int!, $studyoutputdata: jsonb!) {
-  fn_update_study_output_data(args: {workspaceid: $workspaceid, studyoutputmetadata: $studyoutputmetadata, studyoutputdataid: $studyoutputdataid, studyoutputdata: $studyoutputdata}) {
-		study_id
-    study_output_id
+export const SAVE_AGGREGATOR_DATA= gql`mutation SaveAggregatorData($workspaceid:Int!, $aggregatorinstancemetadata: jsonb!, $aggregatorinstanceid: Int!, $aggregatorinstancedata: jsonb!) {
+  fn_update_aggregator_instance_data(args: {aggregatorinstancedata: $aggregatorinstancedata, aggregatorinstanceid: $aggregatorinstanceid, aggregatorinstancemetadata: $aggregatorinstancemetadata, workspaceid: $workspaceid}) {
+    aggregator_instance_status
   }
 }`

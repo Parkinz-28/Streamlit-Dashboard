@@ -4,8 +4,9 @@ import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } f
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { ALIAS_START, ALIAS_END } from "@core/constants";
-import { setSelectedNodeDetails } from "../../workspaceCanvas/store/workspaceSlice";
+import { setSelectedNodeDetails, updateNavigationNodeDetails } from "../../workspaceCanvas/store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';
+import { aggregatorPanelStatus } from "@core/enums";
 
 const useGatorDataModel = (props) => {
     const dispatch = useDispatch();
@@ -19,21 +20,26 @@ const useGatorDataModel = (props) => {
     let gatorDataValues = useSelector((state) => state.gatorStore.gatorDataValues);
     const inputMetaDataDetails = useSelector((state) => state.gatorStore?.InputMetadata);
     const [searchParams, setSearchParams] = useSearchParams();
-
-    // States for dataBinding
+    const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
+    const workSpaceSliceInfo = useSelector((state) => state.workspaceStore);
     const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
     const [unitValue, setUnitValue] = useState([]);
     const [anchorEl, setAnchorEl] = useState(null);
     const [bindingItemData, setBindingItemData] = useState({});
     const [sourceNodeName, setSourceNodeName] = useState("");
     const [colAndRow, setColAndRow] = useState("");
-
-    // States for Input
+    const [currentParam, setCurrentParam] = useState();
     const [tempText, setTempText] = useState(gatorDataValues);
 
+    // Funtion to handle binding click
     const handleBinidngBtnClick = (column, param) => {
-        setColAndRow(`${column.key}-${param}`);
+        setCurrentParam(param);
+        setColAndRow(`${column.key}-${param.key}`);
         setOpenDataBindingDialog(true);
+        setUnitValue((prevValue) => [
+            ...prevValue,
+            { id: 0, label: param.guiunit, selected: true },
+        ]);
     }
 
     const hasBinding = (item) => {
@@ -44,6 +50,7 @@ const useGatorDataModel = (props) => {
         );
     };
 
+    //get source node path 
     const sourceNodePathName = (item) => {
         const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
         const result = workSpaceNodes?.find((data) => {
@@ -60,6 +67,7 @@ const useGatorDataModel = (props) => {
         return `${result?.data?.label}.${aliaseData?.path}(${value} ${aliaseData?.sourceUnit})`
     };
 
+    //get bounded values
     const boundedValue = (item) => {
         if (item?.isVectorGenerated) {
             return item?.value;
@@ -70,9 +78,10 @@ const useGatorDataModel = (props) => {
         return outPut;
     };
 
-    const handleBindingRightClick = (event, item) => {
+    //handle binding right click
+    const handleBindingRightClick = (event, item, cellData) => {
+        setColAndRow(cellData, item);
         event.preventDefault();
-        // setUnitValue(item?.guiunit);
         const selectedUnitVal = item?.guiunit;
         setUnitValue((prevValue) => [
             ...prevValue,
@@ -81,42 +90,41 @@ const useGatorDataModel = (props) => {
         setAnchorEl(event.target.parentElement);
         let result = sourceNodePathName(item);
         setSourceNodeName(result?.data?.label);
-        // setSourceNodeId(sourceNodePathName(item)?.id)
-        setBindingItemData(item);
+        setBindingItemData({"value": {...item}});
     };
 
+    //Handle binding navigation
     const handleBindNavigation = (e, item) => {
-        // let isDirty = workSpaceSliceInfo?.canvas?.selectedNode?.Input.IsInputDirty
-        // if (isDirty) {
-        //     const selectedNodeData = sourceNodePathName(item);
-        //     workSpaceSliceInfo?.confirmtionModalPopup();
-        //     dispatch(updateNavigationNodeDetails(selectedNodeData));
-        // } else {
-        //     if (isAggregatorPanelOpen) {
-        //         dispatch(setIsAggregatorPanelOpen(false));
-        //     }
-            // setSearchParams({});
+        if (isAggregatorPanelDirty) {
+            const selectedNodeData = sourceNodePathName(item);
+            workSpaceSliceInfo?.confirmtionModalPopup();
+            dispatch(updateNavigationNodeDetails(selectedNodeData));
+            setSearchParams({});
+        }
+        else{
             const selectedNodeData = sourceNodePathName(item);
             dispatch(setSelectedNodeDetails(selectedNodeData));
             setSearchParams({ expand: selectedNodeData?.data?.label?.toLowerCase() });
-        // }
+        }
     };
 
     const onEditBindingHandler = () => {
         setOpenDataBindingDialog(true);
     };
 
+    //Delete Binding call
     const onDeleteBindingHandler = () => {
         dispatch(
             removeBindingValueInControlPanel({
                 groupKey: colAndRow,
-                valueToBeDeleted: bindingItemData?.value?.value
+                valueToBeDeleted: bindingItemData?.value.value
                   ?.replace(ALIAS_START, "")
                   .replace(ALIAS_END, ""),
             })
         );
-        // deleteEdgesFunction(sourceNodeId)
-        // setUnitValue([]);
+        setBindingItemData({});
+        setSourceNodeName("");
+        setUnitValue([]);
     };
 
     const boundDataCallBack = (
@@ -170,37 +178,22 @@ const useGatorDataModel = (props) => {
             sourceValue: sourceParamValue,
             origin: origin,
             sourceUnit: sourceParamUnitValue,
-            valueType: FLOAT
+            valueType: currentParam?.value_type
         };
 
         const newValue = {
-            value: `[[${metaDataKey}]]`,
-            unit_conversion: {
-                operator: data?.targetUnitOperatorValue
-                    ? data?.targetUnitOperatorValue
-                    : "",
-                operand: data?.targetUnitValue
-                    ? data?.targetUnitValue
-                    : data?.targetUnitValue === 0
-                        ? 0
-                        : "",
-                targetUnitValue: data?.Unit ? data?.Unit : "",
-            },
+            value: `[[${metaDataKey}]]`
         };
 
         dispatch(
             updatedBindingValuesinAggIntTable({
                 groupKey: colAndRow,
-                // parameterKey: parameterKey,
-                valueKey: "value",
-                updateKey: "value",
+                param: currentParam,
                 value: newValue,
                 metaDataKey: metaDataKey,
                 aliasesData: aliasesData,
             })
         );
-        // setColAndRow("");
-        setUnitValue([]);
     };
 
     return {
@@ -228,7 +221,9 @@ const useGatorDataModel = (props) => {
         boundedValue,
         anchorEl, setAnchorEl,
         onEditBindingHandler,
-        onDeleteBindingHandler
+        onDeleteBindingHandler,
+        currentParam,
+        aggregatorPanelStatus
     };
 };
 

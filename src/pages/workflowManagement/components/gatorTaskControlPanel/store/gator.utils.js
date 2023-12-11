@@ -1,8 +1,15 @@
 import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
-import { modelKeys } from '@core/constants';
+import { convertBindingValueToString } from '@core/utilities/misc';
 
-export const handleErrors = (value, param, column) => {
-    let validatableObj = { value, value, validation_rules: param[1].validation_rules, value_type: param[1].value_type, ui_type: "Textbox" }
+export const handleErrors = (value, param, hasBinding, bindingValue) => {
+    let validatableObj;
+    if (hasBinding) {
+        let value = convertBindingValueToString(bindingValue);
+        validatableObj = {value, value, validation_rules: param.validation_rules, value_type: param.value_type, ui_type: "Textbox" };
+    }
+    else{
+        validatableObj = { value, value, validation_rules: param.validation_rules, value_type: param.value_type, ui_type: "Textbox" };
+    }
     let errors = getValidationRuleErrors(
         validatableObj,
         false,
@@ -13,22 +20,16 @@ export const handleErrors = (value, param, column) => {
     }
 }
 
-
-export const anyParameterHasErrors = (NodeObj) => {
-    for (const key in NodeObj) {
-        if (NodeObj[key]?.type === modelKeys.Group) {
-            const groupObj = NodeObj[key];
-            for (const pkey in groupObj) {
-                const paramObj = groupObj[pkey];
-                if (paramObj?.type === modelKeys.Parameter) {
-                    for (const vkey in paramObj) {
-                        if (paramObj.hasOwnProperty(modelKeys.Errors)) {
-                            return true;
-                        }
-                    }
-                }
-            }
+export const updateErrorsWhileDeletion = (data) => {
+    let hasAnyError = false;
+    Object.entries(data).forEach(element => {
+        const [key, value] = element;
+        if (value?.errors && value?.errors.length > 0) {
+            hasAnyError = true;
         }
     }
-    return false;
+    )
+    return hasAnyError;
 };
+
+

@@ -134,7 +134,9 @@ const WSCanvas = (props) => {
         displaySuccessSnackBar,
         unlinkDependency,
         updatedAt,
-        setUpdatedAt
+        setUpdatedAt,
+        isAggregatorPanelDirty,
+        taskNodeTypes
     } = useWSCanvas(props);
 
     const classes = useStyles();
@@ -153,7 +155,7 @@ const WSCanvas = (props) => {
 
         const expandDescription = searchParams.get("expand");
         switch (true) {
-            case expandDescription?.trim()?.endsWith("aggre"):
+            case selectedNode?.type === taskNodeTypes.aggregator:
                 return (
                     <GatorTaskControlPanelView
                         isDirty={isDirty && !outdatedPopup}
@@ -163,7 +165,7 @@ const WSCanvas = (props) => {
                         setPanel={setPanel}
                         unSelectNode={() => unSelectAllNodes()}
                         workspaceId={currentWorkspace?.workspaceId}
-                        taskInstanceId={selectedNode?.data?.id}
+                        taskInstanceId={selectedNode?.data?.aggregator_instance_id}
                         taskId={selectedNode?.data?.taskId}
                         handleSaveClick={handleSaveClick}
                         saveButton={propssaveButton}
@@ -175,21 +177,6 @@ const WSCanvas = (props) => {
                         dataBindingNodes={dataBindingNodes}
                         isProjectArchived={propsisProjectArchived || isPublished}
                         openControlPanelClick={openControlPanelClick} />
-                    // <AggregatorPanelView
-                    //     handleSaveClick={handleSaveClick}
-                    //     isDirty={isDirty && !outdatedPopup}
-                    //     setAggregatorPanel={openAggregatorPanel}
-                    //     nodes={nodes}
-                    //     workspaceId={currentWorkspace?.workspaceId}
-                    //     setIsDirty={() => { }}
-                    //     dataBindingNodes={dataBindingNodes}
-                    //     isProjectArchived={propsisProjectArchived}
-                    //     creteDynamicAggIntNodes={creteDynamicAggIntNodes}
-                    //     saveButton={propssaveButton}
-                    //     openControlPanelClick={openControlPanelClick}
-                    //     closAggregatorPanel={closAggregatorPanel}
-                    //     unSelectNode={unSelectAllNodes}
-                    // /> 
                 );
             case expandDescription?.trim()?.startsWith("from"):
                 return (
@@ -256,7 +243,7 @@ const WSCanvas = (props) => {
                         <WorkspaceHeaderView
                             setClicked={setClicked}
                             setShowPaneContext={setShowPaneContext}
-                            isDirty={isDirty && !outdatedPopup}
+                            isDirty={isDirty || isAggregatorPanelDirty && !outdatedPopup}
                             setIsDirty={() => { }}
                             handleConfirmationModal={handleConfirmationModal}
                             setTempStage={setTempStage}
@@ -311,7 +298,7 @@ const WSCanvas = (props) => {
                                         onDragOver={onDragOver}
                                         onDrop={onDrop}
                                         onNodeContextMenu={(event, node) => {
-                                            if (isDirty && !outdatedPopup) {
+                                            if (isDirty || isAggregatorPanelDirty && !outdatedPopup) {
                                                 setContextEvent(event);
                                             }
                                             if (
@@ -361,7 +348,7 @@ const WSCanvas = (props) => {
                                         )}
                                     </ReactFlow>
                                 </div>
-                                {displayControlPanel()}
+                                {panel && displayControlPanel()}
                                 {openDrawer && (
                                     <WorkspaceDrawer
                                         reactFlowWrapper={reactFlowWrapper}
@@ -381,7 +368,7 @@ const WSCanvas = (props) => {
                                 messageId={
                                     isDirty
                                         ? t("WorkspaceDirtyWarningMsg")
-                                        : workSpaceSliceInfo.saveDraftAggregator
+                                        : isAggregatorPanelDirty
                                             ? t("AggregatorDirtyWarningMsg")
                                             : t("UnSavedCanvas")
                                 }

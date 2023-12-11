@@ -85,22 +85,22 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
   }`
 
 export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($taskId: Int!, $taskInstanceId: Int!, $workSpaceId: Int!, $target_taskid: Int!, $value_type: String!) {
-    fn_get_param_list_for_data_binding(args: {taskid: $taskId, taskinstanceid: $taskInstanceId, workspaceid: $workSpaceId, target_taskid: $target_taskid}, where: {type: {_eq: "Parameter"}, is_enabled: {_in: "false"}, value_type: {_eq: $value_type}}) {
-    origin
-    type
-    group_order
-    group_name
-    disp_name
-    description
-    key_name
-    path
-    value_before
-    value:value_ui
-    value_type
-    guiunit: guiunit_ui
-    param_order
-    is_enabled
-  }
+  fn_get_param_list_for_data_binding(args: {taskid: $taskId, taskinstanceid: $taskInstanceId, workspaceid: $workSpaceId, target_taskid: $target_taskid}, where: {type: {_eq: "Parameter"}, is_enabled: {_in: "false"}, value_type: {_eq: $value_type}}) {
+  origin
+  type
+  group_order
+  group_name
+  disp_name
+  description
+  key_name
+  path
+  value_before
+  value:value_ui
+  value_type
+  guiunit: guiunit_ui
+  param_order
+  is_enabled
+}
 }
 `
 
@@ -225,12 +225,10 @@ export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $p
 }`
 
 export const GET_AGGREGATOR_DATA = gql`
-query GetAggregatorData {
-  get_aggregator_table_instance_data(args: {studyoutputdataid: 3, workspaceid: 14}) {
+query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int!) {
+  get_aggregator_table_instance_data(args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid}) {
     aggregator_table_id
-    input_jsonb
-    input_metadata
-    output_status
+    aggregator_data_model
     publish_ts
     release_notes
     station_id
@@ -238,8 +236,10 @@ query GetAggregatorData {
     station_short_name
     study_id
     study_name
-    study_output_id
     aggregator_data_model
+    aggregator_instance_data
+    aggregator_instance_metadata
+    aggregator_instance_status
   }
 }`
 

@@ -3,6 +3,7 @@ import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
 import { makeStyles } from '@mui/styles';
 import { ICONS } from '@assets/icons/icons';
 import { setControlPanelDirty } from '@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice';
+import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { disableAllButtonsInWorkSpace, setOutdatedPopupStatus } from '@pages/workflowManagement/useWorkspaceManagementSlice';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -65,10 +66,12 @@ const OutdatedCanvasPopup = (props) => {
   const dispatch = useDispatch();
   const workspaceChangesDoneBy = useSelector((store) => store.workSpaceSaveInfo.workspaceChangesDoneBy);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
+  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
 
   const handleOnClose = () => {
-    if(isDirty){
+    if(isDirty || isAggregatorPanelDirty){
       dispatch(setControlPanelDirty(false));
+      dispatch(setAggregatorPanelDirty(false));
     }
     dispatch(setOutdatedPopupStatus(false));
     dispatch(disableAllButtonsInWorkSpace());

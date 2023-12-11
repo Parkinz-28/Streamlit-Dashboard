@@ -3,6 +3,7 @@ export const defaultAppTheme = {
     name: "gridstar",
     palette: {
       accent: {
+        acce1: "#414141",
         acce5: "#f4f7fb",
         acce6: "#2064B4",
         acce7: "#E8E8E8",
@@ -20,6 +21,7 @@ export const defaultAppTheme = {
         sema21: "#2D825D",
         sema1: "#3C840D",
         sema3: "#F9C846",
+        sema4: "#C62828",
         sema8: "#DFECD1",
         hover: {
           sema1: "#31660e",

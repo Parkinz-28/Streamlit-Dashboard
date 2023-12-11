@@ -154,7 +154,8 @@ const WorkSpaceCanvas = (props) => {
     openAggregatorPanel,
     creteDynamicAggIntNodes,
     closAggregatorPanel,
-    onNodeDragStart
+    onNodeDragStart,
+    isAggregatorPanelDirty
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
@@ -177,7 +178,7 @@ const WorkSpaceCanvas = (props) => {
       <WorkspaceHeaderView
         setClicked={setClicked}
         setShowPaneContext={setShowPaneContext}
-        isDirty={isDirty}
+        isDirty={isDirty || isAggregatorPanelDirty} 
         setIsDirty={setIsDirty}
         handleConfirmationModal={handleConfirmationModal}
         setTempStage={setTempStage}
@@ -361,7 +362,7 @@ const WorkSpaceCanvas = (props) => {
           confirmationMsg={openConfirmationDialog}
           setConfirmationMsg={setConfirmationDialog}
           messageId={
-            isDirty
+            isDirty || isAggregatorPanelDirty
               ? t("WorkspaceDirtyWarningMsg")
               : workSpaceSliceInfo.saveDraftAggregator
               ? t("AggregatorDirtyWarningMsg")
