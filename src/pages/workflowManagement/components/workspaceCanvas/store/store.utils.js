@@ -1,5 +1,5 @@
 import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
-import { SOURCENODEID, OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER } from '@core/constants';
+import { SOURCENODEID, OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ORDER } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { resolveAliases, isSourceNodeAvailable } from "../../vectorGenerator/vectorGeneratorUtil";
@@ -292,6 +292,65 @@ export const setModelPathValue = (model, path, newValue) => {
             ? setModelPathValue(model[firstKey], remainingKeys.join('.'), newValue)
             : newValue
     }
+}
+
+export const addKeyToPath = (obj, path, key, value) => {
+  const keys = path.split('.')
+  let currentObj = obj;
+  for (const k of keys) {
+    if (currentObj.hasOwnProperty(k)) {
+      currentObj = currentObj[k];
+    }
+    else {
+      return;
+    }
+  }
+  currentObj[key] = value;
+  return obj;
+}
+
+export const deleteKeyFromPath = (obj, path,shouldReOrder) => {
+  const keys = path.split('.')
+  const lastKey = keys.pop();
+  let currentObj = obj;
+  for (const k of keys) {
+    if (currentObj.hasOwnProperty(k)) {
+      currentObj = currentObj[k];
+    }
+    else {
+      return;
+    }
+  }
+  let deletedOrderNumber = null;
+  if (currentObj.hasOwnProperty(lastKey)) {
+    deletedOrderNumber = currentObj[lastKey].order;
+    delete currentObj[lastKey];
+  }
+  
+  if(shouldReOrder){
+    reOrderObjects(currentObj, deletedOrderNumber)
+  }
+
+  return obj;
+}
+
+export const reOrderObjects = (obj, deletedOrderNumber) => {
+  Object.keys(obj).map((key) => {
+    if (typeof obj[key] === OBJECT && obj[key].hasOwnProperty(ORDER) && obj[key].order >= deletedOrderNumber ) {
+      const constantPart = key.split('-')[0];
+      const orderNumber = obj[key].order - 1;
+      const newKey = `${constantPart}-${orderNumber}`;
+      obj[newKey] = {
+        ...obj[key],
+        order: orderNumber
+      }
+      if (key !== newKey) {
+        delete obj[key];
+      }
+    }
+    return key;
+  })
+  return obj;
 }
 
 export const DisableAllParameters = (obj) => {

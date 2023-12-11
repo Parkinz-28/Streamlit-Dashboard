@@ -266,6 +266,7 @@ function ParameterInputDisplay(props) {
                             updateControlPanelValues({
                               groupKey: props.groupKey,
                               parameterKey: props.parameterKey,
+                              keyPath:props.keyPath+'.value.value',
                               valueKey: "value",
                               updateKey: "value",
                               value: parsedValue,

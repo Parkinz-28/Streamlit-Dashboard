@@ -174,6 +174,8 @@ export const CHECKBOX = "Checkbox";
 export const STAGE = "Stage";
 export const UI_TYPE = "ui_type";
 export const VALUES = "values";
+export const ORDER = "order";
+export const DEFAULT_VALUE ="defaultValue";
 
 export const INITIAL_OPERATOR_VALUE = [
   { id: "id-1", label: "*", selected: true },
@@ -497,3 +499,4 @@ export const ACTIVE_LABEL = 'Active';
 export const MCA_OFF = "Environment-MCA Off-Shore";
 export const MCA_ON = "Environment-MCA On-Shore";
 export const CTL_RESOURCE_GROUPID = 9;
+export const TSE_TASK_IDS = [47, 48];

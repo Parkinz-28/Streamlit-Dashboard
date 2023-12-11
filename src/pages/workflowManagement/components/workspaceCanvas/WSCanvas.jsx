@@ -11,6 +11,7 @@ import WorkspaceDrawer from "../workspaceDrawer/WorkspaceDrawer";
 import useWSCanvas from "./useWSCanvas";
 import ComputingTaskControlPanelView from "../computingTaskControlPanel/ComputingTaskControlPanelView";
 import GatorTaskControlPanelView from "../gatorTaskControlPanel/GatorTaskControlPanelView";
+import TSEControlPanelView from "../TSEControlPanel/TSEControlPanelView";
 import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ContextMenu from "../ContextMenu/ContextMenu";
@@ -20,7 +21,7 @@ import {
     INTEGRATOR,
 } from "@core/constants";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
-import { GRIDSTAR_APP_INSIGHTS } from '@core/constants.js';
+import { GRIDSTAR_APP_INSIGHTS, TSE_TASK_IDS } from '@core/constants.js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
 import useStyles from "./styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
@@ -142,13 +143,26 @@ const WSCanvas = (props) => {
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const addTextButton = useSelector((store) => store.workSpaceSaveInfo.addTextButton);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
-    const workSpaceSliceInfo = useSelector(
-        (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
-    );
+  
     const displayControlPanel = () => {
 
         const expandDescription = searchParams.get("expand");
         switch (true) {
+            case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
+            return (<TSEControlPanelView
+                    isDirty={isDirty && !outdatedPopup}
+                    setIsDirty={() => { }}
+                    handleConfirmationModal={handleConfirmationModal}
+                    node={selectedNode}
+                    setPanel={setPanel}
+                    unSelectNode={() => unSelectAllNodes()}
+                    workspaceId={currentWorkspace?.workspaceId}
+                    taskInstanceId={selectedNode?.data?.id}
+                    taskId={selectedNode?.data?.taskId}
+                    searchParams={searchParams}
+                    setSearchParams={setSearchParams}
+                    isProjectArchived={propsisProjectArchived || isPublished}
+                />)
             case selectedNode?.type === taskNodeTypes.aggregator:
                 return (
                     <GatorTaskControlPanelView

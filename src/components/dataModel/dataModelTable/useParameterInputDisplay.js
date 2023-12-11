@@ -38,7 +38,7 @@ const useParameterInputDisplay = (props) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { displayErrorSnackBar } = useSnackBarService();
   const { t } = useTranslation();
-  const { groupKey, parameterKey, defaultValue } = props;
+  const { groupKey, parameterKey, defaultValue, parameterDetails } = props;
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
@@ -48,12 +48,6 @@ const useParameterInputDisplay = (props) => {
     (state) => state.workspaceStore.canvas.workSpace.workspaceId
   );
   const {loading, generateArresterData} = useGenerateArresterData();
-  const parameterDetails = useSelector(
-    (state) =>
-      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb[
-      groupKey
-      ][parameterKey]
-  );
   const general_inputs = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode.Input.Input_jsonb['general_inputs']

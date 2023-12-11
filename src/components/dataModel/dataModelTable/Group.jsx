@@ -21,6 +21,8 @@ function Group(props) {
           key={parameterKey}
           groupKey={groupKey}
           parameterKey={parameterKey}
+          parameterDetails={parameter}
+          parentPaddingLeft={0}
           aggregatorPanel={props.aggregatorPanel}
           displayFormulaDialogWindow={props.displayFormulaDialogWindow}
           executionStatus={props.executionStatus}

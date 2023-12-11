@@ -34,12 +34,14 @@ import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import ArresterTextboxDisplay from "./ArresterTextboxDisplay";
 
 function Parameter(props) {
-  const styling = useStyles();
   const {
     groupKey,
     parameterKey,
-    outputToggle
+    outputToggle,
+    parameterDetails,
+    keyPath
   } = props;
+  const styling = useStyles(props.parentPaddingLeft);
   const studyResourceGroupId = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
@@ -48,13 +50,7 @@ function Parameter(props) {
   const taskId = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId
-  );
-  const parameterDetails = useSelector(
-    (state) =>
-      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb[groupKey][
-      parameterKey
-      ]
-  );
+  ); 
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const InputValue =
     parameterDetails?.value?.value_type === OBJECT
@@ -115,7 +111,7 @@ function Parameter(props) {
       md={12}
       lg={12}
       xl={12}
-      className={styling.rightBase}
+      className={`${styling.rightBase} ${styling.parameterPadding}`}
       data-error={
         parameterDetails?.errors && parameterDetails?.errors?.length > 0
           ? true
@@ -178,7 +174,9 @@ function Parameter(props) {
       {parameterDetails?.value?.ui_type === "Textbox" && <ParameterInputDisplay
         groupKey={groupKey}
         parameterKey={parameterKey}
+        keyPath={keyPath}
         defaultValue={InputValue}
+        parameterDetails={parameterDetails}
         nodeStatus={nodeStatus}
         aggregatorPanel={props.aggregatorPanel}
         displayFormulaDialogWindow={props.displayFormulaDialogWindow}
@@ -296,7 +294,7 @@ function Parameter(props) {
                         valueKey: "tolPctMin",
                         updateKey: "value",
                         value: e?.target?.value.trim(),
-                        eventType: e?.type
+                        eventType: e?.type,
                       })
                     );
                   }}
