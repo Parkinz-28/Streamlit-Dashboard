@@ -91,6 +91,7 @@ import ShapeBan from "./ShapeBan.svg";
 import Frame from "./Frame.svg";
 import Danger from "./Danger.svg"
 import Deploy from "./Deploy.svg";
+import DocBlue from "./DocBlue.svg";
 
 export const ICONS = {
   DOC: Doc,
@@ -185,5 +186,6 @@ export const ICONS = {
   SHAPEBAN: ShapeBan,
   DANGER: Danger,
   FRAME: Frame,
-  DEPLOY: Deploy
+  DEPLOY: Deploy,
+  DOCBLUE: DocBlue
 };

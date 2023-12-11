@@ -31,8 +31,8 @@ const useStyles = makeStyles((theme) => ({
         marginLeft: 350
     },
     panelButtonstyle: {
-        marginTop: 250,
-        marginLeft: 350,
+        marginTop: 30,
+        marginLeft: 310,
         border: `1px solid ${theme.hv.palette.accent.acce6}`,
         borderRadius: "2px"
     }
@@ -51,7 +51,8 @@ function HarmonicsOutputDataModel(props) {
   props.executionStatus === taskExecutionStatus.Uninitialized || props.executionStatus === taskExecutionStatus.Draft || 
   props.executionStatus === taskExecutionStatus.CopiedNotSaved || props.executionStatus === taskExecutionStatus.Initiated || 
   props.executionStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.FailedToInitiate || 
-  props.executionStatus === taskExecutionStatus.Calculating
+  props.executionStatus === taskExecutionStatus.Calculating || props.executionStatus === taskExecutionStatus.Cancelled
+
 
   return (
     <>
@@ -60,9 +61,11 @@ function HarmonicsOutputDataModel(props) {
          <img alt="doc-img" className={`${props.panelToggle ? classes.panelstyle : classes.iconStyle}`} src={ICONS.DOC} />
          <HvTypography variant="disabledText" className={classes.contentStyle}>{t("CalculateToGenerateAssets")}</HvTypography>
       </div>) : 
+      <div>
+        <img alt="doc-img" variant="primary" className={`${props.panelToggle ? classes.panelstyle : classes.iconStyle}`} src={ICONS.DOCBLUE} />
       <HvButton 
       variant="secondary"
-      className={`${props.panelToggle ? classes.panelButtonstyle : classes.buttonStyle}`}
+      className={classes.panelButtonstyle}
       onClick={() => onDownloadClick()}
       id= "download-btn"
       >
@@ -73,7 +76,8 @@ function HarmonicsOutputDataModel(props) {
       >
         {t("DownloadAssets")}
       </HvTypography>
-      </HvButton> }
+      </HvButton>
+      </div> }
     {isAssetDialogOpened && (
         <DownloadAssetDialog
           openDialog={isAssetDialogOpened}
