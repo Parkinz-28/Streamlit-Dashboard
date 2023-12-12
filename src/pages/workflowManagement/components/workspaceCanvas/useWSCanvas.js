@@ -1618,7 +1618,7 @@ const useWSCanvas = (props) => {
                 dispatch(
                     conformationPopUpState({
                         popupMessage: "DeleteNodeWarning",
-                        popupTitle: "Confirmation",
+                        popupTitle: "DeleteNodeTitle",
                         defaultButton: false,
                     })
                 );

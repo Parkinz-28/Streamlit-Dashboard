@@ -499,4 +499,5 @@ export const ACTIVE_LABEL = 'Active';
 export const MCA_OFF = "Environment-MCA Off-Shore";
 export const MCA_ON = "Environment-MCA On-Shore";
 export const CTL_RESOURCE_GROUPID = 9;
-export const TSE_TASK_IDS = [47, 48];
+export const TSE_TASK_IDS = [47, 48];export const DELETE_DEP_NODE = "deleteDependentNodeTitle";
+export const DELETE_NODE="DeleteNodeTitle";

@@ -358,13 +358,13 @@ function CreateNewProject(props) {
             label={study.name}
             defaultChecked={props?.selectedProjectData.selected_studies.includes(index)}
             readOnly={
-              props?.selectedProjectData.selected_studies.includes(index + 1)
-                ? false
-                : true
+              props?.selectedProjectData.selected_studies.includes(index)
+                ? true
+                : false
             }
             style={{cursor:
-              props?.selectedProjectData.selected_studies.includes(index + 1) ? ''
-              : 'not-allowed'}}
+              props?.selectedProjectData.selected_studies.includes(index) ? 'not-allowed':''
+            }}
             onChange={(e) => {
               studySelectionCheck(e, study?.name);
               setIsDirty(true);
