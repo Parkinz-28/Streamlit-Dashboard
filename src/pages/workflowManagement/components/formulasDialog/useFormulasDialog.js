@@ -65,7 +65,7 @@ import { useQuery } from "@apollo/client";
 import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
-import { stringSplitRegex, AlphaSpecialChar } from "@core/utilities/regex";
+import { stringSplitRegex, AlphaSpecialChar, specialCharacterRegex, alphanumericRegex } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useFormulasDialog = (props) => {
@@ -724,8 +724,19 @@ const useFormulasDialog = (props) => {
   }
 
   const handleSelectedExpressionSelection = (val, key) => {
-    setTempExpressions({...tempExpressions,[key]:{...tempExpressions[key],formula:val}})
+    let previousValue = tempData[key];
     setShowExpressionExpanded(false);
+    if (previousValue === undefined) {
+      setTempExpressions({ ...tempExpressions, [key]: { ...tempExpressions[key], formula: val } });
+      return;
+    }
+    //Regular Expression matches the last alphanumeric sequence in the string
+    let lastValue = previousValue.replace(alphanumericRegex, '')
+    if (!specialCharacterRegex.test(lastValue)) {
+      setTempExpressions({ ...tempExpressions, [key]: { ...tempExpressions[key], formula: val } });
+    } else {
+      setTempExpressions({ ...tempExpressions, [key]: { ...tempExpressions[key], formula: lastValue + val } });
+    }
   }
 
   const expressionSuggestion = (value, key) => {
