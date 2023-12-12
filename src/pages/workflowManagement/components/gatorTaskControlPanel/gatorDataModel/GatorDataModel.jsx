@@ -213,7 +213,10 @@ function GatorDataModel(props) {
                 fontSize: "14px",
                 fontWeight: 400,
                 lineHeight: "21px",
-                letterSpacing: "0.36px"
+                letterSpacing: "0.36px",
+                textOverflow: "ellipsis",
+                overflow: "hidden",
+                whiteSpace: "noWrap"
             },
         },
         columnDisplayName: {

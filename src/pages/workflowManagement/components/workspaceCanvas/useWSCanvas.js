@@ -86,9 +86,8 @@ import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedSt
 import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, setAggrigatorPannelState, updateNavigationNodeDetails,setselectedNodeId, setArresterError } from "./store/workspaceSlice";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
-import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { setReleaseNotesAndOutputStatus } from "@pages/workflowManagement/useWorkspaceManagementSlice";
-
 
 const nodeTypes = {
     text: planeTextNode,
@@ -616,22 +615,14 @@ const useWSCanvas = (props) => {
                     ? { ...e, selected: true }
                     : { ...e, selected: false }
             );
-        if (selectedNodeData?.type === AGGREGATOR[0]) {
-            setOpenIntregtorDrawer(false);
-        }
         if (
             selectedNodeData === undefined &&
             currentWorkspace?.workspace_jsonb?.nodes.length > 0
         ) {
             setSearchParams({});
         }
-        if (selectedNodeData?.type === INTEGRATOR[0]) {
-            setOpenIntregtorDrawer(true);
-            dispatch(setIsAggregatorPanelOpen(false));
-        }
         if (
             selectedNodeData != undefined &&
-            selectedNodeData?.type === BIND_TASK &&
             (currentWorkspace?.workspace_jsonb?.nodes?.length > 0 || reactFlowInstance?.getNodes()?.length > 0)
         ) {
             setPanel(true);
@@ -1006,6 +997,8 @@ const useWSCanvas = (props) => {
                 setIsSelectedNode(node.id);
                 setSearchParams({ expand: node?.data?.label.toLowerCase() });
                 handleNodeSelection(node);
+                dispatch(setGatorRenderData([]));
+                dispatch(setGatorValuesData([]));
                 setOpenDrawer(false);
                 setOpenIntregtorDrawer(false);
                 return;

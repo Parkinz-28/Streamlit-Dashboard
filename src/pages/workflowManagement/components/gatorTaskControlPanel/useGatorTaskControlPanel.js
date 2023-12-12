@@ -53,7 +53,7 @@ const useGatorTaskControlPanel = (props) => {
     if(isPublished){
       setTableStatus(aggregatorPanelStatus.Draft);
     }
-  }, []);
+  }, [props.node]);
 
   const getParameterData = () => {
     setTableStatus(aggregatorPanelStatus.New);
