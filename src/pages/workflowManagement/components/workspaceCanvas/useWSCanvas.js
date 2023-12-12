@@ -860,11 +860,7 @@ const useWSCanvas = (props) => {
                         fontSize: SMALL,
                         setFontSize
                     },
-                };
-
-                const checkOverLapping = checkOverlapping(newNode, DRAG_DROP)
-
-                if (!checkOverLapping) {
+                };    
                     reactFlowInstance.addNodes(newNode);
                     dispatch(addingNodeToWorkspace(newNode));
                     setNodeText("");
@@ -874,7 +870,7 @@ const useWSCanvas = (props) => {
                     if(!outdatedPopup){
                         setWorkSpaceState(false);
                     }
-                }
+                
                 
             }
             setTextNodeId(nodeId);
@@ -1092,6 +1088,9 @@ const useWSCanvas = (props) => {
                 // Skip checking against itself
                 return false;
             }
+            if (n.type === NODE_TEXT){
+                return false
+            }
             // Check for overlap on any side
             const overlapsHorizontally =
                 draggedNode.position.x < n.position.x + n.width &&
@@ -1106,7 +1105,7 @@ const useWSCanvas = (props) => {
         if (dragDrop === DRAG_DROP && overlappingNode) {
             return true;
         }
-        if (overlappingNode && !dragDrop) {
+        if (overlappingNode && !dragDrop && draggedNode.type !== NODE_TEXT) {
             // If overlap is detected, reset the position to the initial position
             reactFlowInstance.setNodes(nodesBeforeDrag);
         }
