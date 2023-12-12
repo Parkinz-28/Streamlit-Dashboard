@@ -142,7 +142,15 @@ function ComputingTaskControlPanelView(props) {
   const isFormulaGenerated =
     (inputMetaData?.formulas?.[SIPL]?.formula && inputMetaData?.formulas?.[SIPL]?.formula) ||
     (inputMetaData?.formulas?.[LIPL]?.formula && inputMetaData?.formulas?.[LIPL]?.formula);
-  const currentNodeStatus = (executionStatus === taskExecutionStatus.Calculating || executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed);
+
+  const selectedNodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
+  const currentExecutingStatus =
+    selectedNodeStatus === taskExecutionStatus.Initiated ||
+    selectedNodeStatus === taskExecutionStatus.Queued ||
+    executionStatus === taskExecutionStatus.Calculating;
+
+  const currentNodeStatus = (currentExecutingStatus || executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed);
+
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
       "&:hover": {
@@ -324,11 +332,6 @@ function ComputingTaskControlPanelView(props) {
   const classes = useStyles();
   const { t } = useTranslation();
   const [hidePopper, setHidePopper] = useState(true);
-  const selectedNodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
-  const currentExecutingStatus =
-    selectedNodeStatus === taskExecutionStatus.Initiated ||
-    selectedNodeStatus === taskExecutionStatus.Queued ||
-    executionStatus === taskExecutionStatus.Calculating;
   const onScroll = (e) => {
     if (e.target.scrollTop) {
       setHidePopper(false);

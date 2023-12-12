@@ -204,6 +204,9 @@ const useStyles = makeStyles((theme) => ({
     border: "1px solid rgba(65,65,65,0.12)",
     borderRadius: 4,
     margin: "0px 8px 8px 0px",
+    "& .HvCheckBox-label": {
+      fontWeight: 600,
+    }
   },
   avatarIcon: {
     opacity: 1,
