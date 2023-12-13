@@ -262,7 +262,7 @@ const WorkspaceHeaderView = (props) => {
               : ""
           }`}
         >
-          {OutputStatus}
+          {OutputStatus.toString().toUpperCase()}
         </HvTypography>
         <img alt="" src={ Status === CURRENT ? ICONS.PUBLISHED : Status === OUTDATED ? ICONS.PREVIEW : ""} className={classes.versionIcons} />
       </div>

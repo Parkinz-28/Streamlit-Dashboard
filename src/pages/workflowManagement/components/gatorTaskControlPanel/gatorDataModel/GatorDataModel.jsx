@@ -304,9 +304,7 @@ function GatorDataModel(props) {
                                                             <HvTypography
                                                                 variant="link"
                                                                 onClick={(e) => {
-                                                                    if(!props?.isDisabled){
-                                                                        handleBindNavigation(e, gatorDataValues[cellData]);
-                                                                    }
+                                                                    handleBindNavigation(e, gatorDataValues[cellData]);
                                                                 }}
                                                                 onContextMenu={(event) => {
                                                                     if(props.tabelStatus !== aggregatorPanelStatus.Draft || !props?.isDisabled) {
@@ -348,9 +346,8 @@ function GatorDataModel(props) {
                                                                 className={classes.bindingButton}
                                                                 style={{ padding: 0 }}
                                                                 category="ghost"
-                                                                disabled = {props?.isDisabled}
                                                                 startIcon={props.tabelStatus === aggregatorPanelStatus.Draft ? "" : <img alt="" src={ICONS.BIND} />}
-                                                                disabled={props.tabelStatus === aggregatorPanelStatus.Draft}
+                                                                disabled={props.tabelStatus === aggregatorPanelStatus.Draft || props?.isDisabled}
                                                                 onClick={() => {
                                                                         handleBinidngBtnClick(column, param);
                                                                 }}
