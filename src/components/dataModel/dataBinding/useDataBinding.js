@@ -543,7 +543,7 @@ const useDataBinding = (props) => {
             arr?.data?.label?.trim() === taskValue?.trim() &&
             arr?.type === TASK.toLowerCase()
           ) {
-            setTaskNodeParameter(pVal);
+            setTaskNodeParameter();
           }
         });
       }

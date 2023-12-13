@@ -367,8 +367,7 @@ function ParameterInputDisplay(props) {
                 className={
                   isProjectArchived
                     ? styling.vectoriconArchiveStyle
-                    : `${parameterDetails?.value_type !== FLOAT ? "" : ""}  ${styling.vectoriconStyle
-                    }`
+                    : styling.vectoriconStyle
                 }
                 icon={
                   <img
@@ -449,10 +448,7 @@ function ParameterInputDisplay(props) {
                 <HvButton
                   category="ghost"
                   className={
-                    isProjectArchived
-                      ? styling.formulabtn
-                      : `${parameterDetails?.value_type !== FLOAT ? "" : ""} ${styling.formulabtn
-                      }`
+                      styling.formulabtn
                   }
                   startIcon={
                     <img
