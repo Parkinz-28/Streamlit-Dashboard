@@ -304,14 +304,16 @@ function GatorDataModel(props) {
                                                             <HvTypography
                                                                 variant="link"
                                                                 onClick={(e) => {
-                                                                    handleBindNavigation(e, gatorDataValues[cellData]);
+                                                                    if(!props?.isDisabled){
+                                                                        handleBindNavigation(e, gatorDataValues[cellData]);
+                                                                    }
                                                                 }}
                                                                 onContextMenu={(event) => {
-                                                                    if(props.tabelStatus !== aggregatorPanelStatus.Draft) {
+                                                                    if(props.tabelStatus !== aggregatorPanelStatus.Draft || !props?.isDisabled) {
                                                                         handleBindingRightClick(event, gatorDataValues[cellData], cellData);
                                                                     }
                                                                 }}
-                                                            >
+                                                                >
                                                                 {AMPERSAND}
                                                             </HvTypography>
                                                         </HvTooltip>
@@ -346,6 +348,7 @@ function GatorDataModel(props) {
                                                                 className={classes.bindingButton}
                                                                 style={{ padding: 0 }}
                                                                 category="ghost"
+                                                                disabled = {props?.isDisabled}
                                                                 startIcon={props.tabelStatus === aggregatorPanelStatus.Draft ? "" : <img alt="" src={ICONS.BIND} />}
                                                                 disabled={props.tabelStatus === aggregatorPanelStatus.Draft}
                                                                 onClick={() => {
@@ -365,6 +368,7 @@ function GatorDataModel(props) {
                                                                     true) : tempText[cellData]?.value}
                                                                 className={classes.modelInputStyle}
                                                                 disableClear={true}
+                                                                disabled = {props?.isDisabled}
                                                                 onChange={(e) => {
                                                                     if(props.tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
@@ -445,6 +449,7 @@ function GatorDataModel(props) {
 }
 
 GatorDataModel.propTypes = {
-    isReadyOnly: PropTypes.bool
+    isReadyOnly: PropTypes.bool,
+    isDisabled: PropTypes.bool
 };
 export default React.memo(GatorDataModel);

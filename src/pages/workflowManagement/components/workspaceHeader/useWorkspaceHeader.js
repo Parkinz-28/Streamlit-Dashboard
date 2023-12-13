@@ -263,6 +263,10 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handlePublishDialog = () => {
+    if(!workSpaceSliceInfo.isWorkSpaceSavedOrNot){
+      props.handleSaveClick();
+    }
+    props?.setOpenDrawer(false);
     setPublishDialog(prevState => prevState = !openPublishDialog);
   }
 

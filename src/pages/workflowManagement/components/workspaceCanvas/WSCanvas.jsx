@@ -19,9 +19,10 @@ import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceInt
 import {
     AGGREGATOR,
     INTEGRATOR,
+    GRIDSTAR_APP_INSIGHTS, 
+    TSE_TASK_IDS
 } from "@core/constants";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
-import { GRIDSTAR_APP_INSIGHTS, TSE_TASK_IDS } from '@core/constants.js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
 import useStyles from "./styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
@@ -280,7 +281,7 @@ const WSCanvas = (props) => {
                             isAggregatorPanelOpen={isAggregatorPanelOpen}
                             setNewNodesFromResponse={setNewNodesFromResponse}
                             setOpenIntregtorDrawer={setOpenIntregtorDrawer}
-                                updatedAt={updatedAt}
+                            updatedAt={updatedAt}
                         />
                         <ReactFlowProvider>
                             <div className={classes.wrapperStyle}>

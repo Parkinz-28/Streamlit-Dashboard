@@ -102,7 +102,7 @@ const usePublishDialog = (props) => {
             displaySuccessSnackBar(t("dataPublished"))
             setTimeout(() => {
               props?.setLoader(false);
-            }, 500);
+            }, 1000);
             dispatch(setSelectedDropdownVersion(res?.data?.fn_publish_study[0]?.version_num));
             setTimeout(() => {
                 dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
@@ -111,7 +111,7 @@ const usePublishDialog = (props) => {
                         res?.data?.fn_publish_study[0]?.is_published
                     )
                 );
-            }, 500);
+            }, 1000);
            })
           .catch((error) => {
             setReleaseNotes("");
@@ -120,14 +120,9 @@ const usePublishDialog = (props) => {
       };
 
     const onPublishButtonClick = () => {
-        if (!workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
-          props.handleSaveClick(publishApiCall);
-        }
-        else{
-          props.setLoader(true);
-          props?.setPublishDialog(false);
-          publishApiCall();
-        }
+        props.setLoader(true);
+        props?.setPublishDialog(false);
+        publishApiCall();
     };
     /**
      * To Submit form data
