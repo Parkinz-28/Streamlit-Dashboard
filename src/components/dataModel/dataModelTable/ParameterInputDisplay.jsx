@@ -381,7 +381,7 @@ function ParameterInputDisplay(props) {
                   />
                 }
                 onClick={() => {
-                      !isexcutionSuccessorFailed && !isProjectArchived &&
+                    !currentExecutingStatus && !isexcutionSuccessorFailed && !isProjectArchived &&
                       handleShowVectorGenerator(true);
                     }} 
                 disabled={
@@ -390,7 +390,7 @@ function ParameterInputDisplay(props) {
                   selectedTaskNodeDetails?.type === INTEGRATOR[0]
                 }
                 style={{
-                  cursor: isexcutionSuccessorFailed || isProjectArchived ?  'not-allowed' : ''
+                  cursor: currentExecutingStatus || isexcutionSuccessorFailed || isProjectArchived ?  'not-allowed' : ''
                 }}
               ></HvBadge>
               <HvTooltip
