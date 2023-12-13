@@ -541,7 +541,7 @@ const FormulasDialog = (props) => {
   ) || [];
   const availableFormulaVariables = formulaVariables.filter((e) => e?.errors === "")
   const formulaExpressions = [...modifiedPredefinedList, ...availableFormulaVariables]
-  .filter(v=> v !== null && v !== undefined && v.value !== EMPTY_VALUE && v.value !== EMPTY_VAL)
+  .filter(v=> v !== null && v !== undefined)
   .map((e, index) => ({ id: index + 1, label: e.name, value: e.name}))
 
   const isReadOnly = props.isProjectArchived ||
