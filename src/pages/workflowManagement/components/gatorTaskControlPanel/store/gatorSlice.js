@@ -74,6 +74,9 @@ export const gatorSlice = createSlice({
         },
         setAggregatorPanelDirty: (state, action) => {
             state.IsAggreInputDirty = action.payload
+        },
+        resetAggregatorErrors: (state, action) => {
+            state.isInputsHasAnyValidationErrors= false;
         }
     }
 });
@@ -85,7 +88,8 @@ export const {
     updatedBindingValuesinAggIntTable,
     removeBindingValueInControlPanel,
     setAggregatorPanelDirty,
-    setAggregatorMetaData
+    setAggregatorMetaData,
+    resetAggregatorErrors
 } = gatorSlice.actions;
 
 

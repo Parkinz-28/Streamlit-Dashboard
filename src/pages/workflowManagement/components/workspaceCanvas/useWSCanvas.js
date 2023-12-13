@@ -25,7 +25,6 @@ import {
     MMT_TASKID,
     CUSTOM_EDGE,
     STUDY_MCP,
-    LEFT,
     AGGREGATOR,
     INTEGRATOR,
     BIND_TASK,
@@ -55,12 +54,10 @@ import {
     deleteEdgesFunction,
     discardDraftFunction,
     handleEdgesOnEdit,
-    setSaveDraftAggregator,
     handleSaveFunc,
     saveEdgesInStorage,
     getEdgesFromStorage,
     setCopiedNodeCurrentStatus,
-
     setWorkSpaceStatus,
     setWorkspaceId,
     setAllVersions,
@@ -986,8 +983,7 @@ const useWSCanvas = (props) => {
                 setPanel(false);
                 return;
             } else if (
-                node.type === taskNodeTypes.aggregator &&
-                studyShortName === STUDY_MCP
+                node.type === taskNodeTypes.aggregator
             ) {
                 setPanel(true);
                 setIsSelectedNode(node.id);

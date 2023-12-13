@@ -55,7 +55,8 @@ function GatorDataModel(props) {
         onDeleteBindingHandler,
         onEditBindingHandler,
         currentParam,
-        aggregatorPanelStatus
+        aggregatorPanelStatus,
+        isPublished
     } = useGatorDataModel(props);
 
     const dispatch = useDispatch();
@@ -295,7 +296,7 @@ function GatorDataModel(props) {
                                                 {hasBinding(gatorDataValues[cellData]) ?
                                                     <>
                                                         <HvTooltip
-                                                            className={props.tabelStatus === aggregatorPanelStatus.Draft ? classes.bindingBtnWhenPublish : classes.bindingBtnStyle}
+                                                            className={isPublished ? classes.bindingBtnWhenPublish : classes.bindingBtnStyle}
                                                             title={
                                                                 <HvTypography className={classes.tooltipStyle}  >{boundedPathValue(gatorDataValues[cellData])}</HvTypography>
                                                             }
@@ -328,7 +329,7 @@ function GatorDataModel(props) {
                                                         >
                                                             <HvTypography
                                                                 variant="link"
-                                                                className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : props.tabelStatus === aggregatorPanelStatus.Draft ? classes.bindingStyleWhenPublish : classes.bindingStyle}
+                                                                className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
                                                             ${boundedValue(gatorDataValues[cellData]) === EMPTY_VAL ? classes.fontItalicStyle : boundedValue(gatorDataValues[cellData]) === EMPTY_VAL && selectedTaskNodeDetails?.type === AGGREGATOR[0] ? classes.fontAggItalicStyle : boundedValue(gatorDataValues[cellData]) === EMPTY_VAL ? classes.fontItalicStyle : ""}`}
                                                             >
                                                                 <HvOverflowTooltip
@@ -346,9 +347,11 @@ function GatorDataModel(props) {
                                                                 style={{ padding: 0 }}
                                                                 category="ghost"
                                                                 startIcon={props.tabelStatus === aggregatorPanelStatus.Draft ? "" : <img alt="" src={ICONS.BIND} />}
+                                                                disabled={props.tabelStatus === aggregatorPanelStatus.Draft}
                                                                 onClick={() => {
                                                                         handleBinidngBtnClick(column, param);
                                                                 }}
+                                                                tabIndex={-1}
                                                                 readOnly={props.tabelStatus === aggregatorPanelStatus.Draft}
                                                             ></HvButton>
                                                             {gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ?

@@ -19,6 +19,7 @@ const useGatorDataModel = (props) => {
     const gatorData = useSelector((state) => state.gatorStore.gatorRenderData);
     let gatorDataValues = useSelector((state) => state.gatorStore.gatorDataValues);
     const inputMetaDataDetails = useSelector((state) => state.gatorStore?.InputMetadata);
+    const isPublished = useSelector((store) => store.workspaceStore.isPublished);
     const [searchParams, setSearchParams] = useSearchParams();
     const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
     const workSpaceSliceInfo = useSelector((state) => state.workspaceStore);
@@ -223,7 +224,8 @@ const useGatorDataModel = (props) => {
         onEditBindingHandler,
         onDeleteBindingHandler,
         currentParam,
-        aggregatorPanelStatus
+        aggregatorPanelStatus,
+        isPublished
     };
 };
 
