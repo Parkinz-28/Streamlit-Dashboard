@@ -75,7 +75,7 @@ function GatorTaskControlPanelView(props) {
       textAlign: "right",
     },
     nodeImage: {
-      paddingRight: 5,
+      paddingRight: 8,
     },
     title: {
       display: "flex",
@@ -256,7 +256,7 @@ function GatorTaskControlPanelView(props) {
             <div className={classes.title}>
               <img
                 className={classes.nodeImage}
-                src={ICONS.TASKNODE}
+                src={ICONS.AGGREGATORTASK}
                 alt="tasknode"
               />
               <HvTypography

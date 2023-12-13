@@ -2001,6 +2001,7 @@ const useWSCanvas = (props) => {
                 let NoCircularConnection = checkCircularConnection(newEdgeObject,getAllEdges)
                 if(NoCircularConnection){
                     reactFlowInstance?.addEdges(newEdgeObject)
+                    setWorkSpaceState(false);
                 } 
                 else{
                     sessionStorage.setItem(CIRCULAR_CONNECTION,true)
@@ -2011,8 +2012,6 @@ const useWSCanvas = (props) => {
                 }
             }
         }
-
-        setWorkSpaceState(false);
     };
 
     const deleteNodeConnections = (sourceNodeId) => {
