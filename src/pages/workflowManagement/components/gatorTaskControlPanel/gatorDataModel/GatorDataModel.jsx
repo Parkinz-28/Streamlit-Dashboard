@@ -162,8 +162,11 @@ function GatorDataModel(props) {
             paddingRight: "17px",
             paddingTop: "1px",
             fontSize: "small",
+            width: "150px",
             textAlign: "right",
-            width: 150,
+            display: "flex",
+            justifyContent: "center",
+            paddingLeft: "55px",
             color: theme.hv.palette.accent.acce1,
             background: theme.hv.palette.semantic.sema7,
         },
@@ -174,6 +177,9 @@ function GatorDataModel(props) {
             fontSize: "small",
             textAlign: "right",
             width: 150,
+            paddingLeft: "66px",
+            display: "flex",
+            justifyContent: "center",
             color: theme.hv.palette.accent.acce1,
             background: theme.hv.palette.semantic.sema8,
         },
@@ -225,6 +231,13 @@ function GatorDataModel(props) {
             fontWeight: 600,
             lineHeight: "21px",
             letterSpacing: "0.36px"
+        },
+        bindingParam: {
+            marginLeft: "18px",
+            alignItems: "center",
+            fontWeight: 400,
+            display: "flex",
+            fontStyle: "normal"
         }
     }));
     const classes = useStyles();
@@ -307,7 +320,7 @@ function GatorDataModel(props) {
                                                                     handleBindNavigation(e, gatorDataValues[cellData]);
                                                                 }}
                                                                 onContextMenu={(event) => {
-                                                                    if(props.tabelStatus !== aggregatorPanelStatus.Draft || !props?.isDisabled) {
+                                                                    if(props.tabelStatus !== aggregatorPanelStatus.Draft && !props?.isDisabled) {
                                                                         handleBindingRightClick(event, gatorDataValues[cellData], cellData);
                                                                     }
                                                                 }}
@@ -335,8 +348,9 @@ function GatorDataModel(props) {
                                                                 <HvOverflowTooltip
                                                                     open={false}
                                                                     className={classes.overflowTool}
-                                                                    data={boundedValue(gatorDataValues[cellData]) + " " + param.guiunit}
+                                                                    data={boundedValue(gatorDataValues[cellData])}
                                                                 />
+                                                                <HvLabel className={classes.bindingParam} label={param.guiunit}></HvLabel>
                                                             </HvTypography>
                                                         </HvTooltip>
                                                     </>
@@ -362,7 +376,7 @@ function GatorDataModel(props) {
                                                             <HvInput
                                                                 defaultValue={hasBinding(gatorDataValues[cellData]) ? resolveAlias(gatorDataValues[cellData]?.value,
                                                                     inputMetaDataDetails?.aliases,
-                                                                    true) : tempText[cellData]?.value}
+                                                                    true) : gatorDataValues[cellData]?.value}
                                                                 className={classes.modelInputStyle}
                                                                 disableClear={true}
                                                                 disabled = {props?.isDisabled}
