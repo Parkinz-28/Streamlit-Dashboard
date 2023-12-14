@@ -45,7 +45,7 @@ const initialState = {
       nextNodeId: 1,
     },
     selectedTextNode: null,
-    selectedNode: null || {
+    selectedNode: {
       nodeDetails: {},
       isVectorValidationRequired: false,
       Input: {
@@ -54,7 +54,7 @@ const initialState = {
         isInputsHasAnyValidationErrors: false,
         Input_jsonb: {},
         default_Value: {},
-      },
+      } || null,
       Output: {},
       InputMetadata: {
         aliases: {},

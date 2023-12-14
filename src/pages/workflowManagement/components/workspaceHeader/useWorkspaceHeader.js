@@ -175,7 +175,6 @@ const useWorkspaceHeader = (props) => {
       }
     }
     else {
-      stages.map(obj => selection.label === obj.label);
       if (!props.saveButton) {
         if (props.stage !== selection.data) {
           props.setTempStage(selection.data);
@@ -246,7 +245,8 @@ const useWorkspaceHeader = (props) => {
       case DELETE_VERSIONS: setOpenDeleteVersionConfirmationPopup(true);
         break;
       case EXPORT_CANVAS: if (!props.saveButton) {
-        props.handleSaveClick(handleConfirmationPopUp());
+        props.handleSaveClick();
+        handleConfirmationPopUp()
       } else {
         handleConfirmationPopUp();
       }
@@ -267,7 +267,7 @@ const useWorkspaceHeader = (props) => {
       props.handleSaveClick();
     }
     props?.setOpenDrawer(false);
-    setPublishDialog(prevState => prevState = !openPublishDialog);
+    setPublishDialog(prevState => !prevState );
   }
 
   return {

@@ -1,9 +1,8 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { useEdgesState, useNodesState } from "reactflow";
+import { useEdgesState, useNodesState, MarkerType } from "reactflow";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { useSelector, useDispatch, batch } from "react-redux";
-import { MarkerType } from "reactflow";
 import { useTheme } from "@mui/styles";
 
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
@@ -27,7 +26,6 @@ import {
     STUDY_MCP,
     AGGREGATOR,
     INTEGRATOR,
-    BIND_TASK,
     TEXT_NODE_FONT_SIZE,
     EDGES_ARRAY_AFTER_EDIT,
     SAVE_EDGES_ARRAY,
@@ -272,8 +270,8 @@ const useWSCanvas = (props) => {
 
     useEffect(() => {
         const id = []
-        selectedStudies && selectedStudies?.project[0]?.selected_studies?.map((data) => {
-            selectedStudies?.study?.map((studyData, index) => {
+        selectedStudies && selectedStudies?.project[0]?.selected_studies?.forEach((data) => {
+            selectedStudies?.study?.forEach((studyData, index) => {
                 if (studyShortName.toUpperCase() === studyData.short_name.toUpperCase()) {
                     id.push(studyData.study_id);
                 }
@@ -983,7 +981,9 @@ const useWSCanvas = (props) => {
             }
         } else {
             if (node.type !== taskNodeTypes.text && node.type !== taskNodeTypes.aggregator) {
-                setIsSelectedNode(node.id);
+                if(node && node?.id){
+                    setIsSelectedNode(node.id);
+                }
                 setSearchParams({ expand: node?.data?.label.toLowerCase() });
                 handleNodeSelection(node);
             }
@@ -996,7 +996,9 @@ const useWSCanvas = (props) => {
                 node.type === taskNodeTypes.aggregator
             ) {
                 setPanel(true);
-                setIsSelectedNode(node.id);
+                if(node && node?.id){
+                    setIsSelectedNode(node.id);
+                }
                 setSearchParams({ expand: node?.data?.label.toLowerCase() });
                 handleNodeSelection(node);
                 dispatch(setGatorRenderData([]));
@@ -1147,7 +1149,7 @@ const useWSCanvas = (props) => {
             y: event.clientY - 80 - reactFlowBounds.top,
         });
 
-        nodes.map((nodeData) => {
+        nodes.forEach((nodeData) => {
             //here all task nodes last labels number will be pushed into the allNodesLabelNumber array
             if (nodeData.type === taskNodeTypes.task) {
                 getNumberFromLabel(nodeData.data.label, allNodesLabelNumber);
@@ -1419,7 +1421,7 @@ const useWSCanvas = (props) => {
             }
         };
 
-        nodes.map((nodeData) => {
+        nodes.forEach((nodeData) => {
             if (nodeData.type === taskNodeTypes.task) {
                 getNumberFromLabel(nodeData.data.label, allNodesLabel);
             }
@@ -1648,7 +1650,9 @@ const useWSCanvas = (props) => {
         if (workSpaceSliceInfo.conformationPopUpState.closePopup === true) {
             return;
         } else {
-            deleteNodes(contextNode.id);
+            if( contextNode && contextNode?.id ){
+                deleteNodes(contextNode.id);
+            }
             displaySuccessSnackBar(t("taskDeleted"));
         }
     };
@@ -1743,7 +1747,9 @@ const useWSCanvas = (props) => {
                     dispatch(setIsAggregatorPanelOpen(false));
                     handleOpenIntregtorDrawer(navigationNode?.data);
                 } else {
-                    setIsSelectedNode(navigationNode.id);
+                    if(navigationNode && navigationNode?.id){
+                        setIsSelectedNode(navigationNode.id);
+                    }
                     setSearchParams({
                         expand: navigationNode?.data?.label?.toLowerCase(),
                     });
@@ -1763,9 +1769,11 @@ const useWSCanvas = (props) => {
             } else if (clicked.isStudyClicked) {
                 handleSaveClick();
                 setSelection(index);
-                handleStudyChange(study.study_id);
+                if(study && study?.study_id){
+                    handleStudyChange(study.study_id);
+                }
                 Navigate(
-                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
                 );
                 resetDefaults();
             } else if (DROPDOWN_VERSION === studyOrStageLabel) {
@@ -1816,7 +1824,9 @@ const useWSCanvas = (props) => {
                 if (navigationNode?.type === "text") {
                     setSearchParams({});
                 } else {
-                    setIsSelectedNode(navigationNode.id);
+                    if(navigationNode && navigationNode?.id){
+                        setIsSelectedNode(navigationNode.id);
+                    }
                     setSearchParams({
                         expand: navigationNode?.data?.label?.toLowerCase(),
                     });
@@ -1833,7 +1843,7 @@ const useWSCanvas = (props) => {
                 setSelection(index);
                 handleStudyChange(study.study_id);
                 Navigate(
-                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
                 );
                 resetDefaults();
             } else if (DROPDOWN_VERSION === studyOrStageLabel) {
@@ -1862,7 +1872,7 @@ const useWSCanvas = (props) => {
                 setSelection(index);
                 handleStudyChange(study.study_id);
                 Navigate(
-                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
                 );
             }
             if (DROPDOWN_VERSION === studyOrStageLabel) {
@@ -2275,14 +2285,11 @@ const useWSCanvas = (props) => {
         isAggregatorPanelOpen,
         studyShortName,
         closAggregatorPanel,
-        openIntregtorDrawer,
         onNodeDragStart,
         setNewNodesFromResponse,
         setTaskNodeStatus,
         displaySuccessSnackBar,
         unlinkDependency,
-
-        //management exports
         propsisProjectArchived,
         isPublished,
         studyFlag,
@@ -2294,7 +2301,6 @@ const useWSCanvas = (props) => {
         stage,
         propssaveButton,
         selectedStudyIndex,
-        initialClickedData,
         setSearchParams,
         currentWorkspace,
         searchParams,

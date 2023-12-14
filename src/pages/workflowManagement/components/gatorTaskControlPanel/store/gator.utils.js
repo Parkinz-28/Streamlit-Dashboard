@@ -5,10 +5,10 @@ export const handleErrors = (value, param, hasBinding, bindingValue) => {
     let validatableObj;
     if (hasBinding) {
         let value = convertBindingValueToString(bindingValue);
-        validatableObj = {value, value, validation_rules: param.validation_rules, value_type: param.value_type, ui_type: "Textbox" };
+        validatableObj = {value,  validation_rules: param.validation_rules, value_type: param.value_type, ui_type: "Textbox" };
     }
     else{
-        validatableObj = { value, value, validation_rules: param.validation_rules, value_type: param.value_type, ui_type: "Textbox" };
+        validatableObj = { value,  validation_rules: param.validation_rules, value_type: param.value_type, ui_type: "Textbox" };
     }
     let errors = getValidationRuleErrors(
         validatableObj,

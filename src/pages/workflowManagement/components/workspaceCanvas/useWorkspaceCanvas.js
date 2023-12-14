@@ -643,7 +643,9 @@ const useWorkspaceCanvas = (props) => {
       }
     } else {
       if (node.type !== taskNodeTypes.text) {
-        setIsSelectedNode(node.id);
+        if(node && node?.id){
+          setIsSelectedNode(node.id);
+        }
         props.setSearchParams({ expand: node?.data?.label.toLowerCase() });
         props.nodeSelection(node);
       }
@@ -1364,7 +1366,9 @@ const useWorkspaceCanvas = (props) => {
           setAggregatorPanel(false);
           handleOpenIntregtorDrawer(navigationNode?.data);
         } else {
-          setIsSelectedNode(navigationNode.id);
+          if(navigationNode && navigationNode?.id){
+            setIsSelectedNode(navigationNode.id);
+          }
           props.setSearchParams({
             expand: navigationNode?.data?.label?.toLowerCase(),
           });
@@ -1380,7 +1384,7 @@ const useWorkspaceCanvas = (props) => {
       } else if (clicked.isStudyClicked) {
         setSelection(index);
         Navigate(
-          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
         );
         resetDefaults();
       } else if (DROPDOWN_VERSION === studyOrStageLabel) {
@@ -1425,7 +1429,9 @@ const useWorkspaceCanvas = (props) => {
         if (navigationNode?.type === "text") {
           props.setSearchParams({});
         } else {
-          setIsSelectedNode(navigationNode.id);
+          if(navigationNode && navigationNode?.id){
+            setIsSelectedNode(navigationNode.id);
+          }
           props.setSearchParams({
             expand: navigationNode?.data?.label?.toLowerCase(),
           });
@@ -1440,7 +1446,7 @@ const useWorkspaceCanvas = (props) => {
         setSelection(index);
         props.setStudyId(study.study_id);
         Navigate(
-          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
         );
         resetDefaults();
       } else if (DROPDOWN_VERSION === studyOrStageLabel) {
@@ -1469,7 +1475,7 @@ const useWorkspaceCanvas = (props) => {
         setSelection(index);
         props.setStudyId(study.study_id);
         Navigate(
-          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
         );
       }
       if (DROPDOWN_VERSION === studyOrStageLabel) {

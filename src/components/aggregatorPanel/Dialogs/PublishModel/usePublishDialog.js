@@ -59,7 +59,7 @@ const usePublishDialog = (props) => {
     }
    
     const handleSwitch = () => {
-        setPublishApproveToggle(prevState => prevState = !publishApproveToggle);
+        setPublishApproveToggle(prevState => !prevState);
     }
 
     const getReleaseNotes = (e) => {

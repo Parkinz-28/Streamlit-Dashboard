@@ -401,7 +401,7 @@ const MinMaxDialogView = (props) => {
             selectSubTaskChecked.length > 0 ? (
               getAccordion()
             ) : (
-              <div className={styling.buttonsWrapper} onClick={handleCloseDropDown}>
+              <div className={styling.buttonsWrapper} onClick={handleCloseDropDown} role="button" tabIndex={0}>
                 <img alt='' src={ICONS.LIST} />
                 <HvTypography
                   variant={"sectionTitle"}

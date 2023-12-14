@@ -276,7 +276,7 @@ const WorkspaceDrawer = (props) => {
                   <div className={classes.filterButton}>
                     <HvCheckBox
                       label={data?.filter_type}
-                      className={`${Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical.find(sym => data?.filter_type.includes(sym)) === data?.filter_type ? classes.FilterColor : classes.defaultFilterColor}`}
+                      className={`${Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical?.find(sym => data?.filter_type.includes(sym)) === data?.filter_type ? classes.FilterColor : classes.defaultFilterColor}`}
                       onClick={(e) => {
                         symmetricalAsymmtricalButton(e, data?.filter_type)
                       }}
