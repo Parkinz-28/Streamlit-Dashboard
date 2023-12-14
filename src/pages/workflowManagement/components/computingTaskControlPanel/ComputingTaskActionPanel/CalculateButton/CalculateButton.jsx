@@ -136,7 +136,8 @@ function CalculateButton(props) {
               category="ghost"
               startIcon={<Play />}
               aria-label={t("Play")}
-                onClick={() => handleCalculate()}
+              //When inputbox has validation error this empty function will run and caculation wiil not be triggered
+              onClick={props?.isInputsHasAnyValidationErrors ? () => {} : () => handleCalculate()}
               disabled={
                 (((props.taskId === MMT_TASKID) ||
                   AC_DC_ARRESTOR_GROUP_IDS.includes(
