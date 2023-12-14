@@ -20,12 +20,13 @@ import {
     AMPERSAND,
     MIN_CHAR_INPUT_LIMIT_DMT,
     EMPTY_VAL,
-    AGGREGATOR
+    AGGREGATOR,
+    SOURCENODEID
 } from "@core/constants";
 
 import { Caution } from "@hitachivantara/uikit-react-icons";
 import PropTypes from "prop-types";
-
+import { isSourceNodeAvailable, resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 function GatorDataModel(props) {
     const {
         handleBinidngBtnClick,
@@ -303,10 +304,15 @@ function GatorDataModel(props) {
                             {
                                 gatorData.columns.map((column, index) => {
                                     let cellData = `${column.key}-${param.key}`;
+                                    let sourceNodeId = resolveAliases(gatorDataValues[cellData]?.value, inputMetaDataDetails, SOURCENODEID);
+                                    let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, availableNodesForBinding);
+                                    let resolvedValue = resolveAlias(gatorDataValues[cellData]?.value,
+                                        inputMetaDataDetails?.aliases,
+                                        true);
                                     return (
                                         <td className={gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ? classes.tableRowError : classes.tableRow} key={index}>
                                             <div className={classes.tableCell}>
-                                                {hasBinding(gatorDataValues[cellData]) ?
+                                                {hasBinding(gatorDataValues[cellData]) && !isSourceNodeUndefined ?
                                                     <>
                                                         <HvTooltip
                                                             className={isPublished ? classes.bindingBtnWhenPublish : classes.bindingBtnStyle}
@@ -374,9 +380,7 @@ function GatorDataModel(props) {
                                                                 </HvTooltip> :
                                                                 <span className={classes.spanSpace}></span>}
                                                             <HvInput
-                                                                defaultValue={hasBinding(gatorDataValues[cellData]) ? resolveAlias(gatorDataValues[cellData]?.value,
-                                                                    inputMetaDataDetails?.aliases,
-                                                                    true) : gatorDataValues[cellData]?.value}
+                                                                defaultValue={hasBinding(gatorDataValues[cellData]) ? resolvedValue === 'null' ? '' : resolvedValue : gatorDataValues[cellData]?.value}
                                                                 className={classes.modelInputStyle}
                                                                 disableClear={true}
                                                                 disabled = {props?.isDisabled}
