@@ -299,10 +299,11 @@ const FormulasDialog = (props) => {
         left: "1px !important",
       },
       "& .HvSuggestions-list": {
-        maxHeight: "200px",
+        maxHeight: "180px",
         overflowY: "auto",
         width: "97%",
         padding: "5px",
+        marginTop: "5px"
       },
       "& li": {
         padding: "0 10px 0 5px",
