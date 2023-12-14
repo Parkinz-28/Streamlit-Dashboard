@@ -29,7 +29,7 @@ import {
 } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useArresterTable from "../useArresterTable";
 import { ICONS } from "@assets/icons/icons";
-import { ENERGYFACTOR } from "@core/constants";
+import { ENERGYFACTOR, ARRESTERTYPE } from "@core/constants";
 import { ORIGINAL, CELL, ENERGYCOL, AC_DC_ARRESTOR_GROUP_IDS, AC_ARRESTER_PARAMS, DC_ARRESTER_PARAMS } from "@core/constants.js"; 
 
 const useStyles = makeStyles((theme) => ({
@@ -315,7 +315,12 @@ const useStyles = makeStyles((theme) => ({
   },
   tableBorder:{
     borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-  }
+  },
+  arresterTypeInput: {
+    "& .HvBaseInput-inputRoot": {
+      boxShadow: 'none'
+    }
+  },
 }));
 const SecondTableSelector = (props) => {
   const classes = useStyles();
@@ -531,13 +536,13 @@ const SecondTableSelector = (props) => {
       <div className={classes.firstLayout}>
         {currentSharingParam.map((e, index) => {
           return (
-            <div className={`${e.groupKey === ENERGYFACTOR ? classes.readonlyInputStyle : ''}`}>
+            <div className={`${e.groupKey === ENERGYFACTOR ? classes.readonlyInputStyle : e.groupKey === ARRESTERTYPE ? classes.arresterTypeInput : ''}`}>
               {e?.value ? (
                 <>
                   <HvInput
                     id="second-table-arrester"
                     readOnly={
-                      e.groupKey === ENERGYFACTOR || props.isProjectArchived
+                      e.groupKey === ENERGYFACTOR || e.groupKey === ARRESTERTYPE || props.isProjectArchived
                         ? true
                         : false
                     }
