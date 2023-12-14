@@ -715,7 +715,17 @@ const useWSCanvas = (props) => {
 
             setDataBindingNodes(addCustom);
             onRestore(newWorkSpaceObj);
+
+
+            let nodeHighlightArray = reactFlowInstance
+                ?.getNodes()
+                ?.map((e) => e?.data?.label?.toLowerCase() === searchParams?.get("expand")
+                        ? { ...e, selected: true }
+                        : { ...e, selected: false }
+                );
+            reactFlowInstance.setNodes(nodeHighlightArray);
         }
+
     }, [currentWorkspace.workspace_jsonb, reactFlowInstance]);
 
     useEffect(() => {
@@ -1197,7 +1207,7 @@ const useWSCanvas = (props) => {
             width: 60,
             height: 60,
             data: {
-                label: `${data?.task_name} ${counter === 0 ? "" : counter}`,
+                label: `${data?.task_name} ${counter === 0 ? "" : counter}`.trim(),
                 id: nodeId,
                 taskId: data?.task_id,
                 description: data?.description,

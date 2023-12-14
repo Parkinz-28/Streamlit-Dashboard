@@ -74,6 +74,7 @@ const useParameterInputDisplay = (props) => {
   const workSpaceSliceInfo = useSelector(
     (state) => state.workspaceStore
 )
+const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
@@ -372,6 +373,7 @@ const useParameterInputDisplay = (props) => {
     }
     dispatch(setData({ input: inputParamDetails, inputMetadata: inputMetaDataDetails?.aliases }));
     setOpenArrester(true);
+    getCanvasDetails.saveEdgesInStorage();
   };
 
   const handleShowVectorGenerator = () => {
