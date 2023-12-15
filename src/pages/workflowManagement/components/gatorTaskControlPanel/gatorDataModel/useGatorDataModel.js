@@ -80,10 +80,11 @@ const useGatorDataModel = (props) => {
     };
 
     //handle binding right click
-    const handleBindingRightClick = (event, item, cellData) => {
+    const handleBindingRightClick = (event, item, cellData, param) => {
         setColAndRow(cellData, item);
+        setCurrentParam(param);
         event.preventDefault();
-        const selectedUnitVal = item?.guiunit;
+        const selectedUnitVal = param.guiunit;
         setUnitValue((prevValue) => [
             ...prevValue,
             { id: 0, label: selectedUnitVal, selected: true },
@@ -195,6 +196,7 @@ const useGatorDataModel = (props) => {
                 aliasesData: aliasesData,
             })
         );
+        setUnitValue([]);
     };
 
     return {

@@ -203,21 +203,19 @@ function GatorDataModel(props) {
             width: "150px",
             textAlign: "right",
             display: "flex",
-            justifyContent: "center",
-            paddingLeft: "55px",
+            justifyContent: "right",
             color: theme.hv.palette.accent.acce1,
             background: theme.hv.palette.semantic.sema7,
         },
         bindingStyleWhenPublish: {
             textDecoration: "none",
-            paddingRight: "17px",
+            paddingRight: "9px",
             paddingTop: "1px",
             fontSize: "small",
             textAlign: "right",
             width: 150,
-            paddingLeft: "66px",
             display: "flex",
-            justifyContent: "center",
+            justifyContent: "right",
             color: theme.hv.palette.accent.acce1,
             background: theme.hv.palette.semantic.sema8,
         },
@@ -254,14 +252,12 @@ function GatorDataModel(props) {
         parameterDisplayName: {
             flex: "auto",
             "& .HvTypography-normalText": {
-                width: 150,
+                width: "225px",
                 fontSize: "14px",
                 fontWeight: 400,
-                lineHeight: "21px",
                 letterSpacing: "0.36px",
                 textOverflow: "ellipsis",
                 overflow: "hidden",
-                whiteSpace: "noWrap"
             },
         },
         columnDisplayName: {
@@ -275,7 +271,8 @@ function GatorDataModel(props) {
             alignItems: "center",
             fontWeight: 400,
             display: "flex",
-            fontStyle: "normal"
+            fontStyle: "normal",
+            paddingRight: "14px"
         }
     }));
     const classes = useStyles();
@@ -364,7 +361,7 @@ function GatorDataModel(props) {
                                                                 }}
                                                                 onContextMenu={(event) => {
                                                                     if(props.tabelStatus !== aggregatorPanelStatus.Draft && !props?.isDisabled) {
-                                                                        handleBindingRightClick(event, gatorDataValues[cellData], cellData);
+                                                                        handleBindingRightClick(event, gatorDataValues[cellData], cellData, param);
                                                                     }
                                                                 }}
                                                                 >

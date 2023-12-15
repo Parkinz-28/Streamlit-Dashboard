@@ -142,11 +142,6 @@ const useDataBinding = (props) => {
       ),
     parameter: yup.string().required(t("ParamMsg")),
     targetUnitOperatorValue: yup.string().required(t("OperatorMsg")),
-    Unit: yup.string().when([], {
-      is: () => props.unitValue.length !== 0,
-      then: yup.string().required(t("UnitMsg")),
-      otherwise: yup.string().notRequired(),
-    }),
   });
 
   const {
