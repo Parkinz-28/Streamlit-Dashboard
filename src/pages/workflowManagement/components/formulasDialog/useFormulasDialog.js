@@ -237,7 +237,6 @@ const useFormulasDialog = (props) => {
         variables: variablesData,
         expression: expressionData,
       };
-  
       getToken(instance, sasApiRequest)
         .then((data) => {
           const token = data?.accessToken;
@@ -482,36 +481,45 @@ const useFormulasDialog = (props) => {
       },
       {}
     );
-    const payload = {
-      alias: aliases,
-      variables: variablesData,
-      expression: expressionData,
-    };
-
-    getToken(instance, sasApiRequest)
-      .then((data) => {
-        const token = data?.accessToken;
-        postFormulaExecutionRequest(token, payload)
-          .then((res) => {
-            res.data?.success?.map((e) => e?.expression !== null && e?.formula !== null && e?.error !== "" && e?.error !== NULL_BINDING && expressionErrorArray.push(e.error));
-            res.data?.success?.map((e) => {
-              if(e?.expression !== null ){
-                setTempExpressions((prev, curr) => {
-                  return {
-                  ...prev,
-                  [e?.expression]: {
-                    ...prev[e?.expression],
-                    errors: e?.error === NULL_BINDING ? EMPTY_VALUE : e?.error,
-                    value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
-                  },
+    if(Object.keys(aliases).length && Object.keys(variablesData).length && Object.keys(expressionData).length ){
+      const payload = {
+        alias: aliases,
+        variables: variablesData,
+        expression: expressionData,
+      };
+      getToken(instance, sasApiRequest)
+        .then((data) => {
+          const token = data?.accessToken;
+          postFormulaExecutionRequest(token, payload)
+            .then((res) => {
+              res.data?.success?.map(
+                (e) =>
+                  e?.expression !== null &&
+                  e?.formula !== null &&
+                  e?.error !== "" &&
+                  e?.error !== NULL_BINDING &&
+                  expressionErrorArray.push(e.error)
+              );
+              res.data?.success?.map((e) => {
+                if (e?.expression !== null) {
+                  setTempExpressions((prev, curr) => {
+                    return {
+                      ...prev,
+                      [e?.expression]: {
+                        ...prev[e?.expression],
+                        errors:
+                          e?.error === NULL_BINDING ? EMPTY_VALUE : e?.error,
+                        value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
+                      },
+                    };
+                  });
                 }
-              })
-              }
+              });
             })
-          })
-          .catch((error) => { });
-      })
-      .catch((error) => { });
+            .catch((error) => {});
+        })
+        .catch((error) => {});
+    }
   };
 
   const submitClickHandler = () => {

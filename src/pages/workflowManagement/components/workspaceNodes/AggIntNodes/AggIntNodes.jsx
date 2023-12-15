@@ -59,6 +59,12 @@ const useStyles = makeStyles((theme) => ({
       marginTop: "4px",
     },
   },
+  selectedExecutedNode:{
+    boxShadow: `rgba(60, 132, 13, 1) 0px 1px 4px, rgba(60, 132, 13, 0.45) 0px 0px 0px 5px`,
+    "& $labelWrapper": {
+      marginTop: "4px",
+    },
+  },
   inputBorder: {
     border: `1px solid${theme.hv.palette.atmosphere.atmo5}`,
   },
@@ -101,7 +107,11 @@ const AggIntNodes = (props) => {
                 props?.data?.isPublished 
                   ? classes.activeStatus
                   : ""
-              }`}
+              }
+              ${
+                props?.selected ? props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode: ""
+              }` 
+            }
             >
               <AggNodeSvg
                 nodeType={props?.type}
