@@ -536,7 +536,7 @@ const SecondTableSelector = (props) => {
       <div className={classes.firstLayout}>
         {currentSharingParam.map((e, index) => {
           return (
-            <div className={`${e.groupKey === ENERGYFACTOR ? classes.readonlyInputStyle : e.groupKey === ARRESTERTYPE ? classes.arresterTypeInput : ''}`}>
+            <div key={index} className={`${e.groupKey === ENERGYFACTOR ? classes.readonlyInputStyle : e.groupKey === ARRESTERTYPE ? classes.arresterTypeInput : ''}`}>
               {e?.value ? (
                 <>
                   <HvInput

@@ -39,7 +39,7 @@ const useStyles = makeStyles((theme) => ({
   },
   labelWrapper: {
     position: "absolute",
-    width: "200%",
+    width: "190%",
     top: "62px",
     left: "-28px",
     textAlign: "center",
@@ -52,6 +52,7 @@ const useStyles = makeStyles((theme) => ({
     lineHeight: "16px",
     fontFamily: "unset",
     overflow: "hidden",
+    height: "110%"
   },
   selectedNotExecutedNode: {
     boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
