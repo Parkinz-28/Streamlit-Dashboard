@@ -45,6 +45,7 @@ const useAppBar = () => {
       project_id: param[2]
     }
   });
+  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
 
   let currentTime = new Date();
   let logOutTimer = currentTime;
@@ -75,7 +76,7 @@ const useAppBar = () => {
     if (workSpaceSliceInfo?.majorVersion?.length !== 0 || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
       dispatch(displayTemplates(false));
     }
-    if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty) && !outdatedPopup) {
+    if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty || isAggregatorPanelDirty) && !outdatedPopup) {
       return
     } else {
       Navigate(`/${ROUTECONTANT.PROJECT}`)

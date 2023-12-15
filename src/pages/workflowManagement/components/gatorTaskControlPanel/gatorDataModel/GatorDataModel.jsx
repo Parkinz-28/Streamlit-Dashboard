@@ -92,6 +92,38 @@ function GatorDataModel(props) {
                 },
             },
         },
+        modelInputStylePublished: {
+            width: 150,
+            marginLeft: 0,
+            paddingBottom: 3,
+            height: 30,
+            paddingRight: 2,
+            "& .HvBaseInput-inputBorderContainer": {
+                display: "none",
+                backgroundColor: "none",
+            },
+            "& .HvBaseInput-input": {
+                height: "6px",
+                textAlign: "right",
+                marginLeft: 5,
+                marginRight: 5,
+                "-webkit-text-fill-color": theme.hv.palette.accent.acce1,
+                background: theme.hv.palette.semantic.sema8,
+            },
+            "& .HvBaseInput-root": {
+                "& .HvBaseInput-inputRoot": {
+                    height: 29,
+                    marginTop: 1,
+                    backgroundColor: theme.hv.palette.semantic.sema8,
+                },
+            },
+            "& .HvBaseInput-readOnly": {
+                "& .HvBaseInput-inputRootFocused": {
+                    boxShadow: "none",
+                    outline: "none",
+                },
+            },
+        },
         bindingButton: {
             minWidth: "45px"
         },
@@ -105,6 +137,11 @@ function GatorDataModel(props) {
         },
         tableCell: {
             display: "flex",
+        },
+        tableCellPublished:{
+            display: "flex",
+            color: theme.hv.palette.accent.acce1,
+            background: theme.hv.palette.semantic.sema8,
         },
         cellBorder: {
             border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
@@ -311,7 +348,7 @@ function GatorDataModel(props) {
                                         true);
                                     return (
                                         <td className={gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ? classes.tableRowError : classes.tableRow} key={index}>
-                                            <div className={classes.tableCell}>
+                                            <div className={isPublished? classes.tableCellPublished : classes.tableCell}>
                                                 {hasBinding(gatorDataValues[cellData]) && !isSourceNodeUndefined ?
                                                     <>
                                                         <HvTooltip
@@ -381,7 +418,7 @@ function GatorDataModel(props) {
                                                                 <span className={classes.spanSpace}></span>}
                                                             <HvInput
                                                                 defaultValue={hasBinding(gatorDataValues[cellData]) ? resolvedValue === 'null' ? '' : resolvedValue : gatorDataValues[cellData]?.value}
-                                                                className={classes.modelInputStyle}
+                                                                className={isPublished? classes.modelInputStylePublished : classes.modelInputStyle}
                                                                 disableClear={true}
                                                                 disabled = {props?.isDisabled}
                                                                 onChange={(e) => {
