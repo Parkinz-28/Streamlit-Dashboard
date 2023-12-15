@@ -324,6 +324,10 @@ const useStyles = makeStyles((theme) => ({
   iconDisplay: {
     display: "flex",
   },
+  errorDisplay: {
+    width: 277,
+    marginTop: 8
+  }
 }));
 
 const DataBindingView = (props) => {
@@ -582,20 +586,33 @@ const DataBindingView = (props) => {
                       name={BIND_PARAM}
                       control={control}
                       render={({ field: { name } }) => (
-                        <HvDropdown
-                          maxHeight={200}
-                          name={name}
-                          placeholder={t("Select_Parameter")}
-                          id={"taskParameter"}
-                          values={suggestionParamListData(suggestionParamList)}
-                          onToggle={(e, open) => toggleCheck(e, open)}
-                          onChange={handleParamChange}
-                          status={parseStatus(name)}
-                          showSearch
-                          statusMessage={parseStatusMessage(name)}
-                          className={`${classes.drodownBox}`}
-                          classes={{ rootList: classes.rootDropdown }}
-                        />
+                        <div>
+                          <HvDropdown
+                            maxHeight={200}
+                            name={name}
+                            placeholder={t("Select_Parameter")}
+                            id={"taskParameter"}
+                            values={suggestionParamListData(
+                              suggestionParamList
+                            )}
+                            onToggle={(e, open) => toggleCheck(e, open)}
+                            onChange={handleParamChange}
+                            status={parseStatus(name)}
+                            showSearch
+                            statusMessage={parseStatusMessage(name)}
+                            className={`${classes.drodownBox}`}
+                            classes={{ rootList: classes.rootDropdown }}
+                            disabled={taskValue !== "" && !suggestionParamList.length}
+                          />
+                          {taskValue !== "" && !suggestionParamList.length && (
+                            <div className={`${classes.targetValueStyle} ${classes.errorDisplay}`}>
+                              <img alt="" src={ICONS.INFORMATION}></img>
+                              <HvTypography>
+                                {t("NoParameterAvailable")}
+                              </HvTypography>
+                            </div>
+                          )}
+                        </div>
                       )}
                     />
                   </HvLabel>
@@ -624,16 +641,22 @@ const DataBindingView = (props) => {
                             }}
                             className={`${classes.valueBox}`}
                           ></div>
-                          {!(targetValue === null || targetValue === "null" || props?.valueType === STRING) && <HvTypography className={classes.valueUnit}>
-                            <HvOverflowTooltip
-                              data={
-                                Array.isArray(suggestionParamList) &&
-                                suggestionParamList.length === 0
-                                  ? ""
-                                  : guiUnit
-                              }
-                            />
-                          </HvTypography>}
+                          {!(
+                            targetValue === null ||
+                            targetValue === "null" ||
+                            props?.valueType === STRING
+                          ) && (
+                            <HvTypography className={classes.valueUnit}>
+                              <HvOverflowTooltip
+                                data={
+                                  Array.isArray(suggestionParamList) &&
+                                  suggestionParamList.length === 0
+                                    ? ""
+                                    : guiUnit
+                                }
+                              />
+                            </HvTypography>
+                          )}
                         </div>
                       </HvTooltip>
                     </HvLabel>
@@ -733,9 +756,7 @@ const DataBindingView = (props) => {
                         title={
                           targetValue.length > MAX_TASK_DESCRIPTION_LENGTH && (
                             <div className={classes.tooltipValue}>
-                              <HvTypography>{`${
-                                targetValue
-                              }`}</HvTypography>
+                              <HvTypography>{`${targetValue}`}</HvTypography>
                             </div>
                           )
                         }
@@ -827,6 +848,7 @@ const DataBindingView = (props) => {
                   id={"data_Binding_submit"}
                   className={classes.createBinding}
                   category="primary"
+                  disabled={taskValue !== "" && !suggestionParamList.length}
                 >
                   {t("CreateBinding")}
                 </HvButton>
