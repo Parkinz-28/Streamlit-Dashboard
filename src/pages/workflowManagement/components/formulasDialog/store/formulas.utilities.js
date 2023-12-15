@@ -5,7 +5,7 @@ export const handleAutoBinding = (state, action, suggestedName) => {
     const { Name, index } = action.payload;
     const sourceNode = state.suggestedVariables.find(
         (v) => v.variable?.toLowerCase() === Name.toLowerCase() && v.source_node_id !== null);
-    validateAllVariables(state, suggestedName);
+    validateAllVariables(state);
     if (sourceNode && state.variables[index].value === EMPTY_VALUE) {
         const aliasKey = getNewAlias(state.aliases);
         state.aliases = {

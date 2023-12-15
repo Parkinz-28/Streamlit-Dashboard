@@ -2,6 +2,8 @@ import { createSlice } from "@reduxjs/toolkit";
 import PropTypes from "prop-types";
 import { initialStatePropTypes } from "./initialState.proptypes";
 import {
+  addKeyToPath,
+  deleteKeyFromPath,
   updateAllParameterErrors,
   setModelPathValue,
   DisableAllParameters,
@@ -12,7 +14,7 @@ import {
   isSame,
   loopingOverRules
 } from "./store.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, modelKeys } from "@core/constants";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, modelKeys, UNDEFINED } from "@core/constants";
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 
@@ -43,7 +45,7 @@ const initialState = {
       nextNodeId: 1,
     },
     selectedTextNode: null,
-    selectedNode: null || {
+    selectedNode: {
       nodeDetails: {},
       isVectorValidationRequired: false,
       Input: {
@@ -52,7 +54,7 @@ const initialState = {
         isInputsHasAnyValidationErrors: false,
         Input_jsonb: {},
         default_Value: {},
-      },
+      } || null,
       Output: {},
       InputMetadata: {
         aliases: {},
@@ -194,9 +196,34 @@ export const workspaceSlice = createSlice({
     setAggregatorPanelDirty: (state, action) => {
       state.canvas.selectedNode.Input.isAggregatorPanelDirty = action.payload;
     },
+    addGroup: (state,action)=>{
+      const {keyPath,key,value} = action.payload;
+      state.canvas.selectedNode.Input.Input_jsonb = addKeyToPath(
+        state.canvas.selectedNode.Input.Input_jsonb,
+        keyPath,
+        key,value
+      );
+    },
+    deleteGroup: (state,action)=>{
+      const {keyPath,deleteReOrder} = action.payload;
+      state.canvas.selectedNode.Input.Input_jsonb = deleteKeyFromPath(
+        state.canvas.selectedNode.Input.Input_jsonb,
+        keyPath,
+        deleteReOrder
+      );
+
+    },
     updateControlPanelValues: (state, action) => {
-      const { groupKey, parameterKey, valueKey, updateKey, value, eventType} =
+      const { groupKey, parameterKey, valueKey, updateKey, value, eventType, keyPath} =
         action.payload;
+        if(keyPath && keyPath.length && !keyPath.includes(UNDEFINED) ){
+          state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
+            state.canvas.selectedNode.Input.Input_jsonb,
+            keyPath,
+            value
+          );
+          return;
+        }
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
       const inputString = Array.isArray(paramObject[valueKey][updateKey]) ? convertBindingValueToString(paramObject[valueKey][updateKey]) : paramObject[valueKey][updateKey]
@@ -508,6 +535,8 @@ export const workspaceSlice = createSlice({
 });
 
 export const {
+  addGroup,
+  deleteGroup,
   hideVectorGenerator,
   showVectorGenerator,
   loadProjectDetails,

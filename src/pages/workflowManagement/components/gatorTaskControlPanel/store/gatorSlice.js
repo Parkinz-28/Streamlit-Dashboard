@@ -49,7 +49,6 @@ export const gatorSlice = createSlice({
         updatedBindingValuesinAggIntTable: (state, action) => {
             const { groupKey, param, value, metaDataKey, aliasesData } = action.payload;
             state.gatorDataValues[groupKey].value = value.value;
-            state.gatorDataValues[groupKey]["unit_conversion"] = value.unit_conversion;
             state.gatorDataValues[groupKey]["isBinding"] = true;
             state.gatorDataValues[groupKey]["isVectorGenerated"] = false;
             state.gatorDataValues[groupKey]["isFormulaGenerated"] = false;
@@ -68,12 +67,14 @@ export const gatorSlice = createSlice({
             state.gatorDataValues[groupKey]["isBinding"] = false;
             state.gatorDataValues[groupKey]["isVectorGenerated"] = false;
             state.gatorDataValues[groupKey]["isFormulaGenerated"] = false;
-            delete state.gatorDataValues[groupKey]["unit_conversion"]
             delete state.InputMetadata.aliases[valueToBeDeleted];
             state.IsAggreInputDirty = true;
         },
         setAggregatorPanelDirty: (state, action) => {
             state.IsAggreInputDirty = action.payload
+        },
+        resetAggregatorErrors: (state, action) => {
+            state.isInputsHasAnyValidationErrors= false;
         }
     }
 });
@@ -85,7 +86,8 @@ export const {
     updatedBindingValuesinAggIntTable,
     removeBindingValueInControlPanel,
     setAggregatorPanelDirty,
-    setAggregatorMetaData
+    setAggregatorMetaData,
+    resetAggregatorErrors
 } = gatorSlice.actions;
 
 

@@ -127,6 +127,7 @@ const ArresterTable = (props) => {
     (store) => store.arresterTableStore.insertValueToggle
   );
   const toggleTableArresterWindow = useSelector((store) => store.arresterTableStore.toggleTableArresterWindow);
+  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
 
   const dispatch = useDispatch();
   return (
@@ -176,6 +177,7 @@ const ArresterTable = (props) => {
               startIcon={<Previous />}
               onClick={() => {
                 dispatch(setToggleTableArresterWindow(false));
+                getCanvasDetails.saveEdgesInStorage();
               }}
               disabled={props.isProjectArchived}
             >

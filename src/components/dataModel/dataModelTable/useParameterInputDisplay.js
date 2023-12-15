@@ -38,7 +38,7 @@ const useParameterInputDisplay = (props) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { displayErrorSnackBar } = useSnackBarService();
   const { t } = useTranslation();
-  const { groupKey, parameterKey, defaultValue } = props;
+  const { groupKey, parameterKey, defaultValue, parameterDetails } = props;
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
@@ -48,12 +48,6 @@ const useParameterInputDisplay = (props) => {
     (state) => state.workspaceStore.canvas.workSpace.workspaceId
   );
   const {loading, generateArresterData} = useGenerateArresterData();
-  const parameterDetails = useSelector(
-    (state) =>
-      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb[
-      groupKey
-      ][parameterKey]
-  );
   const general_inputs = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode.Input.Input_jsonb['general_inputs']
@@ -80,6 +74,7 @@ const useParameterInputDisplay = (props) => {
   const workSpaceSliceInfo = useSelector(
     (state) => state.workspaceStore
 )
+const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
@@ -378,6 +373,7 @@ const useParameterInputDisplay = (props) => {
     }
     dispatch(setData({ input: inputParamDetails, inputMetadata: inputMetaDataDetails?.aliases }));
     setOpenArrester(true);
+    getCanvasDetails.saveEdgesInStorage();
   };
 
   const handleShowVectorGenerator = () => {

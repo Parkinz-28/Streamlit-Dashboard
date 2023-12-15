@@ -6,7 +6,7 @@ import {
   GET_AGGREGATOR_DATA
 } from "@core/services/dataService/workSpace/queries";
 import { SAVE_AGGREGATOR_DATA } from "@core/services/dataService/workSpace/mutations";
-import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setAggregatorPanelDirty, resetAggregatorErrors } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { aggregatorPanelStatus } from "@core/enums";
 
 const useGatorTaskControlPanel = (props) => {
@@ -53,7 +53,8 @@ const useGatorTaskControlPanel = (props) => {
     if(isPublished){
       setTableStatus(aggregatorPanelStatus.Draft);
     }
-  }, []);
+    dispatch(resetAggregatorErrors());
+  }, [props.node]);
 
   const getParameterData = () => {
     setTableStatus(aggregatorPanelStatus.New);

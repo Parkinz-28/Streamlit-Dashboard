@@ -624,7 +624,7 @@ const DataBindingView = (props) => {
                             }}
                             className={`${classes.valueBox}`}
                           ></div>
-                          {!(targetValue === null || targetValue === "null" || props.valueType === STRING) && <HvTypography className={classes.valueUnit}>
+                          {!(targetValue === null || targetValue === "null" || props?.valueType === STRING) && <HvTypography className={classes.valueUnit}>
                             <HvOverflowTooltip
                               data={
                                 Array.isArray(suggestionParamList) &&

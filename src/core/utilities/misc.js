@@ -11,11 +11,11 @@ export function createEnum(values) {
 
 export const evaluate = (leftValue, operator, rightValue) => {
   switch (operator) {
-    case '+': return leftValue + rightValue; break;
-    case '-': return leftValue - rightValue; break;
-    case '*': return leftValue * rightValue; break;
-    case '/': return leftValue / rightValue; break;
-    default: return null; break;
+    case '+': return leftValue + rightValue;
+    case '-': return leftValue - rightValue;
+    case '*': return leftValue * rightValue;
+    case '/': return leftValue / rightValue;
+    default: return null;
   }
 }
 

@@ -103,6 +103,9 @@ function ProjectManagementView(props) {
       padding: 0,
       minWidth: 2,
     },
+    createSpace:{
+      marginRight:"7px"
+    }
   }));
 
   const styling = useStyles();
@@ -118,8 +121,8 @@ function ProjectManagementView(props) {
         <HvGrid container className={styling.filterStyles}>
           <HvGrid xs={6} item>
             <div className = {styling.projectCount}>
-              <HvTypography id="projectTitle" variant="sTitle">
-                {t("Projects")}{" "}
+              <HvTypography className={styling.createSpace} id="projectTitle" variant="sTitle">
+              {t("Projects")}
               </HvTypography>
               {initialDisplay ? (
                 allProjectsData?.search_projects.length === 0 ||

@@ -11,6 +11,7 @@ import WorkspaceDrawer from "../workspaceDrawer/WorkspaceDrawer";
 import useWSCanvas from "./useWSCanvas";
 import ComputingTaskControlPanelView from "../computingTaskControlPanel/ComputingTaskControlPanelView";
 import GatorTaskControlPanelView from "../gatorTaskControlPanel/GatorTaskControlPanelView";
+import TSEControlPanelView from "../TSEControlPanel/TSEControlPanelView";
 import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ContextMenu from "../ContextMenu/ContextMenu";
@@ -18,17 +19,16 @@ import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceInt
 import {
     AGGREGATOR,
     INTEGRATOR,
+    GRIDSTAR_APP_INSIGHTS, 
+    TSE_TASK_IDS
 } from "@core/constants";
-import AggregatorPanelView from "@components/aggregatorPanel/AggregatorPanelView";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
-import { GRIDSTAR_APP_INSIGHTS } from '@core/constants.js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
 import useStyles from "./styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
 
 const WSCanvas = (props) => {
     const ableLock = false;
-    // const propsisProjectArchived=true;//TODO: update with currentProjectStatus === projectStatus.ARCHIVED
     const appInsights = useAppInsightsContext();
     const metricData = {
         average: 10,
@@ -54,7 +54,6 @@ const WSCanvas = (props) => {
         openDrawer,
         setOpenDrawer,
         handleOpenDrawer,
-        handleOpenIntregtorDrawer,
         openIntregtorDrawer,
         setOpenIntregtorDrawer,
         onDragOver,
@@ -105,12 +104,10 @@ const WSCanvas = (props) => {
         setContextEvent,
         selectedInegratorBtnData,
         isAggregatorPanelOpen,
-        openAggregatorPanel,
         creteDynamicAggIntNodes,
         closAggregatorPanel,
         onNodeDragStart,
         reactFlowInstance,
-        //management exports
         propsisProjectArchived,
         isPublished,
         studyFlag,
@@ -143,18 +140,30 @@ const WSCanvas = (props) => {
     const { t } = useTranslation();
     const wrapperRef = useRef(null);
     useCloseIfOutsideWindow(wrapperRef);
-    const isMcpPublished = isPublished;
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const addTextButton = useSelector((store) => store.workSpaceSaveInfo.addTextButton);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
-    const workSpaceSliceInfo = useSelector(
-        (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
-    );
+  
     const displayControlPanel = () => {
 
         const expandDescription = searchParams.get("expand");
         switch (true) {
+            case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
+            return (<TSEControlPanelView
+                    isDirty={isDirty && !outdatedPopup}
+                    setIsDirty={() => { }}
+                    handleConfirmationModal={handleConfirmationModal}
+                    node={selectedNode}
+                    setPanel={setPanel}
+                    unSelectNode={() => unSelectAllNodes()}
+                    workspaceId={currentWorkspace?.workspaceId}
+                    taskInstanceId={selectedNode?.data?.id}
+                    taskId={selectedNode?.data?.taskId}
+                    searchParams={searchParams}
+                    setSearchParams={setSearchParams}
+                    isProjectArchived={propsisProjectArchived || isPublished}
+                />)
             case selectedNode?.type === taskNodeTypes.aggregator:
                 return (
                     <GatorTaskControlPanelView
@@ -272,7 +281,7 @@ const WSCanvas = (props) => {
                             isAggregatorPanelOpen={isAggregatorPanelOpen}
                             setNewNodesFromResponse={setNewNodesFromResponse}
                             setOpenIntregtorDrawer={setOpenIntregtorDrawer}
-                                updatedAt={updatedAt}
+                            updatedAt={updatedAt}
                         />
                         <ReactFlowProvider>
                             <div className={classes.wrapperStyle}>

@@ -15,10 +15,11 @@ import {
   DOWNLOAD_ASSETS,
   MMT_TASKID,
   AC_DC_ARRESTOR_GROUP_IDS,
+  MCA_OFF, 
+  MCA_ON
 } from "@core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
-import { MCA_OFF, MCA_ON } from "@core/constants";
 
 function CalculateButton(props) {
   const { t } = useTranslation();
@@ -135,7 +136,8 @@ function CalculateButton(props) {
               category="ghost"
               startIcon={<Play />}
               aria-label={t("Play")}
-                onClick={() => handleCalculate()}
+              //When inputbox has validation error this empty function will run and caculation wiil not be triggered
+              onClick={props?.isInputsHasAnyValidationErrors ? () => {} : () => handleCalculate()}
               disabled={
                 (((props.taskId === MMT_TASKID) ||
                   AC_DC_ARRESTOR_GROUP_IDS.includes(

@@ -169,7 +169,6 @@ const WorkSpaceCanvas = (props) => {
   return (
     <div
       className={classes.visible}
-      tabIndex={0}
       ref={reactFlowWrapper}
       onKeyDown={(e) => {
         keydownHandler(e);

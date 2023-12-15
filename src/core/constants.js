@@ -174,6 +174,8 @@ export const CHECKBOX = "Checkbox";
 export const STAGE = "Stage";
 export const UI_TYPE = "ui_type";
 export const VALUES = "values";
+export const ORDER = "order";
+export const DEFAULT_VALUE ="defaultValue";
 
 export const INITIAL_OPERATOR_VALUE = [
   { id: "id-1", label: "*", selected: true },
@@ -238,7 +240,7 @@ export const COPIEDNOTSAVED = "CopiedNotSaved";
 export const EMPTY_VECTOR_VALUES =
   "Some vectors are empty. Results may vary after dependency task(s) are recalculated.";
 export const ALIASES = "aliases";
-export const MAX_TEXT_LIMIT = 51;
+export const MAX_TEXT_LIMIT = 1000;
 export const MCPCREEPAGE_ASYMMETRICAL_TASKID = 5;
 export const MCPCREEPAGE_SYMMETRICAL_TASKID = 6;
 export const ASYMMETRICAL = "Asymmetrical";
@@ -497,3 +499,6 @@ export const ACTIVE_LABEL = 'Active';
 export const MCA_OFF = "Environment-MCA Off-Shore";
 export const MCA_ON = "Environment-MCA On-Shore";
 export const CTL_RESOURCE_GROUPID = 9;
+export const TSE_TASK_IDS = [47, 48];export const DELETE_DEP_NODE = "deleteDependentNodeTitle";
+export const DELETE_NODE="DeleteNodeTitle";
+export const ARRESTERTYPE = "ArresterType";

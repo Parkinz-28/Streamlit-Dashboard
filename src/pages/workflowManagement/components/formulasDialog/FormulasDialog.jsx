@@ -314,7 +314,8 @@ const FormulasDialog = (props) => {
       borderBottomRightRadius:"0%",
       borderTopRightRadius:"0%",
       border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
-      borderRight:"transparent"
+      borderRight:"transparent",
+      marginBottom: "1px"
     }
   }));
   const classes = useStyles();
@@ -541,7 +542,7 @@ const FormulasDialog = (props) => {
   ) || [];
   const availableFormulaVariables = formulaVariables.filter((e) => e?.errors === "")
   const formulaExpressions = [...modifiedPredefinedList, ...availableFormulaVariables]
-  .filter(v=> v !== null && v !== undefined && v.value !== EMPTY_VALUE && v.value !== EMPTY_VAL)
+  .filter(v=> v !== null && v !== undefined)
   .map((e, index) => ({ id: index + 1, label: e.name, value: e.name}))
 
   const isReadOnly = props.isProjectArchived ||

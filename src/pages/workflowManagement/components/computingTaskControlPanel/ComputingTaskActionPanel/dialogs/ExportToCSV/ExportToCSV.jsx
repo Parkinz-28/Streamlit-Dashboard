@@ -162,6 +162,8 @@ const ExportToCSV = (props) => {
     handleSelectAll,
     isCheckAll,
     isError,
+    checkboxChecked,
+    outputObjectLength
   } = useExportToCSV(props);
   const styling = useStyles();
   const { t } = useTranslation();
@@ -219,7 +221,7 @@ const ExportToCSV = (props) => {
                     classes={{ root: styling.controlLabel }}
                     control={
                       <Checkbox
-                        checked={isChecked.every((item) => item === true)}
+                        checked={checkboxChecked ? isChecked.every((item) => item === true) : false}
                         onChange={(e) => groupLevelInputCheckbox(e, group)}
                         classes={{ root: styling.checkBoxStyle }}
                       />
@@ -385,6 +387,8 @@ const ExportToCSV = (props) => {
             category="primary"
             onClick={onExportClick}
             startIcon={
+              checkboxChecked === false && Object.keys(outputObjectLength).length ===0 ? null 
+              : 
               isLoading && (
                 <HvLoading
                   small
@@ -394,7 +398,9 @@ const ExportToCSV = (props) => {
               )
             }
           >
-            {isLoading ? t("EXPORTING") : t("Export")}
+            {checkboxChecked === false && Object.keys(outputObjectLength).length ===0 ? t("Export")
+             : 
+             isLoading ? t("EXPORTING") : t("Export")}
           </HvButton>
         </HvDialogActions>
       </HvDialog>

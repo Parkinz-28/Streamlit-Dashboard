@@ -56,7 +56,8 @@ const useStyles = makeStyles((theme) => ({
   outputStatusTextColor:{
     color: theme.hv.palette.semantic.sema1,
     fontWeight: 600,
-    fontSize: 13
+    fontSize: 13,
+    textTransform: "uppercase"
   },
   outputToggle: {
     marginRight: "10px",

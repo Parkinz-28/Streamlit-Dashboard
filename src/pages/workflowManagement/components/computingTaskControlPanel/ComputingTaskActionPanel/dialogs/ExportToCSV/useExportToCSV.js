@@ -1,17 +1,14 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
-import { t } from "i18next";
 
 import { getExportToCSV } from "@core/services/executionService/exportToCsvRequest";
 import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
-import useSnackBarService from "@core/utilities/useSnackBarService";
 import { EXCLUDE_FROM_EXPORT, PARAMETER } from "@core/constants";
 
 const useExportToCSV = (props) => {
-    const { displayErrorSnackBar } = useSnackBarService();
     const { instance } = useMsal();
     const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
     const [data, setData] = useState({});
@@ -22,6 +19,7 @@ const useExportToCSV = (props) => {
     const [parameter, setParameter] = useState([]);
     const [isCheckAll, setIsCheckAll] = useState(true);
     const [isError, setIsError] = useState(false);
+    const [checkboxChecked, setCheckboxChecked] = useState(true);
     const dataExport = (e, val) => {
         const modifiedObject = parameter?.map((group) => {
             const modifiedGroup = { ...group };
@@ -159,6 +157,7 @@ const useExportToCSV = (props) => {
         });
         return checkedData;
     }
+    let outputObjectLength = getAllCheckedParams(parameter);
 
     const processObjectToArray = (modelData) => {
         if (modelData !== undefined && modelData !== null) {
@@ -233,6 +232,7 @@ const useExportToCSV = (props) => {
 
     const handleSwitchClick = () => {
         setIsSwitchClicked(!isSwitchClicked);
+        setCheckboxChecked(!checkboxChecked);
     }
     return {
       isCheckAll,
@@ -250,7 +250,9 @@ const useExportToCSV = (props) => {
       dataExport,
       onExportClick,
       isLoading,
-      isError
+      isError,
+      checkboxChecked,
+      outputObjectLength
     };
 }
 

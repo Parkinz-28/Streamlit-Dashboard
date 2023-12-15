@@ -127,6 +127,8 @@ const IntAggNode = (props) => {
       <div
         className={classes.rightButtonCommonStyle}
         onClick={() => props.buttonClick()}
+        role="button"
+        tabIndex={0}
       >
         {commonSvgComp}
       </div>

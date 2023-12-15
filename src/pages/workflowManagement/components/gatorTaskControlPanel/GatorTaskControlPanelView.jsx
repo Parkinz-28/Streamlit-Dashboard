@@ -75,7 +75,7 @@ function GatorTaskControlPanelView(props) {
       textAlign: "right",
     },
     nodeImage: {
-      paddingRight: 5,
+      paddingRight: 8,
     },
     title: {
       display: "flex",
@@ -256,7 +256,7 @@ function GatorTaskControlPanelView(props) {
             <div className={classes.title}>
               <img
                 className={classes.nodeImage}
-                src={ICONS.TASKNODE}
+                src={ICONS.AGGREGATORTASK}
                 alt="tasknode"
               />
               <HvTypography
@@ -333,7 +333,7 @@ function GatorTaskControlPanelView(props) {
                   </HvTypography>
                 </HvButton>
               ) : ''}
-              {!isLoading && !isPublished && (tabelStatus === aggregatorPanelStatus.Draft ?
+              {!isLoading && !isPublished && !props?.isProjectArchived &&(tabelStatus === aggregatorPanelStatus.Draft ?
               <HvButton
                 id={t("Edit")}
                 startIcon={<Edit color={"atmo1"} />}
@@ -373,7 +373,7 @@ function GatorTaskControlPanelView(props) {
           </HvContainer>
           {isLoading ?
             <HvLoading className={classes.loader} /> :
-            <GatorDataModel isReadyOnly={isReadyOnly} tabelStatus={tabelStatus}/>}
+            <GatorDataModel isReadyOnly={isReadyOnly} tabelStatus={tabelStatus} isDisabled = {props?.isProjectArchived}/>}
         </HvPanel>
       )}
       {openSaveConfirmation && (

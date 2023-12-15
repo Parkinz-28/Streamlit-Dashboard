@@ -59,7 +59,7 @@ const usePublishDialog = (props) => {
     }
    
     const handleSwitch = () => {
-        setPublishApproveToggle(prevState => prevState = !publishApproveToggle);
+        setPublishApproveToggle(prevState => !prevState);
     }
 
     const getReleaseNotes = (e) => {
@@ -81,6 +81,7 @@ const usePublishDialog = (props) => {
     * Function to display error message
     */
     const parseStatusMessage = (name) => {
+        // Return the error message if it exists, or an empty string if there is no error.
         return errors?.[name]?.message || "";
     };
     const publishApiCall = () => {
@@ -101,7 +102,7 @@ const usePublishDialog = (props) => {
             displaySuccessSnackBar(t("dataPublished"))
             setTimeout(() => {
               props?.setLoader(false);
-            }, 500);
+            }, 1000);
             dispatch(setSelectedDropdownVersion(res?.data?.fn_publish_study[0]?.version_num));
             setTimeout(() => {
                 dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
@@ -110,7 +111,7 @@ const usePublishDialog = (props) => {
                         res?.data?.fn_publish_study[0]?.is_published
                     )
                 );
-            }, 500);
+            }, 1000);
            })
           .catch((error) => {
             setReleaseNotes("");
@@ -119,14 +120,9 @@ const usePublishDialog = (props) => {
       };
 
     const onPublishButtonClick = () => {
-        if (!workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
-          props.handleSaveClick(publishApiCall);
-        }
-        else{
-          props.setLoader(true);
-          props?.setPublishDialog(false);
-          publishApiCall();
-        }
+        props.setLoader(true);
+        props?.setPublishDialog(false);
+        publishApiCall();
     };
     /**
      * To Submit form data

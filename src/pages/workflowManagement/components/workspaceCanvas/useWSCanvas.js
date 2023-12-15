@@ -1,9 +1,8 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { useEdgesState, useNodesState } from "reactflow";
+import { useEdgesState, useNodesState, MarkerType } from "reactflow";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { useSelector, useDispatch, batch } from "react-redux";
-import { MarkerType } from "reactflow";
 import { useTheme } from "@mui/styles";
 
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
@@ -25,15 +24,17 @@ import {
     MMT_TASKID,
     CUSTOM_EDGE,
     STUDY_MCP,
-    LEFT,
     AGGREGATOR,
     INTEGRATOR,
-    BIND_TASK,
     TEXT_NODE_FONT_SIZE,
     EDGES_ARRAY_AFTER_EDIT,
     SAVE_EDGES_ARRAY,
     DRAG_DROP,
     CIRCULAR_CONNECTION,
+    STAGE, 
+    STUDY, 
+    NEXT_NODEID, 
+    EXPAND
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -51,12 +52,10 @@ import {
     deleteEdgesFunction,
     discardDraftFunction,
     handleEdgesOnEdit,
-    setSaveDraftAggregator,
     handleSaveFunc,
     saveEdgesInStorage,
     getEdgesFromStorage,
     setCopiedNodeCurrentStatus,
-
     setWorkSpaceStatus,
     setWorkspaceId,
     setAllVersions,
@@ -65,14 +64,12 @@ import {
     setWorkspaceUpdatedAt,
     setOutdatePopup,
     setOutdatedPopupStatus,
-    setSavedWorkspace,
     resetButtons,
     setWorkSpaceChangesDoneBy,
     setonClickSaveDraftButton,
 } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONTANT from "@core/routeConstants";
-import { STAGE, STUDY, NEXT_NODEID, EXPAND } from "@core/constants";
 import CustomEdge from "../workspaceEdges/customEdge";
 import { NumberRegex } from "@core/utilities/regex";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
@@ -84,9 +81,8 @@ import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedSt
 import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, setAggrigatorPannelState, updateNavigationNodeDetails,setselectedNodeId, setArresterError } from "./store/workspaceSlice";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
-import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { setReleaseNotesAndOutputStatus } from "@pages/workflowManagement/useWorkspaceManagementSlice";
-
 
 const nodeTypes = {
     text: planeTextNode,
@@ -215,7 +211,6 @@ const useWSCanvas = (props) => {
         isIntregtorClick: false,
         isAggregatorPanel: false,
     };
-    const discardOnClick = useSelector((store) => store.workSpaceSaveInfo.discardOnClick);
     const [clicked, setClicked] = useState(initialClickedData);
     const [openIntregtorDrawer, setOpenIntregtorDrawer] = useState(false);
     const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
@@ -223,7 +218,6 @@ const useWSCanvas = (props) => {
     const isLoggingOutInfo = useSelector((appSlice) => appSlice.appPrivileges.isLoggingOut)
     const navigationNode = useSelector((state) => state.workspaceStore.setNavigationNode);
     const theme = useTheme();
-    const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
     const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
     const [updatedAt,setUpdatedAt] = useState("");
     const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
@@ -276,8 +270,8 @@ const useWSCanvas = (props) => {
 
     useEffect(() => {
         const id = []
-        selectedStudies && selectedStudies?.project[0]?.selected_studies?.map((data) => {
-            selectedStudies?.study?.map((studyData, index) => {
+        selectedStudies && selectedStudies?.project[0]?.selected_studies?.forEach((data) => {
+            selectedStudies?.study?.forEach((studyData, index) => {
                 if (studyShortName.toUpperCase() === studyData.short_name.toUpperCase()) {
                     id.push(studyData.study_id);
                 }
@@ -616,23 +610,14 @@ const useWSCanvas = (props) => {
                     ? { ...e, selected: true }
                     : { ...e, selected: false }
             );
-        if (selectedNodeData?.type === AGGREGATOR[0]) {
-            // dispatch(setIsAggregatorPanelOpen(true));
-            setOpenIntregtorDrawer(false);
-        }
         if (
             selectedNodeData === undefined &&
             currentWorkspace?.workspace_jsonb?.nodes.length > 0
         ) {
             setSearchParams({});
         }
-        if (selectedNodeData?.type === INTEGRATOR[0]) {
-            setOpenIntregtorDrawer(true);
-            dispatch(setIsAggregatorPanelOpen(false));
-        }
         if (
             selectedNodeData != undefined &&
-            selectedNodeData?.type === BIND_TASK &&
             (currentWorkspace?.workspace_jsonb?.nodes?.length > 0 || reactFlowInstance?.getNodes()?.length > 0)
         ) {
             setPanel(true);
@@ -728,7 +713,17 @@ const useWSCanvas = (props) => {
 
             setDataBindingNodes(addCustom);
             onRestore(newWorkSpaceObj);
+
+
+            let nodeHighlightArray = reactFlowInstance
+                ?.getNodes()
+                ?.map((e) => e?.data?.label?.toLowerCase() === searchParams?.get("expand")
+                        ? { ...e, selected: true }
+                        : { ...e, selected: false }
+                );
+            reactFlowInstance.setNodes(nodeHighlightArray);
         }
+
     }, [currentWorkspace.workspace_jsonb, reactFlowInstance]);
 
     useEffect(() => {
@@ -870,11 +865,7 @@ const useWSCanvas = (props) => {
                         fontSize: SMALL,
                         setFontSize
                     },
-                };
-
-                const checkOverLapping = checkOverlapping(newNode, DRAG_DROP)
-
-                if (!checkOverLapping) {
+                };    
                     reactFlowInstance.addNodes(newNode);
                     dispatch(addingNodeToWorkspace(newNode));
                     setNodeText("");
@@ -884,7 +875,7 @@ const useWSCanvas = (props) => {
                     if(!outdatedPopup){
                         setWorkSpaceState(false);
                     }
-                }
+                
                 
             }
             setTextNodeId(nodeId);
@@ -990,7 +981,9 @@ const useWSCanvas = (props) => {
             }
         } else {
             if (node.type !== taskNodeTypes.text && node.type !== taskNodeTypes.aggregator) {
-                setIsSelectedNode(node.id);
+                if(node && node?.id){
+                    setIsSelectedNode(node.id);
+                }
                 setSearchParams({ expand: node?.data?.label.toLowerCase() });
                 handleNodeSelection(node);
             }
@@ -1000,17 +993,18 @@ const useWSCanvas = (props) => {
                 setPanel(false);
                 return;
             } else if (
-                node.type === taskNodeTypes.aggregator &&
-                studyShortName === STUDY_MCP
+                node.type === taskNodeTypes.aggregator
             ) {
                 setPanel(true);
-                setIsSelectedNode(node.id);
+                if(node && node?.id){
+                    setIsSelectedNode(node.id);
+                }
                 setSearchParams({ expand: node?.data?.label.toLowerCase() });
                 handleNodeSelection(node);
+                dispatch(setGatorRenderData([]));
+                dispatch(setGatorValuesData([]));
                 setOpenDrawer(false);
-                // dispatch(setIsAggregatorPanelOpen(!isAggregatorPanelOpen));
                 setOpenIntregtorDrawer(false);
-                // unSelectAllNodes();
                 return;
             } else if (node.type === taskNodeTypes.integrator) {
                 event.preventDefault();
@@ -1102,6 +1096,9 @@ const useWSCanvas = (props) => {
                 // Skip checking against itself
                 return false;
             }
+            if (n.type === NODE_TEXT){
+                return false
+            }
             // Check for overlap on any side
             const overlapsHorizontally =
                 draggedNode.position.x < n.position.x + n.width &&
@@ -1116,7 +1113,7 @@ const useWSCanvas = (props) => {
         if (dragDrop === DRAG_DROP && overlappingNode) {
             return true;
         }
-        if (overlappingNode && !dragDrop) {
+        if (overlappingNode && !dragDrop && draggedNode.type !== NODE_TEXT) {
             // If overlap is detected, reset the position to the initial position
             reactFlowInstance.setNodes(nodesBeforeDrag);
         }
@@ -1152,7 +1149,7 @@ const useWSCanvas = (props) => {
             y: event.clientY - 80 - reactFlowBounds.top,
         });
 
-        nodes.map((nodeData) => {
+        nodes.forEach((nodeData) => {
             //here all task nodes last labels number will be pushed into the allNodesLabelNumber array
             if (nodeData.type === taskNodeTypes.task) {
                 getNumberFromLabel(nodeData.data.label, allNodesLabelNumber);
@@ -1212,7 +1209,7 @@ const useWSCanvas = (props) => {
             width: 60,
             height: 60,
             data: {
-                label: `${data?.task_name} ${counter === 0 ? "" : counter}`,
+                label: `${data?.task_name} ${counter === 0 ? "" : counter}`.trim(),
                 id: nodeId,
                 taskId: data?.task_id,
                 description: data?.description,
@@ -1424,7 +1421,7 @@ const useWSCanvas = (props) => {
             }
         };
 
-        nodes.map((nodeData) => {
+        nodes.forEach((nodeData) => {
             if (nodeData.type === taskNodeTypes.task) {
                 getNumberFromLabel(nodeData.data.label, allNodesLabel);
             }
@@ -1621,7 +1618,7 @@ const useWSCanvas = (props) => {
                 dispatch(
                     conformationPopUpState({
                         popupMessage: "DeleteNodeWarning",
-                        popupTitle: "Confirmation",
+                        popupTitle: "DeleteNodeTitle",
                         defaultButton: false,
                     })
                 );
@@ -1653,7 +1650,9 @@ const useWSCanvas = (props) => {
         if (workSpaceSliceInfo.conformationPopUpState.closePopup === true) {
             return;
         } else {
-            deleteNodes(contextNode.id);
+            if( contextNode && contextNode?.id ){
+                deleteNodes(contextNode.id);
+            }
             displaySuccessSnackBar(t("taskDeleted"));
         }
     };
@@ -1748,7 +1747,9 @@ const useWSCanvas = (props) => {
                     dispatch(setIsAggregatorPanelOpen(false));
                     handleOpenIntregtorDrawer(navigationNode?.data);
                 } else {
-                    setIsSelectedNode(navigationNode.id);
+                    if(navigationNode && navigationNode?.id){
+                        setIsSelectedNode(navigationNode.id);
+                    }
                     setSearchParams({
                         expand: navigationNode?.data?.label?.toLowerCase(),
                     });
@@ -1768,9 +1769,11 @@ const useWSCanvas = (props) => {
             } else if (clicked.isStudyClicked) {
                 handleSaveClick();
                 setSelection(index);
-                handleStudyChange(study.study_id);
+                if(study && study?.study_id){
+                    handleStudyChange(study.study_id);
+                }
                 Navigate(
-                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
                 );
                 resetDefaults();
             } else if (DROPDOWN_VERSION === studyOrStageLabel) {
@@ -1821,7 +1824,9 @@ const useWSCanvas = (props) => {
                 if (navigationNode?.type === "text") {
                     setSearchParams({});
                 } else {
-                    setIsSelectedNode(navigationNode.id);
+                    if(navigationNode && navigationNode?.id){
+                        setIsSelectedNode(navigationNode.id);
+                    }
                     setSearchParams({
                         expand: navigationNode?.data?.label?.toLowerCase(),
                     });
@@ -1838,7 +1843,7 @@ const useWSCanvas = (props) => {
                 setSelection(index);
                 handleStudyChange(study.study_id);
                 Navigate(
-                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
                 );
                 resetDefaults();
             } else if (DROPDOWN_VERSION === studyOrStageLabel) {
@@ -1867,7 +1872,7 @@ const useWSCanvas = (props) => {
                 setSelection(index);
                 handleStudyChange(study.study_id);
                 Navigate(
-                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
                 );
             }
             if (DROPDOWN_VERSION === studyOrStageLabel) {
@@ -2016,6 +2021,7 @@ const useWSCanvas = (props) => {
                 let NoCircularConnection = checkCircularConnection(newEdgeObject,getAllEdges)
                 if(NoCircularConnection){
                     reactFlowInstance?.addEdges(newEdgeObject)
+                    setWorkSpaceState(false);
                 } 
                 else{
                     sessionStorage.setItem(CIRCULAR_CONNECTION,true)
@@ -2026,8 +2032,6 @@ const useWSCanvas = (props) => {
                 }
             }
         }
-
-        setWorkSpaceState(false);
     };
 
     const deleteNodeConnections = (sourceNodeId) => {
@@ -2167,109 +2171,6 @@ const useWSCanvas = (props) => {
         }
     };
 
-    const openAggregatorPanel = (node) => {
-        setOpenIntregtorDrawer(false);
-        if (isDirty === true) {
-            setConfirmationModalTrue();
-            setClicked((prevState) => ({
-                ...initialClickedData,
-                isAggregatorPanel: true,
-            }));
-            if (node) {
-                const selectedNode = nodes.find((i) => node.id === i.id);
-                dispatch(setSelectedNodeDetails(selectedNode));
-            }
-        } else if (openDrawer) {
-            setOpenDrawer(false);
-            dispatch(setIsAggregatorPanelOpen(!isAggregatorPanelOpen));
-            setSearchParams({ expand: node?.data?.label?.toLowerCase() });
-        } else if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
-            setSearchParams({});
-            dispatch(setIsAggregatorPanelOpen(true));
-            setSearchParams({ expand: node?.data?.label?.toLowerCase() });
-            setPanel(false);
-        } else if (panel) {
-            setPanel(!panel);
-            unSelectAllNodes();
-            handleNodeSelection(null);
-        } else {
-            dispatch(setIsAggregatorPanelOpen(true));
-            setSearchParams({ expand: node?.data?.label?.toLowerCase() });
-        }
-    };
-
-    const creteDynamicAggIntNodes = (position, label) => {
-        setWorkSpaceState(false);
-        const getAllNodes = reactFlowInstance.getNodes();
-        let nodePosition = {};
-        //setting left most position of node
-        if (position === "left") {
-            let leftmostNode = null;
-            let leftmostX = Infinity;
-
-            getAllNodes.forEach((node) => {
-                if (node.type === taskNodeTypes.text && node.position.x < leftmostX) {
-                    leftmostX = node.position.x;
-                    leftmostNode = node;
-                }
-            });
-
-            if (leftmostNode) {
-                nodePosition = {
-                    x: leftmostNode.position.x - 90,
-                    y: leftmostNode.position.y,
-                };
-            }
-        }
-        //setting right most position of node
-        else if (position === "right") {
-            let rightmostNode = null;
-            let rightmostX = Infinity;
-
-            if (getAllNodes.length > 0) {
-                getAllNodes.forEach((node, i) => {
-                    if (i === 0) {
-                        rightmostX = node.position.x;
-                        rightmostNode = node;
-                    } else if (
-                        node.type === taskNodeTypes.text &&
-                        node.position.x > rightmostX
-                    ) {
-                        rightmostX = node.position.x;
-                        rightmostNode = node;
-                    }
-                });
-
-                if (rightmostNode) {
-                    nodePosition = {
-                        x: rightmostNode.position.x + 90,
-                        y: rightmostNode.position.y,
-                    };
-                }
-            } else {
-                nodePosition = {
-                    x: 500,
-                    y: 90,
-                };
-            }
-        }
-
-        setnextNodeId(nextNodeId + 1);
-        let nodeId = nextNodeId?.toString();
-        let newNode = {
-            id: nodeId,
-            type: taskNodeTypes.intAggNode,
-            position: nodePosition,
-            data: {
-                workspaceId: currentWorkspace.workspaceId,
-                label: label,
-                agrInteNode: position === LEFT ? true : false,
-            },
-        };
-        reactFlowInstance.addNodes(newNode);
-        dispatch(addingNodeToWorkspace(newNode));
-        setWorkSpaceState(false);
-    };
 
     const unlinkDependency = () => {
         if (!propssaveButton) {
@@ -2384,14 +2285,11 @@ const useWSCanvas = (props) => {
         isAggregatorPanelOpen,
         studyShortName,
         closAggregatorPanel,
-        openIntregtorDrawer,
         onNodeDragStart,
         setNewNodesFromResponse,
         setTaskNodeStatus,
         displaySuccessSnackBar,
         unlinkDependency,
-
-        //management exports
         propsisProjectArchived,
         isPublished,
         studyFlag,
@@ -2403,7 +2301,6 @@ const useWSCanvas = (props) => {
         stage,
         propssaveButton,
         selectedStudyIndex,
-        initialClickedData,
         setSearchParams,
         currentWorkspace,
         searchParams,

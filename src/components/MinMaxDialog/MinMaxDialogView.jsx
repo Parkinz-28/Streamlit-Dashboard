@@ -59,9 +59,10 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   contentBox: {
-    marginTop: "20px",
+    marginTop: "0px",
     overflowY: "scroll",
     height: "56vh",
+    padding: '16px 0 0 0',
   },
   dialogSubTitle: {
     fontSize: "14px",
@@ -97,6 +98,7 @@ const useStyles = makeStyles((theme) => ({
     lineHeight: "20px",
     letterSpacing: "0.36px",
     margin: "10px 0 15px 0",
+    paddingLeft:"16px"
   },
   parameterEmpty: {
     fontSize: "10px",
@@ -111,6 +113,7 @@ const useStyles = makeStyles((theme) => ({
   },
   accordionHeader: {
     margin: "0 !important",
+    padding: "0px 16px 16px 16px"
   },
   checkBox: {
     borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -160,6 +163,8 @@ const useStyles = makeStyles((theme) => ({
   },
   dropDown: {
     height: "110px",
+    paddingLeft: "16px",
+    paddingRight: "16px"
   },
 }));
 
@@ -396,7 +401,7 @@ const MinMaxDialogView = (props) => {
             selectSubTaskChecked.length > 0 ? (
               getAccordion()
             ) : (
-              <div className={styling.buttonsWrapper}>
+              <div className={styling.buttonsWrapper} onClick={handleCloseDropDown} role="button" tabIndex={0}>
                 <img alt='' src={ICONS.LIST} />
                 <HvTypography
                   variant={"sectionTitle"}

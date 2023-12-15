@@ -266,6 +266,7 @@ function ParameterInputDisplay(props) {
                             updateControlPanelValues({
                               groupKey: props.groupKey,
                               parameterKey: props.parameterKey,
+                              keyPath:props.keyPath+'.value.value',
                               valueKey: "value",
                               updateKey: "value",
                               value: parsedValue,
@@ -366,8 +367,7 @@ function ParameterInputDisplay(props) {
                 className={
                   isProjectArchived
                     ? styling.vectoriconArchiveStyle
-                    : `${parameterDetails?.value_type !== FLOAT ? "" : ""}  ${styling.vectoriconStyle
-                    }`
+                    : styling.vectoriconStyle
                 }
                 icon={
                   <img
@@ -380,7 +380,7 @@ function ParameterInputDisplay(props) {
                   />
                 }
                 onClick={() => {
-                      !isexcutionSuccessorFailed && !isProjectArchived &&
+                    !currentExecutingStatus && !isexcutionSuccessorFailed && !isProjectArchived &&
                       handleShowVectorGenerator(true);
                     }} 
                 disabled={
@@ -389,7 +389,7 @@ function ParameterInputDisplay(props) {
                   selectedTaskNodeDetails?.type === INTEGRATOR[0]
                 }
                 style={{
-                  cursor: isexcutionSuccessorFailed || isProjectArchived ?  'not-allowed' : ''
+                  cursor: currentExecutingStatus || isexcutionSuccessorFailed || isProjectArchived ?  'not-allowed' : ''
                 }}
               ></HvBadge>
               <HvTooltip
@@ -448,10 +448,7 @@ function ParameterInputDisplay(props) {
                 <HvButton
                   category="ghost"
                   className={
-                    isProjectArchived
-                      ? styling.formulabtn
-                      : `${parameterDetails?.value_type !== FLOAT ? "" : ""} ${styling.formulabtn
-                      }`
+                      styling.formulabtn
                   }
                   startIcon={
                     <img
