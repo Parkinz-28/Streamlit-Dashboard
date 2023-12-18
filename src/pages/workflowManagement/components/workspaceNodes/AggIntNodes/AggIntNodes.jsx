@@ -39,7 +39,7 @@ const useStyles = makeStyles((theme) => ({
   },
   labelWrapper: {
     position: "absolute",
-    width: "200%",
+    width: "190%",
     top: "62px",
     left: "-28px",
     textAlign: "center",
@@ -52,9 +52,16 @@ const useStyles = makeStyles((theme) => ({
     lineHeight: "16px",
     fontFamily: "unset",
     overflow: "hidden",
+    height: "110%"
   },
   selectedNotExecutedNode: {
     boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
+    "& $labelWrapper": {
+      marginTop: "4px",
+    },
+  },
+  selectedExecutedNode:{
+    boxShadow: `rgba(60, 132, 13, 1) 0px 1px 4px, rgba(60, 132, 13, 0.45) 0px 0px 0px 5px`,
     "& $labelWrapper": {
       marginTop: "4px",
     },
@@ -101,7 +108,11 @@ const AggIntNodes = (props) => {
                 props?.data?.isPublished 
                   ? classes.activeStatus
                   : ""
-              }`}
+              }
+              ${
+                props?.selected ? props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode: ""
+              }` 
+            }
             >
               <AggNodeSvg
                 nodeType={props?.type}

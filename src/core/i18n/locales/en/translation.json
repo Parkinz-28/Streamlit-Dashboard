@@ -446,5 +446,6 @@
   "CanNotModifyErrorMsg": "The number of stations cannot be modified after the project has been created.",
   "Done": "Done",
   "Result": "Result",
-  "CalculateToGenerateAssets": "Calculate to generate assets"
+  "CalculateToGenerateAssets": "Calculate to generate assets",
+  "NoParameterAvailable" : "No parameters with compatible data type"
 }
