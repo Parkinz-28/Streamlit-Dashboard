@@ -20,7 +20,6 @@ import {
     AMPERSAND,
     MIN_CHAR_INPUT_LIMIT_DMT,
     EMPTY_VAL,
-    AGGREGATOR,
     SOURCENODEID
 } from "@core/constants";
 
@@ -303,6 +302,13 @@ function GatorDataModel(props) {
         );
     };
 
+    const getBoundedGatorValues = (cellData) => {
+        if(boundedValue(gatorDataValues[cellData]) === EMPTY_VAL){
+            return classes.fontItalicStyle;
+        }
+        return "";
+    }
+
     const parameters = gatorData.parameters;
     const getGatorTable = () => {
         return (
@@ -381,7 +387,7 @@ function GatorDataModel(props) {
                                                             <HvTypography
                                                                 variant="link"
                                                                 className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
-                                                            ${boundedValue(gatorDataValues[cellData]) === EMPTY_VAL ? classes.fontItalicStyle : boundedValue(gatorDataValues[cellData]) === EMPTY_VAL ? classes.fontAggItalicStyle : boundedValue(gatorDataValues[cellData]) === EMPTY_VAL ? classes.fontItalicStyle : ""}`}
+                                                                ${getBoundedGatorValues(cellData)}`}
                                                             >
                                                                 <HvOverflowTooltip
                                                                     open={false}

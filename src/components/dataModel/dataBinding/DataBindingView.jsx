@@ -872,7 +872,8 @@ const DataBindingView = (props) => {
 };
 
 DataBindingView.propTypes = {
-  taskLabel: PropTypes.string
+  taskLabel: PropTypes.string,
+  title: PropTypes.string
 };
 
 export default React.memo(DataBindingView);
