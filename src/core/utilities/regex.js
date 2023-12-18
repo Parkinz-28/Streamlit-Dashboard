@@ -1,4 +1,4 @@
-export const NumberRegex = new RegExp(/[1-9][0-9]*/); // NOSONAR
+export const NumberRegex = new RegExp(/[1-9][0-9]*/); 
 export const specialCharacterRegex = new RegExp(
   /[(){}".,:;!?'`@#$%^&*+=|></-]/
 ); // NOSONAR
