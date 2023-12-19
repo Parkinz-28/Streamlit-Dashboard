@@ -24,6 +24,7 @@ import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDi
 import useGatorTaskControlPanel from "./useGatorTaskControlPanel";
 import GatorDataModel from "./gatorDataModel/GatorDataModel";
 import PropTypes from "prop-types";
+import { taskNodeTypes } from "@core/enums";
 
 function GatorTaskControlPanelView(props) {
   const {
@@ -268,7 +269,7 @@ function GatorTaskControlPanelView(props) {
               >
                 {props?.node?.data?.label}
               </HvTypography>
-              <HvTag className={classes.tagHeight} label={"Study Aggregation"} />
+              <HvTag className={classes.tagHeight} label={props.node?.type === taskNodeTypes.integrator ? "Study Integration" : "Study Aggregation"} />
               <HvButton
                 category="semantic"
                 icon

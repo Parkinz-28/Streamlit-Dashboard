@@ -187,23 +187,28 @@ const WSCanvas = (props) => {
                         isProjectArchived={propsisProjectArchived || isPublished}
                         openControlPanelClick={openControlPanelClick} />
                 );
-            case expandDescription?.trim()?.startsWith("from"):
+            case selectedNode?.type === taskNodeTypes.integrator:
                 return (
-                    <WorkspaceIntegratorDrawer
-                        openIntregtorDrawer={openIntregtorDrawer}
-                        setOpenIntregtorDrawer={setOpenIntregtorDrawer}
-                        selectedInegratorBtnData={selectedInegratorBtnData}
-                        workspaceId={currentWorkspace?.workspaceId}
-                        creteDynamicAggIntNodes={creteDynamicAggIntNodes}
-                        nodes={nodes}
-                        dataBindingNodes={dataBindingNodes}
-                        handleSaveClick={handleSaveClick}
-                        isProjectArchived={propsisProjectArchived}
-                        setSearchParams={setSearchParams}
-                        searchParams={searchParams}
-                        isPublished={isPublished}
+                    <GatorTaskControlPanelView
+                        isDirty={isDirty && !outdatedPopup}
+                        setIsDirty={() => { }}
+                        handleConfirmationModal={handleConfirmationModal}
+                        node={selectedNode}
                         setPanel={setPanel}
-                    />
+                        unSelectNode={() => unSelectAllNodes()}
+                        workspaceId={currentWorkspace?.workspaceId}
+                        taskInstanceId={selectedNode?.data?.aggregator_instance_id}
+                        taskId={selectedNode?.data?.taskId}
+                        handleSaveClick={handleSaveClick}
+                        saveButton={propssaveButton}
+                        getTaskNodeStatus={taskNodeStatus}
+                        searchParams={searchParams}
+                        setSearchParams={setSearchParams}
+                        nodes={reactFlowInstance?.getNodes()}
+                        reactFlowInstance={reactFlowInstance}
+                        dataBindingNodes={dataBindingNodes}
+                        isProjectArchived={propsisProjectArchived || isPublished}
+                        openControlPanelClick={openControlPanelClick} />
                 );
             case expandDescription !== null:
                 return (
