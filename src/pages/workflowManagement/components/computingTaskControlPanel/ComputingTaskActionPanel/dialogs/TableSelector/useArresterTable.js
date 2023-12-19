@@ -120,7 +120,7 @@ const useArresterTable = (props) => {
   };
 
   const checkAllErrors = () => {
-    Object.entries(arrestInputJSON).map((paramObj) => {
+    Object.entries(arrestInputJSON).forEach((paramObj) => {
       const [key, parameter] = paramObj;
       let errors = [];
       if (typeof parameter === OBJECT) {

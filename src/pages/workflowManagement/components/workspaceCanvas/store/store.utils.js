@@ -398,18 +398,18 @@ const isEligibleVectorProperty = (props, selectedNode) => {
 export const updateVectorSizeValidationError = (InputGroups, selectedNode) => {
     Object.entries(InputGroups)
         .filter(([_, groupItem]) => groupItem.type === modelKeys.Group)
-        .map(([_, groupItem]) => {
+        .forEach(([_, groupItem]) => {
             return Object.entries(groupItem)
                 .filter(([_, paramItem]) =>
                     paramItem.type === modelKeys.Parameter)
-                .map(([_, paramItem]) => {
+                .forEach(([_, paramItem]) => {
                     return Object.entries(paramItem)
                         .filter(([_, propItem]) =>
                             propItem.type === modelKeys.Property
                             && propItem.ui_type === modelKeys.TextBox
                             && propItem.isEnabled
                             && isEligibleVectorProperty(propItem, selectedNode))
-                        .map((prop) => {
+                        .forEach((prop) => {
                             if (paramItem.hasOwnProperty(modelKeys.Errors))
                                 paramItem[modelKeys.Errors] = [...paramItem[modelKeys.Errors], ERRORS_MESSAGES['DimensionMismatch']]
                             else

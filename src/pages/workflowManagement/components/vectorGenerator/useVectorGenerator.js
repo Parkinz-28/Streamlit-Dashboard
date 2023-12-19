@@ -74,10 +74,10 @@ const useVectorGenerator = (props) => {
         dispatch(setControlPanelStatus(true));
     }
 
-    const removeTempDeletedBindings = () => {
+    const removeTempDeletedBindings = (tempBinding) => {
         let updatedInputMetaData = props?.inputMetaData;
-        if (tempDeletebindings.length > 0) {
-            tempDeletebindings.forEach((parameterValue) => {
+        if (tempBinding.length > 0) {
+            tempBinding.forEach((parameterValue) => {
                 updatedInputMetaData = deleteAlias(parameterValue, updatedInputMetaData);
             })
             props.setInputMetaData({ ...updatedInputMetaData });

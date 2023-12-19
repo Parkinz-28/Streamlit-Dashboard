@@ -16,7 +16,7 @@ subscription GetIntegratorData($sourcestudyid:Int!,$targetworkspaceid:Int! ) {
    }`;
 
  export const UPDATE_TIME_SUBSCRIPTION = gql`subscription GetWorkspaceLastUpdatedAt($workspace_id: Int!) {
-  workspace: workspace_data(where: {workspace_id: {_eq: $workspace_id}}) {
+  workspace: all_workspace_data(where: {workspace_id: {_eq: $workspace_id}}) {
     updated_at
     updated_by
     updated_by_user{
