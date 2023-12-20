@@ -84,7 +84,7 @@ export const orderSelectedObject = (object) => {
   if(typeof object === 'object'){
   let temp_obj = {};
     let sortKeys = Object.keys(object);
-    sortKeys.sort();
+    sortKeys.sort((a,b) => a.localeCompare(b));
     for (let key of sortKeys) {
       temp_obj[key] = object[key];
     }

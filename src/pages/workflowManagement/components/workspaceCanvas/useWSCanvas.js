@@ -484,7 +484,7 @@ const useWSCanvas = (props) => {
 
     // function to check for dirty and display popup when user tries to refresh page
     const handleLeavePage = (e) => {
-        var confirmationMessage = t("WorkspaceDirtyWarningMsg");
+        let confirmationMessage = t("WorkspaceDirtyWarningMsg");
         e.returnValue = confirmationMessage;
         return confirmationMessage;
     };
@@ -1173,7 +1173,7 @@ const useWSCanvas = (props) => {
         let maxValOfAllNodes = Math.max.apply(Math, allNodesLabelNumber); // getting max value for the all node types
 
 
-        nodes.map((nodeData) => {
+        nodes.forEach((nodeData) => {
             //here i am comparing if the new label is not already present in the canvas and check if there task name are same
             if (nodeData.data.label === data?.task_name) {
                 counter = maxValOfAllNodes === -Infinity ? 1 : maxValOfAllNodes + 1;
@@ -1185,7 +1185,7 @@ const useWSCanvas = (props) => {
             }
         });
 
-        nodes.map((nodeData) => {
+        nodes.forEach((nodeData) => {
             //here i am comparing if the new label is not already present in the canvas and check if there task name are not same
             // this condition is because if someone try to change the label of AC cable tp MCT or any other node label, label can be same but task name will be different so it will take the
             //max value for all nodes and +1 if already exists
@@ -1442,7 +1442,7 @@ const useWSCanvas = (props) => {
         let newNodeLabel = `${labelWithNoNumber.trim()}${" "}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1
             }`;
 
-        nodes.map((nodeData) => {
+        nodes.forEach((nodeData) => {
             if (nodeData.data.label === newNodeLabel) {
                 newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOfAllNodes + 1
                     }`;
@@ -1695,7 +1695,7 @@ const useWSCanvas = (props) => {
             if(!outdatedPopup){
                 setWorkSpaceState(false);
             }
-            var val = e.target.value.length;
+            let val = e.target.value.length;
             if (val < MAX_TEXT_LIMIT) {
                 setNodeText(e.target.value.trim());
             }

@@ -296,7 +296,7 @@ const useCreateNewProject = (props) => {
       : null,
   };
 
-  stations.map((element, index) => {
+  stations.forEach((element, index) => {
     schemaDetails["stationName" + index] = yup
       .string()
       .required(t("StationNameReqMessage"))

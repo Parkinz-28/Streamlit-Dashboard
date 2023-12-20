@@ -2,7 +2,7 @@ import { useTheme } from "@mui/styles";
 
 const ProjectNavigation = (props) => {
   const theme = useTheme();
-  var color = props.isWorkspacePage
+  let color = props.isWorkspacePage
     ? theme.hv.palette.accent.acce1
     : theme.hv.palette.accent.acce2;
   return (

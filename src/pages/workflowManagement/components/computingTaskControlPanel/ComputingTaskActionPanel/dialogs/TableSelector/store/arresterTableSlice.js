@@ -69,7 +69,7 @@ export const arresterTableSlice = createSlice({
     },
     updateCurrentSharingParams: (state, action) => {
       const { key, itemKey, inputvalue } = action.payload;
-      state.currentSharingParam.map((e) => {
+      state.currentSharingParam.forEach((e) => {
         if (e.groupKey === key) {
           e[itemKey].value = inputvalue;
         }

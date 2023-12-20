@@ -1,21 +1,28 @@
 import { useEffect, useState } from "react";
-import { useLazyQuery } from "@apollo/client";
+import { useLazyQuery, useMutation } from "@apollo/client";
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
 
+import { DISCARD_DRAFT_CHANGES } from "@core/services/dataService/workSpace/mutations";
 import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { taskExecutionStatus } from "@core/enums";
 import { DEFAULTVECTORTABNAME } from "@core/constants";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useTSETaskControlPanel = (props) => {
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [displayPanel, setDisplayPanel] = useState(false);
   const [panelToggle, setPanelToggle] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const [open, setOpen] = useState(false);
   const [getTaskDetails, { loading: loadingInOut }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
+  const [discardDraftChanges] = useMutation(DISCARD_DRAFT_CHANGES);
   const [isLoading, setIsLoading] = useState(false);
+  const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
+  const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
@@ -34,7 +41,13 @@ const useTSETaskControlPanel = (props) => {
       setDisplayPanel(false);
     }
   }, [props]);
- 
+
+  useEffect(() => {
+    if (props?.getTaskNodeStatus && props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
+      setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
+    }
+  }, [props.getTaskNodeStatus]);
+
   /**
    * Get Task Details for initial and well when status is success
    * 
@@ -63,6 +76,11 @@ const useTSETaskControlPanel = (props) => {
     });
   }
  
+  const handleApiResponse = (res) => {
+    handlePanelResponseData(res, null);
+    setIsLoading(false);
+  }
+
   const handlePanelResponseData = (res, input) => {
     props.setIsDirty(false);
     let responseData = null;
@@ -110,6 +128,7 @@ const useTSETaskControlPanel = (props) => {
       responseData?.current_status !== taskExecutionStatus.Failed) {
       dispatch(updateSelectedNodeInputDetails({...input}));
     }
+    setExecutionStatus(responseData?.current_status);
   }
 
   /**
@@ -155,6 +174,50 @@ const useTSETaskControlPanel = (props) => {
     }
   }
 
+  const handleDraftBtnClick = () => {
+    setOpenConfirmationDialog(true);
+  }
+
+  const handleDiscardDraft = () => {
+    dispatch(setonClickDiscardButton(true));
+    //discard all edges of the target node
+    setTimeout(() => {
+      setIsLoading(true);
+      discardDraftChanges({
+        variables: {
+          "workspace_id": workSpaceSliceInfo?.workSpaceId,
+          "task_instance_id": props.taskInstanceId,
+          "client_updated_at": props.updatedAt
+        }
+      }).then((res) => {
+        if(res?.data?.get_task_instance_data[0]?.is_outdated){
+          displayErrorSnackBar(t("failedDiscardDraftMessage"));
+        }else{
+          workSpaceSliceInfo.discardDraftFunction()
+          const aliasesData = res?.data?.get_task_instance_data[0]?.in_metadata?.aliases;
+          let allAliasesData = Object.values(aliasesData || {});
+          let allSourceNodeIdArray = []
+          let allNodes = props.reactFlowInstance.getNodes()
+          let foundNodes = []
+          props.setUpdatedAt(res?.data?.get_task_instance_data[0]?.updated_at);
+          handlePanelResponseData(res, null);
+          allAliasesData?.map((data) => (
+            allSourceNodeIdArray?.push(data.sourceNodeId)
+          ))
+          foundNodes = allNodes?.filter(data => allSourceNodeIdArray.includes(data.id));
+          if(foundNodes.length!==0)
+            workSpaceSliceInfo.createEdgesFunction(foundNodes)
+          dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
+          setIsLoading(false);
+          dispatch(setonClickDiscardButton(false));
+          displaySuccessSnackBar(t("DiscardDraftMsg"));
+          dispatch(setWorkSpaceStatus(false));
+      }
+      })
+      props.setIsDirty(false);
+    }, 1000)
+  }
+
   return {
     anchorEl,
     open,
@@ -166,6 +229,12 @@ const useTSETaskControlPanel = (props) => {
     handleClickInfoLeave,
     loadingInOut,
     isLoading,
+    handleApiResponse,
+    executionStatus,
+    handleDraftBtnClick,
+    setOpenConfirmationDialog,
+    openConfirmationDialog,
+    handleDiscardDraft
   };
 };
 
