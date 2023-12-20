@@ -504,3 +504,5 @@ export const DELETE_DEP_NODE = "deleteDependentNodeTitle";
 export const DELETE_NODE="DeleteNodeTitle";
 export const ARRESTERTYPE = "ArresterType";
 export const GETEXPORTGATORTABLE_END_POINT = "/ExportGatorTableToExcel/ExportGatorTableToExcel";
+export const PROJECT_ADMIN="Administrator";
+export const ENGINEER = "Engineer";
