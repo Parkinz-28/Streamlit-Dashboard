@@ -20,7 +20,6 @@ import {
     AMPERSAND,
     MIN_CHAR_INPUT_LIMIT_DMT,
     EMPTY_VAL,
-    AGGREGATOR,
     SOURCENODEID
 } from "@core/constants";
 
@@ -197,24 +196,22 @@ function GatorDataModel(props) {
         },
         bindingStyle: {
             textDecoration: "none",
-            paddingRight: "17px",
-            paddingTop: "1px",
             fontSize: "small",
-            width: "150px",
+            width: "175px",
             textAlign: "right",
             display: "flex",
+            paddingTop: "1px",
             justifyContent: "right",
             color: theme.hv.palette.accent.acce1,
             background: theme.hv.palette.semantic.sema7,
         },
         bindingStyleWhenPublish: {
             textDecoration: "none",
-            paddingRight: "9px",
-            paddingTop: "1px",
             fontSize: "small",
             textAlign: "right",
-            width: 150,
+            width: "175px",
             display: "flex",
+            paddingTop: "1px",
             justifyContent: "right",
             color: theme.hv.palette.accent.acce1,
             background: theme.hv.palette.semantic.sema8,
@@ -305,6 +302,13 @@ function GatorDataModel(props) {
         );
     };
 
+    const getBoundedGatorValues = (cellData) => {
+        if(boundedValue(gatorDataValues[cellData]) === EMPTY_VAL){
+            return classes.fontItalicStyle;
+        }
+        return "";
+    }
+
     const parameters = gatorData.parameters;
     const getGatorTable = () => {
         return (
@@ -383,7 +387,7 @@ function GatorDataModel(props) {
                                                             <HvTypography
                                                                 variant="link"
                                                                 className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
-                                                            ${boundedValue(gatorDataValues[cellData]) === EMPTY_VAL ? classes.fontItalicStyle : boundedValue(gatorDataValues[cellData]) === EMPTY_VAL && selectedTaskNodeDetails?.type === AGGREGATOR[0] ? classes.fontAggItalicStyle : boundedValue(gatorDataValues[cellData]) === EMPTY_VAL ? classes.fontItalicStyle : ""}`}
+                                                                ${getBoundedGatorValues(cellData)}`}
                                                             >
                                                                 <HvOverflowTooltip
                                                                     open={false}

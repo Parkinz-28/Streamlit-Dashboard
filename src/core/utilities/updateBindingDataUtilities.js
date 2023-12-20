@@ -8,7 +8,7 @@ const compareAndMeregeObjects = (obj1, obj2, isUpdateDropdown, keyObj) => {
       obj1[keyObj] = obj2;
     }
   }else{
-  for (var key in obj2) {
+  for (let key in obj2) {
     if (obj2.hasOwnProperty(key)) {
       if (!obj1.hasOwnProperty(key) || obj1[key] !== obj2[key]) {
         obj1[key] = obj2[key];

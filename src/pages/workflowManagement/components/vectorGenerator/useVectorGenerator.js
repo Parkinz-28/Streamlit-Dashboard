@@ -45,7 +45,7 @@ const useVectorGenerator = (props) => {
     
     // function to check for dirty and display popup when user tries to refresh page
     const handleLeavePage = (e) => {
-        var confirmationMessage = t("WorkspaceDirtyWarningMsg");
+        let confirmationMessage = t("WorkspaceDirtyWarningMsg");
         e.returnValue = confirmationMessage;
         return confirmationMessage;
     }
@@ -74,10 +74,10 @@ const useVectorGenerator = (props) => {
         dispatch(setControlPanelStatus(true));
     }
 
-    const removeTempDeletedBindings = () => {
+    const removeTempDeletedBindings = (tempBinding) => {
         let updatedInputMetaData = props?.inputMetaData;
-        if (tempDeletebindings.length > 0) {
-            tempDeletebindings.forEach((parameterValue) => {
+        if (tempBinding.length > 0) {
+            tempBinding.forEach((parameterValue) => {
                 updatedInputMetaData = deleteAlias(parameterValue, updatedInputMetaData);
             })
             props.setInputMetaData({ ...updatedInputMetaData });

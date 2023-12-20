@@ -35,7 +35,8 @@ function TSEDataModel() {
     };
 
     const allSubGroups = Object.values(JSON.parse(JSON.stringify(parentObject)))
-      .filter((item) => item.type === modelKeys.Group);
+      .filter((item) => item.type === modelKeys.Group)
+      .sort(([__,aitem], [_,bitem]) => aitem.order - bitem.order);
     const nextOrder = allSubGroups.reduce((max, obj) => Math.max(max, obj.order), 0) + 1;
 
         const [firstGroupKey, firstGroupValue] = Object.entries(JSON.parse(JSON.stringify(parentObject)))
@@ -59,7 +60,7 @@ function TSEDataModel() {
   const displayParametersByGroup = (parentKeyPath, groupDetails, groupKey, groupPaddingLeft) => {
     const parameters = Object.entries(groupDetails)
       .filter(([_, item]) => item.type === modelKeys.Parameter)
-      .sort((aitem, bitem) => aitem.order - bitem.order);
+      .sort(([__,aitem], [_,bitem]) => aitem.order - bitem.order);
 
     return parameters?.map(([parameterKey, parameter]) => {
       return (
@@ -79,8 +80,8 @@ function TSEDataModel() {
     if (parentObject) {
       const groups = Object.entries(JSON.parse(JSON.stringify(parentObject)))
         .filter(([_, item]) => item.type === modelKeys.Group);
-      return groups
-        .sort((aitem, bitem) => aitem.order - bitem.order)
+        return groups
+        .sort(([__,aitem], [_,bitem]) => aitem.order - bitem.order)
         .map(([groupKey, group]) => {
           const keyPath = parentKeyPath.length ? parentKeyPath + '.' + groupKey : groupKey;
           const canAddGroup = group?.actions && group.actions.add;

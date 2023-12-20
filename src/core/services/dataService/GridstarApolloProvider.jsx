@@ -25,7 +25,7 @@ import { getToken } from "@core/services/authService/authService";
 
 const GridstarApolloProvider = ({ instance, showError }) => {
   const authLink = setContext(async (_, { headers }) => {
-    var response = await instance.acquireTokenSilent({
+    let response = await instance.acquireTokenSilent({
       ...hasuraApiRequest,
       account: instance.getActiveAccount(),
     });

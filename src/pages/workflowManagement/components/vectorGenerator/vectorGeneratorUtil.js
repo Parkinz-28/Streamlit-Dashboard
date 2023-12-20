@@ -70,10 +70,10 @@ export const getParametsList = (modelData) => {
 }
 
 function cartesian(...args) {
-  var r = [], max = args.length - 1;
+  let r = [], max = args.length - 1;
   function helper(arr, i) {
-    for (var j = 0, l = args[i]?.length; j < l; j++) {
-      var a = arr.slice(0); // clone arr
+    for (let j = 0, l = args[i]?.length; j < l; j++) {
+      let a = arr.slice(0); // clone arr
       a.push(args[i][j]);
       if (i === max)
         r.push(a);
@@ -88,9 +88,9 @@ function cartesian(...args) {
 export const getParameterVectorValues = (parameterInputs) => {
   const input = cartesian(...parameterInputs);
   let outputArray = []
-  for (var i = 0; i < input[0]?.length; i++) {
+  for (let i = 0; i < input[0]?.length; i++) {
     let parameterVector = "";
-    for (var j = 0; j < input?.length; j++) {
+    for (let j = 0; j < input?.length; j++) {
       parameterVector += ',' + input[j][i];
     }
     outputArray.push(parameterVector.substring(1));

@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import useTSEControlPanel from "./useTSEControlPanel";
 import { ICONS } from "@assets/icons/icons";
@@ -16,6 +17,8 @@ import {
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 import useStyles from "./styles";
+import SaveDraftView from "../computingTaskControlPanel/ComputingTaskActionPanel/SaveDraft/SaveDraftView";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
 import {
   EXPAND,
@@ -35,6 +38,12 @@ function TSETaskControlPanelView(props) {
     handleClickInfoLeave,
     loadingInOut,
     isLoading,
+    handleApiResponse,
+    executionStatus,
+    handleDraftBtnClick,
+    setOpenConfirmationDialog,
+    openConfirmationDialog,
+    handleDiscardDraft
   } = useTSEControlPanel(props);
  
   const classes = useStyles();
@@ -110,9 +119,42 @@ function TSETaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.calculateAlign}>
-               
-              {!props.isProjectArchived && !loadingInOut && (
-                <span></span> 
+            {!props?.isProjectArchived &&
+                !loadingInOut &&
+                executionStatus === t("Draft") && (
+                  <HvButton
+                    id= {"discard-draft-btn"}
+                    className={classes.discardBtn}
+                    category="semantic"
+                    onClick={() => {
+                      handleDraftBtnClick();
+                    }}
+                  >
+                    <Close iconSize="XS" />
+                    <HvTypography  id= {"discard-draft-btn-text"} variant= { "highlightText" }className="">
+                      {t("DiscardDraft")}
+                    </HvTypography>
+                  </HvButton>
+                )}
+                {openConfirmationDialog && (
+                <ConfirmationDialogView
+                  onConfirmation={handleDiscardDraft}
+                  confirmationMsg={openConfirmationDialog}
+                  setConfirmationMsg={setOpenConfirmationDialog}
+                  messageId={t("DiscardDraftWarningMsg")}
+                />
+              )}
+            {!props?.isProjectArchived && !loadingInOut && (
+                <SaveDraftView
+                handleSaveClick={props?.handleSaveClick}
+                saveButtonStatus={props?.saveButton}
+                isDirty={props?.isDirty }
+                setIsDirty={props?.setIsDirty}
+                handleSaveDraftResponse={handleApiResponse}
+
+                updatedAt = {props?.updatedAt}
+                setUpdatedAt={props?.setUpdatedAt}
+                ></SaveDraftView>
               )}
               <HvButton onClick={() => handleExpandPanel(!panelToggle)} id="toggle" icon aria-label="Expand/Collapse">
                 <img
@@ -163,4 +205,19 @@ function TSETaskControlPanelView(props) {
   );
 }
 
+TSETaskControlPanelView.propTypes = {
+  isProjectArchived: PropTypes.bool,
+  handleSaveClick: PropTypes.func,
+  saveButton: PropTypes.bool,
+  isDirty: PropTypes.bool,
+  setIsDirty: PropTypes.func,
+  updatedAt: PropTypes.string,
+  setUpdatedAt: PropTypes.func 
+};
+TSETaskControlPanelView.defaultProps = {
+  isProjectArchived: false,
+  saveButton: false,
+  isDirty: false,
+  updatedAt: "",
+};
 export default React.memo(TSETaskControlPanelView);

@@ -151,8 +151,15 @@ const WSCanvas = (props) => {
         switch (true) {
             case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
             return (<TSEControlPanelView
+                    handleSaveClick={handleSaveClick}
+                    updatedAt = {updatedAt}
+                    setUpdatedAt={setUpdatedAt}
+                    saveButton={propssaveButton}
                     isDirty={isDirty && !outdatedPopup}
                     setIsDirty={() => { }}
+                    getTaskNodeStatus={taskNodeStatus}
+                    reactFlowInstance={reactFlowInstance}
+                    
                     handleConfirmationModal={handleConfirmationModal}
                     node={selectedNode}
                     setPanel={setPanel}
@@ -185,7 +192,8 @@ const WSCanvas = (props) => {
                         reactFlowInstance={reactFlowInstance}
                         dataBindingNodes={dataBindingNodes}
                         isProjectArchived={propsisProjectArchived || isPublished}
-                        openControlPanelClick={openControlPanelClick} />
+                        openControlPanelClick={openControlPanelClick} 
+                        tableId ={selectedNode?.data?.tableId} />
                 );
             case selectedNode?.type === taskNodeTypes.integrator:
                 return (
