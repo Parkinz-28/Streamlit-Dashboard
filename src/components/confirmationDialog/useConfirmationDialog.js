@@ -1,8 +1,5 @@
-import { useMutation } from '@apollo/client';
 import { setHomeButtonClicked, setWorkSpaceStatus, setControlPanelStatus } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { useSelector, useDispatch } from "react-redux";
-import { DELETE_NODE } from "@core/services/dataService/workSpace/mutations";
-import { useTranslation } from "react-i18next";
 import { ON_CANCEL_CONFIMATION_MESSAGE } from '@core/constants';
 
 const useConfirmationDialog = (props) => {
