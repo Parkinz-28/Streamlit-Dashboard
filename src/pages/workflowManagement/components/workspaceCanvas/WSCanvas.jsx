@@ -216,7 +216,8 @@ const WSCanvas = (props) => {
                         reactFlowInstance={reactFlowInstance}
                         dataBindingNodes={dataBindingNodes}
                         isProjectArchived={propsisProjectArchived || isPublished}
-                        openControlPanelClick={openControlPanelClick} />
+                        openControlPanelClick={openControlPanelClick} 
+                        tableId ={selectedNode?.data?.tableId}  />
                 );
             case expandDescription !== null:
                 return (
