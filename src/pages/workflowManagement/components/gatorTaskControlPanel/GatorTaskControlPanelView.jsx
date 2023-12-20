@@ -52,7 +52,8 @@ function GatorTaskControlPanelView(props) {
     isPublished,
     openFormulaDialog,
     handleFormulasButtonClick,
-    setOpenFormulaDialog
+    setOpenFormulaDialog,
+    InputMetadata
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -351,6 +352,7 @@ function GatorTaskControlPanelView(props) {
                 <FormulasWindow
                   formulaWindowDisplay={openFormulaDialog}
                   updateFormulaWindowDisplay={setOpenFormulaDialog}
+                  metaData={InputMetadata}
                 ></FormulasWindow>
               )}
               {!isLoading &&

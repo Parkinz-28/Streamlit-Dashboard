@@ -125,7 +125,16 @@ const useGatorTaskControlPanel = (props) => {
     saveAggregatorData({
       variables: {
         workspaceid: props.workspaceId,
-        aggregatorinstancemetadata: InputMetadata,
+        aggregatorinstancemetadata: {
+          aliases : {},
+          formulas: {
+            variables: [
+              {variableName: "Test1", variableValue: 123, isBinding: false, errors: ""},
+              {variableName: "Test1", variableValue: 123, isBinding: true, errors: ""}
+            ],
+            parameters: []
+          }
+        },
         aggregatorinstanceid: props.taskInstanceId,
         aggregatorinstancedata: gatorDataValues
       }
@@ -176,7 +185,8 @@ const useGatorTaskControlPanel = (props) => {
     isPublished,
     handleFormulasButtonClick,
     openFormulaDialog,
-    setOpenFormulaDialog
+    setOpenFormulaDialog,
+    InputMetadata
   };
 };
 

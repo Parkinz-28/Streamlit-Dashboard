@@ -1,18 +1,34 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const useFormulasWindow = (props) => {
 
   const [variablesList, setVariablesList] = useState([]);
   const [expressionList, setExpressionList] = useState([]);
+  const [aliasesList, setAliasesList] = useState([]);
   const [isFormulaWindowDirty, setIsFormulaWindowDirty] = useState(false);
   
-  const cancelClickHandler = () => {
-    // if (formulaDirtyPopup) {
-    //   setOpenCloseConfirmationDialog(true);
-    // } else {
-    //   closeFormulaDialog();
-    // }
+  useEffect(() => {
+    if(props.metaData?.aliases?.length){
+      setAliasesList([...props.metaData?.aliases])
+    }
+    if(props.metaData?.formulas?.variables?.length){
+      setVariablesList([...props.metaData?.formulas?.variables]);
+    }
+    if(props.metaData?.formulas?.parameters?.length){
+      setVariablesList([...props.metaData?.formulas?.expressions]);
+    }
+  }, [])
+
+  const closeFormulaDialog = () => {
     props.updateFormulaWindowDisplay(false);
+  }
+
+  const cancelClickHandler = () => {
+    if (isFormulaWindowDirty) {
+      // setOpenCloseConfirmationDialog(true);
+    } else {
+      closeFormulaDialog();
+    }
   };
 
   const addVariableClickHandler = () => {
