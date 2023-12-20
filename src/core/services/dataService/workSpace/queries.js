@@ -225,8 +225,8 @@ export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $p
 }`
 
 export const GET_AGGREGATOR_DATA = gql`
-query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int!) {
-  get_aggregator_table_instance_data(args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid}) {
+query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int!, $aggregatortableid: Int!) {
+  get_aggregator_table_instance_data(args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid}) {
     aggregator_table_id
     aggregator_data_model
     publish_ts

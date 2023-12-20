@@ -100,7 +100,7 @@ const useArresterTable = (props) => {
   const [energyFactor, setEnergyFactor] = useState("");
   let errorParamKey = [];
   const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID;
-  var parameters = processObjectToArray(arrestInputJSON);
+  let parameters = processObjectToArray(arrestInputJSON);
   const isSymmetrical = selectedTaskNodeDetails?.data?.taskName?.toString().includes(SYMMETRICAL);
   const isAsymmetrical = selectedTaskNodeDetails?.data?.taskName?.toString().includes(ASYMMETRICAL);
   const isEArrester = selectedTaskNodeDetails?.data?.taskName?.toString().startsWith('E');
