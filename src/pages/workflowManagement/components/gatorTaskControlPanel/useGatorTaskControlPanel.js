@@ -63,7 +63,8 @@ const useGatorTaskControlPanel = (props) => {
       {
         variables: {
           workspaceid: props.workspaceId,
-          aggregatorinstanceid: props.taskInstanceId
+          aggregatorinstanceid: props.taskInstanceId,
+          aggregatortableid: props.tableId
         },
       },
       {

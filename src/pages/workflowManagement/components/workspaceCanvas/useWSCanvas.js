@@ -484,7 +484,7 @@ const useWSCanvas = (props) => {
 
     // function to check for dirty and display popup when user tries to refresh page
     const handleLeavePage = (e) => {
-        var confirmationMessage = t("WorkspaceDirtyWarningMsg");
+        let confirmationMessage = t("WorkspaceDirtyWarningMsg");
         e.returnValue = confirmationMessage;
         return confirmationMessage;
     };
@@ -1695,7 +1695,7 @@ const useWSCanvas = (props) => {
             if(!outdatedPopup){
                 setWorkSpaceState(false);
             }
-            var val = e.target.value.length;
+            let val = e.target.value.length;
             if (val < MAX_TEXT_LIMIT) {
                 setNodeText(e.target.value.trim());
             }

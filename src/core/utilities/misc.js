@@ -48,7 +48,7 @@ export const convertVectorToArray = (value) => {
 }
 
 export const convertArrayToVector = (value) => {
-  var str;
+  let str;
   if (Array.isArray(value[0])) {
     str = value.map(innerArr => innerArr.map(item => item === null ? EMPTY_VAL : item).join(',')).join(';');
   } else {
@@ -58,7 +58,7 @@ export const convertArrayToVector = (value) => {
 }
 
 export const displayArrayToVector = (value) => {
-  var str = '';
+  let str = '';
   if (typeof value === 'string' || typeof value === 'number') {
     str = value
   }
