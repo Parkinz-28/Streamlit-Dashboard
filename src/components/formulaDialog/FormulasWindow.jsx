@@ -1,0 +1,289 @@
+import React from "react";
+import {
+  HvButton,
+  HvDialog,
+  HvDialogActions,
+  HvDialogContent,
+  HvDialogTitle,
+  HvGrid,
+} from "@hitachivantara/uikit-react-core";
+import { makeStyles, useTheme } from "@mui/styles";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { useTranslation } from "react-i18next";
+import { ICONS } from "@assets/icons/icons";
+import useFormulasWindow from "./useFormulasWindow";
+import FormulaVariable from "./components/FormulaVariable";
+import FormulaExpression from "./components/FormulaExpression";
+import { Add } from "@hitachivantara/uikit-react-icons";
+
+function FormulasWindow(props) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const appStyles = defaultAppStyles();
+  const useStyles = makeStyles((theme) => ({
+    dialogStyle: {
+      "& .HvDialog-paper": {
+        width: 1000,
+        maxHeight: "100%",
+        minWidth: "60%",
+      },
+      "& .HvDialog-closeButton": {
+        minWidth: "auto",
+      },
+    },
+    titleStyle: {
+      height: 64,
+      borderBottom: `2px solid ${theme.hv.palette.accent.acce9}`,
+    },
+    contentStyle: {
+      minHeight: 272,
+      // marginBottom: 5,
+    },
+    actionStyle: {
+      height: 64,
+      "& .HvDialogActions-root": {
+        borderTop: "none",
+      },
+    },
+    variableExpressionSplliter: {
+      borderRight: `2px solid ${theme.hv.palette.accent.acce9}`,
+    },
+    expressionInputStyles: {
+      display: "flex",
+      alignItems: "center",
+      padding: "5px 0px",
+    },
+    btnDisplayNone: {
+      display: "none",
+    },
+    hasErrorStyle: {
+      height: "20px",
+      justifyContent: "flex-start",
+      "& .HvEmptyState-messageContainer": {
+        color: theme.hv.palette.accent.acce3,
+      },
+      "& .HvEmptyState-containerMessageOnly": {
+        paddingTop: 5,
+      },
+    },
+    hasExpressionErrorStyle: {
+      height: "calc(100-10)",
+      justifyContent: "flex-start",
+      "& .HvEmptyState-messageContainer": {
+        color: theme.hv.palette.accent.acce3,
+      },
+      "& .HvEmptyState-containerMessageOnly": {
+        paddingTop: 5,
+      },
+    },
+    bindingBtnStyle: {
+      textDecoration: "none",
+      height: 34,
+      display: "flex",
+      alignContent: "center",
+      justifyContent: "center",
+      flexWrap: "wrap",
+      fontSize: "small",
+      flex: "auto",
+      background: theme.hv.palette.semantic.sema7,
+    },
+    iconStyles: {
+      padding: "8px 0px 0px 3px",
+    },
+    expressionNameStyles: {
+      height: "34px",
+      textDecoration: "none",
+      fontSize: "12px",
+      textAlign: "left",
+      paddingTop: "8px",
+      paddingRight: "12px",
+      fontWeight: "normal",
+      color: theme.hv.palette.accent.acce1,
+    },
+    variableInputStyles: {
+      display: "flex",
+      padding: "5px 0px",
+    },
+    bindingIconStyles: {
+      display: "flex",
+      justifyContent: "center",
+      height: "34px",
+    },
+    bindingTextStyles: {
+      background: theme.hv.palette.semantic.sema7,
+      height: "34px",
+      textDecoration: "none",
+      fontSize: "small",
+      textAlign: "right",
+      paddingTop: "8px",
+      paddingRight: "12px",
+    },
+    bindingFontStyle: {
+      fontStyle: "italic",
+      paddingLeft: 20,
+      textAlign: "center",
+    },
+
+    expressionTextBoxStyles: {
+      height: "34px",
+      textDecoration: "none",
+      fontSize: "small",
+      textAlign: "center",
+      paddingTop: "8px",
+      paddingRight: "3px",
+      backgroundColor: theme.hv.palette.accent.acce7,
+    },
+    variableSectionStyles: {
+      height: "230px",
+      overflowX: "hidden",
+    },
+    actionBarStyles: {
+      display: "flex",
+      justifyContent: "flex-end",
+    },
+    buttonTextStyles: {
+      color: theme.hv.palette.accent.acce8,
+    },
+    variableInputBoxStyles: {
+      "& .HvBaseInput-inputRootFocused": {
+        boxShadow: "none",
+      },
+      "& .HvSuggestions-list": {
+        padding: "0px",
+        maxHeight: "200px",
+        overflow: "auto",
+      },
+      "& .HvBaseInput-input": {
+        textAlign: "left",
+      },
+      paddingRight: "5px",
+    },
+    variableValueBoxStyles: {
+      "& .HvBaseInput-inputRoot": {
+        borderLeft: "transparent",
+        borderTopLeftRadius: "0%",
+        borderBottomLeftRadius: "0%",
+      },
+      "& .HvBaseInput-inputRootFocused": {
+        boxShadow: "none",
+      },
+      "& .HvSuggestions-list": {
+        padding: "0px",
+        maxHeight: "200px",
+        overflow: "auto",
+      },
+      "& .HvBaseInput-input": {
+        textAlign: "right",
+      },
+    },
+    variableAndExpressionLabelStyles: {
+      fontSize: "16px",
+      fontWeight: "400px",
+    },
+    bindingButtonShadowStyles: {
+      boxShadow: "none",
+    },
+    buttonStyles: {
+      border: `1px solid ${theme.hv.palette.accent.acce6}`,
+      borderRadius: "2px",
+    },
+    loaderStyles: {
+      height: 300,
+      display: "flex",
+      justifyContent: "center",
+    },
+    suggestInput: {
+      "& .HvSuggestions-popper": {
+        position: "absolute !important",
+        left: "1px !important",
+      },
+      "& .HvSuggestions-list": {
+        maxHeight: "180px",
+        overflowY: "auto",
+        width: "97%",
+        padding: "5px",
+        marginTop: "5px",
+      },
+      "& li": {
+        padding: "0 10px 0 5px",
+      },
+    },
+    bindingButtonStyle: {
+      borderRadius: "2px",
+      borderBottomRightRadius: "0%",
+      borderTopRightRadius: "0%",
+      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+      borderRight: "transparent",
+      marginBottom: "-1px",
+    },
+  }));
+  const classes = useStyles();
+  const {
+    cancelClickHandler,
+    variablesList,
+    setVariablesList,
+    addVariableClickHandler,
+    expressionList,
+    setExpressionList,
+    addParameterClickHandler,
+    evaluateClickHandler,
+    insetValuesClickHandler
+  } = useFormulasWindow(props);
+
+  return (
+    <HvDialog
+      open={props.formulaWindowDisplay}
+      className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
+      onClose={cancelClickHandler}
+      disableBackdropClick
+      id="cross-btn-formula"
+    >
+      <HvDialogTitle
+        customIcon={<img alt="formulaIcon" src={ICONS.FORMULAICON} />}
+        className={classes.titleStyle}
+      >
+        {`${t("Formulas")}`}
+      </HvDialogTitle>
+      <HvDialogContent className={classes.contentStyle}>
+        <HvGrid container style={{ padding: 8 }}>
+          <HvGrid item xs={5}>
+            {variablesList.map((variable, index) => (
+              <FormulaVariable
+                key={index}
+                index={index}
+                variablesList={variablesList}
+                setVariablesList={setVariablesList}
+                variableDetails={variable}
+              />
+            ))}
+            <HvButton startIcon={<Add />} onClick={addVariableClickHandler}>
+              Add Variable
+            </HvButton>
+          </HvGrid>
+          <HvGrid item xs={7}>
+            {expressionList.map((expression, index) => (
+              <FormulaExpression
+                key={index}
+                index={index}
+                expressionList={expressionList}
+                setExpressionList={setExpressionList}
+                expressionDetails={expression}
+                isLastParameter={index + 1 === expressionList.length}
+              />
+            ))}
+            <HvButton startIcon={<Add />} onClick={addParameterClickHandler}>
+              Add Parameter
+            </HvButton>
+          </HvGrid>
+        </HvGrid>
+      </HvDialogContent>
+      <HvDialogActions className={classes.actionStyle}>
+        <HvButton onClick={cancelClickHandler}>Cancel</HvButton>
+        <HvButton onClick={evaluateClickHandler}>Evaluate</HvButton>
+        <HvButton onClick={insetValuesClickHandler}>Insert Values</HvButton>
+      </HvDialogActions>
+    </HvDialog>
+  );
+}
+
+export default React.memo(FormulasWindow);

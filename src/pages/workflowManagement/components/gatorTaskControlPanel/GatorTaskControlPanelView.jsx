@@ -24,6 +24,7 @@ import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDi
 import useGatorTaskControlPanel from "./useGatorTaskControlPanel";
 import GatorDataModel from "./gatorDataModel/GatorDataModel";
 import PropTypes from "prop-types";
+import FormulasWindow from "@components/formulaDialog/FormulasWindow";
 
 function GatorTaskControlPanelView(props) {
   const {
@@ -48,7 +49,10 @@ function GatorTaskControlPanelView(props) {
     editData,
     tabelStatus,
     aggregatorPanelStatus,
-    isPublished
+    isPublished,
+    openFormulaDialog,
+    handleFormulasButtonClick,
+    setOpenFormulaDialog
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -248,8 +252,10 @@ function GatorTaskControlPanelView(props) {
           className={panelToggle ? classes.expanded : ""}
         >
           <div
-            className={  isPublished ?  classes.publishBorder :
-              classes.executionStatusBorder
+            className={
+              isPublished
+                ? classes.publishBorder
+                : classes.executionStatusBorder
             }
           ></div>
           <HvContainer className={classes.panelHeader}>
@@ -268,7 +274,10 @@ function GatorTaskControlPanelView(props) {
               >
                 {props?.node?.data?.label}
               </HvTypography>
-              <HvTag className={classes.tagHeight} label={"Study Aggregation"} />
+              <HvTag
+                className={classes.tagHeight}
+                label={"Study Aggregation"}
+              />
               <HvButton
                 category="semantic"
                 icon
@@ -332,21 +341,49 @@ function GatorTaskControlPanelView(props) {
                     {t("ValidationError")}
                   </HvTypography>
                 </HvButton>
-              ) : ''}
-              {!isLoading && !isPublished && !props?.isProjectArchived &&(tabelStatus === aggregatorPanelStatus.Draft ?
+              ) : (
+                ""
+              )}
+              <HvButton onClick={handleFormulasButtonClick}>
+                Formula
+              </HvButton>
+              {openFormulaDialog && (
+                <FormulasWindow
+                  formulaWindowDisplay={openFormulaDialog}
+                  updateFormulaWindowDisplay={setOpenFormulaDialog}
+                ></FormulasWindow>
+              )}
+              {!isLoading &&
+                !isPublished &&
+                !props?.isProjectArchived &&
+                (tabelStatus === aggregatorPanelStatus.Draft ? (
+                  <HvButton
+                    id={t("Edit")}
+                    startIcon={<Edit color={"atmo1"} />}
+                    category={"secondary"}
+                    onClick={editData}
+                  >
+                    {t("Edit")}
+                  </HvButton>
+                ) : (
+                  <HvButton
+                    id={t("Done")}
+                    startIcon={<CompletedStep color={"atmo1"} />}
+                    onClick={saveData}
+                  >
+                    {t("Done")}
+                  </HvButton>
+                ))}
               <HvButton
-                id={t("Edit")}
-                startIcon={<Edit color={"atmo1"} />}
-                category={"secondary"}
-                onClick={editData}>{t("Edit")}
-              </HvButton> : 
+                category="semantic"
+                className={classes.splitter}
+              ></HvButton>
               <HvButton
-                id={t("Done")}
-                startIcon={<CompletedStep color={"atmo1"} />}
-                onClick={saveData}>{t("Done")}
-              </HvButton>)}
-              <HvButton category="semantic" className={classes.splitter}></HvButton>
-              <HvButton onClick={() => handleExpandPanel(!panelToggle)} id="toggle" icon aria-label="Expand/Collapse">
+                onClick={() => handleExpandPanel(!panelToggle)}
+                id="toggle"
+                icon
+                aria-label="Expand/Collapse"
+              >
                 <img
                   src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}
                   alt="toggle"
@@ -360,9 +397,7 @@ function GatorTaskControlPanelView(props) {
               >
                 <HvButton
                   id="close"
-                  onClick={
-                    handlePanelClose
-                  }
+                  onClick={handlePanelClose}
                   icon
                   aria-label="Actions"
                 >
@@ -371,9 +406,15 @@ function GatorTaskControlPanelView(props) {
               </HvTooltip>
             </div>
           </HvContainer>
-          {isLoading ?
-            <HvLoading className={classes.loader} /> :
-            <GatorDataModel isReadyOnly={isReadyOnly} tabelStatus={tabelStatus} isDisabled = {props?.isProjectArchived}/>}
+          {isLoading ? (
+            <HvLoading className={classes.loader} />
+          ) : (
+            <GatorDataModel
+              isReadyOnly={isReadyOnly}
+              tabelStatus={tabelStatus}
+              isDisabled={props?.isProjectArchived}
+            />
+          )}
         </HvPanel>
       )}
       {openSaveConfirmation && (

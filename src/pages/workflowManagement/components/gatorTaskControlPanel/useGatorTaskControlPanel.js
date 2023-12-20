@@ -12,6 +12,7 @@ import { aggregatorPanelStatus } from "@core/enums";
 const useGatorTaskControlPanel = (props) => {
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
+  const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
   const [getAggregatorData ] = useLazyQuery(
     GET_AGGREGATOR_DATA,
     { fetchPolicy: "no-cache" }
@@ -152,6 +153,10 @@ const useGatorTaskControlPanel = (props) => {
     setPanelToggle(event);
   }
 
+  const handleFormulasButtonClick = () => {
+    setOpenFormulaDialog(true)
+  }
+
   return {
     handlePanelClose,
     displayPanel,
@@ -168,7 +173,10 @@ const useGatorTaskControlPanel = (props) => {
     open,
     anchorEl,
     aggregatorPanelStatus,
-    isPublished
+    isPublished,
+    handleFormulasButtonClick,
+    openFormulaDialog,
+    setOpenFormulaDialog
   };
 };
 
