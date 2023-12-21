@@ -220,7 +220,7 @@ function FormulasWindow(props) {
     },
     evaluateButtonStyles: {
       border: `1px solid ${theme.hv.palette.accent.acce2}`,
-      color: theme.hv.palette.accent.acce2
+      color: theme.hv.palette.accent.acce2,
     },
   }));
   const classes = useStyles();
@@ -238,7 +238,7 @@ function FormulasWindow(props) {
     setDropDownOptions,
     showValidationIcons,
     resetIconDisplay,
-    resetParameterValues
+    resetParameterValues,
   } = useFormulasWindow(props);
 
   return (

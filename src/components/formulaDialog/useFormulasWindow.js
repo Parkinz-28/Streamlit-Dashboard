@@ -8,7 +8,7 @@ const useFormulasWindow = (props) => {
   const [aliasesList, setAliasesList] = useState([]);
   const [isFormulaWindowDirty, setIsFormulaWindowDirty] = useState(false);
   const [dropDownOptions, setDropDownOptions] = useState([]);
-  const [showValidationIcons, setShowValidationIcons] = useState(false)
+  const [showValidationIcons, setShowValidationIcons] = useState(false);
 
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
 
@@ -32,7 +32,7 @@ const useFormulasWindow = (props) => {
           label: `${columns?.sourceDisplayName}.${parameters?.sourceDisplayName}`,
           selected: false,
           searchValue: `${columns?.sourceDisplayName}.${parameters?.sourceDisplayName}`,
-          unit: parameters?.guiunit === "" ? null : parameters?.guiunit
+          unit: parameters?.guiunit === "" ? null : parameters?.guiunit,
         });
       });
     });
@@ -53,14 +53,15 @@ const useFormulasWindow = (props) => {
 
   const resetIconDisplay = () => {
     setShowValidationIcons(false);
-  }
+    setIsFormulaWindowDirty(true);
+  };
 
   const resetParameterValues = () => {
     const updatedList = expressionList.map((expression, index) => {
-      return { ...expression, expressionValue: null }
+      return { ...expression, expressionValue: null };
     });
     setExpressionList([...updatedList]);
-  }
+  };
 
   const addVariableClickHandler = () => {
     setVariablesList([
@@ -157,7 +158,7 @@ const useFormulasWindow = (props) => {
     setDropDownOptions,
     showValidationIcons,
     resetIconDisplay,
-    resetParameterValues
+    resetParameterValues,
   };
 };
 
