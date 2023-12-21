@@ -113,7 +113,8 @@ const FormulasDialog = (props) => {
     presentExpressionIndex,
     predefinedLiplSiplData,
     tempExpressions,
-    displayEdit
+    displayEdit,
+    isViewerRole
   } = useFormulasDialog(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -545,7 +546,7 @@ const FormulasDialog = (props) => {
   .filter(v=> v !== null && v !== undefined)
   .map((e, index) => ({ id: index + 1, label: e.name, value: e.name}))
 
-  const isReadOnly = props.isProjectArchived ||
+  const isReadOnly = isViewerRole || props.isProjectArchived ||
   props.currentNodeStatus === taskExecutionStatus.Success ||
   props.currentNodeStatus === taskExecutionStatus.Failed
 
@@ -707,7 +708,7 @@ const FormulasDialog = (props) => {
                         startIcon={<Add />}
                         variant="secondary"
                         className={
-                          props.currentNodeStatus ===
+                          isViewerRole || props.currentNodeStatus ===
                             taskExecutionStatus.Success ||
                             props.currentNodeStatus === taskExecutionStatus.Failed
                             ? classes.btnDisplayNone
@@ -760,7 +761,7 @@ const FormulasDialog = (props) => {
                 variant="secondary"
                 startIcon={<Close />}
                 className={
-                  props.currentNodeStatus === taskExecutionStatus.Success ||
+                  isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : ""
@@ -783,7 +784,7 @@ const FormulasDialog = (props) => {
                 variant="secondary"
                 onClick={evaluateClickHandler}
                 className={
-                  props.currentNodeStatus === taskExecutionStatus.Success ||
+                  isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : classes.buttonStyles
@@ -801,7 +802,7 @@ const FormulasDialog = (props) => {
               </HvButton>
               <HvButton
                 className={
-                  props.currentNodeStatus === taskExecutionStatus.Success ||
+                  isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : ""

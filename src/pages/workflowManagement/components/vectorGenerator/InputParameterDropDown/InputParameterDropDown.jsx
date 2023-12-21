@@ -55,7 +55,7 @@ const InputParameterDropDown = (props) => {
             ]
       }
       value={props.parameterName}
-      disabled={!props.isLastParameter}
+      disabled={!props.isLastParameter || props.isViewerRole || props.executionStatusFlag || props.isProjectArchived}
       readOnly={!props.isLastParameter}
       onChange={(seletedParameter) => {
         props.onChange(seletedParameter);

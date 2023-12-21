@@ -71,7 +71,8 @@ const Binding = (props) => {
     displayErrorToast,
     availableNodesForBinding,
     selectedTaskNodeDetails,
-    displayEdit
+    displayEdit,
+    isViewerRole
   } = useBinding(props);
 
   return (
@@ -91,12 +92,14 @@ const Binding = (props) => {
               handleBindNavigation(e, parameterValue, index);
             }}
             onContextMenu={(event) => {
-              handleBindingRightClick(
-                event,
-                parameterName,
-                index,
-                parameterValue
-              );
+              if (!isViewerRole && !props.executionStatusFlag && !props.isProjectArchived) {
+                handleBindingRightClick(
+                  event,
+                  parameterName,
+                  index,
+                  parameterValue
+                );
+              }
             }}
           >
             {AMPERSAND}
@@ -115,6 +118,7 @@ const Binding = (props) => {
             }
           }}
           className={classes.bindingIconButtonStyles}
+          disabled={isViewerRole || props.isProjectArchived}
         ></HvButton>
       )}
       {dataBindingPopup && (

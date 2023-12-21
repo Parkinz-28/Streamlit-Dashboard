@@ -4,6 +4,7 @@ import { Add } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import { makeStyles, useTheme } from "@mui/styles";
 import { taskExecutionStatus } from "@core/enums";
+import { useSelector } from "react-redux";
 
 import { ICONS } from "@assets/icons/icons";
 
@@ -40,7 +41,7 @@ const EmptyVariableInput = (props) => {
     },
   }));
   const classes = useStyles();
-
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   return (    
     <div className={classes.emptyContentStyles}>
       <div className={classes.imageStyles}>
@@ -53,7 +54,7 @@ const EmptyVariableInput = (props) => {
         id="new-variable-btn"
         startIcon={<Add color={theme.hv.palette.accent.acce8} />}
         variant="secondary"
-        className={props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:classes.buttonStyles} 
+        className={isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:classes.buttonStyles} 
         onClick={props.addVariableClickHandler}
       >
         <HvTypography variant="body" className={classes.buttonTextStyles}>

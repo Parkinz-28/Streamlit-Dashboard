@@ -133,7 +133,9 @@ const VectorGeneratorView = (props) => {
     openConfirmationModal,
     setOpenConfirmationModal,
     handleDirtyCheckConfirmation,
-    modelInput
+    modelInput,
+    isViewerRole,
+    executionStatusFlag
   } = useVectorGenerator(props);
   const lastParameterValues = getFilteredParameters(
     proptsInputParameters,
@@ -220,6 +222,9 @@ const VectorGeneratorView = (props) => {
               setIsFormDirty={setIsFormDirty}
               updateAllInputsValidations={updateAllInputsValidations}
               proptsInputParameterWithType={proptsInputParameterWithType}
+              isViewerRole={isViewerRole}
+              executionStatusFlag={executionStatusFlag}
+              isProjectArchived= {props.isProjectArchived}
             />  
           </HvDialogContent>
         ) : (
@@ -247,7 +252,7 @@ const VectorGeneratorView = (props) => {
             </HvGrid>
           </HvDialogContent>
         )}
-        {!isPreviewMode && checkEnabledOptions(lastParameterValues) && (
+        {props.isProjectArchived || executionStatusFlag || isViewerRole || !isPreviewMode && checkEnabledOptions(lastParameterValues) && (
               <div className={classes.parameterButtonContainer}>
                 <HvButton
                   id="AddStation"
@@ -267,6 +272,9 @@ const VectorGeneratorView = (props) => {
             onPreviewClick={onPreviewClick}
             onCloseVectorGenerator={onCloseVectorGenerator}
             onOKClick={onOKClick}
+            isViewerRole={isViewerRole}
+            executionStatusFlag={executionStatusFlag}
+            isProjectArchived= {props.isProjectArchived}
           />
         </HvDialogActions>
       </HvDialog>

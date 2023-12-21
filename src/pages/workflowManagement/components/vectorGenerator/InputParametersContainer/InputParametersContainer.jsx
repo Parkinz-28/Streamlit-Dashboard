@@ -135,6 +135,9 @@ const InputParametersContainer = (props) => {
                 updateAllInputsValidations={props.updateAllInputsValidations}
                 paramterType={paramterType}
                 setIsFormDirty={props.setIsFormDirty}
+                isViewerRole={props.isViewerRole}
+                executionStatusFlag={props.executionStatusFlag}
+                isProjectArchived= {props.isProjectArchived}
               />
             </>
           );
@@ -156,19 +159,24 @@ const InputParametersContainer = (props) => {
               values={values}
               isLastParameter={isLastParameter}
               onChange={props.onLastParameterChange}
+              isViewerRole={props.isViewerRole}
+              executionStatusFlag={props.executionStatusFlag}
+              isProjectArchived= {props.isProjectArchived}
             />
           </div>
           <div className={classes.parameterValuesContainer}>
             {getParameterValues(parameterName)}
+            {!props.isProjectArchived && !props.isViewerRole && !props.executionStatusFlag &&
             <HvButton
               id={"addbtn" + parameterName}
               category="ghost"
               startIcon={<Add className={classes.addBtnCss} />}
               className={classes.addParameterBtn}
               onClick={(evt) => props.onAddParameterInput(parameterName)}
-            ></HvButton>
+            ></HvButton>}
           </div>
           <div className={classes.parameterClose}>
+            {!props.isProjectArchived && !props.isViewerRole && !props.executionStatusFlag &&
             <HvButton
               category="ghost"
               icon
@@ -178,6 +186,7 @@ const InputParametersContainer = (props) => {
             >
               <CloseXS iconSize="S"></CloseXS>
             </HvButton>
+           }
           </div>
         </div>
         <div className={classes.hasErrorContainer}>

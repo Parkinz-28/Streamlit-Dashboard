@@ -36,14 +36,16 @@ const VectorGeneratorActions = (props) => {
           {t("Preview")}
         </HvButton>
       )}
-      <HvButton
-        type="submit"
-        id={"vector_Generator_submit"}
-        category="primary"
-        onClick={() => props.onOKClick()}
-      >
-        {t("OK")}
-      </HvButton>
+      {!props.isProjectArchived && !props.executionStatusFlag && !props.isViewerRole &&
+        <HvButton
+          type="submit"
+          id={"vector_Generator_submit"}
+          category="primary"
+          onClick={() => props.onOKClick()}
+        >
+          {t("OK")}
+        </HvButton>
+      }
     </>
   );
 };
