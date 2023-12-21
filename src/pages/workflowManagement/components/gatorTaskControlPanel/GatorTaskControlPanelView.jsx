@@ -10,7 +10,8 @@ import {
   HvPanel,
   HvTooltip,
   HvTag,
-  HvLoading
+  HvLoading,
+  HvLabel
 } from "@hitachivantara/uikit-react-core";
 import {
   Close,
@@ -232,6 +233,28 @@ function GatorTaskControlPanelView(props) {
       margin: "0 10px",
       padding: 0,
       minWidth: 2,
+    },
+    versionDisplay:{
+      display: 'flex', 
+      width: 320, 
+      height: 32, 
+      alignItems: "center"
+    },
+    versionText:{
+      marginLeft: 5
+    },
+    updateButton:{
+        "&:hover":{
+          background:"none"
+        }
+    },
+    updatePull:{
+      display: 'flex', 
+      width: 240, 
+      height: 32, 
+      alignItems: "center", 
+      justifyContent: "space-around", 
+      background: `${theme.hv.palette.semantic.sema20}`
     }
   }));
 
@@ -249,8 +272,10 @@ function GatorTaskControlPanelView(props) {
           className={panelToggle ? classes.expanded : ""}
         >
           <div
-            className={  isPublished ?  classes.publishBorder :
-              classes.executionStatusBorder
+            className={
+              isPublished
+                ? classes.publishBorder
+                : classes.executionStatusBorder
             }
           ></div>
           <HvContainer className={classes.panelHeader}>
@@ -269,7 +294,14 @@ function GatorTaskControlPanelView(props) {
               >
                 {props?.node?.data?.label}
               </HvTypography>
-              <HvTag className={classes.tagHeight} label={props.node?.type === taskNodeTypes.integrator ? "Study Integration" : "Study Aggregation"} />
+              <HvTag
+                className={classes.tagHeight}
+                label={
+                  props.node?.type === taskNodeTypes.integrator
+                    ? "Study Integration"
+                    : "Study Aggregation"
+                }
+              />
               <HvButton
                 category="semantic"
                 icon
@@ -333,21 +365,74 @@ function GatorTaskControlPanelView(props) {
                     {t("ValidationError")}
                   </HvTypography>
                 </HvButton>
-              ) : ''}
-              {!isLoading && !isPublished && !props?.isProjectArchived &&(tabelStatus === aggregatorPanelStatus.Draft ?
+              ) : (
+                ""
+              )}
+              {!isLoading &&
+                !isPublished &&
+                !props?.isProjectArchived &&
+                props.node?.type === taskNodeTypes.aggregator &&
+                (tabelStatus === aggregatorPanelStatus.Draft ? (
+                  <HvButton
+                    id={t("Edit")}
+                    startIcon={<Edit color={"atmo1"} />}
+                    category={"secondary"}
+                    onClick={editData}
+                  >
+                    {t("Edit")}
+                  </HvButton>
+                ) : (
+                  <HvButton
+                    id={t("Done")}
+                    startIcon={<CompletedStep color={"atmo1"} />}
+                    onClick={saveData}
+                  >
+                    {t("Done")}
+                  </HvButton>
+                ))}
+              {!isLoading &&
+                !props?.isProjectArchived &&
+                props.node?.type === taskNodeTypes.integrator && (
+                  <div style={{display: 'flex', gap:6}}>
+                    <div className={classes.updatePull}>
+                      <Info/>
+                      <HvTypography>
+                        New Data Available
+                      </HvTypography>
+                      <HvButton category="ghost" classes={{ghost: classes.updateButton}}>Update</HvButton>
+                    </div>
+                    <div className={classes.versionDisplay}>
+                      <HvTypography className={classes.versionText}>
+                        Version 2
+                      </HvTypography>
+                      <HvTypography variant="highlightText" className={classes.versionText}>
+                        Approved
+                      </HvTypography>
+                      <img alt="" 
+                      //src={ Status === CURRENT ? ICONS.PUBLISHED : Status === OUTDATED ? ICONS.PREVIEW : ""}
+                      src={ ICONS.PUBLISHED}
+                      // className={classes.versionIcons} 
+                      />
+                    </div>
+                    <HvButton
+                      category="semantic"
+                      icon
+                      aria-label="Info"
+                    >
+                      <Info />
+                    </HvButton>
+                  </div>
+                )}
               <HvButton
-                id={t("Edit")}
-                startIcon={<Edit color={"atmo1"} />}
-                category={"secondary"}
-                onClick={editData}>{t("Edit")}
-              </HvButton> : 
+                category="semantic"
+                className={classes.splitter}
+              ></HvButton>
               <HvButton
-                id={t("Done")}
-                startIcon={<CompletedStep color={"atmo1"} />}
-                onClick={saveData}>{t("Done")}
-              </HvButton>)}
-              <HvButton category="semantic" className={classes.splitter}></HvButton>
-              <HvButton onClick={() => handleExpandPanel(!panelToggle)} id="toggle" icon aria-label="Expand/Collapse">
+                onClick={() => handleExpandPanel(!panelToggle)}
+                id="toggle"
+                icon
+                aria-label="Expand/Collapse"
+              >
                 <img
                   src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}
                   alt="toggle"
@@ -372,9 +457,17 @@ function GatorTaskControlPanelView(props) {
               </HvTooltip>
             </div>
           </HvContainer>
-          {isLoading ?
-            <HvLoading className={classes.loader} /> :
-            <GatorDataModel isReadyOnly={isReadyOnly} tabelStatus={tabelStatus} isDisabled = {props?.isProjectArchived}/>}
+          {isLoading ? (
+            <HvLoading className={classes.loader} />
+          ) : (
+            <GatorDataModel
+              isReadyOnly={
+                isReadyOnly || props.node?.type === taskNodeTypes.integrator
+              }
+              tabelStatus={tabelStatus}
+              isDisabled={props?.isProjectArchived}
+            />
+          )}
         </HvPanel>
       )}
       {openSaveConfirmation && (
