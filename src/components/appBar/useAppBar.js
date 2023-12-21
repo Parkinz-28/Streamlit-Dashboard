@@ -31,7 +31,7 @@ const useAppBar = () => {
   const [projectNavColor, setProjectNavColor] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   let param = location.pathname.split('/');
-  const isWorkspacePage = (param[1] === ROUTECONTANT.WORKSPACE) ? true : false
+  const isWorkspacePage = param[1] === ROUTECONTANT.WORKSPACE ? true : false
   const [getProjectNameInWorkspace] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const dispatch = useDispatch();
   const [projectDetail, setProjectDetail] = useState();
