@@ -371,7 +371,7 @@ function GatorTaskControlPanelView(props) {
                   </HvTypography>
                 </HvButton>
               ) : ''}
-              {!isLoading && !isPublished && !props?.isProjectArchived && (tabelStatus === aggregatorPanelStatus.Draft ?
+              {!isLoading && !isPublished && !props?.isProjectArchived && props.node?.type === taskNodeTypes.aggregator && (tabelStatus === aggregatorPanelStatus.Draft ?
                 <HvButton
                   id={t("Edit")}
                   startIcon={<Edit color={"atmo1"} />}
@@ -383,6 +383,38 @@ function GatorTaskControlPanelView(props) {
                   startIcon={<CompletedStep color={"atmo1"} />}
                   onClick={saveData}>{t("Done")}
                 </HvButton>)}
+                {!isLoading && !props?.isProjectArchived && props.node?.type === taskNodeTypes.integrator && 
+                (
+                  <div style={{display: 'flex', gap:6}}>
+                    <div className={classes.updatePull}>
+                      <Info/>
+                      <HvTypography>
+                        New Data Available
+                      </HvTypography>
+                      <HvButton category="ghost" classes={{ghost: classes.updateButton}}>Update</HvButton>
+                    </div>
+                    <div className={classes.versionDisplay}>
+                      <HvTypography className={classes.versionText}>
+                        Version 2
+                      </HvTypography>
+                      <HvTypography variant="highlightText" className={classes.versionText}>
+                        Approved
+                      </HvTypography>
+                      <img alt="" 
+                      //src={ Status === CURRENT ? ICONS.PUBLISHED : Status === OUTDATED ? ICONS.PREVIEW : ""}
+                      src={ ICONS.PUBLISHED}
+                      // className={classes.versionIcons} 
+                      />
+                    </div>
+                    <HvButton
+                      category="semantic"
+                      icon
+                      aria-label="Info"
+                    >
+                      <Info />
+                    </HvButton>
+                  </div>
+                )}
               <HvButton category="semantic" className={classes.splitter}></HvButton>
               <HvButton onClick={() => handleExpandPanel(!panelToggle)} id="toggle" icon aria-label="Expand/Collapse">
                 <img
