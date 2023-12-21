@@ -54,7 +54,7 @@ const initialState = {
         isInputsHasAnyValidationErrors: false,
         Input_jsonb: {},
         default_Value: {},
-      } || null,
+      },
       Output: {},
       InputMetadata: {
         aliases: {},

@@ -46,7 +46,7 @@ const useSaveDraft = (props) => {
 
   // saveApi call
   const saveApiHandler = () => {
-    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false, selectedTaskNodeDetails?.InputMetadata?.aliases);
+    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false, selectedTaskNodeDetails?.InputMetadata?.aliases);
     updateDraftData({
       variables: {
         task_instance_id: selectedTaskNodeDetails?.nodeDetails?.data?.id,

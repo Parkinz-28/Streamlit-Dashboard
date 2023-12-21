@@ -25,6 +25,7 @@ const useGatorTaskControlPanel = (props) => {
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
+  const [openExportDialog, setOpenExportDialog] = useState(false);
 
   const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors } = useSelector(
     (state) => {
@@ -62,7 +63,8 @@ const useGatorTaskControlPanel = (props) => {
       {
         variables: {
           workspaceid: props.workspaceId,
-          aggregatorinstanceid: props.taskInstanceId
+          aggregatorinstanceid: props.taskInstanceId,
+          aggregatortableid: props.tableId
         },
       },
       {
@@ -152,6 +154,16 @@ const useGatorTaskControlPanel = (props) => {
     setPanelToggle(event);
   }
 
+  const onDownloadClick = (item) => {
+    if (item.name) {
+      setOpenExportDialog(true);
+    }
+  }
+
+  const closeDownload = () => {
+    setOpenExportDialog(false);
+  }
+
   return {
     handlePanelClose,
     displayPanel,
@@ -168,7 +180,10 @@ const useGatorTaskControlPanel = (props) => {
     open,
     anchorEl,
     aggregatorPanelStatus,
-    isPublished
+    isPublished,
+    onDownloadClick,
+    openExportDialog,
+    closeDownload
   };
 };
 

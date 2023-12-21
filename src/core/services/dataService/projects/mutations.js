@@ -60,7 +60,7 @@ mutation UpdateProjectWithStation($projectid:Int,
   $shortname:String!,
   $selectstudies:_int4,
   $visibility: String!,
-  $objects:[project_station_insert_input!]! 
+  $objects: jsonb! 
 )
 {
   update_project(_set: {project_name:$projectname,short_name:$shortname,selected_studies:$selectstudies,visibility:$visibility},
@@ -70,13 +70,11 @@ mutation UpdateProjectWithStation($projectid:Int,
       project_id
     }
   }
-  delete_project_station(where:{project_id:{_eq:$projectid}})
-  {
-    affected_rows
-  }  
-  insert_project_station(objects:$objects)
-  {
-    affected_rows
+  fn_update_project_station(args: {proj_id: $projectid, station_details: $objects}) {
+    station_shortname
+    station_name
+    country_name
+     __typename
   }
 }
 `;

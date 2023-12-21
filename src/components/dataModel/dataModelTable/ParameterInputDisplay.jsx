@@ -111,7 +111,7 @@ function ParameterInputDisplay(props) {
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
         ?.study_resource_group_id
   );
-
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   return (
     <>
       {(
@@ -180,7 +180,7 @@ function ParameterInputDisplay(props) {
                   disabled={isProjectArchived ||
                     isPublished || currentExecutingStatus || isPreliminaryApproved ||
                     (parameterDetails?.value !== null &&
-                      (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED)) || isexcutionSuccessorFailed
+                      (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED)) || isexcutionSuccessorFailed || isViewerRole
                   }
                   onClick={() => {
                     handleBinidngBtnClick(parameterDetails);
@@ -252,10 +252,10 @@ function ParameterInputDisplay(props) {
                         AC_DC_ARRESTOR_GROUP_IDS.includes(
                           selectedTaskNodeDetails?.data?.study_resource_group_id
                         )) ||
-                        isexcutionSuccessorFailed || selectedTaskNodeDetails?.type === INTEGRATOR[0]) && !props.aggregatorPanel
+                        isexcutionSuccessorFailed || selectedTaskNodeDetails?.type === INTEGRATOR[0]) && !props.aggregatorPanel || isViewerRole
                     }
                     onBlur={(e) => {                
-                      if (selectedTaskNodeDetails?.type !== INTEGRATOR[0] && !isexcutionSuccessorFailed) {
+                      if (selectedTaskNodeDetails?.type !== INTEGRATOR[0] && !isexcutionSuccessorFailed && !isViewerRole) {
                         if ((e?.target?.value !== '' && selectedTaskNodeDetails?.type === AGGREGATOR[0] ) || selectedTaskNodeDetails?.type !== AGGREGATOR[0]) {
                           if (parameterDetails?.value?.value_type === COMPLEX) {
                             e.target.value = e?.target?.value?.replaceAll(' ', '')
@@ -380,7 +380,7 @@ function ParameterInputDisplay(props) {
                   />
                 }
                 onClick={() => {
-                    !currentExecutingStatus && !isexcutionSuccessorFailed && !isProjectArchived &&
+                    !currentExecutingStatus && !isexcutionSuccessorFailed && !isProjectArchived && !isViewerRole &&
                       handleShowVectorGenerator(true);
                     }} 
                 disabled={
@@ -389,7 +389,7 @@ function ParameterInputDisplay(props) {
                   selectedTaskNodeDetails?.type === INTEGRATOR[0]
                 }
                 style={{
-                  cursor: currentExecutingStatus || isexcutionSuccessorFailed || isProjectArchived ?  'not-allowed' : ''
+                  cursor: isViewerRole || currentExecutingStatus || isexcutionSuccessorFailed || isProjectArchived ?  'not-allowed' : ''
                 }}
               ></HvBadge>
               <HvTooltip

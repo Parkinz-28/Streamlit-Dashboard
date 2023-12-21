@@ -14,7 +14,7 @@ const useProfilePic = (props) => {
         getToken(instance, loginRequest).then((data) => {
             const token = data?.accessToken;
             getProfilePhoto(props?.value?.user_id, token).then((res => {
-                var reader = new FileReader();
+                let reader = new FileReader();
                 reader.onloadend = function () {
                     setImage(reader.result);
                     setLoading(false);

@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
@@ -65,6 +66,7 @@ const EditTextModelPopUp = (props) => {
     (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
   );
 
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const isReadOnly =
     nodeStatus === taskExecutionStatus.Success ||
@@ -74,7 +76,7 @@ const EditTextModelPopUp = (props) => {
     nodeStatus === taskExecutionStatus.Calculating ||
     props.type === OUTPUT ||
     props?.isVectorGenerated ||
-    !props.isEnabled || workspaceOutdated === ARCHIVED
+    !props.isEnabled || workspaceOutdated === ARCHIVED || isViewerRole
 
   let aliaseData = null;
   if(props?.parameterDetails?.value?.isBinding){
@@ -160,5 +162,10 @@ const EditTextModelPopUp = (props) => {
     </div>
   );
 };
-
+EditTextModelPopUp.propTypes = {
+  isEnabled: PropTypes.bool,
+};
+EditTextModelPopUp.defaultProps = {
+  isEnabled: false,
+};
 export default React.memo(EditTextModelPopUp);

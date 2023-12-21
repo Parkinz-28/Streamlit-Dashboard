@@ -726,6 +726,14 @@ const DataBindingView = (props) => {
                     label={t("ParameterMandatory")}
                     className={classes.newLabelParameter}
                   >
+                    <HvTooltip
+                      title={
+                        props.title?.length > MAX_TASK_LENGTH && (
+                          <HvTypography>{props.title}</HvTypography>
+                        )
+                      }
+                    >
+                       <div>
                     <HvInput
                       startAdornment={
                         <img
@@ -742,6 +750,8 @@ const DataBindingView = (props) => {
                           : classes.inputBox
                       }
                     />
+                    </div>
+                    </HvTooltip>
                   </HvLabel>
                 </HvGrid>
                 <HvGrid container spacing={1}>
@@ -862,7 +872,8 @@ const DataBindingView = (props) => {
 };
 
 DataBindingView.propTypes = {
-  taskLabel: PropTypes.string
+  taskLabel: PropTypes.string,
+  title: PropTypes.string
 };
 
 export default React.memo(DataBindingView);

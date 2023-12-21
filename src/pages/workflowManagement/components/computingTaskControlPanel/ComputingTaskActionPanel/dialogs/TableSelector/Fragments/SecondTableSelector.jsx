@@ -540,6 +540,7 @@ const SecondTableSelector = (props) => {
               {e?.value ? (
                 <>
                   <HvInput
+                    inputProps={{ autocomplete: "off" }}
                     id="second-table-arrester"
                     readOnly={
                       e.groupKey === ENERGYFACTOR || e.groupKey === ARRESTERTYPE || props.isProjectArchived

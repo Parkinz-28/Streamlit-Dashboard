@@ -10,13 +10,16 @@ import {
   HvPanel,
   HvTooltip,
   HvTag,
-  HvLoading
+  HvLoading,
+  HvDropDownMenu
 } from "@hitachivantara/uikit-react-core";
 import {
   Close,
   Info,
   CompletedStep,
-  Edit
+  Edit,
+  Download,
+  Report
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 
@@ -24,6 +27,8 @@ import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDi
 import useGatorTaskControlPanel from "./useGatorTaskControlPanel";
 import GatorDataModel from "./gatorDataModel/GatorDataModel";
 import PropTypes from "prop-types";
+import { DOWNLOAD_ASSETS, EXPORT_TO_CSV } from "@core/constants";
+import ExportGatorTableToExcel from "./dialog/ExportGatorTableToExcel";
 
 function GatorTaskControlPanelView(props) {
   const {
@@ -48,7 +53,10 @@ function GatorTaskControlPanelView(props) {
     editData,
     tabelStatus,
     aggregatorPanelStatus,
-    isPublished
+    isPublished,
+    onDownloadClick,
+    openExportDialog,
+    closeDownload
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -248,7 +256,7 @@ function GatorTaskControlPanelView(props) {
           className={panelToggle ? classes.expanded : ""}
         >
           <div
-            className={  isPublished ?  classes.publishBorder :
+            className={isPublished ? classes.publishBorder :
               classes.executionStatusBorder
             }
           ></div>
@@ -333,18 +341,18 @@ function GatorTaskControlPanelView(props) {
                   </HvTypography>
                 </HvButton>
               ) : ''}
-              {!isLoading && !isPublished && !props?.isProjectArchived &&(tabelStatus === aggregatorPanelStatus.Draft ?
-              <HvButton
-                id={t("Edit")}
-                startIcon={<Edit color={"atmo1"} />}
-                category={"secondary"}
-                onClick={editData}>{t("Edit")}
-              </HvButton> : 
-              <HvButton
-                id={t("Done")}
-                startIcon={<CompletedStep color={"atmo1"} />}
-                onClick={saveData}>{t("Done")}
-              </HvButton>)}
+              {!isLoading && !isPublished && !props?.isProjectArchived && (tabelStatus === aggregatorPanelStatus.Draft ?
+                <HvButton
+                  id={t("Edit")}
+                  startIcon={<Edit color={"atmo1"} />}
+                  category={"secondary"}
+                  onClick={editData}>{t("Edit")}
+                </HvButton> :
+                <HvButton
+                  id={t("Done")}
+                  startIcon={<CompletedStep color={"atmo1"} />}
+                  onClick={saveData}>{t("Done")}
+                </HvButton>)}
               <HvButton category="semantic" className={classes.splitter}></HvButton>
               <HvButton onClick={() => handleExpandPanel(!panelToggle)} id="toggle" icon aria-label="Expand/Collapse">
                 <img
@@ -352,6 +360,27 @@ function GatorTaskControlPanelView(props) {
                   alt="toggle"
                 />
               </HvButton>
+              <HvDropDownMenu
+                id="download_dropdown"
+                keepOpened={false}
+                dataList={[
+                  {
+                    label: t("DownloadAssets"),
+                    name: DOWNLOAD_ASSETS,
+                    icon: <Download />,
+                  },
+                  {
+                    label: t("ExportGatorTable"),
+                    name: EXPORT_TO_CSV,
+                    icon: <Report />,
+                  },
+                ]}
+                onContainerCreation={() => { }}
+                onClick={(e, item) => {
+                  onDownloadClick(item);
+                }}
+              />
+
               <HvTooltip
                 placement="bottom"
                 title={
@@ -373,7 +402,7 @@ function GatorTaskControlPanelView(props) {
           </HvContainer>
           {isLoading ?
             <HvLoading className={classes.loader} /> :
-            <GatorDataModel isReadyOnly={isReadyOnly} tabelStatus={tabelStatus} isDisabled = {props?.isProjectArchived}/>}
+            <GatorDataModel isReadyOnly={isReadyOnly} tabelStatus={tabelStatus} isDisabled={props?.isProjectArchived} />}
         </HvPanel>
       )}
       {openSaveConfirmation && (
@@ -385,12 +414,25 @@ function GatorTaskControlPanelView(props) {
           messageId={t("UnSavedCanvas")}
         />
       )}
+      {openExportDialog && (
+        <ExportGatorTableToExcel
+          openExportDialog={openExportDialog}
+          closeExportDialog={closeDownload}
+          workspaceId={props?.workspaceId}
+          aggregatorinstanceid={props?.taskInstanceId}
+          aggregatorTaskInstanceName={props?.node?.data?.label}
+          aggregatorTableId= {props.tableId}
+        />
+      )}
     </>
   );
 }
 
 GatorTaskControlPanelView.propTypes = {
   node: PropTypes.object,
-  isProjectArchived: PropTypes.bool
+  isProjectArchived: PropTypes.bool,
+  workspaceId: PropTypes.number,
+  taskInstanceId: PropTypes.number,
+  tableId: PropTypes.number
 };
 export default React.memo(GatorTaskControlPanelView);

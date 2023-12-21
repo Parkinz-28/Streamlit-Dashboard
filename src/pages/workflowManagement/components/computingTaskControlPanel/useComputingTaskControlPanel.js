@@ -536,7 +536,7 @@ const useComputingTaskControlPanel = (props) => {
             allSourceNodeIdArray?.push(data.sourceNodeId)
           ))
           allNodes?.map((data)=> {
-            allSourceNodeIdArray.map((id) => {
+            allSourceNodeIdArray.forEach((id) => {
               if(data.id == id){
                 foundNodes.push(data)
               }

@@ -21,7 +21,7 @@ const useStyles = makeStyles((theme) => ({
     },
     iconStyle: {
         marginTop: 70,
-        marginLeft: 350   
+        marginLeft: 360   
     },
     buttonTextStyles: {
         color: theme.hv.palette.accent.acce8,

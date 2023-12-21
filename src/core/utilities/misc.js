@@ -1,5 +1,5 @@
 import { workspaceStageType } from "../enums";
-import { EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START, EMPTY_VAL, OBJECT } from "../constants";
+import { PROJECT_ADMIN, ENGINEER, EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START, EMPTY_VAL, OBJECT } from "../constants";
 
 export function createEnum(values) {
   const enumObject = {};
@@ -48,7 +48,7 @@ export const convertVectorToArray = (value) => {
 }
 
 export const convertArrayToVector = (value) => {
-  var str;
+  let str;
   if (Array.isArray(value[0])) {
     str = value.map(innerArr => innerArr.map(item => item === null ? EMPTY_VAL : item).join(',')).join(';');
   } else {
@@ -58,7 +58,7 @@ export const convertArrayToVector = (value) => {
 }
 
 export const displayArrayToVector = (value) => {
-  var str = '';
+  let str = '';
   if (typeof value === 'string' || typeof value === 'number') {
     str = value
   }
@@ -154,4 +154,9 @@ export const handleOutputValues = (input) => {
     return EMPTY_VAL;
   else
     return input;
+};
+
+export const getViewerRole = (roleData) => {
+  const isViewerRole =  !roleData?.some(element=> element?.toLowerCase() === PROJECT_ADMIN.toLowerCase() || element?.toLowerCase() === ENGINEER.toLowerCase());
+  return isViewerRole;
 };
