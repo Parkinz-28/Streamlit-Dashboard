@@ -200,7 +200,7 @@ const useWSCanvas = (props) => {
     const [isSelectedNode, setIsSelectedNode] = useState("");
     const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
     const [deleteNode] = useMutation(DELETE_NODE);
-
+    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
     const initialClickedData = {
         isDrawerClicked: false,
         isTextLabelClicked: false,
@@ -1689,7 +1689,7 @@ const useWSCanvas = (props) => {
     //taks node text handler function
     const textNodeHandler = (e, data) => {
         if (
-            !propsisProjectArchived &&
+            !isViewerRole && !propsisProjectArchived &&
             !(isPublished && studyShortName === STUDY_MCP) 
         ) {
             if(!outdatedPopup){
@@ -2185,7 +2185,7 @@ const useWSCanvas = (props) => {
         deleteNode({
             variables: {
                 workspaceid: currentWorkspaceId,
-                taskinstanceid: contextNode.id
+                taskinstanceid: contextNode?.id
             }
         }).then((res) => {
             if (res?.data) {
@@ -2312,7 +2312,8 @@ const useWSCanvas = (props) => {
         updatedAt,
         setUpdatedAt,
         isAggregatorPanelDirty,
-        taskNodeTypes
+        taskNodeTypes,
+        isViewerRole
     };
 };
 

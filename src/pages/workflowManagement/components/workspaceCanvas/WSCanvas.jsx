@@ -133,7 +133,8 @@ const WSCanvas = (props) => {
         updatedAt,
         setUpdatedAt,
         isAggregatorPanelDirty,
-        taskNodeTypes
+        taskNodeTypes,
+        isViewerRole
     } = useWSCanvas(props);
 
     const classes = useStyles();
@@ -144,7 +145,6 @@ const WSCanvas = (props) => {
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const addTextButton = useSelector((store) => store.workSpaceSaveInfo.addTextButton);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
-  
     const displayControlPanel = () => {
 
         const expandDescription = searchParams.get("expand");
@@ -175,22 +175,16 @@ const WSCanvas = (props) => {
                 return (
                     <GatorTaskControlPanelView
                         isDirty={isDirty && !outdatedPopup}
-                        setIsDirty={() => { }}
                         handleConfirmationModal={handleConfirmationModal}
                         node={selectedNode}
                         setPanel={setPanel}
                         unSelectNode={() => unSelectAllNodes()}
                         workspaceId={currentWorkspace?.workspaceId}
                         taskInstanceId={selectedNode?.data?.aggregator_instance_id}
-                        taskId={selectedNode?.data?.taskId}
                         handleSaveClick={handleSaveClick}
                         saveButton={propssaveButton}
                         getTaskNodeStatus={taskNodeStatus}
-                        searchParams={searchParams}
-                        setSearchParams={setSearchParams}
                         nodes={reactFlowInstance?.getNodes()}
-                        reactFlowInstance={reactFlowInstance}
-                        dataBindingNodes={dataBindingNodes}
                         isProjectArchived={propsisProjectArchived || isPublished}
                         openControlPanelClick={openControlPanelClick} 
                         tableId ={selectedNode?.data?.tableId} />
@@ -328,7 +322,9 @@ const WSCanvas = (props) => {
                                                 node?.data?.taskType !== AGGREGATOR[1] ||
                                                 node?.data?.taskType !== INTEGRATOR[1]
                                             ) {
-                                                contextHandler(event, node);
+                                                if(!isViewerRole){
+                                                  contextHandler(event, node);
+                                                }
                                             }
                                         }}
                                         onNodeDragStart={onNodeDragStart}
@@ -337,12 +333,12 @@ const WSCanvas = (props) => {
                                         onNodeDoubleClick={(event, node) => openTextNode(event, node)}
                                         onPaneContextMenu={paneContextHandler}
                                         deleteKeyCode={null}
-                                        nodesDraggable={!propsisProjectArchived && !isPublished}
+                                        nodesDraggable={!propsisProjectArchived && !isPublished && !isViewerRole}
                                         snapToGrid={true}
                                         snapGrid={[20, 20]}
                                     >
                                         <Background />
-                                        {!propsisProjectArchived && !isPublished && (
+                                        {!propsisProjectArchived && !isPublished && !isViewerRole && (
                                             <>
                                                 <Controls
                                                     showInteractive={ableLock}
