@@ -2185,7 +2185,7 @@ const useWSCanvas = (props) => {
         deleteNode({
             variables: {
                 workspaceid: currentWorkspaceId,
-                taskinstanceid: contextNode.id
+                taskinstanceid: contextNode?.id
             }
         }).then((res) => {
             if (res?.data) {

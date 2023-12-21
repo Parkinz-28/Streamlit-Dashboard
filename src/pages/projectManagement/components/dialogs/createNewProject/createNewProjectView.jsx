@@ -26,6 +26,7 @@ import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
+import { useSelector } from "react-redux";
 
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },

@@ -85,7 +85,7 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
   }`
 
 export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($taskId: Int!, $taskInstanceId: Int!, $workSpaceId: Int!, $target_taskid: Int!, $value_type: String!) {
-  fn_get_param_list_for_data_binding(args: {taskid: $taskId, taskinstanceid: $taskInstanceId, workspaceid: $workSpaceId, target_taskid: $target_taskid}, where: {type: {_eq: "Parameter"}, is_enabled: {_in: "false"}, value_type: {_eq: $value_type}}) {
+  fn_get_param_list_for_data_binding(args: {taskid: $taskId, taskinstanceid: $taskInstanceId, workspaceid: $workSpaceId, target_taskid: $target_taskid}, where: {type: {_eq: "Parameter"}, is_enabled: {_eq: false}, value_type: {_eq: $value_type}}) {
   origin
   type
   group_order

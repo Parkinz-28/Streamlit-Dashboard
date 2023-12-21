@@ -1,8 +1,7 @@
 import React from "react";
 import { HvListItem } from "@hitachivantara/uikit-react-core";
 import MenuItem from "@mui/material/MenuItem";
-import { makeStyles } from "@mui/styles";
-import { useTheme } from "@mui/styles";
+import { makeStyles, useTheme } from "@mui/styles";
 import Popper from "@mui/material/Popper";
 import Paper from "@mui/material/Paper";
 import ClickAwayListener from "@mui/material/ClickAwayListener";

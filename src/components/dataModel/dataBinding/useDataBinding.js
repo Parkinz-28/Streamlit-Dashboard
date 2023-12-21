@@ -333,7 +333,7 @@ const useDataBinding = (props) => {
               variables: {
                 workSpaceId:
                   workSpaceSliceInfo.workSpaceId || props.workspaceId,
-                taskInstanceId: selectedTaskDetails?.id,
+                taskInstanceId: parseFloat(selectedTaskDetails?.id),
                 taskId: selectedTaskDetails?.taskId,
                 target_taskid: props.targetTaskId,
                 value_type: props.valueType
@@ -349,10 +349,6 @@ const useDataBinding = (props) => {
               const data = res?.data?.fn_get_param_list_for_data_binding;
               setTaskName(taskName);
               setOutput(data);
-              let mmtKey;
-              if (selectedTaskDetails?.taskId === MMT_TASKID) {
-                mmtKey = res?.data?.fn_get_param_list_for_data_binding;
-              }
               let result = [];
               if (props?.parameterSelectionRule) {
                 result = showFilteredObjectList(data, props.parameterFilter);
@@ -654,6 +650,8 @@ const useDataBinding = (props) => {
     resourceIntLoading,
     guiUnit,
     paramId,
+    setSourceTargetUnit,
+    setSuggestionList,
   };
 };
 export default useDataBinding;
