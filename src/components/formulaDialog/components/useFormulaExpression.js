@@ -29,11 +29,28 @@ const useFormulaExpression = (props) => {
     console.log(evt)
   }
 
+  const removeExpressionClickHandler = () => {
+    const updatedList = props.expressionList.filter((expression, ind) => props.index !== ind);
+    props.setExpressionList([...updatedList]);
+  }
+
+  const updateParameterFormula = (event) => {
+    const updatedList = props.expressionList.map((expression, index) => {
+      if(index === props.index){
+        return { ...expression, expressionFormula : event.target.value}
+      }
+      return expression
+    });
+    props.setExpressionList([...updatedList]);
+  }
+
   return {
     inputMetaDataDetails,
     gatorData,
     dropDownOptions,
-    updateDropDownValue
+    updateDropDownValue,
+    removeExpressionClickHandler,
+    updateParameterFormula
   };
 };
 

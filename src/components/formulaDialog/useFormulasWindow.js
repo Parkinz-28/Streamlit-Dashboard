@@ -1,27 +1,27 @@
+import { EMPTY_VALUE, EMPTY_VAL } from "@core/constants";
 import { useEffect, useState } from "react";
 
 const useFormulasWindow = (props) => {
-
   const [variablesList, setVariablesList] = useState([]);
   const [expressionList, setExpressionList] = useState([]);
   const [aliasesList, setAliasesList] = useState([]);
   const [isFormulaWindowDirty, setIsFormulaWindowDirty] = useState(false);
-  
+
   useEffect(() => {
-    if(props.metaData?.aliases?.length){
-      setAliasesList([...props.metaData?.aliases])
+    if (props.metaData?.aliases?.length) {
+      setAliasesList([...props.metaData?.aliases]);
     }
-    if(props.metaData?.formulas?.variables?.length){
+    if (props.metaData?.formulas?.variables?.length) {
       setVariablesList([...props.metaData?.formulas?.variables]);
     }
-    if(props.metaData?.formulas?.parameters?.length){
+    if (props.metaData?.formulas?.parameters?.length) {
       setVariablesList([...props.metaData?.formulas?.expressions]);
     }
-  }, [])
+  }, []);
 
   const closeFormulaDialog = () => {
     props.updateFormulaWindowDisplay(false);
-  }
+  };
 
   const cancelClickHandler = () => {
     if (isFormulaWindowDirty) {
@@ -32,20 +32,84 @@ const useFormulasWindow = (props) => {
   };
 
   const addVariableClickHandler = () => {
-    setVariablesList([...variablesList, {variableName: "", variableValue: "", isBinding: false, errors: ""}])
-  }
+    setVariablesList([
+      ...variablesList,
+      {
+        variableName: null,
+        variableValue: null,
+        isBinding: false,
+        errors: null,
+      },
+    ]);
+  };
 
   const addParameterClickHandler = () => {
-    setExpressionList([...expressionList, {expressionName: "BP-N-1TR-wF.Converter generation", expressionFormula: "", expressionValue: "", errors: ""}])
-  }
+    setExpressionList([
+      ...expressionList,
+      {
+        expressionName: "BP-N-1TR-wF.Converter generation",
+        expressionFormula: null,
+        expressionValue: null,
+        errors: null,
+      },
+    ]);
+  };
 
   const evaluateClickHandler = () => {
-    console.log("Evaluate")
-  }
+    console.log("Evaluate");
+  };
 
   const insetValuesClickHandler = () => {
-    console.log("Insert")
-  }
+    console.log("Insert");
+  };
+
+  const formulaEvaluation = () => {
+    const aliases = Object.entries(aliasesList ?? []).reduce(
+      (prev, curr) => ({
+        ...prev,
+        [curr[0]]:
+          curr[1]?.sourceValue === EMPTY_VALUE ||
+          curr[1]?.sourceValue === EMPTY_VAL
+            ? EMPTY_VAL
+            : curr[1]?.sourceValue,
+      }),
+      {}
+    );
+    const variablesData = (variablesList ?? []).reduce(
+      (prev, curr) => ({
+        ...prev,
+        [curr?.variableName]: curr?.variableValue,
+      }),
+      {}
+    );
+    const expressionData = (expressionList ?? []).reduce((prev, curr) => {
+      if ("expressionFormula" in curr && curr?.expressionFormula !== null) {
+        return { ...prev, [curr?.expressionName]: curr?.expressionFormula };
+      } else return { ...prev };
+    }, {});
+    const payload = {
+      alias: aliases,
+      variables: variablesData,
+      expression: expressionData,
+    };
+    getToken(instance, sasApiRequest)
+      .then((data) => {
+        const token = data?.accessToken;
+        postFormulaExecutionRequest(token, payload)
+          .then((res) => {
+            res.data?.success?.map(
+              (e) =>
+                e?.expression !== null &&
+                e?.formula !== null &&
+                e?.error !== "" &&
+                e?.error !== NULL_BINDING &&
+                expressionErrorArray.push(e?.error)
+            );
+          })
+          .catch((error) => {});
+      })
+      .catch((error) => {});
+  };
 
   return {
     cancelClickHandler,
@@ -56,7 +120,7 @@ const useFormulasWindow = (props) => {
     setExpressionList,
     addParameterClickHandler,
     evaluateClickHandler,
-    insetValuesClickHandler
+    insetValuesClickHandler,
   };
 };
 

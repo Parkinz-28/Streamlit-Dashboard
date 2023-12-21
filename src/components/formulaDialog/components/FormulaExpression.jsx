@@ -1,28 +1,149 @@
 import React from "react";
-import { HvButton, HvDropdown, HvInput } from "@hitachivantara/uikit-react-core";
+import {
+  HvButton,
+  HvDropdown,
+  HvInput,
+  HvOverflowTooltip,
+  HvTooltip,
+  HvTypography,
+} from "@hitachivantara/uikit-react-core";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import useFormulaExpression from "./useFormulaExpression";
+import { AMPERSAND } from "@core/constants";
+import { makeStyles } from "@mui/styles";
+import { ICONS } from "@assets/icons/icons";
 
 function FormulaExpression(props) {
+  const useStyles = makeStyles((theme) => ({
+    bindingButton: {
+      minWidth: 45,
+      padding: 0,
+    },
+    bindedBtnStyle: {
+      textDecoration: "none",
+      display: "flex",
+      height: 32,
+      color: theme.hv.palette.accent.acce1,
+      background: theme.hv.palette.semantic.sema7,
+      flexWrap: "wrap",
+      alignContent: "center",
+      paddingLeft: 13,
+      width: 45,
+    },
+    bindedTextStyle: {
+      textDecoration: "none",
+      fontSize: "small",
+      textAlign: "right",
+      background: theme.hv.palette.semantic.sema7,
+      padding: "8px 10px 0px 0px",
+      width: 75,
+      marginRight: 10,
+    },
+    parameterFormulaStyles: {
+      border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      width: 231,
+      marginRight: 10,
+    },
+    variableValueSectionStyles: {
+      border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      width: 140,
+      display: "flex",
+      marginRight: 10,
+    },
+    variableValueStyles: {
+      width: 90,
+    },
+    inputDefaultStyles: {
+      height: 32,
+      "& .HvBaseInput-inputBorderContainer": {
+        display: "none",
+        backgroundColor: "none",
+      },
+      "& .HvBaseInput-input": {
+        height: "6px",
+        marginLeft: 5,
+        marginRight: 5,
+      },
+      "& .HvBaseInput-root": {
+        "& .HvBaseInput-inputRoot": {
+          height: 29,
+          marginTop: 1,
+        },
+      },
+      "& .HvBaseInput-readOnly": {
+        "& .HvBaseInput-inputRootFocused": {
+          boxShadow: "none",
+          outline: "none",
+        },
+      },
+    },
+    overallSectionStyles: {
+      display: "flex",
+      padding: "4px 0px",
+    },
+  }));
+  const classes = useStyles();
   const {
     inputMetaDataDetails,
     gatorData,
     dropDownOptions,
-    updateDropDownValue
-   } = useFormulaExpression(props);
-   console.log(inputMetaDataDetails, gatorData, dropDownOptions)
+    updateDropDownValue,
+    removeExpressionClickHandler,
+    updateParameterFormula,
+  } = useFormulaExpression(props);
+  console.log(props.expressionList);
   return (
-    <div style={{ display: "flex" }}>
+    <div style={{ display: "flex", padding: "4px 0px" }}>
       <HvDropdown
-      values={dropDownOptions}
-      showSearch
-      hasTooltips={true}
-      value={props.expressionDetails?.expressionName}
-      onChange={updateDropDownValue}
-      disabled={!props.isLastParameter}>
-      </HvDropdown>
-      <HvInput></HvInput>
-      <HvButton icon aria-label="removeVariable">
+        title={props.expressionDetails?.expressionName}
+        values={dropDownOptions}
+        showSearch
+        hasTooltips={true}
+        value={props.expressionDetails?.expressionName}
+        onChange={updateDropDownValue}
+        disabled={!props.isLastParameter}
+        style={{ maxWidth: 160, marginRight: 10 }}
+      ></HvDropdown>
+      <HvInput
+        disableClear={true}
+        inputProps={{ autoComplete: "off" }}
+        className={`${classes.inputDefaultStyles} ${classes.parameterFormulaStyles}`}
+        onInput={(event) => updateParameterFormula(event)}
+        value={props.expressionDetails?.expressionFormula ?? ""}
+      ></HvInput>
+      <>
+        <HvTypography className={classes.bindedBtnStyle} variant="link">
+          <img alt="" src={ICONS.FORMULAICON} />
+        </HvTypography>
+        <HvTooltip
+        // title={
+        //     boundedValue(gatorDataValues[cellData])?.toString()?.length >
+        //         MIN_CHAR_INPUT_LIMIT_DMT ? (
+        //         <HvTypography className={classes.tooltipStyle}>
+        //             {boundedValue(gatorDataValues[cellData])}
+        //         </HvTypography>
+        //     ) : (
+        //         ""
+        //     )
+        // }
+        >
+          <HvTypography
+            variant="link"
+            className={classes.bindedTextStyle}
+            // className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
+            // ${getBoundedGatorValues(cellData)}`}
+          >
+            <HvOverflowTooltip
+              data={props.expressionDetails?.expressionValue}
+            />
+          </HvTypography>
+        </HvTooltip>
+      </>
+      <HvButton
+        icon
+        aria-label="removeExpression"
+        onClick={removeExpressionClickHandler}
+      >
         <Close />
       </HvButton>
     </div>

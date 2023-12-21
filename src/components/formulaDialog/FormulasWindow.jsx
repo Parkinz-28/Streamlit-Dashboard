@@ -6,6 +6,7 @@ import {
   HvDialogContent,
   HvDialogTitle,
   HvGrid,
+  HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
@@ -22,13 +23,11 @@ function FormulasWindow(props) {
   const appStyles = defaultAppStyles();
   const useStyles = makeStyles((theme) => ({
     dialogStyle: {
-      "& .HvDialog-paper": {
-        width: 1000,
-        maxHeight: "100%",
-        minWidth: "60%",
+      "& .MuiPaper-root": {
+        minWidth: 1000,
       },
       "& .HvDialog-closeButton": {
-        minWidth: "auto",
+        minWidth: 30,
       },
     },
     titleStyle: {
@@ -37,7 +36,10 @@ function FormulasWindow(props) {
     },
     contentStyle: {
       minHeight: 272,
-      // marginBottom: 5,
+      padding: 16,
+      "& .MuiDialogContent-root": {
+        paddingTop: 8,
+      },
     },
     actionStyle: {
       height: 64,
@@ -227,13 +229,13 @@ function FormulasWindow(props) {
     setExpressionList,
     addParameterClickHandler,
     evaluateClickHandler,
-    insetValuesClickHandler
+    insetValuesClickHandler,
   } = useFormulasWindow(props);
 
   return (
     <HvDialog
       open={props.formulaWindowDisplay}
-      className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
+      className={classes.dialogStyle}
       onClose={cancelClickHandler}
       disableBackdropClick
       id="cross-btn-formula"
@@ -245,8 +247,15 @@ function FormulasWindow(props) {
         {`${t("Formulas")}`}
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
-        <HvGrid container style={{ padding: 8 }}>
-          <HvGrid item xs={5}>
+        <HvGrid container>
+          <HvGrid
+            item
+            xs={5}
+            style={{ borderRight: "2px solid grey", marginTop: 8 }}
+          >
+            <HvTypography className={classes.variableAndExpressionLabelStyles}>
+              {t("Variables")}
+            </HvTypography>
             {variablesList.map((variable, index) => (
               <FormulaVariable
                 key={index}
@@ -256,8 +265,15 @@ function FormulasWindow(props) {
                 variableDetails={variable}
               />
             ))}
-            <HvButton startIcon={<Add />} onClick={addVariableClickHandler}>
-              Add Variable
+            <HvButton
+              id="add-variable-btn"
+              variant="secondary"
+              startIcon={<Add />}
+              onClick={addVariableClickHandler}
+            >
+              <HvTypography variant="body">
+                {`${t("AddVariable")}`}
+              </HvTypography>
             </HvButton>
           </HvGrid>
           <HvGrid item xs={7}>
@@ -271,16 +287,26 @@ function FormulasWindow(props) {
                 isLastParameter={index + 1 === expressionList.length}
               />
             ))}
-            <HvButton startIcon={<Add />} onClick={addParameterClickHandler}>
+            <HvButton
+              variant="secondary"
+              startIcon={<Add />}
+              onClick={addParameterClickHandler}
+            >
               Add Parameter
             </HvButton>
           </HvGrid>
         </HvGrid>
       </HvDialogContent>
       <HvDialogActions className={classes.actionStyle}>
-        <HvButton onClick={cancelClickHandler}>Cancel</HvButton>
-        <HvButton onClick={evaluateClickHandler}>Evaluate</HvButton>
-        <HvButton onClick={insetValuesClickHandler}>Insert Values</HvButton>
+        <HvButton onClick={cancelClickHandler} variant="secondary">
+          {t("CancelBtnLabel")}
+        </HvButton>
+        <HvButton onClick={evaluateClickHandler} variant="outlined">
+          {t("EvaluateBtnLabel")}
+        </HvButton>
+        <HvButton onClick={insetValuesClickHandler}>
+          {t("InsertValuesBtnLabel")}
+        </HvButton>
       </HvDialogActions>
     </HvDialog>
   );

@@ -110,7 +110,7 @@ function FormulaVariable(props) {
         inputProps={{ autoComplete: "off" }}
         className={`${classes.inputDefaultStyles} ${classes.variableNameStyles}`}
         onInput={(event) => updateVariableName(event)}
-        value={props.variableDetails?.variableName}
+        value={props.variableDetails?.variableName ?? ""}
       ></HvInput>
       {props.variableDetails?.isBinding ? (
         <>
@@ -171,7 +171,7 @@ function FormulaVariable(props) {
             disableClear={true}
             inputProps={{ autoComplete: "off" }}
             className={`${classes.inputDefaultStyles} ${classes.variableValueStyles}`}
-            value={props.variableDetails?.variableValue}
+            value={props.variableDetails?.variableValue ?? ""}
             onInput={(event) => updateVariableValue(event)}
           />
         </div>
@@ -180,6 +180,7 @@ function FormulaVariable(props) {
         icon
         aria-label="removeVariable"
         onClick={removeVariableCLickHandler}
+        id="removeVariable"
       >
         <Close />
       </HvButton>
