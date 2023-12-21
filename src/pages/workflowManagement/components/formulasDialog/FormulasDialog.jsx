@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import {
   HvButton,
   HvDialog,
@@ -878,6 +879,16 @@ const FormulasDialog = (props) => {
       )}
     </>
   );
+};
+
+FormulasDialog.propTypes = {
+  isProjectArchived: PropTypes.bool,
+  currentNodeStatus: PropTypes.bool
+};
+
+FormulasDialog.defaultProps = {
+  isProjectArchived: false,
+  currentNodeStatus: false,
 };
 
 export default React.memo(FormulasDialog);

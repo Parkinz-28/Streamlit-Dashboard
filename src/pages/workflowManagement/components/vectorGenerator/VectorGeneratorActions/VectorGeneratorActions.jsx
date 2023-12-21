@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import { Previous } from "@hitachivantara/uikit-react-icons";
@@ -48,5 +49,16 @@ const VectorGeneratorActions = (props) => {
       }
     </>
   );
+};
+VectorGeneratorActions.propTypes = {
+  executionStatusFlag: PropTypes.bool,
+  isProjectArchived: PropTypes.bool,
+  isViewerRole: PropTypes.bool,
+};
+
+VectorGeneratorActions.defaultProps = {
+  executionStatusFlag: false,
+  isProjectArchived: false,
+  isViewerRole: false,
 };
 export default React.memo(VectorGeneratorActions);

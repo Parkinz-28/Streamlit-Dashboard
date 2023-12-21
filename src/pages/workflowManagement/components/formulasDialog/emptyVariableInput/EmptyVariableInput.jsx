@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
@@ -64,5 +65,11 @@ const EmptyVariableInput = (props) => {
     </div>
   );
 };
+EmptyVariableInput.propTypes = {
+  currentNodeStatus: PropTypes.bool,
+};
 
+EmptyVariableInput.defaultProps = {
+  currentNodeStatus: false,
+};
 export default React.memo(EmptyVariableInput);

@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import { makeStyles, useTheme } from "@mui/styles";
 import {
   HvInput,
@@ -209,5 +210,16 @@ const InputParameterValue = (props) => {
       </HvTooltip>
     </div>
   );
+};
+InputParameterValue.propTypes = {
+  executionStatusFlag: PropTypes.bool,
+  isProjectArchived: PropTypes.bool,
+  isViewerRole: PropTypes.bool,
+};
+
+InputParameterValue.defaultProps = {
+  executionStatusFlag: false,
+  isProjectArchived: false,
+  isViewerRole: false,
 };
 export default React.memo(InputParameterValue);

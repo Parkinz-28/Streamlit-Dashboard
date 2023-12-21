@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Add } from "@hitachivantara/uikit-react-icons";
@@ -289,5 +290,11 @@ const VectorGeneratorView = (props) => {
     </>
   );
 };
+VectorGeneratorView.propTypes = {
+  isProjectArchived: PropTypes.bool,
+};
 
+VectorGeneratorView.defaultProps = {
+  isProjectArchived: false,
+};
 export default React.memo(VectorGeneratorView);

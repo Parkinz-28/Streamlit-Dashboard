@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
@@ -215,5 +216,16 @@ const InputParametersContainer = (props) => {
       <div className={classes.parameterSettings}>{Parameters}</div>
     </>
   );
+};
+InputParametersContainer.propTypes = {
+  executionStatusFlag: PropTypes.bool,
+  isProjectArchived: PropTypes.bool,
+  isViewerRole: PropTypes.bool,
+};
+
+InputParametersContainer.defaultProps = {
+  executionStatusFlag: false,
+  isProjectArchived: false,
+  isViewerRole: false,
 };
 export default React.memo(InputParametersContainer);

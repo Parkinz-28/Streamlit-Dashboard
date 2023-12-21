@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
@@ -175,5 +176,13 @@ const Binding = (props) => {
     </>
   );
 };
+Binding.propTypes = {
+  executionStatusFlag: PropTypes.bool,
+  isProjectArchived: PropTypes.bool,
+};
 
+Binding.defaultProps = {
+  executionStatusFlag: false,
+  isProjectArchived: false,
+};
 export default React.memo(Binding);
