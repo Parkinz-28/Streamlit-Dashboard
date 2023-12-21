@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  HvBadge,
   HvButton,
   HvInput,
   HvOverflowTooltip,
@@ -25,7 +24,63 @@ function FormulaVariable(props) {
       display: "flex",
       height: 32,
       color: theme.hv.palette.accent.acce1,
-    }
+      background: theme.hv.palette.semantic.sema7,
+      flexWrap: "wrap",
+      alignContent: "center",
+      paddingLeft: 13,
+      width: 45,
+    },
+    bindedTextStyle: {
+      textDecoration: "none",
+      fontSize: "small",
+      textAlign: "right",
+      background: theme.hv.palette.semantic.sema7,
+      padding: "8px 10px 0px 0px",
+      width: 95,
+      marginRight: 10,
+    },
+    variableNameStyles: {
+      border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      width: 160,
+      marginRight: 10,
+    },
+    variableValueSectionStyles: {
+      border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      width: 140,
+      display: "flex",
+      marginRight: 10,
+    },
+    variableValueStyles: {
+      width: 90,
+    },
+    inputDefaultStyles: {
+      height: 32,
+      "& .HvBaseInput-inputBorderContainer": {
+        display: "none",
+        backgroundColor: "none",
+      },
+      "& .HvBaseInput-input": {
+        height: "6px",
+        marginLeft: 5,
+        marginRight: 5,
+      },
+      "& .HvBaseInput-root": {
+        "& .HvBaseInput-inputRoot": {
+          height: 29,
+          marginTop: 1,
+        },
+      },
+      "& .HvBaseInput-readOnly": {
+        "& .HvBaseInput-inputRootFocused": {
+          boxShadow: "none",
+          outline: "none",
+        },
+      },
+    },
+    overallSectionStyles: {
+      display: "flex",
+      padding: "4px 0px",
+    },
   }));
   const classes = useStyles();
 
@@ -49,62 +104,62 @@ function FormulaVariable(props) {
   } = useFormulaVariable(props);
 
   return (
-    <div style={{ display: "flex", padding: "8px 0px" }}>
+    <div className={classes.overallSectionStyles}>
       <HvInput
         disableClear={true}
         inputProps={{ autoComplete: "off" }}
-        style={{ width: 140 }}
+        className={`${classes.inputDefaultStyles} ${classes.variableNameStyles}`}
         onInput={(event) => updateVariableName(event)}
         value={props.variableDetails?.variableName}
       ></HvInput>
       {props.variableDetails?.isBinding ? (
-                                                            <>
-                                                            <HvTooltip
-                                                                className={classes.bindedBtnStyle}
-                                                                title={
-                                                                    <HvTypography>{props.variableDetails?.variableValue}</HvTypography>
-                                                                }
-                                                            >
-                                                                <HvTypography
-                                                                    variant="link"
-                                                                    // onClick={(e) => {
-                                                                    //     handleBindNavigation(e, gatorDataValues[cellData]);
-                                                                    // }}
-                                                                    // onContextMenu={(event) => {
-                                                                    //     if(props.tabelStatus !== aggregatorPanelStatus.Draft && !props?.isDisabled) {
-                                                                    //         handleBindingRightClick(event, gatorDataValues[cellData], cellData, param);
-                                                                    //     }
-                                                                    // }}
-                                                                    >
-                                                                    {AMPERSAND}
-                                                                </HvTypography>
-                                                            </HvTooltip>
-                                                            <HvTooltip
-                                                                // title={
-                                                                //     boundedValue(gatorDataValues[cellData])?.toString()?.length >
-                                                                //         MIN_CHAR_INPUT_LIMIT_DMT ? (
-                                                                //         <HvTypography className={classes.tooltipStyle}>
-                                                                //             {boundedValue(gatorDataValues[cellData])}
-                                                                //         </HvTypography>
-                                                                //     ) : (
-                                                                //         ""
-                                                                //     )
-                                                                // }
-                                                            >
-                                                                <HvTypography
-                                                                    variant="link"
-                                                                    // className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
-                                                                    // ${getBoundedGatorValues(cellData)}`}
-                                                                >
-                                                                    <HvOverflowTooltip
-                                                                        // className={classes.overflowTool}
-                                                                        // data={boundedValue(gatorDataValues[cellData])}
-                                                                    />
-                                                                </HvTypography>
-                                                            </HvTooltip>
-                                                        </>
-      ) : (
         <>
+          <HvTooltip
+            className={classes.bindedBtnStyle}
+            title={
+              <HvTypography>
+                {props.variableDetails?.variableValue}
+              </HvTypography>
+            }
+          >
+            <HvTypography
+              variant="link"
+              // onClick={(e) => {
+              //     handleBindNavigation(e, gatorDataValues[cellData]);
+              // }}
+              // onContextMenu={(event) => {
+              //     if(props.tabelStatus !== aggregatorPanelStatus.Draft && !props?.isDisabled) {
+              //         handleBindingRightClick(event, gatorDataValues[cellData], cellData, param);
+              //     }
+              // }}
+            >
+              {AMPERSAND}
+            </HvTypography>
+          </HvTooltip>
+          <HvTooltip
+          // title={
+          //     boundedValue(gatorDataValues[cellData])?.toString()?.length >
+          //         MIN_CHAR_INPUT_LIMIT_DMT ? (
+          //         <HvTypography className={classes.tooltipStyle}>
+          //             {boundedValue(gatorDataValues[cellData])}
+          //         </HvTypography>
+          //     ) : (
+          //         ""
+          //     )
+          // }
+          >
+            <HvTypography
+              variant="link"
+              className={classes.bindedTextStyle}
+              // className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
+              // ${getBoundedGatorValues(cellData)}`}
+            >
+              <HvOverflowTooltip data={props.variableDetails?.variableValue} />
+            </HvTypography>
+          </HvTooltip>
+        </>
+      ) : (
+        <div className={classes.variableValueSectionStyles}>
           <HvButton
             className={classes.bindingButton}
             category="ghost"
@@ -115,11 +170,11 @@ function FormulaVariable(props) {
           <HvInput
             disableClear={true}
             inputProps={{ autoComplete: "off" }}
-            style={{ width: 95 }}
+            className={`${classes.inputDefaultStyles} ${classes.variableValueStyles}`}
             value={props.variableDetails?.variableValue}
             onInput={(event) => updateVariableValue(event)}
           />
-        </>
+        </div>
       )}
       <HvButton
         icon
@@ -147,7 +202,6 @@ function FormulaVariable(props) {
           targetTaskId={selectedTaskNodeDetails?.data?.tableId}
           boundDataCallBack={boundDataCallBack}
           title={props.variableDetails?.variableName}
-          // parameterFilter={selectedParameterFilter}
           parameterSelectionRule={true}
           // aliasesData={aliasesData}
           valueType={FLOAT}
