@@ -14,7 +14,7 @@ const useFormulaVariable = (props) => {
   const workSpaceId = useSelector((state) => state.workspaceStore.canvas.workSpace.workspaceId);
 
   const bindingButtonClickHandler = () => {
-    setOpenDataBindingDialog(true)
+    setOpenDataBindingDialog(true);
   }
 
   const boundDataCallBack = () => {
@@ -24,6 +24,8 @@ const useFormulaVariable = (props) => {
   const removeVariableCLickHandler = () => {
     const updatedList = props.variablesList.filter((variable, ind) => props.index !== ind);
     props.setVariablesList([...updatedList]);
+    props.resetIconDisplay();
+    props.resetParameterValues();
   }
 
   const updateValue = (value, ind, key) => {
@@ -34,6 +36,8 @@ const useFormulaVariable = (props) => {
       return variable
     });
     props.setVariablesList([...updatedList]);
+    props.resetIconDisplay();
+    props.resetParameterValues();
   }
 
   const updateVariableName = (event) => {

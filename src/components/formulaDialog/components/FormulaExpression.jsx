@@ -29,7 +29,7 @@ function FormulaExpression(props) {
       background: theme.hv.palette.semantic.sema7,
       flexWrap: "wrap",
       alignContent: "center",
-      paddingLeft: 13,
+      paddingLeft: 5,
       maxWidth: 30,
     },
     bindedTextStyle: {
@@ -43,7 +43,7 @@ function FormulaExpression(props) {
     },
     parameterFormulaStyles: {
       border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      maxWidth: 250,
+      width: 250,
       marginRight: 10,
     },
     variableValueSectionStyles: {
@@ -115,8 +115,7 @@ function FormulaExpression(props) {
         value={props.expressionDetails?.expressionName}
         onChange={updateDropDownValue}
         disabled={!isLastParameter}
-        style={{ maxWidth: 180, marginRight: 10 }}
-        placeholder="Select parameter"
+        style={{ maxWidth: 160, marginRight: 10 }}
         name={props.expressionDetails?.expressionName}
         id={props.expressionDetails?.expressionName}
       ></HvDropdown>

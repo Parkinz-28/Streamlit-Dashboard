@@ -51,6 +51,17 @@ const useFormulasWindow = (props) => {
     }
   };
 
+  const resetIconDisplay = () => {
+    setShowValidationIcons(false);
+  }
+
+  const resetParameterValues = () => {
+    const updatedList = expressionList.map((expression, index) => {
+      return { ...expression, expressionValue: null }
+    });
+    setExpressionList([...updatedList]);
+  }
+
   const addVariableClickHandler = () => {
     setVariablesList([
       ...variablesList,
@@ -69,7 +80,7 @@ const useFormulasWindow = (props) => {
       {
         expressionName: null,
         expressionFormula: null,
-        expressionValue: null,
+        expressionValue: 10,
         error: null,
       },
     ]);
@@ -144,7 +155,9 @@ const useFormulasWindow = (props) => {
     insetValuesClickHandler,
     dropDownOptions,
     setDropDownOptions,
-    showValidationIcons
+    showValidationIcons,
+    resetIconDisplay,
+    resetParameterValues
   };
 };
 

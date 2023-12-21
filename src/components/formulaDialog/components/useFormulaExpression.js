@@ -13,11 +13,12 @@ const useFormulaExpression = (props) => {
   const updateValue = (value, ind, key) => {
     const updatedList = props.expressionList.map((expression, index) => {
       if(index === ind){
-        return { ...expression, [key] : value}
+        return { ...expression, [key] : value, expressionValue: null }
       }
-      return expression
+      return { ...expression, expressionValue: null }
     });
     props.setExpressionList([...updatedList]);
+    props.resetIconDisplay();
   }
 
   const updateDropDownValue = (event) => {
@@ -27,6 +28,7 @@ const useFormulaExpression = (props) => {
   const removeExpressionClickHandler = () => {
     const updatedList = props.expressionList.filter((expression, ind) => props.index !== ind);
     props.setExpressionList([...updatedList]);
+    props.resetIconDisplay();
   }
 
   const updateParameterFormula = (event) => {
