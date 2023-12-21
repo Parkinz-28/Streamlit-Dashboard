@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { HvButton, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
@@ -116,6 +117,7 @@ function CalculateButton(props) {
     return message;
   };
 
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   return (
     <>
       {!calculating && (
@@ -130,7 +132,7 @@ function CalculateButton(props) {
             >
               {t("NewCalculation")}
             </HvButton>
-          ) : ( !props.isProjectArchived &&
+          ) : ( !props.isProjectArchived && !isViewerRole &&
             <HvButton
               id="calculate"
               category="ghost"
@@ -234,4 +236,11 @@ function CalculateButton(props) {
     </>
   );
 }
+
+CalculateButton.propTypes = {
+  isProjectArchived: PropTypes.bool,
+};
+CalculateButton.defaultProps = {
+  isProjectArchived: false,
+};
 export default React.memo(CalculateButton);

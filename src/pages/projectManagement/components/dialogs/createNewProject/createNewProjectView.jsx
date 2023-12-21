@@ -319,13 +319,7 @@ function CreateNewProject(props) {
     if (stations?.length > 2){element?.scrollIntoView();}
   }, [stations]);
 
-  const roleData = sessionStorage.getItem(t("Role"))?.split(",");
-  
-  const isViewerRole = !roleData?.some(
-    (element) =>
-      element?.toLowerCase() === t("ProjectAdministrator").toLowerCase() ||
-      element?.toLowerCase() === t("Engineer").toLowerCase()
-  );
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   
   let studiesData = studyData?.map((study, index) => {
     return (
