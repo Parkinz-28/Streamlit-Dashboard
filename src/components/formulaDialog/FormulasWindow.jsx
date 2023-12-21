@@ -218,6 +218,10 @@ function FormulasWindow(props) {
       borderRight: "transparent",
       marginBottom: "-1px",
     },
+    evaluateButtonStyles: {
+      border: `1px solid ${theme.hv.palette.accent.acce2}`,
+      color: theme.hv.palette.accent.acce2
+    },
   }));
   const classes = useStyles();
   const {
@@ -301,7 +305,11 @@ function FormulasWindow(props) {
         <HvButton onClick={cancelClickHandler} variant="secondary">
           {t("CancelBtnLabel")}
         </HvButton>
-        <HvButton onClick={evaluateClickHandler} variant="outlined">
+        <HvButton
+          onClick={evaluateClickHandler}
+          className={classes.evaluateButtonStyles}
+          variant="outlined"
+        >
           {t("EvaluateBtnLabel")}
         </HvButton>
         <HvButton onClick={insetValuesClickHandler}>
