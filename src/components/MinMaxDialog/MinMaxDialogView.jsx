@@ -190,7 +190,7 @@ const MinMaxDialogView = (props) => {
     parametercheckedChange,
     loading,
     openConfirmationDialog,
-    setConfirmationDialog,
+    setOpenConfirmationDialog,
     onConfirmationClick,
     outdatedPopup
   } = useMinMaxDialog(props);
@@ -433,7 +433,7 @@ const MinMaxDialogView = (props) => {
         <ConfirmationDialogView
           onConfirmation={onConfirmationClick}
           confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setConfirmationDialog}
+          setConfirmationMsg={setOpenConfirmationDialog}
         />
       )}
     </>
