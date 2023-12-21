@@ -3,6 +3,7 @@ import {
   HvButton,
   HvDropdown,
   HvInput,
+  HvLabel,
   HvOverflowTooltip,
   HvTooltip,
   HvTypography,
@@ -28,7 +29,7 @@ function FormulaExpression(props) {
       flexWrap: "wrap",
       alignContent: "center",
       paddingLeft: 13,
-      width: 45,
+      maxWidth: 30,
     },
     bindedTextStyle: {
       textDecoration: "none",
@@ -36,12 +37,12 @@ function FormulaExpression(props) {
       textAlign: "right",
       background: theme.hv.palette.semantic.sema7,
       padding: "8px 10px 0px 0px",
-      width: 75,
+      width: 90,
       marginRight: 10,
     },
     parameterFormulaStyles: {
       border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      width: 231,
+      maxWidth: 250,
       marginRight: 10,
     },
     variableValueSectionStyles: {
@@ -102,7 +103,8 @@ function FormulaExpression(props) {
         value={props.expressionDetails?.expressionName}
         onChange={updateDropDownValue}
         disabled={!props.isLastParameter}
-        style={{ maxWidth: 160, marginRight: 10 }}
+        style={{ maxWidth: 180, marginRight: 10 }}
+        placeholder="Select parameter"
       ></HvDropdown>
       <HvInput
         disableClear={true}
@@ -110,6 +112,7 @@ function FormulaExpression(props) {
         className={`${classes.inputDefaultStyles} ${classes.parameterFormulaStyles}`}
         onInput={(event) => updateParameterFormula(event)}
         value={props.expressionDetails?.expressionFormula ?? ""}
+        placeholder="Enter formula"
       ></HvInput>
       <>
         <HvTypography className={classes.bindedBtnStyle} variant="link">
@@ -134,15 +137,23 @@ function FormulaExpression(props) {
             // ${getBoundedGatorValues(cellData)}`}
           >
             <HvOverflowTooltip
-              data={props.expressionDetails?.expressionValue}
+              data={props.expressionDetails?.expressionValue ?? "--"}
             />
           </HvTypography>
         </HvTooltip>
       </>
+      {props.expressionDetails?.error !== null ? (
+        <></>
+      ) : props.expressionDetails?.error === null ? (
+        <img alt="" src={ICONS.ERRORICON} />
+      ) : (
+        <img alt="" src={ICONS.CORRECTICON} />
+      )}
       <HvButton
         icon
         aria-label="removeExpression"
         onClick={removeExpressionClickHandler}
+        style={{ marginLeft: 10 }}
       >
         <Close />
       </HvButton>

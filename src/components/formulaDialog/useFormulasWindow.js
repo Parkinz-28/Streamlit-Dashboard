@@ -38,7 +38,7 @@ const useFormulasWindow = (props) => {
         variableName: null,
         variableValue: null,
         isBinding: false,
-        errors: null,
+        error: null,
       },
     ]);
   };
@@ -50,7 +50,7 @@ const useFormulasWindow = (props) => {
         expressionName: "BP-N-1TR-wF.Converter generation",
         expressionFormula: null,
         expressionValue: null,
-        errors: null,
+        error: null,
       },
     ]);
   };
