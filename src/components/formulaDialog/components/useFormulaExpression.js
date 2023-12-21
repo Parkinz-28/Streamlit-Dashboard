@@ -9,21 +9,6 @@ const useFormulaExpression = (props) => {
   const workSpaceId = useSelector((state) => state.workspaceStore.canvas.workSpace.workspaceId);
   const inputMetaDataDetails = useSelector((state) => state.gatorStore?.InputMetadata);
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
-  const [dropDownOptions, setDropDownOptions] = useState([]);
-
-  useEffect(() => {
-    let dropDownValues = [];
-    gatorData?.columns?.forEach((columns) => {
-      gatorData?.parameters?.forEach((parameters) => {
-        dropDownValues.push({
-          label: `${columns?.sourceDisplayName}.${parameters?.sourceDisplayName}`,
-          selected: false,
-          searchValue: `${columns?.sourceDisplayName}.${parameters?.sourceDisplayName}`
-        });
-      });
-    });
-    setDropDownOptions([...dropDownValues]);
-  }, [gatorData]);
 
   const updateDropDownValue = (evt) => {
     console.log(evt)
@@ -47,7 +32,6 @@ const useFormulaExpression = (props) => {
   return {
     inputMetaDataDetails,
     gatorData,
-    dropDownOptions,
     updateDropDownValue,
     removeExpressionClickHandler,
     updateParameterFormula

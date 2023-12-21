@@ -26,9 +26,9 @@ import {
 export const validateVariableName = (val, index, formulaVariables, suggestedVariables, masterVariables) => {
   const checkVariableNames = [...formulaVariables];
   checkVariableNames.splice(index, 1);
-  const variableNames = checkVariableNames.map((e) => e.name);
+  const variableNames = checkVariableNames.map((e) => e.name || (e?.variableName ?? ""));
   const invalidCharacterCheck =
-    val?.includes(" ") || /[0-9]/.test(val.charAt(0));
+  val?.includes(" ") || /[0-9]/.test(val.charAt(0));
 
   const isValidVariable = (val) => {
     if (suggestedVariables.find(v=>v === val)) {

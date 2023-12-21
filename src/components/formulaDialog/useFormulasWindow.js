@@ -1,11 +1,15 @@
 import { EMPTY_VALUE, EMPTY_VAL } from "@core/constants";
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 
 const useFormulasWindow = (props) => {
   const [variablesList, setVariablesList] = useState([]);
   const [expressionList, setExpressionList] = useState([]);
   const [aliasesList, setAliasesList] = useState([]);
   const [isFormulaWindowDirty, setIsFormulaWindowDirty] = useState(false);
+  const [dropDownOptions, setDropDownOptions] = useState([]);
+
+  const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
 
   useEffect(() => {
     if (props.metaData?.aliases?.length) {
@@ -18,6 +22,21 @@ const useFormulasWindow = (props) => {
       setVariablesList([...props.metaData?.formulas?.expressions]);
     }
   }, []);
+
+  useEffect(() => {
+    let dropDownValues = [];
+    gatorData?.columns?.forEach((columns) => {
+      gatorData?.parameters?.forEach((parameters) => {
+        dropDownValues.push({
+          label: `${columns?.sourceDisplayName}.${parameters?.sourceDisplayName}`,
+          selected: false,
+          searchValue: `${columns?.sourceDisplayName}.${parameters?.sourceDisplayName}`,
+          unit: parameters?.guiunit === "" ? null : parameters?.guiunit
+        });
+      });
+    });
+    setDropDownOptions([...dropDownValues]);
+  }, [gatorData]);
 
   const closeFormulaDialog = () => {
     props.updateFormulaWindowDisplay(false);
@@ -121,6 +140,8 @@ const useFormulasWindow = (props) => {
     addParameterClickHandler,
     evaluateClickHandler,
     insetValuesClickHandler,
+    dropDownOptions,
+    setDropDownOptions
   };
 };
 

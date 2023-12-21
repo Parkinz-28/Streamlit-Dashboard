@@ -1,3 +1,4 @@
+import { validateVariableName } from "@core/utilities/formulaDialogUtilitis";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 
@@ -25,26 +26,36 @@ const useFormulaVariable = (props) => {
     props.setVariablesList([...updatedList]);
   }
 
-  const updateVariableName = (event) => {
+  const updateValue = (value, ind, key) => {
     const updatedList = props.variablesList.map((variable, index) => {
-      if(index === props.index){
-        return { ...variable, variableName : event.target.value}
+      if(index === ind){
+        return { ...variable, [key] : value}
       }
       return variable
     });
     props.setVariablesList([...updatedList]);
+  }
+
+  const updateVariableName = (event) => {
+    updateValue(event.target.value, props.index, "variableName");
   }
 
   const updateVariableValue = (event) => {
+    updateValue(event.target.value, props.index, "variableValue");
+  }
+
+  const validateAllVariables = () => {
+    let errors = [];
+    props.variablesList.forEach((variable, index) => {
+      const errorMessage = validateVariableName(variable?.variableName ?? "", index, props.variablesList, [], []);
+      errors.push(errorMessage === "" ? null : errorMessage)
+    })
     const updatedList = props.variablesList.map((variable, index) => {
-      if(index === props.index){
-        return { ...variable, variableValue : event.target.value}
-      }
-      return variable
+        return { ...variable, error : errors[index]}
     });
     props.setVariablesList([...updatedList]);
   }
-
+  
   return {
     openDataBindingDialog,
     setOpenDataBindingDialog,
@@ -61,7 +72,8 @@ const useFormulaVariable = (props) => {
     boundDataCallBack,
     removeVariableCLickHandler,
     updateVariableName,
-    updateVariableValue
+    updateVariableValue,
+    validateAllVariables
   };
 };
 

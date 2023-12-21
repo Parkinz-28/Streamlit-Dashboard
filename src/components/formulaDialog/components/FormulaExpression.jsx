@@ -87,22 +87,21 @@ function FormulaExpression(props) {
   const {
     inputMetaDataDetails,
     gatorData,
-    dropDownOptions,
     updateDropDownValue,
     removeExpressionClickHandler,
     updateParameterFormula,
   } = useFormulaExpression(props);
-  console.log(props.expressionList);
+  const isLastParameter = props.index + 1 === props.expressionList.length
   return (
     <div style={{ display: "flex", padding: "4px 0px" }}>
       <HvDropdown
         title={props.expressionDetails?.expressionName}
-        values={dropDownOptions}
+        values={props.dropDownOptions}
         showSearch
         hasTooltips={true}
         value={props.expressionDetails?.expressionName}
         onChange={updateDropDownValue}
-        disabled={!props.isLastParameter}
+        disabled={!isLastParameter}
         style={{ maxWidth: 180, marginRight: 10 }}
         placeholder="Select parameter"
       ></HvDropdown>

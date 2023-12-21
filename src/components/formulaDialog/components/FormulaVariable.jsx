@@ -1,23 +1,35 @@
 import React from "react";
 import {
   HvButton,
+  HvEmptyState,
   HvInput,
   HvOverflowTooltip,
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { Close } from "@hitachivantara/uikit-react-icons";
+import { Close, Fail } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
-import { makeStyles } from "@mui/styles";
+import { makeStyles, useTheme } from "@mui/styles";
 import useFormulaVariable from "./useFormulaVariable";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import { FLOAT, AMPERSAND } from "@core/constants";
 
 function FormulaVariable(props) {
+  const theme = useTheme();
   const useStyles = makeStyles((theme) => ({
     bindingButton: {
       minWidth: 45,
       padding: 0,
+    },
+    hasErrorStyle: {
+      height: "20px",
+      justifyContent: "flex-start",
+      "& .HvEmptyState-messageContainer": {
+        color: theme.hv.palette.accent.acce3,
+      },
+      // "& .HvEmptyState-containerMessageOnly": {
+      //   paddingTop: 5,
+      // },
     },
     bindedBtnStyle: {
       textDecoration: "none",
@@ -40,7 +52,7 @@ function FormulaVariable(props) {
       marginRight: 10,
     },
     variableNameStyles: {
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      border: `1px solid ${props.variableDetails?.error ? theme.hv.palette.accent.acce3 : theme.hv.palette.atmosphere.atmo3}`,
       width: 160,
       marginRight: 10,
     },
@@ -101,89 +113,102 @@ function FormulaVariable(props) {
     removeVariableCLickHandler,
     updateVariableName,
     updateVariableValue,
+    validateAllVariables
   } = useFormulaVariable(props);
 
   return (
-    <div className={classes.overallSectionStyles}>
-      <HvInput
-        disableClear={true}
-        inputProps={{ autoComplete: "off" }}
-        className={`${classes.inputDefaultStyles} ${classes.variableNameStyles}`}
-        onInput={(event) => updateVariableName(event)}
-        value={props.variableDetails?.variableName ?? ""}
-      ></HvInput>
-      {props.variableDetails?.isBinding ? (
-        <>
-          <HvTooltip
-            className={classes.bindedBtnStyle}
-            title={
-              <HvTypography>
-                {props.variableDetails?.variableValue}
+    <>
+      <div className={classes.overallSectionStyles}>
+        <HvInput
+          disableClear={true}
+          inputProps={{ autoComplete: "off" }}
+          className={`${classes.inputDefaultStyles} ${classes.variableNameStyles}`}
+          onInput={(event) => updateVariableName(event)}
+          onBlur={validateAllVariables}
+          value={props.variableDetails?.variableName ?? ""}
+        ></HvInput>
+        {props.variableDetails?.isBinding ? (
+          <>
+            <HvTooltip
+              className={classes.bindedBtnStyle}
+              title={
+                <HvTypography>
+                  {props.variableDetails?.variableValue}
+                </HvTypography>
+              }
+            >
+              <HvTypography
+                variant="link"
+                // onClick={(e) => {
+                //     handleBindNavigation(e, gatorDataValues[cellData]);
+                // }}
+                // onContextMenu={(event) => {
+                //     if(props.tabelStatus !== aggregatorPanelStatus.Draft && !props?.isDisabled) {
+                //         handleBindingRightClick(event, gatorDataValues[cellData], cellData, param);
+                //     }
+                // }}
+              >
+                {AMPERSAND}
               </HvTypography>
-            }
-          >
-            <HvTypography
-              variant="link"
-              // onClick={(e) => {
-              //     handleBindNavigation(e, gatorDataValues[cellData]);
-              // }}
-              // onContextMenu={(event) => {
-              //     if(props.tabelStatus !== aggregatorPanelStatus.Draft && !props?.isDisabled) {
-              //         handleBindingRightClick(event, gatorDataValues[cellData], cellData, param);
-              //     }
-              // }}
+            </HvTooltip>
+            <HvTooltip
+            // title={
+            //     boundedValue(gatorDataValues[cellData])?.toString()?.length >
+            //         MIN_CHAR_INPUT_LIMIT_DMT ? (
+            //         <HvTypography className={classes.tooltipStyle}>
+            //             {boundedValue(gatorDataValues[cellData])}
+            //         </HvTypography>
+            //     ) : (
+            //         ""
+            //     )
+            // }
             >
-              {AMPERSAND}
-            </HvTypography>
-          </HvTooltip>
-          <HvTooltip
-          // title={
-          //     boundedValue(gatorDataValues[cellData])?.toString()?.length >
-          //         MIN_CHAR_INPUT_LIMIT_DMT ? (
-          //         <HvTypography className={classes.tooltipStyle}>
-          //             {boundedValue(gatorDataValues[cellData])}
-          //         </HvTypography>
-          //     ) : (
-          //         ""
-          //     )
-          // }
-          >
-            <HvTypography
-              variant="link"
-              className={classes.bindedTextStyle}
-              // className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
-              // ${getBoundedGatorValues(cellData)}`}
-            >
-              <HvOverflowTooltip data={props.variableDetails?.variableValue} />
-            </HvTypography>
-          </HvTooltip>
-        </>
-      ) : (
-        <div className={classes.variableValueSectionStyles}>
-          <HvButton
-            className={classes.bindingButton}
-            category="ghost"
-            startIcon={<img alt="bindingIcon" src={ICONS.BIND} />}
-            onClick={bindingButtonClickHandler}
-            tabIndex={-1}
-          ></HvButton>
-          <HvInput
-            disableClear={true}
-            inputProps={{ autoComplete: "off" }}
-            className={`${classes.inputDefaultStyles} ${classes.variableValueStyles}`}
-            value={props.variableDetails?.variableValue ?? ""}
-            onInput={(event) => updateVariableValue(event)}
-          />
-        </div>
+              <HvTypography
+                variant="link"
+                className={classes.bindedTextStyle}
+                // className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
+                // ${getBoundedGatorValues(cellData)}`}
+              >
+                <HvOverflowTooltip
+                  data={props.variableDetails?.variableValue}
+                />
+              </HvTypography>
+            </HvTooltip>
+          </>
+        ) : (
+          <div className={classes.variableValueSectionStyles}>
+            <HvButton
+              className={classes.bindingButton}
+              category="ghost"
+              startIcon={<img alt="bindingIcon" src={ICONS.BIND} />}
+              onClick={bindingButtonClickHandler}
+              tabIndex={-1}
+            ></HvButton>
+            <HvInput
+              disableClear={true}
+              inputProps={{ autoComplete: "off" }}
+              className={`${classes.inputDefaultStyles} ${classes.variableValueStyles}`}
+              value={props.variableDetails?.variableValue ?? ""}
+              onInput={(event) => updateVariableValue(event)}
+            />
+          </div>
+        )}
+        <HvButton
+          icon
+          aria-label="removeVariable"
+          onClick={removeVariableCLickHandler}
+          id="removeVariable"
+        >
+          <Close />
+        </HvButton>
+      </div>
+      {props.variableDetails?.error && (
+        <HvEmptyState
+          className={classes.hasErrorStyle}
+          message={props.variableDetails?.error}
+          icon={<Fail color={theme.hv.palette.accent.acce3} />}
+        />
       )}
-      <HvButton
-        icon
-        aria-label="removeVariable"
-        onClick={removeVariableCLickHandler}
-        id="removeVariable"
-      >
-        <Close />
-      </HvButton>
       {openDataBindingDialog && (
         <DataBindingView
           openDataBindingDialog={openDataBindingDialog}
@@ -208,7 +233,7 @@ function FormulaVariable(props) {
           valueType={FLOAT}
         ></DataBindingView>
       )}
-    </div>
+    </>
   );
 }
 
