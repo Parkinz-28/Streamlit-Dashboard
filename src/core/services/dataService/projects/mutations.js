@@ -58,7 +58,7 @@ export const EDIT_PROJECT = gql`
 mutation UpdateProjectWithStation($projectid:Int,
   $projectname:String!,
   $shortname:String!,
-  $selectstudies:_int4,
+  $selectstudies:[Int!],
   $visibility: String!,
   $objects: jsonb! 
 )
