@@ -310,7 +310,7 @@ const WorkspaceDrawer = (props) => {
                         {data?.tasks?.length !== 0 ? (
                           data?.tasks
                             ?.filter((insideData) => {
-                              if (Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical.every(item => item === undefined)) {
+                              if (Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical?.every(item => item === undefined)) {
                                 return insideData
                               }
                               else if (Array.isArray(insideData.filter_type)) {
@@ -318,7 +318,7 @@ const WorkspaceDrawer = (props) => {
                                   (Array.isArray(symmetricalAsymmtrical)) ||
                                   insideData?.filter_type === null
                                 ) {
-                                  if (symmetricalAsymmtrical.some(value => insideData.filter_type.includes(value))) {
+                                  if (symmetricalAsymmtrical?.some(value => insideData.filter_type.includes(value))) {
                                     return insideData;
                                   }
                                 }

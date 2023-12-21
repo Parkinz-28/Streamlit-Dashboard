@@ -11,7 +11,7 @@ const initialState = {
         aliases: {},
     },
     IsAggreInputDirty: false,
-    isInputsHasAnyValidationErrors: false
+    isInputsHasAnyValidationErrors: false,
 };
 
 
@@ -75,7 +75,7 @@ export const gatorSlice = createSlice({
         },
         resetAggregatorErrors: (state, action) => {
             state.isInputsHasAnyValidationErrors= false;
-        }
+        },
     }
 });
 

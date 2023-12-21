@@ -7,9 +7,11 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { ASSIGN_MEMBER } from "@core/services/dataService/role/mutations";
-import { setPrivileges } from "./appSlice";
+import { setPrivileges, setViewerRole } from "./appSlice";
 import ROUTECONTANT from "@core/routeConstants.js";
 import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS } from "@core/constants";
+import { useTranslation } from "react-i18next";
+import { getViewerRole } from "@core/utilities/misc";
 
 /**
  * <Function description>
@@ -21,12 +23,16 @@ import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS } from "@core/constants";
 
 const useApp = () => {
 	const { instance } = useMsal();
+	const { t } = useTranslation();
 	const [getLazyPrivilege, { called, loading, data }] = useLazyQuery(GET_USER_ROLE_PRIVILEGES, { fetchPolicy: 'network-only' });
 	const dispatch = useDispatch();
 	const [loadMainPage, setLoadMainPage] = useState(false);
 	const [updateRole] = useMutation(ASSIGN_MEMBER);
 	const userDetails = instance.getActiveAccount();
 	const nameSplit = userDetails?.name.split(' ');
+	const roleData = sessionStorage.getItem(t("Role"))?.split(",");
+	const isViewerRole =  getViewerRole(roleData);
+	dispatch(setViewerRole(isViewerRole));
 	const userInfo = {
 		email_id: userDetails?.username,
 		user_id: userDetails?.idTokenClaims?.oid,
