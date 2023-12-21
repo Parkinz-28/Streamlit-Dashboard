@@ -13,6 +13,7 @@ import useFormulaExpression from "./useFormulaExpression";
 import { AMPERSAND } from "@core/constants";
 import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
+import { getFilteredParameters } from "@core/utilities/misc";
 
 function FormulaExpression(props) {
   const useStyles = makeStyles((theme) => ({
@@ -92,18 +93,32 @@ function FormulaExpression(props) {
     updateParameterFormula,
   } = useFormulaExpression(props);
   const isLastParameter = props.index + 1 === props.expressionList.length
+  const filteredDropDownOptions = getFilteredParameters(props.dropDownOptions, props.expressionList);
+
   return (
     <div style={{ display: "flex", padding: "4px 0px" }}>
       <HvDropdown
         title={props.expressionDetails?.expressionName}
-        values={props.dropDownOptions}
+        values={
+          props.expressionDetails?.expressionName === null
+            ? filteredDropDownOptions
+            : [
+                {
+                  label: props.expressionDetails?.expressionName,
+                  selected: true,
+                },
+              ]
+        }
         showSearch
         hasTooltips={true}
+        singleSelectionToggle={false}
         value={props.expressionDetails?.expressionName}
         onChange={updateDropDownValue}
         disabled={!isLastParameter}
         style={{ maxWidth: 180, marginRight: 10 }}
         placeholder="Select parameter"
+        name={props.expressionDetails?.expressionName}
+        id={props.expressionDetails?.expressionName}
       ></HvDropdown>
       <HvInput
         disableClear={true}
@@ -141,12 +156,14 @@ function FormulaExpression(props) {
           </HvTypography>
         </HvTooltip>
       </>
-      {props.expressionDetails?.error !== null ? (
-        <></>
-      ) : props.expressionDetails?.error === null ? (
-        <img alt="" src={ICONS.ERRORICON} />
+      {props.showValidationIcons ? (
+        props.expressionDetails?.error === null ? (
+          <img alt="greenColorIcon" src={ICONS.CORRECTICON} />
+        ) : (
+          <img alt="redColorIcon" src={ICONS.ERRORICON} />
+        )
       ) : (
-        <img alt="" src={ICONS.CORRECTICON} />
+        <div style={{width: 16}}></div>
       )}
       <HvButton
         icon

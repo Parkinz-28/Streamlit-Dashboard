@@ -235,7 +235,8 @@ function FormulasWindow(props) {
     evaluateClickHandler,
     insetValuesClickHandler,
     dropDownOptions,
-    setDropDownOptions
+    setDropDownOptions,
+    showValidationIcons
   } = useFormulasWindow(props);
 
   return (
@@ -292,6 +293,7 @@ function FormulasWindow(props) {
                 expressionDetails={expression}
                 dropDownOptions={dropDownOptions}
                 setDropDownOptions={setDropDownOptions}
+                showValidationIcons={showValidationIcons}
               />
             ))}
             <HvButton

@@ -160,3 +160,8 @@ export const getViewerRole = (roleData) => {
   const isViewerRole =  !roleData?.some(element=> element?.toLowerCase() === PROJECT_ADMIN.toLowerCase() || element?.toLowerCase() === ENGINEER.toLowerCase());
   return isViewerRole;
 };
+
+export const getFilteredParameters = (allOptions, selectedParameters) => {
+  const selectedLabels = selectedParameters.map((parameter) => parameter.expressionName)
+  return allOptions.filter((parameter) => !selectedLabels.includes(parameter.label))
+}

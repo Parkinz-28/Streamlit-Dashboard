@@ -8,18 +8,19 @@ const useFormulasWindow = (props) => {
   const [aliasesList, setAliasesList] = useState([]);
   const [isFormulaWindowDirty, setIsFormulaWindowDirty] = useState(false);
   const [dropDownOptions, setDropDownOptions] = useState([]);
+  const [showValidationIcons, setShowValidationIcons] = useState(false)
 
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
 
   useEffect(() => {
     if (props.metaData?.aliases?.length) {
-      setAliasesList([...props.metaData?.aliases]);
+      setAliasesList([...(props.metaData?.aliases ?? [])]);
     }
     if (props.metaData?.formulas?.variables?.length) {
-      setVariablesList([...props.metaData?.formulas?.variables]);
+      setVariablesList([...(props.metaData?.formulas?.variables ?? [])]);
     }
     if (props.metaData?.formulas?.parameters?.length) {
-      setVariablesList([...props.metaData?.formulas?.expressions]);
+      setExpressionList([...(props.metaData?.formulas?.parameters ?? [])]);
     }
   }, []);
 
@@ -66,7 +67,7 @@ const useFormulasWindow = (props) => {
     setExpressionList([
       ...expressionList,
       {
-        expressionName: "BP-N-1TR-wF.Converter generation",
+        expressionName: null,
         expressionFormula: null,
         expressionValue: null,
         error: null,
@@ -76,6 +77,7 @@ const useFormulasWindow = (props) => {
 
   const evaluateClickHandler = () => {
     console.log("Evaluate");
+    setShowValidationIcons(true);
   };
 
   const insetValuesClickHandler = () => {
@@ -141,7 +143,8 @@ const useFormulasWindow = (props) => {
     evaluateClickHandler,
     insetValuesClickHandler,
     dropDownOptions,
-    setDropDownOptions
+    setDropDownOptions,
+    showValidationIcons
   };
 };
 

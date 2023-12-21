@@ -10,8 +10,18 @@ const useFormulaExpression = (props) => {
   const inputMetaDataDetails = useSelector((state) => state.gatorStore?.InputMetadata);
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
 
-  const updateDropDownValue = (evt) => {
-    console.log(evt)
+  const updateValue = (value, ind, key) => {
+    const updatedList = props.expressionList.map((expression, index) => {
+      if(index === ind){
+        return { ...expression, [key] : value}
+      }
+      return expression
+    });
+    props.setExpressionList([...updatedList]);
+  }
+
+  const updateDropDownValue = (event) => {
+    updateValue(event.label, props.index, "expressionName");
   }
 
   const removeExpressionClickHandler = () => {
@@ -20,13 +30,7 @@ const useFormulaExpression = (props) => {
   }
 
   const updateParameterFormula = (event) => {
-    const updatedList = props.expressionList.map((expression, index) => {
-      if(index === props.index){
-        return { ...expression, expressionFormula : event.target.value}
-      }
-      return expression
-    });
-    props.setExpressionList([...updatedList]);
+    updateValue(event.target.value, props.index, "expressionFormula");
   }
 
   return {
