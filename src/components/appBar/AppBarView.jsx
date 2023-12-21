@@ -19,7 +19,6 @@ import SnackBarView from "../snackBar/SnackBarView";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { ERROR_CODE_NO_ACCESS } from "@core/constants"
-import { useSelector } from "react-redux";
 
 const AppBarView = () => {
   const {
@@ -97,9 +96,6 @@ const AppBarView = () => {
   const classes = useStyles();
   const appStyles = defaultAppStyles();
   const { t } = useTranslation();
-  const showTemplatePopup = useSelector(
-    (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
-  );
 
   return (
     <>

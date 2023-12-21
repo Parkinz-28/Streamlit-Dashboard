@@ -154,6 +154,7 @@ const IntAggNode = (props) => {
                   onClick={() => {
                     props.handleOpenIntregtorDrawer(data);
                   }}
+                  role="button"
                 >
                   {commonSvgComp}
                 </div>

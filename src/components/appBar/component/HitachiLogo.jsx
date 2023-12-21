@@ -1,13 +1,5 @@
-import { useTranslation } from "react-i18next";
-import { makeStyles } from "@mui/styles";
 const HitachiLogo = (props) => {
-  let useStyles = makeStyles((theme) => ({
-    strokeColor: {
-      stroke: theme.hv.palette.accent.acce1,
-    },
-  }));
-  const classes = useStyles();
-  const { t } = useTranslation();
+  
   return (
     <svg
       width="250"
