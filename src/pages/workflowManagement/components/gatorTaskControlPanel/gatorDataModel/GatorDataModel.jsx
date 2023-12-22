@@ -26,6 +26,7 @@ import {
 import { Caution } from "@hitachivantara/uikit-react-icons";
 import PropTypes from "prop-types";
 import { isSourceNodeAvailable, resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
+import { taskNodeTypes } from "@core/enums";
 function GatorDataModel(props) {
     const {
         handleBinidngBtnClick,
@@ -124,12 +125,34 @@ function GatorDataModel(props) {
             },
         },
         modelInputStyleOutdatedDataInt: {
+            width: 150,
+            marginLeft: 0,
+            paddingBottom: 3,
+            height: 30,
+            paddingRight: 2,
+            "& .HvBaseInput-inputBorderContainer": {
+                display: "none",
+                backgroundColor: "none",
+            },
             "& .HvBaseInput-input": {
+                height: "6px",
+                textAlign: "right",
+                marginLeft: 5,
+                marginRight: 5,
+                "-webkit-text-fill-color": theme.hv.palette.accent.acce1,
                 background: theme.hv.palette.semantic.sema20,
             },
             "& .HvBaseInput-root": {
                 "& .HvBaseInput-inputRoot": {
+                    height: 29,
+                    marginTop: 1,
                     backgroundColor: theme.hv.palette.semantic.sema20,
+                },
+            },
+            "& .HvBaseInput-readOnly": {
+                "& .HvBaseInput-inputRootFocused": {
+                    boxShadow: "none",
+                    outline: "none",
                 },
             },
         },
@@ -151,6 +174,11 @@ function GatorDataModel(props) {
             display: "flex",
             color: theme.hv.palette.accent.acce1,
             background: theme.hv.palette.semantic.sema8,
+        },
+        tableCellOutdated:{
+            display: "flex",
+            color: theme.hv.palette.accent.acce1,
+            background: theme.hv.palette.semantic.sema20,
         },
         cellBorder: {
             border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
@@ -284,7 +312,46 @@ function GatorDataModel(props) {
     }));
     const classes = useStyles();
     const { t } = useTranslation();
-
+    const cellStyling = (nodeType) => {
+        switch(nodeType){
+            case taskNodeTypes.aggregator: 
+                if(isPublished){ 
+                    return `${classes.tableCellPublished}`
+                 } else{
+                    return `${classes.tableCell}`
+                 }
+            break;
+            case taskNodeTypes.integrator: 
+               if( props?.pulledStatus === "Available" || props?.pulledStatus === "Outdated") {
+                    return `${classes.tableCellOutdated}`;
+               } else if (props?.pulledStatus === "Latest"){
+                    return `${classes.tableCellPublished}`;
+               }else{
+                 return `${classes.tableCell}`;
+               }
+               break;
+        }
+    }
+    const inputStyling = (nodeType) => {
+        switch(nodeType){
+            case taskNodeTypes.aggregator: 
+                if(isPublished){ 
+                    return `${classes.modelInputStylePublished}`
+                 } else{
+                    return `${classes.modelInputStyle}`
+                 }
+            break;
+            case taskNodeTypes.integrator: 
+               if( props?.pulledStatus === "Available" || props?.pulledStatus === "Outdated") {
+                    return `${classes.modelInputStyleOutdatedDataInt}`;
+               } else if (props?.pulledStatus === "Latest"){
+                    return `${classes.modelInputStylePublished}`;
+               }else{
+                 return `${classes.modelInputStyle}`;
+               }
+               break;
+        }
+    }
     const update = (value, param, column) => {
         setTempText((prevState) => {
             let v = prevState[`${column}-${param}`];
@@ -359,7 +426,7 @@ function GatorDataModel(props) {
                                         true) : null;
                                     return (
                                         <td className={gatorDataValues !== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ? classes.tableRowError : classes.tableRow} key={index}>
-                                            <div className={isPublished? classes.tableCellPublished : classes.tableCell}>
+                                            <div className={cellStyling(props?.nodeType)}>
                                                 {gatorDataValues!== null && hasBinding(gatorDataValues[cellData]) && !isSourceNodeUndefined ?
                                                     <>
                                                         <HvTooltip
@@ -429,7 +496,7 @@ function GatorDataModel(props) {
                                                                 <span className={classes.spanSpace}></span>}
                                                             <HvInput
                                                                 defaultValue={gatorDataValues!==null && hasBinding(gatorDataValues[cellData]) ? resolvedValue === 'null' ? '' : resolvedValue : gatorDataValues!== null ? gatorDataValues[cellData]?.value : ""}
-                                                                className={isPublished? classes.modelInputStylePublished : classes.modelInputStyle}
+                                                                className={inputStyling(props?.nodeType)}
                                                                 disableClear={true}
                                                                 disabled = {props?.isDisabled}
                                                                 onChange={(e) => {

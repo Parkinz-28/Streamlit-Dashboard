@@ -146,7 +146,7 @@ const WSCanvas = (props) => {
     const addTextButton = useSelector((store) => store.workSpaceSaveInfo.addTextButton);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
     const displayControlPanel = () => {
-
+        console.log(selectedNode);
         const expandDescription = searchParams.get("expand");
         switch (true) {
             case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
@@ -171,7 +171,7 @@ const WSCanvas = (props) => {
                     setSearchParams={setSearchParams}
                     isProjectArchived={propsisProjectArchived || isPublished}
                 />)
-            case selectedNode?.type === taskNodeTypes.aggregator:
+            case selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator:
                 return (
                     <GatorTaskControlPanelView
                         isDirty={isDirty && !outdatedPopup}
@@ -188,30 +188,6 @@ const WSCanvas = (props) => {
                         isProjectArchived={propsisProjectArchived || isPublished}
                         openControlPanelClick={openControlPanelClick} 
                         tableId ={selectedNode?.data?.tableId} />
-                );
-            case selectedNode?.type === taskNodeTypes.integrator:
-                return (
-                    <GatorTaskControlPanelView
-                        isDirty={isDirty && !outdatedPopup}
-                        setIsDirty={() => { }}
-                        handleConfirmationModal={handleConfirmationModal}
-                        node={selectedNode}
-                        setPanel={setPanel}
-                        unSelectNode={() => unSelectAllNodes()}
-                        workspaceId={currentWorkspace?.workspaceId}
-                        taskInstanceId={selectedNode?.data?.aggregator_instance_id}
-                        taskId={selectedNode?.data?.taskId}
-                        handleSaveClick={handleSaveClick}
-                        saveButton={propssaveButton}
-                        getTaskNodeStatus={taskNodeStatus}
-                        searchParams={searchParams}
-                        setSearchParams={setSearchParams}
-                        nodes={reactFlowInstance?.getNodes()}
-                        reactFlowInstance={reactFlowInstance}
-                        dataBindingNodes={dataBindingNodes}
-                        isProjectArchived={propsisProjectArchived || isPublished}
-                        openControlPanelClick={openControlPanelClick} 
-                        tableId ={selectedNode?.data?.tableId}  />
                 );
             case expandDescription !== null:
                 return (

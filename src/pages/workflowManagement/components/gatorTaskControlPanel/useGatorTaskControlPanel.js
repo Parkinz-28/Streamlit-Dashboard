@@ -5,9 +5,10 @@ import { setGatorRenderData, setGatorValuesData, setAggregatorMetaData } from ".
 import {
   GET_AGGREGATOR_DATA
 } from "@core/services/dataService/workSpace/queries";
-import { SAVE_AGGREGATOR_DATA } from "@core/services/dataService/workSpace/mutations";
+import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
 import { setAggregatorPanelDirty, resetAggregatorErrors } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { aggregatorPanelStatus } from "@core/enums";
+import { setUpdatePullClicked } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 
 const useGatorTaskControlPanel = (props) => {
   const [open, setOpen] = useState(false);
@@ -26,7 +27,8 @@ const useGatorTaskControlPanel = (props) => {
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const [openExportDialog, setOpenExportDialog] = useState(false);
-
+  const [pulledStatus, setPulledStatus] = useState("");
+  const [studyId,setStudyId] = useState(0);
   const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors } = useSelector(
     (state) => {
       const store = state.gatorStore;
@@ -38,6 +40,7 @@ const useGatorTaskControlPanel = (props) => {
       }
     }
   );
+  const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -80,6 +83,8 @@ const useGatorTaskControlPanel = (props) => {
         const aggregatorInstanceData = res?.data?.get_aggregator_table_instance_data[0].aggregator_instance_data;
         const aggregatorInstanceMetadata = res?.data?.get_aggregator_table_instance_data[0].aggregator_instance_metadata;
         setTableStatus(aggregatorInstanceStatus);
+        setStudyId((prev) => prev = res?.data?.get_aggregator_table_instance_data[0]?.study_id);
+        setPulledStatus((prev) => prev = res?.data?.get_aggregator_table_instance_data[0].pulled_status);
         dispatch(setGatorRenderData(aggregatorDataModel));
         dispatch(setGatorValuesData(aggregatorInstanceData));
         dispatch(setAggregatorMetaData(aggregatorInstanceMetadata || {aliases: {}}));
@@ -87,6 +92,18 @@ const useGatorTaskControlPanel = (props) => {
       }
     });
   };
+
+  const getUpdatedDataForIntegrator = () => {
+    getPulledData({
+      variables:{
+        workspace_id: props.workspaceId,
+        study_id: studyId
+      }
+    }).then((res) => {
+      console.log(res);
+      dispatch(setUpdatePullClicked(true));
+    })
+  }
 
    /**
    * 
@@ -183,7 +200,9 @@ const useGatorTaskControlPanel = (props) => {
     isPublished,
     onDownloadClick,
     openExportDialog,
-    closeDownload
+    closeDownload,
+    pulledStatus,
+    getUpdatedDataForIntegrator
   };
 };
 

@@ -57,7 +57,9 @@ function GatorTaskControlPanelView(props) {
     isPublished,
     onDownloadClick,
     openExportDialog,
-    closeDownload
+    closeDownload,
+    pulledStatus,
+    getUpdatedDataForIntegrator
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -267,7 +269,7 @@ function GatorTaskControlPanelView(props) {
 
   const classes = useStyles();
   const { t } = useTranslation();
-
+  console.log("pulledStatus",pulledStatus);
   return (
     <>
       {displayPanel && (
@@ -383,16 +385,18 @@ function GatorTaskControlPanelView(props) {
                   startIcon={<CompletedStep color={"atmo1"} />}
                   onClick={saveData}>{t("Done")}
                 </HvButton>)}
-                {!isLoading && !props?.isProjectArchived && props.node?.type === taskNodeTypes.integrator && 
+                {!isLoading && !props?.isProjectArchived && props.node?.type === taskNodeTypes.integrator && pulledStatus !== "NotAvailable" && 
                 (
                   <div style={{display: 'flex', gap:6}}>
+                    { pulledStatus !== "Latest" &&
                     <div className={classes.updatePull}>
                       <Info/>
                       <HvTypography>
                         New Data Available
                       </HvTypography>
-                      <HvButton category="ghost" classes={{ghost: classes.updateButton}}>Update</HvButton>
+                      <HvButton category="ghost" classes={{ghost: classes.updateButton}} onClick={getUpdatedDataForIntegrator}>Update</HvButton>
                     </div>
+                    }
                     <div className={classes.versionDisplay}>
                       <HvTypography className={classes.versionText}>
                         Version 2
@@ -464,7 +468,7 @@ function GatorTaskControlPanelView(props) {
           </HvContainer>
           {isLoading ?
             <HvLoading className={classes.loader} /> :
-            <GatorDataModel isReadyOnly={isReadyOnly} tabelStatus={tabelStatus} isDisabled={props?.isProjectArchived} />}
+            <GatorDataModel isReadyOnly={isReadyOnly || props.node?.type === taskNodeTypes.integrator} tabelStatus={tabelStatus} isDisabled={props?.isProjectArchived} pulledStatus={pulledStatus} nodeType={props?.node?.type}/>}
         </HvPanel>
       )}
       {openSaveConfirmation && (

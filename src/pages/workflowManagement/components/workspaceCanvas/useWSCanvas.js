@@ -82,7 +82,7 @@ import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingN
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
-import { setReleaseNotesAndOutputStatus } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { setReleaseNotesAndOutputStatus, setUpdatePullClicked } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 
 const nodeTypes = {
     text: planeTextNode,
@@ -119,6 +119,7 @@ const useWSCanvas = (props) => {
     const propssaveButton = workSpaceSliceInfo.isWorkSpaceSavedOrNot;
     const [isPublished, setIsPublished] = useState(false);
     const isPublishClicked = workSpaceSliceInfo.isPublished;
+    const isUpdatePullClicked = workSpaceSliceInfo.updatePullClicked;
     const [selectedStudies, setSelectedStudies] = useState();
     const [newNodesFromResponse, setNewNodesFromResponse] = useState(false);
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
@@ -391,6 +392,7 @@ const useWSCanvas = (props) => {
                 dispatch(setOutdatePopup(false));
                 dispatch(setOutdatedPopupStatus(false));
                 dispatch(resetButtons());
+                isUpdatePullClicked ? dispatch(setUpdatePullClicked(false)) : "";
             });
     }
 
@@ -406,7 +408,7 @@ const useWSCanvas = (props) => {
         if(urlProjectId && stage && studyId) {
             getWorkspaceDetailsApi();
         }
-    }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies]);
+    }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies, isUpdatePullClicked]);
     useEffect(() => {
         getProjectStatus({
             variables: {
