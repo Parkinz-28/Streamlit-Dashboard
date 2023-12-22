@@ -1,8 +1,14 @@
 import { EMPTY_VALUE, EMPTY_VAL } from "@core/constants";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
+import { sasApiRequest } from "@core/services/authService/authConfig";
+import { getToken } from "@core/services/authService/authService";
+import { useMsal } from "@azure/msal-react";
 
 const useFormulasWindow = (props) => {
+  const { instance } = useMsal();
+
   const [variablesList, setVariablesList] = useState([]);
   const [expressionList, setExpressionList] = useState([]);
   const [aliasesList, setAliasesList] = useState({});
@@ -24,7 +30,6 @@ const useFormulasWindow = (props) => {
     }
   }, []);
 
-  console.log(props.metaData)
   useEffect(() => {
     let dropDownValues = [];
     gatorData?.columns?.forEach((columns) => {
@@ -84,13 +89,14 @@ const useFormulasWindow = (props) => {
         expressionFormula: null,
         expressionValue: null,
         error: null,
+        expressionUnit: null,
       },
     ]);
   };
 
   const evaluateClickHandler = () => {
-    console.log("Evaluate");
     setShowValidationIcons(true);
+    formulaEvaluation();
   };
 
   const insetValuesClickHandler = () => {
@@ -118,7 +124,12 @@ const useFormulasWindow = (props) => {
     );
     const expressionData = (expressionList ?? []).reduce((prev, curr) => {
       if ("expressionFormula" in curr && curr?.expressionFormula !== null) {
-        return { ...prev, [curr?.expressionName]: curr?.expressionFormula };
+        return {
+          ...prev,
+          [curr?.expressionName]: {
+            formula: curr?.expressionFormula,
+          },
+        };
       } else return { ...prev };
     }, {});
     const payload = {
@@ -131,14 +142,16 @@ const useFormulasWindow = (props) => {
         const token = data?.accessToken;
         postFormulaExecutionRequest(token, payload)
           .then((res) => {
-            res.data?.success?.map(
-              (e) =>
-                e?.expression !== null &&
-                e?.formula !== null &&
-                e?.error !== "" &&
-                e?.error !== NULL_BINDING &&
-                expressionErrorArray.push(e?.error)
-            );
+            const updatedList = res?.data?.success?.map((value, index) => {
+              return {
+                expressionName: value?.expression,
+                expressionFormula: value?.formula,
+                expressionValue: value?.value,
+                error: value?.error === "" ? null : value?.error,
+                expressionUnit: expressionList[index]?.expressionUnit
+              };
+            });
+            setExpressionList([...updatedList]);
           })
           .catch((error) => {});
       })
@@ -161,7 +174,7 @@ const useFormulasWindow = (props) => {
     resetIconDisplay,
     resetParameterValues,
     aliasesList,
-    setAliasesList
+    setAliasesList,
   };
 };
 
