@@ -17,17 +17,6 @@ const useFormulaVariable = (props) => {
     setOpenDataBindingDialog(true);
   }
 
-  const boundDataCallBack = () => {
-    console.log("Testing");
-  }
-
-  const removeVariableCLickHandler = () => {
-    const updatedList = props.variablesList.filter((variable, ind) => props.index !== ind);
-    props.setVariablesList([...updatedList]);
-    props.resetIconDisplay();
-    props.resetParameterValues();
-  }
-
   const updateValue = (value, ind, key) => {
     const updatedList = props.variablesList.map((variable, index) => {
       if(index === ind){
@@ -35,6 +24,13 @@ const useFormulaVariable = (props) => {
       }
       return variable
     });
+    props.setVariablesList([...updatedList]);
+    props.resetIconDisplay();
+    props.resetParameterValues();
+  }
+
+  const removeVariableCLickHandler = () => {
+    const updatedList = props.variablesList.filter((variable, ind) => props.index !== ind);
     props.setVariablesList([...updatedList]);
     props.resetIconDisplay();
     props.resetParameterValues();
@@ -58,6 +54,10 @@ const useFormulaVariable = (props) => {
         return { ...variable, error : errors[index]}
     });
     props.setVariablesList([...updatedList]);
+  }
+  
+  const boundDataCallBack = () => {
+    console.log("Testing");
   }
   
   return {

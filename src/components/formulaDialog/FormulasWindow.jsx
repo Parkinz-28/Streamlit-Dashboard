@@ -288,6 +288,17 @@ function FormulasWindow(props) {
             </HvButton>
           </HvGrid>
           <HvGrid item xs={7}>
+            <div style={{display: "flex"}}>
+            <HvTypography className={classes.variableAndExpressionLabelStyles} >
+              {t("Parameter")}
+            </HvTypography>
+            <HvTypography className={classes.variableAndExpressionLabelStyles} style={{paddingLeft: 90}}>
+              {t("Formula")}
+            </HvTypography>
+            <HvTypography className={classes.variableAndExpressionLabelStyles} style={{paddingLeft: 155}}>
+              {t("Value")}
+            </HvTypography>
+            </div>
             {expressionList.map((expression, index) => (
               <FormulaExpression
                 key={index}

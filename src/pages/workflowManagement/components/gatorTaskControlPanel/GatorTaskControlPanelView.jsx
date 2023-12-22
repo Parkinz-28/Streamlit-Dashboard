@@ -349,7 +349,10 @@ function GatorTaskControlPanelView(props) {
                   </HvTypography>
                 </HvButton>
               ) : ''}
-              <HvButton onClick={handleFormulasButtonClick}>
+              <HvButton
+              onClick={handleFormulasButtonClick}
+              // disabled={tabelStatus === aggregatorPanelStatus.Draft}
+              >
                 Formula
               </HvButton>
               {!isLoading && !isPublished && !props?.isProjectArchived && (tabelStatus === aggregatorPanelStatus.Draft ?

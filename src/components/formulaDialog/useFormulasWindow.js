@@ -81,7 +81,7 @@ const useFormulasWindow = (props) => {
       {
         expressionName: null,
         expressionFormula: null,
-        expressionValue: 10,
+        expressionValue: null,
         error: null,
       },
     ]);

@@ -222,14 +222,11 @@ function FormulaVariable(props) {
           nodes={availableNodesForBinding}
           workspaceId={workSpaceId}
           dataBindingNodes={availableNodesForBinding}
-          isAggrigator={true}
           isMMT={false}
           taskLabel={selectedTaskNodeDetails?.data?.label}
           targetTaskId={selectedTaskNodeDetails?.data?.tableId}
           boundDataCallBack={boundDataCallBack}
           title={props.variableDetails?.variableName}
-          parameterSelectionRule={true}
-          // aliasesData={aliasesData}
           valueType={FLOAT}
         ></DataBindingView>
       )}
