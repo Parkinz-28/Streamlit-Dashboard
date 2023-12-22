@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import { makeStyles, useTheme } from "@mui/styles";
 import {
   HvInput,
@@ -131,6 +132,8 @@ const InputParameterValue = (props) => {
         updateAllInputsValidations={props.updateAllInputsValidations}
         paramterType={paramterType}
         taskLabel={props?.taskLabel}
+        executionStatusFlag={props.executionStatusFlag}
+        isProjectArchived= {props.isProjectArchived}
       />
       <HvTooltip
         title={
@@ -156,7 +159,7 @@ const InputParameterValue = (props) => {
               value={displayValue === null ? "null" : displayValue}
               className={`${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
-              readOnly={isBinding}
+              readOnly={isBinding || props.isViewerRole || props.executionStatusFlag || props.isProjectArchived}
             ></HvInput>
           ) : (
             <HvInput
@@ -178,7 +181,7 @@ const InputParameterValue = (props) => {
               value={displayValue}
               className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
-              readOnly={isBinding}
+              readOnly={isBinding || props.isViewerRole || props.executionStatusFlag || props.isProjectArchived}
               onChange={(evt) =>
                 props.onParameterInputValueChange(evt, parameterName, index)
               }
@@ -207,5 +210,16 @@ const InputParameterValue = (props) => {
       </HvTooltip>
     </div>
   );
+};
+InputParameterValue.propTypes = {
+  executionStatusFlag: PropTypes.bool,
+  isProjectArchived: PropTypes.bool,
+  isViewerRole: PropTypes.bool,
+};
+
+InputParameterValue.defaultProps = {
+  executionStatusFlag: false,
+  isProjectArchived: false,
+  isViewerRole: false,
 };
 export default React.memo(InputParameterValue);

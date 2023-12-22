@@ -221,7 +221,7 @@ function ParameterInputDisplay(props) {
                   <HvInput
                     id={props.parameterKey + "-input1"}
                     inputProps={{autoComplete: "off"}}
-                    disabled={ isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ? true : (parameterDetails?.isArresterTable || props?.groupKey === t("GENERAL_INPUTS")) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? false : !parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED || isProjectArchived}
+                    disabled={ isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ? true : (parameterDetails?.isArresterTable || props?.groupKey === t("GENERAL_INPUTS")) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? false : !parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED}
                     value={hasBinding(parameterDetails) ? resolveAlias(parameterDetails?.value?.value,
                       inputMetaDataDetails?.aliases,
                       true) : tempText}
@@ -252,7 +252,7 @@ function ParameterInputDisplay(props) {
                         AC_DC_ARRESTOR_GROUP_IDS.includes(
                           selectedTaskNodeDetails?.data?.study_resource_group_id
                         )) ||
-                        isexcutionSuccessorFailed || selectedTaskNodeDetails?.type === INTEGRATOR[0]) && !props.aggregatorPanel || isViewerRole
+                        isexcutionSuccessorFailed || selectedTaskNodeDetails?.type === INTEGRATOR[0]) && !props.aggregatorPanel || isViewerRole || isProjectArchived
                     }
                     onBlur={(e) => {                
                       if (selectedTaskNodeDetails?.type !== INTEGRATOR[0] && !isexcutionSuccessorFailed && !isViewerRole) {
@@ -380,16 +380,15 @@ function ParameterInputDisplay(props) {
                   />
                 }
                 onClick={() => {
-                    !currentExecutingStatus && !isexcutionSuccessorFailed && !isProjectArchived && !isViewerRole &&
+                    !currentExecutingStatus &&
                       handleShowVectorGenerator(true);
                     }} 
                 disabled={
                   parameterDetails.value_type !== FLOAT ||
-                  isexcutionSuccessorFailed ||
                   selectedTaskNodeDetails?.type === INTEGRATOR[0]
                 }
                 style={{
-                  cursor: isViewerRole || currentExecutingStatus || isexcutionSuccessorFailed || isProjectArchived ?  'not-allowed' : ''
+                  cursor: currentExecutingStatus ?  'not-allowed' : ''
                 }}
               ></HvBadge>
               <HvTooltip
