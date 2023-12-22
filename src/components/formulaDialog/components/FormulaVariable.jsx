@@ -18,6 +18,7 @@ import { aggregatorPanelStatus } from "@core/enums";
 
 function FormulaVariable(props) {
   const theme = useTheme();
+  const isNew = props.tabelStatus !== aggregatorPanelStatus.Draft
   const useStyles = makeStyles((theme) => ({
     bindingButton: {
       minWidth: 45,
@@ -54,15 +55,18 @@ function FormulaVariable(props) {
       marginRight: 10,
     },
     variableNameStyles: {
-      border: `1px solid ${props.variableDetails?.error ? theme.hv.palette.accent.acce3 : theme.hv.palette.atmosphere.atmo3}`,
+      border: isNew ? `1px solid ${props.variableDetails?.error ? theme.hv.palette.accent.acce3 : theme.hv.palette.atmosphere.atmo3}` : '',
       width: 160,
       marginRight: 10,
     },
     variableValueSectionStyles: {
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      border: isNew ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : '',
       width: 140,
       display: "flex",
       marginRight: 10,
+      "& .HvBaseInput-input": {
+        textAlign: "right",
+      },
     },
     variableValueStyles: {
       width: 90,
@@ -150,7 +154,7 @@ function FormulaVariable(props) {
                 //     handleBindNavigation(e, gatorDataValues[cellData]);
                 // }}
                 onContextMenu={(event) => {
-                  if(props.tabelStatus !== aggregatorPanelStatus.Draft) {
+                  if(isNew) {
                     handleBindingRightClick(event)
                   }
                 }}

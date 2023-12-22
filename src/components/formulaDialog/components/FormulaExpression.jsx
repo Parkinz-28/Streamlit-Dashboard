@@ -114,7 +114,7 @@ function FormulaExpression(props) {
         singleSelectionToggle={false}
         value={props.expressionDetails?.expressionName}
         onChange={updateDropDownValue}
-        disabled={!isLastParameter}
+        readOnly={!isLastParameter}
         style={{ maxWidth: 160, marginRight: 10 }}
         name={props.expressionDetails?.expressionName}
         id={props.expressionDetails?.expressionName}
