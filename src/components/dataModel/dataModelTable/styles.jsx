@@ -177,6 +177,10 @@ const useStyles = makeStyles((theme) => ({
   bindingBtn: {
     display: "flex",
     borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    "& .HvButton-ghostDisabled": {
+      color: theme.hv.palette.accent.acce1,
+      pointerEvents: "none"
+    }
   },
   bindingBtnBorder: {
     display: "flex",

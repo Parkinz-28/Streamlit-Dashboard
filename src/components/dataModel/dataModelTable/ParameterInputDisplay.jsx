@@ -46,7 +46,7 @@ import EditTextModelPopUp from "./EditTextModelPopUp";
 import { getParsedValues, replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 import { taskExecutionStatus, publishType } from "@core/enums";
 import ArresterTable from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable";
-
+import PropTypes from "prop-types";
 function ParameterInputDisplay(props) {
   const styling = useStyles();
   const { t } = useTranslation();
@@ -111,7 +111,9 @@ function ParameterInputDisplay(props) {
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
         ?.study_resource_group_id
   );
+
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+
   return (
     <>
       {(
@@ -221,7 +223,7 @@ function ParameterInputDisplay(props) {
                   <HvInput
                     id={props.parameterKey + "-input1"}
                     inputProps={{autoComplete: "off"}}
-                    disabled={ isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ? true : (parameterDetails?.isArresterTable || props?.groupKey === t("GENERAL_INPUTS")) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? false : !parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED}
+                    disabled={ (parameterDetails?.isArresterTable || props?.groupKey === t("GENERAL_INPUTS")) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? false : !parameterDetails?.value?.isEnabled}
                     value={hasBinding(parameterDetails) ? resolveAlias(parameterDetails?.value?.value,
                       inputMetaDataDetails?.aliases,
                       true) : tempText}
@@ -251,11 +253,12 @@ function ParameterInputDisplay(props) {
                         parameterDetails?.isArresterTable) &&
                         AC_DC_ARRESTOR_GROUP_IDS.includes(
                           selectedTaskNodeDetails?.data?.study_resource_group_id
-                        )) ||
+                        )) || isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED || isProjectArchived ||
                         isexcutionSuccessorFailed || selectedTaskNodeDetails?.type === INTEGRATOR[0]) && !props.aggregatorPanel || isViewerRole || isProjectArchived
+
                     }
-                    onBlur={(e) => {                
-                      if (selectedTaskNodeDetails?.type !== INTEGRATOR[0] && !isexcutionSuccessorFailed && !isViewerRole) {
+                    onBlur={(e) => {   
+                      if (selectedTaskNodeDetails?.type !== INTEGRATOR[0] && !isexcutionSuccessorFailed && !isViewerRole) { 
                         if ((e?.target?.value !== '' && selectedTaskNodeDetails?.type === AGGREGATOR[0] ) || selectedTaskNodeDetails?.type !== AGGREGATOR[0]) {
                           if (parameterDetails?.value?.value_type === COMPLEX) {
                             e.target.value = e?.target?.value?.replaceAll(' ', '')
@@ -549,5 +552,10 @@ function ParameterInputDisplay(props) {
     </>
   );
 }
+
+ParameterInputDisplay.propTypes = {
+  groupKey: PropTypes.string,
+  aggregatorPanel: PropTypes.bool
+};
 
 export default React.memo(ParameterInputDisplay);

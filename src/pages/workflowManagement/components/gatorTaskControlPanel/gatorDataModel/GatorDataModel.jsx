@@ -141,6 +141,10 @@ function GatorDataModel(props) {
             display: "flex",
             color: theme.hv.palette.accent.acce1,
             background: theme.hv.palette.semantic.sema8,
+            "& .HvButton-ghostDisabled": {
+                color: theme.hv.palette.accent.acce1,
+                pointerEvents: "none"
+              }
         },
         cellBorder: {
             border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
@@ -421,14 +425,13 @@ function GatorDataModel(props) {
                                                                 defaultValue={hasBinding(gatorDataValues[cellData]) ? resolvedValue === 'null' ? '' : resolvedValue : gatorDataValues[cellData]?.value}
                                                                 className={isPublished? classes.modelInputStylePublished : classes.modelInputStyle}
                                                                 disableClear={true}
-                                                                disabled = {props?.isDisabled}
                                                                 onChange={(e) => {
                                                                     if(props.tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
                                                                     update(value, param, column);
                                                                     }
                                                                 }}
-                                                                readOnly={props.tabelStatus === aggregatorPanelStatus.Draft}
+                                                                readOnly={props.tabelStatus === aggregatorPanelStatus.Draft || props?.isDisabled}
                                                                 onBlur={(e) => {
                                                                     if(props.tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
@@ -503,6 +506,7 @@ function GatorDataModel(props) {
 
 GatorDataModel.propTypes = {
     isReadyOnly: PropTypes.bool,
-    isDisabled: PropTypes.bool
+    isDisabled: PropTypes.bool,
+    tabelStatus: PropTypes.string
 };
 export default React.memo(GatorDataModel);
