@@ -26,7 +26,7 @@ import {
 import { Caution } from "@hitachivantara/uikit-react-icons";
 import PropTypes from "prop-types";
 import { isSourceNodeAvailable, resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
-import { taskNodeTypes } from "@core/enums";
+import { taskNodeTypes, integratorStatus } from "@core/enums";
 function GatorDataModel(props) {
     const {
         handleBinidngBtnClick,
