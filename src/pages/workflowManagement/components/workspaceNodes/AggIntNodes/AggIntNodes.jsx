@@ -104,6 +104,7 @@ const useStyles = makeStyles((theme) => ({
 const AggIntNodes = (props) => {
   const classes = useStyles();
   const { statusData } = useAggIntNodes(props);
+  let { selected } = props;
   return (
     <>
       <>
@@ -116,7 +117,7 @@ const AggIntNodes = (props) => {
                   : ""
               }
               ${
-                props?.selected ? props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode: ""
+                 selected ? props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode: ""
               }` 
             }
             >
@@ -149,7 +150,7 @@ const AggIntNodes = (props) => {
                   : classes.notExecutedStyle
               }
               ${
-                props?.selected ? statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Latest ? classes.selectedExecutedNode : statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ?  classes.outdatedSelectedNode : classes.selectedNotExecutedNode: ""
+                selected ? statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Latest ? classes.selectedExecutedNode : statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ?  classes.outdatedSelectedNode : classes.selectedNotExecutedNode: ""
               }`
             }
             >
