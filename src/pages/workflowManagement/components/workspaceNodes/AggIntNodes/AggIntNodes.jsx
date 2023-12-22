@@ -96,6 +96,7 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 const AggIntNodes = (props) => {
+  console.log(props);
   const classes = useStyles();
   const { statusData } = useAggIntNodes(props);
   return (
@@ -131,13 +132,12 @@ const AggIntNodes = (props) => {
           <>
             <div
               className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${
-                statusData?.get_integrator_instance_data[0]?.current_status ===
+                statusData?.get_aggregator_table_instance_data[0]?.pulled_status ===
                   integratorStatus.Latest ||
                 (props?.data?.current_status &&
                   props?.data?.current_status === integratorStatus.Latest)
                   ? classes.activeStatus
-                  : statusData?.get_integrator_instance_data[0]
-                      ?.current_status === integratorStatus.Outdated ||
+                  : statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ||
                     (props?.data?.current_status &&
                       props?.data?.current_status === integratorStatus.Outdated)
                   ? classes.outdatedStyle

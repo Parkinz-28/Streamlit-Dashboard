@@ -15,24 +15,24 @@ const useAggIntNodes = (props) => {
     GET_INTEGRATOR_SUBSCRIPTION_DATA,
     {
       variables: {
-        targetworkspaceid:
-          workSpaceSliceInfo.workSpaceId || parseInt(props.data.workspaceId),
-        sourcestudyid: studyID,
+        workspaceid: workSpaceSliceInfo.workSpaceId || parseInt(props.data.workspaceId),
+        aggregatorinstanceid: props?.data?.aggregator_instance_id,
+        aggregatortableid: props?.data?.tableId
       }
     }
   );
-
+    console.log(statusData,"status");
   useEffect(() => {
     if (
-      statusData?.get_integrator_instance_data[0]?.current_status !== undefined
+      statusData?.get_aggregator_table_instance_data[0]?.pulled_status !== undefined
     ) {
       dispatch(
         setStudyStatus(
-          statusData?.get_integrator_instance_data[0]?.current_status
+          statusData?.get_aggregator_table_instance_data[0]?.pulled_status
         )
       );
     }
-  }, [statusData?.get_integrator_instance_data[0]?.current_status]);
+  }, [statusData?.get_aggregator_table_instance_data[0]?.pulled_status]);
 
   return { statusData, statusLoading };
 };

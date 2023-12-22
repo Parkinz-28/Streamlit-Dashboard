@@ -6,7 +6,7 @@ import {
   GET_AGGREGATOR_DATA
 } from "@core/services/dataService/workSpace/queries";
 import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
-import { setAggregatorPanelDirty, resetAggregatorErrors } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { aggregatorPanelStatus } from "@core/enums";
 import { setUpdatePullClicked } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 
@@ -29,14 +29,18 @@ const useGatorTaskControlPanel = (props) => {
   const [openExportDialog, setOpenExportDialog] = useState(false);
   const [pulledStatus, setPulledStatus] = useState("");
   const [studyId,setStudyId] = useState(0);
-  const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors } = useSelector(
+  const [openPublishDialog,setPublishDialog] = useState(false);
+  const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus } = useSelector(
     (state) => {
       const store = state.gatorStore;
       return {
         gatorRenderData: store.gatorRenderData,
         gatorDataValues: store.gatorDataValues,
         InputMetadata: store.InputMetadata,
-        isInputsHasAnyValidationErrors: store.isInputsHasAnyValidationErrors
+        isInputsHasAnyValidationErrors: store.isInputsHasAnyValidationErrors,
+        pulledVersion: store.gatorPulledWorkspaceVersion,
+        releaseStatus: store.releaseStatus,
+        releaseNotes: store.releaseNotes
       }
     }
   );
@@ -88,6 +92,7 @@ const useGatorTaskControlPanel = (props) => {
         dispatch(setGatorRenderData(aggregatorDataModel));
         dispatch(setGatorValuesData(aggregatorInstanceData));
         dispatch(setAggregatorMetaData(aggregatorInstanceMetadata || {aliases: {}}));
+        dispatch(setReleaseNotesAndVersion({version: res?.data?.get_aggregator_table_instance_data[0]?.pulled_workspace_version, releaseNotes: res?.data?.get_aggregator_table_instance_data[0]?.publish_release_notes, releaseStatus: res?.data?.get_aggregator_table_instance_data[0]?.publish_type}))
         setIsLoading(false);
       }
     });
@@ -181,6 +186,9 @@ const useGatorTaskControlPanel = (props) => {
     setOpenExportDialog(false);
   }
 
+  const handlePublishDialog = () => {
+    setPublishDialog(prevState => !prevState );
+  }
   return {
     handlePanelClose,
     displayPanel,
@@ -202,7 +210,13 @@ const useGatorTaskControlPanel = (props) => {
     openExportDialog,
     closeDownload,
     pulledStatus,
-    getUpdatedDataForIntegrator
+    getUpdatedDataForIntegrator,
+    pulledVersion,
+    releaseNotes,
+    releaseStatus,
+    openPublishDialog,
+    setPublishDialog,
+    handlePublishDialog
   };
 };
 

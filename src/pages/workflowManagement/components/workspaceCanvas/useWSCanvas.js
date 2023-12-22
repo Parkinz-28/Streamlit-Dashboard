@@ -701,7 +701,7 @@ const useWSCanvas = (props) => {
                     isPublished: isPublished
                 },
             }));
-
+            console.log(addCustom);
             const newWorkSpaceObj = {
                 edges: allTaskNodes.edges,
                 nodes: addCustom,

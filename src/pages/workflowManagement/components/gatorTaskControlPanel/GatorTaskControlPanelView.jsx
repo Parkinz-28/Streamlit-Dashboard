@@ -29,7 +29,8 @@ import GatorDataModel from "./gatorDataModel/GatorDataModel";
 import PropTypes from "prop-types";
 import { DOWNLOAD_ASSETS, EXPORT_TO_CSV } from "@core/constants";
 import ExportGatorTableToExcel from "./dialog/ExportGatorTableToExcel";
-import { taskNodeTypes } from "@core/enums";
+import { taskNodeTypes, integratorStatus } from "@core/enums";
+import ReleaseNotesView from "@components/aggregatorPanel/Dialogs/PublishModel/ReleaseNotesView";
 
 function GatorTaskControlPanelView(props) {
   const {
@@ -59,7 +60,13 @@ function GatorTaskControlPanelView(props) {
     openExportDialog,
     closeDownload,
     pulledStatus,
-    getUpdatedDataForIntegrator
+    getUpdatedDataForIntegrator,
+    releaseNotes,
+    releaseStatus,
+    pulledVersion,
+    setPublishDialog,
+    openPublishDialog,
+    handlePublishDialog
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -250,7 +257,8 @@ function GatorTaskControlPanelView(props) {
       alignItems: "center"
     },
     versionText:{
-      marginLeft: 5
+      marginLeft: 5,
+      fontSize: 10
     },
     updateButton:{
         "&:hover":{
@@ -264,12 +272,34 @@ function GatorTaskControlPanelView(props) {
       alignItems: "center", 
       justifyContent: "space-around", 
       background: `${theme.hv.palette.semantic.sema20}`
+    },
+    versionLatest:{
+      color: theme.hv.palette.semantic.sema1
+    },
+    outdatedStatusBorder:{
+      backgroundColor: `${theme.hv.palette.semantic.sema3}`,
+      height: 3,
     }
   }));
 
   const classes = useStyles();
   const { t } = useTranslation();
   console.log("pulledStatus",pulledStatus);
+  let statusBorderStyle = (nodeType) => {
+    switch(nodeType){
+      case taskNodeTypes.aggregator:  return isPublished ? `${classes.publishBorder}` :
+       `${classes.executionStatusBorder}`;
+      case taskNodeTypes.integrator : 
+      if(pulledStatus === integratorStatus.Latest){
+        return `${classes.publishBorder}`;
+       }else if(pulledStatus === integratorStatus.Available || pulledStatus === integratorStatus.Outdated){
+        return `${classes.outdatedStatusBorder}`;
+      }
+      else{
+        return `${classes.executionStatusBorder}`;
+      }
+    }
+  }
   return (
     <>
       {displayPanel && (
@@ -281,8 +311,8 @@ function GatorTaskControlPanelView(props) {
           className={panelToggle ? classes.expanded : ""}
         >
           <div
-            className={isPublished ? classes.publishBorder :
-              classes.executionStatusBorder
+            className={
+              statusBorderStyle(props.node?.type)
             }
           ></div>
           <HvContainer className={classes.panelHeader}>
@@ -385,35 +415,35 @@ function GatorTaskControlPanelView(props) {
                   startIcon={<CompletedStep color={"atmo1"} />}
                   onClick={saveData}>{t("Done")}
                 </HvButton>)}
-                {!isLoading && !props?.isProjectArchived && props.node?.type === taskNodeTypes.integrator && pulledStatus !== "NotAvailable" && 
+                {!isLoading && !props?.isProjectArchived && props.node?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.NotAvailable && 
                 (
                   <div style={{display: 'flex', gap:6}}>
-                    { pulledStatus !== "Latest" &&
+                    { pulledStatus !== integratorStatus.Latest &&
                     <div className={classes.updatePull}>
                       <Info/>
                       <HvTypography>
-                        New Data Available
+                      {t("NewDataAvailable")}
                       </HvTypography>
-                      <HvButton category="ghost" classes={{ghost: classes.updateButton}} onClick={getUpdatedDataForIntegrator}>Update</HvButton>
+                      <HvButton category="ghost" classes={{ghost: classes.updateButton}} onClick={getUpdatedDataForIntegrator}>{t("updateBtnTitle")}</HvButton>
                     </div>
                     }
-                    <div className={classes.versionDisplay}>
-                      <HvTypography className={classes.versionText}>
-                        Version 2
+
+                    {pulledStatus !== integratorStatus.Available && <div className={classes.versionDisplay}>
+                      <HvTypography className={`${classes.versionText} ${pulledStatus === integratorStatus.Latest ? classes.versionLatest : ""}`}>
+                        {t("version") + " " + pulledVersion}
                       </HvTypography>
-                      <HvTypography variant="highlightText" className={classes.versionText}>
-                        Approved
+                      <HvTypography variant="highlightText" className={`${classes.versionText} ${pulledStatus === integratorStatus.Latest ? classes.versionLatest : ""}`}>
+                        {releaseStatus}
                       </HvTypography>
                       <img alt="" 
-                      //src={ Status === CURRENT ? ICONS.PUBLISHED : Status === OUTDATED ? ICONS.PREVIEW : ""}
-                      src={ ICONS.PUBLISHED}
-                      // className={classes.versionIcons} 
+                      src={ pulledStatus === integratorStatus.Latest ? ICONS.PUBLISHED : pulledStatus === integratorStatus.Available || pulledStatus === integratorStatus.Outdated ? ICONS.PREVIEW : ""}
                       />
-                    </div>
+                    </div>}
                     <HvButton
                       category="semantic"
                       icon
                       aria-label="Info"
+                      onClick={handlePublishDialog}
                     >
                       <Info />
                     </HvButton>
@@ -490,6 +520,13 @@ function GatorTaskControlPanelView(props) {
           aggregatorTableId= {props.tableId}
         />
       )}
+      { openPublishDialog &&
+        <ReleaseNotesView
+        openPublishDialog={openPublishDialog}
+        setPublishDialog={setPublishDialog}
+        closeDialog={handlePublishDialog}
+      />
+      }
     </>
   );
 }
