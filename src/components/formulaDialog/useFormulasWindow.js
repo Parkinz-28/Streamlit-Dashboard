@@ -95,7 +95,6 @@ const useFormulasWindow = (props) => {
   };
 
   const evaluateClickHandler = () => {
-    setShowValidationIcons(true);
     formulaEvaluation();
   };
 
@@ -152,6 +151,7 @@ const useFormulasWindow = (props) => {
               };
             });
             setExpressionList([...updatedList]);
+            setShowValidationIcons(true);
           })
           .catch((error) => {});
       })

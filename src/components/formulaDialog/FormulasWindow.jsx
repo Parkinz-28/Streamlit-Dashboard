@@ -16,11 +16,13 @@ import useFormulasWindow from "./useFormulasWindow";
 import FormulaVariable from "./components/FormulaVariable";
 import FormulaExpression from "./components/FormulaExpression";
 import { Add } from "@hitachivantara/uikit-react-icons";
+import { aggregatorPanelStatus } from "@core/enums";
 
 function FormulasWindow(props) {
   const theme = useTheme();
   const { t } = useTranslation();
   const appStyles = defaultAppStyles();
+  const isNew = props.tabelStatus !== aggregatorPanelStatus.Draft;
   const useStyles = makeStyles((theme) => ({
     dialogStyle: {
       "& .MuiPaper-root": {
@@ -240,7 +242,7 @@ function FormulasWindow(props) {
     resetIconDisplay,
     resetParameterValues,
     aliasesList,
-    setAliasesList
+    setAliasesList,
   } = useFormulasWindow(props);
 
   return (
@@ -281,28 +283,38 @@ function FormulasWindow(props) {
                 tabelStatus={props.tabelStatus}
               />
             ))}
-            <HvButton
-              id="add-variable-btn"
-              variant="secondary"
-              startIcon={<Add />}
-              onClick={addVariableClickHandler}
-            >
-              <HvTypography variant="body">
-                {`${t("AddVariable")}`}
-              </HvTypography>
-            </HvButton>
+            {isNew && (
+              <HvButton
+                id="add-variable-btn"
+                variant="secondary"
+                startIcon={<Add />}
+                onClick={addVariableClickHandler}
+              >
+                <HvTypography variant="body">
+                  {`${t("AddVariable")}`}
+                </HvTypography>
+              </HvButton>
+            )}
           </HvGrid>
           <HvGrid item xs={7}>
-            <div style={{display: "flex"}}>
-            <HvTypography className={classes.variableAndExpressionLabelStyles} >
-              {t("Parameter")}
-            </HvTypography>
-            <HvTypography className={classes.variableAndExpressionLabelStyles} style={{paddingLeft: 90}}>
-              {t("Formula")}
-            </HvTypography>
-            <HvTypography className={classes.variableAndExpressionLabelStyles} style={{paddingLeft: 155}}>
-              {t("Value")}
-            </HvTypography>
+            <div style={{ display: "flex" }}>
+              <HvTypography
+                className={classes.variableAndExpressionLabelStyles}
+              >
+                {t("Parameter")}
+              </HvTypography>
+              <HvTypography
+                className={classes.variableAndExpressionLabelStyles}
+                style={{ paddingLeft: 90 }}
+              >
+                {t("Formula")}
+              </HvTypography>
+              <HvTypography
+                className={classes.variableAndExpressionLabelStyles}
+                style={{ paddingLeft: 155 }}
+              >
+                {t("Value")}
+              </HvTypography>
             </div>
             {expressionList.map((expression, index) => (
               <FormulaExpression
@@ -317,31 +329,35 @@ function FormulasWindow(props) {
                 resetIconDisplay={resetIconDisplay}
               />
             ))}
-            <HvButton
-              variant="secondary"
-              startIcon={<Add />}
-              onClick={addParameterClickHandler}
-            >
-              Add Parameter
-            </HvButton>
+            {isNew && (
+              <HvButton
+                variant="secondary"
+                startIcon={<Add />}
+                onClick={addParameterClickHandler}
+              >
+                Add Parameter
+              </HvButton>
+            )}
           </HvGrid>
         </HvGrid>
       </HvDialogContent>
-      <HvDialogActions className={classes.actionStyle}>
-        <HvButton onClick={cancelClickHandler} variant="secondary">
-          {t("CancelBtnLabel")}
-        </HvButton>
-        <HvButton
-          onClick={evaluateClickHandler}
-          className={classes.evaluateButtonStyles}
-          variant="outlined"
-        >
-          {t("EvaluateBtnLabel")}
-        </HvButton>
-        <HvButton onClick={insetValuesClickHandler}>
-          {t("InsertValuesBtnLabel")}
-        </HvButton>
-      </HvDialogActions>
+      {isNew && (
+        <HvDialogActions className={classes.actionStyle}>
+          <HvButton onClick={cancelClickHandler} variant="secondary">
+            {t("CancelBtnLabel")}
+          </HvButton>
+          <HvButton
+            onClick={evaluateClickHandler}
+            className={classes.evaluateButtonStyles}
+            variant="outlined"
+          >
+            {t("EvaluateBtnLabel")}
+          </HvButton>
+          <HvButton onClick={insetValuesClickHandler}>
+            {t("InsertValuesBtnLabel")}
+          </HvButton>
+        </HvDialogActions>
+      )}
     </HvDialog>
   );
 }
