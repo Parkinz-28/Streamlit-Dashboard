@@ -315,7 +315,7 @@ function GatorDataModel(props) {
         }
     }));
 
-    let {isReadyOnly, tabelStatus, isDisabled, pulledStatus, nodeType} = props;
+    let {isReadyOnly, tabelStatus, isDisabled, pulledStatus, nodeType, modelData} = props;
     const classes = useStyles();
     const { t } = useTranslation();
     const cellStyling = (nodeType) => {
@@ -443,7 +443,7 @@ function GatorDataModel(props) {
                                                                     handleBindNavigation(e, gatorDataValues[cellData]);
                                                                 }}
                                                                 onContextMenu={(event) => {
-                                                                    if(props.tabelStatus !== aggregatorPanelStatus.Draft && !isDisabled) {
+                                                                    if(tabelStatus !== aggregatorPanelStatus.Draft && !isDisabled) {
                                                                         handleBindingRightClick(event, gatorDataValues[cellData], cellData, param);
                                                                     }
                                                                 }}
@@ -483,13 +483,13 @@ function GatorDataModel(props) {
                                                                 className={classes.bindingButton}
                                                                 style={{ padding: 0 }}
                                                                 category="ghost"
-                                                                startIcon={props.tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
-                                                                disabled={props.tabelStatus === aggregatorPanelStatus.Draft || isDisabled}
+                                                                startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
+                                                                disabled={tabelStatus === aggregatorPanelStatus.Draft || isDisabled}
                                                                 onClick={() => {
                                                                         handleBinidngBtnClick(column, param);
                                                                 }}
                                                                 tabIndex={-1}
-                                                                readOnly={props.tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
+                                                                readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
                                                             ></HvButton>
                                                             {gatorDataValues!== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ?
                                                                 <HvTooltip title={getToolTip(gatorDataValues[cellData]?.errors)}>
@@ -501,21 +501,21 @@ function GatorDataModel(props) {
                                                                 className={inputStyling(nodeType)}
                                                                 disableClear={true}
                                                                 onChange={(e) => {
-                                                                    if(props.tabelStatus !== aggregatorPanelStatus.Draft) {
+                                                                    if(tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
                                                                     update(value, param, column);
                                                                     }
                                                                 }}
-                                                                readOnly={props.tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isReadyOnly}
+                                                                readOnly={tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isReadyOnly}
                                                                 onBlur={(e) => {
-                                                                    if(props.tabelStatus !== aggregatorPanelStatus.Draft) {
+                                                                    if(tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
                                                                     dispatch(updatevalues({ value, param: param, column }));
                                                                     }
                                                                 }}
                                                             />
                                                             <HvLabel
-                                                                readOnly={props.tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
+                                                                readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
                                                                 id="parameterLabel"
                                                                 label={param.guiunit}
                                                                 className={classes.labelParameter}
@@ -567,7 +567,7 @@ function GatorDataModel(props) {
                 id="popper"
                 bindingItemData={bindingItemData}
                 setOpenDataBindingDialog={setOpenDataBindingDialog}
-                modelData={props.modelData}
+                modelData={modelData}
                 inputMetaData={inputMetaDataDetails?.aliases}
                 setUnitValue={setUnitValue}
                 onEdit={onEditBindingHandler}
